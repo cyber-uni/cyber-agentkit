@@ -183,6 +183,13 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				statement:
 					"The shared sections of `SKILL.md` link no file, and name no reference section, that the parts' own instructions use in fewer than all of the parts: an edit to it would re-run every eval scope.",
 			},
+			{
+				id: 'SHP-23',
+				how: 'read',
+				severity: 'warning',
+				statement:
+					'A step that briefs a subagent or hands it work names the file the subagent reads first, such as `SKILL.md` or the reference the work follows.',
+			},
 		],
 	},
 	{
