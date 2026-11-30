@@ -69,6 +69,7 @@ import {
 	resolveModel,
 	resolvePlanModels,
 	type SkillTestHarness,
+	sameFamilyJudge,
 	skillTestHarness,
 	skillTestHarnesses,
 } from './skill-test-harness.js'
@@ -868,6 +869,16 @@ function testCommand({
 				throw CliError.reported(exitCodes.usage)
 			}
 			planned.plan = modelled.plan
+			// A judge of the runs' own family grades its family's work, so the test says so (civitas 0013).
+			const selfGrade = sameFamilyJudge(
+				planned.plan.judge,
+				[
+					planned.plan.model ?? harnessDefault,
+					...planned.plan.cases.flatMap((item) => (item.model ? [item.model] : [])),
+				],
+				harness.id,
+			)
+			if (selfGrade) process.stderr.write(`warning: ${selfGrade}\n`)
 			// The scripts of a skill from outside the repository are listed, and run only when the author trusts them (R158).
 			const repository = args.root === undefined ? findRoot(process.cwd()) : resolve(args.root)
 			const scripts = planScripts(planned.plan)

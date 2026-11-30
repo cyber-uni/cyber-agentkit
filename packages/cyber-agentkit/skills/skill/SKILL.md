@@ -128,6 +128,8 @@ program does the same way every time, such as parsing or validating a file.
   file: `evals/<name>/` holds the cases of `references/<name>.md`.
 - **SHP-22** [script, warning] The shared sections of `SKILL.md` link no file, and name no reference section, that the
   parts' own instructions use in fewer than all of the parts: an edit to it would re-run every eval scope.
+- **SHP-23** [read, warning] A step that briefs a subagent or hands it work names the file the subagent reads first,
+  such as `SKILL.md` or the reference the work follows.
 
 ### Trigger
 
@@ -195,7 +197,7 @@ was applied on that reason alone.
 
 ### Stops
 
-A run stops only where its level says to ask, for a `test` over the budget, and for a decision only the author can
+A run stops only where its level says to ask, for a `test` over the budget, for a writer failing twice on `top`, and for a decision only the author can
 make: changing the Intent (such as adopting or extending an existing skill that Research found), what a skill
 generalizes over, an aspect the description says nothing about, or removing or weakening a `## Done when` criterion. A Criteria fix that makes a criterion checkable keeps what it asks for: it is
 not weakening it. A request naming such a change still stops: say what it changes, and ask.
@@ -214,6 +216,9 @@ A stop is the same every time:
 - When `check` or `test`, run as the command asked, finds failures, end by offering `fix`, and change nothing unless the
   author accepts. When another command runs them, it goes on as its own steps say.
 - Before editing a skill from an installed plugin, say that a plugin update will overwrite the change.
+- Brief a subagent that writes a skill to read this `SKILL.md` and the command's file first; it starts on the `mid`
+  tier unless the author names one. After two drafts fail `check`, move the writer up one tier (`low`, `mid`, `top`),
+  never back to one that failed; after two on `top`, stop. Report each writer's tier and model.
 
 ## Done when
 

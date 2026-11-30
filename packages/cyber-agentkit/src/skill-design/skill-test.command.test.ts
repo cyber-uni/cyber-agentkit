@@ -1478,6 +1478,10 @@ describe('skill test model (R161)', () => {
 		await test(goodSkill({ 'evals/evals.yaml': judgeEvals() }).folder, fakeRun(seen), repo())
 		expect(judgeOf(seen)?.provider.config.model).toBe('sonnet')
 		expect(latest().judge).toBe('sonnet')
+		expect(latest().model).toBe('sonnet')
+		expect(errors()).toContain(
+			'warning: same-family-judge: the judge (sonnet) is of the Claude family, as the runs (sonnet) are',
+		)
 	})
 
 	it('judges on the harness the runs drive, on its own default when its tiers are not known, and says so (#357)', async () => {

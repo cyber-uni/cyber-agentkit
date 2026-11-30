@@ -106,3 +106,28 @@ export function resolvePlanModels(
 	}
 	return { plan: { ...plan, model: run.model ?? harnessDefault, cases }, model: run.model }
 }
+
+/**
+ * The family a model belongs to, for telling when the judge grades its own family's work (civitas 0013): a Claude,
+ * GPT, or Gemini model by its alias or ID, the harness's default as one model of its own, and any other name as
+ * itself.
+ */
+export function modelFamily(model: string, harness: string): string {
+	if (model === harnessDefault) return `${harness}'s default`
+	if (/claude|haiku|sonnet|opus|fable/i.test(model)) return 'Claude'
+	if (/^(gpt|o\d|codex)/i.test(model)) return 'GPT'
+	if (/gemini/i.test(model)) return 'Gemini'
+	return model
+}
+
+/**
+ * The warning `skill test` gives when the judge is of the same family as a model the runs take (civitas 0013), or
+ * `undefined` when it is not, or no judge runs. `models` are the test's model and each case's own.
+ */
+export function sameFamilyJudge(judge: string | undefined, models: string[], harness: string): string | undefined {
+	if (judge === undefined) return undefined
+	const family = modelFamily(judge, harness)
+	const same = [...new Set(models)].filter((model) => modelFamily(model, harness) === family)
+	if (!same.length) return undefined
+	return `same-family-judge: the judge (${judge}) is of the ${family} family, as the runs (${same.join(', ')}) are, so the result is that family grading its own work; name a judge of another family with --judge where ${harness} can run one, or weigh the result as a self-grade`
+}
