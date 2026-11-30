@@ -19,7 +19,15 @@ drive, by its mid-tier model, and the result names the judge. Pass `--judge <mod
 one, and `--no-judge` only when the author asks to run without one; then the criteria whose checks are all `judge` are
 reported as not tested. After a run without a judge, never read the replies and grade a not-tested criterion yourself:
 report it as not tested, and offer a rerun without `--no-judge`. Pass `--model` only when the
-author named a model or a tier; without it the runs take the harness's mid-tier model. A case marked as having an
+author named a model or a tier; without it the runs take the harness's mid-tier model. The result records each model
+as the harness's tier table resolved it, such as `sonnet`, and `default` only on a harness whose tiers are not known.
+When the test warns `same-family-judge:`, the judge is of the runs' own family: pass the warning on, and say beside the
+pass rates that the result is that family grading its own work.
+
+A run or judge never moves to a stronger model because a case failed. A rerun on a stronger tier is a diagnosis: start
+it only when the author asks for one, with `--model` (and `--judge`, when they ask) and `--case` for the failed cases,
+and report it as its own result beside the default tier's, which stays the result of the test. An entry it saves on a
+first pass records its stronger model: name each one. A case marked as having an
 outside effect is not run, and is reported as such. Each run is contained to its own folder, and reaches the network
 only for the hosts its case lists. When the test stops with `error: login:`, `error: sandbox:`, `error: dependency-missing:`,
 `error: dependency-unsupported:`, or `error: plugin-load:`, pass the reason on as it is said; no run was made. For
@@ -296,7 +304,7 @@ case and the output that broke it; each guard case, whose pass without the skill
 skill that adds nothing, while a guard that fails with the skill is a failure like any other; what the runs with the
 skill tried and were refused, if anything; when `selected` left cases out, each scope that ran with the input that
 changed, how many cases were current, and each `notSelecting` change; and the cases that changed between pass and fail since the expected result, or, with
-none, the previous result, saying which. With neither, say there is none to compare. Name the model the cases ran on,
+none, the previous result, saying which. With neither, say there is none to compare. Name the model the cases ran on and the judge,
 and each case on its own. When `modelChanged` lists cases, say their model changed since the result compared with, so
 a change there may be the model's rather than the skill's. Name each case in `moved` with
 its rate in each accepted result and in this run. Give each `attested` entry with its link, never as a pass rate, and

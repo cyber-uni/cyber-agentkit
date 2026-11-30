@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
-import { resolveModel, resolvePlanModels, skillTestHarness, skillTestHarnesses } from './skill-test-harness.js'
+import {
+	resolveModel,
+	resolvePlanModels,
+	sameFamilyJudge,
+	skillTestHarness,
+	skillTestHarnesses,
+} from './skill-test-harness.js'
 import type { TestPlan } from './test-plan.js'
 
 describe('skillTestHarness', () => {
@@ -111,5 +117,23 @@ describe('resolvePlanModels (R161)', () => {
 		expect(resolvePlanModels(plan([undefined, 'mid']), codex, 'gpt-x')).toEqual({
 			problem: 'case c2: codex has no known mid-tier model; name a model ID instead of the tier',
 		})
+	})
+})
+
+describe('sameFamilyJudge (civitas 0013)', () => {
+	it('warns when the judge and the runs are of one family, naming both models', () => {
+		expect(sameFamilyJudge('sonnet', ['sonnet'], 'claude-code')).toMatch(
+			/^same-family-judge: the judge \(sonnet\) is of the Claude family, as the runs \(sonnet\) are/,
+		)
+		expect(sameFamilyJudge('opus', ['haiku', 'claude-sonnet-5-5'], 'claude-code')).toContain(
+			'as the runs (haiku, claude-sonnet-5-5) are',
+		)
+		expect(sameFamilyJudge('default', ['default'], 'codex')).toContain("of the codex's default family")
+	})
+
+	it('stays quiet for a judge of another family, or with no judge', () => {
+		expect(sameFamilyJudge('gpt-5.6-luna', ['sonnet'], 'claude-code')).toBeUndefined()
+		expect(sameFamilyJudge(undefined, ['sonnet'], 'claude-code')).toBeUndefined()
+		expect(sameFamilyJudge('gemini-3-pro', ['default'], 'codex')).toBeUndefined()
 	})
 })
