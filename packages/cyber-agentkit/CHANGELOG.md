@@ -1,5 +1,31 @@
 # cyber-agentkit
 
+## 2.15.0
+
+### Minor Changes
+
+- 16d6d8d: Stop `skill test` and `skill check` from letting a model grade its own work silently. `skill test` warns
+  `same-family-judge:` when the judge is of the same model family as the runs, such as `sonnet` judging `sonnet` on
+  Claude Code. The `skill` skill now says that a failed case never moves its runs or judge to a stronger model: a rerun on
+  a stronger tier is a diagnosis the author asks for, reported as its own result. When the session wrote or edited a
+  skill, `check` hands its `read` checks to a fresh subagent and names the model that decided them. A subagent that writes
+  a skill moves up one tier (`low`, `mid`, `top`) only after two drafts fail `check`.
+- da89e33: Add SHP-23 to the `skill` skill's Shape aspect, a `read` warning: a step that briefs a subagent or hands it work names
+  the file the subagent reads first, such as `SKILL.md` or the reference the work follows.
+- 4b02992: `skill test` lets an outcome case ask for the harness's subagent tool with `subagents: true` in `evals.yaml`, so a skill that hands a step to a fresh subagent, such as a cold review, is tested as it runs in real use. Both arms of the case get the tool. The name comes from the harness's definition (`Agent` on Claude Code); Codex runs have it by default, and a harness whose definition does not say how to give one runs the case without it, with a `subagents-unavailable:` warning.
+
+### Patch Changes
+
+- a62da9b: `skill test` on `claude plugin eval` keeps an outcome case's setup script extension when it copies the script into
+  the case folder, so a setup such as a compiled `.mjs` module with a `#!/usr/bin/env node` hashbang runs instead of
+  failing with `ERR_UNKNOWN_FILE_EXTENSION`.
+- 7d43bab: `skill test` counts a trigger case typed as the skill's slash command (`/<skill>` or `/<plugin>:<skill>`) as fired
+  when Claude Code expanded it. Claude Code expands a slash command into the prompt with no `Skill` tool call, so such a
+  case was always `not fired`. The promptfoo backend reads the expansion from the run's session transcript, and the
+  `claude plugin eval` backend from the commands its trace lists. A plain-language trigger case is still graded by the
+  `Skill` call alone. On a harness that keeps no record of a slash command it expands, such as Codex, `skill test` warns
+  which trigger cases are typed as one.
+
 ## 2.14.1
 
 ### Patch Changes
