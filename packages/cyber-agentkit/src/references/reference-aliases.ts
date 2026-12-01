@@ -33,6 +33,14 @@ export type AliasIndex = {
 	warnings: ReadonlyMap<string, readonly ReferenceWarning[]>
 	/** Each interface id whose document lists older ids, with those ids and the owners listing them. */
 	interfaces: ReadonlyMap<string, readonly { alias: string; owner: AliasOwner }[]>
+	/**
+	 * Each qualified older name `<old plugin>/<name>` another plugin's or a default's contribution lists:
+	 * a name that moved from the old plugin to the owner (R154). Kept apart from `byAlias`, as the
+	 * bare older name is not renamed by the move.
+	 */
+	moved: ReadonlyMap<string, readonly AliasOwner[]>
+	/** Each `<plugin>/<name>` a plugin's contribution holds as its own. */
+	held: ReadonlySet<string>
 }
 
 type Source = ReferenceLayers | readonly ReferenceLayer[]
@@ -72,6 +80,8 @@ export function aliasIndex(source: Source): AliasIndex {
 	const owned = new Map<string, string[]>()
 	const warnings = new Map<string, ReferenceWarning[]>()
 	const interfaces = new Map<string, { alias: string; owner: AliasOwner }[]>()
+	const moved = new Map<string, AliasOwner[]>()
+	const held = new Set<string>()
 	for (const layer of layers) {
 		if ((layer.tier !== 'plugin' && layer.tier !== 'default') || layer.skipped) continue
 		for (const name of layerNames(layer)) {
@@ -82,10 +92,22 @@ export function aliasIndex(source: Source): AliasIndex {
 			if (layer.plugin !== undefined) owner.plugin = layer.plugin
 			if (layer.skill !== undefined) owner.skill = layer.skill
 			push(owned, name, ownerLabel(owner))
+			if (layer.plugin !== undefined) held.add(`${layer.plugin}/${name}`)
 			const id = interfaceIdOf(name)
 			for (const value of listed(read.metadata['aliases'])) {
 				const alias = typeof value === 'string' ? value.trim() : undefined
 				const parsed = alias === undefined ? undefined : parseReferenceName(alias)
+				// A qualified alias names the plugin a name moved from (R154): never the owner's own plugin, nor on an interface document.
+				if (
+					parsed &&
+					!parsed.invalid &&
+					parsed.plugin !== undefined &&
+					parsed.plugin !== layer.plugin &&
+					id === undefined
+				) {
+					push(moved, `${parsed.plugin}/${parsed.name}`, owner)
+					continue
+				}
 				if (alias === undefined || !parsed || parsed.invalid || parsed.plugin !== undefined || alias === (id ?? name)) {
 					push(warnings, name, {
 						code: 'alias-invalid',
@@ -102,7 +124,7 @@ export function aliasIndex(source: Source): AliasIndex {
 			}
 		}
 	}
-	const index: AliasIndex = { byAlias, byName, owned, warnings, interfaces }
+	const index: AliasIndex = { byAlias, byName, owned, warnings, interfaces, moved, held }
 	if (keyed) cache.set(keyed, index)
 	return index
 }
@@ -142,7 +164,7 @@ export function resolveAlias(ref: ReferenceName, index: AliasIndex, warn: WarnFn
 	const owners = (index.byAlias.get(ref.name) ?? []).filter(
 		(owner) => ref.plugin === undefined || owner.plugin === ref.plugin,
 	)
-	if (!owners.length) return { kind: 'own' }
+	if (!owners.length) return resolveMove(ref, index, warn)
 	const holders = index.owned.get(ref.name)
 	if (holders) {
 		warn('alias-not-used', notUsedMessage(ref.name, holders, owners))
@@ -162,6 +184,52 @@ export function resolveAlias(ref: ReferenceName, index: AliasIndex, warn: WarnFn
 	const renamed: ReferenceName = { raw: ref.raw, name }
 	if (ref.plugin !== undefined) renamed.plugin = ref.plugin
 	return { kind: 'renamed', ref: renamed, alias: ref.name }
+}
+
+/**
+ * A qualified `<old plugin>/<name>` another plugin or a default lists as an alias, a name that moved
+ * (R154): it resolves as the owner's name, pinned to the owner's plugin, unless the old plugin still
+ * holds the name. Two owners listing it make it ambiguous.
+ */
+function resolveMove(ref: ReferenceName, index: AliasIndex, warn: WarnFn): AliasResolution {
+	if (ref.plugin === undefined) return { kind: 'own' }
+	const key = `${ref.plugin}/${ref.name}`
+	const owners = index.moved.get(key) ?? []
+	if (!owners.length) return { kind: 'own' }
+	if (index.held.has(key)) {
+		warn('alias-not-used', notUsedMessage(key, [`plugin ${ref.plugin}`], owners))
+		return { kind: 'own' }
+	}
+	const pins = [...new Set(owners.map(movedPin))].sort((a, b) => a.localeCompare(b))
+	if (pins.length > 1) {
+		return {
+			kind: 'ambiguous',
+			names: pins,
+			message: `"${key}" moved to ${pins.join(' and ')}; load one of them by its own name`,
+		}
+	}
+	const owner = owners[0] as AliasOwner
+	const pin = pins[0] as string
+	warn('reference-renamed', `"${ref.raw}" moved to "${pin}"; load "${pin}" instead`)
+	const renamed: ReferenceName = { raw: ref.raw, name: owner.name }
+	if (owner.plugin !== undefined) renamed.plugin = owner.plugin
+	return { kind: 'renamed', ref: renamed, alias: key }
+}
+
+/** The name a moved name is loaded by now: `<plugin>/<name>`, or the bare name for a default. */
+export function movedPin(owner: Pick<AliasOwner, 'name' | 'plugin'>): string {
+	return owner.plugin === undefined ? owner.name : `${owner.plugin}/${owner.name}`
+}
+
+/**
+ * Where a step `<plugin>/<name>` of an `extends` now points, when that plugin holds no such name and
+ * another plugin or a default lists it as a qualified alias (R154): the one owner, or `undefined`.
+ */
+export function movedOwner(plugin: string, name: string, index: AliasIndex): AliasOwner | undefined {
+	const key = `${plugin}/${name}`
+	if (index.held.has(key)) return undefined
+	const owners = index.moved.get(key) ?? []
+	return new Set(owners.map(movedPin)).size === 1 ? owners[0] : undefined
 }
 
 function notUsedMessage(alias: string, holders: readonly string[], owners: readonly AliasOwner[]): string {

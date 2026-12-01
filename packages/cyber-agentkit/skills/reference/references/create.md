@@ -28,6 +28,7 @@ Create writes a new file from text the author gives, an interface's stub, or a c
 - **A blueprint is named `<id>.<system>.<solution>`**, where `<id>` ends `.blueprints`: `project-tracker.blueprints.asana.custom-field`. `<system>` names its capability reference, `<system>.capabilities`; `<solution>` names this way of using the system. A blueprint interface's cardinality is always `many`.
 - Run `load <name>`. If the name already resolves and the author wants a new document, pick another name. To change the existing one, go to Customize mode.
 - When a plugin or a skill renames a name it ships, list the old name in the new file's `aliases` frontmatter, so load lines and customizations written for the old name still reach it.
+- When a name moves from one plugin to another, list the old pin, `<old plugin>/<name>`, in the receiving plugin's file's `aliases`. A load of `<old plugin>/<name>` then reaches the new plugin's document, with a `reference-renamed` warning naming the new pin, as long as the old plugin no longer holds the name, and `migrate` points each repo or user file whose `extends` names the old plugin for that name at the new one. Pins written inside another reference's body, such as a routing table, are the consumer's to rewrite.
 - When a plain reference becomes the interface document of a `many` interface, list its old name in the interface document's `aliases` the same way. For a `one` interface, add the rename to `<plugin folder>/references/_renames.yaml` instead.
 
 ## 4. Write it

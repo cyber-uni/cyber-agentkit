@@ -184,6 +184,9 @@ IDs are shared across the parent and its children.
   - UC22.9 A qualified-name override for a plugin the plugin tier does not hold, beside a file that already answers
     the name, or in a project folder (which carries no `extends`, K24): manual. The row says what it would extend, and
     for a project folder gives the `reference customize <name> --extends <plugin>` that picks it for the repository.
+  - UC22.10 A `repo` or `user` file whose `extends` names a plugin for a name that moved to another plugin (UC19.11):
+    each such step is rewritten to the new owner, shown as a rename row. A name that moved under another name is
+    manual.
 
 ### UC23 — Migrate from the skill (A5.5)
 
@@ -254,6 +257,11 @@ Edge IDs are in [graph.md](./graph.md).
 - R124 (UC22): A `repo`, `user`, or project-section file filed under an older name, from a rename table (K38) of a
   plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file.
   When the new name already has a file in that folder, or two sources give different new names, the row is manual.
+- R155 (UC22): In a `repo` or `user` file, each `extends` step that names a plugin for a name that moved from it
+  (R154), the file's own name for a bare step or the step's `<plugin>/<name>`, is rewritten to the new owner: the new
+  plugin, or `default` for a default, for a bare step; the new pin for a `<plugin>/<name>` step. The row is a rename
+  row from the old steps to the new. When the name moved under another name, the row is manual and the file is not
+  changed. While the old plugin still holds the name, nothing is planned.
 - R125 (UC22): Names given limit the run to the files of those names, a file under an older name of one included. A
   default in the old layout is recognized only for a name given with `--default`.
 - R126 (UC22): After `migrate --write`, `load` of each changed name raises no `reference-legacy-format`, and no
