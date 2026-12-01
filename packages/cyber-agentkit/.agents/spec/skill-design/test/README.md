@@ -190,6 +190,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R157 (UC6.17): A setup script and a `script` check run contained as a run's shell commands are: they write only to
   the run's folders and reach no network. When that containment cannot start, no script runs outside it. A script
   sees the run's folder as the run left it: nothing the containment adds to protect it shows as a change there.
+- R195 (UC6.17): A setup script can stub a command the skill calls, such as a tracker CLI the closed network keeps
+  out, by putting an executable in a fixed folder of the run's that the setup, the run, and its `script` checks
+  find first. The stub, and what it records there, is no change the run made. An engine that does not start the run
+  itself, such as `claude plugin eval`, may leave the folder out, and the documentation says so.
 - R158 (UC6.18): For a skill whose folder is outside the current repository, `test` lists every setup script and
   `script` check before any run, and runs none of them unless the author passes a flag to trust them; the cases that
   need them are reported as not run, with the reason. `vet` runs no script of a skill.

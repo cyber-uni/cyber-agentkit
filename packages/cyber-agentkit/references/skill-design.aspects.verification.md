@@ -46,6 +46,13 @@ instructions make the model do: whether it triggers, what it does, and what it r
    call: it prints the folder's `git status --porcelain` and keeps the folder and home under the skill's results
    path (`try/<case id>/`). A path the setup wrote into the home, such as `core.hooksPath`, names the run's own folder,
    not the kept copy.
+   When the skill calls a command-line tool that a run cannot reach, such as `gh` with the network closed, stub it: the
+   setup writes an executable into `.skill-test/bin/`, which the runner makes in the run's folder and puts first on
+   `PATH` for the setup, the run, and its `script` checks. A stub `gh` that appends its arguments to a log, as
+   `printf '#!/bin/sh\necho "$*" >> "%s/.skill-test/gh.log"\n' "$PWD" > .skill-test/bin/gh && chmod +x .skill-test/bin/gh`,
+   lets a check such as `script: grep -q "issue create" .skill-test/gh.log` decide the call. `.skill-test/` is not in
+   `git status`, so neither the stub nor its log is a change the run made. On `--backend plugin-eval` the folder is
+   not on `PATH`.
    A run has no user to answer a question, so a case whose skill asks before it writes states the approval in its
    prompt, such as "I approve writing it; don't ask again".
 3. **Rubrics.** For each Criteria ID, write the checks that decide it from a run's output. Call them all checks; the
