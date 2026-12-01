@@ -135,17 +135,18 @@ describe('writePluginEvalSuite setup scripts (R155, R157)', () => {
 	function scaffold(
 		setup: string,
 		sandbox: { node: string; cli: string } | 'none' = { node: process.execPath, cli },
+		file = 'two-prs.sh',
 	): { workspace: string; outside: string; run: () => string; script: string } {
 		const skill = goodSkill({
 			'evals/evals.yaml': `outcome:
-  - { id: two-prs, prompt: write the notes, files: files/two-prs, setup: setup/two-prs.sh }
+  - { id: two-prs, prompt: write the notes, files: files/two-prs, setup: setup/${file} }
 rubrics:
   C1:
     - contains: x
   C2:
     - contains: x
 `,
-			'evals/setup/two-prs.sh': setup,
+			[`evals/setup/${file}`]: setup,
 		})
 		const planned = planTest(skill, { threads: 8 })
 		if ('problem' in planned) throw new Error(planned.problem)
@@ -179,6 +180,31 @@ rubrics:
 		}
 		expect(said).toContain('broke')
 		expect(said).toContain(setupFailedMarker)
+	})
+
+	it("keeps the setup script's extension, so an .mjs module with a hashbang runs through Node, and a .sh still runs (#433)", () => {
+		const module = scaffold(
+			"#!/usr/bin/env node\nimport { writeFileSync } from 'node:fs'\nwriteFileSync('draft.txt', 'draft')\n",
+			'none',
+			'two-prs.mjs',
+		)
+		expect(module.script).toContain('skill-test-setup.mjs')
+		module.run()
+		expect(readFileSync(join(module.workspace, 'draft.txt'), 'utf8')).toBe('draft')
+		const shell = scaffold('#!/bin/bash\nset -e\necho draft > draft.txt\n', 'none')
+		expect(shell.script).toContain('skill-test-setup.sh')
+		shell.run()
+		expect(readFileSync(join(shell.workspace, 'draft.txt'), 'utf8')).toBe('draft\n')
+	})
+
+	it.skipIf(!sandboxStarts)('runs an .mjs setup script with a hashbang inside the script sandbox (#433)', () => {
+		const { workspace, run } = scaffold(
+			"#!/usr/bin/env node\nimport { writeFileSync } from 'node:fs'\nwriteFileSync('draft.txt', 'draft')\n",
+			undefined,
+			'two-prs.mjs',
+		)
+		run()
+		expect(readFileSync(join(workspace, 'draft.txt'), 'utf8')).toBe('draft')
 	})
 
 	it.skipIf(!sandboxStarts)('runs the setup script in the workspace after the case files are committed', () => {

@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { extname, join } from 'node:path'
 import { stringify } from 'yaml'
 import { readPluginDependencies } from '../dependencies/plugin-dependencies.js'
 import { checkPluginsLoad, type PluginList } from './plugin-load.js'
@@ -220,18 +220,19 @@ export function writePluginEvalSuite(
 		)
 		if (item.setup) {
 			if (!sandbox) throw new Error(`case ${item.id} has a setup script, and no script sandbox was given`)
-			copyFileSync(item.setup, join(folder, 'skill-test-setup.sh'))
-			chmodSync(join(folder, 'skill-test-setup.sh'), 0o755)
+			// The copy keeps the setup's own extension, so a runtime that reads it, such as Node for an `.mjs` module, still
+			// loads it through its hashbang (#433).
+			const setup = join(folder, `skill-test-setup${extname(item.setup)}`)
+			copyFileSync(item.setup, setup)
+			chmodSync(setup, 0o755)
 			if (sandbox === 'none')
-				script.push(
-					`${quote(join(folder, 'skill-test-setup.sh'))} >&2 || { status=$?; echo ${quote(setupFailedMarker)} >&2; exit $status; }`,
-				)
+				script.push(`${quote(setup)} >&2 || { status=$?; echo ${quote(setupFailedMarker)} >&2; exit $status; }`)
 			else {
 				const settings = JSON.stringify(scriptSandboxSettings('%s'))
 				const folders = ' "$PWD"'.repeat(settings.split('%s').length - 1)
 				// The sandbox starts in an empty folder of its own, and the script changes into the workspace first, so it
 				// sees no placeholder for what the sandbox protects (E23).
-				const command = `cd "$SKILL_TEST_WORKSPACE" || exit 1\n${quote(join(folder, 'skill-test-setup.sh'))}`
+				const command = `cd "$SKILL_TEST_WORKSPACE" || exit 1\n${quote(setup)}`
 				script.push(
 					'settings=$(mktemp -d)',
 					`printf '${settings}'${folders} > "$settings/srt.json"`,
