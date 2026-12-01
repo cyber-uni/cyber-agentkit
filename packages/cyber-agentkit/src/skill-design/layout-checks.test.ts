@@ -141,4 +141,26 @@ describe('checkLayout', () => {
 			expect(outcome?.message).toContain(`${file} is a static resource; move it to assets/`)
 		expect(outcome?.message).not.toMatch(/README|SKILL|skill\.json/)
 	})
+
+	it('SHP-11 passes the skill functional spec at the root, and fails any other spec or Markdown file', () => {
+		expect(
+			byId(checkLayout(makeSkill({ 'SKILL.md': goodSkillMd, 'README.md': 'x', 'release-notes.spec.md': 'x' })))[
+				'SHP-11'
+			],
+		).toMatchObject({ status: 'pass' })
+		const outcome = byId(
+			checkLayout(
+				makeSkill({
+					'SKILL.md': goodSkillMd,
+					'release-notes.spec.md': 'x',
+					'notes.md': 'x',
+					'other.spec.md': 'x',
+				}),
+			),
+		)['SHP-11']
+		expect(outcome).toMatchObject({ status: 'fail' })
+		expect(outcome?.message).toContain('notes.md is extra documentation; move it to references/')
+		expect(outcome?.message).toContain('other.spec.md is extra documentation; move it to references/')
+		expect(outcome?.message).not.toContain('release-notes.spec.md')
+	})
 })
