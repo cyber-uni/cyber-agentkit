@@ -66,7 +66,9 @@ instructions make the model do: whether it triggers, what it does, and what it r
    each outcome once, and have every criterion and check for that outcome test the same observable parts.
 4. Mark a case `effects: outside` when running it would reach past the sandbox, such as posting to GitHub. It is not
    run. A case that needs the network, such as one that installs a package, lists the hosts it may reach in
-   `network`; every other host stays closed.
+   `network`; every other host stays closed. A case whose skill hands a step to a fresh subagent, such as a review by
+   an agent that did not write the work, sets `subagents: true`, so its runs get the harness's subagent tool, in both
+   arms.
 5. Show the cases and rubrics to the author before writing them.
 
 ## Cases
@@ -98,6 +100,7 @@ outcome:
     effects: outside          # optional; the case is not run
     network: [registry.npmjs.org]  # optional; the hosts its runs may reach (`*.example.com` for subdomains), none by default
     guard: true               # optional; a regression guard, expected to pass without the skill too
+    subagents: true           # optional; its runs get the harness's subagent tool, in both arms; off by default
     model: top                # optional; a tier (small, mid, top) or a model ID its runs use, over --model
     checks:                   # optional; per-case checks that replace rubrics.<ID> for this case
       C2:
@@ -143,6 +146,14 @@ A case's `setup` names a script, relative to the folder of the eval file that li
 backends, after the case's files are committed and before the model starts, so the model starts from the state it
 makes. The script is not copied into the run's folder. When it exits non-zero, the run is reported as not run, with the
 script's output, and counts toward no pass rate.
+
+Mark a case `subagents: true` when the skill hands a step to a fresh subagent: without it, a run has no subagent tool
+on Claude Code, and a criterion on that step fails in both arms for a reason that is not the skill's. The mark gives
+the harness's own subagent tool, by the name its definition gives (`Agent` on Claude Code), to both arms, so the
+baseline runs with the same tools. Each subagent a run starts adds to its cost. A Codex run, and a case on
+`claude plugin eval`, has the subagent tool whether or not the case is marked, as those harnesses offer it by default.
+On a harness whose definition does not say how a run gets one, the marked cases run without it, and the test warns
+with `warning: subagents-unavailable:`, naming them.
 
 Mark a case `guard: true` when it keeps a behavior that also passes without the skill, such as one the plugin's CLI
 teaches on its own. The report then shows a pass in both arms as expected, not as a skill that adds nothing, and leaves

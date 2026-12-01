@@ -595,6 +595,32 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 	})
 })
 
+describe('promptfooProviderSource subagent tool (#439)', () => {
+	function toolsOf(subagentTool?: string): unknown {
+		const root = mkdtempSync(join(tmpdir(), 'provider-subagents-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(
+			join(root, 'node_modules', 'promptfoo', 'index.js'),
+			'exports.loadApiProvider = async (_id, { options }) => ({ callApi: async () => ({ output: "", metadata: { tools: options.config.append_allowed_tools } }) })',
+		)
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'baseline', skillName: 'demo', isolation: ${isolation}, inner: { append_allowed_tools: ['Write', 'Edit', 'Bash'] } } })
+console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}'${subagentTool ? `, subagentTool: '${subagentTool}'` : ''} } })))
+`,
+		)
+		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).metadata.tools
+	}
+
+	it("adds the case's subagent tool to the run's tools, and leaves it out for any other case", () => {
+		expect(toolsOf('Agent')).toEqual(['Write', 'Edit', 'Bash', 'Agent'])
+		expect(toolsOf()).toEqual(['Write', 'Edit', 'Bash'])
+	})
+})
+
 describe('promptfooProviderSource trigger runs (F9)', () => {
 	/** A fake inner provider for a trigger run: it sees the turn cap and the Skill hook, calls the hook as Claude would, then hits the cap. */
 	const capped = `

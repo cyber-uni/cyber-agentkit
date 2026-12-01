@@ -28,6 +28,8 @@ export type PlannedCase = {
 	setup?: string
 	/** For an outcome case: the hosts its runs may reach; none by default (R107). */
 	network?: string[]
+	/** For an outcome case: set when its runs, in both arms, get the harness's subagent tool (#439). */
+	subagents?: true
 	/** For an outcome case: set when it is a regression guard, expected to pass without the skill too (R160). */
 	guard?: true
 	/** For an outcome case: the criteria it tests that have a rubric, with the checks a run decides. */
@@ -195,6 +197,7 @@ export function planEvals(
 		if (item.files !== undefined) planned.files = resolve(folder, item.files)
 		if (item.setup !== undefined) planned.setup = resolve(folder, item.setup)
 		if (item.network?.length) planned.network = item.network
+		if (item.subagents) planned.subagents = true
 		if (item.guard) planned.guard = true
 		if (item.fails && Object.keys(item.fails).length) planned.fails = item.fails
 		for (const id of ids) {

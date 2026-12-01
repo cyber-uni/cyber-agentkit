@@ -118,9 +118,20 @@ export interface HeadlessIsolation {
 	 * Absent when the harness keeps no such record a run can read.
 	 */
 	readonly slashCommandRecord?: { readonly folder: string; readonly text: string; readonly research: readonly string[] }
+	/**
+	 * How a run gets the harness's subagent tool, the one that hands a step to a fresh agent: `tool`, the name a run's
+	 * list of tools names to offer it, or `always`, when every run has it and no list names it. Absent when that is not
+	 * verified.
+	 */
+	readonly subagents?: HeadlessSubagents
 	/** The claim IDs in `.research/harness-detection/evidence.md` that back these facts. */
 	readonly research: readonly string[]
 }
+
+/** How a run gets the harness's subagent tool (`HeadlessIsolation.subagents`). */
+export type HeadlessSubagents =
+	| { readonly tool: string; readonly research: readonly string[] }
+	| { readonly always: true; readonly research: readonly string[] }
 
 /**
  * How a harness holds a run to its folder: its own sandbox runs the shell commands, and its file tools refuse a path
@@ -300,6 +311,8 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 						text: '<command-name>/<command></command-name>',
 						research: ['E-CC-H14'],
 					},
+					// The subagent tool is `Agent`, `Task` before 2.1.63 (E-CC-H15).
+					subagents: { tool: 'Agent', research: ['E-CC-H15'] },
 					research: [
 						'E-CC-D7',
 						'E-CC-D11',
@@ -356,6 +369,8 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 						passEnv: ['OPENAI_API_KEY', 'CODEX_API_KEY'],
 					},
 					leaks: 'the global AGENTS.md in the Codex config folder (`$CODEX_HOME/AGENTS.md`)',
+					// Codex turns its subagent tools on by default (E-CODEX-H8).
+					subagents: { always: true, research: ['E-CODEX-H8'] },
 					research: ['E-CODEX-D8', 'E-CODEX-L1', 'E-CODEX-H6', 'E-CODEX-H7', 'E-CODEX-I1'],
 				},
 				research: ['E-CODEX-H1', 'E-CODEX-H2', 'E-CODEX-H3', 'E-CODEX-H4', 'E-CODEX-H5'],

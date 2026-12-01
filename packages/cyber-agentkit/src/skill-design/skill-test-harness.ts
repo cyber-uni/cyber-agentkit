@@ -7,7 +7,7 @@ import {
 	type ModelTier,
 	modelTiers,
 } from '../headless/headless-invocation.js'
-import type { TestPlan } from './test-plan.js'
+import type { PlannedCase, TestPlan } from './test-plan.js'
 
 /** The harnesses `skill test` can drive: Claude Code through the Agent SDK, the others through their own CLI. */
 export const skillTestHarnesses = ['claude-code', 'codex'] as const satisfies readonly HarnessId[]
@@ -130,4 +130,24 @@ export function sameFamilyJudge(judge: string | undefined, models: string[], har
 	const same = [...new Set(models)].filter((model) => modelFamily(model, harness) === family)
 	if (!same.length) return undefined
 	return `same-family-judge: the judge (${judge}) is of the ${family} family, as the runs (${same.join(', ')}) are, so the result is that family grading its own work; name a judge of another family with --judge where ${harness} can run one, or weigh the result as a self-grade`
+}
+
+/**
+ * The tool name a run of a case marked `subagents: true` adds to its tools (#439), or `undefined` when the harness
+ * names none: every run has its subagent tool, or its definition does not say how a run gets one.
+ */
+export function subagentTool(harness: Pick<SkillTestHarness, 'isolation'>, item: Pick<PlannedCase, 'subagents'>) {
+	const subagents = harness.isolation.subagents
+	return item.subagents && subagents && 'tool' in subagents ? subagents.tool : undefined
+}
+
+/**
+ * The warning `skill test` gives when a case asks for the subagent tool and the harness's definition does not say how
+ * a run gets one (#439), or `undefined`: those cases run without it, in both arms.
+ */
+export function subagentsWarning(harness: Pick<SkillTestHarness, 'id' | 'isolation'>, plan: TestPlan) {
+	if (harness.isolation.subagents) return undefined
+	const asking = plan.cases.filter((item) => item.subagents).map((item) => item.id)
+	if (!asking.length) return undefined
+	return `subagents-unavailable: skill test does not know how a ${harness.id} run gets a subagent tool, so these cases run without one, in both arms: ${asking.join(', ')}`
 }

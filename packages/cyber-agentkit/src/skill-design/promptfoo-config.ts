@@ -1,6 +1,6 @@
 import { armCaps, type CaseCost, runCostCap } from './run-cost.js'
 import { sandboxFaults } from './sandbox-faults.js'
-import { harnessDefault, type SkillTestHarness } from './skill-test-harness.js'
+import { harnessDefault, type SkillTestHarness, subagentTool } from './skill-test-harness.js'
 import type { TestPlan } from './test-plan.js'
 import type { SandboxSettings } from './test-sandbox.js'
 import { usageLimits } from './usage-limits.js'
@@ -133,6 +133,7 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				}
 	const testOf = (item: TestPlan['cases'][number]) => {
 		const assert: Record<string, unknown>[] = []
+		const tool = subagentTool(options.harness, item)
 		if (item.kind === 'trigger') {
 			const fired = 'context.providerResponse.metadata.skipped || context.providerResponse.metadata.fired'
 			assert.push({
@@ -169,6 +170,8 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				...(item.files ? { files: item.files } : {}),
 				...(item.setup ? { setup: item.setup } : {}),
 				...(item.network?.length ? { network: JSON.stringify(item.network) } : {}),
+				// The harness's subagent tool, for a case that hands a step to a fresh subagent; both arms get it (#439).
+				...(tool ? { subagentTool: tool } : {}),
 				rubrics: JSON.stringify(item.rubrics),
 			},
 			assert,

@@ -79,6 +79,13 @@ describe('checkVerification', () => {
 			expect(one(network)).toEqual(['outcome case 1: `network` is not a list of host names'])
 	})
 
+	it('accepts true or false as a case subagents mark, and rejects others (#439)', () => {
+		const one = (subagents: unknown) => evalsProblems({ outcome: [{ id: 'a', prompt: 'p', subagents }] })
+		expect(one(true)).toEqual([])
+		expect(one(false)).toEqual([])
+		expect(one('yes')).toEqual(['outcome case 1: `subagents` is not true or false'])
+	})
+
 	it('accepts a positive number of dollars as a case cost cap, and rejects others (#394)', () => {
 		const outcome = (costCap: unknown) => evalsProblems({ outcome: [{ id: 'a', prompt: 'p', costCap }] })
 		const trigger = (costCap: unknown) => evalsProblems({ trigger: [{ prompt: 'p', expect: 'fire', costCap }] })

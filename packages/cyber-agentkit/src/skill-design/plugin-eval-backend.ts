@@ -18,6 +18,7 @@ import { checkPluginsLoad, type PluginList } from './plugin-load.js'
 import { scriptSandboxPackage } from './promptfoo-config.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
+import { type SkillTestHarness, skillTestHarness, subagentTool } from './skill-test-harness.js'
 import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
@@ -32,6 +33,9 @@ import { type SandboxSettings, sandboxLabel } from './test-sandbox.js'
 
 /** The folder, below the plugin, that holds the suite, so a plugin's own `evals/` is left alone. */
 export const pluginEvalDir = 'skill-test-evals'
+
+/** The harness `claude plugin eval` drives, whose definition names its subagent tool (E-CC-H15). */
+const claudeCode = skillTestHarness('claude-code') as SkillTestHarness
 
 /** The name of the plugin made for a skill that is not developed in one. */
 const madePlugin = 'skill-test'
@@ -273,12 +277,15 @@ export function writePluginEvalSuite(
 			})
 		for (const [id, rubric] of Object.entries(item.judged))
 			graders.push({ name: graderName(id, 'judge'), type: 'llm', criteria: rubric })
+		const tool = subagentTool(claudeCode, item)
 		const execution: Record<string, unknown> = {
 			prompt: item.prompt,
 			// A trigger case only needs to know which skill the request chose.
 			max_turns: item.kind === 'trigger' ? 3 : 20,
 			timeout_seconds: Math.min(plan.timeout, 3600),
-			allowed_tools: ['Read', 'Glob', 'Grep', 'Skill', 'Write', 'Edit', 'Bash'],
+			// A case that hands a step to a subagent names the subagent tool too (#439). claude plugin eval leaves it
+			// callable in every case (E-CC-H16), so listing it changes no tool set, only says the case needs it.
+			allowed_tools: ['Read', 'Glob', 'Grep', 'Skill', 'Write', 'Edit', 'Bash', ...(tool ? [tool] : [])],
 			// A case's own model wins over the run's (R161); each case carries its model, so no --model flag is passed.
 			...((item.model ?? model) ? { model: item.model ?? model } : {}),
 		}
