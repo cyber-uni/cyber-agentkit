@@ -107,7 +107,7 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				how: 'script',
 				severity: 'warning',
 				statement:
-					'Static resources (images, data files, templates) are in `assets/`, and the root of the skill folder holds no Markdown file but `SKILL.md` and `README.md`.',
+					"Static resources (images, data files, templates) are in `assets/`, and the root of the skill folder holds no Markdown file but `SKILL.md`, `README.md`, and the skill's functional spec, `<skill-name>.spec.md`.",
 			},
 			{
 				id: 'SHP-12',

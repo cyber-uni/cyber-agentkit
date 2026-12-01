@@ -104,7 +104,8 @@ program does the same way every time, such as parsing or validating a file.
 - **SHP-10** [script, warning] The skill folder holds no folder but `scripts/`, `references/`, `assets/`, `evals/`, and
   `agents/`, and `agents/` holds YAML files only.
 - **SHP-11** [script, warning] Static resources (images, data files, templates) are in `assets/`, and the root of the
-  skill folder holds no Markdown file but `SKILL.md` and `README.md`.
+  skill folder holds no Markdown file but `SKILL.md`, `README.md`, and the skill's functional spec,
+  `<skill-name>.spec.md`.
 - **SHP-12** [script, warning] The body gives the agent steps to follow: numbered steps or `##` sections.
 - **SHP-13** [script, warning] When the skill bundles scripts, no Markdown the agent reads tells it to parse a script's
   output; a script prints what the agent needs, or JSON.

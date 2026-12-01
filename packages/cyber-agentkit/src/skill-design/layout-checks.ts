@@ -120,11 +120,15 @@ function checkFolders(skill: SkillFiles): CheckOutcome {
 	return outcome('SHP-10', problems)
 }
 
-/** SHP-11: static resources are in `assets/`, and the root holds no Markdown but `SKILL.md` and `README.md`. */
+/**
+ * SHP-11: static resources are in `assets/`, and the root holds no Markdown but `SKILL.md`, `README.md`, and the
+ * skill's functional spec, `<skill-name>.spec.md`, a maintainer file found by its name.
+ */
 function checkRootFiles(skill: SkillFiles): CheckOutcome {
 	const problems: { file: string; message: string }[] = []
+	const spec = `${basename(skill.folder)}.spec.md`
 	for (const file of skill.files) {
-		if (file.includes('/') || file === 'skill.json') continue
+		if (file.includes('/') || file === 'skill.json' || file === spec) continue
 		if (staticResource.test(file)) problems.push({ file, message: `${file} is a static resource; move it to assets/` })
 		else if (extname(file).toLowerCase() === '.md' && !/^(skill|readme)\.md$/i.test(file))
 			problems.push({ file, message: `${file} is extra documentation; move it to references/` })
