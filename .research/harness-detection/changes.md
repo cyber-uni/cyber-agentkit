@@ -323,3 +323,9 @@ skills, plugins, and login live, and `skill test` builds each run's environment 
   callable when a case does not list it), and E-CODEX-H8 (Codex turns subagents on by default). `skill test` gives a
   case's runs the subagent tool from these
   ([cyber-agentkit#439](https://github.com/cyber-uni/cyber-agentkit/issues/439)).
+
+## 2026-12-01 (tier rename)
+
+- E-CC-H13 now names the `haiku` tier `low`, not `small`, after civitas
+  [decision 0014](https://cyber-uni.github.io/decisions/0014-model-tiers/); the claim itself is unchanged
+  ([cyber-agentkit#431](https://github.com/cyber-uni/cyber-agentkit/issues/431)).

@@ -101,7 +101,7 @@ outcome:
     network: [registry.npmjs.org]  # optional; the hosts its runs may reach (`*.example.com` for subdomains), none by default
     guard: true               # optional; a regression guard, expected to pass without the skill too
     subagents: true           # optional; its runs get the harness's subagent tool, in both arms; off by default
-    model: top                # optional; a tier (small, mid, top) or a model ID its runs use, over --model
+    model: top                # optional; a tier (low, mid, top) or a model ID its runs use, over --model
     checks:                   # optional; per-case checks that replace rubrics.<ID> for this case
       C2:
         - contains: "no merge commits"
@@ -209,11 +209,12 @@ whose tiers are not known, such as Codex, judges on its own default, and the tes
 `--no-judge` only when the author asks to run without one, which reports the criteria whose checks are all `judge` as
 not tested, `--baseline
 <folder>` to compare with another version instead of a run without the skill, and `--model <model>` to choose the model
-each run uses: a tier (`small`, `mid`, `top`) or a model ID. Without `--model`, each run uses the harness's mid-tier
+each run uses: a tier (`low`, `mid`, `top`) or a model ID. Without `--model`, each run uses the harness's mid-tier
 model (`sonnet` on Claude Code), not its most capable one; a harness whose tiers are not known, such as Codex, runs on
 its own default, and the test warns. A case's own `model`, a tier or an ID, wins over `--model` for that case: set it
 on a case known to need a stronger model, or one a cheaper model does well. A tier the harness does not map is an
-error before any run. `--model` does not change the judge; only `--judge` does. A skill tested only on a mid-tier model may behave
+error before any run. `small`, the old name of `low`, still runs as `low` for one release, with a `deprecated-tier`
+warning. `--model` does not change the judge; only `--judge` does. A skill tested only on a mid-tier model may behave
 differently on the model its users run. It saves the result, prints it, and exits 1 when a case or a criterion fails. Each run's result stays local (the
 results folder ignores itself). Each save keeps `latest.json` and the 5 most recent past results of the skill, and deletes
 older ones. The reply of every run, passed or failed, goes in a file beside the result that its `replies` field names. It also deletes the results of any other skill whose recorded skill folder no longer exists, and leaves a

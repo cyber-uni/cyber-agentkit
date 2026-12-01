@@ -1450,7 +1450,7 @@ describe('skill test model (R161)', () => {
 	const ownModels = goodEvals
 		.replace(
 			'{ prompt: write release notes, expect: fire }',
-			'{ prompt: write release notes, expect: fire, model: small }',
+			'{ prompt: write release notes, expect: fire, model: low }',
 		)
 		.replace(
 			'{ id: two-prs, prompt: write the notes, files: files/two-prs }',
@@ -1484,6 +1484,18 @@ describe('skill test model (R161)', () => {
 		expect(providers(seen)[0]?.config.inner.model).toBe('sonnet')
 		const cases = Object.fromEntries(latest().cases.map((item) => [item.case, item.model]))
 		expect(cases).toMatchObject({ 'trigger-1': 'haiku', 'trigger-2': undefined, 'two-prs': 'claude-opus-5-5' })
+	})
+
+	it('still runs the old tier word small as low, for --model, --judge, and a case, and warns for each (civitas 0014)', async () => {
+		const seen: Seen = {}
+		const skill = goodSkill({ 'evals/evals.yaml': ownModels.replace('model: low', 'model: small') })
+		expect(await test(skill.folder, fakeRun(seen), repo(), '--model', 'small', '--judge', 'small')).toBe(0)
+		expect(providers(seen)[0]?.config.inner.model).toBe('haiku')
+		expect(tests(seen).find((item) => item.description === 'trigger-1')?.vars['model']).toBe('haiku')
+		for (const where of ['--model', '--judge', 'case trigger-1'])
+			expect(errors()).toContain(
+				`warning: deprecated-tier: ${where} names the tier small, which is now low; small stops working in a later release, so name low`,
+			)
 	})
 
 	const judgeEvals = () =>
@@ -1580,7 +1592,7 @@ describe('skill test model (R161)', () => {
 		stderr.mockClear()
 		const skill = goodSkill({ 'evals/evals.yaml': ownModels })
 		expect(await test(skill.folder, fakeRun(seen), repo(), '--harness', 'codex', '--model', 'gpt-x')).not.toBe(0)
-		expect(errors()).toContain('error: unknown-tier: case trigger-1: codex has no known small-tier model')
+		expect(errors()).toContain('error: unknown-tier: case trigger-1: codex has no known low-tier model')
 		expect(seen.config).toBeUndefined()
 	})
 
