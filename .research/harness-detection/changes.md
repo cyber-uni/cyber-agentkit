@@ -309,3 +309,10 @@ skills, plugins, and login live, and `skill test` builds each run's environment 
   is reported installed. VS Code was read at microsoft/vscode `82a40f4` (1.148.0) and microsoft/vscode-docs
   `5077ff7`.
 - Lead E-CUR-N3: Cursor's CLI page now names the command `agent`; its installer still links `cursor-agent`.
+
+## 2026-12-01 (slash-command expansion record)
+
+- Added E-CC-H14: a typed `/<skill>` makes no `Skill` call; the session transcript records the expansion as
+  `<command-name>`, and `claude plugin eval`'s trace lists only the commands the run resolves. `skill test` grades
+  a trigger case typed as the skill's slash command by these
+  ([cyber-agentkit#437](https://github.com/cyber-uni/cyber-agentkit/issues/437)).

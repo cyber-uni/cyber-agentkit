@@ -604,12 +604,21 @@ exports.loadApiProvider = async (_id, { options }) => ({
     const hook = c.hooks.PreToolUse[0].hooks[0]
     const wrong = await hook({ tool_name: 'Skill', tool_input: { skill: 'other' } })
     const right = process.env.SKILL_CALLED === '1' ? await hook({ tool_name: 'Skill', tool_input: { skill: 'demo' } }) : {}
+    // Claude Code expands a typed slash command with no Skill call, and records it in the session transcript (E-CC-H14).
+    if (process.env.COMMAND_RECORD) {
+      const folder = require('node:path').join(c.env.CLAUDE_CONFIG_DIR, 'projects', 'run')
+      require('node:fs').mkdirSync(folder, { recursive: true })
+      require('node:fs').writeFileSync(folder + '/session.jsonl', JSON.stringify({ type: 'user', message: { role: 'user', content: '<command-message>demo</command-message>\\n<command-name>/' + process.env.COMMAND_RECORD + '</command-name>' } }) + '\\n')
+    }
     return { error: 'Error calling Claude Agent SDK: Error: Claude Code returned an error result: Reached maximum number of turns (3)', metadata: { turns: c.max_turns, matcher: c.hooks.PreToolUse[0].matcher, wrong, right } }
   },
 })
 `
 
-	function trigger(skillCalled: boolean): Record<string, any> {
+	function trigger(
+		skillCalled: boolean,
+		{ prompt = 'hi', commandRecord }: { prompt?: string; commandRecord?: string } = {},
+	): Record<string, any> {
 		const root = mkdtempSync(join(tmpdir(), 'provider-trigger-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
@@ -619,13 +628,17 @@ exports.loadApiProvider = async (_id, { options }) => ({
 			join(root, 'run.mjs'),
 			`import Provider from './provider.mjs'
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: { max_turns: 20 } } })
-console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'trigger', rubrics: '{}' } })))
+console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { vars: { kind: 'trigger', rubrics: '{}' } })))
 `,
 		)
 		return JSON.parse(
 			execFileSync('node', [join(root, 'run.mjs')], {
 				encoding: 'utf8',
-				env: { ...process.env, SKILL_CALLED: skillCalled ? '1' : '0' },
+				env: {
+					...process.env,
+					SKILL_CALLED: skillCalled ? '1' : '0',
+					...(commandRecord ? { COMMAND_RECORD: commandRecord } : {}),
+				},
 			}),
 		)
 	}
@@ -646,6 +659,19 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'trigger
 		const response = trigger(false)
 		expect(response.error).toBeUndefined()
 		expect(response.metadata).toMatchObject({ fired: false })
+	})
+
+	it("reports fired for a prompt typed as the skill's slash command that the transcript records as expanded, with no Skill call (#437)", () => {
+		expect(trigger(false, { prompt: '/demo', commandRecord: 'demo' }).metadata).toMatchObject({ fired: true })
+	})
+
+	it('reports not fired for a slash prompt the transcript records as another command', () => {
+		expect(trigger(false, { prompt: '/other', commandRecord: 'other' }).metadata).toMatchObject({ fired: false })
+	})
+
+	it('still grades a plain-language prompt by the Skill call alone, whatever the transcript holds (#437)', () => {
+		expect(trigger(false, { prompt: 'use demo', commandRecord: 'demo' }).metadata).toMatchObject({ fired: false })
+		expect(trigger(true, { prompt: 'use demo' }).metadata).toMatchObject({ fired: true })
 	})
 })
 

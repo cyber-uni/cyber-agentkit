@@ -1315,6 +1315,26 @@ describe('skill test --harness and --backend (#163)', () => {
 		expect(errors()).toContain('warning: skill test does not contain codex runs')
 	})
 
+	it("warns that Codex keeps no record of a slash command it expands, naming each trigger case typed as the skill's (#437)", async () => {
+		const seen: { config?: Record<string, unknown> } = {}
+		const evals = goodEvals.replace('write release notes, expect: fire', "'/release-notes', expect: fire")
+		await run(
+			goodSkill({ 'evals/evals.yaml': evals }).folder,
+			repo(),
+			{ runPromptfoo: fakeRun(seen) },
+			'--harness',
+			'codex',
+		)
+		expect(errors()).toMatch(/warning: codex keeps no record of a slash command it expands, .*: trigger-1/)
+	})
+
+	it('gives no slash-command warning on Claude Code, which records the expansion (#437)', async () => {
+		const seen: { config?: Record<string, unknown> } = {}
+		const evals = goodEvals.replace('write release notes, expect: fire', "'/release-notes', expect: fire")
+		await run(goodSkill({ 'evals/evals.yaml': evals }).folder, repo(), { runPromptfoo: fakeRun(seen) })
+		expect(errors()).not.toContain('keeps no record of a slash command')
+	})
+
 	it('passes Claude Code its isolation by default, with no command', async () => {
 		const seen: { config?: Record<string, unknown> } = {}
 		await run(goodSkill().folder, repo(), { runPromptfoo: fakeRun(seen) })
