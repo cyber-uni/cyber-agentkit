@@ -14,6 +14,7 @@ import {
 	runPluginEvalTest,
 	scriptSandboxSettings,
 	setupFailedMarker,
+	slashFiredGrader,
 	writePluginEvalSuite,
 } from './plugin-eval-backend.js'
 import { goodSkill, shippedSandbox } from './skill-design.fixtures.js'
@@ -92,6 +93,31 @@ describe('writePluginEvalSuite', () => {
 		const outcome = parse(readFileSync(join(target, pluginEvalDir, 'two-prs', 'case.yaml'), 'utf8'))
 		expect(outcome.tags).toEqual(['outcome'])
 		expect(outcome.graders.map((g: { name: string }) => g.name)).toEqual(['C1--1', 'C2--1'])
+	})
+
+	it("grades a trigger case typed as the skill's slash command by the trace's command list as well as a Skill call (#437, E-CC-H14)", () => {
+		const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
+		const typed = plan()
+		typed.cases = typed.cases.map((item) => (item.id === 'trigger-1' ? { ...item, prompt: '/release-notes' } : item))
+		writePluginEvalSuite(typed, target, 'release-notes')
+		const trigger = parse(readFileSync(join(target, pluginEvalDir, 'trigger-1', 'case.yaml'), 'utf8'))
+		expect(trigger.graders.map((g: { name: string }) => g.name)).toEqual(['fired', slashFiredGrader])
+		const slash = trigger.graders[1]
+		expect(slash).toMatchObject({ type: 'regex', target: 'trace' })
+		const pattern = new RegExp(slash.pattern)
+		expect(
+			pattern.test('{"type":"system","subtype":"init","slash_commands":["debug","my-plugin:release-notes","loop"]}'),
+		).toBe(true)
+		expect(
+			pattern.test('{"type":"system","subtype":"init","slash_commands":["debug","loop"],"skills":["release-notes"]}'),
+		).toBe(false)
+	})
+
+	it('grades a plain-language trigger case by the Skill call alone (#437)', () => {
+		const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
+		writePluginEvalSuite(plan(), target, 'release-notes')
+		const trigger = parse(readFileSync(join(target, pluginEvalDir, 'trigger-1', 'case.yaml'), 'utf8'))
+		expect(trigger.graders.map((g: { name: string }) => g.name)).toEqual(['fired'])
 	})
 
 	it("writes a case's own model over the run's (R161)", () => {
@@ -247,6 +273,32 @@ rubrics:
 			expect(existsSync(join(outside, 'escaped.txt'))).toBe(false)
 		},
 	)
+})
+
+describe('pluginEvalRows fired (#437)', () => {
+	const fired = (graders: { name: string; passed: boolean }[]) =>
+		(
+			pluginEvalRows({ cases: [{ name: 'trigger-1', arms: { with: [{ graders }] } }] }, plan(), {
+				with: 'with-skill',
+			}) as { response: { metadata: { fired: boolean } }; gradingResult: { componentResults: unknown[] } }[]
+		)[0]
+	it('counts a run as fired when the slash grader passed without a Skill call, and reports no criterion for it', () => {
+		const row = fired([
+			{ name: 'fired', passed: false },
+			{ name: slashFiredGrader, passed: true },
+		])
+		expect(row?.response.metadata.fired).toBe(true)
+		expect(row?.gradingResult.componentResults).toEqual([])
+	})
+
+	it('counts a run as not fired when neither grader passed', () => {
+		expect(
+			fired([
+				{ name: 'fired', passed: false },
+				{ name: slashFiredGrader, passed: false },
+			])?.response.metadata.fired,
+		).toBe(false)
+	})
 })
 
 describe('pluginEvalRows setup failures (R156, E-CC-H12)', () => {

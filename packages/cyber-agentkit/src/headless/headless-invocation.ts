@@ -112,6 +112,12 @@ export interface HeadlessIsolation {
 	readonly leaks?: string
 	/** How a run is held to its own folder and to the hosts its case lists; absent when the harness cannot be. */
 	readonly containment?: HeadlessContainment
+	/**
+	 * Where a run records a slash command the harness expanded into the prompt, with no tool call of its own: the
+	 * transcripts below `folder`, in the moved config folder, hold `text` with `<command>` the command's resolved name.
+	 * Absent when the harness keeps no such record a run can read.
+	 */
+	readonly slashCommandRecord?: { readonly folder: string; readonly text: string; readonly research: readonly string[] }
 	/** The claim IDs in `.research/harness-detection/evidence.md` that back these facts. */
 	readonly research: readonly string[]
 }
@@ -287,6 +293,12 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 							],
 						},
 						research: ['E-CC-D15', 'E-CC-D20'],
+					},
+					// A typed `/<skill>` is expanded with no Skill call; the session transcript records it (E-CC-H14).
+					slashCommandRecord: {
+						folder: 'projects',
+						text: '<command-name>/<command></command-name>',
+						research: ['E-CC-H14'],
 					},
 					research: [
 						'E-CC-D7',

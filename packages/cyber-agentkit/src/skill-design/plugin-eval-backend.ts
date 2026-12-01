@@ -18,6 +18,7 @@ import { checkPluginsLoad, type PluginList } from './plugin-load.js'
 import { scriptSandboxPackage } from './promptfoo-config.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
+import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 import { type Reply, readPromptfooOutput, readReplies, type TestResult } from './test-result.js'
@@ -121,6 +122,9 @@ export function scriptSandboxSettings(folder: string): Record<string, unknown> {
 	}
 }
 
+/** The grader that decides a trigger case typed as the skill's slash command; it counts as `fired`. */
+export const slashFiredGrader = 'fired-slash'
+
 /** The line a scaffold prints when the case's setup script failed, so its run is read as not run (R156). */
 export const setupFailedMarker = 'skill-test: setup script failed'
 
@@ -194,7 +198,7 @@ const quote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
  * the script sandbox, writing only there and reaching no network (R155, R157), or, with `sandbox` `none` (the
  * `folder-only` template, #302), as a plain command in the workspace; its output goes to stderr, which
  * `claude plugin eval` keeps as the run's error when it fails (E-CC-H12). A trigger case has one grader, `fired`, on
- * the Skill tool; an outcome case has one grader per check, named after its criterion.
+ * the Skill tool, plus `fired-slash` on the trace when its prompt types the skill's slash command; an outcome case has one grader per check, named after its criterion.
  */
 export function writePluginEvalSuite(
 	plan: TestPlan,
@@ -244,13 +248,25 @@ export function writePluginEvalSuite(
 		}
 		writeFileSync(join(folder, 'setup.sh'), `${script.join('\n')}\n`, { mode: 0o755 })
 		const graders: Record<string, unknown>[] = []
-		if (item.kind === 'trigger')
+		if (item.kind === 'trigger') {
 			graders.push({
 				name: 'fired',
 				type: 'tool_used',
 				tool: 'Skill',
 				input_match: `"skill"\\s*:\\s*"(?:[\\w-]+:)?${skillName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`,
 			})
+			// A typed `/<skill>` is expanded with no Skill call (#437). The trace keeps no user message, but its init event
+			// lists the commands the harness resolves, a user-invocable skill among them and nothing it would not expand
+			// (E-CC-H14), so a prompt that types the skill's command fired when that list holds it.
+			const command = slashCommandOf(item.prompt)
+			if (command !== undefined && slashNamesSkill(item.prompt, skillName))
+				graders.push({
+					name: slashFiredGrader,
+					type: 'regex',
+					pattern: `"slash_commands"\\s*:\\s*\\[[^\\]]*"${slashCommandPattern(command)}"`,
+					target: 'trace',
+				})
+		}
 		for (const [id, list] of Object.entries(item.rubrics))
 			list.forEach((check, index) => {
 				graders.push({ name: graderName(id, String(index + 1)), ...checkGrader(check) })
@@ -314,7 +330,7 @@ export function pluginEvalRows(output: unknown, plan: TestPlan, arms: { with?: s
 							.trim()
 					: undefined
 				const parts = graders
-					.filter((grader) => grader.name !== 'fired')
+					.filter((grader) => grader.name !== 'fired' && grader.name !== slashFiredGrader)
 					.map((grader) => ({
 						pass: grader.passed,
 						reason: grader.explanation ?? '',
@@ -331,7 +347,9 @@ export function pluginEvalRows(output: unknown, plan: TestPlan, arms: { with?: s
 							? { error: setup === undefined ? error : `setup script failed: ${setup || 'it exited non-zero'}` }
 							: {}),
 						metadata: {
-							fired: graders.some((grader) => grader.name === 'fired' && grader.passed),
+							fired: graders.some(
+								(grader) => (grader.name === 'fired' || grader.name === slashFiredGrader) && grader.passed,
+							),
 							...(setup === undefined ? {} : { setupFailed: { text: setup } }),
 						},
 					},

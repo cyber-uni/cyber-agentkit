@@ -334,6 +334,31 @@ function makeMountPoints(root, { files, folders }) {
   return made
 }
 
+// A prompt typed as a slash command is expanded by the harness with no Skill call (#437). Whether it expanded the skill
+// is read from the harness's own record (isolation.slashCommandRecord): a transcript under the run's moved config
+// folder that holds the command by one of the skill's names. A harness with no such record, or a config folder that
+// did not move into the run's home, gives no answer here.
+function slashFired({ prompt, names, isolation, env, home }) {
+  const record = isolation.slashCommandRecord
+  if (!record || !/^\/[\w.:-]+(\s|$)/.test(String(prompt).trim())) return false
+  const config = env[isolation.configDir.env]
+  if (!config || path.relative(home, config).startsWith('..')) return false
+  const escape = (text) => text.replace(/[.*+?^${'$'}{}()|[\]\\]/g, '\\$&')
+  const [before, after] = record.text.split('<command>')
+  const pattern = new RegExp(escape(before) + '(?:' + names.map(escape).join('|') + ')' + escape(after ?? ''))
+  const found = []
+  const walk = (at) => {
+    let entries = []
+    try { entries = fs.readdirSync(at, { withFileTypes: true }) } catch { return }
+    for (const entry of entries) {
+      if (entry.isDirectory()) walk(path.join(at, entry.name))
+      else if (entry.name.endsWith('.jsonl')) found.push(path.join(at, entry.name))
+    }
+  }
+  walk(path.join(config, record.folder))
+  return found.some((file) => { try { return pattern.test(fs.readFileSync(file, 'utf8')) } catch { return false } })
+}
+
 // Decides the rubric checks that need no judge in the run's folder, and records whether the skill fired.
 // A script check finds the run's own plugin copy at SKILL_TEST_PLUGIN.
 // A script check runs contained (R157), with the run's own environment; a run that needs one when the script sandbox
@@ -647,7 +672,8 @@ export default class SkillRun {
       const children = []
       if (harness !== 'claude-code') {
         const response = await runCli({ command, isolation, prompt, names, vars, dir, env, timeout, marker, callLog })
-        return finish(response, { arm, vars, dir, home, plugin, dependencies: readOnly, env, fired: response.metadata?.fired ?? false, limits, scriptsOff })
+        const fired = (response.metadata?.fired ?? false) || slashFired({ prompt, names, isolation, env, home })
+        return finish(response, { arm, vars, dir, home, plugin, dependencies: readOnly, env, fired, limits, scriptsOff })
       }
       // A trigger case only needs to know which skill the request chose. A hook records each Skill call and ends a trigger run at the first
       // one, counting it as fired when it is the skill under test; a turn cap of three backs it up for a run that calls none. The SDK
@@ -712,7 +738,7 @@ export default class SkillRun {
       }
       watch?.review(response.metadata?.toolCalls)
       const calls = response.metadata?.skillCalls ?? []
-      const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill))
+      const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill)) || slashFired({ prompt, names, isolation, env, home })
       return finish(response, { arm, vars, dir, home, plugin, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff })
     } finally {
       for (const folder of [dir, home, plugin, pluginGit].filter(Boolean)) try { fs.rmSync(folder, { recursive: true, force: true }) } catch {}

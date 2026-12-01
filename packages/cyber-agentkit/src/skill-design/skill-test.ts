@@ -33,6 +33,7 @@ import { recognizeSandboxFault } from './sandbox-faults.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness } from './skill-test-harness.js'
+import { slashNamesSkill } from './slash-prompt.js'
 import type { TestPlan } from './test-plan.js'
 import { type ProgressWatch, plannedRuns, watchProgress } from './test-progress.js'
 import {
@@ -207,6 +208,16 @@ export async function runTest(
 			warnings.push(
 				`skill test does not contain ${harness.id} runs: a run may read outside its folder, a case's \`network\` list does not apply, and the result lists nothing as blocked`,
 			)
+		// A typed `/<skill>` makes no Skill call (#437); only a harness that records the expansion can grade it.
+		if (!harness.isolation.slashCommandRecord) {
+			const typed = options.plan.cases.filter(
+				(item) => item.kind === 'trigger' && slashNamesSkill(item.prompt, options.skillName),
+			)
+			if (typed.length)
+				warnings.push(
+					`${harness.id} keeps no record of a slash command it expands, so a trigger case typed as one cannot be graded by it and counts as fired only if the run reads the skill: ${typed.map((item) => item.id).join(', ')}`,
+				)
+		}
 		if (found && !harness.isolation.pluginFlag)
 			warnings.push(
 				`${harness.id} has no flag to load a local plugin, so each run gets the skills of ${found.name} as project skills, without its references`,
