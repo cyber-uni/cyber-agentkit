@@ -47,6 +47,11 @@ export type EvalsFile = {
 		/** Hosts the case's runs may reach, such as `registry.npmjs.org` or `*.github.com`; none by default. */
 		network?: string[]
 		/**
+		 * Gives the case's runs the harness's subagent tool (#439), in both arms, for a skill that hands a step to a fresh
+		 * subagent; off by default.
+		 */
+		subagents?: boolean
+		/**
 		 * Marks a regression guard (R160): it keeps a behavior that also passes without the skill, so a pass in both arms
 		 * is expected, not a skill that adds nothing. A fail with the skill is still a fail.
 		 */
@@ -203,6 +208,8 @@ export function evalsProblems(value: unknown): string[] {
 					problems.push(`${where}: \`costCap\` is not a positive number of US dollars`)
 				if (item['guard'] !== undefined && typeof item['guard'] !== 'boolean')
 					problems.push(`${where}: \`guard\` is not true or false`)
+				if (item['subagents'] !== undefined && typeof item['subagents'] !== 'boolean')
+					problems.push(`${where}: \`subagents\` is not true or false`)
 				const checks = item['checks']
 				if (checks !== undefined) {
 					if (!isRecord(checks)) problems.push(`${where}: \`checks\` is not a mapping of criterion IDs`)

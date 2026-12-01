@@ -6,6 +6,8 @@ import {
 	sameFamilyJudge,
 	skillTestHarness,
 	skillTestHarnesses,
+	subagentsWarning,
+	subagentTool,
 } from './skill-test-harness.js'
 import type { TestPlan } from './test-plan.js'
 
@@ -135,5 +137,47 @@ describe('sameFamilyJudge (civitas 0013)', () => {
 		expect(sameFamilyJudge('gpt-5.6-luna', ['sonnet'], 'claude-code')).toBeUndefined()
 		expect(sameFamilyJudge(undefined, ['sonnet'], 'claude-code')).toBeUndefined()
 		expect(sameFamilyJudge('gemini-3-pro', ['default'], 'codex')).toBeUndefined()
+	})
+})
+
+describe('subagentTool and subagentsWarning (#439)', () => {
+	const claude = skillTestHarness('claude-code') as Exclude<ReturnType<typeof skillTestHarness>, { problem: string }>
+	const codex = skillTestHarness('codex') as typeof claude
+	const plan = (subagents: boolean): TestPlan => ({
+		runs: 3,
+		threshold: 2,
+		timeout: 300,
+		concurrency: 1,
+		criteria: [],
+		notTested: [],
+		notRun: [],
+		cases: [
+			{
+				id: 'review',
+				kind: 'outcome',
+				prompt: 'p',
+				rubrics: {},
+				judged: {},
+				...(subagents ? { subagents: true } : {}),
+			},
+		],
+	})
+
+	it("names Claude Code's subagent tool for a case that asks for it, and none for one that does not (E-CC-H15)", () => {
+		expect(subagentTool(claude, { subagents: true })).toBe('Agent')
+		expect(subagentTool(claude, {})).toBeUndefined()
+	})
+
+	it('names no tool on Codex, whose runs all have it (E-CODEX-H8), and gives no warning there', () => {
+		expect(subagentTool(codex, { subagents: true })).toBeUndefined()
+		expect(subagentsWarning(codex, plan(true))).toBeUndefined()
+	})
+
+	it('warns, naming the cases, when the harness definition does not say how a run gets one', () => {
+		const unknown = { ...claude, isolation: { ...claude.isolation, subagents: undefined } }
+		expect(subagentsWarning(unknown, plan(true))).toBe(
+			'subagents-unavailable: skill test does not know how a claude-code run gets a subagent tool, so these cases run without one, in both arms: review',
+		)
+		expect(subagentsWarning(unknown, plan(false))).toBeUndefined()
 	})
 })

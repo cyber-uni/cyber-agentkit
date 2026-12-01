@@ -32,7 +32,7 @@ import type { CaseCost } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
-import { type SkillTestHarness, skillTestHarness } from './skill-test-harness.js'
+import { type SkillTestHarness, skillTestHarness, subagentsWarning } from './skill-test-harness.js'
 import { slashNamesSkill } from './slash-prompt.js'
 import type { TestPlan } from './test-plan.js'
 import { type ProgressWatch, plannedRuns, watchProgress } from './test-progress.js'
@@ -218,6 +218,8 @@ export async function runTest(
 					`${harness.id} keeps no record of a slash command it expands, so a trigger case typed as one cannot be graded by it and counts as fired only if the run reads the skill: ${typed.map((item) => item.id).join(', ')}`,
 				)
 		}
+		const subagents = subagentsWarning(harness, options.plan)
+		if (subagents) warnings.push(subagents)
 		if (found && !harness.isolation.pluginFlag)
 			warnings.push(
 				`${harness.id} has no flag to load a local plugin, so each run gets the skills of ${found.name} as project skills, without its references`,

@@ -316,3 +316,10 @@ skills, plugins, and login live, and `skill test` builds each run's environment 
   `<command-name>`, and `claude plugin eval`'s trace lists only the commands the run resolves. `skill test` grades
   a trigger case typed as the skill's slash command by these
   ([cyber-agentkit#437](https://github.com/cyber-uni/cyber-agentkit/issues/437)).
+
+## 2026-12-01 (subagent tool)
+
+- Added E-CC-H15 (the subagent tool is `Agent`, `Task` its old name), E-CC-H16 (`claude plugin eval` leaves `Agent`
+  callable when a case does not list it), and E-CODEX-H8 (Codex turns subagents on by default). `skill test` gives a
+  case's runs the subagent tool from these
+  ([cyber-agentkit#439](https://github.com/cyber-uni/cyber-agentkit/issues/439)).

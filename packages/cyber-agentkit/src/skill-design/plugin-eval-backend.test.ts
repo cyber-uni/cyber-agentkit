@@ -130,6 +130,17 @@ describe('writePluginEvalSuite', () => {
 		expect(read('trigger-1').execution.model).toBe('sonnet')
 	})
 
+	it('adds the subagent tool to the tools of a case marked subagents, and only to it (#439, E-CC-H15)', () => {
+		const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
+		const marked = plan()
+		marked.cases = marked.cases.map((item) => (item.id === 'two-prs' ? { ...item, subagents: true } : item))
+		writePluginEvalSuite(marked, target, 'release-notes')
+		const outcome = parse(readFileSync(join(target, pluginEvalDir, 'two-prs', 'case.yaml'), 'utf8'))
+		expect(outcome.execution.allowed_tools).toEqual(['Read', 'Glob', 'Grep', 'Skill', 'Write', 'Edit', 'Bash', 'Agent'])
+		const trigger = parse(readFileSync(join(target, pluginEvalDir, 'trigger-1', 'case.yaml'), 'utf8'))
+		expect(trigger.execution.allowed_tools).not.toContain('Agent')
+	})
+
 	it('starts each run in a git repository holding the case files, committed', () => {
 		const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
 		writePluginEvalSuite(plan(), target, 'release-notes')

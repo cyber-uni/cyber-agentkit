@@ -184,3 +184,13 @@ Confidence: H high, M medium, L low. Read 2026-11-10. "Unverified" means the cla
 - Confidence: H for this version on Linux. macOS was not run: its Seatbelt profile denies the same names by rule and
   binds nothing, so no placeholder is expected there (L).
 
+## E24. The Agent SDK provider's tool list leaves out the subagent tool, 2026-12-01
+
+- Claim: promptfoo 0.125.1's `anthropic:claude-agent-sdk` provider, with a `working_dir`, starts from
+  `['Read','Grep','Glob','LS']`, adds `append_allowed_tools`, and, without `allow_all_tools` or `tools`, sets the
+  SDK's `tools` (the tools that exist) to that list, plus `Skill` when `skills` is set and `Task` only when `agents`
+  defines custom agents. So a `skill test` run had no subagent tool; naming `Agent` in `append_allowed_tools` adds it.
+  The provider also sets `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` to 5 unless the environment sets it.
+- Source: https://raw.githubusercontent.com/promptfoo/promptfoo/0.125.1/src/providers/claude-agent-sdk.ts
+  (`defaultAllowedTools`, `derivedTools`).
+- Confidence: H for what the code says; not run.

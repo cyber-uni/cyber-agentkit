@@ -163,6 +163,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R107 (UC6): A Claude Code run reads and writes only its own folder, apart from the programs it runs, and reaches the network
   only for the hosts its case lists. What a run tried and was refused is listed in the result, naming the run, so a
   skill that reaches past its folder shows it.
+- R194 (UC6): A case can ask for the harness's subagent tool, so a skill that hands a step to a fresh subagent is
+  tested as it runs in real use. Both arms of that case get the same tools. The tool is named by the harness's own
+  definition, never fixed in the test, and a harness that cannot give it runs the case without it with a warning
+  naming the case.
 - R108 (UC6): When the Claude Code runs cannot log in, `test` says why in plain words before any run spends anything, and saves no
   result, instead of reporting each run as not run.
 - R101 (UC6): `/skill test` starts the run so the author can keep working, and passes the progress on to them at most
