@@ -1,5 +1,6 @@
 import type { HarnessId } from '../harness/harness-id.js'
 import {
+	deprecatedModelTiers,
 	type HeadlessIsolation,
 	type HeadlessModelTiers,
 	headlessCommand,
@@ -70,31 +71,43 @@ export const defaultTier: ModelTier = 'mid'
  * The model a run passes to the harness for a model or tier the author named (R161): a tier the harness's definition
  * maps becomes its model, and anything else is a model ID, passed as given. With none named it is the harness's
  * mid-tier model, or `undefined`, the harness's own default, when its tiers are not known. A tier the harness does
- * not map is a problem.
+ * not map is a problem. An old tier word (`small`) names its new tier and adds a warning (civitas 0014).
  */
 export function resolveModel(
 	harness: Pick<SkillTestHarness, 'id' | 'tiers'>,
 	named: string | undefined,
-): { model: string | undefined } | { problem: string } {
+): { model: string | undefined; renamed?: RenamedTier } | { problem: string } {
 	if (named === undefined) return { model: harness.tiers?.[defaultTier] }
-	if (!(modelTiers as readonly string[]).includes(named)) return { model: named }
-	const model = harness.tiers?.[named as ModelTier]
-	if (model) return { model }
-	return { problem: `${harness.id} has no known ${named}-tier model; name a model ID instead of the tier` }
+	const renamed = Object.hasOwn(deprecatedModelTiers, named) ? deprecatedModelTiers[named] : undefined
+	const tier = renamed ?? named
+	if (!(modelTiers as readonly string[]).includes(tier)) return { model: named }
+	const model = harness.tiers?.[tier as ModelTier]
+	if (!model) return { problem: `${harness.id} has no known ${tier}-tier model; name a model ID instead of the tier` }
+	return renamed ? { model, renamed: { from: named, to: renamed } } : { model }
+}
+
+/** An old tier word an author named, and the tier it now is (civitas 0014). */
+export type RenamedTier = { from: string; to: ModelTier }
+
+/** The warning for an old tier word, where `where` names what carries it, such as `--model` or `case trigger-1`. */
+export function renamedTierWarning(where: string, renamed: RenamedTier) {
+	return `deprecated-tier: ${where} names the tier ${renamed.from}, which is now ${renamed.to}; ${renamed.from} stops working in a later release, so name ${renamed.to}`
 }
 
 /**
  * The plan with each case's own model or tier turned into the model its runs pass, and the test's model, from the
- * model or tier the author named (R161). A tier the harness does not map, for the test or a case, is a problem.
+ * model or tier the author named (R161). A tier the harness does not map, for the test or a case, is a problem. The
+ * warnings name each case's old tier word; the test's own is the caller's to report.
  */
 export function resolvePlanModels(
 	plan: TestPlan,
 	harness: Pick<SkillTestHarness, 'id' | 'tiers'>,
 	named: string | undefined,
-): { plan: TestPlan; model: string | undefined } | { problem: string } {
+): { plan: TestPlan; model: string | undefined; warnings: string[] } | { problem: string } {
 	const run = resolveModel(harness, named)
 	if ('problem' in run) return run
 	const cases: TestPlan['cases'] = []
+	const warnings: string[] = []
 	for (const item of plan.cases) {
 		if (item.model === undefined) {
 			cases.push(item)
@@ -102,9 +115,10 @@ export function resolvePlanModels(
 		}
 		const own = resolveModel(harness, item.model)
 		if ('problem' in own) return { problem: `case ${item.id}: ${own.problem}` }
+		if (own.renamed) warnings.push(renamedTierWarning(`case ${item.id}`, own.renamed))
 		cases.push({ ...item, model: own.model as string })
 	}
-	return { plan: { ...plan, model: run.model ?? harnessDefault, cases }, model: run.model }
+	return { plan: { ...plan, model: run.model ?? harnessDefault, cases }, model: run.model, warnings }
 }
 
 /**

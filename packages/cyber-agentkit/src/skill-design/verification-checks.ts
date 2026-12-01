@@ -27,7 +27,7 @@ export type EvalsFile = {
 	/** Runs at once, never above the bound `skill test` sets from the hardware threads; optional. */
 	concurrency?: number
 	/**
-	 * A trigger case; `id` names it (R175), `trigger-<n>` from its place when it has none. `model`, a tier (`small`,
+	 * A trigger case; `id` names it (R175), `trigger-<n>` from its place when it has none. `model`, a tier (`low`,
 	 * `mid`, `top`) or a model ID, wins over the test's model (R161). `fails` marks it known to fail, with the reason
 	 * (#329).
 	 */
@@ -35,7 +35,7 @@ export type EvalsFile = {
 	outcome?: {
 		id: string
 		prompt: string
-		/** A tier (`small`, `mid`, `top`) or a model ID the case's runs use, over the test's model (R161). */
+		/** A tier (`low`, `mid`, `top`) or a model ID the case's runs use, over the test's model (R161). */
 		model?: string
 		/** The most one run of the case may cost, in US dollars, over the cap its recorded cost sets (#394). */
 		costCap?: number

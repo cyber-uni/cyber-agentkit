@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
 import {
+	renamedTierWarning,
 	resolveModel,
 	resolvePlanModels,
 	sameFamilyJudge,
@@ -18,7 +19,7 @@ describe('skillTestHarness', () => {
 			id: 'claude-code',
 			isolation: claude.supported === true ? claude.isolation : undefined,
 			leaks: undefined,
-			tiers: { small: 'haiku', mid: 'sonnet', top: 'opus', research: ['E-CC-H13'] },
+			tiers: { low: 'haiku', small: 'haiku', mid: 'sonnet', top: 'opus', research: ['E-CC-H13'] },
 		})
 	})
 
@@ -62,7 +63,7 @@ describe('skillTestHarness', () => {
 })
 
 describe('resolveModel (R161)', () => {
-	const claude = { id: 'claude-code' as const, tiers: { small: 'haiku', mid: 'sonnet', top: 'opus', research: [] } }
+	const claude = { id: 'claude-code' as const, tiers: { low: 'haiku', mid: 'sonnet', top: 'opus', research: [] } }
 	const codex = { id: 'codex' as const }
 
 	it("takes the harness's mid tier when no model is named, or its own default when its tiers are not known", () => {
@@ -71,7 +72,7 @@ describe('resolveModel (R161)', () => {
 	})
 
 	it('turns a tier into the harness model and passes a model ID as given', () => {
-		expect(resolveModel(claude, 'small')).toEqual({ model: 'haiku' })
+		expect(resolveModel(claude, 'low')).toEqual({ model: 'haiku' })
 		expect(resolveModel(claude, 'top')).toEqual({ model: 'opus' })
 		expect(resolveModel(claude, 'claude-sonnet-5-5')).toEqual({ model: 'claude-sonnet-5-5' })
 		expect(resolveModel(codex, 'gpt-5.6-luna')).toEqual({ model: 'gpt-5.6-luna' })
@@ -81,6 +82,16 @@ describe('resolveModel (R161)', () => {
 		expect(resolveModel(codex, 'mid')).toEqual({
 			problem: 'codex has no known mid-tier model; name a model ID instead of the tier',
 		})
+		expect(resolveModel(codex, 'small')).toEqual({
+			problem: 'codex has no known low-tier model; name a model ID instead of the tier',
+		})
+	})
+
+	it('still takes the old tier word small as low, and says it was renamed (civitas 0014)', () => {
+		expect(resolveModel(claude, 'small')).toEqual({ model: 'haiku', renamed: { from: 'small', to: 'low' } })
+		expect(renamedTierWarning('--model', { from: 'small', to: 'low' })).toBe(
+			'deprecated-tier: --model names the tier small, which is now low; small stops working in a later release, so name low',
+		)
 	})
 })
 
@@ -105,8 +116,8 @@ describe('resolvePlanModels (R161)', () => {
 	const claude = skillTestHarness('claude-code') as Exclude<ReturnType<typeof skillTestHarness>, { problem: string }>
 
 	it("resolves each case's own tier and records the test's model on the plan", () => {
-		const resolved = resolvePlanModels(plan([undefined, 'top', 'm-1']), claude, 'small')
-		expect(resolved).toMatchObject({ model: 'haiku', plan: { model: 'haiku' } })
+		const resolved = resolvePlanModels(plan([undefined, 'top', 'm-1']), claude, 'low')
+		expect(resolved).toMatchObject({ model: 'haiku', plan: { model: 'haiku' }, warnings: [] })
 		expect('plan' in resolved && resolved.plan.cases.map((item) => item.model)).toEqual([undefined, 'opus', 'm-1'])
 	})
 
@@ -118,6 +129,14 @@ describe('resolvePlanModels (R161)', () => {
 		})
 		expect(resolvePlanModels(plan([undefined, 'mid']), codex, 'gpt-x')).toEqual({
 			problem: 'case c2: codex has no known mid-tier model; name a model ID instead of the tier',
+		})
+	})
+
+	it('warns for each case that names the old tier word small (civitas 0014)', () => {
+		const resolved = resolvePlanModels(plan(['small', 'low']), claude, 'mid')
+		expect('plan' in resolved && resolved.plan.cases.map((item) => item.model)).toEqual(['haiku', 'haiku'])
+		expect(resolved).toMatchObject({
+			warnings: [renamedTierWarning('case c1', { from: 'small', to: 'low' })],
 		})
 	})
 })

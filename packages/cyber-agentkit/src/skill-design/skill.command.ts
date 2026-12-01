@@ -66,6 +66,7 @@ import {
 } from './skill-test.js'
 import {
 	harnessDefault,
+	renamedTierWarning,
 	resolveModel,
 	resolvePlanModels,
 	type SkillTestHarness,
@@ -560,12 +561,12 @@ function testCommand({
 			},
 			model: {
 				description:
-					"The model each run uses: a tier (`small`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known. A case's own `model` in evals.yaml wins over it. The judge keeps --judge.",
+					"The model each run uses: a tier (`low`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known. A case's own `model` in evals.yaml wins over it. The judge keeps --judge.",
 				type: t.string().optional(),
 			},
 			judge: {
 				description:
-					"The model that decides `judge` rubrics, on the harness the runs drive: a tier (`small`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known.",
+					"The model that decides `judge` rubrics, on the harness the runs drive: a tier (`low`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known.",
 				type: t.string().optional(),
 			},
 			'no-judge': {
@@ -764,6 +765,7 @@ function testCommand({
 				process.stderr.write(`error: unknown-tier: ${runModel.problem}\n`)
 				throw CliError.reported(exitCodes.usage)
 			}
+			if (runModel.renamed) process.stderr.write(`warning: ${renamedTierWarning('--model', runModel.renamed)}\n`)
 			const harness =
 				runModel.model === undefined
 					? driver
@@ -795,6 +797,7 @@ function testCommand({
 					process.stderr.write(`error: unknown-tier: judge: ${resolved.problem}\n`)
 					throw CliError.reported(exitCodes.usage)
 				}
+				if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
 				judge = resolved.model ?? harnessDefault
 			}
 			if (args.all && args.case?.length) {
@@ -868,6 +871,7 @@ function testCommand({
 				process.stderr.write(`error: unknown-tier: ${modelled.problem}\n`)
 				throw CliError.reported(exitCodes.usage)
 			}
+			for (const warning of modelled.warnings) process.stderr.write(`warning: ${warning}\n`)
 			planned.plan = modelled.plan
 			// A judge of the runs' own family grades its family's work, so the test says so (civitas 0013).
 			const selfGrade = sameFamilyJudge(

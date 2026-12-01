@@ -31,12 +31,19 @@ export interface HeadlessMode {
 	readonly research: readonly string[]
 }
 
-/** A model tier, from the cheapest to the most capable. */
-export const modelTiers = ['small', 'mid', 'top'] as const
+/** A model tier, from the cheapest to the most capable (civitas 0014). */
+export const modelTiers = ['low', 'mid', 'top'] as const
 export type ModelTier = (typeof modelTiers)[number]
 
+/** An old tier word still accepted, with a warning, for one release, and the tier it now names (civitas 0014). */
+export const deprecatedModelTiers: Readonly<Record<string, ModelTier>> = { small: 'low' }
+
 /** The model value, such as an alias, that each tier names for one harness, with the claim IDs that back it. */
-export type HeadlessModelTiers = { readonly [tier in ModelTier]: string } & { readonly research: readonly string[] }
+export type HeadlessModelTiers = { readonly [tier in ModelTier]: string } & {
+	/** @deprecated The `low` tier's old name (civitas 0014), kept for one release; read `low`. */
+	readonly small?: string
+	readonly research: readonly string[]
+}
 
 export interface HeadlessUnavailable {
 	readonly harness: HarnessId
@@ -221,7 +228,7 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 				oneShot: ['-p'],
 				modelFlag: '--model',
 				// Each alias follows the vendor's latest model of its line (E-CC-H13).
-				modelTiers: { small: 'haiku', mid: 'sonnet', top: 'opus', research: ['E-CC-H13'] },
+				modelTiers: { low: 'haiku', small: 'haiku', mid: 'sonnet', top: 'opus', research: ['E-CC-H13'] },
 				permission: {
 					flag: '--permission-mode',
 					values: ['acceptEdits', 'auto', 'bypassPermissions', 'manual', 'dontAsk', 'plan'],
