@@ -66,6 +66,8 @@ exports.loadApiProvider = async (_id, { options }) => ({
     const dir = options.config.working_dir
     if (process.env.FAKE_RUN_REMOVES && !globalThis.removed) { globalThis.removed = true; fs.rmSync(process.env.FAKE_RUN_REMOVES, { force: true }) }
     if (process.env.FAKE_RUN_WRITES) fs.writeFileSync(dir + '/' + process.env.FAKE_RUN_WRITES, 'written by the run\n')
+    // A shell command the skill runs, in the run's folder with the run's environment.
+    if (process.env.FAKE_RUN_SHELL) execFileSync('/bin/sh', ['-c', process.env.FAKE_RUN_SHELL], { cwd: dir, env: options.config.env, stdio: 'pipe' })
     const report = {
       isRepo: git(dir, 'rev-parse', '--is-inside-work-tree'),
       log: git(dir, 'log', '--format=%s|%an|%ae'),
@@ -186,7 +188,9 @@ describe('promptfooProviderSource home (F4, F10)', () => {
 		expect(env.CLAUDE_CONFIG_DIR).toBe(join(env.HOME, '.claude'))
 		if (process.platform !== 'darwin')
 			expect(env.CLAUDE_SECURESTORAGE_CONFIG_DIR).toBe(process.env['CLAUDE_SECURESTORAGE_CONFIG_DIR'] ?? real)
-		expect(env.PATH?.split(delimiter)[0]).toBe(dirname(process.execPath))
+		// The run's stub folder goes first (#436), then the node running the provider.
+		expect(env.PATH?.split(delimiter)[0]).toMatch(/[/\\]\.skill-test[/\\]bin$/)
+		expect(env.PATH?.split(delimiter)[1]).toBe(dirname(process.execPath))
 		expect(env.TMPDIR).toBe(join(env.HOME, 'tmp'))
 		expect(env.ENABLE_CLAUDEAI_MCP_SERVERS).toBe('false')
 		expect(homeEntries).toEqual(['tmp'])
@@ -1165,10 +1169,13 @@ describe('promptfooProviderSource setup scripts and script checks (R155, R156, R
 		setup,
 		rubrics = {},
 		writes,
+		shell,
 		keep,
 		unsandboxed,
 	}: {
 		unsandboxed?: boolean
+		/** A shell command the fake run runs in its folder, with the run's environment. */
+		shell?: string
 		setup?: string
 		rubrics?: Record<string, Record<string, unknown>[]>
 		writes?: string
@@ -1208,6 +1215,7 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 					...process.env,
 					OUTSIDE: outside,
 					...(writes ? { FAKE_RUN_WRITES: writes } : {}),
+					...(shell ? { FAKE_RUN_SHELL: shell } : {}),
 					// pnpm's bin shim puts this package's own node_modules, which holds the script sandbox, on NODE_PATH.
 					...(unsandboxed ? { NODE_PATH: '' } : {}),
 				},
@@ -1321,6 +1329,34 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 	it.skipIf(!sandboxStarts)("still refuses a script check a write to the run repository's .git/config", () => {
 		const { response } = scripted({ rubrics: { C1: [{ script: 'echo "[core]" >> .git/config' }] } })
 		expect(response.metadata.checks.C1.pass).toBe(false)
+	})
+
+	/** The repro of #436: a setup stubs gh in the run's bin folder, the skill files an issue, a check reads the log. */
+	const stubGh = {
+		setup:
+			'#!/bin/sh\nset -e\nprintf \'#!/bin/sh\\necho "$*" >> "%s/.skill-test/gh.log"\\n\' "$PWD" > .skill-test/bin/gh\nchmod +x .skill-test/bin/gh\ntest "$(command -v gh)" = "$PWD/.skill-test/bin/gh"\n',
+		shell: 'mkdir -p sub && cd sub && gh issue create --title "Broken link"',
+		rubrics: {
+			C1: [{ script: 'grep -q "issue create --title Broken link" .skill-test/gh.log' }],
+			C2: [{ script: 'test "$(command -v gh)" = "$PWD/.skill-test/bin/gh"' }],
+			C3: [{ script: 'test -z "$(git status --porcelain --untracked-files=all)"' }],
+		},
+	}
+
+	it.skipIf(!sandboxStarts)(
+		"puts the run's .skill-test/bin first on PATH, so a setup stubs a command the run and its checks find (R195, #436)",
+		() => {
+			const { response } = scripted(stubGh)
+			expect(response.error).toBeUndefined()
+			expect(response.metadata.checks).toEqual({ C1: { pass: true }, C2: { pass: true }, C3: { pass: true } })
+			expect(JSON.parse(response.output).env.PATH.split(':')[0]).toMatch(/skill-test-run-[^/]+\/\.skill-test\/bin$/)
+		},
+	)
+
+	it('in a folder-only run, also puts .skill-test/bin first on PATH (R195, #436)', () => {
+		const { response } = scripted({ ...stubGh, unsandboxed: true })
+		expect(response.error).toBeUndefined()
+		expect(response.metadata.checks).toEqual({ C1: { pass: true }, C2: { pass: true }, C3: { pass: true } })
 	})
 
 	it('in a folder-only run, runs the setup script and script checks with no script sandbox installed (#302)', () => {

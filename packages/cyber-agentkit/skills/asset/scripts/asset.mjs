@@ -844,6 +844,13 @@ export default class SkillRun {
       commit(dir, 'case files')
       const marker = 'SKILL_TEST_RUN=' + randomUUID()
       const env = { ...isolatedEnv(isolation, home), SKILL_TEST_RUN: marker.split('=')[1] }
+      // A fixed bin folder in the run's folder goes first on PATH for the setup, the run, and its script checks (R195, #436),
+      // so a setup that writes an executable there, such as a gh that logs its arguments, stubs that command. It sits
+      // under .skill-test/, which git status never shows, so a stub is no change the run made.
+      const bin = path.join(dir, '.skill-test', 'bin')
+      fs.mkdirSync(bin, { recursive: true })
+      fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '.skill-test/\n')
+      env.PATH = [bin, env.PATH].filter(Boolean).join(path.delimiter)
       // The case's setup script makes the state the model starts from, after the files are committed (R155). It runs
       // from a copy in the run's home, so it is not part of the run's folder, contained as a script check is (R157). A
       // script that fails ends the run as not run, with its output (R156).
@@ -881,7 +888,7 @@ export default class SkillRun {
       // A harness with no flag to load a local plugin gets the plugin's skills as project skills.
       if (plugin && !isolation.pluginFlag && fs.existsSync(path.join(plugin, 'skills')))
         fs.cpSync(path.join(plugin, 'skills'), skills, { recursive: true })
-      fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '/' + isolation.projectSkills + '/\n.skill-test/\n')
+      fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '/' + isolation.projectSkills + '/\n')
       // Every Skill call the run makes, one JSON line each ({ skill, args }), so a rubric can check what one skill passed to another.
       const callLog = path.join(dir, '.skill-test', 'skill-calls.jsonl')
       fs.mkdirSync(path.dirname(callLog), { recursive: true })
