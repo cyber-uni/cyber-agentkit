@@ -176,6 +176,10 @@ IDs are shared across the parent and its children.
     plain name in `aliases`, R128): a load of the plain name resolves the interface document, with a warning. A `repo`
     or `user` file under the plain name applies as the interface document, which is never composed, so it is reported.
     `check` and `implementations` take the plain name as they take the interface's own.
+  - UC19.11 A name moves from one plugin to another (the receiving plugin's or a default's file lists the qualified
+    older name `<old plugin>/<name>` in `aliases`, R154): a load of `<old plugin>/<name>` resolves the new owner's
+    document, with a warning naming the new pin. A file whose `extends` names the old plugin for that name is warned
+    about, pointing to `reference migrate`.
 
 ### UC21 — Scope a package's plugin to its folder (A8.2)
 
@@ -354,3 +358,10 @@ Edge IDs are in [graph.md](./graph.md).
   name in a tier applies as the interface document (R97) and, as an interface is never composed, is reported with
   `interface-not-composed`. `check <older name>` checks the interface document, and `implementations <old id>` lists
   the interface's implementations, each with a `reference-renamed` warning.
+- R154 (UC19, E65): A qualified alias `<old plugin>/<name>` on another plugin's or a default's contribution (not an
+  interface document) says the name moved from the old plugin. While the old plugin holds no such name, a load of
+  `<old plugin>/<name>` resolves the owner's name, pinned to the owner's plugin, with a `reference-renamed` warning
+  naming the new pin; the bare older name is not renamed by it. When the old plugin still holds the name, it answers as
+  its own, with `alias-not-used`; two owners listing the move make it `ambiguous`. A step of `extends` that names the
+  old plugin for a moved name is missing, and its warning names the new pin, with a `reference-renamed` warning
+  pointing to `reference migrate`. A qualified alias naming the owner's own plugin is invalid (R96).

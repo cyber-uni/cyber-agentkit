@@ -184,6 +184,79 @@ describe('renames (UC19, R96 to R98)', () => {
 	})
 })
 
+describe('a name moving to another plugin (UC19.11, R154)', () => {
+	const moved = '---\naliases: [repobuddy/tracker.github]\n---\n\n## A\n\nmoved\n'
+	const taker = () => plugin('project-tracker', { 'tracker.github.md': moved })
+
+	it('resolves <old plugin>/<name> as the new plugin’s document, with reference-renamed naming the new pin', () => {
+		const resolved = resolveReference('repobuddy/tracker.github', [plugin('repobuddy', {}), taker()])
+
+		expect(resolved).toMatchObject({ status: 'found', content: '## A\n\nmoved\n' })
+		expect(resolved.warnings).toEqual([
+			{
+				code: 'reference-renamed',
+				message:
+					'"repobuddy/tracker.github" moved to "project-tracker/tracker.github"; load "project-tracker/tracker.github" instead',
+			},
+		])
+		expect(resolved.trace.alias).toEqual({ name: 'repobuddy/tracker.github', resolvedAs: 'tracker.github' })
+	})
+
+	it('follows a move under another name, and one a default lists', () => {
+		const renamed = plugin('project-tracker', { 'new.md': '---\naliases: [repobuddy/old]\n---\n\nx\n' })
+		expect(resolveReference('repobuddy/old', [renamed])).toMatchObject({ status: 'found', content: 'x\n' })
+		expect(resolveReference('old', [renamed]).status).toBe('missing')
+
+		const viaDefault = { ...layer('default', { 'tracker.github.default.md': moved }), skill: 's' }
+		expect(resolveReference('repobuddy/tracker.github', [viaDefault]).warnings[0]?.message).toMatch(
+			/moved to "tracker.github"/,
+		)
+	})
+
+	it('answers as the old plugin’s own when it still holds the name, with alias-not-used', () => {
+		const resolved = resolveReference('repobuddy/tracker.github', [
+			plugin('repobuddy', { 'tracker.github.md': 'old\n' }),
+			taker(),
+		])
+
+		expect(resolved).toMatchObject({ status: 'found', content: 'old\n' })
+		expect(codes(resolved)).toEqual(['alias-not-used'])
+	})
+
+	it('is ambiguous when two plugins list the same move', () => {
+		const resolved = resolveReference('repobuddy/tracker.github', [
+			taker(),
+			plugin('other', { 'tracker.github.md': moved }),
+		])
+
+		expect(resolved).toMatchObject({
+			status: 'ambiguous',
+			options: ['other/tracker.github', 'project-tracker/tracker.github'],
+		})
+	})
+
+	it('points an extends that names the old plugin at migrate', () => {
+		const resolved = resolveReference('tracker.github', [
+			layer('repo', { 'tracker.github.md': '---\nextends: [repobuddy]\n---\n\n## A\n\nmine\n' }),
+			plugin('repobuddy', {}),
+			taker(),
+		])
+
+		expect(codes(resolved)).toContain('reference-renamed')
+		expect(resolved.warnings.find(({ code }) => code === 'reference-renamed')?.message).toMatch(
+			/"repobuddy\/tracker.github" moved to "project-tracker\/tracker.github": run `reference migrate`/,
+		)
+		expect(resolved.warnings.find(({ code }) => code === 'extends-step-missing')?.message).toMatch(
+			/it moved to project-tracker\/tracker.github/,
+		)
+	})
+
+	it('ignores a qualified alias naming the owner’s own plugin, with alias-invalid', () => {
+		const resolved = resolveReference('a/x', [plugin('a', { 'y.md': '---\naliases: [a/x]\n---\n\ny\n' })])
+		expect(resolved.status).toBe('missing')
+	})
+})
+
 describe('an interface keeping the name of the plain reference it replaces (UC19.10, R128)', () => {
 	const contract = capabilitiesInterface.replace('interface:\n', 'aliases: [project-tracker.contract]\ninterface:\n')
 	const owner = () => plugin('repobuddy', { 'project-tracker.capabilities.interface.md': contract })

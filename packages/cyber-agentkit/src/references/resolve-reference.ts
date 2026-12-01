@@ -1,4 +1,12 @@
-import { type AliasIndex, aliasIndex, olderNames, resolveAlias, warnMisplacedAliases } from './reference-aliases.js'
+import {
+	type AliasIndex,
+	aliasIndex,
+	movedOwner,
+	movedPin,
+	olderNames,
+	resolveAlias,
+	warnMisplacedAliases,
+} from './reference-aliases.js'
 import type { ReferenceStatusCode, ReferenceWarning, WarnFn } from './reference-codes.js'
 import {
 	composedMetadata,
@@ -292,11 +300,21 @@ export function resolveAdjusted(
 	const readable = new Set(layers.flatMap(({ plugin, skipped }) => (plugin && !skipped ? [plugin] : [])))
 	// A step that names another reference reads that plugin's file for it, once, from the plugin tier alone.
 	const foreign = new Map<string, Contribution | undefined>()
+	/** Why a plugin answers no `name`: with where the name moved to, when another plugin took it over (R154). */
+	const absent = (target: string, name: string): { reason: string } => {
+		const reason = readable.has(target) ? `holds no ${name}` : 'is not installed'
+		const owner = movedOwner(target, name, aliases)
+		if (!owner) return { reason }
+		const pin = movedPin(owner)
+		warn(
+			'reference-renamed',
+			`"${target}/${name}" moved to "${pin}": run \`reference migrate\` to point each extends that names ${target} for "${name}" at it`,
+		)
+		return { reason: `${reason}; it moved to ${pin}` }
+	}
 	const lookup: Lookup = (target, name) => {
 		if (target === 'default') return defaultContribution ?? { reason: 'has no default' }
-		if (name === ref.name) {
-			return holders.get(target) ?? { reason: readable.has(target) ? `holds no ${name}` : 'is not installed' }
-		}
+		if (name === ref.name) return holders.get(target) ?? absent(target, name)
 		const key = `${target}/${name}`
 		if (!foreign.has(key)) {
 			let read: Contribution | undefined
@@ -311,7 +329,7 @@ export function resolveAdjusted(
 			}
 			foreign.set(key, read)
 		}
-		return foreign.get(key) ?? { reason: readable.has(target) ? `holds no ${name}` : 'is not installed' }
+		return foreign.get(key) ?? absent(target, name)
 	}
 	const options = () => [
 		...[...holders.keys()].map((plugin) => `${plugin}/${ref.name}`),

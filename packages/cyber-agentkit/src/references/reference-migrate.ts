@@ -1,7 +1,8 @@
 import { type Dirent, existsSync, readdirSync, renameSync, rmdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { isRecord } from '../plugins/json-file.js'
 import { editFrontmatter } from './create-reference.js'
-import { aliasIndex } from './reference-aliases.js'
+import { type AliasIndex, aliasIndex, movedOwner, movedPin } from './reference-aliases.js'
 import type { ReferenceWarning } from './reference-codes.js'
 import { tryRead } from './reference-contribution.js'
 import { parseDocument } from './reference-document.js'
@@ -20,6 +21,7 @@ import {
 import { defaultSuffix, metadataSuffix, parseReferenceName } from './reference-name.js'
 import { projectFolders } from './reference-projects.js'
 import { renameTable, renameTableFile } from './reference-renames.js'
+import { readAddress } from './reference-stack.js'
 import { bareName, sourceFolder } from './reference-write-target.js'
 
 /** Where a migrated file sits: a tier `migrate` reads by default, or a source folder it was given. */
@@ -203,6 +205,7 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 	const names = options.names?.length ? new Set(options.names.map((name) => bareName(name).name)) : undefined
 	const places = placesOf(layers, root, options)
 	const targetsOf = renameSources(layers)
+	const aliases = aliasIndex(layers)
 	const installed = new Set(
 		layers.layers.flatMap(({ tier, plugin, skipped }) => (tier === 'plugin' && plugin && !skipped ? [plugin] : [])),
 	)
@@ -220,16 +223,23 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 			if (names && !names.has(file.name) && !targets.some(({ to }) => names.has(to))) continue
 			const base = { path: file.path, tier: place.tier, ...where, name: file.name }
 			const operation: Operation = { path: file.path }
-			if (file.kind === 'markdown') {
+			if (file.kind === 'markdown' || file.kind === 'metadata') {
 				const raw = tryRead(file.path) ?? ''
 				const { metadata, body } = parseDocument(raw, () => {})
-				const { findings, keys } = legacyRewrite(
-					metadata,
-					body,
-					place.tier === 'project' ? 'project' : 'contribution',
-					file.name,
-				)
-				for (const finding of findings) rows.push(rowOf(base, finding))
+				const keys: Record<string, unknown> = {}
+				if (file.kind === 'markdown') {
+					const legacy = legacyRewrite(metadata, body, place.tier === 'project' ? 'project' : 'contribution', file.name)
+					for (const finding of legacy.findings) rows.push(rowOf(base, finding))
+					Object.assign(keys, legacy.keys)
+				}
+				if (place.tier === 'repo' || place.tier === 'user') {
+					const written = 'extends' in keys ? keys['extends'] : metadata['extends']
+					const moved = movedRow(written, file.name, aliases, base)
+					if (moved) {
+						rows.push(moved.row)
+						if (moved.extends !== undefined) keys['extends'] = moved.extends
+					}
+				}
 				if (Object.keys(keys).length) operation.content = editFrontmatter(raw, keys)
 			}
 			if (file.suffix === '.md' && place.tier === 'default') {
@@ -390,4 +400,74 @@ function qualifiedRow(
 		moveTo: join(place.dir, `${name}.md`),
 		prune: dirname(found.path),
 	}
+}
+
+/** One step of an `extends` that names a plugin a name moved from (R155), and what it becomes. */
+type StepMove = { from: string; to?: string; manual?: string; by: string }
+
+/**
+ * Where a written step address now points, when its plugin holds no such name and another plugin or
+ * a default lists it as a qualified alias (R154). A bare step takes `inner`, the name its file answers.
+ */
+function moveStep(address: string, inner: string, aliases: AliasIndex): StepMove | undefined {
+	const read = readAddress(address)
+	if (!read || read.target === 'default') return undefined
+	const name = read.name ?? inner
+	const owner = movedOwner(read.target, name, aliases)
+	if (!owner) return undefined
+	const by =
+		owner.plugin === undefined
+			? `the aliases of the default of ${owner.skill}`
+			: `the aliases of plugin ${owner.plugin}`
+	if (read.name === undefined && owner.name === name) return { from: address, to: owner.plugin ?? 'default', by }
+	if (read.name !== undefined && owner.plugin !== undefined) return { from: address, to: movedPin(owner), by }
+	return {
+		from: address,
+		by,
+		manual: `"${read.target}/${name}" moved to "${movedPin(owner)}" under another name; file it under "${owner.name}" with an extends that names ${owner.plugin ?? 'default'}, by hand`,
+	}
+}
+
+/** `extends` as written, with each step that names a moved name rewritten (R155); `moves` collects each. */
+function rewriteExtends(value: unknown, inner: string, aliases: AliasIndex, moves: StepMove[]): unknown {
+	if (typeof value === 'string') {
+		const move = moveStep(value, inner, aliases)
+		if (!move) return value
+		moves.push(move)
+		return move.to ?? value
+	}
+	if (Array.isArray(value)) return value.map((item) => rewriteExtends(item, inner, aliases, moves))
+	if (!isRecord(value) || Object.keys(value).length !== 1) return value
+	const [address, keys] = Object.entries(value)[0] as [string, unknown]
+	const move = moveStep(address, inner, aliases)
+	if (move) moves.push(move)
+	const read = readAddress(address)
+	let rewritten = keys
+	if (isRecord(keys) && keys['extends'] !== undefined) {
+		rewritten = { ...keys, extends: rewriteExtends(keys['extends'], read?.name ?? inner, aliases, moves) }
+	}
+	return { [move?.to ?? address]: rewritten }
+}
+
+/**
+ * The row of a `repo` or `user` file whose `extends` names a plugin for a name that moved to another
+ * plugin (R155), and the `extends` it becomes; `undefined` when no step names one. When a step moved
+ * under another name, the row is manual and `extends` is left as written.
+ */
+function movedRow(
+	written: unknown,
+	name: string,
+	aliases: AliasIndex,
+	base: Omit<MigrationRow, 'form' | 'from'>,
+): { row: MigrationRow; extends?: unknown } | undefined {
+	if (written === undefined || !aliases.moved.size) return undefined
+	const moves: StepMove[] = []
+	const rewritten = rewriteExtends(written, name, aliases, moves)
+	if (!moves.length) return undefined
+	const from = `extends: ${moves.map((move) => move.from).join(', ')}`
+	const by = [...new Set(moves.map((move) => move.by))].join('; ')
+	const manual = moves.find((move) => move.manual !== undefined)
+	if (manual) return { row: { ...base, form: 'renamed', from, by, manual: manual.manual as string } }
+	const to = `extends: ${moves.map((move) => move.to).join(', ')}`
+	return { row: { ...base, form: 'renamed', from, to, by }, extends: rewritten }
 }

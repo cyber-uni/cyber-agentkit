@@ -429,6 +429,76 @@ describe('renames (R124)', () => {
 	})
 })
 
+describe('names that moved to another plugin (R155)', () => {
+	const moved = '---\naliases: [repobuddy/tracker.github]\n---\n\n## A\n\nmoved\n'
+	const plugins = { repobuddy: {}, 'project-tracker': { 'tracker.github.md': moved } }
+
+	it('plans and applies the extends rewrite for a moved name, after which load warns no more', () => {
+		const { root, home, layers } = setup(
+			{
+				'.agents/references/tracker.github.md': '---\ndescription: mine\nextends: [repobuddy]\n---\n\n## A\n\nmine\n',
+				'.agents/references/other.md': '---\nextends: [repobuddy/tracker.github]\n---\n\nx\n',
+			},
+			plugins,
+		)
+		const path = join(root, '.agents/references/tracker.github.md')
+		const other = join(root, '.agents/references/other.md')
+		const by = 'the aliases of plugin project-tracker'
+
+		const plan = migrateReferences(layers, { home })
+		expect(plan.rows).toEqual([
+			{
+				path: other,
+				tier: 'repo',
+				name: 'other',
+				form: 'renamed',
+				from: 'extends: repobuddy/tracker.github',
+				to: 'extends: project-tracker/tracker.github',
+				by,
+			},
+			{
+				path,
+				tier: 'repo',
+				name: 'tracker.github',
+				form: 'renamed',
+				from: 'extends: repobuddy',
+				to: 'extends: project-tracker',
+				by,
+			},
+		])
+		expect(plan.written).toBe(false)
+
+		expect(migrateReferences(layers, { home, write: true }).written).toBe(true)
+		expect(read(path)).toBe('---\ndescription: mine\nextends: [project-tracker]\n---\n\n## A\n\nmine\n')
+		expect(read(other)).toBe('---\nextends: [project-tracker/tracker.github]\n---\n\nx\n')
+		expect(resolveReference('tracker.github', layers).warnings).toEqual([])
+		expect(migrateReferences(layers, { home }).rows).toEqual([])
+	})
+
+	it('is a manual row when the name moved under another name', () => {
+		const { root, home, layers } = setup(
+			{ '~/.agents/references/old.md': '---\nextends: [repobuddy]\n---\n\nx\n' },
+			{ 'project-tracker': { 'new.md': '---\naliases: [repobuddy/old]\n---\n\ny\n' } },
+		)
+		const path = join(home, '.agents/references/old.md')
+
+		const result = migrateReferences(layers, { root, home, write: true })
+		expect(result.rows).toEqual([
+			expect.objectContaining({ path, tier: 'user', form: 'renamed', from: 'extends: repobuddy' }),
+		])
+		expect(result.rows[0]?.manual).toMatch(/file it under "new" with an extends that names project-tracker/)
+		expect(read(path)).toBe('---\nextends: [repobuddy]\n---\n\nx\n')
+	})
+
+	it('leaves an extends alone while the old plugin still holds the name', () => {
+		const { home, layers } = setup(
+			{ '.agents/references/tracker.github.md': '---\nextends: [repobuddy]\n---\n\nx\n' },
+			{ repobuddy: { 'tracker.github.md': 'old\n' }, 'project-tracker': { 'tracker.github.md': moved } },
+		)
+		expect(migrateReferences(layers, { home }).rows).toEqual([])
+	})
+})
+
 describe('names (R125)', () => {
 	it('limits the run to the files of the names given, a file under an older name of one included', () => {
 		const { home, layers } = setup(
