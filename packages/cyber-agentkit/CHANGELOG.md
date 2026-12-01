@@ -1,5 +1,17 @@
 # cyber-agentkit
 
+## 2.16.0
+
+### Minor Changes
+
+- 5427a41: Rename the lowest model tier from `small` to `low`, per civitas decision 0014. `skill test --model` and `--judge`, an
+  eval case's `model:`, and the tier table of each headless definition (`low`, `mid`, `top`) now take `low`. `small`
+  still runs as `low` for one release, and `skill test` warns `deprecated-tier` wherever it is named; a headless
+  definition's `modelTiers` keeps a deprecated `small` key beside `low` for the same release.
+- 96fa1cf: A plugin can take over a reference name another plugin shipped: list `<old plugin>/<name>` in the receiving file's `aliases`. `load <old plugin>/<name>` then resolves the new plugin's document with a `reference-renamed` warning naming the new pin, a stale `extends` step points to `reference migrate`, and `migrate` rewrites `extends: [<old plugin>]` to the new plugin for the moved name.
+- 3ad03a3: `skill check` SHP-11 now allows a skill's functional spec, `<skill-name>.spec.md`, at the root of its folder beside `SKILL.md` and `README.md`. Any other extra Markdown file at the root, such as `notes.md` or `other.spec.md`, still fails.
+- 8e0f96f: `skill test` puts a `.skill-test/bin/` folder in each run's folder first on `PATH`, for the case's setup script, the run, and its `script` checks. A setup that writes an executable there stubs a command the skill calls, such as a `gh` that logs its arguments, so a check can decide the call with the network closed. `.skill-test/` stays out of `git status`. `--backend plugin-eval` does not add the folder.
+
 ## 2.15.0
 
 ### Minor Changes
