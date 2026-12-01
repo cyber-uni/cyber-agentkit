@@ -17,3 +17,8 @@
   sandbox as Claude Code's Bash tool: writes only where allowed, no network.
 - Added E23: the script sandbox puts `/dev/null` placeholders for the dotfiles it protects in the folder it starts
   in, which `git status` lists as untracked, so a script now starts it in an empty folder and changes into the run's.
+
+## 2026-12-01
+
+- Added E24: the promptfoo provider's derived tool list has no subagent tool unless `append_allowed_tools` names it
+  ([cyber-agentkit#439](https://github.com/cyber-uni/cyber-agentkit/issues/439)).
