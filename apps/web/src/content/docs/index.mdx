@@ -8,7 +8,7 @@ hero:
     # Starlight uses hero action links as written and does not prepend `base`, unlike
     # sidebar `slug:` entries. A relative link here resolves against the current URL, so it
     # breaks whenever the home page is reached without its trailing slash. Keep these
-    # absolute, and keep the prefix in step with `base` in astro.config.mjs.
+    # absolute, with the production base; src/route-middleware.ts maps them to a preview's base.
     - text: Install the plugin
       link: /cyber-agentkit/packages/cyber-agentkit/install/
       icon: right-arrow
