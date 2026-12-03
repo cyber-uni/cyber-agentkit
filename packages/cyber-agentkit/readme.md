@@ -292,6 +292,11 @@ gives the folders of each tier, how contributions compose, project sections, and
 not Markdown. [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) covers interface
 documents and their implementations.
 
+The plugin ships `delegation.contract`, the contract between a skill that hands work to another agent and
+that agent. A skill that delegates loads it by name, follows its `Delegator` section, and copies its version
+line and its `Delegatee` section into the brief, rather than linking to it, so the delegatee reads the
+version the skill shipped with even where `cyber-agentkit` is not installed.
+
 | Function | Does |
 | --- | --- |
 | `loadReference(name, options)` | Resolves one name for a root, with every tier read |
