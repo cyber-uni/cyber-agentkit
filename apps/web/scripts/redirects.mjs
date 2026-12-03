@@ -11,7 +11,14 @@
  * sites and readmes link the old URLs.
  * @type {ReadonlyArray<{ from: string, to: string }>}
  */
-export const PAGE_MAP = []
+export const PAGE_MAP = [
+	// The reference concept pages moved into the References section.
+	{ from: 'concepts/reference-documents', to: 'references/resolution' },
+	{ from: 'concepts/reference-interfaces', to: 'references/interfaces' },
+	{ from: 'concepts/reference-file-naming', to: 'references/kinds' },
+	{ from: 'concepts/capability-references', to: 'references/capabilities' },
+	{ from: 'concepts/cross-referencing-documents', to: 'references/authoring#keep-each-document-readable-on-its-own' },
+]
 
 /** @param {string} slug */
 const toPath = (slug) => (slug === '' ? '/' : `/${slug}/`)

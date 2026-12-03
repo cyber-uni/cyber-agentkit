@@ -49,15 +49,6 @@ export default defineConfig({
 		processor: satteri({ mdastPlugins: [rewriteBasePlugin({ to: base })] }),
 	},
 	vite: { plugins: [tailwindcss()] },
-	// The reference concept pages moved into the References section. Keep their old URLs working.
-	redirects: {
-		'/concepts/reference-documents': '/cyber-agentkit/references/resolution/',
-		'/concepts/reference-interfaces': '/cyber-agentkit/references/interfaces/',
-		'/concepts/reference-file-naming': '/cyber-agentkit/references/kinds/',
-		'/concepts/capability-references': '/cyber-agentkit/references/capabilities/',
-		'/concepts/cross-referencing-documents':
-			'/cyber-agentkit/references/authoring/#keep-each-document-readable-on-its-own',
-	},
 	integrations: [
 		starlight({
 			title: 'cyber-agentkit',
