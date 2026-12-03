@@ -51,6 +51,32 @@ export default defineConfig({
 			sidebar: [
 				...packages,
 				{
+					label: 'Agent configuration',
+					items: [
+						{ label: 'Overview', slug: 'agent-configuration/overview' },
+						{
+							label: 'Instructions',
+							items: [
+								{ label: 'Purpose', slug: 'agent-configuration/instruction-purpose' },
+								{ label: 'Target', slug: 'agent-configuration/instruction-target' },
+							],
+						},
+						{
+							label: 'Skills',
+							items: [
+								{ label: 'Overview', slug: 'agent-configuration/skills/overview' },
+								{ label: 'Responsibility', slug: 'agent-configuration/skills/responsibility' },
+								{ label: 'Commands', slug: 'agent-configuration/skills/commands' },
+								{ label: 'Direct Invocation Skill', slug: 'agent-configuration/skills/direct-skill' },
+								{ label: 'Gateway Skill', slug: 'agent-configuration/skills/gateway-skill' },
+								{ label: 'Persona', slug: 'agent-configuration/skills/persona' },
+								{ label: 'Governances', slug: 'agent-configuration/skills/governances' },
+								{ label: 'Disciplines', slug: 'agent-configuration/skills/disciplines' },
+							],
+						},
+					],
+				},
+				{
 					label: 'Reference interfaces',
 					items: [{ label: 'Registry', slug: 'interface-registry' }, { autogenerate: { directory: 'interfaces' } }],
 				},
