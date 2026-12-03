@@ -105,7 +105,7 @@ npx -y cyber-agentkit harness remove cursor
 
 `harness add` and `harness remove` change the repo declaration, `.agents/references/harnesses.yaml` at the
 root, or with `--scope user` your own, `~/.agents/references/harnesses.yaml`. Each is a
-[reference](/cyber-agentkit/concepts/reference-documents/) named `harnesses`, YAML or JSON, holding a
+[reference](/cyber-agentkit/references/) named `harnesses`, YAML or JSON, holding a
 `declared` list of harness IDs:
 
 ```yaml

@@ -48,8 +48,7 @@ complete throws `ReferenceError`, which carries a stable `code`. `createReferenc
 `createReferenceCommands()` build the [`reference` command](/cyber-agentkit/packages/cyber-agentkit/cli/)
 for a host CLI. Pass `path`, the command line that reaches them in that CLI, such as
 `buddy-agent-harness reference`, so each command's help examples start with it. `createAssetCommand()` takes
-the same `path` for the `asset` commands. The concepts behind them are in [reference documents](/cyber-agentkit/concepts/reference-documents/)
-and [reference interfaces](/cyber-agentkit/concepts/reference-interfaces/).
+the same `path` for the `asset` commands. The [References](/cyber-agentkit/references/) section explains the concepts behind them.
 
 ## Prose update
 

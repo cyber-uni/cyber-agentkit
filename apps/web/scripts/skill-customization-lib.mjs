@@ -4,9 +4,9 @@
 
 const docs = '/cyber-agentkit'
 const referenceSkill = `${docs}/packages/cyber-agentkit/skills/reference/`
-const tiers = `${docs}/concepts/reference-documents/#where-contributions-are-read-from`
-const customizing = `${docs}/concepts/reference-documents/#customizing-a-reference`
-const implementing = `${docs}/concepts/reference-interfaces/#implementing-an-interface`
+const tiers = `${docs}/references/resolution/#the-tiers`
+const customizing = `${docs}/references/customizing/`
+const implementing = `${docs}/references/interfaces/#implementing-an-interface`
 
 const esc = (text) => String(text).replaceAll('|', '\\|').replaceAll('\n', ' ')
 

@@ -36,6 +36,15 @@ export default defineConfig({
 	site: 'https://cyber-uni.github.io',
 	base: '/cyber-agentkit',
 	vite: { plugins: [tailwindcss()] },
+	// The reference concept pages moved into the References section. Keep their old URLs working.
+	redirects: {
+		'/concepts/reference-documents': '/cyber-agentkit/references/resolution/',
+		'/concepts/reference-interfaces': '/cyber-agentkit/references/interfaces/',
+		'/concepts/reference-file-naming': '/cyber-agentkit/references/kinds/',
+		'/concepts/capability-references': '/cyber-agentkit/references/capabilities/',
+		'/concepts/cross-referencing-documents':
+			'/cyber-agentkit/references/authoring/#keep-each-document-readable-on-its-own',
+	},
 	integrations: [
 		starlight({
 			title: 'cyber-agentkit',
@@ -77,23 +86,36 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Reference interfaces',
-					items: [{ label: 'Registry', slug: 'interface-registry' }, { autogenerate: { directory: 'interfaces' } }],
-				},
-				{
-					label: 'Capability references',
-					items: [{ label: 'Registry', slug: 'capability-registry' }, { autogenerate: { directory: 'capabilities' } }],
+					label: 'References',
+					items: [
+						{ label: 'What a reference is', slug: 'references' },
+						{ label: 'Kinds of reference', slug: 'references/kinds' },
+						{ label: 'How a name resolves', slug: 'references/resolution' },
+						{ label: 'Interfaces and implementations', slug: 'references/interfaces' },
+						{ label: 'Capability references and blueprints', slug: 'references/capabilities' },
+						{ label: 'Customizing a reference', slug: 'references/customizing' },
+						{ label: 'Authoring references', slug: 'references/authoring' },
+						{ label: 'Checking references', slug: 'references/checking' },
+						{ label: 'The reference command', slug: 'references/command' },
+						{ label: 'Migrating from version 1', slug: 'references/migrating' },
+						{
+							label: 'Interface registry',
+							items: [{ label: 'Registry', slug: 'interface-registry' }, { autogenerate: { directory: 'interfaces' } }],
+						},
+						{
+							label: 'Capability registry',
+							items: [
+								{ label: 'Registry', slug: 'capability-registry' },
+								{ autogenerate: { directory: 'capabilities' } },
+							],
+						},
+					],
 				},
 				{
 					label: 'Concepts',
 					items: [
 						{ label: 'Harness detection', slug: 'concepts/harness-detection' },
-						{ label: 'Reference documents', slug: 'concepts/reference-documents' },
-						{ label: 'Reference interfaces', slug: 'concepts/reference-interfaces' },
-						{ label: 'Reference file naming', slug: 'concepts/reference-file-naming' },
-						{ label: 'Capability references', slug: 'concepts/capability-references' },
 						{ label: 'Verbs and skill names', slug: 'concepts/verbs' },
-						{ label: 'Cross-referencing documents', slug: 'concepts/cross-referencing-documents' },
 					],
 				},
 			],

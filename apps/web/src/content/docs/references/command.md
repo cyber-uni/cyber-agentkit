@@ -1,0 +1,95 @@
+---
+title: The reference command
+description: Every reference subcommand, where the writing ones write, the output formats, the warnings, and the exit codes, with the library functions behind them.
+---
+
+Every subcommand runs as `npx -y cyber-agentkit reference <subcommand>`, and from the `reference` skill's bundled
+launcher. Each name below links to its CLI page, which lists every argument and option.
+
+## Subcommands
+
+| Subcommand | Does | Writes |
+| --- | --- | --- |
+| [`load <name>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-load/) | Prints each reference, composed from its contributions, then its project sections. `--trace` says how it was built; `--metadata` adds the composed frontmatter; `--default <skill folder>` adds a skill's defaults | No |
+| [`list [pattern]`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-list/) | One row per name, with its description, and its status when not found. `*` in the pattern matches any run of characters. `--trace` adds a row per layer holding it | No |
+| [`search <query>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-search/) | References matching a query by name, description, tags, heading, or body, best ten first; `--full` for every match | No |
+| [`where <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-where/) | The files a customization can go in, who each reaches, what hides each, and the heading paths to match | No |
+| [`create <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-create/) | Starts a contribution from a template, or a stub from an interface with `--implements` | Yes |
+| [`customize <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-customize/) | Picks what a name builds on with `--extends`, or writes a body generated from a request; runs no model | Yes |
+| [`delete <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-delete/) | Deletes a contribution, and reports what answers the name afterwards | Yes |
+| [`migrate [name]...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-migrate/) | Prints the plan to rewrite version 1 files and rename files under a renamed name; `--write` applies it | With `--write` |
+| [`implementations <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-implementations/) | The implementations of an interface a consumer can load, each with its pin, and `inUse` for a `one` interface | No |
+| [`check [name]...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-check/) | Checks references against their shape and interface, and reports every warning `load` raises | No |
+| [`uses <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-uses/) | The references the given files or folders load, and whether a bundled default ships for each | No |
+| [`advise <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-advise/) | What the given text hard-codes that could move into references, as leads with their lines | No |
+| [`audit <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-audit/) | Deprecated: runs `advise` and `uses` together | No |
+| [`defaults <folder>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-defaults/) | Writes a skill's bundled default copies from its plugin's files; `--check` only checks them | Without `--check` |
+| [`register <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-register/) | Adds an interface or a capability reference to the public registry, by pull request or issue, once confirmed | Opens a pull request or issue |
+
+The pages of this section explain them by task: [customizing](/cyber-agentkit/references/customizing/) for `where`,
+`create`, `customize`, and `delete`; [authoring](/cyber-agentkit/references/authoring/) for `create --plugin`,
+`--implements`, `defaults`, and `register`; [checking](/cyber-agentkit/references/checking/) for `check`, `uses`, and
+`advise`; [migrating](/cyber-agentkit/references/migrating/) for `migrate`.
+
+## Where the writing subcommands write
+
+`create`, `customize`, and `delete` act on the repo tier by default: `.agents/references/` at the root.
+
+- `--scope user` acts on the user tier, `~/.agents/references/`.
+- `--in <folder>` acts on that folder's project section. The folder must be below the root, exist, and not be
+  ignored by git.
+- `create` and `delete` also take `--plugin <plugin folder>` or `--default <skill folder>`, for a plugin's or a
+  skill's source folder in the repository.
+
+Only one of these is allowed at a time. None of them writes to a managed folder or to an installed copy of a plugin
+or skill. `--dry-run` prints what a write would do. A write that a contribution above would hide still happens, with
+a `reference-hidden` warning. A write never takes a qualified name.
+
+`--root` sets the repository root on every subcommand except `advise`, `defaults`, and `register`. By default it is
+the nearest folder at or above the working folder holding `.git`. A root that does not exist fails with `root-missing`.
+
+## Output
+
+Output is agent-first: a command prints only the fields that answer it. The global `--format` is `toon` (the
+default), `json`, or `text`. `load`, `create`, `customize`, and `delete` print text unless `--format` says otherwise.
+
+- `load` prints one found name's document alone. Several names print as `<reference name="...">` blocks in the order
+  asked. A name not found prints `<reference name="..." status="..." code="...">message</reference>` in its place.
+- `load --format json` gives each found name's content as a string. A name not found, one with warnings, or one with
+  project sections is a record. `--metadata` makes every entry a record with its `status` and `metadata`.
+- `--trace` adds the trace. In text it prints on stderr. [Customizing a reference](/cyber-agentkit/references/customizing/#see-why-a-name-resolved-as-it-did)
+  shows how to read it.
+
+Every warning is `{code, message}`: the code is stable, and the wording is not. In text, a warning prints on stderr as
+`warning: <code>: <message>`.
+
+## Exit codes and errors
+
+Errors follow the axi contract. A command that cannot complete prints one error value on stdout, with `error`, a
+stable `code`, any detail fields, and `help`, and writes nothing to stderr.
+
+| Exit | Means |
+| --- | --- |
+| 0 | The command answered. This includes `load` for a name not found (its `status` and `code` are in the answer), a `check` with failures, and an empty `list`, `search`, or `implementations` |
+| 1 | The command could not complete, such as a refused write (`file-exists`, `name-outside-interface`) or a missing root |
+| 2 | A usage error, such as a missing name or two scope flags at once |
+
+A warning never changes the exit code.
+
+## From the library
+
+The package exports the same operations:
+
+```ts
+import { loadReference } from 'cyber-agentkit'
+
+const resolved = await loadReference('release-checklist', {
+	root: process.cwd(),
+	plugin: { name: 'my-plugin', root: pluginRoot },
+	defaultSkill: skillFolder,
+})
+if (resolved.status === 'found') console.log(resolved.content)
+```
+
+A function that cannot complete throws `ReferenceError` with the same `code`; the table of codes is exported as
+`referenceCodes`. The [library API](/cyber-agentkit/packages/cyber-agentkit/library/) lists every function.
