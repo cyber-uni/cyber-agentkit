@@ -16,6 +16,7 @@
 		"pretypecheck": "node scripts/generate-package-docs.mjs && node scripts/generate-registry.mjs && node scripts/generate-verbs-page.mjs",
 		"typecheck": "astro check",
 		"test": "node --test scripts/*.test.mjs",
+		"check:base": "node scripts/check-base.mjs",
 		"astro": "astro"
 	},
 	"dependencies": {
@@ -25,6 +26,7 @@
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.9",
+		"@astrojs/markdown-satteri": "^0.4.10",
 		"@astrojs/starlight-tailwind": "^5.0.0",
 		"cyber-agentkit": "workspace:*",
 		"@tailwindcss/vite": "^4.3.3",

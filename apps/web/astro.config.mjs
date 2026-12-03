@@ -1,9 +1,16 @@
 // @ts-check
 
 import { existsSync, readdirSync } from 'node:fs'
+import { satteri } from '@astrojs/markdown-satteri'
 import starlight from '@astrojs/starlight'
 import tailwindcss from '@tailwindcss/vite'
 import { defineConfig } from 'astro/config'
+import { buildRedirects } from './scripts/redirects.mjs'
+import { normalizeBase, PRODUCTION_BASE, rewriteBasePlugin } from './scripts/rewrite-base.mjs'
+
+// The site is served at PRODUCTION_BASE. PR previews are built with SITE_BASE set to their own prefix, such as
+// `/cyber-agentkit/pr-preview/pr-12/` (repobuddy/.github's pnpm-pages-preview.yml sets it).
+const base = normalizeBase(process.env.SITE_BASE ?? PRODUCTION_BASE)
 
 // One sidebar group per package under `src/content/docs/packages/`, laid out the same way: overview, install,
 // the plugin (skills, requires), the CLI, then the library API. A new package needs no entry here.
@@ -34,7 +41,13 @@ const packages = readdirSync(docs, { withFileTypes: true })
 
 export default defineConfig({
 	site: 'https://cyber-uni.github.io',
-	base: '/cyber-agentkit',
+	base,
+	// One entry per moved page, from PAGE_MAP in scripts/redirects.mjs.
+	redirects: buildRedirects(undefined, base),
+	markdown: {
+		// Content hard-codes PRODUCTION_BASE links because Starlight does not rewrite them; follow `base`.
+		processor: satteri({ mdastPlugins: [rewriteBasePlugin({ to: base })] }),
+	},
 	vite: { plugins: [tailwindcss()] },
 	// The reference concept pages moved into the References section. Keep their old URLs working.
 	redirects: {
@@ -56,6 +69,8 @@ export default defineConfig({
 			favicon: '/img/logo.svg',
 			logo: { light: './src/assets/logo-light.svg', dark: './src/assets/logo-dark.svg', alt: 'cyber-agentkit' },
 			customCss: ['./src/styles/global.css'],
+			// Rewrites the home page's hero links, which are frontmatter, to `base`.
+			routeMiddleware: './src/route-middleware.ts',
 			social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/cyber-uni/cyber-agentkit' }],
 			sidebar: [
 				...packages,
