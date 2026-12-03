@@ -2,7 +2,6 @@ name: PR preview
 
 # Builds apps/web for each pull request into gh-pages under pr-preview/pr-<n>/, marked noindex, and comments
 # the URL on the PR. The preview is removed when the PR closes. Fork and Dependabot PRs get none.
-# TODO before merging: move the ref from the branch to @v2 (or a SHA) once repobuddy/.github#107 is released.
 on:
   pull_request:
     # `closed` must be listed, or previews are never removed.
@@ -12,7 +11,7 @@ permissions: {}
 
 jobs:
   preview:
-    uses: repobuddy/.github/.github/workflows/pnpm-pages-preview.yml@feat/pages-pr-preview
+    uses: repobuddy/.github/.github/workflows/pnpm-pages-preview.yml@v2
     permissions:
       # Pushes the preview to gh-pages.
       contents: write
