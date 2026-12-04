@@ -10,7 +10,7 @@ itself:
   running it.
 - **How to do the skill's operations on it.** The commands for search, create, link, and so on.
 
-The reference system keeps these in two kinds of [reference](/cyber-agentkit/references/):
+The reference system keeps these in two kinds of [reference](/cyber-agentkit/reference-system/):
 
 | Kind | Says | Named | One per |
 | --- | --- | --- | --- |
@@ -85,7 +85,7 @@ by holding what a search cannot find: the facts a skill decides on, how your set
 ## A blueprint
 
 A skill that wants to work on any system publishes a **blueprint interface**, an
-[interface](/cyber-agentkit/references/interfaces/) whose id ends in `.blueprints`, such as
+[interface](/cyber-agentkit/reference-system/interfaces/) whose id ends in `.blueprints`, such as
 `project-tracker.blueprints`. Each blueprint implements it for one system, one whole way:
 
 ```md
@@ -150,7 +150,7 @@ command and compares no version.
 
 `reference check` reads a capability reference as written. The doctor, `/reference doctor <system>.capabilities`,
 examines the system it describes as it runs on this machine, and reports each feature that disagrees.
-[Checking references](/cyber-agentkit/references/checking/#the-doctor) says what it runs and what it reports.
+[Checking references](/cyber-agentkit/reference-system/checking/#the-doctor) says what it runs and what it reports.
 Authors run the doctor against their own system before they update Verified.
 
 ## Find whether a system is described
@@ -173,6 +173,6 @@ load procedure has the agent name the blueprint and its capability reference, an
 
 The agent does none of these until the user agrees.
 
-See [kinds of reference](/cyber-agentkit/references/kinds/) for every file form, and the
+See [kinds of reference](/cyber-agentkit/reference-system/kinds/) for every file form, and the
 [design record](https://github.com/cyber-uni/cyber-agentkit/blob/main/packages/cyber-agentkit/.agents/spec/design/decisions/0008-capability-references-and-blueprints.md)
 for why it is shaped this way.

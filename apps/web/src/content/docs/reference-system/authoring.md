@@ -117,7 +117,7 @@ npx -y cyber-agentkit reference create bug-rank.interface --plugin plugins/acme-
 ```
 
 Choose `one` when there is a single slot a team swaps, and `many` when a consumer lists several and picks.
-[Interfaces and implementations](/cyber-agentkit/references/interfaces/#declaring-an-interface) gives every key.
+[Interfaces and implementations](/cyber-agentkit/reference-system/interfaces/#declaring-an-interface) gives every key.
 Renaming or removing a section raises the version.
 
 ## An implementation
@@ -164,17 +164,17 @@ help:
 `--implements` with `--in <folder>` writes a project section instead, with neither `implements` nor `merge`.
 
 For a capability reference or a blueprint, see
-[capability references and blueprints](/cyber-agentkit/references/capabilities/).
+[capability references and blueprints](/cyber-agentkit/reference-system/capabilities/).
 
 ## A skill's default copy
 
 Ship a default copy of each reference your skill loads in the skill's `references/` folder, so the skill still works
-when installed without its plugin. [Kinds of reference](/cyber-agentkit/references/kinds/#a-skills-bundled-defaults)
+when installed without its plugin. [Kinds of reference](/cyber-agentkit/reference-system/kinds/#a-skills-bundled-defaults)
 gives the file names.
 
 When the skill's plugin holds the canonical file, let `reference defaults <skill folder>` write the copies, and run
 `reference defaults <skill folder> --check` in CI. A skill with no plugin writes its own with
-`create <name> --default <skill folder>`. [How a name resolves](/cyber-agentkit/references/resolution/#a-skills-default-and-the-plugins-copy)
+`create <name> --default <skill folder>`. [How a name resolves](/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy)
 says how a default joins the stack.
 
 ## Wire a skill to load references
@@ -230,7 +230,7 @@ The fix for the last one is to move the names to the declared lists.
 - When a plain reference becomes the document of a `many` interface, list its old name in the interface document's
   `aliases`. For a `one` interface, add the rename to `references/_renames.yaml` instead.
 
-[Aliases and renames](/cyber-agentkit/references/resolution/#aliases-and-renames) says what each does at load.
+[Aliases and renames](/cyber-agentkit/reference-system/resolution/#aliases-and-renames) says what each does at load.
 
 ## Keep each document readable on its own
 

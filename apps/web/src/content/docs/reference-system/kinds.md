@@ -28,7 +28,7 @@ name tells you how the `reference` command reads it.
 Two things have no file of their own:
 
 - **Aliases.** A plugin's or a skill default's file lists its older names in frontmatter `aliases`.
-  [How a name resolves](/cyber-agentkit/references/resolution/#aliases-and-renames) says what they do.
+  [How a name resolves](/cyber-agentkit/reference-system/resolution/#aliases-and-renames) says what they do.
 - **Selections.** A contribution with `extends` and no body picks what a name builds on and changes nothing else. It
   is an ordinary `<name>.md` (or `<name>.meta.md` for a data reference).
 
@@ -52,7 +52,7 @@ Revert the tag.
 ```
 
 Sections matter. A contribution above this file changes it section by section, matched by heading, so each heading is
-a place another tier can change. [How a name resolves](/cyber-agentkit/references/resolution/) gives the rules.
+a place another tier can change. [How a name resolves](/cyber-agentkit/reference-system/resolution/) gives the rules.
 
 ## Data references
 
@@ -65,7 +65,7 @@ A data file has no frontmatter, so a data reference's `description`, `tags`, `al
 
 A data reference is not composed section by section. The highest tier holding the name answers with its file as
 written. The one exception is a YAML or JSON file that writes `extends`: it merges over the file below it, key by key.
-[Data references](/cyber-agentkit/references/resolution/#data-references) under How a name resolves gives the rules.
+[Data references](/cyber-agentkit/reference-system/resolution/#data-references) under How a name resolves gives the rules.
 
 ## Interfaces and implementations
 
@@ -79,7 +79,7 @@ The cardinality decides the implementation's name:
   and picks.
 
 The interface id is the namespace, so an implementation takes no plugin prefix.
-[Interfaces and implementations](/cyber-agentkit/references/interfaces/) covers both in full.
+[Interfaces and implementations](/cyber-agentkit/reference-system/interfaces/) covers both in full.
 
 ## A skill's bundled defaults
 
@@ -104,7 +104,7 @@ The `.default` form is the one name the resolver reads as a skill's copy. That i
 `<id>.interface.default.md`, not `<id>.interface.md`: a copy under the plain name would never be read, and the skill
 would quietly depend on whatever the installed plugin brings.
 
-[How a name resolves](/cyber-agentkit/references/resolution/#a-skills-default-and-the-plugins-copy) says how a
+[How a name resolves](/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy) says how a
 default joins the stack and how `reference defaults` keeps it in step with the plugin.
 
 ## Capability references and blueprints
@@ -116,7 +116,7 @@ A blueprint is an implementation of an interface whose id ends in `.blueprints`.
 `<id>.<system>.<solution>`, includes the system it builds on. For example,
 `project-tracker.blueprints.asana.custom-field` builds on `asana.capabilities`.
 
-[Capability references and blueprints](/cyber-agentkit/references/capabilities/) explains both.
+[Capability references and blueprints](/cyber-agentkit/reference-system/capabilities/) explains both.
 
 ## Project sections
 

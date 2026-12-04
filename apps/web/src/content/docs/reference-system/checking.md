@@ -119,7 +119,7 @@ Each load gives:
 `reference advise` reports pattern leads in any text an agent reads: hosts and providers, tool commands, paths, URLs,
 step lists, and templates, each with its line. `--also <term>` adds a host or tool of your own. A lead is a
 suggestion, never a pass or fail. It marks text under `node_modules` or a plugin cache as `editable: false`, since
-that is an installed copy. [Authoring references](/cyber-agentkit/references/authoring/#should-it-be-a-reference)
+that is an installed copy. [Authoring references](/cyber-agentkit/reference-system/authoring/#should-it-be-a-reference)
 shows its output.
 
 `reference audit` runs `advise` and `uses` together. It is deprecated and will be removed in the next minor release.
@@ -128,7 +128,7 @@ shows its output.
 
 `reference defaults <skill folder> --check` fails with `bundle-out-of-date` when a skill's default copy is missing,
 stale against its plugin's file, misnamed, or no longer loaded by the skill.
-[How a name resolves](/cyber-agentkit/references/resolution/#a-skills-default-and-the-plugins-copy) explains the copies.
+[How a name resolves](/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy) explains the copies.
 
 ## The doctor
 
@@ -159,4 +159,4 @@ is. A name that is not a capability reference is an error, and nothing runs.
 
 `skill check` rule SHP-20 compares a skill's declared loads with its text. It fails on a load the declared lists leave out, on a
 declared name the text never mentions in backticks, and on a `metadata` value that is not a string.
-[Wire a skill to load references](/cyber-agentkit/references/authoring/#wire-a-skill-to-load-references) gives the form.
+[Wire a skill to load references](/cyber-agentkit/reference-system/authoring/#wire-a-skill-to-load-references) gives the form.

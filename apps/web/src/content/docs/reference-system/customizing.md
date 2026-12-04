@@ -186,7 +186,7 @@ Revert the tag, then post in #releases.
 Now `house-style` patches `acme-release`, and the repository patches both. A step can also carry an operation, such as
 `house-style:combine`, or be `default` for the loading skill's default. `--extends none` removes the picks, and
 `--extends-file <file>` reads the whole list from YAML when a step needs more keys. `--scope user` writes the pick
-for you only. [What a contribution builds on](/cyber-agentkit/references/resolution/#what-a-contribution-builds-on-extends)
+for you only. [What a contribution builds on](/cyber-agentkit/reference-system/resolution/#what-a-contribution-builds-on-extends)
 gives every rule.
 
 ## See why a name resolved as it did

@@ -28,10 +28,10 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 
 The pages of this section explain them by task:
 
-- [Customizing](/cyber-agentkit/references/customizing/): `where`, `create`, `customize`, and `delete`.
-- [Authoring](/cyber-agentkit/references/authoring/): `create --plugin`, `--implements`, `defaults`, and `register`.
-- [Checking](/cyber-agentkit/references/checking/): `check`, `uses`, and `advise`.
-- [Migrating](/cyber-agentkit/references/migrating/): `migrate`.
+- [Customizing](/cyber-agentkit/reference-system/customizing/): `where`, `create`, `customize`, and `delete`.
+- [Authoring](/cyber-agentkit/reference-system/authoring/): `create --plugin`, `--implements`, `defaults`, and `register`.
+- [Checking](/cyber-agentkit/reference-system/checking/): `check`, `uses`, and `advise`.
+- [Migrating](/cyber-agentkit/reference-system/migrating/): `migrate`.
 
 ## Where the writing subcommands write
 
@@ -59,7 +59,7 @@ default), `json`, or `text`. `load`, `create`, `customize`, and `delete` print t
   asked. A name not found prints `<reference name="..." status="..." code="...">message</reference>` in its place.
 - `load --format json` gives each found name's content as a string. A name not found, one with warnings, or one with
   project sections is a record. `--metadata` makes every entry a record with its `status` and `metadata`.
-- `--trace` adds the trace. In text it prints on stderr. [Customizing a reference](/cyber-agentkit/references/customizing/#see-why-a-name-resolved-as-it-did)
+- `--trace` adds the trace. In text it prints on stderr. [Customizing a reference](/cyber-agentkit/reference-system/customizing/#see-why-a-name-resolved-as-it-did)
   shows how to read it.
 
 Every warning is `{code, message}`: the code is stable, and the wording is not. In text, a warning prints on stderr as

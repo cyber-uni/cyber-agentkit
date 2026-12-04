@@ -128,7 +128,7 @@ How the stack is chosen:
   out is not used. A lower tier's `extends` that differs warns `extends-not-used`.
 - With no `extends` written in those tiers, the plugins' own `extends` order them, and the default sits lowest.
 - Plugins that nothing orders make the name `ambiguous`. The answer lists each `<plugin>/<name>`, and `default`, as
-  options. [Customizing a reference](/cyber-agentkit/references/customizing/#when-two-plugins-hold-one-name) shows how
+  options. [Customizing a reference](/cyber-agentkit/reference-system/customizing/#when-two-plugins-hold-one-name) shows how
   to settle it.
 - A plugin that holds the name, but that no repo or user `extends` lists and no `declined` names, warns
   `plugin-not-selected`. A user-tier `extends` can pick only plugins the harness has enabled.
@@ -272,7 +272,7 @@ When a name moves from one plugin to another, the receiving plugin lists the old
 old plugin no longer holds the name.
 
 A rename that `aliases` cannot state, such as a plain document that became a `one` interface's document, goes in the
-plugin's [rename table](/cyber-agentkit/references/kinds/#rename-table). `reference migrate` applies it.
+plugin's [rename table](/cyber-agentkit/reference-system/kinds/#rename-table). `reference migrate` applies it.
 
 ## Names and statuses
 

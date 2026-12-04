@@ -16,7 +16,7 @@ interface and checks that each one has the shape the interface describes.
 | pin | The name a consumer loads an implementation by |
 
 An interface whose id ends in `.blueprints` has one implementation per way of using a system. See
-[capability references and blueprints](/cyber-agentkit/references/capabilities/). Registered interfaces are listed in
+[capability references and blueprints](/cyber-agentkit/reference-system/capabilities/). Registered interfaces are listed in
 the [interface registry](/cyber-agentkit/interface-registry/); registering is optional.
 
 ## Declaring an interface
@@ -54,7 +54,7 @@ older form `- <heading>: required` fails the `interface` check, and its message 
 A missing or malformed key fails the `interface` check, naming each problem. Any other key is ignored. Heading text is
 API: renaming or removing a section raises the version.
 
-An interface document is [never composed](/cyber-agentkit/references/resolution/#interface-documents-are-never-composed).
+An interface document is [never composed](/cyber-agentkit/reference-system/resolution/#interface-documents-are-never-composed).
 To change a contract, define a new interface id.
 
 ## Implementing an interface
@@ -84,7 +84,7 @@ Features, then fixes, then chores.
 - Either mark is followed by one sentence saying what is missing or why. A mark with none fails `check`.
 - A section the interface does not list may sit anywhere.
 
-[Authoring references](/cyber-agentkit/references/authoring/#an-implementation) shows how to start one from the
+[Authoring references](/cyber-agentkit/reference-system/authoring/#an-implementation) shows how to start one from the
 interface's stub.
 
 ## Loading the implementations

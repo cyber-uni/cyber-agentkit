@@ -13,11 +13,14 @@
  */
 export const PAGE_MAP = [
 	// The reference concept pages moved into the Reference system section.
-	{ from: 'concepts/reference-documents', to: 'references/resolution' },
-	{ from: 'concepts/reference-interfaces', to: 'references/interfaces' },
-	{ from: 'concepts/reference-file-naming', to: 'references/kinds' },
-	{ from: 'concepts/capability-references', to: 'references/capabilities' },
-	{ from: 'concepts/cross-referencing-documents', to: 'references/authoring#keep-each-document-readable-on-its-own' },
+	{ from: 'concepts/reference-documents', to: 'reference-system/resolution' },
+	{ from: 'concepts/reference-interfaces', to: 'reference-system/interfaces' },
+	{ from: 'concepts/reference-file-naming', to: 'reference-system/kinds' },
+	{ from: 'concepts/capability-references', to: 'reference-system/capabilities' },
+	{
+		from: 'concepts/cross-referencing-documents',
+		to: 'reference-system/authoring#keep-each-document-readable-on-its-own',
+	},
 ]
 
 /** @param {string} slug */

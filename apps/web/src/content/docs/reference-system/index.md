@@ -35,7 +35,7 @@ For a skill's **author**, that means:
 - The skill states what it needs by name, and stays short. The agent reads the reference only when the skill loads it.
 - A choice that differs between teams, such as a tracker, a checklist, or a house style, becomes a name others can
   answer. The skill does not need to know every team's answer.
-- A skill can declare an [interface](/cyber-agentkit/references/interfaces/): a contract that other plugins and
+- A skill can declare an [interface](/cyber-agentkit/reference-system/interfaces/): a contract that other plugins and
   repositories implement. A new tracker is then a new implementation, not an edit to the skill.
 
 For a skill's **user**, that means:
@@ -96,15 +96,15 @@ The pages of this section follow the order a reader needs them:
 
 | Page | Answers |
 | --- | --- |
-| [Kinds of reference](/cyber-agentkit/references/kinds/) | Every kind of reference file, side by side: its file name, who writes it, and who loads it |
-| [How a name resolves](/cyber-agentkit/references/resolution/) | The tiers, `extends`, the merge operations, project sections, and a skill's default |
-| [Interfaces and implementations](/cyber-agentkit/references/interfaces/) | Declaring a contract, implementing it, and loading the implementations |
-| [Capability references and blueprints](/cyber-agentkit/references/capabilities/) | Describing an outside system once, and the ways a skill can use it |
-| [Customizing a reference](/cyber-agentkit/references/customizing/) | Worked examples for a user and a repository, and how to see why a name resolved as it did |
-| [Authoring references](/cyber-agentkit/references/authoring/) | Writing a reference, an interface, and an implementation, and wiring a skill to load them |
-| [Checking references](/cyber-agentkit/references/checking/) | What `check`, `uses`, `advise`, and the doctor each examine |
-| [The reference command](/cyber-agentkit/references/command/) | Every `reference` subcommand, its output, and its exit codes |
-| [Migrating from version 1](/cyber-agentkit/references/migrating/) | Moving files written for version 1 to the current form |
+| [Kinds of reference](/cyber-agentkit/reference-system/kinds/) | Every kind of reference file, side by side: its file name, who writes it, and who loads it |
+| [How a name resolves](/cyber-agentkit/reference-system/resolution/) | The tiers, `extends`, the merge operations, project sections, and a skill's default |
+| [Interfaces and implementations](/cyber-agentkit/reference-system/interfaces/) | Declaring a contract, implementing it, and loading the implementations |
+| [Capability references and blueprints](/cyber-agentkit/reference-system/capabilities/) | Describing an outside system once, and the ways a skill can use it |
+| [Customizing a reference](/cyber-agentkit/reference-system/customizing/) | Worked examples for a user and a repository, and how to see why a name resolved as it did |
+| [Authoring references](/cyber-agentkit/reference-system/authoring/) | Writing a reference, an interface, and an implementation, and wiring a skill to load them |
+| [Checking references](/cyber-agentkit/reference-system/checking/) | What `check`, `uses`, `advise`, and the doctor each examine |
+| [The reference command](/cyber-agentkit/reference-system/command/) | Every `reference` subcommand, its output, and its exit codes |
+| [Migrating from version 1](/cyber-agentkit/reference-system/migrating/) | Moving files written for version 1 to the current form |
 
 The [`reference` skill](/cyber-agentkit/packages/cyber-agentkit/skills/reference/) runs the command for you. Type
 `/reference` to start it. When cyber-agentkit is installed as a Claude Code plugin, the command is `/cyber-agentkit:reference`.
