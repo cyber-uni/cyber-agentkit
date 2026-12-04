@@ -3,12 +3,11 @@
 Measures an always-loaded instruction, such as an `AGENTS.md` section or a section of a user's global instruction
 file, by running it. An author, or a tool that offers vetted sections such as `buddy-agent-harness:enhance`, asks
 `/instruction compare` which of two wordings serves a repository better, and gets each criterion's pass rate for each
-wording and the wording that wins, saved like a `/skill test` result. It also amends a user's `AGENTS.md`: a plugin ships a section as an implementation of the `instruction.section` interface, and `/instruction amend` adds it, or updates the owner's copy of it, on approval. It does not measure a skill: `/skill test` does
+wording and the wording that wins, saved like a `/skill test` result. It does not measure a skill: `/skill test` does
 that.
 
 | Command | Does |
 | --- | --- |
-| `amend` | offers each section a plugin contributes to the repository's `AGENTS.md`, one at a time, and writes only the ones the user approves |
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
 
 ```text
