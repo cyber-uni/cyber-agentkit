@@ -49,6 +49,7 @@
 		"bin",
 		"dist",
 		"skills",
+		"!skills/*/evals",
 		"references",
 		"plugin.json",
 		".claude-plugin",
