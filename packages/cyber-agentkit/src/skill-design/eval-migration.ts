@@ -1,6 +1,6 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
-import { isMap, isScalar, isSeq, type Pair, parseDocument, stringify, type YAMLMap, type YAMLSeq } from 'yaml'
+import { parseDocument, Scalar, stringify, YAMLMap, YAMLSeq } from 'yaml'
 import { type Attestation, readAttestations } from './attestation.js'
 import { inPlace, lineStart, nextLine } from './eval-case.js'
 import { type EvalSuite, type OutcomeItem, readEvalSuite, rootScope, suiteCases, triggerScope } from './eval-suite.js'
@@ -364,19 +364,20 @@ function editedRoot(
 	const edits: Edit[] = []
 	const moved = new Map<string, string | undefined>()
 	const given = new Map(triggerIds.map((item) => [item.from, item.id]))
-	const trigger = doc.get('trigger', true)
+	const trigger: unknown = doc.get('trigger')
 	let placed = true
 	if (given.size) {
-		if (!isSeq(trigger)) placed = false
+		if (!(trigger instanceof YAMLSeq)) placed = false
 		else
-			(trigger as YAMLSeq).items.forEach((node, index) => {
+			trigger.forEach((node, index) => {
 				const id = given.get(`trigger-${index + 1}`)
 				if (!id || !placed) return
-				if (!isMap(node) || !node.range || !node.items.length) {
+				if (!(node instanceof YAMLMap) || !node.range || !node.size) {
 					placed = false
 					return
 				}
-				const first = (node.items[0] as Pair).key as { range?: [number, number, number] }
+				const [firstPair] = node.pairs()
+				const first = firstPair?.key as { range?: [number, number, number] | null } | undefined
 				if (!first?.range) {
 					placed = false
 					return
@@ -389,17 +390,18 @@ function editedRoot(
 			})
 	}
 	const leaving = new Set(moves.map((move) => move.case))
-	const outcomePair = isMap(doc.contents)
-		? (doc.contents as YAMLMap).items.find((pair) => isScalar(pair.key) && pair.key.value === 'outcome')
-		: undefined
+	const outcomePair =
+		doc.value instanceof YAMLMap
+			? [...doc.value.pairs()].find((pair) => pair.key instanceof Scalar && pair.key.value === 'outcome')
+			: undefined
 	const outcome = outcomePair?.value
 	if (leaving.size) {
-		if (!isSeq(outcome) || outcome.flow) placed = false
+		if (!(outcome instanceof YAMLSeq) || outcome.flow) placed = false
 		else {
-			const items = outcome.items as YAMLMap[]
-			const gone = items.filter((node) => leaving.has(String(node.get?.('id'))))
+			const items = [...outcome] as YAMLMap[]
+			const gone = items.filter((node) => leaving.has(idOf(node)))
 			items.forEach((node, index) => {
-				const id = String(node.get?.('id'))
+				const id = idOf(node)
 				if (!leaving.has(id)) return
 				const column = dashColumn(source, node)
 				const next = items[index + 1]
@@ -441,6 +443,10 @@ function editedRoot(
 	return { root: placed ? applyEdits(source, edits) : undefined, moved }
 }
 
+/** A case node's `id`, as text; `undefined` for a node that is not a mapping. */
+const idOf = (node: unknown) =>
+	String(node instanceof YAMLMap ? (node.get('id') as Scalar | null | undefined)?.value : undefined)
+
 /** A moved case's own text, re-indented to `- ` at column 2, with its files folder and setup script pointed at. */
 function caseText(
 	source: string,
@@ -452,7 +458,7 @@ function caseText(
 ): string | undefined {
 	const edits: Edit[] = []
 	for (const path of paths) {
-		const pair = node.items.find((p) => isScalar(p.key) && p.key.value === path.key)
+		const pair = [...node.pairs()].find((p) => p.key instanceof Scalar && p.key.value === path.key)
 		const value = pair?.value as { range?: [number, number, number] } | undefined
 		if (!value?.range) return undefined
 		edits.push({ start: value.range[0] - start, end: value.range[1] - start, text: scalar(path.to) })

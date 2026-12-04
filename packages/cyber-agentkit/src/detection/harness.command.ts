@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
 import { CliError, result } from 'clibuilder/axi'
-import { Document, parseDocument } from 'yaml'
+import { Document, parseDocument, Scalar, YAMLMap } from 'yaml'
 import { collapseHome } from '../command-output/collapse-home.js'
 import type { HarnessId } from '../harness/harness-id.js'
 import { harnessIds } from '../harness/harness-id.js'
@@ -66,6 +66,12 @@ function writeDeclaration(found: TierDeclaration, harnesses: readonly HarnessId[
 	} else {
 		const text = found.file ? readFileSync(file, 'utf8') : ''
 		const doc = text.trim() ? parseDocument(text) : new Document({})
+		// A file of only comments parses to a null root, which holds no key to set.
+		// It is replaced by an empty mapping that keeps the root's comments.
+		if (doc.value instanceof Scalar && doc.value.value === null) {
+			const { comment, commentBefore } = doc.value
+			doc.value = Object.assign(new YAMLMap(doc.schema), { comment, commentBefore })
+		}
 		doc.set('declared', declared)
 		writeFileSync(file, doc.toString())
 	}
