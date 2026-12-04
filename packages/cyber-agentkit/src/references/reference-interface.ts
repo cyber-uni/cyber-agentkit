@@ -11,6 +11,22 @@ export type InterfaceSection = {
 	required: boolean
 	/** One line saying what it holds: an implementation's stub states it (R28). It is never checked. */
 	holds?: string
+	/**
+	 * The sections it holds, one heading level below it, in order (#452). They follow the same `required`
+	 * and order rules, checked as `nested-required` and `nested-order`, while the section itself is present.
+	 */
+	sections?: InterfaceSection[]
+}
+
+/** The type a frontmatter field's value has, as YAML reads it (#452). */
+export type FrontmatterType = 'string' | 'number' | 'boolean' | 'list' | 'mapping'
+
+export const frontmatterTypes: readonly FrontmatterType[] = ['string', 'number', 'boolean', 'list', 'mapping']
+
+/** A frontmatter field every implementation carries (#452): `frontmatter-required`, and with a type, `frontmatter-type`. */
+export type InterfaceField = {
+	key: string
+	type?: FrontmatterType
 }
 
 /** The machine-readable part of an interface document, read from its `interface:` frontmatter. */
@@ -22,6 +38,8 @@ export type ReferenceInterface = {
 	versions: number[]
 	/** The implementation's top-level sections, in order. */
 	sections: InterfaceSection[]
+	/** The frontmatter fields every implementation carries; omitted when the interface lists none (#452). */
+	frontmatter?: InterfaceField[]
 }
 
 /** One `implements:` value, `<id>@<version>`. */
@@ -34,6 +52,10 @@ export type InterfaceCheck =
 	| 'name'
 	| 'order'
 	| 'required'
+	| 'nested-order'
+	| 'nested-required'
+	| 'frontmatter-required'
+	| 'frontmatter-type'
 	| 'interface'
 	| 'compose'
 	| 'capability'
@@ -72,7 +94,7 @@ function newForm(heading: string, value: unknown): string {
 }
 
 /**
- * A section is a plain heading, short for `{heading: <heading>}`, or `{heading, required, holds}`.
+ * A section is a plain heading, short for `{heading: <heading>}`, or `{heading, required, holds, sections}`.
  * The old single-key form, `- <heading>: required`, is a problem whose message shows the new form.
  */
 function readSection(value: unknown): InterfaceSection | { problems: string[] } {
@@ -102,10 +124,74 @@ function readSection(value: unknown): InterfaceSection | { problems: string[] } 
 	if (holds !== undefined && (typeof holds !== 'string' || !holds.trim() || holds.trim().includes('\n'))) {
 		problems.push(`section "${title}": holds is ${describe(holds)}; it is one line of text`)
 	}
+	const nestedValue = value['sections']
+	let nested: InterfaceSection[] | undefined
+	if (nestedValue !== undefined) {
+		const read = readSections(nestedValue, `section "${title}": sections`)
+		problems.push(...read.problems)
+		nested = read.sections
+	}
 	if (problems.length) return { problems }
 	const section: InterfaceSection = { heading: title, required: required === true }
 	if (typeof holds === 'string') section.holds = holds.trim()
+	if (nested) section.sections = nested
 	return section
+}
+
+/** A list of sections, each heading listed once; `label` names the list in a problem. */
+function readSections(value: unknown, label: string): { sections: InterfaceSection[]; problems: string[] } {
+	const sections: InterfaceSection[] = []
+	const problems: string[] = []
+	if (!Array.isArray(value) || !value.length) return { sections, problems: [`${label} is not a list of headings`] }
+	const seen = new Set<string>()
+	for (const item of value) {
+		const read = readSection(item)
+		if ('problems' in read) {
+			problems.push(...read.problems)
+			continue
+		}
+		const key = sectionKey(read.heading)
+		if (seen.has(key)) problems.push(`section "${read.heading}" is listed more than once`)
+		seen.add(key)
+		sections.push(read)
+	}
+	return { sections, problems }
+}
+
+/** A field is a plain key, short for `{key: <key>}`, or `{key, type}`; each key is listed once. */
+function readFields(value: unknown): { fields: InterfaceField[]; problems: string[] } {
+	const fields: InterfaceField[] = []
+	if (!Array.isArray(value) || !value.length) {
+		return { fields, problems: ['frontmatter is not a list of keys'] }
+	}
+	const problems: string[] = []
+	const seen = new Set<string>()
+	for (const item of value) {
+		const field = readField(item)
+		if ('problem' in field) {
+			problems.push(field.problem)
+			continue
+		}
+		if (seen.has(field.key)) problems.push(`frontmatter field ${field.key} is listed more than once`)
+		seen.add(field.key)
+		fields.push(field)
+	}
+	return { fields, problems }
+}
+
+function readField(value: unknown): InterfaceField | { problem: string } {
+	if (typeof value === 'string' && value.trim()) return { key: value.trim() }
+	if (!isRecord(value)) return { problem: `frontmatter field ${describe(value)} is not a key` }
+	const key = value['key']
+	if (typeof key !== 'string' || !key.trim()) return { problem: `frontmatter field ${describe(value)} has no key` }
+	const type = value['type']
+	if (type === undefined) return { key: key.trim() }
+	if (!frontmatterTypes.includes(type as FrontmatterType)) {
+		return {
+			problem: `frontmatter field ${key.trim()}: type is ${describe(type)}; it is one of ${frontmatterTypes.join(', ')}`,
+		}
+	}
+	return { key: key.trim(), type: type as FrontmatterType }
 }
 
 function sectionKey(title: string): string {
@@ -141,28 +227,21 @@ export function readInterface(
 		if (Array.isArray(versionsValue) && versionsValue.length && versionsValue.every(isVersion)) versions = versionsValue
 		else problems.push('versions is not a list of positive integers')
 	}
-	const sectionsValue = block['sections']
-	const sections: InterfaceSection[] = []
-	if (!Array.isArray(sectionsValue) || !sectionsValue.length) problems.push('sections is not a list of headings')
-	else {
-		const seen = new Set<string>()
-		for (const item of sectionsValue) {
-			const read = readSection(item)
-			if ('problems' in read) {
-				problems.push(...read.problems)
-				continue
-			}
-			const key = sectionKey(read.heading)
-			if (seen.has(key)) problems.push(`section "${read.heading}" is listed more than once`)
-			seen.add(key)
-			sections.push(read)
-		}
-	}
+	const { sections, problems: sectionProblems } = readSections(block['sections'], 'sections')
+	problems.push(...sectionProblems)
+	const frontmatterValue = block['frontmatter']
+	const fields = frontmatterValue === undefined ? undefined : readFields(frontmatterValue)
+	if (fields) problems.push(...fields.problems)
 	if (problems.length) return { problems }
-	return {
-		value: { id, cardinality: cardinality as InterfaceCardinality, version: version as number, versions, sections },
-		problems,
+	const value: ReferenceInterface = {
+		id,
+		cardinality: cardinality as InterfaceCardinality,
+		version: version as number,
+		versions,
+		sections,
 	}
+	if (fields) value.frontmatter = fields.fields
+	return { value, problems }
 }
 
 /**
@@ -267,10 +346,121 @@ export type ImplementationFacts = {
 	version: number
 	/** The composed document. */
 	content: string
+	/** The composed frontmatter, checked against the interface's `frontmatter` fields (#452). */
+	metadata?: Record<string, unknown> | undefined
 	/** The versions to accept; the interface's own `versions` when omitted. */
 	accept?: readonly number[] | undefined
 	/** The id `implements` names, when it is an older id the interface lists (R96); the name fits that id. */
 	declaredId?: string | undefined
+}
+
+/** A section of a document with the sections under it, and its support level. */
+type SectionNode = { title: string; level?: SupportLevel; children: SectionNode[] }
+
+/** The top-level sections of a document, each with the sections under it. */
+function sectionNodes(content: string): SectionNode[] {
+	const node = (section: Section): SectionNode => {
+		const { level } = supportLevel(section.text)
+		return { title: section.title, ...(level ? { level } : {}), children: section.children.map(node) }
+	}
+	const found: SectionNode[] = []
+	const visit = (section: Section) => {
+		if (section.depth === 0) found.push(node(section))
+		else for (const child of section.children) visit(child)
+	}
+	for (const section of parseSections(content, () => {}).children) visit(section)
+	return found
+}
+
+type ShapeResult = { unsupported: string[]; partial: string[] }
+
+/**
+ * Checks the sections an interface lists at one level against the document's sections there, then
+ * each present one's own listed sections against what it holds. `parent` is the path of the section
+ * holding them, `undefined` at the top level, where the checks are `order` and `required`.
+ */
+function checkSections(
+	listed: readonly InterfaceSection[],
+	found: readonly SectionNode[],
+	parent: string | undefined,
+	fail: (check: InterfaceCheck, message: string) => void,
+	result: ShapeResult,
+): void {
+	const path = (heading: string) => (parent === undefined ? heading : `${parent} > ${heading}`)
+	const under = parent === undefined ? '' : ` under ${parent}`
+	const matches = (heading: string) => found.filter(({ title }) => sectionKey(title) === sectionKey(heading))
+	const declared = listed.map(({ heading }) => sectionKey(heading))
+	let last = -1
+	let lastTitle = ''
+	const seen = new Set<string>()
+	const order = parent === undefined ? 'order' : 'nested-order'
+	for (const section of found) {
+		const key = sectionKey(section.title)
+		const index = declared.indexOf(key)
+		if (index === -1) continue
+		if (seen.has(key)) fail(order, `section ${section.title} appears more than once${under}`)
+		else if (index < last) fail(order, `section ${section.title} comes after ${lastTitle}${under}`)
+		seen.add(key)
+		if (index > last) {
+			last = index
+			lastTitle = section.title
+		}
+	}
+	const missing: string[] = []
+	const present: [InterfaceSection, SectionNode][] = []
+	for (const section of listed) {
+		const [first] = matches(section.heading)
+		if (!first || first.level === 'unsupported') {
+			if (section.required) missing.push(path(section.heading))
+			else result.unsupported.push(path(section.heading))
+			continue
+		}
+		present.push([section, first])
+	}
+	for (const section of listed) {
+		if (matches(section.heading).some(({ level }) => level === 'partial')) result.partial.push(path(section.heading))
+	}
+	if (missing.length) {
+		fail(
+			parent === undefined ? 'required' : 'nested-required',
+			`required ${missing.length === 1 ? 'section' : 'sections'} ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} left out or marked **Unsupported.**`,
+		)
+	}
+	for (const [section, node] of present) {
+		if (section.sections) checkSections(section.sections, node.children, path(section.heading), fail, result)
+	}
+}
+
+/** The type YAML gave a frontmatter value. */
+function typeOf(value: unknown): FrontmatterType | 'null' {
+	if (value === null) return 'null'
+	if (Array.isArray(value)) return 'list'
+	if (isRecord(value)) return 'mapping'
+	const type = typeof value
+	return type === 'string' || type === 'number' || type === 'boolean' ? type : 'null'
+}
+
+/** The `frontmatter-required` and `frontmatter-type` failures for a document's frontmatter (#452). */
+function checkFrontmatter(
+	fields: readonly InterfaceField[],
+	metadata: Record<string, unknown>,
+	fail: (check: InterfaceCheck, message: string) => void,
+): void {
+	const missing = fields
+		.filter(({ key }) => metadata[key] === undefined || metadata[key] === null)
+		.map(({ key }) => key)
+	if (missing.length) {
+		fail(
+			'frontmatter-required',
+			`required frontmatter ${missing.length === 1 ? 'field' : 'fields'} ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} missing`,
+		)
+	}
+	for (const { key, type } of fields) {
+		const value = metadata[key]
+		if (type === undefined || value === undefined || value === null) continue
+		const actual = typeOf(value)
+		if (actual !== type) fail('frontmatter-type', `frontmatter field ${key} is a ${actual}; it is a ${type}`)
+	}
 }
 
 /**
@@ -278,10 +468,13 @@ export type ImplementationFacts = {
  * may sit anywhere; `order` compares only the listed ones. A required section left out or marked
  * `**Unsupported.**` fails `required` (R64); an optional one is listed in `unsupported` (R34), in order.
  * A listed section marked `**Partial.**` is present, required or not, and is listed in `partial` (R142).
+ * A present section's own listed sections are checked the same way, as `nested-order` and
+ * `nested-required`, and listed by their path, `<section> > <nested>`; the frontmatter is checked
+ * against the interface's `frontmatter` fields (#452).
  */
 export function checkImplementation(
 	iface: ReferenceInterface,
-	{ name, version, content, accept = iface.versions, declaredId = iface.id }: ImplementationFacts,
+	{ name, version, content, metadata = {}, accept = iface.versions, declaredId = iface.id }: ImplementationFacts,
 ): { failures: InterfaceCheckFailure[]; unsupported: string[]; partial: string[] } {
 	const failures: InterfaceCheckFailure[] = []
 	const fail = (check: InterfaceCheck, message: string) => failures.push({ check, interface: iface.id, message })
@@ -289,37 +482,8 @@ export function checkImplementation(
 	if (!fitsName({ id: declaredId, cardinality: iface.cardinality }, name)) {
 		fail('name', `name ${name} is not ${iface.cardinality === 'one' ? declaredId : `${declaredId}.<key>`}`)
 	}
-	const sections = documentSections(content)
-	const declared = iface.sections.map(({ heading }) => sectionKey(heading))
-	const absent = iface.sections.filter(({ heading }) => {
-		const present = sections.find((candidate) => sectionKey(candidate.title) === sectionKey(heading))
-		return !present || present.unsupported
-	})
-	const unsupported = absent.filter(({ required }) => !required).map(({ heading }) => heading)
-	const partial = iface.sections
-		.filter(({ heading }) => sections.some((each) => each.partial && sectionKey(each.title) === sectionKey(heading)))
-		.map(({ heading }) => heading)
-	let last = -1
-	let lastTitle = ''
-	const seen = new Set<string>()
-	for (const section of sections) {
-		const key = sectionKey(section.title)
-		const index = declared.indexOf(key)
-		if (index === -1) continue
-		if (seen.has(key)) fail('order', `section ${section.title} appears more than once`)
-		else if (index < last) fail('order', `section ${section.title} comes after ${lastTitle}`)
-		seen.add(key)
-		if (index > last) {
-			last = index
-			lastTitle = section.title
-		}
-	}
-	const missing = absent.filter(({ required }) => required).map(({ heading }) => heading)
-	if (missing.length) {
-		fail(
-			'required',
-			`required ${missing.length === 1 ? 'section' : 'sections'} ${missing.join(', ')} ${missing.length === 1 ? 'is' : 'are'} left out or marked **Unsupported.**`,
-		)
-	}
-	return { failures, unsupported, partial }
+	const result: ShapeResult = { unsupported: [], partial: [] }
+	checkSections(iface.sections, sectionNodes(content), undefined, fail, result)
+	if (iface.frontmatter) checkFrontmatter(iface.frontmatter, metadata, fail)
+	return { failures, ...result }
 }

@@ -3,7 +3,7 @@ import { parseDocument as parseYaml, Scalar, YAMLMap } from 'yaml'
 import { capabilityTemplate } from './reference-capabilities.js'
 import { frontmatterPattern, parseDocument, parseSections } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
-import type { ReferenceInterface } from './reference-interface.js'
+import type { InterfaceSection, ReferenceInterface } from './reference-interface.js'
 
 /** No `#` title: `patch` matches by heading path, so a title would hold every section under it. */
 export const defaultTemplate: string = `---
@@ -18,15 +18,19 @@ Write the guidance here. Give each topic its own top-level \`##\` section.
 
 export type Template = { content: string; metadata: Record<string, unknown>; body: string }
 
+/** A section and the sections it lists, one heading level down, each stubbed. */
+function stubSection({ heading, holds, sections }: InterfaceSection, level: number): string {
+	const own = `${'#'.repeat(level)} ${heading}\n\n**Unsupported.** ${holds ?? 'Replace this line with the section, or say in one sentence why it is not supported.'}\n`
+	return [own, ...(sections ?? []).map((nested) => stubSection(nested, level + 1))].join('\n')
+}
+
 /**
  * The interface's sections as `##` headings, in order, each stubbed `**Unsupported.**` followed by
  * the line saying what it holds (R28); a section the interface says nothing of asks for the section.
+ * A section's own listed sections follow it as `###` headings, stubbed the same way (#452).
  */
 export function implementationTemplate(iface: ReferenceInterface): Template {
-	const sections = iface.sections.map(
-		({ heading, holds }) =>
-			`## ${heading}\n\n**Unsupported.** ${holds ?? 'Replace this line with the section, or say in one sentence why it is not supported.'}\n`,
-	)
+	const sections = iface.sections.map((section) => stubSection(section, 2))
 	return parseTemplate(
 		`---\ndescription: What this ${iface.id} implementation covers, and when an agent should read it.\nimplements: ${iface.id}@${iface.version}\n---\n\n${sections.join('\n')}`,
 		`the ${iface.id} interface`,

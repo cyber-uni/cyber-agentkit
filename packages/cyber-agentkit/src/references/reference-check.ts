@@ -272,6 +272,7 @@ export function checkResolved(
 					name,
 					version: entry.version,
 					content: resolved.content ?? '',
+					metadata,
 					accept: accept?.id === id ? accept.versions : undefined,
 					declaredId: entry.id,
 				})
