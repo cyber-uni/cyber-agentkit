@@ -50,8 +50,40 @@ export function hasBody(body: string): boolean {
 	return stripMergeMarkers(body).trim().length > 0
 }
 
-const markerPattern = /^\s*<!--\s*merge:\s*([\w-]*)\s*-->\s*$/
-const headingPattern = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/
+const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
+
+const isBlank = (char: string | undefined) => char === ' ' || char === '\t'
+
+/**
+ * An ATX heading: up to three spaces, one to six `#`, then the end of the line or a space or tab and its text, with
+ * an optional closing run of `#` after a space or tab. Read by hand rather than by one regular expression, whose
+ * nested optional runs of spaces backtrack polynomially on a long line of tabs.
+ */
+export function readHeading(line: string): { level: number; title: string } | undefined {
+	if (/[\r\n\u2028\u2029]/.test(line)) return undefined
+	let start = 0
+	while (start < 3 && line[start] === ' ') start++
+	let level = 0
+	while (line[start + level] === '#') level++
+	if (level < 1 || level > 6) return undefined
+	const rest = line.slice(start + level)
+	if (rest && !isBlank(rest[0])) return undefined
+	let end = rest.length
+	while (end > 0 && isBlank(rest[end - 1])) end--
+	let from = 0
+	while (from < end && isBlank(rest[from])) from++
+	let text = rest.slice(from, end)
+	// A closing run of `#` after a space or tab is not part of the text; a text of `#` alone is.
+	let hashes = text.length
+	while (hashes > 0 && text[hashes - 1] === '#') hashes--
+	if (hashes > 0 && hashes < text.length && isBlank(text[hashes - 1])) {
+		text = text.slice(0, hashes)
+		let trimmed = text.length
+		while (trimmed > 0 && isBlank(text[trimmed - 1])) trimmed--
+		text = text.slice(0, trimmed)
+	}
+	return { level, title: text }
+}
 const fenceOpenPattern = /^ {0,3}(`{3,}|~{3,})/
 
 /**
@@ -86,7 +118,7 @@ export function stripMergeMarkers(body: string): string {
 /** Each heading outside a code fence, as written. */
 export function headingLines(body: string): string[] {
 	const inFence = fenceTracker()
-	return body.split('\n').filter((line) => !inFence(line) && headingPattern.test(line))
+	return body.split('\n').filter((line) => !inFence(line) && readHeading(line) !== undefined)
 }
 
 export type Section = {
@@ -112,8 +144,8 @@ function topLevel(body: string): number | undefined {
 	let top: number | undefined
 	for (const line of body.split('\n')) {
 		if (inFence(line)) continue
-		const heading = headingPattern.exec(line)
-		if (heading) top = Math.min(top ?? 6, (heading[1] as string).length)
+		const heading = readHeading(line)
+		if (heading) top = Math.min(top ?? 6, heading.level)
 	}
 	return top
 }
@@ -126,13 +158,13 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	let awaitingMarker: Section | undefined
 	for (const line of body.split('\n')) {
 		const fenced = inFence(line)
-		const heading = fenced ? null : headingPattern.exec(line)
+		const heading = fenced ? undefined : readHeading(line)
 		if (heading) {
-			const level = (heading[1] as string).length
+			const level = heading.level
 			const section: Section = {
 				depth: level - (top ?? level),
 				level,
-				title: (heading[2] ?? '').trim(),
+				title: heading.title.trim(),
 				heading: line.trimEnd(),
 				marker: undefined,
 				text: [],
@@ -148,7 +180,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			if (!line.trim()) continue
 			const marker = markerPattern.exec(line)
 			if (marker) {
-				const op = marker[1] as string
+				const op = marker[1] ?? ''
 				if (isMergeOperation(op)) awaitingMarker.marker = op
 				else {
 					warn('marker-unknown', `unknown merge "${op}" on "${awaitingMarker.title}"; read as patch`)
@@ -436,9 +468,9 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 	const blocks: { key: string; lines: string[] }[] = []
 	for (const line of body.split('\n')) {
 		const fenced = inFence(line)
-		const heading = fenced ? null : headingPattern.exec(line)
-		if (heading && (heading[1] as string).length === top) {
-			blocks.push({ key: sectionKey(heading[2] ?? ''), lines: [line] })
+		const heading = fenced ? undefined : readHeading(line)
+		if (heading && heading.level === top) {
+			blocks.push({ key: sectionKey(heading.title), lines: [line] })
 			continue
 		}
 		blocks.at(-1)?.lines.push(line)

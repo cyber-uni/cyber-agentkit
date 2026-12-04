@@ -1,5 +1,5 @@
 import { isRecord } from '../plugins/json-file.js'
-import { fenceTracker, parseDocument } from './reference-document.js'
+import { fenceTracker, parseDocument, readHeading } from './reference-document.js'
 import { documentSections } from './reference-interface.js'
 import type { ReferenceTier } from './reference-layers.js'
 import type { ResolvedReference } from './resolve-reference.js'
@@ -130,16 +130,13 @@ export function checkContract(
 	return failures
 }
 
-const headingPattern = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/
-
 /** A top-level section of a body, heading line included, word for word; `undefined` when the body has none of that title. */
 export function sectionText(content: string, title: string): string | undefined {
 	const lines = content.split('\n')
 	const inFence = fenceTracker()
 	const headings = lines.map((line) => {
 		if (inFence(line)) return undefined
-		const match = headingPattern.exec(line)
-		return match ? { level: (match[1] as string).length, title: (match[2] ?? '').trim() } : undefined
+		return readHeading(line)
 	})
 	const levels = headings.flatMap((heading) => (heading ? [heading.level] : []))
 	if (!levels.length) return undefined
