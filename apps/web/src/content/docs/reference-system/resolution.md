@@ -181,7 +181,9 @@ A skill's default, `references/<name>.default.md`, is a contribution like any ot
 A skill's default is usually a copy of its plugin's file. A plugin's author keeps the copies in step with
 `reference defaults <skill folder>`, run from the repository. It reads the skill's loads, and for each one copies the
 plugin's `references/<name>.md` to the skill's `references/<name>.default.md`, with `default` taken out of `extends`.
-An interface the skill loads is copied as `<id>.interface.default.md`.
+The body is copied as the plugin has it. An interface the skill loads is copied as `<id>.interface.default.md`. A data
+reference, such as `references/<name>.json`, is copied byte for byte as `<name>.default.json`, and its metadata file
+`<name>.meta.md` as `<name>.default.meta.md`.
 
 For a skill `triage` in the plugin `acme-bugs` that loads `acme-bugs.labels` (paths shortened to `<root>`):
 
@@ -199,7 +201,7 @@ entries[1]{name,state,file,written}:
 
 With `--check` it writes nothing, and fails with `bundle-out-of-date` when a copy is `missing`, `stale`, `misnamed`, or
 no longer loaded by the skill (`orphan`). A name the plugin has no file for is `unbundled`, which is not a failure.
-Orphans are reported and never deleted. `defaults` copies Markdown only.
+Orphans of every extension are reported and never deleted.
 
 ## Interface documents are never composed
 

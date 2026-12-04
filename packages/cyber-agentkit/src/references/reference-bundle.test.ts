@@ -48,6 +48,17 @@ describe('bundledCopy', () => {
 		)
 	})
 
+	it('keeps the blank line between the frontmatter and the body', () => {
+		expect(bundledCopy('---\nextends: [default, base]\n---\n\n## A\n\nx\n')).toBe(
+			'---\nextends: [base]\n---\n\n## A\n\nx\n',
+		)
+		expect(bundledCopy('---\nmerge: patch\n---\n\n## A\n')).toBe('---\nmerge: patch\n---\n\n## A\n')
+	})
+
+	it('drops the separating blank line with the frontmatter when none is left', () => {
+		expect(bundledCopy('---\nextends: [default]\n---\n\n## A\n')).toBe('## A\n')
+	})
+
 	it('leaves a document with no frontmatter as it is', () => {
 		expect(bundledCopy('## A\n')).toBe('## A\n')
 	})
@@ -221,5 +232,111 @@ describe('bundleDefaults: a folder that is not a skill', () => {
 		expect(report.entries).toEqual([
 			{ name: 'bug-title', state: 'current', file: 'references/bug-title.default.md', written: true },
 		])
+	})
+})
+
+describe('bundleDefaults: data-file references', () => {
+	const json = '{\n  "labels": ["bug"]\n}\n'
+	const load = [
+		'Load `acme.labels` with the `reference` skill of `cyber-agentkit`.',
+		'Load `acme.cfg` with the `reference` skill of `cyber-agentkit`.',
+		'',
+	].join('\n')
+
+	function triage() {
+		const folder = plugin('acme.labels', '## Labels\n', load)
+		put(join(root, 'references', 'acme.cfg.json'), json)
+		return folder
+	}
+
+	it('lists a loaded data reference and writes its copy byte for byte under its own extension', () => {
+		const folder = triage()
+		const written = bundleDefaults({ folder, pluginRoot: root, write: true })
+		expect(written.entries).toEqual([
+			{ name: 'acme.cfg', state: 'current', file: 'references/acme.cfg.default.json', written: true },
+			{ name: 'acme.labels', state: 'current', file: 'references/acme.labels.default.md', written: true },
+		])
+		expect(readFileSync(join(folder, 'references/acme.cfg.default.json'), 'utf8')).toBe(json)
+		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).ok).toBe(true)
+	})
+
+	it('fails the check when the data copy is missing or stale', () => {
+		const folder = triage()
+		put(join(folder, 'references/acme.labels.default.md'), '## Labels\n')
+		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).entries[0]).toEqual({
+			name: 'acme.cfg',
+			state: 'missing',
+			file: 'references/acme.cfg.default.json',
+		})
+		put(join(folder, 'references/acme.cfg.default.json'), '{}\n')
+		const report = bundleDefaults({ folder, pluginRoot: root, write: false })
+		expect(report.entries[0]).toMatchObject({ name: 'acme.cfg', state: 'stale' })
+		expect(report.ok).toBe(false)
+	})
+
+	it('finds a loaded name the skill holds only as a data copy', () => {
+		const folder = plugin(
+			'acme.labels',
+			'## Labels\n',
+			'Load `acme.cfg` with the `reference` skill of `cyber-agentkit`.\n',
+		)
+		put(join(folder, 'references/acme.cfg.default.yaml'), 'a: 1\n')
+		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).entries).toEqual([
+			{ name: 'acme.cfg', state: 'unbundled', file: 'references/acme.cfg.default.yaml' },
+		])
+	})
+
+	it('reads a copy under another extension than the canonical as misnamed', () => {
+		const folder = triage()
+		put(join(folder, 'references/acme.labels.default.md'), '## Labels\n')
+		put(join(folder, 'references/acme.cfg.default.yaml'), 'labels: [bug]\n')
+		expect(bundleDefaults({ folder, pluginRoot: root, write: true }).entries[0]).toEqual({
+			name: 'acme.cfg',
+			state: 'misnamed',
+			file: 'references/acme.cfg.default.yaml',
+		})
+	})
+
+	it("copies a data reference's metadata file as <name>.default.meta.md, with default taken out of extends", () => {
+		const folder = triage()
+		put(join(root, 'references', 'acme.cfg.meta.md'), '---\nextends: [default, base]\n---\n')
+		const written = bundleDefaults({ folder, pluginRoot: root, write: true })
+		expect(written.entries).toContainEqual({
+			name: 'acme.cfg',
+			state: 'current',
+			file: 'references/acme.cfg.default.meta.md',
+			written: true,
+		})
+		expect(readFileSync(join(folder, 'references/acme.cfg.default.meta.md'), 'utf8')).toBe(
+			'---\nextends: [base]\n---\n',
+		)
+		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).ok).toBe(true)
+	})
+
+	it('writes no metadata copy when default was all the metadata file held', () => {
+		const folder = triage()
+		put(join(root, 'references', 'acme.cfg.meta.md'), '---\nextends: [default]\n---\n')
+		const written = bundleDefaults({ folder, pluginRoot: root, write: true })
+		expect(written.entries.map(({ file }) => file)).not.toContain('references/acme.cfg.default.meta.md')
+	})
+
+	it('reports an orphan metadata copy by its name', () => {
+		const folder = plugin('acme.labels', '## Labels\n')
+		put(join(folder, 'references/acme.labels.default.md'), '## Labels\n')
+		put(join(folder, 'references/retired.default.meta.md'), '---\ndescription: d\n---\n')
+		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).entries).toContainEqual({
+			name: 'retired',
+			state: 'orphan',
+			file: 'references/retired.default.meta.md',
+		})
+	})
+
+	it('reports a data copy the skill no longer loads as an orphan', () => {
+		const folder = plugin('acme.labels', '## Labels\n')
+		put(join(folder, 'references/acme.labels.default.md'), '## Labels\n')
+		put(join(folder, 'references/retired.default.toml'), 'a = 1\n')
+		const report = bundleDefaults({ folder, pluginRoot: root, write: false })
+		expect(report.entries).toContainEqual({ name: 'retired', state: 'orphan', file: 'references/retired.default.toml' })
+		expect(report.ok).toBe(false)
 	})
 })
