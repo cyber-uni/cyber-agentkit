@@ -92,7 +92,7 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'References',
+					label: 'Reference system',
 					items: [
 						{ label: 'What a reference is', slug: 'references' },
 						{ label: 'Kinds of reference', slug: 'references/kinds' },

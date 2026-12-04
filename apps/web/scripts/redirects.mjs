@@ -12,7 +12,7 @@
  * @type {ReadonlyArray<{ from: string, to: string }>}
  */
 export const PAGE_MAP = [
-	// The reference concept pages moved into the References section.
+	// The reference concept pages moved into the Reference system section.
 	{ from: 'concepts/reference-documents', to: 'references/resolution' },
 	{ from: 'concepts/reference-interfaces', to: 'references/interfaces' },
 	{ from: 'concepts/reference-file-naming', to: 'references/kinds' },
