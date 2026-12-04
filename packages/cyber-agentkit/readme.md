@@ -294,6 +294,12 @@ documents and their implementations. [Contracts](https://cyber-uni.github.io/cyb
 covers a contract, one exact text two parties share: `reference excerpt` quotes it for a brief, and
 `reference check-report` checks a report against it.
 
+The plugin ships `delegation.contract`, the contract between a skill that hands work to another agent and
+that agent. A skill that delegates follows its `Delegator` section and puts the output of
+`reference excerpt delegation.contract Delegatee` (the version line and the `Delegatee` section) into the brief,
+rather than linking to it, so the delegatee reads the version the skill shipped with even where `cyber-agentkit`
+is not installed.
+
 | Function | Does |
 | --- | --- |
 | `loadReference(name, options)` | Resolves one name for a root, with every tier read |
