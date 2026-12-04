@@ -25,6 +25,15 @@ npx -y cyber-agentkit reference list
 With the package installed, `npx cyber-agentkit reference list` or `pnpm exec cyber-agentkit reference list`
 runs the same command.
 
+In a pnpm workspace where only a nested package depends on `cyber-agentkit`, `npx` run from the root
+finds that copy, looks for its command in the root's `node_modules/.bin`, and fails with
+`cyber-agentkit: not found`. Run it from that package's folder with `pnpm exec`, or point `npx` at a
+folder with no `node_modules` so it downloads its own copy:
+
+```sh
+npx -y --prefix="$(mktemp -d)" cyber-agentkit reference list
+```
+
 ## As an agent plugin
 
 The plugin is named `cyber-agentkit`. Its `plugin.json` declares four harnesses: `claude-code`,
