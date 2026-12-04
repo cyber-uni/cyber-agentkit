@@ -9,7 +9,7 @@ interface and checks that each one has the shape the interface describes.
 
 | Term | Means |
 | --- | --- |
-| interface | An id, a cardinality, a version, and the top-level sections an implementation has |
+| interface | An id, a cardinality, a version, the sections an implementation has, and the frontmatter keys it carries |
 | interface document | The reference that declares an interface, named `<id>.interface` |
 | implementation | A reference that declares `implements: <id>@<version>` |
 | consumer | A skill that reads the implementations of an interface |
@@ -46,10 +46,33 @@ A skill that writes release notes follows the implementation in use.
 | `version` | A positive integer |
 | `versions` | The versions the owner's consumers accept. Defaults to `[version]` |
 | `sections` | The implementation's top-level sections, in order, each listed once |
+| `frontmatter` | Optional. The frontmatter keys every implementation carries |
 
-A section is a plain heading, or `{heading, required, holds}`. `required` is `true` or `false` (default `false`).
-`holds` is one line saying what the section holds. An implementation's stub repeats it, and nothing checks it. The
-older form `- <heading>: required` fails the `interface` check, and its message shows the new form.
+A section is a plain heading, or `{heading, required, holds, sections}`. `required` is `true` or `false` (default
+`false`). `holds` is one line saying what the section holds. An implementation's stub repeats it, and nothing checks it.
+The older form `- <heading>: required` fails the `interface` check, and its message shows the new form.
+
+`sections` inside a section lists the sections it holds, one heading level below it, with the same `required` and order
+rules. They are checked while the section itself is present; a section left out fails only its own `required` check.
+
+A frontmatter field is a plain key, or `{key, type}`. Every listed key is required. `type` is `string`, `number`,
+`boolean`, `list`, or `mapping`, as YAML reads the value; with none, any value passes.
+
+```yaml
+interface:
+  cardinality: many
+  version: 1
+  frontmatter:
+    - description
+    - {key: tags, type: list}
+  sections:
+    - {heading: Delegator, required: true}
+    - heading: Delegatee
+      required: true
+      sections:
+        - {heading: The brief, required: true}
+        - The report
+```
 
 A missing or malformed key fails the `interface` check, naming each problem. Any other key is ignored. Heading text is
 API: renaming or removing a section raises the version.
@@ -83,6 +106,11 @@ Features, then fixes, then chores.
   section may be partial. It is listed as partial.
 - Either mark is followed by one sentence saying what is missing or why. A mark with none fails `check`.
 - A section the interface does not list may sit anywhere.
+- A nested section follows the same rules under its section, and is listed by its path, such as
+  `Delegatee > The report`.
+- Each key the interface lists under `frontmatter` is present, of its type.
+- `check` reads the document a load composes across the tiers, so a customization that drops a section or a field, or
+  changes a field's type, fails.
 
 [Authoring references](/cyber-agentkit/reference-system/authoring/#an-implementation) shows how to start one from the
 interface's stub.

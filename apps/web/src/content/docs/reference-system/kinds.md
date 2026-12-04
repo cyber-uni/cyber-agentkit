@@ -70,8 +70,8 @@ written. The one exception is a YAML or JSON file that writes `extends`: it merg
 
 ## Interfaces and implementations
 
-An interface document, `<id>.interface.md`, declares a contract in its frontmatter: a cardinality, a version, and the
-sections an implementation holds. An implementation is any reference with `implements: <id>@<version>`.
+An interface document, `<id>.interface.md`, declares a contract in its frontmatter: a cardinality, a version, the
+sections an implementation holds, nested or not, and the frontmatter keys it carries. An implementation is any reference with `implements: <id>@<version>`.
 
 The cardinality decides the implementation's name:
 

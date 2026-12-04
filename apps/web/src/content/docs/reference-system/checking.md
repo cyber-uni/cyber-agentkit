@@ -52,6 +52,10 @@ unsupported and partial sections.
 | `name` | the name is not `<id>` or `<id>.<key>`, as the cardinality says |
 | `order` | the listed sections are out of order, or one appears twice |
 | `required` | a required section is left out or marked `**Unsupported.**` |
+| `nested-order` | a section's listed nested sections are out of order under it, or one appears twice |
+| `nested-required` | a required nested section is left out of its section, or marked `**Unsupported.**` |
+| `frontmatter-required` | a frontmatter key the interface lists is missing |
+| `frontmatter-type` | a frontmatter key the interface lists has a value of another type |
 | `interface` | an interface document's `interface` block is malformed |
 | `compose` | the document itself has a defect when composed (see below) |
 | `capability` | a capability reference does not open with System, Detect, and Verified, in that order, or declares `implements` |
