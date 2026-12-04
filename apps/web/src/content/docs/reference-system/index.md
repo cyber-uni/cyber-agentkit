@@ -46,6 +46,25 @@ For a skill's **user**, that means:
 - `reference load <name> --trace` shows which file each section came from, so you can see why the agent got the text
   it got.
 
+## A skill's own references/ folder
+
+The [Agent Skills specification](https://agentskills.io/specification), the open standard for a skill's folder, gives
+a skill an optional `references/` folder. It holds documentation the agent reads when it needs it, such as
+`references/REFERENCE.md`, linked from `SKILL.md` by a relative path. Those files belong to the skill. The agent opens
+them by path, and only the skill's author can change them.
+
+A reference in this section is read by name instead of by path, and its text can come from many places. The two work
+side by side:
+
+- Keep a file in the skill's `references/` folder, linked by path, when only the skill's author should change it, such
+  as one command's steps.
+- Make it a named reference when a user, a repository, or another plugin should be able to change it.
+
+The `reference` command reads one kind of file in a skill's `references/` folder: the skill's bundled default,
+`<name>.default.md`, its own copy of a reference it loads. It leaves every other file there alone. The one exception
+is a plain `<name>.md` with the same name as a reference the skill loads, which it reports as misnamed.
+[Kinds of reference](/cyber-agentkit/reference-system/kinds/#a-skills-bundled-defaults) gives the file names.
+
 ## A first look
 
 A plugin named `acme-release` ships `release-checklist`:
