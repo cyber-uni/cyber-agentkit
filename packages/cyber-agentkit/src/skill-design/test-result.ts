@@ -344,6 +344,8 @@ export type Reply = {
 	error?: string
 	/** The model's whole reply. */
 	reply: string
+	/** The run's tool calls in order (#497); absent when the harness does not report them. */
+	toolCalls?: { name: string; input: unknown; error?: true }[]
 	/** Each criterion the run decided, with why it failed when it did. */
 	criteria?: Record<string, { pass: boolean; detail?: string }>
 }
@@ -370,6 +372,7 @@ export type Row = {
 			limitReached?: { text: string; resets?: string; started?: boolean }
 			/** The case's setup script failed before the model started (R156): its output. */
 			setupFailed?: { text: string }
+			toolCalls?: { name: string; input: unknown; error?: true }[]
 		}
 	}
 	gradingResult?: {
@@ -775,6 +778,7 @@ export function readReplies(
 			outcome: 'pass',
 			reply: String(row.response?.output ?? ''),
 		}
+		if (Array.isArray(meta?.toolCalls)) entry.toolCalls = meta.toolCalls
 		const error = runError(row)
 		const fault = sandboxFaultOf(row)
 		const reached = limitOf(row)

@@ -255,6 +255,18 @@ describe('shortReason (R137)', () => {
 	})
 })
 
+describe('readReplies tool calls (#497)', () => {
+	it('keeps the ordered tool calls of a run beside its reply', () => {
+		const calls = [
+			{ name: 'Read', input: { file_path: 'a' } },
+			{ name: 'Bash', input: { command: 'x' }, error: true as const },
+		]
+		const rows = output([{ case: 'c', run: 0, checks: { C1: true }, reply: 'ok' }]) as any
+		rows.results.results[0].response.metadata.toolCalls = calls
+		expect(readReplies(rows)[0]?.toolCalls).toEqual(calls)
+	})
+})
+
 describe('readReplies (R138)', () => {
 	it('keeps the whole reply of every run, passed, failed, or errored, in both arms', () => {
 		const long = 'y'.repeat(5000)

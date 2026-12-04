@@ -182,7 +182,8 @@ export function pluginEvalPlan(plan: TestPlan): TestPlan {
 			...plan.notTested,
 			...[...unrunnable].map((id) => ({
 				id,
-				reason: 'its rubric runs a `script` check, and `claude plugin eval` has no custom-code graders',
+				reason:
+					'its rubric runs a `script` or tool-call check, and `claude plugin eval` has no custom-code or tool-call graders',
 			})),
 		],
 	}

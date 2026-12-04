@@ -16,6 +16,9 @@ export const rubricChecks = [
 	'not-regex',
 	'file-exists',
 	'file-contains',
+	'tool-called',
+	'tool-not-called',
+	'tool-before',
 	'script',
 	'judge',
 ] as const

@@ -129,7 +129,7 @@ describe('checkVerification', () => {
 			'trigger case 1 needs a `prompt` and `expect: fire` or `skip`',
 			'outcome case 1: `criteria` is not a list of IDs',
 			'outcome case 1: `effects` is not `outside`',
-			'rubric C1 has a check that is not one of contains, not-contains, regex, not-regex, file-exists, file-contains, script, judge',
+			'rubric C1 has a check that is not one of contains, not-contains, regex, not-regex, file-exists, file-contains, tool-called, tool-not-called, tool-before, script, judge',
 			'rubric C2 is not a list of checks',
 		])
 	})
@@ -145,7 +145,7 @@ describe('checkVerification', () => {
 		).toEqual([
 			'outcome case 1: `checks` is not a mapping of criterion IDs',
 			'outcome case 2: checks C1 is not a list of checks',
-			'outcome case 2: checks C2 has a check that is not one of contains, not-contains, regex, not-regex, file-exists, file-contains, script, judge',
+			'outcome case 2: checks C2 has a check that is not one of contains, not-contains, regex, not-regex, file-exists, file-contains, tool-called, tool-not-called, tool-before, script, judge',
 		])
 	})
 
