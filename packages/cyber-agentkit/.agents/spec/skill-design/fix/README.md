@@ -32,6 +32,10 @@ contract apply here; IDs are shared across the parent and its children.
     overwrite it, then edits, and offers to file an issue with the plugin's source. With no author present, no issue is
     filed.
   - **UC4.6** The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
+  - **UC4.7** The `test` result warns that a criterion passes without the skill too in some cases (UC6.30). `fix`
+    drafts a harder case for each, one where the natural move without the skill breaks the criterion, runs it, and
+    keeps it when the baseline fails and the skill passes. When the author says the behavior is meant to hold without
+    the skill, the case is marked a guard instead. `test` itself drafts no case.
 - **Example:** `check` fails Trigger on `release-notes` and offers `fix`. The author accepts, `fix` adds when-not-to-use
   lines to the description, and `check` then passes Trigger.
 
@@ -54,6 +58,10 @@ contract apply here; IDs are shared across the parent and its children.
   reported.
 - R165 (UC4, UC5): `fix` and `enhance` never replace a load through the `reference` skill with a direct read of the
   reference's bundled default, and repair a flagged one by loading it through the `reference` skill.
+- R197 (UC4.7, UC5): `fix` and `enhance` meet each criterion a `test` result lists as passing without the skill too
+  with a harder case for it, added through the `case` command and kept only when its baseline runs fail and its runs
+  with the skill pass, or with a guard mark when the author says so. Neither removes, weakens, or stops testing the
+  criterion, or marks a guard on its own judgment. `test` drafts no case.
 - R43 (UC4.5): `fix` edits a skill that came from an installed plugin. Before the first edit it says that a plugin
   update will overwrite the change, and after it offers to file an issue with the plugin's source. With no author
   present, no issue is filed.

@@ -12,7 +12,8 @@ finds nothing to repair, still opens with it.
 
 Use the latest `check` or `test` result in this session, or the saved `test` result (the last one `test` saved, not the expected result). With neither, run [check](check.md),
 and decide each `read` check it lists as not checked, by its ID, as its step 3 says, before the first repair: the
-failures are every `script` and `read` check that failed. Run [test](test.md) only when the author asks, within the test budget as [test](test.md) says. With no failures, say there is nothing to fix and change nothing.
+failures are every `script` and `read` check that failed. Each `baselinePasses` entry of that `test` result is a
+warning to repair too, as Verification's Fix says: a harder case, or a guard on the author's word. Run [test](test.md) only when the author asks, within the test budget as [test](test.md) says. With no failures, say there is nothing to fix and change nothing.
 
 A criterion or trigger case marked known to fail ([fails](fails.md)) is a failure to repair when the author names it
 as the target. Once `test` reports it `fixed?`, offer to clear the mark, and clear it only on yes; never clear one

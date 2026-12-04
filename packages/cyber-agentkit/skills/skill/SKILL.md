@@ -265,3 +265,4 @@ Before reporting done, check each against the result, and report any that fails.
 - **C29.** `create` gave each part that runs on its own an instructions file and an eval folder, and each case an `id`.
 - **C30.** `update` tested only the stale cases, and its report named each scope that ran with why.
 - **C31.** `migrate` showed its plan and wrote nothing unasked.
+- **C32.** A criterion passing without the skill too got a harder case or an author-approved guard, and stayed.

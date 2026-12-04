@@ -15,7 +15,8 @@ Suggest what would make a skill that passes `check` better, one suggestion at a 
 The evidence is this session by default, or what the prompt points to: past transcripts, the harness's memory, a
 saved `test` result. Read only what the harness already records. Note where each lesson appears: a lesson from use is
 offered only once it has happened at least twice across everything read. A saved `test` result counts as one
-occurrence of each pattern it shows, such as a criterion that passes in the baseline too. A rubric that failed a result
+occurrence of each pattern it shows. A `baselinePasses` entry, a criterion that passes in the baseline too, is offered
+from that single result, as Verification's Fix says for it. A rubric that failed a result
 meeting its criterion, or passed one that does not, is a fault in the evals, not a lesson: offer the rubric change from
 a single occurrence. Evidence that points at another skill, or at
 no skill, changes nothing; say where it points.

@@ -437,6 +437,13 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
 - VER-19: leave a carried entry while its reason holds; the next `test` that runs its case replaces it.
 - VER-16: leave the mark while the failure is known; fix the skill, and once `test` reports `fixed?`, ask the author
   whether to clear it. Never clear a mark, or add one, on your own judgment.
+- A `baselinePasses` entry of the latest `test` result, a warning: for each case it names, draft a harder case for its
+  criterion, one where the natural move without the skill breaks it, such as a folder that holds the file the model
+  would wrongly edit, or a second layer that makes reading one file give the wrong answer. Add it with `skill case
+  add`, in the scope of the part it concerns, and run it alone with `skill test --case <id>` within the test budget.
+  Keep it when the baseline fails it and the skill passes; otherwise remove it with `skill case remove` and report the
+  attempt. When the author says the behavior is meant to hold without the skill, mark the case `guard: true` instead.
+  Never remove, weaken, or stop testing the criterion, and never mark a guard on your own judgment.
 - VER-17: give each trigger case an `id` that names what it asks, such as `changelog-v2`. Its expected entry and
   history are under `trigger-<n>`, so the case reads as new until its next entry is saved or accepted; move a
   known-failure mark with it.
@@ -445,7 +452,8 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
 
 - A trigger miss or a wrong result seen while the skill was used: add it as a case, in the scope of the part it
   concerns.
-- A case that passes with and without the skill alike: it does not show what the skill adds.
+- A case that passes with and without the skill alike, as `baselinePasses` lists it: it does not show what the skill
+  adds. Offer a harder case, or a guard, as Fix says for a `baselinePasses` entry.
 - A `judge` rubric that a deterministic check could replace (VER-14).
 - A behavior of a bundled script that an eval checks: move it to an ordinary test in the project's suite.
 - A check that failed a run whose reply did the right thing: rewrite it as VER-10 says, and replay the saved replies

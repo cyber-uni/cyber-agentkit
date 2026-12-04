@@ -313,7 +313,8 @@ trigger case beside what was expected; each criterion's pass rate, threshold, an
 case and the output that broke it; each guard case, whose pass without the skill too is expected, so never report it as a
 skill that adds nothing, while a guard that fails with the skill is a failure like any other; each `baselinePasses`
 entry as a warning that names the criterion and its cases: those cases are too easy to show what the skill adds, and
-the fix is a harder case or a guard, as Verification says, never dropping the criterion; what the runs with the
+the fix is a harder case or a guard, as Verification says, never dropping the criterion. `test` drafts no case: offer
+`fix` or `enhance`, which draft one; what the runs with the
 skill tried and were refused, if anything; when `selected` left cases out, each scope that ran with the input that
 changed, how many cases were current, and each `notSelecting` change; and the cases that changed between pass and fail since the expected result, or, with
 none, the previous result, saying which. With neither, say there is none to compare. Name the model the cases ran on and the judge,
