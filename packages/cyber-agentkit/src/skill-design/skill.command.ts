@@ -523,7 +523,7 @@ function testText(result: TestResult, folder?: string): string {
 		)
 	for (const item of result.notSavedAsExpected ?? [])
 		lines.push(
-			`no expected entry for ${item.case}: ${item.reason}; run \`skill accept\` on the skill to accept it anyway`,
+			`no expected entry for ${item.case}: ${item.reason}; run \`skill accept${item.reason === failedReason ? ' --allow-failing' : ''}\` on the skill to accept it anyway`,
 		)
 	if (result.expectedHeld?.length)
 		lines.push(
@@ -634,7 +634,7 @@ function testCommand({
 			},
 			accept: {
 				description:
-					"After the run, also write the entry of each case it finished to the skill's `evals/expected.json`, the expected result that later runs compare with, leaving every other case's entry as it was. A case whose runs had sandbox failures is held back: accept it with `skill accept` once you have seen it. A case with a run at the usage limit gets no entry.",
+					"After the run, also write the entry of each case it finished to the skill's `evals/expected.json`, the expected result that later runs compare with, leaving every other case's entry as it was. A case whose runs had sandbox failures is held back: accept it with `skill accept` once you have seen it. A case with no entry yet that failed gets none: keep its failing result only with `skill accept --allow-failing`. A case with a run at the usage limit gets no entry.",
 				type: t.boolean().optional(),
 			},
 			estimate: {
@@ -1129,12 +1129,32 @@ function testCommand({
 /**
  * Writes the expected entries a test earns (R80, R181) and answers what the report says of them. With `accept`, every
  * case the run finished gets its entry, but a case whose runs had sandbox failures is held back until the author accepts
- * it with `skill accept` (R154). Without it, only a finished case whose known-failure mark the run did not find fixed
+ * it with `skill accept` (R154), and a case with no entry that failed gets none: only `skill accept --allow-failing`
+ * records it (#479). Without it, only a finished case whose known-failure mark the run did not find fixed
  * (#329) gets one, and only when it has no entry and its runs passed, or when its entry is stale and the run is no worse
  * on every criterion it tests and passed (#458); a case that
  * ran with no entry and did not pass gets none, and the report says why (#322). A case with a run at the usage limit
  * gets none either way (R162).
  */
+/** Why a case with no entry that failed got none, the reason `skill accept --allow-failing` overrides (#479). */
+const failedReason = 'it failed'
+
+/** The cases of `cases` that have no expected entry yet and failed in `result`: an accept records none of them unasked (#479). */
+function failingWithoutEntry(result: TestResult, skillFolder: string, cases: string[]): string[] {
+	const hasEntry = casesWithEntry(skillFolder)
+	const failed = new Set(result.cases.filter((item) => item.status === 'fail').map((item) => item.case))
+	return cases.filter((id) => failed.has(id) && !hasEntry.has(id))
+}
+
+/** The cases the skill's expected result holds an entry of, one that ran. */
+function casesWithEntry(skillFolder: string): Set<string> {
+	return new Set(
+		(readExpected(skillFolder)?.cases ?? [])
+			.filter((item) => item.status !== 'not-run' && item.status !== 'not-tested')
+			.map((item) => item.case),
+	)
+}
+
 function writeExpectedEntries(
 	saved: TestResult,
 	skillFolder: string,
@@ -1142,19 +1162,16 @@ function writeExpectedEntries(
 	accept: boolean,
 ): Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> {
 	const evalSet = readEvalSet(skillFolder, criteria)
-	const expected = readExpected(skillFolder)
-	const hasEntry = new Set(
-		(expected?.cases ?? [])
-			.filter((item) => item.status !== 'not-run' && item.status !== 'not-tested')
-			.map((item) => item.case),
-	)
+	const hasEntry = casesWithEntry(skillFolder)
 	const finished = new Set(finishedCases(saved))
 	const broken = sandboxFailedCases(saved)
 	const statusOf = new Map(saved.cases.map((item) => [item.case, item.status]))
 	// A case whose known-failure mark the run found fixed fails the test until the mark is cleared (#329).
 	const outdated = new Set((saved.knownFailures ?? []).filter((k) => k.status === 'fixed').map((k) => k.case))
+	// A case with no entry that failed is never accepted here: only `skill accept --allow-failing` records it (#479).
+	const failing = accept ? failingWithoutEntry(saved, skillFolder, [...finished]) : []
 	const firstPass = accept
-		? [...finished]
+		? [...finished].filter((id) => !failing.includes(id))
 		: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
 	const held = firstPass.filter((id) => broken.has(id))
 	const cases = firstPass.filter((id) => !broken.has(id))
@@ -1184,10 +1201,11 @@ function writeExpectedEntries(
 		if (kept.length) out.expectedWritten = kept
 	}
 	if (held.length) out.expectedHeld = held
+	if (failing.length) out.notSavedAsExpected = failing.map((id) => ({ case: id, reason: failedReason }))
 	if (!accept) {
 		const limited = new Set((saved.incomplete?.left ?? []).map((item) => item.case))
 		const reasons: Record<string, string> = {
-			fail: 'it failed',
+			fail: failedReason,
 			'known-failure': 'it is known to fail',
 			'not-run': 'it was not run',
 			'not-tested': 'it tests no criterion with a rubric',
@@ -1451,9 +1469,14 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 	return command({
 		name: 'accept',
 		description:
-			"Write the entry of each case the skill's last saved test result finished to its `evals/expected.json`, without running the test or spending anything, and leave every other case's entry as it was. A result of some cases (`--case`) writes theirs only; one the usage limit stopped writes no entry for a case with a run at the limit; an entry of a case the evals no longer hold is dropped. The expected result an accept changes moves to `evals/accepted/`, which keeps the 3 newest. Fails when there is no saved result, or when it finished no case.",
+			"Write the entry of each case the skill's last saved test result finished to its `evals/expected.json`, without running the test or spending anything, and leave every other case's entry as it was. A result of some cases (`--case`) writes theirs only; one the usage limit stopped writes no entry for a case with a run at the limit; an entry of a case the evals no longer hold is dropped. A case with no entry yet that failed gets none unless `--allow-failing` is given. The expected result an accept changes moves to `evals/accepted/`, which keeps the 3 newest. Fails when there is no saved result, when it finished no case, or when every case it finished failed with no entry yet and `--allow-failing` is not given.",
 		arguments: [{ name: 'folder', description: 'The skill folder, holding its SKILL.md.', type: t.string() }],
 		options: {
+			'allow-failing': {
+				description:
+					'Also write the entry of a case that has none yet and failed, so its failing result becomes the expected result later runs compare with. Without it such a case gets no entry, and the accept warns which.',
+				type: t.boolean().optional(),
+			},
 			root: {
 				description: 'The repository root the result was saved under. Defaults to the nearest folder holding `.git`.',
 				type: t.string().optional(),
@@ -1464,8 +1487,15 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 				command: 'cyber-agentkit skill accept .agents/skills/release-notes',
 				description: 'Keep the cases of the last saved result as their expected entries',
 			},
+			{
+				command: 'cyber-agentkit skill accept .agents/skills/release-notes --allow-failing',
+				description: 'Keep them all, a new case that failed included',
+			},
 		],
-		async run(this: { format: Format }, args: { folder: string; root?: string | undefined }) {
+		async run(
+			this: { format: Format },
+			args: { folder: string; root?: string | undefined; 'allow-failing'?: boolean | undefined },
+		) {
 			const skill = readSkill(args.folder)
 			if (!skill) {
 				process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
@@ -1478,8 +1508,8 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 				process.stderr.write(`error: no-result: no saved test result for ${name}; run \`skill test\` first\n`)
 				throw CliError.reported(exitCodes.error)
 			}
-			const cases = finishedCases(latest)
-			if (!cases.length) {
+			const finished = finishedCases(latest)
+			if (!finished.length) {
 				process.stderr.write(
 					`error: nothing-finished: the last test of ${name} finished no case, so it has no entry to accept; run \`skill test\`${latest.incomplete ? ' --resume after the limit resets' : ''}\n`,
 				)
@@ -1493,6 +1523,24 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 			if (latest.sandboxFailures?.length)
 				process.stderr.write(
 					`warning: sandbox-failures: ${latest.sandboxFailures.length} runs of this result were sandbox failures and count toward no pass rate; accepted as you asked\n`,
+				)
+			// A case with no entry that failed is not made its baseline unasked (#479).
+			const failing = failingWithoutEntry(latest, skill.folder, finished)
+			const refused = args['allow-failing'] ? [] : failing
+			const cases = finished.filter((id) => !refused.includes(id))
+			if (!cases.length) {
+				process.stderr.write(
+					`error: failing-without-entry: every case the last test of ${name} finished failed and has no expected entry yet: ${refused.join(', ')}; fix and rerun them, or pass --allow-failing to save the failing result as their expected entry\n`,
+				)
+				throw CliError.reported(exitCodes.error)
+			}
+			if (refused.length)
+				process.stderr.write(
+					`warning: failing-without-entry: ${refused.join(', ')} failed and have no expected entry yet, so they get none; fix and rerun them, or pass --allow-failing to save the failing result as their expected entry\n`,
+				)
+			else if (failing.length)
+				process.stderr.write(
+					`warning: failing-accepted: ${failing.join(', ')} failed and had no expected entry; their failing result is now the expected result later runs compare with, as you asked\n`,
 				)
 			const accepted = acceptResult(
 				latest,
@@ -1510,11 +1558,12 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 					expected: accepted.path,
 					cases: accepted.written,
 					...(accepted.dropped.length ? { dropped: accepted.dropped } : {}),
+					...(refused.length ? { refused } : {}),
 				},
 				{
 					render: {
 						text: () =>
-							`accepted ${latest.at} into ${accepted.path}: ${accepted.written.join(', ')}\n${accepted.dropped.length ? `dropped the entries of cases no longer in the evals: ${accepted.dropped.join(', ')}\n` : ''}`,
+							`accepted ${latest.at} into ${accepted.path}: ${accepted.written.join(', ')}\n${accepted.dropped.length ? `dropped the entries of cases no longer in the evals: ${accepted.dropped.join(', ')}\n` : ''}${refused.length ? `not accepted, failed with no expected entry yet: ${refused.join(', ')}\n` : ''}`,
 					},
 				},
 			)
