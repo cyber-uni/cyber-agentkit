@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { isMap, parseDocument as parseYaml } from 'yaml'
+import { parseDocument as parseYaml, Scalar, YAMLMap } from 'yaml'
 import { capabilityTemplate } from './reference-capabilities.js'
 import { frontmatterPattern, parseDocument, parseSections } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
@@ -83,10 +83,16 @@ export function editFrontmatter(raw: string, keys: Record<string, unknown>): str
 	const match = frontmatterPattern.exec(raw)
 	const body = match ? raw.slice(match[0].length) : raw
 	const doc = parseYaml(match ? (match[1] as string) : '')
+	// Empty frontmatter parses to a null root, which holds no key to set.
+	// It is replaced by an empty mapping that keeps the root's comments.
+	if (doc.value instanceof Scalar && doc.value.value === null) {
+		const { comment, commentBefore } = doc.value
+		doc.value = Object.assign(new YAMLMap(doc.schema), { comment, commentBefore })
+	}
 	for (const [key, value] of Object.entries(keys)) {
 		if (value === undefined) {
 			// Nothing to remove from frontmatter that holds no mapping.
-			if (isMap(doc.contents)) doc.delete(key)
+			if (doc.value instanceof YAMLMap) doc.value.delete(key)
 		} else {
 			// A list of scalars, such as `extends: [a, b]`, reads best on one line; a list of records, such as `sources`, does not.
 			const flow = Array.isArray(value) && value.every((item) => typeof item !== 'object' || item === null)
@@ -94,8 +100,7 @@ export function editFrontmatter(raw: string, keys: Record<string, unknown>): str
 			doc.set(key, node)
 		}
 	}
-	const contents = doc.contents as { items?: unknown[] } | null
-	if (!contents?.items?.length) return body.replace(/^(?:[ \t]*\r?\n)+/, '')
+	if (doc.value instanceof YAMLMap && doc.value.size === 0) return body.replace(/^(?:[ \t]*\r?\n)+/, '')
 	const gap = !match && body.trim() ? '\n' : ''
 	return `---\n${doc.toString({ lineWidth: 0, flowCollectionPadding: false })}---\n${gap}${body}`
 }

@@ -4,6 +4,9 @@ import { defineConfig } from 'tsdown'
 // `createReferenceCommand` must compose into the host CLI's own `clibuilder` instance, not a
 // private inlined copy that breaks command-registry identity. It is an optional peer, so a
 // consumer of `.` or `./worktrees` installs no runtime dependency. The bin build inlines both.
+// The inlined `yaml` gets a chunk of its own: package.json `sideEffects` then lets a consumer's
+// bundler drop the whole file when nothing it imports uses `yaml`, which it cannot do for code that
+// shares a chunk with what it does use (`yaml` keeps a few top-level side effects; #462).
 // tsdown 0.23 defaults to `.mjs`/`.d.mts` on the node platform; `fixedExtension: false`
 // keeps the `.js`/`.d.ts` names the package.json `exports` map points at.
 const shared = {
@@ -24,6 +27,7 @@ export default defineConfig([
 		dts: true,
 		clean: true,
 		deps: { alwaysBundle: ['yaml'], onlyBundle: false },
+		outputOptions: { codeSplitting: { groups: [{ name: 'yaml', test: /[\\/]node_modules[\\/]yaml[\\/]/ }] } },
 	},
 	{
 		// The bin's entry; nothing imports it, so it ships no declarations.

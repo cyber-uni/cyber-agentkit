@@ -1,5 +1,5 @@
 import { writeFileSync } from 'node:fs'
-import { isMap, isScalar, type Pair, type parseDocument, type YAMLMap } from 'yaml'
+import { type Pair, type parseDocument, Scalar, YAMLMap, YAMLSeq } from 'yaml'
 import { type EvalFile, inPlace, lineStart, nextLine, readEvalFiles } from './eval-case.js'
 import { type EvalsFile, evalsProblems, knownFailureMarks, triggerCaseId } from './verification-checks.js'
 
@@ -20,6 +20,12 @@ export type MarkProblem = { code: MarkProblemCode; problem: string }
 
 type Doc = ReturnType<typeof parseDocument>
 type Target = { case: string; criterion?: string | undefined }
+
+/** The node at `index` of the document's top-level list `key`, if it is one. */
+function itemAt(doc: Doc, key: string, index: number): unknown {
+	const list: unknown = doc.get(key)
+	return list instanceof YAMLSeq ? list[index] : undefined
+}
 
 /** The value without its marks, so a file whose only problem is a mark can still have the mark replaced or cleared. */
 function withoutMarks(value: unknown): unknown {
@@ -86,8 +92,8 @@ function locate(
 	const value = (doc.toJS() ?? {}) as EvalsFile
 	const index = (value.trigger ?? []).findIndex((item, at) => triggerCaseId(item, at) === target.case)
 	if (index >= 0) {
-		const node = (doc.get('trigger', true) as { items?: unknown[] } | undefined)?.items?.[index]
-		if (!isMap(node))
+		const node = itemAt(doc, 'trigger', index)
+		if (!(node instanceof YAMLMap))
 			return { code: 'unknown-case', problem: `evals/evals.yaml: trigger case ${target.case} is not a mapping` }
 		if (target.criterion !== undefined)
 			return {
@@ -97,8 +103,8 @@ function locate(
 		return { kind: 'trigger', index, node, value: value.trigger?.[index] as Record<string, unknown> }
 	}
 	const outcomeIndex = (value.outcome ?? []).findIndex((item) => item.id === target.case)
-	const node = (doc.get('outcome', true) as { items?: unknown[] } | undefined)?.items?.[outcomeIndex]
-	if (outcomeIndex < 0 || !isMap(node)) {
+	const node = itemAt(doc, 'outcome', outcomeIndex)
+	if (outcomeIndex < 0 || !(node instanceof YAMLMap)) {
 		const ids = [
 			...(value.trigger ?? []).map((item, at) => triggerCaseId(item, at)),
 			...(value.outcome ?? []).map((item) => item.id),
@@ -117,14 +123,14 @@ function locate(
 }
 
 const pairOf = (map: YAMLMap, key: string) =>
-	(map.items as Pair[]).find((pair) => (isScalar(pair.key) ? pair.key.value : pair.key) === key)
+	[...map.pairs()].find((pair) => (pair.key instanceof Scalar ? pair.key.value : pair.key) === key)
 const endOf = (pair: Pair) =>
 	(pair.value as { range?: [number, number, number] } | null)?.range?.[1] ??
 	(pair.key as { range?: [number, number, number] }).range?.[1]
 const startOf = (pair: Pair) => (pair.key as { range?: [number, number, number] } | null)?.range?.[0]
 /** The column a block map's keys start at, when every key opens its line or follows a `- `. */
 function keyColumn(source: string, map: YAMLMap): number | undefined {
-	const first = map.items[0] as Pair | undefined
+	const [first] = map.pairs()
 	const start = first && startOf(first)
 	if (start === undefined) return undefined
 	return /^ *(- +)*$/.test(source.slice(lineStart(source, start), start)) ? start - lineStart(source, start) : undefined
@@ -134,9 +140,9 @@ function keyColumn(source: string, map: YAMLMap): number | undefined {
 function setText(source: string, map: YAMLMap, key: string, text: string, block?: string[]): string | undefined {
 	const pair = pairOf(map, key)
 	const range = (pair?.value as { range?: [number, number, number] } | null)?.range
-	if (pair && range && isScalar(pair.value)) return source.slice(0, range[0]) + text + source.slice(range[1])
+	if (pair && range && pair.value instanceof Scalar) return source.slice(0, range[0]) + text + source.slice(range[1])
 	if (pair) return undefined
-	const last = map.items[map.items.length - 1] as Pair | undefined
+	const last = [...map.pairs()].at(-1)
 	const end = last && endOf(last)
 	if (map.flow) {
 		const close = (map.range?.[1] ?? 0) - 1
@@ -154,7 +160,7 @@ function setText(source: string, map: YAMLMap, key: string, text: string, block?
 
 /** The text with the pair `key` cut out of `map`. */
 function removedText(source: string, map: YAMLMap, key: string): string | undefined {
-	const pairs = map.items as Pair[]
+	const pairs = [...map.pairs()]
 	const pair = pairOf(map, key)
 	if (!pair) return undefined
 	const index = pairs.indexOf(pair)
@@ -212,9 +218,7 @@ export function markKnownFailure(
 		const replaced = typeof found.value['fails'] === 'string' ? (found.value['fails'] as string) : undefined
 		const expected = structuredClone(value)
 		;(expected['trigger']?.[found.index] as Record<string, unknown>)['fails'] = reason
-		write(file, doc, expected, setText(source, found.node, 'fails', text), () =>
-			doc.setIn(['trigger', found.index, 'fails'], reason),
-		)
+		write(file, doc, expected, setText(source, found.node, 'fails', text), () => found.node.set('fails', reason))
 		return { evals: file, mark: { case: target.case, reason }, ...(replaced !== undefined ? { replaced } : {}) }
 	}
 	const tested = Array.isArray(found.value['criteria']) ? (found.value['criteria'] as string[]) : skillCriteria
@@ -234,12 +238,13 @@ export function markKnownFailure(
 	const entry = expected['outcome']?.[found.index] as Record<string, unknown>
 	entry['fails'] = { ...marks, [criterion]: reason }
 	const failsNode = pairOf(found.node, 'fails')?.value
-	const edited = isMap(failsNode)
-		? setText(source, failsNode, criterion, text)
-		: failsNode === undefined || failsNode === null
-			? setText(source, found.node, 'fails', `{ ${criterion}: ${text} }`, ['fails:', `  ${criterion}: ${text}`])
-			: undefined
-	write(file, doc, expected, edited, () => doc.setIn(['outcome', found.index, 'fails'], entry['fails']))
+	const edited =
+		failsNode instanceof YAMLMap
+			? setText(source, failsNode, criterion, text)
+			: failsNode === undefined || failsNode === null
+				? setText(source, found.node, 'fails', `{ ${criterion}: ${text} }`, ['fails:', `  ${criterion}: ${text}`])
+				: undefined
+	write(file, doc, expected, edited, () => found.node.set('fails', entry['fails']))
 	return {
 		evals: file,
 		mark: { case: target.case, criterion, reason },
@@ -282,23 +287,19 @@ export function clearKnownFailure(
 						reason: String(reason),
 					}))
 		delete entry['fails']
-		write(file, doc, expected, removedText(source, found.node, 'fails'), () =>
-			doc.deleteIn([list, found.index, 'fails']),
-		)
+		write(file, doc, expected, removedText(source, found.node, 'fails'), () => found.node.delete('fails'))
 		return { evals: file, cleared }
 	}
 	const criterion = target.criterion
 	const failsNode = pairOf(found.node, 'fails')?.value
 	const marks = (found.value['fails'] ?? {}) as Record<string, unknown>
-	if (!isMap(failsNode) || !(criterion in marks)) return notMarked(`${target.case} ${criterion}`)
+	if (!(failsNode instanceof YAMLMap) || !(criterion in marks)) return notMarked(`${target.case} ${criterion}`)
 	const rest = Object.fromEntries(Object.entries(marks).filter(([id]) => id !== criterion))
 	// The last mark of a case takes its `fails` with it.
 	const last = !Object.keys(rest).length
 	if (last) delete entry['fails']
 	else entry['fails'] = rest
 	const edited = last ? removedText(source, found.node, 'fails') : removedText(source, failsNode, criterion)
-	write(file, doc, expected, edited, () =>
-		last ? doc.deleteIn(['outcome', found.index, 'fails']) : doc.deleteIn(['outcome', found.index, 'fails', criterion]),
-	)
+	write(file, doc, expected, edited, () => (last ? found.node.delete('fails') : failsNode.delete(criterion)))
 	return { evals: file, cleared: [{ case: target.case, criterion, reason: String(marks[criterion]) }] }
 }
