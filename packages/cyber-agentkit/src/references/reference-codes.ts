@@ -114,7 +114,22 @@ export const referenceCodes = {
 	},
 	'repo-hides-user': { kind: 'warning', when: "a `user` file this repository's `repo` contribution hides (R26, R112)" },
 	'root-missing': { kind: 'refused', when: 'a `--root` that does not exist (R12)' },
-	'file-unreadable': { kind: 'refused', when: 'a `--request` or `--body` file that cannot be read (R81, R82)' },
+	'file-unreadable': {
+		kind: 'refused',
+		when: 'a `--request` or `--body` file that cannot be read (R81, R82), or a report `check-report` cannot read',
+	},
+	'contract-not-found': {
+		kind: 'refused',
+		when: '`excerpt` or `check-report` on a name that is not `found`, is not a contract, or whose `contract:` block is malformed (#474)',
+	},
+	'party-unknown': {
+		kind: 'refused',
+		when: '`excerpt` of a party the contract does not list, or has no section for (#474)',
+	},
+	'since-invalid': {
+		kind: 'refused',
+		when: '`check --since` with a ref git cannot resolve, or outside a git repository (#474)',
+	},
 	'folder-invalid': { kind: 'refused', when: 'a `--plugin` or `--default` folder that does not qualify (R24)' },
 	'file-exists': {
 		kind: 'refused',

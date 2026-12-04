@@ -22,6 +22,8 @@ describe('reference command', () => {
 			'uses',
 			'audit',
 			'check',
+			'check-report',
+			'excerpt',
 			'defaults',
 			'register',
 		])

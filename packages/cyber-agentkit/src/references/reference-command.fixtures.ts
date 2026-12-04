@@ -103,6 +103,10 @@ export const search = (query: string, args: Args = {}) => exec(commands.search, 
 export const where = (name: string, args: Args = {}) => exec(commands.where, { format: 'json', name, ...args })
 export const check = (names: string[] | undefined, args: Args = {}) =>
 	exec(commands.check, { format: 'json', names, ...args })
+export const excerpt = (name: string, party: string, args: Args = {}) =>
+	exec(commands.excerpt, { format: 'text', name, party, ...args })
+export const checkReport = (name: string, file: string, args: Args = {}) =>
+	exec(commands.checkReport, { format: 'json', name, file, ...args })
 export const implementations = (id: string, args: Args = {}) =>
 	exec(commands.implementations, { format: 'json', id, ...args })
 export const advise = (paths: string[], args: Args = {}) => exec(commands.advise, { format: 'json', paths, ...args })

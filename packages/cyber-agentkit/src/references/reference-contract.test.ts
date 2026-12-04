@@ -1,0 +1,130 @@
+import { describe, expect, it } from 'vitest'
+import {
+	checkContract,
+	checkContractReport,
+	checkContractVersion,
+	contractExcerpt,
+	contractVersionLine,
+	readContract,
+} from './reference-contract.js'
+
+const block = { contract: { id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] } }
+const body = '## Delegator\n\nbrief it\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n'
+const file = (version: number, text = body) =>
+	`---\ndescription: d\ncontract:\n  id: delegation\n  version: ${version}\n  parties: [Delegator, Delegatee]\n---\n\n${text}`
+
+describe('readContract', () => {
+	it('reads the block', () => {
+		expect(readContract(block).value).toEqual({ id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] })
+	})
+
+	it('names each problem of a malformed block', () => {
+		expect(readContract({}).problems).toEqual(['has no `contract:` block in its frontmatter'])
+		expect(readContract({ contract: { id: 'Bad Id', version: 0, parties: ['A', 'a'] } }).problems).toEqual([
+			'id is "Bad Id"; it is one kebab-case segment, such as delegation',
+			'version is 0; it is a positive integer',
+			'party "a" is listed more than once',
+		])
+	})
+})
+
+describe('checkContract', () => {
+	it('passes a contract whose parties are top-level sections in order', () => {
+		expect(checkContract('delegation.contract', block, body)).toEqual([])
+	})
+
+	it('fails a name that is not <id>.contract', () => {
+		expect(checkContract('other.contract', block, body)).toEqual([
+			{ check: 'contract', message: 'name other.contract is not delegation.contract' },
+		])
+	})
+
+	it('fails a party with no section, and parties out of order', () => {
+		expect(checkContract('delegation.contract', block, '## Delegator\n\nx\n')).toEqual([
+			{ check: 'parties', message: 'party Delegatee has no top-level section' },
+		])
+		expect(checkContract('delegation.contract', block, '## Delegatee\n\nx\n\n## Delegator\n\ny\n')).toEqual([
+			{
+				check: 'parties',
+				message: 'section Delegatee comes before Delegator; the parties are in the order the block lists them',
+			},
+		])
+	})
+
+	it('fails a version line left in the body, but not one in a code fence', () => {
+		expect(checkContract('delegation.contract', block, `Version: delegation-contract 1\n\n${body}`)).toEqual([
+			{
+				check: 'version-line',
+				message:
+					'the body carries a version line, "Version: delegation-contract 1"; the version lives only in the `contract:` block',
+			},
+		])
+		expect(
+			checkContract('delegation.contract', block, `${body}\n\`\`\`\nVersion: delegation-contract 1\n\`\`\`\n`),
+		).toEqual([])
+	})
+})
+
+describe('contractExcerpt', () => {
+	const contract = { id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] }
+
+	it('gives the version line, then the party section word for word, with its subsections', () => {
+		expect(contractVersionLine(contract)).toBe('Version: delegation-contract 1')
+		expect(contractExcerpt(contract, body, 'delegatee').text).toBe(
+			'Version: delegation-contract 1\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n',
+		)
+	})
+
+	it('names a party the contract does not list', () => {
+		expect(contractExcerpt(contract, body, 'Reviewer').problem).toBe(
+			'Reviewer is not a party of the contract; its parties are Delegator, Delegatee',
+		)
+	})
+})
+
+describe('checkContractVersion', () => {
+	it('passes a file the baseline lacks, and unchanged text', () => {
+		expect(checkContractVersion('f', file(1), undefined, 'main')).toEqual([])
+		expect(checkContractVersion('f', file(1), file(1), 'main')).toEqual([])
+	})
+
+	it('passes changed text with a higher version', () => {
+		expect(checkContractVersion('f', file(2, `${body}More.\n`), file(1), 'main')).toEqual([])
+	})
+
+	it('fails changed text that keeps its version, and a lower version', () => {
+		expect(checkContractVersion('f', file(1, `${body}More.\n`), file(1), 'main')).toEqual([
+			{ check: 'contract-version', message: 'f: the text changed since main but the version is still 1; raise it' },
+		])
+		expect(checkContractVersion('f', file(1), file(2), 'main')).toEqual([
+			{ check: 'contract-version', message: 'f: version 1 is lower than 2 at main' },
+		])
+	})
+
+	it('ignores trailing whitespace and a frontmatter change', () => {
+		const touched = file(1, body.replace('brief it', 'brief it   ')).replace('description: d', 'description: e')
+		expect(checkContractVersion('f', touched, file(1), 'main')).toEqual([])
+	})
+})
+
+describe('checkContractReport', () => {
+	const contract = { id: 'delegation', version: 1 }
+
+	it('passes a report that opens with the version line, Model, and Status', () => {
+		expect(
+			checkContractReport(contract, '\nVersion: delegation-contract 1\nModel: m\nStatus: blocked\n\nrest'),
+		).toEqual({ status: 'blocked' })
+	})
+
+	it('names the first wrong line', () => {
+		expect(checkContractReport(contract, 'Version: delegation-contract 2\nModel: m\nStatus: done\n')).toEqual({
+			failure: { line: 1, expected: 'Version: delegation-contract 1', found: 'Version: delegation-contract 2' },
+		})
+		expect(checkContractReport(contract, 'Version: delegation-contract 1\nModel: m\nStatus: finished\n')).toEqual({
+			failure: { line: 3, expected: 'Status: done or Status: blocked', found: 'Status: finished' },
+		})
+		expect(checkContractReport(contract, 'Version: delegation-contract 1')).toEqual({
+			failure: { line: 2, expected: 'Model: <the model that ran the work>' },
+		})
+	})
+})

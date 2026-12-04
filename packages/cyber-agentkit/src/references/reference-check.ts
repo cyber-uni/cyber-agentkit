@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs'
+import { isRecord } from '../plugins/json-file.js'
 import { aliasIndex } from './reference-aliases.js'
 import {
 	type BlueprintFacts,
@@ -15,6 +17,13 @@ import {
 import { catalogNames } from './reference-catalog.js'
 import { baseMovedWarnings, hiddenWarnings, splitComposeWarnings } from './reference-check-warnings.js'
 import type { ReferenceStatusCode, ReferenceWarning } from './reference-codes.js'
+import {
+	type ContractCheck,
+	checkContract,
+	checkContractVersion,
+	checkCustomized,
+	contractIdOf,
+} from './reference-contract.js'
 import {
 	checkImplementation,
 	documentSections,
@@ -39,11 +48,12 @@ import {
 import { skillHoldings, withDefault } from './skill-defaults.js'
 
 /** `capability`: a capability reference, named `<system>.capabilities` (K40). */
-export type ReferenceCheckKind = 'interface' | 'implementation' | 'capability' | 'none'
+/** `contract`: a document whose `contract:` is a mapping, or named `<id>.contract` (#474). */
+export type ReferenceCheckKind = 'interface' | 'implementation' | 'capability' | 'contract' | 'none'
 
 /** A failed check, named by the check; a name not `found` fails with its status code. */
 export type ReferenceCheckFailure = {
-	check: InterfaceCheck | ReferenceStatusCode
+	check: InterfaceCheck | ContractCheck | ReferenceStatusCode
 	/** The interface id the failure is about, when the document names one. */
 	interface?: string
 	message: string
@@ -76,6 +86,11 @@ export type ReferenceCheckEntry = {
 export type CheckOptions = ResolveOptions & {
 	/** The references to check; every name found when omitted. */
 	names?: readonly string[] | undefined
+	/**
+	 * The version guard (#474): each contract file is compared with its copy at a baseline, and fails when its text
+	 * changed while its version did not go up. `baseline` gives a file's text there, or `undefined` when it has none.
+	 */
+	since?: { label: string; baseline: (path: string) => string | undefined } | undefined
 }
 
 type Source = ReferenceLayers | readonly ReferenceLayer[]
@@ -173,6 +188,7 @@ export function kindOf(resolved: ResolvedReference): ReferenceCheckKind {
 	const metadata = resolved.metadata ?? {}
 	const name = bareName(resolved)
 	if (interfaceIdOf(name) !== undefined || metadata['interface'] !== undefined) return 'interface'
+	if (contractIdOf(name) !== undefined || isRecord(metadata['contract'])) return 'contract'
 	if (capabilitySystemOf(name) !== undefined && !implementsOwnName(name, metadata)) return 'capability'
 	return metadata['implements'] === undefined ? 'none' : 'implementation'
 }
@@ -220,6 +236,8 @@ export function checkResolved(
 	const sections = documentSections(resolved.content ?? '')
 	if (kind === 'capability') {
 		failures.push(...checkCapability(name, metadata, sections))
+	} else if (kind === 'contract') {
+		failures.push(...checkContract(name, metadata, resolved.content ?? ''), ...checkCustomized(resolved))
 	} else if (kind === 'interface') {
 		const id = interfaceIdOf(name)
 		if (id === undefined) {
@@ -345,6 +363,31 @@ function entryOf(
 	}
 }
 
+/**
+ * Adds the version guard's failures to a contract's entry: each file the contract was composed from, compared with its
+ * copy at the baseline (#474). A file the baseline cannot give, such as one outside the repository, is not compared.
+ */
+function guard(
+	entry: ReferenceCheckEntry,
+	resolved: ResolvedReference,
+	since: CheckOptions['since'],
+): ReferenceCheckEntry {
+	if (!since || entry.kind !== 'contract') return entry
+	const failures = resolved.trace.layers
+		.filter(({ outcome, file }) => outcome === 'used' && file !== undefined)
+		.flatMap(({ path }) => {
+			let current: string
+			try {
+				current = readFileSync(path, 'utf8')
+			} catch {
+				return []
+			}
+			return checkContractVersion(path, current, since.baseline(path), since.label)
+		})
+	if (!failures.length) return entry
+	return { ...entry, status: 'failed', failures: [...entry.failures, ...failures] }
+}
+
 /** The plugins holding a name, as qualified names, when more than one does. */
 function pluginCopies(name: string, resolved: ResolvedReference): string[] {
 	const plugins = [
@@ -361,7 +404,7 @@ function pluginCopies(name: string, resolved: ResolvedReference): string[] {
  * default's file whose base moved (R86) are passed on. A warning never fails a check.
  */
 export function checkReferences(source: Source, options: CheckOptions = {}): ReferenceCheckEntry[] {
-	const { names, ...rest } = options
+	const { names, since, ...rest } = options
 	const display = rest.display ?? ((path: string) => path)
 	// The main document is checked alone: a project section is not checked against an interface (R118).
 	const resolveOptions: ResolveOptions = { ...rest, projectSections: false }
@@ -390,7 +433,7 @@ export function checkReferences(source: Source, options: CheckOptions = {}): Ref
 	if (names?.length) {
 		return names.map((name) => {
 			const answer = resolve(name)
-			return entryOf(answer, lookup, fileWarnings(answer))
+			return guard(entryOf(answer, lookup, fileWarnings(answer)), answer.main, since)
 		})
 	}
 	const entries: ReferenceCheckEntry[] = []
@@ -398,7 +441,7 @@ export function checkReferences(source: Source, options: CheckOptions = {}): Ref
 	for (const name of catalogNames(source)) {
 		const answer = resolve(name)
 		plain.set(name, answer.main.content)
-		entries.push(entryOf(answer, lookup, fileWarnings(answer)))
+		entries.push(guard(entryOf(answer, lookup, fileWarnings(answer)), answer.main, since))
 		for (const copy of pluginCopies(name, answer.main).map(resolve)) {
 			entries.push(entryOf(copy, lookup, baseMovedWarnings(copy.main, source)))
 		}

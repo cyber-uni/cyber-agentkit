@@ -49,6 +49,20 @@ describe('run', () => {
 		expect(stdout).toHaveBeenCalledWith('# Probe\n')
 	})
 
+	it('prints a contract excerpt as plain text by default', async () => {
+		const root = tempRoot()
+		mkdirSync(join(root, '.agents', 'references'), { recursive: true })
+		writeFileSync(
+			join(root, '.agents', 'references', 'handoff.contract.md'),
+			'---\ncontract:\n  id: handoff\n  version: 3\n  parties: [Lead, Worker]\n---\n\n## Lead\n\nl\n\n## Worker\n\nw\n',
+		)
+
+		expect(
+			await run(['node', 'cyber-agentkit', 'reference', 'excerpt', 'handoff.contract', 'Worker', '--root', root]),
+		).toBe(0)
+		expect(stdout).toHaveBeenCalledWith('Version: handoff-contract 3\n\n## Worker\n\nw\n')
+	})
+
 	it('reads the references of the host it is given, as the skill script passes its own', async () => {
 		const host = tempRoot()
 		mkdirSync(join(host, 'references'), { recursive: true })
