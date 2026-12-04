@@ -79,6 +79,68 @@ function inner(model: string | undefined): Record<string, unknown> {
 	}
 }
 
+/**
+ * The provider that decides `judge` rubrics. It runs on the harness the runs drive (#357): Claude Code through the Agent
+ * SDK, another through its own CLI. `default` leaves the model to the harness.
+ */
+export function judgeProvider(
+	options: Pick<ConfigOptions, 'harness' | 'judge' | 'provider'>,
+	timeout: number,
+): Record<string, unknown> {
+	const judgeModel = options.judge === harnessDefault ? undefined : options.judge
+	return options.harness.id === 'claude-code' || !options.harness.command
+		? {
+				id: 'anthropic:claude-agent-sdk',
+				config: {
+					...(judgeModel ? { model: judgeModel } : {}),
+					apiKeyRequired: false,
+					setting_sources: [],
+					max_turns: 2,
+				},
+			}
+		: {
+				id: `file://${options.provider}`,
+				label: 'judge',
+				config: {
+					judge: true,
+					harness: options.harness.id,
+					isolation: options.harness.isolation,
+					command: options.harness.command,
+					timeout,
+					...(judgeModel ? { model: judgeModel } : {}),
+				},
+			}
+}
+
+/** One saved reply to grade again by `skill rescore`: its key, the reply, and the judged criteria with their current rubrics. */
+export type RescoreItem = { key: string; reply: string; judged: Record<string, string> }
+
+/**
+ * The promptfoo config of a rescore: no skill runs. Each saved reply is echoed back as the output of the `echo` provider,
+ * and the current rubric of each of its judged criteria grades it, as in a test.
+ */
+export function rescoreConfig(
+	items: RescoreItem[],
+	options: Pick<ConfigOptions, 'harness' | 'judge' | 'provider'> & { timeout: number },
+): Record<string, unknown> {
+	const judge = judgeProvider(options, options.timeout)
+	return {
+		description: 'skill rescore',
+		prompts: ['{{reply}}'],
+		providers: ['echo'],
+		tests: items.map((item) => ({
+			description: item.key,
+			vars: { reply: item.reply },
+			assert: Object.entries(item.judged).map(([id, rubric]) => ({
+				type: 'llm-rubric',
+				value: rubric,
+				metric: id,
+				provider: judge,
+			})),
+		})),
+	}
+}
+
 /** The promptfoo config for a plan: one provider per arm and one test per case, each criterion an assertion named by its ID. */
 export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<string, unknown> {
 	const plugin = options.plugin
@@ -115,32 +177,7 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 			inner: inner(options.model),
 		},
 	})
-	// The judge runs on the harness the runs drive (#357): Claude Code through the Agent SDK, another through its own CLI.
-	// `default` leaves the model to the harness.
-	const judgeModel = options.judge === harnessDefault ? undefined : options.judge
-	const judge =
-		options.harness.id === 'claude-code' || !options.harness.command
-			? {
-					id: 'anthropic:claude-agent-sdk',
-					config: {
-						...(judgeModel ? { model: judgeModel } : {}),
-						apiKeyRequired: false,
-						setting_sources: [],
-						max_turns: 2,
-					},
-				}
-			: {
-					id: `file://${options.provider}`,
-					label: 'judge',
-					config: {
-						judge: true,
-						harness: options.harness.id,
-						isolation: options.harness.isolation,
-						command: options.harness.command,
-						timeout: plan.timeout,
-						...(judgeModel ? { model: judgeModel } : {}),
-					},
-				}
+	const judge = judgeProvider(options, plan.timeout)
 	const testOf = (item: TestPlan['cases'][number]) => {
 		const assert: Record<string, unknown>[] = []
 		const tool = subagentTool(options.harness, item)

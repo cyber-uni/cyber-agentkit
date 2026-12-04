@@ -282,6 +282,12 @@ for named cases. Each entry carried takes the hashes as they are now and `carrie
 and `at` stay. Carry only on the author's request, with their reason. A later `test` lists each carried entry it
 compared with under `comparedCarried`; say it was carried forward, never a pass from a run.
 
+When the author changes a `judge` rubric, or the judge, and asks what it does to the last test, grade its saved replies
+again instead of running every case: `skill rescore <folder>` (`--judge <model>` when they name one). It grades each
+criterion decided by a judge alone, makes no skill run, and lists each verdict that changed from the saved one. A
+criterion with a shell or script check stays as saved. It writes no result and no expected entry: report what changed,
+and run `skill test` when the author wants a new result recorded.
+
 When an accept replaces or drops an entry, the file of the scope it changes moves to that scope's
 `accepted/<its at>.json` beside it first (`evals/accepted/` for the trigger and root cases), unless it is the same run,
 and the 3 newest stay there. Commit them with the expected results: together they are the history `moved` compares across. A skill with only `expected.json`

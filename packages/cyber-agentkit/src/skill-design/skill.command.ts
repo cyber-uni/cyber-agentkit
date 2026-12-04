@@ -59,6 +59,7 @@ import { aspectNames, loadAspect } from './skill-aspects.js'
 import { checkSkill } from './skill-check.js'
 import { doctorSkills, type SkillDoctorReport } from './skill-doctor.js'
 import { criteriaItems, readSkill } from './skill-files.js'
+import { rescoreText, runRescore } from './skill-rescore.js'
 import {
 	acceptResult,
 	lastResult,
@@ -95,6 +96,7 @@ import type {
 	Incomplete,
 	InputHashes,
 	KnownFailure,
+	Reply,
 	ResumeOptions,
 	Row,
 	TestResult,
@@ -2568,17 +2570,117 @@ function doctorCommand({ plugin }: SkillCommandOptions): cli.Command {
 	})
 }
 
+/** `skill rescore`: grade the saved replies of the last test again with the current rubrics and judge, with no skill run. */
+function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOptions): cli.Command {
+	return command({
+		name: 'rescore',
+		description:
+			"Grade the saved replies of the skill's last test again with the current `judge` rubrics and judge, without running the skill, and list each verdict that differs from the saved one. A criterion with a shell or script check is left as saved, since its verdict depends on what the run did. Makes judge calls only. Writes no result and no expected entry: to record the outcome, run `skill test`.",
+		arguments: [
+			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
+		],
+		options: {
+			harness: {
+				description: `The harness the judge runs on: ${skillTestHarnesses.join(' or ')}. Defaults to the one the last test drove, else claude-code.`,
+				type: t.string().optional(),
+			},
+			judge: {
+				description:
+					"The model that decides `judge` rubrics: a tier (`low`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known.",
+				type: t.string().optional(),
+			},
+			root: {
+				description: 'The repository root the result is saved under. Defaults to the nearest folder holding `.git`.',
+				type: t.string().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit skill rescore .agents/skills/release-notes',
+				description: 'Grade the last test again after tightening a rubric',
+			},
+		],
+		async run(
+			this: { format: Format },
+			args: { folder: string; harness?: string | undefined; judge?: string | undefined; root?: string | undefined },
+		) {
+			const skill = readSkill(args.folder)
+			if (!skill) {
+				process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			const name =
+				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+			const folder = resultsFolder(resultsBase(args.root, homedir()), name)
+			const latest = readLatest(folder)
+			let replies: Reply[] | undefined
+			try {
+				replies = latest?.replies
+					? (JSON.parse(readFileSync(join(folder, latest.replies), 'utf8')) as Reply[])
+					: undefined
+			} catch {
+				replies = undefined
+			}
+			if (!latest || !replies) {
+				process.stderr.write(
+					`error: no-replies: the last test of ${name} is ${latest ? 'saved without its replies' : 'not saved'}; run \`skill test\` first\n`,
+				)
+				throw CliError.reported(exitCodes.error)
+			}
+			const harnessId = args.harness ?? latest.inputs?.reported?.harness ?? 'claude-code'
+			if (!(harnessIds as readonly string[]).includes(harnessId)) {
+				process.stderr.write(
+					`error: unknown-harness: no harness ${harnessId}; skill rescore drives ${skillTestHarnesses.join(', ')}\n`,
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			const driver = skillTestHarness(harnessId as HarnessId)
+			if ('problem' in driver) {
+				process.stderr.write(`error: unsupported-harness: ${driver.problem}\n`)
+				throw CliError.reported(exitCodes.usage)
+			}
+			const resolved = resolveModel(driver, args.judge)
+			if ('problem' in resolved) {
+				process.stderr.write(`error: unknown-tier: judge: ${resolved.problem}\n`)
+				throw CliError.reported(exitCodes.usage)
+			}
+			if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
+			const judge = resolved.model ?? harnessDefault
+			const planned = planTest(skill, { judge })
+			if ('problem' in planned) {
+				process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			const report = await runRescore({
+				plan: planned.plan,
+				replies,
+				skill: name,
+				of: latest.at,
+				judge,
+				harness: driver,
+				run,
+			})
+			if ('problem' in report) {
+				process.stderr.write(`error: rescore-failed: ${report.problem}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			return result(report, { render: { text: () => rescoreText(report) } })
+		},
+	})
+}
+
 /** `skill`: the commands `/skill` runs without an agent. */
 export function createSkillCommand(options: SkillCommandOptions = {}): cli.Command {
 	return command({
 		name: 'skill',
 		description:
-			"Work on agent skills as /skill does: find a skill's folder from its name, examine whether a skill's references work here, check a skill folder without running it, test it by running its evals, add or remove one of its eval cases, accept the cases of a test result as their expected entries, carry entries forward past a change that alters no behavior, migrate its evals into scopes, attest a criterion or case that passed in real use, mark a case known to fail, report its accepted results for docs, or vet a third-party skill before installing it.",
+			"Work on agent skills as /skill does: find a skill's folder from its name, examine whether a skill's references work here, check a skill folder without running it, test it by running its evals, grade a test's saved replies again with the current rubrics, add or remove one of its eval cases, accept the cases of a test result as their expected entries, carry entries forward past a change that alters no behavior, migrate its evals into scopes, attest a criterion or case that passed in real use, mark a case known to fail, report its accepted results for docs, or vet a third-party skill before installing it.",
 		commands: [
 			whereCommand(options),
 			doctorCommand(options),
 			checkCommand(options),
 			testCommand(options),
+			rescoreCommand(options),
 			caseCommand(options),
 			acceptCommand(options),
 			carryCommand(options),
