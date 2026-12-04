@@ -287,9 +287,9 @@ as `{ code, message }`, and `trace` says how the document was built.
 
 A contribution comes from one of five tiers, highest first: managed, repo, user, plugin, and default.
 Each applies over the tiers below it as its frontmatter `merge` says: `patch` (the default),
-`combine`, `replace`, or `remove`. [Reference documents](https://cyber-uni.github.io/cyber-agentkit/concepts/reference-documents/)
+`combine`, `replace`, or `remove`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/)
 gives the folders of each tier, how contributions compose, project sections, and references that are
-not Markdown. [Reference interfaces](https://cyber-uni.github.io/cyber-agentkit/concepts/reference-interfaces/) covers interface
+not Markdown. [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) covers interface
 documents and their implementations.
 
 | Function | Does |

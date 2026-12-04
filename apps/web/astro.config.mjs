@@ -92,23 +92,36 @@ export default defineConfig({
 					],
 				},
 				{
-					label: 'Reference interfaces',
-					items: [{ label: 'Registry', slug: 'interface-registry' }, { autogenerate: { directory: 'interfaces' } }],
-				},
-				{
-					label: 'Capability references',
-					items: [{ label: 'Registry', slug: 'capability-registry' }, { autogenerate: { directory: 'capabilities' } }],
+					label: 'Reference system',
+					items: [
+						{ label: 'What a reference is', slug: 'reference-system' },
+						{ label: 'Kinds of reference', slug: 'reference-system/kinds' },
+						{ label: 'How a name resolves', slug: 'reference-system/resolution' },
+						{ label: 'Interfaces and implementations', slug: 'reference-system/interfaces' },
+						{ label: 'Capability references and blueprints', slug: 'reference-system/capabilities' },
+						{ label: 'Customizing a reference', slug: 'reference-system/customizing' },
+						{ label: 'Authoring references', slug: 'reference-system/authoring' },
+						{ label: 'Checking references', slug: 'reference-system/checking' },
+						{ label: 'The reference command', slug: 'reference-system/command' },
+						{ label: 'Migrating from version 1', slug: 'reference-system/migrating' },
+						{
+							label: 'Interface registry',
+							items: [{ label: 'Registry', slug: 'interface-registry' }, { autogenerate: { directory: 'interfaces' } }],
+						},
+						{
+							label: 'Capability registry',
+							items: [
+								{ label: 'Registry', slug: 'capability-registry' },
+								{ autogenerate: { directory: 'capabilities' } },
+							],
+						},
+					],
 				},
 				{
 					label: 'Concepts',
 					items: [
 						{ label: 'Harness detection', slug: 'concepts/harness-detection' },
-						{ label: 'Reference documents', slug: 'concepts/reference-documents' },
-						{ label: 'Reference interfaces', slug: 'concepts/reference-interfaces' },
-						{ label: 'Reference file naming', slug: 'concepts/reference-file-naming' },
-						{ label: 'Capability references', slug: 'concepts/capability-references' },
 						{ label: 'Verbs and skill names', slug: 'concepts/verbs' },
-						{ label: 'Cross-referencing documents', slug: 'concepts/cross-referencing-documents' },
 					],
 				},
 			],
