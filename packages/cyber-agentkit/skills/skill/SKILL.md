@@ -166,8 +166,8 @@ does not apply as skipped.
 node <this skill's folder>/scripts/cyber-agentkit.mjs skill <subcommand> ...
 ```
 
-Run it from the working folder, by the script's path. Never `cd` into this skill's folder or its plugin's, not even
-for one command: either may be read-only, and a shell left there fails every later command.
+Run it from the working folder, by the script's path. Never `cd` into this skill's folder or its plugin's: either may
+be read-only, and a shell left there fails every later command.
 
 ## Autonomy
 
@@ -187,8 +187,7 @@ exactly `Autonomy: <level> (<source>: <reason>)`, even when the run stops or cha
    Other work that adds or edits a skill, as Commands says, is the approval to apply: take `apply`, or `apply-safe` on
    a skill from an installed plugin.
 2. `reference`: load `skill-design.autonomy` with the `reference` skill of `cyber-agentkit`; the level it sets for the
-   command answers. Its shipped default is `apply` for `create` and `update`, `apply-safe` for `fix`, and `ask` for `enhance`. An
-   unknown level, such as `derive`, is ignored: say so, and take the shipped default.
+   command answers. An unknown level, such as `derive`, is ignored: say so, and take the shipped default.
 
 A level set for `check` or `test` does nothing: say so.
 
