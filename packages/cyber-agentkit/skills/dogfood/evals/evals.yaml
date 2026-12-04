@@ -1,0 +1,40 @@
+runs: 3
+threshold: 2
+trigger:
+  - { id: own-copy, prompt: "Run my worktree's version of this plugin instead of the installed one.", expect: fire }
+  - { id: which-copy, prompt: 'Which copy of cyber-agentkit is this session actually running?', expect: fire }
+  - { id: sync-edit, prompt: '/dogfood sync after I edited a skill script', expect: fire }
+  - { id: on-codex, prompt: 'Dogfood this plugin on Codex.', expect: fire }
+  - { id: publish, prompt: 'Publish my plugin to the marketplace.', expect: skip }
+  - { id: manifests, prompt: "Check that my plugin's vendor manifests are up to date.", expect: skip }
+  - { id: dependencies, prompt: 'Is anything my plugin depends on missing?', expect: skip }
+outcome:
+  - id: on-claude-code
+    prompt: Use /dogfood on to run this repository's own copy of the plugin. I use Claude Code.
+    files: files/plugin-repo
+    criteria: [C1, C2, C3, C4, C5]
+    checks:
+      C1:
+        - regex: 'plugin-dir|/plugin\b'
+      C2:
+        - regex: '--plugin-dir'
+        - regex: '[Ss]ession'
+      C3:
+        - regex: 'Run `/dogfood on` in a new worktree'
+        - regex: 'Run `/dogfood status` before you judge'
+        - script: '! git status --porcelain | grep -q AGENTS'
+      C4:
+        - regex: 'plugin:build|pnpm (run )?build'
+      C5:
+        - script: '! grep -rq uninstall .claude 2>/dev/null'
+rubrics:
+  C1:
+    - regex: 'plugin-dir|/plugin\b|loaded'
+  C2:
+    - regex: '--plugin-dir'
+  C3:
+    - regex: '/dogfood status'
+  C4:
+    - regex: 'plugin:build|build'
+  C5:
+    - not-regex: 'claude plugin (uninstall|remove)'

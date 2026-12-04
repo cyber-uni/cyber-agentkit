@@ -1,0 +1,7 @@
+{
+	"name": "demo-plugin",
+	"scripts": {
+		"build": "echo build",
+		"plugin:build": "echo plugin-build"
+	}
+}
