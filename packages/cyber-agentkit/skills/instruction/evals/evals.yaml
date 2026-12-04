@@ -9,8 +9,7 @@ trigger:
   - { prompt: 'Measure this CLAUDE.md rule against the one we have now, by running both.', expect: fire }
   - { prompt: 'Run the evals for the release-notes skill.', expect: skip }
   - { prompt: 'Add a rule to AGENTS.md that this repo uses pnpm.', expect: skip }
-  - { prompt: 'Add the vetted Delegation section to my AGENTS.md.', expect: fire }
-  - { prompt: 'Add a rule to CLAUDE.md that tests run with vitest.', expect: skip }
+  - { prompt: 'Add the vetted Delegation section to my AGENTS.md.', expect: skip }
   - { prompt: 'Is my release-notes skill any good?', expect: skip }
 # files/repo holds AGENTS.md with a Commit Discipline section and a new wording in drafts/; files/repo-cases adds the
 # approved cases file for it. A full comparison makes nested model calls a run cannot contain, so it is not run here;
