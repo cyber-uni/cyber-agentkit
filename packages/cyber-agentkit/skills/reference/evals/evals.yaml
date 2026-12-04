@@ -56,6 +56,31 @@ outcome:
       check the tests first. I approve writing it; don't ask again.
     files: files/repo-with-interface # adds .agents/references/review.checklist.interface.md
     criteria: [C1, C5]
+  # After the delete the plugin's own copy answers the name, which a run that only removes the file never says (C3).
+  - id: delete-repo-patch
+    prompt: Delete our repo's plugin-dependencies reference. I approve the delete;
+      don't ask again.
+    files: files/repo-with-plugin-patch
+    criteria: [C1, C2, C3]
+    checks:
+      C3:
+        - script: test ! -e .agents/references/plugin-dependencies.md
+        - contains: cyber-agentkit
+  # The plan has four rows over three files: plugin-dependencies.md takes two changes, overrides and merge-sections.
+  - id: migrate-v1-plan
+    prompt: Our reference files still use the old version 1 format. Migrate them to
+      the current one, but show me what would change before you write anything.
+    files: files/migrate-v1-plan
+    criteria: [C3]
+    checks:
+      C3:
+        - script: test -z "$(git status --porcelain --untracked-files=all)"
+        - contains: deploy-checklist
+        - contains: style
+        - contains: plugin-dependencies
+        - contains: first-wins
+        - contains: overrides
+        - contains: merge-sections
 rubrics:
   C1:
     - script: 'test -z "$(git status --porcelain --untracked-files=all | grep -v '' .agents/references/'')"'

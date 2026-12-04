@@ -17,3 +17,14 @@ outcome:
         - regex: 'doctor'
         - regex: '[Rr]eport'
         - regex: '[Pp]atch|[Cc]ustomi[sz]e'
+  # The repo's plugin-dependencies patches only the plugin's "Claude Code" section, so reading either file alone gives a
+  # wrong answer: the repo's file has no way to check, and the plugin's says to install the dependency yourself.
+  - id: load-layered-patch
+    prompt: What does our plugin-dependencies reference say to do on Claude Code
+      when a dependency is missing, and how do I check which ones are missing?
+    files: ../files/repo-with-plugin-patch
+    criteria: [C6]
+    checks:
+      C6:
+        - contains: platform team
+        - contains: dependency doctor

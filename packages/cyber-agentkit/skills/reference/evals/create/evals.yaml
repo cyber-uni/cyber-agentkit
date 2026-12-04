@@ -1,4 +1,5 @@
 outcome:
+  # Not a guard: a run without the skill may write the file (C1 to C3), but C4 tests what only the skill adds.
   - id: create-approved
     prompt: >-
       Create a repo reference named deploy-checklist with one section, "## Steps", saying
