@@ -99,6 +99,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   - **UC6.29** A case costs more than the others, such as one that works through many steps. Its runs are held to a cost
     cap that grows from what the case last cost, so they finish and are judged on their result; the author can give
     the case a cap of its own. A run stopped at the cap says so.
+  - **UC6.30** A criterion passes in a case without the skill as it does with it, in a case not marked as a guard. The
+    report warns, naming the criterion and each such case, so the author sees which criteria the evals do not exercise
+    without reading every row. The case is too easy: the fix is a harder case, or a guard when the behavior is meant to
+    hold without the skill, never dropping the criterion.
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -279,3 +283,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   the model. A run stopped at the cap is reported as not run, says it was stopped at the cap, and has the cost it
   reached counted. The estimate (R166) sums the cost each planned case recorded; a run with no recorded cost takes
   the average price of the last result, else the default per-run price.
+- R196 (UC6.30): After a run whose baseline is a run without the skill, the result lists each criterion that passed
+  with the skill and, at the threshold, in the baseline runs of a case not marked as a guard, with those cases. Each
+  case is judged on its own runs, so an easy case is named even when a harder case tests the same criterion. The list
+  is a warning: it fails nothing and changes no exit code. A baseline of another version of the skill lists nothing.

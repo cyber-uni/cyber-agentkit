@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { baselinePassLine } from './skill.command.js'
 import { goodSkill } from './skill-design.fixtures.js'
 import { planTest, type TestPlan } from './test-plan.js'
 import {
@@ -680,6 +681,65 @@ describe('guard cases (R160)', () => {
 		expect(plain.criteria.some((item) => item.guard)).toBe(false)
 		const alone = readPromptfooOutput(output(both(true, true)), guarded, { ...meta, baselineRan: false })
 		expect(alone.cases.find((item) => item.case === 'two-prs')).not.toHaveProperty('baseline')
+	})
+})
+
+describe('criteria the baseline passes too (#464)', () => {
+	const easy = plan.cases.find((item) => item.id === 'two-prs') as TestPlan['cases'][number]
+	const twoCases: TestPlan = { ...plan, cases: [...plan.cases, { ...easy, id: 'hard' }] }
+	const runs = (id: string, label: string, checks: Record<string, boolean>): RowSpec[] =>
+		[0, 1, 2].map((run) => ({ case: id, label, run, checks }))
+
+	it('names each criterion the baseline passes at the threshold, with the cases, judged case by case', () => {
+		const result = readPromptfooOutput(
+			output([
+				...runs('two-prs', 'with-skill', { C1: true, C2: true }),
+				...runs('two-prs', 'baseline', { C1: true, C2: false }),
+				...runs('hard', 'with-skill', { C1: true, C2: true }),
+				...runs('hard', 'baseline', { C1: false, C2: false }),
+			]),
+			twoCases,
+			meta,
+		)
+		expect(result.baselinePasses).toEqual([{ criterion: 'C1', cases: ['two-prs'] }])
+	})
+
+	it('counts a baseline that meets the threshold though it passes less often than the skill', () => {
+		const baseline = [0, 1, 2].map((run) => ({
+			case: 'two-prs',
+			label: 'baseline',
+			run,
+			checks: { C1: run < 2, C2: false },
+		}))
+		const result = readPromptfooOutput(
+			output([...runs('two-prs', 'with-skill', { C1: true, C2: true }), ...baseline]),
+			plan,
+			meta,
+		)
+		expect(result.baselinePasses).toEqual([{ criterion: 'C1', cases: ['two-prs'] }])
+	})
+
+	it('flags no guard case, no criterion the skill fails, and nothing when the baseline is not a run without the skill', () => {
+		const rows = output([
+			...runs('two-prs', 'with-skill', { C1: true, C2: false }),
+			...runs('two-prs', 'baseline', { C1: true, C2: true }),
+		])
+		const guarded: TestPlan = {
+			...plan,
+			cases: plan.cases.map((item) => (item.id === 'two-prs' ? { ...item, guard: true as const } : item)),
+		}
+		expect(readPromptfooOutput(rows, guarded, meta)).not.toHaveProperty('baselinePasses')
+		expect(readPromptfooOutput(rows, plan, meta).baselinePasses).toEqual([{ criterion: 'C1', cases: ['two-prs'] }])
+		expect(readPromptfooOutput(rows, plan, { ...meta, baseline: 'the skill at /old' })).not.toHaveProperty(
+			'baselinePasses',
+		)
+		expect(readPromptfooOutput(rows, plan, { ...meta, baselineRan: false })).not.toHaveProperty('baselinePasses')
+	})
+
+	it('warns in the text report, naming the criterion, its cases, and the two ways out', () => {
+		const line = baselinePassLine({ criterion: 'C2', cases: ['a', 'b'] })
+		expect(line).toMatch(/^warning: baseline-passes: C2 passes without the skill too in a, b; draft a harder case/)
+		expect(line).toContain('mark the cases `guard: true`')
 	})
 })
 

@@ -88,6 +88,7 @@ import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from '
 import { planScripts, planTest, withoutScripts } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
+	BaselinePass,
 	CaseStatus,
 	Incomplete,
 	InputHashes,
@@ -424,6 +425,14 @@ export function fixedLine(item: KnownFailure, folder: string | undefined): strin
 	return `fixed? remove the mark: ${markTarget(item)} passed ${item.passed} of ${item.ran}, marked known to fail (${item.reason}); clear it with \`${clearMarkCommand(folder, item)}\``
 }
 
+/**
+ * A criterion the run without the skill passes too (R196, #464), in a `test` report: a warning, not a failure, naming the
+ * cases that do not show what the skill adds and the two ways out.
+ */
+export function baselinePassLine(item: BaselinePass): string {
+	return `warning: baseline-passes: ${item.criterion} passes without the skill too in ${item.cases.join(', ')}; draft a harder case where the natural move without the skill breaks it, or mark ${item.cases.length === 1 ? 'the case' : 'the cases'} \`guard: true\` if the behavior is meant to hold without the skill`
+}
+
 /** The text report; `folder` is where the result was saved, so the replies file is named in full. */
 function testText(result: TestResult, folder?: string): string {
 	const lines = [
@@ -480,6 +489,7 @@ function testText(result: TestResult, folder?: string): string {
 		lines.push(knownFailureLine(item))
 	for (const item of known.filter((entry) => entry.status === 'fixed')) lines.push(fixedLine(item, result.folder))
 	for (const item of result.cases) if (item.guard) lines.push(guardLine(item, result.threshold))
+	for (const item of result.baselinePasses ?? []) lines.push(baselinePassLine(item))
 	for (const item of result.attested ?? []) lines.push(attestedLine(item, result))
 	for (const item of result.notRun) lines.push(notRunLine(item))
 	if (result.sandbox)
