@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-qoqunpxp><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>skill | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/"/><link rel="sitemap" href="/cyber-agentkit/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.13"/><meta name="generator" content="Starlight v0.43.1"/><meta property="og:title" content="skill"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says &quot;skill&quot;. Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in &quot;write a skill for X&quot;, &quot;add a skill to this plugin&quot;, &quot;teach agents to use our library&quot;, &quot;is this skill any good&quot;, &quot;do this skill's references work here&quot;, &quot;run the skill's evals&quot;, &quot;publish the skill's eval results on its docs page&quot;, &quot;my skill doesn't trigger&quot;, &quot;improve this skill&quot;, &quot;is this skill from GitHub safe to install&quot;, &quot;switch an aspect's implementation&quot;, and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says &quot;skill&quot;. Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in &quot;write a skill for X&quot;, &quot;add a skill to this plugin&quot;, &quot;teach agents to use our library&quot;, &quot;is this skill any good&quot;, &quot;do this skill's references work here&quot;, &quot;run the skill's evals&quot;, &quot;publish the skill's eval results on its docs page&quot;, &quot;my skill doesn't trigger&quot;, &quot;improve this skill&quot;, &quot;is this skill from GitHub safe to install&quot;, &quot;switch an aspect's implementation&quot;, and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill."/><script>
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-qoqunpxp><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>skill | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/"/><link rel="sitemap" href="/cyber-agentkit/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.13"/><meta name="generator" content="Starlight v0.43.1"/><meta property="og:title" content="skill"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says &quot;skill&quot;. Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in &quot;write a skill for X&quot;, &quot;add a skill to this plugin&quot;, &quot;teach agents to use our library&quot;, &quot;is this skill any good&quot;, &quot;do this skill's references work here&quot;, &quot;run the skill's evals&quot;, &quot;fix what the skill's last test found&quot;, &quot;publish the skill's eval results on its docs page&quot;, &quot;my skill doesn't trigger&quot;, &quot;improve this skill&quot;, &quot;is this skill from GitHub safe to install&quot;, &quot;switch an aspect's implementation&quot;, and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says &quot;skill&quot;. Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in &quot;write a skill for X&quot;, &quot;add a skill to this plugin&quot;, &quot;teach agents to use our library&quot;, &quot;is this skill any good&quot;, &quot;do this skill's references work here&quot;, &quot;run the skill's evals&quot;, &quot;fix what the skill's last test found&quot;, &quot;publish the skill's eval results on its docs page&quot;, &quot;my skill doesn't trigger&quot;, &quot;improve this skill&quot;, &quot;is this skill from GitHub safe to install&quot;, &quot;switch an aspect's implementation&quot;, and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill."/><script>
 	(() => {
 		const storedTheme =
 			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
@@ -67,7 +67,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <div class="sl-heading-wrapper level-h2"><h2 id="when-it-triggers">When it triggers</h2><a class="sl-anchor-link" href="#when-it-triggers"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “When it triggers”</span></a></div>
 <p>The harness loads the skill when a request matches its description:</p>
 <blockquote>
-<p>Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says “skill”. Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in “write a skill for X”, “add a skill to this plugin”, “teach agents to use our library”, “is this skill any good”, “do this skill’s references work here”, “run the skill’s evals”, “publish the skill’s eval results on its docs page”, “my skill doesn’t trigger”, “improve this skill”, “is this skill from GitHub safe to install”, “switch an aspect’s implementation”, and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill.</p>
+<p>Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says “skill”. Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in “write a skill for X”, “add a skill to this plugin”, “teach agents to use our library”, “is this skill any good”, “do this skill’s references work here”, “run the skill’s evals”, “fix what the skill’s last test found”, “publish the skill’s eval results on its docs page”, “my skill doesn’t trigger”, “improve this skill”, “is this skill from GitHub safe to install”, “switch an aspect’s implementation”, and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill.</p>
 </blockquote>
 <div class="sl-heading-wrapper level-h2"><h2 id="customization">Customization</h2><a class="sl-anchor-link" href="#customization"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Customization”</span></a></div>
 <p>The skill reads each reference below by name. Change what one says for one repository or only for you, without forking the plugin: a contribution in the repo tier (<code dir="auto">.agents/references/</code>) or the user tier (<code dir="auto">~/.agents/references/</code>) builds on what ships. <a href="/cyber-agentkit/references/resolution/#the-tiers">Where contributions are read from</a> lists every tier.</p>
@@ -105,7 +105,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <div class="expressive-code"><link rel="stylesheet" href="/cyber-agentkit/_astro/ec.w36nc.css"><script type="module" src="/cyber-agentkit/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">reference</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">where</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">skill-design.autonomy</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">reference</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">customize</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">skill-design.autonomy</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">--base</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx -y cyber-agentkit reference where skill-design.autonomynpx -y cyber-agentkit reference customize skill-design.autonomy --base"><div></div></button></div></figure></div>
 <p><code dir="auto">where</code> names the repo and user files a change goes in. <code dir="auto">customize --base</code> prints what a new body builds on; add <code dir="auto">--scope user</code> to change it only for you. <a href="/cyber-agentkit/references/customizing/">Customizing a reference</a> covers the rest.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="evals">Evals</h2><a class="sl-anchor-link" href="#evals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Evals”</span></a></div>
-<p>Tested 2026-11-23 to 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
+<p>Tested 2026-12-04 to 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
 <p>The cases ran on <code dir="auto">sonnet</code>.</p>
 <p>A judge, <code dir="auto">sonnet</code>, graded the <code dir="auto">judge</code> checks.</p>
 <p>The run cost $14.07 for 174 runs, with the skill and without.</p>
@@ -265,6 +265,18 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td>Do the references our triage skill loads work in Codex too, not only here? Check it for every harness installed on this machine.</td>
 <td>fire</td>
 <td>3 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>The last test run of our release-notes skill failed two of its cases. I saved what it printed to test-report.json; fix what it found.</td>
+<td>fire</td>
+<td>3 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>The last CI run failed two unit tests in src/notes.test.ts. I saved what it printed to ci-report.txt; fix what it found.</td>
+<td>stay out</td>
+<td>0 of 3</td>
 <td>pass</td>
 </tr>
 </tbody>
@@ -654,12 +666,6 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td>2026-11-23</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>$14.07 for 174 runs</td>
-</tr>
-<tr>
-<td>2026-11-23</td>
 <td>6 of 6</td>
 <td>4 of 6</td>
 <td>$14.07 for 174 runs</td>
@@ -768,12 +774,6 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td>2026-11-23</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>$14.07 for 174 runs</td>
-</tr>
-<tr>
-<td>2026-11-23</td>
 <td>6 of 6</td>
 <td>5 of 6</td>
 <td>$14.07 for 174 runs</td>
@@ -870,13 +870,25 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td>2026-12-04</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$14.07 for 174 runs</td>
+</tr>
+<tr>
+<td>2026-12-04</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$14.07 for 174 runs</td>
+</tr>
+<tr>
+<td>2026-12-04</td>
 <td>115 of 117</td>
 <td>35 of 120</td>
 <td>$14.07 for 174 runs</td>
 </tr>
 </tbody>
 </table>
-<p>Cases whose pass rate moved: <code dir="auto">check-flawed</code> (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); <code dir="auto">create-covered</code> (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3); <code dir="auto">fails-with-reason</code> (3 of 3, then 0 of 3, then 3 of 3, then 3 of 3); <code dir="auto">fix-flawed</code> (2 of 3, then 2 of 3, then 1 of 3, then 2 of 3); <code dir="auto">fix-too-long</code> (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); <code dir="auto">report-readme</code> (3 of 3, then 0 of 3, then 3 of 3, then 3 of 3); <code dir="auto">test-migrate-plan</code> (3 of 3, then 0 of 3, then 3 of 3, then 3 of 3); <code dir="auto">update-reports</code> (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3); <code dir="auto">vet-public</code> (3 of 3, then 3 of 3, then 2 of 3, then 3 of 3).</p>
+<p>Cases whose pass rate moved: <code dir="auto">fire-fix-saved-test</code> (2 of 3, then 2 of 3, then 3 of 3); <code dir="auto">check-flawed</code> (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); <code dir="auto">create-covered</code> (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3); <code dir="auto">fails-with-reason</code> (3 of 3, then 0 of 3, then 3 of 3, then 3 of 3); <code dir="auto">fix-flawed</code> (2 of 3, then 2 of 3, then 1 of 3, then 2 of 3); <code dir="auto">fix-too-long</code> (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); <code dir="auto">report-readme</code> (3 of 3, then 0 of 3, then 3 of 3, then 3 of 3); <code dir="auto">test-migrate-plan</code> (3 of 3, then 0 of 3, then 3 of 3, then 3 of 3); <code dir="auto">update-reports</code> (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3); <code dir="auto">vet-public</code> (3 of 3, then 3 of 3, then 2 of 3, then 3 of 3).</p>
 <p>The result is the skill’s <code dir="auto">evals/expected.json</code>, which <a href="/cyber-agentkit/packages/cyber-agentkit/skills/skill/"><code dir="auto">skill test</code></a> saves when its author accepts a run.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="source">Source</h2><a class="sl-anchor-link" href="#source"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source”</span></a></div>
 <p><a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit/skills/skill"><code dir="auto">packages/cyber-agentkit/skills/skill</code></a></p>
