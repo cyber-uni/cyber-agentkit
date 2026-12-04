@@ -21,7 +21,7 @@ export function defaultsCommand(path = defaultReferencePath): cli.Command {
 	return command({
 		name: 'defaults',
 		description:
-			"Write a folder's bundled default copies: each reference its text loads, such as a skill's, copied from its plugin's canonical reference to references/<name>.default.md with `default` taken out of `extends`, since an installed copy gets only its own folder. Reports orphan copies, which it never deletes. With --check, writes nothing and fails when a copy is missing, stale, misnamed, or no longer loaded.",
+			"Write a folder's bundled default copies: each reference its text loads, such as a skill's, copied from its plugin's canonical reference to references/<name>.default.md with `default` taken out of `extends`, or a data reference byte for byte to references/<name>.default.<ext> with its metadata file as <name>.default.meta.md, since an installed copy gets only its own folder. Reports orphan copies, which it never deletes. With --check, writes nothing and fails when a copy is missing, stale, misnamed, or no longer loaded.",
 		arguments: [
 			{ name: 'folder', description: 'The folder that loads references, such as a skill folder.', type: t.string() },
 		],

@@ -4,13 +4,37 @@ import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
 import { frontmatterPattern } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
+import { dataExtensions } from './reference-format.js'
 import { consumerLoads, knownBy, skillEntry } from './reference-loads.js'
 
 /**
  * A folder that loads references, such as a skill, ships a copy of each plugin reference it loads, at
- * `references/<name>.default.md`, since an installed copy of it gets only its own folder. This module
- * writes those copies from the plugin's canonical `references/<name>.md` and checks them.
+ * `references/<name>.default.<ext>`, since an installed copy of it gets only its own folder. This module
+ * writes those copies from the plugin's canonical `references/<name>.<ext>` and checks them. A Markdown
+ * reference is `.md`; a data reference is `.json`, `.yaml`, `.yml`, `.toml`, or `.txt`, copied byte for
+ * byte, and its metadata file `<name>.meta.md` is copied as `<name>.default.meta.md`.
  */
+
+/** The extensions a canonical reference and its copy may carry, in the order they answer a name. */
+const bundleExtensions: readonly string[] = ['.md', ...dataExtensions.map(({ extension }) => extension)]
+
+/** The extension of the plugin's canonical file for a name, if the plugin holds one. */
+function canonicalExtension(pluginRoot: string, name: string): string | undefined {
+	return bundleExtensions.find((extension) => existsSync(join(pluginRoot, 'references', `${name}${extension}`)))
+}
+
+/** The extensions of the copies a folder holds for a name, as `<name>.default.<ext>`. */
+function copyExtensions(refs: string, name: string): string[] {
+	return bundleExtensions.filter((extension) => existsSync(join(refs, `${name}.default${extension}`)))
+}
+
+/** The name a `<name>.default.<ext>` or `<name>.default.meta.md` file holds a copy of. */
+function parseDefaultFile(file: string): { name: string; extension: string } | undefined {
+	if (file.endsWith('.default.meta.md'))
+		return { name: file.slice(0, -'.default.meta.md'.length), extension: '.meta.md' }
+	const extension = bundleExtensions.find((item) => file.endsWith(`.default${item}`))
+	return extension ? { name: file.slice(0, -`.default${extension}`.length), extension } : undefined
+}
 
 export type BundleState =
 	/** The copy matches what the canonical reference renders to. */
@@ -20,7 +44,7 @@ export type BundleState =
 	| 'stale'
 	/** The folder loads the name and holds its copy under the wrong file name, such as `<name>.md`. */
 	| 'misnamed'
-	/** A `<name>.default.md` the folder no longer loads. Never deleted: the author decides. */
+	/** A `<name>.default.<ext>` the folder no longer loads. Never deleted: the author decides. */
 	| 'orphan'
 	/** The folder loads the name, but the plugin does not ship a canonical reference to copy. Not a failure. */
 	| 'unbundled'
@@ -46,13 +70,13 @@ export type BundleReport = {
 /**
  * The reference names the text in a folder loads, bundled default copies left out: the lists its `SKILL.md`
  * declares under `metadata`, else what `reference uses` reads from its text, where a name is known when the
- * plugin holds it at `references/<name>.md` or the folder ships its default. An interface it loads is named
+ * plugin holds it at `references/<name>.<ext>` or the folder ships its default `<name>.default.<ext>`. An interface it loads is named
  * `<id>.interface`, the name its document is held under.
  */
 export function loadedNames(folder: string, pluginRoot?: string): string[] {
 	const held = (name: string) =>
-		existsSync(join(folder, 'references', `${name}.default.md`)) ||
-		(pluginRoot !== undefined && existsSync(join(pluginRoot, 'references', `${name}.md`)))
+		copyExtensions(join(folder, 'references'), name).length > 0 ||
+		(pluginRoot !== undefined && canonicalExtension(pluginRoot, name) !== undefined)
 	const texts = consumerPaths([folder], folder)
 		.flatMap((consumer) => consumer.files)
 		.map((file) => readFileSync(file.absolute, 'utf8'))
@@ -62,7 +86,9 @@ export function loadedNames(folder: string, pluginRoot?: string): string[] {
 
 /**
  * The text a bundled copy holds: the canonical reference with `default` taken out of its `extends`. A
- * copy names what the plugin builds on, so the default it replaces is not repeated.
+ * copy names what the plugin builds on, so the default it replaces is not repeated. The body is kept as
+ * the canonical has it, a blank line after the frontmatter included; when no frontmatter is left, the
+ * blank line that separated it goes with it.
  */
 export function bundledCopy(canonical: string): string {
 	const match = frontmatterPattern.exec(canonical)
@@ -83,7 +109,8 @@ export function bundledCopy(canonical: string): string {
 		.filter((line) => line.trim() !== '')
 		.join('\n')
 	const body = canonical.slice(match[0].length)
-	return frontmatter === '' ? body : `---\n${frontmatter}\n---\n${body.startsWith('\n') ? body.slice(1) : body}`
+	if (frontmatter === '') return body.startsWith('\n') ? body.slice(1) : body
+	return `---\n${frontmatter}\n---\n${body}`
 }
 
 /** The plugin root of a folder: the nearest folder at or above it that carries a plugin manifest. */
@@ -111,28 +138,40 @@ export function bundleDefaults({ folder, pluginRoot, write }: BundleOptions): Bu
 	const loaded = loadedNames(folder, pluginRoot)
 	const entries: BundleEntry[] = []
 	for (const name of loaded) {
-		const copy = `references/${name}.default.md`
-		const canonicalPath = join(pluginRoot, 'references', `${name}.md`)
-		if (!existsSync(canonicalPath)) {
-			entries.push({ name, state: 'unbundled', file: copy })
+		const extension = canonicalExtension(pluginRoot, name)
+		if (extension === undefined) {
+			const held = copyExtensions(refs, name)[0] ?? '.md'
+			entries.push({ name, state: 'unbundled', file: `references/${name}.default${held}` })
 			continue
 		}
-		const expected = bundledCopy(readFileSync(canonicalPath, 'utf8'))
+		const copy = `references/${name}.default${extension}`
+		const canonical = readFileSync(join(pluginRoot, 'references', `${name}${extension}`), 'utf8')
+		if (extension !== '.md') {
+			const meta = join(pluginRoot, 'references', `${name}.meta.md`)
+			const expectedMeta = existsSync(meta) ? bundledCopy(readFileSync(meta, 'utf8')) : ''
+			if (expectedMeta.trim() !== '') {
+				entries.push(compareCopy(write, folder, name, `references/${name}.default.meta.md`, expectedMeta))
+			}
+		}
+		const expected = extension === '.md' ? bundledCopy(canonical) : canonical
 		const copyPath = join(folder, copy)
 		if (existsSync(copyPath)) {
-			if (readFileSync(copyPath, 'utf8') === expected) entries.push({ name, state: 'current', file: copy })
-			else entries.push(writeEntry(write, name, 'stale', copy, copyPath, expected))
+			entries.push(compareCopy(write, folder, name, copy, expected))
 			continue
 		}
-		if (existsSync(join(refs, `${name}.md`))) {
-			entries.push({ name, state: 'misnamed', file: `references/${name}.md` })
+		const wrong =
+			copyExtensions(refs, name).map((item) => `${name}.default${item}`)[0] ??
+			bundleExtensions.map((item) => `${name}${item}`).find((file) => existsSync(join(refs, file)))
+		if (wrong !== undefined) {
+			entries.push({ name, state: 'misnamed', file: `references/${wrong}` })
 			continue
 		}
 		entries.push(writeEntry(write, name, 'missing', copy, copyPath, expected))
 	}
 	for (const file of existingDefaults(refs)) {
-		const name = file.slice(0, -'.default.md'.length)
-		if (!loaded.includes(name)) entries.push({ name, state: 'orphan', file: `references/${file}` })
+		const parsed = parseDefaultFile(file)
+		if (parsed && !loaded.includes(parsed.name))
+			entries.push({ name: parsed.name, state: 'orphan', file: `references/${file}` })
 	}
 	entries.sort((a, b) => a.name.localeCompare(b.name) || a.file.localeCompare(b.file))
 	return {
@@ -141,6 +180,14 @@ export function bundleDefaults({ folder, pluginRoot, write }: BundleOptions): Bu
 		entries,
 		ok: entries.every(({ state }) => state === 'current' || state === 'unbundled'),
 	}
+}
+
+/** A copy that may exist: `current` when it matches, `stale` or `missing` (written in `write` mode) when not. */
+function compareCopy(write: boolean, folder: string, name: string, file: string, expected: string): BundleEntry {
+	const path = join(folder, file)
+	if (!existsSync(path)) return writeEntry(write, name, 'missing', file, path, expected)
+	if (readFileSync(path, 'utf8') === expected) return { name, state: 'current', file }
+	return writeEntry(write, name, 'stale', file, path, expected)
 }
 
 function writeEntry(
@@ -160,7 +207,7 @@ function writeEntry(
 function existingDefaults(refs: string): string[] {
 	if (!existsSync(refs)) return []
 	return readdirSync(refs)
-		.filter((file) => file.endsWith('.default.md'))
+		.filter((file) => parseDefaultFile(file) !== undefined)
 		.sort()
 }
 
