@@ -61,7 +61,9 @@ keep the default only as the fallback; `fix` and `enhance` never replace a refer
 SHP-20, declare the loads in the front matter as the `reference` skill's Wire a skill says: add each name the check
 reports to the list, and take out a declared name the text no longer loads. For SHP-22, move the link, or the text that
 names the reference section, out of the shared sections into the parts that use it, and keep it in each part that does;
-leave it shared when every part truly needs it, and say so. Never drop a use to clear the warning.
+leave it shared when every part truly needs it, and say so. Never drop a use to clear the warning. For SHP-25, move the
+repeated passage into a reference both skills load (the `reference` skill composes it), and replace it in each skill with
+the load.
 
 **Trigger.** Rewrite the description as Draft says; for TRG-4, use the failed cases in the `test` result. For TRG-3, leave out
 what the body already says of how the skill works, such as the files it reads and writes. For TRG-5 and

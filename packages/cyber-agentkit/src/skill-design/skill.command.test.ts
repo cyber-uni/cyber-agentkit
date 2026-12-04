@@ -402,7 +402,16 @@ describe('skill check across a repository', () => {
 	})
 
 	it('exits 1 when any skill fails a critical check, and on a warning only with --fail-on any', async () => {
-		const wrong = goodSkillMd.replace('name: release-notes', 'name: Wrong')
+		// A different body, so the two skills repeat no passage (SHP-25) and only the name fails.
+		const [head, ...rest] = goodSkillMd.replace('name: release-notes', 'name: Wrong').split('\n---\n')
+		const wrong = [
+			head,
+			rest
+				.join('\n---\n')
+				.split(' ')
+				.map((word, i) => (i % 10 === 9 ? `w${i}` : word))
+				.join(' '),
+		].join('\n---\n')
 		expect(await checkAll(repo({ 'skills/release-notes': goodSkillMd, 'skills/other': wrong }))).toBe(1)
 		expect(JSON.parse(printed())).toMatchObject({ skills: 2, skillsFailed: 1 })
 		const warned = repo({ 'skills/release-notes': longBody(goodSkillMd) })

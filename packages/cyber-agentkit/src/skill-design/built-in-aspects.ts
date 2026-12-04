@@ -197,6 +197,13 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				statement:
 					"A script that carries a step's fixed rules has unit tests in the package's test runner, one or more per rule the step applied.",
 			},
+			{
+				id: 'SHP-25',
+				how: 'script',
+				severity: 'warning',
+				statement:
+					'No long passage (40 words in a row) of `SKILL.md` or `references/` repeats one a sibling skill, another skill in the same folder, carries; shared guidance is a reference both skills load.',
+			},
 		],
 	},
 	{

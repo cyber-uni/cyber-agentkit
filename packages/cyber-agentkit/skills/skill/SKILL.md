@@ -132,6 +132,8 @@ program does the same way every time, such as parsing or validating a file.
   such as `SKILL.md` or the reference the work follows.
 - **SHP-24** [read, warning] A script that carries a step's fixed rules has unit tests in the package's test runner,
   one or more per rule the step applied.
+- **SHP-25** [script, warning] No long passage (40 words in a row) of `SKILL.md` or `references/` repeats one a sibling
+  skill, another skill in the same folder, carries; shared guidance is a reference both skills load.
 
 ### Trigger
 
