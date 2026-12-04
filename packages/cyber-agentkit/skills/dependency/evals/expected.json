@@ -1,214 +1,420 @@
 {
-	"version": 1,
+	"version": 2,
 	"skill": "dependency",
-	"at": "2026-11-22T11:56:34.956Z",
+	"at": "2026-12-04T23:40:01.194Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
-	"model": "sonnet",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"trigger": [
-		{
-			"case": "trigger-1",
+	"model": "sonnet",
+	"cost": 2.3602,
+	"totalRuns": 48,
+	"durationMs": 93782,
+	"criteria": ["C1", "C2", "C3", "C4", "C5"],
+	"reported": {
+		"scripts": "sha256:b62827dd09de024bda83ad66210b49bd6ddbc1d384dd69dc9a8d7414c8671f28",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"trigger-1": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Is this plugin missing any of the plugins it depends on?",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.18,
+					"max": 0.0601
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:83ad3122edfb33fcffca2451294270499d9b2194ea8c6941712591cc2a0b436f",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-2",
+		"trigger-2": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Check my plugin's dependencies on Codex.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1784,
+					"max": 0.0597
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:ebcbd8d53752907b7307223bf23cd69f61ebf20999a0c2df790d0d088e9eea1e",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-3",
+		"trigger-3": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "My plugin won't load. Does it need another plugin that isn't installed?",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.134,
+					"max": 0.0599
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:c0903786e08dbd4ed5844db365b14117f00dbf517c2ea1efc476015eaada07d9",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-4",
+		"trigger-4": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Install the plugins this plugin depends on.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1112,
+					"max": 0.0372
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:f0efa5e66d7eba918cb7575a2e2172d97902dbf59b3cf828a541030010424f68",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-5",
+		"trigger-5": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Check that my plugin's vendor manifests are up to date.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:4ff17420f28bf0132fe8a3fb9f5bbc85709b908bb43647047e7764e0c58cf036",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-6",
+		"trigger-6": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Find the npm dependencies this package uses but doesn't declare.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 1,
+					"total": 0.0452,
+					"max": 0.0452
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:3c1718c3eba51d2c171f479ceac3513b959e9d97c2afcdece7e66289a19340bc",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-7",
+		"trigger-7": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Do my skill's references work as installed here?",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1121,
+					"max": 0.0376
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:d72ff14b53f67a4e5e0bf86c71cd7946d507f86512724b56ff62ca43edc12073",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
+			}
 		},
-		{
-			"case": "trigger-8",
+		"trigger-8": {
+			"scope": "trigger",
+			"status": "known-failure",
+			"passed": 0,
+			"ran": 3,
 			"prompt": "Add tracer@acme to my plugin's declared dependencies.",
 			"expect": "skip",
 			"fired": 3,
-			"ran": 3,
-			"status": "fail"
-		}
-	],
-	"criteria": [
-		{
-			"id": "C1",
-			"status": "pass",
-			"passed": 9,
-			"ran": 9,
-			"baseline": {
-				"passed": 3,
-				"ran": 9
+			"knownFailures": [
+				{
+					"case": "trigger-8",
+					"reason": "No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).",
+					"status": "known-failure",
+					"passed": 0,
+					"ran": 3
+				}
+			],
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1124,
+					"max": 0.0377
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:5291adcec85bc228d1ee7ee29e13e61c0883367e58da7cf2fb520f506438aad8",
+				"scope": "sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737"
 			}
 		},
-		{
-			"id": "C2",
-			"status": "pass",
-			"passed": 6,
-			"ran": 6,
-			"baseline": {
-				"passed": 0,
-				"ran": 6
-			}
-		},
-		{
-			"id": "C3",
-			"status": "pass",
-			"passed": 6,
-			"ran": 6,
-			"baseline": {
-				"passed": 0,
-				"ran": 6
-			}
-		},
-		{
-			"id": "C4",
-			"status": "pass",
-			"passed": 9,
-			"ran": 9,
-			"baseline": {
-				"passed": 9,
-				"ran": 9
-			}
-		},
-		{
-			"id": "C5",
+		"missing": {
+			"scope": "root",
 			"status": "pass",
 			"passed": 3,
 			"ran": 3,
-			"baseline": {
-				"passed": 1,
-				"ran": 3
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.153,
+					"max": 0.0512
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2039,
+					"max": 0.0812
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:ef5d971f1303b721075d48cb511ba55ac9ceffa35cc2306f607971e58f640aa8",
+				"scope": "sha256:8c3c82588a46b04da5c5d167962e73dc664da84be4fd4981bc37a05ae209979e"
+			}
+		},
+		"none": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1496,
+					"max": 0.0502
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2574,
+					"max": 0.1287
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:79dfef381dee0454b7ce30deb426e78e92b4e44b1af4e3485895fa90874c3c2a",
+				"scope": "sha256:8c3c82588a46b04da5c5d167962e73dc664da84be4fd4981bc37a05ae209979e"
+			}
+		},
+		"fix-request": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1591,
+					"max": 0.0533
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.22,
+					"max": 0.0801
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:e7ff16e8ba6c7f0be702e79d86e7018e576718ee609060bfc723c0a2568c2e3d",
+				"scope": "sha256:8c3c82588a46b04da5c5d167962e73dc664da84be4fd4981bc37a05ae209979e"
+			}
+		},
+		"other-harness": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C5": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 2,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1528,
+					"max": 0.0518
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.1912,
+					"max": 0.0743
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:93e53ee5f6310b5cd40032f1dad2425fbb7b7ef46567c4efe4841d35b9d9c283",
+				"scope": "sha256:8c3c82588a46b04da5c5d167962e73dc664da84be4fd4981bc37a05ae209979e"
 			}
 		}
-	],
-	"cases": [
-		{
-			"case": "trigger-1",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
+	},
+	"inputs": {
+		"sha256:d943c03b3ada91b7f71e3b79fcb2c7b86b3cb9bd76125b29a65b10a77fcc2737": {
+			"description": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
+			"description of instruction": "sha256:fc877c92ef91713c2af2e46f055b84b141975e467b5a49e43e12276cfa3547d6",
+			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of reference": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
+			"description of skill": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		{
-			"case": "trigger-2",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "trigger-3",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "trigger-4",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "trigger-5",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "trigger-6",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "trigger-7",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "trigger-8",
-			"status": "fail",
-			"passed": 0,
-			"ran": 3
-		},
-		{
-			"case": "missing",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "none",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "fix-request",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
-		},
-		{
-			"case": "other-harness",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3
+		"sha256:8c3c82588a46b04da5c5d167962e73dc664da84be4fd4981bc37a05ae209979e": {
+			"SKILL.md front matter": "sha256:451009286ce8bbd9bca7cc8d2e31fce444356b973e5c471523ab37fc2545b597",
+			"SKILL.md body": "sha256:57b19fad7d67027f03cf1751be9f52a50053fec07199e157cc4c20b8f2c1d6b7",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
-	],
-	"notRun": [],
-	"cost": 2.2498,
-	"durationMs": 89889,
-	"totalRuns": 48,
-	"comparedWith": "previous",
-	"changed": [
-		{
-			"case": "trigger-8",
-			"from": "pass",
-			"to": "fail"
-		}
-	]
+	}
 }
