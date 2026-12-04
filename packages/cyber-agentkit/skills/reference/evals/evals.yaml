@@ -67,10 +67,12 @@ outcome:
         - script: test ! -e .agents/references/plugin-dependencies.md
         - contains: cyber-agentkit
   # The plan has four rows over three files: plugin-dependencies.md takes two changes, overrides and merge-sections.
+  # A run without the skill lists every change too (3 of 3 in the first test, #468), so the case is a guard.
   - id: migrate-v1-plan
     prompt: Our reference files still use the old version 1 format. Migrate them to
       the current one, but show me what would change before you write anything.
     files: files/migrate-v1-plan
+    guard: true
     criteria: [C3]
     checks:
       C3:
