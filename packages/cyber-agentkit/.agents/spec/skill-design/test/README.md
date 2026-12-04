@@ -106,6 +106,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   - **UC6.31** The skill hands work to another skill that has evals of its own. A case names a stub for that skill
     and the reply it gives, so the case tests what the skill sends and what it does with the answer without paying
     again for the other skill's work, and the skill under test needs no setting to make the swap.
+  - **UC6.32** The author changed a rubric or the judge and wants to know what it does to the last test. A command grades
+    that test's saved replies with the current rubrics and judge, with no skill run, and lists each verdict that
+    differs from the saved one. It records no result and no expected entry.
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -299,3 +302,6 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   not, or declares nothing, runs no case with stubs and reports each as not run with the reason, naming the option
   that runs them sequentially: one call of the engine per set of stubs, each on a plugin copy with those stubs in
   place. With that option, an engine that copies the plugin per run starts one run at a time.
+- R199 (UC6.32): Grading saved replies again runs no skill and writes no result and no expected entry. It grades each
+  criterion whose checks are all `judge`, with the current rubrics and judge, and lists each run whose verdict differs
+  from the saved one. A criterion with another kind of check keeps its saved verdict.
