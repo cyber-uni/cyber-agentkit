@@ -4,10 +4,12 @@ import {
 	carryEntries,
 	type EvalSet,
 	type ExpectedFile,
+	entryIsStale,
 	expectedView,
 	finishedCases,
 	fromLegacy,
 	mergeEntries,
+	noWorseThanEntry,
 	recordedCosts,
 } from './expected-result.js'
 import type { CaseStatus, TestResult } from './test-result.js'
@@ -291,5 +293,58 @@ describe('what a case cost (#394)', () => {
 		expect(recordedCosts(file)).toEqual({ 'one-pr': cost })
 		expect(expectedView(file)?.cases.find((item) => item.case === 'one-pr')?.cost).toEqual(cost)
 		expect(recordedCosts(undefined)).toEqual({})
+	})
+})
+
+describe('a stale entry a rerun is no worse than (#458)', () => {
+	const stored = (cases: CaseStatus[]) =>
+		mergeEntries(
+			undefined,
+			run('2026-11-20T00:00:00.000Z', cases),
+			cases.map((c) => c.case),
+			evalSet,
+		).file.entries
+	const later = { ...inputs, scopes: { ...inputs.scopes, root: 'sha256:r2' } }
+
+	it('is stale when its scope or own definition changed, or it records no hashes, and not when the run hashed nothing', () => {
+		const entry = stored([outcome('one-pr', 'pass', 3, 3)])['one-pr']!
+		const now = (extra: Partial<TestResult>) =>
+			run('2026-11-21T00:00:00.000Z', [outcome('one-pr', 'pass', 3, 3)], extra)
+		expect(entryIsStale(now({}), 'one-pr', entry)).toBe(false)
+		expect(entryIsStale(now({ inputs: later }), 'one-pr', entry)).toBe(true)
+		expect(
+			entryIsStale(now({ inputs: { ...inputs, cases: { ...inputs.cases, 'one-pr': 'sha256:o2' } } }), 'one-pr', entry),
+		).toBe(true)
+		const { hashes: _hashes, ...unhashed } = entry
+		expect(entryIsStale(now({}), 'one-pr', unhashed)).toBe(true)
+		const { inputs: _inputs, ...noInputs } = now({})
+		expect(entryIsStale(noInputs, 'one-pr', entry)).toBe(false)
+	})
+
+	it('is no worse when the case passes and each criterion keeps or raises its rate', () => {
+		const entry = stored([outcome('one-pr', 'pass', 2, 3)])['one-pr']!
+		const now = (item: CaseStatus) => run('2026-11-21T00:00:00.000Z', [item], { inputs: later })
+		expect(noWorseThanEntry(now(outcome('one-pr', 'pass', 3, 3)), 'one-pr', entry)).toBe(true)
+		expect(noWorseThanEntry(now(outcome('one-pr', 'pass', 2, 3)), 'one-pr', entry)).toBe(true)
+		// C2 drops from 3/3 to 2/3: still a pass, but worse
+		expect(noWorseThanEntry(now(outcome('one-pr', 'pass', 2, 2)), 'one-pr', entry)).toBe(false)
+		expect(noWorseThanEntry(now(outcome('one-pr', 'fail', 3, 3)), 'one-pr', entry)).toBe(false)
+	})
+
+	it('is not no worse when a criterion or a count is missing on either side', () => {
+		const entry = stored([outcome('one-pr', 'pass', 3, 3)])['one-pr']!
+		const now = (item: CaseStatus) => run('2026-11-21T00:00:00.000Z', [item], { inputs: later })
+		// C2 is no longer tested by the run
+		expect(noWorseThanEntry(now(outcome('one-pr', 'pass', 3)), 'one-pr', entry)).toBe(false)
+		const legacy = { ...entry, criteria: { C1: { status: 'pass' as const }, C2: { status: 'pass' as const } } }
+		expect(noWorseThanEntry(now(outcome('one-pr', 'pass', 3, 3)), 'one-pr', legacy)).toBe(false)
+	})
+
+	it('compares a trigger case by its own rate', () => {
+		const entry = stored([{ case: 'fire-1', status: 'pass', passed: 3, ran: 3 }])['fire-1']!
+		const now = (passed: number) =>
+			run('2026-11-21T00:00:00.000Z', [{ case: 'fire-1', status: 'pass', passed, ran: 3 }], { inputs: later })
+		expect(noWorseThanEntry(now(3), 'fire-1', entry)).toBe(true)
+		expect(noWorseThanEntry(now(2), 'fire-1', entry)).toBe(false)
 	})
 })

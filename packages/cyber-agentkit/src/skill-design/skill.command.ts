@@ -28,7 +28,15 @@ import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } 
 import { type MigrationPlan, type MigrationWrite, planMigration, writeMigration } from './eval-migration.js'
 import { type EvalReport, readEvalReport, reportMarkdown, skillCriteria } from './eval-report.js'
 import { triggerScope } from './eval-suite.js'
-import { carryEntries, finishedCases, readEvalSet, recordedCosts, sandboxFailedCases } from './expected-result.js'
+import {
+	carryEntries,
+	entryIsStale,
+	finishedCases,
+	noWorseThanEntry,
+	readEvalSet,
+	recordedCosts,
+	sandboxFailedCases,
+} from './expected-result.js'
 import { builtScriptsHash, inputHashes, runResolver } from './input-hashes.js'
 import {
 	clearKnownFailure,
@@ -494,11 +502,13 @@ function testText(result: TestResult, folder?: string): string {
 			`incomplete: a case with a run at the limit gets no expected entry; run \`skill test --resume\` on the skill${incomplete.resets ? ` after the limit resets (${incomplete.resets})` : ' after the limit resets'} to run only the runs left`,
 		)
 	if (result.resumedFrom) lines.push(`resumed: holds the runs of ${result.resumedFrom} and the runs it had left`)
-	if (result.expectedWritten)
+	for (const group of result.expectedWritten ?? [])
 		lines.push(
-			result.expectedWritten.by === 'accept'
-				? `accepted into evals/expected.json: ${result.expectedWritten.cases.join(', ')}`
-				: `no expected entry yet, and passed: saved in evals/expected.json: ${result.expectedWritten.cases.join(', ')}`,
+			group.by === 'accept'
+				? `accepted into evals/expected.json: ${group.cases.join(', ')}`
+				: group.by === 'no-worse'
+					? `stale, and no worse on every criterion: saved in evals/expected.json: ${group.cases.join(', ')}`
+					: `no expected entry yet, and passed: saved in evals/expected.json: ${group.cases.join(', ')}`,
 		)
 	for (const item of result.notSavedAsExpected ?? [])
 		lines.push(
@@ -1094,8 +1104,9 @@ function testCommand({
 /**
  * Writes the expected entries a test earns (R80, R181) and answers what the report says of them. With `accept`, every
  * case the run finished gets its entry, but a case whose runs had sandbox failures is held back until the author accepts
- * it with `skill accept` (R154). Without it, only a finished case with no entry whose runs passed, and whose
- * known-failure mark the run did not find fixed (#329), gets one; a case that
+ * it with `skill accept` (R154). Without it, only a finished case whose known-failure mark the run did not find fixed
+ * (#329) gets one, and only when it has no entry and its runs passed, or when its entry is stale and the run is no worse
+ * on every criterion it tests and passed (#458); a case that
  * ran with no entry and did not pass gets none, and the report says why (#322). A case with a run at the usage limit
  * gets none either way (R162).
  */
@@ -1117,15 +1128,35 @@ function writeExpectedEntries(
 	const statusOf = new Map(saved.cases.map((item) => [item.case, item.status]))
 	// A case whose known-failure mark the run found fixed fails the test until the mark is cleared (#329).
 	const outdated = new Set((saved.knownFailures ?? []).filter((k) => k.status === 'fixed').map((k) => k.case))
-	const eligible = accept
+	const firstPass = accept
 		? [...finished]
 		: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
-	const held = eligible.filter((id) => broken.has(id))
-	const cases = eligible.filter((id) => !broken.has(id))
+	const held = firstPass.filter((id) => broken.has(id))
+	const cases = firstPass.filter((id) => !broken.has(id))
+	// A stale entry is replaced without an accept when the rerun is no worse (#458); a sandbox failure holds it as before.
+	const stored = accept ? undefined : readExpectedFile(skillFolder, evalSet)?.entries
+	const noWorse = stored
+		? [...finished].filter((id) => {
+				const entry = stored[id]
+				return (
+					hasEntry.has(id) &&
+					!!entry &&
+					!broken.has(id) &&
+					!outdated.has(id) &&
+					entryIsStale(saved, id, entry) &&
+					noWorseThanEntry(saved, id, entry)
+				)
+			})
+		: []
 	const out: Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> = {}
-	if (cases.length) {
-		const { written } = acceptResult(saved, skillFolder, cases, evalSet)
-		if (written.length) out.expectedWritten = { by: accept ? 'accept' : 'pass', cases: written }
+	if (cases.length || noWorse.length) {
+		const { written } = acceptResult(saved, skillFolder, [...cases, ...noWorse], evalSet)
+		const groups: NonNullable<TestResult['expectedWritten']> = [
+			{ by: accept ? 'accept' : 'pass', cases: written.filter((id) => cases.includes(id)) },
+			{ by: 'no-worse', cases: written.filter((id) => noWorse.includes(id)) },
+		]
+		const kept = groups.filter((group) => group.cases.length)
+		if (kept.length) out.expectedWritten = kept
 	}
 	if (held.length) out.expectedHeld = held
 	if (!accept) {
