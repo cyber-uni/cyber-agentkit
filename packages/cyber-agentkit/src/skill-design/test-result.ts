@@ -1,6 +1,6 @@
 import type { AttestationView } from './attestation.js'
 import type { AgreementSet } from './judge-agreement.js'
-import { armCost, type CaseCost } from './run-cost.js'
+import { armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
 import type { TestPlan } from './test-plan.js'
@@ -364,8 +364,12 @@ export type Row = {
 	success?: boolean
 	error?: string | null
 	cost?: number
+	/** How long the run took, in milliseconds (#496). */
+	latencyMs?: number
 	response?: {
 		output?: unknown
+		/** The tokens the run used, as promptfoo reports them (#496). */
+		tokenUsage?: { prompt?: number; completion?: number }
 		error?: string
 		metadata?: {
 			skipped?: boolean
@@ -427,6 +431,17 @@ function sandboxFaultOf(row: Row): { fault: string; text: string } | undefined {
 	return error ? recognizeSandboxFault(error) : undefined
 }
 
+/** What a run cost, in dollars, tokens, and time (#496). */
+function usageOf(row: Row): RunUsage {
+	const tokens = row.response?.tokenUsage
+	return {
+		...(row.cost !== undefined ? { cost: row.cost } : {}),
+		...(tokens?.prompt ? { input: tokens.prompt } : {}),
+		...(tokens?.completion ? { output: tokens.completion } : {}),
+		...(row.latencyMs ? { durationMs: row.latencyMs } : {}),
+	}
+}
+
 /** The usage limit a run reached (R162): recorded by the provider, or found in its error. */
 function limitOf(row: Row): { text: string; resets?: string } | undefined {
 	const recorded = row.response?.metadata?.limitReached
@@ -449,6 +464,7 @@ export function readRows(output: unknown): Row[] {
 		if (row.success !== undefined) kept.success = row.success
 		if (row.error !== undefined) kept.error = row.error
 		if (row.cost !== undefined) kept.cost = row.cost
+		if (row.latencyMs !== undefined) kept.latencyMs = row.latencyMs
 		if (row.response) kept.response = row.response
 		if (row.gradingResult?.componentResults)
 			kept.gradingResult = {
@@ -706,8 +722,8 @@ export function readPromptfooOutput(
 		.map((item) => {
 			const mine = (label: string) =>
 				rows.filter((row) => row.testCase?.description === item.case && row.provider?.label === label)
-			const skill = armCost(mine(main).map((row) => row.cost))
-			const baseline = armCost(mine(other).map((row) => row.cost))
+			const skill = armCost(mine(main).map(usageOf))
+			const baseline = armCost(mine(other).map(usageOf))
 			return skill || baseline
 				? { ...item, cost: { ...(skill ? { skill } : {}), ...(baseline ? { baseline } : {}) } }
 				: item

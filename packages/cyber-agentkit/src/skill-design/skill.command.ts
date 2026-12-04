@@ -55,6 +55,7 @@ import {
 import { dependencySkillFolders, listPlugins, type PluginList } from './plugin-load.js'
 import { siblingSkills } from './repeated-guidance-checks.js'
 import { runCheckScript } from './run-check-script.js'
+import { liftCostLine, liftUsage, perPassingLine } from './run-cost.js'
 import { type TriedSetup, trySetup } from './setup-try.js'
 import { aspectNames, loadAspect } from './skill-aspects.js'
 import { checkSkill } from './skill-check.js'
@@ -505,6 +506,12 @@ function testText(result: TestResult, folder?: string): string {
 	for (const item of known.filter((entry) => entry.status === 'fixed')) lines.push(fixedLine(item, result.folder))
 	for (const item of result.cases) if (item.guard) lines.push(guardLine(item, result.threshold))
 	for (const item of result.baselinePasses ?? []) lines.push(baselinePassLine(item))
+	const usage = liftUsage(result.cases)
+	if (usage) {
+		lines.push(perPassingLine(usage))
+		const costly = liftCostLine(usage)
+		if (costly) lines.push(costly)
+	}
 	for (const item of result.attested ?? []) lines.push(attestedLine(item, result))
 	for (const item of result.notRun) lines.push(notRunLine(item))
 	if (result.sandbox)

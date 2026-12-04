@@ -354,6 +354,7 @@ type EvalRun = {
 	error?: string | null
 	costUsd?: number
 	judgeCostUsd?: number
+	durationSeconds?: number
 	graders?: { name: string; passed: boolean; explanation?: string }[]
 }
 type EvalCase = { name: string; arms?: { with?: EvalRun[]; without?: EvalRun[] } }
@@ -395,6 +396,7 @@ export function pluginEvalRows(output: unknown, plan: TestPlan, arms: { with?: s
 					testCase: { description: item.name, vars: { kind } },
 					repeatIndex: index,
 					cost: (run.costUsd ?? 0) + (run.judgeCostUsd ?? 0),
+					...(run.durationSeconds ? { latencyMs: Math.round(run.durationSeconds * 1000) } : {}),
 					response: {
 						output: '',
 						...(error

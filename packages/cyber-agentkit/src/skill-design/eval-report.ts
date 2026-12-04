@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { type AttestationView, attestationsIn, skillFingerprint, viewAttestations } from './attestation.js'
+import { type LiftUsage, liftCostLine, liftUsage, perPassingLine } from './run-cost.js'
 import { criteriaFiles, readText, type SkillFiles } from './skill-files.js'
 import { acceptedHistory, expectedPath, readExpected } from './skill-test.js'
 import type { Carried, KnownFailure, NotRun, RatePoint, SandboxFailure, Status, TestResult } from './test-result.js'
@@ -42,6 +43,8 @@ export type EvalReport = {
 	caseModels?: { case: string; model: string }[]
 	/** US dollars, for `totalRuns` runs when the result records them. Results record no tokens. */
 	cost?: number
+	/** What a passing run cost with the skill and without it, over the cases both arms ran (#496); left out when not recorded. */
+	usage?: LiftUsage
 	totalRuns?: number
 	/**
 	 * The criterion checks that passed with the skill and without it, over the criteria the baseline scored too, leaving
@@ -203,6 +206,8 @@ export function evalReport(
 	const caseModels = (result.cases ?? []).flatMap((c) => (c.model ? [{ case: c.case, model: c.model }] : []))
 	if (caseModels.length) report.caseModels = caseModels
 	if (typeof result.cost === 'number') report.cost = result.cost
+	const usage = liftUsage(result.cases ?? [])
+	if (usage) report.usage = usage
 	if (typeof result.totalRuns === 'number') report.totalRuns = result.totalRuns
 	const gap = gapOf(result)
 	if (gap) report.gap = gap
@@ -363,6 +368,12 @@ export function reportMarkdown(report: EvalReport, { testLink = defaultTestLink 
 		)
 	if (typeof report.cost === 'number')
 		out.push(`The run cost ${dollars(report.cost, report.totalRuns)}, with the skill and without.`, '')
+	const usage = report.usage
+	if (usage) {
+		out.push(perPassingLine(usage), '')
+		const costly = liftCostLine(usage)
+		if (costly) out.push(costly, '')
+	}
 	if (report.gap)
 		out.push(
 			`**What the skill adds:** with the skill, ${ratio(report.gap.with)} criterion checks pass; without it, ${ratio(report.gap.without)}.`,
