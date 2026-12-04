@@ -87,6 +87,36 @@ jobs:
       - run: pnpm exec vitest run src/skill-design/promptfoo-provider-source.test.ts -t "time limit"
         working-directory: packages/cyber-agentkit
 
+  # A job time limit counts only once a runner has picked the job up, so a macOS job that never gets a
+  # runner waits about 15 minutes and is cancelled with no log. This job watches the macOS jobs and fails
+  # at 4 minutes if one is still queued, so a contributor knows to re-run instead of waiting. A normal
+  # pickup takes seconds. Like the jobs it watches, it is not a required check.
+  macos-runner-watch:
+    needs: changes
+    if: needs.changes.outputs.kill == 'true' || needs.changes.outputs.bundle == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    permissions:
+      actions: read
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          for _ in $(seq 1 16); do
+            if ! queued=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
+              --jq '[.jobs[] | select((.labels | index("macos-latest")) and .status == "queued") | .name] | join(", ")'); then
+              echo "::warning::Could not read the run's jobs; not watching for a stalled macOS runner."
+              exit 0
+            fi
+            [ -z "$queued" ] && exit 0
+            sleep 15
+          done
+          echo "::error::No macOS runner picked up $queued within 4 minutes. Re-run the job instead of waiting for GitHub to cancel it at about 15 minutes."
+          exit 1
+
   # skill test runs a case's setup script and `script` checks in Anthropic's sandbox runtime, which needs
   # bubblewrap, socat, and ripgrep on Linux. The `code` job has none of them, so its containment tests skip; this job
   # installs them and lets unprivileged user namespaces through, so the tests run and cannot pass by skipping.
