@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os'
 import { basename, join, relative } from 'node:path'
 import { stringify } from 'yaml'
+import { writeJsonFile } from '../repository-format/write-json-file.js'
 import { readAttestations } from './attestation.js'
 import { evalFolderNames, rootScope, triggerScope } from './eval-suite.js'
 import {
@@ -660,11 +661,7 @@ export function writeExpectedFile(
 		const used = new Set(Object.values(own).flatMap((entry) => (entry.hashes ? [entry.hashes.scope] : [])))
 		const kept = Object.fromEntries(Object.entries(inputs ?? {}).filter(([hash]) => used.has(hash)))
 		const part = { ...rest, entries: own, ...(Object.keys(kept).length ? { inputs: kept } : {}) }
-		mkdirSync(join(path, '..'), { recursive: true })
-		writeFileSync(
-			path,
-			`${JSON.stringify(scope === rootScope && attested.length ? { ...part, attested } : part, null, '\t')}\n`,
-		)
+		writeJsonFile(path, scope === rootScope && attested.length ? { ...part, attested } : part)
 		written.push(path)
 	}
 	return written

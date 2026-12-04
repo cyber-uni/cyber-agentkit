@@ -254,6 +254,12 @@ export type {
 export { parseReferenceName, referenceNames, resolveReference } from './references/resolve-reference.js'
 export type { CreateReferenceOptions, DeleteReferenceOptions } from './references/write-reference.js'
 export { createReference, deleteReference } from './references/write-reference.js'
+export type {
+	JsonFileWrite,
+	RepositoryFormatter,
+	WriteJsonFileOptions,
+} from './repository-format/write-json-file.js'
+export { writeJsonFile } from './repository-format/write-json-file.js'
 export type { FindSkillOptions, FindSkillResult } from './skills/find-skill.js'
 export { findSkill } from './skills/find-skill.js'
 export type { SkillFolderOptions } from './skills/harness-skill-folders.js'

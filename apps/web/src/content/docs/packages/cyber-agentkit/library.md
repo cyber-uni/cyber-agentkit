@@ -98,6 +98,27 @@ removal cannot be undone.
 running in a worktree with no live session behind them come back as `lingering`, for the caller to
 reclaim.
 
+## JSON files a tool writes
+
+`writeJsonFile(path, value)` writes JSON the way the repository's own formatter would, so a file a tool writes
+passes the repository's format check as written. It writes `value` with the indentation `.editorconfig` gives the
+file, else tabs, ending with a newline. Then, when Biome, Prettier, or dprint is configured for the file, it runs that
+formatter on the file in place. The formatter applies the repository's settings, such as the line width that decides
+whether an array fits on one line, and leaves alone a file its configuration excludes.
+
+```ts
+import { writeJsonFile } from 'cyber-agentkit'
+
+const { formatter, warnings } = writeJsonFile('evals/expected.json', expected)
+// formatter: 'biome', 'prettier', 'dprint', or undefined
+```
+
+The nearest configuration to the file wins, searched up to the repository root: `biome.json`, a Prettier
+configuration (including a `prettier` key in `package.json`), or `dprint.json`. The formatter is the one in a
+`node_modules/.bin` folder at or above that configuration, else the one on `PATH`. A formatter that is configured but
+not installed, or that fails on the file, never fails the write: the file keeps the text written before the formatter
+ran, and a warning says so. Warnings go to `console.warn` unless you pass `onWarning`, and the result lists them.
+
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)

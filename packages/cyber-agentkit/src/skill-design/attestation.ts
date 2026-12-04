@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { writeJsonFile } from '../repository-format/write-json-file.js'
 
 /**
  * A pass the author attested from the skill's real use instead of from a run (#323): a criterion (`id`) or a case (`case`)
@@ -106,7 +107,6 @@ export function recordAttestation(skillFolder: string, skill: string, entry: Att
 	const same = (other: Attestation) =>
 		entry.case !== undefined ? other.case === entry.case : other.case === undefined && other.id === entry.id
 	const attested = [...attestationsIn(expected).filter((other) => !same(other)), entry]
-	mkdirSync(join(skillFolder, 'evals'), { recursive: true })
-	writeFileSync(path, `${JSON.stringify({ ...expected, attested }, null, '\t')}\n`)
+	writeJsonFile(path, { ...expected, attested })
 	return path
 }
