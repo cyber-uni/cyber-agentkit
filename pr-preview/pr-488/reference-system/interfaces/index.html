@@ -69,7 +69,7 @@ interface and checks that each one has the shape the interface describes.</p>
 <tbody>
 <tr>
 <td>interface</td>
-<td>An id, a cardinality, a version, and the top-level sections an implementation has</td>
+<td>An id, a cardinality, a version, the sections an implementation has, and the frontmatter keys it carries</td>
 </tr>
 <tr>
 <td>interface document</td>
@@ -122,11 +122,20 @@ contract. Its body holds the prose implementers read.</p>
 <td><code dir="auto">sections</code></td>
 <td>The implementation’s top-level sections, in order, each listed once</td>
 </tr>
+<tr>
+<td><code dir="auto">frontmatter</code></td>
+<td>Optional. The frontmatter keys every implementation carries</td>
+</tr>
 </tbody>
 </table>
-<p>A section is a plain heading, or <code dir="auto">{heading, required, holds}</code>. <code dir="auto">required</code> is <code dir="auto">true</code> or <code dir="auto">false</code> (default <code dir="auto">false</code>).
-<code dir="auto">holds</code> is one line saying what the section holds. An implementation’s stub repeats it, and nothing checks it. The
-older form <code dir="auto">- &lt;heading&gt;: required</code> fails the <code dir="auto">interface</code> check, and its message shows the new form.</p>
+<p>A section is a plain heading, or <code dir="auto">{heading, required, holds, sections}</code>. <code dir="auto">required</code> is <code dir="auto">true</code> or <code dir="auto">false</code> (default
+<code dir="auto">false</code>). <code dir="auto">holds</code> is one line saying what the section holds. An implementation’s stub repeats it, and nothing checks it.
+The older form <code dir="auto">- &lt;heading&gt;: required</code> fails the <code dir="auto">interface</code> check, and its message shows the new form.</p>
+<p><code dir="auto">sections</code> inside a section lists the sections it holds, one heading level below it, with the same <code dir="auto">required</code> and order
+rules. They are checked while the section itself is present; a section left out fails only its own <code dir="auto">required</code> check.</p>
+<p>A frontmatter field is a plain key, or <code dir="auto">{key, type}</code>. Every listed key is required. <code dir="auto">type</code> is <code dir="auto">string</code>, <code dir="auto">number</code>,
+<code dir="auto">boolean</code>, <code dir="auto">list</code>, or <code dir="auto">mapping</code>, as YAML reads the value; with none, any value passes.</p>
+<div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="yaml"><code><div class="ec-line"><div class="code"><span style="--0:#7FDBCA;--1:#111111">interface</span><span style="--0:#D6DEEB;--1:#403F53">:</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#111111">cardinality</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#ECC48D;--1:#3B61B0">many</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#111111">version</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#F78C6C;--1:#AA0982">1</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#111111">frontmatter</span><span style="--0:#D6DEEB;--1:#403F53">:</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">- </span><span style="--0:#ECC48D;--1:#3B61B0">description</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">- {</span><span style="--0:#7FDBCA;--1:#111111">key</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#ECC48D;--1:#3B61B0">tags</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#111111">type</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#ECC48D;--1:#3B61B0">list</span><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div><div class="ec-line"><div class="code"><span class="indent">  </span><span style="--0:#7FDBCA;--1:#111111">sections</span><span style="--0:#D6DEEB;--1:#403F53">:</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">- {</span><span style="--0:#7FDBCA;--1:#111111">heading</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#ECC48D;--1:#3B61B0">Delegator</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#111111">required</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">true</span><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">    </span></span><span style="--0:#D6DEEB;--1:#403F53">- </span><span style="--0:#7FDBCA;--1:#111111">heading</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#ECC48D;--1:#3B61B0">Delegatee</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#7FDBCA;--1:#111111">required</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">true</span></div></div><div class="ec-line"><div class="code"><span class="indent">      </span><span style="--0:#7FDBCA;--1:#111111">sections</span><span style="--0:#D6DEEB;--1:#403F53">:</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">        </span></span><span style="--0:#D6DEEB;--1:#403F53">- {</span><span style="--0:#7FDBCA;--1:#111111">heading</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#ECC48D;--1:#3B61B0">The brief</span><span style="--0:#D6DEEB;--1:#403F53">, </span><span style="--0:#7FDBCA;--1:#111111">required</span><span style="--0:#D6DEEB;--1:#403F53">: </span><span style="--0:#FF6A83;--1:#A24848">true</span><span style="--0:#D6DEEB;--1:#403F53">}</span></div></div><div class="ec-line"><div class="code"><span class="indent"><span style="--0:#D6DEEB;--1:#403F53">        </span></span><span style="--0:#D6DEEB;--1:#403F53">- </span><span style="--0:#ECC48D;--1:#3B61B0">The report</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="interface:  cardinality: many  version: 1  frontmatter:    - description    - {key: tags, type: list}  sections:    - {heading: Delegator, required: true}    - heading: Delegatee      required: true      sections:        - {heading: The brief, required: true}        - The report"><div></div></button></div></figure></div>
 <p>A missing or malformed key fails the <code dir="auto">interface</code> check, naming each problem. Any other key is ignored. Heading text is
 API: renaming or removing a section raises the version.</p>
 <p>An interface document is <a href="/cyber-agentkit/pr-preview/pr-488/reference-system/resolution/#interface-documents-are-never-composed">never composed</a>.
@@ -147,6 +156,11 @@ section that is unsupported fails <code dir="auto">check</code>.</li>
 section may be partial. It is listed as partial.</li>
 <li>Either mark is followed by one sentence saying what is missing or why. A mark with none fails <code dir="auto">check</code>.</li>
 <li>A section the interface does not list may sit anywhere.</li>
+<li>A nested section follows the same rules under its section, and is listed by its path, such as
+<code dir="auto">Delegatee &gt; The report</code>.</li>
+<li>Each key the interface lists under <code dir="auto">frontmatter</code> is present, of its type.</li>
+<li><code dir="auto">check</code> reads the document a load composes across the tiers, so a customization that drops a section or a field, or
+changes a field’s type, fails.</li>
 </ul>
 <p><a href="/cyber-agentkit/pr-preview/pr-488/reference-system/authoring/#an-implementation">Authoring references</a> shows how to start one from the
 interface’s stub.</p>
