@@ -69,7 +69,7 @@ Without `--template`, `create` writes a stub with a `description`, `tags`, and a
 
 ### Naming
 
-A name is a file name, never a path: lowercase words joined by `-`, with `.` between parts. It never ends `.default`
+A name is a file name, never a path: lowercase words joined by `-`, with `.` between parts. It never ends in `.default`
 or `.meta`, which are reserved.
 
 Names are one namespace across every plugin installed, matched exactly. The command does not require any prefix. To
@@ -177,7 +177,7 @@ When the skill's plugin holds the canonical file, let `reference defaults <skill
 `create <name> --default <skill folder>`. [How a name resolves](/cyber-agentkit/references/resolution/#a-skills-default-and-the-plugins-copy)
 says how a default joins the stack.
 
-## Wire a skill to load them
+## Wire a skill to load references
 
 A skill never runs the command itself. It carries one load line naming the `reference` skill and its package:
 
@@ -191,7 +191,7 @@ Write the skill's name in words: each harness types skills differently. A skill 
 harness's typed form; the [`reference` skill page](/cyber-agentkit/packages/cyber-agentkit/skills/reference/) lists
 each one.
 
-Declare the same names in the skill's front matter, under the `metadata` map the
+Declare the same names in the skill's frontmatter, under the `metadata` map the
 [Agent Skills specification](https://agentskills.io/specification) defines:
 
 ```yaml
@@ -237,8 +237,8 @@ A skill names a reference, and a reference can name another. Each link costs the
   a referenced file only in part, and advises keeping references one level deep. So keep each document readable on
   its own, and keep a chain of documents short.
 - No evidence was found that a cycle, two documents that each need the other, costs more than the two one-way links it
-  is made of. A pair of self-contained documents that each mark their boundary with the other ("A is not B") has no
-  evidence for or against it.
+  is made of. Nor was any found for or against a pair of self-contained documents that each mark their boundary with
+  the other ("A is not B").
 - The loops seen in practice are skills invoking each other at run time, not reading loops. One reproduced case
   spawned about a hundred subagents in minutes. A skill that can invoke another skill that leads back to it needs a
   termination guard, such as a depth limit.

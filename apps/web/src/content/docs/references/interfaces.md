@@ -89,7 +89,7 @@ interface's stub.
 
 ## Loading the implementations
 
-A consumer names the interface in one line, and declares it under `metadata.reference-interfaces` in its front matter:
+A consumer names the interface in one line, and declares it under `metadata.reference-interfaces` in its frontmatter:
 
 ```text
 Load the implementations of the `release-notes.format` interface with the `reference` skill of `cyber-agentkit`.

@@ -1,6 +1,6 @@
 ---
 title: Migrating from version 1
-description: The reference file forms version 1 wrote, their 2.0 forms, and how reference migrate rewrites them, along with files under a name a plugin renamed.
+description: The reference file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
 ---
 
 Version 2.0 of cyber-agentkit retired some forms version 1 wrote. A file still in one loads as 2.0 reads it, with a
@@ -22,10 +22,13 @@ tier, the user tier, and every project section; with `--plugin <folder>` or `--d
 reads only that source folder in the repository instead. A user-tier file has no git history to
 restore it, so read its rows before you apply them. No version read a qualified-name override, so
 applying one turns on an override that never applied. A change it cannot make safely is a `manual` row
-that says what to do. That covers a selection in a project folder, and a qualified-name override that sits
-in a project folder, names a plugin that is not installed, or sits beside a file that already answers the
-name. It never changes a managed file or an
-installed plugin or skill.
+that says what to do. These are:
+
+- a selection in a project folder
+- a qualified-name override that sits in a project folder, names a plugin that is not installed, or sits beside a
+  file that already answers the name
+
+It never changes a managed file or an installed plugin or skill.
 
 ```sh
 npx -y cyber-agentkit reference migrate          # print the plan

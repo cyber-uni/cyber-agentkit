@@ -60,7 +60,7 @@ A reference can be a data file: `<name>.json`, `<name>.yaml`, `<name>.yml`, `<na
 stays bare, so `checks.json` is asked for as `checks`. The content comes back as text; the command does not parse it
 for the caller.
 
-JSON has no frontmatter, so a data reference's `description`, `tags`, `aliases`, and `extends` go in
+A data file has no frontmatter, so a data reference's `description`, `tags`, `aliases`, and `extends` go in
 `<name>.meta.md` beside it. A metadata file with `extends` and no data file is a selection.
 
 A data reference is not composed section by section. The highest tier holding the name answers with its file as

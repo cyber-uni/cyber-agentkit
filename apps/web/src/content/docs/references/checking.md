@@ -16,7 +16,7 @@ Each check examines something different:
 
 ## check
 
-`reference check` checks each reference as `load` composes it, since a contribution above can drop or change a
+`reference check` reads each reference as `load` composes it, since a contribution above can drop or change a
 section. With no names, it checks every name found, each name several plugins hold as each `<plugin>/<name>`, and each
 skill's default as its skill loads it.
 
@@ -113,7 +113,7 @@ suggestion, never a pass or fail. It marks text under `node_modules` or a plugin
 that is an installed copy. [Authoring references](/cyber-agentkit/references/authoring/#should-it-be-a-reference)
 shows its output.
 
-`reference audit` runs `advise` and `uses` together. It is deprecated and is removed in the next minor release.
+`reference audit` runs `advise` and `uses` together. It is deprecated and will be removed in the next minor release.
 
 ## defaults --check
 
@@ -147,6 +147,6 @@ is. A name that is not a capability reference is an error, and nothing runs.
 
 ## skill check
 
-`skill check` rule SHP-20 compares a skill's declared loads with its text. It fails on a load the lists leave out, on a
+`skill check` rule SHP-20 compares a skill's declared loads with its text. It fails on a load the declared lists leave out, on a
 declared name the text never mentions in backticks, and on a `metadata` value that is not a string.
-[Wire a skill to load them](/cyber-agentkit/references/authoring/#wire-a-skill-to-load-them) gives the form.
+[Wire a skill to load references](/cyber-agentkit/references/authoring/#wire-a-skill-to-load-references) gives the form.

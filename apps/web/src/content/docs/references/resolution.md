@@ -1,6 +1,6 @@
 ---
 title: How a name resolves
-description: How the reference command builds one document from the files that hold a name, across the plugin, default, user, repo, and managed tiers, with extends, the merge operations, project sections, aliases, and data files.
+description: How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
 ---
 
 A skill asks for a name. The `reference` command finds every file that holds it, orders them, and applies each one over
@@ -51,10 +51,10 @@ Contributions apply bottom first, each over the result of everything below it:
 3. The repo contribution.
 4. The managed contribution.
 
-A higher contribution wins where they conflict. So a repository's text beats a user's, and an administrator's beats
+A higher contribution wins where they conflict. A repository's text wins over a user's, and an administrator's wins over
 both.
 
-This has a consequence worth knowing. When a user removes a section and the repository's file also holds that section,
+When a user removes a section and the repository's file also holds that section,
 the repository's section comes back, because the repository applies after the user.
 
 ## Merge operations
@@ -130,7 +130,7 @@ How the stack is chosen:
 - Plugins that nothing orders make the name `ambiguous`. The answer lists each `<plugin>/<name>`, and `default`, as
   options. [Customizing a reference](/cyber-agentkit/references/customizing/#when-two-plugins-hold-one-name) shows how
   to settle it.
-- A plugin that holds the name but that a repo or user `extends` neither lists nor `declined` warns
+- A plugin that holds the name, but that no repo or user `extends` lists and no `declined` names, warns
   `plugin-not-selected`. A user-tier `extends` can pick only plugins the harness has enabled.
 - A step not installed, or not holding the name, is skipped with a warning. When every step is missing, the
   `extends` counts as not written.
@@ -246,7 +246,7 @@ To change which file a skill uses, override by name. A skill ships `permissions.
 ## Aliases and renames
 
 A plugin's or a skill default's file lists its older names in frontmatter `aliases`. A load of an older name resolves
-the new one with a `reference-renamed` warning. A repo or user file still filed under an older name applies as the new
+to the new one with a `reference-renamed` warning. A repo or user file still filed under an older name applies as the new
 name. `aliases` in a managed, repo, or user file is ignored with `alias-invalid`.
 
 An interface document's `aliases` list the interface's older ids. Each is also an older name of the document, so a
@@ -275,8 +275,8 @@ plugin's [rename table](/cyber-agentkit/references/kinds/#rename-table). `refere
 
 ## Names and statuses
 
-A name is letters, digits, `-`, and `.`, optionally after `<plugin>/`. A name that ends `.md`, `.default`, or
-`.meta`, is a path, or has another character is `invalid`. Nothing is read for it, and the other names still resolve.
+A name is letters, digits, `-`, and `.`, optionally after `<plugin>/`. A name is `invalid` when it ends in `.md`,
+`.default`, or `.meta`, is a path, or has any other character. Nothing is read for it, and the other names still resolve.
 
 | Status | Code | Means |
 | --- | --- | --- |
@@ -302,4 +302,4 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 | `implements` | `check`, `implementations` | `<id>@<version>` of the interface it fills |
 | `sources`, `request` | `load` | The record of a document `customize` generated |
 
-Any other key passes into the composed metadata that `load --metadata` prints, a higher contribution winning each key.
+Any other key passes into the composed metadata that `load --metadata` prints, and a higher contribution wins each key.

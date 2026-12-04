@@ -57,8 +57,8 @@ Since: Advanced.
 
 - **System** names the system, links its docs, and says which versions or tiers the reference covers.
 - **Detect** says how a skill tells this system is the one in use.
-- **Verified** says, for each version or tier, whether the reference was `run` against it, follows the docs
-  (`from docs`), or is `untested`, and when.
+- **Verified** says, for each version or tier, whether the reference was `run` against it, written from the
+  docs (`from docs`), or is `untested`, and when.
 - **A feature section** may open with `**Partial.**` or `**Unsupported.**` and one sentence, and may carry
   `Since:` and `Until:` lines.
 
@@ -167,7 +167,7 @@ load procedure has the agent name the blueprint and its capability reference, an
 3. patch the capability reference for this repository in the meantime, marking what this system lacks
    `**Unsupported.**`, so every blueprint that needs it warns when loaded here.
 
-It makes none of these without the user's yes.
+The agent does none of these until the user agrees.
 
 See [kinds of reference](/cyber-agentkit/references/kinds/) for every file form, and the
 [design record](https://github.com/cyber-uni/cyber-agentkit/blob/main/packages/cyber-agentkit/.agents/spec/design/decisions/0008-capability-references-and-blueprints.md)

@@ -107,4 +107,4 @@ The pages of this section follow the order a reader needs them:
 | [Migrating from version 1](/cyber-agentkit/references/migrating/) | Moving files written for version 1 to the current form |
 
 The [`reference` skill](/cyber-agentkit/packages/cyber-agentkit/skills/reference/) runs the command for you. Type
-`/reference` to start it. Installed as a Claude Code plugin, it is `/cyber-agentkit:reference`.
+`/reference` to start it. When cyber-agentkit is installed as a Claude Code plugin, the command is `/cyber-agentkit:reference`.
