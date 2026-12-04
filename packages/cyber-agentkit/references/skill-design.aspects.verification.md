@@ -165,7 +165,16 @@ with `warning: subagents-unavailable:`, naming them.
 Mark a case `guard: true` when it keeps a behavior that also passes without the skill, such as one the plugin's CLI
 teaches on its own. The report then shows a pass in both arms as expected, not as a skill that adds nothing, and leaves
 the criteria only guard cases test out of the gap over the baseline. A guard that fails with the skill still fails. A
-case meant to show what the skill adds is not a guard.
+case meant to show what the skill adds is not a guard. Mark a case a guard only when every criterion it tests is meant
+to pass without the skill; when only some are, split it, or make it harder for the rest.
+
+A criterion that passes without the skill as often as with it, in a case that is not a guard, does not show what the
+skill adds: the case is too easy, and `test` warns with `baselinePasses`. Never drop the criterion or stop running it
+for that: the pass shows only that the model behaves when nothing pushes the other way, and the check still catches a
+skill edit that breaks the behavior. Write a harder case instead, one where the natural move without the skill breaks
+the criterion, such as a folder that holds the file the model would wrongly edit, or a second layer that makes reading
+one file give the wrong answer. Keep it when the baseline fails it and the skill passes. Mark the case a guard instead
+only when the author says the behavior is meant to hold without the skill.
 
 A rubric is a list of checks; a run passes the criterion when every check passes. The checks are `contains`,
 `not-contains`, `regex`, `not-regex`, `file-exists` and `file-contains` (`{path, text}`) on the run's folder,
