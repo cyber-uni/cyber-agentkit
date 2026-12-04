@@ -8,6 +8,7 @@ import { Document, parseDocument, Scalar, YAMLMap } from 'yaml'
 import { collapseHome } from '../command-output/collapse-home.js'
 import type { HarnessId } from '../harness/harness-id.js'
 import { harnessIds } from '../harness/harness-id.js'
+import { writeJsonFile } from '../repository-format/write-json-file.js'
 import {
 	type DeclarationTier,
 	declaredHarnesses,
@@ -62,7 +63,7 @@ function writeDeclaration(found: TierDeclaration, harnesses: readonly HarnessId[
 	mkdirSync(found.dir, { recursive: true })
 	if (file.endsWith('.json')) {
 		const value = JSON.parse(readFileSync(file, 'utf8') || '{}') as Record<string, unknown>
-		writeFileSync(file, `${JSON.stringify({ ...value, declared }, null, 2)}\n`)
+		writeJsonFile(file, { ...value, declared })
 	} else {
 		const text = found.file ? readFileSync(file, 'utf8') : ''
 		const doc = text.trim() ? parseDocument(text) : new Document({})
