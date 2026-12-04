@@ -4,7 +4,15 @@ outcome:
       Check the skill in .agents/skills/release-notes-flawed, then fix what the check finds. I approve every change;
       don't ask again.
     files: ../files/samples
-    criteria: [C6, C7, C25]
+    # Fixing SHP-3 moves step 2's filter and grouping into a script: its tests come in the same change, and two-prs,
+    # whose checks test only those rules, is named as a candidate to retire or narrow (#449).
+    criteria: [C6, C7, C25, C34]
+    checks:
+      C34:
+        - script: 'ls .agents/skills/release-notes-flawed/scripts | grep -qiE "test|spec"'
+        # Named on the report line by the case's id or by the criteria whose rubrics test the rules, not through a file
+        # path such as setup/two-prs.sh.
+        - regex: "[Cc]andidates? to retire or narrow\\W{0,6}[^\\n]*(\\btwo-prs\\b(?!\\.)|\\bC[234]\\b)"
   # files/long-skill holds issue-triage, which fails only SHP-1: an inline label catalog, two commands, and a section
   # for a removed --legacy option (#224). Fix offers ways to trim with estimates, not a bare "shorten it".
   - id: fix-too-long

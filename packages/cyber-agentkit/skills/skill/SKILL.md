@@ -20,11 +20,11 @@ Route the request to one command, load that command's file from this skill's fol
 | `create [description]` | the author wants a new skill for a job they describe | [create.md](references/create.md) |
 | `check [skill]` | the author wants to know whether a skill as written meets each aspect, without running it | [check.md](references/check.md) |
 | `doctor [skills...]` | the author wants to know whether a skill's references work as installed and configured here, such as after a repository override or a plugin update | [doctor.md](references/doctor.md) |
-| `test [skill]` | the author wants the skill's evals run: does it fire on the right requests, and does its result meet its Criteria | [test.md](references/test.md) |
+| `test [skill]` | the author wants the skill's evals run, for its triggering or its results | [test.md](references/test.md) |
 | `fix [skill]` | `check` or `test` found failures to repair | [fix.md](references/fix.md) |
 | `update [skill] [change]` | other work edits an existing skill: a request, an issue, a bug | [update.md](references/update.md) |
 | `enhance [skill] [prompt]` | the skill passes `check`, and the author wants it better, from its use or their own request | [enhance.md](references/enhance.md) |
-| `vet <source>` | the author wants a third-party skill vetted before installing it: its Security checks, an install verdict, and who publishes it | [vet.md](references/vet.md) |
+| `vet <source>` | the author wants a third-party skill vetted before installing it | [vet.md](references/vet.md) |
 | `attest [skill] <criterion or case> <link>` | the author saw a criterion or case pass in the skill's real use and names the link, for a check a run cannot judge cheaply | [attest.md](references/attest.md) |
 | `fails [skill] [case] [criterion]` | the author names a case or criterion known to fail, with the reason, or wants the marks listed or one cleared | [fails.md](references/fails.md) |
 | `report [skill]` | the author wants a skill's eval results in its docs or README, or as JSON | [report.md](references/report.md) |
@@ -50,17 +50,16 @@ with the `reference` skill of `cyber-agentkit`. For the open aspects, the built-
 `skill-design.aspects.*` for any a team added, and load each name it lists other than `criteria`, `verification`, and
 names ending `.interface`.
 
-When a load reports a chosen implementation missing, tell the author which aspect fell back to its default.
+When a load finds a chosen implementation missing, tell the author which aspect fell back to its default.
 
 Each aspect lists its checks as `- **<ID>** [<how>] <statement>`; a warning check adds `, warning` after `<how>`.
-`script`: a script decides it from the files alone; `read`: you decide it by reading the skill; `run`: only running
-the skill decides it (the `test` command). A check marked
-`warning` may wait; every other check is `critical`, and a failure of it must be fixed before a commit.
+`script`: a script decides it from the files; `read`: you decide it by reading the skill; `run`: only `test` decides
+it. A `warning` check may wait; every other check is `critical`, and must be fixed before a commit.
 The Fix for a failed check of Shape or Trigger is in the `fix` command's Core aspect fixes.
 
 ### Intent
 
-Produces the opening paragraph of the skill's `README.md`, right under its `#` title: the one job the skill does, who
+Produces the opening paragraph of the skill's `README.md`: the one job the skill does, who
 asks for it, and the result it hands back. It may also name the nearest job it does not do, when readers
 could confuse the two. It is for the people who keep the skill; `SKILL.md` carries no Intent paragraph.
 
@@ -131,6 +130,8 @@ program does the same way every time, such as parsing or validating a file.
   parts' own instructions use in fewer than all of the parts: an edit to it would re-run every eval scope.
 - **SHP-23** [read, warning] A step that briefs a subagent or hands it work names the file the subagent reads first,
   such as `SKILL.md` or the reference the work follows.
+- **SHP-24** [read, warning] A script that carries a step's fixed rules has unit tests in the package's test runner,
+  one or more per rule the step applied.
 
 ### Trigger
 
@@ -139,7 +140,7 @@ Produces the `description` in the skill's front matter, and the near misses Veri
 **Draft.** Draft the description, near misses included, as [trigger-draft.md](references/trigger-draft.md) says.
 
 **Name-only skill.** A skill that another skill loads by name, and that no user request should match, is name-only. Its
-description declares it: exactly `By name only`, or `Partial Skill: ` followed by text. Write exactly `By name only`, and put what the skill is, who calls
+description is `By name only`, the form to write, or `Partial Skill: ` and text; put what the skill is, who calls
 it, and what it returns in the body and `README.md`. Its near misses still go to Verification as `skip` cases. TRG-1,
 TRG-4, TRG-7, TRG-9, and TRG-10 do not apply to a name-only skill, and TRG-5 and TRG-6 apply only to one: report a check that
 does not apply as skipped.
@@ -167,7 +168,7 @@ node <this skill's folder>/scripts/cyber-agentkit.mjs skill <subcommand> ...
 ```
 
 Run it from the working folder, by the script's path. Never `cd` into this skill's folder or its plugin's: either may
-be read-only, and a shell left there fails every later command.
+be read-only.
 
 ## Autonomy
 
@@ -199,8 +200,8 @@ was applied on that reason alone.
 
 A run stops only where its level says to ask, for a `test` over the budget, for a writer failing twice on `top`, and for a decision only the author can
 make: changing the Intent (such as adopting or extending an existing skill that Research found), what a skill
-generalizes over, an aspect the description says nothing about, or removing or weakening a `## Done when` criterion. A Criteria fix that makes a criterion checkable keeps what it asks for: it is
-not weakening it. A request naming such a change still stops: say what it changes, and ask.
+generalizes over, an aspect the description says nothing about, or removing or weakening a `## Done when` criterion. Making a criterion checkable, keeping what it asks, is not
+weakening it. A request naming such a change still stops: say what it changes, and ask.
 
 A stop is the same every time:
 
@@ -267,3 +268,5 @@ Before reporting done, check each against the result, and report any that fails.
 - **C31.** `migrate` showed its plan and wrote nothing unasked.
 - **C32.** A criterion passing without the skill too got a harder case or an author-approved guard, and stayed.
 - **C33.** On `stubs-unsupported`, nothing reran; `--sequential` was offered.
+- **C34.** A step `fix` moved into a script came with tests for each of its rules, and the reply named the cases that
+  tested only those rules.

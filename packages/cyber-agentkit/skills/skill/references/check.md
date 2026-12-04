@@ -43,7 +43,15 @@ ones with no default. A lead is a candidate, not a failure: SHP-5 fails only for
 make differently. Changes nothing.
 
 To decide SHP-3, go through each step of the body: a step that filters, sorts, groups, counts, or formats data by
-fixed rules fails it, however short, unless it runs a script that does that work.
+fixed rules fails it, however short, unless it runs a script that does that work. Such a step states a condition and
+what to do with each item that meets it: "leave out every item whose title starts with X", "put each one labeled Y
+under Z", "write each as a line `- <title>`". That a model would follow it correctly is no reason to pass it.
+
+To decide SHP-24, find each script the body runs for a step's fixed rules, and its tests in the package's test runner
+(such as vitest, jest, bun test, or pytest; the language's built-in runner, such as `node --test`, when the skill has
+no package), or in the tests of the source it is built from. List the rules the step names, such as each filter and each group: a
+rule no test exercises fails SHP-24, and the report names the script and the rule. A script with no tests fails it
+once, for the script.
 
 To decide SHP-19, find each line where the body reads a file named `<name>.default.md` from a `references/` folder. A
 read is fine only as the fallback for a command that cannot run; a read the body makes by default, with the `reference`

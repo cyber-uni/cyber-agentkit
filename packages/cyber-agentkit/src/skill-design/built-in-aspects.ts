@@ -190,6 +190,13 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				statement:
 					'A step that briefs a subagent or hands it work names the file the subagent reads first, such as `SKILL.md` or the reference the work follows.',
 			},
+			{
+				id: 'SHP-24',
+				how: 'read',
+				severity: 'warning',
+				statement:
+					"A script that carries a step's fixed rules has unit tests in the package's test runner, one or more per rule the step applied.",
+			},
 		],
 	},
 	{
