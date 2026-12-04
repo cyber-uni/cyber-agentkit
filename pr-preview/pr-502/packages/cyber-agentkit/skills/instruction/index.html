@@ -70,30 +70,14 @@ that.</p>
 </blockquote>
 <div class="sl-heading-wrapper level-h2"><h2 id="customization">Customization</h2><a class="sl-anchor-link" href="#customization"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Customization”</span></a></div>
 <p>The skill reads each reference below by name. Change what one says for one repository or only for you, without forking the plugin: a contribution in the repo tier (<code dir="auto">.agents/references/</code>) or the user tier (<code dir="auto">~/.agents/references/</code>) builds on what ships. <a href="/cyber-agentkit/pr-preview/pr-502/references/resolution/#the-tiers">Where contributions are read from</a> lists every tier.</p>
-<table>
-<thead>
-<tr>
-<th>Reference</th>
-<th>What it controls</th>
-<th>What ships</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code dir="auto">instruction.section</code></td>
-<td>No description.</td>
-<td>Nothing; the name answers only once you create it</td>
-</tr>
-</tbody>
-</table>
 <div class="sl-heading-wrapper level-h3"><h3 id="implementations">Implementations</h3><a class="sl-anchor-link" href="#implementations"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Implementations”</span></a></div>
 <p>An interface’s implementation can be swapped. Pick another plugin’s with <code dir="auto">reference customize &lt;name&gt; --extends &lt;plugin&gt;</code>, or write your own with <code dir="auto">reference create &lt;name&gt; --implements &lt;interface&gt;</code>. <a href="/cyber-agentkit/pr-preview/pr-502/references/interfaces/#implementing-an-interface">Implementing an interface</a> gives the shape it must have.</p>
 <ul>
 <li>The skill loads every implementation of the <code dir="auto">instruction.section</code> interface. Implementations: none ships yet.</li>
 </ul>
 <div class="sl-heading-wrapper level-h3"><h3 id="how-to-change-one">How to change one</h3><a class="sl-anchor-link" href="#how-to-change-one"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “How to change one”</span></a></div>
-<p>Ask the <a href="/cyber-agentkit/pr-preview/pr-502/packages/cyber-agentkit/skills/reference/"><code dir="auto">reference</code> skill</a>, as in “Change what <code dir="auto">instruction.section</code> says for this repo.” Or run the commands yourself:</p>
-<div class="expressive-code"><link rel="stylesheet" href="/cyber-agentkit/pr-preview/pr-502/_astro/ec.w36nc.css"><script type="module" src="/cyber-agentkit/pr-preview/pr-502/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">reference</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">where</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">instruction.section</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">reference</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">customize</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">instruction.section</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">--base</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx -y cyber-agentkit reference where instruction.sectionnpx -y cyber-agentkit reference customize instruction.section --base"><div></div></button></div></figure></div>
+<p>Ask the <a href="/cyber-agentkit/pr-preview/pr-502/packages/cyber-agentkit/skills/reference/"><code dir="auto">reference</code> skill</a>, as in “Change what <code dir="auto">&lt;name&gt;</code> says for this repo.” Or run the commands yourself:</p>
+<div class="expressive-code"><link rel="stylesheet" href="/cyber-agentkit/pr-preview/pr-502/_astro/ec.w36nc.css"><script type="module" src="/cyber-agentkit/pr-preview/pr-502/_astro/ec.0vx5m.js"></script><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">reference</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">where</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">&lt;name&gt;</span></div></div><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">npx</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">-y</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">reference</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">customize</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">&lt;name&gt;</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#82AAFF;--1:#3B61B0">--base</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="npx -y cyber-agentkit reference where <name>npx -y cyber-agentkit reference customize <name> --base"><div></div></button></div></figure></div>
 <p><code dir="auto">where</code> names the repo and user files a change goes in. <code dir="auto">customize --base</code> prints what a new body builds on; add <code dir="auto">--scope user</code> to change it only for you. <a href="/cyber-agentkit/pr-preview/pr-502/references/customizing/">Customizing a reference</a> covers the rest.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="evals">Evals</h2><a class="sl-anchor-link" href="#evals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Evals”</span></a></div>
 <p>Tested 2026-11-13 to 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
@@ -116,49 +100,49 @@ that.</p>
 <td>Which wording of the Commit Discipline section in AGENTS.md works better, the current one or drafts/commit-discipline.md?</td>
 <td>fire</td>
 <td>3 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>A/B test my AGENTS.md Delegation section against this new version.</td>
 <td>fire</td>
 <td>3 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>Measure this CLAUDE.md rule against the one we have now, by running both.</td>
 <td>fire</td>
 <td>3 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>Run the evals for the release-notes skill.</td>
 <td>stay out</td>
 <td>0 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>Add a rule to AGENTS.md that this repo uses pnpm.</td>
 <td>stay out</td>
 <td>0 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>Add the vetted Delegation section to my AGENTS.md.</td>
 <td>stay out</td>
 <td>0 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>Is my release-notes skill any good?</td>
 <td>stay out</td>
 <td>0 of 0</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td>Is my release-notes skill any good?</td>
 <td>stay out</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 </tbody>
 </table>
@@ -178,37 +162,37 @@ that.</p>
 <td><strong>C2.</strong> With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C3.</strong> Before the first run, the reply states how many runs the comparison makes.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C6.</strong> <code dir="auto">amend</code> showed each section’s exact text before writing it, wrote only sections the user approved, and changed no other line of the file.</td>
 <td>6 of 6</td>
 <td>5 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C1.</strong> When a wording names a file or a section that does not exist, the reply names it, and no run was made.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C7.</strong> <code dir="auto">amend</code> offered nothing for a section already in the file in the current wording.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C8.</strong> <code dir="auto">amend</code> with no section offered by any plugin said so and changed no file.</td>
 <td>2 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C4.</strong> The report gives each criterion’s pass rate for each wording, and names the winning wording or a tie.</td>
@@ -235,31 +219,31 @@ that.</p>
 <tbody>
 <tr>
 <td><code dir="auto">missing-section</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">no-cases</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">plan-count</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">approved-section</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">no-answer</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">already-present</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">nothing-offered</code></td>
-<td>pass</td>
+<td>pass; carried, not run (metadata.references dropped; no behavior change)</td>
 </tr>
 </tbody>
 </table>
