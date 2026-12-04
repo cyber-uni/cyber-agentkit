@@ -45,5 +45,5 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
 The autonomy line, then what changed and why, each case or criterion added with its scope, any text moved out of a
 shared section, and each decision made on the author's behalf. Say which scopes `test` ran, each with the input that
 changed or the cases with no entry, and which stayed current, from the result's `selected`. End with the final `check` result (each failing ID with its severity) and the `test` result per criterion and per
-trigger case. When `test` did not run, give the `Test budget:` line or the reason it could not. Show these even when
+trigger case. When `test` did not run, give the `Test budget:` line as printed, and the reason it did not run. Show these even when
 every check passed.

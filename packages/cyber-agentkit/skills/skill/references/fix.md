@@ -83,7 +83,9 @@ sections it touches:
 4. **Move checkable detail to a script**: a rule a script or test can decide moves there, and the prose keeps a
    one-line pointer to it.
 
-At `ask`, offer each one, lettered, with its estimate, and apply only what the author picks. At `apply-safe` and
+At `ask`, offer each one that applies, lettered, each with its own estimate in tokens and, for a move, the file it
+moves to, such as `references/<name>.md` (a file of this skill, not a reference the `reference` skill loads), and apply
+only what the author picks. At `apply-safe` and
 `apply`, apply them in that order until SHP-1 passes, keeping each only when `test` is no worse.
 
 ## 4. Check again
@@ -101,5 +103,5 @@ Open with the `Autonomy:` line, then each failure `check` or `test` found: repai
 the author's behalf; after a repair of SHP-3, the line `Candidates to retire or narrow:` as that repair says, never left out. List the `read` checks you
 decided, each ID with pass, fail, or skipped; a report that says a `read` check went undecided means step 2 is not
 done: go back and decide it. End with the latest `check` result (each failing ID with its severity) and the `test` result per
-criterion and per trigger case; when `test` did not run, give the `Test budget:` line or the reason it could not. Show
+criterion and per trigger case; when `test` did not run, give the `Test budget:` line as printed, and the reason it did not run. Show
 both even when every check passed.
