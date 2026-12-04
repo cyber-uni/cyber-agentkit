@@ -269,10 +269,11 @@ export type TestResult = {
 	/** Set when there is neither an expected nor a previous result to compare with. */
 	noPrevious?: true
 	/**
-	 * In a `test` report only (R80): the cases whose expected entries this run wrote, and why: `accept` when the author
-	 * asked, `pass` for cases that had no entry and passed.
+	 * In a `test` report only (R80): the cases whose expected entries this run wrote, grouped by why: `accept` when the
+	 * author asked, `pass` for cases that had no entry and passed, `no-worse` for stale cases whose entry the run replaced
+	 * because it passed and was no worse on every criterion (#458).
 	 */
-	expectedWritten?: { by: 'accept' | 'pass'; cases: string[] }
+	expectedWritten?: { by: 'accept' | 'pass' | 'no-worse'; cases: string[] }[]
 	/**
 	 * In a `test` report only (#322, R80): the cases that ran with no expected entry and got none, each with why: it
 	 * failed, was not run or not tested, or is known to fail.

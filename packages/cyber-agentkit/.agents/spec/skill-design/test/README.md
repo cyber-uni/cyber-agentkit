@@ -133,7 +133,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R35 (UC6.10): When the baseline cannot be run, results are reported without it, and the report says so.
 - R80 (UC6.11, UC6.12): A case's expected entry is written only by an author's request, or, when the case has none,
   by a run in which the case passes every criterion it tests; the report says which. An existing entry is replaced
-  only by an author's request. The expected result is kept in the skill's folder, one per scope (R181), in the shape
+  only by an author's request, or, when it is stale, by a run in which every run of the case finished, none was a
+  sandbox failure, the case passes, and each criterion it tests passes in at least the share of runs the entry records;
+  the report tells these from the other two. The expected result is kept in the skill's folder, one per scope (R181), in the shape
   R28 names, and each run's own result is kept out of version control.
 - R91 (UC6.13): When a folder above the skill holds a plugin manifest whose skills folder holds the skill, each run
   loads that plugin from the working copy, and the baseline loads it without the skill. Each run reads the plugin's
