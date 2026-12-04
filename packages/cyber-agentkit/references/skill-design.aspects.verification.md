@@ -175,8 +175,10 @@ description: it does no work and replies with the file's text. A skill the run w
 from the baseline arm, is added as a project skill. A call to a stub is logged under the name called, so a check reads
 `.skill-test/skill-calls.jsonl` as it would for the real skill. The replacement is made in the run's own copy, so
 `git -C "$SKILL_TEST_PLUGIN" status` stays clean and no installed plugin changes. A case may not stub the skill under
-test. On `--backend plugin-eval` no stub is placed: the test warns with `stubs-unsupported:`, and those cases run
-with the real skills.
+test. `--backend plugin-eval` runs every case on one plugin copy, so it runs no case with stubs: each is reported as
+not run with the reason `stubs-unsupported:`, and the test warns with the command that reruns them with
+`--sequential`, which makes one `claude plugin eval` call per set of stubs, each on a copy with those stubs in place.
+On the default backend `--sequential` runs one run at a time; it is not needed for stubs there.
 
 Mark a case `subagents: true` when the skill hands a step to a fresh subagent: without it, a run has no subagent tool
 on Claude Code, and a criterion on that step fails in both arms for a reason that is not the skill's. The mark gives

@@ -20,6 +20,8 @@ import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentTool } from './skill-test-harness.js'
 import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
+import { stubSkillText } from './stub-skill.js'
+import { runsPluginPerRun } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 import { type Reply, readPromptfooOutput, readReplies, type TestResult } from './test-result.js'
@@ -195,6 +197,37 @@ function runnableCases(plan: TestPlan): TestPlan['cases'] {
 
 const quote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
 
+/** A stub's skill (bare) and the text it replies with. */
+export type PlacedStub = { skill: string; reply: string }
+
+/**
+ * Puts a case group's stubs in a plugin copy (#484, R198): `skills/<skill>/` becomes a folder of the stub's SKILL.md
+ * alone, with the replaced skill's description as written, when the key is bare or names this plugin and the copy
+ * holds that skill. Answers the stubs it could not place, for the scaffold to write as project skills.
+ */
+function placeStubs(plugin: string, pluginName: string, stubs: Record<string, string>): PlacedStub[] {
+	const unplaced: PlacedStub[] = []
+	for (const [key, file] of Object.entries(stubs)) {
+		const colon = key.indexOf(':')
+		const owner = colon < 0 ? undefined : key.slice(0, colon)
+		const skill = colon < 0 ? key : key.slice(colon + 1)
+		const reply = readFileSync(file, 'utf8')
+		const folder = join(plugin, 'skills', skill)
+		const replaced = join(folder, 'SKILL.md')
+		if ((owner === undefined || owner === pluginName) && existsSync(replaced)) {
+			const text = stubSkillText(skill, readFileSync(replaced, 'utf8'), reply)
+			rmSync(folder, { recursive: true, force: true })
+			mkdirSync(folder, { recursive: true })
+			writeFileSync(replaced, text)
+		} else unplaced.push({ skill, reply })
+	}
+	return unplaced
+}
+
+/** The key a case's stubs group under: the same stubs, the same group; none is its own group. */
+const stubSet = (item: TestPlan['cases'][number]) =>
+	JSON.stringify(Object.entries(item.stubs ?? {}).sort(([a], [b]) => a.localeCompare(b)))
+
 /**
  * Writes the plan as a suite under `<plugin>/skill-test-evals/`: one `case.yaml` per case, tagged `trigger` or
  * `outcome`, with a scaffold script that copies the case's files and commits them in a new git repository, as a
@@ -203,6 +236,8 @@ const quote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
  * `folder-only` template, #302), as a plain command in the workspace; its output goes to stderr, which
  * `claude plugin eval` keeps as the run's error when it fails (E-CC-H12). A trigger case has one grader, `fired`, on
  * the Skill tool, plus `fired-slash` on the trace when its prompt types the skill's slash command; an outcome case has one grader per check, named after its criterion.
+ * A stub that no plugin copy holds (`unplaced`, by case ID) is written by the scaffold as a project skill after the
+ * case's files are committed, and kept out of git status (#484, R198).
  */
 export function writePluginEvalSuite(
 	plan: TestPlan,
@@ -210,6 +245,7 @@ export function writePluginEvalSuite(
 	skillName: string,
 	model?: string,
 	sandbox?: ScriptSandbox | 'none',
+	unplaced?: Record<string, PlacedStub[]>,
 ): void {
 	const root = join(plugin, pluginEvalDir)
 	rmSync(root, { recursive: true, force: true })
@@ -226,6 +262,16 @@ export function writePluginEvalSuite(
 			'git add -A',
 			"git commit -q -m 'case files' --allow-empty",
 		)
+		const stubs = unplaced?.[item.id] ?? []
+		if (stubs.length) script.push('mkdir -p .git/info', "echo '/.claude/skills/' >> .git/info/exclude")
+		stubs.forEach((stub, index) => {
+			const text = join(folder, `skill-test-stub-${index + 1}.md`)
+			writeFileSync(text, stubSkillText(stub.skill, undefined, stub.reply))
+			script.push(
+				`mkdir -p ${quote(`.claude/skills/${stub.skill}`)}`,
+				`cp ${quote(text)} ${quote(`.claude/skills/${stub.skill}/SKILL.md`)}`,
+			)
+		})
 		if (item.setup) {
 			if (!sandbox) throw new Error(`case ${item.id} has a setup script, and no script sandbox was given`)
 			// The copy keeps the setup's own extension, so a runtime that reads it, such as Node for an `.mjs` module, still
@@ -381,6 +427,11 @@ export type PluginEvalTestOptions = {
 	progress?: ((line: string) => void) | undefined
 	/** How the test checks that the plugin loads before it runs a case; without it, it does not check. */
 	listPlugins?: PluginList | undefined
+	/**
+	 * `--sequential` (#484, R198): the cases that stub a skill run in one `claude plugin eval` call per stub set, each on a
+	 * plugin copy with that set placed. Without it those cases do not run, since one copy serves every case.
+	 */
+	sequential?: boolean | undefined
 	/** How the test gets the script sandbox a case's setup script runs in; `installScriptSandbox` when absent. */
 	scriptSandbox?: ScriptSandboxInstall | undefined
 	/**
@@ -431,26 +482,38 @@ export async function runPluginEvalTest(
 	warnings.push(
 		"claude plugin eval runs each case itself, so skill test does not contain it: a run may read outside its folder, a case's `network` list does not apply, and the result lists nothing as blocked",
 	)
-	// claude plugin eval runs each case itself, so it cannot swap a skill the skill calls for a stub (#484, R198).
-	const stubbed = options.plan.cases
-		.filter((item) => item.stubs && Object.keys(item.stubs).length)
-		.map((item) => item.id)
-	if (stubbed.length)
-		warnings.push(
-			`stubs-unsupported: claude plugin eval cannot replace a skill with a stub, so these cases run with the real skills they call: ${stubbed.join(', ')}; run skill test without --backend plugin-eval`,
-		)
-	const plan = pluginEvalPlan(options.plan)
+	let plan = pluginEvalPlan(options.plan)
+	// One plugin copy serves every case of a call, so a case with stubs runs only under --sequential, which gives each
+	// stub set its own call. Otherwise it is not run, and the result says so (#484, R198).
+	if (!options.sequential && !runsPluginPerRun('plugin-eval')) {
+		const stubbed = plan.cases.filter((item) => item.stubs && Object.keys(item.stubs).length)
+		if (stubbed.length) {
+			const reason =
+				'stubs-unsupported: plugin-eval runs every case on one plugin copy, so it cannot stub a skill for one case; rerun these cases with --sequential, or use a backend that copies the plugin per run, such as promptfoo'
+			plan = {
+				...plan,
+				cases: plan.cases.filter((item) => !stubbed.includes(item)),
+				notRun: [...plan.notRun, ...stubbed.map((item) => ({ case: item.id, reason, kind: 'skipped' as const }))],
+			}
+			warnings.push(
+				`stubs-unsupported: ${stubbed.map((item) => item.id).join(', ')} not run; rerun them with: skill test ${options.skill.folder} --backend plugin-eval --sequential ${stubbed.map((item) => `--case ${item.id}`).join(' ')}`,
+			)
+		}
+	}
 	const folder = mkdtempSync(join(tmpdir(), 'skill-test-'))
 	try {
 		const withSkill = join(folder, 'plugin-with')
 		const baseline = join(folder, 'plugin-baseline')
-		if (found) {
-			copyPlugin(found.root, withSkill)
-			copyPlugin(found.root, baseline, options.skill.folder, baselineFolder)
-		} else {
-			makePlugin(withSkill, options.skillName, options.skill.folder)
-			if (baselineFolder) makePlugin(baseline, options.skillName, baselineFolder)
+		const pluginName = found?.name ?? madePlugin
+		// A fresh copy of the plugin with the skill (or the baseline's version of it), for a call of its own.
+		const copyWith = (target: string) =>
+			found ? copyPlugin(found.root, target) : makePlugin(target, options.skillName, options.skill.folder)
+		const copyBaseline = (target: string) => {
+			if (found) copyPlugin(found.root, target, options.skill.folder, baselineFolder)
+			else if (baselineFolder) makePlugin(target, options.skillName, baselineFolder)
 		}
+		copyWith(withSkill)
+		copyBaseline(baseline)
 		if (options.listPlugins)
 			for (const path of found ? [withSkill, baseline] : [withSkill]) {
 				const checked = await checkPluginsLoad([{ name: found?.name ?? madePlugin, path }], options.listPlugins)
@@ -502,14 +565,18 @@ export async function runPluginEvalTest(
 		const kinds = new Set(runnableCases(plan).map((item) => item.kind))
 		const rows: unknown[] = []
 		const started = Date.now()
+		let calls = 0
+		// A suite is one `claude plugin eval` call on one plugin copy; `suitePlan` holds the cases its copy serves.
 		const suite = async (
 			target: string,
 			tag: 'trigger' | 'outcome',
 			ablation: string,
 			arms: Record<string, string>,
+			suitePlan: TestPlan = plan,
+			unplaced?: Record<string, PlacedStub[]>,
 		) => {
-			writePluginEvalSuite(plan, target, options.skillName, options.model, sandbox)
-			const out = join(folder, `${tag}-${rows.length}.json`)
+			writePluginEvalSuite(suitePlan, target, options.skillName, options.model, sandbox, unplaced)
+			const out = join(folder, `${tag}-${calls++}.json`)
 			const ran = await options.run(
 				[...common(target, out), '--tag', tag, '--ablation', ablation],
 				out,
@@ -524,15 +591,40 @@ export async function runPluginEvalTest(
 		const problems: (string | undefined)[] = []
 		if (kinds.has('trigger')) problems.push(await suite(withSkill, 'trigger', 'none', { with: 'with-skill' }))
 		if (kinds.has('outcome')) {
-			problems.push(
-				await suite(
-					withSkill,
-					'outcome',
-					ownArm ? 'with-without' : 'none',
-					ownArm ? { with: 'with-skill', without: 'baseline' } : { with: 'with-skill' },
-				),
-			)
-			if (baselineSuite) problems.push(await suite(baseline, 'outcome', 'none', { with: 'baseline' }))
+			// One call per stub set, one after another; the cases with no stubs are one group, on the copy already made. With
+			// no --sequential every case left is a group of that kind (#484, R198).
+			const outcomes = runnableCases(plan).filter((item) => item.kind === 'outcome')
+			const groups = new Map<string, TestPlan['cases']>()
+			for (const item of outcomes) groups.set(stubSet(item), [...(groups.get(stubSet(item)) ?? []), item])
+			const none = stubSet({} as TestPlan['cases'][number])
+			let made = 0
+			for (const [key, cases] of groups) {
+				const groupPlan = { ...plan, cases }
+				const stubs = cases[0]?.stubs
+				const place = async (
+					target: string,
+					copy: (target: string) => void,
+					tag: 'outcome',
+					ablation: string,
+					arms: Record<string, string>,
+				) => {
+					if (key === none) return suite(target, tag, ablation, arms, groupPlan)
+					const own = join(folder, `plugin-group-${made++}`)
+					copy(own)
+					const placed = placeStubs(own, pluginName, stubs ?? {})
+					return suite(own, tag, ablation, arms, groupPlan, Object.fromEntries(cases.map((item) => [item.id, placed])))
+				}
+				problems.push(
+					await place(
+						withSkill,
+						copyWith,
+						'outcome',
+						ownArm ? 'with-without' : 'none',
+						ownArm ? { with: 'with-skill', without: 'baseline' } : { with: 'with-skill' },
+					),
+				)
+				if (baselineSuite) problems.push(await place(baseline, copyBaseline, 'outcome', 'none', { with: 'baseline' }))
+			}
 		}
 		const problem = problems.find((item) => item !== undefined)
 		if (problem) return { problem: `claude plugin eval did not run: ${problem}` }

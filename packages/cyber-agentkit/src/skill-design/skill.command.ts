@@ -84,6 +84,7 @@ import {
 } from './skill-test-harness.js'
 import { type SkillVetReport, vetSkill } from './skill-vet.js'
 import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
+import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
 import { planScripts, planTest, withoutScripts } from './test-plan.js'
 import { planLine } from './test-progress.js'
@@ -579,6 +580,11 @@ function testCommand({
 					"What runs the cases: `promptfoo` (the default), or `plugin-eval` for Claude Code's own `claude plugin eval`, which drives claude-code only and cannot run `script` checks.",
 				type: t.string().optional(),
 			},
+			sequential: {
+				description:
+					'Run one run at a time. On promptfoo that is concurrency 1. On plugin-eval, which runs every case of a call on one plugin copy, it makes one `claude plugin eval` call per stub set, one after another, so a case can stub a skill it calls (`stubs`); without it plugin-eval does not run those cases. Inside a call the cases keep the normal concurrency.',
+				type: t.boolean().optional(),
+			},
 			model: {
 				description:
 					"The model each run uses: a tier (`low`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known. A case's own `model` in evals.yaml wins over it. The judge keeps --judge.",
@@ -623,7 +629,7 @@ function testCommand({
 			},
 			resume: {
 				description:
-					'Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no --case, --all, --model, --judge, --no-judge, --baseline, --harness, or --backend.',
+					'Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no --case, --all, --model, --judge, --no-judge, --baseline, --harness, --backend, or --sequential.',
 				type: t.boolean().optional(),
 			},
 			accept: {
@@ -687,6 +693,7 @@ function testCommand({
 				harness?: string | undefined
 				sandbox?: string | undefined
 				backend?: string | undefined
+				sequential?: boolean | undefined
 				model?: string
 				judge?: string
 				'no-judge'?: boolean | undefined
@@ -721,6 +728,7 @@ function testCommand({
 						'baseline',
 						'harness',
 						'backend',
+						'sequential',
 						'sandbox',
 						'estimate',
 					] as const
@@ -759,6 +767,7 @@ function testCommand({
 				resume = { rows, latest, incomplete }
 				args.harness = incomplete.options.harness
 				args.backend = incomplete.options.backend
+				args.sequential = incomplete.options.sequential
 				args.case = incomplete.options.cases
 				args.model = incomplete.options.model
 				args.judge = incomplete.options.judge
@@ -795,8 +804,10 @@ function testCommand({
 					`warning: harness-default-model: ${harness.id} has no known mid-tier model, so each run uses its default; name one with --model\n`,
 				)
 			const backend = args.backend ?? 'promptfoo'
-			if (backend !== 'promptfoo' && backend !== 'plugin-eval') {
-				process.stderr.write(`error: unknown-backend: no backend ${backend}; use promptfoo or plugin-eval\n`)
+			if (!testBackend(backend)) {
+				process.stderr.write(
+					`error: unknown-backend: no backend ${backend}; use ${testBackends.map((item) => item.id).join(' or ')}\n`,
+				)
 				throw CliError.reported(exitCodes.usage)
 			}
 			if (backend === 'plugin-eval' && harness.id !== 'claude-code') {
@@ -1003,6 +1014,8 @@ function testCommand({
 					},
 				})
 			}
+			// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
+			planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
 			const sandbox = testSandbox(layers, args.sandbox)
 			const name =
 				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
@@ -1034,6 +1047,7 @@ function testCommand({
 							listPlugins: list,
 							scriptSandbox,
 							sandbox,
+							sequential: args.sequential,
 						})
 					: await runTest({
 							...common,
@@ -1070,6 +1084,7 @@ function testCommand({
 				...(args['no-judge'] ? { noJudge: true as const } : {}),
 				...(args.baseline !== undefined ? { baseline: args.baseline } : {}),
 				...(args['trust-scripts'] ? { trustScripts: true } : {}),
+				...(args.sequential ? { sequential: true as const } : {}),
 				...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
 			}
 			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).

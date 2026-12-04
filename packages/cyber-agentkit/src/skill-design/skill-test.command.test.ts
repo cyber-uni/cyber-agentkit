@@ -1305,7 +1305,7 @@ describe('skill test --case (R176)', () => {
 
 describe('skill test concurrency (R103)', () => {
 	const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
-	async function withThreads(threads: number, evals: string | undefined) {
+	async function withThreads(threads: number, evals: string | undefined, ...extra: string[]) {
 		const skill = goodSkill()
 		if (evals !== undefined) writeFileSync(join(skill.folder, 'evals', 'evals.yaml'), evals)
 		const seen: { config?: Record<string, unknown> } = {}
@@ -1314,7 +1314,18 @@ describe('skill test concurrency (R103)', () => {
 		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 			createSkillCommand({ ...offline, runPromptfoo: fakeRun(seen), threads }),
 		)
-		await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--format', 'json'])
+		await app.parse([
+			'node',
+			'cyber-agentkit',
+			'skill',
+			'test',
+			skill.folder,
+			'--root',
+			root,
+			'--format',
+			'json',
+			...extra,
+		])
 		return seen.config?.['evaluateOptions'] as { maxConcurrency: number }
 	}
 	const base = readFileSync(join(goodSkill().folder, 'evals', 'evals.yaml'), 'utf8')
@@ -1330,6 +1341,11 @@ describe('skill test concurrency (R103)', () => {
 			[1, 1],
 		] as const)
 			expect(await withThreads(threads, undefined)).toMatchObject({ maxConcurrency: bound })
+	})
+
+	it('runs one run at a time with --sequential on promptfoo, which copies the plugin per run (#484, R198)', async () => {
+		expect(await withThreads(16, undefined, '--sequential')).toMatchObject({ maxConcurrency: 1 })
+		expect(errors()).toContain('; 1 at once\n')
 	})
 
 	it('lowers to the evals concurrency, and caps a larger one with a warning', async () => {

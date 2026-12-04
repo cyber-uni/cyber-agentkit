@@ -295,4 +295,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   is replaced by a stub of the same name and description that does no work and replies with the file's text; a skill
   the run would not load is added as a project skill. A call to a stub is logged under the name called. Neither the
   stub nor the copy it lives in is a change the run made, and no plugin outside the run is changed. A case that stubs
-  the skill under test is invalid.
+  the skill under test is invalid. Each engine declares whether every run gets a plugin copy of its own; one that does
+  not, or declares nothing, runs no case with stubs and reports each as not run with the reason, naming the option
+  that runs them sequentially: one call of the engine per set of stubs, each on a plugin copy with those stubs in
+  place. With that option, an engine that copies the plugin per run starts one run at a time.
