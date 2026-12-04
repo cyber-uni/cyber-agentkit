@@ -90,7 +90,7 @@
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-428/packages/cyber-agentkit/cli/skill-accept/"><code dir="auto">accept</code></a></td>
-<td>Write the entry of each case the skill’s last saved test result finished to its <code dir="auto">evals/expected.json</code>, without running the test or spending anything, and leave every other case’s entry as it was. A result of some cases (<code dir="auto">--case</code>) writes theirs only; one the usage limit stopped writes no entry for a case with a run at the limit; an entry of a case the evals no longer hold is dropped. The expected result an accept changes moves to <code dir="auto">evals/accepted/</code>, which keeps the 3 newest. Fails when there is no saved result, or when it finished no case.</td>
+<td>Write the entry of each case the skill’s last saved test result finished to its <code dir="auto">evals/expected.json</code>, without running the test or spending anything, and leave every other case’s entry as it was. A result of some cases (<code dir="auto">--case</code>) writes theirs only; one the usage limit stopped writes no entry for a case with a run at the limit; an entry of a case the evals no longer hold is dropped. A case with no entry yet that failed gets none unless <code dir="auto">--allow-failing</code> is given. The expected result an accept changes moves to <code dir="auto">evals/accepted/</code>, which keeps the 3 newest. Fails when there is no saved result, when it finished no case, or when every case it finished failed with no entry yet and <code dir="auto">--allow-failing</code> is not given.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-428/packages/cyber-agentkit/cli/skill-carry/"><code dir="auto">carry</code></a></td>
