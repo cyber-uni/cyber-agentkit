@@ -34,6 +34,7 @@ if (harness !== 'unknown') skillsDirectories(harness)
 | `supportsPluginDependencies()` | Whether a plugin can declare other plugins it depends on |
 | `checkPluginDependencies()` | Whether each plugin a plugin depends on is installed and enabled, each problem with its code, and the steps to run, as `dependency doctor` reports |
 | `skillsDirectories()` | Which project and user directories the harness reads skills from |
+| `subagentDefinitions()` | Which project and user folders the harness reads subagent definitions from, their file format and extensions, the fields a definition must set, and whether the `name` field or the file name names an agent; `undefined` for a harness not in `subagentDefinitionsVerified` |
 
 ## Reference documents
 
