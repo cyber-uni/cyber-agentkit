@@ -1,6 +1,6 @@
 ---
 title: Kinds of reference
-description: "Every kind of reference file side by side: plain references, data files, interfaces, implementations, a skill's bundled defaults, capability references, blueprints, project sections, and the files that support them."
+description: "Every kind of reference file side by side: plain references, data files, interfaces, implementations, contracts, a skill's bundled defaults, capability references, blueprints, project sections, and the files that support them."
 ---
 
 Every reference file is named for the reference it holds, plus a suffix that says what kind of file it is. A file's
@@ -19,6 +19,7 @@ name tells you how the `reference` command reads it.
 | Skill default | A skill's own copy of a reference it loads | `references/<name>.default.md` in the skill's folder | The skill's author, usually with `reference defaults` | The command, when the skill loads the name with `--default` |
 | Skill default of an interface document | A skill's own copy of an interface it loads | `references/<id>.interface.default.md` in the skill's folder | The same | The same |
 | Skill default of a data reference | A skill's own copy of a data reference | `references/<name>.default.<ext>`, metadata in `<name>.default.meta.md` | The skill's author | The same |
+| Contract | One exact text two parties share, named by its version | `<id>.contract.md`, with a `contract:` block | A plugin's author | A skill, which quotes a party's section with `reference excerpt` |
 | Capability reference | What one outside system can do | `<system>.capabilities.md` | A plugin that works with the system; a repository, to correct it | A blueprint; the doctor |
 | Blueprint interface | An interface with one implementation per way of using a system | `<id>.interface.md`, where `<id>` ends `.blueprints` | The plugin that owns the skill | The same as any interface |
 | Blueprint | One whole way to fulfill a blueprint interface on one system | `<id>.<system>.<solution>.md` | A plugin, a repository, or a user | A skill, by the pin `implementations` gives |
@@ -106,6 +107,12 @@ would quietly depend on whatever the installed plugin brings.
 
 [How a name resolves](/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy) says how a
 default joins the stack and how `reference defaults` keeps it in step with the plugin.
+
+## Contracts
+
+A contract is one exact text two parties share, such as a skill that delegates work and the agent it delegates to.
+Its frontmatter `contract:` block names its id, its version, and its parties, each a top-level section. Unlike an
+interface, its version names the text itself. [Contracts](/cyber-agentkit/reference-system/contracts/) covers it.
 
 ## Capability references and blueprints
 

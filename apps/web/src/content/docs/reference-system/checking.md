@@ -1,13 +1,14 @@
 ---
 title: Checking references
-description: What reference check, uses, advise, defaults --check, and the doctor each examine, what fails and what only warns, and how CI reads the answer.
+description: What reference check, check-report, uses, advise, defaults --check, and the doctor each examine, what fails and what only warns, and how CI reads the answer.
 ---
 
 Each check examines something different:
 
 | Command | Examines | Writes |
 | --- | --- | --- |
-| `reference check [name]...` | Each reference as `load` composes it: its shape, its interface, and the defects composing it raises | Nothing |
+| `reference check [name]...` | Each reference as `load` composes it: its shape, its interface, and the defects composing it raises; with `--since <ref>`, each contract's version against its text at a git ref | Nothing |
+| `reference check-report <contract> <file>` | Whether a report opens with a contract's version line, `Model:`, and `Status:` | Nothing |
 | `reference uses <path>...` | The references a skill or any agent text loads, and whether a default ships for each | Nothing |
 | `reference advise <path>...` | What a text hard-codes that could move into a reference | Nothing |
 | `reference defaults <folder> --check` | Whether a skill's bundled default copies match its plugin's files | Nothing |
@@ -41,7 +42,7 @@ references[2]:
     status: passed
 ```
 
-`--trace` adds every entry checked, with its kind (`interface`, `implementation`, `capability`, or `none`) and its
+`--trace` adds every entry checked, with its kind (`interface`, `implementation`, `capability`, `contract`, or `none`) and its
 unsupported and partial sections.
 
 | Check | Fails when |
@@ -55,6 +56,11 @@ unsupported and partial sections.
 | `compose` | the document itself has a defect when composed (see below) |
 | `capability` | a capability reference does not open with System, Detect, and Verified, in that order, or declares `implements` |
 | `support-level` | a `**Partial.**` or `**Unsupported.**` mark has no sentence after it, in any reference |
+| `contract` | a contract's `contract:` block is malformed, or its name is not `<id>.contract` |
+| `parties` | a party the block lists has no top-level section, or the parties are out of order |
+| `version-line` | a contract's body carries a `Version:` line; the version lives only in the block |
+| `contract-customized` | a repo, user, managed, or project contribution changes a contract's text and keeps the id and version the plugin ships |
+| `contract-version` | with `--since <ref>`: a contract file's text changed since the ref while its version did not go up |
 | `blueprint` | a blueprint interface is not `many`, a blueprint's name has no solution, its capability reference is not found, or a `Needs:` line names a feature that reference has no section for |
 
 A name not found fails with its status code, such as `reference-missing` or `reference-ambiguous`. A name a `remove`

@@ -176,6 +176,10 @@ what can be found, and every fault is reported as a warning.
   applies to a capability reference's features and to every implementation's sections.
 - K43 **version line**: a `Since:` or `Until:` line in a feature section, naming the system version or tier the
   feature arrived in or left.
+- K45 **contract**: a reference named `<id>.contract` whose frontmatter `contract:` block gives its id, its version,
+  and its parties, each a top-level section of its body. Its version names one exact text both parties share, unlike
+  an interface's, which names a shape. The line a brief quotes and a report opens with, `Version: <id>-contract
+  <version>`, is built from the block.
 - K44 **needs line**: a `Needs:` line in a blueprint's section, naming features of its capability reference the
   section relies on.
 
@@ -187,6 +191,7 @@ what can be found, and every fault is reported as a warning.
 | --- | --- | --- |
 | A1.1 | A1 consumer (a skill, or the agent running it) | Load the instructions it names: the main document and each project section after it, with any managed contribution applied over both, marked with the folder it applies to |
 | A1.2 | A1 | When a name can't be answered, know the reason, since each needs a different next step, and carry on |
+| A1.4 | A1 | Hand work to another agent with the rules both follow quoted in the brief, and know whether a report answered to them |
 | A1.3 | A1 | Know the order of precedence for combining the document with instructions it cannot load: company and team instructions, and a single feature's own |
 | A2.1 | A2 inspector (anyone) | Know what an agent reads for a name, and why |
 | A3.1 | A3 finder (anyone) | Find the names that exist, to load one or customize one |
@@ -205,6 +210,7 @@ what can be found, and every fault is reported as a warning.
 | A6.6 | A6 | Declare its renames once, so every customizer's files move to the new names without the plugin rewriting them |
 | A6.7 | A6 | Describe what a system can do once, as a capability reference every blueprint for it builds on, and check it against the system |
 | A6.8 | A6 | Offer one whole way to fulfill a consumer's interface on a system, among possibly several, without a change to the consumer |
+| A6.9 | A6 | Ship a contract two parties share, and know a version still names one text after edits and customizations |
 | A7.1 | A7 agent user | Be told when the agent ran without instructions it asked for, or without the customizations placed for it |
 | A7.2 | A7 | Be told when a document was built from plugins that have since changed, and how to revise it |
 | A7.3 | A7 | When a step fails on a system, learn whether the system differs from its description, and how to report it |
@@ -221,6 +227,7 @@ what can be found, and every fault is reported as a warning.
 | [skill](./skill/README.md) | UC4, UC12, UC17 | Fallback, Load |
 | [formats](./formats/README.md) | UC13 | R65 to R72, R92 to R95 |
 | [capabilities](./capabilities/README.md) | UC29 to UC33 | Capability references, Support levels, Blueprints, Setups, Doctor |
+| [contracts](./contracts/README.md) | UC34 to UC37 | R156 to R163 |
 
 ### UC8 — Consumers read a stable output (A1.1)
 

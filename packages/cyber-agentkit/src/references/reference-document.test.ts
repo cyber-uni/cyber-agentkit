@@ -8,6 +8,7 @@ import {
 	type MergeOperation,
 	parseDocument,
 	parseSections,
+	readHeading,
 	readMergeOperation,
 	renderComposed,
 	stripMergeMarkers,
@@ -215,5 +216,48 @@ describe('applyContribution', () => {
 describe('headingPaths', () => {
 	it('lists every heading path, top first', () => {
 		expect(headingPaths('# A\n\n## B\n\n# C\n')).toEqual(['A', 'A > B', 'C'])
+	})
+})
+
+describe('readHeading', () => {
+	// The regular expression it replaced, kept here as the oracle for what a heading is.
+	const old = /^ {0,3}(#{1,6})(?:[ \t]+(.*?))?(?:[ \t]+#+)?[ \t]*$/
+	const oracle = (line: string) => {
+		const match = old.exec(line)
+		return match ? { level: (match[1] as string).length, title: match[2] ?? '' } : undefined
+	}
+
+	it.each([
+		'# Title',
+		'## Title ##',
+		'## Title##',
+		'### A  ##  ',
+		'## #',
+		'## ##',
+		'##',
+		'##   ',
+		'#5',
+		'    # four spaces',
+		'   # three spaces',
+		'####### seven',
+		'##\tTab\t#\t',
+		'## Title\r',
+		'## a # b',
+		'## a #b ##',
+		'text',
+		'',
+	])('reads %j as the old pattern did', (line) => {
+		const read = readHeading(line)
+		const expected = oracle(line)
+		expect(read && { ...read, title: read.title.trim() }).toEqual(
+			expected && { ...expected, title: expected.title.trim() },
+		)
+	})
+
+	it('reads a long line of tabs in linear time', () => {
+		const line = `#${'\t'.repeat(100_000)}x`
+		const start = performance.now()
+		expect(readHeading(line)).toEqual({ level: 1, title: 'x' })
+		expect(performance.now() - start).toBeLessThan(200)
 	})
 })

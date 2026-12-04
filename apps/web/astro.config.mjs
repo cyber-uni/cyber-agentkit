@@ -99,6 +99,7 @@ export default defineConfig({
 						{ label: 'How a name resolves', slug: 'reference-system/resolution' },
 						{ label: 'Interfaces and implementations', slug: 'reference-system/interfaces' },
 						{ label: 'Capability references and blueprints', slug: 'reference-system/capabilities' },
+						{ label: 'Contracts', slug: 'reference-system/contracts' },
 						{ label: 'Customizing a reference', slug: 'reference-system/customizing' },
 						{ label: 'Authoring references', slug: 'reference-system/authoring' },
 						{ label: 'Checking references', slug: 'reference-system/checking' },

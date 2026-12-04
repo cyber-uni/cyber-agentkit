@@ -5,6 +5,7 @@ import { adviseCommand, auditCommand, usesCommand } from './reference-advise.com
 import { defaultsCommand } from './reference-bundle.command.js'
 import { checkCommand } from './reference-check.command.js'
 import { defaultReferencePath, layerSource } from './reference-command-support.js'
+import { checkReportCommand, excerptCommand } from './reference-contract.command.js'
 import { createCommand } from './reference-create.command.js'
 import { customizeCommand } from './reference-customize.command.js'
 import { deleteCommand } from './reference-delete.command.js'
@@ -24,6 +25,7 @@ export type {
 } from './reference-advise.command.js'
 export type { ReferenceCheckReport } from './reference-check.command.js'
 export { traceText } from './reference-command-support.js'
+export type { ReferenceCheckReportReport, ReferenceExcerptReport } from './reference-contract.command.js'
 export type { ReferenceCreateReport } from './reference-create.command.js'
 export type {
 	ReferenceCustomizeBase,
@@ -62,6 +64,8 @@ export type ReferenceCommands = {
 	delete: cli.Command
 	migrate: cli.Command
 	check: cli.Command
+	checkReport: cli.Command
+	excerpt: cli.Command
 	defaults: cli.Command
 	implementations: cli.Command
 	advise: cli.Command
@@ -87,6 +91,8 @@ export function createReferenceCommands({
 		delete: deleteCommand(layersFor, path),
 		migrate: migrateCommand(layersFor, path),
 		check: checkCommand(layersFor, path),
+		checkReport: checkReportCommand(layersFor, path),
+		excerpt: excerptCommand(layersFor, path),
 		defaults: defaultsCommand(path),
 		implementations: implementationsCommand(layersFor, path),
 		advise: adviseCommand(path),
@@ -107,6 +113,8 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 		delete: remove,
 		migrate,
 		check,
+		checkReport,
+		excerpt,
 		defaults,
 		implementations,
 		advise,
@@ -117,7 +125,7 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 	return command({
 		name: 'reference',
 		description:
-			'Read reference documents by name, composed from the managed, repo, user, plugin, and default tiers, create, customize, or delete a contribution, migrate version 1 files, and register an interface in the public registry.',
+			'Read reference documents by name, composed from the managed, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and register an interface in the public registry.',
 		commands: [
 			load,
 			list,
@@ -132,6 +140,8 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 			uses,
 			audit,
 			check,
+			checkReport,
+			excerpt,
 			defaults,
 			register,
 		],

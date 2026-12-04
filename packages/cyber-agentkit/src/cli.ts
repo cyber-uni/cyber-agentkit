@@ -86,7 +86,7 @@ function app({ name, version, root }: CliHost, format: 'toon' | 'text') {
 }
 
 /**
- * `load`, `create`, `customize`, and `delete`, `asset show`, `update`, and `select`, and `skill report` answer in `text` unless
+ * `load`, `excerpt`, `create`, `customize`, and `delete`, `asset show`, `update`, and `select`, and `skill report` answer in `text` unless
  * `--format` says otherwise; the other subcommands answer in `toon`. clibuilder 12 has one global `--format` default, so it is chosen
  * from the subcommand the argv names.
  */
@@ -96,7 +96,7 @@ function defaultFormat(argv: string[]): 'toon' | 'text' {
 	const subcommand = ['reference', 'asset', 'prose-update', 'skill', 'instruction'].includes(args[0] ?? '')
 		? args[1]
 		: undefined
-	return ['show', 'load', 'create', 'customize', 'update', 'select', 'delete', 'retire', 'report'].includes(
+	return ['show', 'load', 'excerpt', 'create', 'customize', 'update', 'select', 'delete', 'retire', 'report'].includes(
 		subcommand ?? '',
 	)
 		? 'text'

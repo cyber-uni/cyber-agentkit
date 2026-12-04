@@ -290,7 +290,9 @@ Each applies over the tiers below it as its frontmatter `merge` says: `patch` (t
 `combine`, `replace`, or `remove`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/)
 gives the folders of each tier, how contributions compose, project sections, and references that are
 not Markdown. [Interfaces and implementations](https://cyber-uni.github.io/cyber-agentkit/reference-system/interfaces/) covers interface
-documents and their implementations.
+documents and their implementations. [Contracts](https://cyber-uni.github.io/cyber-agentkit/reference-system/contracts/)
+covers a contract, one exact text two parties share: `reference excerpt` quotes it for a brief, and
+`reference check-report` checks a report against it.
 
 | Function | Does |
 | --- | --- |

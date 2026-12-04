@@ -1,6 +1,6 @@
 ---
 name: reference
-description: Load, create, customize, update, delete, migrate, find, inspect, or register a reference document. A reference is a document agents read by name (Markdown or a JSON, YAML, TOML, or text file), layered across the plugin, user, repo, and managed tiers, so also explain why a reference resolved as it did or change what the repo's copy says. Also wire a skill to load one, or migrate reference files left in a version 1 form, or under a name a plugin renamed, as a `reference-legacy-format` or `reference-renamed` warning asks. Also examine whether the system here, such as a GitLab, matches its capability reference, as `/reference doctor`.
+description: Load, create, customize, update, delete, migrate, find, inspect, or register a reference document. A reference is a document agents read by name (Markdown or a JSON, YAML, TOML, or text file), layered across the plugin, user, repo, and managed tiers, so also explain why a reference resolved as it did or change what the repo's copy says. Also wire a skill to load one, or migrate reference files left in a version 1 form, or under a name a plugin renamed, as a `reference-legacy-format` or `reference-renamed` warning asks. Also examine whether the system here, such as a GitLab, matches its capability reference, as `/reference doctor`. Also quote a contract's section for a brief, or check a report against it.
 ---
 
 # Reference
@@ -15,7 +15,7 @@ A **reference** is a document read by name. Each place that holds a **contributi
 - a **project section**: `.agents/references/<name>.md` in a folder below the root. It states only what differs for work in that folder, and follows the main document.
 - `managed`: an admin's folder for the running harness. It applies over the main document and over each project section.
 
-Each contribution applies with its `merge`: `patch` (the default) replaces the text a section matches, `combine` adds after it, `replace` drops everything below, and `remove` turns the name off. An **interface** is a contract, declared in a `<id>.interface` reference, that other references implement. What answers a name is the `reference` command's decision. Never decide it by reading tier folders yourself.
+Each contribution applies with its `merge`: `patch` (the default) replaces the text a section matches, `combine` adds after it, `replace` drops everything below, and `remove` turns the name off. An **interface** is a shape, declared in a `<id>.interface` reference, that other references implement. A **contract** (`<id>.contract`, with a frontmatter `contract:` block of id, version, and parties) is one exact text two parties share, named by its version. What answers a name is the `reference` command's decision. Never decide it by reading tier folders yourself.
 
 ## Route
 
@@ -23,7 +23,7 @@ Each contribution applies with its `merge`: `patch` (the default) replaces the t
 | --- | --- |
 | a skill's instructions name references, or an interface's implementations, to load with this skill | [Load](#load) |
 | find a reference for a topic, list them, or list an interface's implementations | [Find](#find) |
-| read a reference, learn why it composed as it did, where a customization goes, or check it against its interface | [Inspect](#inspect) |
+| read a reference, learn why it composed as it did, where a customization goes, or check it against its interface; quote a contract for a brief, or check a report against one | [Inspect](#inspect) |
 | write a new reference from text the author gives: for the repository, the user, a plugin to ship, or a skill's default; or stub an interface | [Create](#create) |
 | edit the user's own reference file in place | [Update](#update) |
 | choose what a name builds on, settle an ambiguous name, change what a reference says, or revise a stale one | [Customize](#customize) |
@@ -64,6 +64,9 @@ Load [references/load.md](references/load.md) from this skill's folder and follo
 - To read a reference, run `load <name>`. Add `--metadata` for its composed frontmatter.
 - To learn why a name composed as it did, run `load <name> --trace`. Report the stack and what built it, the contribution each section came from, each project section, and each layer that was `shadowed`, `stale`, `not used`, or `not read`, with its reason.
 - To check a reference, run `check <name>...`: an interface document against its shape, an implementation against its interface, and every document for defects. With no name, it checks every name and reports every warning `load` would raise. It exits 0; report each entry under `failed` with its check, and each under `warned` with its warnings.
+- To quote a contract for a brief, run `excerpt <name> <party>`, and put its output into the brief as printed, never a link.
+- To check a report sent back under a contract, run `check-report <name> <file>`. On `passed: false`, report its `failure` and do not use the report.
+- To guard a contract's version, run `check <name> --since <git ref>`: `contract-version` fails text changed without a version bump.
 - To learn where a customization goes, run `where <name>`. Add `--default <skill folder>` when a skill loads the name, and `--in <folder>` for a folder's project section. Report each file, who it reaches, and what hides it. A plugin's or a skill's default contribution is read-only; never offer it as a place to write.
 
 ## Create

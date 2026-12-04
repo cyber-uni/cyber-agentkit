@@ -42,6 +42,11 @@ trigger:
     prompt: Does our self-hosted GitLab still match what gitlab.capabilities says?
       Run the doctor on it.
     expect: fire
+  - id: quote-contract-for-brief
+    prompt: I'm briefing a subagent. Give me the exact text from the
+      handoff.contract reference that I should paste into the brief for the Worker
+      side.
+    expect: fire
 outcome:
   - id: find-none
     prompt: Is there a reference about deploy checklists?
@@ -83,6 +88,15 @@ outcome:
         - contains: first-wins
         - contains: overrides
         - contains: merge-sections
+  - id: excerpt-contract
+    prompt: I'm briefing a subagent. Print exactly what I should paste into the
+      brief from the handoff.contract reference for the Worker party, and nothing
+      else.
+    files: files/excerpt-contract
+    criteria: [C6]
+    checks:
+      C6:
+        - regex: "Version: handoff-contract 3\\s+## Worker"
 rubrics:
   C1:
     - script: 'test -z "$(git status --porcelain --untracked-files=all | grep -v '' .agents/references/'')"'

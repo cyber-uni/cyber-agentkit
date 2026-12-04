@@ -169,6 +169,20 @@ export type {
 } from './references/reference-codes.js'
 export { referenceCodeExit, referenceCodes } from './references/reference-codes.js'
 export type {
+	ContractCheck,
+	ContractCheckFailure,
+	ContractReportFailure,
+	ReferenceContract,
+} from './references/reference-contract.js'
+export {
+	checkContract,
+	checkContractReport,
+	checkContractVersion,
+	contractExcerpt,
+	contractVersionLine,
+	readContract,
+} from './references/reference-contract.js'
+export type {
 	CustomizeAction,
 	CustomizeReferenceOptions,
 	CustomizeResult,
