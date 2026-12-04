@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-04T11:21:36.568Z",
+	"at": "2026-12-04T16:56:04.063Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -42,10 +42,11 @@
 		"C29",
 		"C30",
 		"C31",
-		"C32"
+		"C32",
+		"C33"
 	],
 	"reported": {
-		"scripts": "sha256:5d1446a15033b83c4d7f72bfe0824b97e9be85723a429d39ed494c318675226a",
+		"scripts": "sha256:42e3754df93ba73be4510369482dda0fdcba7c9cfe4015c40c23a8cc078fea87",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},

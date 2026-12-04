@@ -82,6 +82,17 @@ exports.loadApiProvider = async (_id, { options }) => ({
       plugins: options.config.plugins,
       homeEntries: fs.readdirSync(options.config.env.HOME),
     }
+    // What a stub test looks at (#484): the files under each skills folder, the plugin copy's git status, and the files named in FAKE_READ.
+    const walk = (d, b = '') => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(d + '/' + e.name, b + e.name + '/') : [b + e.name]).sort() : []
+    const loaded = options.config.plugins ?? []
+    report.trees = { project: walk(dir + '/.claude/skills'), plugin: loaded[0] ? walk(loaded[0].path + '/skills') : undefined, dependencies: loaded.slice(1).map((p) => walk(p.path + '/skills')) }
+    if (loaded[0]) report.pluginStatus = git(loaded[0].path, 'status', '--porcelain')
+    report.files = {}
+    for (const entry of JSON.parse(process.env.FAKE_READ ?? '[]')) {
+      const [where, rel] = entry.split('|')
+      const base = where === 'project' ? dir + '/.claude/skills' : where === 'plugin' ? loaded[0].path + '/skills' : loaded[Number(where.slice(3)) + 1].path + '/skills'
+      report.files[entry] = fs.readFileSync(base + '/' + rel, 'utf8')
+    }
     return { output: JSON.stringify(report), metadata: {} }
   },
 })
@@ -100,7 +111,21 @@ function runProvider(
 		box,
 		runs = 1,
 		removes,
+		stubs,
+		dependencyNames,
+		pluginFiles,
+		caseFiles,
+		read,
 	}: {
+		/** Stubs by skill name, each the reply text the run's stub file holds (#484). */
+		stubs?: Record<string, string>
+		dependencyNames?: string[]
+		/** Files added to the plugin the run copies, by path in it. */
+		pluginFiles?: Record<string, string>
+		/** Files added to the case's files folder, by path in it. */
+		caseFiles?: Record<string, string>
+		/** The files the fake inner provider reads, as `plugin|<path under skills>`, `dep<n>|...` or `project|...`. */
+		read?: string[]
 		/** A path the fake inner provider deletes during the first run, to show whether a later run made it again. */
 		removes?: string
 		/** How many runs one provider makes, one after the other. */
@@ -125,20 +150,38 @@ function runProvider(
 	if (caseInstructions !== undefined) writeFileSync(join(root, 'files', 'CLAUDE.md'), caseInstructions)
 	mkdirSync(join(root, 'skill'))
 	writeFileSync(join(root, 'skill', 'SKILL.md'), '---\nname: demo\n---\n')
+	for (const [at, text] of Object.entries(pluginFiles ?? {})) {
+		mkdirSync(dirname(join(root, 'skill', at)), { recursive: true })
+		writeFileSync(join(root, 'skill', at), text)
+	}
+	for (const [at, text] of Object.entries(caseFiles ?? {})) {
+		mkdirSync(dirname(join(root, 'files', at)), { recursive: true })
+		writeFileSync(join(root, 'files', at), text)
+	}
+	const stubFiles: Record<string, string> = {}
+	mkdirSync(join(root, 'stubs'))
+	for (const [name, reply] of Object.entries(stubs ?? {})) {
+		stubFiles[name] = join(root, 'stubs', `${name.replace(/\W/g, '-')}.md`)
+		writeFileSync(stubFiles[name], reply)
+	}
 	writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
 	writeFileSync(
 		join(root, 'run.mjs'),
 		`${platform ? `Object.defineProperty(process, 'platform', { value: ${JSON.stringify(platform)} })\n` : ''}const { default: Provider } = await import('./provider.mjs')
-const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {}, ${unsandboxed ? `sandbox: ${folderBox}, ` : ''}${box ? `sandbox: ${JSON.stringify(box)}, ` : ''}${instruction === undefined ? '' : `instruction: ${JSON.stringify(instruction)}, `}${withSkill ? `skillDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${plugin ? ` pluginName: 'kit', pluginDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${dependencies ? ` dependencyDirs: ${JSON.stringify(dependencies)},` : ''} } })
+const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {}, ${unsandboxed ? `sandbox: ${folderBox}, ` : ''}${box ? `sandbox: ${JSON.stringify(box)}, ` : ''}${instruction === undefined ? '' : `instruction: ${JSON.stringify(instruction)}, `}${withSkill ? `skillDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${plugin ? ` pluginName: 'kit', pluginDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${dependencies ? ` dependencyDirs: ${JSON.stringify(dependencies)},` : ''}${dependencyNames ? ` dependencyNames: ${JSON.stringify(dependencyNames)},` : ''} } })
 let response
-for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: '{}'${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
+for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: '{}'${stubs ? `, stubs: ${JSON.stringify(JSON.stringify(stubFiles))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
 console.log(response.output)
 `,
 	)
 	return JSON.parse(
 		execFileSync('node', [join(root, 'run.mjs')], {
 			encoding: 'utf8',
-			env: { ...process.env, ...(removes ? { FAKE_RUN_REMOVES: removes } : {}) },
+			env: {
+				...process.env,
+				...(removes ? { FAKE_RUN_REMOVES: removes } : {}),
+				...(read ? { FAKE_READ: JSON.stringify(read) } : {}),
+			},
 		}),
 	)
 }
@@ -1491,5 +1534,140 @@ console.log(JSON.stringify(out))
 			arm: 'skill',
 			run: 3,
 		})
+	})
+})
+
+describe('promptfooProviderSource stubs (#484, R198)', () => {
+	const tree = (root: string) => readdirSync(root, { recursive: true }).map(String).sort()
+	const spec = (description: string) =>
+		`---\nname: spec\ndescription: ${description}\n---\n\n# Spec\n\nThe real skill.\n`
+	const dependencyWith = (...files: string[]) => {
+		const dependency = mkdtempSync(join(tmpdir(), 'provider-dependency-'))
+		for (const file of files) {
+			mkdirSync(dirname(join(dependency, file)), { recursive: true })
+			writeFileSync(join(dependency, file), file.endsWith('SKILL.md') ? spec('Writes a spec.') : 'real')
+		}
+		return dependency
+	}
+
+	it('replaces a skill of the plugin copy with a stub that keeps its description, and leaves the copy git-clean', () => {
+		const report = runProvider(false, {
+			plugin: true,
+			unsandboxed: true,
+			pluginFiles: {
+				'skills/spec/SKILL.md': spec('Write or review a spec, as in "spec this".'),
+				'skills/spec/references/guide.md': 'real',
+				'skills/other/SKILL.md': spec('Other.'),
+			},
+			stubs: { spec: 'STUB REPLY TEXT\n' },
+			read: ['plugin|spec/SKILL.md', 'plugin|other/SKILL.md'],
+		})
+		const stub = report.files['plugin|spec/SKILL.md']
+		expect(stub).toContain('name: spec\ndescription: Write or review a spec, as in "spec this".\n---')
+		expect(stub).toContain('test double of spec')
+		expect(stub).toContain('--- BEGIN STUB REPLY ---\nSTUB REPLY TEXT\n--- END STUB REPLY ---')
+		expect(stub).not.toContain('The real skill')
+		expect(report.trees.plugin).toEqual(['other/SKILL.md', 'spec/SKILL.md'])
+		expect(report.files['plugin|other/SKILL.md']).toContain('The real skill')
+		expect(report.pluginStatus).toBe('')
+		expect(report.trees.project).toEqual([])
+	})
+
+	it('keeps a folded description as written', () => {
+		const report = runProvider(false, {
+			plugin: true,
+			unsandboxed: true,
+			pluginFiles: {
+				'skills/spec/SKILL.md':
+					'---\nname: spec\ndescription: >-\n  Writes a spec\n  for a feature.\nmetadata: x\n---\nBody\n',
+			},
+			stubs: { 'kit:spec': 'x' },
+			read: ['plugin|spec/SKILL.md'],
+		})
+		expect(report.files['plugin|spec/SKILL.md']).toContain(
+			'name: spec\ndescription: >-\n  Writes a spec\n  for a feature.\n---',
+		)
+	})
+
+	it('rewrites a per-run copy of a dependency and leaves the shared one untouched', () => {
+		const dependency = dependencyWith('skills/spec/SKILL.md', 'skills/spec/references/guide.md')
+		const before = tree(dependency)
+		const report = runProvider(false, {
+			plugin: true,
+			dependencies: [dependency],
+			dependencyNames: ['sdd2'],
+			stubs: { 'sdd2:spec': 'DEP REPLY' },
+			read: ['dep0|spec/SKILL.md'],
+		})
+		expect(tree(dependency)).toEqual(before)
+		expect(report.plugins[1].path).not.toBe(dependency)
+		expect(report.additionalDirectories[1]).toBe(report.plugins[1].path)
+		expect(report.sandbox.filesystem.allowRead).toContain(report.plugins[1].path)
+		expect(report.sandbox.filesystem.allowRead).not.toContain(dependency)
+		expect(report.files['dep0|spec/SKILL.md']).toContain('description: Writes a spec.')
+		expect(report.files['dep0|spec/SKILL.md']).toContain('DEP REPLY')
+		expect(
+			report.trees.dependencies[0].filter(
+				(file: string) => file.startsWith('spec/') && !file.endsWith('.json') && !file.includes('/.'),
+			),
+		).toEqual(['spec/SKILL.md'])
+		// The copy gets the sandbox's mount points as a shared dependency does.
+		expect(report.trees.dependencies[0]).toContain('spec/.mcp.json')
+		expect(existsSync(report.plugins[1].path)).toBe(false)
+	})
+
+	it('finds a bare name in a dependency when the plugin copy has no such skill', () => {
+		const dependency = dependencyWith('skills/spec/SKILL.md')
+		const report = runProvider(false, {
+			plugin: true,
+			unsandboxed: true,
+			dependencies: [dependency],
+			dependencyNames: ['sdd2'],
+			stubs: { spec: 'r' },
+			read: ['dep0|spec/SKILL.md'],
+		})
+		expect(report.plugins[1].path).not.toBe(dependency)
+		expect(report.files['dep0|spec/SKILL.md']).toContain('test double of spec')
+		expect(report.trees.project).toEqual([])
+	})
+
+	it('does not match <plugin>:<skill> to a dependency of another name', () => {
+		const dependency = dependencyWith('skills/spec/SKILL.md')
+		const report = runProvider(false, {
+			plugin: true,
+			unsandboxed: true,
+			dependencies: [dependency],
+			dependencyNames: ['sdd2'],
+			stubs: { 'other:spec': 'r' },
+			read: ['project|spec/SKILL.md'],
+		})
+		expect(report.plugins[1].path).toBe(dependency)
+		expect(readFileSync(join(dependency, 'skills', 'spec', 'SKILL.md'), 'utf8')).toContain('The real skill')
+		expect(report.trees.project).toEqual(['spec/SKILL.md'])
+	})
+
+	it('adds a skill found nowhere as a project skill named by name only, out of git status', () => {
+		const report = runProvider(false, {
+			stubs: { 'sdd2:implement': 'IMPLEMENTED' },
+			read: ['project|implement/SKILL.md'],
+		})
+		expect(report.trees.project).toEqual(['implement/SKILL.md'])
+		expect(report.files['project|implement/SKILL.md']).toContain('name: implement\ndescription: By name only\n---')
+		expect(report.files['project|implement/SKILL.md']).toContain('IMPLEMENTED')
+		expect(report.status).toBe('')
+	})
+
+	it("replaces a project skill the case's files hold, with its description, and keeps git status clean", () => {
+		const report = runProvider(false, {
+			caseFiles: {
+				'.claude/skills/spec/SKILL.md': spec('Case-held spec.'),
+				'.claude/skills/spec/references/a.md': 'real',
+			},
+			stubs: { spec: 'P' },
+			read: ['project|spec/SKILL.md'],
+		})
+		expect(report.trees.project).toEqual(['spec/SKILL.md'])
+		expect(report.files['project|spec/SKILL.md']).toContain('description: Case-held spec.')
+		expect(report.status).toBe('')
 	})
 })

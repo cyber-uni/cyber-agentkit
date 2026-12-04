@@ -214,8 +214,8 @@ A stop is the same every time:
 - When the skill named cannot be found, stop, say where you looked, and write nothing.
 - Pass `--judge` only for a judge the author named, and `--no-judge` only when the author asks to run without one.
 - When `check` or `test`, run as the command asked, finds failures, end by offering `fix`, and change nothing unless the
-  author accepts. When another command runs them, it goes on as its own steps say.
-- Before editing a skill from an installed plugin, say that a plugin update will overwrite the change.
+  author accepts. Run by another command, they go on as its steps say.
+- Before editing a skill from an installed plugin, say a plugin update will overwrite it.
 - Brief a subagent that writes a skill to read this `SKILL.md` and the command's file first; it starts on the `mid`
   tier unless the author names one. After two drafts fail `check`, move the writer up one tier (`low`, `mid`, `top`),
   never back to one that failed; after two on `top`, stop. Report each writer's tier and model.
@@ -266,3 +266,4 @@ Before reporting done, check each against the result, and report any that fails.
 - **C30.** `update` tested only the stale cases, and its report named each scope that ran with why.
 - **C31.** `migrate` showed its plan and wrote nothing unasked.
 - **C32.** A criterion passing without the skill too got a harder case or an author-approved guard, and stayed.
+- **C33.** On `stubs-unsupported`, nothing reran; `--sequential` was offered.

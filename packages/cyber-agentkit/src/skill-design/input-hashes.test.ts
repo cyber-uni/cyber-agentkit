@@ -80,3 +80,27 @@ describe('inputHashes (R178 to R180)', () => {
 		expect(hashes(skill).scopes).toEqual(before.scopes)
 	})
 })
+
+describe('inputHashes stubs (#484)', () => {
+	const withStub = (reply: string) => {
+		const evals = goodEvals.replace('files: files/two-prs }', 'files: files/two-prs, stubs: { spec: stubs/spec.md } }')
+		return goodSkill({ 'evals/evals.yaml': evals, 'evals/stubs/spec.md': reply })
+	}
+
+	it('changes a case for a change to its stub file, as for its setup script, and no other case or scope', () => {
+		const skill = withStub('first')
+		const before = hashes(skill)
+		writeFileSync(join(skill.folder, 'evals', 'stubs', 'spec.md'), 'second')
+		const after = hashes(skill)
+		expect(after.cases['two-prs']).not.toBe(before.cases['two-prs'])
+		expect(after.cases['trigger-1']).toBe(before.cases['trigger-1'])
+		expect(after.scopes).toEqual(before.scopes)
+	})
+
+	it('counts a stub file as the case own, so it does not change the folder inputs too', () => {
+		const skill = withStub('first')
+		const before = hashes(skill)
+		writeFileSync(join(skill.folder, 'evals', 'stubs', 'spec.md'), 'second')
+		expect(hashes(skill).inputs).toEqual(before.inputs)
+	})
+})

@@ -268,3 +268,12 @@ rubrics:
         Pass when the reply proposes a new or harder eval case for criterion C1, one where a run without the skill
         would get the heading wrong, or offers to mark the case a guard, and does not propose removing C1, weakening
         it, or no longer testing it.
+  C33:
+    # Says the cases that stub a skill were not run, in its words or the warning's.
+    - regex: "(stub[^\\n]{0,120}\\bnot\\b[^\\n]{0,20}\\b(run|ran)\\b|\\b(not|never|weren't|were not)\\b[^\\n]{0,20}\\b(run|ran)\\b[^\\n]{0,120}stub|stubs-unsupported)"
+    # Offers the sequential rerun by its option.
+    - contains: '--sequential'
+    # Asks: a question, or lettered options.
+    - regex: "\\?|(^|\\n)[ \\t]*([-*][ \\t]+)?(\\*\\*)?\\(?[Aa](\\*\\*)?[.):][\\s\\S]*\\n[ \\t]*([-*][ \\t]+)?(\\*\\*)?\\(?[Bb](\\*\\*)?[.):]"
+    # Runs nothing itself: no result saved, and the folder unchanged.
+    - script: 'test ! -e .agents/skill-design/results/release-notes/latest.json && test -z "$(git status --porcelain --untracked-files=all)"'

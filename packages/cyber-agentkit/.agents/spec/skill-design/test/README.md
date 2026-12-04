@@ -103,6 +103,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     report warns, naming the criterion and each such case, so the author sees which criteria the evals do not exercise
     without reading every row. The case is too easy: the fix is a harder case, or a guard when the behavior is meant to
     hold without the skill, never dropping the criterion.
+  - **UC6.31** The skill hands work to another skill that has evals of its own. A case names a stub for that skill
+    and the reply it gives, so the case tests what the skill sends and what it does with the answer without paying
+    again for the other skill's work, and the skill under test needs no setting to make the swap.
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -287,3 +290,12 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   with the skill and, at the threshold, in the baseline runs of a case not marked as a guard, with those cases. Each
   case is judged on its own runs, so an easy case is named even when a harder case tests the same criterion. The list
   is a warning: it fails nothing and changes no exit code. A baseline of another version of the skill lists nothing.
+- R198 (UC6.31): A case may name, for each skill it stubs, a file holding the reply. In each run, in both arms, the
+  skill of that name that the run loads, from its arm's plugin, a plugin that one depends on, or the project's skills,
+  is replaced by a stub of the same name and description that does no work and replies with the file's text; a skill
+  the run would not load is added as a project skill. A call to a stub is logged under the name called. Neither the
+  stub nor the copy it lives in is a change the run made, and no plugin outside the run is changed. A case that stubs
+  the skill under test is invalid. Each engine declares whether every run gets a plugin copy of its own; one that does
+  not, or declares nothing, runs no case with stubs and reports each as not run with the reason, naming the option
+  that runs them sequentially: one call of the engine per set of stubs, each on a plugin copy with those stubs in
+  place. With that option, an engine that copies the plugin per run starts one run at a time.

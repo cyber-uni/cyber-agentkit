@@ -53,6 +53,18 @@ instructions make the model do: whether it triggers, what it does, and what it r
    lets a check such as `script: grep -q "issue create" .skill-test/gh.log` decide the call. `.skill-test/` is not in
    `git status`, so neither the stub nor its log is a change the run made. On `--backend plugin-eval` the folder is
    not on `PATH`.
+   When the skill hands work to another skill that has evals of its own, run most cases on a stub of that skill, and
+   keep one or two integration cases on the real one. A case on the real skill pays again for work the called skill's
+   own evals already test, and fails for that skill's reasons as well as this one's. A stub is a skill that does no
+   work: it writes no file, runs no command, and loads no skill, and replies with the canned text of a file beside the
+   eval file, such as `stubs/<called skill>.md`, so each case sets what the called skill answers. Keep that file out of
+   the case's `files`, which the model can read. A `script` check reads
+   the call log (`.skill-test/skill-calls.jsonl`, as Run says) to decide what this skill sent, such as
+   `grep '"skill":"<stub>"' .skill-test/skill-calls.jsonl | grep -q R2`, or that it never called a skill, and the
+   other checks grade what this skill did with the canned reply. Name each stub in the case's `stubs`: the skill's
+   name, bare or as `<plugin>:<skill>`, and the file with its reply, as Cases says. The skill under test needs no
+   setting to make the swap. Write one reply file per answer the case needs, such as `stubs/approved.md` and
+   `stubs/blocked.md`, and grade the branch each one leads to in its own case.
    A run has no user to answer a question, so a case whose skill asks before it writes states the approval in its
    prompt, such as "I approve writing it; don't ask again".
 3. **Rubrics.** For each Criteria ID, write the checks that decide it from a run's output. Call them all checks; the
@@ -103,6 +115,8 @@ outcome:
     prompt: write release notes for the changes in this folder
     files: files/two-prs      # copied into the run's folder; optional
     setup: setup/two-prs.sh   # optional; run in the run's folder after the files are committed, before the model starts
+    stubs:                    # optional; each skill a run replaces with a stub, and the file holding its reply
+      changelog: stubs/changelog.md
     criteria: [C1, C2]        # optional; every criterion by default
     effects: outside          # optional; the case is not run
     network: [registry.npmjs.org]  # optional; the hosts its runs may reach (`*.example.com` for subdomains), none by default
@@ -141,8 +155,8 @@ case.
 only with `--write`. Each trigger case with no `id` gets one made from its prompt; `--id <from>=<id>`, such as
 `--id trigger-3=fire-changelog`, picks another. Each outcome case of `evals/evals.yaml` whose ID is `<name>` or starts
 with `<name>-` for an instructions file `references/<name>.md` moves into `evals/<name>/evals.yaml`, with its comments
-and any files folder or setup script only it names; a path other cases also name stays, and the case names it from its
-new folder. The cases that name no instructions file stay at the root. The expected result splits into one per scope,
+and any files folder, setup script, or stub reply only it names; a path other cases also name stays, and the case names
+it from its new folder. The cases that name no instructions file stay at the root. The expected result splits into one per scope,
 with each case's known-failure marks. An old trigger entry is matched by its prompt and an old outcome entry by its ID;
 each matched entry is carried to the new inputs, marked `carried by migration`, keeping the date it was recorded. A case
 whose old entry no longer matches gets none, and an entry already behind its inputs stays stale, so the next `test`
@@ -153,6 +167,18 @@ A case's `setup` names a script, relative to the folder of the eval file that li
 backends, after the case's files are committed and before the model starts, so the model starts from the state it
 makes. The script is not copied into the run's folder. When it exits non-zero, the run is reported as not run, with the
 script's output, and counts toward no pass rate.
+
+A case's `stubs` maps a skill name, bare or as `<plugin>:<skill>`, to a file, relative to the folder of the eval file
+that lists it, that holds the reply. In each run, in both arms, the skill of that name the run would load, from the
+arm's plugin, a plugin it depends on, or the project's skills, is replaced by a stub with the same name and
+description: it does no work and replies with the file's text. A skill the run would not load, such as one missing
+from the baseline arm, is added as a project skill. A call to a stub is logged under the name called, so a check reads
+`.skill-test/skill-calls.jsonl` as it would for the real skill. The replacement is made in the run's own copy, so
+`git -C "$SKILL_TEST_PLUGIN" status` stays clean and no installed plugin changes. A case may not stub the skill under
+test. `--backend plugin-eval` runs every case on one plugin copy, so it runs no case with stubs: each is reported as
+not run with the reason `stubs-unsupported:`, and the test warns with the command that reruns them with
+`--sequential`, which makes one `claude plugin eval` call per set of stubs, each on a copy with those stubs in place.
+On the default backend `--sequential` runs one run at a time; it is not needed for stubs there.
 
 Mark a case `subagents: true` when the skill hands a step to a fresh subagent: without it, a run has no subagent tool
 on Claude Code, and a criterion on that step fails in both arms for a reason that is not the skill's. The mark gives
@@ -377,7 +403,7 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
 - **VER-2** [script, warning] It has at least three `skip` trigger cases, and at least three `fire` ones unless the skill is
   name-only.
 - **VER-3** [script] Every Criteria ID has a rubric, and every rubric names a Criteria ID.
-- **VER-4** [script] Every `files` folder and `setup` script an outcome case names exists.
+- **VER-4** [script] Every `files` folder, `setup` script, and `stubs` reply file an outcome case names exists.
 - **VER-5** [script] `threshold` is between 1 and `runs`.
 - **VER-6** [read, warning] Each `skip` case is a request a user could plausibly make that belongs to another job, not
   an unrelated one, and the skill's own description rules it out, not another skill being installed to take it. A

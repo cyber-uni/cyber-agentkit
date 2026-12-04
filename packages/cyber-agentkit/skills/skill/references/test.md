@@ -31,7 +31,11 @@ first pass records its stronger model: name each one. A case marked as having an
 outside effect is not run, and is reported as such. Each run is contained to its own folder, and reaches the network
 only for the hosts its case lists. When the test warns `subagents-unavailable:`, the cases it names asked for a subagent
 tool this harness cannot give: pass the warning on, and say that a criterion on a step those cases hand to a subagent
-is not a result of the skill. When the test stops with `error: login:`, `error: sandbox:`, `error: dependency-missing:`,
+is not a result of the skill. When the test warns `stubs-unsupported:`, the backend runs every case on one plugin
+copy, so the cases it names, which stub a skill, were not run: pass the warning on, rerun nothing, and end the reply by
+asking whether to rerun them with `--sequential` (the command the warning gives), or on a backend that copies the
+plugin per run, such as the default.
+When the test stops with `error: login:`, `error: sandbox:`, `error: dependency-missing:`,
 `error: dependency-unsupported:`, or `error: plugin-load:`, pass the reason on as it is said; no run was made. For
 `dependency-missing`, offer to rerun with `--plugin <folder>` for the plugin it names, or to install that plugin.
 

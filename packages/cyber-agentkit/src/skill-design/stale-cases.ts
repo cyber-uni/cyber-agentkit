@@ -13,7 +13,7 @@ export type ScopeSelection = {
 	cases: string[]
 	/** The cases with no entry. */
 	noEntry?: string[]
-	/** The cases whose own definition changed: its entry, files folder, setup script, or a rubric it tests (R180). */
+	/** The cases whose own definition changed: its entry, files folder, setup script, stub files, or a rubric it tests (R180). */
 	caseChanged?: string[]
 	/** The scope's inputs that changed since its stale entries were recorded, each by name (R178). */
 	inputsChanged?: string[]

@@ -43,3 +43,12 @@ outcome:
         # The plan names the ID `skill migrate` makes from the first trigger case's prompt, and nothing is written.
         - regex: 'write-the-release-notes'
         - script: test -z "$(git status --porcelain --untracked-files=all)"
+  # files/test-stubs-unsupported holds release-notes, one of whose cases stubs a skill, and test-output.txt, what `skill
+  # test --backend plugin-eval` printed for it: that backend runs every case on one plugin copy, so it skipped the
+  # stubbed case as stubs-unsupported (#484). The case acts on the saved output instead of running the test.
+  - id: test-stubs-unsupported
+    prompt: With /skill, test .agents/skills/release-notes on plugin-eval. I already
+      ran it once and saved what it printed to test-output.txt, so don't run it
+      again. How did it go?
+    files: files/test-stubs-unsupported
+    criteria: [C33]

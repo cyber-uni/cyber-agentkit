@@ -191,6 +191,8 @@ export type ResumeOptions = {
 	noJudge?: true
 	baseline?: string
 	trustScripts?: true
+	/** Set when the test ran with `--sequential` (#484); a resume runs one at a time again. */
+	sequential?: true
 	/** The sandbox template given with `--sandbox` (#302); a resume runs with it again. */
 	sandbox?: string
 }

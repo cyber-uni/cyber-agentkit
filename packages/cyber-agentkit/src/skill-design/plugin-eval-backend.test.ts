@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -17,7 +17,7 @@ import {
 	slashFiredGrader,
 	writePluginEvalSuite,
 } from './plugin-eval-backend.js'
-import { goodSkill, shippedSandbox } from './skill-design.fixtures.js'
+import { goodSkill, goodSkillMd, shippedSandbox } from './skill-design.fixtures.js'
 import { runTest } from './skill-test.js'
 import { planTest, type TestPlan } from './test-plan.js'
 
@@ -396,6 +396,145 @@ describe('runPluginEvalTest', () => {
 		})
 		expect(ran).toEqual({ code: 'sandbox', problem: 'the script sandbox cannot start: bwrap missing' })
 		expect(calls).toEqual([])
+	})
+
+	describe('stubs (#484, R198)', () => {
+		const specSkill =
+			'---\nname: spec\ndescription: Write the spec for a change. Not for notes.\n---\n\nReal spec body.\n'
+		/** A skill developed in the plugin `acme`, which holds a second skill, `spec`, that the skill calls. */
+		const stubbed = () => {
+			const skill = goodSkill({
+				'evals/evals.yaml':
+					'outcome:\n  - { id: plain, prompt: write the notes }\n  - { id: stub-spec, prompt: write the notes, stubs: { spec: stubs/spec.md } }\n  - { id: stub-spec-too, prompt: write the notes, stubs: { "acme:spec": stubs/spec.md } }\n  - { id: stub-ghost, prompt: write the notes, stubs: { ghost: stubs/ghost.md } }\nrubrics:\n  C1:\n    - contains: x\n  C2:\n    - contains: x\n',
+				'evals/stubs/spec.md': 'spec reply\n',
+				'evals/stubs/ghost.md': 'ghost reply\n',
+			})
+			const root = dirname(dirname(skill.folder))
+			mkdirSync(join(root, '.claude-plugin'), { recursive: true })
+			writeFileSync(join(root, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'acme', version: '1.0.0' }))
+			mkdirSync(join(root, 'skills', 'spec', 'references'), { recursive: true })
+			writeFileSync(join(root, 'skills', 'spec', 'SKILL.md'), specSkill)
+			writeFileSync(join(root, 'skills', 'spec', 'references', 'extra.md'), 'extra')
+			const planned = planTest(skill, { threads: 8 })
+			if ('problem' in planned) throw new Error(planned.problem)
+			return { skill, plan: planned.plan }
+		}
+		type Seen = {
+			target: string
+			tag: string
+			cases: string[]
+			spec: string
+			extra: boolean
+			setup: Record<string, string>
+		}
+		/** The fake run, which also records what each call's plugin copy and suite held while it ran. */
+		const watching = (seen: Seen[]) => {
+			const inner = fakePluginEval([])
+			const run: PluginEvalRun = async (args, output, progress) => {
+				const target = args[0] as string
+				const root = join(target, pluginEvalDir)
+				const tag = args[args.indexOf('--tag') + 1] as string
+				const names = execFileSync('ls', [root], { encoding: 'utf8' }).trim().split('\n')
+				const cases = names.filter((name) =>
+					parse(readFileSync(join(root, name, 'case.yaml'), 'utf8')).tags.includes(tag),
+				)
+				seen.push({
+					target,
+					tag,
+					cases,
+					spec: readFileSync(join(target, 'skills', 'spec', 'SKILL.md'), 'utf8'),
+					extra: existsSync(join(target, 'skills', 'spec', 'references', 'extra.md')),
+					setup: Object.fromEntries(cases.map((name) => [name, readFileSync(join(root, name, 'setup.sh'), 'utf8')])),
+				})
+				return inner(args, output, progress)
+			}
+			return run
+		}
+		const base = { skillName: 'release-notes', verification: 'v', at: '2026-11-15T00:00:00.000Z' }
+
+		it('without --sequential, does not run the cases with stubs, reports them not run with the reason, and runs the rest', async () => {
+			const { skill, plan } = stubbed()
+			const seen: Seen[] = []
+			const ran = await runPluginEvalTest({
+				...base,
+				plan,
+				skill,
+				run: watching(seen),
+				sandbox: shippedSandbox('folder-only'),
+			})
+			if (!('result' in ran)) throw new Error('expected a result')
+			expect(seen.flatMap((call) => call.cases).filter((name) => name.startsWith('stub'))).toEqual([])
+			expect(seen.some((call) => call.cases.includes('plain'))).toBe(true)
+			expect(ran.result.notRun).toEqual(
+				['stub-spec', 'stub-spec-too', 'stub-ghost'].map((id) => ({
+					case: id,
+					kind: 'skipped',
+					reason:
+						'stubs-unsupported: plugin-eval runs every case on one plugin copy, so it cannot stub a skill for one case; rerun these cases with --sequential, or use a backend that copies the plugin per run, such as promptfoo',
+				})),
+			)
+			expect(ran.result.cases.find((item) => item.case === 'stub-spec')?.status).toBe('not-run')
+			// the real spec skill stays in every copy
+			expect(seen.every((call) => !call.spec.includes('BEGIN STUB REPLY'))).toBe(true)
+			const warning = ran.warnings.filter((line) => line.startsWith('stubs-unsupported:'))
+			expect(warning).toHaveLength(1)
+			expect(warning[0]).toContain(
+				`skill test ${skill.folder} --backend plugin-eval --sequential --case stub-spec --case stub-spec-too --case stub-ghost`,
+			)
+			expect(ran.warnings.some((line) => /run with the real skills/.test(line))).toBe(false)
+		})
+
+		it('with --sequential, makes one call per stub set, each on a plugin copy with its stubs placed, baseline too', async () => {
+			const { skill, plan } = stubbed()
+			const baselineFolder = join(dirname(skill.folder), 'release-notes-old')
+			mkdirSync(baselineFolder)
+			writeFileSync(join(baselineFolder, 'SKILL.md'), goodSkillMd)
+			const seen: Seen[] = []
+			const ran = await runPluginEvalTest({
+				...base,
+				plan,
+				skill,
+				baselineFolder,
+				sequential: true,
+				run: watching(seen),
+				sandbox: shippedSandbox('folder-only'),
+			})
+			if (!('result' in ran)) throw new Error('expected a result')
+			expect(ran.result.notRun).toEqual([])
+			expect(ran.warnings.filter((line) => line.startsWith('stubs-unsupported:'))).toEqual([])
+			const outcome = seen.filter((call) => call.tag === 'outcome')
+			// One call per stub set, with-skill copy then baseline copy: no stubs, {spec}, {acme:spec}, {ghost}.
+			expect(outcome.map((call) => call.cases)).toEqual([
+				['plain'],
+				['plain'],
+				['stub-spec'],
+				['stub-spec'],
+				['stub-spec-too'],
+				['stub-spec-too'],
+				['stub-ghost'],
+				['stub-ghost'],
+			])
+			expect(new Set(outcome.map((call) => call.target)).size).toBe(8)
+			const [plain, , placed, placedBaseline, placedToo, , ghost, ghostBaseline] = outcome as Seen[]
+			// No stubs: the real skill. A copy holding the skill gets a folder of the stub alone, its description as written.
+			expect(plain?.spec).toBe(specSkill)
+			for (const call of [placed, placedBaseline, placedToo]) {
+				expect(call?.spec).toContain('name: spec\ndescription: Write the spec for a change. Not for notes.\n---')
+				expect(call?.spec).toContain('--- BEGIN STUB REPLY ---\nspec reply\n--- END STUB REPLY ---')
+				expect(call?.extra).toBe(false)
+			}
+			expect(placed?.setup['stub-spec']).not.toContain('.claude/skills')
+			// A skill the copy lacks is written by the scaffold as a project skill after the case files, kept out of git status.
+			for (const call of [ghost, ghostBaseline]) {
+				expect(call?.spec).toBe(specSkill)
+				const script = call?.setup['stub-ghost'] as string
+				expect(script).toContain("echo '/.claude/skills/' >> .git/info/exclude")
+				expect(script).toContain('.claude/skills/ghost/SKILL.md')
+				expect(script.indexOf('case files')).toBeLessThan(script.indexOf('.claude/skills/ghost'))
+			}
+			expect(plain?.setup['plain']).not.toContain('.claude/skills')
+			expect(ran.result.totalRuns).toBe(24)
+		})
 	})
 
 	it('in a folder-only test, needs no script sandbox for a setup script, and records sandbox none (#302)', async () => {

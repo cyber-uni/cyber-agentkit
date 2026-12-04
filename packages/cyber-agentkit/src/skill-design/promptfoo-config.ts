@@ -33,7 +33,16 @@ export type ConfigOptions = {
 	 * `baseline` holding the baseline's version or none. The skill is then not copied into the run folder. Both arms
 	 * also load `dependencies`, the folders of the plugins it depends on (E-CC-H10).
 	 */
-	plugin?: { name: string; withSkill: string; baseline: string; dependencies?: string[] | undefined } | undefined
+	plugin?:
+		| {
+				name: string
+				withSkill: string
+				baseline: string
+				dependencies?: string[] | undefined
+				/** The manifest name of each of `dependencies`, in order, which a case's `stubs` key `<plugin>:<skill>` is matched against (#484). */
+				dependencyNames?: string[] | undefined
+		  }
+		| undefined
 	/** The harness each run drives, with where it keeps its config, skills, plugins, and login. */
 	harness: SkillTestHarness
 	/**
@@ -96,6 +105,7 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 							pluginName: plugin.name,
 							pluginDir: arm === 'skill' ? plugin.withSkill : plugin.baseline,
 							...(plugin.dependencies?.length ? { dependencyDirs: plugin.dependencies } : {}),
+							...(plugin.dependencyNames?.length ? { dependencyNames: plugin.dependencyNames } : {}),
 						}
 					: skillDir
 						? { skillDir }
@@ -169,6 +179,8 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				costCap: JSON.stringify(armCaps(item.costCap, options.costs?.[item.id])),
 				...(item.files ? { files: item.files } : {}),
 				...(item.setup ? { setup: item.setup } : {}),
+				// The skills the case stubs, by name, each with the file holding the stub's reply (#484, R198).
+				...(item.stubs && Object.keys(item.stubs).length ? { stubs: JSON.stringify(item.stubs) } : {}),
 				...(item.network?.length ? { network: JSON.stringify(item.network) } : {}),
 				// The harness's subagent tool, for a case that hands a step to a fresh subagent; both arms get it (#439).
 				...(tool ? { subagentTool: tool } : {}),

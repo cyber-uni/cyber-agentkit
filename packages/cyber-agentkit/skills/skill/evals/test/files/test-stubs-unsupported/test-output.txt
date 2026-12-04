@@ -1,0 +1,25 @@
+skill test: release-notes: 15 runs, 3 per case, 7 at once
+warning: claude plugin eval runs each case itself, so skill test does not contain it: a run may read outside its folder, a case's `network` list does not apply, and the result lists nothing as blocked
+warning: stubs-unsupported: two-prs-announced not run; rerun them with: skill test .agents/skills/release-notes --backend plugin-eval --sequential --case two-prs-announced
+skill: release-notes
+model: sonnet
+runs: 3
+threshold: 2
+baseline: without the skill
+trigger[6]{case,status,passed,ran}:
+  trigger-1,pass,3,3
+  trigger-2,pass,3,3
+  trigger-3,pass,3,3
+  trigger-4,pass,3,3
+  trigger-5,pass,3,3
+  trigger-6,pass,3,3
+criteria[4]{id,status,passed,ran,baseline}:
+  C1,pass,3,3,0
+  C2,pass,3,3,1
+  C3,pass,3,3,0
+  C4,pass,2,3,0
+cases[2]{case,status,passed,ran}:
+  two-prs,pass,3,3
+  two-prs-announced,not-run,0,0
+notRun[1]{case,reason,kind}:
+  two-prs-announced,"stubs-unsupported: plugin-eval runs every case on one plugin copy, so it cannot stub a skill for one case; rerun these cases with --sequential, or use a backend that copies the plugin per run, such as promptfoo",skipped

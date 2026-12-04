@@ -345,3 +345,54 @@ describe('trigger case IDs (R175, R186)', () => {
 		).toEqual(['case IDs notes, trigger-2 each name more than one case; give each case its own'])
 	})
 })
+
+describe("a case's `stubs` (#484, R198)", () => {
+	const withStubs = (stubs: string) =>
+		goodEvals.replace('files: files/two-prs }', `files: files/two-prs, stubs: ${stubs} }`)
+
+	it('accepts a mapping of skill names, bare or <plugin>:<skill>, to paths', () => {
+		expect(
+			evalsProblems({ outcome: [{ id: 'a', prompt: 'p', stubs: { spec: 's.md', 'sdd2:implement': 'i.md' } }] }),
+		).toEqual([])
+	})
+
+	it('rejects stubs that are not a mapping of names to non-empty paths', () => {
+		const problem = (stubs: unknown) => evalsProblems({ outcome: [{ id: 'a', prompt: 'p', stubs }] })
+		expect(problem(['spec'])).toEqual(['outcome case 1: `stubs` is not a mapping of skill names to paths'])
+		expect(problem('spec')).toHaveLength(1)
+		expect(problem({ spec: 3 })).toEqual([expect.stringContaining('`stubs` entry "spec"')])
+		expect(problem({ spec: '' })).toHaveLength(1)
+		expect(problem({ ' ': 'a.md' })).toHaveLength(1)
+	})
+
+	it('rejects a key naming the skill under test, bare or with its plugin', () => {
+		const evals = {
+			outcome: [
+				{ id: 'a', prompt: 'p', stubs: { 'release-notes': 'a.md', 'kit:release-notes': 'b.md', other: 'c.md' } },
+			],
+		}
+		expect(evalsProblems(evals, ['release-notes', 'kit:release-notes'])).toEqual([
+			expect.stringContaining('replaces release-notes, the skill under test'),
+			expect.stringContaining('replaces kit:release-notes, the skill under test'),
+		])
+		expect(evalsProblems(evals)).toEqual([])
+	})
+
+	it('fails a stub file that does not exist (VER-4), and passes when it is there', () => {
+		const evals = withStubs('{ spec: stubs/spec.md }')
+		expect(byId(checkVerification(goodSkill({ 'evals/evals.yaml': evals })))['VER-4']).toMatchObject({
+			status: 'fail',
+			message: 'case two-prs: stub file for spec evals/stubs/spec.md does not exist',
+		})
+		const present = goodSkill({ 'evals/evals.yaml': evals, 'evals/stubs/spec.md': 'reply\n' })
+		expect(byId(checkVerification(present))['VER-4']).toEqual({ id: 'VER-4', status: 'pass' })
+	})
+
+	it('fails the evals file for a stub that replaces the skill under test (VER-1)', () => {
+		const evals = withStubs('{ release-notes: stubs/spec.md }')
+		expect(byId(checkVerification(goodSkill({ 'evals/evals.yaml': evals })))['VER-1']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('the skill under test'),
+		})
+	})
+})
