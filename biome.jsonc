@@ -1,6 +1,12 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.4.16/schema.json",
 	"extends": ["@repobuddy/biome/recommended"],
+	// Skip what git ignores, such as the run results `skill test` saves, so a local check matches CI.
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
 	"files": {
 		"includes": [
 			"!!**/bin",
