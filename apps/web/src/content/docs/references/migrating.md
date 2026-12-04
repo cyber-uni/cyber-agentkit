@@ -18,9 +18,9 @@ example, applies as `patch`, not as `replace`, until it is migrated.
 
 `reference migrate` finds these files, and the files under a name a plugin renamed, and prints the
 plan: each file, its tier, and the change. It writes nothing until you add `--write`. It reads the repo
-tier, the user tier, and every project section; with `--plugin <folder>` or `--default <folder>`, it
-reads only that source folder in the repository instead. A user-tier file has no git history to
-restore it, so read its rows before you apply them. No version read a qualified-name override, so
+tier, the user tier, and every project section. With `--plugin <folder>` or `--default <folder>`, it
+reads only that folder instead. A user-tier file has no git history to
+restore it, so read its rows before you apply them. No earlier version read a qualified-name override, so
 applying one turns on an override that never applied. A change it cannot make safely is a `manual` row
 that says what to do. These are:
 

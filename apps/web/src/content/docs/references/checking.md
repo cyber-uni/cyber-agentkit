@@ -17,8 +17,11 @@ Each check examines something different:
 ## check
 
 `reference check` reads each reference as `load` composes it, since a contribution above can drop or change a
-section. With no names, it checks every name found, each name several plugins hold as each `<plugin>/<name>`, and each
-skill's default as its skill loads it.
+section. With no names, it checks:
+
+- every name found;
+- a name that several plugins hold, once as each `<plugin>/<name>`;
+- each skill's default, as its skill loads it.
 
 A failure is an entry in the answer, not an error. `check` exits 0 when it answered, so CI reads the `failed` list:
 
@@ -100,10 +103,16 @@ loads[1]:
     source: declared
 ```
 
-For each load: whether a bundled default ships beside the skill (`default`), how it resolves here (`status`), which
-tiers answer it (`answeredBy`), whether only the default answers (`defaultAnswers`), the files that name it, and
-whether it was `declared` or `detected`. `interfaces` lists the interfaces it loads, and `gaps` the loads with no
-bundled default.
+Each load gives:
+
+- `default`: whether a bundled default ships beside the skill;
+- `status`: how it resolves here;
+- `answeredBy`: which tiers answer it;
+- `defaultAnswers`: whether only the default answers;
+- the files that name it;
+- `source`: whether it was `declared` or `detected`.
+
+`interfaces` lists the interfaces it loads, and `gaps` lists the loads with no bundled default.
 
 ## advise
 
@@ -131,15 +140,16 @@ this machine:
 ```
 
 It is a mode of the `reference` skill, not a subcommand: the agent follows it. It runs `load --trace` and `check` on
-the name, then shows each command the reference's Detect names and runs the ones that only read, such as
+the name. Then it shows each command the reference's Detect section names, and runs the ones that only read, such as
 `glab --version`. Those commands are the reference author's, so a command that would change something is listed as
 not run. The report gives:
 
 - the capability reference, and the tier and plugin that answered it, saying so when a local patch applies;
 - the version and tier found, or that the system was not detected or a needed tool is missing, in which case no
   feature is compared;
-- each feature that disagrees: what was found is outside its `Since:` and `Until:` lines while the section is not
-  marked `**Unsupported.**`, or inside them while it is marked `**Unsupported.**` or `**Partial.**`;
+- each feature that disagrees, which is one of:
+  - found outside its `Since:` and `Until:` lines, with the section not marked `**Unsupported.**`;
+  - found inside them, with the section marked `**Unsupported.**` or `**Partial.**`;
 - the Verified entry that covers what was found, or that none does, so the reference is unverified for it.
 
 The doctor changes no file. Its report leaves out local paths, hosts, and tokens, so it can be sent to the author as

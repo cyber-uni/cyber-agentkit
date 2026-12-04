@@ -68,9 +68,13 @@ Start one with the three opening sections stubbed, each saying what it holds:
 npx -y cyber-agentkit reference create asana.capabilities --plugin <plugin folder>
 ```
 
-`reference check` reads only its shape. It fails a capability reference whose first three sections are not System,
-Detect, and Verified in that order, one that declares `implements`, and a `**Partial.**` or `**Unsupported.**` mark
-with no sentence after it, in any reference. It never judges what a section says.
+`reference check` reads only its shape. It fails:
+
+- a capability reference whose first three sections are not System, Detect, and Verified, in that order;
+- a capability reference that declares `implements`;
+- a `**Partial.**` or `**Unsupported.**` mark with no sentence after it, in any reference.
+
+It never judges what a section says.
 
 A capability reference takes no plugin prefix: the system is its namespace, so `asana.capabilities`, not
 `cyber-asana.asana.capabilities`. Its `<system>` is one segment, with no dot.
@@ -125,17 +129,17 @@ A blueprint describes one whole solution, because choices inside it often depend
 a choice is independent of the rest, such as how sprints are modeled, that choice can be a reference of its own that
 the blueprint loads by name.
 
-The user picks a blueprint the way they pick any implementation: `reference implementations project-tracker.blueprints`
+The user picks a blueprint the way they pick any implementation. `reference implementations project-tracker.blueprints`
 lists each one with its system, its capability reference, that reference's Verified entries, and which sections are
-partial or unsupported. A blueprint whose capability reference cannot be found is left out, with the reason; add
-`--trace` to see it.
+partial or unsupported. It leaves out a blueprint whose capability reference cannot be found. Add `--trace` to see
+why.
 
 ## When your setup differs
 
 Customize the capability reference, not the blueprints. A team on a self-hosted GitLab tier without epics marks the
-`Epics` feature unsupported in `gitlab.capabilities` for the repository. Every blueprint that needs `Epics` is then
-flagged when loaded here, with no change to any blueprint: `reference load` returns the blueprint with a
-`feature-unsupported` warning naming the section and the feature, such as
+`Epics` feature unsupported in `gitlab.capabilities` for the repository. No blueprint changes. Each one that needs
+`Epics` now warns when loaded in this repository. `reference load` returns the blueprint with a
+`feature-unsupported` warning that names the section and the feature, such as
 `section Create needs Epics, which gitlab.capabilities marks **Unsupported.** here`. `reference check` reports the same
 warning and does not fail on it.
 
@@ -162,8 +166,8 @@ Nothing compares versions while a skill runs. When a step fails while following 
 load procedure has the agent name the blueprint and its capability reference, and offer to:
 
 1. run the doctor on that capability reference;
-2. report to the author, with the doctor's report as the body, at the repository the plugin's manifest names, or
-   without a link when it names none;
+2. report to the author in the repository the plugin's manifest names, with the doctor's report as the body (with no
+   link when the manifest names none);
 3. patch the capability reference for this repository in the meantime, marking what this system lacks
    `**Unsupported.**`, so every blueprint that needs it warns when loaded here.
 

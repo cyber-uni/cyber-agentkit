@@ -113,8 +113,8 @@ A capability reference, `<system>.capabilities`, says what one outside system ca
 Its `<system>` is one segment, with no dot, and it takes no plugin prefix.
 
 A blueprint is an implementation of an interface whose id ends in `.blueprints`. Its name,
-`<id>.<system>.<solution>`, names the system it builds on, such as
-`project-tracker.blueprints.asana.custom-field` on `asana.capabilities`.
+`<id>.<system>.<solution>`, includes the system it builds on. For example,
+`project-tracker.blueprints.asana.custom-field` builds on `asana.capabilities`.
 
 [Capability references and blueprints](/cyber-agentkit/references/capabilities/) explains both.
 
@@ -140,9 +140,13 @@ still use the old name.
 ## Assets are not references
 
 A skill can also let others override a data file in its `assets/` folder. That is the `asset` skill's job, not the
-`reference` skill's. `asset load`, `asset names`, `asset where`, and `asset select` read the same tiers over `assets/`
-folders: `.agents/assets/` in the project and under the home directory, a plugin's `assets/`, a harness's managed
-`assets/`, and the skill's own `assets/<name>.<ext>` as the default, with no `.default` marker.
+`reference` skill's. `asset load`, `asset names`, `asset where`, and `asset select` read the same tiers, over these
+folders:
+
+- `.agents/assets/` in the project and under the home directory;
+- a plugin's `assets/`;
+- a harness's managed `assets/`;
+- the skill's own `assets/<name>.<ext>`, as the default, with no `.default` marker.
 
 ```sh
 npx -y cyber-agentkit asset load permissions --default <skill folder>
@@ -151,6 +155,6 @@ npx -y cyber-agentkit asset select permissions <plugin>
 
 The highest tier holding the name answers with the file as written. Nothing merges or extends, Markdown included.
 When two plugins hold a name, `asset select` writes a one-line `<name>.select` file naming the plugin, or `default`
-for the skill's own file. `asset create <name> --copy <plugin|default|project|user> --scope project|user` copies a
-source's file into a tier folder to edit. It never copies from the managed tier. The `reference` commands never read
+for the skill's own file. To edit one, `asset create` copies a source's
+file into a tier folder: `asset create <name> --copy <plugin|default|project|user> --scope project|user`. It never copies from the managed tier. The `reference` commands never read
 `assets/`.

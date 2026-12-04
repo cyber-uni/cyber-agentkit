@@ -112,9 +112,9 @@ inUse: acme-release/release-notes.format
 
 Each implementation listed passes `check` for the interface. It carries its `pin`, its `description`, the sections it
 does not support (`unsupported`), and the sections it supports only in part (`partial`). The consumer picks the ones
-it needs and loads each by its pin, with `reference load <pin>`. `--trace` adds each one's name, tier, and version,
-the interface's cardinality and accepted versions, and each implementation left out, with the reasons, such as
-`version: unknown version 2`.
+it needs and loads each by its pin, with `reference load <pin>`. `--trace` adds each one's name, tier, and version, and
+the interface's cardinality and accepted versions. It also lists each implementation left out, with the reason, such
+as `version: unknown version 2`.
 
 ### Pins
 

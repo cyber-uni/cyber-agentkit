@@ -220,9 +220,10 @@ Read it top down:
   harnesses.
 - `sections` names the contribution each section came from, and its operation. A removed section reads
   `removed by <contribution>`.
-- `layers` lists every place checked, highest first. An outcome is `used`, `stale`, `shadowed by <contribution>`,
-  `not used (<reason>)`, `not read (<reason>)`, `ambiguous`, or `missing`. After it come the operation and where the
-  operation came from (`default` when the file names none), then the file's frontmatter as written.
+- `layers` lists every place checked, highest first, each with its outcome: `used`, `stale`,
+  `shadowed by <contribution>`, `not used (<reason>)`, `not read (<reason>)`, `ambiguous`, or `missing`.
+- After each outcome come the operation, where the operation came from (`default` when the file names none), and the
+  file's frontmatter as written.
 - Project sections follow under `project sections`.
 
 In text output the trace prints on stderr. `--format json` puts it in a `trace` field. `list --trace` gives one row
@@ -233,8 +234,8 @@ per layer holding each name.
 `reference customize` also writes a body generated from a request, for a change easier to ask for than to write. It
 runs no model; the agent that calls it does the generating:
 
-1. `customize <name> --base` prints what the generator reads, and writes nothing. That is the name resolved with your
-   picks, leaving out the target file, the managed text, the tier above, and your personal text.
+1. `customize <name> --base` prints what the generator reads, and writes nothing. It resolves the name with your
+   picks, but leaves out the target file, the managed text, the tier above, and your personal text.
 2. The agent writes a body from your request.
 3. `customize <name> --request <file> --body <file>` writes the body as given. It records the picks as `extends`, the
    `sources` the body was built from with their versions, and your `request`. `--merge` says how it applies, `patch` by

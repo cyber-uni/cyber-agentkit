@@ -214,9 +214,13 @@ its loads instead: each English load line like the ones above, and each backtick
 reference here. Detection skips fenced code blocks, text inside `<example>` tags, the skill's `evals` folder, and its
 root `README.md`.
 
-`skill check` fails SHP-20 on a load the lists leave out, on a declared name the text never mentions in backticks, and
-on names listed in bullets under a lead-in such as "Load these with the `reference` skill:", so a skill moves to the
-declared list.
+`skill check` fails SHP-20 on:
+
+- a load the declared lists leave out;
+- a declared name the text never mentions in backticks;
+- names listed in bullets under a lead-in such as "Load these with the `reference` skill:".
+
+The fix for the last one is to move the names to the declared lists.
 
 ## Rename a name you ship
 
@@ -258,7 +262,9 @@ npx -y cyber-agentkit reference register asana.capabilities --plugin cyber-asana
   --blueprint project-tracker.blueprints.asana.sections
 ```
 
-It looks the id up in the live registry first, and needs a network. On the same id it stops and points at the entry,
-which you extend with a pull request. On a near one it shows why and stops until you pass `--seen <id>` for each.
-Then it shows the route it would take and opens a pull request that adds `registry/interfaces/<id>.md` (or
+It looks the id up in the live registry first, so it needs network access. When the registry already has the id, it
+stops and points at the entry, which you extend with a pull request. When it has a similar id, it shows why and stops
+until you pass `--seen <id>` for each.
+
+Then it shows the route it would take. It opens a pull request that adds `registry/interfaces/<id>.md` (or
 `registry/capabilities/<system>.md`), or an issue carrying it, only with `--yes` or `--as pull-request|issue`.

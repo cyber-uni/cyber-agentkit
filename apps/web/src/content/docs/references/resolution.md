@@ -77,8 +77,8 @@ Under `patch`:
 - a section that matches nothing is added at the end;
 - its subsections replace the ones they match, and the others are kept.
 
-Under `combine`, the lower text comes first, and subsections combine too. When any text was joined, the document says
-once, at the top, that where combined text conflicts, the later text wins:
+Under `combine`, the lower text comes first, and subsections combine too. When any text was joined, the document opens
+with one line saying that the later text wins where combined text conflicts:
 
 ```text
 Where these sections conflict, the later text wins.
@@ -156,8 +156,9 @@ extends:
 ### Building on another reference
 
 A step can be `<plugin>/<reference>`, which brings that plugin's file for a different reference. A bare plugin step
-takes the name of the file whose `extends` it sits in, and that name follows the file being read down the chain. A
-chain merges from the bottom up. A cycle makes the name ambiguous, and a diamond applies the shared base once.
+takes the name of the file whose `extends` lists it. Down the chain, that name follows the file being read. A chain
+merges from the bottom up. A cycle makes the name ambiguous. When two steps build on the same base, that base applies
+once.
 
 Only a step written in a managed, repo, or user file may name another reference. A plugin's own `extends` naming one is
 skipped with `extends-step-not-allowed`.
@@ -233,15 +234,15 @@ below is shadowed. Sections, `patch`, and `combine` mean nothing inside JSON.
   name off.
 - When one folder holds several files for a name, the first of `<name>.md`, `<name>/README.md`, `.json`, `.yaml`,
   `.yml`, `.toml`, `.txt` answers, and the others are ignored with `file-ignored`.
-- A YAML or JSON file whose metadata file writes `extends`, or that a written `extends` lists above another data file,
-  merges over the file below it key by key. Mappings merge, an array replaces the lower one whole, and `null` removes
+- A YAML or JSON file merges over the file below it, key by key, in two cases: its metadata file writes `extends`, or
+  a written `extends` lists it above another data file. Mappings merge, an array replaces the lower one whole, and `null` removes
   a key. The merged answer is written out again, so comments in the lower files do not survive. Both files must be
   the same format.
 - TOML and text answer whole. One that writes `extends` warns `data-not-merged`.
 
-To change which file a skill uses, override by name. A skill ships `permissions.default.json` and another plugin ships
-`permissions.json`; a selection, `reference customize permissions --extends <plugin>`, or a repo or user
-`permissions.json` decides which one answers.
+To change which file a skill uses, override by name. Say a skill ships `permissions.default.json` and another plugin
+ships `permissions.json`. A selection (`reference customize permissions --extends <plugin>`), or a repo or user
+`permissions.json`, decides which one answers.
 
 ## Aliases and renames
 

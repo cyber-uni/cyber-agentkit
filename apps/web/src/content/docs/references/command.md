@@ -11,25 +11,27 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 | Subcommand | Does | Writes |
 | --- | --- | --- |
 | [`load <name>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-load/) | Prints each reference, composed from its contributions, then its project sections. `--trace` says how it was built; `--metadata` adds the composed frontmatter; `--default <skill folder>` adds a skill's defaults | No |
-| [`list [pattern]`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-list/) | One row per name, with its description, and its status when not found. `*` in the pattern matches any run of characters. `--trace` adds a row per layer holding it | No |
-| [`search <query>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-search/) | References matching a query by name, description, tags, heading, or body, best ten first; `--full` for every match | No |
-| [`where <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-where/) | The files a customization can go in, who each reaches, what hides each, and the heading paths to match | No |
+| [`list [pattern]`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-list/) | Lists one row per name, with its description, and its status when not found. `*` in the pattern matches any run of characters. `--trace` adds a row per layer holding it | No |
+| [`search <query>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-search/) | Finds references matching a query by name, description, tags, heading, or body, best ten first; `--full` for every match | No |
+| [`where <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-where/) | Shows the files a customization can go in, who each reaches, what hides each, and the heading paths to match | No |
 | [`create <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-create/) | Starts a contribution from a template, or a stub from an interface with `--implements` | Yes |
 | [`customize <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-customize/) | Picks what a name builds on with `--extends`, or writes a body generated from a request; runs no model | Yes |
 | [`delete <name>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-delete/) | Deletes a contribution, and reports what answers the name afterwards | Yes |
 | [`migrate [name]...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-migrate/) | Prints the plan to rewrite version 1 files and rename files under a renamed name; `--write` applies it | With `--write` |
-| [`implementations <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-implementations/) | The implementations of an interface a consumer can load, each with its pin, and `inUse` for a `one` interface | No |
+| [`implementations <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-implementations/) | Lists the implementations of an interface a consumer can load, each with its pin, and `inUse` for a `one` interface | No |
 | [`check [name]...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-check/) | Checks references against their shape and interface, and reports every warning `load` raises | No |
-| [`uses <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-uses/) | The references the given files or folders load, and whether a bundled default ships for each | No |
-| [`advise <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-advise/) | What the given text hard-codes that could move into references, as leads with their lines | No |
-| [`audit <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-audit/) | Deprecated: runs `advise` and `uses` together | No |
+| [`uses <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-uses/) | Lists the references the given files or folders load, and whether a bundled default ships for each | No |
+| [`advise <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-advise/) | Points out what the given text hard-codes that could move into references, as leads with their lines | No |
+| [`audit <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-audit/) | Runs `advise` and `uses` together; deprecated | No |
 | [`defaults <folder>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-defaults/) | Writes a skill's bundled default copies from its plugin's files; `--check` only checks them | Without `--check` |
-| [`register <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-register/) | Adds an interface or a capability reference to the public registry, by pull request or issue, once confirmed | Opens a pull request or issue |
+| [`register <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-register/) | Adds an interface or a capability reference to the public registry by pull request or issue, after you confirm | Opens a pull request or issue |
 
-The pages of this section explain them by task: [customizing](/cyber-agentkit/references/customizing/) for `where`,
-`create`, `customize`, and `delete`; [authoring](/cyber-agentkit/references/authoring/) for `create --plugin`,
-`--implements`, `defaults`, and `register`; [checking](/cyber-agentkit/references/checking/) for `check`, `uses`, and
-`advise`; [migrating](/cyber-agentkit/references/migrating/) for `migrate`.
+The pages of this section explain them by task:
+
+- [Customizing](/cyber-agentkit/references/customizing/): `where`, `create`, `customize`, and `delete`.
+- [Authoring](/cyber-agentkit/references/authoring/): `create --plugin`, `--implements`, `defaults`, and `register`.
+- [Checking](/cyber-agentkit/references/checking/): `check`, `uses`, and `advise`.
+- [Migrating](/cyber-agentkit/references/migrating/): `migrate`.
 
 ## Where the writing subcommands write
 
@@ -41,12 +43,12 @@ The pages of this section explain them by task: [customizing](/cyber-agentkit/re
 - `create` and `delete` also take `--plugin <plugin folder>` or `--default <skill folder>`, for a plugin's or a
   skill's source folder in the repository.
 
-Only one of these is allowed at a time. None of them writes to a managed folder or to an installed copy of a plugin
+Pass at most one of these options. None of them writes to a managed folder or to an installed copy of a plugin
 or skill. `--dry-run` prints what a write would do. A write that a contribution above would hide still happens, with
 a `reference-hidden` warning. A write never takes a qualified name.
 
 `--root` sets the repository root on every subcommand except `advise`, `defaults`, and `register`. By default it is
-the nearest folder at or above the working folder holding `.git`. A root that does not exist fails with `root-missing`.
+the nearest folder that holds `.git`, starting at the working folder and moving up. A root that does not exist fails with `root-missing`.
 
 ## Output
 
@@ -65,8 +67,8 @@ Every warning is `{code, message}`: the code is stable, and the wording is not. 
 
 ## Exit codes and errors
 
-Errors follow the axi contract. A command that cannot complete prints one error value on stdout, with `error`, a
-stable `code`, any detail fields, and `help`, and writes nothing to stderr.
+Errors follow the axi contract. A command that cannot complete prints one error value on stdout and writes nothing to
+stderr. The value holds `error`, a stable `code`, any detail fields, and `help`.
 
 | Exit | Means |
 | --- | --- |
