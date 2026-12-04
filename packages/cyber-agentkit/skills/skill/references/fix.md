@@ -11,8 +11,9 @@ finds nothing to repair, still opens with it.
 ## 2. Get the failures
 
 Use the latest `check` or `test` result in this session, or the saved `test` result (the last one `test` saved, not the expected result). With neither, run [check](check.md),
-and decide each `read` check it lists as not checked, by its ID, as its step 3 says, before the first repair: the
-failures are every `script` and `read` check that failed. Each `baselinePasses` entry of that `test` result is a
+and decide each `read` check it lists as not checked, by its ID, as its step 3 says, before the first repair: write
+one line per ID, `<ID>: pass`, `<ID>: skipped`, or `<ID>: fail` with the part that breaks it, and leave out none; a
+check you did not go through is not a pass. The failures are every `script` and `read` check that failed. Each `baselinePasses` entry of that `test` result is a
 warning to repair too, as Verification's Fix says: a harder case, or a guard on the author's word. Run [test](test.md) only when the author asks, within the test budget as [test](test.md) says. With no failures, say there is nothing to fix and change nothing.
 
 A criterion or trigger case marked known to fail ([fails](fails.md)) is a failure to repair when the author names it
@@ -42,8 +43,10 @@ The Fix for Shape and Trigger, the core aspects `SKILL.md` writes out. "Draft" n
 
 **Shape.** Move the text or the step as Draft says, and update the links. For SHP-3, move the step into a script,
 and in the same change write the script's unit tests as SHP-24 asks: one test or more per rule the step applied. Then
-list, by `id`, each eval case whose checks test only those rules, as a candidate to retire, or to narrow to the
-judgment left in the step; retire or narrow none on your own. For SHP-24, write the missing tests. For SHP-1, offer the ways to trim in
+read each outcome case of the skill's evals: a case whose rubrics and checks test only the rules the script now applies
+is a candidate to retire, or to narrow to the judgment left in the step. Name each by its case `id` (not by a
+criterion) on a report line `Candidates to retire or narrow:`, or write `none` there; retire or narrow none on your
+own. For SHP-24, write the missing tests. For SHP-1, offer the ways to trim in
 [SHP-1: ways to trim](#shp-1-ways-to-trim). For SHP-5, propose the reference and the interface the skill should depend
 on, and the author decides each move. Apply an approved one with the `reference` skill: Create the default, then Wire a
 skill. For SHP-6, ship the default. For SHP-7 to SHP-11, move the file or folder the check names, and update what links
@@ -92,6 +95,6 @@ and file none unless the author accepts.
 ## Report
 
 Open with the `Autonomy:` line, then each failure `check` or `test` found: repaired, with the change, or not repaired, with the reason; each decision made on
-the author's behalf. End with the latest `check` result (each failing ID with its severity) and the `test` result per
+the author's behalf; after a repair of SHP-3, the `Candidates to retire or narrow:` line. End with the latest `check` result (each failing ID with its severity) and the `test` result per
 criterion and per trigger case; when `test` did not run, give the `Test budget:` line or the reason it could not. Show
 both even when every check passed.
