@@ -26,6 +26,7 @@ import {
 	isExpectedFile,
 	mergeEntries,
 } from './expected-result.js'
+import { judgeRubrics, labelsConfig, readAgreement, readLabels } from './judge-agreement.js'
 import { checkPluginsLoad, type DependencySources, type PluginList, resolveDependencyPlugins } from './plugin-load.js'
 import { promptfooConfig, promptfooPackages } from './promptfoo-config.js'
 import { promptfooHookSource, promptfooProviderSource } from './promptfoo-provider-source.js'
@@ -292,10 +293,13 @@ export async function runTest(
 			})
 			stage = 'reading the replies'
 			const replies = readReplies(output)
+			stage = 'grading the labeled replies'
+			const agreement = await gradeLabels(options, harness, folder, warnings)
 			const evalId = (ran.output as { evalId?: unknown } | undefined)?.evalId
 			return {
 				result: {
 					...result,
+					...(agreement ? { agreement } : {}),
 					...(sandboxLabel(options.sandbox) ? { sandbox: sandboxLabel(options.sandbox) } : {}),
 					durationMs,
 					totalRuns: plannedRuns(options.plan),
@@ -318,6 +322,43 @@ export async function runTest(
 	} finally {
 		rmSync(folder, { recursive: true, force: true })
 	}
+}
+
+/**
+ * Grades the replies a person labeled in `evals/labels.yaml` with the same judge and rubric as the run, so the result
+ * shows how often the judge agrees (#495). Nothing runs without a judge, a label, or a criterion with a `judge` rubric
+ * in a case that ran; a failed grading is a warning, never a failed test.
+ */
+async function gradeLabels(options: TestOptions, harness: SkillTestHarness, folder: string, warnings: string[]) {
+	const judge = options.plan.judge
+	if (!judge || options.resume) return undefined
+	const rubrics = judgeRubrics(options.plan)
+	const labels = Object.fromEntries(Object.entries(readLabels(options.skill.folder)).filter(([id]) => id in rubrics))
+	if (!Object.keys(labels).length) return undefined
+	for (const [id, item] of Object.entries(rubrics))
+		if (id in labels && item.others)
+			warnings.push(
+				`${id} has ${item.others + 1} different judge rubrics; its labeled replies are graded with the first, in the first case that holds it`,
+			)
+	writeFileSync(
+		join(folder, 'labels.yaml'),
+		stringify(
+			labelsConfig(labels, rubrics, {
+				harness,
+				judge,
+				provider: './provider.mjs',
+				timeout: options.plan.timeout,
+				skillName: options.skillName,
+			}),
+		),
+	)
+	const ran = await options.run(folder, 'labels.yaml', 'labels-output.json')
+	if ('problem' in ran) {
+		warnings.push(`labels-not-graded: the labeled replies could not be graded: ${ran.problem}`)
+		return undefined
+	}
+	const agreement = readAgreement(ran.output, labels, rubrics, judge)
+	return Object.keys(agreement).length ? agreement : undefined
 }
 
 /** Writes a run's raw output beside the results, answering where, or undefined when there is no folder or the write fails. */

@@ -1676,6 +1676,72 @@ describe('skill test model (R161)', () => {
 		)
 	})
 
+	describe('judge agreement with labeled replies (#495)', () => {
+		const labels = `C1:
+  - { id: lists-once, reply: "one change, once", label: pass }
+  - { id: lists-twice, reply: "one change, twice", label: fail, note: the same change listed twice }
+  - { id: lists-all, reply: "every change", label: pass }
+  - { id: lists-none, reply: "nothing", label: fail }
+`
+		/** The run, with a judge that passes every labeled reply unless `failing` names it. */
+		const withLabels =
+			(seen: Seen, failing: string[] = []): PromptfooRun =>
+			async (folder, config, output) => {
+				if (config !== 'labels.yaml') return fakeRun(seen)(folder, config, output)
+				const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
+				seen.config = parsed
+				const tests = parsed['tests'] as { description: string }[]
+				return {
+					output: {
+						results: {
+							results: tests.map((item) => ({
+								testCase: { description: item.description },
+								success: !failing.some((id) => item.description.endsWith(id)),
+							})),
+						},
+					},
+				}
+			}
+		const skillWith = (rubric = 'Pass when it has notes.') =>
+			goodSkill({
+				'evals/evals.yaml': goodEvals.replace('    - contains: "## Release notes"', `    - judge: ${rubric}`),
+				'evals/labels.yaml': labels,
+			})
+
+		it('grades the labeled replies with the same judge and rubric and reports the agreement', async () => {
+			const seen: Seen = {}
+			await test(skillWith().folder, withLabels(seen, ['lists-none']), repo())
+			const tests = (
+				seen.config as { tests: { assert: { value: string; provider: { config: { model: string } } }[] }[] }
+			).tests
+			expect(tests).toHaveLength(4)
+			expect(tests[0]?.assert[0]).toMatchObject({ value: 'Pass when it has notes.' })
+			expect(tests[0]?.assert[0]?.provider.config.model).toBe('sonnet')
+			const agreement = (JSON.parse(printed()) as TestResult).agreement?.['C1']
+			expect(agreement).toMatchObject({ labeled: 4, agreed: 3, rate: 0.75, low: true, judge: 'sonnet' })
+			expect(agreement?.disagreements).toEqual([{ label: 'lists-twice', person: 'fail', judge: 'pass' }])
+		})
+
+		it('shows how verdicts moved when the rubric changes', async () => {
+			const root = repo()
+			await test(skillWith().folder, withLabels({}, ['lists-twice', 'lists-none']), root)
+			stdout.mockClear()
+			await test(skillWith('Pass when each change is listed once.').folder, withLabels({}, ['lists-twice']), root)
+			expect((JSON.parse(printed()) as TestResult).agreement?.['C1']?.moved).toEqual({
+				labels: [{ label: 'lists-none', from: 'fail', to: 'pass' }],
+				rubricChanged: true,
+				judgeChanged: false,
+			})
+		})
+
+		it('grades nothing without a judge or without labels', async () => {
+			const seen: Seen = {}
+			await test(skillWith().folder, withLabels(seen), repo(), '--no-judge')
+			expect(seen.config?.['description']).not.toMatch(/labels/)
+			expect(printed()).not.toContain('"agreement"')
+		})
+	})
+
 	it('judges on the harness the runs drive, on its own default when its tiers are not known, and says so (#357)', async () => {
 		const seen: Seen = {}
 		await test(goodSkill({ 'evals/evals.yaml': judgeEvals() }).folder, fakeRun(seen), repo(), '--harness', 'codex')

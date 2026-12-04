@@ -38,6 +38,7 @@ import {
 	sandboxFailedCases,
 } from './expected-result.js'
 import { builtScriptsHash, inputHashes, runResolver } from './input-hashes.js'
+import { agreementLines, withMovement } from './judge-agreement.js'
 import {
 	clearKnownFailure,
 	type KnownFailureMark,
@@ -450,6 +451,8 @@ function testText(result: TestResult, folder?: string): string {
 	const lines = [
 		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
 	]
+	// How often the judge matched a person's labels, beside the pass rates it grades (#495).
+	if (result.agreement) lines.push(...agreementLines(result.agreement))
 	// Each case on a model of its own says so, so its result is not read as the run's model's (R161).
 	for (const item of result.cases) if (item.model) lines.push(`model ${item.case}: ${item.model}`)
 	// Sandbox failures come first, so the pass rates below are not read as the skill's (R154).
@@ -1099,8 +1102,10 @@ function testCommand({
 				...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
 			}
 			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
+			const before = lastResult(resultFolder, skill.folder)
 			const recorded: TestResult = {
 				...ran.result,
+				...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
 				...(inputs ? { inputs } : {}),
 				...(selection ? { selected: selection } : {}),
 			}

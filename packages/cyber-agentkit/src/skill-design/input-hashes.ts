@@ -72,7 +72,10 @@ export const isBuiltScript = (path: string) => path.startsWith('scripts/') && /\
 
 /** The expected and accepted results an eval folder keeps, which are no input of anything. */
 const isResultFile = (path: string) =>
-	path === 'expected.json' || path.startsWith('accepted/') || /(^|\/)expected\.json$/.test(path)
+	path === 'labels.yaml' ||
+	path === 'expected.json' ||
+	path.startsWith('accepted/') ||
+	/(^|\/)expected\.json$/.test(path)
 
 /** The settings of `evals.yaml` every case shares: all but its cases, its rubrics, and how many runs go at once. */
 function sharedSettings(evals: EvalsFile): string {

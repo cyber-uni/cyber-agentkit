@@ -24,6 +24,14 @@ as the harness's tier table resolved it, such as `sonnet`, and `default` only on
 When the test warns `same-family-judge:`, the judge is of the runs' own family: pass the warning on, and say beside the
 pass rates that the result is that family grading its own work.
 
+A skill may keep replies a person labeled, in a `labels.yaml` beside `evals.yaml`: a criterion ID to a list of
+`{ id, reply, label: pass|fail, note }`, the attested passes from real use being a start. When a judge runs, the test
+grades them with the same judge and rubric (the criterion's first `judge` check), and the result's `agreement` holds,
+per criterion, how many the judge matched, each disagreement, and, against the last result, the labels whose verdict
+moved and whether the rubric or judge changed. Report each criterion's `agreement` line beside its pass rate. Pass on
+`warning: low-agreement:` (under 80%) and say the rubric is the likelier fault, so that criterion's pass rate is not to
+be trusted until it is fixed; pass on `warning: few-labels:` (under 4 graded). Never write a label for the author.
+
 A run or judge never moves to a stronger model because a case failed. A rerun on a stronger tier is a diagnosis: start
 it only when the author asks for one, with `--model` (and `--judge`, when they ask) and `--case` for the failed cases,
 and report it as its own result beside the default tier's, which stays the result of the test. An entry it saves on a
