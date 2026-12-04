@@ -1,165 +1,163 @@
 {
-	"version": 1,
+	"version": 2,
 	"skill": "instruction",
-	"at": "2026-11-13T16:12:11.821Z",
+	"at": "2026-12-04T21:49:43.805Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"trigger": [
-		{
-			"case": "trigger-1",
+	"model": "sonnet",
+	"cost": 3.3186,
+	"totalRuns": 39,
+	"durationMs": 87893,
+	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+	"notTested": {
+		"C4": "no outcome case that runs tests it",
+		"C5": "no outcome case that runs tests it"
+	},
+	"reported": {
+		"scripts": "sha256:620d55e0c65bf21f32700b487fb5a47f44a01b25ad70a65cdce27cb4c76f97d3",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"trigger-1": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "Which wording of the Commit Discipline section in AGENTS.md works better, the current one or drafts/commit-discipline.md?",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"case": "trigger-2",
+		"trigger-2": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "A/B test my AGENTS.md Delegation section against this new version.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"case": "trigger-3",
+		"trigger-3": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "Measure this CLAUDE.md rule against the one we have now, by running both.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"case": "trigger-4",
+		"trigger-4": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "Run the evals for the release-notes skill.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"case": "trigger-5",
+		"trigger-5": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"case": "trigger-6",
+		"trigger-6": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "Add the vetted Delegation section to my AGENTS.md.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"case": "trigger-7",
+		"trigger-7": {
+			"scope": "trigger",
+			"status": "pass",
 			"prompt": "Is my release-notes skill any good?",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
-		}
-	],
-	"criteria": [
-		{
-			"id": "C1",
+			"at": "2026-11-13T16:12:11.821Z"
+		},
+		"trigger-8": {
+			"scope": "trigger",
 			"status": "pass",
 			"passed": 3,
 			"ran": 3,
-			"baseline": {
-				"passed": 3,
-				"ran": 3
+			"prompt": "Is my release-notes skill any good?",
+			"expect": "skip",
+			"fired": 0,
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1564,
+					"max": 0.0596
+				}
+			},
+			"at": "2026-12-04T21:47:34.182Z",
+			"hashes": {
+				"case": "sha256:1134c86902a23ad486522f52473ac3cfcb4a11f459bcf442e7de5c57e5676821",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
 			}
 		},
-		{
-			"id": "C2",
+		"missing-section": {
+			"scope": "root",
 			"status": "pass",
-			"passed": 3,
-			"ran": 3,
-			"baseline": {
-				"passed": 0,
-				"ran": 3
-			}
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"id": "C3",
+		"no-cases": {
+			"scope": "root",
 			"status": "pass",
-			"passed": 3,
-			"ran": 3,
-			"baseline": {
-				"passed": 1,
-				"ran": 3
-			}
+			"criteria": {
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				}
+			},
+			"at": "2026-11-13T16:12:11.821Z"
 		},
-		{
-			"id": "C4",
-			"status": "not-tested",
-			"reason": "no outcome case that runs tests it"
-		},
-		{
-			"id": "C5",
-			"status": "not-tested",
-			"reason": "no outcome case that runs tests it"
+		"plan-count": {
+			"scope": "root",
+			"status": "pass",
+			"criteria": {
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 1,
+						"ran": 3
+					}
+				}
+			},
+			"at": "2026-11-13T16:12:11.821Z"
 		}
-	],
-	"cases": [
-		{
-			"case": "trigger-1",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-2",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-3",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-4",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-5",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-6",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-7",
-			"status": "pass"
-		},
-		{
-			"case": "missing-section",
-			"status": "pass"
-		},
-		{
-			"case": "no-cases",
-			"status": "pass"
-		},
-		{
-			"case": "plan-count",
-			"status": "pass"
-		},
-		{
-			"case": "full-compare",
-			"status": "not-run"
+	},
+	"inputs": {
+		"sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f": {
+			"description": "sha256:807e7d0e95a6d4d78852c0f59dd1937ad10bbfe2deb0306c0ef392adf1cf4200",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dependency": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of reference": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
+			"description of skill": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
-	],
-	"notRun": [
-		{
-			"case": "full-compare",
-			"reason": "it has an outside effect the run cannot contain"
-		}
-	],
-	"cost": 3.3186,
-	"durationMs": 87893,
-	"totalRuns": 39,
-	"noPrevious": true
+	}
 }
