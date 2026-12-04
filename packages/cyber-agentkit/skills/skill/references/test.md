@@ -32,7 +32,8 @@ outside effect is not run, and is reported as such. Each run is contained to its
 only for the hosts its case lists. When the test warns `subagents-unavailable:`, the cases it names asked for a subagent
 tool this harness cannot give: pass the warning on, and say that a criterion on a step those cases hand to a subagent
 is not a result of the skill. When the test warns `stubs-unsupported:`, the backend runs every case on one plugin
-copy, so the cases it names, which stub a skill, were not run: pass the warning on, rerun nothing, and end the reply by
+copy, so the cases it names, which stub a skill, were not run: pass the warning on by its name, `stubs-unsupported:`,
+saying those cases were not run, rerun nothing, and end the reply by
 asking whether to rerun them with `--sequential` (the command the warning gives), or on a backend that copies the
 plugin per run, such as the default.
 When the test stops with `error: login:`, `error: sandbox:`, `error: dependency-missing:`,
@@ -184,8 +185,8 @@ or `network`, and `target` the path or host. A refused attempt does not by itsel
 `shell-only` when only shell commands ran in one, and `scripts-only` when only setup scripts and script checks did. It
 is left out when both ran. A result whose shell commands had no sandbox carries `wroteOutside`, left out when empty:
 each path outside a run's folders that one of its shell commands named and changed, with its `case`, `arm`, and
-`run`. When the result has `sandbox`, say which sandbox the runs went without, and name each `wroteOutside` path,
-before any pass rate.
+`run`. When the result has `sandbox`, say in words which sandbox the runs went without, such as "the runs had no
+sandbox" for `none`, not the field's value alone, and name each `wroteOutside` path, before any pass rate.
 
 `baselinePasses`, left out when there is none, lists each criterion that passed with the skill and, at the threshold,
 in the baseline runs of a case not marked as a guard: `criterion`, and the `cases` it passed in without the skill,
