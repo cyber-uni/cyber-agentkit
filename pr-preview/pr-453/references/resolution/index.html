@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-qoqunpxp><head><meta name="robots" content="noindex"><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>How a name resolves | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-453/references/resolution/"/><link rel="sitemap" href="/cyber-agentkit/pr-preview/pr-453/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/pr-preview/pr-453/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.13"/><meta name="generator" content="Starlight v0.43.1"/><meta property="og:title" content="How a name resolves"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-453/references/resolution/"/><meta property="og:locale" content="en"/><meta property="og:description" content="How the reference command builds one document from the files that hold a name, across the plugin, default, user, repo, and managed tiers, with extends, the merge operations, project sections, aliases, and data files."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="How the reference command builds one document from the files that hold a name, across the plugin, default, user, repo, and managed tiers, with extends, the merge operations, project sections, aliases, and data files."/><script>
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-qoqunpxp><head><meta name="robots" content="noindex"><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>How a name resolves | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-453/references/resolution/"/><link rel="sitemap" href="/cyber-agentkit/pr-preview/pr-453/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/pr-preview/pr-453/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.4.13"/><meta name="generator" content="Starlight v0.43.1"/><meta property="og:title" content="How a name resolves"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-453/references/resolution/"/><meta property="og:locale" content="en"/><meta property="og:description" content="How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files."/><script>
 	(() => {
 		const storedTheme =
 			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
@@ -122,9 +122,9 @@ enabled plugin’s skills. A skill is known by the <code dir="auto">name</code> 
 <li>The repo contribution.</li>
 <li>The managed contribution.</li>
 </ol>
-<p>A higher contribution wins where they conflict. So a repository’s text beats a user’s, and an administrator’s beats
+<p>A higher contribution wins where they conflict. A repository’s text wins over a user’s, and an administrator’s wins over
 both.</p>
-<p>This has a consequence worth knowing. When a user removes a section and the repository’s file also holds that section,
+<p>When a user removes a section and the repository’s file also holds that section,
 the repository’s section comes back, because the repository applies after the user.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="merge-operations">Merge operations</h2><a class="sl-anchor-link" href="#merge-operations"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Merge operations”</span></a></div>
 <p>Frontmatter <code dir="auto">merge</code> says how a contribution applies over what is below it:</p>
@@ -162,8 +162,8 @@ Matching ignores case and extra spaces.</p>
 <li>a section that matches nothing is added at the end;</li>
 <li>its subsections replace the ones they match, and the others are kept.</li>
 </ul>
-<p>Under <code dir="auto">combine</code>, the lower text comes first, and subsections combine too. When any text was joined, the document says
-once, at the top, that where combined text conflicts, the later text wins:</p>
+<p>Under <code dir="auto">combine</code>, the lower text comes first, and subsections combine too. When any text was joined, the document opens
+with one line saying that the later text wins where combined text conflicts:</p>
 <div class="expressive-code"><link rel="stylesheet" href="/cyber-agentkit/pr-preview/pr-453/_astro/ec.w36nc.css"><script type="module" src="/cyber-agentkit/pr-preview/pr-453/_astro/ec.0vx5m.js"></script><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="text"><code><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">Where these sections conflict, the later text wins.</span></div></div><div class="ec-line"><div class="code">
 </div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">## Steps</span></div></div><div class="ec-line"><div class="code">
 </div></div><div class="ec-line"><div class="code"><span style="--0:#d6deeb;--1:#403f53">Run the tests, then tag the commit.</span></div></div><div class="ec-line"><div class="code">
@@ -190,7 +190,7 @@ out is not used. A lower tier’s <code dir="auto">extends</code> that differs w
 <li>Plugins that nothing orders make the name <code dir="auto">ambiguous</code>. The answer lists each <code dir="auto">&lt;plugin&gt;/&lt;name&gt;</code>, and <code dir="auto">default</code>, as
 options. <a href="/cyber-agentkit/pr-preview/pr-453/references/customizing/#when-two-plugins-hold-one-name">Customizing a reference</a> shows how
 to settle it.</li>
-<li>A plugin that holds the name but that a repo or user <code dir="auto">extends</code> neither lists nor <code dir="auto">declined</code> warns
+<li>A plugin that holds the name, but that no repo or user <code dir="auto">extends</code> lists and no <code dir="auto">declined</code> names, warns
 <code dir="auto">plugin-not-selected</code>. A user-tier <code dir="auto">extends</code> can pick only plugins the harness has enabled.</li>
 <li>A step not installed, or not holding the name, is skipped with a warning. When every step is missing, the
 <code dir="auto">extends</code> counts as not written.</li>
@@ -207,8 +207,9 @@ warns <code dir="auto">section-not-held</code>.</li>
 </ul>
 <div class="sl-heading-wrapper level-h3"><h3 id="building-on-another-reference">Building on another reference</h3><a class="sl-anchor-link" href="#building-on-another-reference"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Building on another reference”</span></a></div>
 <p>A step can be <code dir="auto">&lt;plugin&gt;/&lt;reference&gt;</code>, which brings that plugin’s file for a different reference. A bare plugin step
-takes the name of the file whose <code dir="auto">extends</code> it sits in, and that name follows the file being read down the chain. A
-chain merges from the bottom up. A cycle makes the name ambiguous, and a diamond applies the shared base once.</p>
+takes the name of the file whose <code dir="auto">extends</code> lists it. Down the chain, that name follows the file being read. A chain
+merges from the bottom up. A cycle makes the name ambiguous. When two steps build on the same base, that base applies
+once.</p>
 <p>Only a step written in a managed, repo, or user file may name another reference. A plugin’s own <code dir="auto">extends</code> naming one is
 skipped with <code dir="auto">extends-step-not-allowed</code>.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="qualified-names">Qualified names</h3><a class="sl-anchor-link" href="#qualified-names"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Qualified names”</span></a></div>
@@ -261,18 +262,18 @@ below is shadowed. Sections, <code dir="auto">patch</code>, and <code dir="auto"
 name off.</li>
 <li>When one folder holds several files for a name, the first of <code dir="auto">&lt;name&gt;.md</code>, <code dir="auto">&lt;name&gt;/README.md</code>, <code dir="auto">.json</code>, <code dir="auto">.yaml</code>,
 <code dir="auto">.yml</code>, <code dir="auto">.toml</code>, <code dir="auto">.txt</code> answers, and the others are ignored with <code dir="auto">file-ignored</code>.</li>
-<li>A YAML or JSON file whose metadata file writes <code dir="auto">extends</code>, or that a written <code dir="auto">extends</code> lists above another data file,
-merges over the file below it key by key. Mappings merge, an array replaces the lower one whole, and <code dir="auto">null</code> removes
+<li>A YAML or JSON file merges over the file below it, key by key, in two cases: its metadata file writes <code dir="auto">extends</code>, or
+a written <code dir="auto">extends</code> lists it above another data file. Mappings merge, an array replaces the lower one whole, and <code dir="auto">null</code> removes
 a key. The merged answer is written out again, so comments in the lower files do not survive. Both files must be
 the same format.</li>
 <li>TOML and text answer whole. One that writes <code dir="auto">extends</code> warns <code dir="auto">data-not-merged</code>.</li>
 </ul>
-<p>To change which file a skill uses, override by name. A skill ships <code dir="auto">permissions.default.json</code> and another plugin ships
-<code dir="auto">permissions.json</code>; a selection, <code dir="auto">reference customize permissions --extends &lt;plugin&gt;</code>, or a repo or user
-<code dir="auto">permissions.json</code> decides which one answers.</p>
+<p>To change which file a skill uses, override by name. Say a skill ships <code dir="auto">permissions.default.json</code> and another plugin
+ships <code dir="auto">permissions.json</code>. A selection (<code dir="auto">reference customize permissions --extends &lt;plugin&gt;</code>), or a repo or user
+<code dir="auto">permissions.json</code>, decides which one answers.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="aliases-and-renames">Aliases and renames</h2><a class="sl-anchor-link" href="#aliases-and-renames"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Aliases and renames”</span></a></div>
 <p>A plugin’s or a skill default’s file lists its older names in frontmatter <code dir="auto">aliases</code>. A load of an older name resolves
-the new one with a <code dir="auto">reference-renamed</code> warning. A repo or user file still filed under an older name applies as the new
+to the new one with a <code dir="auto">reference-renamed</code> warning. A repo or user file still filed under an older name applies as the new
 name. <code dir="auto">aliases</code> in a managed, repo, or user file is ignored with <code dir="auto">alias-invalid</code>.</p>
 <p>An interface document’s <code dir="auto">aliases</code> list the interface’s older ids. Each is also an older name of the document, so a
 plain reference that became the document of a <code dir="auto">many</code> interface keeps its name:</p>
@@ -286,8 +287,8 @@ old plugin no longer holds the name.</p>
 <p>A rename that <code dir="auto">aliases</code> cannot state, such as a plain document that became a <code dir="auto">one</code> interface’s document, goes in the
 plugin’s <a href="/cyber-agentkit/pr-preview/pr-453/references/kinds/#rename-table">rename table</a>. <code dir="auto">reference migrate</code> applies it.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="names-and-statuses">Names and statuses</h2><a class="sl-anchor-link" href="#names-and-statuses"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Names and statuses”</span></a></div>
-<p>A name is letters, digits, <code dir="auto">-</code>, and <code dir="auto">.</code>, optionally after <code dir="auto">&lt;plugin&gt;/</code>. A name that ends <code dir="auto">.md</code>, <code dir="auto">.default</code>, or
-<code dir="auto">.meta</code>, is a path, or has another character is <code dir="auto">invalid</code>. Nothing is read for it, and the other names still resolve.</p>
+<p>A name is letters, digits, <code dir="auto">-</code>, and <code dir="auto">.</code>, optionally after <code dir="auto">&lt;plugin&gt;/</code>. A name is <code dir="auto">invalid</code> when it ends in <code dir="auto">.md</code>,
+<code dir="auto">.default</code>, or <code dir="auto">.meta</code>, is a path, or has any other character. Nothing is read for it, and the other names still resolve.</p>
 <table>
 <thead>
 <tr>
@@ -382,5 +383,5 @@ plugin’s <a href="/cyber-agentkit/pr-preview/pr-453/references/kinds/#rename-t
 </tr>
 </tbody>
 </table>
-<p>Any other key passes into the composed metadata that <code dir="auto">load --metadata</code> prints, a higher contribution winning each key.</p>
+<p>Any other key passes into the composed metadata that <code dir="auto">load --metadata</code> prints, and a higher contribution wins each key.</p>
 </div><footer class="sl-flex" data-astro-cid-4sdqqdgm><div class="meta sl-flex" data-astro-cid-4sdqqdgm></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-hdkisbh2><a href="/cyber-agentkit/pr-preview/pr-453/references/kinds/" rel="prev" data-astro-cid-hdkisbh2><svg data-astro-cid-hdkisbh2="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-xo4oyazb><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-hdkisbh2>Previous<br data-astro-cid-hdkisbh2><span class="link-title" data-astro-cid-hdkisbh2>Kinds of reference</span></span></a><a href="/cyber-agentkit/pr-preview/pr-453/references/interfaces/" rel="next" data-astro-cid-hdkisbh2><svg data-astro-cid-hdkisbh2="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-xo4oyazb><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-hdkisbh2>Next<br data-astro-cid-hdkisbh2><span class="link-title" data-astro-cid-hdkisbh2>Interfaces and implementations</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>

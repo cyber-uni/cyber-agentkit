@@ -75,17 +75,17 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-list/"><code dir="auto">list [pattern]</code></a></td>
-<td>One row per name, with its description, and its status when not found. <code dir="auto">*</code> in the pattern matches any run of characters. <code dir="auto">--trace</code> adds a row per layer holding it</td>
+<td>Lists one row per name, with its description, and its status when not found. <code dir="auto">*</code> in the pattern matches any run of characters. <code dir="auto">--trace</code> adds a row per layer holding it</td>
 <td>No</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-search/"><code dir="auto">search &lt;query&gt;</code></a></td>
-<td>References matching a query by name, description, tags, heading, or body, best ten first; <code dir="auto">--full</code> for every match</td>
+<td>Finds references matching a query by name, description, tags, heading, or body, best ten first; <code dir="auto">--full</code> for every match</td>
 <td>No</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-where/"><code dir="auto">where &lt;name&gt;</code></a></td>
-<td>The files a customization can go in, who each reaches, what hides each, and the heading paths to match</td>
+<td>Shows the files a customization can go in, who each reaches, what hides each, and the heading paths to match</td>
 <td>No</td>
 </tr>
 <tr>
@@ -110,7 +110,7 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-implementations/"><code dir="auto">implementations &lt;id&gt;</code></a></td>
-<td>The implementations of an interface a consumer can load, each with its pin, and <code dir="auto">inUse</code> for a <code dir="auto">one</code> interface</td>
+<td>Lists the implementations of an interface a consumer can load, each with its pin, and <code dir="auto">inUse</code> for a <code dir="auto">one</code> interface</td>
 <td>No</td>
 </tr>
 <tr>
@@ -120,17 +120,17 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-uses/"><code dir="auto">uses &lt;path&gt;...</code></a></td>
-<td>The references the given files or folders load, and whether a bundled default ships for each</td>
+<td>Lists the references the given files or folders load, and whether a bundled default ships for each</td>
 <td>No</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-advise/"><code dir="auto">advise &lt;path&gt;...</code></a></td>
-<td>What the given text hard-codes that could move into references, as leads with their lines</td>
+<td>Points out what the given text hard-codes that could move into references, as leads with their lines</td>
 <td>No</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-audit/"><code dir="auto">audit &lt;path&gt;...</code></a></td>
-<td>Deprecated: runs <code dir="auto">advise</code> and <code dir="auto">uses</code> together</td>
+<td>Runs <code dir="auto">advise</code> and <code dir="auto">uses</code> together; deprecated</td>
 <td>No</td>
 </tr>
 <tr>
@@ -140,15 +140,18 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-453/packages/cyber-agentkit/cli/reference-register/"><code dir="auto">register &lt;id&gt;</code></a></td>
-<td>Adds an interface or a capability reference to the public registry, by pull request or issue, once confirmed</td>
+<td>Adds an interface or a capability reference to the public registry by pull request or issue, after you confirm</td>
 <td>Opens a pull request or issue</td>
 </tr>
 </tbody>
 </table>
-<p>The pages of this section explain them by task: <a href="/cyber-agentkit/pr-preview/pr-453/references/customizing/">customizing</a> for <code dir="auto">where</code>,
-<code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">delete</code>; <a href="/cyber-agentkit/pr-preview/pr-453/references/authoring/">authoring</a> for <code dir="auto">create --plugin</code>,
-<code dir="auto">--implements</code>, <code dir="auto">defaults</code>, and <code dir="auto">register</code>; <a href="/cyber-agentkit/pr-preview/pr-453/references/checking/">checking</a> for <code dir="auto">check</code>, <code dir="auto">uses</code>, and
-<code dir="auto">advise</code>; <a href="/cyber-agentkit/pr-preview/pr-453/references/migrating/">migrating</a> for <code dir="auto">migrate</code>.</p>
+<p>The pages of this section explain them by task:</p>
+<ul>
+<li><a href="/cyber-agentkit/pr-preview/pr-453/references/customizing/">Customizing</a>: <code dir="auto">where</code>, <code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">delete</code>.</li>
+<li><a href="/cyber-agentkit/pr-preview/pr-453/references/authoring/">Authoring</a>: <code dir="auto">create --plugin</code>, <code dir="auto">--implements</code>, <code dir="auto">defaults</code>, and <code dir="auto">register</code>.</li>
+<li><a href="/cyber-agentkit/pr-preview/pr-453/references/checking/">Checking</a>: <code dir="auto">check</code>, <code dir="auto">uses</code>, and <code dir="auto">advise</code>.</li>
+<li><a href="/cyber-agentkit/pr-preview/pr-453/references/migrating/">Migrating</a>: <code dir="auto">migrate</code>.</li>
+</ul>
 <div class="sl-heading-wrapper level-h2"><h2 id="where-the-writing-subcommands-write">Where the writing subcommands write</h2><a class="sl-anchor-link" href="#where-the-writing-subcommands-write"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Where the writing subcommands write”</span></a></div>
 <p><code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">delete</code> act on the repo tier by default: <code dir="auto">.agents/references/</code> at the root.</p>
 <ul>
@@ -158,11 +161,11 @@ ignored by git.</li>
 <li><code dir="auto">create</code> and <code dir="auto">delete</code> also take <code dir="auto">--plugin &lt;plugin folder&gt;</code> or <code dir="auto">--default &lt;skill folder&gt;</code>, for a plugin’s or a
 skill’s source folder in the repository.</li>
 </ul>
-<p>Only one of these is allowed at a time. None of them writes to a managed folder or to an installed copy of a plugin
+<p>Pass at most one of these options. None of them writes to a managed folder or to an installed copy of a plugin
 or skill. <code dir="auto">--dry-run</code> prints what a write would do. A write that a contribution above would hide still happens, with
 a <code dir="auto">reference-hidden</code> warning. A write never takes a qualified name.</p>
 <p><code dir="auto">--root</code> sets the repository root on every subcommand except <code dir="auto">advise</code>, <code dir="auto">defaults</code>, and <code dir="auto">register</code>. By default it is
-the nearest folder at or above the working folder holding <code dir="auto">.git</code>. A root that does not exist fails with <code dir="auto">root-missing</code>.</p>
+the nearest folder that holds <code dir="auto">.git</code>, starting at the working folder and moving up. A root that does not exist fails with <code dir="auto">root-missing</code>.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="output">Output</h2><a class="sl-anchor-link" href="#output"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Output”</span></a></div>
 <p>Output is agent-first: a command prints only the fields that answer it. The global <code dir="auto">--format</code> is <code dir="auto">toon</code> (the
 default), <code dir="auto">json</code>, or <code dir="auto">text</code>. <code dir="auto">load</code>, <code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">delete</code> print text unless <code dir="auto">--format</code> says otherwise.</p>
@@ -177,8 +180,8 @@ shows how to read it.</li>
 <p>Every warning is <code dir="auto">{code, message}</code>: the code is stable, and the wording is not. In text, a warning prints on stderr as
 <code dir="auto">warning: &lt;code&gt;: &lt;message&gt;</code>.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="exit-codes-and-errors">Exit codes and errors</h2><a class="sl-anchor-link" href="#exit-codes-and-errors"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Exit codes and errors”</span></a></div>
-<p>Errors follow the axi contract. A command that cannot complete prints one error value on stdout, with <code dir="auto">error</code>, a
-stable <code dir="auto">code</code>, any detail fields, and <code dir="auto">help</code>, and writes nothing to stderr.</p>
+<p>Errors follow the axi contract. A command that cannot complete prints one error value on stdout and writes nothing to
+stderr. The value holds <code dir="auto">error</code>, a stable <code dir="auto">code</code>, any detail fields, and <code dir="auto">help</code>.</p>
 <table>
 <thead>
 <tr>

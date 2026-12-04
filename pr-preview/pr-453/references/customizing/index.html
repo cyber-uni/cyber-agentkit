@@ -146,9 +146,10 @@ and every layer checked with its outcome. For the two-plugin example:</p>
 harnesses.</li>
 <li><code dir="auto">sections</code> names the contribution each section came from, and its operation. A removed section reads
 <code dir="auto">removed by &lt;contribution&gt;</code>.</li>
-<li><code dir="auto">layers</code> lists every place checked, highest first. An outcome is <code dir="auto">used</code>, <code dir="auto">stale</code>, <code dir="auto">shadowed by &lt;contribution&gt;</code>,
-<code dir="auto">not used (&lt;reason&gt;)</code>, <code dir="auto">not read (&lt;reason&gt;)</code>, <code dir="auto">ambiguous</code>, or <code dir="auto">missing</code>. After it come the operation and where the
-operation came from (<code dir="auto">default</code> when the file names none), then the file’s frontmatter as written.</li>
+<li><code dir="auto">layers</code> lists every place checked, highest first, each with its outcome: <code dir="auto">used</code>, <code dir="auto">stale</code>,
+<code dir="auto">shadowed by &lt;contribution&gt;</code>, <code dir="auto">not used (&lt;reason&gt;)</code>, <code dir="auto">not read (&lt;reason&gt;)</code>, <code dir="auto">ambiguous</code>, or <code dir="auto">missing</code>.</li>
+<li>After each outcome come the operation, where the operation came from (<code dir="auto">default</code> when the file names none), and the
+file’s frontmatter as written.</li>
 <li>Project sections follow under <code dir="auto">project sections</code>.</li>
 </ul>
 <p>In text output the trace prints on stderr. <code dir="auto">--format json</code> puts it in a <code dir="auto">trace</code> field. <code dir="auto">list --trace</code> gives one row
@@ -157,8 +158,8 @@ per layer holding each name.</p>
 <p><code dir="auto">reference customize</code> also writes a body generated from a request, for a change easier to ask for than to write. It
 runs no model; the agent that calls it does the generating:</p>
 <ol>
-<li><code dir="auto">customize &lt;name&gt; --base</code> prints what the generator reads, and writes nothing. That is the name resolved with your
-picks, leaving out the target file, the managed text, the tier above, and your personal text.</li>
+<li><code dir="auto">customize &lt;name&gt; --base</code> prints what the generator reads, and writes nothing. It resolves the name with your
+picks, but leaves out the target file, the managed text, the tier above, and your personal text.</li>
 <li>The agent writes a body from your request.</li>
 <li><code dir="auto">customize &lt;name&gt; --request &lt;file&gt; --body &lt;file&gt;</code> writes the body as given. It records the picks as <code dir="auto">extends</code>, the
 <code dir="auto">sources</code> the body was built from with their versions, and your <code dir="auto">request</code>. <code dir="auto">--merge</code> says how it applies, <code dir="auto">patch</code> by
