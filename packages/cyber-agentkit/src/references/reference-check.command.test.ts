@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceCheckReport } from './reference.command.js'
 import {
@@ -6,8 +7,10 @@ import {
 	failure,
 	fakeHome,
 	json,
+	lastError,
 	plugins,
 	repo,
+	skill,
 	stdout,
 	write,
 	written,
@@ -147,5 +150,116 @@ describe('check', () => {
 		failure.value = 'nope'
 		expect(await check(['x'], { root: repo() })).toBe(1)
 		expect(json()).toEqual({ error: 'Reference check failed.', code: 'error' })
+	})
+})
+
+describe('check --plugin (#455)', () => {
+	/** A plugin source folder in the repository, not installed: its manifest and its `references/`. */
+	function source(root: string, name: string, documents: Record<string, string>): string {
+		const folder = join(root, 'packages', name)
+		write(folder, 'plugin.json', JSON.stringify({ name }))
+		for (const [ref, content] of Object.entries(documents)) write(folder, `references/${ref}.md`, content)
+		return folder
+	}
+
+	it('checks every reference a source folder ships, as <plugin>/<name>, though the plugin is not installed', async () => {
+		const root = repo()
+		const folder = source(root, 'civitas', {
+			'civitas.spec-format': '## Format\n\nprose\n',
+			'civitas.test-strategy': '## Strategy\n\nprose\n',
+		})
+
+		expect(await check(undefined, { root })).toBe(0)
+		expect(json<ReferenceCheckReport>().passed).toBe(0)
+
+		stdout.mockClear()
+		expect(await check(undefined, { root, plugin: folder, trace: true })).toBe(0)
+		expect(json<ReferenceCheckReport>()).toEqual({
+			passed: 2,
+			references: [
+				{ name: 'civitas/civitas.spec-format', kind: 'none', status: 'passed' },
+				{ name: 'civitas/civitas.test-strategy', kind: 'none', status: 'passed' },
+			],
+		})
+	})
+
+	it('checks only the names given, bare or qualified', async () => {
+		const root = repo()
+		const folder = source(root, 'civitas', { a: '## A\n', b: '## B\n' })
+
+		expect(await check(['b', 'civitas/a'], { root, plugin: folder, trace: true })).toBe(0)
+		expect(json<ReferenceCheckReport>().references?.map(({ name }) => name)).toEqual(['civitas/b', 'civitas/a'])
+	})
+
+	it("composes through the plugin's own stack: its extends and the interfaces other plugins hold", async () => {
+		const root = repo()
+		plugins(root, { repobuddy: { 'scaffold.recipe.interface': recipeInterface, base: '## Base\n\nbase\n' } })
+		const folder = source(root, 'house', {
+			'scaffold.recipe.typescript-lib': typescriptRecipe,
+			'scaffold.recipe.bad': '---\nimplements: scaffold.recipe@9\n---\n\n## Recipe\n',
+			base: '---\nextends: [repobuddy]\n---\n\n## Mine\n\nmine\n',
+		})
+
+		expect(await check(undefined, { root, plugin: folder })).toBe(0)
+		expect(json<ReferenceCheckReport>()).toEqual({
+			failed: [{ name: 'house/scaffold.recipe.bad', failures: [{ check: 'version', message: 'unknown version 9' }] }],
+			passed: 2,
+		})
+	})
+
+	it('checks the source in place of an installed copy, and no repo tier patches it', async () => {
+		const root = repo()
+		const bad = '---\nimplements: scaffold.recipe@9\n---\n\n## Recipe\n'
+		plugins(root, { house: { 'scaffold.recipe.interface': recipeInterface, 'scaffold.recipe.x': bad } })
+		write(root, '.agents/references/scaffold.recipe.x.md', `---\nmerge: replace\n${bad.slice(4)}`)
+		const folder = source(root, 'house', {
+			'scaffold.recipe.interface': recipeInterface,
+			'scaffold.recipe.x': typescriptRecipe,
+		})
+
+		expect(await check(['scaffold.recipe.x'], { root, plugin: folder })).toBe(0)
+		expect(json<ReferenceCheckReport>()).toEqual({ passed: 1 })
+	})
+
+	it("adds each of the plugin's skills' defaults as its skill loads the name", async () => {
+		const root = repo()
+		const folder = source(root, 'house', {
+			'scaffold.recipe.interface': recipeInterface,
+			'scaffold.recipe.lib': typescriptRecipe,
+		})
+		skill(folder, 'skills/scaffold', { 'scaffold.recipe.lib': '## Files\n\n- `tsconfig.json`\n' }, 'scaffold')
+
+		expect(await check(undefined, { root, plugin: folder })).toBe(0)
+		const report = json<ReferenceCheckReport>()
+		expect(report.passed).toBe(2)
+		expect(report.failed).toEqual([
+			{
+				name: 'scaffold.recipe.lib',
+				loadedBy: 'scaffold',
+				failures: [{ check: 'order', message: 'section Recipe comes after Files' }],
+				warnings: [expect.objectContaining({ code: 'default-not-selected' })],
+			},
+		])
+	})
+
+	it('applies the aliases the folder declares: an older name checks as the document that took it over', async () => {
+		const root = repo()
+		const folder = source(root, 'house', { 'new-name': '---\naliases: [old-name]\n---\n\n## A\n\nnew\n' })
+
+		expect(await check(['old-name'], { root, plugin: folder })).toBe(0)
+		const report = json<ReferenceCheckReport>()
+		expect(report.passed).toBe(1)
+		expect(report.warned?.[0]?.warnings).toEqual([expect.objectContaining({ code: 'reference-renamed' })])
+	})
+
+	it('refuses a folder with no plugin manifest, or one outside the repository', async () => {
+		const root = repo()
+		expect(await check(undefined, { root, plugin: join(root, 'plain'), format: 'text' })).toBe(1)
+		expect(lastError()).toMatchObject({ code: 'folder-invalid', error: expect.stringMatching(/no plugin manifest/) })
+		expect(await check(undefined, { root, plugin: source(repo(), 'out', {}), format: 'text' })).toBe(1)
+		expect(lastError()).toMatchObject({
+			code: 'folder-invalid',
+			error: expect.stringMatching(/outside the repository/),
+		})
 	})
 })

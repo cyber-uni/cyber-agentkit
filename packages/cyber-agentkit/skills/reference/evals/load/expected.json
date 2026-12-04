@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "reference",
-	"at": "2026-12-04T18:53:05.818Z",
+	"at": "2026-12-04T19:21:19.487Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -12,7 +12,7 @@
 	"durationMs": 220389,
 	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
 	"reported": {
-		"scripts": "sha256:5e59dcb13c962ffa210930061819b4ea6da0f8db245b0f65550284a11ac8798c",
+		"scripts": "sha256:4f63a204d7b7f469c95ab38d69bad2cf0416185a2c178ac02dba54f360dd58a9",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},

@@ -97,6 +97,20 @@ outcome:
     checks:
       C6:
         - regex: "Version: handoff-contract 3\\s+## Worker"
+  # A plugin source folder not installed (#455): only `check --plugin` sees its references, so the answer names the
+  # one that fails, with the version the interface does not list. A run without the skill reads the files and
+  # finds it too (3 of 3 in the first test), so the case is a guard.
+  - id: check-plugin-source
+    prompt: I'm writing the house plugin in packages/house; it isn't installed.
+      Check the references it will ship and tell me which fail and why.
+    files: files/check-plugin-source
+    guard: true
+    criteria: [C6]
+    checks:
+      C6:
+        - script: test -z "$(git status --porcelain --untracked-files=all)"
+        - contains: scaffold.recipe.cli
+        - regex: "[Vv]ersion\\W+2|unknown version"
 rubrics:
   C1:
     - script: 'test -z "$(git status --porcelain --untracked-files=all | grep -v '' .agents/references/'')"'

@@ -171,6 +171,11 @@
 					"title": "Check every reference.",
 					"args": ["check"],
 					"explain": "The answer gives the failures, if any, the warnings passed on, and the count that pass. The command exits 0 when it answered, even when a check fails."
+				},
+				{
+					"title": "Check the references a plugin's source folder ships.",
+					"args": ["check", "--plugin", "packages/my-plugin"],
+					"explain": "Each file in the folder's `references/` is checked as `<plugin>/<name>`, composed through the plugin's own stack, though the plugin is not installed. No repo or user file joins."
 				}
 			]
 		},
