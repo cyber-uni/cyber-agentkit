@@ -63,7 +63,7 @@ Load [references/load.md](references/load.md) from this skill's folder and follo
 
 - To read a reference, run `load <name>`. Add `--metadata` for its composed frontmatter.
 - To learn why a name composed as it did, run `load <name> --trace`. Report the stack and what built it, the contribution each section came from, each project section, and each layer that was `shadowed`, `stale`, `not used`, or `not read`, with its reason.
-- To check a reference, run `check <name>...`: an interface document against its shape, an implementation against its interface, and every document for defects. With no name, it checks every name and reports every warning `load` would raise. It exits 0; report each entry under `failed` with its check, and each under `warned` with its warnings.
+- To check a reference, run `check <name>...`: an interface document against its shape, an implementation against its interface, and every document for defects, with every warning `load` would raise. With no name, it checks every name. It exits 0; report each `failed` entry with its check, and each `warned` one with its warnings. Add `--plugin <folder>` for a plugin source folder here, composed by its own stack.
 - To quote a contract for a brief, run `excerpt <name> <party>`, and put its output into the brief as printed, never a link.
 - To check a report sent back under a contract, run `check-report <name> <file>`. On `passed: false`, report its `failure` and do not use the report.
 - To guard a contract's version, run `check <name> --since <git ref>`: `contract-version` fails text changed without a version bump.
@@ -158,7 +158,7 @@ Load [references/doctor.md](references/doctor.md) from this skill's folder and f
 
 ## Rules
 
-- **Only Create, Update, Customize, Delete, and Migrate write.** Load writes only a pick the user made for an ambiguous name. Find, Inspect, Audit, Register, Wire a skill, and Doctor change no reference file. Doctor changes no file at all, and runs only the reading commands a capability reference's Detect names, after showing them. Register opens an issue or a pull request only on the user's explicit yes.
+- **Only Create, Update, Customize, Delete, and Migrate write.** Load writes only a pick the user made for an ambiguous name. Find, Inspect, Register, Wire a skill, and Doctor change no reference file. Doctor changes no file at all, and runs only the reading commands a capability reference's Detect names, after showing them. Register opens an issue or a pull request only on the user's explicit yes.
 - **Never edit, move, rename, or delete a reference an installed plugin or skill ships, or a managed one, not even to migrate it.** Customize it instead. Its callers load it by name.
 - **Never edit a generated document by hand.** Customize it again with its request.
 - **Write only what the user approves.** Show the file and its path before you write or delete it. A request to create a reference from text the user gives is its approval: write it, then show the file and its path. With no user present, write nothing.
