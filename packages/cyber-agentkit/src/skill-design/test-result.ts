@@ -1,4 +1,5 @@
 import type { AttestationView } from './attestation.js'
+import type { AgreementSet } from './judge-agreement.js'
 import { armCost, type CaseCost } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
@@ -245,6 +246,11 @@ export type TestResult = {
 	 * that ran has one, or the result was saved before it was recorded.
 	 */
 	judge?: string
+	/**
+	 * How often the judge agreed with the replies a person labeled in `evals/labels.yaml`, per criterion (#495); left out
+	 * when there were no labels, no judge ran, or none could be graded.
+	 */
+	agreement?: AgreementSet
 	runs: number
 	threshold: number
 	baseline: string
