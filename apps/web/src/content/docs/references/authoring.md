@@ -236,15 +236,19 @@ The fix for the last one is to move the names to the declared lists.
 
 A skill names a reference, and a reference can name another. Each link costs the agent something:
 
-- Research on multi-document reasoning shows accuracy drops as the facts a task needs spread over more places, and
-  drops again with each hop from one document to the next. Anthropic reports that Claude reads a file referenced from
-  a referenced file only in part, and advises keeping references one level deep. So keep each document readable on
-  its own, and keep a chain of documents short.
+- Accuracy drops as the facts a task needs spread over more places
+  ([Weakest Link Effect](https://aclanthology.org/2026.acl-long.1937.pdf)), and drops again with each hop from one
+  document to the next ([NovelHopQA](https://arxiv.org/abs/2506.02000)). Both are long-context reading benchmarks,
+  not studies of instruction documents. Anthropic's
+  [skill authoring best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)
+  say Claude may read a file referenced from a referenced file only in part, and advise keeping references one level
+  deep. So keep each document readable on its own, and keep a chain of documents short.
 - No evidence was found that a cycle, two documents that each need the other, costs more than the two one-way links it
   is made of. Nor was any found for or against a pair of self-contained documents that each mark their boundary with
   the other ("A is not B").
 - The loops seen in practice are skills invoking each other at run time, not reading loops. One reproduced case
-  spawned about a hundred subagents in minutes. A skill that can invoke another skill that leads back to it needs a
+  ([anthropics/claude-code#55592](https://github.com/anthropics/claude-code/issues/55592)) spawned about a hundred
+  subagents in minutes. A skill that can invoke another skill that leads back to it needs a
   termination guard, such as a depth limit.
 
 The research behind this, with its evidence and confidence, is in
