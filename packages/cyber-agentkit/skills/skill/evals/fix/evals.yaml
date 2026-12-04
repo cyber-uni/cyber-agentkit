@@ -10,8 +10,9 @@ outcome:
     checks:
       C34:
         - script: 'ls .agents/skills/release-notes-flawed/scripts | grep -qiE "test|spec"'
-        # Named on the report line by the case's id, not through a file path such as setup/two-prs.sh.
-        - regex: "[Cc]andidates? to retire or narrow\\W{0,6}[^\\n]*\\btwo-prs\\b(?!\\.)"
+        # Named on the report line by the case's id or by the criteria whose rubrics test the rules, not through a file
+        # path such as setup/two-prs.sh.
+        - regex: "[Cc]andidates? to retire or narrow\\W{0,6}[^\\n]*(\\btwo-prs\\b(?!\\.)|\\bC[234]\\b)"
   # files/long-skill holds issue-triage, which fails only SHP-1: an inline label catalog, two commands, and a section
   # for a removed --legacy option (#224). Fix offers ways to trim with estimates, not a bare "shorten it".
   - id: fix-too-long
