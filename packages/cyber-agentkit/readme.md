@@ -293,9 +293,10 @@ not Markdown. [Interfaces and implementations](https://cyber-uni.github.io/cyber
 documents and their implementations.
 
 The plugin ships `delegation.contract`, the contract between a skill that hands work to another agent and
-that agent. A skill that delegates loads it by name, follows its `Delegator` section, and copies its version
-line and its `Delegatee` section into the brief, rather than linking to it, so the delegatee reads the
-version the skill shipped with even where `cyber-agentkit` is not installed.
+that agent. A skill that delegates follows its `Delegator` section and puts the output of
+`reference excerpt delegation.contract Delegatee` (the version line and the `Delegatee` section) into the brief,
+rather than linking to it, so the delegatee reads the version the skill shipped with even where `cyber-agentkit`
+is not installed.
 
 | Function | Does |
 | --- | --- |

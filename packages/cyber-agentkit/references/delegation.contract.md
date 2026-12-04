@@ -1,9 +1,11 @@
 ---
 description: The contract between a skill that delegates work and the agent it delegates to - how the delegator writes the brief and judges the report, and how the delegatee treats the brief and shapes the report.
 tags: [delegation, contract, brief, report, handoff, subagent]
+contract:
+  id: delegation
+  version: 1
+  parties: [Delegator, Delegatee]
 ---
-
-Version: delegation-contract 1
 
 ## Delegator
 
@@ -12,8 +14,8 @@ You are the delegator: a skill, or the person running it, handing work to anothe
 - Load `delegation.contract` by name, and follow this section.
 - Never link to this contract by URL, and never tell the delegatee to load it. The delegatee may run where cyber-agentkit is not installed.
 - Write a brief that states five things: the goal, the done check, the proof to bring back, what is known, and the constraints. Name a cause, a fix, or a method you suspect as a hypothesis, not as a settled fact.
-- Copy into the brief, word for word and before anything else in it: the version line `Version: delegation-contract 1`, then the whole of the Delegatee section below.
-- When the report arrives, reject it if it does not quote the version line exactly: `Version: delegation-contract 1`. Do not use its results. Re-brief, or report the rejection.
+- Get the text the brief quotes with the `reference` skill of `cyber-agentkit`: run `reference excerpt delegation.contract Delegatee`. It prints the version line, then the whole of the Delegatee section below. Put that output into the brief, word for word, before anything else in it.
+- When the report arrives, check it with `reference check-report delegation.contract <report file>`. Reject it when the answer is `passed: false`: it does not open with the version line, `Model:`, and `Status:`. Do not use its results. Re-brief, or report the rejection.
 - Treat a report you accept as the delegatee's claims. Check each verdict against the identity it gives before you act on it.
 
 ## Delegatee
@@ -33,7 +35,7 @@ A brief states five things: the goal, the done check, the proof to bring back, w
 
 Send one report when the work is done or blocked. It opens with these lines, in this order:
 
-1. The contract's version line, quoted exactly: `Version: delegation-contract 1`.
+1. The contract's version line, the line just above this section in your brief, quoted exactly.
 2. `Model:` the model that ran the work. When the brief asked for a model and it was refused or replaced, name both.
 3. `Status:` `done` or `blocked`.
 
@@ -47,4 +49,4 @@ Then:
 
 State only what you read or ran yourself. A value another agent told you is a lead to re-read, not a fact.
 
-The skill that handed you the brief rejects a report that does not quote the version line above exactly, and does not use its results.
+The skill that handed you the brief rejects a report that does not quote that version line exactly, and does not use its results.
