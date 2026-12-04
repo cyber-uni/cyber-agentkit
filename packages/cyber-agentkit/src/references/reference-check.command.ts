@@ -15,6 +15,8 @@ import {
 	traceOption,
 } from './reference-command-support.js'
 import { gitBaseline } from './reference-contract.command.js'
+import { checkPluginSource } from './reference-plugin-check.js'
+import { sourceFolder } from './reference-write-target.js'
 
 export type ReferenceCheckReport = {
 	failed?: {
@@ -52,6 +54,11 @@ export function checkCommand(layersFor: LayersFor, path = defaultReferencePath):
 		],
 		options: {
 			root: rootOption,
+			plugin: {
+				description:
+					"A plugin's source folder in this repository: check the references its `references/` ships, each as `<plugin>/<name>` through the plugin's own stack (its `extends`, aliases, and its skills' defaults), in place of an installed copy, with no repo, user, or project tier. With names, only those.",
+				type: t.string().optional(),
+			},
 			since: {
 				description:
 					'The version guard: compare each contract file in the repository with its copy at this git ref, and fail one whose text changed while its version did not go up.',
@@ -65,24 +72,35 @@ export function checkCommand(layersFor: LayersFor, path = defaultReferencePath):
 		examples: [
 			{ command: `${path} check`, description: 'Check every reference against its interface' },
 			{
+				command: `${path} check --plugin packages/my-plugin`,
+				description: 'Check every reference a plugin source folder ships, as the plugin composes it',
+			},
+			{
 				command: `${path} check delegation.contract --since origin/main`,
 				description: 'Fail a contract whose text changed since main without a version bump',
 			},
 		],
 		async run(
-			args: CommonArgs & { names?: string[] | undefined; since?: string | undefined; trace: boolean | undefined },
+			args: CommonArgs & {
+				names?: string[] | undefined
+				plugin?: string | undefined
+				since?: string | undefined
+				trace: boolean | undefined
+			},
 		) {
 			try {
 				const home = homedir()
 				const layers = await layersFor(args, home)
-				const entries = checkReferences(layers, {
+				const root = layers.root ?? process.cwd()
+				const options = {
 					names: args.names ?? [],
-					display: (path) => collapseHome(home, path),
-					since:
-						args.since === undefined
-							? undefined
-							: { label: args.since, baseline: gitBaseline(args.since, layers.root ?? process.cwd()) },
-				})
+					display: (path: string) => collapseHome(home, path),
+					since: args.since === undefined ? undefined : { label: args.since, baseline: gitBaseline(args.since, root) },
+				}
+				const entries =
+					args.plugin === undefined
+						? checkReferences(layers, options)
+						: checkPluginSource(layers, sourceFolder(args.plugin, root, 'plugin'), options)
 				const failing = entries.filter((entry) => entry.failures.length)
 				const strip = (failures: { check: string; message: string }[]) =>
 					failures.map(({ check, message }) => ({ check, message }))

@@ -317,7 +317,7 @@ const warningKey = ({ code, message }: ReferenceWarning) => `${code} ${message}`
  * sections, whose warnings are passed on and never checked (R118). They are the same object when the
  * name has no project section.
  */
-type Answer = { main: ResolvedReference; full: ResolvedReference }
+export type Answer = { main: ResolvedReference; full: ResolvedReference }
 
 /** The warnings the project sections raised: the ones `full` has and `main` does not. */
 function sectionWarnings({ main, full }: Answer): ReferenceWarning[] {
@@ -331,7 +331,7 @@ function sectionWarnings({ main, full }: Answer): ReferenceWarning[] {
  * document fails it; everything else is passed on. A name not `found` fails with its status code,
  * except one a `remove` turned off (R117), and one only project sections answer (UC1.16) is plain.
  */
-function entryOf(
+export function entryOf(
 	answer: Answer,
 	lookup: InterfaceLookup,
 	extra: readonly ReferenceWarning[] = [],
