@@ -20,6 +20,8 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 | [`migrate [name]...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-migrate/) | Prints the plan to rewrite version 1 files and rename files under a renamed name; `--write` applies it | With `--write` |
 | [`implementations <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-implementations/) | Lists the implementations of an interface a consumer can load, each with its pin, and `inUse` for a `one` interface | No |
 | [`check [name]...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-check/) | Checks references against their shape and interface, and reports every warning `load` raises | No |
+| [`excerpt <name> <party>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-excerpt/) | Prints a contract's version line, then one party's section word for word, for a brief | No |
+| [`check-report <name> <file>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-check-report/) | Checks a report opens with a contract's version line, `Model:`, and `Status:` | No |
 | [`uses <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-uses/) | Lists the references the given files or folders load, and whether a bundled default ships for each | No |
 | [`advise <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-advise/) | Points out what the given text hard-codes that could move into references, as leads with their lines | No |
 | [`audit <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-audit/) | Runs `advise` and `uses` together; deprecated | No |
