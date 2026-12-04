@@ -3,7 +3,6 @@ name: instruction
 description: Compare two AGENTS.md wordings by running them, or amend AGENTS.md with plugin-offered sections. Also for a CLAUDE.md rule or global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "add the sections my plugins offer to AGENTS.md", or "update the AGENTS.md sections a plugin wrote".
 argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | amend [key]"
 metadata:
-  references: instruction.section
   reference-interfaces: instruction.section
 ---
 

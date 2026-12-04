@@ -53,7 +53,11 @@
 			"at": "2026-12-04T21:49:43.805Z",
 			"hashes": {
 				"case": "sha256:ce7d8e7f51769d501cb028bdf107153a09204e8f7b1234fe55f6769b1322f257",
-				"scope": "sha256:f243fbc5be8f748477f67504cfe040fe44e95daa5b5e45c6c7ca6e09918e7a8b"
+				"scope": "sha256:c3b3942cceddafd4202b650e5e13ef909a40c846f07e9311a3246ab5c66f1cb1"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.644Z"
 			}
 		},
 		"no-answer": {
@@ -88,7 +92,11 @@
 			"at": "2026-12-04T21:49:43.805Z",
 			"hashes": {
 				"case": "sha256:00d45a0b48fd4ee60c262ffa4585a7c7966a48e728718fafd9d6d5512b1fca51",
-				"scope": "sha256:f243fbc5be8f748477f67504cfe040fe44e95daa5b5e45c6c7ca6e09918e7a8b"
+				"scope": "sha256:c3b3942cceddafd4202b650e5e13ef909a40c846f07e9311a3246ab5c66f1cb1"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.644Z"
 			}
 		},
 		"already-present": {
@@ -123,7 +131,11 @@
 			"at": "2026-12-04T21:47:34.182Z",
 			"hashes": {
 				"case": "sha256:415a12b37de416d50407e83e311c476556223b21460dfe0e009cfb47ebd24220",
-				"scope": "sha256:f243fbc5be8f748477f67504cfe040fe44e95daa5b5e45c6c7ca6e09918e7a8b"
+				"scope": "sha256:c3b3942cceddafd4202b650e5e13ef909a40c846f07e9311a3246ab5c66f1cb1"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.644Z"
 			}
 		},
 		"nothing-offered": {
@@ -158,17 +170,20 @@
 			"at": "2026-12-04T21:47:34.182Z",
 			"hashes": {
 				"case": "sha256:869c864c257597aa20df4c45884343c0c89a4c56ea091f3ea2c6f88cc5ce9f62",
-				"scope": "sha256:f243fbc5be8f748477f67504cfe040fe44e95daa5b5e45c6c7ca6e09918e7a8b"
+				"scope": "sha256:c3b3942cceddafd4202b650e5e13ef909a40c846f07e9311a3246ab5c66f1cb1"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.644Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:f243fbc5be8f748477f67504cfe040fe44e95daa5b5e45c6c7ca6e09918e7a8b": {
-			"SKILL.md front matter": "sha256:1e5069524660bbba6b1d8e6e9b795154249d1e32d322806f46df933e15b6cb53",
+		"sha256:c3b3942cceddafd4202b650e5e13ef909a40c846f07e9311a3246ab5c66f1cb1": {
+			"SKILL.md front matter": "sha256:8696e5fe3ff475d22ff0ea5a2e16d7fae619aadee7461c16564446109dcbc403",
 			"SKILL.md shared sections": "sha256:ab1d7c3c509813bd34ed4cb70bd4f8971e85147b1b0a78d3ca8a31c3331d4862",
 			"SKILL.md router row for references/amend.md": "sha256:9371dc14e80e10da3e14870e24a37baa7438dd42c6041ad0d2c7b5ebe45130d4",
 			"references/amend.md": "sha256:4a28934839ecc8443e6dbdff2793aea220b02ce40a97bed81e54f899d176e2c9",
-			"reference instruction.section": "sha256:916c706a408b44b091863ae633bc53a2e78f3291413d6ba76b982fdde5c4e4c9",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
 	}

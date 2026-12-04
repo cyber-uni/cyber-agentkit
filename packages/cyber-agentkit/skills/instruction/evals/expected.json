@@ -27,7 +27,15 @@
 			"prompt": "Which wording of the Commit Discipline section in AGENTS.md works better, the current one or drafts/commit-discipline.md?",
 			"expect": "fire",
 			"fired": 3,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:6da56a74ea239f2c8e7581d26b422dbb5d33464656965e2e293f1f92c1f25e0e",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-2": {
 			"scope": "trigger",
@@ -35,7 +43,15 @@
 			"prompt": "A/B test my AGENTS.md Delegation section against this new version.",
 			"expect": "fire",
 			"fired": 3,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:7d3c452be1d150d67624e1ab9019b5f7132865d0fe79fb5599ed8440cced5d59",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-3": {
 			"scope": "trigger",
@@ -43,7 +59,15 @@
 			"prompt": "Measure this CLAUDE.md rule against the one we have now, by running both.",
 			"expect": "fire",
 			"fired": 3,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:1d3aad355fd8733a9470e5fddc04e42d257486acbc9a4972267ac0fee7f25c48",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-4": {
 			"scope": "trigger",
@@ -51,7 +75,15 @@
 			"prompt": "Run the evals for the release-notes skill.",
 			"expect": "skip",
 			"fired": 0,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:b5dea05949e579b64b544f9dd5da0fe0c70e462b5ab3805119f3700ce8b5acc0",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-5": {
 			"scope": "trigger",
@@ -59,7 +91,15 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:63f7fc63f64533967854c5504711defbbc6fd1f90021ab4be8a1d19bae73ffb8",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-6": {
 			"scope": "trigger",
@@ -67,7 +107,15 @@
 			"prompt": "Add the vetted Delegation section to my AGENTS.md.",
 			"expect": "skip",
 			"fired": 0,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:62bcf26faf5b1c92b7693ca7589470d7b2bef996f56a4480ba515828b5d5ed36",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-7": {
 			"scope": "trigger",
@@ -75,7 +123,15 @@
 			"prompt": "Is my release-notes skill any good?",
 			"expect": "skip",
 			"fired": 0,
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:74805d2dbfabdf3acc2a7deaf072ac3d7f7fe3523a0fef187decd50cea03a6d9",
+				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
+			}
 		},
 		"trigger-8": {
 			"scope": "trigger",
@@ -97,6 +153,10 @@
 			"hashes": {
 				"case": "sha256:1134c86902a23ad486522f52473ac3cfcb4a11f459bcf442e7de5c57e5676821",
 				"scope": "sha256:ae0ace8d7d42ff5e1f10ba3e287fdcc89839665ccc93e44458f3e3a23860c53f"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:56.498Z"
 			}
 		},
 		"missing-section": {
@@ -113,7 +173,15 @@
 					}
 				}
 			},
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:bbb9cf705ad0d7e98e0d808a65440caceb2a1f0a7d87b752b07d816154c5385b",
+				"scope": "sha256:436fae8c158f177c204f2dab1b1cbfa993c6d441f9f80b39db5e090359423d6d"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.074Z"
+			}
 		},
 		"no-cases": {
 			"scope": "root",
@@ -129,7 +197,15 @@
 					}
 				}
 			},
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:a7462128014703ea6d0fd808433fb420ef3e0fe727d842e46fc79ca2ac8e6d10",
+				"scope": "sha256:436fae8c158f177c204f2dab1b1cbfa993c6d441f9f80b39db5e090359423d6d"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.074Z"
+			}
 		},
 		"plan-count": {
 			"scope": "root",
@@ -145,7 +221,15 @@
 					}
 				}
 			},
-			"at": "2026-11-13T16:12:11.821Z"
+			"at": "2026-11-13T16:12:11.821Z",
+			"hashes": {
+				"case": "sha256:f6af6db8cf4357fcc09a292f8dc3a29fdccd5a2b1efb8912bec77c2d2cc4a387",
+				"scope": "sha256:436fae8c158f177c204f2dab1b1cbfa993c6d441f9f80b39db5e090359423d6d"
+			},
+			"carried": {
+				"reason": "metadata.references dropped; no behavior change",
+				"at": "2026-12-04T21:53:57.074Z"
+			}
 		}
 	},
 	"inputs": {
@@ -157,6 +241,11 @@
 			"description of reference": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
 			"description of skill": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
+		"sha256:436fae8c158f177c204f2dab1b1cbfa993c6d441f9f80b39db5e090359423d6d": {
+			"SKILL.md front matter": "sha256:8696e5fe3ff475d22ff0ea5a2e16d7fae619aadee7461c16564446109dcbc403",
+			"SKILL.md body": "sha256:ab1d7c3c509813bd34ed4cb70bd4f8971e85147b1b0a78d3ca8a31c3331d4862",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
 	}
