@@ -177,7 +177,7 @@
 <td><code dir="auto">--accept</code></td>
 <td>boolean</td>
 <td>no</td>
-<td>After the run, also write the entry of each case it finished to the skill’s <code dir="auto">evals/expected.json</code>, the expected result that later runs compare with, leaving every other case’s entry as it was. A case whose runs had sandbox failures is held back: accept it with <code dir="auto">skill accept</code> once you have seen it. A case with a run at the usage limit gets no entry.</td>
+<td>After the run, also write the entry of each case it finished to the skill’s <code dir="auto">evals/expected.json</code>, the expected result that later runs compare with, leaving every other case’s entry as it was. A case whose runs had sandbox failures is held back: accept it with <code dir="auto">skill accept</code> once you have seen it. A case with no entry yet that failed gets none: keep its failing result only with <code dir="auto">skill accept --allow-failing</code>. A case with a run at the usage limit gets no entry.</td>
 </tr>
 <tr>
 <td><code dir="auto">--estimate</code></td>
