@@ -52,6 +52,7 @@ import {
 	type ScriptSandboxInstall,
 } from './plugin-eval-backend.js'
 import { dependencySkillFolders, listPlugins, type PluginList } from './plugin-load.js'
+import { siblingSkills } from './repeated-guidance-checks.js'
 import { runCheckScript } from './run-check-script.js'
 import { type TriedSetup, trySetup } from './setup-try.js'
 import { aspectNames, loadAspect } from './skill-aspects.js'
@@ -267,6 +268,7 @@ function checkCommand({ plugin }: SkillCommandOptions): cli.Command {
 					runCheckScript,
 					knownIn(skill.folder),
 					runResolver(layers, skill.folder),
+					siblingSkills(skill),
 				)
 				const answer = result(report, { render: { text: textReport } })
 				if (failsPolicy(report, failOn)) answerThenFail(answer, this.format)
@@ -278,7 +280,14 @@ function checkCommand({ plugin }: SkillCommandOptions): cli.Command {
 					? [
 							{
 								folder,
-								report: checkSkill(files, aspects, runCheckScript, knownIn(folder), runResolver(layers, folder)),
+								report: checkSkill(
+									files,
+									aspects,
+									runCheckScript,
+									knownIn(folder),
+									runResolver(layers, folder),
+									siblingSkills(files),
+								),
 							},
 						]
 					: []

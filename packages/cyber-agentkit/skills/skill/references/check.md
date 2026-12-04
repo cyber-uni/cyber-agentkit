@@ -69,7 +69,8 @@ attested as passing in real use counts as covered for VER-3, and VER-15 reports 
 or as stale once the skill changed; never attest or renew a pass to clear a check ([attest](attest.md)). VER-16 warns with each case or criterion marked
 known to fail; never add or clear a mark to clear a check ([fails](fails.md)). SHP-21 fails an eval folder named for no
 instructions file. SHP-22 warns on each shared link or reference section only some parts use, with the parts that use it and
-the cases an edit re-runs; it hides no dependency. VER-17 warns on a trigger case with no `id`, VER-18 on each stale case, with its scope and the input
+the cases an edit re-runs; it hides no dependency. SHP-25 warns on each long passage repeated from a sibling skill, naming
+the sibling and the passage; it never fails the check, and a skill that loads a shared reference raises none. VER-17 warns on a trigger case with no `id`, VER-18 on each stale case, with its scope and the input
 that changed or that it has no entry, and VER-19 on each entry carried forward without a run; report a carried entry
 as carried, never as a pass. With failures, offer `fix`
 as `SKILL.md`'s Rules say.
