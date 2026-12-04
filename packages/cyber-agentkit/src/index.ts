@@ -289,3 +289,9 @@ export type { PluginSkill, SkillInvocation } from './skills/skill-invocation.js'
 export { skillInvocation } from './skills/skill-invocation.js'
 export type { SkillsDirectories } from './skills/skills-directories.js'
 export { skillsDirectories } from './skills/skills-directories.js'
+export type {
+	SubagentDefinitions,
+	SubagentFileFormat,
+	SubagentNameSource,
+} from './subagents/subagent-definitions.js'
+export { subagentDefinitions, subagentDefinitionsVerified } from './subagents/subagent-definitions.js'
