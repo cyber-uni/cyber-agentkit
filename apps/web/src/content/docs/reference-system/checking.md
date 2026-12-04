@@ -7,7 +7,7 @@ Each check examines something different:
 
 | Command | Examines | Writes |
 | --- | --- | --- |
-| `reference check [name]...` | Each reference as `load` composes it: its shape, its interface, and the defects composing it raises; with `--since <ref>`, each contract's version against its text at a git ref | Nothing |
+| `reference check [name]...` | Each reference as `load` composes it: its shape, its interface, and the defects composing it raises; with `--since <ref>`, each contract's version against its text at a git ref; with `--plugin <folder>`, the references a plugin's source folder ships | Nothing |
 | `reference check-report <contract> <file>` | Whether a report opens with a contract's version line, `Model:`, and `Status:` | Nothing |
 | `reference uses <path>...` | The references a skill or any agent text loads, and whether a default ships for each | Nothing |
 | `reference advise <path>...` | What a text hard-codes that could move into a reference | Nothing |
@@ -92,6 +92,24 @@ An **environment** warning depends on what is installed here, and is listed unde
 A project section is never checked against an interface, but every warning it raises is passed on, naming its file.
 
 The library exports the check as `checkReferences`.
+
+### A plugin's source folder
+
+A plugin author checks the files the plugin will ship with `--plugin <folder>`, the plugin's source folder in this
+repository, as `create`, `delete`, and `migrate` take it. The plugin need not be installed:
+
+```sh
+npx -y cyber-agentkit reference check --plugin packages/civitas
+```
+
+It checks each reference in the folder's `references/`, or only the names given, as `<plugin>/<name>` composed
+through the plugin's own stack: the folder stands in for any installed copy of the plugin, its `extends` may name
+any other plugin read here, and the aliases and renames it declares apply. No managed, repo, user, or project file
+joins, so a customization in this repository does not change the result. A skill in the folder's `skills/` that holds
+a default of a checked name adds an entry as that skill loads the name, with its `loadedBy`, when the default changes
+what the name composes to. The answer has the same `failed`, `warned`, and `passed` entries.
+
+A folder with no plugin manifest, or one outside the repository, fails with `folder-invalid`.
 
 ## uses
 
