@@ -32,10 +32,18 @@ export type TriggerId = { from: string; id: string; prompt: string; named: boole
 /** An outcome case the migration moves into the eval folder of the instructions file its ID names. */
 export type CaseMove = { case: string; scope: string; file: string }
 /**
- * A files folder or setup script of a moved case: `moved` when only cases going to the same folder name it, so it moves
- * there under the same path; otherwise the path stays and the case names it from its new folder.
+ * A files folder, setup script, or stub reply of a moved case: `moved` when only cases going to the same folder name it,
+ * so it moves there under the same path; otherwise the path stays and the case names it from its new folder. A stub
+ * reply (`stubs`, #484) names the skill it stubs in `stub`.
  */
-export type PathMove = { case: string; key: 'files' | 'setup'; from: string; to: string; moved: boolean }
+export type PathMove = {
+	case: string
+	key: 'files' | 'setup' | 'stubs'
+	stub?: string
+	from: string
+	to: string
+	moved: boolean
+}
 /** One scope's expected result after the migration: the cases carried, those with no entry, those already behind. */
 export type ScopeExpected = { scope: string; file: string; carried: string[]; noEntry: string[]; behind: string[] }
 
@@ -195,7 +203,7 @@ function pathMoves(suite: EvalSuite, evalsFolder: string, moves: CaseMove[]): Pa
 		if (item.kind !== 'outcome') return []
 		const scope = target.get(item.id)
 		const lister = scope ? join(evalsFolder, scope) : item.folder
-		return (['files', 'setup'] as const).flatMap((key) =>
+		const single = (['files', 'setup'] as const).flatMap((key) =>
 			typeof item.item[key] === 'string'
 				? [
 						{
@@ -208,6 +216,16 @@ function pathMoves(suite: EvalSuite, evalsFolder: string, moves: CaseMove[]): Pa
 					]
 				: [],
 		)
+		// Each stub reply moves with its case as a setup script does (#484).
+		const stubs = Object.entries(item.item.stubs ?? {}).map(([stub, value]) => ({
+			case: item.id,
+			key: 'stubs' as const,
+			stub,
+			value,
+			path: resolve(item.folder, value),
+			lister,
+		}))
+		return [...single, ...stubs]
 	})
 	const overlaps = (a: string, b: string) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`)
 	return named.flatMap((entry) => {
@@ -227,6 +245,7 @@ function pathMoves(suite: EvalSuite, evalsFolder: string, moves: CaseMove[]): Pa
 			{
 				case: entry.case,
 				key: entry.key,
+				...('stub' in entry ? { stub: entry.stub } : {}),
 				from: posix(relative(evalsFolder, entry.path)),
 				to: movable ? posix(entry.value) : posix(relative(folder, entry.path)),
 				moved: movable,
@@ -459,7 +478,15 @@ function caseText(
 	const edits: Edit[] = []
 	for (const path of paths) {
 		const pair = [...node.pairs()].find((p) => p.key instanceof Scalar && p.key.value === path.key)
-		const value = pair?.value as { range?: [number, number, number] } | undefined
+		// A stub reply is a value inside `stubs`, under the skill it stubs.
+		const holder = path.key === 'stubs' ? pair?.value : undefined
+		const inner =
+			holder instanceof YAMLMap
+				? [...holder.pairs()].find((p) => p.key instanceof Scalar && p.key.value === path.stub)
+				: undefined
+		const value = (path.key === 'stubs' ? inner?.value : pair?.value) as
+			| { range?: [number, number, number] }
+			| undefined
 		if (!value?.range) return undefined
 		edits.push({ start: value.range[0] - start, end: value.range[1] - start, text: scalar(path.to) })
 	}
@@ -511,7 +538,9 @@ export function writeMigration(
 	const target = new Map(plan.moves.map((move) => [move.case, move.scope]))
 	const pointed = (item: OutcomeItem): OutcomeItem => {
 		const out = { ...item }
-		for (const path of plan.paths.filter((p) => p.case === item.id)) out[path.key] = path.to
+		for (const path of plan.paths.filter((p) => p.case === item.id))
+			if (path.key === 'stubs') out.stubs = { ...out.stubs, [path.stub as string]: path.to }
+			else out[path.key] = path.to
 		return out
 	}
 	const rootValue: EvalsFile = { ...suite.root }

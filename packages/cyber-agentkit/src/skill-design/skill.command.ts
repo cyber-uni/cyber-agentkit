@@ -1615,6 +1615,9 @@ function carryCommand({
 }
 
 /** The text of a migration's plan, and of what it wrote when it wrote it (R184). */
+/** How the plan names a moved path: its key, or for a stub reply the skill it stubs (#484). */
+const pathLabel = (path: MigrationPlan['paths'][number]) => (path.key === 'stubs' ? `stub ${path.stub}` : path.key)
+
 function migrationText(plan: MigrationPlan, written: MigrationWrite | undefined): string {
 	if (plan.nothing) return `${plan.skill}: the evals are already in scopes; nothing to migrate\n`
 	const lines: string[] = [`${written ? 'migrated' : 'plan to migrate'} ${plan.skill}'s evals into scopes`]
@@ -1635,8 +1638,8 @@ function migrationText(plan: MigrationPlan, written: MigrationWrite | undefined)
 	for (const path of plan.paths)
 		lines.push(
 			path.moved
-				? `  ${path.case}'s ${path.key} evals/${path.from} moves into its folder`
-				: `  ${path.case}'s ${path.key} evals/${path.from} stays, named as ${path.to}, since other cases name it`,
+				? `  ${path.case}'s ${pathLabel(path)} evals/${path.from} moves into its folder`
+				: `  ${path.case}'s ${pathLabel(path)} evals/${path.from} stays, named as ${path.to}, since other cases name it`,
 		)
 	if (plan.expected) {
 		lines.push(`expected result (recorded ${plan.expected.from}), per scope:`)

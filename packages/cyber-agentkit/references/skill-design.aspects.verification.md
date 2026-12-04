@@ -155,8 +155,8 @@ case.
 only with `--write`. Each trigger case with no `id` gets one made from its prompt; `--id <from>=<id>`, such as
 `--id trigger-3=fire-changelog`, picks another. Each outcome case of `evals/evals.yaml` whose ID is `<name>` or starts
 with `<name>-` for an instructions file `references/<name>.md` moves into `evals/<name>/evals.yaml`, with its comments
-and any files folder or setup script only it names; a path other cases also name stays, and the case names it from its
-new folder. The cases that name no instructions file stay at the root. The expected result splits into one per scope,
+and any files folder, setup script, or stub reply only it names; a path other cases also name stays, and the case names
+it from its new folder. The cases that name no instructions file stay at the root. The expected result splits into one per scope,
 with each case's known-failure marks. An old trigger entry is matched by its prompt and an old outcome entry by its ID;
 each matched entry is carried to the new inputs, marked `carried by migration`, keeping the date it was recorded. A case
 whose old entry no longer matches gets none, and an entry already behind its inputs stays stale, so the next `test`

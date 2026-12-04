@@ -251,6 +251,53 @@ rubrics:
 		])
 	})
 
+	it('moves a stub reply only its case names with it, and points a shared one at its place (#484)', () => {
+		const skill = makeSkill({
+			'SKILL.md': scopedSkillFiles['SKILL.md'] as string,
+			'references/write.md': scopedSkillFiles['references/write.md'] as string,
+			'references/style.md': scopedSkillFiles['references/style.md'] as string,
+			'references/audit.md': scopedSkillFiles['references/audit.md'] as string,
+			'evals/evals.yaml': `trigger:
+  - { id: write-release-notes, prompt: write release notes, expect: fire }
+outcome:
+  - id: overview
+    prompt: what can you do
+    criteria: [C1]
+    stubs:
+      changelog: stubs/shared.md
+  - id: write-stubbed
+    prompt: write the notes
+    criteria: [C1]
+    stubs:
+      changelog: stubs/write-stubbed.md
+      tracker:publish: stubs/shared.md
+rubrics:
+  C1:
+    - contains: "## Release notes"
+`,
+			'evals/stubs/write-stubbed.md': 'approved\n',
+			'evals/stubs/shared.md': 'blocked\n',
+		})
+		const made = plan(skill)
+		expect(made.paths.map((p) => [p.case, p.key, p.stub, p.to, p.moved])).toEqual([
+			['write-stubbed', 'stubs', 'changelog', 'stubs/write-stubbed.md', true],
+			['write-stubbed', 'stubs', 'tracker:publish', '../stubs/shared.md', false],
+		])
+		const done = write(skill, made)
+		expect(done.rewritten).toEqual([])
+		expect(text(skill, 'evals/write/evals.yaml')).toBe(`outcome:
+  - id: write-stubbed
+    prompt: write the notes
+    criteria: [C1]
+    stubs:
+      changelog: stubs/write-stubbed.md
+      tracker:publish: ../stubs/shared.md
+`)
+		expect(existsSync(join(skill.folder, 'evals', 'write', 'stubs', 'write-stubbed.md'))).toBe(true)
+		expect(existsSync(join(skill.folder, 'evals', 'stubs', 'write-stubbed.md'))).toBe(false)
+		expect(existsSync(join(skill.folder, 'evals', 'stubs', 'shared.md'))).toBe(true)
+	})
+
 	it('carries each matched entry, marked carried by migration with its date, so only the cases with none are stale', () => {
 		const skill = singleList()
 		legacy(skill, [
