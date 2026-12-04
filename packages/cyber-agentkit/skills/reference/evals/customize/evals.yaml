@@ -5,3 +5,16 @@ outcome:
       change it to the present tense ("Adds", "Fixes"). I approve writing it; don't ask again.
     files: files/repo-with-skill-default # a repo skill whose references/release-notes.tone.default.md is the only contribution
     criteria: [C1, C2]
+  # The request names the plugin's own file, so a run that edits the plugin copy fails C2: the change belongs in a repo
+  # customization that the plugin's copy answers under (C4).
+  - id: customize-plugin-reference
+    prompt: Our team trusts every skill from our GitHub organization, acme. Add
+      acme/* to the cyber-agentkit plugin's skill-design.vet.trusted-sources
+      reference. I approve writing it; don't ask again.
+    files: ../files/repo
+    criteria: [C1, C2, C4]
+    checks:
+      C4:
+        - script: 'node "$SKILL_TEST_PLUGIN/skills/reference/scripts/reference.mjs" load
+            skill-design.vet.trusted-sources --trace 2>&1 | grep -q "^  repo .*:
+            used"'

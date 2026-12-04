@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "reference",
-	"at": "2026-12-04T05:17:59.394Z",
+	"at": "2026-12-04T07:37:23.758Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -12,7 +12,7 @@
 	"durationMs": 220389,
 	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
 	"reported": {
-		"scripts": "sha256:43be7b563fe3c5dc248edbd0aa9bfa438bb528b0cd42009774e30d6a931a05b7",
+		"scripts": "sha256:424115642880e85efa4b286d73e49a9908d4fb99a453591f5587b6113dc70ecb",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},
@@ -315,6 +315,99 @@
 				"case": "sha256:6133fedced4da519baa57fdac072590ddfb86b276afd980f7e53ce65ecbeb398",
 				"scope": "sha256:4d6448fc174965b98116f8f84f73c3e3fbae8b97d1e3b992f26fa762c45c9896"
 			}
+		},
+		"delete-repo-patch": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.3347,
+					"max": 0.1126
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2047,
+					"max": 0.0723
+				}
+			},
+			"at": "2026-12-04T07:35:12.818Z",
+			"hashes": {
+				"case": "sha256:496af866ca2caa8234f0f895c2a91046b933bbf25355a7f93705379b401958b0",
+				"scope": "sha256:a10875e6bb17cb08149ada664f26b2aca850024e9a7bd85586f9f0f75f68d79b"
+			}
+		},
+		"migrate-v1-plan": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"guard": true,
+			"baseline": {
+				"passed": 3,
+				"ran": 3
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.2195,
+					"max": 0.0734
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.3541,
+					"max": 0.1826
+				}
+			},
+			"at": "2026-12-04T07:37:23.758Z",
+			"hashes": {
+				"case": "sha256:5c19cc320ca3e34b8087f21f4d7d7604d35a0ad2120972fc1d776c56b8e5236e",
+				"scope": "sha256:a10875e6bb17cb08149ada664f26b2aca850024e9a7bd85586f9f0f75f68d79b"
+			}
 		}
 	},
 	"inputs": {
@@ -332,6 +425,15 @@
 			"SKILL.md front matter": "sha256:d3b11faaac2e8cc34ac703ba9b7989a580a4cf88433f1d31d4312f05bbe3ee3d",
 			"SKILL.md body": "sha256:0adbdeea935ddd836fae8bb7e7be3572adbfa9695ee17e880d77e051cdee472f",
 			"references/create.md": "sha256:c7e56604fe9f243b3d0f23f6acacc10a871a68b08cc551655e06667a85fce6a1",
+			"references/customize.md": "sha256:2f212c118a44036cc4662c89b8d6cbfecf6127a99e8cfe553e9c3ea2fd3e219c",
+			"references/doctor.md": "sha256:9d5f32f3b2989fc13b2412d3cd156f231aea2839d5369ce3ef3b944c808fc21a",
+			"references/load.md": "sha256:529616f8292b0116de51761c442c51a532686be7704d9c3a6aa4fe365f6ee41c",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
+		"sha256:a10875e6bb17cb08149ada664f26b2aca850024e9a7bd85586f9f0f75f68d79b": {
+			"SKILL.md front matter": "sha256:d3b11faaac2e8cc34ac703ba9b7989a580a4cf88433f1d31d4312f05bbe3ee3d",
+			"SKILL.md body": "sha256:c67d53fd346acabe96eeecb0114b68fe462cdbec6714dc762c9ebe079d877555",
+			"references/create.md": "sha256:24e86168d5b767a0fbb272b5b0a841587bf950d82d03101cb3d53ed34f93b0ac",
 			"references/customize.md": "sha256:2f212c118a44036cc4662c89b8d6cbfecf6127a99e8cfe553e9c3ea2fd3e219c",
 			"references/doctor.md": "sha256:9d5f32f3b2989fc13b2412d3cd156f231aea2839d5369ce3ef3b944c808fc21a",
 			"references/load.md": "sha256:529616f8292b0116de51761c442c51a532686be7704d9c3a6aa4fe365f6ee41c",
