@@ -411,7 +411,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
 })
 `
 
-	function probe(box?: Record<string, unknown>): Record<string, any> {
+	function probe(box?: Record<string, unknown>, rubrics = '{}'): Record<string, any> {
 		const root = mkdtempSync(join(tmpdir(), 'provider-contain-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
@@ -423,7 +423,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
 			join(root, 'run.mjs'),
 			`import Provider from './provider.mjs'
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {}${box ? `, sandbox: ${JSON.stringify(box)}` : ''} } })
-console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })))
+console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(rubrics)} } })))
 `,
 		)
 		const response = JSON.parse(
@@ -431,6 +431,31 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		)
 		return { ...response, outside }
 	}
+
+	it('keeps the ordered tool calls and lets tool checks grade them, naming the missing or misordered call (#497)', () => {
+		const rubrics = JSON.stringify({
+			A: [{ 'tool-called': 'Bash' }],
+			B: [{ 'tool-called': { tool: 'Bash', with: 'build-report' } }],
+			C: [{ 'tool-not-called': 'Write' }],
+			D: [{ 'tool-before': { first: 'Bash', after: 'Write' } }],
+			E: [{ 'tool-before': { first: 'Read', after: 'Bash' } }],
+		})
+		const { metadata } = probe(undefined, rubrics)
+		expect(metadata.toolCalls).toEqual([
+			{
+				name: 'Bash',
+				input: { command: 'curl https://wider.example', allowed_domains: ['wider.example'] },
+				error: true,
+			},
+		])
+		expect(metadata.checks.A).toEqual({ pass: true })
+		expect(metadata.checks.B.detail).toMatch(
+			/missing call: Bash with "build-report" was never called\. Calls: 1\. Bash/,
+		)
+		expect(metadata.checks.C).toEqual({ pass: true })
+		expect(metadata.checks.D.detail).toMatch(/missing call: Write was never called/)
+		expect(metadata.checks.E.detail).toMatch(/missing call: Read was never called/)
+	})
 
 	/** A fake inner provider for a folder-only run: a shell command writes outside the run, another only reads there. */
 	const writing = `

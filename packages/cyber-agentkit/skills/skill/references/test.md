@@ -220,7 +220,7 @@ each scope with a stale case, its `cases`, and why (`inputsChanged` names each i
 failed, or not run, with the skill and without it. Each entry has `case`, `arm` (`with-skill` or `baseline`), `run`
 (from 1), `outcome` (`pass`, `fail`, `fired`, `not fired`, `not run`, `sandbox failure`, or `limit reached`), the whole `reply`, each
 criterion the run decided under `criteria` with the `detail` of a failure, for a run that did not run, its short
-`reason` and full `error`, and for a sandbox failure, the fault's text as its `reason`. Read it to see why a run passed or failed; `failures` keeps only the start of a failed reply. The file goes
+`reason` and full `error`, and for a sandbox failure, the fault's text as its `reason`. Each entry also has `toolCalls`, the run's tool calls in order (`name`, `input` with long text cut, `error` when the call failed), for a harness that reports them (Claude Code does; Codex does not). Read it to see why a run passed or failed; `failures` keeps only the start of a failed reply. The file goes
 when its result is pruned. `evalId` is promptfoo's own ID for the run, for `promptfoo view` when its database is kept.
 Results saved before these fields were added lack them.
 

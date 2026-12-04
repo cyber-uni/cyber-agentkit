@@ -37,7 +37,40 @@ const req = createRequire(fs.realpathSync(process.argv[1]))
 const { loadApiProvider } = await import(pathToFileURL(req.resolve('promptfoo')).href)
 const cap = (text) => (text.length > 2000 ? text.slice(0, 2000) + '…' : text)
 
-function decide(check, output, dir, script) {
+// A run's tool calls kept for the record: name, input with long text cut, and whether the call failed.
+function keepCalls(calls) {
+  if (!Array.isArray(calls)) return undefined
+  const cut = (value) => (typeof value === 'string' ? (value.length > 500 ? value.slice(0, 500) + '…' : value) : Array.isArray(value) ? value.map(cut) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cut(v)])) : value)
+  return calls.map((call) => ({ name: String(call.name), input: cut(call.input ?? {}), ...(call.is_error ? { error: true } : {}) }))
+}
+
+// A tool check's spec: a tool name, or { tool, with } where the call's input must also contain the text.
+function callMatcher(spec) {
+  const tool = typeof spec === 'string' ? spec : spec?.tool
+  const withText = typeof spec === 'object' ? spec?.with : undefined
+  const label = tool + (withText ? ' with ' + JSON.stringify(withText) : '')
+  return { label, matches: (call) => call.name === tool && (withText === undefined || JSON.stringify(call.input ?? {}).includes(withText)) }
+}
+
+function decideCalls(kind, value, calls) {
+  if (!calls) return { pass: false, detail: 'this run recorded no tool calls, so ' + kind + ' cannot be decided' }
+  const seen = calls.map((call, i) => (i + 1) + '. ' + call.name).join(', ') || 'none'
+  if (kind === 'tool-before') {
+    const first = callMatcher(value?.first)
+    const then = callMatcher(value?.after)
+    const a = calls.findIndex(first.matches)
+    const b = calls.findIndex(then.matches)
+    if (a < 0) return { pass: false, detail: 'missing call: ' + first.label + ' was never called. Calls: ' + seen }
+    if (b < 0) return { pass: false, detail: 'missing call: ' + then.label + ' was never called. Calls: ' + seen }
+    return a < b ? { pass: true, detail: '' } : { pass: false, detail: 'out of order: ' + then.label + ' (call ' + (b + 1) + ') came before ' + first.label + ' (call ' + (a + 1) + '). Calls: ' + seen }
+  }
+  const one = callMatcher(value)
+  const at = calls.findIndex(one.matches)
+  if (kind === 'tool-called') return at >= 0 ? { pass: true, detail: '' } : { pass: false, detail: 'missing call: ' + one.label + ' was never called. Calls: ' + seen }
+  return at < 0 ? { pass: true, detail: '' } : { pass: false, detail: 'unwanted call: ' + one.label + ' was called (call ' + (at + 1) + '). Calls: ' + seen }
+}
+
+function decide(check, output, dir, script, calls) {
   const [kind, value] = Object.entries(check)[0]
   const file = (p) => path.join(dir, p)
   const read = (p) => (fs.existsSync(file(p)) ? fs.readFileSync(file(p), 'utf8') : undefined)
@@ -54,6 +87,9 @@ function decide(check, output, dir, script) {
     case 'script':
       try { script(value); return { pass: true, detail: '' } }
       catch (error) { return { pass: false, detail: cap(String(error.stderr || error.stdout || error.message)) } }
+    case 'tool-called':
+    case 'tool-not-called':
+    case 'tool-before': return decideCalls(kind, value, calls)
     default: return { pass: false, detail: 'unknown check ' + kind }
   }
 }
@@ -412,16 +448,17 @@ function slashFired({ prompt, names, isolation, env, home }) {
 function finish(response, { arm, vars, dir, home, plugin, dependencies = [], env: runEnv = {}, fired, blocked, wrote, sandboxFault, limits, scriptsOff = false }) {
   const output = typeof response.output === 'string' ? response.output : JSON.stringify(response.output ?? '')
   const checks = {}
+  const calls = keepCalls(response.metadata?.toolCalls)
   const env = { ...process.env, ...runEnv, ...(plugin ? { SKILL_TEST_PLUGIN: plugin } : {}) }
   const script = (command) => runScript(command, { cwd: dir, own: [dir, home, plugin].filter(Boolean), needed: dependencies, env, timeout: 60000, unsandboxed: scriptsOff })
   if (!response.error)
     for (const [id, list] of Object.entries(JSON.parse(vars.rubrics || '{}'))) {
-      const results = list.map((check) => decide(check, output, dir, script))
+      const results = list.map((check) => decide(check, output, dir, script, calls))
       const failed = results.find((result) => !result.pass)
       checks[id] = failed ? { pass: false, detail: failed.detail } : { pass: true }
     }
   const limitReached = limits?.hit(response.error)
-  response.metadata = { ...response.metadata, arm, fired, checks, ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
+  response.metadata = { ...response.metadata, arm, fired, checks, ...(calls ? { toolCalls: calls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
   return response
 }
 

@@ -70,7 +70,8 @@ rubrics:
 		expect(adjusted.cases[0]?.rubrics).toEqual({ C2: [{ contains: 'x' }] })
 		expect(adjusted.notTested).toContainEqual({
 			id: 'C1',
-			reason: 'its rubric runs a `script` check, and `claude plugin eval` has no custom-code graders',
+			reason:
+				'its rubric runs a `script` or tool-call check, and `claude plugin eval` has no custom-code or tool-call graders',
 		})
 	})
 })
