@@ -22,7 +22,7 @@ Create writes a new file from text the author gives, an interface's stub, or a c
 ## 3. Name it
 
 - Use lowercase words joined by `-`. A name is a file name, never a path, and never ends `.default`.
-- **A plugin prefixes every name it ships** with its own name and a dot: `cyber-asana.work-hierarchy`, not `work-hierarchy`. A repository's or user's own reference needs no prefix. A skill's default takes the name its skill loads.
+- **Names are one namespace across every installed plugin.** The command requires no prefix, but a plugin should start each name it ships with something it owns and a dot: its own name, as in `cyber-asana.work-hierarchy` rather than `work-hierarchy`, or a topic it owns, such as `skill-design.*`. Otherwise two plugins that ship one name make it ambiguous until a customizer orders them. A repository's or user's own reference needs no prefix. A skill's default takes the name its skill loads.
 - **A capability reference is named `<system>.capabilities`**, with no plugin prefix: `asana.capabilities`. It says what one system the skills operate through commands or an API can do, such as a tracker or a tool; never a harness. `<system>` is one word or hyphenated words, with no dot.
 - **An implementation of an interface takes the interface's id as its namespace**: `<id>` when the interface's cardinality is `one`, `<id>.<key>` when it is `many`. Read the interface with `load <id>.interface`.
 - **A blueprint is named `<id>.<system>.<solution>`**, where `<id>` ends `.blueprints`: `project-tracker.blueprints.asana.custom-field`. `<system>` names its capability reference, `<system>.capabilities`; `<solution>` names this way of using the system. A blueprint interface's cardinality is always `many`.
