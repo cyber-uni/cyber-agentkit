@@ -183,6 +183,10 @@ each path outside a run's folders that one of its shell commands named and chang
 `run`. When the result has `sandbox`, say which sandbox the runs went without, and name each `wroteOutside` path,
 before any pass rate.
 
+`baselinePasses`, left out when there is none, lists each criterion that passed with the skill and, at the threshold,
+in the baseline runs of a case not marked as a guard: `criterion`, and the `cases` it passed in without the skill,
+each case judged on its own runs. Only a baseline run without the skill fills it. It is a warning, not a failure.
+
 `cases` holds each case's status: an outcome case passes when every criterion it tests meets the threshold in it.
 A case marked `guard: true` in `evals.yaml` carries `guard: true` and, when the baseline ran, `baseline`: its baseline
 runs in which every criterion it tests passed. A criterion that only guard cases test carries `guard: true` too.
@@ -307,7 +311,10 @@ to save it once the author has looked; never run it for them. A sandbox failure 
 no `fix` for it. Then each
 trigger case beside what was expected; each criterion's pass rate, threshold, and baseline; each failure with its
 case and the output that broke it; each guard case, whose pass without the skill too is expected, so never report it as a
-skill that adds nothing, while a guard that fails with the skill is a failure like any other; what the runs with the
+skill that adds nothing, while a guard that fails with the skill is a failure like any other; each `baselinePasses`
+entry as a warning that names the criterion and its cases: those cases are too easy to show what the skill adds, and
+the fix is a harder case or a guard, as Verification says, never dropping the criterion. `test` drafts no case: offer
+`fix` or `enhance`, which draft one; what the runs with the
 skill tried and were refused, if anything; when `selected` left cases out, each scope that ran with the input that
 changed, how many cases were current, and each `notSelecting` change; and the cases that changed between pass and fail since the expected result, or, with
 none, the previous result, saying which. With neither, say there is none to compare. Name the model the cases ran on and the judge,

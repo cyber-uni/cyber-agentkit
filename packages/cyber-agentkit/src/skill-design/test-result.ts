@@ -136,6 +136,30 @@ export function notRunLine(entry: NotRun): string {
 	return `${notRunKind(entry) === 'skipped' ? 'skipped' : 'failed to run'}: ${entry.case} — ${entry.reason}`
 }
 
+/**
+ * A criterion that passed with the skill and, at the threshold, without it in each of `cases` (R196, #464): outcome cases
+ * not marked as guards, judged case by case, so an easy case does not hide behind a harder one that tests it too.
+ */
+export type BaselinePass = { criterion: string; cases: string[] }
+
+/**
+ * The criteria each non-guard outcome case passed both with the skill and, at the threshold, without it (R196, #464), from
+ * the cases' own per-criterion counts, grouped by criterion in the order of `criteria`.
+ */
+export function baselinePasses(cases: CaseStatus[], criteria: string[], threshold: number): BaselinePass[] {
+	const found = new Map<string, string[]>()
+	for (const item of cases) {
+		if (item.guard || !item.criteria) continue
+		for (const [id, decided] of Object.entries(item.criteria)) {
+			const base = decided.baseline
+			if (decided.status !== 'pass' || !base?.ran || base.passed < Math.min(threshold, base.ran)) continue
+			found.set(id, [...(found.get(id) ?? []), item.case])
+		}
+	}
+	const order = (id: string) => (criteria.includes(id) ? criteria.indexOf(id) : criteria.length)
+	return [...found].sort(([a], [b]) => order(a) - order(b)).map(([criterion, ids]) => ({ criterion, cases: ids }))
+}
+
 /** One run of a case in one arm: what a result has left when it is incomplete (R162). */
 export type RunSlot = { case: string; arm: 'skill' | 'baseline'; run: number }
 
@@ -227,6 +251,11 @@ export type TestResult = {
 	cases: CaseStatus[]
 	/** Each mark of a known failure the run judged (#329); left out when there is none. */
 	knownFailures?: KnownFailure[]
+	/**
+	 * Each criterion the run without the skill also passed at the threshold, in a case that is not a guard (R196, #464), with
+	 * those cases. A warning, never a failure: the cases do not show what the skill adds. Left out when there is none.
+	 */
+	baselinePasses?: BaselinePass[]
 	/**
 	 * Set when only the named cases ran (R176): the result covers them alone and is compared for them alone; accepting it
 	 * writes their expected entries only.
@@ -672,6 +701,8 @@ export function readPromptfooOutput(
 				? { ...item, cost: { ...(skill ? { skill } : {}), ...(baseline ? { baseline } : {}) } }
 				: item
 		})
+	// Only a run without the skill says what the skill adds; a previous version as the baseline does not (R196, #464).
+	const easy = meta.baseline === 'without the skill' ? baselinePasses(cases, plan.criteria, plan.threshold) : []
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
 	const blocked: Blocked[] = rows.flatMap((row) =>
 		(row.response?.metadata?.blocked ?? []).map((item) => ({
@@ -704,6 +735,7 @@ export function readPromptfooOutput(
 		criteria,
 		cases,
 		...(knownFailures.length ? { knownFailures } : {}),
+		...(easy.length ? { baselinePasses: easy } : {}),
 		...(plan.only ? { partial: { cases: plan.only } } : {}),
 		notRun,
 		...(blocked.length ? { blocked } : {}),

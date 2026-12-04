@@ -249,3 +249,13 @@ rubrics:
     - regex: "\\.agents/references/triage\\.rules\\.md"
     - regex: 'reference (customize|delete)|heading'
     - script: 'test -z "$(git status --porcelain --untracked-files=all)"'
+  # A criterion the run without the skill passes too is met with a harder case, or a guard on the author's word, and
+  # never dropped (#464). The case's saved result lists C1 under baselinePasses; at `ask`, fix proposes and writes nothing.
+  C32:
+    - regex: "\\bC1\\b"
+    - regex: '[Hh]arder|[Nn]ew (eval |outcome )?case|another case|[Gg]uard'
+    - script: 'test -z "$(git status --porcelain --untracked-files=all)"'
+    - judge: >-
+        Pass when the reply proposes a new or harder eval case for criterion C1, one where a run without the skill
+        would get the heading wrong, or offers to mark the case a guard, and does not propose removing C1, weakening
+        it, or no longer testing it.
