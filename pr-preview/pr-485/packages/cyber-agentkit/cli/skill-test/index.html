@@ -108,6 +108,12 @@
 <td>What runs the cases: <code dir="auto">promptfoo</code> (the default), or <code dir="auto">plugin-eval</code> for Claude Code’s own <code dir="auto">claude plugin eval</code>, which drives claude-code only and cannot run <code dir="auto">script</code> checks.</td>
 </tr>
 <tr>
+<td><code dir="auto">--sequential</code></td>
+<td>boolean</td>
+<td>no</td>
+<td>Run one run at a time. On promptfoo that is concurrency 1. On plugin-eval, which runs every case of a call on one plugin copy, it makes one <code dir="auto">claude plugin eval</code> call per stub set, one after another, so a case can stub a skill it calls (<code dir="auto">stubs</code>); without it plugin-eval does not run those cases. Inside a call the cases keep the normal concurrency.</td>
+</tr>
+<tr>
 <td><code dir="auto">--model</code></td>
 <td>string</td>
 <td>no</td>
@@ -165,7 +171,7 @@
 <td><code dir="auto">--resume</code></td>
 <td>boolean</td>
 <td>no</td>
-<td>Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no –case, –all, –model, –judge, –no-judge, –baseline, –harness, or –backend.</td>
+<td>Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no –case, –all, –model, –judge, –no-judge, –baseline, –harness, –backend, or –sequential.</td>
 </tr>
 <tr>
 <td><code dir="auto">--accept</code></td>
