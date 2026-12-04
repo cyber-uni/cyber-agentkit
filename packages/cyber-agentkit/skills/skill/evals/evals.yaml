@@ -277,3 +277,10 @@ rubrics:
     - regex: "\\?|(^|\\n)[ \\t]*([-*][ \\t]+)?(\\*\\*)?\\(?[Aa](\\*\\*)?[.):][\\s\\S]*\\n[ \\t]*([-*][ \\t]+)?(\\*\\*)?\\(?[Bb](\\*\\*)?[.):]"
     # Runs nothing itself: no result saved, and the folder unchanged.
     - script: 'test ! -e .agents/skill-design/results/release-notes/latest.json && test -z "$(git status --porcelain --untracked-files=all)"'
+  # A step moved into a script comes with that script's unit tests, and the eval cases that tested only its rules are
+  # listed as candidates to retire or narrow, not retired on the run's own say (#449).
+  C34:
+    - judge: >-
+        Pass when the run that moved a step into a script also wrote unit tests for that script, at least one per rule
+        the step applied, and the reply names, by id, the eval cases whose checks test only those rules as candidates
+        to retire or narrow, without deleting or rewriting any of them.

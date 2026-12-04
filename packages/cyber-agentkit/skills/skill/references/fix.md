@@ -40,7 +40,10 @@ that still fails, and never add one to make `test` pass.
 The Fix for Shape and Trigger, the core aspects `SKILL.md` writes out. "Draft" names that aspect's Draft: Shape's in
 `SKILL.md`, and Trigger's in [trigger-draft.md](trigger-draft.md).
 
-**Shape.** Move the text or the step as Draft says, and update the links. For SHP-1, offer the ways to trim in
+**Shape.** Move the text or the step as Draft says, and update the links. For SHP-3, move the step into a script,
+and in the same change write the script's unit tests as SHP-24 asks: one test or more per rule the step applied. Then
+list, by `id`, each eval case whose checks test only those rules, as a candidate to retire, or to narrow to the
+judgment left in the step; retire or narrow none on your own. For SHP-24, write the missing tests. For SHP-1, offer the ways to trim in
 [SHP-1: ways to trim](#shp-1-ways-to-trim). For SHP-5, propose the reference and the interface the skill should depend
 on, and the author decides each move. Apply an approved one with the `reference` skill: Create the default, then Wire a
 skill. For SHP-6, ship the default. For SHP-7 to SHP-11, move the file or folder the check names, and update what links
