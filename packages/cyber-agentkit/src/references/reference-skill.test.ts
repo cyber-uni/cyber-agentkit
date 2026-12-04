@@ -20,8 +20,15 @@ describe('the reference skill', () => {
 	})
 
 	it("pins the npx fallback to this package's exact version, kept in step by scripts/sync-skill-pin.mjs", () => {
-		const pins = [...skillFile('SKILL.md').matchAll(/npx -y (\S+) reference/g)].map(([, pin]) => pin)
+		const pins = [...skillFile('SKILL.md').matchAll(/npx -y --prefix=<this skill's folder> (\S+) reference/g)].map(
+			([, pin]) => pin,
+		)
 		expect(pins).toEqual([`${manifest.name}@${manifest.version}`])
+	})
+
+	it('runs the npx fallback from the skill folder, so a copy a nested workspace package installed is not taken', () => {
+		const forms = [...skillFile('SKILL.md').matchAll(/`(npx [^`]*)`/g)].map(([, form]) => form)
+		expect(forms).toEqual([`npx -y --prefix=<this skill's folder> ${manifest.name}@${manifest.version} reference`])
 	})
 
 	it("lists each harness's typed form as skillInvocation names it", () => {
