@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-04T09:01:52.963Z",
+	"at": "2026-12-04T09:40:22.373Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -144,6 +144,50 @@
 			"at": "2026-12-04T09:01:52.963Z",
 			"hashes": {
 				"case": "sha256:595757891537109ff60e1c1fe8338360fc86eebf545f24d65e02a8fb853ce352",
+				"scope": "sha256:7605410d23ad3a5b1b25c54e744bd3a8a8e54d1af76bfd77417d8d0e87e71364"
+			}
+		},
+		"fix-baseline-passes": {
+			"scope": "fix",
+			"status": "pass",
+			"passed": 2,
+			"ran": 3,
+			"criteria": {
+				"C13": {
+					"status": "pass",
+					"passed": 2,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C32": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.4234,
+					"max": 0.1719
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.1908,
+					"max": 0.0671
+				}
+			},
+			"at": "2026-12-04T09:40:22.373Z",
+			"hashes": {
+				"case": "sha256:a6d66a6c59b224f7fc8f14416ac2d319872512888d3ad144dec98eb322573b4a",
 				"scope": "sha256:7605410d23ad3a5b1b25c54e744bd3a8a8e54d1af76bfd77417d8d0e87e71364"
 			}
 		}

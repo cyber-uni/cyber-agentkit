@@ -24,8 +24,10 @@ outcome:
         - script: 'test -z "$(git status --porcelain --untracked-files=all)"'
   # files/fix-baseline-passes holds release-notes and test-report.json, a saved result whose baselinePasses names C1 in
   # two-prs: the run without the skill writes the heading too (#464). Fix proposes a harder case, or a guard, at `ask`.
+  # The prompt names /skill: without it the agent answers from the report alone and never loads the skill, so the case
+  # measured triggering, not fix.
   - id: fix-baseline-passes
-    prompt: Fix what the last test of the skill in .agents/skills/release-notes
+    prompt: /skill fix what the last test of the skill in .agents/skills/release-notes
       found. I saved what it printed to test-report.json, so don't run it again.
       Ask me before you change anything.
     files: files/fix-baseline-passes
