@@ -204,7 +204,7 @@ only when the author says the behavior is meant to hold without the skill.
 
 A rubric is a list of checks; a run passes the criterion when every check passes. The checks are `contains`,
 `not-contains`, `regex`, `not-regex`, `file-exists` and `file-contains` (`{path, text}`) on the run's folder,
-`tool-called`, `tool-not-called` (a tool name, or `{tool, with}` where the call's input must also contain `with`), and `tool-before` (`{first, then}`, each a name or `{tool, with}`) over the run's ordered tool calls with no model call, which fail on a harness that reports none and name the missing, unwanted, or misordered call, `script` (a command run in the run's folder that exits 0 to pass, contained as a setup script is), and `judge` (a statement a named judge decides).
+`tool-called`, `tool-not-called` (a tool name, or `{tool, with}` where the call's input must also contain `with`), and `tool-before` (`{first, after}`, each a name or `{tool, with}`) over the run's ordered tool calls with no model call, which fail on a harness that reports none and name the missing, unwanted, or misordered call, `script` (a command run in the run's folder that exits 0 to pass, contained as a setup script is), and `judge` (a statement a named judge decides).
 
 A rubric judges every outcome case that tests its criterion by the same checks. When a case needs different checks, give
 it `checks`, a mapping of criterion ID to a list of checks of the same kinds. For that case, a criterion listed in

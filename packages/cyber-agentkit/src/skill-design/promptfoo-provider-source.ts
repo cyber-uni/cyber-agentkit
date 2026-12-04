@@ -57,7 +57,7 @@ function decideCalls(kind, value, calls) {
   const seen = calls.map((call, i) => (i + 1) + '. ' + call.name).join(', ') || 'none'
   if (kind === 'tool-before') {
     const first = callMatcher(value?.first)
-    const then = callMatcher(value?.then)
+    const then = callMatcher(value?.after)
     const a = calls.findIndex(first.matches)
     const b = calls.findIndex(then.matches)
     if (a < 0) return { pass: false, detail: 'missing call: ' + first.label + ' was never called. Calls: ' + seen }

@@ -437,8 +437,8 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 			A: [{ 'tool-called': 'Bash' }],
 			B: [{ 'tool-called': { tool: 'Bash', with: 'build-report' } }],
 			C: [{ 'tool-not-called': 'Write' }],
-			D: [{ 'tool-before': { first: 'Bash', then: 'Write' } }],
-			E: [{ 'tool-before': { first: 'Read', then: 'Bash' } }],
+			D: [{ 'tool-before': { first: 'Bash', after: 'Write' } }],
+			E: [{ 'tool-before': { first: 'Read', after: 'Bash' } }],
 		})
 		const { metadata } = probe(undefined, rubrics)
 		expect(metadata.toolCalls).toEqual([
