@@ -71,12 +71,23 @@ function fakeRun(seen: { config?: Record<string, unknown>; provider?: string }, 
 	}
 }
 
-async function sub(name: string, folder: string, root: string, run: PromptfooRun = fakeRun({})) {
+async function sub(name: string, folder: string, root: string, run: PromptfooRun = fakeRun({}), ...extra: string[]) {
 	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 		createSkillCommand({ ...offline, runPromptfoo: run }),
 	)
 	return app
-		.parse<number | undefined>(['node', 'cyber-agentkit', 'skill', name, folder, '--root', root, '--format', 'json'])
+		.parse<number | undefined>([
+			'node',
+			'cyber-agentkit',
+			'skill',
+			name,
+			folder,
+			'--root',
+			root,
+			'--format',
+			'json',
+			...extra,
+		])
 		.then((code) => (typeof code === 'number' ? code : 0))
 }
 
@@ -415,7 +426,9 @@ describe('skill test', () => {
 		it('writes an entry per case it finished with --accept: its result per criterion, model, date, and hashes (R181)', async () => {
 			const skill = goodSkill()
 			const root = gitRepo()
-			await test(skill.folder, fakeRun({}, false), root, '--accept')
+			// each case has an entry first: --accept records no failing case without one (#479)
+			await test(skill.folder, fakeRun({}), root)
+			await test(skill.folder, fakeRun({}, false), root, '--accept', '--all')
 			const latest = JSON.parse(readFileSync(join(results(root), 'release-notes', 'latest.json'), 'utf8'))
 			const expected = expectedOf(skill)
 			expect(expected.version).toBe(2)
@@ -567,7 +580,7 @@ describe('skill test', () => {
 			const lines = printed().split('\n')
 			expect(lines).toContain(`no expected entry yet, and passed: saved in evals/expected.json: ${triggers.join(', ')}`)
 			expect(lines).toContain(
-				'no expected entry for two-prs: it failed; run `skill accept` on the skill to accept it anyway',
+				'no expected entry for two-prs: it failed; run `skill accept --allow-failing` on the skill to accept it anyway',
 			)
 		})
 
@@ -748,13 +761,67 @@ describe('skill test', () => {
 			expect(await sub('accept', skill.folder, root, run)).toBe(1)
 			expect(stderr.mock.calls.join('')).toContain('no-result')
 			expect(existsSync(join(skill.folder, 'evals', 'expected.json'))).toBe(false)
-			await test(skill.folder, fakeRun({}, false), root)
-			expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
+			await test(skill.folder, fakeRun({}), root)
+			await test(skill.folder, fakeRun({}, false), root, '--all')
 			stdout.mockClear()
 			expect(await sub('accept', skill.folder, root, run)).toBe(0)
 			expect(run).not.toHaveBeenCalled()
+			// a case with an entry takes the failing result: the author accepts the change it shows
 			expect(expectedOf(skill).entries['two-prs']).toMatchObject({ status: 'fail' })
 			expect(JSON.parse(printed()).cases).toEqual([...triggers, 'two-prs'])
+		})
+
+		describe('a case with no entry that failed (#479)', () => {
+			it('is not accepted by skill accept: the others are, with a warning that names it', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}, false), root)
+				expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
+				stdout.mockClear()
+				expect(await sub('accept', skill.folder, root)).toBe(0)
+				expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
+				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
+				expect(JSON.parse(printed())).toMatchObject({ cases: triggers, refused: ['two-prs'] })
+				expect(stderr.mock.calls.join('')).toContain(
+					'warning: failing-without-entry: two-prs failed and have no expected entry yet, so they get none',
+				)
+			})
+
+			it('fails skill accept and writes nothing when every case it finished is one', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}, false), root, '--case', 'two-prs')
+				expect(existsSync(join(skill.folder, 'evals', 'expected.json'))).toBe(false)
+				expect(await sub('accept', skill.folder, root)).toBe(1)
+				expect(stderr.mock.calls.join('')).toContain('error: failing-without-entry:')
+				expect(existsSync(join(skill.folder, 'evals', 'expected.json'))).toBe(false)
+			})
+
+			it('is accepted by skill accept --allow-failing, with a warning', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}, false), root)
+				stdout.mockClear()
+				expect(await sub('accept', skill.folder, root, fakeRun({}), '--allow-failing')).toBe(0)
+				expect(expectedOf(skill).entries['two-prs']).toMatchObject({ status: 'fail' })
+				expect(JSON.parse(printed())).not.toHaveProperty('refused')
+				expect(stderr.mock.calls.join('')).toContain('warning: failing-accepted: two-prs')
+			})
+
+			it('is not accepted by test --accept, and the report names skill accept --allow-failing', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+					createSkillCommand({ ...offline, runPromptfoo: fakeRun({}, false) }),
+				)
+				await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--accept'])
+				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
+				const lines = printed().split('\n')
+				expect(lines).toContain(`accepted into evals/expected.json: ${triggers.join(', ')}`)
+				expect(lines).toContain(
+					'no expected entry for two-prs: it failed; run `skill accept --allow-failing` on the skill to accept it anyway',
+				)
+			})
 		})
 
 		it('compares with the expected result over the previous one, and says which', async () => {
@@ -1281,7 +1348,7 @@ describe('skill test --case (R176)', () => {
 		await test(skill.folder, fakeRun({}, false), root, '--case', 'two-prs')
 		expect(existsSync(join(skill.folder, 'evals', 'expected.json'))).toBe(false)
 		stdout.mockClear()
-		expect(await sub('accept', skill.folder, root)).toBe(0)
+		expect(await sub('accept', skill.folder, root, fakeRun({}), '--allow-failing')).toBe(0)
 		expect(Object.keys(expectedOf(skill).entries)).toEqual(['two-prs'])
 		expect(JSON.parse(printed()).cases).toEqual(['two-prs'])
 	})

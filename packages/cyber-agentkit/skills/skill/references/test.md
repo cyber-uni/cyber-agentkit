@@ -253,13 +253,17 @@ criterion that dropped, even while still over the threshold, or one that went fr
 when the author wants the new result kept. A case that ran with no entry and did not pass gets none:
 `notSavedAsExpected` lists each with why, such as `it failed`, `it was not run: <reason>`, `it tests no criterion with
 a rubric`, `it is known to fail`, or `its known-failure mark is out of date; clear it first`. Tell the author, and offer
-`skill accept` if they want it kept anyway. A case whose runs had sandbox failures is saved by neither rule nor
+`skill accept` if they want it kept anyway; for `it failed`, offer a fix and a rerun first, and `skill accept
+--allow-failing` only if they want the failing result kept as its entry. A case whose runs had sandbox failures is saved by neither rule nor
 `--accept`: `expectedHeld` lists it, and only `skill accept <folder>`, run after the author has seen it, saves it.
 
 `skill test <folder> --accept` runs the test as usual, then writes the entry of each case it finished; `expectedWritten`
-then holds one group, `"by": "accept"`. `skill accept <folder>` does the same with the last saved result without
-running the test, so it spends nothing, and fails with `no-result` when there is none saved, or `nothing-finished` when it finished no
-case. Either way, every other entry stays as it was, so a run of some cases (`--case`), or one the usage limit stopped,
+then holds one group, `"by": "accept"`. A case with no entry that failed gets none even so: `notSavedAsExpected` lists
+it with `it failed`. `skill accept <folder>` does the same with the last saved result without
+running the test, so it spends nothing. It leaves out each case with no entry that failed, lists them in `refused`, and
+warns `failing-without-entry`; with `--allow-failing`, run only when the author asks to keep that failing result, it
+writes them too and warns `failing-accepted`. It fails with `no-result` when there is none saved, `nothing-finished` when it finished no
+case, or `failing-without-entry` when every case it finished is one it leaves out. Either way, every other entry stays as it was, so a run of some cases (`--case`), or one the usage limit stopped,
 writes the entries of the cases it finished only, and an entry of a case the evals no longer hold is dropped. Nothing
 else writes into the skill's folder. The expected result is kept in version control with the skill, so the team
 compares with the same result.
