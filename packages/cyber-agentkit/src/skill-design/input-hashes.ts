@@ -203,7 +203,7 @@ function referenceInputs(name: string, content: string | undefined, read: string
 	}
 }
 
-/** A case's own definition as hash parts (R180): its entry, the shared rubrics it tests, its files folder, its setup script. */
+/** A case's own definition as hash parts (R180): its entry, the shared rubrics it tests, its files folder, its setup script, its stub files. */
 function caseHash(item: SuiteCase, rubrics: NonNullable<EvalsFile['rubrics']>, criteria: string[]): string {
 	// A case's own cost cap bounds a run's spend and changes no result, so it is no part of the definition (#394).
 	const { costCap: _costCap, ...definition } = item.item as { costCap?: number }
@@ -219,15 +219,22 @@ function caseHash(item: SuiteCase, rubrics: NonNullable<EvalsFile['rubrics']>, c
 			const setup = resolve(item.folder, item.item.setup)
 			if (isFile(setup)) parts.push(['setup', readFileSync(setup, 'utf8')])
 		}
+		// A stub's reply is an input of the case as its setup is (#484).
+		const stubs = item.item.stubs
+		if (stubs && typeof stubs === 'object')
+			for (const [name, file] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
+				const stub = typeof file === 'string' ? resolve(item.folder, file) : ''
+				if (isFile(stub)) parts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
+			}
 	}
 	return hashOf(parts)
 }
 
-/** The paths under `folder` that a case owns, its files folder and setup script, relative to `folder`. */
+/** The paths under `folder` that a case owns, its files folder, setup script, and stub files, relative to `folder`. */
 function ownedPaths(cases: SuiteCase[], folder: string): string[] {
 	return cases.flatMap((item) => {
 		if (item.kind !== 'outcome' || item.folder !== folder) return []
-		return [item.item.files, item.item.setup]
+		return [item.item.files, item.item.setup, ...Object.values(item.item.stubs ?? {})]
 			.filter((path): path is string => typeof path === 'string')
 			.map((path) => relative(folder, resolve(folder, path)).split('\\').join('/'))
 	})

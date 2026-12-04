@@ -307,6 +307,73 @@ function spawnInGroup(children) {
   }
 }
 
+// A stub replaces a skill the skill under test calls, for one case (#484, R198): a folder of one SKILL.md that has the
+// replaced skill's name and description, so it triggers as the real one does, and whose body tells the model to reply with the
+// case's text and do nothing else. The Skill call is logged by name as for any skill, so the case checks what was sent.
+function stubSkillText(name, replaced, reply) {
+  let description = 'description: By name only'
+  if (replaced !== undefined) {
+    const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(replaced)
+    const lines = front ? front[1].split(/\r?\n/) : []
+    const at = lines.findIndex((line) => /^description:/.test(line))
+    if (at >= 0) {
+      // The description as written, with the lines of a folded or quoted block that follow it.
+      let end = at + 1
+      while (end < lines.length && (lines[end] === '' || /^\s/.test(lines[end]))) end++
+      description = lines.slice(at, end).join('\n').replace(/\s+$/, '')
+    }
+  }
+  return ['---', 'name: ' + name, description, '---', '',
+    'This skill is a test double of ' + name + ' for a skill test. Do no work: write no file, run no command, load no skill.',
+    'Reply with exactly the text between the two marker lines below, and nothing else.',
+    '',
+    '--- BEGIN STUB REPLY ---',
+    reply.replace(/\n*$/, ''),
+    '--- END STUB REPLY ---',
+    ''].join('\n')
+}
+
+// Replaces the whole skill folder with the stub's SKILL.md alone, so its references and scripts are gone.
+function writeStub(folder, name, reply) {
+  const file = path.join(folder, 'SKILL.md')
+  const replaced = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined
+  fs.rmSync(folder, { recursive: true, force: true })
+  fs.mkdirSync(folder, { recursive: true })
+  fs.writeFileSync(file, stubSkillText(name, replaced, reply))
+  return replaced !== undefined
+}
+
+// Puts each stub where the run would load the skill it replaces: a key is a skill name, bare or <plugin>:<skill>. The
+// arm's plugin copy comes first (for <plugin>:<skill>, when its manifest name is <plugin>), then the dependencies. A
+// dependency folder is shared by every run and read-only, so the first stub for one makes a copy for this run in a temp
+// folder (pushed to copies, for the run to remove) and rewrites that. Answers the dependency folders the run uses in
+// place of dependencyDirs, and the stubs found in none of them, for the project skills.
+function placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies }) {
+  const dependencies = [...dependencyDirs]
+  const unplaced = []
+  for (const [key, file] of Object.entries(stubs)) {
+    const colon = key.indexOf(':')
+    const owner = colon < 0 ? undefined : key.slice(0, colon)
+    const skill = colon < 0 ? key : key.slice(colon + 1)
+    const reply = fs.readFileSync(file, 'utf8')
+    const has = (root) => fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md'))
+    if (plugin && (owner === undefined || owner === pluginName) && has(plugin)) {
+      writeStub(path.join(plugin, 'skills', skill), skill, reply)
+      continue
+    }
+    const at = dependencies.findIndex((root, index) => (owner === undefined || owner === (dependencyNames[index] ?? path.basename(dependencyDirs[index]))) && has(root))
+    if (at < 0) { unplaced.push({ skill, reply }); continue }
+    if (!copies.includes(dependencies[at])) {
+      const copy = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-dependency-')))
+      copies.push(copy)
+      fs.cpSync(dependencies[at], copy, { recursive: true })
+      dependencies[at] = copy
+    }
+    writeStub(path.join(dependencies[at], 'skills', skill), skill, reply)
+  }
+  return { dependencies, unplaced }
+}
+
 const mountedDependencies = new Set()
 
 // The harness's sandbox mounts over the declaration's mountPoints in the shell's folder and in each folder above it,
@@ -568,7 +635,7 @@ export default class SkillRun {
   id() { return this.options.id || 'skill-run' }
   async callApi(prompt, context) {
     if (this.config.judge) return judgeRun(prompt, this.config)
-    const { arm, skillDir, skillName, pluginDir, pluginName, dependencyDirs = [], instruction, inner, timeout = 300, harness = 'claude-code', isolation, command, sandboxFaults = [], usageLimits = [], limitFile, costCap, keep, sandbox: box } = this.config
+    const { arm, skillDir, skillName, pluginDir, pluginName, dependencyDirs: sharedDependencies = [], dependencyNames = [], instruction, inner, timeout = 300, harness = 'claude-code', isolation, command, sandboxFaults = [], usageLimits = [], limitFile, costCap, keep, sandbox: box } = this.config
     // The sandbox settings skill-design.test.sandbox resolved to (#302); a run without them does not start.
     if (!box) return { error: 'sandbox: the test config names no sandbox settings', metadata: { arm } }
     const shellOff = !box.shell.sandbox
@@ -604,7 +671,10 @@ export default class SkillRun {
     // copy, where the run reads it but never writes it (E-CC-D20).
     const plugin = pluginDir ? fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-plugin-'))) : undefined
     const pluginGit = plugin ? fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'skill-test-plugin-git-'))) : undefined
-    const readOnly = [...dependencyDirs, ...(pluginGit ? [pluginGit] : [])]
+    // The dependency folders the run loads: the shared ones, or, for one a stub rewrites, a copy of its own (#484).
+    let dependencyDirs = sharedDependencies
+    let readOnly = [...dependencyDirs, ...(pluginGit ? [pluginGit] : [])]
+    const copies = []
     try {
       if (vars.files) fs.cpSync(vars.files, dir, { recursive: true })
       // An instruction under measure goes in the project instruction file the harness loads, committed with the case files
@@ -654,8 +724,14 @@ export default class SkillRun {
         }
       }
       if (keep) return keepTried(keep, dir, home, { said: '' }, arm)
+      // A case's stubs (#484) go in the plugin copy and the dependency copies before the plugin is committed, so its git status
+      // stays clean, and before a harness with no plugin flag copies the plugin's skills to project skills.
+      const stubs = vars.stubs ? JSON.parse(vars.stubs) : {}
+      if (plugin) fs.cpSync(pluginDir, plugin, { recursive: true })
+      const placed = placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies })
+      dependencyDirs = placed.dependencies
+      readOnly = [...dependencyDirs, ...(pluginGit ? [pluginGit] : [])]
       if (plugin) {
-        fs.cpSync(pluginDir, plugin, { recursive: true })
         commit(plugin, 'plugin', { gitDir: pluginGit, force: isolation.containment?.mountPoints && !shellOff ? makeMountPoints(plugin, isolation.containment.mountPoints) : [] })
       }
       // The sandbox holds each dependency copy read-only as it holds the plugin, and fails every shell command on a
@@ -672,6 +748,14 @@ export default class SkillRun {
       // A harness with no flag to load a local plugin gets the plugin's skills as project skills.
       if (plugin && !isolation.pluginFlag && fs.existsSync(path.join(plugin, 'skills')))
         fs.cpSync(path.join(plugin, 'skills'), skills, { recursive: true })
+      // A stub found in neither the plugin nor a dependency replaces a project skill, or is one the run did not have.
+      if (placed.unplaced.length) {
+        let tracked = false
+        for (const { skill, reply } of placed.unplaced) writeStub(path.join(skills, skill), skill, reply)
+        try { tracked = execFileSync('git', ['ls-files', '--', isolation.projectSkills], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim() !== '' } catch {}
+        // A case's own project skill is committed, so the stub goes in that commit and git status stays clean.
+        if (tracked) execFileSync('git', ['commit', '-q', '--amend', '--no-edit', '--allow-empty', '--only', '--', isolation.projectSkills], { cwd: dir, stdio: 'pipe' })
+      }
       fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '/' + isolation.projectSkills + '/\n')
       // Every Skill call the run makes, one JSON line each ({ skill, args }), so a rubric can check what one skill passed to another.
       const callLog = path.join(dir, '.skill-test', 'skill-calls.jsonl')
@@ -750,7 +834,7 @@ export default class SkillRun {
       const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill)) || slashFired({ prompt, names, isolation, env, home })
       return finish(response, { arm, vars, dir, home, plugin, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff })
     } finally {
-      for (const folder of [dir, home, plugin, pluginGit].filter(Boolean)) try { fs.rmSync(folder, { recursive: true, force: true }) } catch {}
+      for (const folder of [dir, home, plugin, pluginGit, ...copies].filter(Boolean)) try { fs.rmSync(folder, { recursive: true, force: true }) } catch {}
     }
   }
 }

@@ -398,6 +398,27 @@ describe('runPluginEvalTest', () => {
 		expect(calls).toEqual([])
 	})
 
+	it('warns that a case with stubs runs with the real skills, since claude plugin eval cannot replace one (#484)', async () => {
+		const skill = goodSkill({
+			'evals/evals.yaml':
+				'outcome:\n  - { id: two-prs, prompt: write the notes, stubs: { spec: stubs/spec.md } }\nrubrics:\n  C1:\n    - contains: x\n  C2:\n    - contains: x\n',
+			'evals/stubs/spec.md': 'reply\n',
+		})
+		const planned = planTest(skill, { threads: 8 })
+		if ('problem' in planned) throw new Error(planned.problem)
+		const ran = await runPluginEvalTest({
+			plan: planned.plan,
+			skill,
+			skillName: 'release-notes',
+			verification: 'v',
+			at: '2026-11-15T00:00:00.000Z',
+			run: fakePluginEval([]),
+			sandbox: shippedSandbox('folder-only'),
+		})
+		if (!('warnings' in ran)) throw new Error('expected a result')
+		expect(ran.warnings).toContainEqual(expect.stringMatching(/^stubs-unsupported: .*: two-prs/))
+	})
+
 	it('in a folder-only test, needs no script sandbox for a setup script, and records sandbox none (#302)', async () => {
 		const skill = goodSkill({
 			'evals/evals.yaml':

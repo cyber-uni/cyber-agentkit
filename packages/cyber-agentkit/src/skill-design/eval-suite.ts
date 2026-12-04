@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parse } from 'yaml'
-import { type EvalsFile, evalsProblems, failsProblems, triggerCaseId } from './verification-checks.js'
+import { type EvalsFile, evalsProblems, failsProblems, skillNames, triggerCaseId } from './verification-checks.js'
 
 /**
  * A skill's evals as scopes (K11): the root `evals/evals.yaml`, holding the trigger cases, the settings every case
@@ -75,7 +75,8 @@ export function readEvalSuite(skillFolder: string, criteria?: string[]): EvalSui
 	if (!existsSync(path)) return { code: 'no-cases', problem: 'the skill has no evals/evals.yaml' }
 	const read = readYaml(path, 'evals/evals.yaml')
 	if ('problem' in read) return read
-	const problems = evalsProblems(read.value)
+	const names = skillNames(skillFolder)
+	const problems = evalsProblems(read.value, names)
 	if (problems.length) return { code: 'evals-invalid', problem: `evals/evals.yaml: ${problems.join('; ')}` }
 	const marks = criteria ? failsProblems(read.value, criteria) : []
 	if (marks.length) return { code: 'evals-invalid', problem: `evals/evals.yaml: ${marks.join('; ')}` }
@@ -90,7 +91,7 @@ export function readEvalSuite(skillFolder: string, criteria?: string[]): EvalSui
 			}
 		const value = readYaml(join(skillFolder, file), file)
 		if ('problem' in value) return value
-		const own = evalsProblems(value.value)
+		const own = evalsProblems(value.value, names)
 		const extra =
 			value.value && typeof value.value === 'object' && !Array.isArray(value.value)
 				? Object.keys(value.value).filter((key) => !folderKeys.has(key))
@@ -148,6 +149,9 @@ export function mergedEvals(suite: EvalSuite, evalsFolder: string): EvalsFile {
 		...item,
 		...(item.files !== undefined ? { files: resolve(folder, item.files) } : {}),
 		...(item.setup !== undefined ? { setup: resolve(folder, item.setup) } : {}),
+		...(item.stubs !== undefined
+			? { stubs: Object.fromEntries(Object.entries(item.stubs).map(([name, file]) => [name, resolve(folder, file)])) }
+			: {}),
 	})
 	const outcome = [
 		...(suite.root.outcome ?? []).map((item) => absolute(item, evalsFolder)),

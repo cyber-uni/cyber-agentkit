@@ -236,3 +236,35 @@ rubrics:
 		expect(result).toMatchObject({ code: 'unknown-case' })
 	})
 })
+
+describe('stubs in the plan (#484, R198)', () => {
+	it("resolves each stub file against evals/, as a case's setup script is", () => {
+		const planned = planTest(
+			goodSkill({
+				'evals/evals.yaml': `${goodEvals.replace('files: files/two-prs }', 'files: files/two-prs, stubs: { spec: stubs/spec.md, "sdd2:implement": stubs/i.md } }')}`,
+				'evals/stubs/spec.md': 'x',
+				'evals/stubs/i.md': 'y',
+			}),
+		)
+		if ('problem' in planned) throw new Error(planned.problem)
+		const stubs = planned.plan.cases.find((item) => item.id === 'two-prs')?.stubs ?? {}
+		expect(Object.keys(stubs)).toEqual(['spec', 'sdd2:implement'])
+		expect(stubs['spec']).toMatch(/evals[\\/]stubs[\\/]spec\.md$/)
+		expect(stubs['sdd2:implement']).toMatch(/evals[\\/]stubs[\\/]i\.md$/)
+		const plain = planTest(goodSkill())
+		if ('problem' in plain) throw new Error(plain.problem)
+		expect(plain.plan.cases.at(-1)?.stubs).toBeUndefined()
+	})
+
+	it('refuses a stub of the skill under test', () => {
+		const planned = planTest(
+			goodSkill({
+				'evals/evals.yaml': goodEvals.replace(
+					'files: files/two-prs }',
+					'files: files/two-prs, stubs: { release-notes: a.md } }',
+				),
+			}),
+		)
+		expect(planned).toMatchObject({ code: 'evals-invalid', problem: expect.stringContaining('the skill under test') })
+	})
+})

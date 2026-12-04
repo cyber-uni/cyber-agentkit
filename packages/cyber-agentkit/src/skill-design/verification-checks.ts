@@ -1,11 +1,12 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import { parse } from 'yaml'
 import { readAttestations, skillFingerprint } from './attestation.js'
 import { evalFolderNames } from './eval-suite.js'
 import { isNameOnly } from './name-only-skills.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
+import { findSkillPlugin } from './skill-plugin.js'
 
 /** The checks a rubric may list; each is a mapping with exactly one of these keys. */
 export const rubricChecks = [
@@ -42,6 +43,11 @@ export type EvalsFile = {
 		files?: string
 		/** A script, relative to `evals/`, that each run runs in its folder after the files are committed. */
 		setup?: string
+		/**
+		 * Skills the case replaces with a stub (#484, R198): a skill name, bare or `<plugin>:<skill>`, and the path, relative
+		 * to the folder of the eval file, of the file holding the stub's reply.
+		 */
+		stubs?: Record<string, string>
 		criteria?: string[]
 		effects?: 'outside'
 		/** Hosts the case's runs may reach, such as `registry.npmjs.org` or `*.github.com`; none by default. */
@@ -92,6 +98,19 @@ function checkListProblems(list: unknown, what: string): string[] {
 	return problems
 }
 
+/** The problems with a case's `stubs` (#484, R198): a mapping of skill name to the path of the file holding the stub's reply. */
+function stubsProblems(stubs: unknown, where: string, own: string[]): string[] {
+	if (!isRecord(stubs)) return [`${where}: \`stubs\` is not a mapping of skill names to paths`]
+	const problems: string[] = []
+	for (const [name, file] of Object.entries(stubs)) {
+		if (name.trim() === '' || typeof file !== 'string' || file === '')
+			problems.push(`${where}: \`stubs\` entry ${JSON.stringify(name)} is not a skill name with the path of its reply`)
+		else if (own.includes(name))
+			problems.push(`${where}: \`stubs\` replaces ${name}, the skill under test; stub a skill it calls`)
+	}
+	return problems
+}
+
 const isReason = (value: unknown) => typeof value === 'string' && value.trim() !== ''
 
 /**
@@ -135,8 +154,18 @@ export function failsProblems(value: unknown, criteria?: string[]): string[] {
 	return problems
 }
 
-/** The problems with an `evals/evals.yaml` value against the format the default Verification gives. */
-export function evalsProblems(value: unknown): string[] {
+/** The names a skill is called by, for a case's `stubs` to be checked against: its own, and `<plugin>:<name>` in a plugin (#484). */
+export function skillNames(skillFolder: string): string[] {
+	const name = basename(skillFolder)
+	const plugin = findSkillPlugin(skillFolder)
+	return plugin ? [name, `${plugin.name}:${name}`] : [name]
+}
+
+/**
+ * The problems with an `evals/evals.yaml` value against the format the default Verification gives. With `own`, the names
+ * the skill under test is called by, a case's `stubs` may not replace it (#484).
+ */
+export function evalsProblems(value: unknown, own: string[] = []): string[] {
 	if (!isRecord(value)) return ['it is not a mapping']
 	const problems: string[] = []
 	for (const key of ['runs', 'threshold', 'concurrency'] as const) {
@@ -189,6 +218,7 @@ export function evalsProblems(value: unknown): string[] {
 					problems.push(`${where}: \`files\` is not a path`)
 				if (item['setup'] !== undefined && (typeof item['setup'] !== 'string' || item['setup'] === ''))
 					problems.push(`${where}: \`setup\` is not a path`)
+				if (item['stubs'] !== undefined) problems.push(...stubsProblems(item['stubs'], where, own))
 				const criteria = item['criteria']
 				if (criteria !== undefined && !(Array.isArray(criteria) && criteria.every((id) => typeof id === 'string')))
 					problems.push(`${where}: \`criteria\` is not a list of IDs`)
@@ -365,7 +395,7 @@ function scopedEvals(
 			return { problem: `${base}/evals.yaml is not valid YAML: ${(error as Error).message.split('\n')[0]}` }
 		}
 		const problems = [
-			...evalsProblems(value),
+			...evalsProblems(value, skillNames(skill.folder)),
 			...(isRecord(value)
 				? Object.keys(value)
 						.filter((key) => !folderKeys.has(key))
@@ -410,7 +440,7 @@ export function checkVerification(skill: SkillFiles): CheckOutcome[] {
 	// A mark on a case with no `criteria` names one of the skill's criteria (#329).
 	const problems = [
 		...new Set([
-			...evalsProblems(value),
+			...evalsProblems(value, skillNames(skill.folder)),
 			...(items
 				? failsProblems(
 						value,
@@ -490,6 +520,11 @@ export function checkVerification(skill: SkillFiles): CheckOutcome[] {
 		...(item.setup !== undefined && !isFile(join(skill.folder, base, item.setup))
 			? [`case ${item.id}: setup script ${base}/${item.setup} does not exist`]
 			: []),
+		...Object.entries(item.stubs ?? {}).flatMap(([name, stub]) =>
+			typeof stub === 'string' && !isFile(join(skill.folder, base, stub))
+				? [`case ${item.id}: stub file for ${name} ${base}/${stub} does not exist`]
+				: [],
+		),
 	])
 	outcomes.push(
 		missing.length

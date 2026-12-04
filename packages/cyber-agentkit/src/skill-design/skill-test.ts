@@ -176,7 +176,9 @@ export async function runTest(
 		// A skill developed in a plugin runs inside a copy of that plugin, with its references and other skills (R91).
 		const found = findSkillPlugin(options.skill.folder)
 		const harness = options.harness ?? (skillTestHarness('claude-code') as SkillTestHarness)
-		let plugin: { name: string; withSkill: string; baseline: string; dependencies?: string[] } | undefined
+		let plugin:
+			| { name: string; withSkill: string; baseline: string; dependencies?: string[]; dependencyNames?: string[] }
+			| undefined
 		if (found) {
 			plugin = { name: found.name, withSkill: join(folder, 'plugin-with'), baseline: join(folder, 'plugin-baseline') }
 			copyPlugin(found.root, plugin.withSkill)
@@ -193,6 +195,7 @@ export async function runTest(
 				return { name: dependency.name, path }
 			})
 			plugin.dependencies = dependencies.map((dependency) => dependency.path)
+			plugin.dependencyNames = dependencies.map((dependency) => dependency.name)
 			if (options.listPlugins)
 				for (const path of [plugin.withSkill, plugin.baseline]) {
 					const checked = await checkPluginsLoad([{ name: found.name, path }, ...dependencies], options.listPlugins)

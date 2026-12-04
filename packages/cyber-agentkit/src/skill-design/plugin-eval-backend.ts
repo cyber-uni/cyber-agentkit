@@ -431,6 +431,14 @@ export async function runPluginEvalTest(
 	warnings.push(
 		"claude plugin eval runs each case itself, so skill test does not contain it: a run may read outside its folder, a case's `network` list does not apply, and the result lists nothing as blocked",
 	)
+	// claude plugin eval runs each case itself, so it cannot swap a skill the skill calls for a stub (#484, R198).
+	const stubbed = options.plan.cases
+		.filter((item) => item.stubs && Object.keys(item.stubs).length)
+		.map((item) => item.id)
+	if (stubbed.length)
+		warnings.push(
+			`stubs-unsupported: claude plugin eval cannot replace a skill with a stub, so these cases run with the real skills they call: ${stubbed.join(', ')}; run skill test without --backend plugin-eval`,
+		)
 	const plan = pluginEvalPlan(options.plan)
 	const folder = mkdtempSync(join(tmpdir(), 'skill-test-'))
 	try {

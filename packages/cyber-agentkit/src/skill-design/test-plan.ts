@@ -26,6 +26,8 @@ export type PlannedCase = {
 	files?: string
 	/** For an outcome case: the setup script each run runs in its folder before the model starts (R155). */
 	setup?: string
+	/** For an outcome case: the skills it replaces with a stub, each name with the absolute path of the file holding the stub's reply (#484, R198). */
+	stubs?: Record<string, string>
 	/** For an outcome case: the hosts its runs may reach; none by default (R107). */
 	network?: string[]
 	/** For an outcome case: set when its runs, in both arms, get the harness's subagent tool (#439). */
@@ -196,6 +198,10 @@ export function planEvals(
 		if (item.costCap) planned.costCap = item.costCap
 		if (item.files !== undefined) planned.files = resolve(folder, item.files)
 		if (item.setup !== undefined) planned.setup = resolve(folder, item.setup)
+		if (item.stubs && Object.keys(item.stubs).length)
+			planned.stubs = Object.fromEntries(
+				Object.entries(item.stubs).map(([name, file]) => [name, resolve(folder, file)]),
+			)
 		if (item.network?.length) planned.network = item.network
 		if (item.subagents) planned.subagents = true
 		if (item.guard) planned.guard = true
