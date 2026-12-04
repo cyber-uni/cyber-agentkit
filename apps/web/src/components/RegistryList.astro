@@ -10,6 +10,7 @@ type Row = {
 	plugins: string[]
 	blueprints?: string[]
 }
+// biome-ignore lint/correctness/noUnusedVariables: Astro reads Props to type Astro.props
 type Props = { entries: Row[]; path: string; noun: string; plural: string; searchHint: string }
 
 // biome-ignore lint/correctness/noUnusedVariables: used in the template
