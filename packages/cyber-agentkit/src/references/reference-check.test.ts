@@ -223,6 +223,136 @@ describe('checkReferences', () => {
 		])
 	})
 
+	describe('nested sections and frontmatter fields (#452)', () => {
+		const delegationInterface = `---
+description: How a skill hands work to another.
+interface:
+  cardinality: many
+  version: 1
+  frontmatter:
+    - description
+    - {key: tags, type: list}
+  sections:
+    - {heading: Delegator, required: true}
+    - heading: Delegatee
+      required: true
+      sections:
+        - {heading: The brief, required: true}
+        - The report
+---
+`
+		const iface = () => layer('plugin', { 'delegation.interface': delegationInterface }, 'acme')
+		const implementation = (body: string, frontmatter = 'description: d\ntags: [a]') =>
+			`---\n${frontmatter}\nimplements: delegation@1\n---\n\n${body}`
+		const whole = '## Delegator\n\nx\n\n## Delegatee\n\n### The brief\n\nb\n\n### The report\n\nr\n'
+
+		it('passes an implementation that holds every nested section and field', () => {
+			expect(failures([layer('repo', { 'delegation.a': implementation(whole) }), iface()], 'delegation.a')).toEqual([])
+		})
+
+		it('fails a required nested section left out, and lists an optional one by its path', () => {
+			const layers = [
+				layer('repo', {
+					'delegation.a': implementation('## Delegator\n\nx\n\n## Delegatee\n\n### Other\n\no\n'),
+				}),
+				iface(),
+			]
+
+			expect(failures(layers, 'delegation.a')).toEqual([
+				'nested-required: required section Delegatee > The brief is left out or marked **Unsupported.**',
+			])
+			expect(checkReferences(layers, { names: ['delegation.a'] })[0]?.unsupported).toEqual(['Delegatee > The report'])
+		})
+
+		it('fails a required nested section marked unsupported, and lists a partial one by its path', () => {
+			const body =
+				'## Delegator\n\nx\n\n## Delegatee\n\n### The brief\n\n**Unsupported.** No brief.\n\n### The report\n\n**Partial.** Only a status.\n'
+			const layers = [layer('repo', { 'delegation.a': implementation(body) }), iface()]
+
+			expect(failures(layers, 'delegation.a')).toEqual([
+				'nested-required: required section Delegatee > The brief is left out or marked **Unsupported.**',
+			])
+			expect(checkReferences(layers, { names: ['delegation.a'] })[0]?.partial).toEqual(['Delegatee > The report'])
+		})
+
+		it('fails nested sections out of order or repeated', () => {
+			const body =
+				'## Delegator\n\nx\n\n## Delegatee\n\n### The report\n\nr\n\n### The brief\n\nb\n\n### The report\n\nr\n'
+
+			expect(failures([layer('repo', { 'delegation.a': implementation(body) }), iface()], 'delegation.a')).toEqual([
+				'nested-order: section The brief comes after The report under Delegatee',
+				'nested-order: section The report appears more than once under Delegatee',
+				expect.stringMatching(/^compose: composing it raised a warning: heading-repeated: /),
+			])
+		})
+
+		it('checks no nested section of a section left out, which fails required alone', () => {
+			expect(
+				failures([layer('repo', { 'delegation.a': implementation('## Delegator\n\nx\n') }), iface()], 'delegation.a'),
+			).toEqual(['required: required section Delegatee is left out or marked **Unsupported.**'])
+		})
+
+		it('fails a required frontmatter field missing, and one of the wrong type', () => {
+			const layers = [
+				layer('repo', {
+					'delegation.a': implementation(whole, 'tags: [a]'),
+					'delegation.b': implementation(whole, 'description: d\ntags: a'),
+				}),
+				iface(),
+			]
+
+			expect(failures(layers, 'delegation.a')).toEqual([
+				'frontmatter-required: required frontmatter field description is missing',
+			])
+			expect(failures(layers, 'delegation.b')).toEqual([
+				'frontmatter-type: frontmatter field tags is a string; it is a list',
+			])
+		})
+
+		it('fails the document a load composes when a customization breaks the shape', () => {
+			const plugin = layer(
+				'plugin',
+				{ 'delegation.interface': delegationInterface, 'delegation.a': implementation(whole) },
+				'acme',
+			)
+			const repo = layer('repo', {
+				'delegation.a': '---\nmerge: patch\n---\n\n## Delegatee\n\n### The brief\n\n<!-- merge: remove -->\n',
+			})
+			const user = layer('user', { 'delegation.a': '---\nmerge: patch\ntags: one\n---\n' })
+
+			expect(failures([plugin], 'delegation.a')).toEqual([])
+			expect(failures([repo, user, plugin], 'delegation.a')).toEqual([
+				'nested-required: required section Delegatee > The brief is left out or marked **Unsupported.**',
+				'frontmatter-type: frontmatter field tags is a string; it is a list',
+			])
+		})
+
+		it('fails an interface whose nested sections or frontmatter fields are malformed', () => {
+			const layers = [
+				layer(
+					'plugin',
+					{
+						'x.interface':
+							'---\ninterface:\n  cardinality: one\n  version: 1\n  sections:\n    - {heading: A, sections: [B, B, {heading: C, sections: []}]}\n    - {heading: D, sections: x}\n  frontmatter: [tags, tags, {type: list}, {key: k, type: text}]\n---\n',
+						'y.interface':
+							'---\ninterface:\n  cardinality: one\n  version: 1\n  sections: [A]\n  frontmatter: []\n---\n',
+					},
+					'p',
+				),
+			]
+
+			expect(failures(layers, 'x.interface')).toEqual([
+				'interface: section "B" is listed more than once',
+				'interface: section "C": sections is not a list of headings',
+				'interface: section "D": sections is not a list of headings',
+				'interface: frontmatter field tags is listed more than once',
+				'interface: frontmatter field {"type":"list"} has no key',
+				'interface: frontmatter field k: type is "text"; it is one of string, number, boolean, list, mapping',
+			])
+			expect(failures(layers, 'y.interface')).toEqual(['interface: frontmatter is not a list of keys'])
+		})
+	})
+
 	it('passes on a warning that depends on what is installed, without failing compose (UC6.8)', () => {
 		const layers = [
 			layer('repo', { 'scaffold.recipe.a': '---\nextends: [gone]\n---\n' }),

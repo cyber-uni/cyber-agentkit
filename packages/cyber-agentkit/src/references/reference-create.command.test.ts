@@ -37,6 +37,8 @@ interface:
     - heading: Tracker
       required: true
       holds: The tracker's name.
+      sections:
+        - {heading: Url, holds: Where it lives.}
     - Detect
 ---
 
@@ -312,7 +314,9 @@ describe('create', () => {
 
 		expect(await create('tracker.capabilities.jira', { root, implements: 'tracker.capabilities' })).toBe(0)
 		const content = readFileSync(join(root, '.agents/references/tracker.capabilities.jira.md'), 'utf8')
-		expect(content).toContain("## Tracker\n\n**Unsupported.** The tracker's name.\n")
+		expect(content).toContain(
+			"## Tracker\n\n**Unsupported.** The tracker's name.\n\n### Url\n\n**Unsupported.** Where it lives.\n",
+		)
 		expect(content).toContain('## Detect\n\n**Unsupported.** Replace this line')
 		expect(content).toContain('implements: tracker.capabilities@2\nmerge: replace\n')
 	})
