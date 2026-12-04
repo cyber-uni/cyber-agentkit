@@ -92,6 +92,14 @@ describe('harness add, remove, and list', () => {
 		).toEqual(['cursor', 'codex'])
 	})
 
+	it('adds to a YAML file of only comments, keeping them', async () => {
+		const { root, repoFile } = places()
+		mkdirSync(join(root, '.agents', 'references'), { recursive: true })
+		writeFileSync(repoFile, '# Harnesses this project is used with\n')
+		expect((await harness('add', 'codex', '--root', root)).code).toBe(0)
+		expect(readFileSync(repoFile, 'utf8')).toBe('# Harnesses this project is used with\ndeclared:\n  - codex\n')
+	})
+
 	it('refuses --scope other than repo or user', async () => {
 		const { root } = places()
 		expect((await harness('add', 'cursor', '--scope', 'project', '--root', root)).code).toBe(2)

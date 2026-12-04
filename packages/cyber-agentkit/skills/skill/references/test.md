@@ -236,17 +236,21 @@ this machine's files. A file in the older form, one saved result with no `entrie
 next write turns it into entries. A single `evals/expected.json` holding every scope's entries is read too, and the next
 write splits it per scope.
 
-A case with no entry whose runs pass gets its entry without an accept: the report's `expectedWritten` is
-`{ "by": "pass", "cases": [...] }`, and you tell the author which were saved. A case with an entry keeps it until the
-author accepts a new one. A case that ran with no entry and did not pass gets none: `notSavedAsExpected` lists each
-with why, such as `it failed`, `it was not run: <reason>`, `it tests no criterion with a rubric`, `it is known to fail`,
-or `its known-failure mark is out of date; clear it first`. Tell the author, and offer `skill accept` if they want it
-kept anyway. A case whose runs had sandbox failures is saved by neither that rule nor `--accept`: `expectedHeld` lists
-it, and only `skill accept <folder>`, run after the author has seen it, saves it.
+A case with no entry whose runs pass gets its entry without an accept. So does a stale case with an entry when every
+run of it finished, none was a sandbox failure, the case passed, and each criterion it tests (a trigger case: its own
+rate) passed in at least the share of runs its entry records. The report's `expectedWritten` lists what it wrote, one
+group per reason: `[{ "by": "pass", "cases": [...] }, { "by": "no-worse", "cases": [...] }]`. Tell the author which
+were saved and why. Any other case with an entry keeps it until the author accepts a new one, such as one with a
+criterion that dropped, even while still over the threshold, or one that went from pass to fail; offer `skill accept`
+when the author wants the new result kept. A case that ran with no entry and did not pass gets none:
+`notSavedAsExpected` lists each with why, such as `it failed`, `it was not run: <reason>`, `it tests no criterion with
+a rubric`, `it is known to fail`, or `its known-failure mark is out of date; clear it first`. Tell the author, and offer
+`skill accept` if they want it kept anyway. A case whose runs had sandbox failures is saved by neither rule nor
+`--accept`: `expectedHeld` lists it, and only `skill accept <folder>`, run after the author has seen it, saves it.
 
 `skill test <folder> --accept` runs the test as usual, then writes the entry of each case it finished; `expectedWritten`
-then says `"by": "accept"`. `skill accept <folder>` does the same with the last saved result without running the test,
-so it spends nothing, and fails with `no-result` when there is none saved, or `nothing-finished` when it finished no
+then holds one group, `"by": "accept"`. `skill accept <folder>` does the same with the last saved result without
+running the test, so it spends nothing, and fails with `no-result` when there is none saved, or `nothing-finished` when it finished no
 case. Either way, every other entry stays as it was, so a run of some cases (`--case`), or one the usage limit stopped,
 writes the entries of the cases it finished only, and an entry of a case the evals no longer hold is dropped. Nothing
 else writes into the skill's folder. The expected result is kept in version control with the skill, so the team

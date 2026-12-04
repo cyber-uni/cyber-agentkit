@@ -124,6 +124,44 @@ export function sandboxFailedCases(result: TestResult): Set<string> {
 	return new Set((result.sandboxFailures ?? []).map((item) => item.case))
 }
 
+/**
+ * Whether a case's stored entry is behind the inputs a run recorded (K12): it records no hashes, its scope moved, or its
+ * own definition or its scope's inputs differ. False when the run recorded no inputs, so staleness is unknown.
+ */
+export function entryIsStale(result: TestResult, id: string, stored: ExpectedEntry): boolean {
+	if (!result.inputs) return false
+	if (!stored.hashes) return true
+	const now = entryOf(result, id)
+	if (!now?.hashes) return false
+	return (
+		now.scope !== stored.scope || now.hashes.case !== stored.hashes.case || now.hashes.scope !== stored.hashes.scope
+	)
+}
+
+/** Whether `now` went right in at least the share of runs `before` did; false when either lacks counts. */
+function rateAtLeast(now: { passed?: number; ran?: number }, before: { passed?: number; ran?: number }): boolean {
+	if (now.passed === undefined || !now.ran || before.passed === undefined || !before.ran) return false
+	return now.passed * before.ran >= before.passed * now.ran
+}
+
+/**
+ * Whether a run of a case is no worse than its stored entry (#458): the case passed, and for each criterion it tests,
+ * in the run or in the entry, its pass rate with the skill is at least the entry's; a trigger case compares its own
+ * rate. A criterion either side lacks, or a count either side lacks, is no comparison, so it is not no worse.
+ */
+export function noWorseThanEntry(result: TestResult, id: string, stored: ExpectedEntry): boolean {
+	const item = result.cases.find((c) => c.case === id)
+	if (item?.status !== 'pass') return false
+	const ids = new Set([...Object.keys(item.criteria ?? {}), ...Object.keys(stored.criteria ?? {})])
+	if (!ids.size) return !stored.criteria && !item.criteria && rateAtLeast(item, stored)
+	for (const criterion of ids) {
+		const now = item.criteria?.[criterion]
+		const before = stored.criteria?.[criterion]
+		if (!now || !before || !rateAtLeast(now, before)) return false
+	}
+	return true
+}
+
 /** One case's entry, from a run's result. */
 function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const item = result.cases.find((c) => c.case === id)

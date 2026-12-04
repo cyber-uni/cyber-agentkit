@@ -211,8 +211,8 @@ importers:
         specifier: ^2.9.16
         version: 2.11.13
       universal-plugin:
-        specifier: ^0.23.1
-        version: 0.23.1
+        specifier: ^0.24.2
+        version: 0.24.2
 
   apps/web:
     dependencies:
@@ -259,6 +259,9 @@ importers:
       clibuilder:
         specifier: ^12.2.0
         version: 12.4.1(js-yaml@4.3.2)
+      rolldown:
+        specifier: ~1.3.3
+        version: 1.3.3
       tsdown:
         specifier: ^0.23.0
         version: 0.23.7(tsx@4.23.15)(typescript@7.0.2)
@@ -270,10 +273,10 @@ importers:
         version: 7.0.2
       vitest:
         specifier: ^5.0.0
-        version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+        version: 5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2))
       yaml:
-        specifier: ^2.9.0
-        version: 2.9.1
+        specifier: 3.0.0-2
+        version: 3.0.0-2
 
 packages:
 
@@ -3052,8 +3055,8 @@ packages:
   unist-util-visit@5.2.0:
     resolution: {integrity: sha512-fpsYs/VVoZxfGY9/j3FQpZmN8wdLJaV1Pt38AaJNZu9uKIHcFU3halCdBveEq1HGKO1OEfJY65w1zvoFV1b3qQ==}
 
-  universal-plugin@0.23.1:
-    resolution: {integrity: sha512-NKFYcGcSzx43VUs8EqBwYcymdSZ0suGfZcH6atCOezbXVHms5navqkT5RdVhbSD+YpDaGbm1bFuUsapudL2omg==}
+  universal-plugin@0.24.2:
+    resolution: {integrity: sha512-Z6i33SlKv9X7n+1KxD5e6Q2hDMhWjXE0Gb45yaF1zfvQxeFnqGr567Lk2iiQMAy/86ABG9JzdFC4erH2Z1w1Tg==}
     engines: {node: '>=22'}
     hasBin: true
 
@@ -3364,6 +3367,11 @@ packages:
   yaml@2.9.1:
     resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
     engines: {node: '>= 14.6'}
+    hasBin: true
+
+  yaml@3.0.0-2:
+    resolution: {integrity: sha512-dLh334ufQYzH6NPEb8DmieCSdb/CwTlWDDbLkuw4yIgdC3oRPCVfWUYrm0WP0blQ/8sJDecic47mY6Flypyzsw==}
+    engines: {node: ^20.19 || ^22.12 || >=24}
     hasBin: true
 
   yargs-parser@22.0.0:
@@ -4669,14 +4677,14 @@ snapshots:
 
   '@ungap/structured-clone@1.4.0': {}
 
-  '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))':
+  '@vitest/mocker@5.1.1(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2))':
     dependencies:
       '@jridgewell/trace-mapping': 0.3.31
       '@vitest/spy': 5.1.1
       estree-walker: 3.0.3
       magic-string: 1.4.5
     optionalDependencies:
-      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2)
 
   '@vitest/spy@5.1.1': {}
 
@@ -6152,7 +6160,7 @@ snapshots:
       unist-util-is: 6.0.1
       unist-util-visit-parents: 6.1.0
 
-  universal-plugin@0.23.1:
+  universal-plugin@0.24.2:
     dependencies:
       '@repobuddy/upx': 0.2.0
       rolldown: 1.3.3
@@ -6184,7 +6192,7 @@ snapshots:
       '@types/unist': 3.0.3
       vfile-message: 4.0.4
 
-  vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1):
+  vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2):
     dependencies:
       lightningcss: 1.33.0
       picomatch: 4.0.7
@@ -6197,7 +6205,7 @@ snapshots:
       fsevents: 2.3.3
       jiti: 2.7.0
       tsx: 4.23.15
-      yaml: 2.9.1
+      yaml: 3.0.0-2
 
   vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1):
     dependencies:
@@ -6218,10 +6226,10 @@ snapshots:
     optionalDependencies:
       vite: 8.3.8(@types/node@26.6.6)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
 
-  vitest@5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)):
+  vitest@5.1.1(@types/node@24.19.2)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2)):
     dependencies:
       '@types/chai': 5.2.3
-      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
+      '@vitest/mocker': 5.1.1(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2))
       chai: 6.3.0
       es-module-lexer: 2.3.2
       expect-type: 1.4.0
@@ -6232,7 +6240,7 @@ snapshots:
       tinybench: 6.2.4
       tinyexec: 1.3.1
       tinyglobby: 0.2.17
-      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)
+      vite: 8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@3.0.0-2)
       why-is-node-running: 3.2.1
     optionalDependencies:
       '@types/node': 24.19.2
@@ -6377,6 +6385,8 @@ snapshots:
   yaml@2.8.3: {}
 
   yaml@2.9.1: {}
+
+  yaml@3.0.0-2: {}
 
   yargs-parser@22.0.0: {}
 

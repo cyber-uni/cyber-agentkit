@@ -1,6 +1,6 @@
 import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
-import { Document, isMap, isSeq, parseDocument, type YAMLMap, type YAMLSeq } from 'yaml'
+import { Document, parseDocument, Scalar, YAMLMap, YAMLSeq } from 'yaml'
 import { evalFolderNames, rootScope, triggerScope } from './eval-suite.js'
 import {
 	caseIdPattern,
@@ -176,8 +176,8 @@ function dashColumn(source: string, item: { range?: [number, number, number] | n
 /** The text of a one-item block sequence holding `entry`, its `-` at `column`. */
 function entryText(entry: Record<string, unknown>, column: number): string {
 	const doc = new Document([entry])
-	const item = (doc.contents as YAMLSeq).items[0] as YAMLMap
-	for (const pair of item.items) if (isSeq(pair.value)) pair.value.flow = true
+	const item = (doc.value as YAMLSeq)[0] as YAMLMap
+	for (const pair of item.pairs()) if (pair.value instanceof YAMLSeq) pair.value.flow = true
 	const text = doc.toString({ flowCollectionPadding: false })
 	return text
 		.split('\n')
@@ -203,14 +203,14 @@ function addedText(
 	entry: Record<string, unknown>,
 	list: 'trigger' | 'outcome' = 'outcome',
 ) {
-	const cases = doc.get(list, true)
+	const cases: unknown = doc.get(list)
 	if (cases === undefined) {
-		if (!isMap(doc.contents) && doc.contents !== null) return undefined
+		if (!(doc.value instanceof YAMLMap) && !(doc.value instanceof Scalar && doc.value.value === null)) return undefined
 		const head = source === '' || source.endsWith('\n') ? source : `${source}\n`
 		return `${head}${list}:\n${entryText(entry, 2)}`
 	}
-	if (!isSeq(cases) || cases.flow || !cases.items.length) return undefined
-	const last = cases.items[cases.items.length - 1] as YAMLMap
+	if (!(cases instanceof YAMLSeq) || cases.flow || !cases.length) return undefined
+	const last = cases.at(-1) as YAMLMap
 	const column = dashColumn(source, last)
 	if (column === undefined || !last.range) return undefined
 	const at = nextLine(source, last.range[2])
@@ -220,10 +220,10 @@ function addedText(
 
 /** The text with the outcome case at `index` cut out, from its `-` to the next case's. */
 function removedText(source: string, doc: ReturnType<typeof parseDocument>, index: number) {
-	const outcome = doc.get('outcome', true)
-	if (!isSeq(outcome) || outcome.flow || outcome.items.length < 2) return undefined
-	const item = outcome.items[index] as YAMLMap
-	const next = outcome.items[index + 1] as YAMLMap | undefined
+	const outcome: unknown = doc.get('outcome')
+	if (!(outcome instanceof YAMLSeq) || outcome.flow || outcome.length < 2) return undefined
+	const item = outcome[index] as YAMLMap
+	const next = outcome[index + 1] as YAMLMap | undefined
 	if (dashColumn(source, item) === undefined || !item.range) return undefined
 	if (next && dashColumn(source, next) === undefined) return undefined
 	const start = lineStart(source, item.range[0])
@@ -392,7 +392,7 @@ export function addCase(
 	const text =
 		inPlace(expected, addedText(source, doc, entry)) ??
 		(() => {
-			if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as never
+			if (!(doc.value instanceof YAMLMap)) doc.value = doc.createNode({}) as never
 			doc.set('outcome', doc.createNode(expected.outcome))
 			return doc.toString()
 		})()
@@ -437,7 +437,7 @@ export function addTriggerCase(
 	const text =
 		inPlace(expected, addedText(source, doc, entry, 'trigger')) ??
 		(() => {
-			if (!isMap(doc.contents)) doc.contents = doc.createNode({}) as never
+			if (!(doc.value instanceof YAMLMap)) doc.value = doc.createNode({}) as never
 			doc.set('trigger', doc.createNode(expected.trigger))
 			return doc.toString()
 		})()
@@ -466,10 +466,11 @@ export function removeCase(skillFolder: string, id: string): CaseChange | { code
 	}
 	const { file: holder, entry } = found
 	const { file, source, doc } = holder
-	const outcome = doc.get('outcome')
+	const outcome: unknown = doc.get('outcome')
 	const items = listedIn(holder)
 	const index = items.findIndex((item) => item.id === id)
-	if (!isSeq(outcome)) return { code: 'unknown-case', problem: `${holder.label} has no outcome case ${id}` }
+	if (!(outcome instanceof YAMLSeq))
+		return { code: 'unknown-case', problem: `${holder.label} has no outcome case ${id}` }
 	const evals = join(skillFolder, 'evals')
 	const named = [entry.files, entry.setup].filter((path): path is string => path !== undefined)
 	for (const path of named)
@@ -500,7 +501,7 @@ export function removeCase(skillFolder: string, id: string): CaseChange | { code
 	const text =
 		inPlace({ ...value, outcome: items.filter((_, other) => other !== index) }, removedText(source, doc, index)) ??
 		(() => {
-			outcome.delete(index)
+			outcome.splice(index, 1)
 			return doc.toString()
 		})()
 	writeFileSync(file, text)

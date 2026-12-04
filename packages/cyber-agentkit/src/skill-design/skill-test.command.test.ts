@@ -447,7 +447,7 @@ describe('skill test', () => {
 			expect(JSON.stringify(expected)).not.toContain(skill.folder)
 			expect(expected).not.toHaveProperty('replies')
 			expect(printed()).toContain(
-				`"expectedWritten":{"by":"accept","cases":${JSON.stringify([...triggers, 'two-prs'])}}`,
+				`"expectedWritten":[{"by":"accept","cases":${JSON.stringify([...triggers, 'two-prs'])}}]`,
 			)
 		})
 
@@ -457,14 +457,14 @@ describe('skill test', () => {
 			expect(await test(skill.folder, fakeRun({}, false), root)).toBe(1)
 			// the trigger cases passed and had no entry; the failing outcome case gets none
 			const first = JSON.parse(printed())
-			expect(first.expectedWritten).toEqual({ by: 'pass', cases: triggers })
+			expect(first.expectedWritten).toEqual([{ by: 'pass', cases: triggers }])
 			expect(first.notSavedAsExpected).toEqual([{ case: 'two-prs', reason: 'it failed' }])
 			expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
 			const triggerAt = expectedOf(skill).entries['trigger-1'].at
 
 			stdout.mockClear()
 			expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
-			expect(JSON.parse(printed()).expectedWritten).toEqual({ by: 'pass', cases: ['two-prs'] })
+			expect(JSON.parse(printed()).expectedWritten).toEqual([{ by: 'pass', cases: ['two-prs'] }])
 			expect(expectedOf(skill).entries['two-prs']).toMatchObject({ status: 'pass' })
 			// an existing entry changes only on the author's accept
 			expect(expectedOf(skill).entries['trigger-1'].at).toBe(triggerAt)
@@ -480,6 +480,83 @@ describe('skill test', () => {
 			await test(skill.folder, fakeRun({}, false), root) // a later fail replaces no entry
 			expect(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).toBe(kept)
 			expect(JSON.parse(printed())).not.toHaveProperty('expectedWritten')
+		})
+
+		describe('a stale case with an entry (#458)', () => {
+			/** The fake promptfoo, with the first with-skill run of two-prs failing C1, so C1 drops from 3/3 to 2/3. */
+			const dropping: PromptfooRun = async (folder, config, out) => {
+				const ran = await fakeRun({})(folder, config, out)
+				if (!('output' in ran)) return ran
+				const rows = (ran.output as { results: { results: Record<string, any>[] } }).results.results
+				const row = rows.find(
+					(item) =>
+						item['testCase'].description === 'two-prs' &&
+						item['provider'].label === 'with-skill' &&
+						item['repeatIndex'] === 0,
+				) as Record<string, any>
+				row['response'].metadata.checks.C1 = { pass: false }
+				for (const part of row['gradingResult'].componentResults) if (part.assertion.metric === 'C1') part.pass = false
+				return ran
+			}
+			const edit = (skill: { folder: string }) => {
+				const path = join(skill.folder, 'SKILL.md')
+				writeFileSync(path, `${readFileSync(path, 'utf8')}\nOne more line.\n`)
+			}
+
+			it('saves its entry without an accept when the rerun passes and is no worse on every criterion', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
+				const before = expectedOf(skill).entries['two-prs']
+				edit(skill)
+				stdout.mockClear()
+				expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
+				// an edit to the body stales the root scope only, not the trigger cases
+				expect(JSON.parse(printed()).expectedWritten).toEqual([{ by: 'no-worse', cases: ['two-prs'] }])
+				const after = expectedOf(skill).entries['two-prs']
+				expect(after.at).not.toBe(before.at)
+				expect(after.hashes.scope).not.toBe(before.hashes.scope)
+			})
+
+			it('keeps the old entry when a criterion drops, even if the case still passes', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
+				const before = expectedOf(skill).entries['two-prs']
+				edit(skill)
+				stdout.mockClear()
+				await test(skill.folder, dropping, root)
+				const report = JSON.parse(printed())
+				expect(report.cases.find((item: { case: string }) => item.case === 'two-prs')).toMatchObject({ status: 'pass' })
+				expect(report).not.toHaveProperty('expectedWritten')
+				expect(expectedOf(skill).entries['two-prs']).toEqual(before)
+			})
+
+			it('keeps the old entry when the case changed from pass to fail', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
+				const before = expectedOf(skill).entries['two-prs']
+				edit(skill)
+				stdout.mockClear()
+				expect(await test(skill.folder, fakeRun({}, false), root)).toBe(1)
+				expect(expectedOf(skill).entries['two-prs']).toEqual(before)
+			})
+
+			it('says in the text report which stale entries it saved as no worse', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}), root)
+				edit(skill)
+				stdout.mockClear()
+				const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+					createSkillCommand({ ...offline, runPromptfoo: fakeRun({}) }),
+				)
+				await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root])
+				expect(printed().split('\n')).toContain(
+					'stale, and no worse on every criterion: saved in evals/expected.json: two-prs',
+				)
+			})
 		})
 
 		it('says in the text report which entries it saved and which cases got none', async () => {
@@ -605,7 +682,7 @@ describe('skill test', () => {
 				const root = gitRepo()
 				expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
 				const report = JSON.parse(printed())
-				expect(report.expectedWritten).toEqual({ by: 'pass', cases: [...triggers, 'two-prs'] })
+				expect(report.expectedWritten).toEqual([{ by: 'pass', cases: [...triggers, 'two-prs'] }])
 				expect(report).not.toHaveProperty('notSavedAsExpected')
 			})
 		})
@@ -1159,7 +1236,7 @@ describe('skill test --case (R176)', () => {
 		const root = gitRepo()
 		await test(skill.folder, fakeRun({}), root, '--case', 'two-prs')
 		expect(Object.keys(expectedOf(skill).entries)).toEqual(['two-prs'])
-		expect(JSON.parse(printed()).expectedWritten).toEqual({ by: 'pass', cases: ['two-prs'] })
+		expect(JSON.parse(printed()).expectedWritten).toEqual([{ by: 'pass', cases: ['two-prs'] }])
 		expect(latestOf(root).partial).toBeDefined() // still saved as latest.json
 	})
 

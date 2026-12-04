@@ -181,7 +181,7 @@ describe('skill attest (#323)', () => {
 		const root = gitRepo()
 		expect(await skill(['attest', folder, 'C2', url])).toBe(0)
 		expect(await skill(['test', folder, '--root', root])).toBe(0)
-		expect(printed()).toContain('"expectedWritten":{"by":"pass"')
+		expect(printed()).toContain('"expectedWritten":[{"by":"pass"')
 		const expected = readExpectedFile(folder)
 		expect(typeof expected.at).toBe('string')
 		expect(expected.attested).toHaveLength(1)
