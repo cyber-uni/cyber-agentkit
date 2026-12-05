@@ -14,6 +14,9 @@ the author asks to accept a result, or when a case with no entry passes and its 
 
 ## 2. Run
 
+When the skill ships code, build it before the first run: load `skill.build` with the `reference` skill of
+`cyber-agentkit` and follow it.
+
 Run the cases as Verification's Run says. Without `--judge`, `judge` checks are graded on the harness the runs
 drive, by its mid-tier model, and the result names the judge. Pass `--judge <model>` only when the author named a judge, such as a stronger
 one, and `--no-judge` only when the author asks to run without one; then the criteria whose checks are all `judge` are
