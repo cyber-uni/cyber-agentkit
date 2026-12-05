@@ -1172,11 +1172,15 @@ exports.loadApiProvider = async (_id, { options }) => ({
           .map((p) => [p, fs.existsSync(at(p)) ? (fs.statSync(at(p)).isDirectory() ? 'folder' : fs.readFileSync(at(p), 'utf8')) : null]),
       ),
       nested: fs.existsSync(at('.claude/.claude')),
+      mtime: fs.statSync(at('skills/demo/SKILL.md')).mtimeMs,
     }
     return { output: JSON.stringify(report), metadata: {} }
   },
 })
 `
+
+	/** The modification time the copied SKILL.md has in the source plugin. */
+	const copiedTime = new Date('2001-09-09T01:46:40.000Z')
 
 	/** Runs one outcome run of a plugin whose root already holds an .mcp.json, through the inspecting provider. */
 	function inspectCopy(): Record<string, any> {
@@ -1188,6 +1192,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
 		mkdirSync(join(source, 'skills', 'demo', 'references'), { recursive: true })
 		writeFileSync(join(source, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n')
 		writeFileSync(join(source, '.mcp.json'), '{"mcpServers":{"own":{"command":"x"}}}\n')
+		utimesSync(join(source, 'skills', 'demo', 'SKILL.md'), copiedTime, copiedTime)
 		// A file the author's own git ignore rules would leave out, so the placeholder is committed despite them.
 		writeFileSync(join(source, '.gitignore'), 'settings.json\n')
 		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
@@ -1219,6 +1224,10 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		const { status, tracked } = inspectCopy()
 		expect(status).toBe('')
 		expect(tracked).toEqual(expect.arrayContaining(['.claude/settings.json', 'skills/demo/.claude/settings.json']))
+	})
+
+	it("keeps each file's modification time, so the stale-build guard reads the copy as it reads the plugin (#543)", () => {
+		expect(inspectCopy().mtime).toBe(copiedTime.getTime())
 	})
 
 	it("keeps the copy's git folder outside it, readable by the shell but not writable (E-CC-D20)", () => {
