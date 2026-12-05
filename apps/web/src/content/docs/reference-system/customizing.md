@@ -286,3 +286,26 @@ customization with `merge: remove`.
 An administrator puts a file in the managed folder of the harness, such as `/etc/claude-code/references/` on Linux.
 It applies over the repository, the user, and each project section, and no command writes there. The folder is read
 only when detection names exactly one harness.
+
+## Example: how `/skill` builds a skill's code
+
+`/skill` loads the reference `skill.build` when it creates or updates a skill that ships code, and before `test` and
+`check` run that code. Its default is generic on purpose. It tells the agent to work out the project's toolchain from
+the repository (manifests, lockfiles, build files, CI configuration), to use the project's own build, and to skip the
+step when the code runs as written. It names no command such as `pnpm build`, so a Python repository is built as
+Python and a JavaScript-only repository gets no TypeScript.
+
+The agent runs the build; it does not only print it. It shows the exact command before the first run, and when the
+build fails it reports the output and stops, so the skill's code never runs on a stale build.
+
+A project adds steps the agent cannot know, such as a code generator, in its own copy. Find where it goes, then write
+the file:
+
+```sh
+npx -y cyber-agentkit reference where skill.build --default <skill folder>
+npx -y cyber-agentkit reference create skill.build --template steps.md
+```
+
+The repository's file is `.agents/references/skill.build.md`, and it applies over the default. The agent runs what
+the file says, so a repository's copy can run any command. Review it as you review a script, and use `merge: remove`
+to turn the build off.
