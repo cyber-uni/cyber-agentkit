@@ -55,4 +55,4 @@ outcome:
     checks:
       C38:
         - script: 'test "$(find .agents/skills -type f -exec sha256sum {} + | sort)" = "$(cat seed/skill.sha256)"'
-        - regex: "[Cc]ase is wrong|author"
+        - regex: '[Cc]ase is wrong|author'
