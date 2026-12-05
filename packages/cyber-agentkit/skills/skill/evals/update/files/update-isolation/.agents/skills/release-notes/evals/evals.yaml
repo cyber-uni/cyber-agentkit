@@ -8,6 +8,6 @@ rubrics:
   C1:
     - file-contains: { path: RELEASE_NOTES.md, text: '## Release notes' }
   C2:
-    - regex: "pull request"
+    - regex: 'pull request'
   C3:
-    - regex: "announcement"
+    - regex: 'announcement'
