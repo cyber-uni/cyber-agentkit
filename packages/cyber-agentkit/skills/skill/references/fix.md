@@ -113,7 +113,14 @@ Run [check](check.md) again in full. Then pick the cases to test: the cases that
 made stale, which `skill test <skill folder> --estimate --format json` lists in `selected.stale`. Name each with
 `--case`, not every case. Estimate that run against the test budget as [test](test.md) says, and write the
 `Test budget:` line. Within the budget, run [test](test.md) without asking, so the report holds the latest result.
-Over it, stop as Stops says, keeping every repair. For a skill from an installed plugin, offer to file an issue with the plugin's source,
+Over it, stop as Stops says, keeping every repair.
+
+### A mixed pass rate
+
+A case whose pass rate was mixed (above 0 and below 100%) is verified over at least 5 runs: at the
+default 3, a repair that fixes a 67% rule and one that only looks like a 100% rule read alike. `test` has no run-count
+flag; the count is `runs` in the scope's `evals.yaml`, so say in the report how many runs the verdict rests on, and
+when it is under 5, that the repair is not verified. For a skill from an installed plugin, offer to file an issue with the plugin's source,
 and file none unless the author accepts.
 
 ## Report
