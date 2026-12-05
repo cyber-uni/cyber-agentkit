@@ -196,6 +196,8 @@ export type ResumeOptions = {
 	sequential?: true
 	/** The sandbox template given with `--sandbox` (#302); a resume runs with it again. */
 	sandbox?: string
+	/** The run count given with `--runs` (#536); a resume runs with it again. */
+	runs?: number
 }
 
 /** The saved result of `skill test`, the shape every Verification implementation writes (`test.md`). */
@@ -253,6 +255,8 @@ export type TestResult = {
 	agreement?: AgreementSet
 	runs: number
 	threshold: number
+	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */
+	configured?: { runs: number; threshold: number }
 	baseline: string
 	trigger: TriggerResult[]
 	criteria: CriterionResult[]
@@ -757,6 +761,7 @@ export function readPromptfooOutput(
 		...(plan.judge ? { judge: plan.judge } : {}),
 		runs: plan.runs,
 		threshold: plan.threshold,
+		...(plan.configured ? { configured: plan.configured } : {}),
 		baseline: meta.baseline,
 		trigger,
 		criteria,

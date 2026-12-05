@@ -109,6 +109,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   - **UC6.32** The author changed a rubric or the judge and wants to know what it does to the last test. A command grades
     that test's saved replies with the current rubrics and judge, with no skill run, and lists each verdict that
     differs from the saved one. It records no result and no expected entry.
+  - **UC6.33** A case passes only some of its runs, and the author wants a fix to it checked over more runs than the
+    skill's own count. The author gives that one test a run count, for chosen cases. The skill's evals and every other
+    case stay as they were.
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -310,3 +313,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R199 (UC6.32): Grading saved replies again runs no skill and writes no result and no expected entry. It grades each
   criterion whose checks are all `judge`, with the current rubrics and judge, and lists each run whose verdict differs
   from the saved one. A criterion with another kind of check keeps its saved verdict.
+- R200 (UC6.33): A test takes a run count that replaces the skill's own for that test only. The threshold keeps its
+  share of the runs, rounded up. The cost estimate counts the chosen runs. The result and each expected entry it writes
+  say which count they rest on, and the expected file's own settings stay the skill's. An entry recorded at another
+  count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.

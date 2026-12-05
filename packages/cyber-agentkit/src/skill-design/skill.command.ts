@@ -91,7 +91,7 @@ import { type SkillVetReport, vetSkill } from './skill-vet.js'
 import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
-import { planScripts, planTest, withoutScripts } from './test-plan.js'
+import { planScripts, planTest, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
 	BaselinePass,
@@ -451,7 +451,7 @@ export function baselinePassLine(item: BaselinePass): string {
 /** The text report; `folder` is where the result was saved, so the replies file is named in full. */
 function testText(result: TestResult, folder?: string): string {
 	const lines = [
-		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
+		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}${result.configured ? ` (--runs; the skill's own is ${result.configured.threshold} of ${result.configured.runs})` : ''}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
 	]
 	// How often the judge matched a person's labels, beside the pass rates it grades (#495).
 	if (result.agreement) lines.push(...agreementLines(result.agreement))
@@ -659,6 +659,11 @@ function testCommand({
 					"After the run, also write the entry of each case it finished to the skill's `evals/expected.json`, the expected result that later runs compare with, leaving every other case's entry as it was. A case whose runs had sandbox failures is held back: accept it with `skill accept` once you have seen it. A case with no entry yet that failed gets none: keep its failing result only with `skill accept --allow-failing`. A case with a run at the usage limit gets no entry.",
 				type: t.boolean().optional(),
 			},
+			runs: {
+				description:
+					"Run each case this many times, for this test only, instead of the skill's own count (`runs` in evals/evals.yaml, 3 by default). The threshold keeps its share of the runs, rounded up, so 2 of 3 becomes 4 of 6. Name the cases with --case to run only them more times. The result and the expected entries it writes record the count, and --estimate counts the runs it plans. Takes no --resume; a resume runs with the count its test had.",
+				type: t.number().optional(),
+			},
 			estimate: {
 				description:
 					'Make no run: print how many runs the test plans (the stale cases only, unless --case or --all), its estimated cost (from the last saved result, else the default per-run cost), whether that is within the budget, and the `Test budget:` line to report. The budget is the one `skill-design.autonomy` sets under `## test budget`, unless --budget-cost or --budget-runs gives one.',
@@ -703,6 +708,11 @@ function testCommand({
 				description: "Test it and keep the result as the skill's expected result",
 			},
 			{
+				command: 'cyber-agentkit skill test .agents/skills/release-notes --case two-prs --runs 5',
+				description:
+					"Run one case 5 times instead of the skill's own count, to check a fix to a case that passes only some runs",
+			},
+			{
 				command: 'cyber-agentkit skill test .agents/skills/release-notes --estimate',
 				description:
 					'Estimate what the test costs, and whether it is within the configured test budget, without running it',
@@ -728,6 +738,7 @@ function testCommand({
 				case?: string[] | undefined
 				all?: boolean | undefined
 				estimate?: boolean | undefined
+				runs?: number | undefined
 				'budget-cost'?: number | undefined
 				'budget-runs'?: number | undefined
 			},
@@ -753,6 +764,7 @@ function testCommand({
 						'sequential',
 						'sandbox',
 						'estimate',
+						'runs',
 					] as const
 				).filter((key) => args[key] !== undefined)
 				if (given.length) {
@@ -797,6 +809,11 @@ function testCommand({
 				args.baseline = incomplete.options.baseline
 				args['trust-scripts'] = incomplete.options.trustScripts
 				args.sandbox = incomplete.options.sandbox
+				args.runs = incomplete.options.runs
+			}
+			if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1)) {
+				process.stderr.write(`error: runs-invalid: --runs takes a whole number of at least 1, not ${args.runs}\n`)
+				throw CliError.reported(exitCodes.usage)
 			}
 			const harnessId = args.harness ?? 'claude-code'
 			if (!(harnessIds as readonly string[]).includes(harnessId)) {
@@ -915,6 +932,8 @@ function testCommand({
 				}
 			}
 			for (const warning of planned.warnings) process.stderr.write(`warning: ${warning}\n`)
+			// --runs replaces the skill's run count for this test (#536); the estimate and the result take the chosen one.
+			if (args.runs !== undefined) planned.plan = withRuns(planned.plan, args.runs)
 			if (planned.plan.judge === harnessDefault)
 				process.stderr.write(
 					`warning: harness-default-judge: ${harness.id} has no known mid-tier model, so the judge uses its default; name one with --judge\n`,
@@ -1108,6 +1127,7 @@ function testCommand({
 				...(args['trust-scripts'] ? { trustScripts: true } : {}),
 				...(args.sequential ? { sequential: true as const } : {}),
 				...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
+				...(args.runs !== undefined ? { runs: args.runs } : {}),
 			}
 			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
 			const before = lastResult(resultFolder, skill.folder)
