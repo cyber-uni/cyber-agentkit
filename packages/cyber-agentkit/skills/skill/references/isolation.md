@@ -9,14 +9,18 @@ change a skill's steps, and measure the result at their end.
    `references/<part>.md` and its own eval folder, and a part's text names no other part's.
 2. Keep text every part reads, in `SKILL.md` outside a part's file, short and stable: routing, shared vocabulary, and
    the criteria. A fact only one part needs goes in that part. An edit to shared text makes every part's cases stale.
-3. Put deterministic behavior in code in its own place: a step that applies fixed rules to data goes in `scripts/`,
+3. Route each part by its own row of a table in `SKILL.md`, and link the part's file from that row only. A row belongs
+   to its part; a link anywhere else in `SKILL.md`, such as a list, a step, or `## Done when`, makes every part read
+   the file, so no part's file stays private.
+4. Put deterministic behavior in code in its own place: a step that applies fixed rules to data goes in `scripts/`,
    with unit tests, in the language the project already uses and built as the `skill.build` reference says
    (load it with the `reference` skill of `cyber-agentkit`). A script changes less often than prose,
    and a prose step does not repeat what it does.
 
 ## Measure
 
-At the end of `create` and `update`, run `skill structure <skill folder>` and report its numbers:
+At the end of `create` and `update`, run `skill structure <skill folder>` and report each scope's isolation, and the
+blast radius and cohesion of the widest shared part, before and after any restructure:
 
 - **Isolation** of a scope: the share of its files no other scope reads. 1 is fully isolated. It counts a `##` section
   as its file and a router row as the file it routes to, and leaves out what every routed skill has: the front matter,
