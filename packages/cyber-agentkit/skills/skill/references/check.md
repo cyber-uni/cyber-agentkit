@@ -12,6 +12,9 @@ say where you looked. When the author asks to check every skill in the repositor
 
 ## 2. Run the script checks
 
+When a check will run code the skill ships, build it first: load `skill.build` with the `reference` skill of
+`cyber-agentkit` and follow it.
+
 Run `check <skill folder> --format json` as `SKILL.md`'s Run the command says. It reports the Agent Skills
 specification checks and every `script` check of the chosen implementations, running each one's check script, and
 lists the rest as not checked. It exits 1 when a critical check fails, and with `--fail-on any` when any check

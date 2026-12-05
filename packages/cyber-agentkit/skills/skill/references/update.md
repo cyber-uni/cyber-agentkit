@@ -29,7 +29,8 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
    known to fail with the author's reason ([fails](fails.md)), so it stays red until the skill is fixed. Mark it only
    on yes.
 5. When a built or generated file depends on what was edited (a compiled script, a generated manifest), rebuild it as
-   the repository's instructions say.
+   the repository's instructions say. When the change adds or alters code the skill ships, build it: load `skill.build`
+   with the `reference` skill of `cyber-agentkit` and follow it.
 
 ## 3. Check, then test
 

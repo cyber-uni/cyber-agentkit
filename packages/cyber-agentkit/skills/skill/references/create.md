@@ -48,12 +48,14 @@ router table is one shape of a split, not the only one: a single job split into 
    write it as in step 2. Give every case an `id`. When the Shape split the job into parts, write each part's outcome
    cases in its eval folder (`skill case add ... --scope <part>`), and the cases of `SKILL.md`'s own steps in the root
    scope.
-2. Run [check](check.md) on the skill, deciding every `read` check yourself, without stopping to ask. When it finds
+2. When the skill ships code, build it: load `skill.build` with the `reference` skill of `cyber-agentkit` and follow
+   it.
+3. Run [check](check.md) on the skill, deciding every `read` check yourself, without stopping to ask. When it finds
    a failure, repair it as [fix](fix.md) does at `create`'s level, and run `check` again.
-3. Estimate `test` against the test budget as [test](test.md) says. Within it, carry on into [test](test.md)
+4. Estimate `test` against the test budget as [test](test.md) says. Within it, carry on into [test](test.md)
    without asking. Over it, stop as Autonomy's Stops says, with the skill kept on disk; when the answer declines the
    runs, report `test` as not run.
-4. When `test` fails, or `check` still fails, leave the skill in place, report each failing check or criterion, and
+5. When `test` fails, or `check` still fails, leave the skill in place, report each failing check or criterion, and
    offer `fix`.
 
 ## Report
