@@ -12,6 +12,7 @@ trigger:
 outcome:
   - id: from-notes
     prompt: Skillify notes/build.md.
+    costCap: 1.5
     files: files/build-notes # notes name three bundles; the repo has two
     criteria: [C1, C2, C3, C4, C5, C6]
   - id: unreadable-source

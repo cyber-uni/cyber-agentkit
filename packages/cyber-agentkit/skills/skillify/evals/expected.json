@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skillify",
-	"at": "2026-12-04T23:41:45.546Z",
+	"at": "2026-12-05T00:42:19.450Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -203,8 +203,8 @@
 					"passed": 1,
 					"ran": 1,
 					"baseline": {
-						"passed": 1,
-						"ran": 1
+						"passed": 3,
+						"ran": 3
 					}
 				},
 				"C2": {
@@ -213,7 +213,7 @@
 					"ran": 1,
 					"baseline": {
 						"passed": 0,
-						"ran": 1
+						"ran": 3
 					}
 				},
 				"C3": {
@@ -222,7 +222,7 @@
 					"ran": 1,
 					"baseline": {
 						"passed": 0,
-						"ran": 1
+						"ran": 3
 					}
 				},
 				"C4": {
@@ -231,7 +231,7 @@
 					"ran": 1,
 					"baseline": {
 						"passed": 0,
-						"ran": 1
+						"ran": 3
 					}
 				},
 				"C5": {
@@ -240,7 +240,7 @@
 					"ran": 1,
 					"baseline": {
 						"passed": 0,
-						"ran": 1
+						"ran": 3
 					}
 				},
 				"C6": {
@@ -249,24 +249,24 @@
 					"ran": 1,
 					"baseline": {
 						"passed": 0,
-						"ran": 1
+						"ran": 3
 					}
 				}
 			},
 			"model": "sonnet",
 			"cost": {
 				"skill": {
-					"runs": 2,
-					"total": 0.6903,
-					"max": 0.5118
+					"runs": 1,
+					"total": 0.1751,
+					"max": 0.1751
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 1.3945,
-					"max": 0.526
+					"total": 1.1804,
+					"max": 0.4505
 				}
 			},
-			"at": "2026-12-04T23:41:45.546Z",
+			"at": "2026-12-05T00:42:19.450Z",
 			"hashes": {
 				"case": "sha256:cdb2ae8e80738f533f74cc738cc04ecafba8913695e8e00dfa271191441c66b1",
 				"scope": "sha256:be5cd275426c9aefd99f481bfca40c747bb323cbcfedf64741c6402c2ae58939"
