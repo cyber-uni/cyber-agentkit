@@ -13,7 +13,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
 import { run } from '../cli.js'
-import { goodSkill, goodSkillMd, makeSkill, namedSkill, recordExpected } from './skill-design.fixtures.js'
+import { goodSkill, goodSkillMd, makeSkill, namedSkill, recordExpected, scopedSkill } from './skill-design.fixtures.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -499,5 +499,34 @@ describe('skill case (R159)', () => {
 		const code = await kase('add', goodSkill().folder, '../../escape', '--prompt', 'x')
 		expect(code).toBe(2)
 		expect(stderr.mock.calls.join('')).toContain('error: bad-case-id:')
+	})
+})
+
+describe('skill structure (#538)', () => {
+	const structure = (folder: string, ...rest: string[]) =>
+		run(['node', 'cyber-agentkit', 'skill', 'structure', folder, '--format', 'json', ...rest])
+
+	it('reports each scope with its isolation and the cases an edit to a shared part makes stale', async () => {
+		const code = await structure(scopedSkill().folder)
+		const report = JSON.parse(printed())
+		expect(code).toBe(0)
+		expect(report.skill).toBe('release-notes')
+		expect(report.scopes.map((scope: { scope: string }) => scope.scope)).toEqual(
+			expect.arrayContaining(['write', 'audit']),
+		)
+		expect(report.scopes[0]).toHaveProperty('isolation')
+		expect(report.parts[0]).toHaveProperty('cases')
+	})
+
+	it('prints the numbers as text, and never fails on a low score', async () => {
+		const code = await run(['node', 'cyber-agentkit', 'skill', 'structure', scopedSkill().folder, '--format', 'text'])
+		expect(code).toBe(0)
+		expect(printed()).toMatch(/scope write: \d+ cases, isolation [\d.]+/)
+	})
+
+	it('says so when the folder holds no SKILL.md', async () => {
+		const code = await structure(join(tmpdir(), 'no-such-skill-538'))
+		expect(code).toBe(1)
+		expect(stderr.mock.calls.join('')).toContain('skill-missing')
 	})
 })

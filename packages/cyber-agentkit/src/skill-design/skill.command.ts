@@ -89,6 +89,7 @@ import {
 import { type TriageCase, triageCase, triageText } from './skill-triage.js'
 import { type SkillVetReport, vetSkill } from './skill-vet.js'
 import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
+import { measureStructure, type StructureMeasure } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
 import { planScripts, planTest, withoutScripts, withRuns } from './test-plan.js'
@@ -1722,6 +1723,67 @@ function carryCommand({
 	})
 }
 
+/** The lines of a structure measure the agent reports: each scope's isolation, and the parts with the widest blast radius. */
+export function structureText(skill: string, measure: StructureMeasure): string {
+	const lines = [`${skill}: ${measure.scopes.length} scopes, ${measure.cases} cases`]
+	for (const scope of measure.scopes) {
+		const shared = Object.entries(scope.sharedWith)
+			.map(([other, parts]) => `${other} (${parts})`)
+			.join(', ')
+		lines.push(
+			`scope ${scope.scope}: ${scope.cases} cases, isolation ${scope.isolation} (${scope.private} private of ${scope.parts} parts)${shared ? `, shares parts with ${shared}` : ''}`,
+		)
+	}
+	const wide = measure.parts.filter((part) => !part.global && part.scopes.length > 1)
+	for (const part of wide.slice(0, 10))
+		lines.push(
+			`part ${part.part}: an edit makes ${part.cases} cases stale in ${part.scopes.join(', ')}, cohesion ${part.cohesion}`,
+		)
+	return `${lines.join('\n')}\n`
+}
+
+function structureCommand({
+	plugin,
+	installedPlugins: installed = async () => (await installedPlugins('claude-code')).plugins,
+}: SkillCommandOptions): cli.Command {
+	return command({
+		name: 'structure',
+		description:
+			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its parts no other scope depends on), and per shared part, the cases an edit to it makes stale and its cohesion. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
+		arguments: [
+			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
+		],
+		examples: [
+			{ command: 'cyber-agentkit skill structure .agents/skills/release-notes', description: 'Measure a skill' },
+		],
+		async run(this: { format: Format }, args: { folder: string }) {
+			const skill = readSkill(args.folder)
+			if (!skill) {
+				process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			const name =
+				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+			const criteria = (criteriaItems(skill)?.ids ?? []).filter((id): id is string => id !== undefined)
+			const layers = await referenceLayers({
+				cwd: process.cwd(),
+				home: homedir(),
+				platform: process.platform,
+				env: process.env,
+				plugin,
+			})
+			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
+			const inputs = inputHashes(skill, criteria, { resolve: runResolver(layers, skill.folder), otherSkills })
+			if (!inputs) {
+				process.stderr.write(`error: no-evals: ${name} has no readable evals/evals.yaml to measure\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			const measure = measureStructure(inputs)
+			return result({ skill: name, ...measure }, { render: { text: () => structureText(name, measure) } })
+		},
+	})
+}
+
 /** The text of a migration's plan, and of what it wrote when it wrote it (R184). */
 /** How the plan names a moved path: its key, or for a stub reply the skill it stubs (#484). */
 const pathLabel = (path: MigrationPlan['paths'][number]) => (path.key === 'stubs' ? `stub ${path.stub}` : path.key)
@@ -2806,7 +2868,7 @@ export function createSkillCommand(options: SkillCommandOptions = {}): cli.Comma
 	return command({
 		name: 'skill',
 		description:
-			"Work on agent skills as /skill does: find a skill's folder from its name, examine whether a skill's references work here, check a skill folder without running it, test it by running its evals, grade a test's saved replies again with the current rubrics, triage a failing case from the saved result, add or remove one of its eval cases, accept the cases of a test result as their expected entries, carry entries forward past a change that alters no behavior, migrate its evals into scopes, attest a criterion or case that passed in real use, mark a case known to fail, report its accepted results for docs, or vet a third-party skill before installing it.",
+			"Work on agent skills as /skill does: find a skill's folder from its name, examine whether a skill's references work here, check a skill folder without running it, test it by running its evals, grade a test's saved replies again with the current rubrics, triage a failing case from the saved result, add or remove one of its eval cases, accept the cases of a test result as their expected entries, carry entries forward past a change that alters no behavior, measure how isolated its parts are, migrate its evals into scopes, attest a criterion or case that passed in real use, mark a case known to fail, report its accepted results for docs, or vet a third-party skill before installing it.",
 		commands: [
 			whereCommand(options),
 			doctorCommand(options),
@@ -2817,6 +2879,7 @@ export function createSkillCommand(options: SkillCommandOptions = {}): cli.Comma
 			caseCommand(options),
 			acceptCommand(options),
 			carryCommand(options),
+			structureCommand(options),
 			migrateCommand(options),
 			attestCommand(options),
 			failsCommand(options),
