@@ -260,7 +260,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   the front matter except the description and the argument hint, the text of the body before its first `##` section,
   and each `##` section the scope's own text names by its heading; the router table's rows are left out, and a row
   belongs to the scope of the file it links. A section no part of the scope's text names is no input of it, and an
-  edit to one stales only the scopes that name it. The inputs of the root scope are the body of `SKILL.md` and what it
+  edit to one stales only the scopes that name it. A scope whose text names none of the sections cannot be told what it
+  uses, so every section is an input of it, as every section of a named reference is. The inputs of the root scope are the body of `SKILL.md` and what it
   reaches. The inputs of the trigger scope are the description, the argument hint, the trigger cases, and the
   descriptions of the other skills a run loads. A skill added to or removed from the plugin therefore stales the
   trigger scope, and the report says that a skill of the plugin changed, not that this skill drifted.

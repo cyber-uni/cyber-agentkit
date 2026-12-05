@@ -352,15 +352,18 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		]
 		// A scope uses the shared text before the first section, and each section its own text names by its heading, or
 		// that a file reached through such a section names (#526). Repeat until no new section is named.
-		const used = new Set<number>()
-		let reach: Reach
-		let usedText: string
-		for (;;) {
+		let used = new Set<number>()
+		let reach: Reach = { files: [], names: [] }
+		let usedText = ''
+		const settle = () => {
 			usedText = [
 				sharedParts.preamble,
 				...sharedParts.sections.filter((_, index) => used.has(index)).map((section) => section.text),
 			].join('\n')
 			reach = reachOf(skill, [{ text: usedText, from: '.' }, ...ownTexts], declared)
+		}
+		for (;;) {
+			settle()
 			const read = [
 				...own,
 				...reach.files
@@ -372,6 +375,11 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 				if (names(read, section.heading)) used.add(index)
 			})
 			if (used.size === before) break
+		}
+		// A scope that names none cannot be told what it uses of them, so it uses every section, as with a reference.
+		if (!used.size && sharedParts.sections.length) {
+			used = new Set(sharedParts.sections.keys())
+			settle()
 		}
 		inputs[folder.name] = {
 			...frontmatter,

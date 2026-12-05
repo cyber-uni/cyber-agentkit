@@ -131,6 +131,7 @@ describe('scope inputs (R178, R179)', () => {
 	it("lists each scope's inputs: its instructions file, what it reaches in turn, and its eval folder", () => {
 		const out = hashes(scopedSkill({ 'evals/write/notes.md': 'shared fixture' }))
 		expect(Object.keys(out.inputs?.['write'] ?? {}).sort()).toEqual([
+			'SKILL.md ## Done when',
 			'SKILL.md front matter',
 			'SKILL.md router row for references/write.md',
 			'SKILL.md shared text',
@@ -225,7 +226,17 @@ Keep a plain voice.
 			expect(changedScopes(budget, hashes(skill))).toEqual(['root', 'audit'])
 		})
 
-		it('keeps a scope that names no section on the text before the first one, and stales every scope for it', () => {
+		it('records every section for a scope that names none, so any edit to one stales it', () => {
+			const skill = sectioned()
+			edit(skill, 'references/audit.md', () => '# Audit\n\n1. Read the notes.\n')
+			const before = hashes(skill)
+			expect(before.inputs?.['audit']).toHaveProperty('SKILL.md ## Budget')
+			expect(before.inputs?.['audit']).toHaveProperty('SKILL.md ## Voice')
+			edit(skill, 'SKILL.md', (text) => text.replace('$5', '$10'))
+			expect(changedScopes(before, hashes(skill))).toEqual(['root', 'audit', 'write'])
+		})
+
+		it('stales every scope for an edit to the shared text before the first section', () => {
 			const skill = sectioned()
 			const before = hashes(skill)
 			edit(skill, 'SKILL.md', (text) => text.replace('follow its file.', 'follow its file to the end.'))
