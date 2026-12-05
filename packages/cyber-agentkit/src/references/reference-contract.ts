@@ -43,7 +43,11 @@ export function readContract(metadata: Record<string, unknown>): { value?: Refer
 	const block = metadata['contract']
 	if (!isRecord(block)) {
 		return {
-			problems: [block === undefined ? 'has no `contract:` block in its frontmatter' : '`contract:` is not a mapping; a contract is a mapping of id, version, and parties, so move any other use of the field to another name, such as `scaffold-contract:`'],
+			problems: [
+				block === undefined
+					? 'has no `contract:` block in its frontmatter'
+					: '`contract:` is not a mapping; a contract is a mapping of id, version, and parties, so move any other use of the field to another name, such as `scaffold-contract:`',
+			],
 		}
 	}
 	const problems: string[] = []
