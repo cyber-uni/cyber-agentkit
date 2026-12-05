@@ -180,6 +180,12 @@
 <td>After the run, also write the entry of each case it finished to the skill’s <code dir="auto">evals/expected.json</code>, the expected result that later runs compare with, leaving every other case’s entry as it was. A case whose runs had sandbox failures is held back: accept it with <code dir="auto">skill accept</code> once you have seen it. A case with no entry yet that failed gets none: keep its failing result only with <code dir="auto">skill accept --allow-failing</code>. A case with a run at the usage limit gets no entry.</td>
 </tr>
 <tr>
+<td><code dir="auto">--runs</code></td>
+<td>number</td>
+<td>no</td>
+<td>Run each case this many times, for this test only, instead of the skill’s own count (<code dir="auto">runs</code> in evals/evals.yaml, 3 by default). The threshold keeps its share of the runs, rounded up, so 2 of 3 becomes 4 of 6. Name the cases with –case to run only them more times. The result and the expected entries it writes record the count, and –estimate counts the runs it plans. Takes no –resume; a resume runs with the count its test had.</td>
+</tr>
+<tr>
 <td><code dir="auto">--estimate</code></td>
 <td>boolean</td>
 <td>no</td>
