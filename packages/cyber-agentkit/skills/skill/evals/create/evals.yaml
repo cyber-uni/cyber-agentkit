@@ -64,3 +64,9 @@ outcome:
       C29:
         - script: for p in draft review publish; do ls .agents/skills/*/references/$p.md
             .agents/skills/*/evals/$p/evals.yaml >/dev/null 2>&1 || exit 1; done
+  - id: create-isolation
+    prompt: /skill a skill in .agents/skills that writes release notes, and drafts a
+      changelog and an announcement from them. I approve every draft; don't ask
+      again.
+    files: files/create-isolation
+    criteria: [C39]
