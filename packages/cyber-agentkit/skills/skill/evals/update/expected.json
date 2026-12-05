@@ -88,11 +88,11 @@
 			"at": "2026-12-05T01:39:33.955Z",
 			"hashes": {
 				"case": "sha256:ce431a041701f6db2adbb14fde691bf37e70ee8f5bd2372fe5a3a672c72e30ae",
-				"scope": "sha256:a97a6b931f3162f3c5548a27f3bfac56d52d254a64d7365577c87feb854a88d8"
+				"scope": "sha256:f757c86885bc33b177713d30cbd0c763792fb1c243156c833d91470980925046"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:38.921Z"
+				"reason": "fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions",
+				"at": "2026-12-05T03:25:53.223Z"
 			}
 		},
 		"update-scoped": {
@@ -127,31 +127,26 @@
 			"at": "2026-12-05T01:39:33.955Z",
 			"hashes": {
 				"case": "sha256:a7b6925de8e02764cefa0c11530901295570f6dee4f2b3a1a61925751e8a6769",
-				"scope": "sha256:a97a6b931f3162f3c5548a27f3bfac56d52d254a64d7365577c87feb854a88d8"
+				"scope": "sha256:f757c86885bc33b177713d30cbd0c763792fb1c243156c833d91470980925046"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:38.921Z"
+				"reason": "fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions",
+				"at": "2026-12-05T03:25:53.223Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:a97a6b931f3162f3c5548a27f3bfac56d52d254a64d7365577c87feb854a88d8": {
-			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
-			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
-			"SKILL.md ## Commands": "sha256:707690fde406cd2386c48395d68d560ea6c4fc212e808f1350ea24991dbf64a8",
-			"SKILL.md ## Aspects": "sha256:994220ba30cfc245dbfb6d811e7cedf606aa129181f3e8903497ecae9fb4a91c",
-			"SKILL.md ## Run the command": "sha256:fada2dba17663052b8e247d6e38834d2dcc451a02231a70afcd01ba0bd053289",
-			"SKILL.md ## Autonomy": "sha256:3cc3552e347f5fb223c3055340b8c1d9bc15d71c45da56e095339b772f93d25c",
-			"SKILL.md ## Rules": "sha256:de73b8dbcc52cb10471a78ce2e30c2b5b3ef45385099f66006d3bd2030db3f80",
-			"SKILL.md ## Done when": "sha256:aaa01635057c9644bb86685fec11a9202bac8a57a38dd93820e2064f853428fa",
+		"sha256:f757c86885bc33b177713d30cbd0c763792fb1c243156c833d91470980925046": {
+			"SKILL.md front matter": "sha256:3ebab82f5a08ba54c6ebdae890947fc2f0d4357a366e445ef1e4c0e1e6e4f7f3",
+			"SKILL.md shared sections": "sha256:ccce954fd9dd13f548494ca95855f683677911d1ffb013d16cd04ddb3db4f54d",
 			"SKILL.md router row for references/update.md": "sha256:29ff5465c5a8f5b643a10300fb7d7a70599bc0579887a2a76cfe30a58ae8d0df",
 			"references/attest.md": "sha256:c747ad8c4423fc305582aca0da12734d7768c60c1bfccc69e042a65cbe16a818",
 			"references/check.md": "sha256:04f1d39f6043eaa61162625f172a7a9eed2ea70409998a7df515e93314deb8e8",
 			"references/create.md": "sha256:0cc02f9aad0af108dd6c8565bb10895d524d81d5695dbf0fb161cbabd6ec3587",
 			"references/fails.md": "sha256:a93fe261b0ae53deebfbe07dcb306fb5c523898b54eb65030442746aaf0378e9",
-			"references/fix.md": "sha256:87ff0e2928154875f1dbee9dd8b74f6b374d275914f7845236dd2efa65308443",
+			"references/fix.md": "sha256:872bf94e93066b95b0fc60ca3c4791e3eabc7794a5d0b53cf993b06deb639cf6",
 			"references/test.md": "sha256:4c353e76c3ef67189b12246af7c88416fe3a84dea3acae0677a9acc78661d8a3",
+			"references/triage.md": "sha256:cb14f9bcd3ad1535d4c7879201a0eb7ecc3b2dd802a9da3f7f4efdc61c417153",
 			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
 			"references/update.md": "sha256:818f848b760d61d9232bc7982809712ca11302eb3093bb5e9a1a5a7249f76246",
 			"reference skill-design.aspects.criteria": "sha256:8af03c26608955d94b1fc5fc3a14faca0ac44b918b03927e9245820a1f2f12a1",
