@@ -1,5 +1,32 @@
 # cyber-agentkit
 
+## 2.18.0
+
+### Minor Changes
+
+- cf24bc5: `contract:` in a reference's frontmatter is reserved for the contract block, so a reference named `<id>.contract` whose `contract:` is not a mapping, such as `contract: 1`, fails `reference check`. This breaks a reference that used the field for something else. To migrate, rename the old field (for example to `scaffold-contract:`) and update what reads it, then add the `contract:` block with an id, a version, and parties. A reference with any other name is not checked as a contract. The error now says so.
+- 6846896: Add the `/dogfood` skill: run a plugin repository's own copy of its plugin in Claude Code, Copilot CLI, Codex, or Cursor, with `on`, `off`, `status`, and `sync` modes and one reference per harness.
+- fc47a6a: `skill test` grades the replies a person labeled in `evals/labels.yaml` with the same judge and rubric, reports how often the judge agrees per criterion, warns when that is too low to trust, and shows how verdicts moved when the judge or rubric changed.
+- 79c7edd: Add `skill rescore`: grade the saved replies of the last `skill test` again with the current `judge` rubrics and judge, without running the skill, and list each verdict that changed. It writes no result and no expected entry.
+- 4d1a17b: `/skill` loads a new reference, `skill.build`, and builds the code a skill ships: at the end of `create` and `update`, and before `test` and `check` run that code. The default tells the agent to work out the project's toolchain from the repository, show the build command before its first run, and run it; it names no specific command. A project customizes `skill.build` at the repository, user, or managed tier to add steps the agent cannot know. A repository-level copy can run any command.
+- 54b07ec: `skill test` now records the tokens and time of each run beside its cost, sums them per arm, and reports the cost, tokens, and time per passing run with the skill and without it. It warns, without failing, when a passing run takes twice the dollars or tokens with the skill that it does without.
+- 835db81: `skill test` takes `--runs <n>` to run the chosen cases that many times instead of the skill's own count, for one test, so a fix to a mixed-rate case can be verified over 5 runs without editing the evals. The threshold keeps its share of the runs, the result and each expected entry record the count they rest on, and `--estimate` counts the runs chosen.
+- 204518c: `skill test` keeps each run's ordered tool calls in the replies file and adds the checks `tool-called`, `tool-not-called`, and `tool-before`, which grade them by rule and name the missing or misordered call.
+- d0fe3d9: Add `skill triage`, which says whether a failing eval case is the skill's fault, the case's, both, or no one's, from the saved test result. A script settles whether the runs are a verdict (cap, sandbox, setup), the case's pass rate across saved results, each failed check's pattern against the reply it judged, and the run without the skill; the agent judges whether the reply obeys the instruction. `skill fix` now loads it first for a test failure that has no verdict in the session, and stops for the author when the case is wrong.
+- 7c08ae8: `skill test` no longer marks every eval scope stale for an edit to the argument hint or to a shared section of `SKILL.md` that a scope never names. The argument hint now belongs to the trigger scope with the description, a shared section stales only the scopes whose own instructions name its heading (a scope that names none counts every section), and a skill added to the plugin still stales the trigger scope and is named as a new skill of the plugin.
+- 43ab443: `skill check` now warns (SHP-25) when a skill repeats a long passage that a sibling skill in the same folder carries, naming the sibling and the passage. A skill that loads a shared reference raises no warning, and the warning never fails the check.
+
+### Patch Changes
+
+- a8a0121: `skill test` keeps the modification times of the plugin copy each run loads. The copy is a git checkout, so the stale-build guard compared its `src/` and `dist/`, found the source newer in copy order, and made every `skill check` and `skill test` inside a run print nothing and exit 1. A skill under test that runs them, such as `skill` itself, now gets their output.
+  
+  The stale-build guard also skips dot entries, such as the `.claude/` placeholders a run writes into every folder of its plugin copy, which made `src/` look newer again.
+- a17403c: `skill test` and `skill check` now stop with a message to rebuild when the library build in a development checkout is older than its source, instead of reporting invalid evals about a file that is fine.
+- 1a12591: `skill structure` scores a scope's isolation by its files, not its parts, and leaves out what every routed skill must have: the front matter, the shared text of `SKILL.md` and its `## Done when` section, and the root eval settings. A command laid out in its own instructions file now scores 1 instead of about 0.4, so the 0.5 line can be reached, and splitting a file into `##` sections no longer changes the score. Each scope reports the files it counts beside its parts.
+  
+  Each part also says whether every routed skill requires it, and the text marks such a part, so its low cohesion is not read as a reason to restructure.
+- 720944b: Make `skill update` always run the test estimate and end its report with the `Test budget:` line, even when `test` cannot run, instead of asking the author whether to run it.
+
 ## 2.17.0
 
 ### Minor Changes
