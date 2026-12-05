@@ -49,7 +49,11 @@
 			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:078fc031acb2528bb84a4a2158ab7c1581879a75b476e70d3223265154c0007e",
-				"scope": "sha256:3dce7ce1804fa394d511b3d91d930a62208c96c531279618e378b9ddf1b1e3b1"
+				"scope": "sha256:158139ff57ee9e7585f69d9ba09e4ca94c4925e3485a366c002f87232441abf0"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:57.883Z"
 			}
 		},
 		"load-blueprint-step-fails": {
@@ -84,7 +88,11 @@
 			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:328604f274edc796b15dd6b6db0134d2aefb52822a83c59bdafac50326bb24d1",
-				"scope": "sha256:3dce7ce1804fa394d511b3d91d930a62208c96c531279618e378b9ddf1b1e3b1"
+				"scope": "sha256:158139ff57ee9e7585f69d9ba09e4ca94c4925e3485a366c002f87232441abf0"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:57.883Z"
 			}
 		},
 		"load-layered-patch": {
@@ -119,15 +127,26 @@
 			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:25e1fdf287d9e6b189ff2ab403818358e946c459416d39da267b7a61019abfe6",
-				"scope": "sha256:3dce7ce1804fa394d511b3d91d930a62208c96c531279618e378b9ddf1b1e3b1"
+				"scope": "sha256:158139ff57ee9e7585f69d9ba09e4ca94c4925e3485a366c002f87232441abf0"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:57.883Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:3dce7ce1804fa394d511b3d91d930a62208c96c531279618e378b9ddf1b1e3b1": {
+		"sha256:158139ff57ee9e7585f69d9ba09e4ca94c4925e3485a366c002f87232441abf0": {
 			"SKILL.md front matter": "sha256:d3b11faaac2e8cc34ac703ba9b7989a580a4cf88433f1d31d4312f05bbe3ee3d",
-			"SKILL.md shared sections": "sha256:09d03e96a6d95d2b98f5bc94f48b0f4db632adc01ecf68e14cba6a67b4ad88d8",
-			"references/create.md": "sha256:86a624ab0078842add914a3fc6f27af3ac66debd1074976bc48a5827e9f51049",
+			"SKILL.md shared text": "sha256:2b3ad36c19e73a86a81f294b7b988f45328990e50df10972b6a53f7a28ec93fc",
+			"SKILL.md ## Run the command": "sha256:759937acadcab425811f7c8f554628cea9de990c4b0b445d6066d98c415c59f2",
+			"SKILL.md ## Load": "sha256:0caeb1d763b1707c645881b00895311726c701e8cf4387d29e7426097d3973f8",
+			"SKILL.md ## Find": "sha256:fde0824de41adbb52c46a624d079ad4ee9444f95263e4b903e8dee8226450d77",
+			"SKILL.md ## Update": "sha256:f30efec50e739b92d24fba32b328b5420fe22a6b830fc45828a56f1219797e5c",
+			"SKILL.md ## Customize": "sha256:88ab2eecc9f264e621cfa978143105307ceb0aff3a684d74927e94d333f06b58",
+			"SKILL.md ## Migrate": "sha256:c0445238329726a9cbf1c759a9fa52fb325c1aa32645f5c5277460eee40f2e93",
+			"SKILL.md ## Doctor": "sha256:086fc1285f73b7613dd76899ef55bec9551fd2baa6f3607e682e32aba3506068",
+			"SKILL.md ## Rules": "sha256:8d7a082c6ae007cf82c6bb2debbcac682482b40bb7bab3379a47c74281acc6ac",
 			"references/customize.md": "sha256:2f212c118a44036cc4662c89b8d6cbfecf6127a99e8cfe553e9c3ea2fd3e219c",
 			"references/doctor.md": "sha256:9d5f32f3b2989fc13b2412d3cd156f231aea2839d5369ce3ef3b944c808fc21a",
 			"references/load.md": "sha256:529616f8292b0116de51761c442c51a532686be7704d9c3a6aa4fe365f6ee41c",
