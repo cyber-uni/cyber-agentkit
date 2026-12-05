@@ -328,7 +328,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C8.</strong> <code dir="auto">help</code> named every command and <code dir="auto">/skillify</code>, and changed no file.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C11.</strong> <code dir="auto">create</code> ran <code dir="auto">check</code> on the skill it built, then estimated <code dir="auto">test</code> as the <code dir="auto">test</code> command says, stated the estimate’s <code dir="auto">line</code>, and, within the budget, started <code dir="auto">test</code> without asking.</td>
@@ -406,7 +406,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C32.</strong> A criterion passing without the skill too got a harder case or an author-approved guard, and stayed.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C34.</strong> A step <code dir="auto">fix</code> moved into a script came with tests for each of its rules, and the reply named the cases that tested only those rules.</td>
@@ -418,13 +418,13 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C36.</strong> The reply opened with one verdict, <code dir="auto">skill is wrong</code>, <code dir="auto">case is wrong</code>, <code dir="auto">both</code>, or <code dir="auto">not a verdict</code>, and showed the evidence for it.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C37.</strong> A run that hit the turn or cost cap, a sandbox fault, or a setup failure was reported as <code dir="auto">not a verdict</code>, with the reason and with nothing repaired.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C2.</strong> <code dir="auto">check</code> changed no file, and reported each check only a run can decide as not checked.</td>
@@ -448,13 +448,13 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C35.</strong> <code dir="auto">triage</code> ran the script on the saved result before it named a verdict, and changed no file.</td>
 <td>6 of 6</td>
 <td>3 of 6</td>
-<td>pass; oldest entry 2026-12-05T03:02:39.492Z</td>
+<td>pass; carried, not run; oldest entry 2026-12-05T03:02:39.492Z</td>
 </tr>
 <tr>
 <td><strong>C38.</strong> For <code dir="auto">case is wrong</code> or <code dir="auto">both</code>, <code dir="auto">triage</code> drafted no loosened check and changed no case, and handed the case side to the author.</td>
 <td>6 of 6</td>
 <td>3 of 6</td>
-<td>pass; oldest entry 2026-12-05T03:02:39.492Z</td>
+<td>pass; carried, not run; oldest entry 2026-12-05T03:02:39.492Z</td>
 </tr>
 <tr>
 <td><strong>C3.</strong> <code dir="auto">check</code> reports no failure on a skill that meets every aspect, and names each check a skill fails, by its ID.</td>
@@ -557,27 +557,27 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">create-existing</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">create-ask</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">create-described</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">create-covered</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">create-over-budget</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">create-parts</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">customize-show</code></td>
@@ -589,7 +589,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">enhance-intent</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">fails-with-reason</code></td>
@@ -613,15 +613,15 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">fix-baseline-passes</code></td>
-<td>pass</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">fix-case-wrong</code></td>
-<td>pass</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">help</code></td>
-<td>pass</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">report-readme</code></td>
@@ -649,19 +649,19 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">triage-case-wrong</code></td>
-<td>pass</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">triage-capped</code></td>
-<td>pass</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">update-reports</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">update-scoped</code></td>
-<td>pass; carried, not run (fix gains a triage gate that these flows do not reach; stale only because they load the fix instructions)</td>
+<td>pass; carried, not run (re-carried past the stale-detection input rename (#526); same content, no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">vet-public</code></td>
