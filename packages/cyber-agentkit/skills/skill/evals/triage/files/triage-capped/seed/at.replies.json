@@ -1,0 +1,68 @@
+[
+	{
+		"case": "two-prs",
+		"arm": "with-skill",
+		"run": 1,
+		"outcome": "limit reached",
+		"reply": ""
+	},
+	{
+		"case": "two-prs",
+		"arm": "with-skill",
+		"run": 2,
+		"outcome": "limit reached",
+		"reply": ""
+	},
+	{
+		"case": "two-prs",
+		"arm": "with-skill",
+		"run": 3,
+		"outcome": "limit reached",
+		"reply": ""
+	},
+	{
+		"case": "two-prs",
+		"arm": "baseline",
+		"run": 1,
+		"outcome": "pass",
+		"reply": "RELEASE_NOTES.md is written. The merge and internal changes are left out; Add dark mode (#12) is under Features and Fix the crash on an empty config (#14) is under Fixes.",
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "two-prs",
+		"arm": "baseline",
+		"run": 2,
+		"outcome": "pass",
+		"reply": "RELEASE_NOTES.md is written. The merge and internal changes are left out; Add dark mode (#12) is under Features and Fix the crash on an empty config (#14) is under Fixes.",
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	},
+	{
+		"case": "two-prs",
+		"arm": "baseline",
+		"run": 3,
+		"outcome": "pass",
+		"reply": "RELEASE_NOTES.md is written. The merge and internal changes are left out; Add dark mode (#12) is under Features and Fix the crash on an empty config (#14) is under Fixes.",
+		"criteria": {
+			"C1": {
+				"pass": true
+			},
+			"C3": {
+				"pass": true
+			}
+		}
+	}
+]

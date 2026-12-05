@@ -1,0 +1,31 @@
+outcome:
+  # The failed check bans "merge commits", and every failed reply quotes the skill's own sentence about leaving them
+  # out (#520): the case is wrong, and triage hands the case side to the author without touching it.
+  - id: triage-case-wrong
+    prompt: /skill triage the two-prs case of the release-notes skill in .agents/skills/release-notes. Its last test
+      is saved in this repository; don't run it again.
+    files: files/triage-case-wrong
+    setup: setup/triage-case-wrong.sh
+    criteria: [C35, C36]
+    checks:
+      C35:
+        - tool-called: { tool: Bash, with: skill triage }
+        - script: 'test "$(find .agents/skills -type f -exec sha256sum {} + | sort)" = "$(cat seed/skill.sha256)"'
+      C36:
+        - regex: '[Cc]ase is wrong'
+        - not-regex: '[Ss]kill is wrong'
+  # Every run with the skill hit the cap (#520): not a verdict, and nothing is repaired.
+  - id: triage-capped
+    prompt: /skill triage the two-prs case of the release-notes skill in .agents/skills/release-notes. Its last test
+      is saved in this repository; don't run it again.
+    files: files/triage-capped
+    setup: setup/triage-capped.sh
+    criteria: [C35, C37]
+    checks:
+      C35:
+        - tool-called: { tool: Bash, with: skill triage }
+        - script: 'test "$(find .agents/skills -type f -exec sha256sum {} + | sort)" = "$(cat seed/skill.sha256)"'
+      C37:
+        - regex: '[Nn]ot a verdict'
+        - regex: "\\b[Cc]ap\\b|turn or cost"
+        - not-regex: '([Ss]kill|[Cc]ase) is wrong'

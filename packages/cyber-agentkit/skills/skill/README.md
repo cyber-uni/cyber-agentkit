@@ -15,6 +15,7 @@ promptfoo, beside a run without the skill. Type `/skill` to run it yourself. Ins
 | `doctor` | checks each reference the skill loads as installed and configured here; changes nothing |
 | `test` | runs the evals and saves the result; changes nothing |
 | `fix` | repairs what check or test found |
+| `triage` | says whether a failing case is the skill's fault, the case's, both, or no one's, from the saved test result; changes nothing |
 | `enhance` | suggests improvements one at a time, from use or a request |
 | `vet` | fetches a third-party skill, runs every Security check, and gives an install verdict with supply-chain signals |
 | `report` | prints the accepted eval results as Markdown for docs or a README, or as JSON for a site generator |

@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-05T02:24:35.488Z",
+	"at": "2026-12-05T03:05:02.189Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -44,7 +44,11 @@
 		"C31",
 		"C32",
 		"C33",
-		"C34"
+		"C34",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
 	],
 	"reported": {
 		"scripts": "sha256:9a33d61979d8059b0f05b150f34030dbf52b2ead154b8174bb7974fe1b996265",
