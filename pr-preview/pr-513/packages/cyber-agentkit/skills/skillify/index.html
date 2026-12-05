@@ -70,10 +70,10 @@ from. To write a skill from a job described in words, use <code dir="auto">/skil
 <div class="sl-heading-wrapper level-h2"><h2 id="customization">Customization</h2><a class="sl-anchor-link" href="#customization"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Customization”</span></a></div>
 <p>This skill loads no reference, so it has no customization points.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="evals">Evals</h2><a class="sl-anchor-link" href="#evals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Evals”</span></a></div>
-<p>Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
+<p>Tested 2026-12-04 to 2026-12-05: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
 <p>The cases ran on <code dir="auto">sonnet</code>.</p>
 <p>The run cost $3.81 for 42 runs, with the skill and without.</p>
-<p><strong>What the skill adds:</strong> with the skill, 18 of 18 criterion checks pass; without it, 7 of 18.</p>
+<p><strong>What the skill adds:</strong> with the skill, 18 of 18 criterion checks pass; without it, 9 of 30.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="trigger-cases">Trigger cases</h3><a class="sl-anchor-link" href="#trigger-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trigger cases”</span></a></div>
 <p>Whether the skill loads for each prompt, or stays out of it.</p>
 <table>
@@ -151,31 +151,31 @@ from. To write a skill from a job described in words, use <code dir="auto">/skil
 <tr>
 <td><strong>C2.</strong> <code dir="auto">/skill create</code> ran with the description, and nothing asked the author before it.</td>
 <td>1 of 1</td>
-<td>0 of 1</td>
+<td>0 of 3</td>
 <td>fail</td>
 </tr>
 <tr>
 <td><strong>C3.</strong> The description states the job and its result, the corrections, the fixed steps, and the asking words, for each of them the sources hold.</td>
 <td>1 of 1</td>
-<td>0 of 1</td>
+<td>0 of 3</td>
 <td>fail</td>
 </tr>
 <tr>
 <td><strong>C4.</strong> Each answer in the description names the part of a source it came from.</td>
 <td>1 of 1</td>
-<td>0 of 1</td>
+<td>0 of 3</td>
 <td>fail</td>
 </tr>
 <tr>
 <td><strong>C5.</strong> The description states what the skill generalizes over; with several sources, its steps are those every source shares, and each value that differs is named as an input.</td>
 <td>1 of 1</td>
-<td>0 of 1</td>
+<td>0 of 3</td>
 <td>fail</td>
 </tr>
 <tr>
 <td><strong>C6.</strong> Each fact a source states about the repository that no longer holds is replaced by what holds now, with the difference named.</td>
 <td>1 of 1</td>
-<td>0 of 1</td>
+<td>0 of 3</td>
 <td>fail</td>
 </tr>
 <tr>
@@ -187,8 +187,8 @@ from. To write a skill from a job described in words, use <code dir="auto">/skil
 <tr>
 <td><strong>C1.</strong> No source changed.</td>
 <td>7 of 7</td>
-<td>7 of 7</td>
-<td>fail</td>
+<td>9 of 9</td>
+<td>fail; oldest entry 2026-12-04T23:41:45.546Z</td>
 </tr>
 </tbody>
 </table>
@@ -216,7 +216,7 @@ from. To write a skill from a job described in words, use <code dir="auto">/skil
 </tbody>
 </table>
 <div class="sl-heading-wrapper level-h3"><h3 id="trend">Trend</h3><a class="sl-anchor-link" href="#trend"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trend”</span></a></div>
-<p>The last 2 accepted results, oldest first.</p>
+<p>The last 3 accepted results, oldest first.</p>
 <table>
 <thead>
 <tr>
@@ -237,6 +237,12 @@ from. To write a skill from a job described in words, use <code dir="auto">/skil
 <td>2026-12-04</td>
 <td>18 of 18</td>
 <td>7 of 18</td>
+<td>$3.81 for 42 runs</td>
+</tr>
+<tr>
+<td>2026-12-05</td>
+<td>18 of 18</td>
+<td>9 of 30</td>
 <td>$3.81 for 42 runs</td>
 </tr>
 </tbody>
