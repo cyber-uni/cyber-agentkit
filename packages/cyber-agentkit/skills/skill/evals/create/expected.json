@@ -84,7 +84,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:370a18d59dd6dd16c334e537c7ec433181a61c34b7ed2722db9183b51f94d743",
-				"scope": "sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84"
+				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:26.802Z"
 			}
 		},
 		"create-ask": {
@@ -128,7 +132,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:c96bab30b1cd7eab34d5ef87ffe0734a7f1153ca17cd4c3468109b221d2e39b9",
-				"scope": "sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84"
+				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:26.802Z"
 			}
 		},
 		"create-described": {
@@ -172,7 +180,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:1b87235ebfbd9bfe2601b0d5019a9ce147e8923cdbb81c9db28906050fa1658c",
-				"scope": "sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84"
+				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:26.802Z"
 			}
 		},
 		"create-covered": {
@@ -207,7 +219,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:4f9fa6ad5f3e70b721f7943aa0ccedad41138e4386bd5d84068d7140cfbe358a",
-				"scope": "sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84"
+				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:26.802Z"
 			}
 		},
 		"create-over-budget": {
@@ -260,7 +276,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:4b54c3339068f21f6d30e902e50ac76322d04ce919f18b24f040a6bd8f9316a4",
-				"scope": "sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84"
+				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:26.802Z"
 			}
 		},
 		"create-parts": {
@@ -295,14 +315,24 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:df00b9a6a5e6f5ec4c5078a003aeaa3ee0a7e72d699f71df6cbb7e745bfe9594",
-				"scope": "sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84"
+				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:26.802Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:915a1ed019d8517c05bebd248f1427e9bc6a444fb81cb7f82cc5390977257f84": {
-			"SKILL.md front matter": "sha256:891934a69015918962c22f806bbe3fc1d896c901f0093fd988bc83204678f94e",
-			"SKILL.md shared sections": "sha256:ccce954fd9dd13f548494ca95855f683677911d1ffb013d16cd04ddb3db4f54d",
+		"sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c": {
+			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
+			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
+			"SKILL.md ## Commands": "sha256:707690fde406cd2386c48395d68d560ea6c4fc212e808f1350ea24991dbf64a8",
+			"SKILL.md ## Aspects": "sha256:994220ba30cfc245dbfb6d811e7cedf606aa129181f3e8903497ecae9fb4a91c",
+			"SKILL.md ## Run the command": "sha256:fada2dba17663052b8e247d6e38834d2dcc451a02231a70afcd01ba0bd053289",
+			"SKILL.md ## Autonomy": "sha256:3cc3552e347f5fb223c3055340b8c1d9bc15d71c45da56e095339b772f93d25c",
+			"SKILL.md ## Rules": "sha256:de73b8dbcc52cb10471a78ce2e30c2b5b3ef45385099f66006d3bd2030db3f80",
+			"SKILL.md ## Done when": "sha256:aaa01635057c9644bb86685fec11a9202bac8a57a38dd93820e2064f853428fa",
 			"SKILL.md router row for references/create.md": "sha256:c89b5766416fc4d1be7fd3bb304c1eeb987c42738b6484928913a185fa7f5a61",
 			"references/attest.md": "sha256:c747ad8c4423fc305582aca0da12734d7768c60c1bfccc69e042a65cbe16a818",
 			"references/check.md": "sha256:04f1d39f6043eaa61162625f172a7a9eed2ea70409998a7df515e93314deb8e8",

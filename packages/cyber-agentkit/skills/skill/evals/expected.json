@@ -628,7 +628,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:5e6ffbc5187fc4f2968a74627fbc1e80c19c38bf5d78aa9a7f04f8aaae4be8eb",
-				"scope": "sha256:79a02f448e276dcbf47104c93f862ec19c9a8926dd52ddc929ec66cb07719b90"
+				"scope": "sha256:b0051d381979eeb51fa1eed3be5216bfa9d4a308bbc040000b573ee41d44ab79"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:21.534Z"
 			}
 		},
 		"case-with-history": {
@@ -668,7 +672,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:73e689508ad3421a7ed73ec2866e95b1192b680711bb359d1747c39f26e5deef",
-				"scope": "sha256:79a02f448e276dcbf47104c93f862ec19c9a8926dd52ddc929ec66cb07719b90"
+				"scope": "sha256:b0051d381979eeb51fa1eed3be5216bfa9d4a308bbc040000b573ee41d44ab79"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:21.534Z"
 			}
 		}
 	},
@@ -683,8 +691,8 @@
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:79a02f448e276dcbf47104c93f862ec19c9a8926dd52ddc929ec66cb07719b90": {
-			"SKILL.md front matter": "sha256:891934a69015918962c22f806bbe3fc1d896c901f0093fd988bc83204678f94e",
+		"sha256:b0051d381979eeb51fa1eed3be5216bfa9d4a308bbc040000b573ee41d44ab79": {
+			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
 			"SKILL.md body": "sha256:ccce954fd9dd13f548494ca95855f683677911d1ffb013d16cd04ddb3db4f54d",
 			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
 			"reference skill-design.aspects.criteria": "sha256:8af03c26608955d94b1fc5fc3a14faca0ac44b918b03927e9245820a1f2f12a1",
