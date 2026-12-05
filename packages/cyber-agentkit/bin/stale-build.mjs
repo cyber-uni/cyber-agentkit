@@ -6,7 +6,9 @@ import * as path from 'node:path'
 /** The skill subcommands that blame the evals when the build they run on is out of date. */
 const GUARDED = new Set(['check', 'test'])
 
-/** The newest modification time under a path, skipping node_modules; 0 when it does not exist. */
+/** The newest modification time under a path, skipping node_modules and dot entries; 0 when it does not exist.
+ *  A dot entry is no source or build file: `skill test` writes sandbox placeholders such as `.claude/` into every
+ *  folder of the plugin copy a run loads, which would make its src/ look newer than its dist/ (issue #543). */
 function newest(p) {
 	let stat
 	try {
@@ -17,7 +19,7 @@ function newest(p) {
 	if (!stat.isDirectory()) return stat.mtimeMs
 	let max = 0
 	for (const entry of fs.readdirSync(p)) {
-		if (entry !== 'node_modules') max = Math.max(max, newest(path.join(p, entry)))
+		if (entry !== 'node_modules' && !entry.startsWith('.')) max = Math.max(max, newest(path.join(p, entry)))
 	}
 	return max
 }

@@ -34,8 +34,9 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
 
 ## 3. Check, then test
 
-1. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the change leaves the skill
-   scoring badly, restructure the parts it touched and measure again before `test`; the score never blocks the run.
+1. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the skill scores badly,
+   restructure it only when the author asked for it; otherwise suggest the change with the numbers behind it, and make
+   none. The score never blocks the run.
 2. Run [check](check.md). Follow [fix](fix.md) for each failure it finds, at the same level, and stop when `check` still
    fails.
 2. Always run the estimate as [test](test.md) says, even when you expect `test` to fail or to need the author, and
@@ -47,7 +48,7 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
 ## Report
 
 The autonomy line, then what changed and why, each case or criterion added with its scope, any text moved out of a
-shared section, and each decision made on the author's behalf, and the structure numbers before and after. Say which scopes `test` ran, each with the input that
+shared section, and each decision made on the author's behalf, and the structure numbers before and after, with any restructure suggested. Say which scopes `test` ran, each with the input that
 changed or the cases with no entry, and which stayed current, from the result's `selected`. End with the final `check` result, run after your last edit (each failing ID with its severity), the `Test budget:` line as
 printed, and the `test` result per criterion and per trigger case. When `test` did not run or failed to start, say `test`
 did not run and the reason, such as an error it printed, beside the `Test budget:` line; never ask the author whether to run it. Show these even when

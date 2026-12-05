@@ -1731,13 +1731,13 @@ export function structureText(skill: string, measure: StructureMeasure): string 
 			.map(([other, parts]) => `${other} (${parts})`)
 			.join(', ')
 		lines.push(
-			`scope ${scope.scope}: ${scope.cases} cases, isolation ${scope.isolation} (${scope.private} private of ${scope.parts} parts)${shared ? `, shares parts with ${shared}` : ''}`,
+			`scope ${scope.scope}: ${scope.cases} cases, isolation ${scope.isolation} (${scope.private} of ${scope.files} files private, ${scope.parts} parts)${shared ? `, shares parts with ${shared}` : ''}`,
 		)
 	}
 	const wide = measure.parts.filter((part) => !part.global && part.scopes.length > 1)
 	for (const part of wide.slice(0, 10))
 		lines.push(
-			`part ${part.part}: an edit makes ${part.cases} cases stale in ${part.scopes.join(', ')}, cohesion ${part.cohesion}`,
+			`part ${part.part}: an edit makes ${part.cases} cases stale in ${part.scopes.join(', ')}, cohesion ${part.cohesion}${part.required ? ', required in every routed skill' : ''}`,
 		)
 	return `${lines.join('\n')}\n`
 }
@@ -1749,7 +1749,7 @@ function structureCommand({
 	return command({
 		name: 'structure',
 		description:
-			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its parts no other scope depends on), and per shared part, the cases an edit to it makes stale and its cohesion. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
+			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its files no other scope reads, leaving out the front matter, shared text, `## Done when` and eval settings every routed skill has), and per shared part, the cases an edit to it makes stale and its cohesion. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],

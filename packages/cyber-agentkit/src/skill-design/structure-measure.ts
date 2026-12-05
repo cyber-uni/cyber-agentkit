@@ -9,8 +9,11 @@ import type { InputHashes } from './test-result.js'
  * - Coupling: the scopes that depend on a part, and the parts a scope depends on.
  * - Blast radius: the scopes and cases an edit to a part makes stale.
  * - Cohesion: of a part, the mean overlap of the other parts the scopes sharing it depend on (1 when one scope uses it);
- *   low means the part serves scopes that have little else in common. Of a scope, the share of its parts no other
- *   scope depends on.
+ *   low means the part serves scopes that have little else in common.
+ * - Isolation: of a scope, the share of its files no other scope reads (#543). It counts files, not parts, so splitting
+ *   a file into `##` sections never changes it: a section counts as its file, and a router row as the file it routes
+ *   to. It leaves out what every routed skill must have, which no layout can make private: the front matter, the
+ *   shared text of `SKILL.md` and its `## Done when` section, and the settings of the root `evals/evals.yaml`.
  * - Co-change: which files changed together in the history, set against the scopes each file belongs to.
  */
 
@@ -22,6 +25,8 @@ export type PartMeasure = {
 	cases: number
 	/** True when every scope depends on the part, such as the settings every case shares. */
 	global: boolean
+	/** True for a part every routed skill must have, which no layout can make private (#543). */
+	required: boolean
 	/** Mean pairwise overlap (Jaccard) of the other, non-global parts of the scopes that share it; 1 for one scope. */
 	cohesion: number
 }
@@ -31,9 +36,11 @@ export type ScopeMeasure = {
 	cases: number
 	/** How many parts the scope depends on. */
 	parts: number
-	/** The parts only this scope depends on. */
+	/** The files isolation counts for the scope: its parts by file, without the required and the global ones. */
+	files: number
+	/** Of those files, the ones no other scope reads. */
 	private: number
-	/** The share of its non-global parts only this scope depends on; 1 when it has none. */
+	/** The share of its files no other scope reads (`private / files`); 1 when it has none. */
 	isolation: number
 	/** The other scopes an edit to any of its non-global parts makes stale, with the number of parts each shares. */
 	sharedWith: Record<string, number>
@@ -55,6 +62,23 @@ const jaccard = (a: Set<string>, b: Set<string>) => {
 	return union === 0 ? 1 : both / union
 }
 
+/** The parts every routed skill must have, which isolation leaves out (#543). */
+const requiredParts = new Set([
+	'SKILL.md front matter',
+	'SKILL.md shared text',
+	'SKILL.md body',
+	'SKILL.md ## Done when',
+	'evals/evals.yaml settings',
+])
+
+/** The file a part belongs to: a section counts as its file, a router row as the file it routes to (#543). */
+export function fileOf(part: string): string {
+	const row = /^SKILL\.md router row for (.+)$/.exec(part)
+	if (row) return row[1] as string
+	const section = /^(.+?) ## /.exec(part)
+	return section ? (section[1] as string) : part
+}
+
 /** Measures the structure a skill's recorded scope inputs make. Empty when they are absent. */
 export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>): StructureMeasure {
 	const inputs = hashes.inputs ?? {}
@@ -67,6 +91,10 @@ export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>
 		for (const part of Object.keys(inputs[scope] ?? {})) users.set(part, [...(users.get(part) ?? []), scope])
 	const isGlobal = (part: string) => (users.get(part)?.length ?? 0) === scopeNames.length && scopeNames.length > 1
 	const ownParts = (scope: string) => new Set(Object.keys(inputs[scope] ?? {}).filter((part) => !isGlobal(part)))
+	const readersOf = new Map<string, Set<string>>()
+	for (const [part, scopes] of users)
+		if (!requiredParts.has(part))
+			for (const scope of scopes) readersOf.set(fileOf(part), (readersOf.get(fileOf(part)) ?? new Set()).add(scope))
 
 	const parts: PartMeasure[] = [...users.entries()].map(([part, scopes]) => {
 		let sum = 0
@@ -85,6 +113,7 @@ export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>
 			scopes,
 			cases: scopes.reduce((total, scope) => total + (casesOf[scope] ?? 0), 0),
 			global: isGlobal(part),
+			required: requiredParts.has(part),
 			cohesion: pairs ? round(sum / pairs) : 1,
 		}
 	})
@@ -93,18 +122,18 @@ export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>
 	const scopes: ScopeMeasure[] = scopeNames.map((scope) => {
 		const mine = ownParts(scope)
 		const sharedWith: Record<string, number> = {}
+		for (const part of mine)
+			for (const other of users.get(part) ?? []) if (other !== scope) sharedWith[other] = (sharedWith[other] ?? 0) + 1
+		const files = new Set([...mine].filter((part) => !requiredParts.has(part)).map(fileOf))
 		let own = 0
-		for (const part of mine) {
-			const others = (users.get(part) ?? []).filter((other) => other !== scope)
-			if (!others.length) own++
-			for (const other of others) sharedWith[other] = (sharedWith[other] ?? 0) + 1
-		}
+		for (const file of files) if ((readersOf.get(file)?.size ?? 0) === 1) own++
 		return {
 			scope,
 			cases: casesOf[scope] ?? 0,
 			parts: Object.keys(inputs[scope] ?? {}).length,
+			files: files.size,
 			private: own,
-			isolation: mine.size ? round(own / mine.size) : 1,
+			isolation: files.size ? round(own / files.size) : 1,
 			sharedWith: Object.fromEntries(Object.entries(sharedWith).sort(([a], [b]) => a.localeCompare(b))),
 		}
 	})

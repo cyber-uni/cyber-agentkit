@@ -743,7 +743,9 @@ export default class SkillRun {
       // A case's stubs (#484) go in the plugin copy and the dependency copies before the plugin is committed, so its git status
       // stays clean, and before a harness with no plugin flag copies the plugin's skills to project skills.
       const stubs = vars.stubs ? JSON.parse(vars.stubs) : {}
-      if (plugin) fs.cpSync(pluginDir, plugin, { recursive: true })
+      // Timestamps kept: the copy is a git checkout, so the CLI's stale-build guard compares its src/ and dist/ by
+      // modification time, and a copy stamped in copy order would refuse skill check and skill test (#543).
+      if (plugin) fs.cpSync(pluginDir, plugin, { recursive: true, preserveTimestamps: true })
       const placed = placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies })
       dependencyDirs = placed.dependencies
       readOnly = [...dependencyDirs, ...(pluginGit ? [pluginGit] : [])]

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { inputHashes } from './input-hashes.js'
 import { scopedSkill } from './skill-design.fixtures.js'
-import { coChange, measureStructure, predictStale } from './structure-measure.js'
+import { coChange, fileOf, measureStructure, predictStale } from './structure-measure.js'
 
 const measured = () => {
 	const hashes = inputHashes(scopedSkill(), ['C1', 'C2', 'C3'])
@@ -30,24 +30,75 @@ describe('measureStructure (#537)', () => {
 	it('names the scopes a part is coupled to and the cases an edit to it makes stale', () => {
 		const { parts } = measured()
 		const style = parts.find((part) => part.part === 'references/style.md')
-		expect(style).toMatchObject({ scopes: ['write'], cases: 1, global: false, cohesion: 1 })
+		expect(style).toMatchObject({ scopes: ['write'], cases: 1, global: false, required: false, cohesion: 1 })
 		const settings = parts.find((part) => part.part === 'evals/evals.yaml settings')
-		expect(settings).toMatchObject({ global: true, cases: 6 })
+		expect(settings).toMatchObject({ global: true, required: true, cases: 6 })
 		expect(parts[0]?.cases).toBeGreaterThanOrEqual(parts.at(-1)?.cases ?? 0)
 	})
 
-	it('scores a scope by the share of its parts no other scope depends on', () => {
+	it('scores a scope by the share of its files no other scope reads', () => {
 		const { scopes } = measured()
 		const write = scopes.find((scope) => scope.scope === 'write')
-		expect(write?.private).toBeGreaterThan(0)
-		expect(write?.isolation).toBeLessThan(1)
+		expect(write).toMatchObject({ private: write?.files })
 		expect(write?.sharedWith['audit']).toBeGreaterThan(0)
 		// The trigger scope reads the description alone, which no instructions scope does.
 		expect(scopes.find((scope) => scope.scope === 'trigger')?.isolation).toBe(1)
 	})
 
+	// Three commands, each with its own instructions file and router row, laid out as references/isolation.md says.
+	const routed = (extra: Record<string, Record<string, string>> = {}) => {
+		const inputs: Record<string, Record<string, string>> = {}
+		for (const name of ['write', 'changelog', 'announce'])
+			inputs[name] = {
+				'SKILL.md front matter': 'h',
+				'SKILL.md shared text': 'h',
+				'SKILL.md ## Done when': 'h',
+				[`SKILL.md router row for references/${name}.md`]: 'h',
+				[`references/${name}.md`]: 'h',
+				'evals/evals.yaml settings': 'h',
+				...extra[name],
+			}
+		inputs['root'] = { 'SKILL.md front matter': 'h', 'SKILL.md body': 'h', 'evals/evals.yaml settings': 'h' }
+		inputs['trigger'] = { description: 'h', 'evals/evals.yaml settings': 'h' }
+		return measureStructure({ inputs })
+	}
+	const isolationOf = (measure: ReturnType<typeof measureStructure>) =>
+		Object.fromEntries(measure.scopes.map((scope) => [scope.scope, scope.isolation]))
+
+	it('leaves out the parts every routed skill must have, so a command in its own file scores 1 (#543)', () => {
+		expect(isolationOf(routed())).toEqual({ announce: 1, changelog: 1, root: 1, trigger: 1, write: 1 })
+		expect(routed().scopes.find((scope) => scope.scope === 'write')).toMatchObject({ files: 1, private: 1 })
+	})
+
+	it('counts a file another scope reads as shared, and a router row as the file it routes to (#543)', () => {
+		const measure = routed({ write: { 'references/changelog.md': 'h' } })
+		expect(isolationOf(measure)).toMatchObject({ write: 0.5, changelog: 0, announce: 1 })
+	})
+
+	it('does not raise isolation when a file is split into sections (#543)', () => {
+		const whole = routed({ write: { 'reference style': 'h' }, announce: { 'reference style': 'h' } })
+		const split = routed({
+			write: { 'reference style': 'h', 'reference style ## Tone': 'h', 'reference style ## Length': 'h' },
+			announce: { 'reference style': 'h', 'reference style ## Tone': 'h' },
+		})
+		expect(isolationOf(split)).toEqual(isolationOf(whole))
+		expect(isolationOf(whole)).toMatchObject({ write: 0.5, announce: 0.5 })
+		// A section of SKILL.md other than `## Done when` is shared text, and counts as SKILL.md.
+		const sections = routed({ write: { 'SKILL.md ## Rules': 'h' }, announce: { 'SKILL.md ## Rules': 'h' } })
+		expect(isolationOf(sections)).toMatchObject({ write: 0.5, announce: 0.5, changelog: 1 })
+	})
+
 	it('is empty when the scope inputs were not recorded', () => {
 		expect(measureStructure({})).toEqual({ cases: 0, scopes: [], parts: [] })
+	})
+})
+
+describe('fileOf (#543)', () => {
+	it('names the file of a section, and of a router row the file it routes to', () => {
+		expect(fileOf('reference skill-design.autonomy ## create')).toBe('reference skill-design.autonomy')
+		expect(fileOf('SKILL.md ## Rules')).toBe('SKILL.md')
+		expect(fileOf('SKILL.md router row for references/write.md')).toBe('references/write.md')
+		expect(fileOf('references/write.md')).toBe('references/write.md')
 	})
 })
 
