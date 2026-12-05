@@ -14,7 +14,6 @@ outcome:
     files: files/scoped-update
     criteria: [C30]
   - id: update-isolation
-    prompt: Use /skill to update the release-notes skill so its announcement part
-      also posts to a channel. I approve every change.
+    prompt: "Use /skill to update the release-notes skill so its announce command also posts the announcement to the #releases channel, and report the structure numbers before and after. I approve every change; don't ask again."
     files: files/update-isolation
     criteria: [C39]
