@@ -228,7 +228,11 @@
 			"at": "2026-12-04T23:43:54.095Z",
 			"hashes": {
 				"case": "sha256:bbb9cf705ad0d7e98e0d808a65440caceb2a1f0a7d87b752b07d816154c5385b",
-				"scope": "sha256:d7a8002164889d376f5ce63b2782537155c6b8d4c3cb5a82dbd349b7cf479469"
+				"scope": "sha256:79959693450cb1ae35c96e92320257daa169ca31b51a59f0384ce761bd02417b"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:46:19.936Z"
 			}
 		},
 		"no-cases": {
@@ -263,7 +267,11 @@
 			"at": "2026-12-04T23:43:54.095Z",
 			"hashes": {
 				"case": "sha256:a7462128014703ea6d0fd808433fb420ef3e0fe727d842e46fc79ca2ac8e6d10",
-				"scope": "sha256:d7a8002164889d376f5ce63b2782537155c6b8d4c3cb5a82dbd349b7cf479469"
+				"scope": "sha256:79959693450cb1ae35c96e92320257daa169ca31b51a59f0384ce761bd02417b"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:46:19.936Z"
 			}
 		},
 		"plan-count": {
@@ -298,7 +306,11 @@
 			"at": "2026-12-04T23:43:54.095Z",
 			"hashes": {
 				"case": "sha256:f6af6db8cf4357fcc09a292f8dc3a29fdccd5a2b1efb8912bec77c2d2cc4a387",
-				"scope": "sha256:d7a8002164889d376f5ce63b2782537155c6b8d4c3cb5a82dbd349b7cf479469"
+				"scope": "sha256:79959693450cb1ae35c96e92320257daa169ca31b51a59f0384ce761bd02417b"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:46:19.936Z"
 			}
 		}
 	},
@@ -315,8 +327,8 @@
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:d7a8002164889d376f5ce63b2782537155c6b8d4c3cb5a82dbd349b7cf479469": {
-			"SKILL.md front matter": "sha256:ba44d8f69dd428c98f5166d675a681c37d9a7c6a48f88c5060b001fa86dd5ff0",
+		"sha256:79959693450cb1ae35c96e92320257daa169ca31b51a59f0384ce761bd02417b": {
+			"SKILL.md front matter": "sha256:e14bcd28632348f5d2e925bc6801837342d7c95cda8b18da61222b1c90daaea8",
 			"SKILL.md body": "sha256:d945e2acba266711a9fe637f4d477d1ffd8bdf7b5996c6f81b65fac54bd6249a",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
