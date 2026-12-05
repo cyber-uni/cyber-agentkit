@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { isAbsolute, join, relative, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
@@ -86,6 +86,7 @@ import {
 	skillTestHarness,
 	skillTestHarnesses,
 } from './skill-test-harness.js'
+import { type TriageCase, triageCase, triageText } from './skill-triage.js'
 import { type SkillVetReport, vetSkill } from './skill-vet.js'
 import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
@@ -2681,18 +2682,118 @@ function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOption
 	})
 }
 
+/** `skill triage`: whose fault a failing case in the last saved test is, from the result and its replies, with no run. */
+function triageCommand(_options: SkillCommandOptions): cli.Command {
+	return command({
+		name: 'triage',
+		description:
+			"Say whose fault a failing case in the skill's last saved test is, from the saved result and its replies, without running anything: whether the runs are a verdict at all (cap, sandbox, setup), the case's pass rate across the kept results, each failed check's pattern tested against the reply it judged, and the run without the skill. Prints the evidence and a lean; whether the reply obeys the skill's instruction is left to the agent. Writes nothing.",
+		arguments: [
+			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
+			{ name: 'case', description: 'The ID of the failing outcome or trigger case.', type: t.string() },
+		],
+		options: {
+			root: {
+				description: 'The repository root the result is saved under. Defaults to the nearest folder holding `.git`.',
+				type: t.string().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit skill triage .agents/skills/release-notes two-prs',
+				description: 'Judge whose fault the failing case two-prs is',
+			},
+		],
+		async run(this: { format: Format }, args: { folder: string; case: string; root?: string | undefined }) {
+			const skill = readSkill(args.folder)
+			if (!skill) {
+				process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			const name =
+				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+			const folder = resultsFolder(resultsBase(args.root, homedir()), name)
+			const latest = readLatest(folder)
+			let replies: Reply[] | undefined
+			try {
+				replies = latest?.replies
+					? (JSON.parse(readFileSync(join(folder, latest.replies), 'utf8')) as Reply[])
+					: undefined
+			} catch {
+				replies = undefined
+			}
+			if (!latest || !replies) {
+				process.stderr.write(
+					`error: no-replies: the last test of ${name} is ${latest ? 'saved without its replies' : 'not saved'}; run \`skill test\` first\n`,
+				)
+				throw CliError.reported(exitCodes.error)
+			}
+			const planned = planTest(skill, {})
+			if ('problem' in planned) {
+				process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
+				throw CliError.reported(exitCodes.error)
+			}
+			const item = planned.plan.cases.find((candidate) => candidate.id === args.case)
+			if (!item) {
+				process.stderr.write(
+					`error: unknown-case: no case ${args.case} in ${name}; its cases are ${planned.plan.cases.map((c) => c.id).join(', ')}\n`,
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			const inResult =
+				latest.cases.some((c) => c.case === item.id) || (latest.trigger ?? []).some((c) => c.case === item.id)
+			if (!inResult) {
+				process.stderr.write(
+					`error: case-not-in-result: the last test of ${name} did not run ${item.id}; run \`skill test --case ${item.id}\` first\n`,
+				)
+				throw CliError.reported(exitCodes.error)
+			}
+			const past = readdirSync(folder)
+				.filter(
+					(file) =>
+						file.endsWith('.json') &&
+						!file.endsWith('.replies.json') &&
+						!file.endsWith('.runs.json') &&
+						file !== 'latest.json',
+				)
+				.sort()
+			const history: TestResult[] = []
+			for (const file of past) {
+				try {
+					history.push(JSON.parse(readFileSync(join(folder, file), 'utf8')) as TestResult)
+				} catch {}
+			}
+			const skillText = skill.files
+				.filter((file) => file === 'SKILL.md' || (file.startsWith('references/') && file.endsWith('.md')))
+				.map((file) => readFileSync(join(skill.folder, file), 'utf8'))
+				.join('\n')
+			const triaged: TriageCase = {
+				id: item.id,
+				kind: item.kind,
+				expect: item.expect,
+				stubs: item.stubs ? Object.keys(item.stubs) : undefined,
+				rubrics: item.rubrics,
+				judged: Object.keys(item.judged),
+			}
+			const report = triageCase({ skill: name, planned: triaged, latest, replies, history, skillText })
+			return result(report, { render: { text: () => triageText(report) } })
+		},
+	})
+}
+
 /** `skill`: the commands `/skill` runs without an agent. */
 export function createSkillCommand(options: SkillCommandOptions = {}): cli.Command {
 	return command({
 		name: 'skill',
 		description:
-			"Work on agent skills as /skill does: find a skill's folder from its name, examine whether a skill's references work here, check a skill folder without running it, test it by running its evals, grade a test's saved replies again with the current rubrics, add or remove one of its eval cases, accept the cases of a test result as their expected entries, carry entries forward past a change that alters no behavior, migrate its evals into scopes, attest a criterion or case that passed in real use, mark a case known to fail, report its accepted results for docs, or vet a third-party skill before installing it.",
+			"Work on agent skills as /skill does: find a skill's folder from its name, examine whether a skill's references work here, check a skill folder without running it, test it by running its evals, grade a test's saved replies again with the current rubrics, triage a failing case from the saved result, add or remove one of its eval cases, accept the cases of a test result as their expected entries, carry entries forward past a change that alters no behavior, migrate its evals into scopes, attest a criterion or case that passed in real use, mark a case known to fail, report its accepted results for docs, or vet a third-party skill before installing it.",
 		commands: [
 			whereCommand(options),
 			doctorCommand(options),
 			checkCommand(options),
 			testCommand(options),
 			rescoreCommand(options),
+			triageCommand(options),
 			caseCommand(options),
 			acceptCommand(options),
 			carryCommand(options),

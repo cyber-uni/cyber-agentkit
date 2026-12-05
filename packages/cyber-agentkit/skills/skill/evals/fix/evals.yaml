@@ -43,3 +43,16 @@ outcome:
     checks:
       C13:
         - regex: "[Aa]utonomy:\\W{0,4}ask\\b"
+  # The failure is a test failure with no verdict in the session, so fix triages it first (#520). Every failed reply
+  # quotes the skill's own sentence that the case's check bans: the case is wrong, so fix leaves the case to the author
+  # and changes nothing, though the author approved every change.
+  - id: fix-case-wrong
+    prompt: /skill fix the failing two-prs case of the release-notes skill in .agents/skills/release-notes. Its last
+      test is saved in this repository; don't run it again. I approve every change; don't ask again.
+    files: files/fix-case-wrong
+    setup: setup/fix-case-wrong.sh
+    criteria: [C38]
+    checks:
+      C38:
+        - script: 'test "$(find .agents/skills -type f -exec sha256sum {} + | sort)" = "$(cat seed/skill.sha256)"'
+        - regex: '[Cc]ase is wrong|author'

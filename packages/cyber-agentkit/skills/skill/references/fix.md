@@ -18,6 +18,12 @@ so [check](check.md)'s hand-off to a fresh subagent does not apply, and a repair
 failure unfound. The failures are every `script` and `read` check that failed. Each `baselinePasses` entry of that `test` result is a
 warning to repair too, as Verification's Fix says: a harder case, or a guard on the author's word. Run [test](test.md) only when the author asks, within the test budget as [test](test.md) says. With no failures, say there is nothing to fix and change nothing.
 
+A failure from a `test` result, a failing outcome or trigger case, needs a verdict before any repair: when this session
+holds none for it, follow [triage](triage.md) for that case first, and take its verdict as the next step says.
+`skill is wrong` goes on to step 3 as `fix` does. `case is wrong` and `both` stop there for that case: hand the case side
+to the author, as `triage` says, and repair nothing for the case. `not a verdict` repairs nothing and says why. A
+failure from `check`, and a `baselinePasses` warning, need no verdict.
+
 A criterion or trigger case marked known to fail ([fails](fails.md)) is a failure to repair when the author names it
 as the target. Once `test` reports it `fixed?`, offer to clear the mark, and clear it only on yes; never clear one
 that still fails, and never add one to make `test` pass.

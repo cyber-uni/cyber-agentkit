@@ -1,0 +1,21 @@
+{
+	"version": 1,
+	"skill": "release-notes",
+	"at": "2026-12-04T10:00:00.000Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"baseline": "without the skill",
+	"trigger": [],
+	"criteria": [],
+	"cases": [
+		{
+			"case": "two-prs",
+			"status": "fail",
+			"passed": 0,
+			"ran": 3
+		}
+	],
+	"notRun": [],
+	"replies": "at.replies.json"
+}

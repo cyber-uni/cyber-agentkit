@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-05T02:24:35.488Z",
+	"at": "2026-12-05T03:05:02.189Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -44,7 +44,11 @@
 		"C31",
 		"C32",
 		"C33",
-		"C34"
+		"C34",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
 	],
 	"reported": {
 		"scripts": "sha256:9a33d61979d8059b0f05b150f34030dbf52b2ead154b8174bb7974fe1b996265",
@@ -72,40 +76,40 @@
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.2244,
-					"max": 0.0751,
-					"input": 113589,
-					"output": 2861,
-					"durationMs": 34668
+					"total": 0.2276,
+					"max": 0.076,
+					"input": 114093,
+					"output": 2991,
+					"durationMs": 36326
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.1883,
-					"max": 0.0881,
-					"input": 146536,
-					"output": 3338,
-					"durationMs": 43578
+					"total": 0.1418,
+					"max": 0.0512,
+					"input": 107656,
+					"output": 2241,
+					"durationMs": 34533
 				}
 			},
-			"at": "2026-12-05T02:20:29.906Z",
+			"at": "2026-12-05T03:23:10.769Z",
 			"hashes": {
 				"case": "sha256:3e2333dd3a3bba79fd6dd71ec67e024dc280467847321ab542600c2275d25c2f",
-				"scope": "sha256:5f950d2623b98d3ce9c8fd42b78b014d5882663b8d151204b5f2aabe6b703846"
+				"scope": "sha256:2b55d62ea99454e0cd9c0a10a887c93ebb7d8368053c8cd538849960428957b3"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:33.683Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:5f950d2623b98d3ce9c8fd42b78b014d5882663b8d151204b5f2aabe6b703846": {
+		"sha256:2b55d62ea99454e0cd9c0a10a887c93ebb7d8368053c8cd538849960428957b3": {
 			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
 			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
 			"SKILL.md ## Commands": "sha256:707690fde406cd2386c48395d68d560ea6c4fc212e808f1350ea24991dbf64a8",
 			"SKILL.md ## Autonomy": "sha256:3cc3552e347f5fb223c3055340b8c1d9bc15d71c45da56e095339b772f93d25c",
 			"SKILL.md router row for references/help.md": "sha256:290ccaeaff27a69c6b19738654fef416656d4ed1dacce992ded82200d1d7bdca",
-			"references/help.md": "sha256:2f427206ec64284887517c59920b8ebfe62bf891ec1de67d907c60a274afc4a9",
+			"references/help.md": "sha256:36ccbe5d3fa43516680daf1f8f16f5c960c48f7cd8e453c8258a9fc79a033e00",
 			"reference skill-design.autonomy": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 			"reference skill-design.autonomy ## create": "sha256:65efd871528a5ff16e704213591e62f1ee854bfec1c664b45100c23c08113fd4",
 			"reference skill-design.autonomy ## fix": "sha256:d278fee7a1834604bd4ee40bd0d3a60eb54a179f8ad912c1dc970f473b2d9848",

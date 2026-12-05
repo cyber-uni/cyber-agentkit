@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-05T02:24:35.488Z",
+	"at": "2026-12-05T03:05:02.189Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -44,7 +44,11 @@
 		"C31",
 		"C32",
 		"C33",
-		"C34"
+		"C34",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
 	],
 	"reported": {
 		"scripts": "sha256:9a33d61979d8059b0f05b150f34030dbf52b2ead154b8174bb7974fe1b996265",
@@ -84,11 +88,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:370a18d59dd6dd16c334e537c7ec433181a61c34b7ed2722db9183b51f94d743",
-				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+				"scope": "sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:26.802Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		},
 		"create-ask": {
@@ -132,11 +136,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:c96bab30b1cd7eab34d5ef87ffe0734a7f1153ca17cd4c3468109b221d2e39b9",
-				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+				"scope": "sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:26.802Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		},
 		"create-described": {
@@ -180,11 +184,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:1b87235ebfbd9bfe2601b0d5019a9ce147e8923cdbb81c9db28906050fa1658c",
-				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+				"scope": "sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:26.802Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		},
 		"create-covered": {
@@ -219,11 +223,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:4f9fa6ad5f3e70b721f7943aa0ccedad41138e4386bd5d84068d7140cfbe358a",
-				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+				"scope": "sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:26.802Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		},
 		"create-over-budget": {
@@ -276,11 +280,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:4b54c3339068f21f6d30e902e50ac76322d04ce919f18b24f040a6bd8f9316a4",
-				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+				"scope": "sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:26.802Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		},
 		"create-parts": {
@@ -315,16 +319,16 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:df00b9a6a5e6f5ec4c5078a003aeaa3ee0a7e72d699f71df6cbb7e745bfe9594",
-				"scope": "sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c"
+				"scope": "sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:45:26.802Z"
+				"reason": "re-carried past the stale-detection input rename (#526); same content, no behavior change",
+				"at": "2026-12-05T04:03:36.980Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:415e5d2c6a98a076334387e1d9b9733555c118cb7f901fcd6d53a761ba66b46c": {
+		"sha256:4dd9c2c5dcfcb49005c531f07705089e5f76a4f2c29172f2621290f29a6a5c04": {
 			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
 			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
 			"SKILL.md ## Commands": "sha256:707690fde406cd2386c48395d68d560ea6c4fc212e808f1350ea24991dbf64a8",
@@ -338,8 +342,9 @@
 			"references/check.md": "sha256:04f1d39f6043eaa61162625f172a7a9eed2ea70409998a7df515e93314deb8e8",
 			"references/create.md": "sha256:0cc02f9aad0af108dd6c8565bb10895d524d81d5695dbf0fb161cbabd6ec3587",
 			"references/fails.md": "sha256:a93fe261b0ae53deebfbe07dcb306fb5c523898b54eb65030442746aaf0378e9",
-			"references/fix.md": "sha256:87ff0e2928154875f1dbee9dd8b74f6b374d275914f7845236dd2efa65308443",
+			"references/fix.md": "sha256:872bf94e93066b95b0fc60ca3c4791e3eabc7794a5d0b53cf993b06deb639cf6",
 			"references/test.md": "sha256:4c353e76c3ef67189b12246af7c88416fe3a84dea3acae0677a9acc78661d8a3",
+			"references/triage.md": "sha256:cb14f9bcd3ad1535d4c7879201a0eb7ecc3b2dd802a9da3f7f4efdc61c417153",
 			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
 			"reference skill-design.aspects.criteria": "sha256:8af03c26608955d94b1fc5fc3a14faca0ac44b918b03927e9245820a1f2f12a1",
 			"reference skill-design.aspects.criteria ## Draft": "sha256:fe272b79ffc77bb4e746854da27e4a29b2d3ba984e99cd4d49fed25a710e76f9",
