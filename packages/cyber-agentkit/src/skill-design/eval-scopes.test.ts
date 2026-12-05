@@ -133,7 +133,7 @@ describe('scope inputs (R178, R179)', () => {
 		expect(Object.keys(out.inputs?.['write'] ?? {}).sort()).toEqual([
 			'SKILL.md front matter',
 			'SKILL.md router row for references/write.md',
-			'SKILL.md shared sections',
+			'SKILL.md shared text',
 			'evals/evals.yaml settings',
 			'evals/write/notes.md',
 			'references/style.md',
@@ -164,6 +164,106 @@ describe('scope inputs (R178, R179)', () => {
 		const shared = hashes(skill)
 		edit(skill, 'SKILL.md', (text) => text.replace('| `audit` |', '| `audit [notes]` |'))
 		expect(changedScopes(shared, hashes(skill))).toEqual(['audit'])
+	})
+
+	describe('the argument hint and the shared sections (#526)', () => {
+		const hinted = () =>
+			scopedSkill({
+				'SKILL.md': (scopedSkillFiles['SKILL.md'] as string).replace(
+					'description: Write',
+					'argument-hint: "[write|audit]"\ndescription: Write',
+				),
+			})
+		/** A skill whose shared body has a Budget section only `write` names and a Style section only `audit` names. */
+		const sectioned = () =>
+			scopedSkill({
+				'SKILL.md': `${scopedSkillFiles['SKILL.md'] as string}
+## Budget
+
+Spend at most $5.
+
+## Voice
+
+Keep a plain voice.
+`,
+				'references/write.md': '# Write\n\n1. Read the merged pull requests. Stay inside the Budget.\n',
+				'references/audit.md': '# Audit\n\n1. Read the notes. Keep to the Voice.\n',
+			})
+
+		it('stales only the trigger scope for an edit to the argument hint, as for the description', () => {
+			const skill = hinted()
+			const before = hashes(skill)
+			expect(before.inputs?.['trigger']).toHaveProperty('argument-hint')
+			for (const scope of ['root', 'write', 'audit']) expect(before.inputs?.[scope]).not.toHaveProperty('argument-hint')
+			edit(skill, 'SKILL.md', (text) => text.replace('[write|audit]', '[write|audit|triage]'))
+			const after = hashes(skill)
+			expect(changedScopes(before, after)).toEqual(['trigger'])
+			expect(changedInputs(before.inputs?.['trigger'] ?? {}, after.inputs?.['trigger'] ?? {})).toEqual([
+				'argument-hint',
+			])
+		})
+
+		it('still stales every scope for another front matter field', () => {
+			const skill = hinted()
+			const before = hashes(skill)
+			edit(skill, 'SKILL.md', (text) => text.replace('name: release-notes', 'name: release-notes\nmodel: opus'))
+			expect(changedScopes(before, hashes(skill))).toEqual(['root', 'audit', 'write'])
+		})
+
+		it('stales only the scopes whose own text names an edited shared section', () => {
+			const skill = sectioned()
+			const before = hashes(skill)
+			expect(before.inputs?.['write']).toHaveProperty('SKILL.md ## Budget')
+			expect(before.inputs?.['write']).not.toHaveProperty('SKILL.md ## Voice')
+			edit(skill, 'SKILL.md', (text) => text.replace('$5', '$10'))
+			const budget = hashes(skill)
+			expect(changedScopes(before, budget)).toEqual(['root', 'write'])
+			expect(changedInputs(before.inputs?.['write'] ?? {}, budget.inputs?.['write'] ?? {})).toEqual([
+				'SKILL.md ## Budget',
+			])
+			edit(skill, 'SKILL.md', (text) => text.replace('plain voice', 'warm voice'))
+			expect(changedScopes(budget, hashes(skill))).toEqual(['root', 'audit'])
+		})
+
+		it('keeps a scope that names no section on the text before the first one, and stales every scope for it', () => {
+			const skill = sectioned()
+			const before = hashes(skill)
+			edit(skill, 'SKILL.md', (text) => text.replace('follow its file.', 'follow its file to the end.'))
+			expect(changedScopes(before, hashes(skill))).toEqual(['root', 'audit', 'write'])
+		})
+
+		it('leaves a scope current when an unused section changes, and follows a section a reached file names', () => {
+			const skill = sectioned()
+			edit(skill, 'references/write.md', (text) => `${text}Follow [the style guide](style.md).\n`)
+			edit(skill, 'references/style.md', (text) => `${text}Match the Voice.\n`)
+			const before = hashes(skill)
+			expect(before.inputs?.['write']).toHaveProperty('SKILL.md ## Voice')
+			edit(skill, 'SKILL.md', (text) => text.replace('Spend at most $5.', 'Spend nothing.'))
+			expect(changedScopes(before, hashes(skill))).toEqual(['root', 'write'])
+		})
+
+		it('counts a link in a shared section only for the scopes that use that section', () => {
+			const skill = sectioned()
+			edit(skill, 'SKILL.md', (text) => `${text}\nSee [the style guide](references/style.md) for the Voice.\n`)
+			const before = hashes(skill)
+			expect(before.inputs?.['audit']).toHaveProperty('references/style.md')
+			expect(before.inputs?.['write']).not.toHaveProperty('references/style.md')
+			edit(skill, 'references/style.md', (text) => `${text}Use the active voice.\n`)
+			expect(changedScopes(before, hashes(skill))).toEqual(['root', 'audit'])
+		})
+
+		it('stales the trigger scope for a skill added to the plugin, and says why', () => {
+			const skill = scopedSkill()
+			const before = hashes(skill)
+			const sibling = join(dirname(skill.folder), 'triage')
+			mkdirSync(sibling, { recursive: true })
+			writeFileSync(join(sibling, 'SKILL.md'), '---\nname: triage\ndescription: Triage issues.\n---\n# T\n')
+			const after = hashes(skill, { otherSkills: [sibling] })
+			expect(changedScopes(before, after)).toEqual(['trigger'])
+			expect(changedInputs(before.inputs?.['trigger'] ?? {}, after.inputs?.['trigger'] ?? {})).toEqual([
+				'description of triage (added: a new skill in the plugin, which can change triggering)',
+			])
+		})
 	})
 
 	it('changes the trigger scope for the description, and for the description of another skill a run loads', () => {

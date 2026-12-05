@@ -257,9 +257,13 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   The estimate and the test budget (R166) count only the runs selected.
 - R178 (UC6.25): The inputs of an instructions file's scope are that file, every file it links and every named
   reference it loads, what each of those reaches in turn, its eval folder, and the shared part of `SKILL.md`. The shared part is
-  every section except the front matter's description and the router table's rows; a row belongs to the scope of the
-  file it links. The inputs of the root scope are the body of `SKILL.md` and what it reaches. The inputs of the
-  trigger scope are the description, the trigger cases, and the descriptions of the other skills a run loads.
+  the front matter except the description and the argument hint, the text of the body before its first `##` section,
+  and each `##` section the scope's own text names by its heading; the router table's rows are left out, and a row
+  belongs to the scope of the file it links. A section no part of the scope's text names is no input of it, and an
+  edit to one stales only the scopes that name it. The inputs of the root scope are the body of `SKILL.md` and what it
+  reaches. The inputs of the trigger scope are the description, the argument hint, the trigger cases, and the
+  descriptions of the other skills a run loads. A skill added to or removed from the plugin therefore stales the
+  trigger scope, and the report says that a skill of the plugin changed, not that this skill drifted.
 - R179 (UC6.25): A named reference counts as the content a run resolves for it, so a copy in the author's own user or
   repository tier that no run reads changes nothing. A change only to whitespace or line wrapping is not a change.
   Built scripts, the model, the harness, and the Verification implementation are not inputs: a change to one makes no

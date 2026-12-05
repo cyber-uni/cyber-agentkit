@@ -36,12 +36,19 @@ export type Selection = {
 	notSelecting?: string[]
 }
 
-/** The names of the inputs that differ between two lists, each changed one as is, an added or removed one marked. */
+/**
+ * The names of the inputs that differ between two lists, each changed one as is, an added or removed one marked. A
+ * skill added to or removed from the plugin is said to be one, since it stales the trigger scope as a change to
+ * triggering and is no drift in the skill itself (#526).
+ */
 export function changedInputs(before: Record<string, string>, after: Record<string, string>): string[] {
 	const names = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort()
 	return names.flatMap((name) => {
-		if (!(name in before)) return [`${name} (added)`]
-		if (!(name in after)) return [`${name} (removed)`]
+		const sibling = name.startsWith('description of ')
+		if (!(name in before))
+			return [`${name} (added${sibling ? ': a new skill in the plugin, which can change triggering' : ''})`]
+		if (!(name in after))
+			return [`${name} (removed${sibling ? ': a skill left the plugin, which can change triggering' : ''})`]
 		return before[name] === after[name] ? [] : [name]
 	})
 }
