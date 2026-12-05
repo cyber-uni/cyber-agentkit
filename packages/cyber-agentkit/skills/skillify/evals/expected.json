@@ -1,7 +1,7 @@
 {
 	"version": 2,
 	"skill": "skillify",
-	"at": "2026-12-05T00:42:19.450Z",
+	"at": "2026-12-05T02:05:34.017Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
@@ -194,59 +194,59 @@
 		},
 		"from-notes": {
 			"scope": "root",
-			"status": "fail",
-			"passed": 1,
-			"ran": 1,
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"criteria": {
 				"C1": {
-					"status": "fail",
-					"passed": 1,
-					"ran": 1,
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
 					"baseline": {
 						"passed": 3,
 						"ran": 3
 					}
 				},
 				"C2": {
-					"status": "fail",
-					"passed": 1,
-					"ran": 1,
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
 					"baseline": {
 						"passed": 0,
 						"ran": 3
 					}
 				},
 				"C3": {
-					"status": "fail",
-					"passed": 1,
-					"ran": 1,
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
 					"baseline": {
 						"passed": 0,
 						"ran": 3
 					}
 				},
 				"C4": {
-					"status": "fail",
-					"passed": 1,
-					"ran": 1,
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
 					"baseline": {
 						"passed": 0,
 						"ran": 3
 					}
 				},
 				"C5": {
-					"status": "fail",
-					"passed": 1,
-					"ran": 1,
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
 					"baseline": {
 						"passed": 0,
 						"ran": 3
 					}
 				},
 				"C6": {
-					"status": "fail",
-					"passed": 1,
-					"ran": 1,
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
 					"baseline": {
 						"passed": 0,
 						"ran": 3
@@ -256,19 +256,19 @@
 			"model": "sonnet",
 			"cost": {
 				"skill": {
-					"runs": 1,
-					"total": 0.1751,
-					"max": 0.1751
+					"runs": 3,
+					"total": 0.2128,
+					"max": 0.073
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 1.1804,
-					"max": 0.4505
+					"total": 0.1189,
+					"max": 0.0399
 				}
 			},
-			"at": "2026-12-05T00:42:19.450Z",
+			"at": "2026-12-05T02:05:34.017Z",
 			"hashes": {
-				"case": "sha256:cdb2ae8e80738f533f74cc738cc04ecafba8913695e8e00dfa271191441c66b1",
+				"case": "sha256:f395b89b56beaba45e4a86744edc2e5f49cbc55d38d1bdf6f4698a50d942b0d8",
 				"scope": "sha256:be5cd275426c9aefd99f481bfca40c747bb323cbcfedf64741c6402c2ae58939"
 			}
 		},
@@ -301,18 +301,18 @@
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1523,
-					"max": 0.0511
+					"total": 0.1518,
+					"max": 0.051
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2647,
-					"max": 0.0915
+					"total": 0.1233,
+					"max": 0.0425
 				}
 			},
-			"at": "2026-12-04T23:41:45.546Z",
+			"at": "2026-12-05T02:05:34.017Z",
 			"hashes": {
-				"case": "sha256:b6ede550c7c302f38a04518794754f24c6631bfbf90598fd4ddb9bba6f2d23d5",
+				"case": "sha256:5c2f67e1a85dfa94c2986b1b3f5c9661de845c7ab7b15e92189e6d2ac5b4a22f",
 				"scope": "sha256:be5cd275426c9aefd99f481bfca40c747bb323cbcfedf64741c6402c2ae58939"
 			}
 		},
@@ -345,18 +345,18 @@
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1372,
-					"max": 0.046
+					"total": 0.1369,
+					"max": 0.0458
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2393,
-					"max": 0.0901
+					"total": 0.1269,
+					"max": 0.0438
 				}
 			},
-			"at": "2026-12-04T23:41:45.546Z",
+			"at": "2026-12-05T02:05:34.017Z",
 			"hashes": {
-				"case": "sha256:0ba297ca5a7b7a4bf78643f9f95f1ea124cc7449dbeb9b0ee5f8c6c3bbc23c36",
+				"case": "sha256:2ef0bb668d49fcaf3d8f73510933e23a359262714427103bcf53818a76e80a09",
 				"scope": "sha256:be5cd275426c9aefd99f481bfca40c747bb323cbcfedf64741c6402c2ae58939"
 			}
 		}
