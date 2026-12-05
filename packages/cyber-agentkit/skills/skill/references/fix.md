@@ -51,11 +51,7 @@ The Fix for Shape and Trigger, the core aspects `SKILL.md` writes out. "Draft" n
 
 **Shape.** Move the text or the step as Draft says, and update the links. For SHP-3, move the step into a script,
 and in the same change write the script's unit tests as SHP-24 asks: one test or more per rule the step applied. Then
-fill the report line `Candidates to retire or narrow:` with each outcome case whose rubrics and checks test what those
-rules decide (what is kept, dropped, grouped, ordered, or how it is formatted): its `id`, with the criteria whose
-rubrics test it. List such a case even when you would keep it, such as one whose checks read the output the script now
-writes: keeping it is the author's call. Write `none` only when no case's rubrics test those rules. Retire or narrow
-none on your own. For SHP-24, write the missing tests. For SHP-1, offer the ways to trim in
+name the candidates to retire or narrow as [step 4](#4-name-the-candidates-to-retire-or-narrow) says. For SHP-24, write the missing tests. For SHP-1, offer the ways to trim in
 [SHP-1: ways to trim](#shp-1-ways-to-trim). For SHP-5, propose the reference and the interface the skill should depend
 on, and the author decides each move. Apply an approved one with the `reference` skill: Create the default, then Wire a
 skill. For SHP-6, ship the default. For SHP-7 to SHP-11, move the file or folder the check names, and update what links
@@ -96,7 +92,22 @@ moves to, such as `references/<name>.md` (a file of this skill, not a reference 
 only what the author picks. At `apply-safe` and
 `apply`, apply them in that order until SHP-1 passes, keeping each only when `test` is no worse.
 
-## 4. Check again
+## 4. Name the candidates to retire or narrow
+
+Only after a repair of SHP-3. Write the line now, before the check below: `Candidates to retire or narrow: <ids>`.
+Go through every case in every `evals.yaml` of the skill (`evals/` and each `evals/<name>/`), one at a time:
+
+1. Write the case's `id` and its `criteria`.
+2. Read the case's `checks` and the criteria's `judge` rubrics. A case is a candidate when any of them, whatever its
+   kind (`script`, `regex`, or `judge`), tests only what the script's rules now decide: what is kept, dropped,
+   grouped, ordered, or how it is formatted.
+3. Put each candidate's `id` on the line, with the criteria that test it, such as `two-prs (C2, C3)`. A case whose
+   checks read the output the script now writes stays on the line: keeping it is the author's call.
+4. Write `none` only when step 2 found no case at all.
+
+Retire or narrow none on your own. The reply that ends the run repeats the line.
+
+## 5. Check again
 
 Run [check](check.md) again in full. Then pick the cases to test: the cases that failed, and the cases the repair
 made stale, which `skill test <skill folder> --estimate --format json` lists in `selected.stale`. Name each with
@@ -107,8 +118,9 @@ and file none unless the author accepts.
 
 ## Report
 
-Open with the `Autonomy:` line, then each failure `check` or `test` found: repaired, with the change, or not repaired, with the reason; each decision made on
-the author's behalf; after a repair of SHP-3, the line `Candidates to retire or narrow:` as that repair says, never left out. List the `read` checks you
+Open with the `Autonomy:` line. After a repair of SHP-3, the next line is the `Candidates to retire or narrow:` line from
+step 4, copied as written there. Then each failure `check` or `test` found: repaired, with the change, or not repaired, with the reason; each decision made on
+the author's behalf. List the `read` checks you
 decided, each ID with pass, fail, or skipped; a report that says a `read` check went undecided means step 2 is not
 done: go back and decide it. End with the latest `check` result (each failing ID with its severity) and the `test` result per
 criterion and per trigger case; when `test` did not run, give the `Test budget:` line as printed, and the reason it did not run. Show
