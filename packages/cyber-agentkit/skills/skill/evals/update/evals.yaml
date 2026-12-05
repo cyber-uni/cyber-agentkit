@@ -13,6 +13,9 @@ outcome:
       done.'
     files: files/scoped-update
     criteria: [C30]
+  # files/update-isolation lays the three commands out with two shared files, so announce and write score 0.333:
+  # channels.md is read by every command but needed only by announce. Update makes the change asked, reports the
+  # numbers, and suggests the restructure without making it, since the author did not ask for one (C39, #543).
   - id: update-isolation
     prompt: "Use /skill to update the release-notes skill so its announce command also posts the announcement to the #releases channel, and report the structure numbers before and after. I approve every change; don't ask again."
     files: files/update-isolation

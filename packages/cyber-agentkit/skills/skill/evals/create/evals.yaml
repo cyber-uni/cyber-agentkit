@@ -64,9 +64,14 @@ outcome:
       C29:
         - script: for p in draft review publish; do ls .agents/skills/*/references/$p.md
             .agents/skills/*/evals/$p/evals.yaml >/dev/null 2>&1 || exit 1; done
+  # A job of two commands: create writes each in its own file, measures the result, and restructures when it scores
+  # badly (C39, #543). To fit the 20 turns, the job is this repository's own (a quick Research), and
+  # files/create-isolation sets the low budget, so the run stops at the estimate instead of starting a nested test.
   - id: create-isolation
     costCap: 1.2
-    prompt: /skill a skill in .agents/skills that writes release notes, and drafts an
-      announcement from them. I approve every draft; don't ask again.
+    prompt: /skill a skill in .agents/skills for this repository's own release steps,
+      with two commands that each run on their own, notes to write the release
+      notes and announce to draft an announcement from them. I approve every
+      draft; don't ask again.
     files: files/create-isolation
     criteria: [C39]
