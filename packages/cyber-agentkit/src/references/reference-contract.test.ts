@@ -28,6 +28,14 @@ describe('readContract', () => {
 	})
 })
 
+describe('a contract: that is not a mapping', () => {
+	it('says how to migrate it', () => {
+		const { problems } = readContract({ contract: 1 })
+		expect(problems).toEqual([expect.stringContaining('is not a mapping')])
+		expect(problems[0]).toContain('move any other use of the field to another name')
+	})
+})
+
 describe('checkContract', () => {
 	it('passes a contract whose parties are top-level sections in order', () => {
 		expect(checkContract('delegation.contract', block, body)).toEqual([])
