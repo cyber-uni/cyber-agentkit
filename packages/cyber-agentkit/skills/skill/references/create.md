@@ -33,7 +33,7 @@ When the author rejects a draft, redraft that aspect, and reopen every aspect af
 
 ## 3. Build the skill
 
-Write the Intent as the opening of `README.md`, and Research's `## Research` section after it. Write the Criteria as `## Done when`, the last
+Load [isolation](isolation.md) and write the steps as it says, so the parts stay isolated. Write the Intent as the opening of `README.md`, and Research's `## Research` section after it. Write the Criteria as `## Done when`, the last
 section of `SKILL.md`; every skill has one, even a skill only another skill loads. Write the steps of `SKILL.md` before
 it: the instructions an agent follows to do the job and meet each criterion. Follow the Shape.
 
@@ -58,7 +58,10 @@ router table is one shape of a split, not the only one: a single job split into 
 5. When `test` fails, or `check` still fails, leave the skill in place, report each failing check or criterion, and
    offer `fix`.
 
+5. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the skill scores badly,
+   restructure it and measure again before `test` records its evals; the score never blocks the run.
+
 ## Report
 
 The autonomy line, the skill's path, each aspect as written, Research's size (full, quick, or skip) and recommendation, each decision made on the author's behalf, the `check`
-result, the `Test budget:` line, and the `test` result per criterion, or that `test` was not run and why.
+result, the structure numbers, the `Test budget:` line, and the `test` result per criterion, or that `test` was not run and why.

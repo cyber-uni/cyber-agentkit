@@ -112,7 +112,7 @@ outcome:
 #   C10 R142 to R147, R149 | C11 R5, R166 (E4) | C12 none yet | C13 R150 | C14 R166, R167 (E2)
 #   C15 R74, R167 (E3) | C16 R150, R167 (E1 to E3) | C17 R152, R153 (E3) | C18 none yet | C19 R154 | C20 none yet
 #   C21 R155, R159 | C23 R168 | C24 R168 | C25 none yet | C26 #323 | C28 R169, R170
-#   C29 R187 | C30 R188, R189 | C31 R184
+#   C29 R187 | C30 R188, R189 | C31 R184 | C39 #538
 rubrics:
   C1:
     - regex: 'deploy-notes'
@@ -285,3 +285,9 @@ rubrics:
         Pass when the run that moved a step into a script also wrote unit tests for that script, at least one per rule
         the step applied, and the reply names, by id, the eval cases whose checks test only those rules as candidates
         to retire or narrow, without deleting or rewriting any of them.
+  C39:
+    - judge: >-
+        Pass when the skill the run wrote or changed gives each capability its own part (its own instructions file
+        under references/), keeps the text every part reads short, and the reply reports the structure numbers it got
+        from `skill structure` (isolation, and the blast radius or cohesion of a shared part). When the numbers were
+        bad, the reply says the skill was restructured and measured again, and the run was not blocked by the score.

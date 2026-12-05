@@ -13,3 +13,8 @@ outcome:
       done.'
     files: files/scoped-update
     criteria: [C30]
+  - id: update-isolation
+    prompt: Use /skill to update the release-notes skill so its announcement part
+      also posts to a channel. I approve every change.
+    files: files/update-isolation
+    criteria: [C39]
