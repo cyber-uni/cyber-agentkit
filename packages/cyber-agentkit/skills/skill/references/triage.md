@@ -17,7 +17,8 @@ settles these questions, in this order, and prints the evidence for each:
 
 1. Is the run a verdict at all? A run that hit the turn or cost cap, died on a sandbox fault, failed its setup, or paid
    for a called skill's whole flow judges no one. Only the runs that finished count.
-2. What does the case's pass rate over the saved results say? A mix points to a flaky instruction, and always
+2. What does the case's pass rate over the saved results say? A mix points to a flaky instruction (a fix to it
+   needs the runs [fix](fix.md#a-mixed-pass-rate) names), and always
    failing points to the case or its check.
 3. Does each failed check's pattern fit the reply it judged? A ban on a word pair hits any reply that quotes its subject;
    the script marks a ban that matched words the reply took from the skill's own text.
