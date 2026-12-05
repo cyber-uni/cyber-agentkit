@@ -35,7 +35,8 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
 
 1. Run [check](check.md). Follow [fix](fix.md) for each failure it finds, at the same level, and stop when `check` still
    fails.
-2. Estimate `test` against the test budget as [test](test.md) says, and write the `Test budget:` line. Within the
+2. Always run the estimate as [test](test.md) says, even when you expect `test` to fail or to need the author, and
+   write the `Test budget:` line it prints; the report shows that line whether `test` ran or not. Within the
    budget, run [test](test.md) without asking. Over it, stop as Stops says, and keep the change. Name no case and
    pass no `--all`: `test` then runs only the cases the change made stale, unless the author asked for every case.
 3. Follow [fix](fix.md) for each failure `test` finds. A criterion worse than before is reported, not hidden.
@@ -44,6 +45,7 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
 
 The autonomy line, then what changed and why, each case or criterion added with its scope, any text moved out of a
 shared section, and each decision made on the author's behalf. Say which scopes `test` ran, each with the input that
-changed or the cases with no entry, and which stayed current, from the result's `selected`. End with the final `check` result (each failing ID with its severity) and the `test` result per criterion and per
-trigger case. When `test` did not run, give the `Test budget:` line as printed, and the reason it did not run. Show these even when
+changed or the cases with no entry, and which stayed current, from the result's `selected`. End with the final `check` result, run after your last edit (each failing ID with its severity), the `Test budget:` line as
+printed, and the `test` result per criterion and per trigger case. When `test` did not run or failed to start, say `test`
+did not run and the reason, such as an error it printed, beside the `Test budget:` line; never ask the author whether to run it. Show these even when
 every check passed.
