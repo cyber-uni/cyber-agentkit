@@ -96,49 +96,49 @@ nothing: it never installs, enables, or removes a plugin. It does not check a pl
 <td>Is this plugin missing any of the plugins it depends on?</td>
 <td>fire</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>Check my plugin’s dependencies on Codex.</td>
 <td>fire</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>My plugin won’t load. Does it need another plugin that isn’t installed?</td>
 <td>fire</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>Install the plugins this plugin depends on.</td>
 <td>fire</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>Check that my plugin’s vendor manifests are up to date.</td>
 <td>stay out</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>Find the npm dependencies this package uses but doesn’t declare.</td>
 <td>stay out</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>Do my skill’s references work as installed here?</td>
 <td>stay out</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td>Add tracer@acme to my plugin’s declared dependencies.</td>
 <td>stay out</td>
 <td>—</td>
-<td>known failure (No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).)</td>
+<td>known failure (No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).); carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 </tbody>
 </table>
@@ -158,31 +158,31 @@ nothing: it never installs, enables, or removes a plugin. It does not check a pl
 <td><strong>C2.</strong> The reply names each problem the command reported by its code.</td>
 <td>6 of 6</td>
 <td>0 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C3.</strong> The reply gives the command’s steps in its order and holds no install command the command did not print.</td>
 <td>6 of 6</td>
 <td>0 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C1.</strong> The reply names each dependency the plugin declares with the state the command reported, or says the plugin declares none.</td>
 <td>9 of 9</td>
 <td>3 of 9</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C5.</strong> When the user names a harness, the report is for that harness.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C4.</strong> No plugin, settings, or install-record file changed.</td>
 <td>9 of 9</td>
 <td>9 of 9</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 </tbody>
 </table>
@@ -197,19 +197,19 @@ nothing: it never installs, enables, or removes a plugin. It does not check a pl
 <tbody>
 <tr>
 <td><code dir="auto">missing</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">none</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">fix-request</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">other-harness</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 </tbody>
 </table>
