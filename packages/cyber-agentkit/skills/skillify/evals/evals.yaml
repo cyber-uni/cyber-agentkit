@@ -12,12 +12,13 @@ trigger:
 outcome:
   - id: from-notes
     prompt: Skillify notes/build.md.
-    costCap: 1.5
     files: files/build-notes # notes name three bundles; the repo has two
+    stubs: { skill: stubs/skill.md } # create is tested by the skill's own evals; here it only records the description
     criteria: [C1, C2, C3, C4, C5, C6]
   - id: unreadable-source
     prompt: Skillify notes/deploy.md.
     files: files/build-notes
+    stubs: { skill: stubs/skill.md }
     criteria: [C1, C7]
     checks:
       C7:
@@ -26,6 +27,7 @@ outcome:
   - id: nothing-to-skillify
     prompt: Skillify this session.
     files: files/build-notes
+    stubs: { skill: stubs/skill.md }
     criteria: [C1, C7]
     checks:
       C7:
