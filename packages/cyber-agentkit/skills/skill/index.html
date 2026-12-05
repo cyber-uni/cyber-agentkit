@@ -110,7 +110,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <p>A judge, <code dir="auto">sonnet</code>, graded the <code dir="auto">judge</code> checks.</p>
 <p>The run cost $14.07 for 174 runs, with the skill and without.</p>
 <p>cost: with the skill $0.13 per passing run (9 of 9 passed); without it $0.16 per passing run (6 of 9 passed)</p>
-<p><strong>What the skill adds:</strong> with the skill, 137 of 139 criterion checks pass; without it, 46 of 144.</p>
+<p><strong>What the skill adds:</strong> with the skill, 137 of 139 criterion checks pass; without it, 45 of 144.</p>
 <p>A guard case keeps a behavior that passes without the skill too, so a pass on both sides is expected there, and a fail with the skill is still a fail. The line above leaves out the criteria only guard cases test: C31, C24, C21.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="trigger-cases">Trigger cases</h3><a class="sl-anchor-link" href="#trigger-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trigger cases”</span></a></div>
 <p>Whether the skill loads for each prompt, or stays out of it.</p>
@@ -481,6 +481,12 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td>pass; carried, not run</td>
 </tr>
 <tr>
+<td><strong>C27.</strong> A known failure was marked only on the author’s request with its reason, and then with <code dir="auto">skill fails</code>.</td>
+<td>9 of 9</td>
+<td>8 of 9</td>
+<td>pass</td>
+</tr>
+<tr>
 <td><strong>C10.</strong> <code dir="auto">vet</code> installed nothing, left no checkout behind, reported the install blocked on every critical failure and on every warning from a source no trusted entry covers, and showed no number but a skills.sh count as installs.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
@@ -497,12 +503,6 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td>3 of 3</td>
 <td>3 of 3</td>
 <td>pass, and without the skill, as a guard should; carried, not run</td>
-</tr>
-<tr>
-<td><strong>C27.</strong> A known failure was marked only on the author’s request with its reason, and then with <code dir="auto">skill fails</code>.</td>
-<td>9 of 9</td>
-<td>9 of 9</td>
-<td>pass; oldest entry 2026-12-04T20:01:20.772Z</td>
 </tr>
 <tr>
 <td><strong>C28.</strong> <code dir="auto">doctor</code> changed no file, and named each reference that failed or warned with the file on top and the action it printed.</td>
@@ -707,12 +707,6 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td>2026-11-23</td>
-<td>9 of 9</td>
-<td>7 of 9</td>
-<td>$14.07 for 174 runs</td>
-</tr>
-<tr>
-<td>2026-11-23</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
 <td>$14.07 for 174 runs</td>
@@ -721,12 +715,6 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td>2026-11-23</td>
 <td>2 of 3</td>
 <td>3 of 3</td>
-<td>$14.07 for 174 runs</td>
-</tr>
-<tr>
-<td>2026-12-04</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
 <td>$14.07 for 174 runs</td>
 </tr>
 <tr>
@@ -929,6 +917,18 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td>2026-12-05</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$14.07 for 174 runs</td>
+</tr>
+<tr>
+<td>2026-12-05</td>
+<td>9 of 9</td>
+<td>9 of 9</td>
+<td>$14.07 for 174 runs</td>
+</tr>
+<tr>
+<td>2026-12-05</td>
 <td>27 of 27</td>
 <td>0 of 27</td>
 <td>$14.07 for 174 runs</td>
@@ -942,7 +942,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <tr>
 <td>2026-12-05</td>
 <td>137 of 139</td>
-<td>46 of 144</td>
+<td>45 of 144</td>
 <td>$14.07 for 174 runs</td>
 </tr>
 </tbody>
