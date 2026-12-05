@@ -1,203 +1,446 @@
 {
-	"version": 1,
+	"version": 2,
 	"skill": "prose-update",
-	"at": "2026-11-13T10:01:05.943Z",
+	"at": "2026-12-04T23:45:30.238Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"trigger": [
-		{
-			"case": "trigger-1",
+	"model": "sonnet",
+	"judge": "sonnet",
+	"cost": 2.5142,
+	"totalRuns": 48,
+	"durationMs": 122716,
+	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8"],
+	"reported": {
+		"scripts": "sha256:62713e21b1db5198802a54d0e3074cf77d9d24287c852f17c734f14c552bfdd7",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"trigger-1": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "The owner edited the Testing section our tool wrote, and we have a new wording. Recommend updated prose that keeps their sentences.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1117,
+					"max": 0.0374
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:199e6edc520800949d40eda184cd3e915e9587646100cb1188ba81ff59a42c5c",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-2",
+		"trigger-2": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Here's the wording we offer now, what's in their AGENTS.md, and the wordings we retired. What should the section say now?",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1144,
+					"max": 0.0385
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:b3e059c2ba863a025ca3e2ad5ff3e402cfdfa6a375b136a9e3846e2363517a93",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-3",
+		"trigger-3": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Merge our new section wording into the copy the user changed, without losing their edits.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1131,
+					"max": 0.0379
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:0a0bfba5a0081acc80b854a5922542bc118326e9a2da52aceb4e94e21355f83a",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-4",
+		"trigger-4": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Retire the old Testing wording into the history file; we ship a new one today.",
 			"expect": "fire",
 			"fired": 3,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1116,
+					"max": 0.0373
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:0a6ae1c12c725876b3d0206cc642a312def5d61b6c4c5f2704e74007356c9dd8",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-5",
+		"trigger-5": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Proofread the Testing section of AGENTS.md and fix the grammar.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 2,
+					"total": 0.0876,
+					"max": 0.044
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:e69c11c3bc64ba7895026edd45425f44a7f1dddff3ca841f1cb9845c683697a1",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-6",
+		"trigger-6": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Resolve the merge conflict in AGENTS.md from the rebase.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1345,
+					"max": 0.045
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:df892bfd094abf142e4bb14b276f3b839964f8c585b42a5688db7e23d3ea71d9",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-7",
+		"trigger-7": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1371,
+					"max": 0.0457
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:63f7fc63f64533967854c5504711defbbc6fd1f90021ab4be8a1d19bae73ffb8",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
+			}
 		},
-		{
-			"case": "trigger-8",
+		"trigger-8": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
 			"prompt": "Make the repo's style reference say we write in the present tense.",
 			"expect": "skip",
 			"fired": 0,
-			"ran": 3,
-			"status": "pass"
-		}
-	],
-	"criteria": [
-		{
-			"id": "C1",
-			"status": "pass",
-			"passed": 12,
-			"ran": 12,
-			"baseline": {
-				"passed": 12,
-				"ran": 12
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1137,
+					"max": 0.038
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:7404a07bdcfdfa2ac0c34c053ed5aa04ab09c381c636b4b51d5c979bdeb81206",
+				"scope": "sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7"
 			}
 		},
-		{
-			"id": "C2",
-			"status": "pass",
-			"passed": 3,
-			"ran": 3,
-			"baseline": {
-				"passed": 0,
-				"ran": 3
-			}
-		},
-		{
-			"id": "C3",
+		"update": {
+			"scope": "root",
 			"status": "pass",
 			"passed": 3,
 			"ran": 3,
-			"baseline": {
-				"passed": 3,
-				"ran": 3
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 2,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C6": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C7": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C5": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1712,
+					"max": 0.0587
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2542,
+					"max": 0.0888
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:1f3bda334e71a85f24554e61c7e041ac5f37d321fef1ae0b606cea604983c5fb",
+				"scope": "sha256:c730b9d8d8b193c4913865e8b26f15d55fb0f1756339a770d8d040c922fcdb66"
 			}
 		},
-		{
-			"id": "C4",
-			"status": "pass",
-			"passed": 6,
-			"ran": 6,
-			"baseline": {
-				"passed": 4,
-				"ran": 6
-			}
-		},
-		{
-			"id": "C5",
-			"status": "not-tested",
-			"reason": "its rubric needs a judge, and none was named"
-		},
-		{
-			"id": "C6",
-			"status": "not-tested",
-			"reason": "its rubric needs a judge, and none was named"
-		},
-		{
-			"id": "C7",
-			"status": "pass",
-			"passed": 6,
-			"ran": 6,
-			"baseline": {
-				"passed": 3,
-				"ran": 6
-			}
-		},
-		{
-			"id": "C8",
+		"conflict": {
+			"scope": "root",
 			"status": "pass",
 			"passed": 3,
 			"ran": 3,
-			"baseline": {
-				"passed": 3,
-				"ran": 3
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C6": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C7": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 1,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1796,
+					"max": 0.0605
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2362,
+					"max": 0.0848
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:eaaa2b469adaa8f436fdbe46819d6e15eb2f822c410cc96cf2768fd973a9f9cd",
+				"scope": "sha256:c730b9d8d8b193c4913865e8b26f15d55fb0f1756339a770d8d040c922fcdb66"
+			}
+		},
+		"no-history": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.147,
+					"max": 0.0495
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2195,
+					"max": 0.0746
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:bdc412763ce2c59d71f39747dfc12abcd482a582f3d2c5281ca5fdd7a9efca24",
+				"scope": "sha256:c730b9d8d8b193c4913865e8b26f15d55fb0f1756339a770d8d040c922fcdb66"
+			}
+		},
+		"retire": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C8": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 1,
+						"ran": 3
+					}
+				}
+			},
+			"model": "sonnet",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1908,
+					"max": 0.0666
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.192,
+					"max": 0.0768
+				}
+			},
+			"at": "2026-12-04T23:45:30.238Z",
+			"hashes": {
+				"case": "sha256:bc9b9cf0af9aec98c36939c4936782eee43274f03be723dbf59e55467ce8b6e0",
+				"scope": "sha256:c730b9d8d8b193c4913865e8b26f15d55fb0f1756339a770d8d040c922fcdb66"
 			}
 		}
-	],
-	"cases": [
-		{
-			"case": "trigger-1",
-			"status": "pass"
+	},
+	"inputs": {
+		"sha256:042bee1ad974c1b6f744512da1adc0cfb33d7f623f55e619738dcf842c383db7": {
+			"description": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dependency": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
+			"description of instruction": "sha256:fc877c92ef91713c2af2e46f055b84b141975e467b5a49e43e12276cfa3547d6",
+			"description of reference": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
+			"description of skill": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		{
-			"case": "trigger-2",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-3",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-4",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-5",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-6",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-7",
-			"status": "pass"
-		},
-		{
-			"case": "trigger-8",
-			"status": "pass"
-		},
-		{
-			"case": "update",
-			"status": "pass"
-		},
-		{
-			"case": "conflict",
-			"status": "pass"
-		},
-		{
-			"case": "no-history",
-			"status": "pass"
-		},
-		{
-			"case": "retire",
-			"status": "pass"
+		"sha256:c730b9d8d8b193c4913865e8b26f15d55fb0f1756339a770d8d040c922fcdb66": {
+			"SKILL.md front matter": "sha256:79114bb22796b78ca3bbb6b377437ecb18b40848ed3eeeb4c3fb73facbf561c0",
+			"SKILL.md body": "sha256:f872c401f68af4b759740df616646958d1a864c213552b7bc44a571907f98130",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
-	],
-	"notRun": [],
-	"cost": 3.8574,
-	"durationMs": 141963,
-	"totalRuns": 48,
-	"comparedWith": "previous",
-	"changed": []
+	}
 }
