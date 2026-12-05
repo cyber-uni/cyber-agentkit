@@ -38,6 +38,17 @@ describe('staleBuildMessage', () => {
 		expect(staleBuildMessage(argv('reference', 'load'), dir)).toBeNull()
 	})
 
+	it('ignores dot entries, such as the sandbox placeholders a test run writes into its plugin copy (#543)', () => {
+		const dir = pkg({ buildAge: -60 })
+		mkdirSync(join(dir, 'src', '.claude'), { recursive: true })
+		writeFileSync(join(dir, 'src', '.claude', 'launch.json'), '{}')
+		writeFileSync(join(dir, 'src', '.mcp.json'), '{}')
+		const later = Date.now() / 1000 + 120
+		utimesSync(join(dir, 'src', '.claude', 'launch.json'), later, later)
+		utimesSync(join(dir, 'src', '.mcp.json'), later, later)
+		expect(staleBuildMessage(argv('skill', 'check'), dir)).toBeNull()
+	})
+
 	it('skips an installed copy, where modification times mean nothing', () => {
 		expect(staleBuildMessage(argv('skill', 'test'), pkg({ buildAge: 60, git: false }))).toBeNull()
 	})
