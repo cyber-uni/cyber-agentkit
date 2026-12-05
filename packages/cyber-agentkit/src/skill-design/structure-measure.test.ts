@@ -30,9 +30,9 @@ describe('measureStructure (#537)', () => {
 	it('names the scopes a part is coupled to and the cases an edit to it makes stale', () => {
 		const { parts } = measured()
 		const style = parts.find((part) => part.part === 'references/style.md')
-		expect(style).toMatchObject({ scopes: ['write'], cases: 1, global: false, cohesion: 1 })
+		expect(style).toMatchObject({ scopes: ['write'], cases: 1, global: false, required: false, cohesion: 1 })
 		const settings = parts.find((part) => part.part === 'evals/evals.yaml settings')
-		expect(settings).toMatchObject({ global: true, cases: 6 })
+		expect(settings).toMatchObject({ global: true, required: true, cases: 6 })
 		expect(parts[0]?.cases).toBeGreaterThanOrEqual(parts.at(-1)?.cases ?? 0)
 	})
 

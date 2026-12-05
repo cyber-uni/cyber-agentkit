@@ -1737,7 +1737,7 @@ export function structureText(skill: string, measure: StructureMeasure): string 
 	const wide = measure.parts.filter((part) => !part.global && part.scopes.length > 1)
 	for (const part of wide.slice(0, 10))
 		lines.push(
-			`part ${part.part}: an edit makes ${part.cases} cases stale in ${part.scopes.join(', ')}, cohesion ${part.cohesion}`,
+			`part ${part.part}: an edit makes ${part.cases} cases stale in ${part.scopes.join(', ')}, cohesion ${part.cohesion}${part.required ? ', required in every routed skill' : ''}`,
 		)
 	return `${lines.join('\n')}\n`
 }

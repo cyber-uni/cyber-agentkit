@@ -521,7 +521,8 @@ describe('skill structure (#538)', () => {
 	it('prints the numbers as text, and never fails on a low score', async () => {
 		const code = await run(['node', 'cyber-agentkit', 'skill', 'structure', scopedSkill().folder, '--format', 'text'])
 		expect(code).toBe(0)
-		expect(printed()).toMatch(/scope write: \d+ cases, isolation [\d.]+/)
+		expect(printed()).toMatch(/scope write: \d+ cases, isolation [\d.]+ \(\d+ of \d+ files private, \d+ parts\)/)
+		expect(printed()).toMatch(/part SKILL\.md front matter: .*, required in every routed skill/)
 	})
 
 	it('says so when the folder holds no SKILL.md', async () => {

@@ -25,6 +25,8 @@ export type PartMeasure = {
 	cases: number
 	/** True when every scope depends on the part, such as the settings every case shares. */
 	global: boolean
+	/** True for a part every routed skill must have, which no layout can make private (#543). */
+	required: boolean
 	/** Mean pairwise overlap (Jaccard) of the other, non-global parts of the scopes that share it; 1 for one scope. */
 	cohesion: number
 }
@@ -111,6 +113,7 @@ export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>
 			scopes,
 			cases: scopes.reduce((total, scope) => total + (casesOf[scope] ?? 0), 0),
 			global: isGlobal(part),
+			required: requiredParts.has(part),
 			cohesion: pairs ? round(sum / pairs) : 1,
 		}
 	})
