@@ -1,0 +1,2 @@
+outcome:
+  - { id: announce-one, prompt: announce the release, criteria: [C3] }
