@@ -43,7 +43,11 @@ const offline = { listPlugins: loaded, installedPlugins: async () => [], plugin:
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 
 /** A fake promptfoo: every run fires and passes every check, and the config it was given is kept. */
-function fakeRun(seen: { config?: Record<string, unknown>; provider?: string }, pass = true): PromptfooRun {
+function fakeRun(
+	seen: { config?: Record<string, unknown>; provider?: string },
+	pass = true,
+	repeats = 3,
+): PromptfooRun {
 	return async (folder, config) => {
 		const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
 		seen.config = parsed
@@ -51,7 +55,7 @@ function fakeRun(seen: { config?: Record<string, unknown>; provider?: string }, 
 		const tests = parsed['tests'] as { description: string; vars: { kind: string; rubrics: string } }[]
 		const results = tests.flatMap((test) =>
 			['with-skill', 'baseline'].flatMap((label) =>
-				[0, 1, 2].map((repeatIndex) => {
+				Array.from({ length: repeats }, (_, repeatIndex) => {
 					const ids = Object.keys(JSON.parse(test.vars.rubrics))
 					const fired = !/review|commit|summarize/.test(JSON.stringify(test))
 					return {
@@ -1105,6 +1109,45 @@ describe('skill test progress (UC6)', () => {
 			)
 			expect(saved.durationMs).toBeGreaterThanOrEqual(0)
 			expect(saved.totalRuns).toBeGreaterThan(0)
+		})
+	})
+
+	describe('--runs (#536)', () => {
+		it('runs every case that many times, keeps the threshold share, and records the count', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			const seen: { config?: Record<string, unknown> } = {}
+			await test(skill.folder, fakeRun(seen, true, 5), root, '--runs', '5')
+			expect((seen.config?.['evaluateOptions'] as { repeat: number } | undefined)?.repeat).toBe(5)
+			const result = JSON.parse(printed())
+			expect(result).toMatchObject({ runs: 5, threshold: 4, configured: { runs: 3, threshold: 2 } })
+			const expected = JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')) as {
+				runs: number
+				entries: Record<string, { runCount?: { runs: number } }>
+			}
+			expect(expected.runs).toBe(3)
+			expect(Object.values(expected.entries).every((entry) => entry.runCount?.runs === 5)).toBe(true)
+		})
+
+		it('estimates the runs it chose', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			await test(skill.folder, fakeRun({}), root, '--estimate', '--runs', '5')
+			expect(JSON.parse(printed())).toMatchObject({ runs: 40 })
+		})
+
+		it('refuses a count that is not a whole number of at least 1', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			expect(await test(skill.folder, fakeRun({}), root, '--runs', '0')).not.toBe(0)
+			expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toContain('runs-invalid')
+		})
+
+		it('is refused with --resume', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			expect(await test(skill.folder, fakeRun({}), root, '--resume', '--runs', '5')).not.toBe(0)
+			expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toContain('resume-options')
 		})
 	})
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { goodEvals, goodSkill, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
-import { planScripts, planTest, withoutScripts } from './test-plan.js'
+import { planScripts, planTest, withoutScripts, withRuns } from './test-plan.js'
 
 describe('planTest', () => {
 	it('plans each trigger and outcome case, with the default runs and threshold', () => {
@@ -266,5 +266,29 @@ describe('stubs in the plan (#484, R198)', () => {
 			}),
 		)
 		expect(planned).toMatchObject({ code: 'evals-invalid', problem: expect.stringContaining('the skill under test') })
+	})
+})
+
+describe('withRuns (#536)', () => {
+	const planned = () => {
+		const result = planTest(goodSkill(), {})
+		if ('problem' in result) throw new Error(result.problem)
+		return result.plan
+	}
+
+	it('keeps the share of runs the threshold asks for, rounded up, and records what was configured', () => {
+		const plan = withRuns(planned(), 5)
+		expect(plan).toMatchObject({ runs: 5, threshold: 4, configured: { runs: 3, threshold: 2 } })
+		expect(withRuns(withRuns(planned(), 5), 6)).toMatchObject({
+			runs: 6,
+			threshold: 4,
+			configured: { runs: 3, threshold: 2 },
+		})
+	})
+
+	it('never asks for more passes than runs, and leaves the plan alone at the same count', () => {
+		expect(withRuns(planned(), 1)).toMatchObject({ runs: 1, threshold: 1 })
+		const same = planned()
+		expect(withRuns(same, same.runs)).toBe(same)
 	})
 })

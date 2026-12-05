@@ -55,6 +55,8 @@ export type TestPlan = {
 	judge?: string
 	runs: number
 	threshold: number
+	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */
+	configured?: { runs: number; threshold: number }
 	/** Seconds one run may take. */
 	timeout: number
 	/** Runs at once (R103). */
@@ -68,6 +70,22 @@ export type TestPlan = {
 	notTested: { id: string; reason: string }[]
 	/** Cases the plan leaves out before running, with the reason: every one a planned skip (#327). */
 	notRun: { case: string; reason: string; kind: 'skipped' }[]
+}
+
+/**
+ * The plan with `runs` runs per case instead of the skill's own count (#536). The threshold keeps its share of the
+ * runs, rounded up, so 2 of 3 becomes 4 of 6 and never less than the share the skill asks for; the configured runs and
+ * threshold are kept for the record.
+ */
+export function withRuns(plan: TestPlan, runs: number): TestPlan {
+	if (runs === plan.runs) return plan
+	const configured = plan.configured ?? { runs: plan.runs, threshold: plan.threshold }
+	return {
+		...plan,
+		runs,
+		threshold: Math.min(runs, Math.ceil((configured.threshold * runs) / configured.runs)),
+		configured,
+	}
 }
 
 export type PlanResult =

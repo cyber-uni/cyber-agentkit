@@ -45,6 +45,8 @@ export type ExpectedEntry = {
 	sandboxFailures?: SandboxFailure[]
 	/** The model its runs used; left out when the run did not record one. */
 	model?: string
+	/** Set when `--runs` chose the run count of the run it comes from (#536): the runs and threshold it rests on. */
+	runCount?: { runs: number; threshold: number }
 	/** What its runs cost per arm (#394), the next run's cap and estimate grow from; entries written before it lack it. */
 	cost?: CaseCost
 	/** When the run it comes from was made. */
@@ -187,6 +189,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 		...(sandboxFailures.length ? { sandboxFailures } : {}),
 		...(model ? { model } : {}),
 		...(item.cost ? { cost: item.cost } : {}),
+		...(result.configured ? { runCount: { runs: result.runs, threshold: result.threshold } } : {}),
 		at: result.at,
 		...(caseHash && scopeHash ? { hashes: { case: caseHash, scope: scopeHash } } : {}),
 	}
@@ -316,8 +319,8 @@ export function mergeEntries(
 		skill: result.skill,
 		at: result.at,
 		verification: result.verification,
-		runs: result.runs,
-		threshold: result.threshold,
+		runs: result.configured?.runs ?? result.runs,
+		threshold: result.configured?.threshold ?? result.threshold,
 		baseline: result.baseline,
 		...(result.model ? { model: result.model } : {}),
 		...(result.judge ? { judge: result.judge } : previous?.judge ? { judge: previous.judge } : {}),
