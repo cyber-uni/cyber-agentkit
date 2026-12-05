@@ -290,4 +290,6 @@ rubrics:
         Pass when the skill the run wrote or changed gives each capability its own part (its own instructions file
         under references/), keeps the text every part reads short, and the reply reports the structure numbers it got
         from `skill structure` (isolation, and the blast radius or cohesion of a shared part). When the numbers were
-        bad, the reply says the skill was restructured and measured again, and the run was not blocked by the score.
+        bad, a create run says the skill was restructured and measured again, and an update run not asked to
+        restructure suggests the change with the number behind it instead of making it; when they were good, nothing
+        needed restructuring. The run was not blocked by the score.

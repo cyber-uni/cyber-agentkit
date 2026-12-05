@@ -274,5 +274,6 @@ Before reporting done, check each against the result, and report any that fails.
 - **C34.** A step `fix` moved into a script came with tests for each of its rules, and the reply named the cases that
   tested only those rules.
 - **C39.** `create` and `update` wrote the skill with one capability per part and shared text short, and reported the
-  structure numbers (isolation, blast radius, cohesion); a skill that scored badly was restructured before its evals
-  were recorded, and the score blocked nothing.
+  structure numbers (isolation, blast radius, cohesion); a skill `create` wrote that scored badly was restructured
+  before its evals were recorded, `update` restructured only when asked and otherwise suggested it, and the score
+  blocked nothing.

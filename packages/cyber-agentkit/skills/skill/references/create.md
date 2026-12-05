@@ -50,16 +50,16 @@ router table is one shape of a split, not the only one: a single job split into 
    scope.
 2. When the skill ships code, build it: load `skill.build` with the `reference` skill of `cyber-agentkit` and follow
    it.
-3. Run [check](check.md) on the skill, deciding every `read` check yourself, without stopping to ask. When it finds
+3. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the skill scores badly,
+   restructure it as [isolation](isolation.md)'s Write says and measure again, before `test` records its evals; the
+   score never blocks the run.
+4. Run [check](check.md) on the skill, deciding every `read` check yourself, without stopping to ask. When it finds
    a failure, repair it as [fix](fix.md) does at `create`'s level, and run `check` again.
-4. Estimate `test` against the test budget as [test](test.md) says. Within it, carry on into [test](test.md)
+5. Estimate `test` against the test budget as [test](test.md) says. Within it, carry on into [test](test.md)
    without asking. Over it, stop as Autonomy's Stops says, with the skill kept on disk; when the answer declines the
    runs, report `test` as not run.
-5. When `test` fails, or `check` still fails, leave the skill in place, report each failing check or criterion, and
+6. When `test` fails, or `check` still fails, leave the skill in place, report each failing check or criterion, and
    offer `fix`.
-
-5. Run `skill structure` as [isolation](isolation.md) says and report its numbers. When the skill scores badly,
-   restructure it and measure again before `test` records its evals; the score never blocks the run.
 
 ## Report
 

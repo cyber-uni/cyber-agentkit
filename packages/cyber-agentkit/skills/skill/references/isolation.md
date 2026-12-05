@@ -18,14 +18,20 @@ change a skill's steps, and measure the result at their end.
 
 At the end of `create` and `update`, run `skill structure <skill folder>` and report its numbers:
 
-- **Isolation** of a scope: the share of its parts no other scope depends on. 1 is fully isolated.
+- **Isolation** of a scope: the share of its files no other scope reads. 1 is fully isolated. It counts a `##` section
+  as its file and a router row as the file it routes to, and leaves out what every routed skill has: the front matter,
+  the shared text of `SKILL.md`, its `## Done when`, and the root eval settings. A part laid out as Write says scores 1.
 - **Blast radius** of a shared part: the cases an edit to it makes stale, and the scopes they are in.
 - **Cohesion** of a shared part: how much the scopes that share it have else in common. Low means the part serves
-  scopes with little in common, so split it.
+  scopes with little in common, so split it. A part marked required in every routed skill, such as the front matter,
+  is never a reason to restructure.
 
 Name the numbers behind each change you make or suggest, so the author sees why. A scope with isolation under 0.5, or a
-shared part whose blast radius covers cases of scopes with low cohesion, scores badly: restructure it as Write says
-before the evals are recorded, then measure again. The score reports and never blocks: the author decides whether to
-keep a layout that scores badly.
+shared part whose blast radius covers cases of scopes with low cohesion, scores badly. What to do then depends on the
+command:
 
-Restructure only the skill being created or changed. A skill already recorded is restructured only when asked.
+- `create`: restructure the skill as Write says before its evals are recorded, then measure again.
+- `update`: restructure only when the author asked for it. Otherwise report the numbers and suggest the change, naming
+  the scope or part and the number behind it, and make no change the work did not name.
+
+The score reports and never blocks: the author decides whether to keep a layout that scores badly.
