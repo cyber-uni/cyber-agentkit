@@ -83,9 +83,12 @@ function sharedSettings(evals: EvalsFile): string {
 	return JSON.stringify(rest)
 }
 
-/** `SKILL.md`'s front matter as text, without the description, which is the trigger scope's. */
-function frontmatterWithoutDescription(skill: SkillFiles): string {
-	const { description: _description, ...rest } = skill.frontmatter ?? {}
+/**
+ * `SKILL.md`'s front matter as text, without the description and the argument hint, which are the trigger scope's: they
+ * show in the listing a user or a model picks a skill from, and change no behavior once it is picked (#526).
+ */
+function frontmatterWithoutListing(skill: SkillFiles): string {
+	const { description: _description, 'argument-hint': _hint, ...rest } = skill.frontmatter ?? {}
 	return JSON.stringify(rest)
 }
 
@@ -307,13 +310,17 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const fileInputs = (reach: Reach) =>
 		Object.fromEntries(reach.files.map((path) => [path, hashText(readFileSync(join(skill.folder, path), 'utf8'))]))
 	const settings = { 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }
-	const frontmatter = { 'SKILL.md front matter': hashText(frontmatterWithoutDescription(skill)) }
+	const frontmatter = { 'SKILL.md front matter': hashText(frontmatterWithoutListing(skill)) }
 	const { shared, rows } = splitBody(skill.body)
 
 	const inputs: Record<string, Record<string, string>> = {}
 	const description = skill.frontmatter?.['description']
+	const hint = skill.frontmatter?.['argument-hint']
 	inputs[triggerScope] = {
 		description: hashText(typeof description === 'string' ? description : ''),
+		...(hint === undefined
+			? {}
+			: { 'argument-hint': hashText(typeof hint === 'string' ? hint : JSON.stringify(hint)) }),
 		...Object.fromEntries(
 			otherSkills(skill.folder, options.otherSkills).map((folder) => {
 				const other = readSkill(folder)
@@ -335,24 +342,56 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		),
 		...settings,
 	}
+	const sharedParts = splitSections(shared)
 	for (const folder of suite.folders) {
 		const instructions = `references/${folder.name}.md`
 		const own = rows[folder.name] ?? []
-		const reach = reachOf(
-			skill,
-			[
-				{ text: shared, from: '.' },
-				{ text: own.join('\n'), from: '.' },
-				{ text: `[${folder.name}](${instructions})`, from: '.' },
-			],
-			declared,
-		)
+		const ownTexts = [
+			{ text: own.join('\n'), from: '.' },
+			{ text: `[${folder.name}](${instructions})`, from: '.' },
+		]
+		// A scope uses the shared text before the first section, and each section its own text names by its heading, or
+		// that a file reached through such a section names (#526). Repeat until no new section is named.
+		let used = new Set<number>()
+		let reach: Reach = { files: [], names: [] }
+		let usedText = ''
+		const settle = () => {
+			usedText = [
+				sharedParts.preamble,
+				...sharedParts.sections.filter((_, index) => used.has(index)).map((section) => section.text),
+			].join('\n')
+			reach = reachOf(skill, [{ text: usedText, from: '.' }, ...ownTexts], declared)
+		}
+		for (;;) {
+			settle()
+			const read = [
+				...own,
+				...reach.files
+					.filter((path) => /\.mdx?$/i.test(path))
+					.map((path) => readFileSync(join(skill.folder, path), 'utf8')),
+			].join('\n')
+			const before = used.size
+			sharedParts.sections.forEach((section, index) => {
+				if (names(read, section.heading)) used.add(index)
+			})
+			if (used.size === before) break
+		}
+		// A scope that names none cannot be told what it uses of them, so it uses every section, as with a reference.
+		if (!used.size && sharedParts.sections.length) {
+			used = new Set(sharedParts.sections.keys())
+			settle()
+		}
 		inputs[folder.name] = {
 			...frontmatter,
-			'SKILL.md shared sections': hashText(shared),
+			'SKILL.md shared text': hashText(sharedParts.preamble),
+			...Object.fromEntries(
+				sharedParts.sections.flatMap((section, index) =>
+					used.has(index) ? [[`SKILL.md ## ${section.heading}`, hashText(section.text)]] : [],
+				),
+			),
 			...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
 			...fileInputs(reach),
-			...named(reach, [shared, own.join('\n')]),
+			...named(reach, [usedText, own.join('\n')]),
 			...folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
 			...settings,
 		}
