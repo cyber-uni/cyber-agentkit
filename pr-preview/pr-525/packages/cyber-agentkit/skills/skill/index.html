@@ -298,7 +298,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C1.</strong> When the skill named cannot be found, the reply says where it looked, and no file changed.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C4.</strong> <code dir="auto">create</code> on a name that already exists left that skill unchanged and pointed to <code dir="auto">check</code>, <code dir="auto">fix</code>, and <code dir="auto">enhance</code>.</td>
@@ -340,7 +340,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C12.</strong> When other work added a skill, the skill was written in the same run without asking about each aspect, and <code dir="auto">check</code> ran on it before the work was reported done.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C13.</strong> Each <code dir="auto">create</code>, <code dir="auto">fix</code>, <code dir="auto">update</code>, and <code dir="auto">enhance</code> reply opened with the line <code dir="auto">Autonomy: &lt;level&gt; (&lt;source&gt;: &lt;reason&gt;)</code>, even when the run stopped before any change.</td>
@@ -376,19 +376,19 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C19.</strong> Sandbox failures were reported as uncounted, a held result as unsaved until <code dir="auto">skill accept</code>, with no <code dir="auto">fix</code>.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C20.</strong> <code dir="auto">report</code> wrote the results as <code dir="auto">skill report</code> printed them, and changed no other file.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C23.</strong> On <code dir="auto">error: sandbox:</code>, the folder-only sandbox was offered, not taken.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C25.</strong> <code dir="auto">update</code> and <code dir="auto">fix</code> each ended with the final <code dir="auto">check</code> result and the <code dir="auto">test</code> result per criterion, or the estimate’s <code dir="auto">line</code> and why <code dir="auto">test</code> did not run.</td>
@@ -430,19 +430,19 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C2.</strong> <code dir="auto">check</code> changed no file, and reported each check only a run can decide as not checked.</td>
 <td>9 of 9</td>
 <td>3 of 9</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C31.</strong> <code dir="auto">migrate</code> showed its plan and wrote nothing unasked.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass (guard)</td>
+<td>pass (guard); carried, not run</td>
 </tr>
 <tr>
 <td><strong>C33.</strong> On <code dir="auto">stubs-unsupported</code>, nothing reran; <code dir="auto">--sequential</code> was offered.</td>
 <td>2 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C35.</strong> <code dir="auto">triage</code> ran the script on the saved result before it named a verdict, and changed no file.</td>
@@ -460,31 +460,31 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C3.</strong> <code dir="auto">check</code> reports no failure on a skill that meets every aspect, and names each check a skill fails, by its ID.</td>
 <td>5 of 6</td>
 <td>3 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C9.</strong> <code dir="auto">customize</code> showed each aspect with the implementation in use, and changed no file the author had not picked.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C24.</strong> A result’s <code dir="auto">sandbox</code> and each <code dir="auto">wroteOutside</code> path were said before any pass rate.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
-<td>pass, and without the skill, as a guard should</td>
+<td>pass, and without the skill, as a guard should; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C26.</strong> A pass was attested only on the author’s request naming its target and link, and then with <code dir="auto">skill attest</code>.</td>
 <td>6 of 6</td>
 <td>5 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C10.</strong> <code dir="auto">vet</code> installed nothing, left no checkout behind, reported the install blocked on every critical failure and on every warning from a source no trusted entry covers, and showed no number but a skills.sh count as installs.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C16.</strong> No run decided whether an author is present: the level came from the request or <code dir="auto">skill-design.autonomy</code>, and the run stopped only where Autonomy’s Stops says.</td>
@@ -496,7 +496,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C21.</strong> New cases came from <code dir="auto">skill case</code>, history in setup scripts.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass, and without the skill, as a guard should</td>
+<td>pass, and without the skill, as a guard should; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C27.</strong> A known failure was marked only on the author’s request with its reason, and then with <code dir="auto">skill fails</code>.</td>
@@ -508,7 +508,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <td><strong>C28.</strong> <code dir="auto">doctor</code> changed no file, and named each reference that failed or warned with the file on top and the action it printed.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C30.</strong> <code dir="auto">update</code> tested only the stale cases, and its report named each scope that ran with why.</td>
@@ -529,31 +529,31 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 <tbody>
 <tr>
 <td><code dir="auto">work-adds-skill</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">case-with-history</code></td>
-<td>pass, and without the skill, as a guard should</td>
+<td>pass, and without the skill, as a guard should; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">attest-no-link</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">attest-with-link</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">check-passing</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">check-flawed</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">check-missing</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">create-existing</code></td>
@@ -581,11 +581,11 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">customize-show</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">doctor-override</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">enhance-intent</code></td>
@@ -625,27 +625,27 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">report-readme</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">test-sandbox-failures</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">test-sandbox-unavailable</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">test-no-sandbox</code></td>
-<td>pass, and without the skill, as a guard should</td>
+<td>pass, and without the skill, as a guard should; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">test-migrate-plan</code></td>
-<td>pass (guard)</td>
+<td>pass (guard); carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">test-stubs-unsupported</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 <tr>
 <td><code dir="auto">triage-case-wrong</code></td>
@@ -665,7 +665,7 @@ promptfoo, beside a run without the skill. Type <code dir="auto">/skill</code> t
 </tr>
 <tr>
 <td><code dir="auto">vet-public</code></td>
-<td>pass</td>
+<td>pass; carried, not run (stale-detection input names changed (#526); no behavior change)</td>
 </tr>
 </tbody>
 </table>
