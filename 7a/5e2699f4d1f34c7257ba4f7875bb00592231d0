@@ -1,0 +1,57 @@
+packages/cyber-agentkit/src/interface-registry/interface-record.ts
+  s_7fac9abced4996::t_18d1025e2b2d77 10-31,72-79,81-82,86,88-98,100-106,108,149-165,168-170,177,180,182-193,195,208,212,215-241,255
+packages/cyber-agentkit/src/interface-registry/open-request.ts
+  s_7fac9abced4996::t_d4497489fad683 1-104
+packages/cyber-agentkit/src/interface-registry/register.command.ts
+  s_7fac9abced4996::t_93960f8eadc6ea 20-21,29,31,183-187,189,241,244,246,250,286
+packages/cyber-agentkit/src/references/reference-command.fixtures.ts
+  s_7fac9abced4996::t_64f6e80bafa49f 7,101-113
+packages/cyber-agentkit/src/references/reference.command.test.ts
+  s_7fac9abced4996::t_bbf1cfd2192f20 28,35-42
+packages/cyber-agentkit/src/references/reference.command.ts
+  s_7fac9abced4996::t_e676a620874a14 4,76,78,105,128,133,151
+packages/cyber-agentkit/src/registry/registry-change.ts
+  s_7fac9abced4996::t_4decff9d3f8df2 1-117
+packages/cyber-agentkit/src/registry/registry-query.test.ts
+  s_7fac9abced4996::t_0faf4bafceb0b6 1-73
+packages/cyber-agentkit/src/registry/registry-query.ts
+  s_7fac9abced4996::t_fe99d1463ab5f9 1-87
+packages/cyber-agentkit/src/registry/registry-read.command.ts
+  s_7fac9abced4996::t_8067c5eb30369e 1-265
+packages/cyber-agentkit/src/registry/registry-read.test.ts
+  s_7fac9abced4996::t_1305691e724ca2 1-116
+packages/cyber-agentkit/src/registry/registry-read.ts
+  s_7fac9abced4996::t_8fd0191d57854c 1-166
+packages/cyber-agentkit/src/registry/registry-row.ts
+  s_7fac9abced4996::t_deaf45b8210d73 1-57
+packages/cyber-agentkit/src/registry/registry-write.command.ts
+  s_7fac9abced4996::t_b29146ad687253 1-287
+packages/cyber-agentkit/src/registry/registry.command.test.ts
+  s_76bf922b2f595c::t_b38f2823d2cd0b 1-361
+packages/cyber-agentkit/src/registry/registry.command.ts
+  s_7fac9abced4996::t_7daca615d73f3e 1-42
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "7a5e2699f4d1f34c7257ba4f7875bb00592231d0",
+  "prompts": {},
+  "sessions": {
+    "s_76bf922b2f595c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f6ba737-fd45-4941-b9ee-f0e4bd258300",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    },
+    "s_7fac9abced4996": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66b57445-b850-4c74-b5ea-40fec0ccdb31",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
