@@ -1,0 +1,19 @@
+packages/cyber-agentkit/src/index.ts
+  s_7fac9abced4996::t_d48149031445a4 271-274
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "5914f9da5bd40cc0dd7f42c92180f6cf1282478f",
+  "prompts": {},
+  "sessions": {
+    "s_7fac9abced4996": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66b57445-b850-4c74-b5ea-40fec0ccdb31",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
