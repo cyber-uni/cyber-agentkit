@@ -9,6 +9,7 @@ import {
 	checkExternal,
 	localPath,
 	problemMessages,
+	registryListRow,
 	renderCapabilityPage,
 	renderEntryPage,
 } from './registry-lib.mjs'
@@ -99,5 +100,23 @@ test('a capability row carries the blueprint names to search by', () => {
 		status: '',
 		plugins: [],
 		blueprints: ['x.blueprints.asana.s'],
+	})
+})
+
+test('every show page says how to read, change, and remove its entry from the command line', () => {
+	const capability = renderCapabilityPage({ system: 'asana' })
+	assert.match(capability, /reference registry show asana\.capabilities/)
+	assert.match(capability, /reference registry update asana\.capabilities/)
+	assert.match(capability, /reference registry remove asana\.capabilities/)
+	assert.match(renderEntryPage({ id: 'bug-rank' }), /reference registry show bug-rank/)
+})
+
+test('a row of the all-kinds page carries its kind and its page folder', () => {
+	assert.deepEqual(registryListRow('interface', 'interfaces', { id: 'a', slug: 'a' }), {
+		id: 'a',
+		slug: 'a',
+		kind: 'interface',
+		path: 'interfaces',
+		blueprints: [],
 	})
 })

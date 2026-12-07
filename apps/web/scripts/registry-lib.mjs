@@ -55,6 +55,15 @@ export function problemMessages(file, problems) {
 const link = (item) => (item.url ? `[${item.name}](${item.url})` : item.name)
 const list = (items) => items.map((item) => `- ${link(item)}`).join('\n')
 
+/** The page's closing lines: how to read, change, and remove the entry, and its file on GitHub. */
+function commandLines(reference, folder, file) {
+	const cli = 'npx -y cyber-agentkit reference registry'
+	return [
+		`Read it from the command line: \`${cli} show ${reference}\`. To change it, run \`${cli} update ${reference}\`; to remove it, \`${cli} remove ${reference}\`. Each opens a pull request only after you confirm.`,
+		`[Edit this entry on GitHub](https://github.com/cyber-uni/cyber-agentkit/blob/main/registry/${folder}/${file}.md)`,
+	].join('\n\n')
+}
+
 /** The show page for one entry. Only the fields that are set appear. */
 export function renderEntryPage(entry) {
 	const sections = []
@@ -66,9 +75,7 @@ export function renderEntryPage(entry) {
 	if (entry.usage?.length) sections.push(`## Used by\n\n${list(entry.usage)}`)
 	if (entry.interface) sections.push(`## Interface document\n\n[${entry.interface}](${entry.interface})`)
 	if (entry.body?.trim()) sections.push(entry.body.trim())
-	sections.push(
-		`[Edit this entry on GitHub](https://github.com/cyber-uni/cyber-agentkit/blob/main/registry/interfaces/${entry.id}.md)`,
-	)
+	sections.push(commandLines(entry.id, 'interfaces', entry.id))
 	const front = ['---', `title: ${JSON.stringify(entry.id)}`]
 	if (entry.description) front.push(`description: ${JSON.stringify(entry.description)}`)
 	front.push('---')
@@ -87,9 +94,7 @@ export function renderCapabilityPage(entry) {
 	if (entry.plugins?.length) sections.push(`## Shipped by\n\n${list(entry.plugins)}`)
 	if (entry.blueprints?.length) sections.push(`## Blueprints built on it\n\n${list(entry.blueprints)}`)
 	if (entry.body?.trim()) sections.push(entry.body.trim())
-	sections.push(
-		`[Edit this entry on GitHub](https://github.com/cyber-uni/cyber-agentkit/blob/main/registry/capabilities/${entry.system}.md)`,
-	)
+	sections.push(commandLines(`${entry.system}.capabilities`, 'capabilities', entry.system))
 	const front = ['---', `title: ${JSON.stringify(entry.system)}`]
 	if (entry.description) front.push(`description: ${JSON.stringify(entry.description)}`)
 	front.push('---')
@@ -119,4 +124,9 @@ export function listRow(entry) {
 		status: entry.status ?? '',
 		plugins: (entry.plugins ?? []).map((plugin) => plugin.name),
 	}
+}
+
+/** The row of the page that lists every kind: the area's own row, with its kind and where its page is. */
+export function registryListRow(kind, path, row) {
+	return { ...row, kind, path, blueprints: row.blueprints ?? [] }
 }

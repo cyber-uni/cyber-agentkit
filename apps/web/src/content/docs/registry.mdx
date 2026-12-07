@@ -1,0 +1,53 @@
+---
+title: Registry
+description: Every registered reference interface and system with a capability reference, searchable from one page and from the command line.
+---
+
+import RegistryList from '../../components/RegistryList.astro'
+import entries from '../../generated/registry.json'
+
+The public registry lists what authors chose to register, so you can look before you write: a reference
+[interface](/cyber-agentkit/interface-registry/), or a system with a [capability reference](/cyber-agentkit/capability-registry/).
+Registering is optional, and loading a reference never reads the registry.
+
+## Search it here
+
+<RegistryList
+  entries={entries}
+  noun="entry"
+  plural="entries"
+  searchHint="Filter by name, kind, description, tag, plugin, or blueprint"
+  addHint="Add the first with npx -y cyber-agentkit reference registry add NAME, or by pull request."
+/>
+
+## Use it from the command line
+
+`cyber-agentkit reference registry` reads and changes the same entries. It reads the published index on this site, so
+one request answers; `--live` reads the repository itself.
+
+| Command | What it does |
+| --- | --- |
+| `registry search <text>` | Finds entries of every kind by name, description, tag, plugin, or blueprint, best match first |
+| `registry list` | Lists every entry, filtered by `--kind`, `--tag`, `--status`, or `--plugin` |
+| `registry show <name>` | Shows one entry; `<system>.capabilities` is a system. Exit code 3, `registry-entry-not-found`, when none matches |
+| `registry add <name>` | Looks the name up, stops on the same name or near matches, then opens a pull request or an issue after you confirm |
+| `registry update <name>` | Changes the description, status, plugins, blueprints, or tags, or replaces the entry with a file |
+| `registry remove <name>` | Deletes the entry, or with `--plugin` or `--blueprint` takes one out of it |
+
+`search`, `list`, and `show` only read. `add`, `update`, and `remove` show what they would open and open nothing
+without `--yes` or `--as`.
+
+```sh
+npx -y cyber-agentkit reference registry show github.capabilities
+npx -y cyber-agentkit reference registry search tracker --kind capability
+npx -y cyber-agentkit reference registry update asana.capabilities --add-plugin cyber-asana=https://github.com/me/cyber-asana
+```
+
+### With no network
+
+A read that cannot reach the registry answers from the copy kept after the last good read, and says `stale: true`
+with when it was saved. Treat "not found" on a stale answer as unknown, not as "nobody registered it". With no
+copy it stops with `registry-unreachable` and answers nothing. `--offline` skips the network. A write always needs the
+network and reads the repository itself, so it starts from the current entry.
+
+`reference register <id>` still works; it is `registry add`.
