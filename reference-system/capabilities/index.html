@@ -83,8 +83,8 @@ running it.</li>
 <tr>
 <td>blueprint</td>
 <td>one whole way to fulfill a skill’s interface on one system</td>
-<td><code dir="auto">&lt;interface&gt;.&lt;system&gt;.&lt;solution&gt;</code></td>
-<td>way of using the system</td>
+<td><code dir="auto">&lt;interface&gt;.&lt;system&gt;[.&lt;solution&gt;]</code></td>
+<td>way of using the system, only when one system has several</td>
 </tr>
 </tbody>
 </table>
@@ -148,8 +148,9 @@ by holding what a search cannot find: the facts a skill decides on, how your set
 dependency;</li>
 <li>a blueprint whose <code dir="auto">Needs:</code> line names a feature its capability reference has no section for.</li>
 </ul>
-<p>Like any <code dir="auto">many</code> implementation, a blueprint is <code dir="auto">&lt;id&gt;.&lt;key&gt;</code>; its key is <code dir="auto">&lt;system&gt;.&lt;solution&gt;</code>, and <code dir="auto">check</code> fails a
-blueprint whose name has no solution.</p>
+<p>Like any <code dir="auto">many</code> implementation, a blueprint is <code dir="auto">&lt;id&gt;.&lt;key&gt;</code>; its key is <code dir="auto">&lt;system&gt;</code> or <code dir="auto">&lt;system&gt;.&lt;solution&gt;</code>, and <code dir="auto">check</code>
+fails a blueprint whose name has no system. The system is the first segment and has no dot; add a solution only when
+one system has more than one way to fulfill the interface.</p>
 <p>A blueprint describes one whole solution, because choices inside it often depend on each other. When its author knows
 a choice is independent of the rest, such as how sprints are modeled, that choice can be a reference of its own that
 the blueprint loads by name.</p>

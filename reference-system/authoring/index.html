@@ -121,7 +121,7 @@ avoid two plugins shipping one name by accident, prefix a name with something yo
 <li>the plugin’s own name, such as <code dir="auto">acme-bugs.labels</code>, or a topic it owns, such as cyber-agentkit’s <code dir="auto">skill-design.*</code>;</li>
 <li>for an implementation, the interface id, which is its namespace: <code dir="auto">&lt;id&gt;</code> or <code dir="auto">&lt;id&gt;.&lt;key&gt;</code>;</li>
 <li>for a capability reference, the system: <code dir="auto">asana.capabilities</code>, with no plugin prefix;</li>
-<li>for a blueprint, <code dir="auto">&lt;id&gt;.&lt;system&gt;.&lt;solution&gt;</code>.</li>
+<li>for a blueprint, <code dir="auto">&lt;id&gt;.&lt;system&gt;</code>, or <code dir="auto">&lt;id&gt;.&lt;system&gt;.&lt;solution&gt;</code> when one system has more than one solution.</li>
 </ul>
 <p>A repository’s or a user’s own reference needs no prefix. Two plugins that ship the same name make the name
 ambiguous until a customizer orders them.</p>
