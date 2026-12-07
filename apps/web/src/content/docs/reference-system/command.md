@@ -27,11 +27,13 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 | [`audit <path>...`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-audit/) | Runs `advise` and `uses` together; deprecated | No |
 | [`defaults <folder>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-defaults/) | Writes a skill's bundled default copies from its plugin's files; `--check` only checks them | Without `--check` |
 | [`register <id>`](/cyber-agentkit/packages/cyber-agentkit/cli/reference-register/) | Adds an interface or a capability reference to the public registry by pull request or issue, after you confirm | Opens a pull request or issue |
+| `registry search`, `list`, `show` | Look up the public [registry](/cyber-agentkit/registry/) for interfaces and systems with capability references | No |
+| `registry add`, `update`, `remove` | Add, change, or remove a registry entry by pull request or issue, after you confirm; `register` is `registry add` | Opens a pull request or issue |
 
 The pages of this section explain them by task:
 
 - [Customizing](/cyber-agentkit/reference-system/customizing/): `where`, `create`, `customize`, and `delete`.
-- [Authoring](/cyber-agentkit/reference-system/authoring/): `create --plugin`, `--implements`, `defaults`, and `register`.
+- [Authoring](/cyber-agentkit/reference-system/authoring/): `create --plugin`, `--implements`, `defaults`, and `registry`.
 - [Checking](/cyber-agentkit/reference-system/checking/): `check`, `uses`, and `advise`.
 - [Migrating](/cyber-agentkit/reference-system/migrating/): `migrate`.
 
@@ -49,7 +51,7 @@ Pass at most one of these options. None of them writes to a managed folder or to
 or skill. `--dry-run` prints what a write would do. A write that a contribution above would hide still happens, with
 a `reference-hidden` warning. A write never takes a qualified name.
 
-`--root` sets the repository root on every subcommand except `advise`, `defaults`, and `register`. By default it is
+`--root` sets the repository root on every subcommand except `advise`, `defaults`, and `registry`. By default it is
 the nearest folder that holds `.git`, starting at the working folder and moving up. A root that does not exist fails with `root-missing`.
 
 ## Output

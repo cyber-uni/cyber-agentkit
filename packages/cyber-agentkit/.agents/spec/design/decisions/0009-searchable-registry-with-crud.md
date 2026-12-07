@@ -1,6 +1,6 @@
 # 0009 — The public registry is one searchable registry that skills can read and write
 
-**Status:** proposed. D1 is answered; the Council accepted the other recommendations (D2 to D9). Open decisions are labeled D1 to D9 below; options are O1 to O6. No code
+**Status:** accepted (2026-12-07). D1 is answered; the Council accepted the other recommendations (D2 to D9), except as noted under "Built". Open decisions are labeled D1 to D9 below; options are O1 to O6. No code
 is written until the Council answers. Builds on decision 0008 (Q14, O52), which added the capability area beside the
 interface area.
 
@@ -133,3 +133,16 @@ a skill never parses prose. Whether this is a new `registry` skill or a section 
   templates now.
 - **D9.** Seed `registry/capabilities` with `github`, `gitlab`, and `jira` entries for project-tracker, and fix
   `registry/README.md` to match the folder (recommended, as its own small PR).
+
+## Built
+
+All six commands, the cached and indexed read, the skill section, and the website page ship as described, with these
+choices:
+
+- The command group is `reference registry`; `reference register` stays an alias of `registry add` (D1, D3).
+- D9 is half done. `registry/README.md` now matches the folder (`capabilities/` appears with its first entry). No
+  `github`, `gitlab`, or `jira` entry is seeded: an entry lists plugins that ship the capability reference, and none
+  ships one yet. The first plugin to ship one registers it with `registry add`.
+- A change reads the live repository, never the index or the cache, and a pull request first checks that the
+  registry's file is still the one it read.
+- Exit code 3 is `registry-entry-not-found`; a name that is both an interface and a system exits 2 until `--kind` says which.
