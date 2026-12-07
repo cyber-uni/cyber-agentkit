@@ -1,0 +1,21 @@
+packages/cyber-agentkit/skills/reference/scripts/reference.mjs
+  s_76bf922b2f595c::t_61c897a4b03722 205,1195,1210
+packages/cyber-agentkit/skills/asset/scripts/asset.mjs
+  s_76bf922b2f595c::t_61c897a4b03722 205,1195,1210
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "13633c38ed426d3a470ddb70a4e9351b4142f997",
+  "prompts": {},
+  "sessions": {
+    "s_76bf922b2f595c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0f6ba737-fd45-4941-b9ee-f0e4bd258300",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
