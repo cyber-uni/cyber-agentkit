@@ -66,17 +66,27 @@ describe('parseCapabilityEntry', () => {
 	it('fails a blueprint that is not named for this system', () => {
 		const text = '---\nsystem: asana\nblueprints: [project-tracker.blueprints.jira.epics, asana-sections]\n---\n'
 		expect(parseCapabilityEntry(text, 'asana').problems).toEqual([
-			'`blueprints` entry `project-tracker.blueprints.jira.epics` is not a blueprint of `asana`: name it `<interface>.blueprints.asana.<solution>`',
-			'`blueprints` entry `asana-sections` is not a blueprint of `asana`: name it `<interface>.blueprints.asana.<solution>`',
+			'`blueprints` entry `project-tracker.blueprints.jira.epics` is not a blueprint of `asana`: name it `<interface>.blueprints.asana` or `<interface>.blueprints.asana.<solution>`',
+			'`blueprints` entry `asana-sections` is not a blueprint of `asana`: name it `<interface>.blueprints.asana` or `<interface>.blueprints.asana.<solution>`',
 		])
 	})
 })
 
+describe('a registry entry listing a solution-less blueprint', () => {
+	it('accepts `<interface>.blueprints.<system>` beside `<interface>.blueprints.<system>.<solution>`', () => {
+		const text =
+			'---\nsystem: github\nblueprints: [project-tracker.blueprints.github, project-tracker.blueprints.github.work]\n---\n'
+		expect(parseCapabilityEntry(text, 'github').problems).toEqual([])
+	})
+})
+
 describe('blueprintSystemOf', () => {
-	it('reads the system after the last `.blueprints.`, and needs a solution', () => {
+	it('reads the system after the last `.blueprints.`; the solution is optional', () => {
 		expect(blueprintSystemOf('project-tracker.blueprints.asana.sections')).toBe('asana')
 		expect(blueprintSystemOf('a.blueprints.b.blueprints.gitlab.epics.v2')).toBe('gitlab')
-		expect(blueprintSystemOf('project-tracker.blueprints.asana')).toBeUndefined()
+		expect(blueprintSystemOf('project-tracker.blueprints.asana')).toBe('asana')
+		expect(blueprintSystemOf('project-tracker.blueprints.')).toBeUndefined()
+		expect(blueprintSystemOf('project-tracker.blueprints.asana.')).toBeUndefined()
 		expect(blueprintSystemOf('asana.capabilities')).toBeUndefined()
 		expect(blueprintSystemOf(`a.blueprints.-.${'..blueprints.-.'.repeat(50_000)}`)).toBeUndefined()
 	})

@@ -22,7 +22,7 @@ name tells you how the `reference` command reads it.
 | Contract | One exact text two parties share, named by its version | `<id>.contract.md`, with a `contract:` block | A plugin's author | A skill, which quotes a party's section with `reference excerpt` |
 | Capability reference | What one outside system can do | `<system>.capabilities.md` | A plugin that works with the system; a repository, to correct it | A blueprint; the doctor |
 | Blueprint interface | An interface with one implementation per way of using a system | `<id>.interface.md`, where `<id>` ends `.blueprints` | The plugin that owns the skill | The same as any interface |
-| Blueprint | One whole way to fulfill a blueprint interface on one system | `<id>.<system>.<solution>.md` | A plugin, a repository, or a user | A skill, by the pin `implementations` gives |
+| Blueprint | One whole way to fulfill a blueprint interface on one system | `<id>.<system>[.<solution>].md` | A plugin, a repository, or a user | A skill, by the pin `implementations` gives |
 | Project section | What differs for work in one folder | `<folder>/.agents/references/<name>.md` | A repository | Delivered after the main document whenever the name loads |
 | Rename table | A plugin's record of names it renamed | `references/_renames.yaml` in a plugin | A plugin's author | The command, on a load of an old name; `migrate` |
 
@@ -120,8 +120,10 @@ A capability reference, `<system>.capabilities`, says what one outside system ca
 Its `<system>` is one segment, with no dot, and it takes no plugin prefix.
 
 A blueprint is an implementation of an interface whose id ends in `.blueprints`. Its name,
-`<id>.<system>.<solution>`, includes the system it builds on. For example,
-`project-tracker.blueprints.asana.custom-field` builds on `asana.capabilities`.
+`<id>.<system>` or `<id>.<system>.<solution>`, includes the system it builds on, and the system has no dot. Add a
+solution only when one system has more than one way to fulfill the interface. For example,
+`project-tracker.blueprints.asana` and `project-tracker.blueprints.asana.custom-field` both build on
+`asana.capabilities`.
 
 [Capability references and blueprints](/cyber-agentkit/reference-system/capabilities/) explains both.
 

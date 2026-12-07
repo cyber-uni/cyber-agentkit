@@ -156,18 +156,50 @@ describe('a blueprint (UC30)', () => {
 		expect(entry?.failures.map(({ check }) => check)).toEqual(['blueprint'])
 	})
 
-	it('fails a name with no solution', () => {
-		const entry = entryOf(
-			{ ...documents, 'project-tracker.blueprints.gitlab': blueprint('## Create\n\na\n') },
-			'project-tracker.blueprints.gitlab',
+	it('passes `<id>.<system>` and `<id>.<system>.<solution>` side by side, with Needs: and the unsupported warning', () => {
+		const withWarning = blueprint('## Create\n\nNeeds: Epics\n')
+		const unsupported = doc(
+			'## System\n\nGitHub.\n\n## Detect\n\nx\n\n## Verified\n\n- run.\n\n## Epics\n\n**Unsupported.** No epics.\n',
+			'',
 		)
-		expect(entry?.failures).toEqual([
+		for (const name of ['project-tracker.blueprints.gitlab', 'project-tracker.blueprints.gitlab.issues']) {
+			expect(entryOf({ ...documents, [name]: issues }, name)).toMatchObject({
+				status: 'passed',
+				failures: [],
+				warnings: [],
+			})
+		}
+		const bare = 'project-tracker.blueprints.gitlab'
+		expect(entryOf({ ...documents, [bare]: blueprint('## Create\n\nNeeds: Iterations\n') }, bare)?.failures).toEqual([
 			{
 				check: 'blueprint',
 				interface: 'project-tracker.blueprints',
-				message: expect.stringContaining('names no solution'),
+				message: 'section Create needs Iterations, which gitlab.capabilities has no feature section for',
 			},
 		])
+		const entry = entryOf({ ...documents, 'gitlab.capabilities': unsupported, [bare]: withWarning }, bare)
+		expect(entry?.failures).toEqual([])
+		expect(entry?.warnings).toEqual([expect.objectContaining({ code: 'feature-unsupported' })])
+	})
+
+	it('still fails a name with no system', () => {
+		const entry = entryOf(
+			{ ...documents, 'project-tracker.blueprints': blueprint('## Create\n\na\n') },
+			'project-tracker.blueprints',
+		)
+		expect(entry?.failures.map(({ check }) => check)).toContain('name')
+	})
+
+	it('lists a solution-less blueprint with its system and capability, the pin being its name', () => {
+		const bare = { ...documents, 'project-tracker.blueprints.gitlab': issues }
+		const report = referenceImplementations('project-tracker.blueprints', [layer('plugin', bare, 'house')])
+		expect(report.implementations).toContainEqual(
+			expect.objectContaining({
+				pin: 'house/project-tracker.blueprints.gitlab',
+				system: 'gitlab',
+				capability: 'gitlab.capabilities',
+			}),
+		)
 	})
 
 	it('lists each blueprint with its system and its capability reference Verified entries (R146)', () => {

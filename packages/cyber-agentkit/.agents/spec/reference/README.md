@@ -168,8 +168,10 @@ what can be found, and every fault is reported as a warning.
   `untested`, and when; an entry vouches only for the version or tier it names, so a version no entry names is
   unverified even when an older or newer one is). Every later `##` section is a **feature** of the system.
 - K41 **blueprint**: an implementation of a **blueprint interface**, an interface whose id ends in `.blueprints`. It
-  describes one whole solution for that interface on one system. Its key is `<system>.<solution>`, so a blueprint is
-  named `<id>.<system>.<solution>`, and its capability reference is `<system>.capabilities`. A choice inside a solution
+  describes one whole solution for that interface on one system. Its key is `<system>` or `<system>.<solution>`, so a blueprint
+  is named `<id>.<system>` or `<id>.<system>.<solution>`; the system is the first segment and has no dot, and the
+  solution is used only when one system has more than one way to fulfill the interface. Its capability reference is
+  `<system>.capabilities`. A choice inside a solution
   that its author knows is independent of the rest may be a reference of its own, which the blueprint loads by name.
 - K42 **support level**: how far a section is honored. No marker: supported. `**Partial.**` or `**Unsupported.**` as
   the section's first line, then one sentence saying what is missing or why, and optionally a `Workaround:` line. It

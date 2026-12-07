@@ -65,7 +65,7 @@ How the plugins' capability references differ, and what each blueprint is for.
 ```
 
 `plugins` lists each plugin that ships `<system>.capabilities`; `blueprints` lists each blueprint
-built on it, by its full name, `<interface>.blueprints.<system>.<solution>`. Each is a name, or a
+built on it, by its full name, `<interface>.blueprints.<system>` or `<interface>.blueprints.<system>.<solution>`. Each is a name, or a
 name with a `url`. A blueprint named for another system fails the entry.
 
 Add one with `npx -y cyber-agentkit reference register <system>.capabilities`, with `--plugin` and

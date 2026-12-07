@@ -65,7 +65,7 @@ unsupported and partial sections.
 | `version-line` | a contract's body carries a `Version:` line; the version lives only in the block |
 | `contract-customized` | a repo, user, managed, or project contribution changes a contract's text and keeps the id and version the plugin ships |
 | `contract-version` | with `--since <ref>`: a contract file's text changed since the ref while its version did not go up |
-| `blueprint` | a blueprint interface is not `many`, a blueprint's name has no solution, its capability reference is not found, or a `Needs:` line names a feature that reference has no section for |
+| `blueprint` | a blueprint interface is not `many`, a blueprint's name has no system, its capability reference is not found, or a `Needs:` line names a feature that reference has no section for |
 
 A name not found fails with its status code, such as `reference-missing` or `reference-ambiguous`. A name a `remove`
 turned off passes: it is off on purpose.
