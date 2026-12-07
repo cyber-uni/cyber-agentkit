@@ -1,0 +1,19 @@
+packages/cyber-agentkit/.agents/spec/design/decisions/0009-searchable-registry-with-crud.md
+  s_7fac9abced4996::t_c2fd50aeb7373f 1-136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "a8e8dbc7b68f0fe97ecba2a0fa6c03654ac9201d",
+  "prompts": {},
+  "sessions": {
+    "s_7fac9abced4996": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66b57445-b850-4c74-b5ea-40fec0ccdb31",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
