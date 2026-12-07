@@ -1,0 +1,21 @@
+packages/cyber-agentkit/skills/reference/SKILL.md
+  s_7fac9abced4996::t_0b517d54ada13d 3
+packages/cyber-agentkit/src/references/reference-skill-text.test.ts
+  s_7fac9abced4996::t_735e3024ce2f7a 155-156
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "bfe50c49dea8bbd05b62ce60b94f1fbe43c195d6",
+  "prompts": {},
+  "sessions": {
+    "s_7fac9abced4996": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66b57445-b850-4c74-b5ea-40fec0ccdb31",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
