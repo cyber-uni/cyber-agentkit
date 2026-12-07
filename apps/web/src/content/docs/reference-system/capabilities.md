@@ -15,7 +15,7 @@ The reference system keeps these in two kinds of [reference](/cyber-agentkit/ref
 | Kind | Says | Named | One per |
 | --- | --- | --- | --- |
 | capability reference | what one system can do | `<system>.capabilities` | system |
-| blueprint | one whole way to fulfill a skill's interface on one system | `<interface>.<system>.<solution>` | way of using the system |
+| blueprint | one whole way to fulfill a skill's interface on one system | `<interface>.<system>[.<solution>]` | way of using the system, only when one system has several |
 
 A system can have several blueprints. Asana, for example, can model a tracker's levels as sections, as a custom
 field, or as parent tasks. Each of those is a blueprint, and all three build on one `asana.capabilities`, so the facts
@@ -122,8 +122,9 @@ npx -y cyber-agentkit reference create project-tracker.blueprints.asana.custom-f
   dependency;
 - a blueprint whose `Needs:` line names a feature its capability reference has no section for.
 
-Like any `many` implementation, a blueprint is `<id>.<key>`; its key is `<system>.<solution>`, and `check` fails a
-blueprint whose name has no solution.
+Like any `many` implementation, a blueprint is `<id>.<key>`; its key is `<system>` or `<system>.<solution>`, and `check`
+fails a blueprint whose name has no system. The system is the first segment and has no dot; add a solution only when
+one system has more than one way to fulfill the interface.
 
 A blueprint describes one whole solution, because choices inside it often depend on each other. When its author knows
 a choice is independent of the rest, such as how sprints are modeled, that choice can be a reference of its own that

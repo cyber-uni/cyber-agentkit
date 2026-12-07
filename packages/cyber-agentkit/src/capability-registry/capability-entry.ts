@@ -20,7 +20,7 @@ export type CapabilityEntry = {
 	description?: string
 	/** The plugins that ship its capability reference. */
 	plugins?: InterfaceLink[]
-	/** The blueprints built on it, each by its full name, `<interface>.<system>.<solution>`. */
+	/** The blueprints built on it, each by its full name, `<interface>.<system>` or `<interface>.<system>.<solution>`. */
 	blueprints?: InterfaceLink[]
 	tags?: string[]
 	/** Such as `draft` or `stable`. */
@@ -41,7 +41,7 @@ const blueprintsInfix = '.blueprints.'
 
 /**
  * The system a blueprint's name builds on, or `undefined` when the name is not a blueprint's:
- * `<interface>.blueprints.<system>.<solution>`, where the last `.blueprints.` ends the interface id
+ * `<interface>.blueprints.<system>` or `<interface>.blueprints.<system>.<solution>`, where the last `.blueprints.` ends the interface id
  * (K41). Plain string steps, so no name can make it slow.
  */
 export function blueprintSystemOf(name: string): string | undefined {
@@ -50,7 +50,8 @@ export function blueprintSystemOf(name: string): string | undefined {
 	if (at <= 0) return undefined
 	const key = name.slice(at + blueprintsInfix.length)
 	const dot = key.indexOf('.')
-	if (dot <= 0 || dot === key.length - 1) return undefined
+	if (dot === -1) return key || undefined
+	if (dot === 0 || dot === key.length - 1) return undefined
 	return key.slice(0, dot)
 }
 
@@ -88,7 +89,7 @@ export function parseCapabilityEntry(text: string, fileSystem?: string): Capabil
 		const builtOn = blueprintSystemOf(name)
 		if (builtOn !== entry.system)
 			problems.push(
-				`\`blueprints\` entry \`${name}\` is not a blueprint of \`${entry.system}\`: name it \`<interface>.blueprints.${entry.system}.<solution>\``,
+				`\`blueprints\` entry \`${name}\` is not a blueprint of \`${entry.system}\`: name it \`<interface>.blueprints.${entry.system}\` or \`<interface>.blueprints.${entry.system}.<solution>\``,
 			)
 	}
 	const tags = readTags(metadata, problems)

@@ -99,7 +99,7 @@ export function implementationsCommand(layersFor: LayersFor, path = defaultRefer
 	return command({
 		name: 'implementations',
 		description:
-			"List the implementations of an interface a consumer can load, each with its pin, description, and unsupported and partial sections; a blueprint (`<id>.<system>.<solution>` of an id ending `.blueprints`) also with its system, its capability reference, and that reference's Verified entries.",
+			"List the implementations of an interface a consumer can load, each with its pin, description, and unsupported and partial sections; a blueprint (`<id>.<system>` or `<id>.<system>.<solution>` of an id ending `.blueprints`) also with its system, its capability reference, and that reference's Verified entries.",
 		arguments: [
 			{
 				name: 'id',

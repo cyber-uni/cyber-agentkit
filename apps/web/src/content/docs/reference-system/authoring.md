@@ -78,7 +78,7 @@ avoid two plugins shipping one name by accident, prefix a name with something yo
 - the plugin's own name, such as `acme-bugs.labels`, or a topic it owns, such as cyber-agentkit's `skill-design.*`;
 - for an implementation, the interface id, which is its namespace: `<id>` or `<id>.<key>`;
 - for a capability reference, the system: `asana.capabilities`, with no plugin prefix;
-- for a blueprint, `<id>.<system>.<solution>`.
+- for a blueprint, `<id>.<system>`, or `<id>.<system>.<solution>` when one system has more than one solution.
 
 A repository's or a user's own reference needs no prefix. Two plugins that ship the same name make the name
 ambiguous until a customizer orders them.

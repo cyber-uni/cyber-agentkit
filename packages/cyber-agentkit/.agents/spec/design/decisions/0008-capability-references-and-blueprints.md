@@ -13,7 +13,7 @@
   have several blueprints, and the facts about it are written once.
 - **Recognized by name, not frontmatter (Q2, O7; Q9, O29; Q13, O49).** A name ending `.capabilities` is a capability
   reference; an interface ending `.blueprints` is a blueprint interface, cardinality `many`. A blueprint's key is
-  `<system>.<solution>`, and its first segment names its capability reference. Both suffixes are plural: the name
+  `<system>` or `<system>.<solution>` (the solution is optional), and its first segment names its capability reference. Both suffixes are plural: the name
   addresses the set, the key one member, as `skill-design.aspects.*` does. This follows decision 0006, where a
   reference's form is in its name.
 - **A built-in preamble (Q3, O8).** System, Detect, and Verified, required, first, in that order. Later sections are

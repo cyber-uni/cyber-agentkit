@@ -25,9 +25,9 @@ export function checkBlueprintInterface(
 }
 
 /**
- * A blueprint's system and solution, read from its key (K41): `<id>.<system>.<solution>`, under the
- * interface's id or an older one. `undefined` when the name is not under any of them; `solution` is
- * empty when the key has one segment.
+ * A blueprint's system and solution, read from its key (K41): `<id>.<system>` or `<id>.<system>.<solution>`,
+ * under the interface's id or an older one; the system is always the first segment, so it has no dot.
+ * `undefined` when the name is not under any of them; `solution` is empty when the key has one segment.
  */
 export function blueprintKeyOf(name: string, ids: readonly string[]): { system: string; solution: string } | undefined {
 	const id = ids.find((each) => name.startsWith(`${each}.`) && name.length > each.length + 1)
@@ -121,7 +121,7 @@ export type BlueprintCheck = {
 /**
  * Checks a blueprint against its capability reference (R144, R145, R147): the reference must be
  * `found`, and hold a feature section for each feature a `Needs:` line names; each needed feature it
- * marks `**Unsupported.**` warns. A name with no `<solution>` fails. Reads files only: no command is
+ * marks `**Unsupported.**` warns. The `<solution>` is optional: `<id>.<system>` builds on `<system>.capabilities` as `<id>.<system>.<solution>` does. Reads files only: no command is
  * run and no version compared (R149).
  */
 export function checkBlueprint(
@@ -136,9 +136,6 @@ export function checkBlueprint(
 	// A name outside the namespace already fails `name`.
 	if (key === undefined) return result
 	const fail = (message: string) => result.failures.push({ check: 'blueprint', interface: iface.id, message })
-	if (!key.solution) {
-		fail(`${name} names no solution; a blueprint is named ${iface.id}.<system>.<solution>`)
-	}
 	const reference = `${key.system}${capabilitiesSuffix}`
 	const resolved = capability(key.system)
 	if (resolved.status !== 'found') {
