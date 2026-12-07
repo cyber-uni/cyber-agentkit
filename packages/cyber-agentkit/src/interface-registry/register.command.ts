@@ -16,19 +16,9 @@ import {
 	readCapabilityRegistry,
 } from '../capability-registry/capability-registry.js'
 import { capabilitiesSuffix } from '../references/reference-capabilities.js'
-import { gh } from './github-cli.js'
 import { type InterfaceEntry, interfaceEntryText, interfaceIdPattern, parseInterfaceEntry } from './interface-entry.js'
-import { lookupInterface, type NearMatch } from './interface-lookup.js'
-import {
-	defaultRoute,
-	newIssueUrl,
-	RecordFailure,
-	type RecordRoute,
-	type RegistryRequest,
-	type RequestLookup,
-	recordAsIssue,
-	recordAsPullRequest,
-} from './interface-record.js'
+import { lookupInterface } from './interface-lookup.js'
+import { RecordFailure, type RecordRoute, type RegistryRequest, type RequestLookup } from './interface-record.js'
 import {
 	interfaceArea,
 	interfaceEntryUrl,
@@ -36,25 +26,9 @@ import {
 	RegistryUnreachable,
 	readInterfaceRegistry,
 } from './interface-registry.js'
+import { openRequest, type ReferenceRegisterReport } from './open-request.js'
 
-export type ReferenceRegisterReport = {
-	id: string
-	/** For `<system>.capabilities`, the system whose capability registry entry this is. */
-	system?: string
-	/** Whether an issue or pull request was opened. */
-	recorded: boolean
-	route?: RecordRoute
-	/** Why the route was taken: the default's reason, or that an option forced it. */
-	why?: string
-	/** The issue or pull request opened, or the new-issue page to open when the GitHub tool could not. */
-	url?: string
-	/** How many registered interfaces, or systems for a capability reference, the lookup compared. */
-	compared: number
-	/** The near matches shown, each with why it matched. */
-	near?: NearMatch[]
-	/** The entry that would be or was recorded, as Markdown. */
-	entry?: string
-}
+export type { ReferenceRegisterReport }
 
 type RegisterArgs = {
 	id: string
@@ -206,9 +180,13 @@ function registration(id: string, args: RegisterArgs): Registration {
 	}
 }
 
-export function registerCommand(path: string): cli.Command {
+/**
+ * `verb` is what follows the command path: `register`, or `registry add`, which does the same.
+ * The command is named for its last word.
+ */
+export function registerCommand(path: string, verb = 'register'): cli.Command {
 	return command({
-		name: 'register',
+		name: verb.split(' ').at(-1) as string,
 		description:
 			"Record a reference interface, or a system's capability reference (`<system>.capabilities`), in the public registry so others can find it: look the name up first, stop on the same name or show near matches, then open a pull request or an issue only when confirmed. Optional; using either never needs it.",
 		arguments: [
@@ -260,16 +238,16 @@ export function registerCommand(path: string): cli.Command {
 		},
 		examples: [
 			{
-				command: `${path} register release-notes-source --description "Where a release's notes come from."`,
+				command: `${path} ${verb} release-notes-source --description "Where a release's notes come from."`,
 				description: 'Look the id up and show what would be opened',
 			},
-			{ command: `${path} register release-notes-source --yes`, description: 'Open the default route' },
+			{ command: `${path} ${verb} release-notes-source --yes`, description: 'Open the default route' },
 			{
-				command: `${path} register pull-request-host --seen change-request-host --as issue`,
+				command: `${path} ${verb} pull-request-host --seen change-request-host --as issue`,
 				description: 'Go on past a near match you read, as an issue',
 			},
 			{
-				command: `${path} register asana.capabilities --plugin cyber-asana --blueprint project-tracker.blueprints.asana.sections`,
+				command: `${path} ${verb} asana.capabilities --plugin cyber-asana --blueprint project-tracker.blueprints.asana.sections`,
 				description: 'Register a system, with the plugin that ships its capability reference and a blueprint on it',
 			},
 		],
@@ -305,50 +283,7 @@ export function registerCommand(path: string): cli.Command {
 					)
 				}
 
-				const choice = forced ? { route: forced, why: '`--as` forced it' } : await defaultRoute(gh)
-				const shown: ReferenceRegisterReport = {
-					...base,
-					recorded: false,
-					route: choice.route,
-					why: choice.why,
-					entry: request.text,
-				}
-				if (!forced && !args.yes) {
-					return result(shown, {
-						help: [
-							`Nothing was opened. Run again with \`--yes\` to open the ${choice.route === 'pull-request' ? 'pull request' : 'issue'}, or \`--as issue\` / \`--as pull-request\` to choose.`,
-						],
-					})
-				}
-
-				if (choice.route === 'pull-request') {
-					const login =
-						'login' in choice && choice.login ? choice.login : (await gh(['api', 'user', '--jq', '.login'])).stdout
-					if (!login) {
-						throw new CliError(
-							'The GitHub tool (`gh`) is not signed in, so it cannot open a pull request; nothing was recorded.',
-							{
-								code: 'github-signed-out',
-								help: ['Run `gh auth login`, or use `--as issue`.'],
-							},
-						)
-					}
-					const url = await recordAsPullRequest(gh, request, lookup, login)
-					return result<ReferenceRegisterReport>({ ...shown, recorded: true, url })
-				}
-				const signedIn = (await gh(['auth', 'status'])).ok
-				if (!signedIn) {
-					return result<ReferenceRegisterReport>(
-						{ ...shown, url: newIssueUrl(request, lookup) },
-						{
-							help: [
-								'The GitHub tool (`gh`) is not signed in, so nothing was filed. Open the url to file the issue, or run `gh auth login` and run again.',
-							],
-						},
-					)
-				}
-				const url = await recordAsIssue(gh, request, lookup)
-				return result<ReferenceRegisterReport>({ ...shown, recorded: true, url })
+				return await openRequest({ request, lookup, base, forced, yes: args.yes })
 			} catch (error) {
 				if (isCliError(error)) throw error
 				if (error instanceof RegistryUnreachable) {
