@@ -1,6 +1,6 @@
 ---
 name: reference
-description: Load, create, customize, update, delete, migrate, find, inspect, or register a reference document. A reference is a document agents read by name (Markdown or a JSON, YAML, TOML, or text file), layered across the plugin, user, repo, and managed tiers, so also explain why a reference resolved as it did or change what the repo's copy says. Also wire a skill to load one, or migrate reference files left in a version 1 form, or under a name a plugin renamed, as a `reference-legacy-format` or `reference-renamed` warning asks. Also examine whether the system here, such as a GitLab, matches its capability reference, as `/reference doctor`. Also quote a contract's section for a brief, or check a report against it.
+description: Load, create, customize, update, delete, migrate, find, inspect, or register a reference document, or look one up in the public registry. A reference is a document agents read by name (Markdown or a JSON, YAML, TOML, or text file), layered across the plugin, user, repo, and managed tiers, so also explain why a reference resolved as it did or change what the repo's copy says. Also wire a skill to load one, or migrate reference files left in a version 1 form, or under a name a plugin renamed, as a `reference-legacy-format` or `reference-renamed` warning asks. Also examine whether the system here, such as a GitLab, matches its capability reference, as `/reference doctor`. Also quote a contract's section for a brief, or check a report against it.
 ---
 
 # Reference
@@ -31,7 +31,7 @@ Each contribution applies with its `merge`: `patch` (the default) replaces the t
 | bring reference files written for version 1 to the 2.0 form, or rename them as a plugin renamed their names, as a `reference-legacy-format` or `reference-renamed` warning asks | [Migrate](#migrate) |
 | make a skill load a reference | [Wire a skill](#wire-a-skill) |
 | find what text an agent reads (a skill folder, an `AGENTS.md`, an agent definition, a command file) hard-codes that could move into references, or list the references it loads | [Advise](#advise) |
-| make an interface or a system's capability reference discoverable in the public registry, or check whether one like it is registered | [Register](#register) |
+| look up, search, or list the public registry, check whether a system's capability reference or an interface is already registered, or add, change, or remove an entry | [Registry](#registry) |
 | examine the system a capability reference (`<system>.capabilities`) describes: does the system here match what it says, before updating Verified or after a step failed, as `/reference doctor <name>` | [Doctor](#doctor) |
 
 Ask only when the request fits two modes. Otherwise pick one; outside Load, say which. Invoked as `/reference` with no request, run `list` from [Find](#find) and ask what to do with one.
@@ -142,15 +142,24 @@ Advise on what a text hard-codes that could move into references. It works on an
 
 `audit` is deprecated: it runs `advise` and `uses` together and is removed in the next minor release. Run those two instead.
 
-## Register
+## Registry
 
-Registering makes an interface, or a system's capability reference, discoverable in the public registry. It is optional: using either never needs it, and `load`, `list`, and `check` never read the registry.
+The public registry lists interfaces and the systems whose capability references plugins ship. It is optional: using either never needs it, and `load`, `list`, and `check` never read the registry. `registry search`, `list`, and `show` only read; `add`, `update`, and `remove` change it by a pull request or an issue.
 
-1. Run `register <id>` with what is known: `--description`, `--plugin`, `--tag`, `--status`, `--interface <url>`, or `--file <entry.md>` for a prepared entry. For a system, run `register <system>.capabilities`, with `--plugin` for each plugin that ships it and `--blueprint` for each blueprint built on it, in place of `--interface`. It looks the id up in the live registry first, and needs a network. With none it stops with `registry-unreachable` and records nothing: say so, and do not guess.
-2. On `interface-registered` or `capability-registered`, the name is taken. Show the entry's `url` and use it. Changing its entry, such as adding a plugin or a blueprint, is a pull request that edits it.
-3. When it lists `near` matches, show each with its reasons and stop. Never decide yourself that one is the same or different. The user decides to reuse one, extend one, or go on. Only after they choose to go on, run again with `--seen <each id shown>`.
-4. With no near matches left, it shows the `route` it would take (`pull-request` or `issue`), `why`, and the `entry`. Show all three and ask. Opening an issue or a pull request is an outward action: run with `--yes` for the default route, or `--as issue` / `--as pull-request`, only on the user's explicit yes. With no user present, open nothing.
-5. Report the `url` it gives. When `recorded` is `false` with a `url`, the GitHub tool is signed out: give the user that page to file the issue.
+**Look something up** (before writing a capability reference, or to see who ships one):
+
+1. Run `registry show <name>` for one name: `<system>.capabilities` is a system, a bare name an interface or a system. A hit gives the entry's `url` and plugins: use them instead of writing another. Exit code 3 with `registry-entry-not-found` means nothing is registered under that name; its `near` list names entries to read first.
+2. Run `registry search <text>` to find by topic, name, tag, plugin, or blueprint, or `registry list` with `--kind`, `--tag`, `--status`, or `--plugin`. Show what it printed, and name no entry it did not.
+3. Read `stale` and `source` in the answer. `stale: true` is a copy kept from an earlier read, because the registry could not be reached: say "unknown", never "nobody ships it", for a miss. With `registry-unreachable` there is no answer: say so, and go on without the registry. `--offline` reads the kept copy only.
+
+**Change it:**
+
+1. `add <name>`: with what is known (`--description`, `--plugin`, `--tag`, `--status`, `--interface <url>`, `--blueprint` for a system, or `--file <entry.md>`). It looks the name up in the live registry first. `register <id>` is the same command.
+2. `update <name>` takes `--description`, `--status`, `--add-plugin` and `--remove-plugin` (`name` or `name=url`), `--add-blueprint` and `--remove-blueprint` for a system, `--add-tag` and `--remove-tag`, or `--file` to replace the entry. `remove <name>` deletes the entry, or with `--plugin` or `--blueprint` takes one out; add `--reason`. Both read the live registry and need a network.
+3. On `interface-registered` or `capability-registered` from `add`, the name is taken: show the entry's `url` and use it, or `update` it.
+4. When `add` lists `near` matches, show each with its reasons and stop. Never decide yourself that one is the same or different. The user decides to reuse one, extend one, or go on. Only after they choose to go on, run again with `--seen <each id shown>`.
+5. With nothing left to stop on, it shows the `route` it would take (`pull-request` or `issue`), `why`, and the `entry` or `changes`. Show all and ask. Opening an issue or a pull request is an outward action: run with `--yes` for the default route, or `--as issue` / `--as pull-request`, only on the user's explicit yes. With no user present, open nothing. An `update` or `remove` stops with `record-failed` when the registry's file changed since it was read: read again and redo it.
+6. Report the `url` it gives. When `recorded` is `false` with a `url`, the GitHub tool is signed out: give the user that page to file the issue.
 
 ## Doctor
 
@@ -158,7 +167,7 @@ Load [references/doctor.md](references/doctor.md) from this skill's folder and f
 
 ## Rules
 
-- **Only Create, Update, Customize, Delete, and Migrate write.** Load writes only a pick the user made for an ambiguous name. Find, Inspect, Register, Wire a skill, and Doctor change no reference file. Doctor changes no file at all, and runs only the reading commands a capability reference's Detect names, after showing them. Register opens an issue or a pull request only on the user's explicit yes.
+- **Only Create, Update, Customize, Delete, and Migrate write.** Load writes only a pick the user made for an ambiguous name. Find, Inspect, Registry, Wire a skill, and Doctor change no reference file. Doctor changes no file at all, and runs only the reading commands a capability reference's Detect names, after showing them. Registry reads freely, and opens an issue or a pull request, to add, update, or remove an entry, only on the user's explicit yes.
 - **Never edit, move, rename, or delete a reference an installed plugin or skill ships, or a managed one, not even to migrate it.** Customize it instead. Its callers load it by name.
 - **Never edit a generated document by hand.** Customize it again with its request.
 - **Write only what the user approves.** Show the file and its path before you write or delete it. A request to create a reference from text the user gives is its approval: write it, then show the file and its path. With no user present, write nothing.
