@@ -1,0 +1,27 @@
+.changeset/reference-registry.md
+  s_7fac9abced4996::t_542871a26509ae 1-5
+apps/web/src/content/docs/reference-system/authoring.md
+  s_7fac9abced4996::t_23cf4f5a0b1418 264-265,269
+apps/web/src/content/docs/reference-system/command.md
+  s_7fac9abced4996::t_31d94f61cc4f45 30-31,36,54
+packages/cyber-agentkit/.agents/spec/design/decisions/0009-searchable-registry-with-crud.md
+  s_7fac9abced4996::t_8f1ac845c473b5 3,136-148
+registry/README.md
+  s_7fac9abced4996::t_36c4e5810f2d0a 41,71,75-80,83-85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c9780f8e40f20d3f769866923ab7ac8d2039b3a6",
+  "prompts": {},
+  "sessions": {
+    "s_7fac9abced4996": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66b57445-b850-4c74-b5ea-40fec0ccdb31",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}

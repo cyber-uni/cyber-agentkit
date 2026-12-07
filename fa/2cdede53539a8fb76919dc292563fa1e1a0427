@@ -1,0 +1,31 @@
+apps/web/.gitignore
+  s_7fac9abced4996::t_11c3795a10a6f7 11
+apps/web/astro.config.mjs
+  s_7fac9abced4996::t_30d5be08e975bd 108-113,115,119
+apps/web/scripts/generate-registry.mjs
+  s_7fac9abced4996::t_e607e2dda84768 4-6,10-16,23,34,44,94-105
+apps/web/scripts/registry-lib.mjs
+  s_7fac9abced4996::t_32832716bd77c5 58-66,78,97,128-132
+apps/web/scripts/registry-lib.test.mjs
+  s_7fac9abced4996::t_f85cf0bb5ffe0b 12,105-122
+apps/web/src/components/RegistryList.astro
+  s_7fac9abced4996::t_afe48981873f6a 12-14,17,20,27-28,34-37,42-47,60,65,67-68,134,146-147,153
+apps/web/src/content/docs/registry.mdx
+  s_7fac9abced4996::t_4da244c36e6e0b 1-53
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "fa2cdede53539a8fb76919dc292563fa1e1a0427",
+  "prompts": {},
+  "sessions": {
+    "s_7fac9abced4996": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "66b57445-b850-4c74-b5ea-40fec0ccdb31",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
