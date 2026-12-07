@@ -157,7 +157,7 @@ name tells you how the <code dir="auto">reference</code> command reads it.</p>
 <tr>
 <td>Blueprint</td>
 <td>One whole way to fulfill a blueprint interface on one system</td>
-<td><code dir="auto">&lt;id&gt;.&lt;system&gt;.&lt;solution&gt;.md</code></td>
+<td><code dir="auto">&lt;id&gt;.&lt;system&gt;[.&lt;solution&gt;].md</code></td>
 <td>A plugin, a repository, or a user</td>
 <td>A skill, by the pin <code dir="auto">implementations</code> gives</td>
 </tr>
@@ -257,8 +257,10 @@ interface, its version names the text itself. <a href="/cyber-agentkit/pr-previe
 <p>A capability reference, <code dir="auto">&lt;system&gt;.capabilities</code>, says what one outside system can do, such as <code dir="auto">gitlab.capabilities</code>.
 Its <code dir="auto">&lt;system&gt;</code> is one segment, with no dot, and it takes no plugin prefix.</p>
 <p>A blueprint is an implementation of an interface whose id ends in <code dir="auto">.blueprints</code>. Its name,
-<code dir="auto">&lt;id&gt;.&lt;system&gt;.&lt;solution&gt;</code>, includes the system it builds on. For example,
-<code dir="auto">project-tracker.blueprints.asana.custom-field</code> builds on <code dir="auto">asana.capabilities</code>.</p>
+<code dir="auto">&lt;id&gt;.&lt;system&gt;</code> or <code dir="auto">&lt;id&gt;.&lt;system&gt;.&lt;solution&gt;</code>, includes the system it builds on, and the system has no dot. Add a
+solution only when one system has more than one way to fulfill the interface. For example,
+<code dir="auto">project-tracker.blueprints.asana</code> and <code dir="auto">project-tracker.blueprints.asana.custom-field</code> both build on
+<code dir="auto">asana.capabilities</code>.</p>
 <p><a href="/cyber-agentkit/pr-preview/pr-548/reference-system/capabilities/">Capability references and blueprints</a> explains both.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="project-sections">Project sections</h2><a class="sl-anchor-link" href="#project-sections"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Project sections”</span></a></div>
 <p>A file at <code dir="auto">&lt;folder&gt;/.agents/references/&lt;name&gt;.md</code>, in a folder below the repository root, is a project section. It
