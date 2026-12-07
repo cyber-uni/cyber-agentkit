@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path'
 import { type cli, exitCodes } from 'clibuilder'
 import { encode, errorOutput, type Format, isCliError, printAnswer } from 'clibuilder/axi'
 import { afterEach, beforeEach, vi } from 'vitest'
+import { createRegistryCommands } from '../registry/registry.command.js'
 import { createReferenceCommands } from './reference.command.js'
 
 /** The command reads the home directory itself; a fixture per test needs its own fake one. */
@@ -96,6 +97,19 @@ async function exec(command: cli.Command, args: Record<string, unknown> & { form
 }
 
 export type Args = Record<string, unknown>
+
+const registryCommands = createRegistryCommands('cyber-agentkit reference')
+export const registrySearch = (query: string, args: Args = {}) =>
+	exec(registryCommands.search, { format: 'json', query, ...args })
+export const registryList = (args: Args = {}) => exec(registryCommands.list, { format: 'json', ...args })
+export const registryShow = (name: string, args: Args = {}) =>
+	exec(registryCommands.show, { format: 'json', name, ...args })
+export const registryAdd = (name: string, args: Args = {}) =>
+	exec(registryCommands.add, { format: 'json', id: name, ...args })
+export const registryUpdate = (name: string, args: Args = {}) =>
+	exec(registryCommands.update, { format: 'json', name, ...args })
+export const registryRemove = (name: string, args: Args = {}) =>
+	exec(registryCommands.remove, { format: 'json', name, ...args })
 
 export const load = (names: string[], args: Args = {}) => exec(commands.load, { format: 'text', names, ...args })
 export const list = (args: Args = {}) => exec(commands.list, { format: 'json', ...args })

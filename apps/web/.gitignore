@@ -8,3 +8,4 @@ src/content/docs/interfaces/
 src/content/docs/capabilities/
 src/content/docs/concepts/verbs.md
 src/generated/
+public/registry.json

@@ -152,7 +152,8 @@ describe('the reference skill text', () => {
 		expect(text).not.toContain('reference show')
 		expect(text).not.toContain('reference select')
 		expect(text).not.toContain('--scope project')
-		expect(text).not.toMatch(/\bshow <name>|\bselect <name>/)
+		// `registry show <name>` is the registry's own command, not the removed `reference show`.
+		expect(text).not.toMatch(/(?<!registry )\bshow <name>|\bselect <name>/)
 	})
 })
 

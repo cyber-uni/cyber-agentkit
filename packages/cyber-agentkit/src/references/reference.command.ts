@@ -1,6 +1,7 @@
 import type { cli } from 'clibuilder'
 import { command } from 'clibuilder'
 import { registerCommand } from '../interface-registry/register.command.js'
+import { registryCommand } from '../registry/registry.command.js'
 import { adviseCommand, auditCommand, usesCommand } from './reference-advise.command.js'
 import { defaultsCommand } from './reference-bundle.command.js'
 import { checkCommand } from './reference-check.command.js'
@@ -72,7 +73,9 @@ export type ReferenceCommands = {
 	uses: cli.Command
 	/** @deprecated Use `advise` and `uses`; removed in the next minor release. */
 	audit: cli.Command
+	/** Same as `registry add`; kept so existing callers work. */
 	register: cli.Command
+	registry: cli.Command
 }
 
 /** A factory, so each host CLI names itself as the plugin whose own references come first. */
@@ -99,6 +102,7 @@ export function createReferenceCommands({
 		uses: usesCommand(layersFor, path),
 		audit: auditCommand(layersFor, path),
 		register: registerCommand(path),
+		registry: registryCommand(path),
 	}
 }
 
@@ -121,11 +125,12 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 		uses,
 		audit,
 		register,
+		registry,
 	} = createReferenceCommands(options)
 	return command({
 		name: 'reference',
 		description:
-			'Read reference documents by name, composed from the managed, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and register an interface in the public registry.',
+			'Read reference documents by name, composed from the managed, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and look up, add, change, or remove entries of the public registry.',
 		commands: [
 			load,
 			list,
@@ -143,6 +148,7 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 			checkReport,
 			excerpt,
 			defaults,
+			registry,
 			register,
 		],
 	})

@@ -25,15 +25,21 @@ describe('reference command', () => {
 			'check-report',
 			'excerpt',
 			'defaults',
+			'registry',
 			'register',
 		])
 	})
 
 	it('gives every subcommand examples that start with `cyber-agentkit reference` by default', () => {
 		for (const command of Object.values(createReferenceCommands()) as unknown as Node[]) {
-			expect(command.examples?.length, command.name).toBeGreaterThan(0)
-			for (const { command: line } of command.examples ?? [])
-				expect(line).toMatch(new RegExp(`^cyber-agentkit reference ${command.name}\\b`))
+			// A group, such as `registry`, holds the commands that carry the examples, each under its group's name.
+			const children = (command as unknown as { commands?: Node[] }).commands
+			for (const each of children ?? [command]) {
+				expect(each.examples?.length, each.name).toBeGreaterThan(0)
+				const prefix = children ? `${command.name} ${each.name}` : each.name
+				for (const { command: line } of each.examples ?? [])
+					expect(line).toMatch(new RegExp(`^cyber-agentkit reference ${prefix}\\b`))
+			}
 		}
 	})
 

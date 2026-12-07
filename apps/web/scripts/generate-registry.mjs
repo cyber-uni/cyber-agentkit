@@ -1,17 +1,26 @@
 // Builds the registry areas: interfaces from `registry/interfaces/*.md` and capability references from
 // `registry/capabilities/*.md`. Each area gets one show page per entry under `src/content/docs/<area>/` and
 // the list page's data in `src/generated/<area>.json`. All are gitignored. Any malformed entry or broken
-// header link fails the build, naming the entry. A folder that does not exist yet is an empty area.
+// header link fails the build, naming the entry. A folder that does not exist yet is an empty area. It also writes
+// `src/generated/registry.json`, the rows of the page that lists every kind, and `public/registry.json`, the index
+// the command line reads (`reference registry search`, `list`, `show`); both are gitignored.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { capabilityEntryLinks, interfaceEntryLinks, parseCapabilityEntry, parseInterfaceEntry } from 'cyber-agentkit'
+import {
+	capabilityEntryLinks,
+	interfaceEntryLinks,
+	parseCapabilityEntry,
+	parseInterfaceEntry,
+	registryIndex,
+} from 'cyber-agentkit'
 import {
 	capabilityListRow,
 	checkEntryLinks,
 	listRow,
 	pageSlug,
 	problemMessages,
+	registryListRow,
 	renderCapabilityPage,
 	renderEntryPage,
 } from './registry-lib.mjs'
@@ -22,6 +31,7 @@ const repo = resolve(web, '../..')
 const areas = [
 	{
 		name: 'Interface',
+		kind: 'interface',
 		folder: 'interfaces',
 		parse: parseInterfaceEntry,
 		key: (entry) => entry.id,
@@ -31,6 +41,7 @@ const areas = [
 	},
 	{
 		name: 'Capability',
+		kind: 'capability',
 		folder: 'capabilities',
 		parse: parseCapabilityEntry,
 		key: (entry) => entry.system,
@@ -80,3 +91,15 @@ for (const { area, entries } of built) {
 	mkdirSync(dirname(data), { recursive: true })
 	writeFileSync(data, `${JSON.stringify(entries.map(area.row), null, '\t')}\n`)
 }
+
+// The page that lists every kind, and the index the command line reads: one request instead of a listing and a file each.
+const everything = built.flatMap(({ area, entries }) =>
+	entries.map((entry) => registryListRow(area.kind, area.folder, area.row(entry))),
+)
+writeFileSync(join(web, 'src/generated', 'registry.json'), `${JSON.stringify(everything, null, '\t')}\n`)
+const byKind = Object.fromEntries(built.map(({ area, entries }) => [area.folder, entries]))
+mkdirSync(join(web, 'public'), { recursive: true })
+writeFileSync(
+	join(web, 'public', 'registry.json'),
+	`${JSON.stringify(registryIndex({ interfaces: byKind.interfaces ?? [], capabilities: byKind.capabilities ?? [] }))}\n`,
+)

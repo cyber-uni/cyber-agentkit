@@ -268,6 +268,10 @@ export type {
 export { parseReferenceName, referenceNames, resolveReference } from './references/resolve-reference.js'
 export type { CreateReferenceOptions, DeleteReferenceOptions } from './references/write-reference.js'
 export { createReference, deleteReference } from './references/write-reference.js'
+export type { RegistryContent, RegistryIndex, RegistrySnapshot } from './registry/registry-read.js'
+export { parseRegistryIndex, readRegistry, registryIndex, registryIndexUrl } from './registry/registry-read.js'
+export type { RegistryKind, RegistryRow } from './registry/registry-row.js'
+export { registryKinds } from './registry/registry-row.js'
 export type {
 	JsonFileWrite,
 	RepositoryFormatter,

@@ -105,12 +105,18 @@ export default defineConfig({
 						{ label: 'Checking references', slug: 'reference-system/checking' },
 						{ label: 'The reference command', slug: 'reference-system/command' },
 						{ label: 'Migrating from version 1', slug: 'reference-system/migrating' },
+					],
+				},
+				{
+					label: 'Registry',
+					items: [
+						{ label: 'All entries', slug: 'registry' },
 						{
-							label: 'Interface registry',
+							label: 'Interfaces',
 							items: [{ label: 'Registry', slug: 'interface-registry' }, { autogenerate: { directory: 'interfaces' } }],
 						},
 						{
-							label: 'Capability registry',
+							label: 'Capability references',
 							items: [
 								{ label: 'Registry', slug: 'capability-registry' },
 								{ autogenerate: { directory: 'capabilities' } },

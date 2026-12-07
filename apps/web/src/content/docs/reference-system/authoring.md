@@ -261,12 +261,12 @@ Registering an interface, or a system's capability reference, lists it in the pu
 [capability registry](/cyber-agentkit/capability-registry/). It is optional: loading never reads the registry.
 
 ```sh
-npx -y cyber-agentkit reference register bug-rank --plugin acme-bugs --description "How a team ranks a new bug."
-npx -y cyber-agentkit reference register asana.capabilities --plugin cyber-asana \
+npx -y cyber-agentkit reference registry add bug-rank --plugin acme-bugs --description "How a team ranks a new bug."
+npx -y cyber-agentkit reference registry add asana.capabilities --plugin cyber-asana \
   --blueprint project-tracker.blueprints.asana.sections
 ```
 
-It looks the id up in the live registry first, so it needs network access. When the registry already has the id, it
+Before you write one, look: `registry search <text>` and `registry show <name>` read the [registry](/cyber-agentkit/registry/) without registering anything. `registry update` and `registry remove` change an entry the same way `add` records one. `add` looks the id up in the live registry first, so it needs network access. When the registry already has the id, it
 stops and points at the entry, which you extend with a pull request. When it has a similar id, it shows why and stops
 until you pass `--seen <id>` for each.
 

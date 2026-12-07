@@ -38,7 +38,7 @@ Why the interface exists, and how implementations differ.
 `plugins`, `implementations`, and `usage` each list a name, or a name with a `url`. The entry
 points at the interface document; it never copies it.
 
-Add one with `npx -y cyber-agentkit reference register <id>`. It looks the id up first, then opens
+Add one with `npx -y cyber-agentkit reference registry add <id>` (`reference register <id>` is the same). It looks the id up first, then opens
 a pull request or an issue once you confirm.
 
 ## Capability references
@@ -68,11 +68,18 @@ How the plugins' capability references differ, and what each blueprint is for.
 built on it, by its full name, `<interface>.blueprints.<system>` or `<interface>.blueprints.<system>.<solution>`. Each is a name, or a
 name with a `url`. A blueprint named for another system fails the entry.
 
-Add one with `npx -y cyber-agentkit reference register <system>.capabilities`, with `--plugin` and
+Add one with `npx -y cyber-agentkit reference registry add <system>.capabilities`, with `--plugin` and
 `--blueprint` for what is known. It looks the system up first, then opens a pull request or an
 issue once you confirm. To add a plugin or a blueprint to a system already listed, edit its entry.
 
+## Reading
+
+`npx -y cyber-agentkit reference registry search <text>`, `list`, and `show <name>` read every entry of every kind,
+from the index the site publishes at `https://cyber-uni.github.io/cyber-agentkit/registry.json`. With no network they
+answer from the copy kept after the last good read, marked `stale`.
+
 ## Updates
 
-An update or a removal is a pull request that edits the file. The site build fails on an entry with
-a problem, or a link in its header that no longer resolves.
+`registry update <name>` and `registry remove <name>` open a pull request that edits or deletes the file, or an
+issue, after you confirm. The site build fails on an entry with a problem, or a link in its header that no longer
+resolves. `capabilities/` appears with its first entry.

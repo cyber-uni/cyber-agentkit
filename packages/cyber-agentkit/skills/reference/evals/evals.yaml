@@ -47,6 +47,15 @@ trigger:
       handoff.contract reference that I should paste into the brief for the Worker
       side.
     expect: fire
+  - id: search-registry-for-github
+    prompt: Search the registry for a github capability reference before I write one.
+    expect: fire
+  - id: remove-plugin-from-registry-entry
+    prompt: Take our plugin out of the asana entry in the public registry.
+    expect: fire
+  - id: search-npm-registry
+    prompt: Search the npm registry for a package that parses YAML.
+    expect: skip
 outcome:
   - id: find-none
     prompt: Is there a reference about deploy checklists?

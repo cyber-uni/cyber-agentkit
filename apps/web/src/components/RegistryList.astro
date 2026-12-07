@@ -9,28 +9,42 @@ type Row = {
 	status: string
 	plugins: string[]
 	blueprints?: string[]
+	/** Set on the page that lists every kind: what the entry is, and the folder of its page. */
+	kind?: string
+	path?: string
 }
 // biome-ignore lint/correctness/noUnusedVariables: Astro reads Props to type Astro.props
-type Props = { entries: Row[]; path: string; noun: string; plural: string; searchHint: string }
+type Props = { entries: Row[]; path?: string; noun: string; plural: string; searchHint: string; addHint?: string }
 
 // biome-ignore lint/correctness/noUnusedVariables: used in the template
-const { entries, path, noun, plural, searchHint } = Astro.props
+const { entries, path = '', noun, plural, searchHint, addHint } = Astro.props
 
 // biome-ignore lint/correctness/noUnusedVariables: used in the template
 const base = import.meta.env.BASE_URL.replace(/\/$/, '')
 // biome-ignore lint/correctness/noUnusedVariables: used in the template
 const tags = [...new Set(entries.flatMap((entry) => entry.tags))].sort()
 // biome-ignore lint/correctness/noUnusedVariables: used in the template
+const kinds = [...new Set(entries.map((entry) => entry.kind).filter(Boolean))].sort()
+// biome-ignore lint/correctness/noUnusedVariables: used in the template
 const statuses = [...new Set(entries.map((entry) => entry.status).filter(Boolean))].sort()
 ---
 
 {
 	entries.length === 0 ? (
-		<p>No {plural} are registered yet.</p>
+		<p>
+			No {plural} are registered yet.{' '}
+			{addHint && <>{addHint}</>}
+		</p>
 	) : (
 		<div class="iface-registry">
 			<div class="iface-controls">
 				<input type="search" id="iface-q" placeholder={searchHint} aria-label={`Filter ${plural}`} />
+				{kinds.length > 1 && (
+					<select id="iface-kind" aria-label="Filter by kind">
+						<option value="">All kinds</option>
+						{kinds.map((kind) => <option value={kind}>{kind}</option>)}
+					</select>
+				)}
 				<select id="iface-tag" aria-label="Filter by tag">
 					<option value="">All tags</option>
 					{tags.map((tag) => <option value={tag}>{tag}</option>)}
@@ -43,13 +57,15 @@ const statuses = [...new Set(entries.map((entry) => entry.status).filter(Boolean
 			<ul class="iface-list">
 				{entries.map((entry) => (
 					<li
-						data-text={[entry.id, entry.description, ...entry.tags, ...entry.plugins, ...(entry.blueprints ?? [])]
+						data-text={[entry.id, entry.kind ?? '', entry.description, ...entry.tags, ...entry.plugins, ...(entry.blueprints ?? [])]
 							.join(' ')
 							.toLowerCase()}
 						data-tags={JSON.stringify(entry.tags)}
 						data-status={entry.status}
+						data-kind={entry.kind ?? ''}
 					>
-						<a href={`${base}/${path}/${entry.slug}/`}>{entry.id}</a>
+						<a href={`${base}/${entry.path ?? path}/${entry.slug}/`}>{entry.id}</a>
+						{entry.kind && <span class="iface-status">{entry.kind}</span>}
 						{entry.status && <span class="iface-status">{entry.status}</span>}
 						{entry.description && <p>{entry.description}</p>}
 						{entry.tags.length > 0 && <p class="iface-tags">{entry.tags.join(' · ')}</p>}
@@ -115,6 +131,7 @@ const statuses = [...new Set(entries.map((entry) => entry.status).filter(Boolean
 	const q = document.getElementById('iface-q') as HTMLInputElement | null
 	const tag = document.getElementById('iface-tag') as HTMLSelectElement | null
 	const status = document.getElementById('iface-status') as HTMLSelectElement | null
+	const kind = document.getElementById('iface-kind') as HTMLSelectElement | null
 	const none = document.getElementById('iface-none')
 	const items = [...document.querySelectorAll<HTMLElement>('.iface-list li')]
 
@@ -126,11 +143,12 @@ const statuses = [...new Set(entries.map((entry) => entry.status).filter(Boolean
 			const ok =
 				(!text || (item.dataset.text ?? '').includes(text)) &&
 				(!tag?.value || tags.includes(tag.value)) &&
-				(!status?.value || item.dataset.status === status.value)
+				(!status?.value || item.dataset.status === status.value) &&
+				(!kind?.value || item.dataset.kind === kind.value)
 			item.hidden = !ok
 			if (ok) shown++
 		}
 		if (none) none.hidden = shown > 0
 	}
-	for (const control of [q, tag, status]) control?.addEventListener('input', apply)
+	for (const control of [q, tag, status, kind]) control?.addEventListener('input', apply)
 </script>
