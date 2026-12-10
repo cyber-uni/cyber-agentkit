@@ -11,7 +11,7 @@ import {
 	writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join, relative } from 'node:path'
+import { basename, join, relative, resolve } from 'node:path'
 import { stringify } from 'yaml'
 import { writeJsonFile } from '../repository-format/write-json-file.js'
 import { readAttestations } from './attestation.js'
@@ -33,7 +33,7 @@ import { promptfooHookSource, promptfooProviderSource } from './promptfoo-provid
 import type { CaseCost } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
-import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
+import { copyPlugin, evalFolders, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentsWarning } from './skill-test-harness.js'
 import { slashNamesSkill } from './slash-prompt.js'
 import type { TestPlan } from './test-plan.js'
@@ -187,10 +187,23 @@ export async function runTest(
 		const found = findSkillPlugin(options.skill.folder)
 		const harness = options.harness ?? (skillTestHarness('claude-code') as SkillTestHarness)
 		let plugin:
-			| { name: string; withSkill: string; baseline: string; dependencies?: string[]; dependencyNames?: string[] }
+			| {
+					name: string
+					withSkill: string
+					baseline: string
+					dependencies?: string[]
+					dependencyNames?: string[]
+					evals?: { at: string; from: string }[]
+			  }
 			| undefined
 		if (found) {
-			plugin = { name: found.name, withSkill: join(folder, 'plugin-with'), baseline: join(folder, 'plugin-baseline') }
+			plugin = {
+				name: found.name,
+				withSkill: join(folder, 'plugin-with'),
+				baseline: join(folder, 'plugin-baseline'),
+				// The copies hold no eval folder (#574); a run's checks get them back from the original (#582).
+				evals: evalFolders(found.root).map((from) => ({ at: relative(resolve(found.root), from), from })),
+			}
 			copyPlugin(found.root, plugin.withSkill)
 			copyPlugin(found.root, plugin.baseline, options.skill.folder, baselineFolder)
 		}
