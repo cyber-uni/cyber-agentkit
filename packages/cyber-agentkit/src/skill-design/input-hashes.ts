@@ -209,31 +209,42 @@ function referenceInputs(name: string, content: string | undefined, read: string
 	}
 }
 
-/** A case's own definition as hash parts (R180): its entry, the shared rubrics it tests, its files folder, its setup script, its stub files. */
-function caseHash(item: SuiteCase, rubrics: NonNullable<EvalsFile['rubrics']>, criteria: string[]): string {
+/**
+ * A case's own definition as hash parts (R180): its entry, the shared rubrics it tests, its files folder, its setup
+ * script, its stub files. `run` leaves out how the case is graded, its `criteria`, `checks`, `fails`, and rubrics, so it
+ * hashes only what a run of the case sees (#565).
+ */
+function caseHash(
+	item: SuiteCase,
+	rubrics: NonNullable<EvalsFile['rubrics']>,
+	criteria: string[],
+): { definition: string; run: string } {
 	// A case's own cost cap bounds a run's spend and changes no result, so it is no part of the definition (#394).
 	const { costCap: _costCap, ...definition } = item.item as { costCap?: number }
+	const { criteria: _criteria, checks: _checks, fails: _fails, ...seen } = definition as Record<string, unknown>
 	const parts: [string, string][] = [['case', JSON.stringify(definition)]]
+	const graded: [string, string][] = []
+	const runParts: [string, string][] = [['case', JSON.stringify(seen)]]
 	if (item.kind === 'outcome') {
 		for (const id of item.item.criteria ?? criteria)
-			if (rubrics[id]) parts.push([`rubric/${id}`, JSON.stringify(rubrics[id])])
+			if (rubrics[id]) graded.push([`rubric/${id}`, JSON.stringify(rubrics[id])])
 		if (typeof item.item.files === 'string') {
 			const folder = resolve(item.folder, item.item.files)
-			for (const path of filesUnder(folder)) parts.push([`files/${path}`, readFileSync(join(folder, path), 'utf8')])
+			for (const path of filesUnder(folder)) runParts.push([`files/${path}`, readFileSync(join(folder, path), 'utf8')])
 		}
 		if (typeof item.item.setup === 'string') {
 			const setup = resolve(item.folder, item.item.setup)
-			if (isFile(setup)) parts.push(['setup', readFileSync(setup, 'utf8')])
+			if (isFile(setup)) runParts.push(['setup', readFileSync(setup, 'utf8')])
 		}
 		// A stub's reply is an input of the case as its setup is (#484).
 		const stubs = item.item.stubs
 		if (stubs && typeof stubs === 'object')
 			for (const [name, file] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
 				const stub = typeof file === 'string' ? resolve(item.folder, file) : ''
-				if (isFile(stub)) parts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
+				if (isFile(stub)) runParts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
 			}
 	}
-	return hashOf(parts)
+	return { definition: hashOf([...parts, ...graded, ...runParts.slice(1)]), run: hashOf(runParts) }
 }
 
 /** The paths under `folder` that a case owns, its files folder, setup script, and stub files, relative to `folder`. */
@@ -296,9 +307,12 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const all = suiteCases(suite, evalsFolder)
 	const rubrics = suite.root.rubrics ?? {}
 	const cases: Record<string, string> = {}
+	const caseRuns: Record<string, string> = {}
 	const scopeOf: Record<string, string> = {}
 	for (const item of all) {
-		cases[item.id] = caseHash(item, rubrics, criteria)
+		const hashed = caseHash(item, rubrics, criteria)
+		cases[item.id] = hashed.definition
+		caseRuns[item.id] = hashed.run
 		scopeOf[item.id] = item.scope
 	}
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
@@ -397,7 +411,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		}
 	}
 	const scopes = Object.fromEntries(Object.entries(inputs).map(([scope, list]) => [scope, scopeHash(list)]))
-	return { scopes, cases, scopeOf, inputs }
+	return { scopes, cases, caseRuns, scopeOf, inputs }
 }
 
 /** The hash of a skill's built scripts, which are reported when they change and select no case (O13a, R179). */

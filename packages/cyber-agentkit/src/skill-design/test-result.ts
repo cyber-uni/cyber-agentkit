@@ -234,6 +234,11 @@ export type ResumeOptions = {
 export type InputHashes = {
 	scopes: Record<string, string>
 	cases: Record<string, string>
+	/**
+	 * Each case's definition without how it is graded (#565), by case ID: only what a run of the case sees, its prompt,
+	 * files, setup, and stubs. A baseline key takes it, so an edit to a check or a rubric does not void the baseline.
+	 */
+	caseRuns?: Record<string, string>
 	/** The scope of each case, by case ID. */
 	scopeOf?: Record<string, string>
 	/** Each scope's inputs, each by name to its hash, so a report names the one that changed (R177). */
@@ -249,6 +254,11 @@ export type InputHashes = {
 	baselineParts?: Record<string, BaselineParts>
 	/** The hash of each other skill each outcome case's baseline called (#566), by case ID, then by skill name. */
 	baselineSkills?: Record<string, Record<string, string>>
+	/**
+	 * The hash of each criterion's checks in each outcome case, by case ID then criterion (#565): how its baseline runs
+	 * are graded, which the baseline key leaves out, so a later run grades the saved runs again when only it changed.
+	 */
+	baselineGrading?: Record<string, Record<string, string>>
 }
 
 /**
@@ -304,6 +314,11 @@ export type TestResult = {
 	 * why, such as the parts of its baseline key that changed. Left out when none did.
 	 */
 	baselineRerun?: { case: string; reason: string }[]
+	/**
+	 * The cases whose reused baseline runs were graded again because only how they are graded changed (#565), each with
+	 * the criteria graded again, how many saved runs, and the `at` of the result the runs come from. Left out when none were.
+	 */
+	baselineRegraded?: { case: string; criteria: string[]; runs: number; from: string }[]
 	/**
 	 * The skills the Skill calls of each outcome case's baseline runs named (#566), by case ID, sorted, so its baseline
 	 * key can cover those skills' folders. Left out when no baseline run called one.
@@ -832,6 +847,20 @@ export function readPromptfooOutput(
 					: [],
 			)
 		: []
+	const regradedBaselines = baselineRan
+		? plan.cases.flatMap((item) =>
+				item.baselineFrom?.regraded && cases.some((c) => c.case === item.id && c.baselineReused)
+					? [
+							{
+								case: item.id,
+								criteria: item.baselineFrom.regraded.criteria,
+								runs: item.baselineFrom.runs,
+								from: item.baselineFrom.at,
+							},
+						]
+					: [],
+			)
+		: []
 	const rerunBaselines = baselineRan
 		? plan.cases.flatMap((item) =>
 				item.baselineRerun && cases.some((c) => c.case === item.id)
@@ -878,6 +907,7 @@ export function readPromptfooOutput(
 		...(plan.noBaseline ? { noBaseline: true as const } : {}),
 		...(reusedBaselines.length ? { baselineReused: reusedBaselines } : {}),
 		...(rerunBaselines.length ? { baselineRerun: rerunBaselines } : {}),
+		...(regradedBaselines.length ? { baselineRegraded: regradedBaselines } : {}),
 		...(Object.keys(baselineCalls).length ? { baselineCalls } : {}),
 		trigger,
 		criteria,

@@ -1,4 +1,4 @@
-import { baselineRerunLines, rerunBaselines } from './baseline-reuse.js'
+import { baselineRegradeLines, baselineRerunLines, regradeBaselines, rerunBaselines } from './baseline-reuse.js'
 import { type CaseCost, expectedRunCost } from './run-cost.js'
 import { armRuns, caseArms, type TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
@@ -54,6 +54,8 @@ export type TestEstimate = {
 	skipped?: { case: string; reason: string }[]
 	/** The outcome cases whose recorded baseline the test runs again, each with why (#562). */
 	baselineRerun?: { case: string; reason: string }[]
+	/** The outcome cases whose saved baseline runs the test grades again instead of running them, each with why (#565). */
+	baselineRegrade?: { case: string; reason: string }[]
 	/** The line a skill reports as printed: `Test budget: <within|over> (<runs> runs, <estimate>; budget <cost> or <runs> runs)`. */
 	line: string
 }
@@ -126,6 +128,7 @@ export function estimateTest(
 		...(lastSeen && Object.keys(lastSeen).length ? { last: lastSeen } : {}),
 		...(plan.notRun?.length ? { skipped: plan.notRun.map(({ case: id, reason }) => ({ case: id, reason })) } : {}),
 		...(rerunBaselines(plan).length ? { baselineRerun: rerunBaselines(plan) } : {}),
+		...(regradeBaselines(plan).length ? { baselineRegrade: regradeBaselines(plan) } : {}),
 		budget: { ...budget, from },
 		within,
 		line: `Test budget: ${within ? 'within' : 'over'} (${runs} runs, ${cost}; budget $${budget.cost} or ${budget.runs} runs${unset})`,
@@ -161,5 +164,8 @@ export function estimateText(estimate: TestEstimate): string {
 	const rerun = baselineRerunLines(estimate.baselineRerun ?? [])
 		.map((text) => `${text}\n`)
 		.join('')
-	return `${line}\n${estimate.line}\n${skipped}${rerun}`
+	const regrade = baselineRegradeLines(estimate.baselineRegrade ?? [])
+		.map((text) => `${text}\n`)
+		.join('')
+	return `${line}\n${estimate.line}\n${skipped}${rerun}${regrade}`
 }

@@ -453,7 +453,12 @@ describe('skill test', () => {
 				at: latest.at,
 				baselineAt: first.at,
 				baselineRuns: 3,
-				hashes: { ...hashes, baseline: first.hashes.baseline, baselineParts: first.hashes.baselineParts },
+				hashes: {
+					...hashes,
+					baseline: first.hashes.baseline,
+					baselineParts: first.hashes.baselineParts,
+					baselineGrading: first.hashes.baselineGrading,
+				},
 			})
 			expect(first.hashes.baseline).toMatch(/^sha256:/)
 			expect(Object.keys(first.hashes.baselineParts)).toContain('plugin')
@@ -2885,6 +2890,152 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const seen: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(seen), root, '--all', '--baseline', other.folder)
 		expect(seen.baselineRuns).toBe(3)
+	})
+
+	describe('grading a baseline again when only its checks changed (#565)', () => {
+		/** `goodEvals` with C1 decided by a judge alone, and C2 by a check the run decides. */
+		const judgedEvals = goodEvals.replace('    - contains: "## Release notes"', '    - judge: Pass when it has notes.')
+		type Graded = Seen & { graded: number }
+		/**
+		 * A fake promptfoo for both a test and a regrade. A test's run decides each criterion its assertions name: the
+		 * skill's pass, the baseline's fail. A regrade's judge passes every saved reply it is given.
+		 */
+		const run =
+			(seen: Graded): PromptfooRun =>
+			async (folder, config) => {
+				const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
+				const tests = parsed['tests'] as {
+					description: string
+					vars: { kind?: string; __arms?: string; reply?: string }
+					assert: { metric: string }[]
+				}[]
+				if ((parsed['providers'] as unknown[]).includes('echo')) {
+					seen.graded += tests.length
+					const results = tests.map((test) => ({
+						testCase: { description: test.description },
+						response: { output: test.vars.reply },
+						gradingResult: {
+							componentResults: test.assert.map((a) => ({ pass: true, assertion: { metric: a.metric } })),
+						},
+					}))
+					return { output: { results: { results } } }
+				}
+				seen.config = parsed
+				const labels = (parsed['providers'] as { label: string }[]).map((provider) => provider.label)
+				const results = tests.flatMap((test) =>
+					labels.flatMap((label) =>
+						Array.from({ length: 3 }, (_, repeatIndex) => {
+							const arm = label === 'with-skill' ? 'skill' : 'baseline'
+							const arms = test.vars.__arms ? (JSON.parse(test.vars.__arms) as string[]) : undefined
+							const skipped = (test.vars.kind === 'trigger' && arm !== 'skill') || (arms && !arms.includes(arm))
+							if (!skipped && arm === 'baseline') seen.baselineRuns++
+							const pass = arm === 'skill'
+							const ids = test.assert.map((a) => a.metric).filter((id) => id !== 'fired')
+							return {
+								provider: { label },
+								testCase: { description: test.description },
+								repeatIndex,
+								response: skipped
+									? { output: '', metadata: { arm, skipped: true } }
+									: {
+											output: `${arm} reply ${repeatIndex + 1}`,
+											metadata: {
+												fired: !/review|commit|summarize/.test(JSON.stringify(test)),
+												checks: Object.fromEntries(ids.map((id) => [id, { pass }])),
+											},
+										},
+								gradingResult: { componentResults: ids.map((metric) => ({ pass, assertion: { metric } })) },
+							}
+						}),
+					),
+				)
+				return { output: { results: { results } } }
+			}
+		const fresh = (): Graded => ({ baselineRuns: 0, graded: 0 })
+		const editEvals = (skill: { folder: string }, change: (text: string) => string) => {
+			const path = join(skill.folder, 'evals', 'evals.yaml')
+			writeFileSync(path, change(readFileSync(path, 'utf8')))
+		}
+		const textTest = async (skill: { folder: string }, root: string, seen: Graded, ...extra: string[]) => {
+			stdout.mockClear()
+			const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+				createSkillCommand({ ...offline, runPromptfoo: run(seen) }),
+			)
+			await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--all', ...extra])
+			return printed()
+		}
+		const c1Baseline = (root: string) =>
+			latestOf(root).cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline
+
+		it('grades the saved baseline replies again, running no baseline, when only a judge rubric changed', async () => {
+			const skill = goodSkill({ 'evals/evals.yaml': judgedEvals })
+			const root = gitRepo()
+			const first = fresh()
+			await test(skill.folder, run(first), root)
+			expect(first.baselineRuns).toBe(3)
+			expect(c1Baseline(root)).toEqual({ passed: 0, ran: 3 })
+			const recorded = expectedOf(skill).entries['two-prs']
+			editEvals(skill, (text) => text.replace('Pass when it has notes.', 'Pass when it names each PR by number.'))
+			// --estimate prices no baseline run for the case, and says its saved runs are graded again
+			expect(await textTest(skill, root, fresh(), '--estimate')).toContain(
+				'baseline regrade: two-prs — the checks of C1 changed; the saved runs without the skill are graded again, with judge calls only',
+			)
+			const second = fresh()
+			const report = await textTest(skill, root, second)
+			expect(second.baselineRuns).toBe(0)
+			expect(second.graded).toBe(3)
+			expect(report).toContain(
+				'baseline regraded: two-prs — C1 graded again on its 3 saved runs without the skill, with the current checks',
+			)
+			const latest = latestOf(root)
+			expect(latest.baselineRegraded).toEqual([{ case: 'two-prs', criteria: ['C1'], runs: 3, from: recorded.at }])
+			expect(latest).not.toHaveProperty('baselineRerun')
+			// C1's baseline count is the judge's now, C2's the one recorded
+			expect(c1Baseline(root)).toEqual({ passed: 3, ran: 3 })
+			expect(latest.cases.find((item) => item.case === 'two-prs')?.criteria?.['C2']?.baseline).toEqual({
+				passed: 0,
+				ran: 3,
+			})
+			// the graded replies are kept with the new result, so the next edit grades them again too
+			editEvals(skill, (text) => text.replace('names each PR by number.', 'names each PR by number and title.'))
+			const third = fresh()
+			await test(skill.folder, run(third), root, '--all')
+			expect(third.baselineRuns).toBe(0)
+			expect(third.graded).toBe(3)
+			// with nothing changed, the baseline is reused as it is, with no judge call
+			const fourth = fresh()
+			await test(skill.folder, run(fourth), root, '--all')
+			expect(fourth).toMatchObject({ baselineRuns: 0, graded: 0 })
+			expect(c1Baseline(root)).toEqual({ passed: 3, ran: 3 })
+		})
+
+		it("still runs a fresh baseline when the case's prompt changed", async () => {
+			const skill = goodSkill({ 'evals/evals.yaml': judgedEvals })
+			const root = gitRepo()
+			await test(skill.folder, run(fresh()), root)
+			editEvals(skill, (text) =>
+				text
+					.replace('prompt: write the notes', 'prompt: write the notes for 2.0')
+					.replace('Pass when it has notes.', 'Pass when it names each PR.'),
+			)
+			const seen = fresh()
+			expect(await textTest(skill, root, seen)).toContain('baseline rerun: two-prs — case changed')
+			expect(seen).toMatchObject({ baselineRuns: 3, graded: 0 })
+		})
+
+		it('runs a fresh baseline when a check that needs the run changed, and names that as the reason', async () => {
+			const skill = goodSkill({ 'evals/evals.yaml': judgedEvals })
+			const root = gitRepo()
+			await test(skill.folder, run(fresh()), root)
+			editEvals(skill, (text) => text.replace('not-regex: "Merge (pull request|branch)"', 'file-exists: NOTES.md'))
+			const reason =
+				'the checks of C2 changed, and C2 has a check other than `judge`, which needs the run itself, not its saved reply'
+			expect(await textTest(skill, root, fresh(), '--estimate')).toContain(`baseline rerun: two-prs — ${reason}`)
+			const seen = fresh()
+			expect(await textTest(skill, root, seen)).toContain(`baseline rerun: two-prs — ${reason}`)
+			expect(seen).toMatchObject({ baselineRuns: 3, graded: 0 })
+			expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason }])
+		})
 	})
 
 	describe('--no-baseline', () => {

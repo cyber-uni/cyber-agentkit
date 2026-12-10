@@ -51,7 +51,9 @@ export function planLine(
 	last?: Pick<TestResult, 'durationMs' | 'cost' | 'totalRuns'> | undefined,
 ): string {
 	const triggers = plan.cases.filter((item) => item.kind === 'trigger').length
-	const reused = plan.cases.filter((item) => item.kind === 'outcome' && item.baselineFrom).length
+	const reused = plan.cases.filter(
+		(item) => item.kind === 'outcome' && (item.baselineFrom || item.baselineRegrade),
+	).length
 	const arms = plan.noBaseline
 		? 'with the skill only, as --no-baseline asks'
 		: triggers === 0

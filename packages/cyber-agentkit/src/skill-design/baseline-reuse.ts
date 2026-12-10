@@ -5,17 +5,19 @@ import type { ExpectedFile } from './expected-result.js'
 import { promptfooProviderVersion } from './promptfoo-provider-source.js'
 import { readSkill } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
-import type { PlannedCase, ReusedBaseline, TestPlan } from './test-plan.js'
+import type { BaselineRegrade, PlannedCase, ReusedBaseline, TestPlan } from './test-plan.js'
 import type { InputHashes } from './test-result.js'
 import type { SandboxSettings } from './test-sandbox.js'
 
 /**
- * A case's baseline is its runs without the skill (#551). Those runs never read the skill, so they depend only on the
- * case's own definition (its entry, rubrics, files, setup, and stubs), the evals' shared settings, the plugin the skill
+ * A case's baseline is its runs without the skill (#551). Those runs never read the skill, so they depend only on what
+ * a run of the case sees (its prompt, files, setup, and stubs), the evals' shared settings, the plugin the skill
  * is developed in without the skill, the harness and how a run is made, the model, and the judge. Each outcome case's
  * key hashes those; while it matches the key its expected entry records, a test reuses that entry's baseline counts
  * instead of running the baseline again. The run count is no part of it (#568): each run is valid at any count, so a
- * test with more runs than the entry records makes only the rest, and one with fewer reuses them all.
+ * test with more runs than the entry records makes only the rest, and one with fewer reuses them all. How the runs are
+ * graded, each criterion's checks, is hashed apart too (#565): when only that changed, the saved runs are graded again
+ * instead of run again.
  */
 
 /** The folders a plugin copy leaves out, as `copyPlugin` does. */
@@ -187,13 +189,15 @@ export const baselineKeyParts = [
 export type BaselineParts = Partial<Record<(typeof baselineKeyParts)[number], string>>
 
 /**
- * Each outcome case's baseline key, by case ID, the hash of each part of it, and the hash of each other skill its
- * baseline called (#566), which its `skills` part hashes.
+ * Each outcome case's baseline key, by case ID, the hash of each part of it, the hash of each other skill its
+ * baseline called (#566), which its `skills` part hashes, and the hash of each criterion's checks (#565), which the key
+ * leaves out.
  */
 export type BaselineKeys = {
 	keys: Record<string, string>
 	parts: Record<string, BaselineParts>
 	skills: Record<string, Record<string, string>>
+	grading?: Record<string, Record<string, string>>
 }
 
 const partHash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
@@ -214,14 +218,17 @@ export function baselineKeys(
 	const keys: Record<string, string> = {}
 	const parts: Record<string, BaselineParts> = {}
 	const skills: Record<string, Record<string, string>> = {}
+	const grading: Record<string, Record<string, string>> = {}
 	for (const item of plan.cases) {
 		const definition = inputs.cases[item.id]
 		if (item.kind !== 'outcome' || !definition) continue
 		const scope = inputs.scopeOf?.[item.id]
 		const called = calledSkillHashes(context.skillFolder, calls[item.id] ?? [])
 		if (Object.keys(called).length) skills[item.id] = called
+		grading[item.id] = gradingHashes(item)
 		const values: Record<(typeof baselineKeyParts)[number], unknown> = {
-			case: definition,
+			// What a run of the case sees, not how it is graded (#565); a result hashed before that has only the whole definition.
+			case: inputs.caseRuns?.[item.id] ?? definition,
 			settings: (scope && inputs.inputs?.[scope]?.['evals/evals.yaml settings']) ?? null,
 			timeout: plan.timeout,
 			harness: context.harness,
@@ -236,7 +243,80 @@ export function baselineKeys(
 		parts[item.id] = hashed
 		keys[item.id] = `sha256:${createHash('sha256').update(JSON.stringify(hashed)).digest('hex')}`
 	}
-	return { keys, parts, skills }
+	return { keys, parts, skills, grading }
+}
+
+/** The hash of each criterion's checks in a planned case (#565): those a run decides, and the judge's rubric. */
+export function gradingHashes(item: PlannedCase): Record<string, string> {
+	const ids = [...new Set([...Object.keys(item.rubrics), ...Object.keys(item.judged)])].sort()
+	return Object.fromEntries(
+		ids.map((id) => [id, partHash({ checks: item.rubrics[id] ?? null, judge: item.judged[id] ?? null })]),
+	)
+}
+
+/** Whether a criterion's checks can grade a saved reply again (#565): a judge alone decides it, as `skill rescore` grades. */
+const gradedByJudgeAlone = (item: PlannedCase, id: string) => id in item.judged && !(id in item.rubrics)
+
+/**
+ * What a case whose baseline key matches does with its entry's baseline (#565): reuse it when every criterion's checks
+ * are as recorded, grade its saved runs again when only `judge` checks changed, or run it again, with why, when a
+ * changed criterion has a check that needs the run itself, such as a shell, `script`, or file check, or what a run does.
+ */
+function sameKeyBaseline(
+	item: PlannedCase,
+	key: string,
+	keys: BaselineKeys | undefined,
+	file: ExpectedFile | undefined,
+): { reuse: ReusedBaseline } | { regrade: BaselineRegrade } | { rerun: string } | undefined {
+	const entry = file?.entries[item.id]
+	if (!entry || entry.hashes?.baseline !== key) return undefined
+	if (entry.status === 'not-run' || entry.status === 'not-tested') return undefined
+	const ids = [...new Set([...Object.keys(item.rubrics), ...Object.keys(item.judged)])]
+	if (!ids.length) return undefined
+	const now = keys?.grading?.[item.id] ?? gradingHashes(item)
+	const recorded = entry.hashes?.baselineGrading
+	const kept: Record<string, { passed: number; ran: number }> = {}
+	const changed: string[] = []
+	const uncounted: string[] = []
+	for (const id of ids) {
+		const baseline = entry.criteria?.[id]?.baseline
+		if (!baseline) uncounted.push(id)
+		else if (!recorded || recorded[id] !== now[id]) changed.push(id)
+		else kept[id] = { passed: baseline.passed, ran: baseline.ran }
+	}
+	const at = entry.baselineAt ?? entry.at
+	// The runs the counts are over (#568); an entry recorded before they were holds as many as each count ran.
+	const counts = Object.values(entry.criteria ?? {}).flatMap((criterion) =>
+		criterion.baseline ? [criterion.baseline.ran] : [],
+	)
+	const runs = entry.baselineRuns ?? Math.max(0, ...counts)
+	const cost = entry.cost?.baseline ? { cost: entry.cost.baseline } : {}
+	const regrade = [...changed, ...uncounted]
+	if (!regrade.length) {
+		if (item.guard && !entry.baseline) return { rerun: 'its entry does not count every criterion the case tests' }
+		return {
+			reuse: {
+				at,
+				runs,
+				criteria: kept,
+				...(item.guard && entry.baseline ? { baseline: { ...entry.baseline } } : {}),
+				...cost,
+			},
+		}
+	}
+	const why = [
+		...(changed.length ? [`the checks of ${changed.join(', ')} changed`] : []),
+		...(uncounted.length
+			? [`${uncounted.join(', ')} ${uncounted.length === 1 ? 'has' : 'have'} no baseline count`]
+			: []),
+	].join(', and ')
+	const needRun = regrade.filter((id) => !gradedByJudgeAlone(item, id))
+	if (needRun.length)
+		return {
+			rerun: `${why}, and ${needRun.join(', ')} ${needRun.length === 1 ? 'has' : 'have'} a check other than \`judge\`, which needs the run itself, not its saved reply`,
+		}
+	if (!runs) return { rerun: `${why}, and its entry records no baseline run to grade again` }
+	return { regrade: { at, runs, results: [...new Set([entry.at, at])], criteria: regrade, kept, ...cost, reason: why } }
 }
 
 /** The other skills each case's recorded baseline called (#566), by case ID, as its expected entry records them. */
@@ -307,51 +387,44 @@ export function baselineRerunReason(
 		const changed = changedParts(before, now, entry.hashes?.baselineSkills ?? {}, keys.skills[item.id] ?? {})
 		return changed.length ? `${changed.join(', ')} changed` : 'its key changed'
 	}
-	return reusableBaseline(item, key, file) ? undefined : 'its entry does not count every criterion the case tests'
+	const decided = sameKeyBaseline(item, key, keys, file)
+	return decided && 'rerun' in decided ? decided.rerun : undefined
 }
 
-/** The baseline a case can reuse from its expected entry (#551): its key matches, and it counts every criterion the case tests. */
+/**
+ * The baseline a case can reuse from its expected entry (#551): its key matches, it counts every criterion the case
+ * tests, and each criterion's checks are as recorded (#565).
+ */
 export function reusableBaseline(
 	item: PlannedCase,
 	key: string | undefined,
 	file: ExpectedFile | undefined,
+	keys?: BaselineKeys,
 ): ReusedBaseline | undefined {
-	const entry = file?.entries[item.id]
-	if (!key || !entry || entry.hashes?.baseline !== key) return undefined
-	if (entry.status === 'not-run' || entry.status === 'not-tested') return undefined
-	const ids = [...new Set([...Object.keys(item.rubrics), ...Object.keys(item.judged)])]
-	if (!ids.length) return undefined
-	const criteria: ReusedBaseline['criteria'] = {}
-	for (const id of ids) {
-		const baseline = entry.criteria?.[id]?.baseline
-		if (!baseline) return undefined
-		criteria[id] = { passed: baseline.passed, ran: baseline.ran }
-	}
-	if (item.guard && !entry.baseline) return undefined
-	// The runs the counts are over (#568); an entry recorded before they were holds as many as each count ran.
-	const runs = entry.baselineRuns ?? Math.max(...Object.values(criteria).map((count) => count.ran))
-	return {
-		at: entry.baselineAt ?? entry.at,
-		runs,
-		criteria,
-		...(item.guard && entry.baseline ? { baseline: { ...entry.baseline } } : {}),
-		...(entry.cost?.baseline ? { cost: entry.cost.baseline } : {}),
-	}
+	if (!key) return undefined
+	const decided = sameKeyBaseline(item, key, keys, file)
+	return decided && 'reuse' in decided ? decided.reuse : undefined
 }
 
 /**
- * The plan with each outcome case whose expected entry holds a baseline it can reuse marked to reuse it (#551), and each
- * whose entry holds one it cannot marked with the reason (#562).
+ * The plan with each outcome case whose expected entry holds a baseline it can reuse marked to reuse it (#551), each
+ * whose saved baseline runs need only grading again marked to grade them (#565), and each whose entry holds one it
+ * cannot use marked with the reason (#562).
  */
 export function withReusedBaselines(plan: TestPlan, keys: BaselineKeys, file: ExpectedFile | undefined): TestPlan {
 	if (plan.noBaseline) return plan
 	let marked = false
 	const cases = plan.cases.map((item) => {
 		if (item.kind !== 'outcome') return item
-		const baselineFrom = reusableBaseline(item, keys.keys[item.id], file)
-		if (baselineFrom) {
+		const key = keys.keys[item.id]
+		const decided = key ? sameKeyBaseline(item, key, keys, file) : undefined
+		if (decided && 'reuse' in decided) {
 			marked = true
-			return { ...item, baselineFrom }
+			return { ...item, baselineFrom: decided.reuse }
+		}
+		if (decided && 'regrade' in decided) {
+			marked = true
+			return { ...item, baselineRegrade: decided.regrade }
 		}
 		const baselineRerun = baselineRerunReason(item, keys, file)
 		if (!baselineRerun) return item
@@ -371,4 +444,21 @@ export function baselineRerunLines(items: { case: string; reason: string }[]): s
 	const byReason = new Map<string, string[]>()
 	for (const item of items) byReason.set(item.reason, [...(byReason.get(item.reason) ?? []), item.case])
 	return [...byReason].map(([reason, cases]) => `baseline rerun: ${cases.join(', ')} — ${reason}`)
+}
+
+/** The cases of a plan whose saved baseline runs are graded again instead of run (#565), each with why. */
+export function regradeBaselines(plan: TestPlan): { case: string; reason: string }[] {
+	return plan.cases.flatMap((item) =>
+		item.baselineRegrade ? [{ case: item.id, reason: item.baselineRegrade.reason }] : [],
+	)
+}
+
+/** One line per reason a baseline is graded again (#565), naming the cases it holds for, as the estimate prints it. */
+export function baselineRegradeLines(items: { case: string; reason: string }[]): string[] {
+	const byReason = new Map<string, string[]>()
+	for (const item of items) byReason.set(item.reason, [...(byReason.get(item.reason) ?? []), item.case])
+	return [...byReason].map(
+		([reason, cases]) =>
+			`baseline regrade: ${cases.join(', ')} — ${reason}; the saved runs without the skill are graded again, with judge calls only`,
+	)
 }

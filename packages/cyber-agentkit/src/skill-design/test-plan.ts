@@ -54,6 +54,30 @@ export type PlannedCase = {
 	 * baseline key that changed, so the estimate and the report say why its baseline runs again.
 	 */
 	baselineRerun?: string
+	/**
+	 * For an outcome case whose baseline key matches but some criteria's checks changed (#565): the saved baseline runs to
+	 * grade again with the current checks instead of running them. `skill test` grades them before it runs, and turns
+	 * this into `baselineFrom`, or into `baselineRerun` when they cannot be graded.
+	 */
+	baselineRegrade?: BaselineRegrade
+}
+
+/** The saved baseline runs of a case to grade again (#565), because only how some criteria are graded changed. */
+export type BaselineRegrade = {
+	/** When the result the runs come from was made: the entry's `baselineAt`, else its `at`. */
+	at: string
+	/** How many baseline runs the entry's counts are over (#568): the saved runs to grade again. */
+	runs: number
+	/** The `at` of each saved result whose replies hold the runs, the newest first. */
+	results: string[]
+	/** The criteria whose checks changed, or that have no baseline count: each graded by a judge alone. */
+	criteria: string[]
+	/** The recorded baseline count of every other criterion the case tests, kept as it is. */
+	kept: Record<string, { passed: number; ran: number }>
+	/** What those baseline runs cost when they ran. */
+	cost?: ArmCost
+	/** Why they are graded again, such as which criteria's checks changed. */
+	reason: string
 }
 
 /** The baseline runs of a case's expected entry, reused when its baseline key matches (#551). */
@@ -71,6 +95,8 @@ export type ReusedBaseline = {
 	baseline?: { passed: number; ran: number }
 	/** What those baseline runs cost, kept so a later estimate and cost cap grow from it. */
 	cost?: ArmCost
+	/** Set when the runs were graded again with the current checks (#565): the criteria graded again. */
+	regraded?: { criteria: string[] }
 }
 
 export type TestPlan = {
@@ -111,7 +137,9 @@ export type TestPlan = {
  */
 export function baselineRunsLeft(plan: TestPlan, item: PlannedCase): number {
 	if (item.kind === 'trigger' || plan.noBaseline) return 0
-	return item.baselineFrom ? Math.max(0, plan.runs - item.baselineFrom.runs) : plan.runs
+	// Saved runs graded again count as reused ones (#565).
+	const reused = item.baselineFrom ?? item.baselineRegrade
+	return reused ? Math.max(0, plan.runs - reused.runs) : plan.runs
 }
 
 /**
