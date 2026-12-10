@@ -1,5 +1,11 @@
 # cyber-agentkit
 
+## 2.20.2
+
+### Patch Changes
+
+- a33b373: `skill test` no longer fails with `call.split is not a function` after its runs when promptfoo's Claude Agent SDK provider lists a baseline run's Skill calls as objects (#579). The provider now lists only the calls its own log recorded, the run summary reads an object call by its name, and a result whose baseline keys cannot be built is still saved, with a warning, so no finished run is lost.
+
 ## 2.20.1
 
 ### Patch Changes
