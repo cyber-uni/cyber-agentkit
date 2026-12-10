@@ -329,3 +329,10 @@ skills, plugins, and login live, and `skill test` builds each run's environment 
 - E-CC-H13 now names the `haiku` tier `low`, not `small`, after civitas
   [decision 0014](https://cyber-uni.github.io/decisions/0014-model-tiers/); the claim itself is unchanged
   ([cyber-agentkit#431](https://github.com/cyber-uni/cyber-agentkit/issues/431)).
+
+## 2026-12-10 (the model a run ran on)
+
+- Added E-CC-H17: Claude Code's `initialize` answer names the model ID each alias and `default` runs on, before any
+  model call, and a run's `modelUsage` names the models it called. Added E-CODEX-H9: `codex exec --json` names no
+  model. `skill test` keys a baseline on the first and records the model each run ran on
+  ([cyber-agentkit#567](https://github.com/cyber-uni/cyber-agentkit/issues/567)).

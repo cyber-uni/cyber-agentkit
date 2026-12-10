@@ -54,6 +54,7 @@ import {
 	type MarkProblem,
 	markKnownFailure,
 } from './known-failures.js'
+import { type ModelResolve, resolveModels } from './model-probe.js'
 import {
 	type PluginEvalRun,
 	runPluginEval,
@@ -113,7 +114,7 @@ import type {
 	Row,
 	TestResult,
 } from './test-result.js'
-import { notRunKind, notRunLine } from './test-result.js'
+import { caseActualModel, notRunKind, notRunLine } from './test-result.js'
 import {
 	defaultTemplate,
 	resolveTestSandbox,
@@ -135,6 +136,8 @@ export type SkillCommandOptions = {
 	scriptSandbox?: ScriptSandboxInstall | undefined
 	/** How `skill test` lists the plugins a run loads, to check each one does; tests pass a fake. */
 	listPlugins?: PluginList | undefined
+	/** How `skill test` asks the harness which model each name passed stands for (#567); tests pass a fake. */
+	resolveModels?: ModelResolve | undefined
 	/** The plugins Claude Code has installed, where a plugin's dependencies are found; tests pass a fake. */
 	installedPlugins?: (() => Promise<readonly InstalledPlugin[]>) | undefined
 	/** How `skill test` polls the progress file and spaces its "still running" lines; tests shorten them. */
@@ -457,10 +460,31 @@ export function baselinePassLine(item: BaselinePass): string {
 	return `warning: baseline-passes: ${item.criterion} passes without the skill too in ${item.cases.join(', ')}; draft a harder case where the natural move without the skill breaks it, or mark ${item.cases.length === 1 ? 'the case' : 'the cases'} \`guard: true\` if the behavior is meant to hold without the skill`
 }
 
+/**
+ * What the report adds to the model a result names (#567): the model ID its runs ran on, when that is not the name, or
+ * that the harness reported none, so the model is recorded by the name passed.
+ */
+export function modelNote(result: Pick<TestResult, 'model' | 'actualModel' | 'modelRecordedBy'>): string {
+	if (result.actualModel && result.actualModel !== result.model) return ` (ran on ${result.actualModel})`
+	if (result.modelRecordedBy === 'name')
+		return ' (recorded by the name passed: the harness reported no model the runs ran on)'
+	return ''
+}
+
+/** The model ID each case's runs ran on in a result (#567), by case ID, for the cases whose harness reported one. */
+function ranModels(result: TestResult): Record<string, string> {
+	return Object.fromEntries(
+		result.cases.flatMap((item) => {
+			const model = caseActualModel(result, item.case)
+			return model ? [[item.case, model]] : []
+		}),
+	)
+}
+
 /** The text report; `folder` is where the result was saved, so the replies file is named in full. */
 function testText(result: TestResult, folder?: string): string {
 	const lines = [
-		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}${result.configured ? ` (--runs; the skill's own is ${result.configured.threshold} of ${result.configured.runs})` : ''}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
+		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}${result.configured ? ` (--runs; the skill's own is ${result.configured.threshold} of ${result.configured.runs})` : ''}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}${modelNote(result)}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
 	]
 	// A reused baseline is named by the result its runs come from (#551), with how many runs it reused and added (#568).
 	for (const item of result.baselineReused ?? [])
@@ -601,6 +625,7 @@ function testCommand({
 	runPluginEval: pluginEval = runPluginEval,
 	scriptSandbox,
 	listPlugins: list = listPlugins,
+	resolveModels: askModels = resolveModels,
 	installedPlugins: installed = async () => (await installedPlugins('claude-code')).plugins,
 	progress,
 	threads,
@@ -1028,7 +1053,24 @@ function testCommand({
 			const expectedFile = keyed
 				? readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))
 				: undefined
-			const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder }
+			// The key names the model each name stands for now (#567), so a new model behind an alias or `default` runs
+			// the baseline again. Only a case whose entry holds a baseline key can reuse one, so only then is the harness asked.
+			let models: Record<string, string> | undefined
+			const recordsBaseline = Object.values(expectedFile?.entries ?? {}).some((entry) => entry.hashes?.baseline)
+			if (keyed && !args['no-baseline'] && recordsBaseline) {
+				const names = [
+					...new Set(
+						[planned.plan.model, ...planned.plan.cases.map((item) => item.model)].flatMap((name) => name ?? []),
+					),
+				]
+				const asked = await askModels(harness, names)
+				if ('problem' in asked)
+					process.stderr.write(
+						`warning: model-unresolved: could not ask ${harness.id} which model ${names.join(', ')} stands for (${asked.problem}); a baseline recorded on the model it ran on runs again\n`,
+					)
+				else models = asked.models
+			}
+			const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
 			const baselines =
 				inputs && keyed ? baselineKeys(planned.plan, inputs, baselineContext, recordedCalls(expectedFile)) : undefined
 			if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
@@ -1200,7 +1242,7 @@ function testCommand({
 					? baselineKeys(
 							planned.plan,
 							inputs,
-							baselineContext,
+							{ ...baselineContext, ranOn: ranModels(ran.result) },
 							baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
 						)
 					: undefined

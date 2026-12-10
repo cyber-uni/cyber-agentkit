@@ -194,7 +194,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 1, hash: 'f07708d846fe3a0f57f5b454fb133e451848387ff54af02d6eb206183db0c6e3' }
+		const pinned = { version: 1, hash: '92a6e8df6a9c05ba50974063f4fe9f8194d3b47c2710a359365b404e6df0072a' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -678,6 +678,37 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 	it("runs on the run's model, or on the case's own when it names one", () => {
 		expect(modelOf()).toBe('sonnet')
 		expect(modelOf('opus')).toBe('opus')
+	})
+
+	/** What the run records it ran on when the Agent SDK's result counts these models' tokens. */
+	function actualOf(modelUsage: unknown): unknown {
+		const root = mkdtempSync(join(tmpdir(), 'provider-actual-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(
+			join(root, 'node_modules', 'promptfoo', 'index.js'),
+			`exports.loadApiProvider = async () => ({ callApi: async () => ({ output: "", metadata: { modelUsage: ${JSON.stringify(modelUsage)} } }) })`,
+		)
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'baseline', skillName: 'demo', isolation: ${isolation}, inner: { model: 'sonnet' } } })
+console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })))
+`,
+		)
+		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).metadata.actualModel
+	}
+
+	it('records the model ID the run ran on: the one of those it called that used the most tokens (#567)', () => {
+		expect(
+			actualOf({
+				'claude-haiku-5-5': { inputTokens: 300, outputTokens: 20 },
+				'claude-sonnet-5-5': { inputTokens: 9000, outputTokens: 1200 },
+			}),
+		).toBe('claude-sonnet-5-5')
+		// a harness that reports no model leaves it out
+		expect(actualOf(undefined)).toBeUndefined()
 	})
 })
 

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
+import { type ModelResolve, resolveModels } from './model-probe.js'
 import type { PluginEvalRun } from './plugin-eval-backend.js'
 import type { PluginList } from './plugin-load.js'
 import { createSkillCommand } from './skill.command.js'
@@ -39,7 +40,9 @@ const loaded: PluginList = async (folders) => ({
 })
 /** This package as the plugin tier, as the CLI passes it, so its sandbox templates resolve (#302). */
 const ownPlugin = { name: 'cyber-agentkit', root: fileURLToPath(new URL('../..', import.meta.url)) }
-const offline = { listPlugins: loaded, installedPlugins: async () => [], plugin: ownPlugin }
+/** The harness is asked which model each name stands for (#567) and lists none, so every key names the name passed. */
+const unlisted: ModelResolve = async () => ({ models: {} })
+const offline = { listPlugins: loaded, resolveModels: unlisted, installedPlugins: async () => [], plugin: ownPlugin }
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 
 /** A fake promptfoo: every run fires and passes every check, and the config it was given is kept. */
@@ -926,7 +929,7 @@ describe('skill test', () => {
 
 			// the text report names it too, its rate in each result, this run last
 			const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
-				createSkillCommand({ runPromptfoo: fakeRun({}), plugin: ownPlugin }),
+				createSkillCommand({ ...offline, runPromptfoo: fakeRun({}) }),
 			)
 			await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--all'])
 			expect(printed()).toContain('moved across accepted results: trigger-1 1 of 3 → 3 of 3 → now 3 of 3')
@@ -1908,7 +1911,10 @@ describe('skill test model (R161)', () => {
 		const skill = goodSkill({ 'evals/evals.yaml': ownModels })
 		const root = repo()
 		const first = await text()
-		expect(first).toMatch(/^release-notes: 3 runs per case, threshold 2, baseline without the skill, model sonnet$/m)
+		// The fake runs report no model they ran on, so the model is recorded by the name passed (#567).
+		expect(first).toMatch(
+			/^release-notes: 3 runs per case, threshold 2, baseline without the skill, model sonnet \(recorded by the name passed: the harness reported no model the runs ran on\)$/m,
+		)
 		expect(first).toContain('model trigger-1: haiku\nmodel two-prs: claude-opus-5-5\n')
 		expect(first).not.toContain('model changed')
 		const second = await text('--model', 'top', '--all')
@@ -2292,7 +2298,7 @@ describe('skill test sandbox (#302)', () => {
 	it('runs in the shipped claude-code template for a library caller that passes no plugin', async () => {
 		const seen: { config?: Record<string, unknown> } = {}
 		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
-			createSkillCommand({ listPlugins: loaded, installedPlugins: async () => [], runPromptfoo: fakeRun(seen) }),
+			createSkillCommand({ ...offline, runPromptfoo: fakeRun(seen) }),
 		)
 		const code = await app.parse([
 			'node',
@@ -2645,7 +2651,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 	 * every check; the baseline passes when `baselinePasses` says so.
 	 */
 	const armRun =
-		(seen: Seen, baselinePasses = false, baselineCalls: string[] = []): PromptfooRun =>
+		(seen: Seen, baselinePasses = false, baselineCalls: string[] = [], actualModel?: string): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
 			seen.config = parsed
@@ -2678,6 +2684,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 											fired: !/review|commit|summarize/.test(JSON.stringify(test)),
 											checks: Object.fromEntries(ids.map((id) => [id, { pass }])),
 											...(arm === 'baseline' && baselineCalls.length ? { skillCalls: baselineCalls } : {}),
+											...(actualModel ? { actualModel } : {}),
 										},
 									},
 							gradingResult: { componentResults: ids.map((metric) => ({ pass, assertion: { metric } })) },
@@ -2767,6 +2774,153 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const model: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(model), root, '--all', '--model', 'claude-haiku-5-5')
 		expect(model.baselineRuns).toBe(3)
+	})
+
+	describe('the model a run actually used (#567)', () => {
+		/** The harness says each name stands for the model `models` maps it to, as Claude Code's model list does. */
+		const lists =
+			(models: Record<string, string>, asked: string[][] = []): ModelResolve =>
+			async (_harness, names) => {
+				asked.push([...names])
+				return { models: Object.fromEntries(names.flatMap((name) => (models[name] ? [[name, models[name]]] : []))) }
+			}
+		const textOf = async (
+			options: Parameters<typeof createSkillCommand>[0],
+			folder: string,
+			root: string,
+			...extra: string[]
+		) => {
+			stdout.mockClear()
+			const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+				createSkillCommand({ ...offline, ...options }),
+			)
+			await app.parse(['node', 'cyber-agentkit', 'skill', 'test', folder, '--root', root, ...extra])
+			return printed()
+		}
+
+		it('records the model ID the harness reports beside the name passed, in the result and the expected entry', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			const said = await textOf(
+				{ runPromptfoo: armRun({ baselineRuns: 0 }, false, [], 'claude-sonnet-5-5') },
+				skill.folder,
+				root,
+			)
+			expect(said).toMatch(/^release-notes: .*, model sonnet \(ran on claude-sonnet-5-5\)/m)
+			const latest = latestOf(root)
+			expect(latest).toMatchObject({ model: 'sonnet', actualModel: 'claude-sonnet-5-5' })
+			expect(latest).not.toHaveProperty('modelRecordedBy')
+			expect(expectedOf(skill).entries['two-prs']).toMatchObject({ model: 'sonnet', actualModel: 'claude-sonnet-5-5' })
+		})
+
+		it('reruns the baseline, saying model changed, when a new model takes over the alias', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			await test(skill.folder, armRun({ baselineRuns: 0 }, false, [], 'claude-sonnet-5-5'), root)
+			const path = join(skill.folder, 'SKILL.md')
+			writeFileSync(path, `${readFileSync(path, 'utf8')}\nKeep each line under 80 characters.\n`)
+			// while sonnet still stands for the model the baseline ran on, it is reused
+			const asked: string[][] = []
+			const same: Seen = { baselineRuns: 0 }
+			await testWithOptions(
+				{
+					runPromptfoo: armRun(same, false, [], 'claude-sonnet-5-5'),
+					resolveModels: lists({ sonnet: 'claude-sonnet-5-5' }, asked),
+				},
+				skill.folder,
+				root,
+				'--all',
+			)
+			expect(asked).toEqual([['sonnet']])
+			expect(same.baselineRuns).toBe(0)
+			// a new Sonnet ships and sonnet moves to it: the estimate and the test both say why the baseline runs again
+			const moved = lists({ sonnet: 'claude-sonnet-6' })
+			const estimate = await textOf(
+				{ runPromptfoo: armRun({ baselineRuns: 0 }), resolveModels: moved },
+				skill.folder,
+				root,
+				'--all',
+				'--estimate',
+			)
+			expect(estimate).toContain('baseline rerun: two-prs — model changed')
+			const next: Seen = { baselineRuns: 0 }
+			const said = await textOf(
+				{ runPromptfoo: armRun(next, false, [], 'claude-sonnet-6'), resolveModels: moved },
+				skill.folder,
+				root,
+				'--all',
+			)
+			expect(next.baselineRuns).toBe(3)
+			expect(said).toContain('baseline rerun: two-prs — model changed')
+			// the trend reads it as a change of model too
+			expect(said).toContain('warning: model changed since')
+			expect(said).toContain('claude-sonnet-5-5 → claude-sonnet-6')
+			expect(latestOf(root)).toMatchObject({ model: 'sonnet', actualModel: 'claude-sonnet-6' })
+		})
+
+		it("reruns the baseline when the harness's default moves to a new model", async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			await test(skill.folder, armRun({ baselineRuns: 0 }, false, [], 'claude-opus-5-5'), root, '--model', 'default')
+			const path = join(skill.folder, 'SKILL.md')
+			writeFileSync(path, `${readFileSync(path, 'utf8')}\nKeep each line under 80 characters.\n`)
+			const kept: Seen = { baselineRuns: 0 }
+			await testWithOptions(
+				{
+					runPromptfoo: armRun(kept, false, [], 'claude-opus-5-5'),
+					resolveModels: lists({ default: 'claude-opus-5-5' }),
+				},
+				skill.folder,
+				root,
+				'--all',
+				'--model',
+				'default',
+			)
+			expect(kept.baselineRuns).toBe(0)
+			const said = await textOf(
+				{
+					runPromptfoo: armRun({ baselineRuns: 0 }, false, [], 'claude-opus-6'),
+					resolveModels: lists({ default: 'claude-opus-6' }),
+				},
+				skill.folder,
+				root,
+				'--all',
+				'--model',
+				'default',
+			)
+			expect(said).toContain('baseline rerun: two-prs — model changed')
+		})
+
+		it('keeps keying by the name passed for a harness that reports no model, and says so', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			// the real model probe, which asks Codex nothing: its events name no model (#567)
+			const codex = { resolveModels }
+			const said = await textOf(
+				{ ...codex, runPromptfoo: armRun({ baselineRuns: 0 }) },
+				skill.folder,
+				root,
+				'--harness',
+				'codex',
+			)
+			expect(said).toContain('(recorded by the name passed: the harness reported no model the runs ran on)')
+			const latest = latestOf(root)
+			expect(latest).toMatchObject({ model: 'default', modelRecordedBy: 'name' })
+			expect(latest).not.toHaveProperty('actualModel')
+			expect(expectedOf(skill).entries['two-prs']).not.toHaveProperty('actualModel')
+			const path = join(skill.folder, 'SKILL.md')
+			writeFileSync(path, `${readFileSync(path, 'utf8')}\nKeep each line under 80 characters.\n`)
+			const again: Seen = { baselineRuns: 0 }
+			await testWithOptions(
+				{ ...codex, runPromptfoo: armRun(again) },
+				skill.folder,
+				root,
+				'--harness',
+				'codex',
+				'--all',
+			)
+			expect(again.baselineRuns).toBe(0)
+		})
 	})
 
 	it('going from 3 runs to 5 makes only the 2 baseline runs missing, and from 5 to 3 makes none (#568)', async () => {

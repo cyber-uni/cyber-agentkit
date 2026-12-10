@@ -7,6 +7,7 @@ import {
 	compareWithHistory,
 	compareWithPrevious,
 	limitReached,
+	modelChanges,
 	notRunKind,
 	notRunLine,
 	readPromptfooOutput,
@@ -926,5 +927,37 @@ describe('the usage limit (R162)', () => {
 			readPromptfooOutput({ results: { results: rows() } }, plan, meta),
 		)
 		expect(kept.map(limitReached)).toEqual([false, true, true, false, true])
+	})
+})
+
+describe('modelChanges and the model a run actually used (#567)', () => {
+	const result = (model: string, actualModel?: string): TestResult =>
+		({
+			version: 1,
+			skill: 's',
+			at: 'a',
+			verification: 'v',
+			model,
+			...(actualModel ? { actualModel } : {}),
+			runs: 3,
+			threshold: 2,
+			baseline: 'without the skill',
+			trigger: [],
+			criteria: [],
+			cases: [{ case: 'c', status: 'pass' }],
+			notRun: [],
+		}) as TestResult
+
+	it('reads a new model behind the same alias as a change of model', () => {
+		expect(modelChanges(result('sonnet', 'claude-sonnet-6'), result('sonnet', 'claude-sonnet-5-5'))).toEqual([
+			{ case: 'c', from: 'claude-sonnet-5-5', to: 'claude-sonnet-6' },
+		])
+	})
+
+	it('compares the names passed when either result records no model ID, so a result from before reads no change', () => {
+		expect(modelChanges(result('sonnet', 'claude-sonnet-5-5'), result('sonnet'))).toEqual([])
+		expect(modelChanges(result('opus', 'claude-opus-5-5'), result('sonnet'))).toEqual([
+			{ case: 'c', from: 'sonnet', to: 'opus' },
+		])
 	})
 })

@@ -369,6 +369,7 @@ async function skill(args: string[], run: PromptfooRun = fakeRun()) {
 	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 		createSkillCommand({
 			runPromptfoo: run,
+			resolveModels: async () => ({ models: {} }),
 			listPlugins: async (folders) => ({ plugins: folders.map((installPath) => ({ installPath, enabled: true })) }),
 			installedPlugins: async () => [],
 			plugin: { name: 'cyber-agentkit', root: fileURLToPath(new URL('../..', import.meta.url)) },

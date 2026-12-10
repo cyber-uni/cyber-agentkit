@@ -217,7 +217,10 @@ A run without the skill never reads the skill, so an outcome case reuses the bas
 while nothing those runs depend on changed: the case's prompt, files, setup, and stubs, the evals' shared
 settings, the time limit, what the plugin shows a run without the skill (its manifests, its components,
 and every other skill's name and description, not its source, tests, lockfiles, or version), the whole folder of each
-other skill its recorded runs called, the harness and sandbox, the provider's version, the model, and the judge. A
+other skill its recorded runs called, the harness and sandbox, the provider's version, the model, and the judge. The
+model is the model ID the runs ran on, which Claude Code names before a run for an alias such as `sonnet` or for
+`default`, so when a new model takes over the name, the baseline runs again with `model changed`; a harness that
+reports no model, such as Codex, is keyed by the name passed. A
 run that reads another skill's files without calling it is not caught: a known limit. It then runs with the skill only, and `baselineReused` lists each such `case` with `from`, the
 `at` of the result its baseline runs come from, and `runs`, how many it reused; the text report says `baseline
 reused:` for each. The run count is not among them: a test with more runs than the entry records makes only the
@@ -239,10 +242,13 @@ case is too easy without the skill. `--estimate` prices both by the runs they ma
 `cases` holds each case's status: an outcome case passes when every criterion it tests meets the threshold in it.
 A case marked `guard: true` in `evals.yaml` carries `guard: true` and, when the baseline ran, `baseline`: its baseline
 runs in which every criterion it tests passed. A criterion that only guard cases test carries `guard: true` too.
-`model` names the model the cases ran on (`default` when the harness picked it), and a case that named its own in
-`evals.yaml` carries its own `model`. `modelChanged`, left out when none did, lists the cases whose model differs from
-the result `changed` compares with, each `from` and `to`; `unknown` is the model of a result saved before it was
-recorded.
+`model` names the model the cases ran on by the name passed to the harness (`default` when the harness picked it), and a case that named its own in
+`evals.yaml` carries its own `model`. `actualModel` is the model ID the runs ran on as the harness reported it, such as
+`claude-sonnet-5-5` for `sonnet`, and each expected entry records it beside `model`; a case whose runs ran on another
+carries its own. When the harness reported none, `modelRecordedBy: "name"` says the model is recorded by the name
+passed, and the text report says so after the model. `modelChanged`, left out when none did, lists the cases whose model differs from
+the result `changed` compares with, each `from` and `to`: the model IDs when both results record them, else the names
+passed; `unknown` is the model of a result saved before it was recorded.
 `passed` and `ran` count its runs that went right: for an outcome case, the runs in which every criterion it tests
 passed; for a trigger case, the runs that fired or skipped as expected.
 `changed` lists the cases that went between `pass` and `fail` since the skill's expected result
@@ -381,7 +387,7 @@ the fix is a harder case or a guard, as Verification says, never dropping the cr
 `fix` or `enhance`, which draft one; what the runs with the
 skill tried and were refused, if anything; when `selected` left cases out, each scope that ran with the input that
 changed, how many cases were current, and each `notSelecting` change; and the cases that changed between pass and fail since the expected result, or, with
-none, the previous result, saying which. With neither, say there is none to compare. Name the model the cases ran on and the judge,
+none, the previous result, saying which. With neither, say there is none to compare. Name the model the cases ran on, with the model ID behind it or that it was recorded by the name passed, and the judge,
 and each case on its own. When `modelChanged` lists cases, say their model changed since the result compared with, so
 a change there may be the model's rather than the skill's. Name each case in `moved` with
 its rate in each accepted result and in this run. Give each `attested` entry with its link, never as a pass rate, and

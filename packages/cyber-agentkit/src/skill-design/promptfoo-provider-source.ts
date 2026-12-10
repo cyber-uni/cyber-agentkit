@@ -11,6 +11,43 @@ import { stubSkillText } from './stub-skill.js'
 export const promptfooProviderVersion = 1
 
 /**
+ * How a run of a harness is held apart from the user's setup: `isolatedEnv(isolation, home)`, the provider's, which
+ * the model probe (#567) shares so it asks the harness under the same login and empty config as a run.
+ */
+export const isolatedEnvSource = String.raw`// Each run sees an empty home and, where the harness allows, an empty config folder, so a skill's own CLI finds no
+// user references or plugins, and the shell sources no user snapshot. Where things live comes from the harness's
+// isolation declaration (headlessInvocation(harness).isolation). The login stays the real one and nothing is
+// copied or linked: with a 'separate' login, a variable names the folder the credentials are read and written in
+// (Claude Code: CLAUDE_SECURESTORAGE_CONFIG_DIR, E-CC-D11), so the harness refreshes a token in the real file
+// itself. On a platform where that variable names a keychain entry instead (keychainOn; macOS for Claude Code,
+// E-CC-D13), it is empty for the default entry, or the real config folder when CLAUDE_CONFIG_DIR is set, and the
+// config folder still moves. On a platform that ties the credentials to the config folder's path (keepConfigDirOn)
+// the config folder stays. With a 'config-dir' login (Codex, E-CODEX-H6) the config folder stays, and the declared
+// arguments keep the user's config in it from loading. A login set through an API key variable passes through as
+// is. A version manager's node shim reads its config from the home folder, so the node running this provider goes
+// first on PATH: a skill's node scripts still run. The declaration's own variables follow, such as Claude Code's
+// limits on one shell command (E-CC-D12), so a runaway find / costs seconds, not the whole run. Temporary files go
+// to the home's tmp folder, since a contained run cannot reach the system one (see containment).
+function isolatedEnv(isolation, home) {
+  const expand = (p, base) => (p === '~' || p.startsWith('~/') ? path.join(base, p.slice(2)) : p)
+  const { configDir, login } = isolation
+  const real = process.env[configDir.env] || expand(configDir.default, os.homedir())
+  const PATH = [path.dirname(process.execPath), process.env.PATH].filter(Boolean).join(path.delimiter)
+  const tmp = path.join(home, 'tmp')
+  fs.mkdirSync(tmp, { recursive: true })
+  const env = { HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config'), TMPDIR: tmp, TMP: tmp, TEMP: tmp, CLAUDE_TMPDIR: tmp, PATH, ...isolation.env }
+  if (login.store === 'separate' && (login.keychainOn ?? []).includes(process.platform)) {
+    env[configDir.env] = expand(configDir.default, home)
+    env[login.env] = process.env[login.env] ?? process.env[configDir.env] ?? ''
+  } else if (login.store === 'separate' && !(login.keepConfigDirOn ?? []).includes(process.platform)) {
+    env[configDir.env] = expand(configDir.default, home)
+    env[login.env] = process.env[login.env] || real
+  } else env[configDir.env] = real
+  return env
+}
+`
+
+/**
  * The promptfoo provider `skill test` writes beside its config. promptfoo's Claude Agent SDK provider
  * (0.125.1) runs in a temp folder it deletes and has no `copy_working_dir` (research E20), so this
  * wrapper makes each run's folder: a fresh copy of the case's files committed in a new git repository, plus the
@@ -113,38 +150,7 @@ function decide(check, output, dir, script, calls) {
   }
 }
 
-// Each run sees an empty home and, where the harness allows, an empty config folder, so a skill's own CLI finds no
-// user references or plugins, and the shell sources no user snapshot. Where things live comes from the harness's
-// isolation declaration (headlessInvocation(harness).isolation). The login stays the real one and nothing is
-// copied or linked: with a 'separate' login, a variable names the folder the credentials are read and written in
-// (Claude Code: CLAUDE_SECURESTORAGE_CONFIG_DIR, E-CC-D11), so the harness refreshes a token in the real file
-// itself. On a platform where that variable names a keychain entry instead (keychainOn; macOS for Claude Code,
-// E-CC-D13), it is empty for the default entry, or the real config folder when CLAUDE_CONFIG_DIR is set, and the
-// config folder still moves. On a platform that ties the credentials to the config folder's path (keepConfigDirOn)
-// the config folder stays. With a 'config-dir' login (Codex, E-CODEX-H6) the config folder stays, and the declared
-// arguments keep the user's config in it from loading. A login set through an API key variable passes through as
-// is. A version manager's node shim reads its config from the home folder, so the node running this provider goes
-// first on PATH: a skill's node scripts still run. The declaration's own variables follow, such as Claude Code's
-// limits on one shell command (E-CC-D12), so a runaway find / costs seconds, not the whole run. Temporary files go
-// to the home's tmp folder, since a contained run cannot reach the system one (see containment).
-function isolatedEnv(isolation, home) {
-  const expand = (p, base) => (p === '~' || p.startsWith('~/') ? path.join(base, p.slice(2)) : p)
-  const { configDir, login } = isolation
-  const real = process.env[configDir.env] || expand(configDir.default, os.homedir())
-  const PATH = [path.dirname(process.execPath), process.env.PATH].filter(Boolean).join(path.delimiter)
-  const tmp = path.join(home, 'tmp')
-  fs.mkdirSync(tmp, { recursive: true })
-  const env = { HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config'), TMPDIR: tmp, TMP: tmp, TEMP: tmp, CLAUDE_TMPDIR: tmp, PATH, ...isolation.env }
-  if (login.store === 'separate' && (login.keychainOn ?? []).includes(process.platform)) {
-    env[configDir.env] = expand(configDir.default, home)
-    env[login.env] = process.env[login.env] ?? process.env[configDir.env] ?? ''
-  } else if (login.store === 'separate' && !(login.keepConfigDirOn ?? []).includes(process.platform)) {
-    env[configDir.env] = expand(configDir.default, home)
-    env[login.env] = process.env[login.env] || real
-  } else env[configDir.env] = real
-  return env
-}
-
+${isolatedEnvSource}
 // What a contained run may touch, apart from where its config and login live (isolatedEnv), for a harness whose
 // declaration has containment (Claude Code, E-CC-D15). The file tools reach only the run's folder, its home, and
 // its own plugin copy, which the run may change and a script check reads at SKILL_TEST_PLUGIN; the copy is added
@@ -464,6 +470,20 @@ function slashFired({ prompt, names, isolation, env, home }) {
 // A script check finds the run's own plugin copy at SKILL_TEST_PLUGIN.
 // A script check runs contained (R157), with the run's own environment; a run that needs one when the script sandbox
 // cannot start never reaches here (callApi answers the sandbox error first).
+// The model a run ran on, as the harness reports it (#567): the Agent SDK's result counts the tokens of each model the
+// run called by its model ID (modelUsage), the main loop's and any helper's, so the one that wrote the most is the run's.
+// Undefined when the harness reports none, as Codex's events do not.
+function mainModel(usage) {
+  if (!usage || typeof usage !== 'object') return undefined
+  let found
+  let most = -1
+  for (const [model, counts] of Object.entries(usage)) {
+    const wrote = Number(counts?.outputTokens ?? 0) + Number(counts?.inputTokens ?? 0)
+    if (model && wrote > most) { found = model; most = wrote }
+  }
+  return found
+}
+
 function finish(response, { arm, vars, dir, home, plugin, dependencies = [], env: runEnv = {}, fired, blocked, wrote, sandboxFault, limits, scriptsOff = false }) {
   const output = typeof response.output === 'string' ? response.output : JSON.stringify(response.output ?? '')
   const checks = {}
@@ -478,7 +498,8 @@ function finish(response, { arm, vars, dir, home, plugin, dependencies = [], env
     }
   const limitReached = limits?.hit(response.error)
   const skillCalls = skillCallsOf(dir)
-  response.metadata = { ...response.metadata, arm, fired, checks, ...(calls ? { toolCalls: calls } : {}), ...(skillCalls ? { skillCalls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
+  const actualModel = mainModel(response.metadata?.modelUsage)
+  response.metadata = { ...response.metadata, arm, fired, checks, ...(actualModel ? { actualModel } : {}), ...(calls ? { toolCalls: calls } : {}), ...(skillCalls ? { skillCalls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
   return response
 }
 

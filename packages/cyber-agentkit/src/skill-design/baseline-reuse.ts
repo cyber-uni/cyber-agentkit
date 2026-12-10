@@ -168,6 +168,22 @@ export type BaselineContext = {
 	sandbox: SandboxSettings
 	/** The skill's folder, to find the plugin it is developed in. */
 	skillFolder: string
+	/**
+	 * The model ID each name passed to the harness stands for, as the harness says (#567): `sonnet` or `default` by
+	 * the model it runs on. A name it leaves out, as a harness that reports no model does, keys by the name passed.
+	 */
+	models?: Record<string, string> | undefined
+	/** The model each case's runs reported they ran on (#567), by case ID, which keys the case over `models`. */
+	ranOn?: Record<string, string> | undefined
+}
+
+/**
+ * The model a case's baseline key names (#567): the model ID its runs ran on, or the harness says its name stands for,
+ * so a new model behind an alias or `default` changes the key; the name passed when the harness reports none.
+ */
+export function keyedModel(item: PlannedCase, plan: TestPlan, context: BaselineContext): string | null {
+	const name = item.model ?? plan.model ?? null
+	return context.ranOn?.[item.id] ?? (name !== null ? context.models?.[name] : undefined) ?? name
 }
 
 /** The parts of a baseline key (#562), in the order a report names them. */
@@ -233,7 +249,7 @@ export function baselineKeys(
 			harness: context.harness,
 			provider: promptfooProviderVersion,
 			sandbox: context.sandbox,
-			model: item.model ?? plan.model ?? null,
+			model: keyedModel(item, plan, context),
 			judge: Object.keys(item.judged).length ? (plan.judge ?? null) : null,
 			plugin,
 			skills: called,
