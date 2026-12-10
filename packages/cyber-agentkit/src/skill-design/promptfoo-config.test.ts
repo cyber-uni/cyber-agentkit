@@ -49,4 +49,10 @@ describe('promptfooConfig stubs (#484)', () => {
 			expect(provider.config).toMatchObject({ dependencyDirs: ['/d/sdd2'], dependencyNames: ['sdd2'] })
 		}
 	})
+
+	it("hands both arms the original plugin's eval folders, for their checks (#582)", () => {
+		const evals = [{ at: 'skills/notes/evals', from: '/p/skills/notes/evals' }]
+		const { providers } = config({}, { name: 'kit', withSkill: '/w', baseline: '/b', evals })
+		for (const provider of providers) expect(provider.config).toMatchObject({ pluginEvals: evals })
+	})
 })

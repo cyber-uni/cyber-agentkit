@@ -194,7 +194,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 1, hash: '6b05e907c3fbe2b8e6e294c3e000b3f56aadf5d9b8fb99ccfdcb0163d9fd3859' }
+		const pinned = { version: 2, hash: '85f325e240566f7f24d5d069cc9a982024d40ad514249f1027c35fe13102d0ea' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -1250,6 +1250,54 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 	it.skipIf(!sandboxStarts)('passes that check when the run left the plugin alone', () => {
 		expect(pluginRun(false).response.metadata.checks.C2).toEqual({ pass: true })
 	})
+
+	/** A fake inner provider that answers whether the run's plugin copy held the skill's eval folder while it ran. */
+	const lookingForEvals = String.raw`
+const fs = require('node:fs')
+exports.loadApiProvider = async (_id, { options }) => ({
+  callApi: async () => ({ output: String(fs.existsSync(options.config.plugins[0].path + '/skills/demo/evals')), metadata: {} }),
+})
+`
+
+	/** One outcome run of a plugin copy with no eval folder (#574), handed the original's eval folder as `pluginEvals`. */
+	function evalsRun(rubrics: Record<string, unknown[]>): Record<string, any> {
+		const root = mkdtempSync(join(tmpdir(), 'provider-plugin-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'index.js'), lookingForEvals)
+		linkSandbox(root)
+		const original = join(root, 'original')
+		mkdirSync(join(original, 'skills', 'demo', 'evals', 'setup'), { recursive: true })
+		mkdirSync(join(original, '.claude-plugin'))
+		writeFileSync(join(original, '.claude-plugin', 'plugin.json'), '{"name":"kit"}')
+		writeFileSync(join(original, 'skills', 'demo', 'SKILL.md'), '---\nname: demo\n---\n')
+		writeFileSync(join(original, 'skills', 'demo', 'evals', 'evals.yaml'), 'cases: []\n')
+		writeFileSync(join(original, 'skills', 'demo', 'evals', 'setup', 'calls.mjs'), "console.log('helper ran')\n")
+		const source = join(root, 'plugin')
+		copyPlugin(original, source)
+		const pluginEvals = [{ at: join('skills', 'demo', 'evals'), from: join(original, 'skills', 'demo', 'evals') }]
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', pluginName: 'kit', pluginDir: ${JSON.stringify(source)}, pluginEvals: ${JSON.stringify(pluginEvals)}, isolation: ${isolation}, inner: {} } })
+console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(JSON.stringify(rubrics))} } })))
+`,
+		)
+		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))
+	}
+
+	it.skipIf(!sandboxStarts)(
+		"gives a script check the skill's eval folder at SKILL_TEST_PLUGIN after the run, which never saw it (#582)",
+		() => {
+			const response = evalsRun({
+				C1: [{ script: 'node "$SKILL_TEST_PLUGIN/skills/demo/evals/setup/calls.mjs" | grep -q "helper ran"' }],
+				C2: [{ script: 'test -z "$(git -C "$SKILL_TEST_PLUGIN" status --porcelain --untracked-files=all)"' }],
+			})
+			expect(response.output).toBe('false')
+			expect(response.metadata.checks).toEqual({ C1: { pass: true }, C2: { pass: true } })
+		},
+	)
 
 	/** A fake inner provider that reports what the plugin copy holds when the model would start. */
 	const inspecting = String.raw`

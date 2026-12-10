@@ -41,6 +41,12 @@ export type ConfigOptions = {
 				dependencies?: string[] | undefined
 				/** The manifest name of each of `dependencies`, in order, which a case's `stubs` key `<plugin>:<skill>` is matched against (#484). */
 				dependencyNames?: string[] | undefined
+				/**
+				 * Each skill's eval folder in the original plugin (`from`) and where it goes in a run's copy (`at`, relative to
+				 * it). A copy holds none while the run runs (#574); the provider places them after the run, before its checks,
+				 * so a `script` check reaches a helper at `$SKILL_TEST_PLUGIN/skills/<skill>/evals/` (#582).
+				 */
+				evals?: { at: string; from: string }[] | undefined
 		  }
 		| undefined
 	/** The harness each run drives, with where it keeps its config, skills, plugins, and login. */
@@ -168,6 +174,7 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 							pluginDir: arm === 'skill' ? plugin.withSkill : plugin.baseline,
 							...(plugin.dependencies?.length ? { dependencyDirs: plugin.dependencies } : {}),
 							...(plugin.dependencyNames?.length ? { dependencyNames: plugin.dependencyNames } : {}),
+							...(plugin.evals?.length ? { pluginEvals: plugin.evals } : {}),
 						}
 					: skillDir
 						? { skillDir }

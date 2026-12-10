@@ -8,7 +8,7 @@ import { stubSkillText } from './stub-skill.js'
  * Leave it for a change to logging, progress lines, cost or usage-limit handling, error wording, or a refactor that runs
  * the same way. Its test pins the source's hash, so each change to the source makes that call.
  */
-export const promptfooProviderVersion = 1
+export const promptfooProviderVersion = 2
 
 /**
  * How a run of a harness is held apart from the user's setup: `isolatedEnv(isolation, home)`, the provider's, which
@@ -484,7 +484,23 @@ function mainModel(usage) {
   return found
 }
 
-function finish(response, { arm, vars, dir, home, plugin, dependencies = [], env: runEnv = {}, fired, blocked, wrote, sandboxFault, limits, scriptsOff = false }) {
+// The plugin's eval folders go in the run's plugin copy once the run has ended and before its checks run (#582), so a
+// script check reaches a helper at $SKILL_TEST_PLUGIN/skills/<skill>/evals/ while the run itself never could (#574).
+// Each is excluded in the copy's git folder, so git status stays as the run left it; a folder the run made at that path
+// itself is kept, and shown.
+function placeEvals(plugin, pluginGit, evals = []) {
+  if (!plugin || !pluginGit) return
+  for (const { at, from } of evals) {
+    const target = path.join(plugin, at)
+    if (fs.existsSync(target) || !fs.existsSync(from)) continue
+    fs.cpSync(from, target, { recursive: true })
+    fs.mkdirSync(path.join(pluginGit, 'info'), { recursive: true })
+    fs.appendFileSync(path.join(pluginGit, 'info', 'exclude'), '/' + at.split(path.sep).join('/') + '/\n')
+  }
+}
+
+function finish(response, { arm, vars, dir, home, plugin, pluginGit, evals, dependencies = [], env: runEnv = {}, fired, blocked, wrote, sandboxFault, limits, scriptsOff = false }) {
+  if (!response.error) placeEvals(plugin, pluginGit, evals)
   const output = typeof response.output === 'string' ? response.output : JSON.stringify(response.output ?? '')
   const checks = {}
   const calls = keepCalls(response.metadata?.toolCalls)
@@ -694,7 +710,7 @@ export default class SkillRun {
   id() { return this.options.id || 'skill-run' }
   async callApi(prompt, context) {
     if (this.config.judge) return judgeRun(prompt, this.config)
-    const { arm, skillDir, skillName, pluginDir, pluginName, dependencyDirs: sharedDependencies = [], dependencyNames = [], instruction, inner, timeout = 300, harness = 'claude-code', isolation, command, sandboxFaults = [], usageLimits = [], limitFile, costCap, keep, sandbox: box } = this.config
+    const { arm, skillDir, skillName, pluginDir, pluginName, pluginEvals = [], dependencyDirs: sharedDependencies = [], dependencyNames = [], instruction, inner, timeout = 300, harness = 'claude-code', isolation, command, sandboxFaults = [], usageLimits = [], limitFile, costCap, keep, sandbox: box } = this.config
     // The sandbox settings skill-design.test.sandbox resolved to (#302); a run without them does not start.
     if (!box) return { error: 'sandbox: the test config names no sandbox settings', metadata: { arm } }
     const shellOff = !box.shell.sandbox
@@ -829,7 +845,7 @@ export default class SkillRun {
       if (harness !== 'claude-code') {
         const response = await runCli({ command, isolation, prompt, names, vars, dir, env, timeout, marker, callLog })
         const fired = (response.metadata?.fired ?? false) || slashFired({ prompt, names, isolation, env, home })
-        return finish(response, { arm, vars, dir, home, plugin, dependencies: readOnly, env, fired, limits, scriptsOff })
+        return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, limits, scriptsOff })
       }
       // A trigger case only needs to know which skill the request chose. A hook records each Skill call and ends a trigger run at the first
       // one, counting it as fired when it is the skill under test; a turn cap of three backs it up for a run that calls none. The SDK
@@ -897,7 +913,7 @@ export default class SkillRun {
       watch?.review(response.metadata?.toolCalls)
       const calls = response.metadata?.skillCalls ?? []
       const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill)) || slashFired({ prompt, names, isolation, env, home })
-      return finish(response, { arm, vars, dir, home, plugin, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff })
+      return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff })
     } finally {
       for (const folder of [dir, home, plugin, pluginGit, ...copies].filter(Boolean)) try { fs.rmSync(folder, { recursive: true, force: true }) } catch {}
     }

@@ -300,6 +300,9 @@ say so before the first run in a session.
   their `files` and `setup`, from the original. Each run gets a copy of its own, committed in a git repository, and a
   `script` check finds it at `$SKILL_TEST_PLUGIN`: `git -C "$SKILL_TEST_PLUGIN" status --porcelain` tells whether the
   run changed the installed plugin, and `node "$SKILL_TEST_PLUGIN/skills/<skill>/scripts/<script>"` runs its scripts.
+  Once the run ends, and before its checks run, each skill's `evals/` folder goes back into the copy from the original,
+  left out of its git status, so a check runs a helper kept there, as
+  `node "$SKILL_TEST_PLUGIN/skills/<skill>/evals/setup/calls.mjs"`, while the run itself never could read it.
 - When that plugin declares `dependencies` in its `plugin.json`, both arms load each plugin it depends on, and each one
   those depend on, since Claude Code does not start a plugin without them. Each comes from a folder passed with
   `--plugin <folder>` (repeatable, matched by the folder's manifest `name`), else from Claude Code's installed plugins,
