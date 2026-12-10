@@ -846,7 +846,12 @@ describe('promptfooProviderSource progress (R98, R99)', () => {
 	const answering =
 		"exports.loadApiProvider = async () => ({ callApi: async () => ({ output: 'secret reply', metadata: {} }) })"
 
-	function progress(kind: string, arm: string, skipped = false): { lines: Record<string, any>[]; raw: string } {
+	function progress(
+		kind: string,
+		arm: string,
+		skipped = false,
+		checked = true,
+	): { lines: Record<string, any>[]; raw: string } {
 		const root = mkdtempSync(join(tmpdir(), 'provider-progress-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
@@ -860,7 +865,7 @@ describe('promptfooProviderSource progress (R98, R99)', () => {
 import { afterEach } from './hook.mjs'
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: ${JSON.stringify(arm)}, skillName: 'demo', isolation: ${isolation}, inner: {}, progressFile: ${JSON.stringify(file)} } })
 const response = await provider.callApi('hi', { test: { description: 'case-a' }, repeatIndex: 1, vars: { kind: ${JSON.stringify(kind)}, rubrics: '{}' } })
-await afterEach({ result: { response, vars: { kind: ${JSON.stringify(kind)} }, testCase: { description: 'case-a' }, provider: { label: ${JSON.stringify(arm === 'skill' ? 'with-skill' : 'baseline')} }, repeatIndex: 1, latencyMs: 1234, success: ${!skipped} } })
+await afterEach({ result: { response, vars: { kind: ${JSON.stringify(kind)} }, testCase: { description: 'case-a' }, provider: { label: ${JSON.stringify(arm === 'skill' ? 'with-skill' : 'baseline')} }, repeatIndex: 1, latencyMs: 1234, success: ${!skipped}${checked ? ", gradingResult: { componentResults: [{ assertion: { metric: 'C1' } }] }" : ''} } })
 `,
 		)
 		execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })
@@ -890,6 +895,10 @@ await afterEach({ result: { response, vars: { kind: ${JSON.stringify(kind)} }, t
 
 	it('ends a failed run as fail', () => {
 		expect(progress('outcome', 'baseline', true).lines.at(-1)).toMatchObject({ outcome: 'fail', arm: 'baseline' })
+	})
+
+	it('ends an outcome run that checked no criterion as not checked, never pass (#555)', () => {
+		expect(progress('outcome', 'skill', false, false).lines.at(-1)).toMatchObject({ outcome: 'not checked' })
 	})
 	it('ends an errored run as not run, with the reason in one short line (R137)', () => {
 		const root = mkdtempSync(join(tmpdir(), 'provider-hook-'))
@@ -941,7 +950,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
 import { afterEach } from './hook.mjs'
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${JSON.stringify(used)}, inner: {}, sandboxFaults: ${JSON.stringify(sandboxFaults)} } })
 const response = await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}' } })
-await afterEach({ result: { response, vars: { kind: 'outcome' }, testCase: { description: 'case-a' }, provider: { label: 'with-skill' }, repeatIndex: 0, success: true } })
+await afterEach({ result: { response, vars: { kind: 'outcome' }, testCase: { description: 'case-a' }, provider: { label: 'with-skill' }, repeatIndex: 0, success: true, gradingResult: { componentResults: [{ assertion: { metric: 'C1' } }] } } })
 console.log(JSON.stringify(response))
 `,
 		)

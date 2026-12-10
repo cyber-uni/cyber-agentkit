@@ -2429,7 +2429,7 @@ function caseCommand({ runPromptfoo: run = runPromptfoo, plugin }: SkillCommandO
 				)
 				throw CliError.reported(exitCodes.usage)
 			}
-			const planned = planTest(skill, { cases: [args.case] })
+			const planned = planTest(skill, { cases: [args.case], keepUnchecked: true })
 			if ('problem' in planned) {
 				process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
 				throw CliError.reported(planned.code === 'unknown-case' ? exitCodes.usage : exitCodes.error)

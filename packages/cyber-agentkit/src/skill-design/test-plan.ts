@@ -84,8 +84,11 @@ export type TestPlan = {
 	cases: PlannedCase[]
 	/** Every criterion ID the skill lists, in order. */
 	criteria: string[]
-	/** Criteria reported as not tested before anything runs, with the reason. */
-	notTested: { id: string; reason: string }[]
+	/**
+	 * Criteria reported as not tested before anything runs, with the reason, and the cases that cite one with no checks
+	 * for it while another case gives it checks: the cases that dropped it (#555).
+	 */
+	notTested: { id: string; reason: string; missingChecks?: string[] }[]
 	/** Cases the plan leaves out before running, with the reason: every one a planned skip (#327). */
 	notRun: { case: string; reason: string; kind: 'skipped' }[]
 	/** Set by `--no-baseline` (#551): only the arm with the skill runs, so no case has a baseline. */
@@ -132,9 +135,12 @@ export function planTest(
 		judge,
 		noJudge,
 		cases: only,
+		keepUnchecked,
 		threads = availableParallelism(),
 	}: {
 		judge?: string | undefined
+		/** Plan an outcome case left with no criterion to check instead of skipping it, as `skill case try` does (#555). */
+		keepUnchecked?: boolean | undefined
 		/** Why a criterion whose checks need a judge is not tested when there is none, over the default reason. */
 		noJudge?: string | undefined
 		/** Run only the cases with these IDs (R176). */
@@ -160,6 +166,7 @@ export function planTest(
 		judge,
 		noJudge,
 		cases: only,
+		keepUnchecked,
 		threads,
 	})
 }
@@ -179,6 +186,7 @@ export function planEvals(
 		judge,
 		noJudge = 'its rubric needs a judge, and none was named',
 		cases: only,
+		keepUnchecked,
 		threads = availableParallelism(),
 	}: {
 		/** Every criterion ID, in order. */
@@ -195,6 +203,8 @@ export function planEvals(
 		/** Why a criterion whose checks need a judge is not tested when there is none. */
 		noJudge?: string | undefined
 		cases?: string[] | undefined
+		/** Plan an outcome case left with no criterion to check instead of skipping it (#555). */
+		keepUnchecked?: boolean | undefined
 		threads?: number | undefined
 	},
 ): PlanResult {
@@ -209,7 +219,18 @@ export function planEvals(
 			...testing.flatMap((item) => (item.checks?.[id] ? [item.checks[id]] : [])),
 		]
 		const covered = !!rubrics[id] || (testing.length > 0 && testing.every((item) => item.checks?.[id]))
-		if (!covered) notTested.push({ id, reason: noRubric })
+		// When some case gives the criterion checks, the cases that give it none are what dropped it (#555).
+		const missing = testing.some((item) => item.checks?.[id])
+			? testing.filter((item) => !item.checks?.[id]).map((item) => item.id)
+			: []
+		if (!covered)
+			notTested.push({
+				id,
+				reason: missing.length
+					? `${missing.length === 1 ? 'case' : 'cases'} ${missing.join(', ')} ${missing.length === 1 ? 'has' : 'have'} no \`checks.${id}\` and ${id} has no rubric; give ${missing.length === 1 ? 'it' : 'each'} \`checks.${id}\`, or ${id} a rubric`
+					: noRubric,
+				...(missing.length ? { missingChecks: missing } : {}),
+			})
 		else if (!judge && lists.some((list) => list.some((check) => 'judge' in check)))
 			notTested.push({ id, reason: noJudge })
 	}
@@ -235,7 +256,13 @@ export function planEvals(
 			notRun.push({ case: item.id, reason: 'it has an outside effect the run cannot contain', kind: 'skipped' })
 			continue
 		}
-		const ids = (item.criteria ?? criteria).filter((id) => criteria.includes(id) && !untested.has(id))
+		const cited = (item.criteria ?? criteria).filter((id) => criteria.includes(id))
+		const ids = cited.filter((id) => !untested.has(id))
+		// A case left with no criterion to check would run and check nothing, so it is not run (#555).
+		if (!ids.length && !keepUnchecked) {
+			notRun.push({ case: item.id, reason: checksNothing(cited, notTested), kind: 'skipped' })
+			continue
+		}
 		const planned: PlannedCase = { id: item.id, kind: 'outcome', prompt: item.prompt, rubrics: {}, judged: {} }
 		if (item.model) planned.model = item.model
 		if (item.costCap) planned.costCap = item.costCap
@@ -298,6 +325,20 @@ export function planEvals(
 		},
 		warnings,
 	}
+}
+
+/** Why an outcome case is not run when none of the criteria it cites is left to check (#555). */
+function checksNothing(cited: string[], notTested: TestPlan['notTested']): string {
+	if (!cited.length) return "it checks nothing: it cites none of the skill's criteria"
+	const all = notTested.find((entry) => entry.id === '*')
+	if (all) return `it checks nothing: ${all.reason}`
+	const byReason = new Map<string, string[]>()
+	for (const id of cited) {
+		const reason = notTested.find((entry) => entry.id === id)?.reason ?? 'it is not tested'
+		byReason.set(reason, [...(byReason.get(reason) ?? []), id])
+	}
+	const each = [...byReason].map(([reason, ids]) => `${ids.join(', ')} — ${reason}`)
+	return `it checks nothing, as no criterion it cites is tested: ${each.join('; ')}`
 }
 
 /** A script a case runs: its setup script (`setup`, a path) or a `script` check (`check`, a command). */

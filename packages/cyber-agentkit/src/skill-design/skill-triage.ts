@@ -134,7 +134,7 @@ function decide(kind: ReplyKind, value: string, reply: string): Decided | undefi
 	}
 }
 
-const finishedOutcomes = new Set<Reply['outcome']>(['pass', 'fail', 'fired', 'not fired'])
+const finishedOutcomes = new Set<Reply['outcome']>(['pass', 'fail', 'not checked', 'fired', 'not fired'])
 
 function excludedOf(reply: Reply): ExcludedRun | undefined {
 	if (finishedOutcomes.has(reply.outcome)) return undefined

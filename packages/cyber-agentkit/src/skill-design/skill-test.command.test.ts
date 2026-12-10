@@ -629,13 +629,16 @@ describe('skill test', () => {
 				expect(report.notRun.length).toBeGreaterThan(0)
 			})
 
-			it('saves no entry for a case whose criteria are not tested, and says why', async () => {
+			it('skips a case whose criteria are not tested, saves no entry for it, and says why (#555)', async () => {
 				const skill = goodSkill({ 'evals/evals.yaml': goodEvals.replace(/rubrics:[\s\S]*$/, '') })
 				const root = gitRepo()
 				expect(await test(skill.folder, fakeRun({}), root)).toBe(0)
 				const report = JSON.parse(printed())
 				expect(report.trigger.every((item: { status: string }) => item.status === 'pass')).toBe(true)
-				expect(report.notSavedAsExpected).toEqual([{ case: 'two-prs', reason: 'it tests no criterion with a rubric' }])
+				const reason =
+					'it checks nothing, as no criterion it cites is tested: C1, C2 — it has no rubric; run `/skill fix`'
+				expect(report.notRun).toEqual([{ case: 'two-prs', reason, kind: 'skipped' }])
+				expect(report.notSavedAsExpected).toEqual([{ case: 'two-prs', reason: `it was not run: ${reason}` }])
 				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
 			})
 
@@ -1177,6 +1180,21 @@ describe('skill test progress (UC6)', () => {
 				line: 'Test budget: within (24 runs, $4.32; budget $5 or 60 runs; no budget configured, default used)',
 			})
 			expect(existsSync(join(root, '.agents', 'skill-design', 'results'))).toBe(false)
+		})
+
+		it('lists a case left with no criterion to check, and counts none of its runs (#555)', async () => {
+			const skill = goodSkill({ 'evals/evals.yaml': goodEvals.replace(/rubrics:[\s\S]*$/, '') })
+			const root = gitRepo()
+			expect(await test(skill.folder, fakeRun({}), root, '--estimate')).toBe(0)
+			const estimate = JSON.parse(printed())
+			// only the six trigger cases run: 6 × 3
+			expect(estimate.runs).toBe(18)
+			expect(estimate.skipped).toEqual([
+				{
+					case: 'two-prs',
+					reason: expect.stringMatching(/^it checks nothing, as no criterion it cites is tested: C1, C2/),
+				},
+			])
 		})
 
 		it('takes the budget from its options, and scales the last saved result', async () => {

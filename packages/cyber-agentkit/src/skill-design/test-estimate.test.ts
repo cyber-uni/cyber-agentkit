@@ -11,6 +11,19 @@ function plan(outcomes: number, triggers: number): TestPlan {
 	return { runs: 3, cases, concurrency: 1 } as unknown as TestPlan
 }
 
+describe('estimateTest skipped cases (#555)', () => {
+	it('lists each case the plan skips, with why, and counts none of its runs', () => {
+		const reason =
+			'it checks nothing, as no criterion it cites is tested: C16 — case design-by-script has no `checks.C16` and C16 has no rubric; give it `checks.C16`, or C16 a rubric'
+		const skipping = { ...plan(1, 0), notRun: [{ case: 'design-thin', reason, kind: 'skipped' as const }] }
+		const estimate = estimateTest('s', skipping, undefined, 'claude-code')
+		expect(estimate.runs).toBe(6)
+		expect(estimate.skipped).toEqual([{ case: 'design-thin', reason }])
+		expect(estimateText(estimate)).toContain(`\nskipped: design-thin — ${reason}\n`)
+		expect(estimateTest('s', { ...plan(1, 0), notRun: [] }, undefined, 'claude-code')).not.toHaveProperty('skipped')
+	})
+})
+
 describe('estimateTest (#214)', () => {
 	it('scales the last saved result: its cost times the planned runs over the runs it made', () => {
 		// 10 outcome cases × 2 arms × 3 = 60 runs, last time 30 runs cost $6

@@ -862,7 +862,7 @@ export default class SkillRun {
  * The promptfoo `afterEach` extension `skill test` writes beside its config. promptfoo calls it once each run is
  * graded, so it knows what the provider cannot: whether the run met its criteria. It appends the run's end line to
  * `progress.jsonl` next to itself ({ event: 'end', case, arm, run, kind, outcome, reason?, durationMs, t }), where
- * `outcome` is `pass` or `fail` (every assertion of the run), `fired` or `not fired` for a trigger run, `not run`
+ * `outcome` is `pass` or `fail` (every assertion of the run), `not checked` for an outcome run with no criterion to check (#555), `fired` or `not fired` for a trigger run, `not run`
  * with the reason, `sandbox failure`, or `limit reached` (R162) with its message, `started: false` for a run that
  * never started, and `resets` when the message says. It never writes the model's reply, and a run the baseline arm skips writes nothing.
  */
@@ -884,6 +884,8 @@ export async function afterEach({ result }) {
     else if (response?.metadata?.sandboxFault) { line.outcome = 'sandbox failure'; line.reason = String(response.metadata.sandboxFault.text).slice(0, 160) }
     else if (error) { line.outcome = 'not run'; line.reason = String(error).trim().split('\n')[0].replace(/^(?:\s*(?:Error calling Claude Agent SDK|Error|Claude Code returned an error result):)+\s*/i, '').slice(0, 160) || 'no reason given' }
     else if (kind === 'trigger') line.outcome = response?.metadata?.fired ? 'fired' : 'not fired'
+    // A run with no criterion assertion checked nothing, so it is no pass (#555).
+    else if (!(result.gradingResult?.componentResults ?? []).some((part) => part?.assertion?.metric)) line.outcome = 'not checked'
     else line.outcome = result.success ? 'pass' : 'fail'
     fs.appendFileSync(file, JSON.stringify(line) + '\n')
   } catch {}
