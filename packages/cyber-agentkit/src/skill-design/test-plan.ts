@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
+import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
 import { type EvalsFile, triggerCaseId } from './verification-checks.js'
 
@@ -43,6 +44,23 @@ export type PlannedCase = {
 	 * reason. A mark is judged at the same threshold: below it is a known failure, at or above it the mark is out of date.
 	 */
 	fails?: string | Record<string, string>
+	/**
+	 * For an outcome case: the baseline runs it reuses instead of running its baseline arm again (#551), read from its
+	 * expected entry, recorded when nothing a run without the skill depends on was different.
+	 */
+	baselineFrom?: ReusedBaseline
+}
+
+/** The baseline runs of a case's expected entry, reused when its baseline key matches (#551). */
+export type ReusedBaseline = {
+	/** When the result those runs come from was made: the entry's `at`. */
+	at: string
+	/** Each criterion's baseline count. */
+	criteria: Record<string, { passed: number; ran: number }>
+	/** A guard's own baseline count: the runs in which every criterion it tests passed. */
+	baseline?: { passed: number; ran: number }
+	/** What those baseline runs cost, kept so a later estimate and cost cap grow from it. */
+	cost?: ArmCost
 }
 
 export type TestPlan = {
@@ -70,6 +88,13 @@ export type TestPlan = {
 	notTested: { id: string; reason: string }[]
 	/** Cases the plan leaves out before running, with the reason: every one a planned skip (#327). */
 	notRun: { case: string; reason: string; kind: 'skipped' }[]
+	/** Set by `--no-baseline` (#551): only the arm with the skill runs, so no case has a baseline. */
+	noBaseline?: true
+}
+
+/** The arms an outcome case of the plan runs: the skill's alone with `--no-baseline` or a reused baseline (#551). */
+export function caseArms(plan: TestPlan, item: PlannedCase): ('skill' | 'baseline')[] {
+	return item.kind === 'trigger' || plan.noBaseline || item.baselineFrom ? ['skill'] : ['skill', 'baseline']
 }
 
 /**

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { TestPlan } from './test-plan.js'
+import { caseArms, type TestPlan } from './test-plan.js'
 import type { TestResult } from './test-result.js'
 
 /** One line of the progress file `skill test` and its promptfoo run share (R98). */
@@ -26,8 +26,7 @@ export type ProgressLine = {
 
 /** How many runs promptfoo makes for a plan: an outcome case runs in both arms, a trigger case only with the skill. */
 export function plannedRuns(plan: TestPlan): number {
-	const triggers = plan.cases.filter((item) => item.kind === 'trigger').length
-	return (triggers + (plan.cases.length - triggers) * 2) * plan.runs
+	return plan.cases.reduce((sum, item) => sum + caseArms(plan, item).length, 0) * plan.runs
 }
 
 /** `1m05s`, or `48s` under a minute. */
@@ -46,13 +45,19 @@ export function planLine(
 	last?: Pick<TestResult, 'durationMs' | 'cost' | 'totalRuns'> | undefined,
 ): string {
 	const triggers = plan.cases.filter((item) => item.kind === 'trigger').length
-	const arms =
-		triggers === 0
+	const reused = plan.cases.filter((item) => item.kind === 'outcome' && item.baselineFrom).length
+	const arms = plan.noBaseline
+		? 'with the skill only, as --no-baseline asks'
+		: triggers === 0
 			? 'with and without the skill'
 			: triggers === plan.cases.length
 				? 'with the skill'
 				: 'outcome cases with and without the skill, trigger cases with it'
-	let line = `skill test: ${plannedRuns(plan)} runs (${plan.cases.length} cases × ${plan.runs}, ${arms}); ${plan.concurrency} at once`
+	// A case that reuses its baseline runs with the skill only (#551).
+	const reusing = reused
+		? `, ${reused} outcome case${reused === 1 ? '' : 's'} reusing ${reused === 1 ? 'its' : 'their'} baseline`
+		: ''
+	let line = `skill test: ${plannedRuns(plan)} runs (${plan.cases.length} cases × ${plan.runs}, ${arms}${reusing}); ${plan.concurrency} at once`
 	const before: string[] = []
 	if (last?.durationMs) {
 		const minutes = last.durationMs / 60_000

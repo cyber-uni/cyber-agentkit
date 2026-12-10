@@ -170,6 +170,31 @@ describe('the per-case expected result (R181)', () => {
 		expect(partial).not.toHaveProperty('durationMs')
 	})
 
+	it('sums the header over the entries when one reused an earlier baseline, and names that result too (#551, #552)', () => {
+		const reused = {
+			...priced('one-pr', 'pass', 3, 0.9),
+			baselineReused: { at: '2026-11-19T00:00:00.000Z' },
+		}
+		const file = mergeEntries(
+			undefined,
+			run('2026-11-20T00:00:00.000Z', [reused, priced('two-prs', 'pass', 3, 0.6)], {
+				cost: 1.7,
+				totalRuns: 9,
+				durationMs: 60_000,
+			}),
+			['one-pr', 'two-prs'],
+			evalSet,
+		).file
+		expect(file.entries['one-pr']?.baselineAt).toBe('2026-11-19T00:00:00.000Z')
+		// one-pr: 0.9 + 0.3 (its baseline from 11-19) over 6 runs; two-prs: 0.6 + 0.2 over 6 runs
+		expect(file).toMatchObject({
+			cost: 2,
+			totalRuns: 12,
+			totalsFrom: { runs: ['2026-11-19T00:00:00.000Z', '2026-11-20T00:00:00.000Z'], entries: 2 },
+		})
+		expect(file).not.toHaveProperty('durationMs')
+	})
+
 	it('sums the header over the entries a run stopped at the usage limit wrote, not over its planned runs (#552)', () => {
 		const stopped = mergeEntries(
 			undefined,

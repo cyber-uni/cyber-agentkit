@@ -432,25 +432,29 @@ describe('skill test', () => {
 			const root = gitRepo()
 			// each case has an entry first: --accept records no failing case without one (#479)
 			await test(skill.folder, fakeRun({}), root)
+			const first = expectedOf(skill).entries['two-prs']
 			await test(skill.folder, fakeRun({}, false), root, '--accept', '--all')
 			const latest = JSON.parse(readFileSync(join(results(root), 'release-notes', 'latest.json'), 'utf8'))
 			const expected = expectedOf(skill)
 			expect(expected.version).toBe(2)
 			expect(Object.keys(expected.entries)).toEqual([...triggers, 'two-prs'])
 			const hashes = { case: expect.stringMatching(/^sha256:/), scope: expect.stringMatching(/^sha256:/) }
+			// nothing its baseline depends on changed, so the second run reuses the first's baseline runs (#551)
 			expect(expected.entries['two-prs']).toEqual({
 				scope: 'root',
 				status: 'fail',
 				passed: 0,
 				ran: 3,
 				criteria: {
-					C1: { status: 'fail', passed: 0, ran: 3, baseline: { passed: 0, ran: 3 } },
-					C2: { status: 'fail', passed: 0, ran: 3, baseline: { passed: 0, ran: 3 } },
+					C1: { status: 'fail', passed: 0, ran: 3, baseline: { passed: 3, ran: 3 } },
+					C2: { status: 'fail', passed: 0, ran: 3, baseline: { passed: 3, ran: 3 } },
 				},
 				model: latest.model,
 				at: latest.at,
-				hashes,
+				baselineAt: first.at,
+				hashes: { ...hashes, baseline: first.hashes.baseline },
 			})
+			expect(first.hashes.baseline).toMatch(/^sha256:/)
 			expect(expected.entries['trigger-1']).toMatchObject({
 				scope: 'trigger',
 				status: 'pass',
@@ -1078,12 +1082,13 @@ describe('skill test progress (UC6)', () => {
 			expect(errors()[0]).not.toContain('last time')
 			const latest = join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json')
 			const saved = JSON.parse(readFileSync(latest, 'utf8'))
-			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: 14 * 60_000, cost: 8.5 }))
+			// the rerun reuses the outcome case's baseline (#551), so it plans 21 runs; the last result made as many
+			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: 14 * 60_000, cost: 8.5, totalRuns: 21 }))
 			stderr.mockClear()
 			await testWith(skill.folder, fakeRun({}), root, '--all')
 			expect(errors()[0]).toContain('; last time about 14 min, $8.50\n')
 			// an older result has a cost and no duration
-			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: undefined, cost: 8.5 }))
+			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: undefined, cost: 8.5, totalRuns: 21 }))
 			stderr.mockClear()
 			await testWith(skill.folder, fakeRun({}), root, '--all')
 			expect(errors()[0]).toContain('; last time about $8.50\n')
@@ -1183,9 +1188,10 @@ describe('skill test progress (UC6)', () => {
 			writeFileSync(latest, JSON.stringify({ ...saved, cost: 3, totalRuns: 12, durationMs: 120_000 }))
 			stdout.mockClear()
 			await test(skill.folder, fakeRun({}), root, '--estimate', '--all', '--budget-cost', '5', '--budget-runs', '20')
+			// the outcome case reuses the baseline the first run recorded (#551): 21 runs, not 24
 			expect(JSON.parse(printed())).toMatchObject({
-				runs: 24,
-				estimate: 6,
+				runs: 21,
+				estimate: 5.25,
 				basis: 'last-result',
 				last: { runs: 12, cost: 3, durationMs: 120_000 },
 				budget: { cost: 5, runs: 20, from: 'flags' },
@@ -2558,11 +2564,11 @@ describe('skill test runs the stale cases only (R177)', () => {
 		writeFileSync(style, `${readFileSync(style, 'utf8')}Use the active voice.\n`)
 		stdout.mockClear()
 		await test(skill.folder, fakeRun({}), root, '--estimate')
-		// write-two alone, 3 runs in both arms
-		expect(JSON.parse(printed())).toMatchObject({ runs: 6, selected: { stale: ['write-two'] } })
+		// write-two alone, 3 runs with the skill: its baseline does not read the skill, so it is reused (#551)
+		expect(JSON.parse(printed())).toMatchObject({ runs: 3, selected: { stale: ['write-two'] } })
 		stdout.mockClear()
 		await test(skill.folder, fakeRun({}), root, '--estimate', '--all')
-		expect(JSON.parse(printed())).toMatchObject({ runs: 27 })
+		expect(JSON.parse(printed())).toMatchObject({ runs: 18 })
 	})
 
 	it("carries an instructions file's scope past a change, so the next test runs nothing", async () => {
@@ -2592,5 +2598,211 @@ describe('skill test runs the stale cases only (R177)', () => {
 		const skill = scopedSkill()
 		expect(await test(skill.folder, fakeRun({}), gitRepo(), '--all', '--case', 'overview')).toBe(2)
 		expect(stderr.mock.calls.join('')).toContain('error: case-conflict:')
+	})
+})
+
+describe('skill test baseline reuse and --no-baseline (#551)', () => {
+	const gitRepo = () => {
+		const root = mkdtempSync(join(tmpdir(), 'skill-baseline-repo-'))
+		mkdirSync(join(root, '.git'))
+		return root
+	}
+	const expectedOf = (skill: { folder: string }) =>
+		JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8'))
+	const latestOf = (root: string) =>
+		JSON.parse(
+			readFileSync(join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json'), 'utf8'),
+		) as TestResult
+	type Seen = { config?: Record<string, unknown>; baselineRuns: number }
+	/**
+	 * A fake promptfoo that runs only the providers its config lists and skips the arms a test's `__arms` leaves out, as
+	 * the provider does. The skill passes every check; the baseline passes when `baselinePasses` says so.
+	 */
+	const armRun =
+		(seen: Seen, baselinePasses = false): PromptfooRun =>
+		async (folder, config) => {
+			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
+			seen.config = parsed
+			const labels = (parsed['providers'] as { label: string }[]).map((provider) => provider.label)
+			const tests = parsed['tests'] as {
+				description: string
+				vars: { kind: string; rubrics: string; __arms?: string }
+			}[]
+			const results = tests.flatMap((test) =>
+				labels.flatMap((label) =>
+					Array.from({ length: 3 }, (_, repeatIndex) => {
+						const arm = label === 'with-skill' ? 'skill' : 'baseline'
+						const arms = test.vars.__arms ? (JSON.parse(test.vars.__arms) as string[]) : undefined
+						const skipped = (test.vars.kind === 'trigger' && arm !== 'skill') || (arms && !arms.includes(arm))
+						if (!skipped && arm === 'baseline') seen.baselineRuns++
+						const pass = arm === 'skill' || baselinePasses
+						const ids = Object.keys(JSON.parse(test.vars.rubrics))
+						return {
+							provider: { label },
+							testCase: { description: test.description },
+							repeatIndex,
+							response: skipped
+								? { output: '', metadata: { arm, skipped: true } }
+								: {
+										output: 'x',
+										metadata: {
+											fired: !/review|commit|summarize/.test(JSON.stringify(test)),
+											checks: Object.fromEntries(ids.map((id) => [id, { pass }])),
+										},
+									},
+							gradingResult: { componentResults: ids.map((metric) => ({ pass, assertion: { metric } })) },
+						}
+					}),
+				),
+			)
+			return { output: { results: { results } } }
+		}
+	const twoPrsVars = (seen: Seen) =>
+		((seen.config?.['tests'] ?? []) as { description: string; vars: Record<string, string> }[]).find(
+			(test) => test.description === 'two-prs',
+		)?.vars
+
+	it("reuses a case's baseline when only the skill changed, runs no baseline run, and names the result it reused", async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const first: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(first), root)
+		expect(first.baselineRuns).toBe(3)
+		const recorded = expectedOf(skill).entries['two-prs']
+		expect(recorded.hashes.baseline).toMatch(/^sha256:/)
+		// the skill's own text changes: the case is stale, but a run without the skill does not read it
+		const path = join(skill.folder, 'SKILL.md')
+		writeFileSync(path, `${readFileSync(path, 'utf8')}\nKeep each line under 80 characters.\n`)
+		const second: Seen = { baselineRuns: 0 }
+		stderr.mockClear()
+		await test(skill.folder, armRun(second, true), root)
+		expect(second.baselineRuns).toBe(0)
+		expect(twoPrsVars(second)?.['__arms']).toBe(JSON.stringify(['skill']))
+		const latest = latestOf(root)
+		expect(latest.baselineReused).toEqual([{ case: 'two-prs', from: recorded.at }])
+		// the counts are the reused runs', not the fake's passing baseline
+		expect(latest.cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline).toEqual({
+			passed: 0,
+			ran: 3,
+		})
+		expect(latest.criteria.find((item) => item.id === 'C1')?.baseline).toEqual({ passed: 0, ran: 3 })
+		expect(latest.totalRuns).toBe(3)
+		expect(stderr.mock.calls.join('')).toContain('1 outcome case reusing its baseline')
+		// a reuse chained from a reuse still names the result the runs come from
+		expect(expectedOf(skill).entries['two-prs'].baselineAt).toBe(recorded.at)
+	})
+
+	it('names the reused baseline result in the text report', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, armRun({ baselineRuns: 0 }), root)
+		const at = expectedOf(skill).entries['two-prs'].at
+		stdout.mockClear()
+		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+			createSkillCommand({ ...offline, runPromptfoo: armRun({ baselineRuns: 0 }) }),
+		)
+		await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--all'])
+		expect(printed()).toContain(`baseline reused: two-prs — its runs without the skill from the result of ${at}`)
+	})
+
+	it('runs a fresh baseline for a case whose definition changed', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, armRun({ baselineRuns: 0 }), root)
+		const evals = join(skill.folder, 'evals', 'evals.yaml')
+		writeFileSync(
+			evals,
+			readFileSync(evals, 'utf8').replace('prompt: write the notes', 'prompt: write the notes for 2.0'),
+		)
+		const seen: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(seen, true), root)
+		expect(seen.baselineRuns).toBe(3)
+		expect(twoPrsVars(seen)).not.toHaveProperty('__arms')
+		const latest = latestOf(root)
+		expect(latest).not.toHaveProperty('baselineReused')
+		expect(latest.cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline).toEqual({
+			passed: 3,
+			ran: 3,
+		})
+	})
+
+	it('runs a fresh baseline for a case whose files changed, or when the model or the run count differs', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, armRun({ baselineRuns: 0 }), root, '--accept')
+		writeFileSync(join(skill.folder, 'evals', 'files', 'two-prs', 'prs.json'), '[{"title":"Add a flag"}]')
+		const files: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(files), root, '--accept')
+		expect(files.baselineRuns).toBe(3)
+		const model: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(model), root, '--all', '--model', 'claude-haiku-5-5')
+		expect(model.baselineRuns).toBe(3)
+		const runs: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(runs), root, '--all', '--runs', '5')
+		expect(runs.baselineRuns).toBeGreaterThan(0)
+	})
+
+	it('does not reuse a baseline against another version of the skill', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, armRun({ baselineRuns: 0 }), root)
+		const other = goodSkill()
+		const seen: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(seen), root, '--all', '--baseline', other.folder)
+		expect(seen.baselineRuns).toBe(3)
+	})
+
+	describe('--no-baseline', () => {
+		it('runs only the arm with the skill and records that it ran without a baseline', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			const seen: Seen = { baselineRuns: 0 }
+			await test(skill.folder, armRun(seen, true), root, '--no-baseline')
+			expect(((seen.config?.['providers'] ?? []) as { label: string }[]).map((item) => item.label)).toEqual([
+				'with-skill',
+			])
+			expect(seen.baselineRuns).toBe(0)
+			const latest = latestOf(root)
+			expect(latest).toMatchObject({ noBaseline: true, baseline: 'not run: the test ran with --no-baseline' })
+			expect(latest.totalRuns).toBe(21)
+			// no baseline, so nothing is too easy without the skill
+			expect(latest).not.toHaveProperty('baselinePasses')
+			expect(latest.criteria.find((item) => item.id === 'C1')).not.toHaveProperty('baseline')
+			// its entry records no baseline, so a later run does not reuse one
+			const entry = expectedOf(skill).entries['two-prs']
+			expect(entry.criteria.C1).not.toHaveProperty('baseline')
+			expect(entry.hashes).not.toHaveProperty('baseline')
+		})
+
+		it('reports baseline-passes without it, and none with it', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			await test(skill.folder, armRun({ baselineRuns: 0 }, true), root, '--all')
+			expect(latestOf(root).baselinePasses?.length).toBeGreaterThan(0)
+			await test(skill.folder, armRun({ baselineRuns: 0 }, true), root, '--all', '--no-baseline')
+			expect(latestOf(root)).not.toHaveProperty('baselinePasses')
+		})
+
+		it('is priced in --estimate as the arm with the skill alone', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			await test(skill.folder, armRun({ baselineRuns: 0 }), root, '--estimate')
+			expect(JSON.parse(printed())).toMatchObject({ runs: 24 })
+			stdout.mockClear()
+			await test(skill.folder, armRun({ baselineRuns: 0 }), root, '--estimate', '--no-baseline')
+			expect(JSON.parse(printed())).toMatchObject({ runs: 21, estimate: 3.78 })
+		})
+
+		it('is refused with --baseline, with --resume, and on the plugin-eval backend', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			const said = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+			expect(await test(skill.folder, fakeRun({}), root, '--no-baseline', '--baseline', goodSkill().folder)).toBe(2)
+			expect(said()).toContain('error: baseline-conflict:')
+			expect(await test(skill.folder, fakeRun({}), root, '--resume', '--no-baseline')).not.toBe(0)
+			expect(said()).toContain('resume-options')
+			expect(await test(skill.folder, fakeRun({}), root, '--no-baseline', '--backend', 'plugin-eval')).toBe(2)
+			expect(said()).toContain('error: unsupported-backend:')
+		})
 	})
 })
