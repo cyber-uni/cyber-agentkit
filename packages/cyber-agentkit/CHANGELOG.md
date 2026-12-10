@@ -1,5 +1,15 @@
 # cyber-agentkit
 
+## 2.21.0
+
+### Minor Changes
+
+- 8126ea3: `skill test` adds built-in skill-call checks over the run's skill-call log: `skill-called` and `skill-not-called` (`{ skill, with, matches, count, min }`, and `first: true` on `skill-called`) and `skill-before` (`{ first, after }`). A name matches with or without the plugin prefix, a stub's name matches its calls, and a failure lists the run's skill calls ([#583](https://github.com/cyber-uni/cyber-agentkit/issues/583)).
+
+### Patch Changes
+
+- db3e79d: `skill test` puts each skill's `evals/` folder back into a run's plugin copy once the run ends and before its checks run, so a `script` check that calls a helper at `$SKILL_TEST_PLUGIN/skills/<skill>/evals/...` works again. The agent under test still never sees `evals/`, and the placed folders stay out of the copy's `git status`. Checks are decided differently, so outcome baselines recorded before this change run again.
+
 ## 2.20.2
 
 ### Patch Changes
