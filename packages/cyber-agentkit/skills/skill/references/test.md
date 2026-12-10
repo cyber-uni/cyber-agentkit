@@ -220,7 +220,8 @@ and every other skill's name and description, not its source, tests, lockfiles, 
 other skill its recorded runs called, the harness and sandbox, the provider's version, the model, and the judge. The
 model is the model ID the runs ran on, which Claude Code names before a run for an alias such as `sonnet` or for
 `default`, so when a new model takes over the name, the baseline runs again with `model changed`; a harness that
-reports no model, such as Codex, is keyed by the name passed. A
+reports no model, such as Codex, is keyed by the name passed, as is an entry recorded before entries named the
+model ID, which is reused as it is. A
 run that reads another skill's files without calling it is not caught: a known limit. It then runs with the skill only, and `baselineReused` lists each such `case` with `from`, the
 `at` of the result its baseline runs come from, and `runs`, how many it reused; the text report says `baseline
 reused:` for each. The run count is not among them: a test with more runs than the entry records makes only the

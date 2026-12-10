@@ -211,8 +211,32 @@ export type BaselineParts = Partial<Record<(typeof baselineKeyParts)[number], st
 export type BaselineKeys = {
 	keys: Record<string, string>
 	parts: Record<string, BaselineParts>
+	/**
+	 * Each key and its parts with the model named by the name passed, not the model ID (#567), for an entry recorded
+	 * before entries recorded the model their runs ran on: its baseline is reused as it is. Left out when they are the same.
+	 */
+	named?: { keys: Record<string, string>; parts: Record<string, BaselineParts> }
 	skills: Record<string, Record<string, string>>
 	grading?: Record<string, Record<string, string>>
+}
+
+const keyOf = (parts: BaselineParts) => `sha256:${createHash('sha256').update(JSON.stringify(parts)).digest('hex')}`
+
+/**
+ * The key, and its parts, a case's entry is compared with (#567): the one that names the model ID its runs ran on, or,
+ * for an entry recorded before entries recorded that ID, the one that names the model by the name passed, so its
+ * baseline is reused as it is (Council decision O11 on cyber-agentkit#578).
+ */
+export function entryKey(
+	id: string,
+	keys: BaselineKeys,
+	file: ExpectedFile | undefined,
+): { key?: string; parts?: BaselineParts } {
+	const entry = file?.entries[id]
+	const legacy = keys.named && entry && !entry.actualModel
+	const key = legacy ? keys.named?.keys[id] : keys.keys[id]
+	const parts = legacy ? keys.named?.parts[id] : keys.parts[id]
+	return { ...(key ? { key } : {}), ...(parts ? { parts } : {}) }
 }
 
 const partHash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
@@ -232,6 +256,7 @@ export function baselineKeys(
 	const plugin = pluginWithoutSkillHash(context.skillFolder)
 	const keys: Record<string, string> = {}
 	const parts: Record<string, BaselineParts> = {}
+	const named = { keys: {} as Record<string, string>, parts: {} as Record<string, BaselineParts> }
 	const skills: Record<string, Record<string, string>> = {}
 	const grading: Record<string, Record<string, string>> = {}
 	for (const item of plan.cases) {
@@ -256,9 +281,13 @@ export function baselineKeys(
 		}
 		const hashed = Object.fromEntries(baselineKeyParts.map((part) => [part, partHash(values[part])])) as BaselineParts
 		parts[item.id] = hashed
-		keys[item.id] = `sha256:${createHash('sha256').update(JSON.stringify(hashed)).digest('hex')}`
+		keys[item.id] = keyOf(hashed)
+		const byName = { ...hashed, model: partHash(item.model ?? plan.model ?? null) }
+		named.parts[item.id] = byName
+		named.keys[item.id] = keyOf(byName)
 	}
-	return { keys, parts, skills, grading }
+	const differs = Object.keys(keys).some((id) => named.keys[id] !== keys[id])
+	return { keys, parts, ...(differs ? { named } : {}), skills, grading }
 }
 
 /** The hash of each criterion's checks in a planned case (#565): those a run decides, and the judge's rubric. */
@@ -391,13 +420,12 @@ export function baselineRerunReason(
 	if (!entry || entry.status === 'not-run' || entry.status === 'not-tested') return undefined
 	const counted = Object.values(entry.criteria ?? {}).some((criterion) => criterion.baseline)
 	if (!counted) return undefined
-	const key = keys.keys[item.id]
+	const { key, parts: now } = entryKey(item.id, keys, file)
 	const recorded = entry.hashes?.baseline
 	if (!key) return 'its definition was not hashed'
 	if (!recorded) return 'its entry records no baseline key'
 	if (recorded !== key) {
 		const before = entry.hashes?.baselineParts
-		const now = keys.parts[item.id]
 		if (!before || !now) return 'its entry records a key from before the key named its parts'
 		const changed = changedParts(before, now, entry.hashes?.baselineSkills ?? {}, keys.skills[item.id] ?? {})
 		return changed.length ? `${changed.join(', ')} changed` : 'its key changed'
@@ -431,7 +459,7 @@ export function withReusedBaselines(plan: TestPlan, keys: BaselineKeys, file: Ex
 	let marked = false
 	const cases = plan.cases.map((item) => {
 		if (item.kind !== 'outcome') return item
-		const key = keys.keys[item.id]
+		const { key } = entryKey(item.id, keys, file)
 		const decided = key ? sameKeyBaseline(item, key, keys, file) : undefined
 		if (decided && 'reuse' in decided) {
 			marked = true

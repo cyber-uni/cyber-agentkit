@@ -2891,6 +2891,39 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			expect(said).toContain('baseline rerun: two-prs — model changed')
 		})
 
+		it('reuses a baseline recorded before entries named the model ID as it is, then keys it on the ID (O11)', async () => {
+			const skill = goodSkill()
+			const root = gitRepo()
+			// an entry from before: its runs reported no model ID
+			await test(skill.folder, armRun({ baselineRuns: 0 }), root)
+			expect(expectedOf(skill).entries['two-prs']).not.toHaveProperty('actualModel')
+			const path = join(skill.folder, 'SKILL.md')
+			writeFileSync(path, `${readFileSync(path, 'utf8')}\nKeep each line under 80 characters.\n`)
+			const kept: Seen = { baselineRuns: 0 }
+			await testWithOptions(
+				{
+					runPromptfoo: armRun(kept, false, [], 'claude-sonnet-5-5'),
+					resolveModels: lists({ sonnet: 'claude-sonnet-5-5' }),
+				},
+				skill.folder,
+				root,
+				'--all',
+			)
+			expect(kept.baselineRuns).toBe(0)
+			expect(expectedOf(skill).entries['two-prs']).toMatchObject({ actualModel: 'claude-sonnet-5-5' })
+			// from then on the entry names the model ID, so a new model behind the alias reruns it
+			const said = await textOf(
+				{
+					runPromptfoo: armRun({ baselineRuns: 0 }, false, [], 'claude-sonnet-6'),
+					resolveModels: lists({ sonnet: 'claude-sonnet-6' }),
+				},
+				skill.folder,
+				root,
+				'--all',
+			)
+			expect(said).toContain('baseline rerun: two-prs — model changed')
+		})
+
 		it('keeps keying by the name passed for a harness that reports no model, and says so', async () => {
 			const skill = goodSkill()
 			const root = gitRepo()
