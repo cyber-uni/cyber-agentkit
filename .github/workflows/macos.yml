@@ -1,0 +1,47 @@
+name: macos
+# macOS runners often stall in GitHub's queue for about 15 minutes before the job is cancelled, so these
+# checks run only when started by hand: `gh workflow run macos --ref <branch>`. Run it on a change to the
+# time-limit kill or to what the prebuilt skill scripts bundle.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  # skill test kills a run that passes its time limit, with every process it started. On macOS the kill asks
+  # ps for the process group, so its test runs here as well as on Linux and Windows.
+  timeout-kill:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec vitest run src/skill-design/promptfoo-provider-source.test.ts -t "time limit"
+        working-directory: packages/cyber-agentkit
+
+  # The prebuilt skill scripts must rebuild byte for byte on every platform and Node version a
+  # contributor builds on, or the drift check in `pnpm verify` would flag a correct commit.
+  # `code` runs it on Linux; this runs it on macOS, on the current LTS. Windows is left out because
+  # `universal-plugin plugin build` does not run there: it imports a `d:` path that is not a
+  # `file://` URL (ERR_UNSUPPORTED_ESM_URL_SCHEME).
+  plugin-check:
+    runs-on: macos-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 'lts/*'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm plugin:check

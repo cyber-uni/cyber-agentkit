@@ -16,7 +16,7 @@ jobs:
       os: '["ubuntu-latest"]'
       playwright-browsers: ''
 
-  # The macOS and Windows jobs below run only when the change touches what they test. This job lists the
+  # The Windows and sandbox jobs below run only when the change touches what they test. This job lists the
   # files the change touches: a pull request against its merge base, a merge group against the trunk it
   # builds on. A change to this workflow runs them all. Only `code / all-checks` is a required check, so
   # a skipped platform job holds no merge. If the diff cannot be read, every job runs.
@@ -27,7 +27,6 @@ jobs:
     outputs:
       kill: ${{ steps.diff.outputs.kill }}
       sandbox: ${{ steps.diff.outputs.sandbox }}
-      bundle: ${{ steps.diff.outputs.bundle }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -42,38 +41,31 @@ jobs:
           # The script sandbox code and its test.
           SANDBOX: >-
             ^packages/cyber-agentkit/src/skill-design/(promptfoo-provider-source|plugin-eval-backend)(\.test)?\.ts$|^packages/cyber-agentkit/package\.json$|^\.github/workflows/pull-request\.yml$
-          # What the prebuilt scripts bundle: library source, the plugin manifest, the lockfile, and the
-          # build tooling (package manifests, build and format config), plus the scripts.
-          BUNDLE: >-
-            ^packages/cyber-agentkit/src/|^packages/cyber-agentkit/skills/[^/]+/scripts/|^packages/cyber-agentkit/(plugin|package|tsconfig)\.json$|^packages/cyber-agentkit/tsdown\.config\.ts$|^(package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml|biome\.jsonc)$|^\.github/workflows/pull-request\.yml$
         run: |
           if ! files=$(git diff --name-only "$BASE...$HEAD"); then
             echo "::warning::Could not diff $BASE...$HEAD; running every platform job."
             echo "kill=true" >> "$GITHUB_OUTPUT"
-            echo "bundle=true" >> "$GITHUB_OUTPUT"
             echo "sandbox=true" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           printf 'Changed files:\n%s\n' "$files"
-          for gate in kill bundle sandbox; do
-            pattern=KILL; [ "$gate" = bundle ] && pattern=BUNDLE; [ "$gate" = sandbox ] && pattern=SANDBOX
+          for gate in kill sandbox; do
+            pattern=KILL; [ "$gate" = sandbox ] && pattern=SANDBOX
             if printf '%s\n' "$files" | grep -Eq "${!pattern}"; then hit=true; else hit=false; fi
             echo "$gate=$hit" | tee -a "$GITHUB_OUTPUT"
           done
 
   # skill test kills a run that passes its time limit, with every process it started. The kill differs per
   # platform (Linux reads /proc, macOS asks ps, Windows kills the process tree), so its test runs on each.
+  # macOS runners often stall in the queue, so the macOS run is in the `macos` workflow, started by hand.
   timeout-kill:
     needs: changes
     if: needs.changes.outputs.kill == 'true'
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-latest, windows-latest]
+        os: [windows-latest]
     runs-on: ${{ matrix.os }}
-    # A normal macOS run takes under 90 seconds, so a stalled macOS runner fails at 5 minutes instead of
-    # about 15. Windows keeps the default limit.
-    timeout-minutes: ${{ matrix.os == 'macos-latest' && 5 || 360 }}
     permissions:
       contents: read
     steps:
@@ -86,36 +78,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec vitest run src/skill-design/promptfoo-provider-source.test.ts -t "time limit"
         working-directory: packages/cyber-agentkit
-
-  # A job time limit counts only once a runner has picked the job up, so a macOS job that never gets a
-  # runner waits about 15 minutes and is cancelled with no log. This job watches the macOS jobs and fails
-  # at 4 minutes if one is still queued, so a contributor knows to re-run instead of waiting. A normal
-  # pickup takes seconds. Like the jobs it watches, it is not a required check.
-  macos-runner-watch:
-    needs: changes
-    if: needs.changes.outputs.kill == 'true' || needs.changes.outputs.bundle == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 6
-    permissions:
-      actions: read
-    steps:
-      - env:
-          GH_TOKEN: ${{ github.token }}
-          REPO: ${{ github.repository }}
-          RUN_ID: ${{ github.run_id }}
-          RUN_ATTEMPT: ${{ github.run_attempt }}
-        run: |
-          for _ in $(seq 1 16); do
-            if ! queued=$(gh api "repos/$REPO/actions/runs/$RUN_ID/attempts/$RUN_ATTEMPT/jobs?per_page=100" \
-              --jq '[.jobs[] | select((.labels | index("macos-latest")) and .status == "queued") | .name] | join(", ")'); then
-              echo "::warning::Could not read the run's jobs; not watching for a stalled macOS runner."
-              exit 0
-            fi
-            [ -z "$queued" ] && exit 0
-            sleep 15
-          done
-          echo "::error::No macOS runner picked up $queued within 4 minutes. Re-run the job instead of waiting for GitHub to cancel it at about 15 minutes."
-          exit 1
 
   # skill test runs a case's setup script and `script` checks in Anthropic's sandbox runtime, which needs
   # bubblewrap, socat, and ripgrep on Linux. The `code` job has none of them, so its containment tests skip; this job
@@ -146,26 +108,3 @@ jobs:
         working-directory: packages/cyber-agentkit
         env:
           SKILL_TEST_REQUIRE_SANDBOX: '1'
-
-  # The prebuilt skill scripts must rebuild byte for byte on every platform and Node version a
-  # contributor builds on, or the drift check in `pnpm verify` would flag a correct commit.
-  # `code` runs it on Linux; this runs it on macOS, on the current LTS. Windows is left out because
-  # `universal-plugin plugin build` does not run there: it imports a `d:` path that is not a
-  # `file://` URL (ERR_UNSUPPORTED_ESM_URL_SCHEME).
-  plugin-check:
-    needs: changes
-    if: needs.changes.outputs.bundle == 'true'
-    runs-on: macos-latest
-    # A normal run takes under 90 seconds, so a stalled macOS runner fails at 5 minutes instead of about 15.
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 'lts/*'
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm plugin:check
