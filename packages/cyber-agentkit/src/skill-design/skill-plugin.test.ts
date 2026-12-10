@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
+import { copyPlugin, copySkill, findSkillPlugin } from './skill-plugin.js'
 
 function tree(files: Record<string, string>): string {
 	const root = mkdtempSync(join(tmpdir(), 'skill-plugin-'))
@@ -75,5 +75,41 @@ describe('copyPlugin', () => {
 		const older = tree({ 'SKILL.md': 'older' })
 		copyPlugin(root, join(base, 'older'), join(root, 'skills', 'notes'), older)
 		expect(readFileSync(join(base, 'older/skills/notes/SKILL.md'), 'utf8')).toBe('older')
+	})
+
+	it("leaves out every skill's eval folder, the replacement's too, and keeps a folder only named like one (#574)", () => {
+		const root = tree({
+			'.claude-plugin/plugin.json': manifest(),
+			'skills/notes/SKILL.md': 'notes',
+			'skills/notes/evals/evals.yaml': 'cases: []',
+			'skills/notes/evals/files/repo/a.md': 'a',
+			'skills/other/SKILL.md': 'other',
+			'skills/other/evals/evals.yaml': 'cases: []',
+			'skills/other/references/evals/x.md': 'x',
+			'evals/plugin.md': 'p',
+		})
+		const base = mkdtempSync(join(tmpdir(), 'skill-plugin-copy-'))
+		copyPlugin(root, join(base, 'all'))
+		expect(existsSync(join(base, 'all/skills/notes/SKILL.md'))).toBe(true)
+		expect(existsSync(join(base, 'all/skills/notes/evals'))).toBe(false)
+		expect(existsSync(join(base, 'all/skills/other/evals'))).toBe(false)
+		expect(existsSync(join(base, 'all/skills/other/references/evals/x.md'))).toBe(true)
+		expect(existsSync(join(base, 'all/evals/plugin.md'))).toBe(true)
+
+		const older = tree({ 'SKILL.md': 'older', 'evals/evals.yaml': 'cases: []' })
+		copyPlugin(root, join(base, 'older'), join(root, 'skills', 'notes'), older)
+		expect(readFileSync(join(base, 'older/skills/notes/SKILL.md'), 'utf8')).toBe('older')
+		expect(existsSync(join(base, 'older/skills/notes/evals'))).toBe(false)
+		expect(existsSync(join(base, 'older/skills/other/evals'))).toBe(false)
+	})
+})
+
+describe('copySkill', () => {
+	it('copies a skill folder without its eval folder (#574)', () => {
+		const skill = tree({ 'SKILL.md': 's', 'evals/evals.yaml': 'cases: []', 'references/r.md': 'r' })
+		const target = join(mkdtempSync(join(tmpdir(), 'skill-plugin-copy-')), 's')
+		copySkill(skill, target)
+		expect(readFileSync(join(target, 'references/r.md'), 'utf8')).toBe('r')
+		expect(existsSync(join(target, 'evals'))).toBe(false)
 	})
 })

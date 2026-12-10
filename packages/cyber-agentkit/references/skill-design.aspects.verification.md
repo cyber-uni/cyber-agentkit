@@ -295,7 +295,9 @@ say so before the first run in a session.
   plugin's skills folder) runs inside a copy of that plugin from the working copy, loaded through the provider's
   `plugins` option, so it reads the plugin's references and other skills as an install would. It is then called
   `<plugin>:<skill>`. The baseline loads the same copy without the skill, or with the `--baseline` version in its place.
-  The copy leaves out `node_modules` and `.git`. Each run gets a copy of its own, committed in a git repository, and a
+  The copy leaves out `node_modules`, `.git`, and each skill's `evals/` folder, so a run cannot read the checks it is
+  graded on; a skill not in a plugin is installed without its `evals/` too. The runner reads the cases, and places
+  their `files` and `setup`, from the original. Each run gets a copy of its own, committed in a git repository, and a
   `script` check finds it at `$SKILL_TEST_PLUGIN`: `git -C "$SKILL_TEST_PLUGIN" status --porcelain` tells whether the
   run changed the installed plugin, and `node "$SKILL_TEST_PLUGIN/skills/<skill>/scripts/<script>"` runs its scripts.
 - When that plugin declares `dependencies` in its `plugin.json`, both arms load each plugin it depends on, and each one

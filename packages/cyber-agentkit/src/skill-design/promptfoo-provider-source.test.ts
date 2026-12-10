@@ -18,6 +18,7 @@ import { headlessInvocation } from '../headless/headless-invocation.js'
 import { promptfooHookSource, promptfooProviderSource, promptfooProviderVersion } from './promptfoo-provider-source.js'
 import { sandboxFaults } from './sandbox-faults.js'
 import { shippedSandbox } from './skill-design.fixtures.js'
+import { copyPlugin } from './skill-plugin.js'
 import { usageLimits } from './usage-limits.js'
 
 /** The script sandbox's CLI, which the provider resolves from the npx install it runs in. */
@@ -193,7 +194,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 1, hash: 'e72c82e2f6e39476240d778e74c8f1955c0dcb14b5eb8827f48ddecffecb932e' }
+		const pinned = { version: 1, hash: 'f07708d846fe3a0f57f5b454fb133e451848387ff54af02d6eb206183db0c6e3' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -1005,7 +1006,7 @@ describe('promptfooProviderSource CLI driver (Codex, E-CODEX-H7)', () => {
 	const fakeCodex = String.raw`#!/usr/bin/env node
 const fs = require('node:fs')
 const out = (event) => process.stdout.write(JSON.stringify(event) + '\n')
-const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md') }
+const seen = { args: process.argv.slice(2), cwd: process.cwd(), HOME: process.env.HOME, CODEX_HOME: process.env.CODEX_HOME, skill: fs.existsSync('.agents/skills/demo/SKILL.md'), other: fs.existsSync('.agents/skills/other/SKILL.md'), evals: ['demo', 'other'].filter((name) => fs.existsSync('.agents/skills/' + name + '/evals')), fixture: fs.existsSync('fixture.md') }
 fs.writeFileSync(process.env.SEEN_FILE, JSON.stringify(seen))
 out({ type: 'thread.started', thread_id: 't' })
 out({ type: 'item.completed', item: { id: 'w', type: 'error', message: 'a warning, not an error' } })
@@ -1021,12 +1022,15 @@ out({ type: 'turn.completed', usage: { input_tokens: 10, output_tokens: 5 } })
 		pluginDir?: string,
 		model?: { args: string[]; case?: string },
 		judge?: { model?: string },
+		files?: string,
 	): { response: Record<string, any>; seen: Record<string, any> } {
 		const root = mkdtempSync(join(tmpdir(), 'provider-codex-'))
 		mkdirSync(join(root, 'bin'))
 		writeFileSync(join(root, 'bin', 'codex'), fakeCodex, { mode: 0o755 })
 		mkdirSync(join(root, 'skill'))
 		writeFileSync(join(root, 'skill', 'SKILL.md'), '---\nname: demo\n---\n')
+		mkdirSync(join(root, 'skill', 'evals'))
+		writeFileSync(join(root, 'skill', 'evals', 'evals.yaml'), 'cases: []\n')
 		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
@@ -1056,7 +1060,7 @@ out({ type: 'turn.completed', usage: { input_tokens: 10, output_tokens: 5 } })
 			join(root, 'run.mjs'),
 			`import Provider from './provider.mjs'
 const provider = new Provider({ config: { sandbox: ${claudeBox}, ...${JSON.stringify(config)}, isolation: ${codexIsolation} } })
-console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' : `, { vars: { kind: '${kind}', rubrics: ${JSON.stringify(rubrics)}${model?.case ? `, model: '${model.case}'` : ''} } }`})))
+console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' : `, { vars: { kind: '${kind}', rubrics: ${JSON.stringify(rubrics)}${files ? `, files: ${JSON.stringify(files)}` : ''}${model?.case ? `, model: '${model.case}'` : ''} } }`})))
 `,
 		)
 		const seenFile = join(root, 'seen.json')
@@ -1120,6 +1124,29 @@ console.log(JSON.stringify(await provider.callApi('write the notes'${judge ? '' 
 		}
 		const { seen } = codex('outcome', false, plugin)
 		expect(seen).toMatchObject({ skill: true, other: true })
+	})
+
+	it("leaves the skill's eval folder out of the run, and still places the case's files from it (#574)", () => {
+		const evals = mkdtempSync(join(tmpdir(), 'provider-codex-evals-'))
+		mkdirSync(join(evals, 'files'))
+		writeFileSync(join(evals, 'files', 'fixture.md'), 'fixture\n')
+		const { seen } = codex('outcome', true, undefined, undefined, undefined, join(evals, 'files'))
+		expect(seen).toMatchObject({ skill: true, evals: [], fixture: true })
+	})
+
+	it("leaves every skill's eval folder out of a plugin run's copy (#574)", () => {
+		const plugin = mkdtempSync(join(tmpdir(), 'provider-codex-plugin-'))
+		mkdirSync(join(plugin, '.claude-plugin'))
+		writeFileSync(join(plugin, '.claude-plugin', 'plugin.json'), '{"name":"kit"}')
+		for (const name of ['demo', 'other']) {
+			mkdirSync(join(plugin, 'skills', name, 'evals'), { recursive: true })
+			writeFileSync(join(plugin, 'skills', name, 'SKILL.md'), `---\nname: ${name}\n---\n`)
+			writeFileSync(join(plugin, 'skills', name, 'evals', 'evals.yaml'), 'cases: []\n')
+		}
+		const copy = join(mkdtempSync(join(tmpdir(), 'provider-codex-copy-')), 'plugin')
+		copyPlugin(plugin, copy)
+		const { seen } = codex('outcome', false, copy)
+		expect(seen).toMatchObject({ skill: true, other: true, evals: [] })
 	})
 })
 
