@@ -461,8 +461,11 @@ export type Row = {
 			checks?: Record<string, { pass: boolean; detail?: string }>
 			blocked?: { what: Blocked['what']; target: string }[]
 			wroteOutside?: string[]
-			/** The skill each Skill call of the run named, in order (#566). */
-			skillCalls?: string[]
+			/**
+			 * The skill each Skill call of the run named, in order (#566). The provider lists names; a call promptfoo's own
+			 * provider left as an object (`{ name, input }`, #579) is read by its name.
+			 */
+			skillCalls?: unknown[]
 			/** The model ID the run ran on, as the harness reports it (#567); left out when it reports none. */
 			actualModel?: string
 			sandboxFault?: { fault: string; text: string }
@@ -536,6 +539,15 @@ function limitOf(row: Row): { text: string; resets?: string } | undefined {
 	if (recorded) return { text: recorded.text, ...(recorded.resets ? { resets: recorded.resets } : {}) }
 	const error = runError(row)
 	return error ? recognizeUsageLimit(error) : undefined
+}
+
+/**
+ * The skill a recorded Skill call names: the name itself, or the `name` of a call left as an object (#579), so one
+ * unexpected shape loses no run. A call with neither names nothing.
+ */
+function skillCallName(call: unknown): string[] {
+	const name = typeof call === 'string' ? call : (call as { name?: unknown } | null)?.name
+	return typeof name === 'string' && name.trim() ? [name] : []
 }
 
 /**
@@ -887,7 +899,9 @@ export function readPromptfooOutput(
 	if (baselineRan)
 		for (const item of plan.cases) {
 			if (item.kind !== 'outcome' || item.baselineFrom) continue
-			const called = byCase(item.id, other).flatMap((row) => row.response?.metadata?.skillCalls ?? [])
+			const called = byCase(item.id, other).flatMap((row) =>
+				(row.response?.metadata?.skillCalls ?? []).flatMap(skillCallName),
+			)
 			if (called.length) baselineCalls[item.id] = [...new Set(called)].sort()
 		}
 	const ranOn = actualModels(rows, plan)

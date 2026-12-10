@@ -1237,15 +1237,23 @@ function testCommand({
 			}
 			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
 			const before = lastResult(resultFolder, skill.folder)
-			const ranKeys =
-				inputs && baselines
-					? baselineKeys(
-							planned.plan,
-							inputs,
-							{ ...baselineContext, ranOn: ranModels(ran.result) },
-							baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
-						)
-					: undefined
+			// The runs are paid for: a key that cannot be built leaves the result unkeyed, so it is still saved (#579).
+			let ranKeys: ReturnType<typeof baselineKeys> | undefined
+			try {
+				ranKeys =
+					inputs && baselines
+						? baselineKeys(
+								planned.plan,
+								inputs,
+								{ ...baselineContext, ranOn: ranModels(ran.result) },
+								baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
+							)
+						: undefined
+			} catch (error) {
+				process.stderr.write(
+					`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
+				)
+			}
 			const recorded: TestResult = {
 				...ran.result,
 				...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
