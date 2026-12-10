@@ -1,6 +1,6 @@
 import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -2638,7 +2638,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 	 * the provider does. The skill passes every check; the baseline passes when `baselinePasses` says so.
 	 */
 	const armRun =
-		(seen: Seen, baselinePasses = false): PromptfooRun =>
+		(seen: Seen, baselinePasses = false, baselineCalls: string[] = []): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
 			seen.config = parsed
@@ -2667,6 +2667,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 										metadata: {
 											fired: !/review|commit|summarize/.test(JSON.stringify(test)),
 											checks: Object.fromEntries(ids.map((id) => [id, { pass }])),
+											...(arm === 'baseline' && baselineCalls.length ? { skillCalls: baselineCalls } : {}),
 										},
 									},
 							gradingResult: { componentResults: ids.map((metric) => ({ pass, assertion: { metric } })) },
@@ -2777,6 +2778,66 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		await textApp().parse([...argv, '--model', 'claude-haiku-5-5'])
 		expect(printed()).toContain('baseline rerun: two-prs — model changed')
 		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'model changed' }])
+	})
+
+	it('keys a baseline on only the other skills its runs called, and names the one that changed (#566)', async () => {
+		const skill = goodSkill()
+		const pluginRoot = join(skill.folder, '..', '..')
+		const write = (path: string, text: string) => {
+			mkdirSync(dirname(join(pluginRoot, path)), { recursive: true })
+			writeFileSync(join(pluginRoot, path), text)
+		}
+		write('.claude-plugin/plugin.json', JSON.stringify({ name: 'kit' }))
+		write('skills/code/SKILL.md', '---\nname: code\ndescription: Write code.\n---\nCode.\n')
+		write('skills/code/scripts/rules.mjs', 'v1')
+		write('skills/other/SKILL.md', '---\nname: other\ndescription: Do other things.\n---\nOther.\n')
+		write('skills/other/scripts/rules.mjs', 'v1')
+		const root = gitRepo()
+		await test(skill.folder, armRun({ baselineRuns: 0 }, false, ['kit:code']), root)
+		expect(Object.keys(expectedOf(skill).entries['two-prs'].hashes.baselineSkills)).toEqual(['code'])
+		// a skill no baseline run called: its scripts and body change, and the baseline is reused
+		write('skills/other/scripts/rules.mjs', 'v2')
+		write('skills/other/SKILL.md', '---\nname: other\ndescription: Do other things.\n---\nOther, rebuilt.\n')
+		const uncalled: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(uncalled, false, ['kit:code']), root, '--all')
+		expect(uncalled.baselineRuns).toBe(0)
+		expect(latestOf(root).baselineReused).toEqual([{ case: 'two-prs', from: expect.any(String) }])
+		// the skill its runs called changes: the baseline runs again, and the report names the skill
+		write('skills/code/scripts/rules.mjs', 'v2')
+		const textApp = () =>
+			cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+				createSkillCommand({ ...offline, runPromptfoo: armRun({ baselineRuns: 0 }) }),
+			)
+		stdout.mockClear()
+		await textApp().parse([
+			'node',
+			'cyber-agentkit',
+			'skill',
+			'test',
+			skill.folder,
+			'--root',
+			root,
+			'--all',
+			'--estimate',
+		])
+		expect(printed()).toContain('baseline rerun: two-prs — skill code changed')
+		const called: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(called), root, '--all', '--accept')
+		expect(called.baselineRuns).toBe(3)
+		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'skill code changed' }])
+		// that run called no other skill, so its key covers none, and a change to code's scripts now reruns nothing
+		expect(expectedOf(skill).entries['two-prs'].hashes).not.toHaveProperty('baselineSkills')
+		write('skills/code/scripts/rules.mjs', 'v3')
+		const after: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(after), root, '--all')
+		expect(after.baselineRuns).toBe(0)
+		expect(latestOf(root).baselineReused).toEqual([{ case: 'two-prs', from: expect.any(String) }])
+		// a description changes: every baseline runs again
+		write('skills/other/SKILL.md', '---\nname: other\ndescription: Do other things well.\n---\nOther.\n')
+		const described: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(described), root, '--all')
+		expect(described.baselineRuns).toBe(3)
+		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'plugin changed' }])
 	})
 
 	it('does not reuse a baseline against another version of the skill', async () => {

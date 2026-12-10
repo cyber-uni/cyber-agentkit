@@ -22,7 +22,13 @@ import {
 	skillFingerprint,
 	viewAttestations,
 } from './attestation.js'
-import { baselineKeys, baselineRerunLines, withReusedBaselines } from './baseline-reuse.js'
+import {
+	baselineCalls,
+	baselineKeys,
+	baselineRerunLines,
+	recordedCalls,
+	withReusedBaselines,
+} from './baseline-reuse.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
@@ -1008,18 +1014,17 @@ function testCommand({
 			}
 			// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551),
 			// and one that cannot says why (#562).
+			// A key covers the other skills the entry's baseline called (#566); the one recorded covers those the runs called.
 			const sandbox = testSandbox(layers, args.sandbox)
+			const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined
+			const expectedFile = keyed
+				? readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))
+				: undefined
+			const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder }
 			const baselines =
-				inputs && backend === 'promptfoo' && args.baseline === undefined
-					? baselineKeys(planned.plan, inputs, { harness: harness.id, sandbox, skillFolder: skill.folder })
-					: undefined
+				inputs && keyed ? baselineKeys(planned.plan, inputs, baselineContext, recordedCalls(expectedFile)) : undefined
 			if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
-			else if (baselines)
-				planned.plan = withReusedBaselines(
-					planned.plan,
-					baselines,
-					readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)),
-				)
+			else if (baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
 			const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
 			if (resume && resume.incomplete.fingerprint !== fingerprint) {
 				process.stderr.write(
@@ -1172,6 +1177,15 @@ function testCommand({
 			}
 			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
 			const before = lastResult(resultFolder, skill.folder)
+			const ranKeys =
+				inputs && baselines
+					? baselineKeys(
+							planned.plan,
+							inputs,
+							baselineContext,
+							baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
+						)
+					: undefined
 			const recorded: TestResult = {
 				...ran.result,
 				...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
@@ -1179,8 +1193,12 @@ function testCommand({
 					? {
 							inputs: {
 								...inputs,
-								...(baselines && Object.keys(baselines.keys).length
-									? { baselines: baselines.keys, baselineParts: baselines.parts }
+								...(ranKeys && Object.keys(ranKeys.keys).length
+									? {
+											baselines: ranKeys.keys,
+											baselineParts: ranKeys.parts,
+											...(Object.keys(ranKeys.skills).length ? { baselineSkills: ranKeys.skills } : {}),
+										}
 									: {}),
 							},
 						}

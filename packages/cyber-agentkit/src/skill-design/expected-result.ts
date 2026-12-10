@@ -60,6 +60,11 @@ export type ExpectedEntry = {
 		baseline?: string
 		/** The hash of each part of that key (#562), so a later run whose key differs names the part that changed. */
 		baselineParts?: BaselineParts
+		/**
+		 * The hash of the whole folder of each other skill its baseline runs called (#566), by name: the skills its key
+		 * covers beyond every skill's name and description. Left out when they called none.
+		 */
+		baselineSkills?: Record<string, string>
 	}
 	/** Set when its baseline counts were reused from an earlier result (#551): that result's `at`. */
 	baselineAt?: string
@@ -195,6 +200,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 			? result.inputs?.baselines?.[id]
 			: undefined
 	const baselineParts = baselineKey ? result.inputs?.baselineParts?.[id] : undefined
+	const baselineSkills = baselineKey ? result.inputs?.baselineSkills?.[id] : undefined
 	const counted = Object.values(item.criteria ?? {})
 	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
 	const knownFailures = result.knownFailures?.filter((k) => k.case === id) ?? []
@@ -223,6 +229,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 						scope: scopeHash,
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
 						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
+						...(baselineKey && hasBaseline && baselineSkills ? { baselineSkills } : {}),
 					},
 				}
 			: {}),
@@ -455,6 +462,7 @@ export function carryEntries(
 		}
 		const baseline = entry.hashes?.baseline
 		const baselineParts = entry.hashes?.baselineParts
+		const baselineSkills = entry.hashes?.baselineSkills
 		entries[id] = {
 			...entry,
 			scope,
@@ -463,6 +471,7 @@ export function carryEntries(
 				scope: scopeHash,
 				...(baseline ? { baseline } : {}),
 				...(baseline && baselineParts ? { baselineParts } : {}),
+				...(baseline && baselineSkills ? { baselineSkills } : {}),
 			},
 			carried,
 		}

@@ -3,9 +3,12 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+	baselineCalls,
 	baselineKeys,
 	baselineRerunLines,
+	calledSkillHashes,
 	pluginWithoutSkillHash,
+	recordedCalls,
 	reusableBaseline,
 	withReusedBaselines,
 } from './baseline-reuse.js'
@@ -62,14 +65,13 @@ describe('pluginWithoutSkillHash (#551)', () => {
 		expect(pluginWithoutSkillHash(skill)).toBe(before)
 	})
 
-	it("sees what a run loads: a manifest's fields, the fields Node reads, and other skills' scripts and references (#562)", () => {
+	it("sees what every run loads: a manifest's fields, the fields Node reads, components, and other skills' names and descriptions (#562, #566)", () => {
 		const loaded: Record<string, string> = {
 			'package.json': JSON.stringify({ name: 'notes', type: 'commonjs' }),
 			'.claude-plugin/plugin.json': JSON.stringify({ name: 'notes', skills: './skills/', hooks: './hooks.json' }),
-			'skills/other/scripts/run.mjs': 'changed',
-			'skills/other/references/guide.md': 'changed',
 			'hooks/hooks.json': '{}',
-			'skills/other/README.md': 'read me',
+			'skills/other/SKILL.md': '---\nname: other\ndescription: y, changed\n---\nDo other things.\n',
+			'skills/added/SKILL.md': '---\nname: added\ndescription: z\n---\nNew.\n',
 		}
 		const root = plugin({
 			'package.json': JSON.stringify({ name: 'notes', type: 'module' }),
@@ -98,8 +100,50 @@ describe('pluginWithoutSkillHash (#551)', () => {
 		writeFileSync(join(root, 'skills', 'other', 'evals', 'expected.json'), '{}')
 		writeFileSync(join(root, 'skills', 'other', 'evals', 'accepted', 'one.json'), '{}')
 		expect(pluginWithoutSkillHash(skill)).toBe(before)
-		writeFileSync(join(root, 'skills', 'other', 'SKILL.md'), '---\nname: other\ndescription: y\n---\nChanged.\n')
+		writeFileSync(join(root, 'skills', 'other', 'SKILL.md'), '---\nname: other\ndescription: y, changed\n---\nx\n')
 		expect(pluginWithoutSkillHash(skill)).not.toBe(before)
+	})
+
+	it("leaves out another skill's body, scripts, references, and assets, which a run sees only by calling it (#566)", () => {
+		const root = plugin({ 'skills/other/scripts/run.mjs': 'x' })
+		const skill = join(root, 'skills', 'release-notes')
+		const before = pluginWithoutSkillHash(skill)
+		const unseen: Record<string, string> = {
+			'skills/other/SKILL.md': '---\nname: other\ndescription: y\n---\nDo other things better.\n',
+			'skills/other/scripts/run.mjs': 'rebuilt',
+			'skills/other/references/guide.md': 'new',
+			'skills/other/assets/template.md': 'new',
+		}
+		for (const [path, text] of Object.entries(unseen)) {
+			mkdirSync(dirname(join(root, path)), { recursive: true })
+			writeFileSync(join(root, path), text)
+			expect(pluginWithoutSkillHash(skill), path).toBe(before)
+		}
+	})
+})
+
+describe('calledSkillHashes (#566)', () => {
+	it("hashes the whole folder of each called skill, by its name, without the plugin's prefix", () => {
+		const root = plugin({ 'skills/other/scripts/run.mjs': 'x' })
+		const skill = join(root, 'skills', 'release-notes')
+		const before = calledSkillHashes(skill, ['notes:other', 'other'])
+		expect(Object.keys(before)).toEqual(['other'])
+		writeFileSync(join(root, 'skills', 'other', 'scripts', 'run.mjs'), 'rebuilt')
+		expect(calledSkillHashes(skill, ['other'])['other']).not.toBe(before['other'])
+		const rebuilt = calledSkillHashes(skill, ['other'])
+		mkdirSync(join(root, 'skills', 'other', 'evals'), { recursive: true })
+		writeFileSync(join(root, 'skills', 'other', 'evals', 'evals.yaml'), 'cases: []')
+		expect(calledSkillHashes(skill, ['other'])).toEqual(rebuilt)
+	})
+
+	it('hashes a name the plugin holds no other skill of as none, and the skill under test among them', () => {
+		const root = plugin({})
+		const skill = join(root, 'skills', 'release-notes')
+		expect(calledSkillHashes(skill, ['elsewhere:review', 'release-notes'])).toEqual({
+			'release-notes': 'none',
+			review: 'none',
+		})
+		expect(calledSkillHashes(skill, [])).toEqual({})
 	})
 })
 
@@ -255,5 +299,72 @@ describe('withReusedBaselines (#551)', () => {
 			passed: 0,
 			ran: 3,
 		})
+	})
+})
+
+describe('a baseline keyed on the other skills its runs called (#566)', () => {
+	const root = plugin({
+		'skills/code/SKILL.md': '---\nname: code\ndescription: write code\n---\nCode.\n',
+		'skills/code/scripts/rules.mjs': 'v1',
+		'skills/other/scripts/rules.mjs': 'v1',
+	})
+	const skill = join(root, 'skills', 'release-notes')
+	const here = { ...context, skillFolder: skill }
+	const write = (path: string, text: string) => writeFileSync(join(root, path), text)
+	/** The entry a run whose baseline called `calls` records, as the command writes it. */
+	const recordedEntry = (calls: string[]) => {
+		const keys = baselineKeys(plan, inputs, here, { 'two-prs': calls })
+		return fileWith(
+			entry(keys.keys['two-prs'] as string, {
+				hashes: {
+					case: 'sha256:case',
+					scope: 'sha256:root',
+					baseline: keys.keys['two-prs'] as string,
+					baselineParts: keys.parts['two-prs'] as NonNullable<ExpectedEntry['hashes']>['baselineParts'],
+					...(keys.skills['two-prs'] ? { baselineSkills: keys.skills['two-prs'] } : {}),
+				},
+			}),
+		)
+	}
+	const next = (file: ExpectedFile) =>
+		withReusedBaselines(plan, baselineKeys(plan, inputs, here, recordedCalls(file)), file).cases[1]
+
+	it('runs no baseline after a change to the scripts or body of a skill no recorded baseline run called', () => {
+		const calledNone = recordedEntry([])
+		const calledCode = recordedEntry(['notes:code'])
+		write('skills/other/scripts/rules.mjs', 'v2')
+		write('skills/other/SKILL.md', '---\nname: other\ndescription: y\n---\nDo other things, rebuilt.\n')
+		expect(next(calledNone)?.baselineFrom).toBeDefined()
+		expect(next(calledCode)?.baselineFrom).toBeDefined()
+	})
+
+	it('reruns every baseline after a change to the description of any skill in the plugin', () => {
+		const calledNone = recordedEntry([])
+		const calledCode = recordedEntry(['code'])
+		write('skills/other/SKILL.md', '---\nname: other\ndescription: y, sharper\n---\nDo other things.\n')
+		for (const file of [calledNone, calledCode]) {
+			expect(next(file)?.baselineFrom).toBeUndefined()
+			expect(next(file)?.baselineRerun).toBe('plugin changed')
+		}
+	})
+
+	it('reruns the baseline of a case whose runs called the changed skill, and names it', () => {
+		const calledCode = recordedEntry(['code'])
+		const calledNone = recordedEntry([])
+		write('skills/code/scripts/rules.mjs', 'v3')
+		expect(next(calledCode)?.baselineFrom).toBeUndefined()
+		expect(next(calledCode)?.baselineRerun).toBe('skill code changed')
+		expect(baselineRerunLines([{ case: 'two-prs', reason: next(calledCode)?.baselineRerun as string }])).toEqual([
+			'baseline rerun: two-prs — skill code changed',
+		])
+		expect(next(calledNone)?.baselineFrom).toBeDefined()
+	})
+
+	it("records the calls of a fresh baseline's runs, and those of the entry a reused one comes from", () => {
+		const file = recordedEntry(['code'])
+		const reusing = withReusedBaselines(plan, baselineKeys(plan, inputs, here, recordedCalls(file)), file)
+		expect(baselineCalls(reusing, { 'two-prs': ['other'] }, file)).toEqual({ 'two-prs': ['code'] })
+		expect(baselineCalls(plan, { 'two-prs': ['other'] }, file)).toEqual({ 'two-prs': ['other'] })
+		expect(baselineCalls(plan, undefined, file)).toEqual({})
 	})
 })
