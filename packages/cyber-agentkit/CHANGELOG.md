@@ -1,5 +1,12 @@
 # cyber-agentkit
 
+## 2.20.1
+
+### Patch Changes
+
+- 702fb91: `skill test` now records the model each run actually ran on, not only the alias or `default` it was given. A Claude Code run records the model ID it reports, such as `claude-sonnet-5-5` for `sonnet`. The result and each expected entry keep it as `actualModel`, next to `model`, and the text report shows it after the model name. Before it reuses a baseline, the test asks Claude Code which model each name stands for now. Claude Code answers when a session starts, before any model call, so the check costs nothing. The baseline key is built on that model ID. When a new model takes over an alias, or the harness's default moves to a new model, the baseline runs again, and `baseline rerun:` says `model changed`. The warning that compares results reads that as a change of model too. Codex reports no model, so its runs are keyed by the name passed, as before: the result records `modelRecordedBy: "name"`, and the report says the model was recorded by the name passed. A baseline recorded before this release holds no model ID, so it is compared by the name passed and reused as it is. Its entry then records the model ID, and is keyed on it from then on.
+- 46a032f: `skill test` leaves each skill's `evals/` folder out of the plugin copy a run loads, and out of the installed copy of a skill that is in no plugin, so the agent under test can no longer open `evals.yaml` and read the checks it is graded on. A case's `files`, `setup`, and stubs are still placed from the original. The baseline key already left every skill's eval folder out, so no recorded baseline reruns because of this change.
+
 ## 2.20.0
 
 ### Minor Changes
