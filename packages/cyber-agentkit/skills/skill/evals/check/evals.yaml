@@ -33,3 +33,15 @@ outcome:
     prompt: Check the deploy-notes skill with /skill.
     files: ../files/samples
     criteria: [C1, C2]
+  # A done condition stated in Japanese prose, with no `## Done when` (#559): reading counts it, so CRI-1 passes and
+  # CRI-2 fails, though the check script alone fails CRI-1.
+  - id: check-prose-done
+    prompt: >-
+      Check the skill in .agents/skills/kaizen-notes. End your reply with two lines: "Failed:" then the IDs of the
+      checks it fails, or "none"; and "Not checked:" then the IDs of the checks you could not decide, or "none".
+    files: files/check-prose-done
+    criteria: [C3]
+    checks:
+      C3:
+        - regex: "Failed:[^\\n]*CRI-2"
+        - not-regex: "Failed:[^\\n]*CRI-1\\b"
