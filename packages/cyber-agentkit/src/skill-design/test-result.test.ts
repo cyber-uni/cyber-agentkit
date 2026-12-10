@@ -317,6 +317,11 @@ describe('readReplies (R138)', () => {
 			{ case: 'trigger-1', arm: 'with-skill', run: 1, outcome: 'fired', reply: 'fired' },
 		])
 	})
+
+	it('records an outcome run that checked no criterion as not checked, never pass (#555)', () => {
+		const replies = readReplies(output([{ case: 'empty', run: 0, checks: {}, reply: 'done' }]))
+		expect(replies.map((item) => item.outcome)).toEqual(['not checked'])
+	})
 })
 
 describe('compareWithPrevious', () => {

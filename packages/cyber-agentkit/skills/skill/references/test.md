@@ -10,7 +10,11 @@ the author asks to accept a result, or when a case with no entry passes and its 
    cases still run.
 3. If it has no eval cases, draft them as Verification's Draft says, then stop as `SKILL.md`'s Autonomy says, asking
    to approve them before any run.
-4. A criterion with no rubric is reported as not tested, pointing to `fix`.
+4. A criterion with no rubric is reported as not tested, pointing to `fix`. When some case cites it with no `checks`
+   for it while another gives it checks, the reason names each case missing them (`missingChecks`): one `checks.<ID>`
+   added there brings it back. An outcome case left with no criterion to check is not run: it is in `notRun` as
+   `skipped`, with the criterion and the case that dropped it, and `--estimate` lists it under `skipped` and counts
+   none of its runs.
 
 ## 2. Run
 
@@ -249,7 +253,7 @@ each scope with a stale case, its `cases`, and why (`inputsChanged` names each i
 
 `replies` names a file beside the result, in the same results folder, that holds the reply of every run, passed,
 failed, or not run, with the skill and without it. Each entry has `case`, `arm` (`with-skill` or `baseline`), `run`
-(from 1), `outcome` (`pass`, `fail`, `fired`, `not fired`, `not run`, `sandbox failure`, or `limit reached`), the whole `reply`, each
+(from 1), `outcome` (`pass`, `fail`, `not checked` for a run with no criterion to check, never a pass, `fired`, `not fired`, `not run`, `sandbox failure`, or `limit reached`), the whole `reply`, each
 criterion the run decided under `criteria` with the `detail` of a failure, for a run that did not run, its short
 `reason` and full `error`, and for a sandbox failure, the fault's text as its `reason`. Each entry also has `toolCalls`, the run's tool calls in order (`name`, `input` with long text cut, `error` when the call failed), for a harness that reports them (Claude Code does; Codex does not). Read it to see why a run passed or failed; `failures` keeps only the start of a failed reply. The file goes
 when its result is pruned. `evalId` is promptfoo's own ID for the run, for `promptfoo view` when its database is kept.

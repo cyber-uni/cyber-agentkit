@@ -120,6 +120,73 @@ describe('planTest', () => {
 	})
 })
 
+describe('planTest cases left with no criterion to check (#555)', () => {
+	// C2 has no rubric; design-by-script cites it with no checks, so C2 drops out of every case that cites it.
+	const evals = `${goodEvals.replace(/outcome:[\s\S]*$/, '')}outcome:
+  - id: design-by-script
+    prompt: x
+    criteria: [C1, C2]
+  - id: design-verdicts
+    prompt: x
+    criteria: [C2]
+    checks:
+      C2:
+        - contains: verdict
+  - id: design-thin
+    prompt: x
+    criteria: [C2]
+    checks:
+      C2:
+        - contains: thin
+rubrics:
+  C1:
+    - contains: "## Release notes"
+`
+	const planned = (options?: Parameters<typeof planTest>[1]) => {
+		const result = planTest(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': evals }), options)
+		if (!('plan' in result)) throw new Error(result.problem)
+		return result.plan
+	}
+	const why = 'case design-by-script has no `checks.C2` and C2 has no rubric; give it `checks.C2`, or C2 a rubric'
+
+	it('names the case that gave the criterion no checks as why it is not tested', () => {
+		expect(planned().notTested).toEqual([{ id: 'C2', reason: why, missingChecks: ['design-by-script'] }])
+	})
+
+	it('skips each case left with no criterion, naming the case and criterion that dropped it, and runs the rest', () => {
+		const plan = planned()
+		const reason = `it checks nothing, as no criterion it cites is tested: C2 — ${why}`
+		expect(plan.notRun).toEqual([
+			{ case: 'design-verdicts', reason, kind: 'skipped' },
+			{ case: 'design-thin', reason, kind: 'skipped' },
+		])
+		const outcomes = plan.cases.filter((item) => item.kind === 'outcome')
+		expect(outcomes.map((item) => item.id)).toEqual(['design-by-script'])
+		expect(Object.keys(outcomes[0]?.rubrics ?? {})).toEqual(['C1'])
+	})
+
+	it('keeps a skipped case known to --case, and plans it anyway for skill case try', () => {
+		expect(planned({ cases: ['design-thin'] })).toMatchObject({ cases: [], notRun: [{ case: 'design-thin' }] })
+		expect(planned({ cases: ['design-thin'], keepUnchecked: true }).cases.map((item) => item.id)).toEqual([
+			'design-thin',
+		])
+	})
+
+	it('names several cases that gave the criterion no checks', () => {
+		const two = evals.replace(
+			'  - id: design-thin\n',
+			'  - id: design-other\n    prompt: x\n    criteria: [C1, C2]\n  - id: design-thin\n',
+		)
+		const result = planTest(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': two }))
+		if (!('plan' in result)) throw new Error(result.problem)
+		expect(result.plan.notTested[0]).toMatchObject({
+			id: 'C2',
+			reason: expect.stringMatching(/^cases design-by-script, design-other have no `checks\.C2`/),
+			missingChecks: ['design-by-script', 'design-other'],
+		})
+	})
+})
+
 describe('planTest --case and concurrency (R176, R103)', () => {
 	const planned = (options: Parameters<typeof planTest>[1], evals = goodEvals) => {
 		const result = planTest(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': evals }), options)

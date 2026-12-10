@@ -49,6 +49,8 @@ export type TestEstimate = {
 	budget: TestBudget & { from: BudgetSource }
 	/** The estimate is at or under the budget's cost, when one is known, and the run count is at or under its runs. */
 	within: boolean
+	/** The cases the plan leaves out without running, with the reason, so their runs are not counted (#555). */
+	skipped?: { case: string; reason: string }[]
 	/** The line a skill reports as printed: `Test budget: <within|over> (<runs> runs, <estimate>; budget <cost> or <runs> runs)`. */
 	line: string
 }
@@ -117,6 +119,7 @@ export function estimateTest(
 		basis,
 		...(basis === 'per-case' && unrecorded ? { unrecordedRuns: unrecorded } : {}),
 		...(lastSeen && Object.keys(lastSeen).length ? { last: lastSeen } : {}),
+		...(plan.notRun?.length ? { skipped: plan.notRun.map(({ case: id, reason }) => ({ case: id, reason })) } : {}),
 		budget: { ...budget, from },
 		within,
 		line: `Test budget: ${within ? 'within' : 'over'} (${runs} runs, ${cost}; budget $${budget.cost} or ${budget.runs} runs${unset})`,
@@ -148,5 +151,6 @@ export function estimateText(estimate: TestEstimate): string {
 	const took = estimate.last?.durationMs
 	if (took)
 		line += `; last time ${estimate.last?.runs ?? 'an unknown number of'} runs took about ${Math.max(1, Math.round(took / 60_000))} min`
-	return `${line}\n${estimate.line}\n`
+	const skipped = (estimate.skipped ?? []).map((item) => `skipped: ${item.case} — ${item.reason}\n`).join('')
+	return `${line}\n${estimate.line}\n${skipped}`
 }

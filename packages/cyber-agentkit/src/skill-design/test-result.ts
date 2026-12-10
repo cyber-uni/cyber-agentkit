@@ -364,7 +364,8 @@ export type Reply = {
 	arm: string
 	/** 1-based. */
 	run: number
-	outcome: 'pass' | 'fail' | 'fired' | 'not fired' | 'not run' | 'sandbox failure' | 'limit reached'
+	/** `not checked` for an outcome run that had no criterion to check (#555): it is neither a pass nor a fail. */
+	outcome: 'pass' | 'fail' | 'fired' | 'not fired' | 'not run' | 'sandbox failure' | 'limit reached' | 'not checked'
 	/**
 	 * For a run that did not run: its short reason, and the full error promptfoo gave. For a sandbox failure: the
 	 * fault's text. For a run that reached the usage limit: the limit's message.
@@ -881,6 +882,7 @@ export function readReplies(
 			)
 			entry.outcome = Object.values(entry.criteria).every((item) => item.pass) ? 'pass' : 'fail'
 		} else if (row.success === false) entry.outcome = 'fail'
+		else entry.outcome = 'not checked'
 		replies.push(entry)
 	}
 	return replies

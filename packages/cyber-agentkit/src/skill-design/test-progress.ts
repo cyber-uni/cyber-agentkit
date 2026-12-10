@@ -11,7 +11,7 @@ export type ProgressLine = {
 	/** 1-based. */
 	run: number
 	kind?: string
-	/** On `end`: `pass`, `fail`, `fired`, `not fired`, `not run`, `sandbox failure` (R154), or `limit reached` (R162). */
+	/** On `end`: `pass`, `fail`, `not checked` (#555), `fired`, `not fired`, `not run`, `sandbox failure` (R154), or `limit reached` (R162). */
 	outcome?: string
 	/** On `end` with `not run`: why; with `sandbox failure`: the fault's text; with `limit reached`: the limit's message. */
 	reason?: string
