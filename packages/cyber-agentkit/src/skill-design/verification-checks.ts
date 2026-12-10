@@ -412,21 +412,60 @@ function scopedEvals(
 	return { cases }
 }
 
-/** VER-1 to VER-5, VER-9, VER-11 to VER-13, and VER-15 to VER-17, the default Verification aspect's script checks. */
-export function checkVerification(skill: SkillFiles): CheckOutcome[] {
-	const later = [
-		'VER-2',
-		'VER-3',
-		'VER-4',
-		'VER-5',
-		'VER-9',
-		'VER-11',
-		'VER-12',
-		'VER-13',
-		'VER-15',
-		'VER-16',
-		'VER-17',
+/** The checks `checkVerification` decides once VER-1 passes. */
+const afterEvalsFile = [
+	'VER-2',
+	'VER-3',
+	'VER-4',
+	'VER-5',
+	'VER-9',
+	'VER-11',
+	'VER-12',
+	'VER-13',
+	'VER-15',
+	'VER-16',
+	'VER-17',
+]
+
+/** A file under `evals/` that looks like another toolkit's eval cases, such as an `evals.json`, which `skill test` does not run. */
+const otherFormat = /^evals\/[^/]+\.(?:json|jsonl|ya?ml)$/
+
+/**
+ * VER-20 and the checks that wait on it when the skill has no eval file at all (#560): a warning, since only `skill test`
+ * needs one, and every other check of this script is skipped, not left undecided. An eval file in another format is
+ * named.
+ */
+function withoutEvals(skill: SkillFiles): CheckOutcome[] | undefined {
+	if (existsSync(join(skill.folder, file)) || evalFolderNames(skill.folder).length) return undefined
+	const other = skill.files.filter((path) => otherFormat.test(path) && path !== file)
+	const named = other.length
+		? `; ${other.join(', ')} ${other.length === 1 ? 'is' : 'are'} not in the format \`skill test\` runs`
+		: ''
+	return [
+		...['VER-1', ...afterEvalsFile].map(
+			(id): CheckOutcome => ({ id, status: 'skipped', message: 'the skill has no eval file' }),
+		),
+		{
+			id: 'VER-20',
+			status: 'fail',
+			message: `there is no \`${file}\`, so \`skill test\` has nothing to run${named}`,
+			...(other[0] ? { file: other[0] } : {}),
+		},
 	]
+}
+
+/**
+ * VER-1 to VER-5, VER-9, VER-11 to VER-13, VER-15 to VER-17, and VER-20, the default Verification aspect's script
+ * checks.
+ */
+export function checkVerification(skill: SkillFiles): CheckOutcome[] {
+	const none = withoutEvals(skill)
+	if (none) return none
+	return [...withEvals(skill), { id: 'VER-20', status: 'pass' }]
+}
+
+function withEvals(skill: SkillFiles): CheckOutcome[] {
+	const later = afterEvalsFile
 	const blocked = (message: string): CheckOutcome[] => [
 		{ id: 'VER-1', status: 'fail', message, file },
 		...later.map((id): CheckOutcome => ({ id, status: 'not-checked', message: 'VER-1 failed' })),

@@ -44,8 +44,9 @@ implements: skill-design.aspects.research@1
 
 ## Criteria
 
-- **RES-1** [read] `README.md` has a `## Research` section that links a research record, lists a quick search's
-  sources and findings, or records a skip with its reason.
+- **RES-1** [read, warning] `README.md` has a `## Research` section, or a section under another heading such as
+  "Prior art", that links a research record, lists a quick search's sources and findings, or records a skip with its
+  reason.
 - **RES-2** [read, warning] For each existing skill the research found, the record gives the reason this skill is
   still needed.
 - **RES-3** [read, warning] Unless the research was skipped, the record says what the research changed in the Intent, or that it changed nothing.

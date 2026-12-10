@@ -25,6 +25,7 @@ describe('checkVerification', () => {
 			'pass',
 			'pass',
 			'pass',
+			'pass',
 		])
 	})
 
@@ -58,10 +59,32 @@ describe('checkVerification', () => {
 		expect(matched[1]).toMatchObject({ id: 'VER-2', status: 'fail', message: '0 `fire` and 3 `skip` trigger cases' })
 	})
 
-	it('fails VER-1 and leaves the rest not checked when the file is missing or not YAML', () => {
-		const missing = checkVerification(makeSkill({ 'SKILL.md': goodSkillMd }))
+	it('warns VER-20 and skips the rest when the skill has no eval file, naming a file in another format (#560)', () => {
+		const missing = byId(checkVerification(makeSkill({ 'SKILL.md': goodSkillMd })))
+		expect(missing['VER-20']).toEqual({
+			id: 'VER-20',
+			status: 'fail',
+			message: 'there is no `evals/evals.yaml`, so `skill test` has nothing to run',
+		})
+		const rest = Object.values(missing).filter((outcome) => outcome.id !== 'VER-20')
+		expect(rest.map((outcome) => outcome.id)).toEqual(expect.arrayContaining(['VER-1', 'VER-3', 'VER-17']))
+		expect(rest.every((outcome) => outcome.status === 'skipped')).toBe(true)
+		const json = byId(checkVerification(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.json': '{}' })))['VER-20']
+		expect(json).toMatchObject({ status: 'fail', file: 'evals/evals.json' })
+		expect(json?.message).toContain('evals/evals.json is not in the format `skill test` runs')
+	})
+
+	it('fails VER-1 and leaves the rest not checked when the root file is missing beside an eval folder, or not YAML', () => {
+		const missing = checkVerification(
+			makeSkill({
+				'SKILL.md': goodSkillMd,
+				'references/publish.md': '# Publish',
+				'evals/publish/evals.yaml': 'outcome: []',
+			}),
+		)
 		expect(missing[0]).toMatchObject({ id: 'VER-1', status: 'fail' })
-		expect(missing.slice(1).every((outcome) => outcome.status === 'not-checked')).toBe(true)
+		expect(byId(missing)['VER-20']).toEqual({ id: 'VER-20', status: 'pass' })
+		expect(missing.slice(1, -1).every((outcome) => outcome.status === 'not-checked')).toBe(true)
 		const bad = checkVerification(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': 'trigger: [' }))
 		expect(bad[0]).toMatchObject({ id: 'VER-1', status: 'fail', message: expect.stringContaining('not valid YAML') })
 	})

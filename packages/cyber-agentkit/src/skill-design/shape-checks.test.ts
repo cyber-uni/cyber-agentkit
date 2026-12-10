@@ -17,7 +17,7 @@ describe('checkShape', () => {
 				'references/skill-design.autonomy.default.md': 'loaded by name',
 			}),
 		)
-		expect(outcomes.map((outcome) => outcome.status)).toEqual(['pass', 'pass'])
+		expect(outcomes.map((outcome) => outcome.status)).toEqual(['pass', 'pass', 'pass'])
 	})
 
 	it('fails a body over 500 lines', () => {
@@ -41,13 +41,23 @@ describe('checkShape', () => {
 		expect(byId(checkShape(makeSkill({ 'SKILL.md': md })))['SHP-1']).toMatchObject({ status: 'pass' })
 	})
 
-	it('fails a broken link and an unlinked reference, ignoring links inside code fences', () => {
+	it('fails a broken link under SHP-2 and an unlinked reference under SHP-26, ignoring links inside code fences', () => {
 		const md = `${goodSkillMd}\n[gone](references/gone.md)\n\n\`\`\`md\n[fenced](references/fenced.md)\n\`\`\`\n`
-		const outcome = byId(checkShape(makeSkill({ 'SKILL.md': md, 'references/orphan.md': 'x' })))['SHP-2']
-		expect(outcome).toMatchObject({ status: 'fail' })
-		expect(outcome?.message).toContain('references/gone.md, which does not exist')
-		expect(outcome?.message).toContain('references/orphan.md is not linked')
-		expect(outcome?.message).not.toContain('fenced')
+		const outcomes = byId(checkShape(makeSkill({ 'SKILL.md': md, 'references/orphan.md': 'x' })))
+		expect(outcomes['SHP-2']).toMatchObject({ status: 'fail', file: 'SKILL.md' })
+		expect(outcomes['SHP-2']?.message).toContain('references/gone.md, which does not exist')
+		expect(outcomes['SHP-2']?.message).not.toContain('orphan')
+		expect(outcomes['SHP-2']?.message).not.toContain('fenced')
+		expect(outcomes['SHP-26']).toMatchObject({ status: 'fail', file: 'references/orphan.md' })
+		expect(outcomes['SHP-26']?.message).toContain('references/orphan.md is not linked')
+	})
+
+	it('passes SHP-2 when the only problem is an unlinked reference, and passes SHP-26 for a reference default', () => {
+		const outcomes = byId(
+			checkShape(makeSkill({ 'SKILL.md': goodSkillMd, 'references/orphan.md': 'x', 'references/x.default.md': 'y' })),
+		)
+		expect(outcomes['SHP-2']).toMatchObject({ status: 'pass' })
+		expect(outcomes['SHP-26']?.message).not.toContain('default')
 	})
 })
 
