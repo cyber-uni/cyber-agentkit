@@ -78,22 +78,37 @@ describe('estimateTest per case (#394)', () => {
 		expect(estimateText(estimate)).toContain("about $1.26 (from each case's recorded cost)")
 	})
 
-	it("prices a run with no recorded cost at the last result's average", () => {
-		// o1 has no cost: 6 runs at 6 / 30 = 0.2
+	it("prices a run with no recorded cost at the entries' average, not the last result's (#552)", () => {
+		// o1 has no cost: 6 runs at (0.9 + 0.3 + 0.06) / 9 = 0.14, whatever the last result says.
 		const estimate = estimateTest(
 			's',
 			plan(2, 0),
-			{ cost: 6, totalRuns: 30 },
+			{ cost: 14.78, totalRuns: 246 },
 			'claude-code',
 			undefined,
 			undefined,
 			costs,
 		)
-		expect(estimate).toMatchObject({ runs: 12, estimate: 2.4, basis: 'per-case', unrecordedRuns: 6 })
+		expect(estimate).toMatchObject({ runs: 12, estimate: 2.04, basis: 'per-case', unrecordedRuns: 6 })
 		expect(estimateText(estimate)).toContain('6 runs at the average price')
 	})
 
-	it('falls back to the last result when no planned case records a cost', () => {
+	it("prices a plan whose cases record no cost at the entries' average (#552)", () => {
+		// o1 and o2: 12 runs at 0.14
+		expect(
+			estimateTest(
+				's',
+				{ ...plan(3, 0), cases: plan(3, 0).cases.slice(1) },
+				{ cost: 6, totalRuns: 30 },
+				'claude-code',
+				undefined,
+				undefined,
+				costs,
+			),
+		).toMatchObject({ basis: 'per-case', estimate: 1.68, unrecordedRuns: 12 })
+	})
+
+	it('falls back to the last result when no entry records a cost', () => {
 		expect(
 			estimateTest('s', plan(1, 0), { cost: 6, totalRuns: 30 }, 'claude-code', undefined, undefined, {}),
 		).toMatchObject({

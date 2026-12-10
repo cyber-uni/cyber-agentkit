@@ -115,24 +115,108 @@ describe('the per-case expected result (R181)', () => {
 		expect(Object.keys(gone.file.entries)).toEqual(['two-prs'])
 	})
 
-	it('keeps the cost and run count of the last whole run when a partial one writes', () => {
+	const priced = (id: string, status: CaseStatus['status'], c1: number, total: number, durationMs?: number) => ({
+		...outcome(id, status, c1),
+		cost: {
+			skill: { runs: 3, total, max: total / 2, ...(durationMs ? { durationMs } : {}) },
+			baseline: { runs: 3, total: total / 3, max: total / 6 },
+		},
+	})
+
+	it("gives a whole run's cost, run count, and duration when every entry comes from it (#552)", () => {
 		const whole = mergeEntries(
 			undefined,
-			run('2026-11-20T00:00:00.000Z', [outcome('one-pr', 'pass', 3, 3)], { cost: 1.5, totalRuns: 18 }),
-			['one-pr'],
+			run('2026-11-20T00:00:00.000Z', [priced('one-pr', 'pass', 3, 0.9), priced('two-prs', 'pass', 3, 0.6)], {
+				cost: 2,
+				totalRuns: 12,
+				durationMs: 60_000,
+			}),
+			['one-pr', 'two-prs'],
+			evalSet,
+		).file
+		expect(whole).toMatchObject({ cost: 2, totalRuns: 12, durationMs: 60_000 })
+		expect(whole).not.toHaveProperty('totalsFrom')
+	})
+
+	it('sums the header over the entries after a --case run, and names the runs it comes from (#552)', () => {
+		const whole = mergeEntries(
+			undefined,
+			run('2026-11-20T00:00:00.000Z', [priced('one-pr', 'pass', 3, 0.9), priced('two-prs', 'pass', 3, 0.6)], {
+				cost: 2,
+				totalRuns: 12,
+				durationMs: 60_000,
+			}),
+			['one-pr', 'two-prs'],
 			evalSet,
 		).file
 		const partial = mergeEntries(
 			whole,
-			run('2026-11-21T00:00:00.000Z', [outcome('two-prs', 'pass', 3)], {
-				cost: 0.2,
+			run('2026-11-21T00:00:00.000Z', [priced('two-prs', 'pass', 3, 0.3)], {
+				cost: 0.4,
 				totalRuns: 6,
+				durationMs: 20_000,
 				partial: { cases: ['two-prs'] },
 			}),
 			['two-prs'],
 			evalSet,
 		).file
-		expect(partial).toMatchObject({ cost: 1.5, totalRuns: 18, at: '2026-11-21T00:00:00.000Z' })
+		// one-pr: 0.9 + 0.3 over 6 runs; two-prs: 0.3 + 0.1 over 6 runs.
+		expect(partial).toMatchObject({
+			cost: 1.6,
+			totalRuns: 12,
+			totalsFrom: { runs: ['2026-11-20T00:00:00.000Z', '2026-11-21T00:00:00.000Z'], entries: 2 },
+			at: '2026-11-21T00:00:00.000Z',
+		})
+		expect(partial).not.toHaveProperty('durationMs')
+	})
+
+	it('sums the header over the entries a run stopped at the usage limit wrote, not over its planned runs (#552)', () => {
+		const stopped = mergeEntries(
+			undefined,
+			run(
+				'2026-11-21T00:00:00.000Z',
+				[priced('one-pr', 'pass', 3, 0.9), { case: 'two-prs', status: 'fail', passed: 0, ran: 1 }],
+				{
+					cost: 1.5,
+					totalRuns: 12,
+					durationMs: 30_000,
+					incomplete: { reason: 'limit reached', text: 'limit', left: [{ case: 'two-prs', arm: 'skill', run: 2 }] },
+				},
+			),
+			['one-pr'],
+			evalSet,
+		).file
+		expect(stopped).toMatchObject({
+			cost: 1.2,
+			totalRuns: 6,
+			totalsFrom: { runs: ['2026-11-21T00:00:00.000Z'], entries: 1 },
+		})
+		expect(stopped).not.toHaveProperty('durationMs')
+	})
+
+	it('drops a stale header when no entry records a cost to sum (#552)', () => {
+		const old: ExpectedFile = {
+			version: 2,
+			skill: 'release-notes',
+			at: '2026-11-20T00:00:00.000Z',
+			verification: 'v',
+			runs: 3,
+			threshold: 2,
+			baseline: 'without the skill',
+			cost: 22.9,
+			totalRuns: 246,
+			durationMs: 915_444,
+			criteria: ['C1', 'C2'],
+			entries: { 'one-pr': { scope: 'root', status: 'pass', passed: 3, ran: 3, at: '2026-11-20T00:00:00.000Z' } },
+		}
+		expect(expectedView(old)).toMatchObject({ cost: 22.9, totalRuns: 246 })
+		const partial = mergeEntries(
+			old,
+			run('2026-11-21T00:00:00.000Z', [outcome('two-prs', 'pass', 3)], { cost: 0.2, partial: { cases: ['two-prs'] } }),
+			['two-prs'],
+			evalSet,
+		).file
+		for (const key of ['cost', 'totalRuns', 'durationMs', 'totalsFrom']) expect(partial).not.toHaveProperty(key)
 	})
 
 	it('finishes no case with a run at the usage limit, nor one not run or not tested (R162)', () => {

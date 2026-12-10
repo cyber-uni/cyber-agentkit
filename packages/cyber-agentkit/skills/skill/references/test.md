@@ -225,6 +225,9 @@ passed; for a trigger case, the runs that fired or skipped as expected.
 and this run, each with its rate in each result that holds one, oldest first and this run last; it is left out when no
 case moved. A result saved before cases carried counts gives a trigger case's rate from its `trigger` entry, and none
 for an outcome case. `totalRuns` is how many runs the test planned; a result saved before it was recorded lacks it, and its count is unknown.
+In `expected.json`, `cost`, `totalRuns`, and `durationMs` are the accepting run's when every entry comes from that whole
+run. After an accept of some cases, `cost` and `totalRuns` are summed over the entries that record a cost,
+`totalsFrom` names the runs (`at`) and the number of entries they come from, and `durationMs` is left out.
 
 `selected`, set when no `--case` or `--all` was given, says why each case ran: `stale` lists the cases, `scopes` gives
 each scope with a stale case, its `cases`, and why (`inputsChanged` names each input that changed, such as
@@ -250,7 +253,8 @@ A run is stopped when its cost passes a cap: the `costCap` (US dollars) the case
 twice the `max` its entry recorded, and never below $0.50, which a case with no recorded `cost` takes. A stopped run
 errors with `Exceeded the run cost cap`, is reported as not run, and counts the cost it reached into the next cap. Say
 so when a case's runs stopped at the cap, and name its `costCap` as the way to give it more room. The estimate sums each
-planned case's recorded cost; a run with no recorded cost takes the last result's average price.
+planned case's recorded cost; a run with no recorded cost takes the average price of the runs the entries record, else
+the last result's.
 Each entry records the case's `status`, `passed`, and `ran`, for an outcome case each criterion it tests under
 `criteria`, the `model`, its runs' `cost` per arm (`skill` and `baseline`, each with `runs`, `total`, and the dearest run's
 `max`, in US dollars), when it was recorded (`at`), and `hashes` of the case's own definition and of its scope's
