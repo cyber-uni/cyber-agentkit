@@ -531,3 +531,17 @@ describe('skill structure (#538)', () => {
 		expect(stderr.mock.calls.join('')).toContain('skill-missing')
 	})
 })
+
+describe('skill check grades a missing done condition as a warning (#559)', () => {
+	it('fails CRI-1 as a warning, inside the repository or not, with eval cases or not', async () => {
+		const noDoneWhen = goodSkillMd.replace(/## Done when[\s\S]*/, '')
+		for (const skill of [makeSkill({ 'SKILL.md': noDoneWhen }), namedSkill({ 'SKILL.md': noDoneWhen })]) {
+			stdout.mockClear()
+			await check(skill.folder, '--root', join(skill.folder, '../..'))
+			const cri1 = JSON.parse(printed())
+				.aspects.flatMap((aspect: { checks: { id: string }[] }) => aspect.checks)
+				.find((outcome: { id: string }) => outcome.id === 'CRI-1')
+			expect(cri1).toMatchObject({ status: 'fail', severity: 'warning' })
+		}
+	})
+})

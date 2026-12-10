@@ -42,6 +42,10 @@ contract apply here; IDs are shared across the parent and its children.
   - **UC3.9** The skill's evals are grouped in scopes (K11). An eval folder named for no instructions file fails; a
     trigger case with no ID of its own, and a stale case (K12), are warnings that name the scope and the input that
     changed.
+  - **UC3.10** The skill has no `## Done when` items. That is a warning for every skill, whoever wrote it and whether
+    or not it has eval cases: it costs `skill test` the criteria it grades, not the skill its working. A done condition
+    stated in prose, in any language, counts as one when the skill is read, with a warning that `skill test` cannot
+    grade it.
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -71,6 +75,10 @@ contract apply here; IDs are shared across the parent and its children.
 - R186 (UC3.9): An eval folder with no instructions file of its name is a critical Shape failure. A trigger case with
   no ID of its own is a warning. Each stale case is a warning naming its scope and the input that changed, or that it
   has no entry, and a carried entry (R183) is shown as carried; finding them reads only files.
+- R201 (UC3.10): A skill with no done condition fails the check that it has one as a warning, never as critical. A
+  skill that states its done condition only in prose, in any language and any wording, passes that check when `check`
+  reads it, with a warning that its criteria have no IDs to grade; the check script alone cannot tell prose and grades
+  it as missing.
 - R164 (UC3.8): A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.

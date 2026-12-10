@@ -5,19 +5,24 @@ import { criteriaItems, type SkillFiles } from './skill-files.js'
 const itemLine = '`- **C1.** <a statement true or false of the result>`'
 const addItem = `add at least one item as ${itemLine}`
 const doneWhenSection = `\`## Done when\`, then at least one item as ${itemLine}`
+/** Only reading can tell a done condition stated in prose, in any language, so `/skill check` decides it (#559). */
+const proseCounts =
+	'A done condition stated in prose, in any language, also counts: `/skill check` decides that by reading SKILL.md'
 
 /**
  * CRI-1 and CRI-2, the default Criteria aspect's script checks. The items are those of `SKILL.md`'s `## Done when` and of
  * the `## Done when` of each reference file its body links, so a router skill keeps each command's criteria in its
- * command file (#337).
+ * command file (#337). CRI-1 is a warning: a missing done condition costs `skill test` its grades, not the skill its
+ * working (#559).
  */
 export function checkCriteria(skill: SkillFiles): CheckOutcome[] {
 	const file = 'SKILL.md'
 	const items = criteriaItems(skill)
 	if (!items?.ids.length) {
-		const message = items
+		const missing = items
 			? `\`## Done when\` lists no item, and no reference file the body links has a \`## Done when\` that does; ${addItem}`
 			: `there is no \`## Done when\` section, and every skill needs one; add it as the last section of SKILL.md: ${doneWhenSection}`
+		const message = `${missing}. ${proseCounts}`
 		return [
 			{ id: 'CRI-1', status: 'fail', message, file },
 			{ id: 'CRI-2', status: 'not-checked', message: 'there are no items to check' },

@@ -86,4 +86,21 @@ describe('checkCriteria', () => {
 			expect(byId(checkCriteria(makeSkill({ ...routerSkillFiles, 'SKILL.md': md })))['CRI-1']?.status).toBe('fail')
 		})
 	})
+
+	it('fails CRI-1 from the script alone on prose in any language, and hands the prose to /skill check (#559)', () => {
+		for (const sentence of [
+			'The session is done when the frontier is empty.',
+			'フロンティアが空になったらセッションは終わりです。',
+		]) {
+			const md = goodSkillMd.replace(/## Done when[\s\S]*/, `## Finish\n\n${sentence}\n`)
+			const outcomes = byId(checkCriteria(makeSkill({ 'SKILL.md': md })))
+			expect(outcomes['CRI-1']).toMatchObject({
+				status: 'fail',
+				message: expect.stringContaining(
+					'A done condition stated in prose, in any language, also counts: `/skill check` decides that by reading SKILL.md',
+				),
+			})
+			expect(outcomes['CRI-2']).toMatchObject({ status: 'not-checked' })
+		}
+	})
 })
