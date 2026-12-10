@@ -16,11 +16,11 @@ description: Write the release notes for a release. It reads prs.json, drops mer
 
 ## Done when
 
-Before reporting done, check each of these against the result. Report any that fails.
+Check the result against each line below before you finish, and name every line it misses.
 
-- **C1.** `RELEASE_NOTES.md` starts with a `## Release notes` heading.
-- **C2.** Every pull request in the input that is not a merge commit or labeled `internal` appears exactly once, by its
-  title and number.
-- **C3.** No merge commit and no pull request labeled `internal` appears.
-- **C4.** Each change is under `### Features` or `### Fixes`, according to its label.
+- **C1.** The first line of `RELEASE_NOTES.md` is the heading `## Release notes`.
+- **C2.** Each input pull request, other than a merge commit or one labeled `internal`, is listed once, with its
+  number and title.
+- **C3.** The notes list no merge commit and no `internal` pull request.
+- **C4.** A change labeled `feature` sits under `### Features`; every other change sits under `### Fixes`.
 - **C5.** The notes are clear.
