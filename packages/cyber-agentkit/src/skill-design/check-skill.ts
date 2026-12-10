@@ -44,7 +44,8 @@ function outcomeFor(check: AspectCheck, aspect: AspectToCheck): CheckOutcome {
 	if (check.how === 'run')
 		return { id, status: 'not-checked', severity, message: 'only running the skill decides it', needs: 'test' }
 	const found = aspect.reported?.find((outcome) => outcome.id === id)
-	if (found) return { ...found, severity }
+	// A script may lower a critical check to a warning for this skill, never raise one (#559).
+	if (found) return { ...found, severity: found.severity === 'warning' ? 'warning' : severity }
 	const message = aspect.reported ? 'its check script did not decide it' : (aspect.problem ?? 'it has no check script')
 	return { id, status: 'not-checked', severity, message, needs: 'check' }
 }

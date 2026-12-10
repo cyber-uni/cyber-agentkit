@@ -17,7 +17,9 @@ When a check will run code the skill ships, build it first: load `skill.build` w
 
 Run `check <skill folder> --format json` as `SKILL.md`'s Run the command says. It reports the Agent Skills
 specification checks and every `script` check of the chosen implementations, running each one's check script, and
-lists the rest as not checked. It exits 1 when a critical check fails, and with `--fail-on any` when any check
+lists the rest as not checked. A skill outside the repository root, or under `node_modules`, is checked as someone
+else's, and a check may grade a missing piece on it as a warning rather than critical, as CRI-1 does for a missing done
+condition. It exits 1 when a critical check fails, and with `--fail-on any` when any check
 fails. To check every skill in the repository, run `check --format json` with no folder: it checks each skill under
 `skills` and `.agents/skills`, or under each `--dir <glob>` given, such as `--dir 'plugins/*/skills'`, once each even
 when a symlink reaches it twice, and adds a summary; its exit follows the same policy over every skill. Then decide

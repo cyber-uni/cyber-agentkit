@@ -42,6 +42,10 @@ contract apply here; IDs are shared across the parent and its children.
   - **UC3.9** The skill's evals are grouped in scopes (K11). An eval folder named for no instructions file fails; a
     trigger case with no ID of its own, and a stale case (K12), are warnings that name the scope and the input that
     changed.
+  - **UC3.10** The skill is someone else's: it lies outside the repository being worked on, or was installed from a
+    plugin, so the reader cannot change it. A missing piece that only `/skill`'s own workflow needs is a warning on it,
+    not a critical failure; a missing piece the skill needs to work, or that its own eval cases need, stays critical.
+    A done condition stated in prose counts as one, with a warning that `skill test` cannot grade it.
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -71,6 +75,10 @@ contract apply here; IDs are shared across the parent and its children.
 - R186 (UC3.9): An eval folder with no instructions file of its name is a critical Shape failure. A trigger case with
   no ID of its own is a warning. Each stale case is a warning naming its scope and the input that changed, or that it
   has no entry, and a carried entry (R183) is shown as carried; finding them reads only files.
+- R201 (UC3.10): `check` tells a skill of the repository it reads from someone else's by where the skill's folder lies,
+  and gives each check script that answer. A skill that states its done condition only in prose passes the check that
+  it has one, with a warning that its criteria have no IDs to grade. A skill with no done condition fails that check as
+  a warning when it is someone else's and has no eval cases, and as critical otherwise.
 - R164 (UC3.8): A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.

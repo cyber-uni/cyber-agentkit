@@ -44,10 +44,13 @@ holds a test budget, `$5 or 60 runs` by default: `skill test --estimate` reads i
 that is the author's alone, such as changing a skill's Intent, stops the run: the work so far is kept and reported,
 and the reply ends with the question and its options.
 
-Every skill needs a `## Done when` section, the last section of its `SKILL.md`, listing the checkable outcomes
-`- **C1.** <statement>` the agent checks before it reports done. This holds for a skill that only another skill loads
-too. `check` fails a skill without one (CRI-1, critical), so a repository adopting `/skill check` adds the section to
-each of its skills. The failure shows the section to add.
+Every skill needs a done condition, and `/skill` writes it as a `## Done when` section, the last section of its
+`SKILL.md`, listing the checkable outcomes `- **C1.** <statement>` the agent checks before it reports done; `skill test`
+grades each by its ID. This holds for a skill that only another skill loads too. A done condition stated in a sentence
+instead ("done when ...") passes CRI-1, with a CRI-2 warning that `skill test` cannot grade it until `fix` restates it
+as items. No done condition at all fails CRI-1 as critical for a skill of the repository, and for any skill with eval
+cases; on someone else's skill, one outside the repository or installed from a plugin, it is a warning. The failure
+shows the section to add.
 
 A router skill, which sends each request to one command file under `references/`, may keep each command's criteria in a
 `## Done when` section at the end of that file, with `SKILL.md`'s `## Done when` pointing there. The Criteria and

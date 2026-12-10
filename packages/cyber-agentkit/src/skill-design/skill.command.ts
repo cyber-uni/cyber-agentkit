@@ -62,6 +62,7 @@ import { aspectNames, loadAspect } from './skill-aspects.js'
 import { checkSkill } from './skill-check.js'
 import { doctorSkills, type SkillDoctorReport } from './skill-doctor.js'
 import { criteriaItems, readSkill } from './skill-files.js'
+import { skillOwner } from './skill-owner.js'
 import { rescoreText, runRescore } from './skill-rescore.js'
 import {
 	acceptResult,
@@ -276,6 +277,7 @@ function checkCommand({ plugin }: SkillCommandOptions): cli.Command {
 					knownIn(skill.folder),
 					runResolver(layers, skill.folder),
 					siblingSkills(skill),
+					skillOwner(root, skill.folder),
 				)
 				const answer = result(report, { render: { text: textReport } })
 				if (failsPolicy(report, failOn)) answerThenFail(answer, this.format)
@@ -294,6 +296,7 @@ function checkCommand({ plugin }: SkillCommandOptions): cli.Command {
 									knownIn(folder),
 									runResolver(layers, folder),
 									siblingSkills(files),
+									skillOwner(root, folder),
 								),
 							},
 						]

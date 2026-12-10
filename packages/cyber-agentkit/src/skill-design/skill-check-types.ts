@@ -19,7 +19,10 @@ export type CheckStatus = 'pass' | 'fail' | 'not-checked' | 'skipped'
 export type CheckOutcome = {
 	id: string
 	status: CheckStatus
-	/** From the check's declaration; a check script does not set it. */
+	/**
+	 * From the check's declaration. A check script sets it only to `warning`, to lower a critical check for this skill,
+	 * such as a missing piece on someone else's skill (#559); it never raises one.
+	 */
 	severity?: CheckSeverity
 	/** Why it failed, was not checked, or was skipped. */
 	message?: string

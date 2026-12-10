@@ -10,6 +10,7 @@ import { checkShape, checkShapeBody } from './shape-checks.js'
 import { checkSharedSections } from './shared-section-checks.js'
 import type { LoadedAspect } from './skill-aspects.js'
 import type { SkillFiles } from './skill-files.js'
+import type { SkillOwner } from './skill-owner.js'
 import { checkSpec } from './spec-checks.js'
 import { checkTrigger } from './trigger-checks.js'
 
@@ -37,14 +38,16 @@ const builtInCode: Record<
 /**
  * Checks a skill against the built-in aspects and every swappable one, running each one's check script. `known`
  * says which names resolve to a reference where the skill is checked, for SHP-20; `resolve` gives a named reference's content, for SHP-22; `siblings` are the other skills beside it, for SHP-25.
+ * `owner` says whose skill it is, and each check script is told (#559).
  */
 export function checkSkill(
 	skill: SkillFiles,
 	swappable: LoadedAspect[],
-	run: (script: string, folder: string) => ScriptRun,
+	run: (script: string, folder: string, owner?: SkillOwner) => ScriptRun,
 	known?: KnownName,
 	resolve?: (name: string) => string | undefined,
 	siblings?: SkillFiles[],
+	owner: SkillOwner = 'own',
 ): SkillCheckReport {
 	const kind = isNameOnly(skill) ? 'name-only' : 'matched'
 	const aspects: AspectToCheck[] = builtInAspects.map(({ aspect, checks }) => {
@@ -72,7 +75,7 @@ export function checkSkill(
 			entry.problem = loaded.problem
 			entry.broken = true
 		} else if (loaded.checkScript) {
-			const ran = run(loaded.checkScript, skill.folder)
+			const ran = run(loaded.checkScript, skill.folder, owner)
 			if ('outcomes' in ran) entry.reported = ran.outcomes
 			else {
 				entry.problem = ran.problem
