@@ -194,7 +194,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 2, hash: '85f325e240566f7f24d5d069cc9a982024d40ad514249f1027c35fe13102d0ea' }
+		const pinned = { version: 2, hash: 'ccf6b2f8d4a2f57397013307698f834897508cd746706c0dee610b72d4bb1a76' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -469,6 +469,125 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		expect(metadata.checks.C).toEqual({ pass: true })
 		expect(metadata.checks.D.detail).toMatch(/missing call: Write was never called/)
 		expect(metadata.checks.E.detail).toMatch(/missing call: Read was never called/)
+	})
+
+	/** A fake inner provider that makes the Skill calls SKILL_CALLS lists through the hooks it is given, as Claude would. */
+	const skillCalling = String.raw`
+exports.loadApiProvider = async (_id, { options }) => ({
+  callApi: async () => {
+    const c = options.config
+    for (const [skill, args] of JSON.parse(process.env.SKILL_CALLS))
+      await Promise.all(c.hooks.PreToolUse.flatMap((entry) => entry.hooks.map((hook) => hook({ tool_name: 'Skill', tool_input: { skill, args } }))))
+    return { output: 'done', metadata: {} }
+  },
+})
+`
+
+	function skillChecks(calls: [string, string][], rubrics: Record<string, unknown[]>): Record<string, any> {
+		const root = mkdtempSync(join(tmpdir(), 'provider-skill-calls-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'index.js'), skillCalling)
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {} } })
+console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: ${JSON.stringify(JSON.stringify(rubrics))} } })))
+`,
+		)
+		const response = JSON.parse(
+			execFileSync('node', [join(root, 'run.mjs')], {
+				encoding: 'utf8',
+				env: { ...process.env, SKILL_CALLS: JSON.stringify(calls) },
+			}),
+		)
+		return response.metadata.checks
+	}
+
+	const sddCalls: [string, string][] = [
+		['sdd:spec', 'Write the spec for archive'],
+		['stub-spec', 'Shape: Ready, archive the done items'],
+		['sdd:code', 'R2 only'],
+		['sdd:code', 'R3 only'],
+	]
+
+	it('decides skill-called from the skill-call log, by name with or without the plugin prefix, with, matches, count, and min (#583)', () => {
+		const checks = skillChecks(sddCalls, {
+			bare: [{ 'skill-called': 'spec' }],
+			prefixed: [{ 'skill-called': 'sdd:spec' }],
+			stub: [{ 'skill-called': { skill: 'stub-spec', with: ['Ready', 'archive'] } }],
+			list: [{ 'skill-called': { skill: ['implement', 'code'], min: 2 } }],
+			matches: [{ 'skill-called': { skill: 'spec', matches: '^\\W*Write\\b' } }],
+			count: [{ 'skill-called': { skill: 'code', count: 2 } }],
+			wrongPrefix: [{ 'skill-called': 'other:spec' }],
+			countOff: [{ 'skill-called': { skill: 'code', count: 1 } }],
+			minOff: [{ 'skill-called': { skill: 'code', with: 'R2', min: 2 } }],
+			withOff: [{ 'skill-called': { skill: 'stub-spec', with: ['Ready', 'Draft'] } }],
+			matchesOff: [{ 'skill-called': { skill: 'code', matches: '^Write' } }],
+		})
+		for (const id of ['bare', 'prefixed', 'stub', 'list', 'matches', 'count'])
+			expect(checks[id], id).toEqual({ pass: true })
+		expect(checks.wrongPrefix.detail).toMatch(/^missing call: wanted at least 1 call to other:spec, found 0\./)
+		expect(checks.countOff.detail).toMatch(/wanted exactly 1 call to code, found 2 \(call 3, 4\)/)
+		expect(checks.minOff.detail).toMatch(/wanted at least 2 calls to code with "R2", found 1 \(call 3\)/)
+		expect(checks.withOff.detail).toMatch(/to stub-spec with "Ready" and "Draft", found 0/)
+		expect(checks.matchesOff.detail).toMatch(/to code matching \/\^Write\/, found 0/)
+		expect(checks.countOff.detail).toContain(
+			'Skill calls: 1. sdd:spec "Write the spec for archive", 2. stub-spec "Shape: Ready, archive the done items", 3. sdd:code "R2 only", 4. sdd:code "R3 only"',
+		)
+	})
+
+	it('decides skill-called with first: true by the first call to any named skill (#583)', () => {
+		const checks = skillChecks(sddCalls, {
+			first: [{ 'skill-called': { skill: 'code', with: 'R2', first: true } }],
+			notFirst: [{ 'skill-called': { skill: 'code', with: 'R3', first: true } }],
+			anyNamed: [{ 'skill-called': { skill: ['code', 'spec'], with: 'R2', first: true } }],
+			never: [{ 'skill-called': { skill: 'implement', first: true } }],
+		})
+		expect(checks.first).toEqual({ pass: true })
+		expect(checks.notFirst.detail).toMatch(/^missing call: the first call to code \(call 3\) is not code with "R3"\./)
+		expect(checks.anyNamed.detail).toMatch(/the first call to code or spec \(call 1\) is not code or spec with "R2"/)
+		expect(checks.never.detail).toMatch(/^missing call: no call to implement\./)
+	})
+
+	it('decides skill-not-called as the opposite of skill-called, naming the unwanted calls (#583)', () => {
+		const checks = skillChecks(sddCalls, {
+			none: [{ 'skill-not-called': ['implement', 'sdd:review'] }],
+			notWith: [{ 'skill-not-called': { skill: 'code', with: 'R4' } }],
+			belowMin: [{ 'skill-not-called': { skill: 'code', min: 3 } }],
+			unwanted: [{ 'skill-not-called': 'spec' }],
+			stub: [{ 'skill-not-called': { skill: 'stub-spec', matches: 'Ready' } }],
+		})
+		for (const id of ['none', 'notWith', 'belowMin']) expect(checks[id], id).toEqual({ pass: true })
+		expect(checks.unwanted.detail).toMatch(
+			/^unwanted call: wanted at least 1 call to spec, found 1 \(call 1\)\. Skill calls: 1\. sdd:spec/,
+		)
+		expect(checks.stub.detail).toMatch(/^unwanted call: .*stub-spec matching \/Ready\/, found 1 \(call 2\)/)
+	})
+
+	it('decides skill-before by the first matching call of each, naming the missing or misordered call (#583)', () => {
+		const checks = skillChecks(sddCalls, {
+			ordered: [{ 'skill-before': { first: 'spec', after: { skill: 'sdd:code', with: 'R3' } } }],
+			stub: [{ 'skill-before': { first: { skill: 'stub-spec', with: 'Ready' }, after: 'code' } }],
+			reversed: [{ 'skill-before': { first: 'code', after: 'stub-spec' } }],
+			missing: [{ 'skill-before': { first: 'implement', after: 'code' } }],
+		})
+		expect(checks.ordered).toEqual({ pass: true })
+		expect(checks.stub).toEqual({ pass: true })
+		expect(checks.reversed.detail).toMatch(
+			/^out of order: stub-spec \(call 2\) came before code \(call 3\)\. Skill calls: 1\./,
+		)
+		expect(checks.missing.detail).toMatch(/^missing call: implement was never called\./)
+	})
+
+	it('reads a run that called no skill as no skill calls (#583)', () => {
+		const checks = skillChecks([], {
+			called: [{ 'skill-called': 'spec' }],
+			notCalled: [{ 'skill-not-called': 'spec' }],
+		})
+		expect(checks.called.detail).toBe('missing call: wanted at least 1 call to spec, found 0. Skill calls: none')
+		expect(checks.notCalled).toEqual({ pass: true })
 	})
 
 	/** A fake inner provider for a folder-only run: a shell command writes outside the run, another only reads there. */
