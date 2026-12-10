@@ -1,4 +1,5 @@
 import type { AttestationView } from './attestation.js'
+import type { BaselineParts } from './baseline-reuse.js'
 import type { AgreementSet } from './judge-agreement.js'
 import { armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
@@ -227,6 +228,8 @@ export type InputHashes = {
 	 * entry records it beside its baseline counts, and a later run reuses them while the key is the same.
 	 */
 	baselines?: Record<string, string>
+	/** The hash of each part of each outcome case's baseline key (#562), by case ID, so a later run names the part that changed. */
+	baselineParts?: Record<string, BaselineParts>
 }
 
 /**
@@ -277,6 +280,11 @@ export type TestResult = {
 	 * result those runs come from. Left out when none did.
 	 */
 	baselineReused?: { case: string; from: string }[]
+	/**
+	 * The cases whose expected entry held baseline runs that this test ran again instead of reusing (#562), each with
+	 * why, such as the parts of its baseline key that changed. Left out when none did.
+	 */
+	baselineRerun?: { case: string; reason: string }[]
 	trigger: TriggerResult[]
 	criteria: CriterionResult[]
 	cases: CaseStatus[]
@@ -774,6 +782,13 @@ export function readPromptfooOutput(
 	const reusedBaselines = baselineRan
 		? cases.flatMap((item) => (item.baselineReused ? [{ case: item.case, from: item.baselineReused.at }] : []))
 		: []
+	const rerunBaselines = baselineRan
+		? plan.cases.flatMap((item) =>
+				item.baselineRerun && cases.some((c) => c.case === item.id)
+					? [{ case: item.id, reason: item.baselineRerun }]
+					: [],
+			)
+		: []
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
 	const blocked: Blocked[] = rows.flatMap((row) =>
 		(row.response?.metadata?.blocked ?? []).map((item) => ({
@@ -805,6 +820,7 @@ export function readPromptfooOutput(
 		baseline: meta.baseline,
 		...(plan.noBaseline ? { noBaseline: true as const } : {}),
 		...(reusedBaselines.length ? { baselineReused: reusedBaselines } : {}),
+		...(rerunBaselines.length ? { baselineRerun: rerunBaselines } : {}),
 		trigger,
 		criteria,
 		cases,

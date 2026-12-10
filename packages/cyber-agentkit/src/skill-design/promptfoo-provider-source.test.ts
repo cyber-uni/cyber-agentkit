@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import {
 	existsSync,
 	mkdirSync,
@@ -14,7 +15,7 @@ import { homedir, tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
-import { promptfooHookSource, promptfooProviderSource } from './promptfoo-provider-source.js'
+import { promptfooHookSource, promptfooProviderSource, promptfooProviderVersion } from './promptfoo-provider-source.js'
 import { sandboxFaults } from './sandbox-faults.js'
 import { shippedSandbox } from './skill-design.fixtures.js'
 import { usageLimits } from './usage-limits.js'
@@ -185,6 +186,18 @@ console.log(response.output)
 		}),
 	)
 }
+
+describe('promptfooProviderVersion (#562)', () => {
+	it('is decided at each change to the provider source', () => {
+		// The provider source changed. If the change can alter a run's result (see promptfooProviderVersion), bump the
+		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
+		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
+		// changes no run, so record the hash and leave the version.
+		const pinned = { version: 1, hash: 'af7b65cd65b57250c63cb15a75ae1a5d95800f851ea43d62c21feac6fba9ee17' }
+		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
+		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
+	})
+})
 
 describe('promptfooProviderSource run folder (F7)', () => {
 	it('makes the folder a git repository with the case files committed and the installed skill out of git status', () => {
