@@ -22,6 +22,7 @@ import {
 	skillFingerprint,
 	viewAttestations,
 } from './attestation.js'
+import { regradePlanBaselines, withRegradedReplies } from './baseline-regrade.js'
 import {
 	baselineCalls,
 	baselineKeys,
@@ -465,6 +466,11 @@ function testText(result: TestResult, folder?: string): string {
 	for (const item of result.baselineReused ?? [])
 		lines.push(
 			`baseline reused: ${item.case} — ${item.runs} ${item.runs === 1 ? 'run' : 'runs'} without the skill from the result of ${item.from}${item.added ? `, ${item.added} new` : ''}`,
+		)
+	// A reused baseline graded again says which criteria and how many runs (#565).
+	for (const item of result.baselineRegraded ?? [])
+		lines.push(
+			`baseline regraded: ${item.case} — ${item.criteria.join(', ')} graded again on its ${item.runs} saved ${item.runs === 1 ? 'run' : 'runs'} without the skill, with the current checks`,
 		)
 	// A recorded baseline that ran again says why, such as the parts of its key that changed (#562).
 	lines.push(...baselineRerunLines(result.baselineRerun ?? []))
@@ -1111,6 +1117,16 @@ function testCommand({
 			const report =
 				this.ui?.displayLevel === 'none' ? undefined : (line: string) => void process.stderr.write(`${line}\n`)
 			const resultFolder = resultsFolder(resultsBase(args.root, home), name)
+			// A case whose baseline differs only in how it is graded has its saved baseline runs graded again (#565);
+			// one whose runs cannot be graded runs its baseline again instead, and says why.
+			const regraded = await regradePlanBaselines({
+				plan: planned.plan,
+				folder: resultFolder,
+				judge: planned.plan.judge,
+				harness,
+				run,
+			})
+			planned.plan = regraded.plan
 			if (resume)
 				report?.(
 					`skill test: resuming ${resume.latest.at}: ${resume.incomplete.left.length} runs left of ${resume.latest.totalRuns ?? 'an unknown number'}; ${planned.plan.concurrency} at once`,
@@ -1200,6 +1216,7 @@ function testCommand({
 											baselines: ranKeys.keys,
 											baselineParts: ranKeys.parts,
 											...(Object.keys(ranKeys.skills).length ? { baselineSkills: ranKeys.skills } : {}),
+											...(ranKeys.grading ? { baselineGrading: ranKeys.grading } : {}),
 										}
 									: {}),
 							},
@@ -1215,7 +1232,8 @@ function testCommand({
 				resultFolder,
 				toSave,
 				skill.folder,
-				ran.replies,
+				// The baseline replies graded again are kept beside the run's own, so a later test grades them again (#565).
+				ran.replies && withRegradedReplies(ran.replies, regraded.replies),
 				'rows' in ran ? (ran.rows as Row[]) : undefined,
 			)
 			const entries = withAttestedStatus([...saved.trigger, ...saved.criteria], skill.folder)

@@ -65,6 +65,8 @@ export type ExpectedEntry = {
 		 * covers beyond every skill's name and description. Left out when they called none.
 		 */
 		baselineSkills?: Record<string, string>
+		/** The hash of each criterion's checks its baseline counts were graded with (#565), so a later run grades them again when only those changed. */
+		baselineGrading?: Record<string, string>
 	}
 	/** Set when its baseline counts were reused from an earlier result (#551): that result's `at`. */
 	baselineAt?: string
@@ -206,6 +208,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 			: undefined
 	const baselineParts = baselineKey ? result.inputs?.baselineParts?.[id] : undefined
 	const baselineSkills = baselineKey ? result.inputs?.baselineSkills?.[id] : undefined
+	const baselineGrading = baselineKey ? result.inputs?.baselineGrading?.[id] : undefined
 	const counted = Object.values(item.criteria ?? {})
 	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
 	const knownFailures = result.knownFailures?.filter((k) => k.case === id) ?? []
@@ -236,6 +239,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
 						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
 						...(baselineKey && hasBaseline && baselineSkills ? { baselineSkills } : {}),
+						...(baselineKey && hasBaseline && baselineGrading ? { baselineGrading } : {}),
 					},
 				}
 			: {}),
@@ -469,6 +473,7 @@ export function carryEntries(
 		const baseline = entry.hashes?.baseline
 		const baselineParts = entry.hashes?.baselineParts
 		const baselineSkills = entry.hashes?.baselineSkills
+		const baselineGrading = entry.hashes?.baselineGrading
 		entries[id] = {
 			...entry,
 			scope,
@@ -478,6 +483,7 @@ export function carryEntries(
 				...(baseline ? { baseline } : {}),
 				...(baseline && baselineParts ? { baselineParts } : {}),
 				...(baseline && baselineSkills ? { baselineSkills } : {}),
+				...(baseline && baselineGrading ? { baselineGrading } : {}),
 			},
 			carried,
 		}

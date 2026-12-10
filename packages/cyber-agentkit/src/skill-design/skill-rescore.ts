@@ -73,22 +73,58 @@ export function readRescore(
 		const row = rows.find((candidate) => candidate.testCase?.description === item.key)
 		for (const id of Object.keys(item.judged)) {
 			const at = { case: reply.case, arm: reply.arm, run: reply.run, criterion: id }
-			const parts = row?.gradingResult?.componentResults?.filter((part) => part.assertion?.metric === id) ?? []
-			if (!row || row.response?.error || !parts.length) {
-				report.skipped.push({ ...at, reason: row?.response?.error ?? row?.error ?? 'the judge gave no verdict' })
+			const verdict = gradedVerdict(row, id)
+			if ('error' in verdict) {
+				report.skipped.push({ ...at, reason: verdict.error })
 				continue
 			}
-			const now = parts.every((part) => part.pass) ? 'pass' : 'fail'
+			const now = verdict.pass ? 'pass' : 'fail'
 			const saved = (reply.criteria as NonNullable<Reply['criteria']>)[id]?.pass ? 'pass' : 'fail'
 			report.graded++
 			if (now === saved) report.unchanged++
-			else {
-				const detail = parts.find((part) => !part.pass)?.reason
-				report.changed.push({ ...at, saved, now, ...(detail ? { detail } : {}) })
-			}
+			else report.changed.push({ ...at, saved, now, ...(verdict.detail ? { detail: verdict.detail } : {}) })
 		}
 	}
 	return report
+}
+
+/**
+ * Grades saved replies with the given `judge` rubrics through promptfoo's `echo` provider, so no skill runs, and
+ * answers promptfoo's rows, each described by its item's key.
+ */
+export async function gradeReplies(
+	items: RescoreItem[],
+	options: { judge: string; harness: SkillTestHarness; timeout: number; run: PromptfooRun },
+): Promise<Row[] | { problem: string }> {
+	const folder = mkdtempSync(join(tmpdir(), 'skill-rescore-'))
+	try {
+		writeFileSync(join(folder, 'provider.mjs'), promptfooProviderSource)
+		const config = rescoreConfig(items, {
+			harness: options.harness,
+			judge: options.judge,
+			provider: './provider.mjs',
+			timeout: options.timeout,
+		})
+		writeFileSync(join(folder, 'promptfooconfig.yaml'), stringify(config))
+		const ran = await options.run(folder, 'promptfooconfig.yaml', 'output.json')
+		if ('problem' in ran) return { problem: `promptfoo did not run: ${ran.problem}` }
+		return ((ran.output as { results?: { results?: Row[] } })?.results?.results ?? []) as Row[]
+	} finally {
+		rmSync(folder, { recursive: true, force: true })
+	}
+}
+
+/** What the judge said of one criterion in a graded row: its verdict, or why it gave none. */
+export function gradedVerdict(
+	row: Row | undefined,
+	id: string,
+): { pass: boolean; detail?: string } | { error: string } {
+	const parts = row?.gradingResult?.componentResults?.filter((part) => part.assertion?.metric === id) ?? []
+	if (!row || row.response?.error || !parts.length)
+		return { error: row?.response?.error ?? row?.error ?? 'the judge gave no verdict' }
+	const pass = parts.every((part) => part.pass)
+	const detail = parts.find((part) => !part.pass)?.reason
+	return { pass, ...(detail ? { detail } : {}) }
 }
 
 /**
@@ -107,23 +143,9 @@ export async function runRescore(options: {
 	const items = rescoreItems(options.plan, options.replies)
 	const meta = { skill: options.skill, of: options.of, judge: options.judge }
 	if (!items.length) return readRescore([], options.replies, meta, [])
-	const folder = mkdtempSync(join(tmpdir(), 'skill-rescore-'))
-	try {
-		writeFileSync(join(folder, 'provider.mjs'), promptfooProviderSource)
-		const config = rescoreConfig(items, {
-			harness: options.harness,
-			judge: options.judge,
-			provider: './provider.mjs',
-			timeout: options.plan.timeout,
-		})
-		writeFileSync(join(folder, 'promptfooconfig.yaml'), stringify(config))
-		const ran = await options.run(folder, 'promptfooconfig.yaml', 'output.json')
-		if ('problem' in ran) return { problem: `promptfoo did not run: ${ran.problem}` }
-		const rows = ((ran.output as { results?: { results?: Row[] } })?.results?.results ?? []) as Row[]
-		return readRescore(rows, options.replies, meta, items)
-	} finally {
-		rmSync(folder, { recursive: true, force: true })
-	}
+	const rows = await gradeReplies(items, { ...options, timeout: options.plan.timeout })
+	if ('problem' in rows) return rows
+	return readRescore(rows, options.replies, meta, items)
 }
 
 /** The text of a rescore report. */

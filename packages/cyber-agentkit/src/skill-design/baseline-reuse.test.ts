@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest'
 import {
 	baselineCalls,
 	baselineKeys,
+	baselineRegradeLines,
 	baselineRerunLines,
 	calledSkillHashes,
+	gradingHashes,
 	pluginWithoutSkillHash,
 	recordedCalls,
 	reusableBaseline,
@@ -189,7 +191,7 @@ const entry = (key: string, extra: Partial<ExpectedEntry> = {}): ExpectedEntry =
 	},
 	cost: { skill: { runs: 3, total: 0.6, max: 0.2 }, baseline: { runs: 3, total: 0.3, max: 0.1 } },
 	at: '2026-12-01T00:00:00.000Z',
-	hashes: { case: 'sha256:case', scope: 'sha256:root', baseline: key },
+	hashes: { case: 'sha256:case', scope: 'sha256:root', baseline: key, baselineGrading: gradingHashes(outcome) },
 	...extra,
 })
 const fileWith = (item: ExpectedEntry): ExpectedFile =>
@@ -367,6 +369,7 @@ describe('a baseline keyed on the other skills its runs called (#566)', () => {
 					baseline: keys.keys['two-prs'] as string,
 					baselineParts: keys.parts['two-prs'] as NonNullable<ExpectedEntry['hashes']>['baselineParts'],
 					...(keys.skills['two-prs'] ? { baselineSkills: keys.skills['two-prs'] } : {}),
+					baselineGrading: keys.grading?.['two-prs'] as Record<string, string>,
 				},
 			}),
 		)
@@ -411,5 +414,88 @@ describe('a baseline keyed on the other skills its runs called (#566)', () => {
 		expect(baselineCalls(reusing, { 'two-prs': ['other'] }, file)).toEqual({ 'two-prs': ['code'] })
 		expect(baselineCalls(plan, { 'two-prs': ['other'] }, file)).toEqual({ 'two-prs': ['other'] })
 		expect(baselineCalls(plan, undefined, file)).toEqual({})
+	})
+})
+
+describe('baseline grading apart from the key (#565)', () => {
+	const keys = baselineKeys(plan, inputs, context)
+	const key = keys.keys['two-prs'] as string
+	const withCase = (changes: Partial<PlannedCase>): TestPlan => ({
+		...plan,
+		cases: [plan.cases[0] as PlannedCase, { ...outcome, ...changes }],
+	})
+
+	it('keys a case on what its runs see, not on how they are graded', () => {
+		const graded = { ...inputs, caseRuns: { 'two-prs': 'sha256:run' } }
+		const of = (hashes: typeof graded) => baselineKeys(plan, hashes, context).keys['two-prs']
+		expect(of({ ...graded, cases: { ...graded.cases, 'two-prs': 'sha256:rubric-edited' } })).toBe(of(graded))
+		expect(of({ ...graded, caseRuns: { 'two-prs': 'sha256:prompt-edited' } })).not.toBe(of(graded))
+		// a criterion's checks are hashed apart from the key
+		const edited = withCase({ judged: { C2: 'names each PR by number' } })
+		expect(baselineKeys(edited, graded, context).keys['two-prs']).toBe(of(graded))
+		expect(baselineKeys(edited, graded, context).grading?.['two-prs']?.['C2']).not.toBe(
+			baselineKeys(plan, graded, context).grading?.['two-prs']?.['C2'],
+		)
+	})
+
+	it('grades the saved baseline again, running none, when only a judge rubric changed', () => {
+		const edited = withCase({ judged: { C2: 'names each PR by number' } })
+		const marked = withReusedBaselines(edited, baselineKeys(edited, inputs, context), fileWith(entry(key)))
+		const item = marked.cases[1] as PlannedCase
+		expect(item.baselineFrom).toBeUndefined()
+		expect(item.baselineRerun).toBeUndefined()
+		expect(item.baselineRegrade).toEqual({
+			at: '2026-12-01T00:00:00.000Z',
+			runs: 3,
+			results: ['2026-12-01T00:00:00.000Z'],
+			criteria: ['C2'],
+			kept: { C1: { passed: 1, ran: 3 } },
+			cost: { runs: 3, total: 0.3, max: 0.1 },
+			reason: 'the checks of C2 changed',
+		})
+		expect(plannedRuns(marked)).toBe(6)
+	})
+
+	it('runs the baseline again, naming why, when a changed criterion has a check other than judge', () => {
+		const edited = withCase({ rubrics: { C1: [{ 'file-exists': 'NOTES.md' }] } })
+		const marked = withReusedBaselines(edited, baselineKeys(edited, inputs, context), fileWith(entry(key)))
+		expect(marked.cases[1]?.baselineRegrade).toBeUndefined()
+		expect(marked.cases[1]?.baselineRerun).toBe(
+			'the checks of C1 changed, and C1 has a check other than `judge`, which needs the run itself, not its saved reply',
+		)
+		expect(plannedRuns(marked)).toBe(9)
+	})
+
+	it('grades a new judge-only criterion from the saved replies, and looks for them in both results', () => {
+		const added = withCase({ judged: { C2: 'names each PR', C3: 'is short' } })
+		const marked = withReusedBaselines(
+			added,
+			baselineKeys(added, inputs, context),
+			fileWith(entry(key, { baselineAt: '2026-11-01T00:00:00.000Z' })),
+		)
+		expect(marked.cases[1]?.baselineRegrade).toMatchObject({
+			at: '2026-11-01T00:00:00.000Z',
+			results: ['2026-12-01T00:00:00.000Z', '2026-11-01T00:00:00.000Z'],
+			criteria: ['C3'],
+			reason: 'C3 has no baseline count',
+		})
+	})
+
+	it('grades the recorded runs again and tops up the rest when the run count grows (#568)', () => {
+		const edited = { ...withCase({ judged: { C2: 'names each PR by number' } }), runs: 5 }
+		const marked = withReusedBaselines(
+			edited,
+			baselineKeys(edited, inputs, context),
+			fileWith(entry(key, { baselineRuns: 3 })),
+		)
+		const item = marked.cases[1] as PlannedCase
+		expect(item.baselineRegrade?.runs).toBe(3)
+		expect(baselineRunsLeft(marked, item)).toBe(2)
+	})
+
+	it('groups the cases graded again for one reason on one line', () => {
+		expect(baselineRegradeLines([{ case: 'a', reason: 'the checks of C2 changed' }])).toEqual([
+			'baseline regrade: a — the checks of C2 changed; the saved runs without the skill are graded again, with judge calls only',
+		])
 	})
 })

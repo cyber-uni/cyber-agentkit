@@ -104,3 +104,47 @@ describe('inputHashes stubs (#484)', () => {
 		expect(hashes(skill).inputs).toEqual(before.inputs)
 	})
 })
+
+describe('inputHashes caseRuns (#565)', () => {
+	const evals = goodEvals.replace(
+		'files: files/two-prs }',
+		'files: files/two-prs, setup: setup/two-prs.sh, stubs: { spec: stubs/spec.md }, checks: { C2: [{ judge: names each PR }] } }',
+	)
+	const skill = () =>
+		goodSkill({ 'evals/evals.yaml': evals, 'evals/setup/two-prs.sh': 'git init\n', 'evals/stubs/spec.md': 'stub' })
+	const edit = (folder: string, path: string, change: (text: string) => string) => {
+		const file = join(folder, path)
+		writeFileSync(file, change(readFileSync(file, 'utf8')))
+	}
+
+	it('leaves the run hash alone when only how the case is graded changes: a rubric, its checks, its criteria, a mark', () => {
+		const made = skill()
+		const before = hashes(made)
+		edit(made.folder, 'evals/evals.yaml', (text) =>
+			text
+				.replace('contains: "## Release notes"', 'contains: "## Notes"')
+				.replace('judge: names each PR', 'judge: names each PR by number')
+				.replace('files: files/two-prs,', 'files: files/two-prs, criteria: [C1, C2], fails: { C1: flaky },'),
+		)
+		const after = hashes(made)
+		expect(before.caseRuns?.['two-prs']).toMatch(/^sha256:/)
+		expect(after.cases['two-prs']).not.toBe(before.cases['two-prs'])
+		expect(after.caseRuns?.['two-prs']).toBe(before.caseRuns?.['two-prs'])
+	})
+
+	it('changes the run hash for a change to the prompt, files, setup, or stubs', () => {
+		const changes: [string, (text: string) => string][] = [
+			['evals/evals.yaml', (text) => text.replace('prompt: write the notes', 'prompt: write the notes for 2.0')],
+			['evals/files/two-prs/prs.json', () => '[{"title":"x"}]'],
+			['evals/setup/two-prs.sh', () => 'git init -b main\n'],
+			['evals/stubs/spec.md', () => 'another stub'],
+		]
+		for (const [path, change] of changes) {
+			const made = skill()
+			const before = hashes(made).caseRuns?.['two-prs']
+			expect(before).toMatch(/^sha256:/)
+			edit(made.folder, path, change)
+			expect(hashes(made).caseRuns?.['two-prs'], path).not.toBe(before)
+		}
+	})
+})
