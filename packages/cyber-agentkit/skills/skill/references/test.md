@@ -192,7 +192,7 @@ the limit ended or never started. Those runs count toward no pass rate, and a ca
 `skill test` exits 1. After
 the limit resets, `skill test <folder> --resume` runs only the runs left, with the options the stopped test had, and
 saves one result holding both, with `resumedFrom` naming the stopped one. It takes no `--case`, `--model`, `--judge`,
-`--baseline`, `--harness`, or `--backend`, and it refuses (`resume-changed`) when the skill or its evals changed since:
+`--baseline`, `--no-baseline`, `--harness`, or `--backend`, and it refuses (`resume-changed`) when the skill or its evals changed since:
 then the whole test has to run again. Estimate a resume against the test budget like any test, by the runs left.
 
 `blocked`, left out when nothing was, lists what a run tried that its containment refused: `what` is `read`, `write`,
@@ -208,6 +208,16 @@ sandbox" for `none`, not the field's value alone, and name each `wroteOutside` p
 `baselinePasses`, left out when there is none, lists each criterion that passed with the skill and, at the threshold,
 in the baseline runs of a case not marked as a guard: `criterion`, and the `cases` it passed in without the skill,
 each case judged on its own runs. Only a baseline run without the skill fills it. It is a warning, not a failure.
+
+A run without the skill never reads the skill, so an outcome case reuses the baseline runs of its expected entry
+while nothing those runs depend on changed: the case's definition, files, setup, and stubs, the evals' shared
+settings, the run count, the plugin without the skill, the harness, the model, and the judge. It then runs with the
+skill only, and `baselineReused` lists each such `case` with `from`, the `at` of the result its baseline runs come
+from; the text report says `baseline reused:` for each. Say which cases reused a baseline, and from when. A case
+whose definition changed gets a fresh baseline. `--no-baseline` runs the arm with the skill alone, for a quick rerun
+after a fix: pass it only when the author asks for one. Its result has `noBaseline: true`, `baseline` says it was not
+run, no criterion has a `baseline` field, and there is no `baselinePasses`, so say the result cannot tell whether a
+case is too easy without the skill. `--estimate` prices both by the runs they make.
 
 `cases` holds each case's status: an outcome case passes when every criterion it tests meets the threshold in it.
 A case marked `guard: true` in `evals.yaml` carries `guard: true` and, when the baseline ran, `baseline`: its baseline
@@ -227,7 +237,8 @@ case moved. A result saved before cases carried counts gives a trigger case's ra
 for an outcome case. `totalRuns` is how many runs the test planned; a result saved before it was recorded lacks it, and its count is unknown.
 In `expected.json`, `cost`, `totalRuns`, and `durationMs` are the accepting run's when every entry comes from that whole
 run. After an accept of some cases, `cost` and `totalRuns` are summed over the entries that record a cost,
-`totalsFrom` names the runs (`at`) and the number of entries they come from, and `durationMs` is left out.
+`totalsFrom` names the runs (`at`) and the number of entries they come from, and `durationMs` is left out. An entry
+that reused its baseline holds runs of two results, so the header is then summed too, and `totalsFrom` names both.
 
 `selected`, set when no `--case` or `--all` was given, says why each case ran: `stale` lists the cases, `scopes` gives
 each scope with a stale case, its `cases`, and why (`inputsChanged` names each input that changed, such as

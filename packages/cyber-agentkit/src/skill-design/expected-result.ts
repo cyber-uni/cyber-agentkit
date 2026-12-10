@@ -52,7 +52,14 @@ export type ExpectedEntry = {
 	/** When the run it comes from was made. */
 	at: string
 	/** The hashes of its own definition and of its scope's inputs when it was recorded (R178, R180); left out when unknown. */
-	hashes?: { case: string; scope: string }
+	hashes?: {
+		case: string
+		scope: string
+		/** The baseline key its baseline counts were recorded against (#551); left out when it has none, or the run had no key. */
+		baseline?: string
+	}
+	/** Set when its baseline counts were reused from an earlier result (#551): that result's `at`. */
+	baselineAt?: string
 	/** Set when the author carried it forward to the current inputs without a run (R183). */
 	carried?: Carried
 }
@@ -179,6 +186,13 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const model = item.model ?? result.model
 	const caseHash = result.inputs?.cases[id]
 	const scopeHash = result.inputs?.scopes[scope]
+	// Only baseline counts from a run without the skill are recorded against a baseline key, to be reused (#551).
+	const baselineKey =
+		result.baseline === 'without the skill' && !result.noBaseline && item.criteria
+			? result.inputs?.baselines?.[id]
+			: undefined
+	const counted = Object.values(item.criteria ?? {})
+	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
 	const knownFailures = result.knownFailures?.filter((k) => k.case === id) ?? []
 	const sandboxFailures = result.sandboxFailures?.filter((s) => s.case === id) ?? []
 	return {
@@ -197,7 +211,16 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 		...(item.cost ? { cost: item.cost } : {}),
 		...(result.configured ? { runCount: { runs: result.runs, threshold: result.threshold } } : {}),
 		at: result.at,
-		...(caseHash && scopeHash ? { hashes: { case: caseHash, scope: scopeHash } } : {}),
+		...(item.baselineReused ? { baselineAt: item.baselineReused.at } : {}),
+		...(caseHash && scopeHash
+			? {
+					hashes: {
+						case: caseHash,
+						scope: scopeHash,
+						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
+					},
+				}
+			: {}),
 	}
 }
 
@@ -355,7 +378,7 @@ function entryTotals(entry: ExpectedEntry): { cost: number; runs: number } | und
 
 /**
  * The cost, run count, and duration the header gives for `entries` (#552): those of `whole`, the run that wrote them,
- * when every entry comes from it; otherwise the cost and run count summed over the entries that record one, with the
+ * when every entry comes from it alone, none reusing an earlier baseline (#551); otherwise the cost and run count summed over the entries that record one, with the
  * runs they come from, and no duration.
  */
 function headerTotals(
@@ -363,7 +386,8 @@ function headerTotals(
 	whole: TestResult | undefined,
 ): Pick<ExpectedFile, 'cost' | 'totalRuns' | 'durationMs' | 'totalsFrom'> {
 	const all = Object.values(entries)
-	if (whole && all.every((entry) => entry.at === whole.at))
+	// An entry that reused its baseline (#551) holds runs of an earlier result too, so it is not that run's alone.
+	if (whole && all.every((entry) => entry.at === whole.at && !entry.baselineAt))
 		return {
 			...(typeof whole.cost === 'number' ? { cost: whole.cost } : {}),
 			...(typeof whole.totalRuns === 'number' ? { totalRuns: whole.totalRuns } : {}),
@@ -371,13 +395,15 @@ function headerTotals(
 		}
 	const counted = all.flatMap((entry) => {
 		const totals = entryTotals(entry)
-		return totals ? [{ at: entry.at, ...totals }] : []
+		// A reused baseline's cost and runs come from the result it was reused from (#551), which is named too.
+		const ats = entry.baselineAt && entry.cost?.baseline ? [entry.at, entry.baselineAt] : [entry.at]
+		return totals ? [{ ats, ...totals }] : []
 	})
 	if (!counted.length) return {}
 	return {
 		cost: Math.round(counted.reduce((sum, item) => sum + item.cost, 0) * 10000) / 10000,
 		totalRuns: counted.reduce((sum, item) => sum + item.runs, 0),
-		totalsFrom: { runs: [...new Set(counted.map((item) => item.at))].sort(), entries: counted.length },
+		totalsFrom: { runs: [...new Set(counted.flatMap((item) => item.ats))].sort(), entries: counted.length },
 	}
 }
 
@@ -422,7 +448,13 @@ export function carryEntries(
 			missing.push(id)
 			continue
 		}
-		entries[id] = { ...entry, scope, hashes: { case: caseHash, scope: scopeHash }, carried }
+		const baseline = entry.hashes?.baseline
+		entries[id] = {
+			...entry,
+			scope,
+			hashes: { case: caseHash, scope: scopeHash, ...(baseline ? { baseline } : {}) },
+			carried,
+		}
 		done.push(id)
 	}
 	const { inputs: _inputs, ...rest } = file

@@ -22,6 +22,7 @@ import {
 	skillFingerprint,
 	viewAttestations,
 } from './attestation.js'
+import { baselineKeys, withReusedBaselines } from './baseline-reuse.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
@@ -454,6 +455,9 @@ function testText(result: TestResult, folder?: string): string {
 	const lines = [
 		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}${result.configured ? ` (--runs; the skill's own is ${result.configured.threshold} of ${result.configured.runs})` : ''}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
 	]
+	// A reused baseline is named by the result its runs come from (#551).
+	for (const item of result.baselineReused ?? [])
+		lines.push(`baseline reused: ${item.case} — its runs without the skill from the result of ${item.from}`)
 	// How often the judge matched a person's labels, beside the pass rates it grades (#495).
 	if (result.agreement) lines.push(...agreementLines(result.agreement))
 	// Each case on a model of its own says so, so its result is not read as the run's model's (R161).
@@ -626,6 +630,11 @@ function testCommand({
 				description: 'Another version of the skill to compare with, instead of a run without the skill.',
 				type: t.string().optional(),
 			},
+			'no-baseline': {
+				description:
+					'Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no `baseline-passes`. `--estimate` prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin without the skill, harness, model, and judge reuses them instead of running its baseline again, and the report names the result they come from.',
+				type: t.boolean().optional(),
+			},
 			plugin: {
 				description:
 					"A plugin folder to load a dependency from, instead of the installed one: when the skill's plugin declares `dependencies`, each run loads them, and theirs, from these folders or else from Claude Code's installed plugins. Repeat it for more.",
@@ -652,7 +661,7 @@ function testCommand({
 			},
 			resume: {
 				description:
-					'Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no --case, --all, --model, --judge, --no-judge, --baseline, --harness, --backend, or --sequential.',
+					'Run only the runs the last result left when the usage limit stopped it, with the options that run had, and merge them into it. Refused when the last result is not incomplete, or when the skill or its eval cases changed since; takes no --case, --all, --model, --judge, --no-judge, --baseline, --no-baseline, --harness, --backend, or --sequential.',
 				type: t.boolean().optional(),
 			},
 			accept: {
@@ -731,6 +740,7 @@ function testCommand({
 				judge?: string
 				'no-judge'?: boolean | undefined
 				baseline?: string
+				'no-baseline'?: boolean | undefined
 				plugin?: string[] | undefined
 				root?: string | undefined
 				accept?: boolean | undefined
@@ -760,6 +770,7 @@ function testCommand({
 						'judge',
 						'no-judge',
 						'baseline',
+						'no-baseline',
 						'harness',
 						'backend',
 						'sequential',
@@ -811,6 +822,7 @@ function testCommand({
 				args['trust-scripts'] = incomplete.options.trustScripts
 				args.sandbox = incomplete.options.sandbox
 				args.runs = incomplete.options.runs
+				args['no-baseline'] = incomplete.options.noBaseline
 			}
 			if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1)) {
 				process.stderr.write(`error: runs-invalid: --runs takes a whole number of at least 1, not ${args.runs}\n`)
@@ -870,6 +882,18 @@ function testCommand({
 				}
 				if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
 				judge = resolved.model ?? harnessDefault
+			}
+			if (args['no-baseline'] && args.baseline !== undefined) {
+				process.stderr.write(
+					'error: baseline-conflict: --baseline names a version to compare with and --no-baseline runs none; drop one\n',
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			if (args['no-baseline'] && backend !== 'promptfoo') {
+				process.stderr.write(
+					`error: unsupported-backend: --no-baseline runs on the promptfoo backend only, not ${backend}\n`,
+				)
+				throw CliError.reported(exitCodes.usage)
 			}
 			if (args.all && args.case?.length) {
 				process.stderr.write('error: case-conflict: --all runs every case; drop it, or drop --case\n')
@@ -980,6 +1004,19 @@ function testCommand({
 					)
 				}
 			}
+			// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551).
+			const sandbox = testSandbox(layers, args.sandbox)
+			const baselines =
+				inputs && backend === 'promptfoo' && args.baseline === undefined
+					? baselineKeys(planned.plan, inputs, { harness: harness.id, sandbox, skillFolder: skill.folder })
+					: undefined
+			if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
+			else if (baselines)
+				planned.plan = withReusedBaselines(
+					planned.plan,
+					baselines,
+					readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)),
+				)
 			const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
 			if (resume && resume.incomplete.fingerprint !== fingerprint) {
 				process.stderr.write(
@@ -1058,7 +1095,6 @@ function testCommand({
 			}
 			// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
 			planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
-			const sandbox = testSandbox(layers, args.sandbox)
 			const name =
 				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
 			// Progress goes to stderr, never into the result, and `--silent` turns it off (R100).
@@ -1129,13 +1165,16 @@ function testCommand({
 				...(args.sequential ? { sequential: true as const } : {}),
 				...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
 				...(args.runs !== undefined ? { runs: args.runs } : {}),
+				...(args['no-baseline'] ? { noBaseline: true as const } : {}),
 			}
 			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
 			const before = lastResult(resultFolder, skill.folder)
 			const recorded: TestResult = {
 				...ran.result,
 				...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
-				...(inputs ? { inputs } : {}),
+				...(inputs
+					? { inputs: { ...inputs, ...(baselines && Object.keys(baselines).length ? { baselines } : {}) } }
+					: {}),
 				...(selection ? { selected: selection } : {}),
 			}
 			const toSave: TestResult =

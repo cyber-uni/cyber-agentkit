@@ -1,7 +1,7 @@
 import { armCaps, type CaseCost, runCostCap } from './run-cost.js'
 import { sandboxFaults } from './sandbox-faults.js'
 import { harnessDefault, type SkillTestHarness, subagentTool } from './skill-test-harness.js'
-import type { TestPlan } from './test-plan.js'
+import { caseArms, type TestPlan } from './test-plan.js'
 import type { SandboxSettings } from './test-sandbox.js'
 import { usageLimits } from './usage-limits.js'
 
@@ -231,9 +231,14 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				const item = plan.cases.find((planned) => planned.id === slot.case)
 				if (!item) return []
 				const test = testOf(item)
-				return [{ ...test, vars: { ...test.vars, __run: String(slot.run), __arms: JSON.stringify(slot.arms) } }]
+				const arms = slot.arms.filter((arm) => (caseArms(plan, item) as string[]).includes(arm))
+				return [{ ...test, vars: { ...test.vars, __run: String(slot.run), __arms: JSON.stringify(arms) } }]
 			})
-		: plan.cases.map(testOf)
+		: plan.cases.map((item) => {
+				const test = testOf(item)
+				// A case that reuses its baseline runs its arm with the skill alone (#551).
+				return item.baselineFrom ? { ...test, vars: { ...test.vars, __arms: JSON.stringify(['skill']) } } : test
+			})
 	return {
 		description: options.description ?? `skill test: ${options.skillName}`,
 		prompts: ['{{prompt}}'],
@@ -243,9 +248,14 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 			? options.arms.map((item) => provider(item.label, item.arm, undefined, item.instruction))
 			: [
 					provider('with-skill', 'skill', options.skillFolder),
-					options.baselineFolder
-						? provider('baseline', 'baseline', options.baselineFolder)
-						: provider('baseline', 'baseline', undefined),
+					// --no-baseline runs the arm with the skill alone (#551).
+					...(plan.noBaseline
+						? []
+						: [
+								options.baselineFolder
+									? provider('baseline', 'baseline', options.baselineFolder)
+									: provider('baseline', 'baseline', undefined),
+							]),
 				],
 		tests,
 	}

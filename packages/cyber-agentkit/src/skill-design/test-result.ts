@@ -83,8 +83,13 @@ export type CaseStatus = {
 	model?: string
 	/** For an outcome case that ran: each criterion it tests, as its runs decided it (R181). */
 	criteria?: Record<string, CaseCriterion>
-	/** What its runs cost, per arm, counting a run stopped at the cost cap at the cost it reached (#394). */
+	/**
+	 * What its runs cost, per arm, counting a run stopped at the cost cap at the cost it reached (#394). A reused
+	 * baseline (#551) keeps the cost it was recorded at.
+	 */
 	cost?: CaseCost
+	/** Set when the case reused the baseline runs of its expected entry instead of running them (#551): that result's `at`. */
+	baselineReused?: { at: string }
 	/** In an expected result only: when the case's entry was recorded (R181). */
 	at?: string
 	/** In an expected result only: set when the case's entry was carried forward without a run (R183). */
@@ -198,6 +203,8 @@ export type ResumeOptions = {
 	sandbox?: string
 	/** The run count given with `--runs` (#536); a resume runs with it again. */
 	runs?: number
+	/** Set when the test ran with `--no-baseline` (#551); a resume runs without a baseline again. */
+	noBaseline?: true
 }
 
 /** The saved result of `skill test`, the shape every Verification implementation writes (`test.md`). */
@@ -215,6 +222,11 @@ export type InputHashes = {
 	inputs?: Record<string, Record<string, string>>
 	/** What a run depends on that selects no case, to be reported when it changes (R179). */
 	reported?: Reported
+	/**
+	 * Each outcome case's baseline key (#551), by case ID: what its runs without the skill depend on, hashed. An expected
+	 * entry records it beside its baseline counts, and a later run reuses them while the key is the same.
+	 */
+	baselines?: Record<string, string>
 }
 
 /**
@@ -258,6 +270,13 @@ export type TestResult = {
 	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */
 	configured?: { runs: number; threshold: number }
 	baseline: string
+	/** Set when the test ran with `--no-baseline` (#551): only the arm with the skill ran, so nothing has a baseline. */
+	noBaseline?: true
+	/**
+	 * The cases that reused their expected entry's baseline runs instead of running them (#551), each with the `at` of the
+	 * result those runs come from. Left out when none did.
+	 */
+	baselineReused?: { case: string; from: string }[]
 	trigger: TriggerResult[]
 	criteria: CriterionResult[]
 	cases: CaseStatus[]
@@ -517,8 +536,13 @@ export function readPromptfooOutput(
 	const rows: Row[] = ((output as { results?: { results?: Row[] } })?.results?.results ?? []) as Row[]
 	const main = meta.arms?.main ?? 'with-skill'
 	const other = meta.arms?.other ?? 'baseline'
+	// A run the provider skipped, such as a reused baseline's arm (#551), is no run of the case.
 	const byCase = (id: string, label: string) =>
-		rows.filter((row) => row.testCase?.description === id && row.provider?.label === label)
+		rows.filter(
+			(row) => row.testCase?.description === id && row.provider?.label === label && !row.response?.metadata?.skipped,
+		)
+	// --no-baseline runs no baseline (#551); a case that reuses one counts the runs it reuses instead of its own.
+	const baselineRan = meta.baselineRan && !plan.noBaseline
 	const notRun: NotRun[] = [...plan.notRun]
 	const sandboxFailures: SandboxFailure[] = []
 	const left: RunSlot[] = []
@@ -653,10 +677,19 @@ export function readPromptfooOutput(
 					: 'pass'
 		const result: CriterionResult = { id, status, passed, ran }
 		if (covering.every((item) => item.guard)) result.guard = true
-		if (meta.baselineRan) {
-			const base = covering.flatMap((item) => byCase(item.id, other).filter(ok))
-			result.baseline = { passed: base.filter((row) => criterionPassed(row, id).pass).length, ran: base.length }
-		}
+		if (baselineRan)
+			result.baseline = covering.reduce(
+				(sum, item) => {
+					const reused = item.baselineFrom?.criteria[id]
+					if (reused) return { passed: sum.passed + reused.passed, ran: sum.ran + reused.ran }
+					const base = byCase(item.id, other).filter(ok)
+					return {
+						passed: sum.passed + base.filter((row) => criterionPassed(row, id).pass).length,
+						ran: sum.ran + base.length,
+					}
+				},
+				{ passed: 0, ran: 0 },
+			)
 		if (failures.length) result.failures = failures
 		return result
 	})
@@ -670,29 +703,27 @@ export function readPromptfooOutput(
 		if (!ids.length) return { case: item.id, status: 'not-tested', ...guard }
 		const runs = byCase(item.id, main).filter(ok)
 		if (!runs.length) return { case: item.id, status: 'not-run', ...sandboxFailed(item.id), ...guard }
-		const baseRuns = meta.baselineRan ? byCase(item.id, other).filter(ok) : undefined
+		const reused = baselineRan ? item.baselineFrom : undefined
+		const baseRuns = baselineRan && !reused ? byCase(item.id, other).filter(ok) : undefined
+		const baselineOf = (id: string) =>
+			reused
+				? reused.criteria[id]
+				: baseRuns && {
+						passed: baseRuns.filter((row) => criterionPassed(row, id).pass).length,
+						ran: baseRuns.length,
+					}
 		const perCriterion: Record<string, CaseCriterion> = {}
 		const each = ids.map((id) => {
 			const passed = runs.filter((row) => criterionPassed(row, id).pass).length
 			const decided = statusOf(passed, runs.length, item.id)
 			const status = decided === 'fail' && markOf(item, id) !== undefined ? 'known-failure' : decided
-			perCriterion[id] = {
-				status,
-				passed,
-				ran: runs.length,
-				...(baseRuns
-					? {
-							baseline: {
-								passed: baseRuns.filter((row) => criterionPassed(row, id).pass).length,
-								ran: baseRuns.length,
-							},
-						}
-					: {}),
-			}
+			const baseline = baselineOf(id)
+			perCriterion[id] = { status, passed, ran: runs.length, ...(baseline ? { baseline: { ...baseline } } : {}) }
 			return status
 		})
 		const allPassed = (row: Row) => ids.every((id) => criterionPassed(row, id).pass)
 		const base = item.guard ? baseRuns : undefined
+		const reusedGuard = item.guard ? reused?.baseline : undefined
 		return {
 			case: item.id,
 			status: each.includes('fail') ? 'fail' : each.includes('known-failure') ? 'known-failure' : 'pass',
@@ -701,7 +732,9 @@ export function readPromptfooOutput(
 			...sandboxFailed(item.id),
 			...guard,
 			...(base ? { baseline: { passed: base.filter(allPassed).length, ran: base.length } } : {}),
+			...(reusedGuard ? { baseline: { ...reusedGuard } } : {}),
 			criteria: perCriterion,
+			...(reused ? { baselineReused: { at: reused.at } } : {}),
 		}
 	}
 	const ownModel = new Map(plan.cases.flatMap((item) => (item.model ? [[item.id, item.model] as const] : [])))
@@ -727,13 +760,19 @@ export function readPromptfooOutput(
 			const mine = (label: string) =>
 				rows.filter((row) => row.testCase?.description === item.case && row.provider?.label === label)
 			const skill = armCost(mine(main).map(usageOf))
-			const baseline = armCost(mine(other).map(usageOf))
+			// A reused baseline keeps the cost it was recorded at, so a later estimate and cost cap grow from it (#551).
+			const reusedCost = baselineRan ? plan.cases.find((c) => c.id === item.case)?.baselineFrom?.cost : undefined
+			const baseline = reusedCost ?? armCost(mine(other).map(usageOf))
 			return skill || baseline
 				? { ...item, cost: { ...(skill ? { skill } : {}), ...(baseline ? { baseline } : {}) } }
 				: item
 		})
 	// Only a run without the skill says what the skill adds; a previous version as the baseline does not (R196, #464).
-	const easy = meta.baseline === 'without the skill' ? baselinePasses(cases, plan.criteria, plan.threshold) : []
+	const easy =
+		baselineRan && meta.baseline === 'without the skill' ? baselinePasses(cases, plan.criteria, plan.threshold) : []
+	const reusedBaselines = baselineRan
+		? cases.flatMap((item) => (item.baselineReused ? [{ case: item.case, from: item.baselineReused.at }] : []))
+		: []
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
 	const blocked: Blocked[] = rows.flatMap((row) =>
 		(row.response?.metadata?.blocked ?? []).map((item) => ({
@@ -763,6 +802,8 @@ export function readPromptfooOutput(
 		threshold: plan.threshold,
 		...(plan.configured ? { configured: plan.configured } : {}),
 		baseline: meta.baseline,
+		...(plan.noBaseline ? { noBaseline: true as const } : {}),
+		...(reusedBaselines.length ? { baselineReused: reusedBaselines } : {}),
 		trigger,
 		criteria,
 		cases,

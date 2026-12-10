@@ -1,5 +1,5 @@
 import { type CaseCost, expectedRunCost } from './run-cost.js'
-import type { TestPlan } from './test-plan.js'
+import { caseArms, type TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 import type { TestResult } from './test-result.js'
 
@@ -74,12 +74,12 @@ export function estimateTest(
 	const entryPrice = averageRunCost(costs)
 	const lastPrice = last?.cost && last.totalRuns ? last.cost / last.totalRuns : undefined
 	const fallback = entryPrice ?? lastPrice ?? perRun
-	// Each planned run is one case, one arm; a trigger case runs with the skill only.
+	// Each planned run is one case, one arm; a trigger case, a reused baseline, and --no-baseline run the skill's only (#551).
 	let recordedSum = 0
 	let recordedRuns = 0
 	for (const item of plan.cases) {
 		const recorded = costs[item.id]
-		for (const arm of item.kind === 'trigger' ? (['skill'] as const) : (['skill', 'baseline'] as const)) {
+		for (const arm of caseArms(plan, item)) {
 			const each = expectedRunCost(recorded?.[arm])
 			if (each === undefined) continue
 			recordedSum += each * plan.runs

@@ -352,7 +352,11 @@ say so before the first run in a session.
   lists each setup script and `script` check before the first run, with `warning: untrusted-scripts:`, and runs none of
   them unless `--trust-scripts` is given; the cases that need them are reported as not run. Read them before passing
   it. `vet` runs no script of a skill.
-- Each case runs twice over: once with the skill and once without it, which is the baseline.
+- Each case runs twice over: once with the skill and once without it, which is the baseline. An outcome case reuses
+  its expected entry's baseline runs while nothing a run without the skill depends on changed (its definition, files,
+  setup, and stubs, the shared settings, the run count, the plugin without the skill, the harness, the model, and the
+  judge), and the result names the result they come from. `--no-baseline` runs the arm with the skill alone; its
+  result records that it has no baseline and reports no `baselinePasses`.
 - At most `concurrency` runs go at once: by default the largest number below half the machine's hardware threads (7 of
   16), and at least 1. A larger `concurrency` is lowered to that.
 - `skill test <folder> --case <id>` (repeatable) runs only the named cases, by ID: a case's `id`, or `trigger-<n>` for a trigger case with none. The result is

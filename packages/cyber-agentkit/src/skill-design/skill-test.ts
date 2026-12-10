@@ -134,7 +134,10 @@ export function resumeSlots(left: RunSlot[]): { case: string; run: number; arms:
 export function testFingerprint(plan: TestPlan, skillFolder: string): string {
 	const hash = createHash('sha256')
 	const { concurrency: _concurrency, ...rest } = plan
-	hash.update(JSON.stringify(rest))
+	// Which cases reuse a baseline decides which runs are made; the result it is reused from does not (#551), since a
+	// run the stopped test finished may have rewritten that entry.
+	const cases = rest.cases.map(({ baselineFrom, ...item }) => (baselineFrom ? { ...item, reusesBaseline: true } : item))
+	hash.update(JSON.stringify({ ...rest, cases }))
 	const walk = (folder: string): string[] =>
 		readdirSync(folder, { withFileTypes: true })
 			.flatMap((entry) => {
@@ -151,6 +154,9 @@ export function testFingerprint(plan: TestPlan, skillFolder: string): string {
 	}
 	return hash.digest('hex')
 }
+
+/** What a result run with `--no-baseline` says of its baseline (#551). */
+export const noBaselineLabel = 'not run: the test ran with --no-baseline'
 
 /** Why a test stopped before any run: a cause every run would share. */
 export type TestProblemCode = 'login' | 'sandbox' | 'dependency-missing' | 'plugin-load' | 'summary-failed'
@@ -284,11 +290,13 @@ export async function runTest(
 				skill: options.skillName,
 				at: options.at,
 				verification: options.verification,
-				baseline: baselineFolder
-					? `the skill at ${baselineFolder}`
-					: dropped
-						? 'not run: the baseline folder holds no skill'
-						: 'without the skill',
+				baseline: options.plan.noBaseline
+					? noBaselineLabel
+					: baselineFolder
+						? `the skill at ${baselineFolder}`
+						: dropped
+							? 'not run: the baseline folder holds no skill'
+							: 'without the skill',
 				baselineRan: !dropped,
 			})
 			stage = 'reading the replies'
