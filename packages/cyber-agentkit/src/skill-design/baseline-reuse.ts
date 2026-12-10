@@ -4,7 +4,7 @@ import { basename, join, relative, resolve, sep } from 'node:path'
 import type { ExpectedFile } from './expected-result.js'
 import { promptfooProviderVersion } from './promptfoo-provider-source.js'
 import { readSkill } from './skill-files.js'
-import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
+import { evalFolders, findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import type { BaselineRegrade, PlannedCase, ReusedBaseline, TestPlan } from './test-plan.js'
 import type { InputHashes } from './test-result.js'
 import type { SandboxSettings } from './test-sandbox.js'
@@ -108,9 +108,8 @@ function hashLoaded(root: string, folder: string, hash: Hash, skip: Set<string>,
 	}
 }
 
-/** The folders a hash of the plugin leaves out: the skill under test and every skill's eval folder. */
-const skippedIn = (root: string, skill: string) =>
-	new Set([skill, ...pluginSkills(root).map((folder) => join(resolve(folder), 'evals'))])
+/** The folders a hash of the plugin leaves out: the skill under test and every skill's eval folder, which no run's copy holds (#574). */
+const skippedIn = (root: string, skill: string) => new Set([skill, ...evalFolders(root)])
 
 /**
  * The hash of what the plugin the skill is developed in shows every run without the skill (#551, #562, #566): its

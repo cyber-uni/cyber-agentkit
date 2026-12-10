@@ -784,7 +784,9 @@ export default class SkillRun {
             mountedDependencies.add(dependency)
           }
       const skills = path.join(dir, isolation.projectSkills)
-      if (skillDir) fs.cpSync(skillDir, path.join(skills, skillName), { recursive: true })
+      // The skill's eval folder stays out of the run, so the run cannot read the checks it is graded on (#574); the
+      // case's files and setup were placed from the original.
+      if (skillDir) fs.cpSync(skillDir, path.join(skills, skillName), { recursive: true, filter: (source) => path.resolve(source) !== path.resolve(skillDir, 'evals') })
       // A harness with no flag to load a local plugin gets the plugin's skills as project skills.
       if (plugin && !isolation.pluginFlag && fs.existsSync(path.join(plugin, 'skills')))
         fs.cpSync(path.join(plugin, 'skills'), skills, { recursive: true })

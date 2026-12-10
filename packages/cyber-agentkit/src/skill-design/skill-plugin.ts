@@ -43,23 +43,44 @@ export function findSkillPlugin(skillFolder: string): SkillPlugin | undefined {
 const skipped = new Set(['node_modules', '.git'])
 
 /**
- * Copies a plugin to `target` for a run to load. With `without`, the skill folder at that path is left out; with
- * `replacement` as well, that folder's content comes from `replacement` instead, as the baseline's other version.
+ * The eval folder of each of the plugin's skills (#574). A copy for a run leaves them out, so the run cannot read the
+ * checks it is graded on; the runner reads the cases, and places their files and setup, from the original. The
+ * baseline key leaves the same folders out.
+ */
+export function evalFolders(root: string): string[] {
+	return pluginSkills(root).map((folder) => join(resolve(folder), 'evals'))
+}
+
+/** Whether `at` is one of `folders` or inside one. */
+const within = (at: string, folders: readonly string[]) =>
+	folders.some((folder) => at === folder || at.startsWith(folder + sep))
+
+/**
+ * Copies a plugin to `target` for a run to load, without any skill's eval folder (#574). With `without`, the skill
+ * folder at that path is left out; with `replacement` as well, that folder's content comes from `replacement` instead,
+ * as the baseline's other version, also without its eval folder.
  */
 export function copyPlugin(root: string, target: string, without?: string, replacement?: string): void {
 	const left = without === undefined ? undefined : resolve(without)
+	const evals = evalFolders(root)
 	cpSync(root, target, {
 		recursive: true,
 		filter: (source) => {
 			const at = resolve(source)
-			if (left !== undefined && (at === left || at.startsWith(left + sep))) return false
+			if (left !== undefined && within(at, [left])) return false
+			if (within(at, evals)) return false
 			return !relative(root, at)
 				.split(sep)
 				.some((part) => skipped.has(part))
 		},
 	})
-	if (left !== undefined && replacement !== undefined)
-		cpSync(replacement, join(target, relative(root, left)), { recursive: true })
+	if (left !== undefined && replacement !== undefined) copySkill(replacement, join(target, relative(root, left)))
+}
+
+/** Copies a skill folder to `target` without its eval folder (#574), so a run that loads it cannot read its checks. */
+export function copySkill(folder: string, target: string): void {
+	const evals = join(resolve(folder), 'evals')
+	cpSync(folder, target, { recursive: true, filter: (source) => !within(resolve(source), [evals]) })
 }
 
 /** The skill folders of a plugin: each folder under one of its skills folders that holds a `SKILL.md`, sorted. */

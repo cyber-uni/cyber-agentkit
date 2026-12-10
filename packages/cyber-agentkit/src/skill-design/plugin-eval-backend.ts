@@ -2,7 +2,6 @@ import { execFile, spawn } from 'node:child_process'
 import {
 	chmodSync,
 	copyFileSync,
-	cpSync,
 	existsSync,
 	mkdirSync,
 	mkdtempSync,
@@ -17,7 +16,7 @@ import { readPluginDependencies } from '../dependencies/plugin-dependencies.js'
 import { checkPluginsLoad, type PluginList } from './plugin-load.js'
 import { scriptSandboxPackage } from './promptfoo-config.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
-import { copyPlugin, findSkillPlugin } from './skill-plugin.js'
+import { copyPlugin, copySkill, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentTool } from './skill-test-harness.js'
 import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
 import { stubSkillText } from './stub-skill.js'
@@ -451,7 +450,7 @@ function makePlugin(target: string, skillName: string, skillFolder: string): voi
 		join(target, '.claude-plugin', 'plugin.json'),
 		`${JSON.stringify({ name: madePlugin, version: '0.0.0' })}\n`,
 	)
-	cpSync(skillFolder, join(target, 'skills', skillName), { recursive: true })
+	copySkill(skillFolder, join(target, 'skills', skillName))
 }
 
 /**
