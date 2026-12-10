@@ -64,7 +64,8 @@ Produces the opening paragraph of the skill's `README.md`: the one job the skill
 asks for it, and the result it hands back. It may also name the nearest job it does not do, when readers
 could confuse the two. It is for the people who keep the skill; `SKILL.md` carries no Intent paragraph.
 
-- **INT-1** [read, warning] The opening paragraph of `README.md` names one job and the result the skill hands back.
+- **INT-1** [read, warning] The opening paragraph of `README.md`, or of the `SKILL.md` body when the skill has no
+  `README.md`, names one job and the result the skill hands back.
 - **INT-3** [read, warning] Nothing in the body works on a job the Intent does not name, says again what another part
   of the skill already says, or composes a skill, reference, or command that no longer exists or no longer does what
   the body expects.
@@ -83,9 +84,7 @@ program does the same way every time, such as parsing or validating a file.
 - **SHP-1** [script, warning] The `SKILL.md` body is at most 500 lines and about 5,000 tokens, at four characters a
   token.
 - **SHP-2** [script] Every file the body links, or names as a plain-text path under `scripts/`, `references/`, or
-  another of its folders, exists; every `#anchor` it links matches a heading; and every file under `references/` is
-  linked from the body or from a file it links, except a reference default (`<name>.default.md`), which is loaded by
-  name.
+  another of its folders, exists; and every `#anchor` it links matches a heading.
 - **SHP-3** [read, warning] A step that applies fixed rules to data (filtering, sorting, grouping, counting, or
   formatting) is a script, not prose, however few its rules. Judgment, such as choosing what to say, stays prose.
 - **SHP-4** [read, warning] Each file under `references/` is read only on some paths, and the step that loads it says
@@ -95,7 +94,7 @@ program does the same way every time, such as parsing or validating a file.
   reference the skill loads, not text in the skill, unless the skill cannot work without it.
 - **SHP-6** [read, warning] Each reference the skill loads ships a default, or the skill names the plugin that supplies
   it and says what it does when the name is missing.
-- **SHP-7** [script] `SKILL.md` sits in its own folder, directly under a skill root: a folder named `skills`.
+- **SHP-7** [script, warning] `SKILL.md` sits in its own folder, directly under a skill root: a folder named `skills`.
 - **SHP-8** [script] A skill that ships to others (its `skills` root is not inside a dot-folder such as `.agents/`)
   links and names no file outside its folder: no `../` path that leaves it, and no repository path such as `docs/` or
   `src/`.
@@ -135,6 +134,8 @@ program does the same way every time, such as parsing or validating a file.
   one or more per rule the step applied.
 - **SHP-25** [script, warning] No long passage (40 words in a row) of `SKILL.md` or `references/` repeats one a sibling
   skill, another skill in the same folder, carries; shared guidance is a reference both skills load.
+- **SHP-26** [script, warning] Every file under `references/` is linked from the body or from a file it links, except a
+  reference default (`<name>.default.md`), which is loaded by name.
 
 ### Trigger
 
@@ -152,7 +153,7 @@ does not apply as skipped.
   words, unless the skill is user-only.
 - **TRG-3** [read, warning] It describes when to use the skill, not how the skill works.
 - **TRG-4** [run] The skill fires on the requests it should and not on near misses.
-- **TRG-5** [script] A name-only skill's description is exactly `By name only`, or `Partial Skill: ` followed by text
+- **TRG-5** [script, warning] A name-only skill's description is exactly `By name only`, or `Partial Skill: ` followed by text
   with no trigger phrase, such as "use when" or "when to use".
 - **TRG-6** [read, warning] A name-only skill's description carries no operational detail (what it does, who calls it, or how
   it works) and no trigger language.

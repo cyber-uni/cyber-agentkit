@@ -15,7 +15,10 @@ export function estimateTokens(text: string): number {
 	return Math.ceil(text.length / 4)
 }
 
-/** SHP-1 and SHP-2, the Shape checks a script decides from what the body links and names. */
+/**
+ * SHP-1, SHP-2, and SHP-26, the Shape checks a script decides from what the body links and names. A link to a missing
+ * file breaks the skill (SHP-2); a reference file nothing links only sits unused (SHP-26, a warning, #560).
+ */
 export function checkShape(skill: SkillFiles): CheckOutcome[] {
 	const lines = skill.body.split('\n').length
 	const tokens = estimateTokens(skill.body)
@@ -72,14 +75,23 @@ export function checkShape(skill: SkillFiles): CheckOutcome[] {
 	const unlinked = skill.files.filter(
 		(file) => file.startsWith('references/') && !file.endsWith('.default.md') && !reached.has(file),
 	)
-	const problems = [
-		...broken.map((item) => item.message),
-		...unlinked.map((file) => `${file} is not linked from SKILL.md or a file it links`),
-	]
 	outcomes.push(
-		problems.length
-			? { id: 'SHP-2', status: 'fail', message: problems.join('; '), file: broken[0]?.file ?? unlinked[0] }
+		broken.length
+			? {
+					id: 'SHP-2',
+					status: 'fail',
+					message: broken.map((item) => item.message).join('; '),
+					file: broken[0]?.file,
+				}
 			: { id: 'SHP-2', status: 'pass' },
+		unlinked.length
+			? {
+					id: 'SHP-26',
+					status: 'fail',
+					message: unlinked.map((file) => `${file} is not linked from SKILL.md or a file it links`).join('; '),
+					file: unlinked[0],
+				}
+			: { id: 'SHP-26', status: 'pass' },
 	)
 	return outcomes
 }

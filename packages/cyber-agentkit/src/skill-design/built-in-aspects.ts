@@ -20,7 +20,8 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				id: 'INT-1',
 				how: 'read',
 				severity: 'warning',
-				statement: 'The opening paragraph of `README.md` names one job and the result the skill hands back.',
+				statement:
+					'The opening paragraph of `README.md`, or of the `SKILL.md` body when the skill has no `README.md`, names one job and the result the skill hands back.',
 			},
 			{
 				id: 'INT-3',
@@ -45,7 +46,7 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				how: 'script',
 				severity: 'critical',
 				statement:
-					'Every file the body links, or names as a plain-text path under `scripts/`, `references/`, or another of its folders, exists; every `#anchor` it links matches a heading; and every file under `references/` is linked from the body or from a file it links, except a reference default (`<name>.default.md`), which is loaded by name.',
+					'Every file the body links, or names as a plain-text path under `scripts/`, `references/`, or another of its folders, exists; and every `#anchor` it links matches a heading.',
 			},
 			{
 				id: 'SHP-3',
@@ -78,7 +79,7 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 			{
 				id: 'SHP-7',
 				how: 'script',
-				severity: 'critical',
+				severity: 'warning',
 				statement: '`SKILL.md` sits in its own folder, directly under a skill root: a folder named `skills`.',
 			},
 			{
@@ -204,6 +205,13 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				statement:
 					'No long passage (40 words in a row) of `SKILL.md` or `references/` repeats one a sibling skill, another skill in the same folder, carries; shared guidance is a reference both skills load.',
 			},
+			{
+				id: 'SHP-26',
+				how: 'script',
+				severity: 'warning',
+				statement:
+					'Every file under `references/` is linked from the body or from a file it links, except a reference default (`<name>.default.md`), which is loaded by name.',
+			},
 		],
 	},
 	{
@@ -233,7 +241,7 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 			{
 				id: 'TRG-5',
 				how: 'script',
-				severity: 'critical',
+				severity: 'warning',
 				statement:
 					'A name-only skill\'s description is exactly `By name only`, or `Partial Skill: ` followed by text with no trigger phrase, such as "use when" or "when to use".',
 				appliesTo: 'name-only',

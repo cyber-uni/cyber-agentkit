@@ -109,7 +109,7 @@ describe('skill check', () => {
 				needs: 'check',
 			},
 			{ id: 'TRG-4', status: 'skipped', severity: 'critical', message: 'the skill is name-only' },
-			{ id: 'TRG-5', status: 'pass', severity: 'critical' },
+			{ id: 'TRG-5', status: 'pass', severity: 'warning' },
 			{
 				id: 'TRG-6',
 				status: 'not-checked',
@@ -135,7 +135,7 @@ describe('skill check', () => {
 		await check(goodSkill().folder)
 		const trigger = JSON.parse(printed()).aspects.find((aspect: { aspect: string }) => aspect.aspect === 'trigger')
 		expect(trigger.checks.slice(3)).toEqual([
-			{ id: 'TRG-5', status: 'skipped', severity: 'critical', message: 'the skill is not name-only' },
+			{ id: 'TRG-5', status: 'skipped', severity: 'warning', message: 'the skill is not name-only' },
 			{ id: 'TRG-6', status: 'skipped', severity: 'warning', message: 'the skill is not name-only' },
 			{ id: 'TRG-7', status: 'pass', severity: 'warning' },
 			{

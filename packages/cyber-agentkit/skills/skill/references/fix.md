@@ -51,7 +51,7 @@ The Fix for Shape and Trigger, the core aspects `SKILL.md` writes out. "Draft" n
 
 **Shape.** Move the text or the step as Draft says, and update the links. For SHP-3, move the step into a script,
 and in the same change write the script's unit tests as SHP-24 asks: one test or more per rule the step applied. Then
-name the candidates to retire or narrow as [step 4](#4-name-the-candidates-to-retire-or-narrow) says. For SHP-24, write the missing tests. For SHP-1, offer the ways to trim in
+name the candidates to retire or narrow as [step 4](#4-name-the-candidates-to-retire-or-narrow) says. For SHP-24, write the missing tests. For SHP-26, link the file from the step that needs it; when no step needs it, ask the author whether to delete it. For SHP-1, offer the ways to trim in
 [SHP-1: ways to trim](#shp-1-ways-to-trim). For SHP-5, propose the reference and the interface the skill should depend
 on, and the author decides each move. Apply an approved one with the `reference` skill: Create the default, then Wire a
 skill. For SHP-6, ship the default. For SHP-7 to SHP-11, move the file or folder the check names, and update what links

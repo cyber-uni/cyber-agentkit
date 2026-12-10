@@ -46,6 +46,10 @@ contract apply here; IDs are shared across the parent and its children.
     or not it has eval cases: it costs `skill test` the criteria it grades, not the skill its working. A done condition
     stated in prose, in any language, counts as one when the skill is read, with a warning that `skill test` cannot
     grade it.
+  - **UC3.11** The skill lacks a piece `/skill` writes but the skill does not need, such as a research record or the
+    folder layout `/skill` itself uses. A user who checks a skill someone else wrote, or one from a repository that never
+    used these conventions, sees critical failures only for what stops the skill working, makes it unsafe, or stops the
+    eval cases it already has from running. The rest are warnings, whoever wrote the skill.
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -79,6 +83,9 @@ contract apply here; IDs are shared across the parent and its children.
   skill that states its done condition only in prose, in any language and any wording, passes that check when `check`
   reads it, with a warning that its criteria have no IDs to grade; the check script alone cannot tell prose and grades
   it as missing.
+- R202 (UC3.11): A check is critical only when what it checks is needed for the skill to work, to be safe, or for
+  `skill test` to run the eval cases the skill has. A piece only `/skill`'s own workflow uses, or one only eval cases
+  would need on a skill that has none, is a warning. Whose skill it is never changes a check's severity.
 - R164 (UC3.8): A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.
