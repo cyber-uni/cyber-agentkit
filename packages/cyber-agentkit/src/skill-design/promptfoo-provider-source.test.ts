@@ -685,9 +685,11 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		const root = mkdtempSync(join(tmpdir(), 'provider-actual-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		// The usage goes in a data file the fake reads, so no value is written into code.
+		writeFileSync(join(root, 'usage.json'), JSON.stringify({ modelUsage }))
 		writeFileSync(
 			join(root, 'node_modules', 'promptfoo', 'index.js'),
-			`exports.loadApiProvider = async () => ({ callApi: async () => ({ output: "", metadata: { modelUsage: ${JSON.stringify(modelUsage)} } }) })`,
+			"const { modelUsage } = require('../../usage.json')\nexports.loadApiProvider = async () => ({ callApi: async () => ({ output: '', metadata: { modelUsage } }) })",
 		)
 		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
 		writeFileSync(
