@@ -135,8 +135,10 @@ export function testFingerprint(plan: TestPlan, skillFolder: string): string {
 	const hash = createHash('sha256')
 	const { concurrency: _concurrency, ...rest } = plan
 	// Which cases reuse a baseline decides which runs are made; the result it is reused from does not (#551), since a
-	// run the stopped test finished may have rewritten that entry.
-	const cases = rest.cases.map(({ baselineFrom, ...item }) => (baselineFrom ? { ...item, reusesBaseline: true } : item))
+	// run the stopped test finished may have rewritten that entry. Why a baseline runs again changes no run (#562).
+	const cases = rest.cases.map(({ baselineFrom, baselineRerun: _rerun, ...item }) =>
+		baselineFrom ? { ...item, reusesBaseline: true } : item,
+	)
 	hash.update(JSON.stringify({ ...rest, cases }))
 	const walk = (folder: string): string[] =>
 		readdirSync(folder, { withFileTypes: true })

@@ -2,7 +2,13 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { baselineKeys, pluginWithoutSkillHash, reusableBaseline, withReusedBaselines } from './baseline-reuse.js'
+import {
+	baselineKeys,
+	baselineRerunLines,
+	pluginWithoutSkillHash,
+	reusableBaseline,
+	withReusedBaselines,
+} from './baseline-reuse.js'
 import type { ExpectedEntry, ExpectedFile } from './expected-result.js'
 import { shippedSandbox } from './skill-design.fixtures.js'
 import type { PlannedCase, TestPlan } from './test-plan.js'
@@ -24,6 +30,61 @@ function plugin(files: Record<string, string>): string {
 }
 
 describe('pluginWithoutSkillHash (#551)', () => {
+	it("leaves out what no run loads: source, tests, lockfiles, configs, the root's README and CHANGELOG, other skills' evals, unread package.json fields, and the version (#562)", () => {
+		const root = plugin({
+			'package.json': JSON.stringify({ name: 'notes', version: '1.0.0', type: 'module', scripts: { a: 'x' } }),
+		})
+		const skill = join(root, 'skills', 'release-notes')
+		const before = pluginWithoutSkillHash(skill)
+		const unloaded: Record<string, string> = {
+			'package.json': JSON.stringify({
+				name: 'notes',
+				version: '1.1.0',
+				type: 'module',
+				scripts: { a: 'y', b: 'z' },
+				devDependencies: { vitest: '1' },
+			}),
+			'.claude-plugin/plugin.json': JSON.stringify({ name: 'notes', version: '1.1.0', skills: './skills/' }),
+			'src/index.ts': 'export {}',
+			'tests/a.test.ts': 'x',
+			'skills/other/scripts/run.test.mjs': 'x',
+			'pnpm-lock.yaml': 'x',
+			'tsconfig.json': '{}',
+			'CHANGELOG.md': '# 1.1.0',
+			'README.md': 'docs',
+			'skills/other/evals/evals.yaml': 'cases: []',
+			'.turbo/cache': 'x',
+		}
+		for (const [path, text] of Object.entries(unloaded)) {
+			mkdirSync(dirname(join(root, path)), { recursive: true })
+			writeFileSync(join(root, path), text)
+		}
+		expect(pluginWithoutSkillHash(skill)).toBe(before)
+	})
+
+	it("sees what a run loads: a manifest's fields, the fields Node reads, and other skills' scripts and references (#562)", () => {
+		const loaded: Record<string, string> = {
+			'package.json': JSON.stringify({ name: 'notes', type: 'commonjs' }),
+			'.claude-plugin/plugin.json': JSON.stringify({ name: 'notes', skills: './skills/', hooks: './hooks.json' }),
+			'skills/other/scripts/run.mjs': 'changed',
+			'skills/other/references/guide.md': 'changed',
+			'hooks/hooks.json': '{}',
+			'skills/other/README.md': 'read me',
+		}
+		const root = plugin({
+			'package.json': JSON.stringify({ name: 'notes', type: 'module' }),
+			'skills/other/scripts/run.mjs': 'x',
+			'skills/other/references/guide.md': 'x',
+		})
+		const skill = join(root, 'skills', 'release-notes')
+		for (const [path, text] of Object.entries(loaded)) {
+			const before = pluginWithoutSkillHash(skill)
+			mkdirSync(dirname(join(root, path)), { recursive: true })
+			writeFileSync(join(root, path), text)
+			expect(pluginWithoutSkillHash(skill), path).not.toBe(before)
+		}
+	})
+
 	it('is none for a skill in no plugin', () => {
 		expect(pluginWithoutSkillHash(mkdtempSync(join(tmpdir(), 'lone-skill-')))).toBe('none')
 	})
@@ -91,10 +152,10 @@ const fileWith = (item: ExpectedEntry): ExpectedFile =>
 
 describe('baselineKeys (#551)', () => {
 	const key = (changes: Partial<TestPlan> = {}, more: Partial<typeof context> = {}, hashes = inputs) =>
-		baselineKeys({ ...plan, ...changes }, hashes, { ...context, ...more })['two-prs']
+		baselineKeys({ ...plan, ...changes }, hashes, { ...context, ...more }).keys['two-prs']
 
 	it('keys outcome cases only', () => {
-		expect(Object.keys(baselineKeys(plan, inputs, context))).toEqual(['two-prs'])
+		expect(Object.keys(baselineKeys(plan, inputs, context).keys)).toEqual(['two-prs'])
 	})
 
 	it('changes with the case, the shared settings, the runs, the model, the judge, and the harness', () => {
@@ -112,14 +173,14 @@ describe('baselineKeys (#551)', () => {
 	it('ignores the judge for a case no judge grades', () => {
 		const ungraded = { ...outcome, judged: {} }
 		const of = (judge: string) =>
-			baselineKeys({ ...plan, judge, cases: [ungraded] }, inputs, context)['two-prs'] as string
+			baselineKeys({ ...plan, judge, cases: [ungraded] }, inputs, context).keys['two-prs'] as string
 		expect(of('claude-opus-5-5')).toBe(of('claude-sonnet-5-5'))
 	})
 })
 
 describe('withReusedBaselines (#551)', () => {
 	const keys = baselineKeys(plan, inputs, context)
-	const key = keys['two-prs'] as string
+	const key = keys.keys['two-prs'] as string
 
 	it("marks a case whose entry holds a baseline recorded against the same key, with that entry's counts and cost", () => {
 		const reused = withReusedBaselines(plan, keys, fileWith(entry(key)))
@@ -138,14 +199,52 @@ describe('withReusedBaselines (#551)', () => {
 	})
 
 	it('reuses nothing for another key, an entry with no key, a criterion with no baseline, or --no-baseline', () => {
-		expect(withReusedBaselines(plan, keys, fileWith(entry('sha256:other')))).toBe(plan)
-		expect(withReusedBaselines(plan, keys, fileWith(entry(key, { hashes: { case: 'a', scope: 'b' } })))).toBe(plan)
+		const reuses = (file: ExpectedFile) => withReusedBaselines(plan, keys, file).cases[1]?.baselineFrom
+		expect(reuses(fileWith(entry('sha256:other')))).toBeUndefined()
+		expect(reuses(fileWith(entry(key, { hashes: { case: 'a', scope: 'b' } })))).toBeUndefined()
 		const partial = entry(key)
 		partial.criteria = { C1: partial.criteria?.['C1'] as NonNullable<ExpectedEntry['criteria']>[string] }
-		expect(withReusedBaselines(plan, keys, fileWith(partial))).toBe(plan)
+		expect(reuses(fileWith(partial))).toBeUndefined()
 		const none = { ...plan, noBaseline: true as const }
 		expect(withReusedBaselines(none, keys, fileWith(entry(key)))).toBe(none)
 		expect(withReusedBaselines(plan, keys, undefined)).toBe(plan)
+	})
+
+	it('names the parts of the key that changed when a recorded baseline runs again (#562)', () => {
+		const recorded = { ...plan, model: 'claude-haiku-5-5', runs: 5 }
+		const old = baselineKeys(recorded, inputs, context)
+		const file = fileWith(
+			entry(old.keys['two-prs'] as string, {
+				hashes: {
+					case: 'sha256:case',
+					scope: 'sha256:root',
+					baseline: old.keys['two-prs'] as string,
+					baselineParts: old.parts['two-prs'] as NonNullable<ExpectedEntry['hashes']>['baselineParts'],
+				},
+			}),
+		)
+		const marked = withReusedBaselines(plan, keys, file)
+		expect(marked.cases[1]?.baselineFrom).toBeUndefined()
+		expect(marked.cases[1]?.baselineRerun).toBe('runs, model changed')
+		expect(withReusedBaselines(plan, keys, fileWith(entry('sha256:old'))).cases[1]?.baselineRerun).toBe(
+			'its entry records a key from before the key named its parts',
+		)
+		expect(
+			withReusedBaselines(plan, keys, fileWith(entry(key, { hashes: { case: 'a', scope: 'b' } }))).cases[1]
+				?.baselineRerun,
+		).toBe('its entry records no baseline key')
+		// a case with no entry, or an entry with no baseline counts, has nothing to rerun
+		expect(withReusedBaselines(plan, keys, undefined).cases[1]?.baselineRerun).toBeUndefined()
+	})
+
+	it('groups the cases that rerun for one reason on one line (#562)', () => {
+		expect(
+			baselineRerunLines([
+				{ case: 'a', reason: 'plugin changed' },
+				{ case: 'b', reason: 'model changed' },
+				{ case: 'c', reason: 'plugin changed' },
+			]),
+		).toEqual(['baseline rerun: a, c — plugin changed', 'baseline rerun: b — model changed'])
 	})
 
 	it("reuses a guard's baseline only when its entry has its own count", () => {

@@ -22,7 +22,7 @@ import {
 	skillFingerprint,
 	viewAttestations,
 } from './attestation.js'
-import { baselineKeys, withReusedBaselines } from './baseline-reuse.js'
+import { baselineKeys, baselineRerunLines, withReusedBaselines } from './baseline-reuse.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
@@ -458,6 +458,8 @@ function testText(result: TestResult, folder?: string): string {
 	// A reused baseline is named by the result its runs come from (#551).
 	for (const item of result.baselineReused ?? [])
 		lines.push(`baseline reused: ${item.case} — its runs without the skill from the result of ${item.from}`)
+	// A recorded baseline that ran again says why, such as the parts of its key that changed (#562).
+	lines.push(...baselineRerunLines(result.baselineRerun ?? []))
 	// How often the judge matched a person's labels, beside the pass rates it grades (#495).
 	if (result.agreement) lines.push(...agreementLines(result.agreement))
 	// Each case on a model of its own says so, so its result is not read as the run's model's (R161).
@@ -1004,7 +1006,8 @@ function testCommand({
 					)
 				}
 			}
-			// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551).
+			// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551),
+			// and one that cannot says why (#562).
 			const sandbox = testSandbox(layers, args.sandbox)
 			const baselines =
 				inputs && backend === 'promptfoo' && args.baseline === undefined
@@ -1173,7 +1176,14 @@ function testCommand({
 				...ran.result,
 				...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
 				...(inputs
-					? { inputs: { ...inputs, ...(baselines && Object.keys(baselines).length ? { baselines } : {}) } }
+					? {
+							inputs: {
+								...inputs,
+								...(baselines && Object.keys(baselines.keys).length
+									? { baselines: baselines.keys, baselineParts: baselines.parts }
+									: {}),
+							},
+						}
 					: {}),
 				...(selection ? { selected: selection } : {}),
 			}

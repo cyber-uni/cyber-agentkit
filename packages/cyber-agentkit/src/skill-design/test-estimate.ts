@@ -1,3 +1,4 @@
+import { baselineRerunLines, rerunBaselines } from './baseline-reuse.js'
 import { type CaseCost, expectedRunCost } from './run-cost.js'
 import { caseArms, type TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
@@ -51,6 +52,8 @@ export type TestEstimate = {
 	within: boolean
 	/** The cases the plan leaves out without running, with the reason, so their runs are not counted (#555). */
 	skipped?: { case: string; reason: string }[]
+	/** The outcome cases whose recorded baseline the test runs again, each with why (#562). */
+	baselineRerun?: { case: string; reason: string }[]
 	/** The line a skill reports as printed: `Test budget: <within|over> (<runs> runs, <estimate>; budget <cost> or <runs> runs)`. */
 	line: string
 }
@@ -120,6 +123,7 @@ export function estimateTest(
 		...(basis === 'per-case' && unrecorded ? { unrecordedRuns: unrecorded } : {}),
 		...(lastSeen && Object.keys(lastSeen).length ? { last: lastSeen } : {}),
 		...(plan.notRun?.length ? { skipped: plan.notRun.map(({ case: id, reason }) => ({ case: id, reason })) } : {}),
+		...(rerunBaselines(plan).length ? { baselineRerun: rerunBaselines(plan) } : {}),
 		budget: { ...budget, from },
 		within,
 		line: `Test budget: ${within ? 'within' : 'over'} (${runs} runs, ${cost}; budget $${budget.cost} or ${budget.runs} runs${unset})`,
@@ -152,5 +156,8 @@ export function estimateText(estimate: TestEstimate): string {
 	if (took)
 		line += `; last time ${estimate.last?.runs ?? 'an unknown number of'} runs took about ${Math.max(1, Math.round(took / 60_000))} min`
 	const skipped = (estimate.skipped ?? []).map((item) => `skipped: ${item.case} — ${item.reason}\n`).join('')
-	return `${line}\n${estimate.line}\n${skipped}`
+	const rerun = baselineRerunLines(estimate.baselineRerun ?? [])
+		.map((text) => `${text}\n`)
+		.join('')
+	return `${line}\n${estimate.line}\n${skipped}${rerun}`
 }

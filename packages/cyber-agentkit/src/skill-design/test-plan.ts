@@ -49,6 +49,11 @@ export type PlannedCase = {
 	 * expected entry, recorded when nothing a run without the skill depends on was different.
 	 */
 	baselineFrom?: ReusedBaseline
+	/**
+	 * For an outcome case whose expected entry holds baseline runs it cannot reuse: why (#562), such as the parts of its
+	 * baseline key that changed, so the estimate and the report say why its baseline runs again.
+	 */
+	baselineRerun?: string
 }
 
 /** The baseline runs of a case's expected entry, reused when its baseline key matches (#551). */

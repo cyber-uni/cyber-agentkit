@@ -452,9 +452,10 @@ describe('skill test', () => {
 				model: latest.model,
 				at: latest.at,
 				baselineAt: first.at,
-				hashes: { ...hashes, baseline: first.hashes.baseline },
+				hashes: { ...hashes, baseline: first.hashes.baseline, baselineParts: first.hashes.baselineParts },
 			})
 			expect(first.hashes.baseline).toMatch(/^sha256:/)
+			expect(Object.keys(first.hashes.baselineParts)).toContain('plugin')
 			expect(expected.entries['trigger-1']).toMatchObject({
 				scope: 'trigger',
 				status: 'pass',
@@ -2758,6 +2759,24 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const runs: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(runs), root, '--all', '--runs', '5')
 		expect(runs.baselineRuns).toBeGreaterThan(0)
+	})
+
+	it('names the part of the key that changed when a recorded baseline runs again, in --estimate and the report (#562)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, armRun({ baselineRuns: 0 }), root)
+		const textApp = () =>
+			cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+				createSkillCommand({ ...offline, runPromptfoo: armRun({ baselineRuns: 0 }) }),
+			)
+		const argv = ['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--all']
+		stdout.mockClear()
+		await textApp().parse([...argv, '--model', 'claude-haiku-5-5', '--estimate'])
+		expect(printed()).toContain('baseline rerun: two-prs — model changed')
+		stdout.mockClear()
+		await textApp().parse([...argv, '--model', 'claude-haiku-5-5'])
+		expect(printed()).toContain('baseline rerun: two-prs — model changed')
+		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'model changed' }])
 	})
 
 	it('does not reuse a baseline against another version of the skill', async () => {

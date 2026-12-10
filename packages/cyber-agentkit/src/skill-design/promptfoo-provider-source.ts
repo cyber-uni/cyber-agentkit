@@ -1,6 +1,16 @@
 import { stubSkillText } from './stub-skill.js'
 
 /**
+ * The version of what `promptfooProviderSource` does to a run (#562): a part of each outcome case's baseline key, in
+ * place of a hash of the source, so a change to the provider voids the baselines it recorded only when it can alter a
+ * run's result. Bump it with a change to how a run's folder, plugin copy, home, setup, sandbox, prompt, turns, or time
+ * limit is made, to what the run's harness is given, or to how a rubric check is decided or a Skill call is recorded.
+ * Leave it for a change to logging, progress lines, cost or usage-limit handling, error wording, or a refactor that runs
+ * the same way. Its test pins the source's hash, so each change to the source makes that call.
+ */
+export const promptfooProviderVersion = 1
+
+/**
  * The promptfoo provider `skill test` writes beside its config. promptfoo's Claude Agent SDK provider
  * (0.125.1) runs in a temp folder it deletes and has no `copy_working_dir` (research E20), so this
  * wrapper makes each run's folder: a fresh copy of the case's files committed in a new git repository, plus the

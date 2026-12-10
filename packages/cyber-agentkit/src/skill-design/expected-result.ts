@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import type { Attestation } from './attestation.js'
+import type { BaselineParts } from './baseline-reuse.js'
 import { readEvalSuite, rootScope, suiteCases, triggerScope } from './eval-suite.js'
 import type { CaseCost } from './run-cost.js'
 import type {
@@ -57,6 +58,8 @@ export type ExpectedEntry = {
 		scope: string
 		/** The baseline key its baseline counts were recorded against (#551); left out when it has none, or the run had no key. */
 		baseline?: string
+		/** The hash of each part of that key (#562), so a later run whose key differs names the part that changed. */
+		baselineParts?: BaselineParts
 	}
 	/** Set when its baseline counts were reused from an earlier result (#551): that result's `at`. */
 	baselineAt?: string
@@ -191,6 +194,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 		result.baseline === 'without the skill' && !result.noBaseline && item.criteria
 			? result.inputs?.baselines?.[id]
 			: undefined
+	const baselineParts = baselineKey ? result.inputs?.baselineParts?.[id] : undefined
 	const counted = Object.values(item.criteria ?? {})
 	const hasBaseline = counted.length > 0 && counted.every((criterion) => criterion.baseline)
 	const knownFailures = result.knownFailures?.filter((k) => k.case === id) ?? []
@@ -218,6 +222,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 						case: caseHash,
 						scope: scopeHash,
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
+						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
 					},
 				}
 			: {}),
@@ -449,10 +454,16 @@ export function carryEntries(
 			continue
 		}
 		const baseline = entry.hashes?.baseline
+		const baselineParts = entry.hashes?.baselineParts
 		entries[id] = {
 			...entry,
 			scope,
-			hashes: { case: caseHash, scope: scopeHash, ...(baseline ? { baseline } : {}) },
+			hashes: {
+				case: caseHash,
+				scope: scopeHash,
+				...(baseline ? { baseline } : {}),
+				...(baseline && baselineParts ? { baselineParts } : {}),
+			},
 			carried,
 		}
 		done.push(id)
