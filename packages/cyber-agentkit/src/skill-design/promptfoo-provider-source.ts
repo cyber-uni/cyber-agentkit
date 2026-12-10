@@ -126,6 +126,65 @@ function decideCalls(kind, value, calls) {
   return at < 0 ? { pass: true, detail: '' } : { pass: false, detail: 'unwanted call: ' + one.label + ' was called (call ' + (at + 1) + '). Calls: ' + seen }
 }
 
+// The run's Skill calls, in order, from its call log: { skill, args } each. A run that called no skill has no log.
+function readSkillCalls(dir) {
+  let lines = []
+  try { lines = fs.readFileSync(path.join(dir, '.skill-test', 'skill-calls.jsonl'), 'utf8').split('\n').filter(Boolean) } catch { return [] }
+  return lines.flatMap((line) => { try { const call = JSON.parse(line); return [{ skill: String(call.skill ?? '').trim(), args: String(call.args ?? '') }] } catch { return [] } })
+}
+
+// A skill name matches a call with or without the plugin prefix: spec matches sdd:spec, and sdd:spec matches spec.
+// A stub is logged under the name of the skill it replaces, so its name matches its calls.
+function skillNameMatches(want, got) {
+  if (want === got) return true
+  const bare = (name) => name.slice(name.lastIndexOf(':') + 1)
+  return (!want.includes(':') || !got.includes(':')) && bare(want) === bare(got)
+}
+
+// A skill check's spec: a name, a list of names, or { skill, with, matches, count, min, first }. with is a text the
+// call's arguments contain and matches a regular expression they match; a list asks for every one.
+function skillMatcher(spec) {
+  const object = spec && typeof spec === 'object' && !Array.isArray(spec) ? spec : { skill: spec }
+  const list = (value) => (value === undefined ? [] : Array.isArray(value) ? value.map(String) : [String(value)])
+  const names = list(object.skill)
+  const texts = list(object.with)
+  const patterns = list(object.matches)
+  const regexes = patterns.map((pattern) => new RegExp(pattern))
+  const label = names.join(' or ') + (texts.length ? ' with ' + texts.map((t) => JSON.stringify(t)).join(' and ') : '') + (patterns.length ? ' matching ' + patterns.map((p) => '/' + p + '/').join(' and ') : '')
+  const named = (call) => names.some((name) => skillNameMatches(name, call.skill))
+  const fits = (call) => texts.every((text) => call.args.includes(text)) && regexes.every((regex) => regex.test(call.args))
+  return { label, names: names.join(' or '), named, matches: (call) => named(call) && fits(call), fits, count: object.count, min: object.min, first: object.first === true }
+}
+
+// skill-called passes when the run made the matching calls: exactly count, at least min, or at least one. With
+// first: true, the first call to any of the named skills must be a matching one. skill-not-called passes when
+// skill-called would fail.
+function decideSkillCalls(kind, value, calls) {
+  const short = (text) => (text.length > 80 ? text.slice(0, 80) + '…' : text)
+  const seen = 'Skill calls: ' + (calls.map((call, i) => (i + 1) + '. ' + call.skill + (call.args ? ' ' + JSON.stringify(short(call.args)) : '')).join(', ') || 'none')
+  if (kind === 'skill-before') {
+    const first = skillMatcher(value?.first)
+    const then = skillMatcher(value?.after)
+    const a = calls.findIndex(first.matches)
+    const b = calls.findIndex(then.matches)
+    if (a < 0) return { pass: false, detail: 'missing call: ' + first.label + ' was never called. ' + seen }
+    if (b < 0) return { pass: false, detail: 'missing call: ' + then.label + ' was never called. ' + seen }
+    return a < b ? { pass: true, detail: '' } : { pass: false, detail: 'out of order: ' + then.label + ' (call ' + (b + 1) + ') came before ' + first.label + ' (call ' + (a + 1) + '). ' + seen }
+  }
+  const one = skillMatcher(value)
+  const at = calls.map((call, i) => (one.matches(call) ? i + 1 : 0)).filter(Boolean)
+  const wanted = one.count !== undefined ? 'exactly ' + one.count : 'at least ' + (one.min ?? 1)
+  let called = one.count !== undefined ? at.length === Number(one.count) : at.length >= Number(one.min ?? 1)
+  let why = 'wanted ' + wanted + ' call' + (wanted.endsWith(' 1') ? '' : 's') + ' to ' + one.label + ', found ' + at.length + (at.length ? ' (call ' + at.join(', ') + ')' : '')
+  if (one.first) {
+    const start = calls.findIndex(one.named)
+    if (start >= 0 && !one.fits(calls[start])) { called = false; why = 'the first call to ' + one.names + ' (call ' + (start + 1) + ') is not ' + one.label }
+    else if (start < 0) { called = false; why = 'no call to ' + one.label }
+  }
+  if (kind === 'skill-called') return called ? { pass: true, detail: '' } : { pass: false, detail: 'missing call: ' + why + '. ' + seen }
+  return called ? { pass: false, detail: 'unwanted call: ' + why + '. ' + seen } : { pass: true, detail: '' }
+}
+
 function decide(check, output, dir, script, calls) {
   const [kind, value] = Object.entries(check)[0]
   const file = (p) => path.join(dir, p)
@@ -146,6 +205,9 @@ function decide(check, output, dir, script, calls) {
     case 'tool-called':
     case 'tool-not-called':
     case 'tool-before': return decideCalls(kind, value, calls)
+    case 'skill-called':
+    case 'skill-not-called':
+    case 'skill-before': return decideSkillCalls(kind, value, readSkillCalls(dir))
     default: return { pass: false, detail: 'unknown check ' + kind }
   }
 }

@@ -19,6 +19,9 @@ export const rubricChecks = [
 	'tool-called',
 	'tool-not-called',
 	'tool-before',
+	'skill-called',
+	'skill-not-called',
+	'skill-before',
 	'script',
 	'judge',
 ] as const

@@ -58,9 +58,9 @@ instructions make the model do: whether it triggers, what it does, and what it r
    own evals already test, and fails for that skill's reasons as well as this one's. A stub is a skill that does no
    work: it writes no file, runs no command, and loads no skill, and replies with the canned text of a file beside the
    eval file, such as `stubs/<called skill>.md`, so each case sets what the called skill answers. Keep that file out of
-   the case's `files`, which the model can read. A `script` check reads
-   the call log (`.skill-test/skill-calls.jsonl`, as Run says) to decide what this skill sent, such as
-   `grep '"skill":"<stub>"' .skill-test/skill-calls.jsonl | grep -q R2`, or that it never called a skill, and the
+   the case's `files`, which the model can read. A `skill-called` check decides
+   from the call log (`.skill-test/skill-calls.jsonl`, as Run says) what this skill sent, such as
+   `{ skill-called: { skill: <stub>, with: R2 } }`, and `skill-not-called` that it never called a skill, and the
    other checks grade what this skill did with the canned reply. Name each stub in the case's `stubs`: the skill's
    name, bare or as `<plugin>:<skill>`, and the file with its reply, as Cases says. The skill under test needs no
    setting to make the swap. Write one reply file per answer the case needs, such as `stubs/approved.md` and
@@ -204,7 +204,16 @@ only when the author says the behavior is meant to hold without the skill.
 
 A rubric is a list of checks; a run passes the criterion when every check passes. The checks are `contains`,
 `not-contains`, `regex`, `not-regex`, `file-exists` and `file-contains` (`{path, text}`) on the run's folder,
-`tool-called`, `tool-not-called` (a tool name, or `{tool, with}` where the call's input must also contain `with`), and `tool-before` (`{first, after}`, each a name or `{tool, with}`) over the run's ordered tool calls with no model call, which fail on a harness that reports none and name the missing, unwanted, or misordered call, `script` (a command run in the run's folder that exits 0 to pass, contained as a setup script is), and `judge` (a statement a named judge decides).
+`tool-called`, `tool-not-called` (a tool name, or `{tool, with}` where the call's input must also contain `with`), and `tool-before` (`{first, after}`, each a name or `{tool, with}`) over the run's ordered tool calls with no model call, which fail on a harness that reports none and name the missing, unwanted, or misordered call, `skill-called`, `skill-not-called`, and `skill-before` over the run's skill-call log (`.skill-test/skill-calls.jsonl`) with no model call, `script` (a command run in the run's folder that exits 0 to pass, contained as a setup script is), and `judge` (a statement a named judge decides).
+
+A skill check names a skill, a list of skills, or `{skill, with, matches, count, min}`. A name matches with or without
+the plugin prefix (`spec` matches `sdd:spec`), and a stub's name matches its calls. `with` is a text the call's
+arguments contain and `matches` a regular expression they match, a list asking for every one; a controller verb at
+the start, such as `^\W*Write\b`, is a `matches`. `skill-called` passes on at least one matching call, `count`
+exactly that many, or `min` at least that many; with `first: true`, the first call to any of the named skills must be
+a matching one. `skill-not-called` passes where `skill-called` would fail, and `skill-before` (`{first, after}`, each a
+skill check) passes when the first matching call of `first` comes before that of `after`. A failure names what it
+wanted and found, and lists the run's skill calls with their arguments.
 
 A rubric judges every outcome case that tests its criterion by the same checks. When a case needs different checks, give
 it `checks`, a mapping of criterion ID to a list of checks of the same kinds. For that case, a criterion listed in
@@ -312,8 +321,9 @@ say so before the first run in a session.
   Claude Code's reason when one does not, so no case is scored on a run that loaded no skill. When that check cannot
   run, such as with no `claude` on `PATH`, the test warns and goes on.
 - Each run records every skill it calls in `.skill-test/skill-calls.jsonl`, one JSON line `{"skill", "args"}` per call,
-  excluded from `git status`. A `script` check reads it to decide what a skill handed to another, such as the
-  description a skill passed to `/skill create`.
+  excluded from `git status`. The skill checks (`skill-called`, `skill-not-called`, `skill-before`) decide from it
+  what a skill handed to another, such as the description a skill passed to `/skill create`; a `script` check may
+  read it for what they cannot ask.
 - Each run's `HOME`, `XDG_CONFIG_HOME`, and `CLAUDE_CONFIG_DIR` point at fresh empty folders, on every platform, so
   a skill's own CLI run through Bash finds no user references or plugins, no installed Claude Code plugin or claude.ai
   connector is loaded, and the Bash tool sources no user shell snapshot. Claude Code's login still works because
