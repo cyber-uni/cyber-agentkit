@@ -45,7 +45,8 @@ contract apply here; IDs are shared across the parent and its children.
   - **UC3.10** The skill is someone else's: it lies outside the repository being worked on, or was installed from a
     plugin, so the reader cannot change it. A missing piece that only `/skill`'s own workflow needs is a warning on it,
     not a critical failure; a missing piece the skill needs to work, or that its own eval cases need, stays critical.
-    A done condition stated in prose counts as one, with a warning that `skill test` cannot grade it.
+    A done condition stated in prose, in any language, counts as one when the skill is read, with a warning that
+    `skill test` cannot grade it.
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -76,8 +77,9 @@ contract apply here; IDs are shared across the parent and its children.
   no ID of its own is a warning. Each stale case is a warning naming its scope and the input that changed, or that it
   has no entry, and a carried entry (R183) is shown as carried; finding them reads only files.
 - R201 (UC3.10): `check` tells a skill of the repository it reads from someone else's by where the skill's folder lies,
-  and gives each check script that answer. A skill that states its done condition only in prose passes the check that
-  it has one, with a warning that its criteria have no IDs to grade. A skill with no done condition fails that check as
+  and gives each check script that answer. A skill that states its done condition only in prose, in any language and
+  any wording, passes the check that it has one when `check` reads it, with a warning that its criteria have no IDs to
+  grade; the check script alone cannot tell prose and grades it as missing. A skill with no done condition fails that check as
   a warning when it is someone else's and has no eval cases, and as critical otherwise.
 - R164 (UC3.8): A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is

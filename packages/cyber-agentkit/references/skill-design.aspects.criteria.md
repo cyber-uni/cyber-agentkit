@@ -10,9 +10,10 @@ loads it, has to know when the job is done. `/skill` writes it as a `## Done whe
 `skill test` grades by ID, and a repository adopting `/skill check` converts each of its skills to it. A missing done
 condition is graded by what it costs:
 
-- A done condition stated in prose, a sentence of `SKILL.md` with the words "done when" such as "The session is done
-  when the frontier is empty.", passes CRI-1. CRI-2 then fails as a warning: the prose has no IDs, so `skill test`
-  cannot grade it.
+- A done condition stated in prose passes CRI-1: text of `SKILL.md`, in any language and any wording, that says when
+  the job is done, such as "The session is done when the frontier is empty." Only reading decides it, so the check
+  script fails CRI-1 and `/skill check` turns the failure into a pass when it reads one. CRI-2 then fails as a warning:
+  the prose has no IDs, so `skill test` cannot grade it.
 - No done condition at all fails CRI-1 as critical for a skill of the repository being worked on, and for any skill
   with eval cases, since `skill test` needs the IDs there. On someone else's skill with no eval cases, such as one
   vetted before install, it is a warning: the reader cannot add the section, and its absence says nothing about whether
@@ -42,11 +43,11 @@ with `--owner own` or `--owner theirs`.
 ## Criteria
 
 - **CRI-1** [script] `SKILL.md` has a `## Done when` section, and that section, or the `## Done when` of a file under
-  `references/` the body links, lists at least one item; or `SKILL.md` states its done condition in prose. With
-  neither, it is a warning on someone else's skill that has no eval cases.
+  `references/` the body links, lists at least one item; or `SKILL.md` states its done condition in prose, which
+  reading decides. With neither, it is a warning on someone else's skill that has no eval cases.
 - **CRI-2** [script] Each item starts with an ID `C<n>`, and no ID appears twice across `SKILL.md` and the reference
   files it links. In `SKILL.md`, a line with no ID that links a reference file points to that file's list and is not an
-  item. A done condition stated only in prose fails it as a warning.
+  item. A done condition stated only in prose fails it as a warning, which reading decides.
 - **CRI-3** [read, warning] Each item is true or false of the result, not a goal or a quality ("clear", "good", "well").
 - **CRI-4** [read, warning] Each item can be decided from the result and the case's inputs alone.
 - **CRI-5** [read, warning] Together the items cover the result the Intent names; nothing the Intent promises is left

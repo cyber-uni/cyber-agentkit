@@ -7,60 +7,29 @@ const itemLine = '`- **C1.** <a statement true or false of the result>`'
 const addItem = `add at least one item as ${itemLine}`
 const doneWhenSection = `\`## Done when\`, then at least one item as ${itemLine}`
 
-/**
- * The first sentence of `SKILL.md`'s body that states a done condition in prose, by the words "done when", such as
- * "The session is done when the frontier is empty."; code and headings do not count. `undefined` when none does (#559).
- */
-export function proseDoneCondition(skill: SkillFiles): string | undefined {
-	const prose = skill.body
-		.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '')
-		.split('\n')
-		.filter((line) => !/^\s*#/.test(line))
-		.join('\n')
-		.replace(/`[^`\n]*`/g, (code) => code.replace(/done when/gi, ''))
-	for (const paragraph of prose.split(/\n\s*\n/)) {
-		const text = paragraph.replace(/\s+/g, ' ').trim()
-		const sentence = text.split(/(?<=[.!?])\s+(?=[A-Z*_"'(])/).find((part) => /\bdone when\b/i.test(part))
-		if (sentence) return sentence
-	}
-	return undefined
-}
-
 /** Whether the skill has eval cases, whose outcome cases `skill test` grades by criterion ID. */
 const hasEvalCases = (skill: SkillFiles) => skill.files.some((path) => /^evals\/(?:.*\/)?evals\.yaml$/.test(path))
 
 /**
- * CRI-1 when there is no item: it passes on a done condition stated in prose, with CRI-2 failing as a warning since the
- * prose has no IDs for `skill test` to grade; with none at all, it fails as critical, or as a warning on someone else's
- * skill that has no eval cases (#559).
+ * CRI-1 when there is no item: it fails as critical, or as a warning on someone else's skill that has no eval cases
+ * (#559). A done condition stated in prose also counts, in any language, but only reading the skill can tell one, so the
+ * message hands that to `/skill check`, which reports CRI-1 as a pass and CRI-2 as a warning when it finds one.
  */
 function withoutItems(skill: SkillFiles, sectionFound: boolean, owner: SkillOwner): CheckOutcome[] {
-	const file = 'SKILL.md'
-	const stated = proseDoneCondition(skill)
-	if (stated)
-		return [
-			{ id: 'CRI-1', status: 'pass', message: `the done condition is stated in prose: "${stated}"` },
-			{
-				id: 'CRI-2',
-				status: 'fail',
-				severity: 'warning',
-				message: `the done condition is stated in prose ("${stated}") with no \`C<n>\` IDs, so \`skill test\` cannot grade it; restate it, keeping what it asks, ${sectionFound ? `under \`## Done when\` as ${itemLine}` : `as ${doneWhenSection}`}`,
-				file,
-			},
-		]
-	const message = sectionFound
+	const missing = sectionFound
 		? `\`## Done when\` lists no item, and no reference file the body links has a \`## Done when\` that does; ${addItem}`
 		: `there is no \`## Done when\` section, and every skill needs one; add it as the last section of SKILL.md: ${doneWhenSection}`
 	const theirs = owner === 'theirs' && !hasEvalCases(skill)
+	const grade = theirs
+		? " (a warning: the skill is someone else's and has no eval cases, so nothing here grades by criterion)"
+		: ''
 	return [
 		{
 			id: 'CRI-1',
 			status: 'fail',
 			...(theirs ? { severity: 'warning' as const } : {}),
-			message: theirs
-				? `${message} (a warning: the skill is someone else's and has no eval cases, so nothing here grades by criterion)`
-				: message,
-			file,
+			message: `${missing}${grade}. A done condition stated in prose, in any language, also counts: \`/skill check\` decides that by reading SKILL.md`,
+			file: 'SKILL.md',
 		},
 		{ id: 'CRI-2', status: 'not-checked', message: 'there are no items to check' },
 	]

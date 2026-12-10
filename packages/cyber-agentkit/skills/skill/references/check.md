@@ -42,6 +42,12 @@ open aspects as you loaded them; it changes no file. Take
 its decisions as the result, and name the model that decided them. Where no subagent can start, decide them yourself,
 and say in the report that the session that wrote the skill decided its `read` checks.
 
+When the script fails CRI-1 because the skill lists no `## Done when` item, read `SKILL.md` for a done condition stated
+in prose: text, in any language and any wording, that says when the job is done or what must hold before it reports
+done. When you find one, report CRI-1 as a pass, and CRI-2 as a fail with severity `warning`, quoting the text and
+saying it has no `C<n>` IDs, so `skill test` cannot grade it. When there is none, keep the script's CRI-1 failure and
+its severity. CRI-1 is the one script check reading may overturn.
+
 To decide SHP-5 and SHP-6, give the `reference` skill the skill's folder: when the author named the skill, find it
 with `skill where <name>`. Run its `advise <skill folder>` (its Advise mode, steps 1 to 3) for SHP-5, and its
 `uses <skill folder>` for SHP-6. `advise` lists pattern leads with their lines, front matter included: a lead in the

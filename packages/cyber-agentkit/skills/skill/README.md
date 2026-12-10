@@ -46,9 +46,9 @@ and the reply ends with the question and its options.
 
 Every skill needs a done condition, and `/skill` writes it as a `## Done when` section, the last section of its
 `SKILL.md`, listing the checkable outcomes `- **C1.** <statement>` the agent checks before it reports done; `skill test`
-grades each by its ID. This holds for a skill that only another skill loads too. A done condition stated in a sentence
-instead ("done when ...") passes CRI-1, with a CRI-2 warning that `skill test` cannot grade it until `fix` restates it
-as items. No done condition at all fails CRI-1 as critical for a skill of the repository, and for any skill with eval
+grades each by its ID. This holds for a skill that only another skill loads too. A done condition stated in prose instead, in
+any language, passes CRI-1 when `/skill check` reads it, with a CRI-2 warning that `skill test` cannot grade it until
+`fix` restates it as items; the check script alone, as in CI, still fails it. No done condition at all fails CRI-1 as critical for a skill of the repository, and for any skill with eval
 cases; on someone else's skill, one outside the repository or installed from a plugin, it is a warning. The failure
 shows the section to add.
 
