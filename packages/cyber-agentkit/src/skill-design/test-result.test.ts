@@ -103,6 +103,15 @@ describe('readPromptfooOutput', () => {
 		expect(readPromptfooOutput(output([]), plan, meta)).not.toHaveProperty('baselineCalls')
 	})
 
+	it("reads a Skill call promptfoo's provider left as an object by its name, and skips one with no name (#579)", () => {
+		const built = row({ case: 'two-prs', label: 'baseline', run: 0, checks: { C1: true, C2: true } })
+		const skillCalls = [{ name: 'notes:code', input: { skill: 'notes:code' }, source: 'tool' }, 'review', {}, null]
+		const rows = [{ ...built, response: { ...built.response, metadata: { ...built.response.metadata, skillCalls } } }]
+		expect(readPromptfooOutput({ results: { results: rows } }, plan, meta).baselineCalls).toEqual({
+			'two-prs': ['notes:code', 'review'],
+		})
+	})
+
 	it('reports each trigger case and each criterion against the threshold and the baseline', () => {
 		const rows: RowSpec[] = [
 			...triggerRows([true, true, true, false, false, false]),
