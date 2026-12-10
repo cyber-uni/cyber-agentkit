@@ -82,6 +82,11 @@ export type CaseStatus = {
 	baseline?: { passed: number; ran: number }
 	/** Set when the case named its own model (R161): the model its runs used, instead of the result's `model`. */
 	model?: string
+	/**
+	 * The model ID its runs ran on, as the harness reported it (#567), when that is not the result's `actualModel`, as
+	 * for a case that names its own model.
+	 */
+	actualModel?: string
 	/** For an outcome case that ran: each criterion it tests, as its runs decided it (R181). */
 	criteria?: Record<string, CaseCriterion>
 	/**
@@ -288,6 +293,14 @@ export type TestResult = {
 	 */
 	model?: string
 	/**
+	 * The model ID the runs ran on, as the harness reported it (#567): what `model` stood for when they ran, such as
+	 * `claude-sonnet-5-5` for `sonnet`. A case whose runs ran on another records its own. Left out when no run reported
+	 * one; `modelRecordedBy` then says the model is recorded by the name passed.
+	 */
+	actualModel?: string
+	/** Set when runs ran and the harness reported no model they ran on (#567): the model is recorded by the name passed. */
+	modelRecordedBy?: 'name'
+	/**
 	 * The model that graded the `judge` checks (#357). Left out when none ran: the test ran with `--no-judge`, no case
 	 * that ran has one, or the result was saved before it was recorded.
 	 */
@@ -450,6 +463,8 @@ export type Row = {
 			wroteOutside?: string[]
 			/** The skill each Skill call of the run named, in order (#566). */
 			skillCalls?: string[]
+			/** The model ID the run ran on, as the harness reports it (#567); left out when it reports none. */
+			actualModel?: string
 			sandboxFault?: { fault: string; text: string }
 			/** The usage limit ended the run, or it found the limit reached and never started (R162). */
 			limitReached?: { text: string; resets?: string; started?: boolean }
@@ -875,6 +890,7 @@ export function readPromptfooOutput(
 			const called = byCase(item.id, other).flatMap((row) => row.response?.metadata?.skillCalls ?? [])
 			if (called.length) baselineCalls[item.id] = [...new Set(called)].sort()
 		}
+	const ranOn = actualModels(rows, plan)
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
 	const blocked: Blocked[] = rows.flatMap((row) =>
 		(row.response?.metadata?.blocked ?? []).map((item) => ({
@@ -899,6 +915,7 @@ export function readPromptfooOutput(
 		at: meta.at,
 		verification: meta.verification,
 		...(plan.model ? { model: plan.model } : {}),
+		...(ranOn.model ? { actualModel: ranOn.model } : ranOn.ran ? { modelRecordedBy: 'name' as const } : {}),
 		...(plan.judge ? { judge: plan.judge } : {}),
 		runs: plan.runs,
 		threshold: plan.threshold,
@@ -911,7 +928,10 @@ export function readPromptfooOutput(
 		...(Object.keys(baselineCalls).length ? { baselineCalls } : {}),
 		trigger,
 		criteria,
-		cases,
+		cases: cases.map((item) => {
+			const own = ranOn.cases[item.case]
+			return own && own !== ranOn.model ? { ...item, actualModel: own } : item
+		}),
 		...(knownFailures.length ? { knownFailures } : {}),
 		...(easy.length ? { baselinePasses: easy } : {}),
 		...(plan.only ? { partial: { cases: plan.only } } : {}),
@@ -1049,9 +1069,48 @@ export function compareWithPrevious(
 	return { ...rest, comparedWith, changed, ...(modelChanged.length ? { modelChanged } : {}) }
 }
 
-/** The model one case ran on in a result: its own, else the result's, else `unknown` for a result that lacks it. */
+/** The value seen most often, the first seen of those tied; undefined for none. */
+function most(values: readonly string[]): string | undefined {
+	const counts = new Map<string, number>()
+	for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+	let found: string | undefined
+	for (const [value, count] of counts) if (found === undefined || count > (counts.get(found) ?? 0)) found = value
+	return found
+}
+
+/**
+ * The model IDs the runs reported they ran on (#567): each case's, the one most of its runs reported, and the result's,
+ * the one most runs of the cases that name no model of their own reported. `ran` says whether any run was made.
+ */
+export function actualModels(
+	rows: readonly Row[],
+	plan: Pick<TestPlan, 'cases'>,
+): { model?: string; cases: Record<string, string>; ran: boolean } {
+	const own = new Set(plan.cases.flatMap((item) => (item.model ? [item.id] : [])))
+	const made = rows.filter((row) => !row.response?.metadata?.skipped)
+	const reported = (list: readonly Row[]) => list.flatMap((row) => row.response?.metadata?.actualModel ?? [])
+	const cases: Record<string, string> = {}
+	for (const id of new Set(made.map((row) => row.testCase?.description ?? ''))) {
+		const model = most(reported(made.filter((row) => row.testCase?.description === id)))
+		if (id && model) cases[id] = model
+	}
+	const model = most(reported(made.filter((row) => !own.has(row.testCase?.description ?? ''))))
+	return { ...(model ? { model } : {}), cases, ran: made.length > 0 }
+}
+
+/** The model ID one case's runs ran on in a result, as the harness reported it (#567); undefined when none did. */
+export function caseActualModel(result: TestResult, id: string): string | undefined {
+	return result.cases.find((item) => item.case === id)?.actualModel ?? result.actualModel
+}
+
+/**
+ * The model one case ran on in a result (R161): the model ID its runs ran on when the harness reported it (#567),
+ * else the name passed, its own or the result's, else `unknown` for a result that lacks it.
+ */
 export function caseModel(result: TestResult, id: string): string {
-	return result.cases.find((item) => item.case === id)?.model ?? result.model ?? 'unknown'
+	return (
+		caseActualModel(result, id) ?? result.cases.find((item) => item.case === id)?.model ?? result.model ?? 'unknown'
+	)
 }
 
 /**
@@ -1063,8 +1122,11 @@ export function modelChanges(result: TestResult, compared: TestResult): { case: 
 	return result.cases.flatMap((item) => {
 		if (!known.has(item.case) || item.status === 'not-run') return []
 		if (result.partial && !result.partial.cases.includes(item.case)) return []
-		const from = caseModel(compared, item.case)
-		const to = caseModel(result, item.case)
+		// Two results that both record the model their runs ran on compare those (#567); else the names passed.
+		const both = caseActualModel(compared, item.case) && caseActualModel(result, item.case)
+		const named = (of: TestResult) => of.cases.find((c) => c.case === item.case)?.model ?? of.model ?? 'unknown'
+		const from = both ? caseModel(compared, item.case) : named(compared)
+		const to = both ? caseModel(result, item.case) : named(result)
 		return from === to ? [] : [{ case: item.case, from, to }]
 	})
 }

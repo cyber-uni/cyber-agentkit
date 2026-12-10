@@ -44,8 +44,13 @@ export type ExpectedEntry = {
 	knownFailures?: KnownFailure[]
 	/** Its runs the sandbox broke, which the author accepted after seeing them (R154). */
 	sandboxFailures?: SandboxFailure[]
-	/** The model its runs used; left out when the run did not record one. */
+	/** The model its runs used, by the name passed to the harness; left out when the run did not record one. */
 	model?: string
+	/**
+	 * The model ID its runs ran on, as the harness reported it (#567), such as `claude-sonnet-5-5` for `sonnet`; left out
+	 * when the harness reported none, and the model is then recorded by the name passed.
+	 */
+	actualModel?: string
 	/** Set when `--runs` chose the run count of the run it comes from (#536): the runs and threshold it rests on. */
 	runCount?: { runs: number; threshold: number }
 	/** What its runs cost per arm (#394), the next run's cap and estimate grow from; entries written before it lack it. */
@@ -199,6 +204,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const trigger = result.trigger.find((t) => t.case === id)
 	const scope = result.inputs?.scopeOf?.[id] ?? (trigger ? triggerScope : rootScope)
 	const model = item.model ?? result.model
+	const actualModel = item.actualModel ?? result.actualModel
 	const caseHash = result.inputs?.cases[id]
 	const scopeHash = result.inputs?.scopes[scope]
 	// Only baseline counts from a run without the skill are recorded against a baseline key, to be reused (#551).
@@ -226,6 +232,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 		...(knownFailures.length ? { knownFailures } : {}),
 		...(sandboxFailures.length ? { sandboxFailures } : {}),
 		...(model ? { model } : {}),
+		...(actualModel ? { actualModel } : {}),
 		...(item.cost ? { cost: item.cost } : {}),
 		...(result.configured ? { runCount: { runs: result.runs, threshold: result.threshold } } : {}),
 		at: result.at,
@@ -282,6 +289,7 @@ export function legacyEntries(old: TestResult, evalSet: EvalSet | undefined): Re
 		const knownFailures = (old.knownFailures ?? []).filter((k) => k.case === item.case)
 		const sandboxFailures = (old.sandboxFailures ?? []).filter((s) => s.case === item.case)
 		const model = item.model ?? old.model
+		const actualModel = item.actualModel ?? old.actualModel
 		entries[item.case] = {
 			scope: evalSet?.cases.find((c) => c.id === item.case)?.scope ?? (trigger ? triggerScope : rootScope),
 			status: item.status,
@@ -295,6 +303,7 @@ export function legacyEntries(old: TestResult, evalSet: EvalSet | undefined): Re
 			...(knownFailures.length ? { knownFailures } : {}),
 			...(sandboxFailures.length ? { sandboxFailures } : {}),
 			...(model ? { model } : {}),
+			...(actualModel ? { actualModel } : {}),
 			at: old.at,
 		}
 	}
@@ -562,6 +571,7 @@ export function expectedView(value: unknown): TestResult | undefined {
 			...(entry.guard ? { guard: true as const } : {}),
 			...(entry.baseline ? { baseline: entry.baseline } : {}),
 			...(entry.model && entry.model !== file.model ? { model: entry.model } : {}),
+			...(entry.actualModel ? { actualModel: entry.actualModel } : {}),
 			...(entry.criteria ? { criteria: entry.criteria } : {}),
 			...(entry.cost ? { cost: entry.cost } : {}),
 			at: entry.at,

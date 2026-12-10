@@ -357,7 +357,8 @@ say so before the first run in a session.
 - Each case runs twice over: once with the skill and once without it, which is the baseline. An outcome case reuses
   its expected entry's baseline runs while nothing a run without the skill depends on changed (its prompt, files,
   setup, and stubs, the shared settings, the run count and time limit, what the plugin shows a run without the skill,
-  the harness and sandbox, the provider's version, the model, and the judge), and the result names the result they
+  the harness and sandbox, the provider's version, the model ID the runs ran on, or the name passed when the harness
+  reports none, and the judge), and the result names the result they
   come from. Of the plugin's other skills, that key covers each one's name and description, and the whole folder of
   only those its recorded baseline runs called; a run that reads another skill's files without calling it is a known
   limit. A case that runs its recorded baseline again is listed with the part of that key that changed, naming each

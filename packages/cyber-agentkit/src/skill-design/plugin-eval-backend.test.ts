@@ -597,9 +597,10 @@ describe('runPluginEvalTest', () => {
 			run: async () => ({ output: { results: { results: [] } } }),
 		})
 		if ('problem' in promptfoo) throw new Error(promptfoo.problem)
+		// The promptfoo run here makes no run, so it says nothing of the model the runs ran on (#567).
 		const keys = (value: object) =>
 			Object.keys(value)
-				.filter((key) => key !== 'cost')
+				.filter((key) => key !== 'cost' && key !== 'modelRecordedBy')
 				.sort()
 		expect(keys(ran.result)).toEqual(keys(promptfoo.result))
 	})

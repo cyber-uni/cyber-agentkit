@@ -63,6 +63,7 @@ function repo(replies: Reply[] | undefined, extra: Record<string, unknown> = {})
 async function triage(folder: string, root: string, id = 'two-prs') {
 	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 		createSkillCommand({
+			resolveModels: async () => ({ models: {} }),
 			listPlugins: async () => ({ plugins: [] }),
 			installedPlugins: async () => [],
 			plugin: ownPlugin,

@@ -80,6 +80,7 @@ function fakeJudge(verdict: (reply: string) => boolean, seen: { config?: Record<
 async function rescore(folder: string, root: string, run: PromptfooRun, ...extra: string[]) {
 	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 		createSkillCommand({
+			resolveModels: async () => ({ models: {} }),
 			listPlugins: async () => ({ plugins: [] }),
 			installedPlugins: async () => [],
 			plugin: ownPlugin,
