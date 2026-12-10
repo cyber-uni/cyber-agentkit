@@ -32,8 +32,11 @@ const dependencySkills = skillArg
 		})
 	: []
 process.exitCode = checkScriptMain((skill) => {
-	const outcomes = checkVerification(skill)
-	const readable = outcomes.find((outcome) => outcome.id === 'VER-1')?.status === 'pass'
+	// VER-20 comes last, after the stale-case checks, in the order the aspect lists them.
+	const all = checkVerification(skill)
+	const outcomes = all.filter((outcome) => outcome.id !== 'VER-20')
+	const status = outcomes.find((outcome) => outcome.id === 'VER-1')?.status
+	const readable = status === 'pass'
 	return [
 		...outcomes,
 		...(readable
@@ -43,8 +46,10 @@ process.exitCode = checkScriptMain((skill) => {
 				})
 			: ['VER-18', 'VER-19'].map((id): (typeof outcomes)[number] => ({
 					id,
-					status: 'not-checked',
-					message: 'VER-1 failed',
+					...(status === 'skipped'
+						? { status: 'skipped' as const, message: 'the skill has no eval file' }
+						: { status: 'not-checked' as const, message: 'VER-1 failed' }),
 				}))),
+		...all.filter((outcome) => outcome.id === 'VER-20'),
 	]
 })

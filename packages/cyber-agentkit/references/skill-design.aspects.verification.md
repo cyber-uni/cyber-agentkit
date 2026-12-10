@@ -407,9 +407,9 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
 
 ## Criteria
 
-- **VER-1** [script] `evals/evals.yaml` exists, and it and each eval folder's `evals.yaml` follow the format in Cases:
-  among others, every `fails` mark has a reason and names only criteria its case tests, an eval folder's file holds
-  its `outcome` cases only, and no ID names two cases across the files.
+- **VER-1** [script] When the skill has an eval file, `evals/evals.yaml` exists, and it and each eval folder's
+  `evals.yaml` follow the format in Cases: among others, every `fails` mark has a reason and names only criteria its
+  case tests, an eval folder's file holds its `outcome` cases only, and no ID names two cases across the files.
 - **VER-2** [script, warning] It has at least three `skip` trigger cases, and at least three `fire` ones unless the skill is
   name-only.
 - **VER-3** [script] Every Criteria ID has a rubric, and every rubric names a Criteria ID.
@@ -445,10 +445,14 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
   changed, or that it has no entry, from the files alone.
 - **VER-19** [script, warning] No expected entry is carried forward without a run; the warning lists each carried
   entry with its reason and date, so none reads as a pass from a run.
+- **VER-20** [script, warning] The skill has an eval file: `evals/evals.yaml`, or an eval folder's `evals.yaml`. With
+  none, `skill test` has nothing to run, the warning names any file under `evals/` in another format, and every other
+  Verification check is skipped.
 
 ## Fix
 
-- VER-1 to VER-5: write or correct the file as Draft and Cases say.
+- VER-1 to VER-5, and VER-20: write or correct the file as Draft and Cases say. For VER-20, offer to write the eval
+  file as Draft says, carrying over the cases of a file in another format when there is one; write it only on yes.
 - VER-6: replace the case with a near miss Trigger listed, or ask the author for one. For a case only another skill
   would reject, drop it, or ask the author whether to mark it known to fail with that reason (`/skill fails`).
 - VER-7: rewrite the rubric, and use `judge` only when no deterministic check decides the criterion.

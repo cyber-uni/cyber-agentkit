@@ -8,3 +8,5 @@
 - SHP-7, which wants `SKILL.md` in its own folder under a `skills` root, is a warning.
 - TRG-5, which wants a name-only description to read exactly `By name only` or `Partial Skill: …`, is a warning.
 - INT-1 counts the opening of the `SKILL.md` body as the Intent when the skill has no `README.md`.
+- RES-1, which wants a `## Research` section in `README.md`, is a warning, and a research section under another heading, such as "Prior art", counts.
+- A skill with no eval file warns VER-20 and skips every other Verification check, where VER-1 used to fail as critical. The warning names a file under `evals/` in another format, such as an `evals.json`. VER-1 still fails as critical when the eval files that exist break the format.
