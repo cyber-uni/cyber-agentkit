@@ -1,7 +1,7 @@
 import { armCaps, type CaseCost, runCostCap } from './run-cost.js'
 import { sandboxFaults } from './sandbox-faults.js'
 import { harnessDefault, type SkillTestHarness, subagentTool } from './skill-test-harness.js'
-import { caseArms, type TestPlan } from './test-plan.js'
+import { baselineRunsLeft, caseArms, type TestPlan } from './test-plan.js'
 import type { SandboxSettings } from './test-sandbox.js'
 import { usageLimits } from './usage-limits.js'
 
@@ -236,8 +236,14 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 			})
 		: plan.cases.map((item) => {
 				const test = testOf(item)
-				// A case that reuses its baseline runs its arm with the skill alone (#551).
-				return item.baselineFrom ? { ...test, vars: { ...test.vars, __arms: JSON.stringify(['skill']) } } : test
+				if (!item.baselineFrom) return test
+				// A case that reuses its baseline runs its arm with the skill alone (#551), or, short of the plan's run
+				// count, its baseline only in the runs it lacks (#568).
+				const left = baselineRunsLeft(plan, item)
+				return {
+					...test,
+					vars: { ...test.vars, ...(left ? { __baselineRuns: String(left) } : { __arms: JSON.stringify(['skill']) }) },
+				}
 			})
 	return {
 		description: options.description ?? `skill test: ${options.skillName}`,

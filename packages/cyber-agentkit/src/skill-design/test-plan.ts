@@ -60,6 +60,11 @@ export type PlannedCase = {
 export type ReusedBaseline = {
 	/** When the result those runs come from was made: the entry's `at`. */
 	at: string
+	/**
+	 * How many baseline runs the counts are over (#568). A plan with more runs makes only the rest and adds their counts;
+	 * one with fewer reuses them all.
+	 */
+	runs: number
 	/** Each criterion's baseline count. */
 	criteria: Record<string, { passed: number; ran: number }>
 	/** A guard's own baseline count: the runs in which every criterion it tests passed. */
@@ -100,9 +105,26 @@ export type TestPlan = {
 	noBaseline?: true
 }
 
-/** The arms an outcome case of the plan runs: the skill's alone with `--no-baseline` or a reused baseline (#551). */
+/**
+ * How many baseline runs an outcome case of the plan makes: all its runs, or with a reused baseline only those it lacks
+ * to reach the plan's run count (#568); none for a trigger case or with `--no-baseline`.
+ */
+export function baselineRunsLeft(plan: TestPlan, item: PlannedCase): number {
+	if (item.kind === 'trigger' || plan.noBaseline) return 0
+	return item.baselineFrom ? Math.max(0, plan.runs - item.baselineFrom.runs) : plan.runs
+}
+
+/**
+ * The arms an outcome case of the plan runs: the skill's alone with `--no-baseline` or a reused baseline that covers
+ * the plan's run count (#551, #568).
+ */
 export function caseArms(plan: TestPlan, item: PlannedCase): ('skill' | 'baseline')[] {
-	return item.kind === 'trigger' || plan.noBaseline || item.baselineFrom ? ['skill'] : ['skill', 'baseline']
+	return baselineRunsLeft(plan, item) ? ['skill', 'baseline'] : ['skill']
+}
+
+/** How many runs a case of the plan makes in one arm: the plan's run count, or for the baseline those it has left (#568). */
+export function armRuns(plan: TestPlan, item: PlannedCase, arm: 'skill' | 'baseline'): number {
+	return arm === 'baseline' ? baselineRunsLeft(plan, item) : plan.runs
 }
 
 /**

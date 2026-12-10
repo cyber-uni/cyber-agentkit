@@ -14,7 +14,8 @@ import {
 } from './baseline-reuse.js'
 import type { ExpectedEntry, ExpectedFile } from './expected-result.js'
 import { shippedSandbox } from './skill-design.fixtures.js'
-import type { PlannedCase, TestPlan } from './test-plan.js'
+import { estimateTest } from './test-estimate.js'
+import { baselineRunsLeft, type PlannedCase, type TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 
 function plugin(files: Record<string, string>): string {
@@ -202,16 +203,17 @@ describe('baselineKeys (#551)', () => {
 		expect(Object.keys(baselineKeys(plan, inputs, context).keys)).toEqual(['two-prs'])
 	})
 
-	it('changes with the case, the shared settings, the runs, the model, the judge, and the harness', () => {
+	it('changes with the case, the shared settings, the model, the judge, and the harness', () => {
 		const base = key()
 		expect(key({}, {}, { ...inputs, cases: { ...inputs.cases, 'two-prs': 'sha256:other' } })).not.toBe(base)
 		expect(key({}, {}, { ...inputs, inputs: { root: { 'evals/evals.yaml settings': 'sha256:2' } } })).not.toBe(base)
-		expect(key({ runs: 5 })).not.toBe(base)
 		expect(key({ model: 'claude-haiku-5-5' })).not.toBe(base)
 		expect(key({ judge: 'claude-opus-5-5' })).not.toBe(base)
 		expect(key({}, { harness: 'codex' })).not.toBe(base)
-		// how many go at once and the threshold change no run
+		// how many go at once and the threshold change no run, and each run holds at any run count (#568)
 		expect(key({ concurrency: 7, threshold: 3 })).toBe(base)
+		expect(key({ runs: 5, threshold: 4 })).toBe(base)
+		expect(baselineKeys(plan, inputs, context).parts['two-prs']).not.toHaveProperty('runs')
 	})
 
 	it('ignores the judge for a case no judge grades', () => {
@@ -230,6 +232,7 @@ describe('withReusedBaselines (#551)', () => {
 		const reused = withReusedBaselines(plan, keys, fileWith(entry(key)))
 		expect(reused.cases[1]?.baselineFrom).toEqual({
 			at: '2026-12-01T00:00:00.000Z',
+			runs: 3,
 			criteria: { C1: { passed: 1, ran: 3 }, C2: { passed: 0, ran: 3 } },
 			cost: { runs: 3, total: 0.3, max: 0.1 },
 		})
@@ -255,7 +258,7 @@ describe('withReusedBaselines (#551)', () => {
 	})
 
 	it('names the parts of the key that changed when a recorded baseline runs again (#562)', () => {
-		const recorded = { ...plan, model: 'claude-haiku-5-5', runs: 5 }
+		const recorded = { ...plan, model: 'claude-haiku-5-5', timeout: 600 }
 		const old = baselineKeys(recorded, inputs, context)
 		const file = fileWith(
 			entry(old.keys['two-prs'] as string, {
@@ -269,7 +272,7 @@ describe('withReusedBaselines (#551)', () => {
 		)
 		const marked = withReusedBaselines(plan, keys, file)
 		expect(marked.cases[1]?.baselineFrom).toBeUndefined()
-		expect(marked.cases[1]?.baselineRerun).toBe('runs, model changed')
+		expect(marked.cases[1]?.baselineRerun).toBe('timeout, model changed')
 		expect(withReusedBaselines(plan, keys, fileWith(entry('sha256:old'))).cases[1]?.baselineRerun).toBe(
 			'its entry records a key from before the key named its parts',
 		)
@@ -279,6 +282,48 @@ describe('withReusedBaselines (#551)', () => {
 		).toBe('its entry records no baseline key')
 		// a case with no entry, or an entry with no baseline counts, has nothing to rerun
 		expect(withReusedBaselines(plan, keys, undefined).cases[1]?.baselineRerun).toBeUndefined()
+	})
+
+	it('going from 3 runs to 5 makes only the 2 baseline runs the entry lacks, and the estimate prices only those (#568)', () => {
+		const five = { ...plan, runs: 5, threshold: 4 }
+		const topped = withReusedBaselines(
+			five,
+			baselineKeys(five, inputs, context),
+			fileWith(entry(key, { baselineRuns: 3 })),
+		)
+		const item = topped.cases[1] as PlannedCase
+		expect(item.baselineFrom?.runs).toBe(3)
+		expect(item.baselineRerun).toBeUndefined()
+		expect(baselineRunsLeft(topped, item)).toBe(2)
+		// 5 trigger runs, 5 with the skill, and 2 without it
+		expect(plannedRuns(topped)).toBe(12)
+		const costs = {
+			'two-prs': { skill: { runs: 3, total: 0.6, max: 0.2 }, baseline: { runs: 3, total: 0.3, max: 0.1 } },
+		}
+		const estimate = estimateTest('release-notes', topped, undefined, 'claude-code', undefined, undefined, costs)
+		expect(estimate.runs).toBe(12)
+		// the outcome case's 5 runs with the skill at $0.20 and its 2 without at $0.10; the trigger runs at the average
+		const average = 0.9 / 6
+		expect(estimate.estimate).toBe(Math.round((5 * 0.2 + 2 * 0.1 + 5 * average) * 100) / 100)
+	})
+
+	it('going from 5 runs to 3 makes no baseline run and reuses all 5 (#568)', () => {
+		const five = entry(key, {
+			baselineRuns: 5,
+			criteria: {
+				C1: { status: 'pass', passed: 3, ran: 3, baseline: { passed: 2, ran: 5 } },
+				C2: { status: 'pass', passed: 3, ran: 3, baseline: { passed: 0, ran: 5 } },
+			},
+		})
+		const reused = withReusedBaselines(plan, keys, fileWith(five))
+		const item = reused.cases[1] as PlannedCase
+		expect(item.baselineFrom).toMatchObject({ runs: 5, criteria: { C1: { passed: 2, ran: 5 } } })
+		expect(baselineRunsLeft(reused, item)).toBe(0)
+		expect(plannedRuns(reused)).toBe(6)
+	})
+
+	it('reads the runs of an entry recorded before it counted them from its counts (#568)', () => {
+		expect(reusableBaseline(outcome, key, fileWith(entry(key)))?.runs).toBe(3)
 	})
 
 	it('groups the cases that rerun for one reason on one line (#562)', () => {

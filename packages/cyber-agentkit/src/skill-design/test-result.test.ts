@@ -138,6 +138,7 @@ describe('readPromptfooOutput', () => {
 				C1: { status: 'pass', passed: 3, ran: 3, baseline: { passed: 0, ran: 3 } },
 				C2: { status: 'fail', passed: 1, ran: 3, baseline: { passed: 3, ran: 3 } },
 			},
+			baselineRuns: 3,
 		})
 		expect(result.cases[0]).toEqual({
 			case: 'trigger-1',
@@ -717,6 +718,47 @@ describe('guard cases (R160)', () => {
 	})
 })
 
+describe('a reused baseline topped up to the run count (#568)', () => {
+	it('adds the new baseline runs to the reused ones: counts and cost over 5 runs, and says how many of each', () => {
+		const five: TestPlan = {
+			...plan,
+			runs: 5,
+			threshold: 4,
+			cases: plan.cases.map((item) =>
+				item.id === 'two-prs'
+					? {
+							...item,
+							baselineFrom: {
+								at: '2026-11-01T00:00:00Z',
+								runs: 3,
+								criteria: { C1: { passed: 1, ran: 3 }, C2: { passed: 3, ran: 3 } },
+								cost: { runs: 3, total: 0.3, max: 0.1 },
+							},
+						}
+					: item,
+			),
+		}
+		const result = readPromptfooOutput(
+			output([
+				...[0, 1, 2, 3, 4].map((run) => ({ case: 'two-prs', run, checks: { C1: true, C2: true } })),
+				...[0, 1].map((run) => ({ case: 'two-prs', label: 'baseline', run, checks: { C1: true, C2: false } })),
+			]),
+			five,
+			meta,
+		)
+		const item = result.cases.find((c) => c.case === 'two-prs')
+		expect(item?.criteria).toEqual({
+			C1: { status: 'pass', passed: 5, ran: 5, baseline: { passed: 3, ran: 5 } },
+			C2: { status: 'pass', passed: 5, ran: 5, baseline: { passed: 3, ran: 5 } },
+		})
+		expect(item?.baselineRuns).toBe(5)
+		expect(item?.baselineReused).toEqual({ at: '2026-11-01T00:00:00Z', runs: 3, added: 2 })
+		expect(item?.cost?.baseline).toEqual({ runs: 5, total: 0.302, max: 0.1 })
+		expect(result.baselineReused).toEqual([{ case: 'two-prs', from: '2026-11-01T00:00:00Z', runs: 3, added: 2 }])
+		expect(result.criteria.find((c) => c.id === 'C1')?.baseline).toEqual({ passed: 3, ran: 5 })
+	})
+})
+
 describe('criteria the baseline passes too (#464)', () => {
 	const easy = plan.cases.find((item) => item.id === 'two-prs') as TestPlan['cases'][number]
 	const twoCases: TestPlan = { ...plan, cases: [...plan.cases, { ...easy, id: 'hard' }] }
@@ -767,6 +809,36 @@ describe('criteria the baseline passes too (#464)', () => {
 			'baselinePasses',
 		)
 		expect(readPromptfooOutput(rows, plan, { ...meta, baselineRan: false })).not.toHaveProperty('baselinePasses')
+	})
+
+	it('judges a reused baseline over more runs than the plan by its pass rate, since the threshold is set for the plan (#568)', () => {
+		// 3 runs at a threshold of 2: a baseline recorded over 5 runs passes at the threshold at 4 of 5, not at 3 of 5
+		const reusing = (passed: number): TestPlan => ({
+			...plan,
+			cases: plan.cases.map((item) =>
+				item.id === 'two-prs'
+					? {
+							...item,
+							baselineFrom: {
+								at: '2026-11-01T00:00:00Z',
+								runs: 5,
+								criteria: { C1: { passed, ran: 5 }, C2: { passed: 0, ran: 5 } },
+							},
+						}
+					: item,
+			),
+		})
+		const rows = output(runs('two-prs', 'with-skill', { C1: true, C2: true }))
+		const three = readPromptfooOutput(rows, reusing(3), meta)
+		expect(three.cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline).toEqual({
+			passed: 3,
+			ran: 5,
+		})
+		expect(three).not.toHaveProperty('baselinePasses')
+		expect(readPromptfooOutput(rows, reusing(4), meta).baselinePasses).toEqual([
+			{ criterion: 'C1', cases: ['two-prs'] },
+		])
+		expect(three.baselineReused).toEqual([{ case: 'two-prs', from: '2026-11-01T00:00:00Z', runs: 5 }])
 	})
 
 	it('warns in the text report, naming the criterion, its cases, and the two ways out', () => {

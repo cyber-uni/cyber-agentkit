@@ -14,7 +14,8 @@ import type { SandboxSettings } from './test-sandbox.js'
  * case's own definition (its entry, rubrics, files, setup, and stubs), the evals' shared settings, the plugin the skill
  * is developed in without the skill, the harness and how a run is made, the model, and the judge. Each outcome case's
  * key hashes those; while it matches the key its expected entry records, a test reuses that entry's baseline counts
- * instead of running the baseline again.
+ * instead of running the baseline again. The run count is no part of it (#568): each run is valid at any count, so a
+ * test with more runs than the entry records makes only the rest, and one with fewer reuses them all.
  */
 
 /** The folders a plugin copy leaves out, as `copyPlugin` does. */
@@ -172,7 +173,6 @@ export type BaselineContext = {
 export const baselineKeyParts = [
 	'case',
 	'settings',
-	'runs',
 	'timeout',
 	'harness',
 	'provider',
@@ -223,7 +223,6 @@ export function baselineKeys(
 		const values: Record<(typeof baselineKeyParts)[number], unknown> = {
 			case: definition,
 			settings: (scope && inputs.inputs?.[scope]?.['evals/evals.yaml settings']) ?? null,
-			runs: plan.runs,
 			timeout: plan.timeout,
 			harness: context.harness,
 			provider: promptfooProviderVersion,
@@ -329,8 +328,11 @@ export function reusableBaseline(
 		criteria[id] = { passed: baseline.passed, ran: baseline.ran }
 	}
 	if (item.guard && !entry.baseline) return undefined
+	// The runs the counts are over (#568); an entry recorded before they were holds as many as each count ran.
+	const runs = entry.baselineRuns ?? Math.max(...Object.values(criteria).map((count) => count.ran))
 	return {
 		at: entry.baselineAt ?? entry.at,
+		runs,
 		criteria,
 		...(item.guard && entry.baseline ? { baseline: { ...entry.baseline } } : {}),
 		...(entry.cost?.baseline ? { cost: entry.cost.baseline } : {}),

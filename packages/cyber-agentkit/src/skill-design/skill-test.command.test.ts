@@ -452,6 +452,7 @@ describe('skill test', () => {
 				model: latest.model,
 				at: latest.at,
 				baselineAt: first.at,
+				baselineRuns: 3,
 				hashes: { ...hashes, baseline: first.hashes.baseline, baselineParts: first.hashes.baselineParts },
 			})
 			expect(first.hashes.baseline).toMatch(/^sha256:/)
@@ -2634,8 +2635,9 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		) as TestResult
 	type Seen = { config?: Record<string, unknown>; baselineRuns: number }
 	/**
-	 * A fake promptfoo that runs only the providers its config lists and skips the arms a test's `__arms` leaves out, as
-	 * the provider does. The skill passes every check; the baseline passes when `baselinePasses` says so.
+	 * A fake promptfoo that runs only the providers its config lists, as often as it repeats, and skips the arms a test's
+	 * `__arms` leaves out and the baseline runs past its `__baselineRuns` (#568), as the provider does. The skill passes
+	 * every check; the baseline passes when `baselinePasses` says so.
 	 */
 	const armRun =
 		(seen: Seen, baselinePasses = false, baselineCalls: string[] = []): PromptfooRun =>
@@ -2645,14 +2647,17 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			const labels = (parsed['providers'] as { label: string }[]).map((provider) => provider.label)
 			const tests = parsed['tests'] as {
 				description: string
-				vars: { kind: string; rubrics: string; __arms?: string }
+				vars: { kind: string; rubrics: string; __arms?: string; __baselineRuns?: string }
 			}[]
+			const repeat = (parsed['evaluateOptions'] as { repeat?: number } | undefined)?.repeat ?? 3
 			const results = tests.flatMap((test) =>
 				labels.flatMap((label) =>
-					Array.from({ length: 3 }, (_, repeatIndex) => {
+					Array.from({ length: repeat }, (_, repeatIndex) => {
 						const arm = label === 'with-skill' ? 'skill' : 'baseline'
 						const arms = test.vars.__arms ? (JSON.parse(test.vars.__arms) as string[]) : undefined
-						const skipped = (test.vars.kind === 'trigger' && arm !== 'skill') || (arms && !arms.includes(arm))
+						const past =
+							arm === 'baseline' && !!test.vars.__baselineRuns && repeatIndex >= Number(test.vars.__baselineRuns)
+						const skipped = (test.vars.kind === 'trigger' && arm !== 'skill') || (arms && !arms.includes(arm)) || past
 						if (!skipped && arm === 'baseline') seen.baselineRuns++
 						const pass = arm === 'skill' || baselinePasses
 						const ids = Object.keys(JSON.parse(test.vars.rubrics))
@@ -2699,7 +2704,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		expect(second.baselineRuns).toBe(0)
 		expect(twoPrsVars(second)?.['__arms']).toBe(JSON.stringify(['skill']))
 		const latest = latestOf(root)
-		expect(latest.baselineReused).toEqual([{ case: 'two-prs', from: recorded.at }])
+		expect(latest.baselineReused).toEqual([{ case: 'two-prs', from: recorded.at, runs: 3 }])
 		// the counts are the reused runs', not the fake's passing baseline
 		expect(latest.cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline).toEqual({
 			passed: 0,
@@ -2722,7 +2727,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			createSkillCommand({ ...offline, runPromptfoo: armRun({ baselineRuns: 0 }) }),
 		)
 		await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--all'])
-		expect(printed()).toContain(`baseline reused: two-prs — its runs without the skill from the result of ${at}`)
+		expect(printed()).toContain(`baseline reused: two-prs — 3 runs without the skill from the result of ${at}`)
 	})
 
 	it('runs a fresh baseline for a case whose definition changed', async () => {
@@ -2746,7 +2751,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		})
 	})
 
-	it('runs a fresh baseline for a case whose files changed, or when the model or the run count differs', async () => {
+	it('runs a fresh baseline for a case whose files changed, or when the model differs', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()
 		await test(skill.folder, armRun({ baselineRuns: 0 }), root, '--accept')
@@ -2757,9 +2762,41 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const model: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(model), root, '--all', '--model', 'claude-haiku-5-5')
 		expect(model.baselineRuns).toBe(3)
-		const runs: Seen = { baselineRuns: 0 }
-		await test(skill.folder, armRun(runs), root, '--all', '--runs', '5')
-		expect(runs.baselineRuns).toBeGreaterThan(0)
+	})
+
+	it('going from 3 runs to 5 makes only the 2 baseline runs missing, and from 5 to 3 makes none (#568)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const first: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(first), root)
+		expect(first.baselineRuns).toBe(3)
+		const at = expectedOf(skill).entries['two-prs'].at
+		// --estimate counts the 2 baseline runs the case lacks, not 5: 40 runs at 5 a case and arm, less 3
+		stdout.mockClear()
+		await test(skill.folder, armRun({ baselineRuns: 0 }), root, '--all', '--runs', '5', '--estimate')
+		expect(JSON.parse(printed())).toMatchObject({ runs: 37 })
+		// the 2 new baseline runs pass; the 3 reused did not
+		const five: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(five, true), root, '--all', '--runs', '5', '--accept')
+		expect(five.baselineRuns).toBe(2)
+		expect(twoPrsVars(five)?.['__baselineRuns']).toBe('2')
+		const latest = latestOf(root)
+		expect(latest.baselineReused).toEqual([{ case: 'two-prs', from: at, runs: 3, added: 2 }])
+		expect(latest.cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline).toEqual({
+			passed: 2,
+			ran: 5,
+		})
+		expect(expectedOf(skill).entries['two-prs'].baselineRuns).toBe(5)
+		// back to 3 runs: nothing to add, and 2 of 5 is under the threshold's 2 of 3, so no baseline-passes
+		const three: Seen = { baselineRuns: 0 }
+		await test(skill.folder, armRun(three, true), root, '--all')
+		expect(three.baselineRuns).toBe(0)
+		const back = latestOf(root)
+		expect(back.cases.find((item) => item.case === 'two-prs')?.criteria?.['C1']?.baseline).toEqual({
+			passed: 2,
+			ran: 5,
+		})
+		expect(back).not.toHaveProperty('baselinePasses')
 	})
 
 	it('names the part of the key that changed when a recorded baseline runs again, in --estimate and the report (#562)', async () => {
@@ -2801,7 +2838,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const uncalled: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(uncalled, false, ['kit:code']), root, '--all')
 		expect(uncalled.baselineRuns).toBe(0)
-		expect(latestOf(root).baselineReused).toEqual([{ case: 'two-prs', from: expect.any(String) }])
+		expect(latestOf(root).baselineReused).toEqual([{ case: 'two-prs', from: expect.any(String), runs: 3 }])
 		// the skill its runs called changes: the baseline runs again, and the report names the skill
 		write('skills/code/scripts/rules.mjs', 'v2')
 		const textApp = () =>
@@ -2831,7 +2868,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		const after: Seen = { baselineRuns: 0 }
 		await test(skill.folder, armRun(after), root, '--all')
 		expect(after.baselineRuns).toBe(0)
-		expect(latestOf(root).baselineReused).toEqual([{ case: 'two-prs', from: expect.any(String) }])
+		expect(latestOf(root).baselineReused).toEqual([{ case: 'two-prs', from: expect.any(String), runs: 3 }])
 		// a description changes: every baseline runs again
 		write('skills/other/SKILL.md', '---\nname: other\ndescription: Do other things well.\n---\nOther.\n')
 		const described: Seen = { baselineRuns: 0 }
