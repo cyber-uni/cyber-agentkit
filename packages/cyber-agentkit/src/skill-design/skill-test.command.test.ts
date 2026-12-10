@@ -20,6 +20,19 @@ import {
 import { acceptResult, keptAcceptedResults, type PromptfooRun, readExpected } from './skill-test.js'
 import type { TestResult } from './test-result.js'
 
+/** Set by a test to make building the baseline keys throw after the runs (#579). */
+const keysFail = vi.hoisted(() => ({ on: false }))
+vi.mock('./baseline-reuse.js', async (original) => {
+	const actual = await original<typeof import('./baseline-reuse.js')>()
+	return {
+		...actual,
+		baselineCalls: (...args: Parameters<typeof actual.baselineCalls>) => {
+			if (keysFail.on) throw new Error('keys broke')
+			return actual.baselineCalls(...args)
+		},
+	}
+})
+
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
 // A test outside a repository saves under the home folder, so each test gets its own.
@@ -2651,7 +2664,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 	 * every check; the baseline passes when `baselinePasses` says so.
 	 */
 	const armRun =
-		(seen: Seen, baselinePasses = false, baselineCalls: string[] = [], actualModel?: string): PromptfooRun =>
+		(seen: Seen, baselinePasses = false, baselineCalls: unknown[] = [], actualModel?: string): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
 			seen.config = parsed
@@ -3007,6 +3020,39 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		await textApp().parse([...argv, '--model', 'claude-haiku-5-5'])
 		expect(printed()).toContain('baseline rerun: two-prs — model changed')
 		expect(latestOf(root).baselineRerun).toEqual([{ case: 'two-prs', reason: 'model changed' }])
+	})
+
+	it("keys a baseline on the name of a Skill call promptfoo's provider left as an object (#579)", async () => {
+		const skill = goodSkill()
+		const pluginRoot = join(skill.folder, '..', '..')
+		mkdirSync(join(pluginRoot, '.claude-plugin'), { recursive: true })
+		writeFileSync(join(pluginRoot, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'kit' }))
+		mkdirSync(join(pluginRoot, 'skills', 'code'), { recursive: true })
+		writeFileSync(
+			join(pluginRoot, 'skills', 'code', 'SKILL.md'),
+			'---\nname: code\ndescription: Write code.\n---\nCode.\n',
+		)
+		const root = gitRepo()
+		const calls = [{ name: 'kit:code', input: { skill: 'kit:code' }, is_error: false, source: 'tool' }]
+		await test(skill.folder, armRun({ baselineRuns: 0 }, false, calls), root)
+		expect(latestOf(root).baselineCalls).toEqual({ 'two-prs': ['kit:code'] })
+		expect(Object.keys(expectedOf(skill).entries['two-prs'].hashes.baselineSkills)).toEqual(['code'])
+	})
+
+	it('still saves the result when its baseline keys cannot be built after the runs (#579)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		keysFail.on = true
+		try {
+			await test(skill.folder, armRun({ baselineRuns: 0 }), root)
+		} finally {
+			keysFail.on = false
+		}
+		expect(stderr.mock.calls.join('')).toContain('warning: baseline-keys-failed:')
+		expect(stderr.mock.calls.join('')).toContain('keys broke')
+		const latest = latestOf(root)
+		expect(latest.cases.find((item) => item.case === 'two-prs')).toBeDefined()
+		expect(latest.inputs).not.toHaveProperty('baselines')
 	})
 
 	it('keys a baseline on only the other skills its runs called, and names the one that changed (#566)', async () => {
