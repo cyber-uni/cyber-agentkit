@@ -1,5 +1,33 @@
 # cyber-agentkit
 
+## 2.20.0
+
+### Minor Changes
+
+- 4362848: `skill check` grades a missing done condition as a warning, for every skill: it costs `skill test` the criteria it grades, not the skill its working. CRI-1 is now declared `[script, warning]`. A skill with no `## Done when` that states its done condition in prose, in any language, passes CRI-1 when `/skill check` reads it, and CRI-2 warns that the criteria have no `C<n>` IDs, so `skill test` cannot grade them; `fix` restates the prose as items. The check script alone, as in CI, cannot tell prose and reports CRI-1 failed as a warning.
+- 2ff3501: `skill check` grades a missing piece by what it is for, whoever wrote the skill. A check stays critical only when the skill needs the piece to work, to be safe, or to run the eval cases it already has. A piece that only `/skill`'s own workflow uses is now a warning.
+  
+  - An unlinked file under `references/` is its own warning, SHP-26. SHP-2 keeps only links and names to files and anchors that do not exist, which stays critical.
+  - SHP-7, which wants `SKILL.md` in its own folder under a `skills` root, is a warning.
+  - TRG-5, which wants a name-only description to read exactly `By name only` or `Partial Skill: …`, is a warning.
+  - INT-1 counts the opening of the `SKILL.md` body as the Intent when the skill has no `README.md`.
+  - RES-1, which wants a `## Research` section in `README.md`, is a warning, and a research section under another heading, such as "Prior art", counts.
+  - A skill with no eval file warns VER-20 and skips every other Verification check, where VER-1 used to fail as critical. The warning names a file under `evals/` in another format, such as an `evals.json`. VER-1 still fails as critical when the eval files that exist break the format.
+
+### Patch Changes
+
+- deae36d: `skill test` adds only the missing baseline runs when the run count grows. The run count is no longer part of a case's
+  baseline key, and the expected entry records how many baseline runs its counts are over. A test with more runs than
+  recorded makes only the rest and adds their counts and cost to the recorded ones; `--estimate` counts only those. A
+  test with fewer runs reuses every recorded run, and judges `baseline-passes` by their pass rate. The report says how
+  many baseline runs were reused and how many were new.
+- 2380a3a: `skill test` keys a case's baseline on only the other skills its runs called. Every skill's name and description stay in the key, since the harness lists them to every run, but another skill's body, references, scripts, and assets count only for a case whose recorded baseline runs called that skill. A change to a skill no recorded baseline called no longer reruns the baselines of every case in the plugin. Each run records the skills its Skill calls named, the result lists them per case under `baselineCalls`, and an expected entry records the hash of each called skill's folder under `hashes.baselineSkills`. When a called skill changes, `baseline rerun:` names it, as in `skill code changed`. A run that reads another skill's files without calling it is not caught, a known limit.
+- 1983e96: `skill test` reuses a case's baseline runs across more changes. The baseline key's plugin part now covers only what a run without the skill can load: the plugin's manifests, its other skills, and its other components. It leaves out source, tests, lockfiles, build configs, the plugin's own README and CHANGELOG, every skill's eval folder, `package.json` fields Node does not read, and the `version` in `plugin.json`. The provider part is now a version number, bumped only by a provider change that can alter a run's result, instead of a hash of the provider's source. When a case's entry holds baseline runs it cannot reuse, `--estimate` and the text report print `baseline rerun:` with the reason, such as `plugin, model changed`, and the result lists it under `baselineRerun`. An entry records the hash of each key part beside its key under `hashes.baselineParts`.
+  
+  The key's form changed, so every baseline recorded before this release runs once more on the next test. Its entries then record the new key and its parts.
+- f30083a: `skill test` no longer reruns a case's baseline when only how it is graded changed. The baseline key's case part now covers only what a run sees: the case's prompt, files, setup, and stubs, not its checks, rubrics, criteria, or marks. Each criterion's checks are hashed apart and recorded under `hashes.baselineGrading`. When only a `judge` check changed, or a new criterion is graded by a judge alone, the case's saved baseline replies are graded again with judge calls, as `skill rescore` grades them, and no baseline run is made. `--estimate` says `baseline regrade:`, the result lists the case under `baselineRegraded`, and the text report says `baseline regraded:`. A changed criterion with any other check, such as a `script`, file, or text check, needs the run itself, so the baseline runs again and `baseline rerun:` says so. If the saved replies are gone, the baseline also runs again, and the reason says that too.
+- d038db1: `skill test` no longer runs an outcome case left with no criterion to check. It lists the case in `notRun` as skipped, with the criterion and the case that dropped it, and `--estimate` lists it under `skipped` and counts none of its runs. When one case cites a criterion with no `checks` for it while another case gives it checks, the not-tested reason names the case missing them, and `missingChecks` lists it. A run that checks nothing is logged as `not checked`, never `pass`.
+
 ## 2.19.0
 
 ### Minor Changes
