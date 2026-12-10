@@ -37,8 +37,8 @@ export type TestEstimate = {
 	/** The estimated cost in US dollars, or `null` when no cost is known and the run count stands in for it. */
 	estimate: number | null
 	/**
-	 * `per-case` sums each planned case's recorded cost per arm (#394), pricing a run with no recorded cost at the last
-	 * saved result's average, else the default; `last-result` scales the last saved result's cost; `per-run-default`
+	 * `per-case` sums each planned case's recorded cost per arm (#394), pricing a run with no recorded cost at the
+	 * average of the runs the entries record (#552), else the last saved result's average, else the default; `last-result` scales the last saved result's cost; `per-run-default`
 	 * multiplies the harness's default per-run cost.
 	 */
 	basis: 'per-case' | 'last-result' | 'per-run-default' | 'none'
@@ -55,9 +55,9 @@ export type TestEstimate = {
 
 /**
  * Estimates what `skill test` will cost before any run (#214). Each planned case's runs cost what its expected entry
- * recorded per arm (#394). A run with no recorded cost, and a plan whose cases record none, take the price of a saved
- * result that records its cost and run count, that cost over the runs it made; otherwise the harness's default per-run
- * cost. With none of these no cost is known. The test is within the budget only when both the estimate and the run
+ * recorded per arm (#394). A run with no recorded cost takes the average price of the runs the expected entries record,
+ * so the price comes from the runs those entries describe (#552); when no entry records a cost, the price of a saved
+ * result that records its cost and run count, that cost over its runs; otherwise the harness's default per-run cost. With none of these no cost is known. The test is within the budget only when both the estimate and the run
  * count are.
  */
 export function estimateTest(
@@ -71,7 +71,9 @@ export function estimateTest(
 ): TestEstimate {
 	const runs = plannedRuns(plan)
 	const perRun = defaultCostPerRun[harness]
-	const fallback = last?.cost && last.totalRuns ? last.cost / last.totalRuns : perRun
+	const entryPrice = averageRunCost(costs)
+	const lastPrice = last?.cost && last.totalRuns ? last.cost / last.totalRuns : undefined
+	const fallback = entryPrice ?? lastPrice ?? perRun
 	// Each planned run is one case, one arm; a trigger case runs with the skill only.
 	let recordedSum = 0
 	let recordedRuns = 0
@@ -85,8 +87,8 @@ export function estimateTest(
 		}
 	}
 	const unrecorded = runs - recordedRuns
-	const perCase = recordedRuns > 0 && (unrecorded === 0 || fallback !== undefined)
-	const fromLast = last?.cost && last.totalRuns ? (last.cost * runs) / last.totalRuns : undefined
+	const perCase = entryPrice !== undefined || (recordedRuns > 0 && (unrecorded === 0 || fallback !== undefined))
+	const fromLast = lastPrice === undefined ? undefined : lastPrice * runs
 	const estimate = perCase
 		? recordedSum + unrecorded * (fallback ?? 0)
 		: (fromLast ?? (perRun === undefined ? null : perRun * runs))
@@ -119,6 +121,15 @@ export function estimateTest(
 		within,
 		line: `Test budget: ${within ? 'within' : 'over'} (${runs} runs, ${cost}; budget $${budget.cost} or ${budget.runs} runs${unset})`,
 	}
+}
+
+/** The average cost of one run over every run the entries record, either arm, or undefined when none records a cost. */
+function averageRunCost(costs: Record<string, CaseCost>): number | undefined {
+	const arms = Object.values(costs)
+		.flatMap((cost) => [cost.skill, cost.baseline])
+		.filter((arm) => arm?.runs)
+	const runs = arms.reduce((sum, arm) => sum + (arm?.runs ?? 0), 0)
+	return runs ? arms.reduce((sum, arm) => sum + (arm?.total ?? 0), 0) / runs : undefined
 }
 
 /** One line for the text format: the runs, the estimate and its basis, the budget, and how long the last run took. */

@@ -68,10 +68,16 @@ export type ExpectedFile = {
 	baseline: string
 	model?: string
 	judge?: string
-	/** The cost, run count, and duration of the last whole run accepted; a run of some cases leaves them as they were. */
+	/**
+	 * The cost and run count the entries describe (#552). When every entry comes from one whole run they are that run's,
+	 * with its duration; otherwise they are summed over the entries that record a cost, `totalsFrom` names the runs those
+	 * entries come from, and the duration is left out, since the runs of different cases overlap in time.
+	 */
 	cost?: number
 	totalRuns?: number
 	durationMs?: number
+	/** Set when `cost` and `totalRuns` are summed over entries (#552): the `at` of each run they come from, and how many entries. */
+	totalsFrom?: { runs: string[]; entries: number }
 	/** Every criterion ID the skill listed at the last write, in order. */
 	criteria: string[]
 	/** Why a criterion was not tested, as the last whole run said, for a criterion no entry tests. */
@@ -280,7 +286,8 @@ export type MergeOutcome = { file: ExpectedFile; written: string[]; dropped: str
 /**
  * Merges the entries of `cases` from a run into an expected result (R181): those cases' entries are replaced or added,
  * every other entry stays as it was, and an entry of a case `evalSet` no longer holds is dropped. Entries follow the eval
- * set's order. The file's settings become the run's; its cost, run count, and duration only when the run was whole.
+ * set's order. The file's settings become the run's; its cost, run count, and duration are the run's when the run was
+ * whole and every entry comes from it, and otherwise are summed over the entries (#552).
  */
 export function mergeEntries(
 	previous: ExpectedFile | undefined,
@@ -313,7 +320,7 @@ export function mergeEntries(
 				result.criteria.flatMap((c) => (c.status === 'not-tested' && c.reason ? [[c.id, c.reason]] : [])),
 			)
 		: (previous?.notTested ?? {})
-	const kept = whole ? result : previous
+	const totals = headerTotals(ordered, whole ? result : undefined)
 	const file: ExpectedFile = {
 		version: 2,
 		skill: result.skill,
@@ -324,9 +331,7 @@ export function mergeEntries(
 		baseline: result.baseline,
 		...(result.model ? { model: result.model } : {}),
 		...(result.judge ? { judge: result.judge } : previous?.judge ? { judge: previous.judge } : {}),
-		...(typeof kept?.cost === 'number' ? { cost: kept.cost } : {}),
-		...(typeof kept?.totalRuns === 'number' ? { totalRuns: kept.totalRuns } : {}),
-		...(typeof kept?.durationMs === 'number' ? { durationMs: kept.durationMs } : {}),
+		...totals,
 		criteria: result.criteria.map((c) => c.id),
 		...(Object.keys(notTested).length ? { notTested } : {}),
 		entries: ordered,
@@ -339,6 +344,41 @@ export function mergeEntries(
 		...(previous?.attested?.length ? { attested: previous.attested } : {}),
 	}
 	return { file, written, dropped, replaced }
+}
+
+/** The cost and run count recorded in an entry, over both arms, or undefined when it records none (#394). */
+function entryTotals(entry: ExpectedEntry): { cost: number; runs: number } | undefined {
+	const arms = [entry.cost?.skill, entry.cost?.baseline].filter((arm) => arm !== undefined)
+	if (!arms.length) return undefined
+	return { cost: arms.reduce((sum, arm) => sum + arm.total, 0), runs: arms.reduce((sum, arm) => sum + arm.runs, 0) }
+}
+
+/**
+ * The cost, run count, and duration the header gives for `entries` (#552): those of `whole`, the run that wrote them,
+ * when every entry comes from it; otherwise the cost and run count summed over the entries that record one, with the
+ * runs they come from, and no duration.
+ */
+function headerTotals(
+	entries: Record<string, ExpectedEntry>,
+	whole: TestResult | undefined,
+): Pick<ExpectedFile, 'cost' | 'totalRuns' | 'durationMs' | 'totalsFrom'> {
+	const all = Object.values(entries)
+	if (whole && all.every((entry) => entry.at === whole.at))
+		return {
+			...(typeof whole.cost === 'number' ? { cost: whole.cost } : {}),
+			...(typeof whole.totalRuns === 'number' ? { totalRuns: whole.totalRuns } : {}),
+			...(typeof whole.durationMs === 'number' ? { durationMs: whole.durationMs } : {}),
+		}
+	const counted = all.flatMap((entry) => {
+		const totals = entryTotals(entry)
+		return totals ? [{ at: entry.at, ...totals }] : []
+	})
+	if (!counted.length) return {}
+	return {
+		cost: Math.round(counted.reduce((sum, item) => sum + item.cost, 0) * 10000) / 10000,
+		totalRuns: counted.reduce((sum, item) => sum + item.runs, 0),
+		totalsFrom: { runs: [...new Set(counted.map((item) => item.at))].sort(), entries: counted.length },
+	}
 }
 
 /**
