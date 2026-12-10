@@ -193,7 +193,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 1, hash: '8cfd06ca0a4808d6cffa1fa4d6ea6b8049d20e60d1ca80cc3058f8856c3d4fd8' }
+		const pinned = { version: 1, hash: 'e72c82e2f6e39476240d778e74c8f1955c0dcb14b5eb8827f48ddecffecb932e' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -1595,6 +1595,44 @@ console.log(JSON.stringify(out))
 			arm: 'skill',
 			run: 3,
 		})
+	})
+
+	it('makes a topped-up baseline only in the runs it lacks: the first __baselineRuns runs (#568)', () => {
+		const root = mkdtempSync(join(tmpdir(), 'provider-topup-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(
+			join(root, 'node_modules', 'promptfoo', 'index.js'),
+			"exports.loadApiProvider = async () => ({ callApi: async () => ({ output: 'ok', metadata: {} }) })",
+		)
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const vars = { kind: 'outcome', rubrics: '{}', __baselineRuns: '2' }
+const out = []
+for (const repeatIndex of [0, 1, 2, 3, 4]) {
+  for (const arm of ['skill', 'baseline']) {
+    const provider = new Provider({ config: { sandbox: ${claudeBox}, arm, skillName: 'demo', isolation: ${isolation}, inner: {} } })
+    const response = await provider.callApi('hi', { test: { description: 'case-a' }, repeatIndex, vars })
+    out.push(arm + ':' + (response.metadata?.skipped ? 'skipped' : response.output))
+  }
+}
+console.log(JSON.stringify(out))
+`,
+		)
+		expect(JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' }))).toEqual([
+			'skill:ok',
+			'baseline:ok',
+			'skill:ok',
+			'baseline:ok',
+			'skill:ok',
+			'baseline:skipped',
+			'skill:ok',
+			'baseline:skipped',
+			'skill:ok',
+			'baseline:skipped',
+		])
 	})
 })
 

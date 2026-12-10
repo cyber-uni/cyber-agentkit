@@ -173,7 +173,7 @@ describe('the per-case expected result (R181)', () => {
 	it('sums the header over the entries when one reused an earlier baseline, and names that result too (#551, #552)', () => {
 		const reused = {
 			...priced('one-pr', 'pass', 3, 0.9),
-			baselineReused: { at: '2026-11-19T00:00:00.000Z' },
+			baselineReused: { at: '2026-11-19T00:00:00.000Z', runs: 3 },
 		}
 		const file = mergeEntries(
 			undefined,

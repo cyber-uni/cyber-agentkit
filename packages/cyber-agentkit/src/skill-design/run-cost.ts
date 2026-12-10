@@ -48,6 +48,23 @@ export function armCost(runs: RunUsage[]): ArmCost | undefined {
 	}
 }
 
+/** Two counts of one arm's runs as one (#568), such as a reused baseline and the runs that topped it up. */
+export function addArmCost(a: ArmCost | undefined, b: ArmCost | undefined): ArmCost | undefined {
+	if (!a || !b) return a ?? b
+	const sum = (pick: (arm: ArmCost) => number | undefined) => (pick(a) ?? 0) + (pick(b) ?? 0) || undefined
+	const input = sum((arm) => arm.input)
+	const output = sum((arm) => arm.output)
+	const durationMs = sum((arm) => arm.durationMs)
+	return {
+		runs: a.runs + b.runs,
+		total: round(a.total + b.total),
+		max: Math.max(a.max, b.max),
+		...(input ? { input } : {}),
+		...(output ? { output } : {}),
+		...(durationMs ? { durationMs } : {}),
+	}
+}
+
 /** What one arm's passing runs cost (#496): its totals over the cases both arms ran, and its passing runs. */
 export type ArmUsage = { runs: number; passed: number; cost: number; tokens?: number; durationMs?: number }
 

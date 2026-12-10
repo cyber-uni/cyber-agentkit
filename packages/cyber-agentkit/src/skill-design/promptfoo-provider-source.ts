@@ -682,6 +682,8 @@ export default class SkillRun {
     if (vars.kind === 'trigger' && arm !== 'skill') return { output: '', metadata: { arm, skipped: true } }
     // A resume runs only the arms a run has left (R163); vars.__run is then the run's number.
     if (vars.__arms && !JSON.parse(vars.__arms).includes(arm)) return { output: '', metadata: { arm, skipped: true } }
+    // A case topping up a reused baseline makes only the baseline runs it lacks (#568): the first __baselineRuns runs.
+    if (arm === 'baseline' && vars.__baselineRuns && (vars.__run ? Number(vars.__run) : (context.repeatIndex ?? vars.__repeatIndex ?? 0) + 1) > Number(vars.__baselineRuns)) return { output: '', metadata: { arm, skipped: true } }
     // Once a run reached the usage limit, no run starts (R162).
     const limits = usageLimit(usageLimits, limitFile)
     const reached = limits.reached()

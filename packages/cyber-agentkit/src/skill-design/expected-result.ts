@@ -68,6 +68,11 @@ export type ExpectedEntry = {
 	}
 	/** Set when its baseline counts were reused from an earlier result (#551): that result's `at`. */
 	baselineAt?: string
+	/**
+	 * How many baseline runs its baseline counts are over (#568), so a later test with more runs makes only the rest;
+	 * left out when it records no baseline key.
+	 */
+	baselineRuns?: number
 	/** Set when the author carried it forward to the current inputs without a run (R183). */
 	carried?: Carried
 }
@@ -222,6 +227,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 		...(result.configured ? { runCount: { runs: result.runs, threshold: result.threshold } } : {}),
 		at: result.at,
 		...(item.baselineReused ? { baselineAt: item.baselineReused.at } : {}),
+		...(baselineKey && hasBaseline && item.baselineRuns !== undefined ? { baselineRuns: item.baselineRuns } : {}),
 		...(caseHash && scopeHash
 			? {
 					hashes: {

@@ -461,9 +461,11 @@ function testText(result: TestResult, folder?: string): string {
 	const lines = [
 		`${result.skill}: ${result.runs} runs per case, threshold ${result.threshold}${result.configured ? ` (--runs; the skill's own is ${result.configured.threshold} of ${result.configured.runs})` : ''}, baseline ${result.baseline}${result.model ? `, model ${result.model === harnessDefault ? "the harness's default" : result.model}` : ''}${result.judge ? `, judge ${result.judge === harnessDefault ? "the harness's default" : result.judge}` : ''}`,
 	]
-	// A reused baseline is named by the result its runs come from (#551).
+	// A reused baseline is named by the result its runs come from (#551), with how many runs it reused and added (#568).
 	for (const item of result.baselineReused ?? [])
-		lines.push(`baseline reused: ${item.case} — its runs without the skill from the result of ${item.from}`)
+		lines.push(
+			`baseline reused: ${item.case} — ${item.runs} ${item.runs === 1 ? 'run' : 'runs'} without the skill from the result of ${item.from}${item.added ? `, ${item.added} new` : ''}`,
+		)
 	// A recorded baseline that ran again says why, such as the parts of its key that changed (#562).
 	lines.push(...baselineRerunLines(result.baselineRerun ?? []))
 	// How often the judge matched a person's labels, beside the pass rates it grades (#495).
@@ -640,7 +642,7 @@ function testCommand({
 			},
 			'no-baseline': {
 				description:
-					'Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no `baseline-passes`. `--estimate` prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin without the skill, harness, model, and judge reuses them instead of running its baseline again, and the report names the result they come from.',
+					'Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no `baseline-passes`. `--estimate` prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin without the skill, harness, model, and judge reuses them instead of running its baseline again, at any run count: with more runs than the entry records it makes only the rest. The report names the result they come from, and how many runs it reused and added.',
 				type: t.boolean().optional(),
 			},
 			plugin: {
