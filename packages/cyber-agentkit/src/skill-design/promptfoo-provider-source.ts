@@ -14,7 +14,7 @@ export const promptfooProviderVersion = 1
  * The promptfoo provider `skill test` writes beside its config. promptfoo's Claude Agent SDK provider
  * (0.125.1) runs in a temp folder it deletes and has no `copy_working_dir` (research E20), so this
  * wrapper makes each run's folder: a fresh copy of the case's files committed in a new git repository, plus the
- * skill under the harness's project skills folder (`.claude/skills/<name>/` for Claude Code) in the arm that has it (excluded from git status), or, for a skill developed in a plugin, a fresh copy of that arm's plugin loaded as a local plugin (R91), committed in a git repository of its own whose git folder is kept outside it, holding ahead each path the harness's shell sandbox mounts over (E-CC-D20), as each dependency copy also does (E-CC-D22), and named to script checks by `SKILL_TEST_PLUGIN`, or its skills copied into the project skills folder for a harness with no local-plugin flag. Claude Code runs through promptfoo's Agent SDK provider; another harness (`config.harness`) runs through its own CLI (`config.command`), and with `config.judge` the provider is that harness's judge for `llm-rubric` checks (#357). Each Skill call is recorded in `.skill-test/skill-calls.jsonl` (excluded from git status). A trigger run ends at its first Skill call, or after three turns. A run that passes its time limit (`timeout`, seconds) is stopped, process group and all, and answers the error `time limit`. A case's setup script (`vars.setup`) runs in the
+ * skill under the harness's project skills folder (`.claude/skills/<name>/` for Claude Code) in the arm that has it (excluded from git status), or, for a skill developed in a plugin, a fresh copy of that arm's plugin loaded as a local plugin (R91), committed in a git repository of its own whose git folder is kept outside it, holding ahead each path the harness's shell sandbox mounts over (E-CC-D20), as each dependency copy also does (E-CC-D22), and named to script checks by `SKILL_TEST_PLUGIN`, or its skills copied into the project skills folder for a harness with no local-plugin flag. Claude Code runs through promptfoo's Agent SDK provider; another harness (`config.harness`) runs through its own CLI (`config.command`), and with `config.judge` the provider is that harness's judge for `llm-rubric` checks (#357). Each Skill call is recorded in `.skill-test/skill-calls.jsonl` (excluded from git status), and the response's `metadata.skillCalls` lists the skills they named (#566). A trigger run ends at its first Skill call, or after three turns. A run that passes its time limit (`timeout`, seconds) is stopped, process group and all, and answers the error `time limit`. A case's setup script (`vars.setup`) runs in the
  * folder after the files are committed and before the model starts; the run's `.skill-test/bin/` goes first on `PATH` for the setup, the run, and its script checks, so an executable the setup writes there stubs that command (#436), and it and each `script` check run in the script
  * sandbox (R155, R157). The config's `sandbox` holds the settings `skill-design.test.sandbox` resolved to (#302): with
  * `shell.sandbox` false shell commands run with no OS sandbox, and the response's `metadata.wroteOutside` lists each
@@ -52,6 +52,15 @@ function keepCalls(calls) {
   if (!Array.isArray(calls)) return undefined
   const cut = (value) => (typeof value === 'string' ? (value.length > 500 ? value.slice(0, 500) + '…' : value) : Array.isArray(value) ? value.map(cut) : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, cut(v)])) : value)
   return calls.map((call) => ({ name: String(call.name), input: cut(call.input ?? {}), ...(call.is_error ? { error: true } : {}) }))
+}
+
+// The skill each Skill call of the run named, in order, from the run's call log (#566), so a baseline's key can cover
+// the folders of the skills it called. Undefined when the run called none.
+function skillCallsOf(dir) {
+  let lines = []
+  try { lines = fs.readFileSync(path.join(dir, '.skill-test', 'skill-calls.jsonl'), 'utf8').split('\n').filter(Boolean) } catch { return undefined }
+  const names = lines.flatMap((line) => { try { const skill = String(JSON.parse(line).skill ?? '').trim(); return skill ? [skill] : [] } catch { return [] } })
+  return names.length ? names : undefined
 }
 
 // A tool check's spec: a tool name, or { tool, with } where the call's input must also contain the text.
@@ -468,7 +477,8 @@ function finish(response, { arm, vars, dir, home, plugin, dependencies = [], env
       checks[id] = failed ? { pass: false, detail: failed.detail } : { pass: true }
     }
   const limitReached = limits?.hit(response.error)
-  response.metadata = { ...response.metadata, arm, fired, checks, ...(calls ? { toolCalls: calls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
+  const skillCalls = skillCallsOf(dir)
+  response.metadata = { ...response.metadata, arm, fired, checks, ...(calls ? { toolCalls: calls } : {}), ...(skillCalls ? { skillCalls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
   return response
 }
 
@@ -843,7 +853,7 @@ export default class SkillRun {
       const answer = provider.callApi(prompt, context, { abortSignal: controller.signal }).catch((error) => ({ error: String(error?.message ?? error) }))
       const first = await Promise.race([answer, timedOut])
       clearTimeout(limit)
-      if (first === 'time limit') return { error: 'time limit', metadata: { arm, timedOut: true, ...(contained ? { blocked } : {}), ...(wrote.length ? { wroteOutside: wrote } : {}), ...(faults.hit() ? { sandboxFault: faults.hit() } : {}) } }
+      if (first === 'time limit') return { error: 'time limit', metadata: { arm, timedOut: true, ...(skillCallsOf(dir) ? { skillCalls: skillCallsOf(dir) } : {}), ...(contained ? { blocked } : {}), ...(wrote.length ? { wroteOutside: wrote } : {}), ...(faults.hit() ? { sandboxFault: faults.hit() } : {}) } }
       const response = first
       // A trigger case only needs to know whether the skill fired, so it ends there or at the turn cap; running out of turns is its normal end.
       if (vars.kind === 'trigger' && /maximum number of turns/.test(response.error ?? '')) {

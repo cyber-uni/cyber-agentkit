@@ -86,6 +86,22 @@ describe('readPromptfooOutput', () => {
 		expect(readPromptfooOutput(output([]), plan, meta)).not.toHaveProperty('model')
 	})
 
+	it("lists the skills each outcome case's baseline runs called, and none of the runs with the skill (#566)", () => {
+		const called = (label: string, run: number, skillCalls: string[]) => {
+			const built = row({ case: 'two-prs', label, run, checks: { C1: true, C2: true } })
+			return { ...built, response: { ...built.response, metadata: { ...built.response.metadata, skillCalls } } }
+		}
+		const rows = [
+			called('with-skill', 0, ['release-notes', 'review']),
+			called('baseline', 0, ['notes:code', 'review']),
+			called('baseline', 1, ['review']),
+			called('baseline', 2, []),
+		]
+		const result = readPromptfooOutput({ results: { results: rows } }, plan, meta)
+		expect(result.baselineCalls).toEqual({ 'two-prs': ['notes:code', 'review'] })
+		expect(readPromptfooOutput(output([]), plan, meta)).not.toHaveProperty('baselineCalls')
+	})
+
 	it('reports each trigger case and each criterion against the threshold and the baseline', () => {
 		const rows: RowSpec[] = [
 			...triggerRows([true, true, true, false, false, false]),

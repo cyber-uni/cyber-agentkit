@@ -215,12 +215,14 @@ each case judged on its own runs. Only a baseline run without the skill fills it
 
 A run without the skill never reads the skill, so an outcome case reuses the baseline runs of its expected entry
 while nothing those runs depend on changed: the case's definition, files, setup, and stubs, the evals' shared
-settings, the run count and time limit, what the plugin shows a run without the skill (its manifests, other skills,
-and components, not its source, tests, lockfiles, or version), the harness and sandbox, the provider's version, the
-model, and the judge. It then runs with the skill only, and `baselineReused` lists each such `case` with `from`, the
+settings, the run count and time limit, what the plugin shows a run without the skill (its manifests, its components,
+and every other skill's name and description, not its source, tests, lockfiles, or version), the whole folder of each
+other skill its recorded runs called, the harness and sandbox, the provider's version, the model, and the judge. A
+run that reads another skill's files without calling it is not caught: a known limit. It then runs with the skill only, and `baselineReused` lists each such `case` with `from`, the
 `at` of the result its baseline runs come from; the text report says `baseline reused:` for each. Say which cases
 reused a baseline, and from when. A case whose entry holds baseline runs it cannot reuse runs them again, and
-`baselineRerun` lists it with `reason`, such as `plugin, model changed`; `--estimate` and the text report say
+`baselineRerun` lists it with `reason`, such as `plugin, model changed` or `skill code changed` for a skill its runs
+called; `--estimate` and the text report say
 `baseline rerun:` for each reason, so name what changed when you report the estimate. `--no-baseline` runs the arm with the skill alone, for a quick rerun
 after a fix: pass it only when the author asks for one. Its result has `noBaseline: true`, `baseline` says it was not
 run, no criterion has a `baseline` field, and there is no `baselinePasses`, so say the result cannot tell whether a

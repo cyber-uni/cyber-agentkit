@@ -230,6 +230,8 @@ export type InputHashes = {
 	baselines?: Record<string, string>
 	/** The hash of each part of each outcome case's baseline key (#562), by case ID, so a later run names the part that changed. */
 	baselineParts?: Record<string, BaselineParts>
+	/** The hash of each other skill each outcome case's baseline called (#566), by case ID, then by skill name. */
+	baselineSkills?: Record<string, Record<string, string>>
 }
 
 /**
@@ -285,6 +287,11 @@ export type TestResult = {
 	 * why, such as the parts of its baseline key that changed. Left out when none did.
 	 */
 	baselineRerun?: { case: string; reason: string }[]
+	/**
+	 * The skills the Skill calls of each outcome case's baseline runs named (#566), by case ID, sorted, so its baseline
+	 * key can cover those skills' folders. Left out when no baseline run called one.
+	 */
+	baselineCalls?: Record<string, string[]>
 	trigger: TriggerResult[]
 	criteria: CriterionResult[]
 	cases: CaseStatus[]
@@ -409,6 +416,8 @@ export type Row = {
 			checks?: Record<string, { pass: boolean; detail?: string }>
 			blocked?: { what: Blocked['what']; target: string }[]
 			wroteOutside?: string[]
+			/** The skill each Skill call of the run named, in order (#566). */
+			skillCalls?: string[]
 			sandboxFault?: { fault: string; text: string }
 			/** The usage limit ended the run, or it found the limit reached and never started (R162). */
 			limitReached?: { text: string; resets?: string; started?: boolean }
@@ -789,6 +798,13 @@ export function readPromptfooOutput(
 					: [],
 			)
 		: []
+	const baselineCalls: Record<string, string[]> = {}
+	if (baselineRan)
+		for (const item of plan.cases) {
+			if (item.kind !== 'outcome' || item.baselineFrom) continue
+			const called = byCase(item.id, other).flatMap((row) => row.response?.metadata?.skillCalls ?? [])
+			if (called.length) baselineCalls[item.id] = [...new Set(called)].sort()
+		}
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
 	const blocked: Blocked[] = rows.flatMap((row) =>
 		(row.response?.metadata?.blocked ?? []).map((item) => ({
@@ -821,6 +837,7 @@ export function readPromptfooOutput(
 		...(plan.noBaseline ? { noBaseline: true as const } : {}),
 		...(reusedBaselines.length ? { baselineReused: reusedBaselines } : {}),
 		...(rerunBaselines.length ? { baselineRerun: rerunBaselines } : {}),
+		...(Object.keys(baselineCalls).length ? { baselineCalls } : {}),
 		trigger,
 		criteria,
 		cases,

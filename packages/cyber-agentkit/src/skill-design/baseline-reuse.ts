@@ -1,8 +1,9 @@
-import { createHash } from 'node:crypto'
+import { createHash, type Hash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, relative, resolve, sep } from 'node:path'
+import { basename, join, relative, resolve, sep } from 'node:path'
 import type { ExpectedFile } from './expected-result.js'
 import { promptfooProviderVersion } from './promptfoo-provider-source.js'
+import { readSkill } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import type { PlannedCase, ReusedBaseline, TestPlan } from './test-plan.js'
 import type { InputHashes } from './test-result.js'
@@ -62,39 +63,100 @@ function seenManifest(name: string, bytes: Buffer): Buffer | string {
 }
 
 /**
- * The hash of what the plugin the skill is developed in shows a run without the skill (#551, #562): the files the
- * baseline's copy of the plugin holds that a harness or a script can load, which are its manifests, its other skills'
- * folders, and its other components. Left out are the skill under test, every skill's eval folder, the plugin's
- * source and tests, its build and lint configs, its lockfiles, its own README and CHANGELOG, a `package.json`'s fields
- * other than those Node reads, and a `plugin.json`'s version. Anything else counts, so a file nothing names here voids
- * the baseline rather than leaving one that may not hold. `none` when the skill is in no plugin.
+ * The plugin's skills other than the one under test, each by the name a Skill call gives it (its front matter's `name`,
+ * or its folder's name) to its folder.
+ */
+function otherSkills(root: string, skill: string): Map<string, string> {
+	const found = new Map<string, string>()
+	for (const folder of pluginSkills(root).map((folder) => resolve(folder))) {
+		if (folder === skill) continue
+		const name = readSkill(folder)?.frontmatter?.name
+		found.set(typeof name === 'string' && name.trim() ? name.trim() : basename(folder), folder)
+	}
+	return found
+}
+
+/**
+ * Hashes the files under `folder` that a run can load, as `pluginWithoutSkillHash` counts them, each named by its path
+ * from the plugin root. A folder in `listed` is hashed by its skill's name and description alone (#566).
+ */
+function hashLoaded(root: string, folder: string, hash: Hash, skip: Set<string>, listed: Map<string, string>): void {
+	if (!existsSync(folder)) return
+	for (const entry of readdirSync(folder, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+		const path = join(folder, entry.name)
+		if (skip.has(path) || skippedFolders.has(entry.name)) continue
+		if (entry.isDirectory()) {
+			const name = listed.get(path)
+			if (name !== undefined) {
+				const front = readSkill(path)?.frontmatter
+				hash.update(`\0${relative(root, path).split(sep).join('/')}/\0`)
+				hash.update(JSON.stringify({ name: front?.name ?? name, description: front?.description ?? null }))
+				continue
+			}
+			const unloaded = cacheFolders.has(entry.name) || (folder === root && rootFolders.has(entry.name))
+			if (!unloaded) hashLoaded(root, path, hash, skip, listed)
+		} else if (entry.isFile()) {
+			const name = relative(root, path).split(sep).join('/')
+			if (isResultFile(name) || isUnloadedFile(entry.name)) continue
+			if (folder === root && rootDocuments.test(entry.name)) continue
+			hash.update(`\0${name}\0`)
+			hash.update(seenManifest(entry.name, readFileSync(path)))
+		}
+	}
+}
+
+/** The folders a hash of the plugin leaves out: the skill under test and every skill's eval folder. */
+const skippedIn = (root: string, skill: string) =>
+	new Set([skill, ...pluginSkills(root).map((folder) => join(resolve(folder), 'evals'))])
+
+/**
+ * The hash of what the plugin the skill is developed in shows every run without the skill (#551, #562, #566): its
+ * manifests, its other components, and each other skill's name and description, which the harness lists to every run.
+ * Another skill's body, references, scripts, and assets a run sees only by calling it, so they count only in the key
+ * of a case whose baseline called it (`calledSkillHashes`). Left out are the skill under test, every skill's eval
+ * folder, the plugin's source and tests, its build and lint configs, its lockfiles, its own README and CHANGELOG, a
+ * `package.json`'s fields other than those Node reads, and a `plugin.json`'s version. Anything else counts, so a file
+ * nothing names here voids the baseline rather than leaving one that may not hold. `none` when the skill is in no
+ * plugin.
  */
 export function pluginWithoutSkillHash(skillFolder: string): string {
 	const found = findSkillPlugin(skillFolder)
 	if (!found) return 'none'
 	const root = resolve(found.root)
 	const skill = resolve(skillFolder)
-	const evals = new Set(pluginSkills(root).map((folder) => join(resolve(folder), 'evals')))
+	const listed = new Map([...otherSkills(root, skill)].map(([name, folder]) => [folder, name]))
 	const hash = createHash('sha256')
-	const walk = (folder: string) => {
-		if (!existsSync(folder)) return
-		for (const entry of readdirSync(folder, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-			const path = join(folder, entry.name)
-			if (path === skill || skippedFolders.has(entry.name)) continue
-			if (entry.isDirectory()) {
-				const unloaded = cacheFolders.has(entry.name) || (folder === root && rootFolders.has(entry.name))
-				if (!unloaded && !evals.has(path)) walk(path)
-			} else if (entry.isFile()) {
-				const name = relative(root, path).split(sep).join('/')
-				if (isResultFile(name) || isUnloadedFile(entry.name)) continue
-				if (folder === root && rootDocuments.test(entry.name)) continue
-				hash.update(`\0${name}\0`)
-				hash.update(seenManifest(entry.name, readFileSync(path)))
-			}
-		}
-	}
-	walk(root)
+	hashLoaded(root, root, hash, skippedIn(root, skill), listed)
 	return `sha256:${hash.digest('hex')}`
+}
+
+/** The skill a Skill call names, without the plugin prefix a harness puts on a plugin's skill (`notes:other`). */
+const calledName = (call: string) => call.split(':').pop()?.trim() ?? call
+
+/**
+ * The hash of the whole folder of each of the plugin's other skills that `calls` names (#566), by name: what a run that
+ * called it could see of it. A name the plugin holds no other skill of hashes as `none`, so a skill added under it
+ * later changes the key. Empty when the skill is in no plugin.
+ */
+export function calledSkillHashes(skillFolder: string, calls: readonly string[]): Record<string, string> {
+	const found = findSkillPlugin(skillFolder)
+	if (!found || !calls.length) return {}
+	const root = resolve(found.root)
+	const skill = resolve(skillFolder)
+	const skills = otherSkills(root, skill)
+	const skip = skippedIn(root, skill)
+	const hashes: Record<string, string> = {}
+	for (const name of [...new Set(calls.map(calledName))].sort()) {
+		const folder = skills.get(name)
+		if (!folder) {
+			hashes[name] = 'none'
+			continue
+		}
+		const hash = createHash('sha256')
+		hashLoaded(root, folder, hash, skip, new Map())
+		hashes[name] = `sha256:${hash.digest('hex')}`
+	}
+	return hashes
 }
 
 export type BaselineContext = {
@@ -118,28 +180,46 @@ export const baselineKeyParts = [
 	'model',
 	'judge',
 	'plugin',
+	'skills',
 ] as const
 
 /** Each part of a case's baseline key, hashed (#562), so a key that no longer matches names the part that changed. */
 export type BaselineParts = Partial<Record<(typeof baselineKeyParts)[number], string>>
 
-/** Each outcome case's baseline key, by case ID, and the hash of each part of it. */
-export type BaselineKeys = { keys: Record<string, string>; parts: Record<string, BaselineParts> }
+/**
+ * Each outcome case's baseline key, by case ID, the hash of each part of it, and the hash of each other skill its
+ * baseline called (#566), which its `skills` part hashes.
+ */
+export type BaselineKeys = {
+	keys: Record<string, string>
+	parts: Record<string, BaselineParts>
+	skills: Record<string, Record<string, string>>
+}
 
 const partHash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
 
 /**
  * Each outcome case's baseline key (#551), by case ID, with the hash of each of its parts (#562); a case whose
- * definition was not hashed gets none. The key hashes the parts' hashes, so it holds exactly while every part does.
+ * definition was not hashed gets none. `calls` names, by case ID, the other skills its baseline runs called (#566),
+ * whose whole folders its key covers; a case it names none for covers only every skill's name and description. The key
+ * hashes the parts' hashes, so it holds exactly while every part does.
  */
-export function baselineKeys(plan: TestPlan, inputs: InputHashes, context: BaselineContext): BaselineKeys {
+export function baselineKeys(
+	plan: TestPlan,
+	inputs: InputHashes,
+	context: BaselineContext,
+	calls: Record<string, readonly string[]> = {},
+): BaselineKeys {
 	const plugin = pluginWithoutSkillHash(context.skillFolder)
 	const keys: Record<string, string> = {}
 	const parts: Record<string, BaselineParts> = {}
+	const skills: Record<string, Record<string, string>> = {}
 	for (const item of plan.cases) {
 		const definition = inputs.cases[item.id]
 		if (item.kind !== 'outcome' || !definition) continue
 		const scope = inputs.scopeOf?.[item.id]
+		const called = calledSkillHashes(context.skillFolder, calls[item.id] ?? [])
+		if (Object.keys(called).length) skills[item.id] = called
 		const values: Record<(typeof baselineKeyParts)[number], unknown> = {
 			case: definition,
 			settings: (scope && inputs.inputs?.[scope]?.['evals/evals.yaml settings']) ?? null,
@@ -151,12 +231,57 @@ export function baselineKeys(plan: TestPlan, inputs: InputHashes, context: Basel
 			model: item.model ?? plan.model ?? null,
 			judge: Object.keys(item.judged).length ? (plan.judge ?? null) : null,
 			plugin,
+			skills: called,
 		}
 		const hashed = Object.fromEntries(baselineKeyParts.map((part) => [part, partHash(values[part])])) as BaselineParts
 		parts[item.id] = hashed
 		keys[item.id] = `sha256:${createHash('sha256').update(JSON.stringify(hashed)).digest('hex')}`
 	}
-	return { keys, parts }
+	return { keys, parts, skills }
+}
+
+/** The other skills each case's recorded baseline called (#566), by case ID, as its expected entry records them. */
+export function recordedCalls(file: ExpectedFile | undefined): Record<string, string[]> {
+	return Object.fromEntries(
+		Object.entries(file?.entries ?? {}).flatMap(([id, entry]) =>
+			entry.hashes?.baselineSkills ? [[id, Object.keys(entry.hashes.baselineSkills)]] : [],
+		),
+	)
+}
+
+/**
+ * The other skills each outcome case's recorded baseline called (#566), by case ID: those its fresh baseline runs
+ * called, or, for a case that reused its baseline, those the entry it reused records.
+ */
+export function baselineCalls(
+	plan: TestPlan,
+	ran: Record<string, readonly string[]> | undefined,
+	file: ExpectedFile | undefined,
+): Record<string, readonly string[]> {
+	const recorded = recordedCalls(file)
+	return Object.fromEntries(
+		plan.cases.flatMap((item) => {
+			const calls = item.baselineFrom ? recorded[item.id] : ran?.[item.id]
+			return calls?.length ? [[item.id, calls]] : []
+		}),
+	)
+}
+
+/** The parts of a key that changed, with `skills` named as each called skill that changed (#566). */
+function changedParts(
+	before: BaselineParts,
+	now: BaselineParts,
+	was: Record<string, string>,
+	is: Record<string, string>,
+) {
+	return baselineKeyParts.flatMap((part) => {
+		if (before[part] === now[part]) return []
+		if (part !== 'skills') return [part]
+		const names = [...new Set([...Object.keys(was), ...Object.keys(is)])]
+			.sort()
+			.filter((name) => was[name] !== is[name])
+		return names.length ? names.map((name) => `skill ${name}`) : [part]
+	})
 }
 
 /**
@@ -180,7 +305,7 @@ export function baselineRerunReason(
 		const before = entry.hashes?.baselineParts
 		const now = keys.parts[item.id]
 		if (!before || !now) return 'its entry records a key from before the key named its parts'
-		const changed = baselineKeyParts.filter((part) => before[part] !== now[part])
+		const changed = changedParts(before, now, entry.hashes?.baselineSkills ?? {}, keys.skills[item.id] ?? {})
 		return changed.length ? `${changed.join(', ')} changed` : 'its key changed'
 	}
 	return reusableBaseline(item, key, file) ? undefined : 'its entry does not count every criterion the case tests'

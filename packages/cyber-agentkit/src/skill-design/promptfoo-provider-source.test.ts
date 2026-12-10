@@ -193,7 +193,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 1, hash: 'af7b65cd65b57250c63cb15a75ae1a5d95800f851ea43d62c21feac6fba9ee17' }
+		const pinned = { version: 1, hash: '8cfd06ca0a4808d6cffa1fa4d6ea6b8049d20e60d1ca80cc3058f8856c3d4fd8' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -764,6 +764,11 @@ console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { v
 			wrong: {},
 			right: { continue: false },
 		})
+	})
+
+	it('lists the skill each Skill call of the run named, in order, so a baseline key can cover them (#566)', () => {
+		expect(trigger(true).metadata.skillCalls).toEqual(['other', 'demo'])
+		expect(trigger(false).metadata.skillCalls).toEqual(['other'])
 	})
 
 	it('reports not fired when the run reaches the cap without calling the skill, and still counts it as run', () => {
