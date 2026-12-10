@@ -29,10 +29,3 @@ when only running the skill decides it, which `/skill check` reports as not chec
 `[<how>, <severity>]` may name a severity: `critical`, a failure that must be fixed before a commit, or `warning`, one
 that may wait. A check that names none is `critical`. `/skill check` exits non-zero only on a critical failure, and
 with `--fail-on any` on any failure.
-
-## Check script
-
-`node <script> <skill folder> --owner own|theirs` prints `{"checks": [{"id", "status", "message"?, "file"?,
-"severity"?}]}` and exits 0 whatever it found. `--owner` says whose skill is checked: `own`, a skill of the repository
-being worked on, or `theirs`, someone else's, such as one installed from a plugin; a script given no `--owner` takes
-`own`. An outcome may set `severity` to `warning` to lower a critical check for this skill; it never raises one.

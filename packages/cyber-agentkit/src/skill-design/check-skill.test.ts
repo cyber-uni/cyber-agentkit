@@ -96,8 +96,8 @@ describe('mergeChecks', () => {
 				implementation: 'p',
 				checks,
 				reported: [
-					{ id: 'X-1', status: 'pass' },
-					{ id: 'X-2', status: 'fail', severity: 'critical', message: 'm' },
+					{ id: 'X-1', status: 'pass', severity: 'warning' },
+					{ id: 'X-2', status: 'fail', message: 'm' },
 				],
 			},
 		])
@@ -132,35 +132,7 @@ describe('failsPolicy', () => {
 	})
 })
 
-describe('a script that lowers a severity (#559)', () => {
-	it('takes a warning a script reports for a critical check, and never a raise', () => {
-		const report = mergeChecks('s', [
-			{
-				aspect: 'x',
-				implementation: 'p',
-				checks,
-				reported: [
-					{ id: 'X-1', status: 'fail', severity: 'warning' },
-					{ id: 'X-2', status: 'fail', severity: 'critical' },
-				],
-			},
-		])
-		expect(report.aspects[0]?.checks.slice(0, 2).map((outcome) => outcome.severity)).toEqual(['warning', 'warning'])
-		expect(report.critical).toBe(0)
-		expect(failsPolicy(report, 'critical')).toBe(false)
-	})
-})
-
 describe('readScriptOutput', () => {
-	it('reads a warning severity, and ignores any other', () => {
-		expect(readScriptOutput('{"checks":[{"id":"X-1","status":"fail","severity":"warning"}]}')).toEqual([
-			{ id: 'X-1', status: 'fail', severity: 'warning' },
-		])
-		expect(readScriptOutput('{"checks":[{"id":"X-1","status":"fail","severity":"critical"}]}')).toEqual([
-			{ id: 'X-1', status: 'fail' },
-		])
-	})
-
 	it('reads the checks list', () => {
 		expect(readScriptOutput('{"checks":[{"id":"X-1","status":"fail","message":"m","file":"f"}]}')).toEqual([
 			{ id: 'X-1', status: 'fail', message: 'm', file: 'f' },

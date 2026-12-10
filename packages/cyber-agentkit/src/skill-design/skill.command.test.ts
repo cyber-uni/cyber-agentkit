@@ -532,23 +532,16 @@ describe('skill structure (#538)', () => {
 	})
 })
 
-describe('skill check grades a missing done condition by whose skill it is (#559)', () => {
-	const noDoneWhen = goodSkillMd.replace(/## Done when[\s\S]*/, '')
-	const cri1 = () =>
-		JSON.parse(printed())
-			.aspects.flatMap((aspect: { checks: { id: string }[] }) => aspect.checks)
-			.find((outcome: { id: string }) => outcome.id === 'CRI-1')
-
-	it("lowers CRI-1 to a warning on a skill outside the repository, someone else's", async () => {
-		const skill = makeSkill({ 'SKILL.md': noDoneWhen })
-		const root = realpathSync(mkdtempSync(join(tmpdir(), 'skill-check-other-')))
-		await check(skill.folder, '--root', root)
-		expect(cri1()).toMatchObject({ status: 'fail', severity: 'warning' })
-	})
-
-	it('keeps CRI-1 critical on a skill of the repository', async () => {
-		const skill = makeSkill({ 'SKILL.md': noDoneWhen })
-		await check(skill.folder, '--root', join(skill.folder, '../..'))
-		expect(cri1()).toMatchObject({ status: 'fail', severity: 'critical' })
+describe('skill check grades a missing done condition as a warning (#559)', () => {
+	it('fails CRI-1 as a warning, inside the repository or not, with eval cases or not', async () => {
+		const noDoneWhen = goodSkillMd.replace(/## Done when[\s\S]*/, '')
+		for (const skill of [makeSkill({ 'SKILL.md': noDoneWhen }), namedSkill({ 'SKILL.md': noDoneWhen })]) {
+			stdout.mockClear()
+			await check(skill.folder, '--root', join(skill.folder, '../..'))
+			const cri1 = JSON.parse(printed())
+				.aspects.flatMap((aspect: { checks: { id: string }[] }) => aspect.checks)
+				.find((outcome: { id: string }) => outcome.id === 'CRI-1')
+			expect(cri1).toMatchObject({ status: 'fail', severity: 'warning' })
+		}
 	})
 })

@@ -87,50 +87,20 @@ describe('checkCriteria', () => {
 		})
 	})
 
-	describe('a done condition stated in prose (#559)', () => {
-		it('fails CRI-1 from the script alone in any language, and hands the prose to /skill check', () => {
-			for (const sentence of [
-				'The session is done when the frontier is empty.',
-				'フロンティアが空になったらセッションは終わりです。',
-			]) {
-				const md = goodSkillMd.replace(/## Done when[\s\S]*/, `## Finish\n\n${sentence}\n`)
-				const outcomes = byId(checkCriteria(makeSkill({ 'SKILL.md': md })))
-				expect(outcomes['CRI-1']).toMatchObject({
-					status: 'fail',
-					message: expect.stringContaining(
-						'A done condition stated in prose, in any language, also counts: `/skill check` decides that by reading SKILL.md',
-					),
-				})
-				expect(outcomes['CRI-2']).toMatchObject({ status: 'not-checked' })
-			}
-		})
-	})
-
-	describe('no done condition at all (#559)', () => {
-		const none = goodSkillMd.replace(/## Done when[\s\S]*/, '')
-
-		it('stays critical for a skill of the repository', () => {
-			const outcome = byId(checkCriteria(makeSkill({ 'SKILL.md': none }), 'own'))['CRI-1']
-			expect(outcome).toMatchObject({ status: 'fail' })
-			expect(outcome?.severity).toBeUndefined()
-		})
-
-		it("is a warning on someone else's skill, naming why", () => {
-			expect(byId(checkCriteria(makeSkill({ 'SKILL.md': none }), 'theirs'))['CRI-1']).toMatchObject({
+	it('fails CRI-1 from the script alone on prose in any language, and hands the prose to /skill check (#559)', () => {
+		for (const sentence of [
+			'The session is done when the frontier is empty.',
+			'フロンティアが空になったらセッションは終わりです。',
+		]) {
+			const md = goodSkillMd.replace(/## Done when[\s\S]*/, `## Finish\n\n${sentence}\n`)
+			const outcomes = byId(checkCriteria(makeSkill({ 'SKILL.md': md })))
+			expect(outcomes['CRI-1']).toMatchObject({
 				status: 'fail',
-				severity: 'warning',
-				message: expect.stringContaining("the skill is someone else's and has no eval cases"),
+				message: expect.stringContaining(
+					'A done condition stated in prose, in any language, also counts: `/skill check` decides that by reading SKILL.md',
+				),
 			})
-		})
-
-		it("stays critical on someone else's skill that has eval cases", () => {
-			for (const evals of ['evals/evals.yaml', 'evals/write/evals.yaml']) {
-				const outcome = byId(checkCriteria(makeSkill({ 'SKILL.md': none, [evals]: 'trigger: []\n' }), 'theirs'))[
-					'CRI-1'
-				]
-				expect(outcome).toMatchObject({ status: 'fail' })
-				expect(outcome?.severity).toBeUndefined()
-			}
-		})
+			expect(outcomes['CRI-2']).toMatchObject({ status: 'not-checked' })
+		}
 	})
 })

@@ -7,21 +7,14 @@ check-script: ../skills/skill/scripts/check-criteria.mjs
 
 Every skill needs a done condition, including a skill that only another skill loads: the agent, or the skill that
 loads it, has to know when the job is done. `/skill` writes it as a `## Done when` section of `C<n>` items, the form
-`skill test` grades by ID, and a repository adopting `/skill check` converts each of its skills to it. A missing done
-condition is graded by what it costs:
+`skill test` grades by ID. A missing one is a warning, not critical, for every skill: it costs `skill test` the
+criteria it grades, not the skill its working, and a repository adopting `/skill check` converts its skills to the
+section one at a time.
 
-- A done condition stated in prose passes CRI-1: text of `SKILL.md`, in any language and any wording, that says when
-  the job is done, such as "The session is done when the frontier is empty." Only reading decides it, so the check
-  script fails CRI-1 and `/skill check` turns the failure into a pass when it reads one. CRI-2 then fails as a warning:
-  the prose has no IDs, so `skill test` cannot grade it.
-- No done condition at all fails CRI-1 as critical for a skill of the repository being worked on, and for any skill
-  with eval cases, since `skill test` needs the IDs there. On someone else's skill with no eval cases, such as one
-  vetted before install, it is a warning: the reader cannot add the section, and its absence says nothing about whether
-  the skill works.
-
-A skill is someone else's when its folder is outside the repository root `skill check` reads, following links, or
-inside a `node_modules` folder there, such as a skill installed from a plugin. `skill check` tells each check script
-with `--owner own` or `--owner theirs`.
+A done condition stated in prose passes CRI-1: text of `SKILL.md`, in any language and any wording, that says when the
+job is done, such as "The session is done when the frontier is empty." Only reading decides it, so the check script
+fails CRI-1 and `/skill check` turns the failure into a pass when it reads one. CRI-2 then fails as a warning: the prose
+has no IDs, so `skill test` cannot grade it.
 
 ## Draft
 
@@ -42,9 +35,9 @@ with `--owner own` or `--owner theirs`.
 
 ## Criteria
 
-- **CRI-1** [script] `SKILL.md` has a `## Done when` section, and that section, or the `## Done when` of a file under
+- **CRI-1** [script, warning] `SKILL.md` has a `## Done when` section, and that section, or the `## Done when` of a file under
   `references/` the body links, lists at least one item; or `SKILL.md` states its done condition in prose, which
-  reading decides. With neither, it is a warning on someone else's skill that has no eval cases.
+  reading decides.
 - **CRI-2** [script] Each item starts with an ID `C<n>`, and no ID appears twice across `SKILL.md` and the reference
   files it links. In `SKILL.md`, a line with no ID that links a reference file points to that file's list and is not an
   item. A done condition stated only in prose fails it as a warning, which reading decides.

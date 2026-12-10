@@ -17,9 +17,7 @@ When a check will run code the skill ships, build it first: load `skill.build` w
 
 Run `check <skill folder> --format json` as `SKILL.md`'s Run the command says. It reports the Agent Skills
 specification checks and every `script` check of the chosen implementations, running each one's check script, and
-lists the rest as not checked. A skill outside the repository root, or under `node_modules`, is checked as someone
-else's, and a check may grade a missing piece on it as a warning rather than critical, as CRI-1 does for a missing done
-condition. It exits 1 when a critical check fails, and with `--fail-on any` when any check
+lists the rest as not checked. It exits 1 when a critical check fails, and with `--fail-on any` when any check
 fails. To check every skill in the repository, run `check --format json` with no folder: it checks each skill under
 `skills` and `.agents/skills`, or under each `--dir <glob>` given, such as `--dir 'plugins/*/skills'`, once each even
 when a symlink reaches it twice, and adds a summary; its exit follows the same policy over every skill. Then decide
@@ -45,8 +43,7 @@ and say in the report that the session that wrote the skill decided its `read` c
 When the script fails CRI-1 because the skill lists no `## Done when` item, read `SKILL.md` for a done condition stated
 in prose: text, in any language and any wording, that says when the job is done or what must hold before it reports
 done. When you find one, report CRI-1 as a pass, and CRI-2 as a fail with severity `warning`, quoting the text and
-saying it has no `C<n>` IDs, so `skill test` cannot grade it. When there is none, keep the script's CRI-1 failure and
-its severity. CRI-1 is the one script check reading may overturn.
+saying it has no `C<n>` IDs, so `skill test` cannot grade it. When there is none, keep the script's CRI-1 failure. CRI-1 is the one script check reading may overturn.
 
 To decide SHP-5 and SHP-6, give the `reference` skill the skill's folder: when the author named the skill, find it
 with `skill where <name>`. Run its `advise <skill folder>` (its Advise mode, steps 1 to 3) for SHP-5, and its
