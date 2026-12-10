@@ -141,7 +141,7 @@
 <td><code dir="auto">--no-baseline</code></td>
 <td>boolean</td>
 <td>no</td>
-<td>Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no <code dir="auto">baseline-passes</code>. <code dir="auto">--estimate</code> prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin without the skill, harness, model, and judge reuses them instead of running its baseline again, and the report names the result they come from.</td>
+<td>Run only the arm with the skill, as for a quick rerun after a fix: no case runs without the skill, the result records that it has no baseline, and it reports no <code dir="auto">baseline-passes</code>. <code dir="auto">--estimate</code> prices it that way. Without it, a case whose expected entry holds baseline runs recorded against the same case definition, shared settings, plugin without the skill, harness, model, and judge reuses them instead of running its baseline again, at any run count: with more runs than the entry records it makes only the rest. The report names the result they come from, and how many runs it reused and added.</td>
 </tr>
 <tr>
 <td><code dir="auto">--plugin</code></td>
