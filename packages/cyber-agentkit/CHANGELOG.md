@@ -1,5 +1,15 @@
 # cyber-agentkit
 
+## 2.19.0
+
+### Minor Changes
+
+- 2d2a1e4: `skill test` reuses an outcome case's saved baseline runs when nothing a run without the skill depends on changed: the case's definition, files, setup, and stubs, the shared eval settings, the run count, the plugin without the skill, the harness, the model, and the judge. The result names each reused baseline with `baselineReused`, and the estimate prices the runs it skips. A new `--no-baseline` option runs only the arm with the skill. Its result records `noBaseline: true` and reports no `baseline-passes`, and `--estimate` prices it that way.
+
+### Patch Changes
+
+- 53209e4: `skill test --accept` of only some cases (a `--case` run, or a run stopped at the usage limit) no longer leaves the previous run's cost, run count, and duration in `expected.json`: the header sums the cost and runs of its entries and names the runs they come from in `totalsFrom`. `--estimate` prices a run with no recorded cost at the average of the runs the entries record, before falling back to the last saved result.
+
 ## 2.18.0
 
 ### Minor Changes
