@@ -499,7 +499,9 @@ function finish(response, { arm, vars, dir, home, plugin, dependencies = [], env
   const limitReached = limits?.hit(response.error)
   const skillCalls = skillCallsOf(dir)
   const actualModel = mainModel(response.metadata?.modelUsage)
-  response.metadata = { ...response.metadata, arm, fired, checks, ...(actualModel ? { actualModel } : {}), ...(calls ? { toolCalls: calls } : {}), ...(skillCalls ? { skillCalls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
+  // The run's skill calls are the call log's names alone: promptfoo's own provider lists its calls as objects (#579).
+  const { skillCalls: _inner, ...innerMetadata } = response.metadata ?? {}
+  response.metadata = { ...innerMetadata, arm, fired, checks, ...(actualModel ? { actualModel } : {}), ...(calls ? { toolCalls: calls } : {}), ...(skillCalls ? { skillCalls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
   return response
 }
 

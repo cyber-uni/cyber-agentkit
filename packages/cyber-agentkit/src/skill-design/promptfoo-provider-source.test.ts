@@ -194,7 +194,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 1, hash: '92a6e8df6a9c05ba50974063f4fe9f8194d3b47c2710a359365b404e6df0072a' }
+		const pinned = { version: 1, hash: '6b05e907c3fbe2b8e6e294c3e000b3f56aadf5d9b8fb99ccfdcb0163d9fd3859' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -747,7 +747,7 @@ exports.loadApiProvider = async (_id, { options }) => ({
   callApi: async () => {
     const c = options.config
     const hook = c.hooks.PreToolUse[0].hooks[0]
-    const wrong = await hook({ tool_name: 'Skill', tool_input: { skill: 'other' } })
+    const wrong = process.env.NO_OTHER_CALL ? {} : await hook({ tool_name: 'Skill', tool_input: { skill: 'other' } })
     const right = process.env.SKILL_CALLED === '1' ? await hook({ tool_name: 'Skill', tool_input: { skill: 'demo' } }) : {}
     // Claude Code expands a typed slash command with no Skill call, and records it in the session transcript (E-CC-H14).
     if (process.env.COMMAND_RECORD) {
@@ -755,14 +755,19 @@ exports.loadApiProvider = async (_id, { options }) => ({
       require('node:fs').mkdirSync(folder, { recursive: true })
       require('node:fs').writeFileSync(folder + '/session.jsonl', JSON.stringify({ type: 'user', message: { role: 'user', content: '<command-message>demo</command-message>\\n<command-name>/' + process.env.COMMAND_RECORD + '</command-name>' } }) + '\\n')
     }
-    return { error: 'Error calling Claude Agent SDK: Error: Claude Code returned an error result: Reached maximum number of turns (3)', metadata: { turns: c.max_turns, matcher: c.hooks.PreToolUse[0].matcher, wrong, right } }
+    return { error: 'Error calling Claude Agent SDK: Error: Claude Code returned an error result: Reached maximum number of turns (3)', metadata: { turns: c.max_turns, matcher: c.hooks.PreToolUse[0].matcher, wrong, right, ...(process.env.INNER_SKILL_CALLS ? { skillCalls: JSON.parse(process.env.INNER_SKILL_CALLS) } : {}) } }
   },
 })
 `
 
 	function trigger(
 		skillCalled: boolean,
-		{ prompt = 'hi', commandRecord }: { prompt?: string; commandRecord?: string } = {},
+		{
+			prompt = 'hi',
+			commandRecord,
+			innerCalls,
+			noOther,
+		}: { prompt?: string; commandRecord?: string; innerCalls?: unknown[]; noOther?: boolean } = {},
 	): Record<string, any> {
 		const root = mkdtempSync(join(tmpdir(), 'provider-trigger-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
@@ -783,6 +788,8 @@ console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { v
 					...process.env,
 					SKILL_CALLED: skillCalled ? '1' : '0',
 					...(commandRecord ? { COMMAND_RECORD: commandRecord } : {}),
+					...(innerCalls ? { INNER_SKILL_CALLS: JSON.stringify(innerCalls) } : {}),
+					...(noOther ? { NO_OTHER_CALL: '1' } : {}),
 				},
 			}),
 		)
@@ -803,6 +810,12 @@ console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { v
 	it('lists the skill each Skill call of the run named, in order, so a baseline key can cover them (#566)', () => {
 		expect(trigger(true).metadata.skillCalls).toEqual(['other', 'demo'])
 		expect(trigger(false).metadata.skillCalls).toEqual(['other'])
+	})
+
+	it("lists only the call log's names, never the objects promptfoo's provider sets, and drops those when the log has none (#579)", () => {
+		const innerCalls = [{ name: 'other', input: { skill: 'other' }, is_error: false, source: 'tool' }]
+		expect(trigger(false, { innerCalls }).metadata.skillCalls).toEqual(['other'])
+		expect(trigger(false, { innerCalls, noOther: true }).metadata).not.toHaveProperty('skillCalls')
 	})
 
 	it('reports not fired when the run reaches the cap without calling the skill, and still counts it as run', () => {
