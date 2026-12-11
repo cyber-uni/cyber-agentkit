@@ -168,6 +168,52 @@ skipped with `extends-step-not-allowed`.
 A qualified name, `<plugin>/<name>`, builds that plugin's own stack. A written `extends` is not used for it. Managed,
 repo, and user contributions still apply over it.
 
+### Sibling plugins on one base: the diamond
+
+Two plugins can build on the same base, so the stack has a diamond: `house-a` and `house-b` each ship `commit.message`
+with `extends: [repobuddy]`, and `repobuddy` ships the base. Neither plugin names the other, so nothing orders them.
+The name is `ambiguous`, and nothing loads, not even the base:
+
+```text
+<reference name="commit.message" status="ambiguous" code="reference-ambiguous">the plugins house-a, house-b, repobuddy hold it, and no extends orders them</reference>
+```
+
+A repo file that holds only `extends: [house-a, house-b]` is a selection. It orders the siblings, and the base applies
+once, below both:
+
+```md
+---
+extends: [house-a, house-b]
+---
+```
+
+What loads then depends on each plugin's `merge`. The base holds `## Steps` with `Run the tests.`. `house-a` adds `Tag the
+commit.` and `house-b` adds `Sign the commit.` to that section. With `merge: combine` in both, every text is kept:
+
+```text
+Where these sections conflict, the later text wins.
+
+## Steps
+
+Run the tests.
+
+Tag the commit.
+
+Sign the commit.
+```
+
+With the default `patch`, the later plugin's section replaces the earlier one, and `house-a`'s text is lost:
+
+```text
+## Steps
+
+Sign the commit.
+```
+
+So a plugin that expects siblings on one base ships `merge: combine`. A `patch` sibling clobbers the others' text in
+every section it holds. The test `reference-diamond.test.ts` in `packages/cyber-agentkit/src/references` builds this
+fixture and asserts each output above.
+
 ## A skill's default and the plugin's copy
 
 A skill's default, `references/<name>.default.md`, is a contribution like any other. It joins the stack as `default`.
@@ -307,3 +353,14 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 | `notice` | agents that open the file by path | Says the file is one tier of the reference and how to resolve it. `create`, `customize`, and `defaults` write it; `load` never prints it, with or without `--metadata` |
 
 Any other key passes into the composed metadata that `load --metadata` prints, and a higher contribution wins each key.
+The resolver does nothing with such a key. Code that loads the name reads it, or an interface lists it under
+`frontmatter`, and then `check` requires it of every implementation. `check-script` is such a key:
+
+| Key | Read by | Means |
+| --- | --- | --- |
+| `check-script` | the `skill` skill's aspect loader | A script path, relative to the document that sets it. Runs when `skill check` grades a skill |
+
+Only the `skill-design.aspects.*` references use it: `skill check` runs the script of the aspect that is in use, and
+`skill vet` runs the `security` aspect's. The interfaces of those aspects do not list the key, so it is optional, and a
+reference outside that family gains nothing from it. An interface of your own that wants such a key lists it under
+`interface.frontmatter` with a type, and the consumer reads it from the composed metadata.
