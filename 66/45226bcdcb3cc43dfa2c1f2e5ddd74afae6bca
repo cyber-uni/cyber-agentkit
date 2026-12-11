@@ -1,0 +1,51 @@
+packages/cyber-agentkit/src/references/reference-docs.ts
+  s_4fdcbafd7ff5fd::t_c142668ab3ee14 140,150-151,154,165
+  s_4fdcbafd7ff5fd::t_9493a8e5e11abb 141-142,144-146,155-156,170,184-187
+  s_4fdcbafd7ff5fd::t_5770e174429d43 1-126,147-149,152-153,157,159-160,166-167,191-193,195-199
+  s_4fdcbafd7ff5fd::t_a5f5ad81817854 162-163,171-183,188,190
+  s_4fdcbafd7ff5fd::t_305154970bd7ec 194
+  s_4fdcbafd7ff5fd::t_556b3f4d2fbca5 127-139,143,158,161,164,168-169,189
+packages/cyber-agentkit/src/references/reference-codes.ts
+  s_4fdcbafd7ff5fd::t_8648e5c34cd384 191-192
+packages/cyber-agentkit/src/cli.ts
+  s_4fdcbafd7ff5fd::t_3eb53c0c997e45 99-111
+  s_4fdcbafd7ff5fd::t_e3e1ff022bd23a 89
+packages/cyber-agentkit/src/commands.ts
+  s_4fdcbafd7ff5fd::t_3eb53c0c997e45 14
+packages/cyber-agentkit/src/references/reference-command.fixtures.ts
+  s_4fdcbafd7ff5fd::t_305154970bd7ec 82,118
+packages/cyber-agentkit/src/references/reference.command.ts
+  s_4fdcbafd7ff5fd::t_e3218878a8506f 59-60
+  s_4fdcbafd7ff5fd::t_3eb53c0c997e45 13-14,39
+  s_4fdcbafd7ff5fd::t_e3e1ff022bd23a 67,91,98,122,147
+packages/cyber-agentkit/src/references/reference-docs.command.ts
+  s_4fdcbafd7ff5fd::t_8648e5c34cd384 3-4,83-89
+  s_4fdcbafd7ff5fd::t_305154970bd7ec 13,104
+  s_4fdcbafd7ff5fd::t_3eb53c0c997e45 6-12,23,65,69-72
+  s_4fdcbafd7ff5fd::t_e3e1ff022bd23a 1-2,5,14-22,24-59,61-64,66-68,73-82,90-103,105-123
+  s_4fdcbafd7ff5fd::t_e3218878a8506f 60
+packages/cyber-agentkit/src/references/reference.command.test.ts
+  s_4fdcbafd7ff5fd::t_8648e5c34cd384 15
+packages/cyber-agentkit/src/references/reference-docs.command.test.ts
+  s_4fdcbafd7ff5fd::t_305154970bd7ec 1-23,25-77,79-97
+  s_4fdcbafd7ff5fd::t_e3218878a8506f 24,78
+packages/cyber-agentkit/skills/reference/SKILL.md
+  s_4fdcbafd7ff5fd::t_cdee169dd3e678 3,32,63-69
+  s_4fdcbafd7ff5fd::t_9f52e5bae80582 70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "6645226bcdcb3cc43dfa2c1f2e5ddd74afae6bca",
+  "prompts": {},
+  "sessions": {
+    "s_4fdcbafd7ff5fd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "472437c5-b073-4cca-b86c-f0ca66000433",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
