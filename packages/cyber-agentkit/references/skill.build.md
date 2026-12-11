@@ -1,6 +1,7 @@
 ---
 description: How an agent builds the code a skill ships, after adding or changing it and before running it. A repository adds its own steps with merge combine.
 tags: [skill, build]
+notice: "One tier of the reference `skill.build`. Another tier may override it: resolve it with the `reference` skill (`reference load skill.build`), and read this file only when that cannot run."
 ---
 
 ## Build

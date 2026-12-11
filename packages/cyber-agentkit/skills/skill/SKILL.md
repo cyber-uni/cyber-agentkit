@@ -136,6 +136,9 @@ program does the same way every time, such as parsing or validating a file.
   skill, another skill in the same folder, carries; shared guidance is a reference both skills load.
 - **SHP-26** [script, warning] Every file under `references/` is linked from the body or from a file it links, except a
   reference default (`<name>.default.md`), which is loaded by name.
+- **SHP-27** [script, warning] The text links no file of a reference the skill loads, such as
+  `[default](references/<name>.default.md)`: it names the reference, says to load it with the `reference` skill, and
+  describes the fallback without a link to each file.
 
 ### Trigger
 

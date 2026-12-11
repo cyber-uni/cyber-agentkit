@@ -5,6 +5,7 @@ contract:
   id: delegation
   version: 1
   parties: [Delegator, Delegatee]
+notice: "One tier of the reference `delegation.contract`. Another tier may override it: resolve it with the `reference` skill (`reference load delegation.contract`), and read this file only when that cannot run."
 ---
 
 ## Delegator

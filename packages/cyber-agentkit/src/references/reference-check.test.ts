@@ -11,6 +11,7 @@ import {
 	recipeInterface,
 	routingInterface,
 	typescriptRecipe,
+	withNotice,
 } from './reference-interface.fixtures.js'
 import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
 import { resolveReference } from './resolve-reference.js'
@@ -25,7 +26,7 @@ function layer(
 	for (const [name, content] of Object.entries(documents)) {
 		const path = join(dir, `${name}.md`)
 		mkdirSync(dirname(path), { recursive: true })
-		writeFileSync(path, content)
+		writeFileSync(path, withNotice(content))
 	}
 	if (plugin === undefined) return { tier, dir }
 	return version === undefined ? { tier, dir, plugin } : { tier, dir, plugin, version }
@@ -395,6 +396,7 @@ interface:
 				'base-moved',
 				'reference-hidden',
 				'rename-invalid',
+				'notice-missing',
 			].sort(),
 		)
 	})

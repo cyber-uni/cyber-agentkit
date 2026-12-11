@@ -1,6 +1,7 @@
 ---
 description: How /dogfood loads a plugin repository's own copy in Codex through a local marketplace and a project config file, and reinstalls after an edit.
 tags: [dogfood, codex]
+notice: "One tier of the reference `dogfood.codex`. Another tier may override it: resolve it with the `reference` skill (`reference load dogfood.codex`), and read this file only when that cannot run."
 ---
 
 ## On

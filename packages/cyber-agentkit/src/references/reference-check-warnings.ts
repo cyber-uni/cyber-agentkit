@@ -1,6 +1,7 @@
 import type { ReferenceWarning, ReferenceWarningCode } from './reference-codes.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
 import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
+import { hasNotice } from './reference-notice.js'
 import { compareSources, readGeneratedRecord, sourceCatalog } from './reference-sources.js'
 import type { ResolvedReference } from './resolve-reference.js'
 
@@ -46,6 +47,7 @@ export const checkWarningClass = {
 	'alias-not-used': 'environment',
 	'rename-invalid': 'environment',
 	'reference-legacy-format': 'defect',
+	'notice-missing': 'environment',
 	'alias-invalid': 'defect',
 	'project-section-not-markdown': 'project-section',
 	'reference-hidden': 'environment',
@@ -125,6 +127,23 @@ export function baseMovedWarnings(
 				message: `${owner}: it records ${base} at ${row.recorded}, and ${row.installed ?? 'a version with no number'} is installed; review it against the installed base and record the new version`,
 			})
 		}
+	}
+	return warnings
+}
+
+/**
+ * A warning for each file the name's layers read whose frontmatter has no `notice` (#589): an agent that opens the file
+ * by path would not learn that another tier may override it. A `<name>.default.md` copy is reported as that skill's
+ * default. `reference migrate` adds the notice; a plugin's or a skill's own file is fixed with `--plugin` or `--default`.
+ */
+export function noticeWarnings(resolved: ResolvedReference, display: Display): ReferenceWarning[] {
+	const warnings: ReferenceWarning[] = []
+	for (const layer of resolved.trace.layers) {
+		if (!layer.file || layer.frontmatter === undefined || hasNotice(layer.frontmatter)) continue
+		warnings.push({
+			code: 'notice-missing',
+			message: `${display(layer.path)} has no \`notice\` in its frontmatter, so an agent that opens it by path is not told another tier may override it; run \`reference migrate\` to add it`,
+		})
 	}
 	return warnings
 }

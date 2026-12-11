@@ -6,6 +6,7 @@ import { parseDocument } from './reference-document.js'
 import { formatOfFile } from './reference-format.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
 import type { ReferenceLayers } from './reference-layers.js'
+import { noticeKey, referenceNotice } from './reference-notice.js'
 import { generatedFrontmatter, recordedSources, sourceCatalog } from './reference-sources.js'
 import { validateWrite } from './reference-write-checks.js'
 import {
@@ -129,6 +130,7 @@ export function createContribution(
 	const display = options.display ?? ((path: string) => path)
 	const warnings: ReferenceWarning[] = []
 	const edits: Record<string, unknown> = { merge: operation }
+	if (target.scope !== 'project') edits[noticeKey] = referenceNotice(name.name)
 	if (target.scope === 'project') {
 		for (const key of mainDocumentKeys) {
 			edits[key] = undefined

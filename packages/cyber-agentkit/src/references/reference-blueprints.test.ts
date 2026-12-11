@@ -18,10 +18,11 @@ function layer(tier: ReferenceLayer['tier'], documents: Record<string, string>, 
 	return plugin === undefined ? { tier, dir } : { tier, dir, plugin }
 }
 
-const doc = (body: string, frontmatter = '') => `---\ndescription: d\n${frontmatter}---\n\n${body}`
+const doc = (body: string, frontmatter = '') => `---\ndescription: d\nnotice: n\n${frontmatter}---\n\n${body}`
 
 const blueprintsInterface = (cardinality = 'many') => `---
 description: How a tracker's operations are done on one system.
+notice: n
 interface:
   cardinality: ${cardinality}
   version: 1

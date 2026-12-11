@@ -177,6 +177,19 @@ When the skill's plugin holds the canonical file, let `reference defaults <skill
 `create <name> --default <skill folder>`. [How a name resolves](/cyber-agentkit/reference-system/resolution/#a-skills-default-and-the-plugins-copy)
 says how a default joins the stack.
 
+Every reference file carries a `notice` in its frontmatter, which `create`, `customize`, and `defaults` write:
+
+```markdown
+---
+description: Which skill is each controller of the SDD workflow.
+notice: "One tier of the reference `sdd.controllers`. Another tier may override it: resolve it with the `reference` skill (`reference load sdd.controllers`), and read this file only when that cannot run."
+---
+```
+
+An agent that opens a bundled default by path, instead of loading the name, reads the notice and learns that another
+tier may override the file. `load` never prints it, with or without `--metadata`. `check` warns `notice-missing` on a
+file without it, and `migrate` adds it. Link no default file from a skill's text; [SHP-27](#wire-a-skill-to-load-references) warns on it.
+
 ## Wire a skill to load references
 
 A skill never runs the command itself. It carries one load line naming the `reference` skill and its package:
@@ -221,6 +234,12 @@ root `README.md`.
 - names listed in bullets under a lead-in such as "Load these with the `reference` skill:".
 
 The fix for the last one is to move the names to the declared lists.
+
+`skill check` also warns under SHP-27 when the text links a file of a reference the skill loads, such as
+`[default](references/<name>.default.md)`. The link puts the bundled default one step from the agent, which reads it
+instead of loading the name, and the file may be overridden by another tier. Name the reference, say to load it with
+the `reference` skill, and describe the fallback without a link to each file, such as "the bundled defaults in
+`references/`".
 
 ## Rename a name you ship
 

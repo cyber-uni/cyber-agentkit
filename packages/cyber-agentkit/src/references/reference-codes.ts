@@ -102,6 +102,10 @@ export const referenceCodes = {
 		kind: 'warning',
 		when: 'a contribution in a form version 1 wrote and 2.0 retired, which `reference migrate` rewrites (R119)',
 	},
+	'notice-missing': {
+		kind: 'warning',
+		when: 'a reference file whose frontmatter has no `notice`, which tells an agent that opens the file by path to resolve the reference with the `reference` skill (#589)',
+	},
 	'alias-not-used': { kind: 'warning', when: 'an alias a name holds as its own (R98)' },
 	'alias-invalid': { kind: 'warning', when: 'an invalid or misplaced alias (R96)' },
 	'project-section-not-markdown': {

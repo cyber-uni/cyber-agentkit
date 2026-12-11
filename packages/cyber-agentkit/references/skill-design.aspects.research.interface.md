@@ -5,10 +5,11 @@ interface:
   cardinality: one
   version: 1
   sections:
-    - {heading: Draft, required: true, holds: How create researches the drafted Intent, how much it does for a given skill, and what it records.}
-    - {heading: Criteria, required: true, holds: The aspect's checks on a skill's research record, each with an ID and how it is decided.}
+    - {heading: Draft, required: true, holds: How create researches the drafted Intent, how much it does for a given skill:, and what it records.:}
+    - {heading: Criteria, required: true, holds: The aspect's checks on a skill's research record, each with an ID and how it is decided.:}
     - {heading: Fix, holds: How to repair each failed check.}
     - {heading: Enhance, holds: What to look for when suggesting better research.}
+notice: "One tier of the reference `skill-design.aspects.research.interface`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.research.interface`), and read this file only when that cannot run."
 ---
 
 ## Receives

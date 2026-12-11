@@ -2,8 +2,10 @@ import { mkdirSync, mkdtempSync, readdirSync, realpathSync, writeFileSync } from
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { frontmatterPattern } from '../references/reference-document.js'
 import { capabilitiesInterface } from '../references/reference-interface.fixtures.js'
 import { referenceLayers } from '../references/reference-layers.js'
+import { withNoticeText } from '../references/reference-notice.js'
 import { doctorSkills } from './skill-doctor.js'
 
 function write(root: string, path: string, text: string): string {
@@ -31,7 +33,8 @@ function plugin(root: string, name: string, references: Record<string, string>):
 function skill(root: string, name: string, body: string, defaults: Record<string, string> = {}) {
 	const folder = join(root, 'skills', name)
 	write(folder, 'SKILL.md', `---\nname: ${name}\ndescription: a skill\n---\n\n# ${name}\n\n${body}\n`)
-	for (const [ref, text] of Object.entries(defaults)) write(folder, `references/${ref}.default.md`, text)
+	for (const [ref, text] of Object.entries(defaults))
+		write(folder, `references/${ref}.default.md`, withNoticeText(text, ref, frontmatterPattern))
 	return { name, folder }
 }
 

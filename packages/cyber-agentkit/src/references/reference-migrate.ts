@@ -19,6 +19,7 @@ import {
 	qualifiedOverrides,
 } from './reference-legacy.js'
 import { defaultSuffix, metadataSuffix, parseReferenceName } from './reference-name.js'
+import { hasNotice, noticeKey, referenceNotice } from './reference-notice.js'
 import { projectFolders } from './reference-projects.js'
 import { renameTable, renameTableFile } from './reference-renames.js'
 import { readAddress } from './reference-stack.js'
@@ -36,7 +37,7 @@ export type MigrationRow = {
 	folder?: string
 	/** The name the file answers now. */
 	name: string
-	form: LegacyForm | 'renamed'
+	form: LegacyForm | 'renamed' | 'notice-missing'
 	/** The form as written, or the file's name for a rename. */
 	from: string
 	/** What it becomes; unset on a manual row. */
@@ -239,6 +240,16 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 						rows.push(moved.row)
 						if (moved.extends !== undefined) keys['extends'] = moved.extends
 					}
+				}
+				// A file of a tier carries the notice (#589); a project section states only what differs, so it holds none.
+				if (place.tier !== 'project' && !hasNotice(metadata)) {
+					keys[noticeKey] = referenceNotice(file.name)
+					rows.push({
+						...base,
+						form: 'notice-missing',
+						from: 'no `notice` in the frontmatter',
+						to: 'adds the `notice` that says the file is one tier of the reference',
+					})
 				}
 				if (Object.keys(keys).length) operation.content = editFrontmatter(raw, keys)
 			}

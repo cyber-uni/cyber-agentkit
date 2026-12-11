@@ -2,6 +2,7 @@
 description: The default Research aspect of /skill - before the Intent is final, look for existing skills for the job and check that each target harness can do it, through research-workbench's deep-research.
 tags: [skill-design, aspect, research]
 implements: skill-design.aspects.research@1
+notice: "One tier of the reference `skill-design.aspects.research`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.research`), and read this file only when that cannot run."
 ---
 
 ## Draft

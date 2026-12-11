@@ -1,6 +1,7 @@
 ---
 description: How /dogfood loads a plugin repository's own copy in Claude Code, turns off the installed copy, and reloads after an edit.
 tags: [dogfood, claude-code]
+notice: "One tier of the reference `dogfood.claude-code`. Another tier may override it: resolve it with the `reference` skill (`reference load dogfood.claude-code`), and read this file only when that cannot run."
 ---
 
 ## On

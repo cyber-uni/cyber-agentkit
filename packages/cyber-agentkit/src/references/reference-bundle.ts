@@ -6,6 +6,7 @@ import { frontmatterPattern } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions } from './reference-format.js'
 import { consumerLoads, knownBy, skillEntry } from './reference-loads.js'
+import { withNoticeText } from './reference-notice.js'
 
 /**
  * A folder that loads references, such as a skill, ships a copy of each plugin reference it loads, at
@@ -88,9 +89,13 @@ export function loadedNames(folder: string, pluginRoot?: string): string[] {
  * The text a bundled copy holds: the canonical reference with `default` taken out of its `extends`. A
  * copy names what the plugin builds on, so the default it replaces is not repeated. The body is kept as
  * the canonical has it, a blank line after the frontmatter included; when no frontmatter is left, the
- * blank line that separated it goes with it.
+ * blank line that separated it goes with it. It carries the notice for `name` (#589), whether or not the canonical does.
  */
-export function bundledCopy(canonical: string): string {
+export function bundledCopy(canonical: string, name: string): string {
+	return withNoticeText(strippedCopy(canonical), name, frontmatterPattern)
+}
+
+function strippedCopy(canonical: string): string {
 	const match = frontmatterPattern.exec(canonical)
 	if (!match) return canonical
 	const kept = (items: string[]) =>
@@ -148,12 +153,12 @@ export function bundleDefaults({ folder, pluginRoot, write }: BundleOptions): Bu
 		const canonical = readFileSync(join(pluginRoot, 'references', `${name}${extension}`), 'utf8')
 		if (extension !== '.md') {
 			const meta = join(pluginRoot, 'references', `${name}.meta.md`)
-			const expectedMeta = existsSync(meta) ? bundledCopy(readFileSync(meta, 'utf8')) : ''
+			const expectedMeta = existsSync(meta) ? bundledCopy(readFileSync(meta, 'utf8'), name) : ''
 			if (expectedMeta.trim() !== '') {
 				entries.push(compareCopy(write, folder, name, `references/${name}.default.meta.md`, expectedMeta))
 			}
 		}
-		const expected = extension === '.md' ? bundledCopy(canonical) : canonical
+		const expected = extension === '.md' ? bundledCopy(canonical, name) : canonical
 		const copyPath = join(folder, copy)
 		if (existsSync(copyPath)) {
 			entries.push(compareCopy(write, folder, name, copy, expected))

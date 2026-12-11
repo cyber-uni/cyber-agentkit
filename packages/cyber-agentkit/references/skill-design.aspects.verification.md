@@ -3,6 +3,7 @@ description: The default Verification aspect of /skill - eval cases in evals/eva
 tags: [skill-design, aspect, verification, evals, promptfoo]
 implements: skill-design.aspects.verification@1
 check-script: ../skills/skill/scripts/check-verification.mjs
+notice: "One tier of the reference `skill-design.aspects.verification`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.verification`), and read this file only when that cannot run."
 ---
 
 ## Draft

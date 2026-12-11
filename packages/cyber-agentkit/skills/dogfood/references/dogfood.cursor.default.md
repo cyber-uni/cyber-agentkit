@@ -1,6 +1,7 @@
 ---
 description: How /dogfood loads a plugin repository's own copy in Cursor through the local plugins folder, and re-copies after an edit.
 tags: [dogfood, cursor]
+notice: "One tier of the reference `dogfood.cursor`. Another tier may override it: resolve it with the `reference` skill (`reference load dogfood.cursor`), and read this file only when that cannot run."
 ---
 
 ## On

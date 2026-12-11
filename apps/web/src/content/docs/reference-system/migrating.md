@@ -16,6 +16,9 @@ example, applies as `patch`, not as `replace`, until it is migrated.
 | a selection `reference select` wrote in a folder below the root | `reference customize <name> --extends <step>...` at the root |
 | a qualified-name override, `<plugin>/<name>.md` in a subfolder of `.agents/references/` | `<name>.md` with `extends: [<plugin>]` |
 
+A file with no `notice` in its frontmatter is not a version 1 form, but `check` warns `notice-missing` on it and
+`migrate` adds the notice, so an agent that opens the file by path learns that another tier may override it.
+
 `reference migrate` finds these files, and the files under a name a plugin renamed, and prints the
 plan: each file, its tier, and the change. It writes nothing until you add `--write`. It reads the repo
 tier, the user tier, and every project section. With `--plugin <folder>` or `--default <folder>`, it

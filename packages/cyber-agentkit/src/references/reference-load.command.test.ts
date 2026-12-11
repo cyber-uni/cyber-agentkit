@@ -350,6 +350,32 @@ describe('load: structured output (R38, R47)', () => {
 		])
 	})
 
+	it('never prints the notice a file carries, in the content or under --metadata (#589)', async () => {
+		const root = repo()
+		const notice = 'One tier of the reference `name`. Another tier may override it.'
+		write(root, '.agents/references/name.md', `---\ndescription: d\nnotice: ${JSON.stringify(notice)}\n---\n\nbody\n`)
+
+		expect(await load(['name'], { root })).toBe(0)
+		expect(written()).toBe('body\n')
+
+		stdout.mockClear()
+		expect(await load(['name'], { root, format: 'json', metadata: true })).toBe(0)
+		expect(json()).toEqual([{ name: 'name', status: 'found', content: 'body\n', metadata: { description: 'd' } }])
+		expect(JSON.stringify(json())).not.toContain('One tier of the reference')
+	})
+
+	it('leaves the notice out of the metadata the plugin, user, and repo files compose (#589)', async () => {
+		const root = repo()
+		const withNotice = (text: string) => `---\ndescription: ${text}\nnotice: n\n---\n\n## A\n\n${text}\n`
+		plugins(root, { a: { name: withNotice('plugin') } })
+		write(fakeHome.value, '.agents/references/name.md', withNotice('user'))
+		write(root, '.agents/references/name.md', withNotice('repo'))
+
+		expect(await load(['name'], { root, format: 'json', metadata: true })).toBe(0)
+		const [entry] = json<{ metadata: Record<string, unknown> }[]>()
+		expect(entry?.metadata).toEqual({ description: 'repo' })
+	})
+
 	it('adds the trace under --trace, with the home directory collapsed', async () => {
 		const root = repo()
 		write(fakeHome.value, '.agents/references/name.md', 'user\n')

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { type cli, exitCodes } from 'clibuilder'
@@ -6,6 +6,7 @@ import { encode, errorOutput, type Format, isCliError, printAnswer } from 'clibu
 import { afterEach, beforeEach, vi } from 'vitest'
 import { createRegistryCommands } from '../registry/registry.command.js'
 import { createReferenceCommands } from './reference.command.js'
+import { withNotice } from './reference-interface.fixtures.js'
 
 /** The command reads the home directory itself; a fixture per test needs its own fake one. */
 const fakeHomeHoisted = vi.hoisted(() => ({ value: '' }))
@@ -206,6 +207,29 @@ export function plugins(root: string, documents: Record<string, Record<string, s
 	dependencies(
 		root,
 		Object.fromEntries(Object.entries(documents).map(([name, docs]) => [name, { manifest: name, documents: docs }])),
+	)
+}
+
+/** A file as written, with its frontmatter `notice` line taken out, for a test whose own purpose is not the notice (#589). */
+export function readSansNotice(path: string): string {
+	return readFileSync(path, 'utf8').replace(/^notice: .*\n/m, '')
+}
+
+/** `write` with the `notice` every reference file carries (#589), for a test whose own purpose is not the notice. */
+export function writeNoticed(root: string, relPath: string, content: string): string {
+	return write(root, relPath, relPath.endsWith('.md') && !relPath.endsWith('SKILL.md') ? withNotice(content) : content)
+}
+
+/** `plugins` with the `notice` in each document, for a test whose own purpose is not the notice. */
+export function pluginsNoticed(root: string, documents: Record<string, Record<string, string>>): void {
+	plugins(
+		root,
+		Object.fromEntries(
+			Object.entries(documents).map(([name, docs]) => [
+				name,
+				Object.fromEntries(Object.entries(docs).map(([ref, content]) => [ref, withNotice(content)])),
+			]),
+		),
 	)
 }
 
