@@ -64,7 +64,7 @@ Research comes before code: every harness fact the library encodes rests on
 | `packages/cyber-agentkit/src` | Library source, one folder per domain concept |
 | `packages/cyber-agentkit/AGENTS.md` | Architecture rules for the library source |
 | `.research/<topic-slug>` | Vendor findings, one folder per topic |
-| `apps/web` | The documentation site. Each package gets `src/content/docs/packages/<package>/` with `index.md`, `install.md`, and `library.md` written by hand. `skills/`, `cli/`, and `requires.md` (only when `.claude-plugin/plugin.json` declares `dependencies`) are generated (gitignored) by `apps/web/scripts/generate-package-docs.mjs` from `plugin.json`, `skills/`, and the built CLI's help; editorial examples live in `apps/web/docs-data/<package>.json`. Internal links in Markdown carry the `/cyber-agentkit` base. |
+| `apps/web` | The documentation site. Each package gets `src/content/docs/packages/<package>/` with `index.md`, `install.md`, and `library.md` written by hand. `skills/`, `cli/`, and `requires.md` (only when `.claude-plugin/plugin.json` declares `dependencies`) are generated (gitignored) by `apps/web/scripts/generate-package-docs.mjs` from `plugin.json`, `skills/`, and the built CLI's help; editorial examples live in `apps/web/docs-data/<package>.json`. `public/llms.txt` is generated (committed) by `apps/web/scripts/generate-llms-txt.mjs`; run `pnpm web generate:llms` after adding or retitling a docs page. `pnpm llms:check` (part of `pnpm verify`) fails when it is stale. Every Markdown page is also served as `<page>.md` by `src/pages/[...slug].md.ts`. Internal links in Markdown carry the `/cyber-agentkit` base. |
 
 ## Research structure
 

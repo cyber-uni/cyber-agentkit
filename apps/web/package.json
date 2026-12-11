@@ -17,7 +17,9 @@
 		"typecheck": "astro check",
 		"test": "node --test scripts/*.test.mjs",
 		"check:base": "node scripts/check-base.mjs",
-		"astro": "astro"
+		"astro": "astro",
+		"generate:llms": "node scripts/generate-llms-txt.mjs",
+		"check:llms": "node scripts/generate-llms-txt.mjs --check"
 	},
 	"dependencies": {
 		"@astrojs/starlight": "^0.43.0",
