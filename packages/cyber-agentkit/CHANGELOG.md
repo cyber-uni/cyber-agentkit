@@ -1,5 +1,20 @@
 # cyber-agentkit
 
+## 2.22.0
+
+### Minor Changes
+
+- 209f0a8: Every reference file now carries a `notice` in its frontmatter, saying the file is one tier of a reference and to resolve it with the `reference` skill. `reference defaults`, `create`, and `customize` write it, `load` never prints it, `check` warns `notice-missing` on a file without it, and `migrate` adds it. `skill check` gains SHP-27, a warning for a skill that links a file of a reference it loads, such as `[default](references/<name>.default.md)`, which invites agents to read the file instead of loading the name.
+- 4224183: `skill test`: a case's stub can pick its reply by the call. Give the stub `replies`, a list of
+  `{ matches, with, nth, reply }` entries, plus a `reply` for a call that no entry answers. `matches` and `with`
+  read the call's arguments the way the skill checks do. The first entry that holds for a call gives the
+  reply. An entry with `nth` holds only for the nth call that fits it. A `reply-file` can stand in for any
+  `reply`. A stub given as a path behaves as before.
+
+### Patch Changes
+
+- 91c2bb5: `skill check` no longer reads a link quoted in an inline code span as a real link, so SHP-2 stops failing on an example such as `[default](references/<name>.default.md)`.
+
 ## 2.21.0
 
 ### Minor Changes
