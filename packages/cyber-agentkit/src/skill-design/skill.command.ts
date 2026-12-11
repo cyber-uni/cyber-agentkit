@@ -100,6 +100,7 @@ import { type SkillVetReport, vetSkill } from './skill-vet.js'
 import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
 import { measureStructure, type StructureMeasure } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
+import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
 import { planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
@@ -620,6 +621,34 @@ function testText(result: TestResult, folder?: string): string {
 	return `${lines.join('\n')}\n`
 }
 
+type TestArgs = {
+	folder: string
+	harness?: string | undefined
+	sandbox?: string | undefined
+	backend?: string | undefined
+	sequential?: boolean | undefined
+	model?: string
+	judge?: string
+	'no-judge'?: boolean | undefined
+	baseline?: string
+	'no-baseline'?: boolean | undefined
+	plugin?: string[] | undefined
+	root?: string | undefined
+	accept?: boolean | undefined
+	'accept-passing'?: boolean | undefined
+	resume?: boolean | undefined
+	'trust-scripts'?: boolean | undefined
+	case?: string[] | undefined
+	all?: boolean | undefined
+	estimate?: boolean | undefined
+	runs?: number | undefined
+	'budget-cost'?: number | undefined
+	'budget-runs'?: number | undefined
+	batches?: string | undefined
+	'batch-cost'?: number | undefined
+	'batch-runs'?: number | undefined
+}
+
 function testCommand({
 	plugin,
 	runPromptfoo: run = runPromptfoo,
@@ -631,10 +660,642 @@ function testCommand({
 	progress,
 	threads,
 }: SkillCommandOptions): cli.Command {
+	type Executed =
+		| { kind: 'done'; data: unknown; text: () => string; fails: boolean; incomplete: boolean }
+		| { kind: 'split'; planned: PlannedBatches }
+	/** One test of the planned cases: the whole test, or one batch of it (#620). */
+	const execute = async function (
+		this: { ui?: { displayLevel?: string } },
+		args: TestArgs,
+		batch?: { number: number; of: number },
+	): Promise<Executed> {
+		const skill = readSkill(args.folder)
+		if (!skill) {
+			process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
+			throw CliError.reported(exitCodes.error)
+		}
+		// A resume runs again with the options the incomplete result was made with (R163).
+		let resume: { rows: Row[]; latest: TestResult; incomplete: Incomplete } | undefined
+		if (args.resume) {
+			const given = (
+				[
+					'case',
+					'all',
+					'model',
+					'judge',
+					'no-judge',
+					'baseline',
+					'no-baseline',
+					'harness',
+					'backend',
+					'sequential',
+					'sandbox',
+					'estimate',
+					'runs',
+					'batches',
+					'batch-cost',
+					'batch-runs',
+				] as const
+			).filter((key) => args[key] !== undefined)
+			if (given.length) {
+				process.stderr.write(
+					`error: resume-options: --resume runs with the options of the result it resumes; drop ${given.map((key) => `--${key}`).join(', ')}\n`,
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			const name =
+				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+			const folder = resultsFolder(resultsBase(args.root, homedir()), name)
+			const latest = readLatest(folder)
+			const incomplete = latest?.incomplete
+			if (!latest || !incomplete) {
+				process.stderr.write(
+					`error: nothing-to-resume: the last test of ${name} is ${latest ? 'not incomplete' : 'not saved'}; run \`skill test\` without --resume\n`,
+				)
+				throw CliError.reported(exitCodes.error)
+			}
+			let rows: Row[] | undefined
+			try {
+				rows = incomplete.runs ? (JSON.parse(readFileSync(join(folder, incomplete.runs), 'utf8')) as Row[]) : undefined
+			} catch {
+				rows = undefined
+			}
+			if (!rows || !incomplete.options || !incomplete.fingerprint) {
+				process.stderr.write(
+					`error: resume-unavailable: the last test of ${name} kept no runs to resume from; run the whole test again\n`,
+				)
+				throw CliError.reported(exitCodes.error)
+			}
+			resume = { rows, latest, incomplete }
+			args.harness = incomplete.options.harness
+			args.backend = incomplete.options.backend
+			args.sequential = incomplete.options.sequential
+			args.case = incomplete.options.cases
+			args.model = incomplete.options.model
+			args.judge = incomplete.options.judge
+			args['no-judge'] = incomplete.options.noJudge
+			args.baseline = incomplete.options.baseline
+			args['trust-scripts'] = incomplete.options.trustScripts
+			args.sandbox = incomplete.options.sandbox
+			args.runs = incomplete.options.runs
+			args['no-baseline'] = incomplete.options.noBaseline
+		}
+		if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1)) {
+			process.stderr.write(`error: runs-invalid: --runs takes a whole number of at least 1, not ${args.runs}\n`)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (args.batches !== undefined && args.batches !== 'all') {
+			process.stderr.write(`error: batches-invalid: --batches takes \`all\`, not ${args.batches}\n`)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (args['batch-cost'] !== undefined && !(args['batch-cost'] > 0)) {
+			process.stderr.write(
+				`error: batch-cost-invalid: --batch-cost takes an amount over 0, not ${args['batch-cost']}\n`,
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (args['batch-runs'] !== undefined && (!Number.isInteger(args['batch-runs']) || args['batch-runs'] < 1)) {
+			process.stderr.write(
+				`error: batch-runs-invalid: --batch-runs takes a whole number of at least 1, not ${args['batch-runs']}\n`,
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		const harnessId = args.harness ?? 'claude-code'
+		if (!(harnessIds as readonly string[]).includes(harnessId)) {
+			process.stderr.write(
+				`error: unknown-harness: no harness ${harnessId}; skill test drives ${skillTestHarnesses.join(', ')}\n`,
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		const driver = skillTestHarness(harnessId as HarnessId)
+		if ('problem' in driver) {
+			process.stderr.write(`error: unsupported-harness: ${driver.problem}\n`)
+			throw CliError.reported(exitCodes.usage)
+		}
+		// A tier becomes the harness's model, and with none named the runs take its mid tier (R161).
+		const runModel = resolveModel(driver, args.model)
+		if ('problem' in runModel) {
+			process.stderr.write(`error: unknown-tier: ${runModel.problem}\n`)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (runModel.renamed) process.stderr.write(`warning: ${renamedTierWarning('--model', runModel.renamed)}\n`)
+		const harness =
+			runModel.model === undefined
+				? driver
+				: (skillTestHarness(harnessId as HarnessId, runModel.model) as SkillTestHarness)
+		if (runModel.model === undefined)
+			process.stderr.write(
+				`warning: harness-default-model: ${harness.id} has no known mid-tier model, so each run uses its default; name one with --model\n`,
+			)
+		const backend = args.backend ?? 'promptfoo'
+		if (!testBackend(backend)) {
+			process.stderr.write(
+				`error: unknown-backend: no backend ${backend}; use ${testBackends.map((item) => item.id).join(' or ')}\n`,
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (backend === 'plugin-eval' && harness.id !== 'claude-code') {
+			process.stderr.write(
+				`error: unsupported-harness: the plugin-eval backend drives claude-code only, not ${harness.id}\n`,
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		// The judge runs on the harness the runs drive, and with none named takes its mid tier, as the runs do (#357).
+		if (args.judge !== undefined && args['no-judge']) {
+			process.stderr.write('error: judge-conflict: --judge and --no-judge cannot be used together\n')
+			throw CliError.reported(exitCodes.usage)
+		}
+		let judge: string | undefined
+		if (!args['no-judge']) {
+			const resolved = resolveModel(driver, args.judge)
+			if ('problem' in resolved) {
+				process.stderr.write(`error: unknown-tier: judge: ${resolved.problem}\n`)
+				throw CliError.reported(exitCodes.usage)
+			}
+			if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
+			judge = resolved.model ?? harnessDefault
+		}
+		if (args['no-baseline'] && args.baseline !== undefined) {
+			process.stderr.write(
+				'error: baseline-conflict: --baseline names a version to compare with and --no-baseline runs none; drop one\n',
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (args['no-baseline'] && backend !== 'promptfoo') {
+			process.stderr.write(
+				`error: unsupported-backend: --no-baseline runs on the promptfoo backend only, not ${backend}\n`,
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (args.accept && args['accept-passing']) {
+			process.stderr.write(
+				'error: accept-conflict: --accept writes the entry of every finished case and --accept-passing only those that passed; drop one\n',
+			)
+			throw CliError.reported(exitCodes.usage)
+		}
+		if (args.all && args.case?.length) {
+			process.stderr.write('error: case-conflict: --all runs every case; drop it, or drop --case\n')
+			throw CliError.reported(exitCodes.usage)
+		}
+		const home = homedir()
+		const layers = await referenceLayers({
+			root: args.root,
+			cwd: process.cwd(),
+			home,
+			platform: process.platform,
+			env: process.env,
+			plugin,
+		})
+		const verification = loadAspect('skill-design.aspects.verification', layers, (path) => collapseHome(home, path))
+		const planOptions = {
+			judge,
+			...(args['no-judge'] ? { noJudge: 'it needs a judge, and the test ran with --no-judge' } : {}),
+			threads,
+		}
+		let planned = planTest(skill, { ...planOptions, cases: args.case })
+		if ('problem' in planned) {
+			process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
+			throw CliError.reported(planned.code === 'unknown-case' ? exitCodes.usage : exitCodes.error)
+		}
+		// What the run's inputs hash to, recorded with it (R181), and what it depends on that selects nothing (R179).
+		const hashed = inputHashes(skill, planned.plan.criteria, {
+			resolve: runResolver(layers, skill.folder),
+			otherSkills:
+				harness.id === 'claude-code'
+					? await dependencySkillFolders(skill.folder, {
+							folders: (args.plugin ?? []).map((folder) => resolve(folder)),
+							installed: await installed().catch(() => []),
+						})
+					: [],
+		})
+		const scriptsHash = builtScriptsHash(skill)
+		const inputs: InputHashes | undefined = hashed && {
+			...hashed,
+			reported: {
+				...(scriptsHash ? { scripts: scriptsHash } : {}),
+				harness: harness.id,
+				verification: `${verification.name} from ${verification.implementation}`,
+			},
+		}
+		// With no case named, only the stale cases run (R177); a resume runs what the stopped test planned.
+		let selection: Selection | undefined
+		const evalSet = readEvalSet(skill.folder, planned.plan.criteria)
+		if (!args.case?.length && !args.all && !resume && inputs && evalSet) {
+			selection = selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet))
+			if (selection.stale.length < evalSet.cases.length) {
+				if (selection.stale.length) planned = planTest(skill, { ...planOptions, cases: selection.stale })
+				else {
+					const { judge: _judge, ...rest } = planned.plan
+					planned = { plan: { ...rest, cases: [], notRun: [], only: [] }, warnings: planned.warnings }
+				}
+				if ('problem' in planned) {
+					process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
+					throw CliError.reported(exitCodes.error)
+				}
+			}
+		}
+		for (const warning of planned.warnings) process.stderr.write(`warning: ${warning}\n`)
+		// --runs replaces the skill's run count for this test (#536); the estimate and the result take the chosen one.
+		if (args.runs !== undefined) planned.plan = withRuns(planned.plan, args.runs)
+		if (planned.plan.judge === harnessDefault)
+			process.stderr.write(
+				`warning: harness-default-judge: ${harness.id} has no known mid-tier model, so the judge uses its default; name one with --judge\n`,
+			)
+		const modelled = resolvePlanModels(planned.plan, harness, args.model)
+		if ('problem' in modelled) {
+			process.stderr.write(`error: unknown-tier: ${modelled.problem}\n`)
+			throw CliError.reported(exitCodes.usage)
+		}
+		for (const warning of modelled.warnings) process.stderr.write(`warning: ${warning}\n`)
+		planned.plan = modelled.plan
+		// A judge of the runs' own family grades its family's work, so the test says so (civitas 0013).
+		const selfGrade = sameFamilyJudge(
+			planned.plan.judge,
+			[planned.plan.model ?? harnessDefault, ...planned.plan.cases.flatMap((item) => (item.model ? [item.model] : []))],
+			harness.id,
+		)
+		if (selfGrade) process.stderr.write(`warning: ${selfGrade}\n`)
+		// The scripts of a skill from outside the repository are listed, and run only when the author trusts them (R158).
+		const repository = args.root === undefined ? findRoot(process.cwd()) : resolve(args.root)
+		const scripts = planScripts(planned.plan)
+		if (scripts.length && !isInside(repository, skill.folder)) {
+			const listed = scripts
+				.map(
+					(item) =>
+						`case ${item.case}: ${item.kind === 'setup' ? `setup script ${item.script}` : `script check \`${item.script}\``}`,
+				)
+				.join('; ')
+			if (args['trust-scripts'])
+				process.stderr.write(
+					`warning: untrusted-scripts: ${skill.folder} is outside ${repository}; running its scripts, as --trust-scripts asks: ${listed}\n`,
+				)
+			else {
+				process.stderr.write(
+					`warning: untrusted-scripts: ${skill.folder} is outside ${repository}, so its scripts run only with --trust-scripts; read them first: ${listed}\n`,
+				)
+				planned.plan = withoutScripts(
+					planned.plan,
+					'it runs a script from outside this repository; read it, then pass --trust-scripts',
+				)
+			}
+		}
+		// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551),
+		// and one that cannot says why (#562).
+		// A key covers the other skills the entry's baseline called (#566); the one recorded covers those the runs called.
+		const sandbox = testSandbox(layers, args.sandbox)
+		const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined
+		const expectedFile = keyed
+			? readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))
+			: undefined
+		// The key names the model each name stands for now (#567), so a new model behind an alias or `default` runs
+		// the baseline again. Only a case whose entry holds a baseline key can reuse one, so only then is the harness asked.
+		let models: Record<string, string> | undefined
+		const recordsBaseline = Object.values(expectedFile?.entries ?? {}).some((entry) => entry.hashes?.baseline)
+		if (keyed && !args['no-baseline'] && recordsBaseline) {
+			const names = [
+				...new Set([planned.plan.model, ...planned.plan.cases.map((item) => item.model)].flatMap((name) => name ?? [])),
+			]
+			const asked = await askModels(harness, names)
+			if ('problem' in asked)
+				process.stderr.write(
+					`warning: model-unresolved: could not ask ${harness.id} which model ${names.join(', ')} stands for (${asked.problem}); a baseline recorded on the model it ran on runs again\n`,
+				)
+			else models = asked.models
+		}
+		const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
+		const baselines =
+			inputs && keyed ? baselineKeys(planned.plan, inputs, baselineContext, recordedCalls(expectedFile)) : undefined
+		// A resume plans each case's baseline as the stopped test did, not from the entries that test wrote since (#620).
+		if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
+		else if (resume) planned.plan = withSnapshotBaselines(planned.plan, resume.incomplete.reuse)
+		else if (baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
+		const reuse = reuseSnapshot(planned.plan)
+		const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
+		if (resume && resume.incomplete.fingerprint !== fingerprint) {
+			process.stderr.write(
+				`error: resume-changed: the skill or its eval cases changed since the test ${resume.latest.at} stopped, so its runs cannot be merged; run the whole test again\n`,
+			)
+			throw CliError.reported(exitCodes.error)
+		}
+		const skillName =
+			typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+		// With no budget option, the budget is the one `skill-design.autonomy` sets, resolved as `reference load`
+		// resolves it, so the skill reports the line as printed instead of reading the reference itself (#238).
+		const flagged = args['budget-cost'] !== undefined || args['budget-runs'] !== undefined
+		const configured = flagged ? undefined : parseTestBudget(resolveReference('skill-design.autonomy', layers).content)
+		const budget = configured ?? {
+			cost: args['budget-cost'] ?? defaultTestBudget.cost,
+			runs: args['budget-runs'] ?? defaultTestBudget.runs,
+		}
+		const budgetFrom = flagged ? 'flags' : configured ? 'reference' : 'default'
+		const lastSaved = lastResult(resultsFolder(resultsBase(args.root, home), skillName), skill.folder)
+		const entryCosts = recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)))
+		// A test over its budget, or over the ceiling `--batch-cost` and `--batch-runs` set, splits into batches (#620).
+		// A resume finishes the test it resumes, and a batch is one already.
+		const ceiling = { cost: args['batch-cost'] ?? budget.cost, runs: args['batch-runs'] ?? budget.runs }
+		const split = (): PlannedBatches | undefined => {
+			if (resume || batch || planned.plan.cases.length < 2) return undefined
+			const price = (plan: TestPlan) =>
+				estimateTest(skillName, plan, lastSaved, harness.id, ceiling, budgetFrom, entryCosts)
+			if (price(planned.plan).within) return undefined
+			const scopeOf = Object.fromEntries(
+				(readEvalSet(skill.folder, planned.plan.criteria)?.cases ?? []).map((item) => [item.id, item.scope]),
+			)
+			const failedLast = new Set(
+				(lastSaved?.cases ?? []).filter((item) => item.status === 'fail').map((item) => item.case),
+			)
+			return splitIntoBatches(planned.plan, {
+				ceiling,
+				scopeOf,
+				failedLast,
+				price: (item) => {
+					const one = price({ ...planned.plan, cases: [item] })
+					return { runs: one.runs, estimate: one.estimate }
+				},
+			})
+		}
+		const batches = split()
+		if (args.estimate) {
+			const estimate = estimateTest(skillName, planned.plan, lastSaved, harness.id, budget, budgetFrom, entryCosts)
+			const hint = selection
+				? sharedInputHint(selection, [
+						...new Set(
+							readEvalSet(skill.folder, planned.plan.criteria)
+								?.cases.map((item) => item.scope)
+								.filter((scope) => scope !== triggerScope),
+						),
+					])
+				: undefined
+			const answered = {
+				...estimate,
+				...(selection ? { selected: selection } : {}),
+				...(hint ? { hint } : {}),
+				...(batches && batches.batches.length > 1 ? { batches } : {}),
+			}
+			return {
+				kind: 'done',
+				data: answered,
+				fails: false,
+				incomplete: false,
+				text: () =>
+					`${
+						selection
+							? selectionLines(selection)
+									.map((line) => `${line}\n`)
+									.join('')
+							: ''
+					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}${batches && batches.batches.length > 1 ? batchesText(batches) : ''}`,
+			}
+		}
+		// Every case is current: nothing runs, and the report says so (R177).
+		if (selection && !selection.stale.length) {
+			const nothing = {
+				skill:
+					typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName,
+				ran: 0,
+				selected: selection,
+				notRun: planned.plan.notRun,
+			}
+			return {
+				kind: 'done',
+				data: nothing,
+				fails: false,
+				incomplete: false,
+				text: () =>
+					`${[
+						`${nothing.skill}: nothing to run; every case is current with its expected entry`,
+						...selectionLines(selection),
+						...planned.plan.notRun.map((item) => notRunLine(item)),
+						'run `skill test --all` to run every case',
+					].join('\n')}\n`,
+			}
+		}
+		if (batches && batches.batches.length > 1) return { kind: 'split', planned: batches }
+		// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
+		planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
+		const name =
+			typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
+		// Progress goes to stderr, never into the result, and `--silent` turns it off (R100).
+		const report =
+			this.ui?.displayLevel === 'none' ? undefined : (line: string) => void process.stderr.write(`${line}\n`)
+		const resultFolder = resultsFolder(resultsBase(args.root, home), name)
+		// A case whose baseline differs only in how it is graded has its saved baseline runs graded again (#565);
+		// one whose runs cannot be graded runs its baseline again instead, and says why.
+		const regraded = await regradePlanBaselines({
+			plan: planned.plan,
+			folder: resultFolder,
+			judge: planned.plan.judge,
+			harness,
+			run,
+		})
+		planned.plan = regraded.plan
+		if (resume)
+			report?.(
+				`skill test: resuming ${resume.latest.at}: ${resume.incomplete.left.length} runs left of ${resume.latest.totalRuns ?? 'an unknown number'}; ${planned.plan.concurrency} at once`,
+			)
+		else {
+			if (batch) report?.(`skill test: batch ${batch.number} of ${batch.of}`)
+			report?.(planLine(planned.plan, lastResult(resultFolder, skill.folder)))
+		}
+		const common = {
+			plan: planned.plan,
+			skill,
+			skillName: name,
+			baselineFolder: args.baseline === undefined ? undefined : resolve(args.baseline),
+			model: modelled.model,
+			judge,
+			verification: `${verification.name} from ${verification.implementation}`,
+			at: new Date().toISOString(),
+		}
+		const ran =
+			backend === 'plugin-eval'
+				? await runPluginEvalTest({
+						...common,
+						run: pluginEval,
+						progress: report,
+						listPlugins: list,
+						scriptSandbox,
+						sandbox,
+						sequential: args.sequential,
+					})
+				: await runTest({
+						...common,
+						harness,
+						sandbox,
+						rescueFolder: resultFolder,
+						costs: recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))),
+						run,
+						listPlugins: list,
+						dependencies: {
+							folders: (args.plugin ?? []).map((folder) => resolve(folder)),
+							installed: await installed(),
+						},
+						progress: report ? { ...progress, write: report } : undefined,
+						resume: resume && {
+							rows: resume.rows,
+							left: resume.incomplete.left,
+							from: resume.latest.at,
+							durationMs: resume.latest.durationMs,
+						},
+					})
+		if ('problem' in ran) {
+			process.stderr.write(`error: ${('code' in ran && ran.code) || `${backend}-failed`}: ${ran.problem}\n`)
+			throw CliError.reported(exitCodes.error)
+		}
+		for (const warning of ran.warnings) process.stderr.write(`warning: ${warning}\n`)
+		// An incomplete result keeps what a resume needs: the options it ran with, and what the skill and plan were (R163).
+		const options: ResumeOptions = {
+			harness: harness.id,
+			backend,
+			...(args.case?.length ? { cases: args.case } : planned.plan.only?.length ? { cases: planned.plan.only } : {}),
+			...(args.model !== undefined ? { model: args.model } : {}),
+			...(args.judge !== undefined ? { judge: args.judge } : {}),
+			...(args['no-judge'] ? { noJudge: true as const } : {}),
+			...(args.baseline !== undefined ? { baseline: args.baseline } : {}),
+			...(args['trust-scripts'] ? { trustScripts: true } : {}),
+			...(args.sequential ? { sequential: true as const } : {}),
+			...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
+			...(args.runs !== undefined ? { runs: args.runs } : {}),
+			...(args['no-baseline'] ? { noBaseline: true as const } : {}),
+		}
+		// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
+		const before = lastResult(resultFolder, skill.folder)
+		// The runs are paid for: a key that cannot be built leaves the result unkeyed, so it is still saved (#579).
+		let ranKeys: ReturnType<typeof baselineKeys> | undefined
+		try {
+			ranKeys =
+				inputs && baselines
+					? baselineKeys(
+							planned.plan,
+							inputs,
+							{ ...baselineContext, ranOn: ranModels(ran.result) },
+							baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
+						)
+					: undefined
+		} catch (error) {
+			process.stderr.write(
+				`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
+			)
+		}
+		const recorded: TestResult = {
+			...ran.result,
+			...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
+			...(inputs
+				? {
+						inputs: {
+							...inputs,
+							...(ranKeys && Object.keys(ranKeys.keys).length
+								? {
+										baselines: ranKeys.keys,
+										baselineParts: ranKeys.parts,
+										...(Object.keys(ranKeys.skills).length ? { baselineSkills: ranKeys.skills } : {}),
+										...(ranKeys.grading ? { baselineGrading: ranKeys.grading } : {}),
+									}
+								: {}),
+						},
+					}
+				: {}),
+			...(selection ? { selected: selection } : {}),
+		}
+		const toSave: TestResult =
+			recorded.incomplete && fingerprint
+				? {
+						...recorded,
+						incomplete: {
+							...recorded.incomplete,
+							fingerprint,
+							options,
+							...(Object.keys(reuse).length ? { reuse } : {}),
+						},
+					}
+				: recorded
+		const saved = saveResult(
+			resultFolder,
+			toSave,
+			skill.folder,
+			// The baseline replies graded again are kept beside the run's own, so a later test grades them again (#565).
+			ran.replies && withRegradedReplies(ran.replies, regraded.replies),
+			'rows' in ran ? (ran.rows as Row[]) : undefined,
+		)
+		const entries = withAttestedStatus([...saved.trigger, ...saved.criteria], skill.folder)
+		const failed = entries.some((item) => item.status === 'fail')
+		// A test in which no run finished is no pass (#322): every case not run.
+		const noneRan = saved.cases.length > 0 && saved.cases.every((item) => item.status === 'not-run')
+		// A planned skip is no failure, but a harness failure is (#327): a run that started and errored, a run the
+		// sandbox broke (R154), even with the rest passing, or a test in which no run finished though the plan ran some case.
+		const skipped = new Set(saved.notRun.filter((item) => notRunKind(item) === 'skipped').map((item) => item.case))
+		const harnessFailed =
+			saved.notRun.some((item) => notRunKind(item) === 'failed') ||
+			!!saved.sandboxFailures?.length ||
+			(noneRan && saved.cases.some((item) => !skipped.has(item.case)))
+		// A mark the run passed fails the test until it is cleared, so a fix is noticed (#329).
+		const fixed = !!saved.knownFailures?.some((item) => item.status === 'fixed')
+		const written = writeExpectedEntries(
+			saved,
+			skill.folder,
+			planned.plan.criteria,
+			args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
+		)
+		const reported: TestResult = withAttested({ ...saved, ...written }, skill.folder)
+		return {
+			kind: 'done',
+			data: reported,
+			text: () => testText(reported, resultFolder),
+			fails: failed || fixed || !!saved.incomplete || harnessFailed,
+			incomplete: !!saved.incomplete,
+		}
+	}
+	/**
+	 * Runs the test, or when it is over its budget its first batch, or with `--batches all` every batch one after
+	 * another, stopping at the usage limit (#620). Each batch runs as a test of its cases that keeps only the cases that
+	 * pass, so a plain rerun runs what is left.
+	 */
+	const drive = async function (this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
+		const finish = (data: unknown, text: () => string, fails: boolean) => {
+			const answer = result(data as Record<string, unknown>, { render: { text } })
+			if (fails) answerThenFail(answer, this.format)
+			return answer
+		}
+		const first = await execute.call(this, args)
+		if (first.kind === 'done') return finish(first.data, first.text, first.fails)
+		const { batches } = first.planned
+		const runAll = args.batches === 'all'
+		const done: Extract<Executed, { kind: 'done' }>[] = []
+		for (const [index, item] of batches.entries()) {
+			if (!runAll && index > 0) break
+			const ran = await execute.call(
+				this,
+				{ ...args, case: item.cases, all: undefined, accept: undefined, 'accept-passing': true, batches: undefined },
+				{ number: index + 1, of: batches.length },
+			)
+			if (ran.kind !== 'done') break
+			done.push(ran)
+			if (ran.incomplete) break
+		}
+		const last = done.at(-1)
+		const stopped = !!last?.incomplete
+		const command = `cyber-agentkit skill test ${args.folder}`
+		const closing = stopped
+			? `batch ${done.length} of ${batches.length} stopped by the usage limit: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
+			: done.length === batches.length
+				? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
+				: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
+		const batch = { number: done.length, of: batches.length, ...(runAll ? { all: true } : {}) }
+		const data =
+			runAll || done.length !== 1
+				? { batches: done.map((item) => item.data), batch }
+				: { ...(done[0]?.data as Record<string, unknown>), batch }
+		return finish(
+			data,
+			() => `${done.map((item) => item.text()).join('')}${closing}\n`,
+			done.some((item) => item.fails),
+		)
+	}
+
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. Makes model calls. Exits 1 when a case or criterion fails, a run errors or is a sandbox failure, or the usage limit stops the test; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all. Makes model calls. Exits 1 when a case or criterion fails, a run errors or is a sandbox failure, or the usage limit stops the test; a case the plan skips, such as one with an outside effect, is no failure.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -716,6 +1377,21 @@ function testCommand({
 					"Like --accept, but write an entry only for each finished case that passed, leaving a failing case's entry as it was, or absent. A stopped or failing test then keeps every case that passed, and a plain rerun runs only the failures and the cases left. A case whose runs had sandbox failures is held back, and one with a run at the usage limit gets no entry, as with --accept. Cannot be used with --accept.",
 				type: t.boolean().optional(),
 			},
+			'batch-cost': {
+				description:
+					'The most one batch costs, in US dollars, when a test over its budget is split into batches. Defaults to the budget, as --budget-cost or `skill-design.autonomy` sets it.',
+				type: t.number().optional(),
+			},
+			'batch-runs': {
+				description:
+					'The most runs one batch makes, when a test over its budget is split into batches. Defaults to the budget, as --budget-runs or `skill-design.autonomy` sets it.',
+				type: t.number().optional(),
+			},
+			batches: {
+				description:
+					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
+				type: t.string().optional(),
+			},
 			runs: {
 				description:
 					"Run each case this many times, for this test only, instead of the skill's own count (`runs` in evals/evals.yaml, 3 by default). The threshold keeps its share of the runs, rounded up, so 2 of 3 becomes 4 of 6. Name the cases with --case to run only them more times. The result and the expected entries it writes record the count, and --estimate counts the runs it plans. Takes no --resume; a resume runs with the count its test had.",
@@ -775,566 +1451,18 @@ function testCommand({
 					'Estimate what the test costs, and whether it is within the configured test budget, without running it',
 			},
 		],
-		async run(
-			this: { format: Format; ui?: { displayLevel?: string } },
-			args: {
-				folder: string
-				harness?: string | undefined
-				sandbox?: string | undefined
-				backend?: string | undefined
-				sequential?: boolean | undefined
-				model?: string
-				judge?: string
-				'no-judge'?: boolean | undefined
-				baseline?: string
-				'no-baseline'?: boolean | undefined
-				plugin?: string[] | undefined
-				root?: string | undefined
-				accept?: boolean | undefined
-				'accept-passing'?: boolean | undefined
-				resume?: boolean | undefined
-				'trust-scripts'?: boolean | undefined
-				case?: string[] | undefined
-				all?: boolean | undefined
-				estimate?: boolean | undefined
-				runs?: number | undefined
-				'budget-cost'?: number | undefined
-				'budget-runs'?: number | undefined
-			},
-		) {
-			const skill = readSkill(args.folder)
-			if (!skill) {
-				process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
-				throw CliError.reported(exitCodes.error)
-			}
-			// A resume runs again with the options the incomplete result was made with (R163).
-			let resume: { rows: Row[]; latest: TestResult; incomplete: Incomplete } | undefined
-			if (args.resume) {
-				const given = (
-					[
-						'case',
-						'all',
-						'model',
-						'judge',
-						'no-judge',
-						'baseline',
-						'no-baseline',
-						'harness',
-						'backend',
-						'sequential',
-						'sandbox',
-						'estimate',
-						'runs',
-					] as const
-				).filter((key) => args[key] !== undefined)
-				if (given.length) {
-					process.stderr.write(
-						`error: resume-options: --resume runs with the options of the result it resumes; drop ${given.map((key) => `--${key}`).join(', ')}\n`,
-					)
-					throw CliError.reported(exitCodes.usage)
-				}
-				const name =
-					typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
-				const folder = resultsFolder(resultsBase(args.root, homedir()), name)
-				const latest = readLatest(folder)
-				const incomplete = latest?.incomplete
-				if (!latest || !incomplete) {
-					process.stderr.write(
-						`error: nothing-to-resume: the last test of ${name} is ${latest ? 'not incomplete' : 'not saved'}; run \`skill test\` without --resume\n`,
-					)
-					throw CliError.reported(exitCodes.error)
-				}
-				let rows: Row[] | undefined
-				try {
-					rows = incomplete.runs
-						? (JSON.parse(readFileSync(join(folder, incomplete.runs), 'utf8')) as Row[])
-						: undefined
-				} catch {
-					rows = undefined
-				}
-				if (!rows || !incomplete.options || !incomplete.fingerprint) {
-					process.stderr.write(
-						`error: resume-unavailable: the last test of ${name} kept no runs to resume from; run the whole test again\n`,
-					)
-					throw CliError.reported(exitCodes.error)
-				}
-				resume = { rows, latest, incomplete }
-				args.harness = incomplete.options.harness
-				args.backend = incomplete.options.backend
-				args.sequential = incomplete.options.sequential
-				args.case = incomplete.options.cases
-				args.model = incomplete.options.model
-				args.judge = incomplete.options.judge
-				args['no-judge'] = incomplete.options.noJudge
-				args.baseline = incomplete.options.baseline
-				args['trust-scripts'] = incomplete.options.trustScripts
-				args.sandbox = incomplete.options.sandbox
-				args.runs = incomplete.options.runs
-				args['no-baseline'] = incomplete.options.noBaseline
-			}
-			if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1)) {
-				process.stderr.write(`error: runs-invalid: --runs takes a whole number of at least 1, not ${args.runs}\n`)
-				throw CliError.reported(exitCodes.usage)
-			}
-			const harnessId = args.harness ?? 'claude-code'
-			if (!(harnessIds as readonly string[]).includes(harnessId)) {
-				process.stderr.write(
-					`error: unknown-harness: no harness ${harnessId}; skill test drives ${skillTestHarnesses.join(', ')}\n`,
-				)
-				throw CliError.reported(exitCodes.usage)
-			}
-			const driver = skillTestHarness(harnessId as HarnessId)
-			if ('problem' in driver) {
-				process.stderr.write(`error: unsupported-harness: ${driver.problem}\n`)
-				throw CliError.reported(exitCodes.usage)
-			}
-			// A tier becomes the harness's model, and with none named the runs take its mid tier (R161).
-			const runModel = resolveModel(driver, args.model)
-			if ('problem' in runModel) {
-				process.stderr.write(`error: unknown-tier: ${runModel.problem}\n`)
-				throw CliError.reported(exitCodes.usage)
-			}
-			if (runModel.renamed) process.stderr.write(`warning: ${renamedTierWarning('--model', runModel.renamed)}\n`)
-			const harness =
-				runModel.model === undefined
-					? driver
-					: (skillTestHarness(harnessId as HarnessId, runModel.model) as SkillTestHarness)
-			if (runModel.model === undefined)
-				process.stderr.write(
-					`warning: harness-default-model: ${harness.id} has no known mid-tier model, so each run uses its default; name one with --model\n`,
-				)
-			const backend = args.backend ?? 'promptfoo'
-			if (!testBackend(backend)) {
-				process.stderr.write(
-					`error: unknown-backend: no backend ${backend}; use ${testBackends.map((item) => item.id).join(' or ')}\n`,
-				)
-				throw CliError.reported(exitCodes.usage)
-			}
-			if (backend === 'plugin-eval' && harness.id !== 'claude-code') {
-				process.stderr.write(
-					`error: unsupported-harness: the plugin-eval backend drives claude-code only, not ${harness.id}\n`,
-				)
-				throw CliError.reported(exitCodes.usage)
-			}
-			// The judge runs on the harness the runs drive, and with none named takes its mid tier, as the runs do (#357).
-			if (args.judge !== undefined && args['no-judge']) {
-				process.stderr.write('error: judge-conflict: --judge and --no-judge cannot be used together\n')
-				throw CliError.reported(exitCodes.usage)
-			}
-			let judge: string | undefined
-			if (!args['no-judge']) {
-				const resolved = resolveModel(driver, args.judge)
-				if ('problem' in resolved) {
-					process.stderr.write(`error: unknown-tier: judge: ${resolved.problem}\n`)
-					throw CliError.reported(exitCodes.usage)
-				}
-				if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
-				judge = resolved.model ?? harnessDefault
-			}
-			if (args['no-baseline'] && args.baseline !== undefined) {
-				process.stderr.write(
-					'error: baseline-conflict: --baseline names a version to compare with and --no-baseline runs none; drop one\n',
-				)
-				throw CliError.reported(exitCodes.usage)
-			}
-			if (args['no-baseline'] && backend !== 'promptfoo') {
-				process.stderr.write(
-					`error: unsupported-backend: --no-baseline runs on the promptfoo backend only, not ${backend}\n`,
-				)
-				throw CliError.reported(exitCodes.usage)
-			}
-			if (args.accept && args['accept-passing']) {
-				process.stderr.write(
-					'error: accept-conflict: --accept writes the entry of every finished case and --accept-passing only those that passed; drop one\n',
-				)
-				throw CliError.reported(exitCodes.usage)
-			}
-			if (args.all && args.case?.length) {
-				process.stderr.write('error: case-conflict: --all runs every case; drop it, or drop --case\n')
-				throw CliError.reported(exitCodes.usage)
-			}
-			const home = homedir()
-			const layers = await referenceLayers({
-				root: args.root,
-				cwd: process.cwd(),
-				home,
-				platform: process.platform,
-				env: process.env,
-				plugin,
-			})
-			const verification = loadAspect('skill-design.aspects.verification', layers, (path) => collapseHome(home, path))
-			const planOptions = {
-				judge,
-				...(args['no-judge'] ? { noJudge: 'it needs a judge, and the test ran with --no-judge' } : {}),
-				threads,
-			}
-			let planned = planTest(skill, { ...planOptions, cases: args.case })
-			if ('problem' in planned) {
-				process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
-				throw CliError.reported(planned.code === 'unknown-case' ? exitCodes.usage : exitCodes.error)
-			}
-			// What the run's inputs hash to, recorded with it (R181), and what it depends on that selects nothing (R179).
-			const hashed = inputHashes(skill, planned.plan.criteria, {
-				resolve: runResolver(layers, skill.folder),
-				otherSkills:
-					harness.id === 'claude-code'
-						? await dependencySkillFolders(skill.folder, {
-								folders: (args.plugin ?? []).map((folder) => resolve(folder)),
-								installed: await installed().catch(() => []),
-							})
-						: [],
-			})
-			const scriptsHash = builtScriptsHash(skill)
-			const inputs: InputHashes | undefined = hashed && {
-				...hashed,
-				reported: {
-					...(scriptsHash ? { scripts: scriptsHash } : {}),
-					harness: harness.id,
-					verification: `${verification.name} from ${verification.implementation}`,
-				},
-			}
-			// With no case named, only the stale cases run (R177); a resume runs what the stopped test planned.
-			let selection: Selection | undefined
-			const evalSet = readEvalSet(skill.folder, planned.plan.criteria)
-			if (!args.case?.length && !args.all && !resume && inputs && evalSet) {
-				selection = selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet))
-				if (selection.stale.length < evalSet.cases.length) {
-					if (selection.stale.length) planned = planTest(skill, { ...planOptions, cases: selection.stale })
-					else {
-						const { judge: _judge, ...rest } = planned.plan
-						planned = { plan: { ...rest, cases: [], notRun: [], only: [] }, warnings: planned.warnings }
-					}
-					if ('problem' in planned) {
-						process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
-						throw CliError.reported(exitCodes.error)
-					}
-				}
-			}
-			for (const warning of planned.warnings) process.stderr.write(`warning: ${warning}\n`)
-			// --runs replaces the skill's run count for this test (#536); the estimate and the result take the chosen one.
-			if (args.runs !== undefined) planned.plan = withRuns(planned.plan, args.runs)
-			if (planned.plan.judge === harnessDefault)
-				process.stderr.write(
-					`warning: harness-default-judge: ${harness.id} has no known mid-tier model, so the judge uses its default; name one with --judge\n`,
-				)
-			const modelled = resolvePlanModels(planned.plan, harness, args.model)
-			if ('problem' in modelled) {
-				process.stderr.write(`error: unknown-tier: ${modelled.problem}\n`)
-				throw CliError.reported(exitCodes.usage)
-			}
-			for (const warning of modelled.warnings) process.stderr.write(`warning: ${warning}\n`)
-			planned.plan = modelled.plan
-			// A judge of the runs' own family grades its family's work, so the test says so (civitas 0013).
-			const selfGrade = sameFamilyJudge(
-				planned.plan.judge,
-				[
-					planned.plan.model ?? harnessDefault,
-					...planned.plan.cases.flatMap((item) => (item.model ? [item.model] : [])),
-				],
-				harness.id,
-			)
-			if (selfGrade) process.stderr.write(`warning: ${selfGrade}\n`)
-			// The scripts of a skill from outside the repository are listed, and run only when the author trusts them (R158).
-			const repository = args.root === undefined ? findRoot(process.cwd()) : resolve(args.root)
-			const scripts = planScripts(planned.plan)
-			if (scripts.length && !isInside(repository, skill.folder)) {
-				const listed = scripts
-					.map(
-						(item) =>
-							`case ${item.case}: ${item.kind === 'setup' ? `setup script ${item.script}` : `script check \`${item.script}\``}`,
-					)
-					.join('; ')
-				if (args['trust-scripts'])
-					process.stderr.write(
-						`warning: untrusted-scripts: ${skill.folder} is outside ${repository}; running its scripts, as --trust-scripts asks: ${listed}\n`,
-					)
-				else {
-					process.stderr.write(
-						`warning: untrusted-scripts: ${skill.folder} is outside ${repository}, so its scripts run only with --trust-scripts; read them first: ${listed}\n`,
-					)
-					planned.plan = withoutScripts(
-						planned.plan,
-						'it runs a script from outside this repository; read it, then pass --trust-scripts',
-					)
-				}
-			}
-			// --no-baseline runs only the arm with the skill; otherwise a case reuses its entry's baseline when its key holds (#551),
-			// and one that cannot says why (#562).
-			// A key covers the other skills the entry's baseline called (#566); the one recorded covers those the runs called.
-			const sandbox = testSandbox(layers, args.sandbox)
-			const keyed = inputs && backend === 'promptfoo' && args.baseline === undefined
-			const expectedFile = keyed
-				? readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))
-				: undefined
-			// The key names the model each name stands for now (#567), so a new model behind an alias or `default` runs
-			// the baseline again. Only a case whose entry holds a baseline key can reuse one, so only then is the harness asked.
-			let models: Record<string, string> | undefined
-			const recordsBaseline = Object.values(expectedFile?.entries ?? {}).some((entry) => entry.hashes?.baseline)
-			if (keyed && !args['no-baseline'] && recordsBaseline) {
-				const names = [
-					...new Set(
-						[planned.plan.model, ...planned.plan.cases.map((item) => item.model)].flatMap((name) => name ?? []),
-					),
-				]
-				const asked = await askModels(harness, names)
-				if ('problem' in asked)
-					process.stderr.write(
-						`warning: model-unresolved: could not ask ${harness.id} which model ${names.join(', ')} stands for (${asked.problem}); a baseline recorded on the model it ran on runs again\n`,
-					)
-				else models = asked.models
-			}
-			const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
-			const baselines =
-				inputs && keyed ? baselineKeys(planned.plan, inputs, baselineContext, recordedCalls(expectedFile)) : undefined
-			// A resume plans each case's baseline as the stopped test did, not from the entries that test wrote since (#620).
-			if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
-			else if (resume) planned.plan = withSnapshotBaselines(planned.plan, resume.incomplete.reuse)
-			else if (baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
-			const reuse = reuseSnapshot(planned.plan)
-			const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
-			if (resume && resume.incomplete.fingerprint !== fingerprint) {
-				process.stderr.write(
-					`error: resume-changed: the skill or its eval cases changed since the test ${resume.latest.at} stopped, so its runs cannot be merged; run the whole test again\n`,
-				)
-				throw CliError.reported(exitCodes.error)
-			}
-			if (args.estimate) {
-				const skillName =
-					typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
-				// With no budget option, the budget is the one `skill-design.autonomy` sets, resolved as `reference load`
-				// resolves it, so the skill reports the line as printed instead of reading the reference itself (#238).
-				const flagged = args['budget-cost'] !== undefined || args['budget-runs'] !== undefined
-				const configured = flagged
-					? undefined
-					: parseTestBudget(resolveReference('skill-design.autonomy', layers).content)
-				const estimate = estimateTest(
-					skillName,
-					planned.plan,
-					lastResult(resultsFolder(resultsBase(args.root, home), skillName), skill.folder),
-					harness.id,
-					configured ?? {
-						cost: args['budget-cost'] ?? defaultTestBudget.cost,
-						runs: args['budget-runs'] ?? defaultTestBudget.runs,
-					},
-					flagged ? 'flags' : configured ? 'reference' : 'default',
-					recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))),
-				)
-				const hint = selection
-					? sharedInputHint(selection, [
-							...new Set(
-								readEvalSet(skill.folder, planned.plan.criteria)
-									?.cases.map((item) => item.scope)
-									.filter((scope) => scope !== triggerScope),
-							),
-						])
-					: undefined
-				const answered = {
-					...estimate,
-					...(selection ? { selected: selection } : {}),
-					...(hint ? { hint } : {}),
-				}
-				return result(answered, {
-					render: {
-						text: () =>
-							`${
-								selection
-									? selectionLines(selection)
-											.map((line) => `${line}\n`)
-											.join('')
-									: ''
-							}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}`,
-					},
-				})
-			}
-			// Every case is current: nothing runs, and the report says so (R177).
-			if (selection && !selection.stale.length) {
-				const nothing = {
-					skill:
-						typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName,
-					ran: 0,
-					selected: selection,
-					notRun: planned.plan.notRun,
-				}
-				return result(nothing, {
-					render: {
-						text: () =>
-							`${[
-								`${nothing.skill}: nothing to run; every case is current with its expected entry`,
-								...selectionLines(selection),
-								...planned.plan.notRun.map((item) => notRunLine(item)),
-								'run `skill test --all` to run every case',
-							].join('\n')}\n`,
-					},
-				})
-			}
-			// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
-			planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
-			const name =
-				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
-			// Progress goes to stderr, never into the result, and `--silent` turns it off (R100).
-			const report =
-				this.ui?.displayLevel === 'none' ? undefined : (line: string) => void process.stderr.write(`${line}\n`)
-			const resultFolder = resultsFolder(resultsBase(args.root, home), name)
-			// A case whose baseline differs only in how it is graded has its saved baseline runs graded again (#565);
-			// one whose runs cannot be graded runs its baseline again instead, and says why.
-			const regraded = await regradePlanBaselines({
-				plan: planned.plan,
-				folder: resultFolder,
-				judge: planned.plan.judge,
-				harness,
-				run,
-			})
-			planned.plan = regraded.plan
-			if (resume)
-				report?.(
-					`skill test: resuming ${resume.latest.at}: ${resume.incomplete.left.length} runs left of ${resume.latest.totalRuns ?? 'an unknown number'}; ${planned.plan.concurrency} at once`,
-				)
-			else report?.(planLine(planned.plan, lastResult(resultFolder, skill.folder)))
-			const common = {
-				plan: planned.plan,
-				skill,
-				skillName: name,
-				baselineFolder: args.baseline === undefined ? undefined : resolve(args.baseline),
-				model: modelled.model,
-				judge,
-				verification: `${verification.name} from ${verification.implementation}`,
-				at: new Date().toISOString(),
-			}
-			const ran =
-				backend === 'plugin-eval'
-					? await runPluginEvalTest({
-							...common,
-							run: pluginEval,
-							progress: report,
-							listPlugins: list,
-							scriptSandbox,
-							sandbox,
-							sequential: args.sequential,
-						})
-					: await runTest({
-							...common,
-							harness,
-							sandbox,
-							rescueFolder: resultFolder,
-							costs: recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria))),
-							run,
-							listPlugins: list,
-							dependencies: {
-								folders: (args.plugin ?? []).map((folder) => resolve(folder)),
-								installed: await installed(),
-							},
-							progress: report ? { ...progress, write: report } : undefined,
-							resume: resume && {
-								rows: resume.rows,
-								left: resume.incomplete.left,
-								from: resume.latest.at,
-								durationMs: resume.latest.durationMs,
-							},
-						})
-			if ('problem' in ran) {
-				process.stderr.write(`error: ${('code' in ran && ran.code) || `${backend}-failed`}: ${ran.problem}\n`)
-				throw CliError.reported(exitCodes.error)
-			}
-			for (const warning of ran.warnings) process.stderr.write(`warning: ${warning}\n`)
-			// An incomplete result keeps what a resume needs: the options it ran with, and what the skill and plan were (R163).
-			const options: ResumeOptions = {
-				harness: harness.id,
-				backend,
-				...(args.case?.length ? { cases: args.case } : planned.plan.only?.length ? { cases: planned.plan.only } : {}),
-				...(args.model !== undefined ? { model: args.model } : {}),
-				...(args.judge !== undefined ? { judge: args.judge } : {}),
-				...(args['no-judge'] ? { noJudge: true as const } : {}),
-				...(args.baseline !== undefined ? { baseline: args.baseline } : {}),
-				...(args['trust-scripts'] ? { trustScripts: true } : {}),
-				...(args.sequential ? { sequential: true as const } : {}),
-				...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
-				...(args.runs !== undefined ? { runs: args.runs } : {}),
-				...(args['no-baseline'] ? { noBaseline: true as const } : {}),
-			}
-			// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
-			const before = lastResult(resultFolder, skill.folder)
-			// The runs are paid for: a key that cannot be built leaves the result unkeyed, so it is still saved (#579).
-			let ranKeys: ReturnType<typeof baselineKeys> | undefined
-			try {
-				ranKeys =
-					inputs && baselines
-						? baselineKeys(
-								planned.plan,
-								inputs,
-								{ ...baselineContext, ranOn: ranModels(ran.result) },
-								baselineCalls(planned.plan, ran.result.baselineCalls, expectedFile),
-							)
-						: undefined
-			} catch (error) {
-				process.stderr.write(
-					`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
-				)
-			}
-			const recorded: TestResult = {
-				...ran.result,
-				...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
-				...(inputs
-					? {
-							inputs: {
-								...inputs,
-								...(ranKeys && Object.keys(ranKeys.keys).length
-									? {
-											baselines: ranKeys.keys,
-											baselineParts: ranKeys.parts,
-											...(Object.keys(ranKeys.skills).length ? { baselineSkills: ranKeys.skills } : {}),
-											...(ranKeys.grading ? { baselineGrading: ranKeys.grading } : {}),
-										}
-									: {}),
-							},
-						}
-					: {}),
-				...(selection ? { selected: selection } : {}),
-			}
-			const toSave: TestResult =
-				recorded.incomplete && fingerprint
-					? {
-							...recorded,
-							incomplete: {
-								...recorded.incomplete,
-								fingerprint,
-								options,
-								...(Object.keys(reuse).length ? { reuse } : {}),
-							},
-						}
-					: recorded
-			const saved = saveResult(
-				resultFolder,
-				toSave,
-				skill.folder,
-				// The baseline replies graded again are kept beside the run's own, so a later test grades them again (#565).
-				ran.replies && withRegradedReplies(ran.replies, regraded.replies),
-				'rows' in ran ? (ran.rows as Row[]) : undefined,
-			)
-			const entries = withAttestedStatus([...saved.trigger, ...saved.criteria], skill.folder)
-			const failed = entries.some((item) => item.status === 'fail')
-			// A test in which no run finished is no pass (#322): every case not run.
-			const noneRan = saved.cases.length > 0 && saved.cases.every((item) => item.status === 'not-run')
-			// A planned skip is no failure, but a harness failure is (#327): a run that started and errored, a run the
-			// sandbox broke (R154), even with the rest passing, or a test in which no run finished though the plan ran some case.
-			const skipped = new Set(saved.notRun.filter((item) => notRunKind(item) === 'skipped').map((item) => item.case))
-			const harnessFailed =
-				saved.notRun.some((item) => notRunKind(item) === 'failed') ||
-				!!saved.sandboxFailures?.length ||
-				(noneRan && saved.cases.some((item) => !skipped.has(item.case)))
-			// A mark the run passed fails the test until it is cleared, so a fix is noticed (#329).
-			const fixed = !!saved.knownFailures?.some((item) => item.status === 'fixed')
-			const written = writeExpectedEntries(
-				saved,
-				skill.folder,
-				planned.plan.criteria,
-				args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
-			)
-			const reported: TestResult = withAttested({ ...saved, ...written }, skill.folder)
-			const answer = result(reported, { render: { text: () => testText(reported, resultFolder) } })
-			if (failed || fixed || saved.incomplete || harnessFailed) answerThenFail(answer, this.format)
-			return answer
+		async run(this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
+			return drive.call(this, args)
 		},
 	})
+}
+
+/** The lines the text format adds to an estimate that splits into batches (#620). */
+function batchesText(planned: PlannedBatches): string {
+	const cost = (estimate: number | null) => (estimate === null ? 'no cost known' : `about $${estimate.toFixed(2)}`)
+	return `batches: ${planned.batches.length}, each within $${planned.ceiling.cost} or ${planned.ceiling.runs} runs\n${planned.batches
+		.map((item, index) => `batch ${index + 1}: ${item.cases.join(', ')} (${item.runs} runs, ${cost(item.estimate)})\n`)
+		.join('')}`
 }
 
 /** What the plan decided about each case's saved baseline runs, for a resume to plan the same (#620). */

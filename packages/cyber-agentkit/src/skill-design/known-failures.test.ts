@@ -416,12 +416,15 @@ const readExpectedEntries = (folder: string): string[] =>
 		? Object.keys(JSON.parse(readFileSync(join(folder, 'evals', 'expected.json'), 'utf8')).entries ?? {})
 		: []
 
+/** Raises the batch ceiling, so a budget the machine's own `skill-design.autonomy` sets does not split the test (#620). */
+const whole = ['--batch-cost', '1000', '--batch-runs', '1000']
+
 describe('a known failure in skill test (#329)', () => {
 	it('exits 0 on a known failure, reports it apart, and never saves it as the first expected result', async () => {
 		const { folder } = skillWith('    fails:\n      C2: "keeps merge commits (#341)"\n')
 		const root = gitRepo()
 		const code = await skill(
-			['test', folder, '--root', root, '--format', 'text'],
+			['test', folder, '--root', root, '--format', 'text', ...whole],
 			fakeRun((id, criterion) => id === 'two-prs' && criterion === 'C2'),
 		)
 		expect(code).toBe(0)
@@ -437,7 +440,7 @@ describe('a known failure in skill test (#329)', () => {
 	it('exits 1 on a mark the run passed, with the command that clears it', async () => {
 		const { folder } = skillWith('    fails:\n      C2: "keeps merge commits (#341)"\n')
 		const root = gitRepo()
-		expect(await skill(['test', folder, '--root', root, '--format', 'text'])).toBe(1)
+		expect(await skill(['test', folder, '--root', root, '--format', 'text', ...whole])).toBe(1)
 		const text = printed()
 		expect(text).toContain(
 			`fixed? remove the mark: two-prs C2 passed 3 of 3, marked known to fail (keeps merge commits (#341)); clear it with \`cyber-agentkit skill fails ${folder} two-prs C2 --clear\``,
@@ -451,7 +454,7 @@ describe('a known failure in skill test (#329)', () => {
 		const root = gitRepo()
 		expect(
 			await skill(
-				['test', folder, '--root', root, '--format', 'text'],
+				['test', folder, '--root', root, '--format', 'text', ...whole],
 				fakeRun((_id, criterion) => criterion === 'C1'),
 			),
 		).toBe(1)
