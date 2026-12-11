@@ -221,7 +221,8 @@ function caseHash(
 	criteria: string[],
 ): { definition: string; run: string } {
 	// A case's own cost cap bounds a run's spend and changes no result, so it is no part of the definition (#394).
-	const { costCap: _costCap, ...definition } = item.item as { costCap?: number }
+	// Nor does a turn cap, which only decides when a run that has not finished is stopped (#600).
+	const { costCap: _costCap, turnCap: _turnCap, ...definition } = item.item as { costCap?: number; turnCap?: number }
 	const { criteria: _criteria, checks: _checks, fails: _fails, ...seen } = definition as Record<string, unknown>
 	const parts: [string, string][] = [['case', JSON.stringify(definition)]]
 	const graded: [string, string][] = []

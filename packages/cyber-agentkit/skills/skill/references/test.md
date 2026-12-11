@@ -287,7 +287,12 @@ holds one entry per case, keyed by its ID, under `entries`.
 A run is stopped when its cost passes a cap: the `costCap` (US dollars) the case names in its `evals.yaml` entry, else
 twice the `max` its entry recorded, and never below $0.50, which a case with no recorded `cost` takes. A stopped run
 errors with `Exceeded the run cost cap`, is reported as not run, and counts the cost it reached into the next cap. Say
-so when a case's runs stopped at the cap, and name its `costCap` as the way to give it more room. The estimate sums each
+so when a case's runs stopped at the cap, and name its `costCap` as the way to give it more room.
+A run takes at most 20 turns. An outcome case names more in its `evals.yaml` entry as `turnCap`, a whole number of turns,
+beside its `costCap`. A run that uses up a case's own `turnCap` errors with `Reached maximum number of turns (<n>)` and
+`the turnCap the case sets`: say so, as the case's own cap and not the default's, and name a higher `turnCap` as the way
+to give it more room. A `turnCap` changes no case's hash, and the estimate counts it as it counts a `costCap`: by the
+cost the case's runs recorded. The estimate sums each
 planned case's recorded cost; a run with no recorded cost takes the average price of the runs the entries record, else
 the last result's.
 Each entry records the case's `status`, `passed`, and `ran`, for an outcome case each criterion it tests under

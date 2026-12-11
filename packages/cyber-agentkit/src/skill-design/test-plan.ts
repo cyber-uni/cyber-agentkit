@@ -24,6 +24,8 @@ export type PlannedCase = {
 	model?: string
 	/** The most one run of the case may cost, in US dollars: the case's own cap, which wins over the one its recorded cost sets (#394). */
 	costCap?: number
+	/** The most turns one run of the outcome case may take, over the default of 20 (#600). */
+	turnCap?: number
 	/** The folder whose copy each run starts in. */
 	files?: string
 	/** For an outcome case: the setup script each run runs in its folder before the model starts (R155). */
@@ -325,6 +327,7 @@ export function planEvals(
 		const planned: PlannedCase = { id: item.id, kind: 'outcome', prompt: item.prompt, rubrics: {}, judged: {} }
 		if (item.model) planned.model = item.model
 		if (item.costCap) planned.costCap = item.costCap
+		if (item.turnCap) planned.turnCap = item.turnCap
 		if (item.files !== undefined) planned.files = resolve(folder, item.files)
 		if (item.setup !== undefined) planned.setup = resolve(folder, item.setup)
 		if (item.stubs && Object.keys(item.stubs).length)

@@ -48,6 +48,19 @@ describe('inputHashes (R178 to R180)', () => {
 		expect(hashes(skill)).toEqual(before)
 	})
 
+	it("leaves a case's hash alone for a change to its turn cap (#600)", () => {
+		const skill = goodSkill()
+		const before = hashes(skill)
+		writeFileSync(
+			join(skill.folder, 'evals', 'evals.yaml'),
+			goodEvals.replace(
+				'{ id: two-prs, prompt: write the notes,',
+				'{ id: two-prs, turnCap: 40, prompt: write the notes,',
+			),
+		)
+		expect(hashes(skill)).toEqual(before)
+	})
+
 	it('changes a case for a change to its files folder or a shared rubric it tests', () => {
 		const skill = goodSkill()
 		const before = hashes(skill)

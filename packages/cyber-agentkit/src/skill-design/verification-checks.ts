@@ -47,6 +47,8 @@ export type EvalsFile = {
 		model?: string
 		/** The most one run of the case may cost, in US dollars, over the cap its recorded cost sets (#394). */
 		costCap?: number
+		/** The most turns one run of the case may take, over the default of 20 (#600). */
+		turnCap?: number
 		files?: string
 		/** A script, relative to `evals/`, that each run runs in its folder after the files are committed. */
 		setup?: string
@@ -88,6 +90,8 @@ export const triggerCaseId = (item: { id?: unknown }, index: number): string =>
 	typeof item.id === 'string' ? item.id : `trigger-${index + 1}`
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
 /** A run's own cost cap (#394): a positive number of US dollars. */
+/** A run's own turn cap (#600): a positive whole number. */
+const isTurnCap = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value > 0
 const isCostCap = (value: unknown) => typeof value === 'number' && Number.isFinite(value) && value > 0
 /** A tier or a model ID: one word, no space, so it cannot carry a second flag. */
 const isModel = (value: unknown) => typeof value === 'string' && /^[A-Za-z0-9][\w.:/@[\]-]*$/.test(value)
@@ -300,6 +304,8 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 					problems.push(`${where}: \`model\` is not a tier or a model ID`)
 				if (item['costCap'] !== undefined && !isCostCap(item['costCap']))
 					problems.push(`${where}: \`costCap\` is not a positive number of US dollars`)
+				if (item['turnCap'] !== undefined && !isTurnCap(item['turnCap']))
+					problems.push(`${where}: \`turnCap\` is not a positive whole number of turns`)
 				if (item['guard'] !== undefined && typeof item['guard'] !== 'boolean')
 					problems.push(`${where}: \`guard\` is not true or false`)
 				if (item['subagents'] !== undefined && typeof item['subagents'] !== 'boolean')
