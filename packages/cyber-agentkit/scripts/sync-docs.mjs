@@ -54,7 +54,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 			.sort()
 		if (stale.length) {
 			process.stderr.write(
-				`packages/cyber-agentkit/docs is out of date: ${stale.join(', ')}. Run \`pnpm up docs:sync\` and commit the result.\n`,
+				`packages/cyber-agentkit/docs is out of date: ${stale.join(', ')}. Run \`pnpm --filter cyber-agentkit docs:sync\` and commit the result.\n`,
 			)
 			process.exit(1)
 		}
