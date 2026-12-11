@@ -1,0 +1,49 @@
+apps/web/src/content/docs/skill-testing/failures.md
+  s_f8a193f983fe6a::t_9a41fcdabecc90 1-122
+apps/web/src/content/docs/skill-testing/index.md
+  s_f8a193f983fe6a::t_032b5adf5cac73 1-67
+apps/web/scripts/llms-txt-lib.mjs
+  s_f8a193f983fe6a::t_98713b1c39f5a4 13
+packages/cyber-agentkit/docs/skill-testing/failures.md
+  s_f8a193f983fe6a::t_98713b1c39f5a4 1-122
+apps/web/src/content/docs/skill-testing/results.md
+  s_f8a193f983fe6a::t_9a78d545b26fbc 1-117
+apps/web/src/content/docs/skill-testing/command.md
+  s_f8a193f983fe6a::t_a1aed281669294 27
+  s_f8a193f983fe6a::t_9a41fcdabecc90 1-26,28-67
+packages/cyber-agentkit/docs/skill-testing/results.md
+  s_f8a193f983fe6a::t_98713b1c39f5a4 1-117
+apps/web/astro.config.mjs
+  s_f8a193f983fe6a::t_98713b1c39f5a4 111-120
+  s_f8a193f983fe6a::t_ac9afb3cc1085c 110
+packages/cyber-agentkit/docs/skill-testing/cases.md
+  s_f8a193f983fe6a::t_98713b1c39f5a4 1-163
+apps/web/src/content/docs/skill-testing/cases.md
+  s_f8a193f983fe6a::t_7b102e270539e9 1-163
+apps/web/public/llms.txt
+  s_f8a193f983fe6a::t_98713b1c39f5a4 33-41
+packages/cyber-agentkit/docs/skill-testing/command.md
+  s_f8a193f983fe6a::t_98713b1c39f5a4 1-67
+apps/web/src/content/docs/skill-testing/runs.md
+  s_f8a193f983fe6a::t_d91352f871b96b 1-113
+packages/cyber-agentkit/docs/skill-testing/runs.md
+  s_f8a193f983fe6a::t_98713b1c39f5a4 1-113
+packages/cyber-agentkit/docs/skill-testing/index.md
+  s_f8a193f983fe6a::t_98713b1c39f5a4 1-67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "69e6ed91f87b16315f6f92c97dab87c0b01692b5",
+  "prompts": {},
+  "sessions": {
+    "s_f8a193f983fe6a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "c0b90d8b-0344-4c5b-a4e8-7f2ff1e22828",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
