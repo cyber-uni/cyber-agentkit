@@ -1,0 +1,162 @@
+# Writing eval cases
+
+> The evals.yaml format, trigger and outcome cases, the checks that grade a run, setup scripts, stubs for called skills, and eval folders per part.
+
+A skill keeps its cases in `evals/evals.yaml`. Every case has an `id`, and everything that names a case later, such as
+`--case`, the expected result, and a known-failure mark, names it by that ID, never by its place in the list.
+
+```yaml
+runs: 3            # runs per case; optional
+threshold: 2       # runs a criterion must pass out of `runs`; optional
+timeout: 300       # seconds one run may take; optional, 300 by default
+trigger:
+  - id: last-release
+    prompt: write release notes for the last release
+    expect: fire
+  - id: summarize-pr
+    prompt: summarize this pull request for a reviewer
+    expect: skip
+outcome:
+  - id: two-prs
+    prompt: write release notes for the changes in this folder
+    files: files/two-prs
+    criteria: [C1, C2]
+rubrics:
+  C1:
+    - contains: "## Release notes"
+  C2:
+    - not-regex: "Merge (pull request|branch)"
+```
+
+Add and remove cases with `skill case add` and `skill case remove`, never by editing case folders in the shell.
+`skill case add` adds the entry after the last case without reformatting the others.
+
+## Trigger cases
+
+A trigger case is a request and whether the skill should fire on it. Write at least three of each: requests phrased the
+way different users would ask, and near misses, requests a user could plausibly make that belong to another job.
+
+```sh
+npx -y cyber-agentkit skill case add skills/release-notes changelog-v2 --prompt "draft the changelog for v2" --expect fire
+```
+
+- A trigger run happens with the skill only. It ends at the first skill the model calls, and counts as fired only when
+  that skill is the one under test. A run that reaches three turns first is cut short, and that is not an error.
+- A `skip` case is valid only when the skill's own description rules the request out. Which skill takes a request
+  depends on every skill installed, and a test loads only a few, so a case that passes only because another skill takes
+  the request tests the sandbox, not the skill.
+- A test shows that a skill fires where it should not. It cannot show that it never does.
+- A skill that another skill loads by name, and that no user request should match, gets only `skip` cases.
+- A trigger case's `id` is optional. One with none is `trigger-<n>`, its place in the list, so adding a case renames the
+  ones after it. `skill check` warns about each one without an `id`.
+
+## Outcome cases
+
+An outcome case is a request and the files it works on. Put the files under `evals/files/<case id>/`, small and made
+up. Never copy private data into a case. Each run starts from a fresh copy of them.
+
+| Key | Holds |
+| --- | --- |
+| `prompt` | The request, as a user would type it. A run has no user to answer a question, so a skill that asks before it writes needs the approval in the prompt |
+| `files` | A folder copied into the run's folder |
+| `setup` | A script that makes a state plain files cannot hold, such as a git history |
+| `criteria` | The criteria the case tests; every criterion by default |
+| `checks` | Per-case checks that replace `rubrics.<ID>` for this case |
+| `stubs` | Skills a run replaces with a stub, and the file holding each reply |
+| `guard` | `true` for a regression guard that is expected to pass without the skill too |
+| `network` | The hosts a run may reach; none by default |
+| `effects` | `outside` for a case that would reach past the sandbox, such as posting to GitHub; it is not run |
+| `subagents` | `true` when the skill hands a step to a fresh subagent, so both arms get the harness's subagent tool |
+| `model` | A tier (`low`, `mid`, `top`) or a model ID its runs use, over `--model` |
+| `costCap`, `turnCap` | More room for a case whose runs stop at the default cap |
+| `fails` | The criteria known to fail, each with its reason; see [When a case fails](https://cyber-uni.github.io/cyber-agentkit/skill-testing/failures/#known-failures) |
+
+Every criterion of the skill's `## Done when` needs a check, and at least one case that tests it.
+
+## Checks
+
+A rubric is a list of checks under a criterion's ID. A run passes the criterion when every check passes.
+
+| Check | Decides from |
+| --- | --- |
+| `contains`, `not-contains`, `regex`, `not-regex` | The run's reply |
+| `file-exists`, `file-contains` | The run's folder; `file-contains` takes `{path, text}` |
+| `tool-called`, `tool-not-called`, `tool-before` | The run's ordered tool calls, with no model call. They fail on a harness that reports none |
+| `skill-called`, `skill-not-called`, `skill-before` | The run's skill-call log, `.skill-test/skill-calls.jsonl`, with no model call |
+| `script` | A command run in the run's folder that exits 0 to pass |
+| `judge` | A statement a model decides |
+
+Prefer a deterministic check. A `judge` costs a model call per run and grades less steadily, so use it only when no
+`script` or `regex` can decide the criterion. The test names the criteria a judge decides, and grades them with the
+harness's mid-tier model unless you pass `--judge <model>`. Never write a judge model into a case.
+
+A check tests what the outcome left behind: a file changed or left alone, a report or section present, the options a
+stop listed, a skill called. It does not test one exact phrasing or a punctuation mark. A check that must read the
+reply's wording accepts the ways of saying the same thing, and a `not-` check matches only what the criterion rules out.
+
+A skill check names a skill, a list of skills, or `{skill, with, matches, count, min}`. A name matches with or without
+the plugin prefix, so `spec` matches `sdd:spec`.
+
+## Setup scripts
+
+A case's `setup` runs in the run's folder after its files are committed and before the model starts, in both arms. The
+prompt holds only the request and never tells the model to run a setup step. Scaffold one with `skill case add
+--setup`, and run it alone, with no model call, to see the state it makes:
+
+```sh
+npx -y cyber-agentkit skill case try skills/release-notes two-prs
+```
+
+The setup runs with an empty `HOME`, and the run's `.git/hooks` and `.git/config` are read-only. Install a git hook from
+a tracked folder with `git config --global core.hooksPath "$PWD/hooks"`, and set any other git config with `--global`
+too.
+
+When the skill calls a command-line tool a run cannot reach, such as `gh` with the network closed, the setup writes an
+executable into `.skill-test/bin/`. The runner puts that folder first on `PATH` for the setup, the run, and its
+`script` checks.
+
+## Stubs
+
+When a skill hands work to another skill that has evals of its own, run most cases on a stub of it and keep one or two
+integration cases on the real one. A stub does no work. It has the same name and description as the skill, and replies
+with the text of a file beside the eval file, such as `stubs/approved.md`. A `skill-called` check then decides what
+this skill sent, and the other checks grade what it did with the canned reply.
+
+```yaml
+stubs:
+  sdd:spec:
+    replies:
+      - matches: '^\W*Ask\b'
+        reply-file: stubs/ask.md
+      - matches: '^\W*Write\b'
+        nth: 2
+        reply-file: stubs/write-again.md
+    reply: Nothing to do.
+```
+
+An entry holds for a call that matches its `matches` or `with`, and the first one that holds answers. `nth` holds
+only for that call number. A reply may also carry the file changes the real skill would make, as a `patch` applied with
+`git apply` or a `files` folder copied over the run's folder. A case may not stub the skill under test.
+
+## Eval folders
+
+A skill split in parts can group its outcome cases by part. An eval folder `evals/<name>/` holds the cases of
+`references/<name>.md`:
+
+```text
+evals/
+  evals.yaml            trigger cases, shared settings, rubrics, and the root outcome cases
+  expected.json
+  test/
+    evals.yaml          outcome cases of references/test.md, and nothing else
+    files/<case id>/
+    expected.json
+```
+
+An eval folder holds `outcome` and nothing else. Its cases' `files` and `setup` are relative to that folder. The trigger
+cases, the shared settings, and the rubrics stay in `evals/evals.yaml`, whose outcome cases form the root scope. The
+trigger cases form the trigger scope. Pass `--scope <part>` to `skill case add` to put a case in a folder.
+
+The grouping exists so that an edit to one part makes only that part's cases stale: [Results and the expected
+result](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#which-cases-run) says how. `skill structure` measures how well a layout
+does that. `skill migrate` moves an existing list into folders without a run, and [Results](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#migrating-to-eval-folders) shows what it plans.
