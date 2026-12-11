@@ -208,7 +208,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 3, hash: 'b049785fa52f3a01cf08a7006fdf32885c9147df92e299df907baa7f31bf7929' }
+		const pinned = { version: 3, hash: 'ebb92f4e414e12b6e5ed34295247111194251cededf7c4ccabdd179445e06f81' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
