@@ -52,6 +52,7 @@
 		"!skills/*/evals",
 		"references",
 		"docs",
+		"llms.txt",
 		"plugin.json",
 		".claude-plugin",
 		".cursor-plugin",
