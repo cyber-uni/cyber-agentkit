@@ -10,6 +10,7 @@ export const SECTIONS = [
 	{ dir: '', title: 'Start here' },
 	{ dir: 'packages', title: 'The cyber-agentkit package' },
 	{ dir: 'reference-system', title: 'Reference system' },
+	{ dir: 'skill-testing', title: 'Skill testing' },
 	{ dir: 'agent-configuration', title: 'Agent configuration' },
 	{ dir: 'concepts', title: 'Concepts' },
 ]
