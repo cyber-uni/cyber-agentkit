@@ -93,6 +93,8 @@ example, applies as <code dir="auto">patch</code>, not as <code dir="auto">repla
 </tr>
 </tbody>
 </table>
+<p>A file with no <code dir="auto">notice</code> in its frontmatter is not a version 1 form, but <code dir="auto">check</code> warns <code dir="auto">notice-missing</code> on it and
+<code dir="auto">migrate</code> adds the notice, so an agent that opens the file by path learns that another tier may override it.</p>
 <p><code dir="auto">reference migrate</code> finds these files, and the files under a name a plugin renamed, and prints the
 plan: each file, its tier, and the change. It writes nothing until you add <code dir="auto">--write</code>. It reads the repo
 tier, the user tier, and every project section. With <code dir="auto">--plugin &lt;folder&gt;</code> or <code dir="auto">--default &lt;folder&gt;</code>, it
