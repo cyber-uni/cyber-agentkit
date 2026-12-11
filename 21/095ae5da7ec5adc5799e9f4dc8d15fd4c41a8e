@@ -1,0 +1,36 @@
+packages/cyber-agentkit/src/skill-design/known-failures.test.ts
+  s_c87ae3744e2d57::t_69a243922a097a 419-421,427,443,457
+packages/cyber-agentkit/src/skill-design/test-batches.ts
+  s_c87ae3744e2d57::t_cb7904bf626a67 1-104
+packages/cyber-agentkit/src/skill-design/skill.command.ts
+  s_c87ae3744e2d57::t_63b49e7afc3d25 103,625-646,672-1057,1061-1070,1072-1246
+  s_c87ae3744e2d57::t_b310bee973bd53 624,647-651,663-671,1058-1060,1071,1247-1294,1454-1455,1466
+  s_c87ae3744e2d57::t_791e328d25a606 1298,1380-1394,1460-1465
+  s_c87ae3744e2d57::t_445715c4ebab8b 1467
+packages/cyber-agentkit/src/skill-design/skill-test.command.test.ts
+  s_c87ae3744e2d57::t_563533ee449924 3407-3569
+  s_c87ae3744e2d57::t_10e75f8b8fcfae 61-63,1157,1162,1167,1727,3064
+  s_c87ae3744e2d57::t_54a208a73f0776 2197
+  s_c87ae3744e2d57::t_d28f45886c11ac 1716
+  s_c87ae3744e2d57::t_63b49e7afc3d25 873
+packages/cyber-agentkit/src/skill-design/test-batches.test.ts
+  s_c87ae3744e2d57::t_63b49e7afc3d25 93-96
+  s_c87ae3744e2d57::t_f4c10ac14ed912 1-48,50-92,97-103
+  s_c87ae3744e2d57::t_81adc4131a23fd 49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "21095ae5da7ec5adc5799e9f4dc8d15fd4c41a8e",
+  "prompts": {},
+  "sessions": {
+    "s_c87ae3744e2d57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f2e1e707-89e8-4ffa-b6da-89f9df27a830",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
