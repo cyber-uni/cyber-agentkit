@@ -10,7 +10,7 @@ test('lists each page under its section with an absolute .md link', () => {
 		text,
 		/## Reference system\n\n- \[T reference-system\]\(.*reference-system\.md\): D reference-system\.\n/,
 	)
-	assert.match(text, new RegExp(`${ORIGIN}reference-system/kinds\\.md`))
+	assert.ok(text.includes(`${ORIGIN}reference-system/kinds.md`))
 })
 
 test('a page in an unmapped folder is a hard error', () => {
