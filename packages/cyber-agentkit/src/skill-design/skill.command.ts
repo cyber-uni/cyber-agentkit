@@ -711,6 +711,11 @@ function testCommand({
 					"After the run, also write the entry of each case it finished to the skill's `evals/expected.json`, the expected result that later runs compare with, leaving every other case's entry as it was. A case whose runs had sandbox failures is held back: accept it with `skill accept` once you have seen it. A case with no entry yet that failed gets none: keep its failing result only with `skill accept --allow-failing`. A case with a run at the usage limit gets no entry.",
 				type: t.boolean().optional(),
 			},
+			'accept-passing': {
+				description:
+					"Like --accept, but write an entry only for each finished case that passed, leaving a failing case's entry as it was, or absent. A stopped or failing test then keeps every case that passed, and a plain rerun runs only the failures and the cases left. A case whose runs had sandbox failures is held back, and one with a run at the usage limit gets no entry, as with --accept. Cannot be used with --accept.",
+				type: t.boolean().optional(),
+			},
 			runs: {
 				description:
 					"Run each case this many times, for this test only, instead of the skill's own count (`runs` in evals/evals.yaml, 3 by default). The threshold keeps its share of the runs, rounded up, so 2 of 3 becomes 4 of 6. Name the cases with --case to run only them more times. The result and the expected entries it writes record the count, and --estimate counts the runs it plans. Takes no --resume; a resume runs with the count its test had.",
@@ -786,6 +791,7 @@ function testCommand({
 				plugin?: string[] | undefined
 				root?: string | undefined
 				accept?: boolean | undefined
+				'accept-passing'?: boolean | undefined
 				resume?: boolean | undefined
 				'trust-scripts'?: boolean | undefined
 				case?: string[] | undefined
@@ -934,6 +940,12 @@ function testCommand({
 			if (args['no-baseline'] && backend !== 'promptfoo') {
 				process.stderr.write(
 					`error: unsupported-backend: --no-baseline runs on the promptfoo backend only, not ${backend}\n`,
+				)
+				throw CliError.reported(exitCodes.usage)
+			}
+			if (args.accept && args['accept-passing']) {
+				process.stderr.write(
+					'error: accept-conflict: --accept writes the entry of every finished case and --accept-passing only those that passed; drop one\n',
 				)
 				throw CliError.reported(exitCodes.usage)
 			}
@@ -1311,7 +1323,12 @@ function testCommand({
 				(noneRan && saved.cases.some((item) => !skipped.has(item.case)))
 			// A mark the run passed fails the test until it is cleared, so a fix is noticed (#329).
 			const fixed = !!saved.knownFailures?.some((item) => item.status === 'fixed')
-			const written = writeExpectedEntries(saved, skill.folder, planned.plan.criteria, !!args.accept)
+			const written = writeExpectedEntries(
+				saved,
+				skill.folder,
+				planned.plan.criteria,
+				args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
+			)
 			const reported: TestResult = withAttested({ ...saved, ...written }, skill.folder)
 			const answer = result(reported, { render: { text: () => testText(reported, resultFolder) } })
 			if (failed || fixed || saved.incomplete || harnessFailed) answerThenFail(answer, this.format)
@@ -1383,8 +1400,9 @@ function writeExpectedEntries(
 	saved: TestResult,
 	skillFolder: string,
 	criteria: string[],
-	accept: boolean,
+	mode: 'all' | 'passing' | undefined,
 ): Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> {
+	const accept = mode !== undefined
 	const evalSet = readEvalSet(skillFolder, criteria)
 	const hasEntry = casesWithEntry(skillFolder)
 	const finished = new Set(finishedCases(saved))
@@ -1393,9 +1411,12 @@ function writeExpectedEntries(
 	// A case whose known-failure mark the run found fixed fails the test until the mark is cleared (#329).
 	const outdated = new Set((saved.knownFailures ?? []).filter((k) => k.status === 'fixed').map((k) => k.case))
 	// A case with no entry that failed is never accepted here: only `skill accept --allow-failing` records it (#479).
-	const failing = accept ? failingWithoutEntry(saved, skillFolder, [...finished]) : []
+	// With `--accept-passing` only a case that passed gets an entry, so a failing one keeps its entry or has none (#620).
+	const failing = mode === 'all' ? failingWithoutEntry(saved, skillFolder, [...finished]) : []
 	const firstPass = accept
-		? [...finished].filter((id) => !failing.includes(id))
+		? [...finished].filter((id) =>
+				mode === 'passing' ? statusOf.get(id) === 'pass' && !outdated.has(id) : !failing.includes(id),
+			)
 		: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
 	const held = firstPass.filter((id) => broken.has(id))
 	const cases = firstPass.filter((id) => !broken.has(id))
@@ -1426,7 +1447,7 @@ function writeExpectedEntries(
 	}
 	if (held.length) out.expectedHeld = held
 	if (failing.length) out.notSavedAsExpected = failing.map((id) => ({ case: id, reason: failedReason }))
-	if (!accept) {
+	if (mode !== 'all') {
 		const limited = new Set((saved.incomplete?.left ?? []).map((item) => item.case))
 		const reasons: Record<string, string> = {
 			fail: failedReason,

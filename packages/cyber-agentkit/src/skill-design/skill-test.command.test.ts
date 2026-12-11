@@ -858,6 +858,46 @@ describe('skill test', () => {
 			})
 		})
 
+		describe('--accept-passing (#620)', () => {
+			it('writes an entry for each case that passed and none for one that failed', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				expect(await test(skill.folder, fakeRun({}, false), root, '--accept-passing')).not.toBe(0)
+				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
+				expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
+			})
+
+			it("leaves the entry of a case that now fails as it was, where --accept replaces it with the failure", async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}), root, '--accept')
+				const before = expectedOf(skill).entries['two-prs']
+				expect(before.status).toBe('pass')
+				await test(skill.folder, fakeRun({}, false), root, '--all', '--accept-passing')
+				expect(expectedOf(skill).entries['two-prs']).toEqual(before)
+				await test(skill.folder, fakeRun({}, false), root, '--all', '--accept')
+				expect(expectedOf(skill).entries['two-prs'].status).toBe('fail')
+			})
+
+			it('keeps the passing cases of a failing run, so a plain rerun runs only the failure', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}, false), root, '--accept-passing')
+				const seen: { config?: Record<string, unknown> } = {}
+				await test(skill.folder, fakeRun(seen), root)
+				const tests = seen.config?.['tests'] as { description: string }[]
+				expect(tests.map((item) => item.description)).toEqual(['two-prs'])
+			})
+
+			it('cannot be used with --accept', async () => {
+				const skill = goodSkill()
+				const run = vi.fn(fakeRun({}))
+				expect(await test(skill.folder, run, gitRepo(), '--accept', '--accept-passing')).toBe(2)
+				expect(stderr.mock.calls.join('')).toContain('error: accept-conflict:')
+				expect(run).not.toHaveBeenCalled()
+			})
+		})
+
 		it('compares with the expected result over the previous one, and says which', async () => {
 			const skill = goodSkill()
 			const root = gitRepo()
