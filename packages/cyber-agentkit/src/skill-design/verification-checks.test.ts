@@ -119,6 +119,13 @@ describe('checkVerification', () => {
 		expect(trigger('1')).toEqual(['trigger case 1: `costCap` is not a positive number of US dollars'])
 	})
 
+	it('accepts a positive whole number as a case turn cap, and rejects others (#600)', () => {
+		const outcome = (turnCap: unknown) => evalsProblems({ outcome: [{ id: 'a', prompt: 'p', turnCap }] })
+		expect(outcome(40)).toEqual([])
+		for (const turnCap of [0, -1, 2.5, '40', null])
+			expect(outcome(turnCap)).toEqual(['outcome case 1: `turnCap` is not a positive whole number of turns'])
+	})
+
 	it('accepts true or false as a case guard, and rejects others (R160)', () => {
 		const one = (guard: unknown) => evalsProblems({ outcome: [{ id: 'a', prompt: 'p', guard }] })
 		expect(one(true)).toEqual([])

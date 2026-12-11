@@ -208,7 +208,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 3, hash: '4d0d8704e9500891364d9e32de99cf73305ce0bdbeb6b23dd7a371bb8ca0c731' }
+		const pinned = { version: 3, hash: 'b049785fa52f3a01cf08a7006fdf32885c9147df92e299df907baa7f31bf7929' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -985,12 +985,13 @@ exports.loadApiProvider = async (_id, { options }) => ({
     // The same message twice, as a transcript writes one line per content block: it counts once.
     fs.writeFileSync(transcript, [{ type: 'user' }, { type: 'assistant', message }, { type: 'assistant', message }].map((l) => JSON.stringify(l)).join('\n'))
     const answers = await Promise.all(c.hooks.PreToolUse.flatMap((entry) => entry.hooks.map((hook) => hook({ tool_name: 'Bash', tool_input: { command: 'true' }, transcript_path: transcript }))))
+    if (process.env.TURN_ERR) return { error: 'Error calling Claude Agent SDK: Error: Reached maximum number of turns (' + c.max_turns + ')', metadata: { turns: c.max_turns } }
     return { output: 'done', metadata: { budget: c.max_budget_usd ?? null, stopped: answers.some((a) => a.continue === false && a.stopReason === 'cost cap') } }
   },
 })
 `
 
-	function spend(tokens: number, caps?: Record<string, number>): Record<string, any> {
+	function spend(tokens: number, caps?: Record<string, number>, turnCap?: number): Record<string, any> {
 		const root = mkdtempSync(join(tmpdir(), 'provider-cost-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
@@ -1000,13 +1001,13 @@ exports.loadApiProvider = async (_id, { options }) => ({
 			join(root, 'run.mjs'),
 			`import Provider from './provider.mjs'
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'baseline', skillName: 'demo', isolation: ${isolation}, costCap: 0.5, inner: {} } })
-console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}'${caps ? `, costCap: ${JSON.stringify(JSON.stringify(caps))}` : ''} } })))
+console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome', rubrics: '{}'${caps ? `, costCap: ${JSON.stringify(JSON.stringify(caps))}` : ''}${turnCap ? `, turnCap: '${turnCap}'` : ''} } })))
 `,
 		)
 		return JSON.parse(
 			execFileSync('node', [join(root, 'run.mjs')], {
 				encoding: 'utf8',
-				env: { ...process.env, TOKENS: String(tokens) },
+				env: { ...process.env, TOKENS: String(tokens), ...(turnCap ? { TURN_ERR: '1' } : {}) },
 			}),
 		)
 	}
@@ -1036,6 +1037,17 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		expect(response.cost).toBeCloseTo(0.6, 2)
 		expect(response.metadata.costCapped).toMatchObject({ cap: 0.5 })
 		expect(response.metadata.costCapped.reached).toBeCloseTo(0.6, 2)
+	})
+
+	it("gives a run the turns its case sets, and says it stopped at the case's own turn cap (#600)", () => {
+		const response = spend(10_000, undefined, 40)
+		expect(response.metadata).toMatchObject({ turns: 40, turnCapped: { cap: 40 } })
+		expect(response.error).toContain('Reached maximum number of turns (40)')
+		expect(response.error).toContain('the turnCap the case sets')
+	})
+
+	it('leaves the turn limit at the default, and says nothing of a case cap, when the case sets none (#600)', () => {
+		expect(spend(10_000).metadata).not.toHaveProperty('turnCapped')
 	})
 })
 

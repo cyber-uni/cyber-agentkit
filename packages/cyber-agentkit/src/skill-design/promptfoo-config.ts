@@ -221,6 +221,8 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				...(item.model ? { model: item.model } : {}),
 				// The most each arm's run may cost: the case's own cap, else its recorded cost with headroom (#394).
 				costCap: JSON.stringify(armCaps(item.costCap, options.costs?.[item.id])),
+				// The most turns a run of the case may take, when the case names its own (#600).
+				...(item.turnCap ? { turnCap: String(item.turnCap) } : {}),
 				...(item.files ? { files: item.files } : {}),
 				...(item.setup ? { setup: item.setup } : {}),
 				// The skills the case stubs, by name, each with the file holding the stub's reply (#484, R198).

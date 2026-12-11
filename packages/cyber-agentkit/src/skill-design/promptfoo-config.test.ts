@@ -40,6 +40,11 @@ describe('promptfooConfig stubs (#484)', () => {
 		expect(config({ stubs: {} }).tests[0]?.vars).not.toHaveProperty('stubs')
 	})
 
+	it("passes a case's own turn cap to the provider, and none when it sets none (#600)", () => {
+		expect(config({ turnCap: 40 }).tests[0]?.vars['turnCap']).toBe('40')
+		expect(config({}).tests[0]?.vars).not.toHaveProperty('turnCap')
+	})
+
 	it("names each dependency by its manifest name in both arms' provider config", () => {
 		const { providers } = config(
 			{},
