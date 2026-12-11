@@ -198,6 +198,87 @@ const { implementations, excluded, inUse } = referenceImplementations('release-n
 A consumer that reads one known implementation, such as a `one` slot, can also load it by name with `load`. `load`
 warns `interface-check` when the document it composes fails its interface check.
 
+## Plugin participation: many plugins, one workflow
+
+A `many` interface lets every installed plugin add a part to one plugin's workflow. The owner ships the interface and a
+skill that runs the parts. Each participant ships one implementation. The owner never lists its participants, so a new
+plugin joins by being installed.
+
+The worked example is a plugin-init orchestrator: one init skill that runs the setup step each installed plugin offers.
+The names below are illustrative; no `cyber-agentkit.init` interface ships today.
+
+**The owner declares the interface.** The id is `cyber-agentkit.init`, and the cardinality is `many`. A typed
+`frontmatter` key names the skill that performs the step, so the orchestrator knows what to run:
+
+```md
+---
+description: One plugin's setup step in the plugin-init workflow.
+interface:
+  cardinality: many
+  version: 1
+  frontmatter:
+    - description
+    - {key: skill, type: string}
+  sections:
+    - {heading: When, required: true, holds: When the step applies, so the orchestrator can skip it.}
+    - {heading: Result, holds: What the step leaves behind.}
+---
+
+## Purpose
+
+The orchestrator runs each implementation's `skill`, in turn.
+```
+
+This file is `cyber-agentkit.init.interface.md` in the owner's `references/` folder.
+
+**Each participant implements it.** The id is the namespace, so a participant's name is `cyber-agentkit.init.<plugin>`,
+with no plugin prefix of its own. The `skill` key names the skill of the participant's own plugin that does the work:
+
+```md
+---
+description: Sets up the project tracker.
+implements: cyber-agentkit.init@1
+skill: init-project-tracker
+---
+
+## When
+
+The repository has no tracker configured.
+
+## Result
+
+**Partial.** The tracker is chosen, but labels are not created.
+```
+
+This file is `cyber-agentkit.init.project-tracker.md` in the `project-tracker` plugin. Because the `skill` key is
+listed under `frontmatter`, `check` fails an implementation that leaves it out or writes a non-string value.
+
+**The orchestrator discovers the parts.** Its skill declares the interface under `metadata.reference-interfaces` and
+runs `implementations`:
+
+```sh
+npx -y cyber-agentkit reference implementations cyber-agentkit.init
+```
+
+```text
+implementations[2]:
+  - pin: cyber-asana/cyber-agentkit.init.cyber-asana
+    description: Sets up the Asana connection.
+  - pin: project-tracker/cyber-agentkit.init.project-tracker
+    description: Sets up the project tracker.
+```
+
+The skill then loads each pin with `reference load <pin> --metadata`, reads `skill` from the metadata and the
+`When` section from the text, and runs that skill when `When` applies. Each plugin's step stays in its own plugin, and
+a repository or user can still override one by adding a bare-named `cyber-agentkit.init.<plugin>` file of its own, as
+[Pins](#pins) describes.
+
+Other plugins use the same shape: `project-tracker.intake` has one implementation per library, named
+`project-tracker.intake.<library>`, and `cyber-asana.report` has `cyber-asana.report.standup` and others.
+
+Two plugins that both build on one participant's base need a selection before either loads. See
+[sibling plugins on one base](/cyber-agentkit/reference-system/resolution/#sibling-plugins-on-one-base-the-diamond).
+
 ## Building on another plugin's implementation
 
 A plugin can change how another plugin's implementation reads without forking it, such as a house style. It ships the
