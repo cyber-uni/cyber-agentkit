@@ -29,7 +29,10 @@ describe('checkReferenceLinks (SHP-27)', () => {
 
 	it('fails a link a file under references/ writes, resolved against that file', () => {
 		const skill = makeSkill({
-			'SKILL.md': skillMd(declared, 'Load `sdd.controllers` with the `reference` skill. See [steps](references/steps.md).'),
+			'SKILL.md': skillMd(
+				declared,
+				'Load `sdd.controllers` with the `reference` skill. See [steps](references/steps.md).',
+			),
 			'references/steps.md': 'Read [it](sdd.controllers.default.md).\n',
 			'references/sdd.controllers.default.md': 'Controllers.\n',
 		})
