@@ -4,7 +4,7 @@ import type { AgreementSet } from './judge-agreement.js'
 import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
-import { baselineRunsLeft, type TestPlan } from './test-plan.js'
+import { baselineRunsLeft, type PlannedCase, type TestPlan } from './test-plan.js'
 import { recognizeUsageLimit } from './usage-limits.js'
 
 /**
@@ -207,7 +207,15 @@ export type Incomplete = {
 	options?: ResumeOptions
 	/** The file beside this result holding the runs it finished, which a resume merges with its own. */
 	runs?: string
+	/**
+	 * Which baseline runs each case reused, by case ID, as the test planned them (#620). The expected entries the test
+	 * wrote for the cases it finished would otherwise make a resume plan them as reusing their own fresh baseline.
+	 */
+	reuse?: Record<string, ReuseSnapshot>
 }
+
+/** What a plan decided about a case's saved baseline runs: the fields of a planned case that say so (#620). */
+export type ReuseSnapshot = Pick<PlannedCase, 'baselineFrom' | 'baselineRerun' | 'baselineRegrade'>
 
 /** The options of a test that a resume of it runs with again (R163). */
 export type ResumeOptions = {

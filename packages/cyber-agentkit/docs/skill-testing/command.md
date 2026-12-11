@@ -48,9 +48,12 @@ The pages of this section explain them by task:
 | `--plugin <folder>` | Loads a dependency of the skill's plugin from that folder. Repeatable |
 | `--trust-scripts` | Runs the scripts of a skill from outside the repository |
 | `--accept` | Writes the expected entry of each case the test finished |
+| `--accept-passing` | Writes the expected entry of each case that passed, and none for a case that failed. Cannot be used with `--accept` |
 | `--resume` | Runs the runs a usage limit left |
-| `--estimate` | Makes no run and prints the estimate against the budget |
-| `--budget-cost`, `--budget-runs` | Overrides the budget for `--estimate` |
+| `--estimate` | Makes no run and prints the estimate against the budget, and the batches a test over it splits into |
+| `--budget-cost`, `--budget-runs` | Overrides the budget |
+| `--batch-cost`, `--batch-runs` | Overrides the ceiling of each batch, which is the budget by default |
+| `--batches all` | Runs every batch of a test split into batches, one after another |
 
 ## Output
 

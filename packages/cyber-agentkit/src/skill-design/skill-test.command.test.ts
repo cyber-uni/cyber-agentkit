@@ -58,6 +58,9 @@ const unlisted: ModelResolve = async () => ({ models: {} })
 const offline = { listPlugins: loaded, resolveModels: unlisted, installedPlugins: async () => [], plugin: ownPlugin }
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 
+/** Raises the batch ceiling so a test over the budget still runs whole, for the tests that are about something else (#620). */
+const whole = ['--batch-cost', '1000', '--batch-runs', '1000']
+
 /** A fake promptfoo: every run fires and passes every check, and the config it was given is kept. */
 function fakeRun(
 	seen: { config?: Record<string, unknown>; provider?: string },
@@ -858,6 +861,46 @@ describe('skill test', () => {
 			})
 		})
 
+		describe('--accept-passing (#620)', () => {
+			it('writes an entry for each case that passed and none for one that failed', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				expect(await test(skill.folder, fakeRun({}, false), root, '--accept-passing')).not.toBe(0)
+				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
+				expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
+			})
+
+			it('leaves the entry of a case that now fails as it was, where --accept replaces it with the failure', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}), root, '--accept')
+				const before = expectedOf(skill).entries['two-prs']
+				expect(before.status).toBe('pass')
+				await test(skill.folder, fakeRun({}, false), root, '--all', '--accept-passing')
+				expect(expectedOf(skill).entries['two-prs']).toEqual(before)
+				await test(skill.folder, fakeRun({}, false), root, '--all', '--accept')
+				expect(expectedOf(skill).entries['two-prs'].status).toBe('fail')
+			})
+
+			it('keeps the passing cases of a failing run, so a plain rerun runs only the failure', async () => {
+				const skill = goodSkill()
+				const root = gitRepo()
+				await test(skill.folder, fakeRun({}, false), root, '--accept-passing')
+				const seen: { config?: Record<string, unknown> } = {}
+				await test(skill.folder, fakeRun(seen), root)
+				const tests = seen.config?.['tests'] as { description: string }[]
+				expect(tests.map((item) => item.description)).toEqual(['two-prs'])
+			})
+
+			it('cannot be used with --accept', async () => {
+				const skill = goodSkill()
+				const run = vi.fn(fakeRun({}))
+				expect(await test(skill.folder, run, gitRepo(), '--accept', '--accept-passing')).toBe(2)
+				expect(stderr.mock.calls.join('')).toContain('error: accept-conflict:')
+				expect(run).not.toHaveBeenCalled()
+			})
+		})
+
 		it('compares with the expected result over the previous one, and says which', async () => {
 			const skill = goodSkill()
 			const root = gitRepo()
@@ -1111,17 +1154,17 @@ describe('skill test progress (UC6)', () => {
 			// the rerun reuses the outcome case's baseline (#551), so it plans 21 runs; the last result made as many
 			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: 14 * 60_000, cost: 8.5, totalRuns: 21 }))
 			stderr.mockClear()
-			await testWith(skill.folder, fakeRun({}), root, '--all')
+			await testWith(skill.folder, fakeRun({}), root, '--all', ...whole)
 			expect(errors()[0]).toContain('; last time about 14 min, $8.50\n')
 			// an older result has a cost and no duration
 			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: undefined, cost: 8.5, totalRuns: 21 }))
 			stderr.mockClear()
-			await testWith(skill.folder, fakeRun({}), root, '--all')
+			await testWith(skill.folder, fakeRun({}), root, '--all', ...whole)
 			expect(errors()[0]).toContain('; last time about $8.50\n')
 			// the last result made a different number of runs, such as a full run before a partial one
 			writeFileSync(latest, JSON.stringify({ ...saved, durationMs: 14 * 60_000, cost: 8.5, totalRuns: 75 }))
 			stderr.mockClear()
-			await testWith(skill.folder, fakeRun({}), root, '--all')
+			await testWith(skill.folder, fakeRun({}), root, '--all', ...whole)
 			expect(errors()[0]).toContain('; last time 75 runs took about 14 min, $8.50\n')
 		})
 
@@ -1670,7 +1713,7 @@ describe('skill test scripts from outside the repository (R158)', () => {
 	it('runs them with --trust-scripts, and still lists them', async () => {
 		const skill = scripted()
 		const seen: { config?: Record<string, unknown> } = {}
-		await test(skill.folder, fakeRun(seen), repo(), '--trust-scripts')
+		await test(skill.folder, fakeRun(seen), repo(), '--trust-scripts', ...whole)
 		expect(said()).toContain('running its scripts, as --trust-scripts asks')
 		const tests = seen.config?.['tests'] as { description: string; vars: Record<string, string> }[]
 		expect(tests.find((item) => item.description === 'two-prs')?.vars['setup']).toBe(
@@ -1681,7 +1724,7 @@ describe('skill test scripts from outside the repository (R158)', () => {
 	it('runs the scripts of a skill inside the repository without asking', async () => {
 		const skill = scripted()
 		const seen: { config?: Record<string, unknown> } = {}
-		await test(skill.folder, fakeRun(seen), join(skill.folder, '..', '..'))
+		await test(skill.folder, fakeRun(seen), join(skill.folder, '..', '..'), ...whole)
 		expect(said()).not.toContain('untrusted-scripts')
 		const tests = seen.config?.['tests'] as { description: string }[]
 		expect(tests.map((item) => item.description)).toContain('two-prs')
@@ -2130,6 +2173,42 @@ describe('skill test and the usage limit (R162, R163)', () => {
 		expect(await test(skill.folder, run, root, '--resume')).toBe(1)
 		expect(stderr.mock.calls.join('')).toContain('error: resume-changed:')
 		expect(run).not.toHaveBeenCalled()
+	})
+
+	it('resumes after its own stop saved the expected entry of an outcome case it finished (#620)', async () => {
+		const skill = goodSkill({
+			'evals/evals.yaml': goodEvals.replace(
+				'rubrics:',
+				'  - { id: second, prompt: write more notes, files: files/two-prs }\nrubrics:',
+			),
+		})
+		const root = gitRepo()
+		// only the second outcome case reaches the limit; two-prs finishes and gets its entry, baseline included
+		const secondLimited: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if (!('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+				if (item['testCase'].description === 'second' && item['repeatIndex'] === 2) {
+					item['response'].error = `limit reached: ${limitText}`
+					item['response'].metadata.limitReached = { text: limitText, started: false }
+				}
+			return ran
+		}
+		await test(skill.folder, secondLimited, root, ...whole)
+		const stopped = latestOf(root)
+		expect(stopped.incomplete).toBeDefined()
+		expect(
+			Object.keys(JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries),
+		).toContain('two-prs')
+		const seen: { config?: Record<string, unknown> } = {}
+		expect(await test(skill.folder, resuming(seen), root, '--resume')).toBe(0)
+		expect(stderr.mock.calls.join('')).not.toContain('resume-changed')
+		const merged = latestOf(root)
+		expect(merged.resumedFrom).toBe(stopped.at)
+		expect(merged.cases.find((item) => item.case === 'two-prs')).toMatchObject({ passed: 3, ran: 3 })
+		expect(merged.cases.find((item) => item.case === 'second')).toMatchObject({ passed: 3, ran: 3 })
+		// the finished case's baseline runs are counted once, not again from its own fresh entry
+		expect(merged.criteria.find((item) => item.id === 'C1')?.baseline?.ran).toBe(6)
 	})
 
 	it('refuses options a resume takes from the result it resumes', async () => {
@@ -2982,7 +3061,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		expect(JSON.parse(printed())).toMatchObject({ runs: 37 })
 		// the 2 new baseline runs pass; the 3 reused did not
 		const five: Seen = { baselineRuns: 0 }
-		await test(skill.folder, armRun(five, true), root, '--all', '--runs', '5', '--accept')
+		await test(skill.folder, armRun(five, true), root, '--all', '--runs', '5', '--accept', ...whole)
 		expect(five.baselineRuns).toBe(2)
 		expect(twoPrsVars(five)?.['__baselineRuns']).toBe('2')
 		const latest = latestOf(root)
@@ -3323,5 +3402,168 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			expect(await test(skill.folder, fakeRun({}), root, '--no-baseline', '--backend', 'plugin-eval')).toBe(2)
 			expect(said()).toContain('error: unsupported-backend:')
 		})
+	})
+})
+
+describe('skill test batches (#620)', () => {
+	const limitText = "You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+	const gitRepo = () => {
+		const root = mkdtempSync(join(tmpdir(), 'skill-batches-repo-'))
+		mkdirSync(join(root, '.git'))
+		return root
+	}
+	const expectedOf = (skill: { folder: string }) =>
+		Object.keys(JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries)
+	/** The cases each run of the fake promptfoo was given, in order. */
+	const recording = (inner: PromptfooRun = fakeRun({}), seen: string[][] = []) => {
+		const run: PromptfooRun = async (folder, config, out) => {
+			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
+			seen.push((parsed['tests'] as { description: string }[]).map((item) => item.description))
+			return inner(folder, config, out)
+		}
+		return { run, seen }
+	}
+	const triggers = ['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6']
+
+	it('splits a test over the budget, runs the first batch, saves its passing cases, and prints the next line', async () => {
+		const skill = goodSkill()
+		const { run, seen } = recording()
+		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+			createSkillCommand({ ...offline, runPromptfoo: run }),
+		)
+		const root = gitRepo()
+		const code = await app
+			.parse<number | undefined>([
+				'node',
+				'cyber-agentkit',
+				'skill',
+				'test',
+				skill.folder,
+				'--root',
+				root,
+				'--batch-runs',
+				'9',
+			])
+			.then((value) => (typeof value === 'number' ? value : 0))
+		expect(code).toBe(0)
+		expect(seen).toEqual([['trigger-1', 'trigger-2', 'trigger-3']])
+		expect(expectedOf(skill)).toEqual(['trigger-1', 'trigger-2', 'trigger-3'])
+		const out = printed()
+		expect(out).toContain('batch 1 of 3 done, and its passing cases are saved')
+		expect(out).toContain(`cyber-agentkit skill test ${skill.folder}\` for the next batch`)
+		expect(stderr.mock.calls.join('')).toContain('skill test: batch 1 of 3')
+	})
+
+	it('runs the next batch with a plain rerun, which runs the cases left only', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, recording().run, root, '--batch-runs', '9')
+		const { run, seen } = recording()
+		expect(await test(skill.folder, run, root, '--batch-runs', '9')).toBe(0)
+		expect(seen).toEqual([['trigger-4', 'trigger-5', 'trigger-6']])
+		expect(expectedOf(skill)).toEqual(triggers)
+		// what is left now fits one batch of its own: the outcome case runs whole
+		const last = recording()
+		expect(await test(skill.folder, last.run, root, '--batch-runs', '9')).toBe(0)
+		expect(last.seen).toEqual([['two-prs']])
+		expect(expectedOf(skill)).toEqual([...triggers, 'two-prs'])
+	})
+
+	it('runs every batch one after another with --batches all, and answers with each', async () => {
+		const skill = goodSkill()
+		const { run, seen } = recording()
+		stdout.mockClear()
+		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '9', '--batches', 'all')).toBe(0)
+		expect(seen).toEqual([
+			['trigger-1', 'trigger-2', 'trigger-3'],
+			['trigger-4', 'trigger-5', 'trigger-6'],
+			['two-prs'],
+		])
+		expect(expectedOf(skill)).toEqual([...triggers, 'two-prs'])
+		const answer = JSON.parse(printed())
+		expect(answer.batches).toHaveLength(3)
+		expect(answer.batch).toMatchObject({ number: 3, of: 3 })
+	})
+
+	it('keeps the cases that passed in a batch and not the one that failed, so a rerun covers the failure', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		// the outcome case fails its checks, the triggers pass
+		const failing = fakeRun({}, false)
+		await test(skill.folder, recording(failing).run, root, '--batch-runs', '9', '--batches', 'all')
+		expect(expectedOf(skill)).toEqual(triggers)
+		const { run, seen } = recording()
+		expect(await test(skill.folder, run, root, '--batch-runs', '9')).toBe(0)
+		expect(seen).toEqual([['two-prs']])
+	})
+
+	it('stops after the batch the usage limit cuts off, and names the resume line', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const calls: number[] = []
+		const limited: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			calls.push(calls.length)
+			if (calls.length !== 2 || !('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+				if (item['repeatIndex'] === 2) {
+					item['response'].error = `limit reached: ${limitText}`
+					item['response'].metadata.limitReached = { text: limitText, started: false }
+				}
+			return ran
+		}
+		expect(await test(skill.folder, limited, root, '--batch-runs', '9', '--batches', 'all')).toBe(1)
+		expect(calls).toHaveLength(2)
+		const answer = JSON.parse(printed())
+		expect(answer.batches).toHaveLength(2)
+		expect(answer.batch).toMatchObject({ number: 2, of: 3 })
+	})
+
+	it('splits by the cost ceiling too, from --batch-cost', async () => {
+		const skill = goodSkill()
+		const { run, seen } = recording()
+		// 0.18 a run by default: $1 holds 5 runs, so a trigger case (3 runs) goes alone
+		expect(await test(skill.folder, run, gitRepo(), '--batch-cost', '1', '--batch-runs', '1000')).toBe(0)
+		expect(seen).toEqual([['trigger-1']])
+	})
+
+	it('makes no batch of a test within its budget', async () => {
+		const skill = goodSkill()
+		const { run, seen } = recording()
+		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '1000', '--batch-cost', '1000')).toBe(0)
+		expect(seen).toHaveLength(1)
+		expect(seen[0]).toHaveLength(7)
+		expect(printed()).not.toContain('"batch"')
+	})
+
+	it('uses the budget as the ceiling by default', async () => {
+		const skill = goodSkill()
+		const { run, seen } = recording()
+		expect(await test(skill.folder, run, gitRepo(), '--budget-runs', '12', '--batch-cost', '1000')).toBe(0)
+		expect(seen).toEqual([['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4']])
+	})
+
+	it('shows the batches in --estimate and runs nothing', async () => {
+		const skill = goodSkill()
+		const { run, seen } = recording()
+		stdout.mockClear()
+		expect(await test(skill.folder, run, gitRepo(), '--estimate', '--batch-runs', '9')).toBe(0)
+		expect(seen).toEqual([])
+		const answer = JSON.parse(printed())
+		expect(answer.batches.batches.map((item: { cases: string[] }) => item.cases)).toEqual([
+			['trigger-1', 'trigger-2', 'trigger-3'],
+			['trigger-4', 'trigger-5', 'trigger-6'],
+			['two-prs'],
+		])
+	})
+
+	it('takes no --resume with a batch option, and refuses a bad one', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		expect(await test(skill.folder, fakeRun({}), root, '--resume', '--batches', 'all')).toBe(2)
+		expect(stderr.mock.calls.join('')).toContain('resume-options')
+		expect(await test(skill.folder, fakeRun({}), root, '--batches', 'some')).toBe(2)
+		expect(await test(skill.folder, fakeRun({}), root, '--batch-runs', '0')).toBe(2)
+		expect(await test(skill.folder, fakeRun({}), root, '--batch-cost', '-1')).toBe(2)
 	})
 })
