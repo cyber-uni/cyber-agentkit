@@ -95,12 +95,14 @@ in the design-spec skill.
 | A1.7 | Skill author | Learns what each `/skill` command does and which one fits what they want, before running one. |
 | A1.8 | Skill user | Knows whether a skill's references work as this machine and this repository resolve them, and what to do about each that does not. |
 | A1.9 | Skill author | Has an existing skill changed for a reason other work names, such as a request, an issue, or a bug, and the change proven by `check` and by running only the evals it touched. |
+| A1.10 | Skill author | Knows, for each hand-off to a subagent, the role, the tier and effort it asked for, and the model it got. |
 | A2.1 | Agent improving a skill it uses | Makes the skill better from what happened while using it, keeping only changes the evals show help, within the autonomy the user allowed. |
 | A3.1 | Team lead | Swaps or extends one aspect and keeps the rest. |
 | A3.2 | Team lead | Chooses an implementation for every aspect in one pass, such as taking one plugin's whole set or mixing several, instead of changing aspects one at a time. |
 | A3.3 | Team lead | Sets how much freedom each command has. |
 | A3.4 | Team lead | Sees which implementation each aspect uses. |
 | A3.5 | Team lead | Applies a choice to the whole repo, or only to themselves. |
+| A3.6 | Team lead | Sets each subagent role's tier and effort. |
 | A4.1 | Plugin author | Ships an extension or a new open aspect without any change to `/skill`. |
 | A4.2 | Plugin author | Knows their implementation meets the aspect's criteria. |
 | A5.1 | Skill maintainer | Knows whether a skill from a source they do not own is safe to install, and where it comes from, before installing it. |
@@ -119,6 +121,7 @@ in the design-spec skill.
 | [customize](./customize/README.md) | UC8, UC9, UC10 | Autonomy, Aspects and implementations |
 | [vet](./vet/README.md) | UC26, UC27 | Vet, Trust |
 | [doctor](./doctor/README.md) | UC28 | Doctor |
+| [roles](./roles/README.md) | UC30, UC31 | Roles (N8 to N10, K13 to K16) |
 
 ## Use cases
 
