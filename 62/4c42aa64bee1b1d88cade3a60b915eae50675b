@@ -1,0 +1,22 @@
+packages/cyber-agentkit/src/skill-design/skill-test.command.test.ts
+  s_c87ae3744e2d57::t_204e070c1acb7b 861-900
+packages/cyber-agentkit/src/skill-design/skill.command.ts
+  s_c87ae3744e2d57::t_b02f80c4abc2b8 714-718,794,946-951,1326-1331
+  s_c87ae3744e2d57::t_806b6161187870 1403,1405,1414-1415,1417-1419,1450
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "624c42aa64bee1b1d88cade3a60b915eae50675b",
+  "prompts": {},
+  "sessions": {
+    "s_c87ae3744e2d57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f2e1e707-89e8-4ffa-b6da-89f9df27a830",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
