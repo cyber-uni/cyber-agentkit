@@ -21,7 +21,16 @@
 			"dependsOn": ["build"]
 		},
 		"verify": {
-			"dependsOn": ["check", "build", "typecheck", "lint", "test", "//#test:scripts", "//#plugin:check"]
+			"dependsOn": [
+				"check",
+				"build",
+				"typecheck",
+				"lint",
+				"test",
+				"//#test:scripts",
+				"//#plugin:check",
+				"//#llms:check"
+			]
 		},
 		"//#plugin:check": {
 			"cache": false,
@@ -35,6 +44,10 @@
 				"packages/cyber-agentkit/src/skills/**",
 				".research/harness-detection/evidence.md"
 			],
+			"outputs": []
+		},
+		"//#llms:check": {
+			"cache": false,
 			"outputs": []
 		}
 	}
