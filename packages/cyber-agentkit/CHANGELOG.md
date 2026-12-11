@@ -1,5 +1,15 @@
 # cyber-agentkit
 
+## 2.24.0
+
+### Minor Changes
+
+- ea8d2a7: The package ships a `llms.txt` beside its bundled `docs/`. Its links are relative to the bundled pages (`./docs/<page>.md`) and it carries no Base URL, so they resolve offline inside `node_modules` and match the installed version. `docs:sync` writes it and `docs:check` fails when it is stale.
+
+### Patch Changes
+
+- 8dfe6bb: The bundled Skills overview explains both purposes of a skill's `description`: the trigger prose the agent reads, and the first sentence the user sees in the slash-command menu. It states the 100-character first-sentence rule and no longer recommends a "Use this skill when" lead-in.
+
 ## 2.23.0
 
 ### Minor Changes
