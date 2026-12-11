@@ -22,6 +22,8 @@ not a measurement.
 | Q3 Triager tier | O6: `top`, started as a subagent only when the session is below it | O7: always a subagent (pays twice on a `top` session); O8: always the session (the failure this fixes) |
 | Q4 Effort | O9: optional per role, five names, `xhigh` accepts "extra high"; `runs` has none by default | O10: one global effort (diagnosis and checks differ); O11: effort in the writer's step-up (the issue keeps it to tier) |
 | Q5 Unexpressible effort | O12: run on the tier at the harness's own effort, and say so | O13: refuse (loses the work); O14: fall back silently (hides it) |
+| Q10 Case `model` beside `tier` | O24: keep both keys, `model` wins, the report names the one used (Council, 2026-12-10) | O25: `model` becomes an alias of `tier` |
+| Q11 File-level declaration | O26: top-level `tier` and `effort` beside `runs` and `threshold` (Council, 2026-12-10) | O27: one `run` key holding both |
 | Q6 Step-ups | O15: only the writer, tier only; the triager, `read-checker`, `runs`, and `judge` never move, and the tooling never changes a case's declared tier in response to an outcome (an author editing the case can) | O16: step up the triager too (it starts on `top` already) |
 | Q7 Per-case tier and effort | O17: a case, then the eval file, then the roles list, then `mid` with no effort | O18: roles list only (a case needing another model cannot say so) |
 | Q8 The judge per case | O19: fixed, set by the repository or user, so results across models compare | O20: a case picks its judge (scores no longer comparable) |

@@ -38,7 +38,7 @@ one harness's model names; the harness in use resolves them.
   It is a named reference, so repository and user tiers customize it as they do `skill-design.autonomy`.
 - **K17. Run declaration.** The `tier`, `effort`, or list of tiers an eval case or eval file states for the runs of
   its cases. It uses the names of the roles (K13, K14) and extends the `runs` role for that case. The existing
-  `model` a case may name (a model, not a tier) is the same kind of declaration and wins over the tier (Q6).
+  `model` a case may name (a model, not a tier) is the same kind of declaration and wins over the tier.
 - **K18. Run row.** One run, result, and report row of one case on one tier. A case with a list of tiers has one
   row per entry; a case with one tier has one row.
 - **K16. Fallback.** A role that could not run as listed: the harness cannot express its effort, cannot resolve its
@@ -159,11 +159,12 @@ it, the triager is that session and no subagent starts.
 
 **Declaring a tier and effort per case**
 
-- R215 (UC32): An eval case may declare a tier, an effort, or both for its runs, and an eval file may declare them for
-  all its cases, with the names of K13 and K14; "extra high" and "extra-high" are read as `xhigh`.
+- R215 (UC32): An eval case may declare `tier`, `effort`, or both for its runs, and an eval file may declare them for
+  all its cases as top-level `tier` and `effort` beside `runs` and `threshold`, with the names of K13 and K14; "extra high" and "extra-high" are read as `xhigh`.
 - R216 (UC32): Each part resolves on its own, highest first: the case, the eval file, the `runs` entry of
   `skill-design.roles`, then the default (`mid`, no effort).
-- R217 (UC32.4): A model named for the test or the case wins over a declared tier, as UC6.21 and R161 say.
+- R217 (UC32.4): A model named for the test or the case wins over a declared tier, as UC6.21 and R161 say. A case keeps
+  its `model` key beside the new `tier` key; when both are present `model` wins, and the report names the one used.
 - R218 (UC32, UC30): The report shows, for each case row, the tier and effort it asked for and the model it actually
   ran on, or that it fell back (R214).
 - R219 (UC32.6): A case or an eval file never sets the `judge`; the judge comes from the role list only.
@@ -196,14 +197,6 @@ it, the triager is that session and no subagent starts.
   Today both are `mid`. Recommendation: keep `mid` until a case shows the judge failing on its own.
 - **Q3.** Should `vet` hand its source reading to a role (a `read-checker`, since a hostile skill is read by a fresh
   context)? It runs in the session today (N10). Recommendation: leave it for a separate design.
-
-- **Q6.** A case may already name its own `model` (UC6.21). Should `tier` be a second key beside it, with `model` winning
-  when both are present (as R217 says), or should `model` give way to `tier` and be kept only as an alias? The
-  precedence between a case's `model` and its `tier` is the one part of the format this order did not settle.
-  Recommendation: keep both keys, `model` wins, and the report names the one used.
-- **Q7.** The eval file's top level holds `runs` and `threshold` today. Should a file-level tier and effort sit there
-  as `tier` and `effort`, or under one key (such as `run`) so a later field joins them? Recommendation: top-level
-  `tier` and `effort`, matching `runs` and `threshold`.
 
 ## References
 
