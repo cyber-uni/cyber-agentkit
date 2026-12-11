@@ -1,0 +1,27 @@
+packages/cyber-agentkit/docs/agent-configuration/skills/overview.md
+  s_d9171f71b966aa::t_80c0fd2eb68f7a 14,19-42,196
+apps/web/src/content/docs/agent-configuration/skills/overview.md
+  s_d9171f71b966aa::t_80c0fd2eb68f7a 14,19-42,196
+apps/web/src/content/docs/reference-system/authoring.md
+  s_d9171f71b966aa::t_80c0fd2eb68f7a 213
+packages/cyber-agentkit/docs/reference-system/authoring.md
+  s_d9171f71b966aa::t_80c0fd2eb68f7a 213
+.changeset/description-purposes.md
+  s_d9171f71b966aa::t_23df90c316ca50 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "8dfe6bb9fd31031d398e0b704b1be799c8cd123e",
+  "prompts": {},
+  "sessions": {
+    "s_d9171f71b966aa": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "97bb16f4-4974-42ea-abda-172308a8fec7",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
