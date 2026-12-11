@@ -1,0 +1,23 @@
+apps/web/src/content/docs/reference-system/interfaces.md
+  s_04849f3a3d1c1c::t_d6914f6574ea81 201-206,209-281
+  s_04849f3a3d1c1c::t_20af56ae471f59 207-208
+apps/web/src/content/docs/reference-system/resolution.md
+  s_04849f3a3d1c1c::t_e85ae17752a387 171-216
+  s_04849f3a3d1c1c::t_59ad497719ed94 356-366
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "75eb336cbb69aad291ca2394ab64af54561ae8d9",
+  "prompts": {},
+  "sessions": {
+    "s_04849f3a3d1c1c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7097917b-d013-40f0-9fcd-4f0e7dea4ae9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
