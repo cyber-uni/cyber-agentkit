@@ -1,0 +1,27 @@
+packages/cyber-agentkit/package.json
+  s_96b7b2aa55dd88::t_02165f87b0bb1a 55
+packages/cyber-agentkit/scripts/sync-docs.mjs
+  s_96b7b2aa55dd88::t_02165f87b0bb1a 12,17-22,24,26-42,78-87,90,101,103
+  s_96b7b2aa55dd88::t_36407d00dffe95 23,25
+packages/cyber-agentkit/llms.txt
+  s_96b7b2aa55dd88::t_399a2675d88480 1-6,8-58
+  s_96b7b2aa55dd88::t_36407d00dffe95 7
+.changeset/bundled-llms-txt.md
+  s_96b7b2aa55dd88::t_fdfa8b5769cff1 1-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ea8d2a7a3de88b36b9bc68489a92b3a733872a01",
+  "prompts": {},
+  "sessions": {
+    "s_96b7b2aa55dd88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8511b5b4-6aac-4fab-bc3b-dc0a4a2c4f5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
