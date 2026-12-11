@@ -8,11 +8,13 @@ import {
 	fakeHome,
 	json,
 	lastError,
-	plugins,
+	pluginsNoticed as plugins,
+	plugins as pluginsBare,
 	repo,
 	skill,
 	stdout,
-	write,
+	writeNoticed as write,
+	write as writeBare,
 	written,
 } from './reference-command.fixtures.js'
 import {
@@ -261,5 +263,61 @@ describe('check --plugin (#455)', () => {
 			code: 'folder-invalid',
 			error: expect.stringMatching(/outside the repository/),
 		})
+	})
+})
+
+describe('check: the notice (#589)', () => {
+	it('warns notice-missing on a file without a notice, naming it, and still passes', async () => {
+		const root = repo()
+		const path = writeBare(root, '.agents/references/name.md', '---\ndescription: d\n---\n\n## A\n\na\n')
+
+		expect(await check(['name'], { root })).toBe(0)
+		expect(json<ReferenceCheckReport>()).toEqual({
+			warned: [
+				{
+					name: 'name',
+					warnings: [{ code: 'notice-missing', message: expect.stringContaining(path) }],
+				},
+			],
+			passed: 1,
+		})
+	})
+
+	it('warns on each used file layer lacking it, a plugin file as well as a repo one', async () => {
+		const root = repo()
+		pluginsBare(root, { a: { name: '## A\n\nplugin\n' } })
+		writeBare(root, '.agents/references/name.md', '## A\n\nrepo\n')
+
+		expect(await check(['name'], { root })).toBe(0)
+		const [warned] = json<ReferenceCheckReport>().warned ?? []
+		expect(warned?.warnings.map(({ code }) => code)).toEqual(['notice-missing', 'notice-missing'])
+	})
+
+	it('does not warn on a file that carries it', async () => {
+		const root = repo()
+		writeBare(root, '.agents/references/name.md', '---\ndescription: d\nnotice: n\n---\n\n## A\n\na\n')
+
+		expect(await check(['name'], { root })).toBe(0)
+		expect(json<ReferenceCheckReport>()).toEqual({ passed: 1 })
+	})
+
+	it('does not warn on a project section, which holds none', async () => {
+		const root = repo()
+		writeBare(root, '.agents/references/name.md', '---\nnotice: n\n---\n\n## A\n\nroot\n')
+		writeBare(root, 'app/.agents/references/name.md', '## A\n\nnear\n')
+
+		expect(await check(['name'], { root })).toBe(0)
+		expect(json<ReferenceCheckReport>()).toEqual({ passed: 1 })
+	})
+
+	it('counts as a warning of the environment: no failure and no failing exit', async () => {
+		const root = repo()
+		writeBare(root, '.agents/references/a.md', '## A\n')
+		writeBare(root, '.agents/references/b.md', '## B\n')
+
+		expect(await check(undefined, { root })).toBe(0)
+		const report = json<ReferenceCheckReport>()
+		expect(report.failed).toBeUndefined()
+		expect(report.warned?.map(({ name }) => name)).toEqual(['a', 'b'])
 	})
 })

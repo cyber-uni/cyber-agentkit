@@ -101,7 +101,9 @@ const rows: Row[] = [
 		args: (f) => ({ default: tracker(f), scope: 'repo', extends: ['default', 'a'] }),
 		exit: 0,
 		check: ({ root }) =>
-			expect(readFileSync(join(root, '.agents/references/name.md'), 'utf8')).toBe('---\nextends: [default, a]\n---\n'),
+			expect(readFileSync(join(root, '.agents/references/name.md'), 'utf8')).toMatch(
+				/^---\nextends: \[default, a\]\nnotice: .+\n---\n$/,
+			),
 	},
 	{
 		command: 'customize',
@@ -299,7 +301,9 @@ const rows: Row[] = [
 		args: () => ({ merge: 'remove' }),
 		exit: 0,
 		check: ({ root }) =>
-			expect(readFileSync(join(root, '.agents/references/name.md'), 'utf8')).toBe('---\nmerge: remove\n---\n'),
+			expect(readFileSync(join(root, '.agents/references/name.md'), 'utf8')).toMatch(
+				/^---\nmerge: remove\nnotice: .+\n---\n$/,
+			),
 	},
 	{
 		command: 'create',

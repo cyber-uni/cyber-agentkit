@@ -18,7 +18,7 @@ import {
 
 const body = '## Delegator\n\nBrief it.\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n'
 const contract = (version = 1, text = body) =>
-	`---\ndescription: d\ncontract:\n  id: delegation\n  version: ${version}\n  parties: [Delegator, Delegatee]\n---\n\n${text}`
+	`---\ndescription: d\nnotice: n\ncontract:\n  id: delegation\n  version: ${version}\n  parties: [Delegator, Delegatee]\n---\n\n${text}`
 
 describe('check of a contract', () => {
 	it('passes a contract, as kind contract', async () => {
@@ -48,7 +48,7 @@ describe('check of a contract', () => {
 		write(
 			root,
 			'.agents/references/delegation.contract.md',
-			'---\ncontract:\n  id: delegation\n  version: 101\n  parties: [Delegator, Delegatee]\n---\n\n## Delegatee\n\nDo it our way.\n',
+			'---\nnotice: n\ncontract:\n  id: delegation\n  version: 101\n  parties: [Delegator, Delegatee]\n---\n\n## Delegatee\n\nDo it our way.\n',
 		)
 
 		expect(await check(['delegation.contract'], { root })).toBe(0)

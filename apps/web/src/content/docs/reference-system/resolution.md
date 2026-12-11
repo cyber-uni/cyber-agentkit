@@ -304,5 +304,6 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 | `interface` | `check`, `implementations` | The contract, in an interface document only |
 | `implements` | `check`, `implementations` | `<id>@<version>` of the interface it fills |
 | `sources`, `request` | `load` | The record of a document `customize` generated |
+| `notice` | agents that open the file by path | Says the file is one tier of the reference and how to resolve it. `create`, `customize`, and `defaults` write it; `load` never prints it, with or without `--metadata` |
 
 Any other key passes into the composed metadata that `load --metadata` prints, and a higher contribution wins each key.

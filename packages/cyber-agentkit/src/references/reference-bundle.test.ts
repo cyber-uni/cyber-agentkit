@@ -2,9 +2,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { stringify } from 'yaml'
 import { bundleDefaults, bundledCopy, pluginRootOf } from './reference-bundle.js'
+import { referenceNotice } from './reference-notice.js'
 
 let root: string
+
+/** The `notice:` frontmatter line a file of the reference `name` carries (#589). */
+const noticeLine = (name: string) => stringify({ notice: referenceNotice(name) }, { lineWidth: 0 }).trimEnd()
 
 beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), 'bundle-'))
@@ -33,40 +38,54 @@ function plugin(
 
 describe('bundledCopy', () => {
 	it('takes default out of an inline extends list, keeping the other plugins', () => {
-		expect(bundledCopy('---\nextends: [default, base]\n---\n## A\n\nx\n')).toBe(
-			'---\nextends: [base]\n---\n## A\n\nx\n',
+		expect(bundledCopy('---\nextends: [default, base]\n---\n## A\n\nx\n', 'x')).toBe(
+			`---\nextends: [base]\n${noticeLine('x')}\n---\n## A\n\nx\n`,
 		)
 	})
 
 	it('drops extends when default was its only entry', () => {
-		expect(bundledCopy('---\nextends: [default]\nmerge: patch\n---\n## A\n')).toBe('---\nmerge: patch\n---\n## A\n')
+		expect(bundledCopy('---\nextends: [default]\nmerge: patch\n---\n## A\n', 'x')).toBe(
+			`---\nmerge: patch\n${noticeLine('x')}\n---\n## A\n`,
+		)
 	})
 
 	it('takes default out of a block extends list', () => {
-		expect(bundledCopy('---\nextends:\n  - default\n  - base\n---\n## A\n')).toBe(
-			'---\nextends:\n  - base\n---\n## A\n',
+		expect(bundledCopy('---\nextends:\n  - default\n  - base\n---\n## A\n', 'x')).toBe(
+			`---\nextends:\n  - base\n${noticeLine('x')}\n---\n## A\n`,
 		)
 	})
 
 	it('keeps the blank line between the frontmatter and the body', () => {
-		expect(bundledCopy('---\nextends: [default, base]\n---\n\n## A\n\nx\n')).toBe(
-			'---\nextends: [base]\n---\n\n## A\n\nx\n',
+		expect(bundledCopy('---\nextends: [default, base]\n---\n\n## A\n\nx\n', 'x')).toBe(
+			`---\nextends: [base]\n${noticeLine('x')}\n---\n\n## A\n\nx\n`,
 		)
-		expect(bundledCopy('---\nmerge: patch\n---\n\n## A\n')).toBe('---\nmerge: patch\n---\n\n## A\n')
+		expect(bundledCopy('---\nmerge: patch\n---\n\n## A\n', 'x')).toBe(
+			`---\nmerge: patch\n${noticeLine('x')}\n---\n\n## A\n`,
+		)
 	})
 
-	it('drops the separating blank line with the frontmatter when none is left', () => {
-		expect(bundledCopy('---\nextends: [default]\n---\n\n## A\n')).toBe('## A\n')
+	it('keeps only the notice as frontmatter when default was all there was', () => {
+		expect(bundledCopy('---\nextends: [default]\n---\n\n## A\n', 'x')).toBe(`---\n${noticeLine('x')}\n---\n\n## A\n`)
 	})
 
-	it('leaves a document with no frontmatter as it is', () => {
-		expect(bundledCopy('## A\n')).toBe('## A\n')
+	it('gives a document with no frontmatter one holding only the notice', () => {
+		expect(bundledCopy('## A\n', 'x')).toBe(`---\n${noticeLine('x')}\n---\n\n## A\n`)
+	})
+
+	it('names the reference by its last segment, so a plugin-qualified name reads as the bare one', () => {
+		expect(bundledCopy('## A\n', 'demo/x')).toBe(bundledCopy('## A\n', 'x'))
+	})
+
+	it('replaces a notice the canonical already carries, leaving one notice line', () => {
+		const text = bundledCopy('---\nnotice: stale\nextends: [default, base]\n---\n## A\n', 'x')
+		expect(text).toBe(`---\n${noticeLine('x')}\nextends: [base]\n---\n## A\n`)
+		expect(text.match(/^notice:/gm)).toHaveLength(1)
 	})
 })
 
 describe('bundleDefaults', () => {
 	const canonical = '---\nextends: [default]\n---\n## Title\n\n[Bug] <summary>\n'
-	const expectedCopy = '## Title\n\n[Bug] <summary>\n'
+	const expectedCopy = `---\n${noticeLine('bug-title')}\n---\n\n## Title\n\n[Bug] <summary>\n`
 
 	it('writes a missing copy in --write mode, and it then checks current', () => {
 		const folder = plugin('bug-title', canonical)
@@ -74,8 +93,34 @@ describe('bundleDefaults', () => {
 		expect(written.entries).toEqual([
 			{ name: 'bug-title', state: 'current', file: 'references/bug-title.default.md', written: true },
 		])
-		expect(readFileSync(join(folder, 'references/bug-title.default.md'), 'utf8')).toBe(bundledCopy(canonical))
+		expect(readFileSync(join(folder, 'references/bug-title.default.md'), 'utf8')).toBe(
+			bundledCopy(canonical, 'bug-title'),
+		)
 		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).ok).toBe(true)
+	})
+
+	it('writes the notice into a copy whose canonical already carries one, keeping a single notice line', () => {
+		const withNotice = '---\nnotice: old words\nextends: [default]\n---\n## Title\n'
+		const folder = plugin('bug-title', withNotice)
+		bundleDefaults({ folder, pluginRoot: root, write: true })
+		const copy = readFileSync(join(folder, 'references/bug-title.default.md'), 'utf8')
+		expect(copy).toContain(noticeLine('bug-title'))
+		expect(copy.match(/^notice:/gm)).toHaveLength(1)
+	})
+
+	it('writes the notice into a copy whose canonical has no frontmatter', () => {
+		const folder = plugin('bug-title', '## Title\n')
+		bundleDefaults({ folder, pluginRoot: root, write: true })
+		expect(readFileSync(join(folder, 'references/bug-title.default.md'), 'utf8')).toBe(
+			`---\n${noticeLine('bug-title')}\n---\n\n## Title\n`,
+		)
+	})
+
+	it('reports a copy without the notice as stale', () => {
+		const folder = plugin('bug-title', canonical)
+		put(join(folder, 'references/bug-title.default.md'), '## Title\n\n[Bug] <summary>\n')
+		const report = bundleDefaults({ folder, pluginRoot: root, write: false })
+		expect(report.entries[0]).toMatchObject({ name: 'bug-title', state: 'stale' })
 	})
 
 	it('reports a missing copy without writing it when only checking', () => {
@@ -157,7 +202,9 @@ describe('bundleDefaults: an interface the skill loads', () => {
 		expect(written.entries).toEqual([
 			{ name: 'recipe.interface', state: 'current', file: 'references/recipe.interface.default.md', written: true },
 		])
-		expect(readFileSync(join(folder, 'references/recipe.interface.default.md'), 'utf8')).toBe(iface)
+		expect(readFileSync(join(folder, 'references/recipe.interface.default.md'), 'utf8')).toBe(
+			`---\n${noticeLine('recipe.interface')}\n---\n\n${iface}`,
+		)
 	})
 
 	it('reads a skill copy named <id>.interface.md as misnamed, and leaves it alone', () => {
@@ -193,8 +240,14 @@ describe('bundleDefaults: dotted names', () => {
 	it('treats the copies of dotted names as current, not orphans, and finds the interface copy', () => {
 		const folder = plugin('project-tracker.levels', '## Levels\n', load)
 		put(join(root, 'references', 'project-tracker.capabilities.interface.md'), '## Capabilities\n')
-		put(join(folder, 'references/project-tracker.levels.default.md'), '## Levels\n')
-		put(join(folder, 'references/project-tracker.capabilities.interface.default.md'), '## Capabilities\n')
+		put(
+			join(folder, 'references/project-tracker.levels.default.md'),
+			bundledCopy('## Levels\n', 'project-tracker.levels'),
+		)
+		put(
+			join(folder, 'references/project-tracker.capabilities.interface.default.md'),
+			bundledCopy('## Capabilities\n', 'project-tracker.capabilities.interface'),
+		)
 		const report = bundleDefaults({ folder, pluginRoot: root, write: false })
 
 		expect(report.entries).toEqual([
@@ -308,14 +361,23 @@ describe('bundleDefaults: data-file references', () => {
 			written: true,
 		})
 		expect(readFileSync(join(folder, 'references/acme.cfg.default.meta.md'), 'utf8')).toBe(
-			'---\nextends: [base]\n---\n',
+			`---\nextends: [base]\n${noticeLine('acme.cfg')}\n---\n`,
 		)
 		expect(bundleDefaults({ folder, pluginRoot: root, write: false }).ok).toBe(true)
 	})
 
-	it('writes no metadata copy when default was all the metadata file held', () => {
+	it('keeps only the notice in the metadata copy when default was all the metadata file held', () => {
 		const folder = triage()
 		put(join(root, 'references', 'acme.cfg.meta.md'), '---\nextends: [default]\n---\n')
+		const written = bundleDefaults({ folder, pluginRoot: root, write: true })
+		expect(written.entries.map(({ file }) => file)).toContain('references/acme.cfg.default.meta.md')
+		expect(readFileSync(join(folder, 'references/acme.cfg.default.meta.md'), 'utf8')).toBe(
+			`---\n${noticeLine('acme.cfg')}\n---\n`,
+		)
+	})
+
+	it('writes no metadata copy when the data reference has no metadata file', () => {
+		const folder = triage()
 		const written = bundleDefaults({ folder, pluginRoot: root, write: true })
 		expect(written.entries.map(({ file }) => file)).not.toContain('references/acme.cfg.default.meta.md')
 	})

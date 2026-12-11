@@ -9,17 +9,22 @@ import {
 	lastError,
 	load,
 	migrate,
-	plugins,
+	pluginsNoticed as plugins,
 	repo,
 	stdout,
 	write,
+	writeNoticed,
 	written,
 } from './reference-command.fixtures.js'
 
 describe('migrate', () => {
 	it('prints the plan in text and writes nothing, exit 0 (R121)', async () => {
 		const root = repo()
-		const path = write(root, '.agents/references/name.md', '---\nmerge: merge-sections\n---\n\n## Create\n\nmine\n')
+		const path = writeNoticed(
+			root,
+			'.agents/references/name.md',
+			'---\nmerge: merge-sections\n---\n\n## Create\n\nmine\n',
+		)
 
 		expect(await migrate(undefined, { root })).toBe(0)
 		expect(written()).toBe(
@@ -30,20 +35,20 @@ describe('migrate', () => {
 
 	it('applies the plan with --write and returns it, marking a user file as one no git history restores', async () => {
 		const root = repo()
-		const path = write(fakeHome.value, '.agents/references/name.md', '---\nmerge: first-wins\n---\n\nmine\n')
+		const path = writeNoticed(fakeHome.value, '.agents/references/name.md', '---\nmerge: first-wins\n---\n\nmine\n')
 
 		expect(await migrate(undefined, { root, write: true })).toBe(0)
 		expect(written()).toBe(
 			'~/.agents/references/name.md (user): first-wins: merge: first-wins → merge: replace; a user file, which no git history restores\n\nmigrated 1 change.\n',
 		)
-		expect(readFileSync(path, 'utf8')).toBe('---\nmerge: replace\n---\n\nmine\n')
+		expect(readFileSync(path, 'utf8')).toBe('---\nnotice: n\nmerge: replace\n---\n\nmine\n')
 	})
 
 	it('gives the plan as a record in json, with written set once applied', async () => {
 		const root = repo()
 		plugins(root, { a: { new: base } })
 		write(root, 'node_modules/a/references/_renames.yaml', 'old: new\n')
-		write(root, '.agents/references/old.md', '## Create\n\nmine\n')
+		writeNoticed(root, '.agents/references/old.md', '## Create\n\nmine\n')
 
 		expect(await migrate(['new'], { root, format: 'json', write: true })).toBe(0)
 		expect(json<ReferenceMigrateReport>()).toEqual({
@@ -95,5 +100,27 @@ describe('migrate', () => {
 
 		expect(await migrate(undefined, { root, plugin: root })).toBe(1)
 		expect(lastError().code).toBe('folder-invalid')
+	})
+})
+
+describe('migrate: the notice (#589)', () => {
+	it('lists a notice-missing change in json, and adds the notice with --write', async () => {
+		const root = repo()
+		const path = write(root, '.agents/references/name.md', '---\ndescription: d\n---\n\n## A\n\nmine\n')
+
+		expect(await migrate(undefined, { root, format: 'json' })).toBe(0)
+		expect(json<ReferenceMigrateReport>()).toEqual({
+			changes: [expect.objectContaining({ path, tier: 'repo', name: 'name', form: 'notice-missing' })],
+		})
+		expect(readFileSync(path, 'utf8')).not.toContain('notice')
+
+		stdout.mockClear()
+		expect(await migrate(undefined, { root, format: 'json', write: true })).toBe(0)
+		expect(json<ReferenceMigrateReport>().written).toBe(true)
+		expect(readFileSync(path, 'utf8')).toMatch(/^notice: .*One tier of the reference `name`/m)
+
+		stdout.mockClear()
+		expect(await migrate(undefined, { root })).toBe(0)
+		expect(written()).toMatch(/^empty: 0 changes/)
 	})
 })

@@ -83,11 +83,13 @@ A **defect** is a fault in a file, and fails the `compose` check: `frontmatter-i
 An **environment** warning depends on what is installed here, and is listed under `warned` without failing:
 `extends-step-missing`, `extends-all-missing`, `extends-not-used`, `section-not-held`, `default-not-selected`,
 `plugin-not-selected`, `default-folder-missing`, `interface-check`, `feature-unsupported`, `base-moved`,
-`reference-stale`, `reference-renamed`, `alias-not-used`, `rename-invalid`, `reference-hidden`, and `repo-hides-user`.
+`reference-stale`, `reference-renamed`, `alias-not-used`, `rename-invalid`, `reference-hidden`, `repo-hides-user`, and
+`notice-missing`.
 
-`check` adds two of these itself. It warns `reference-hidden` for a repo, user, or project-section file that a
+`check` adds three of these itself. It warns `reference-hidden` for a repo, user, or project-section file that a
 `replace` or `remove` above it hides (`repo-hides-user` when a repository file hides your user file). It warns
-`base-moved` for a plugin's or a skill default's file whose recorded base plugin has moved to a new version.
+`base-moved` for a plugin's or a skill default's file whose recorded base plugin has moved to a new version. It warns `notice-missing` for a file whose frontmatter has no `notice`; `reference migrate`
+adds it.
 
 A project section is never checked against an interface, but every warning it raises is passed on, naming its file.
 

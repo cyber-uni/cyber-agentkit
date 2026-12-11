@@ -161,3 +161,13 @@ merge: replace
 
 ${text}
 `
+
+/**
+ * A fixture document with the `notice` every reference file carries (#589), so a check test that lists exact
+ * warnings is not also about the missing notice. A document that has one is kept as it is.
+ */
+export function withNotice(content: string): string {
+	if (/^notice:/m.test(content.split(/^---$/m)[1] ?? '')) return content
+	if (!content.startsWith('---\n')) return `---\nnotice: n\n---\n\n${content}`
+	return `---\nnotice: n\n${content.slice(4)}`
+}

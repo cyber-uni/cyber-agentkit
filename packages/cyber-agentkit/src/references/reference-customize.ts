@@ -10,6 +10,7 @@ import { ReferenceFailure } from './reference-error.js'
 import { familyInterfaces } from './reference-implementations.js'
 import type { ReferenceLayers } from './reference-layers.js'
 import { type FamilyName, isFamilyName, parseFamily } from './reference-name.js'
+import { noticeKey, referenceNotice } from './reference-notice.js'
 import {
 	generatedFrontmatter,
 	isGenerated,
@@ -98,6 +99,11 @@ function bodyOf(plan: CustomizePlan) {
 	return { metadata: document?.metadata ?? {}, held }
 }
 
+/** The notice a file this write holds carries; a project section holds none, since it states only what differs in its folder. */
+function noticeFor(plan: CustomizePlan): Record<string, unknown> {
+	return plan.target.scope === 'project' ? {} : { [noticeKey]: referenceNotice(plan.name.name) }
+}
+
 function write(path: string, content: string): void {
 	mkdirSync(dirname(path), { recursive: true })
 	writeFileSync(path, content)
@@ -128,7 +134,9 @@ function writePicks(
 			}
 		}
 		const content = editFrontmatter(plan.held, { extends: undefined, declined: undefined })
-		const deleted = !content.trim()
+		// A file left with only its notice and no body holds nothing.
+		const only = Object.keys(parseDocument(content, () => {}).metadata).every((key) => key === noticeKey)
+		const deleted = !content.trim() || (!held && only && !hasBody(parseDocument(content, () => {}).body))
 		result.action = 'cleared'
 		if (deleted) result.deleted = true
 		else result.content = content
@@ -138,7 +146,11 @@ function writePicks(
 		return after(result, plan, layers, options)
 	}
 	const values = picks ? picks.values : []
-	const content = editFrontmatter(plan.held ?? '', { extends: values, declined: declinedBy(plan, values) })
+	const content = editFrontmatter(plan.held ?? '', {
+		extends: values,
+		declined: declinedBy(plan, values),
+		...noticeFor(plan),
+	})
 	Object.assign(result, { action: 'selection', content, extends: values })
 	const hidden = hiddenWarning(before, plan.target, holder, display)
 	if (hidden) result.warnings.push(hidden)
@@ -211,6 +223,7 @@ function writeGenerated(
 		sources: undefined,
 		request: undefined,
 		...generatedFrontmatter({ sources, request: plan.request as string }),
+		...noticeFor(plan),
 	}
 	const body = plan.body as string
 	result.action = 'generated'

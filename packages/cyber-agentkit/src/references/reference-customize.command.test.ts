@@ -16,6 +16,7 @@ import {
 	load,
 	managed,
 	plugins,
+	readSansNotice,
 	repo,
 	customize as run,
 	skill,
@@ -43,7 +44,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		plugins(root, { a: { name: base }, b: { name: '## Create\n\nb\n' } })
 
 		expect(await customize('name', { root, extends: ['a', 'b/name:combine'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends:\n  - a\n  - b: combine\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends:\n  - a\n  - b: combine\n---\n')
 		expect(written()).toMatch(
 			/extends: \["a",\{"b":"combine"\}\]\. "name" is answered by plugin b, on the stack a → b\./,
 		)
@@ -54,7 +55,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		plugins(root, { a: { name: base, other: '## Create\n\nother\n' } })
 
 		expect(await customize('name', { root, extends: ['a/other'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [a/other]\ndeclined: [a]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [a/other]\ndeclined: [a]\n---\n')
 
 		expect(await customize('name', { root, extends: ['a/gone'] })).not.toBe(0)
 		expect(lastError()).toMatchObject({ code: 'step-invalid', error: expect.stringContaining('a/gone') })
@@ -70,7 +71,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		)
 
 		expect(await customize('name', { root, extends: ['b', 'default'], format: 'json' })).toBe(0)
-		expect(readFileSync(path, 'utf8')).toBe(
+		expect(readSansNotice(path)).toBe(
 			'---\ndescription: mine\nextends: [b, default]\ndeclined: [a]\n---\n\n## Create\n\nmine\n',
 		)
 		expect(json<ReferenceCustomizeReport>()).toMatchObject({ extends: ['b', 'default'], status: 'found', stack: ['b'] })
@@ -91,7 +92,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		write(hostRoot, 'references/name.md', base)
 
 		expect(await customize('name', { root, scope: 'user', extends: ['host'] })).toBe(0)
-		expect(readFileSync(join(fakeHome.value, '.agents/references/name.md'), 'utf8')).toBe('---\nextends: [host]\n---\n')
+		expect(readSansNotice(join(fakeHome.value, '.agents/references/name.md'))).toBe('---\nextends: [host]\n---\n')
 		expect(await customize('name', { root, scope: 'user', extends: ['a'] })).toBe(1)
 		expect(lastError().code).toBe('step-invalid')
 	})
@@ -114,7 +115,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		const file = write(root, 'picks.yaml', 'extends:\n  - a\n  - b:\n      merge: combine\n      sections: [Create]\n')
 
 		expect(await customize('name', { root, 'extends-file': file })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe(
+		expect(readSansNotice(repoFile(root))).toBe(
 			'---\nextends:\n  - a\n  - b:\n      merge: combine\n      sections:\n        - Create\n---\n',
 		)
 
@@ -133,7 +134,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		write(root, '.agents/references/name.md', '---\nextends: [a]\n---\n')
 
 		expect(await customize('kept', { root, extends: ['none'] })).toBe(0)
-		expect(readFileSync(kept, 'utf8')).toBe('## Create\n\nmine\n')
+		expect(readSansNotice(kept)).toBe('## Create\n\nmine\n')
 		expect(await customize('name', { root, extends: ['none'] })).toBe(0)
 		expect(existsSync(repoFile(root))).toBe(false)
 		expect(written()).toContain('selection removed; the file was left empty and deleted.')
@@ -159,7 +160,7 @@ describe('customize --extends (UC9, R79, R80)', () => {
 		managed({ name: '---\nextends: [a]\n---\n' })
 
 		expect(await customize('name', { root, extends: ['b'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [b]\ndeclined: [a]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [b]\ndeclined: [a]\n---\n')
 		expect(errors()).toMatch(
 			/^warning: extends-not-used: the picks are written to .*, but managed .*'s extends builds the stack/m,
 		)
@@ -194,7 +195,7 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		plugins(root, { a: { name: base }, b: { name: base } })
 
 		expect(await customize('name', { root, extends: ['a', 'b'], request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe(
+		expect(readSansNotice(repoFile(root))).toBe(
 			'---\nmerge: patch\nextends: [a, b]\nsources:\n  - plugin: a\n    version: 1.0.0\n  - plugin: b\n    version: 1.0.0\nrequest: |\n  Say it in fewer words.\n---\n\n## Create\n\nshort\n',
 		)
 		expect(written()).toContain('Run `load name` for the composed document.')
@@ -208,7 +209,7 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		write(root, '.agents/references/name.md', '---\nextends: [b]\n---\n')
 
 		expect(await customize('name', { root, merge: 'replace', request: ask(root), body: draft(root) })).toBe(0)
-		const content = readFileSync(repoFile(root), 'utf8')
+		const content = readSansNotice(repoFile(root))
 		expect(content).toMatch(/^---\nmerge: replace\nextends: \[b\]\ndeclined: \[a\]\nsources:\n {2}- plugin: b\n/)
 	})
 
@@ -216,7 +217,7 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		const root = repo()
 
 		expect(await customize('name', { root, request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe(
+		expect(readSansNotice(repoFile(root))).toBe(
 			'---\nmerge: patch\nrequest: |\n  Say it in fewer words.\n---\n\n## Create\n\nshort\n',
 		)
 	})
@@ -237,11 +238,11 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 
 		expect(await customize('name', { root, request: ask(root), body: draft(root) })).toBe(1)
 		expect(lastError().code).toBe('body-not-generated')
-		expect(readFileSync(path, 'utf8')).toBe('## Create\n\nby hand\n')
+		expect(readSansNotice(path)).toBe('## Create\n\nby hand\n')
 
 		write(root, '.agents/references/name.md', '---\nrequest: |\n  old\n---\n\n## Create\n\nold\n')
 		expect(await customize('name', { root, request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(path, 'utf8')).toContain('request: |\n  Say it in fewer words.\n')
+		expect(readSansNotice(path)).toContain('request: |\n  Say it in fewer words.\n')
 	})
 
 	it('refuses an unreadable --request or --body file (file-unreadable)', async () => {
@@ -260,7 +261,7 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		expect(
 			await customize('name', { root, scope: 'user', extends: ['host'], request: ask(root), body: draft(root) }),
 		).toBe(0)
-		const content = readFileSync(join(fakeHome.value, '.agents/references/name.md'), 'utf8')
+		const content = readSansNotice(join(fakeHome.value, '.agents/references/name.md'))
 		expect(content).toContain('extends: [host]\nsources:\n  - plugin: host\n')
 		expect(content).not.toContain('plugin: a')
 	})
@@ -271,7 +272,7 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		plugins(root, { a: { name: base } })
 
 		expect(await customize('name', { root, in: join(root, 'app'), request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(join(root, 'app/.agents/references/name.md'), 'utf8')).toBe(
+		expect(readSansNotice(join(root, 'app/.agents/references/name.md'))).toBe(
 			'---\nsources:\n  - plugin: a\n    version: 1.0.0\nrequest: |\n  Say it in fewer words.\n---\n\n## Create\n\nshort\n',
 		)
 	})
@@ -309,8 +310,8 @@ describe('customize --request --body (UC18, R81, R82)', () => {
 		const body = write(root, 'body.json', '{"a":2}\n')
 
 		expect(await customize('conf', { root, request: ask(root), body })).toBe(0)
-		expect(readFileSync(join(root, '.agents/references/conf.json'), 'utf8')).toBe('{"a":2}\n')
-		expect(readFileSync(join(root, '.agents/references/conf.meta.md'), 'utf8')).toBe(
+		expect(readSansNotice(join(root, '.agents/references/conf.json'))).toBe('{"a":2}\n')
+		expect(readSansNotice(join(root, '.agents/references/conf.meta.md'))).toBe(
 			'---\nsources:\n  - plugin: a\n    version: 1.0.0\nrequest: |\n  Say it in fewer words.\n---\n',
 		)
 		expect(existsSync(repoFile(root, 'conf'))).toBe(false)
@@ -338,7 +339,7 @@ describe('customize --implements (R111)', () => {
 				body: draft(root),
 			}),
 		).toBe(0)
-		expect(readFileSync(repoFile(root, 'scaffold.recipe.go'), 'utf8')).toBe(
+		expect(readSansNotice(repoFile(root, 'scaffold.recipe.go'))).toBe(
 			'---\nmerge: replace\nimplements: scaffold.recipe@1\nrequest: |\n  Say it in fewer words.\n---\n\n## Create\n\nshort\n',
 		)
 	})
@@ -382,7 +383,7 @@ describe('customize --implements (R111)', () => {
 				body: draft(root),
 			}),
 		).toBe(0)
-		expect(readFileSync(join(root, 'app/.agents/references/anything.md'), 'utf8')).toBe(
+		expect(readSansNotice(join(root, 'app/.agents/references/anything.md'))).toBe(
 			'---\nrequest: |\n  Say it in fewer words.\n---\n\n## Create\n\nshort\n',
 		)
 	})
@@ -397,7 +398,7 @@ describe('customize --implements (R111)', () => {
 		)
 
 		expect(await customize('scaffold.recipe.go', { root, request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(repoFile(root, 'scaffold.recipe.go'), 'utf8')).toMatch(
+		expect(readSansNotice(repoFile(root, 'scaffold.recipe.go'))).toMatch(
 			/^---\nmerge: replace\nimplements: scaffold.recipe@1\nrequest: /,
 		)
 	})
@@ -539,7 +540,7 @@ describe('customize: flag values and error order (J10, J11, C3)', () => {
 		plugins(root, { a: { name: base }, b: { name: base } })
 
 		expect(await customize('name', { root, extends: ['a'], steps: ['b'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [a, b]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [a, b]\n---\n')
 	})
 
 	it('raises a usage error before root-missing, and change-missing before options-conflict', async () => {
@@ -595,7 +596,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		plugins(root, { a: { name: base }, b: { name: base }, c: { name: base } })
 
 		expect(await customize('name', { root, extends: ['a'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [a]\ndeclined: [b, c]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [a]\ndeclined: [b, c]\n---\n')
 	})
 
 	it('writes no declined when the picks place every plugin holding the name', async () => {
@@ -603,7 +604,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		plugins(root, { a: { name: base }, b: { name: base } })
 
 		expect(await customize('name', { root, extends: ['a', 'b'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [a, b]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [a, b]\n---\n')
 	})
 
 	it("does not decline a plugin a pick's own extends brings in", async () => {
@@ -611,7 +612,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		plugins(root, { a: { name: base }, b: { name: '---\nextends: [a]\n---\n\n## Create\n\nb\n' } })
 
 		expect(await customize('name', { root, extends: ['b'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [b]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [b]\n---\n')
 	})
 
 	it('warns about a plugin installed after the pick until the same picks are written again', async () => {
@@ -626,7 +627,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		)
 
 		expect(await customize('name', { root, extends: ['a'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [a]\ndeclined: [b]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [a]\ndeclined: [b]\n---\n')
 		stderr.mockClear()
 		expect(await load(['name'], { root })).toBe(0)
 		expect(warned()).toBe(false)
@@ -638,7 +639,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		write(root, '.agents/references/name.md', '---\nextends: [a]\ndeclined: [b]\n---\n')
 
 		expect(await customize('name', { root, extends: ['a', 'b'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('---\nextends: [a, b]\n---\n')
+		expect(readSansNotice(repoFile(root))).toBe('---\nextends: [a, b]\n---\n')
 		stderr.mockClear()
 		expect(await load(['name'], { root })).toBe(0)
 		expect(written()).toContain('b\n')
@@ -651,7 +652,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		write(root, '.agents/references/name.md', '---\nextends: [a]\ndeclined: [b]\n---\n\n## Create\n\nmine\n')
 
 		expect(await customize('name', { root, extends: ['none'] })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toBe('## Create\n\nmine\n')
+		expect(readSansNotice(repoFile(root))).toBe('## Create\n\nmine\n')
 	})
 
 	it('records declined in a generated document, beside its extends', async () => {
@@ -659,9 +660,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		plugins(root, { a: { name: base }, b: { name: base } })
 
 		expect(await customize('name', { root, extends: ['a'], request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(repoFile(root), 'utf8')).toMatch(
-			/^---\nmerge: patch\nextends: \[a\]\ndeclined: \[b\]\nsources:/,
-		)
+		expect(readSansNotice(repoFile(root))).toMatch(/^---\nmerge: patch\nextends: \[a\]\ndeclined: \[b\]\nsources:/)
 	})
 
 	it('writes no declined on a project section, which has no extends', async () => {
@@ -670,7 +669,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		mkdirSync(join(root, 'app'))
 
 		expect(await customize('name', { root, in: join(root, 'app'), request: ask(root), body: draft(root) })).toBe(0)
-		expect(readFileSync(join(root, 'app/.agents/references/name.md'), 'utf8')).not.toContain('declined')
+		expect(readSansNotice(join(root, 'app/.agents/references/name.md'))).not.toContain('declined')
 	})
 
 	it("counts only the enabled plugins for a user pick, and load does not ask about the repository's own (R84)", async () => {
@@ -679,7 +678,7 @@ describe('customize records the plugins its picks leave out (R114, R113, UC9.7)'
 		write(hostRoot, 'references/name.md', base)
 
 		expect(await customize('name', { root, scope: 'user', extends: ['host'] })).toBe(0)
-		expect(readFileSync(join(fakeHome.value, '.agents/references/name.md'), 'utf8')).toBe('---\nextends: [host]\n---\n')
+		expect(readSansNotice(join(fakeHome.value, '.agents/references/name.md'))).toBe('---\nextends: [host]\n---\n')
 		stderr.mockClear()
 		expect(await load(['name'], { root })).toBe(0)
 		expect(warned()).toBe(false)
@@ -710,7 +709,7 @@ describe('customize <prefix>.* (UC24, R130 to R136)', () => {
 		const single = fixture()
 		expect(await customize(tone, { root: single, extends: ['a'] })).toBe(0)
 		expect(await customize(voice, { root: single, extends: ['a'] })).toBe(0)
-		const file = (at: string, id: string) => readFileSync(join(at, aspects(id)), 'utf8')
+		const file = (at: string, id: string) => readSansNotice(join(at, aspects(id)))
 
 		const root = fixture()
 		expect(await customize('skill-design.aspects.*', { root, extends: ['a'], format: 'json' })).toBe(0)
@@ -732,9 +731,7 @@ describe('customize <prefix>.* (UC24, R130 to R136)', () => {
 		write(hostRoot, `references/${tone}.md`, aspectImplementation(tone, 'host'))
 		expect(await customize('skill-design.aspects.*', { root: user, scope: 'user', extends: ['host'] })).toBe(0)
 		expect(existsSync(join(user, aspects(tone)))).toBe(false)
-		expect(readFileSync(join(fakeHome.value, '.agents/references', `${tone}.md`), 'utf8')).toBe(
-			'---\nextends: [host]\n---\n',
-		)
+		expect(readSansNotice(join(fakeHome.value, '.agents/references', `${tone}.md`))).toBe('---\nextends: [host]\n---\n')
 		expect(existsSync(join(fakeHome.value, '.agents/references', `${voice}.md`))).toBe(false)
 		expect(written()).toContain('keeps what it had')
 	})
@@ -745,8 +742,8 @@ describe('customize <prefix>.* (UC24, R130 to R136)', () => {
 
 		expect(await customize('skill-design.aspects.*', { root, extends: ['b'], format: 'json' })).toBe(0)
 
-		expect(readFileSync(held, 'utf8')).toBe('---\nextends: [a]\n---\n')
-		expect(readFileSync(join(root, aspects(tone)), 'utf8')).toBe('---\nextends: [b]\ndeclined: [a]\n---\n')
+		expect(readSansNotice(held)).toBe('---\nextends: [a]\n---\n')
+		expect(readSansNotice(join(root, aspects(tone)))).toBe('---\nextends: [b]\ndeclined: [a]\n---\n')
 		const kept = json<ReferenceFamilyCustomizeReport>().interfaces.find(({ outcome }) => outcome === 'kept')
 		expect(kept).toMatchObject({
 			interface: voice,
@@ -808,6 +805,44 @@ describe('customize <prefix>.* (UC24, R130 to R136)', () => {
 			`${tone} written`,
 			`${voice} written`,
 		])
-		expect(readFileSync(join(root, aspects(tone)), 'utf8')).toBe('---\nextends: [a]\ndeclined: [b]\n---\n')
+		expect(readSansNotice(join(root, aspects(tone)))).toBe('---\nextends: [a]\ndeclined: [b]\n---\n')
+	})
+})
+
+describe('customize writes the notice (#589)', () => {
+	const carries = /^---\n(?:.*\n)*?notice: .*One tier of the reference `name`.*\n(?:.*\n)*?---\n/
+	const noticeOf = (path: string) => expect(readFileSync(path, 'utf8'))
+
+	it('writes it into a selection, in the repo and the user tier', async () => {
+		const root = repo()
+		plugins(root, { host: { name: base } })
+
+		expect(await customize('name', { root, extends: ['host'] })).toBe(0)
+		noticeOf(repoFile(root)).toMatch(carries)
+		expect(await customize('name', { root, scope: 'user', extends: ['host'] })).toBe(0)
+		noticeOf(join(fakeHome.value, '.agents/references/name.md')).toMatch(carries)
+	})
+
+	it('writes it into a generated body, and into the metadata file of a data reference', async () => {
+		const root = repo()
+		plugins(root, { a: { name: base } })
+		write(root, 'node_modules/a/references/conf.json', '{"a":1}\n')
+
+		expect(await customize('name', { root, request: ask(root), body: draft(root) })).toBe(0)
+		noticeOf(repoFile(root)).toMatch(carries)
+		expect(await customize('conf', { root, request: ask(root), body: write(root, 'body.json', '{"a":2}\n') })).toBe(0)
+		expect(readFileSync(join(root, '.agents/references/conf.json'), 'utf8')).toBe('{"a":2}\n')
+		expect(readFileSync(join(root, '.agents/references/conf.meta.md'), 'utf8')).toMatch(
+			/^---\n(?:.*\n)*?notice: .*One tier of the reference `conf`/,
+		)
+	})
+
+	it('writes none into a project section, which states only what differs', async () => {
+		const root = repo()
+		mkdirSync(join(root, 'app'))
+		plugins(root, { a: { name: base } })
+
+		expect(await customize('name', { root, in: join(root, 'app'), request: ask(root), body: draft(root) })).toBe(0)
+		expect(readFileSync(join(root, 'app/.agents/references/name.md'), 'utf8')).not.toContain('notice')
 	})
 })

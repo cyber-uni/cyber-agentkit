@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
-import { migrateReferences } from './reference-migrate.js'
+import { type MigrateOptions, type MigrateResult, migrateReferences as migrateWithNotice } from './reference-migrate.js'
 import { resolveReference } from './resolve-reference.js'
 
 function tempDir(prefix = 'reference-migrate-'): string {
@@ -17,7 +17,17 @@ function write(root: string, relPath: string, content: string): string {
 	return path
 }
 
-const read = (path: string) => readFileSync(path, 'utf8')
+/** A file as written, without its `notice` line: most migrate tests are about another form (#589). */
+const read = (path: string) =>
+	readFileSync(path, 'utf8')
+		.replace(/^notice: .*\n/m, '')
+		.replace(/^---\n---\n\n/, '')
+
+/** `migrateReferences` with the `notice-missing` rows left out, for a test about another form; the notice tests call `migrateWithNotice`. */
+function migrateReferences(layers: ReferenceLayers, options: MigrateOptions): MigrateResult {
+	const plan = migrateWithNotice(layers, options)
+	return { ...plan, rows: plan.rows.filter(({ form }) => form !== 'notice-missing') }
+}
 
 type Setup = { root: string; home: string; layers: ReferenceLayers }
 
@@ -97,7 +107,9 @@ describe('migrate previews by default and applies with write (R121)', () => {
 	})
 
 	it('returns the empty plan when nothing is in a legacy form (UC22.1)', () => {
-		const { home, layers } = setup({ '.agents/references/tracker.md': '---\nmerge: patch\n---\n\nmine\n' })
+		const { home, layers } = setup({
+			'.agents/references/tracker.md': '---\nmerge: patch\nnotice: n\n---\n\nmine\n',
+		})
 
 		expect(migrateReferences(layers, { home, write: true })).toEqual({ rows: [], written: false, warnings: [] })
 	})
@@ -588,5 +600,97 @@ describe('source folders (R123, UC22.7, UC22.8)', () => {
 		expect(() => migrateReferences(layers, { home, plugin: root, default: root })).toThrow(
 			expect.objectContaining({ code: 'options-conflict' }),
 		)
+	})
+})
+
+describe('the notice (#589)', () => {
+	const noticeText = /^notice: .*One tier of the reference `tracker`/m
+
+	it('plans a notice-missing row for a repo and a user file without one, and writes nothing without write', () => {
+		const { root, home, layers } = setup({
+			'.agents/references/tracker.md': '---\ndescription: d\n---\n\n## Create\n\nmine\n',
+			'~/.agents/references/style.md': '## Style\n\nmine\n',
+		})
+		const path = join(root, '.agents/references/tracker.md')
+		const before = readFileSync(path, 'utf8')
+
+		const plan = migrateWithNotice(layers, { home })
+
+		expect(plan.written).toBe(false)
+		expect(plan.rows.map(({ tier, name, form }) => [tier, name, form])).toEqual([
+			['repo', 'tracker', 'notice-missing'],
+			['user', 'style', 'notice-missing'],
+		])
+		expect(plan.rows.every(({ manual }) => manual === undefined)).toBe(true)
+		expect(readFileSync(path, 'utf8')).toBe(before)
+	})
+
+	it("adds the notice to a plugin's and a skill's source files", () => {
+		const { root, home, layers } = setup()
+		write(root, 'plugin/plugin.json', '{"name":"mine"}')
+		write(root, 'plugin/references/tracker.md', '## Create\n\nmine\n')
+		write(root, 'skill/SKILL.md', '---\nname: skill\ndescription: d\n---\n')
+		write(root, 'skill/references/tracker.default.md', '---\ndescription: d\n---\n\n## Create\n\nmine\n')
+
+		const pluginPlan = migrateWithNotice(layers, { home, plugin: join(root, 'plugin'), write: true })
+		const skillPlan = migrateWithNotice(layers, { home, default: join(root, 'skill'), write: true })
+
+		expect(pluginPlan.rows.map(({ tier, form }) => [tier, form])).toEqual([['plugin', 'notice-missing']])
+		expect(skillPlan.rows.map(({ tier, form }) => [tier, form])).toEqual([['default', 'notice-missing']])
+		expect(readFileSync(join(root, 'plugin/references/tracker.md'), 'utf8')).toMatch(noticeText)
+		expect(readFileSync(join(root, 'skill/references/tracker.default.md'), 'utf8')).toMatch(noticeText)
+	})
+
+	it('adds the notice with write, keeping the body and every other key as written', () => {
+		const { root, home, layers } = setup(
+			{
+				'.agents/references/tracker.md': '---\ndescription: mine # kept\n---\n\n## Create\n\nmine\n',
+				'~/.agents/references/tracker.md': '## Create\n\nuser\n',
+			},
+			{ a: { 'tracker.md': base } },
+		)
+
+		const plan = migrateWithNotice(layers, { home, write: true })
+
+		expect(plan.written).toBe(true)
+		const repoText = readFileSync(join(root, '.agents/references/tracker.md'), 'utf8')
+		expect(repoText).toMatch(noticeText)
+		expect(repoText.replace(/^notice: .*\n/m, '')).toBe('---\ndescription: mine # kept\n---\n\n## Create\n\nmine\n')
+		const userText = readFileSync(join(home, '.agents/references/tracker.md'), 'utf8')
+		expect(userText).toMatch(noticeText)
+		expect(userText).toMatch(/\n## Create\n\nuser\n$/)
+		expect(migrateWithNotice(layers, { home }).rows).toEqual([])
+	})
+
+	it('adds no row for a file that already carries it, and changes nothing', () => {
+		const { root, home, layers } = setup({
+			'.agents/references/tracker.md': '---\nnotice: mine\n---\n\n## Create\n\nmine\n',
+		})
+		const path = join(root, '.agents/references/tracker.md')
+		const before = readFileSync(path, 'utf8')
+
+		expect(migrateWithNotice(layers, { home, write: true })).toEqual({ rows: [], written: false, warnings: [] })
+		expect(readFileSync(path, 'utf8')).toBe(before)
+	})
+
+	it('adds no row for a project section, which holds none', () => {
+		const { root, home, layers } = setup({ 'pkg/.agents/references/tracker.md': '## Create\n\npkg\n' })
+		const path = join(root, 'pkg/.agents/references/tracker.md')
+
+		expect(migrateWithNotice(layers, { home, write: true }).rows).toEqual([])
+		expect(readFileSync(path, 'utf8')).toBe('## Create\n\npkg\n')
+	})
+
+	it('adds the notice in the same change as a legacy form it rewrites', () => {
+		const { root, home, layers } = setup({
+			'.agents/references/tracker.md': '---\nmerge: merge-sections\n---\n\n## Create\n\nmine\n',
+		})
+
+		const plan = migrateWithNotice(layers, { home, write: true })
+
+		expect(plan.rows.map(({ form }) => form).sort()).toEqual(['merge-sections', 'notice-missing'])
+		const text = readFileSync(join(root, '.agents/references/tracker.md'), 'utf8')
+		expect(text).toMatch(noticeText)
+		expect(text).not.toContain('merge:')
 	})
 })

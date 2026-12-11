@@ -159,7 +159,9 @@ describe('package plugins (R115, UC21)', () => {
 		const root = monorepo()
 
 		expect(await customize('tracker', { root, extends: ['github'] })).toBe(0)
-		expect(readFileSync(join(root, '.agents/references/tracker.md'), 'utf8')).toBe('---\nextends: [github]\n---\n')
+		expect(readFileSync(join(root, '.agents/references/tracker.md'), 'utf8')).toMatch(
+			/^---\nextends: \[github\]\nnotice: .+\n---\n$/,
+		)
 		stdout.mockClear()
 		expect(await load(['tracker'], { root, format: 'json' })).toBe(0)
 		const entry = loadJson()

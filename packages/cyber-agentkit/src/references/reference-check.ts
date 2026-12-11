@@ -15,7 +15,7 @@ import {
 	checkCapability,
 } from './reference-capabilities.js'
 import { catalogNames } from './reference-catalog.js'
-import { baseMovedWarnings, hiddenWarnings, splitComposeWarnings } from './reference-check-warnings.js'
+import { baseMovedWarnings, hiddenWarnings, noticeWarnings, splitComposeWarnings } from './reference-check-warnings.js'
 import type { ReferenceStatusCode, ReferenceWarning } from './reference-codes.js'
 import {
 	type ContractCheck,
@@ -430,6 +430,7 @@ export function checkReferences(source: Source, options: CheckOptions = {}): Ref
 	const fileWarnings = ({ main, full }: Answer) => [
 		...hiddenWarnings(full, display),
 		...baseMovedWarnings(main, source),
+		...noticeWarnings(full, display),
 	]
 	if (names?.length) {
 		return names.map((name) => {
@@ -453,7 +454,7 @@ export function checkReferences(source: Source, options: CheckOptions = {}): Ref
 		const loaded = resolveReference(name, loadedSource, resolveOptions)
 		const used = loaded.trace.layers.some(({ tier, outcome }) => tier === 'default' && outcome === 'used')
 		if (loaded.status !== 'found' || !used) continue
-		const moved = baseMovedWarnings(loaded, loadedSource)
+		const moved = [...baseMovedWarnings(loaded, loadedSource), ...noticeWarnings(loaded, display)]
 		if (loaded.content === plain.get(name) && !moved.length) continue
 		entries.push({ ...entryOf({ main: loaded, full: loaded }, lookup, moved), loadedBy: skill.name })
 	}

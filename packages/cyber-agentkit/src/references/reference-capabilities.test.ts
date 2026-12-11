@@ -6,7 +6,7 @@ import { capabilitySystemOf } from './reference-capabilities.js'
 import { checkReferences } from './reference-check.js'
 import { create, repo, write } from './reference-command.fixtures.js'
 import { referenceImplementations } from './reference-implementations.js'
-import { capabilitiesInterface, recipeInterface } from './reference-interface.fixtures.js'
+import { capabilitiesInterface, recipeInterface, withNotice } from './reference-interface.fixtures.js'
 import type { ReferenceLayer } from './reference-layers.js'
 
 function layer(tier: ReferenceLayer['tier'], documents: Record<string, string>, plugin?: string): ReferenceLayer {
@@ -14,7 +14,7 @@ function layer(tier: ReferenceLayer['tier'], documents: Record<string, string>, 
 	for (const [name, content] of Object.entries(documents)) {
 		const path = join(dir, `${name}.md`)
 		mkdirSync(dirname(path), { recursive: true })
-		writeFileSync(path, content)
+		writeFileSync(path, withNotice(content))
 	}
 	return plugin === undefined ? { tier, dir } : { tier, dir, plugin }
 }

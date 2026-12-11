@@ -12,6 +12,7 @@ import {
 	lastError,
 	managed,
 	plugins,
+	readSansNotice,
 	repo,
 	skill,
 	stdout,
@@ -52,7 +53,7 @@ describe('create', () => {
 		const root = repo()
 
 		expect(await create('name', { root })).toBe(0)
-		const content = readFileSync(join(root, '.agents/references/name.md'), 'utf8')
+		const content = readSansNotice(join(root, '.agents/references/name.md'))
 		expect(content).toMatch(/^---\ndescription: .*\ntags: \[topic\]\nmerge: patch\n---\n\n## Overview\n/)
 		expect(written()).toContain('Run `load name` for the composed document.')
 	})
@@ -85,7 +86,7 @@ describe('create', () => {
 		expect(await create('one', { root, merge: 'replace' })).toBe(0)
 		expect(readFileSync(join(root, '.agents/references/one.md'), 'utf8')).toContain('merge: replace')
 		expect(await create('two', { root, template })).toBe(0)
-		expect(readFileSync(join(root, '.agents/references/two.md'), 'utf8')).toBe(
+		expect(readSansNotice(join(root, '.agents/references/two.md'))).toBe(
 			'---\ndescription: d\nmerge: combine\n---\n\n## A\n\na\n',
 		)
 	})
@@ -93,7 +94,7 @@ describe('create', () => {
 	it('writes no body with --merge remove, and refuses it with --template', async () => {
 		const root = repo()
 		expect(await create('name', { root, merge: 'remove' })).toBe(0)
-		expect(readFileSync(join(root, '.agents/references/name.md'), 'utf8')).toBe('---\nmerge: remove\n---\n')
+		expect(readSansNotice(join(root, '.agents/references/name.md'))).toBe('---\nmerge: remove\n---\n')
 
 		const template = write(root, 't.md', '## A\n')
 		expect(await create('other', { root, merge: 'remove', template })).toBe(2)
@@ -149,7 +150,7 @@ describe('create', () => {
 		expect(await create('name', { root, template })).toBe(0)
 		expect(errors()).toMatch(/^hint: it has no `description`/)
 		expect(errors()).not.toMatch(/warning:/)
-		expect(readFileSync(join(root, '.agents/references/name.md'), 'utf8')).toBe('---\nmerge: patch\n---\n\n## A\n\na\n')
+		expect(readSansNotice(join(root, '.agents/references/name.md'))).toBe('---\nmerge: patch\n---\n\n## A\n\na\n')
 	})
 
 	it('refuses an unreadable template, and one whose frontmatter is not a mapping', async () => {
@@ -171,9 +172,7 @@ describe('create', () => {
 		const template = write(root, 't.md', '---\ndescription: mine\n---\n\n## Create\n\nmine\n')
 
 		expect(await create('name', { root, template })).toBe(0)
-		expect(readFileSync(path, 'utf8')).toBe(
-			'---\nextends: [a]\ndescription: mine\nmerge: patch\n---\n\n## Create\n\nmine\n',
-		)
+		expect(readSansNotice(path)).toBe('---\nextends: [a]\ndescription: mine\nmerge: patch\n---\n\n## Create\n\nmine\n')
 	})
 
 	it('refuses a file that already has a body', async () => {
@@ -239,7 +238,7 @@ describe('create', () => {
 		const template = write(root, 't.md', '---\ndescription: d\n---\n\n## A\n\na\n')
 
 		expect(await create('name', { root, plugin: folder, template })).toBe(0)
-		expect(readFileSync(join(folder, 'references/name.md'), 'utf8')).toBe('---\ndescription: d\n---\n\n## A\n\na\n')
+		expect(readSansNotice(join(folder, 'references/name.md'))).toBe('---\ndescription: d\n---\n\n## A\n\na\n')
 		expect(await create('other', { root, plugin: folder, template, merge: 'combine' })).toBe(0)
 		expect(readFileSync(join(folder, 'references/other.md'), 'utf8')).toContain('merge: combine')
 	})
@@ -265,9 +264,7 @@ describe('create', () => {
 		const template = write(root, 't.md', '---\ndescription: d\nmerge: replace\n---\n\n## A\n\na\n')
 
 		expect(await create('name', { root, default: folder, template })).toBe(0)
-		expect(readFileSync(join(folder, 'references/name.default.md'), 'utf8')).toBe(
-			'---\ndescription: d\n---\n\n## A\n\na\n',
-		)
+		expect(readSansNotice(join(folder, 'references/name.default.md'))).toBe('---\ndescription: d\n---\n\n## A\n\na\n')
 		expect(await create('other', { root, default: folder, merge: 'patch' })).toBe(0)
 		expect(readFileSync(join(folder, 'references/other.default.md'), 'utf8')).toContain('merge: patch')
 	})
@@ -462,7 +459,7 @@ describe('create', () => {
 			const template = write(root, 't.md', '---\ndescription: d\nextends: [a, default]\n---\n\n## Create\n\nmine\n')
 
 			expect(await create('name', { root, plugin: folder, template })).toBe(0)
-			expect(readFileSync(join(folder, 'references/name.md'), 'utf8')).toBe(
+			expect(readSansNotice(join(folder, 'references/name.md'))).toBe(
 				'---\ndescription: d\nextends: [a, default]\nsources:\n  - plugin: a\n    version: 1.0.0\n---\n\n## Create\n\nmine\n',
 			)
 		})
@@ -473,7 +470,7 @@ describe('create', () => {
 			const template = write(root, 't.md', '---\ndescription: d\nmerge: combine\n---\n\n## A\n\na\n')
 
 			expect(await create('name', { root, plugin: folder, template })).toBe(0)
-			expect(readFileSync(join(folder, 'references/name.md'), 'utf8')).toBe('---\ndescription: d\n---\n\n## A\n\na\n')
+			expect(readSansNotice(join(folder, 'references/name.md'))).toBe('---\ndescription: d\n---\n\n## A\n\na\n')
 		})
 
 		it('refuses merge: replace on a file extending a plugin, writing nothing; a snapshot with no extends is accepted', async () => {
@@ -550,5 +547,45 @@ describe('create', () => {
 			expect(lastError().code).toBe('extends-replace')
 			expect(errors()).toBe('')
 		})
+	})
+})
+
+describe('create writes the notice (#589)', () => {
+	const noticeOf = (path: string) => expect(readFileSync(path, 'utf8'))
+	const carries = /^---\n(?:.*\n)*?notice: .*One tier of the reference `name`.*\n(?:.*\n)*?---\n/
+
+	it('writes it into the repo file and the user file', async () => {
+		const root = repo()
+		expect(await create('name', { root })).toBe(0)
+		noticeOf(join(root, '.agents/references/name.md')).toMatch(carries)
+		expect(await create('name', { root, scope: 'user' })).toBe(0)
+		noticeOf(join(fakeHome.value, '.agents/references/name.md')).toMatch(carries)
+	})
+
+	it('writes it into a plugin file and a default file', async () => {
+		const root = repo()
+		const folder = join(root, 'plugins/house')
+		write(folder, 'plugin.json', JSON.stringify({ name: 'house' }))
+		const tracker = skill(root, 'skills/tracker')
+
+		expect(await create('name', { root, plugin: folder })).toBe(0)
+		noticeOf(join(folder, 'references/name.md')).toMatch(carries)
+		expect(await create('name', { root, default: tracker })).toBe(0)
+		noticeOf(join(tracker, 'references/name.default.md')).toMatch(carries)
+	})
+
+	it('names a dotted reference by its whole name', async () => {
+		const root = repo()
+		expect(await create('tracker.levels', { root })).toBe(0)
+		expect(readFileSync(join(root, '.agents/references/tracker.levels.md'), 'utf8')).toContain(
+			'One tier of the reference `tracker.levels`',
+		)
+	})
+
+	it('writes none into a project section, which states only what differs', async () => {
+		const root = repo()
+		mkdirSync(join(root, 'packages/app'), { recursive: true })
+		expect(await create('name', { root, in: join(root, 'packages/app') })).toBe(0)
+		expect(readFileSync(join(root, 'packages/app/.agents/references/name.md'), 'utf8')).not.toContain('notice')
 	})
 })

@@ -154,8 +154,8 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 	return { composed, applied, removedBy, used, whole }
 }
 
-/** Keys that say how a contribution applies or how it was generated, not what it holds: `metadata` leaves them out (UC8). */
-export const recordKeys = ['merge', 'extends', 'sources', 'request'] as const
+/** Keys that say how a contribution applies, how it was generated, or what a reader of the file should do (`notice`), not what it holds: `metadata` leaves them out (UC8). */
+export const recordKeys = ['merge', 'extends', 'sources', 'request', 'notice'] as const
 
 /** Lower first, so a higher contribution wins a key both set; the keys `recordKeys` names stay out, and the trace carries each as written. */
 export function composedMetadata(contributions: readonly Contribution[]): Record<string, unknown> {
