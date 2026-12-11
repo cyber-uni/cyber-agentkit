@@ -1,0 +1,20 @@
+packages/cyber-agentkit/src/references/reference-diamond.test.ts
+  s_04849f3a3d1c1c::t_a9c81f085090d4 37
+  s_04849f3a3d1c1c::t_99af36153a1612 1-36,38-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "4f5393c3d6e3bf7cd11ad6eedb9c4810d4c3aae8",
+  "prompts": {},
+  "sessions": {
+    "s_04849f3a3d1c1c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7097917b-d013-40f0-9fcd-4f0e7dea4ae9",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
