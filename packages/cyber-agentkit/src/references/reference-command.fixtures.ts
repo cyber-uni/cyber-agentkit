@@ -79,7 +79,7 @@ export const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() =>
  * printing what `run()` returns on stdout, and a thrown `CliError` as its one error value on stdout,
  * exiting with its exit code.
  */
-async function exec(command: cli.Command, args: Record<string, unknown> & { format?: string }): Promise<number> {
+export async function exec(command: cli.Command, args: Record<string, unknown> & { format?: string }): Promise<number> {
 	const { format = 'toon', ...rest } = args
 	try {
 		const answer = await (command as unknown as { run(this: object, value: object): Promise<unknown> }).run.call(
@@ -115,6 +115,7 @@ export const registryRemove = (name: string, args: Args = {}) =>
 export const load = (names: string[], args: Args = {}) => exec(commands.load, { format: 'text', names, ...args })
 export const list = (args: Args = {}) => exec(commands.list, { format: 'json', ...args })
 export const search = (query: string, args: Args = {}) => exec(commands.search, { format: 'json', query, ...args })
+export const docs = (query: string, args: Args = {}) => exec(commands.docs, { format: 'text', query, ...args })
 export const where = (name: string, args: Args = {}) => exec(commands.where, { format: 'json', name, ...args })
 export const check = (names: string[] | undefined, args: Args = {}) =>
 	exec(commands.check, { format: 'json', names, ...args })

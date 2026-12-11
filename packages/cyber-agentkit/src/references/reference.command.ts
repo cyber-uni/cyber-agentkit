@@ -10,6 +10,8 @@ import { checkReportCommand, excerptCommand } from './reference-contract.command
 import { createCommand } from './reference-create.command.js'
 import { customizeCommand } from './reference-customize.command.js'
 import { deleteCommand } from './reference-delete.command.js'
+import { docsCommand } from './reference-docs.command.js'
+import { locateDocs } from './reference-docs.js'
 import { implementationsCommand } from './reference-implementations.command.js'
 import type { ReferencePlugin } from './reference-layers.js'
 import { listCommand } from './reference-list.command.js'
@@ -34,6 +36,7 @@ export type {
 	ReferenceFamilyCustomizeReport,
 } from './reference-customize.command.js'
 export type { ReferenceDeleteReport } from './reference-delete.command.js'
+export type { ReferenceDocsReport } from './reference-docs.command.js'
 export type {
 	ReferenceFamilyImplementationsReport,
 	ReferenceImplementationsReport,
@@ -53,12 +56,15 @@ export type ReferenceCommandOptions = {
 	 * `cyber-agentkit reference`.
 	 */
 	path?: string | undefined
+	/** The folder of bundled documentation pages `docs` reads, or `null` for none. Defaults to the package's own `docs/`. */
+	docs?: string | null | undefined
 }
 
 export type ReferenceCommands = {
 	load: cli.Command
 	list: cli.Command
 	search: cli.Command
+	docs: cli.Command
 	where: cli.Command
 	create: cli.Command
 	customize: cli.Command
@@ -82,12 +88,14 @@ export type ReferenceCommands = {
 export function createReferenceCommands({
 	plugin,
 	path = defaultReferencePath,
+	docs = locateDocs(),
 }: ReferenceCommandOptions = {}): ReferenceCommands {
 	const layersFor = layerSource(plugin)
 	return {
 		load: loadCommand(layersFor, path),
 		list: listCommand(layersFor, path),
 		search: searchCommand(layersFor, path),
+		docs: docsCommand(layersFor, path, docs),
 		where: whereCommand(layersFor, path),
 		create: createCommand(layersFor, path),
 		customize: customizeCommand(layersFor, path),
@@ -111,6 +119,7 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 		load,
 		list,
 		search,
+		docs,
 		where,
 		create,
 		customize,
@@ -135,6 +144,7 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 			load,
 			list,
 			search,
+			docs,
 			where,
 			create,
 			customize,

@@ -1,6 +1,6 @@
 ---
 name: reference
-description: Load, create, customize, update, delete, migrate, find, inspect, or register a reference document. A reference is a document agents read by name (Markdown or a JSON, YAML, TOML, or text file), layered across the plugin, user, repo, and managed tiers, so also explain why a reference resolved as it did or change what the repo's copy says. Also wire a skill to load one, or migrate reference files left in a version 1 form, or under a name a plugin renamed, as a `reference-legacy-format` or `reference-renamed` warning asks. Also examine whether the system here, such as a GitLab, matches its capability reference, as `/reference doctor`. Also quote a contract's section for a brief, or check a report against it. Also search, show, add, change, or remove an entry of the public registry, such as whether a system's capability reference is already registered.
+description: Load, create, customize, update, delete, migrate, find, inspect, or register a reference document. A reference is a document agents read by name (Markdown or a JSON, YAML, TOML, or text file), layered across the plugin, user, repo, and managed tiers, so also explain why a reference resolved as it did or change what the repo's copy says. Also wire a skill to load one, or migrate reference files left in a version 1 form, or under a name a plugin renamed, as a `reference-legacy-format` or `reference-renamed` warning asks. Also examine whether the system here, such as a GitLab, matches its capability reference, as `/reference doctor`. Also answer a how-do-I or what-is question about the reference system from its documentation, as `/reference docs <query>`. Also quote a contract's section for a brief, or check a report against it. Also search, show, add, change, or remove an entry of the public registry, such as whether a system's capability reference is already registered.
 ---
 
 # Reference
@@ -29,6 +29,7 @@ Each contribution applies with its `merge`: `patch` (the default) replaces the t
 | choose what a name builds on, settle an ambiguous name, change what a reference says, or revise a stale one | [Customize](#customize) |
 | remove a repo, user, or project-section contribution | [Delete](#delete) |
 | bring reference files written for version 1 to the 2.0 form, or rename them as a plugin renamed their names, as a `reference-legacy-format` or `reference-renamed` warning asks | [Migrate](#migrate) |
+| answer a how-do-I, what-is, or why question about the reference system itself (naming, interfaces, merging, layers), as `/reference docs <query>` | [Docs](#docs) |
 | make a skill load a reference | [Wire a skill](#wire-a-skill) |
 | find what text an agent reads (a skill folder, an `AGENTS.md`, an agent definition, a command file) hard-codes that could move into references, or list the references it loads | [Advise](#advise) |
 | look up, search, or list the public registry, check whether a system's capability reference or an interface is already registered, or add, change, or remove an entry | [Registry](#registry) |
@@ -58,6 +59,14 @@ Load [references/load.md](references/load.md) from this skill's folder and follo
 - For every name matching a pattern, run `list '<pattern>'`. `*` stands for any run of characters and the rest is literal.
 - For the implementations of an interface, run `implementations <id>`. It lists each one a consumer can load, with its pin. Add `--trace` for each one it left out, with why. For a `one` interface it also gives `inUse`, the implementation a load builds on: a pin, or `default`. A family `<prefix>.*` lists every interface under the prefix at once, each as `implementations <id>` lists it. For a blueprint interface, an id ending `.blueprints`, each blueprint also shows its system and its capability reference's Verified entries; say them, so the user picks knowing how well each is verified.
 - When `list` or `search` carries a `defaults` field, say that skills' defaults were not searched, and why.
+
+## Docs
+
+For a question about how the reference system works, run `docs "<query>"` with the question in a few words. It prints text from the documentation bundled with the installed package, so it works offline and matches this version: the few sections that match, each with its heading path and site URL, then the installed references they name. It runs no model and writes nothing.
+
+- Answer from the printed sections and give each one's URL. Name nothing the output did not print.
+- When it prints `0 documentation sections match`, say so, try other words once, then point to the site's `llms.txt`.
+- When it names an installed reference, run `load <name>` to read it.
 
 ## Inspect
 

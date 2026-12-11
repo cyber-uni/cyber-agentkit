@@ -29,7 +29,8 @@
 				"test",
 				"//#test:scripts",
 				"//#plugin:check",
-				"//#llms:check"
+				"//#llms:check",
+				"//#docs:check"
 			]
 		},
 		"//#plugin:check": {
@@ -47,6 +48,10 @@
 			"outputs": []
 		},
 		"//#llms:check": {
+			"cache": false,
+			"outputs": []
+		},
+		"//#docs:check": {
 			"cache": false,
 			"outputs": []
 		}

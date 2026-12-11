@@ -20,7 +20,8 @@
 		"verify": "turbo verify",
 		"version": "changeset version && pnpm plugin:sync",
 		"web": "pnpm --filter web",
-		"llms:check": "pnpm --filter web check:llms"
+		"llms:check": "pnpm --filter web check:llms",
+		"docs:check": "pnpm --filter cyber-agentkit docs:check"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.4.16",
