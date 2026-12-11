@@ -1,0 +1,154 @@
+---
+spec-type: behavioral
+status: draft
+---
+
+# skill-design/roles — each hand-off to a subagent names one role, and one list gives every role its tier and effort
+
+Part of [skill-design](../README.md). Its What, non-goals, key terms, actors, every-command criteria, and aspect
+contract apply here; IDs are shared across the parent and its children.
+
+## What
+
+`/skill` hands some work to a fresh subagent: writing a skill, deciding the `read` checks, running evals, judging a
+run. The model each one gets is stated in several places, and the work that most needs a strong model, finding why a
+case keeps failing, has no role at all. It runs in whatever session invoked the skill, so on a mid-tier session a
+failing case gets more changes to the case and no search for the cause. Nobody can tell from the report which model,
+or how hard it thought, did which part.
+
+This spec gives every hand-off one **role**, lists the roles in one place with a default tier and effort each, lets a
+repository or a user change them, and makes the report say what each role ran on. Roles name tiers and efforts, never
+one harness's model names; the harness in use resolves them.
+
+## Non-goals
+
+- **N8.** Choosing a model by name. A role holds a tier (`low`, `mid`, `top`); the harness's tier table resolves it.
+- **N9.** Moving a run or the judge to a stronger model, or a higher effort, to make a case pass.
+- **N10.** Roles for work `/skill` does in the invoking session with no hand-off, such as `vet` or `doctor`.
+
+## Key terms
+
+- **K13. Role.** The part a subagent plays in one hand-off: `writer`, `read-checker`, `triager`, `judge`, or `runs`.
+  Each command names the role it hands work to.
+- **K14. Effort.** How hard a model thinks, apart from its tier: `low`, `medium`, `high`, `xhigh`, or `max`. "extra
+  high" and "extra-high" are accepted as `xhigh`. A role may carry no effort, which leaves the harness's own.
+- **K15. Role list.** The reference `skill-design.roles`: one entry per role, each with a tier and an optional effort.
+  It is a named reference, so repository and user tiers customize it as they do `skill-design.autonomy`.
+- **K16. Fallback.** A role that could not run as listed: the harness cannot express its effort, cannot resolve its
+  tier, or cannot start a subagent. The role runs as close as it can, and the report says what changed.
+
+## Actors and goals
+
+A1.10 and A3.6, in the [parent](../README.md).
+
+## The roles
+
+The defaults the plugin ships. A blank effort leaves the harness's own.
+
+| Role | Work | Commands that name it | Tier | Effort |
+| --- | --- | --- | --- | --- |
+| `writer` | drafts or rewrites a skill, an instructions file, or a reference | `create`, `skillify`, `update`, `enhance`, and the repair step of `fix` | `mid` | `medium` |
+| `read-checker` | decides the `read` checks of `check`, from a fresh context | `check`, and any command that runs it | `mid` | `low` |
+| `triager` | reads a failing result and finds its cause, before anything is changed | `fix` (cause-finding), `test` when asked why a case fails, `enhance` when it works from a failure | `top` | `high` |
+| `judge` | grades a run against its rubric | `test`, only when the author names a judge | `mid` | `medium` |
+| `runs` | runs each eval case as a user would | `test` | `mid` | none |
+
+`runs` carries no default effort: a run measures the skill as users meet it, and a changed effort changes what is
+measured. The triager starts on its tier when the invoking session is below it; when the session is already at or above
+it, the triager is that session and no subagent starts.
+
+## Use cases
+
+### UC30 — Hand work to a role (A1.10)
+
+- **Trigger:** a command reaches a step that goes to a fresh subagent.
+- **Entry points:** skill (primary): every `/skill` command that names a role in the table above.
+- **Inputs:** the role; the role list as it resolves for this repository and user; the invoking session's tier.
+- **Success:** the subagent starts on the role's tier and effort, as the harness resolves them, and the report names,
+  for each role used, its tier, its effort, and the model it resolved to.
+- **Extensions:**
+  - **UC30.1** The harness cannot express the role's effort. The role runs on its tier at the harness's own effort,
+    and the report says it fell back, and from which effort.
+  - **UC30.2** The harness does not know its tiers. The role runs on the harness's default, and the report says so, as
+    `test` does today (UC6.21).
+  - **UC30.3** No subagent can start. The invoking session does the work, and the report names the role and says so.
+  - **UC30.4** The invoking session is already at or above the triager's tier. No subagent starts; the session
+    triages, and the report says the session was the triager.
+  - **UC30.5** A writer's drafts fail `check` twice. The next writer starts one tier up (`low`, `mid`, `top`) at the same
+    effort, never on a tier that failed; after two failures on `top`, the command stops and reports it.
+  - **UC30.6** A `runs` or `judge` case fails. The role stays as listed, on the same tier and effort. A rerun on a
+    stronger tier or higher effort is a diagnosis, reported beside the default's result, which stays the result of the
+    test (as UC6.21).
+  - **UC30.7** A `read` check fails. The `read-checker` stays as listed; the check is not rerun on a stronger tier.
+
+### UC31 — Customize the roles (A3.6)
+
+- **Trigger:** a team or user wants a role on a different tier or effort.
+- **Entry points:** skill (primary): `/skill customize`, which hands the entries to the `reference` skill's Customize
+  mode on `skill-design.roles`.
+- **Inputs:** a tier, an effort, or both, per role; the tier of the reference (`repo` or `user`).
+- **Success:** the next hand-off for that role uses the new tier and effort, and every other role keeps its entry.
+  An entry names only what it changes; the rest comes from the next tier down, as the `reference` spec composes it.
+- **Extensions:**
+  - **UC31.1** An entry names a role the list does not define, a tier other than `low`, `mid`, or `top`, or an effort
+    other than the five names. The entry is ignored, the default for that part is used, and the report names the entry.
+  - **UC31.2** An effort is written as "extra high" or "extra-high". It is read as `xhigh`.
+  - **UC31.3** The author names a model for one command, as `test --model` does today. That wins over the role list
+    for that command's hand-offs; the report names it.
+
+## Criteria
+
+**One list**
+
+- R202 (UC30, UC31): The roles are `writer`, `read-checker`, `triager`, `judge`, and `runs`, listed in one reference,
+  `skill-design.roles`, each with a tier and an optional effort, and every command that hands work to a subagent names
+  one of them.
+- R203 (UC30): The shipped defaults are the table under "The roles".
+- R204 (UC30, UC31): A role entry names a tier, never a model of one harness.
+- R205 (UC31): The effort names are `low`, `medium`, `high`, `xhigh`, and `max`; "extra high" and "extra-high" are
+  read as `xhigh` (UC31.2).
+
+**Triager**
+
+- R206 (UC30, UC30.4): Triage, and the cause-finding step of `fix`, go to the `triager`. When the invoking session is
+  below the triager's tier, the subagent starts on that tier; otherwise the session is the triager.
+- R207 (UC30): The triager finds the cause before any case, fixture, or prompt is changed, and hands the writer the
+  cause with the change it points to.
+
+**Rules that stay**
+
+- R208 (UC30.6): A `runs` or `judge` hand-off never moves to a stronger tier or a higher effort because a case failed.
+- R209 (UC30.5): After two drafts fail `check`, the writer moves up one tier at the same effort and never back to a
+  tier that failed; after two failures on `top` the command stops.
+- R210 (UC30.7): A `read-checker` never moves to a stronger tier or a higher effort because a check failed.
+
+**Customizing**
+
+- R211 (UC31): A tier or effort set at the `repo` or `user` tier of `skill-design.roles` changes that role's next
+  hand-off and no other role's. An entry changes only the parts it names.
+- R212 (UC31.1): An entry the list cannot read is ignored, its part falls back to the default, and the report names it.
+
+**Report**
+
+- R213 (UC30): The report of a command names each role it used with its tier, its effort (or "harness default"), and
+  the model the harness resolved them to.
+- R214 (UC30.1, UC30.2, UC30.3): When a role fell back (K16), the report says which role, what was asked, and what ran.
+
+## Open questions
+
+- **Q1.** The issue's example gives the `read-checker` `low` at `low`; `read` checks run on `mid` today. The table keeps
+  `mid` at `low` effort, because `read` checks judge prose against a criterion and a `low` model was never measured on
+  them. Recommendation: keep `mid`, and move to `low` only after the evals show it decides the same.
+- **Q2.** Should the `judge` default to a higher tier than `runs`, so a judgment is never weaker than the run it grades?
+  Today both are `mid`. Recommendation: keep `mid` until a case shows the judge failing on its own.
+- **Q3.** Should `vet` hand its source reading to a role (a `read-checker`, since a hostile skill is read by a fresh
+  context)? It runs in the session today (N10). Recommendation: leave it for a separate design.
+
+## References
+
+- Design record: issue [#544](https://github.com/cyber-uni/cyber-agentkit/issues/544);
+  [0010](../../design/decisions/0010-skill-subagent-roles.md).
+- The rules this spec gathers: the model tier of `runs` and `judge` ([test](../test/README.md) UC6.21, R161), the
+  fresh subagent for `read` checks ([check](../check/README.md)), and the writer's step-up (`/skill`'s Rules).
+- Customizing a named reference across tiers: [customize](../customize/README.md) UC10 and
+  [reference](../../reference/README.md).
