@@ -1,0 +1,49 @@
+apps/web/public/llms.txt
+  s_222de08414f8f3::t_471ce084d57451 1-20,22-53
+  s_222de08414f8f3::t_8863842bb45c84 21
+apps/web/src/pages/[...slug].md.ts
+  s_222de08414f8f3::t_8863842bb45c84 3,5
+  s_222de08414f8f3::t_471ce084d57451 1-2,4,6-24
+apps/web/package.json
+  s_222de08414f8f3::t_8863842bb45c84 20-22
+package.json
+  s_222de08414f8f3::t_8863842bb45c84 22-23
+apps/web/scripts/generate-llms-txt.mjs
+  s_222de08414f8f3::t_471ce084d57451 1-43,47-48,50-51,53
+  s_222de08414f8f3::t_cedbb41eadd068 44-46,49,52
+apps/web/scripts/llms-txt-lib.test.mjs
+  s_222de08414f8f3::t_8863842bb45c84 1-39
+apps/web/scripts/llms-txt-lib.mjs
+  s_222de08414f8f3::t_0b3e06b3fdca19 31-33,62-64,78
+  s_222de08414f8f3::t_8863842bb45c84 97
+  s_222de08414f8f3::t_471ce084d57451 1-30,34-61,65-77,79-96,98-101
+turbo.json
+  s_222de08414f8f3::t_8863842bb45c84 24-33,48-50
+  s_222de08414f8f3::t_ee02e64a169305 51
+AGENTS.md
+  s_04849f3a3d1c1c::t_2f85f6a00bf068 67
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "86de5cca191685a75b30e1fc1ded3747090720b0",
+  "prompts": {},
+  "sessions": {
+    "s_04849f3a3d1c1c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "7097917b-d013-40f0-9fcd-4f0e7dea4ae9",
+        "model": "unknown"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    },
+    "s_222de08414f8f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "196bf33f-57e2-4e73-85c7-d7419a75969f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
