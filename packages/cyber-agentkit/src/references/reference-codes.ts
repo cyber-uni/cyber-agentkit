@@ -188,7 +188,8 @@ export const referenceCodes = {
 		when: 'a write given a string that is not a name, such as `../x` (J1, R1); `*` anywhere but the last segment of a family (R136)',
 	},
 	'reference-qualified': { kind: 'usage', when: 'a qualified name given to a write (R25)' },
-	'query-missing': { kind: 'usage', when: '`search` with an empty query (UC3.2)' },
+	'docs-missing': { kind: 'refused', when: '`docs` in a copy with no bundled documentation pages' },
+	'query-missing': { kind: 'usage', when: '`search` or `docs` with an empty query (UC3.2)' },
 	'change-missing': { kind: 'usage', when: '`customize` with neither `--extends` nor `--request` (R82)' },
 	'options-conflict': {
 		kind: 'usage',

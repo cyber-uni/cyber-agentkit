@@ -11,6 +11,7 @@ export type {
 	ReferenceCustomizeBase,
 	ReferenceCustomizeReport,
 	ReferenceDeleteReport,
+	ReferenceDocsReport,
 	ReferenceExcerptReport,
 	ReferenceFamilyCustomizeReport,
 	ReferenceFamilyImplementationsReport,

@@ -12,6 +12,7 @@ describe('reference command', () => {
 			'load',
 			'list',
 			'search',
+			'docs',
 			'where',
 			'create',
 			'customize',
