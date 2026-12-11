@@ -31,9 +31,14 @@ export function withoutFences(text: string): string {
 	return text.replace(/```[\s\S]*?```/g, '')
 }
 
-/** The targets of a Markdown text's links outside code fences, as written: `references/a.md#b`, `#c`. */
+/** The text with each inline code span left out, a span being backticks around text within one paragraph. */
+export function withoutInlineCode(text: string): string {
+	return text.replace(/(`+)(?:(?!\1)[^\n]|\n(?!\s*\n))+?\1/g, '')
+}
+
+/** The targets of a Markdown text's links outside code fences and inline code, as written: `references/a.md#b`, `#c`. A link quoted as an example is not a link. */
 export function linkTargets(text: string): string[] {
-	return [...withoutFences(text).matchAll(link)].map((match) => match[1] as string)
+	return [...withoutInlineCode(withoutFences(text)).matchAll(link)].map((match) => match[1] as string)
 }
 
 /**

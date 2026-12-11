@@ -52,6 +52,17 @@ describe('checkShape', () => {
 		expect(outcomes['SHP-26']?.message).toContain('references/orphan.md is not linked')
 	})
 
+	it('reads a link quoted in an inline code span as an example, not a link, and still fails a real broken link', () => {
+		const quoted = `${goodSkillMd}\nWrite it as \`[default](references/quoted.md)\` or \`\`[two](references/double.md)\`\`.\n`
+		expect(byId(checkShape(makeSkill({ 'SKILL.md': quoted })))['SHP-2']).toMatchObject({ status: 'pass' })
+		const real = `${quoted}\n[gone](references/gone.md)\n`
+		const outcome = byId(checkShape(makeSkill({ 'SKILL.md': real })))['SHP-2']
+		expect(outcome).toMatchObject({ status: 'fail' })
+		expect(outcome?.message).toContain('references/gone.md')
+		expect(outcome?.message).not.toContain('quoted')
+		expect(outcome?.message).not.toContain('double')
+	})
+
 	it('passes SHP-2 when the only problem is an unlinked reference, and passes SHP-26 for a reference default', () => {
 		const outcomes = byId(
 			checkShape(makeSkill({ 'SKILL.md': goodSkillMd, 'references/orphan.md': 'x', 'references/x.default.md': 'y' })),
