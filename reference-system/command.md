@@ -12,6 +12,7 @@ launcher. Each name below links to its CLI page, which lists every argument and 
 | [`load <name>...`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-load/) | Prints each reference, composed from its contributions, then its project sections. `--trace` says how it was built; `--metadata` adds the composed frontmatter; `--default <skill folder>` adds a skill's defaults | No |
 | [`list [pattern]`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-list/) | Lists one row per name, with its description, and its status when not found. `*` in the pattern matches any run of characters. `--trace` adds a row per layer holding it | No |
 | [`search <query>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-search/) | Finds references matching a query by name, description, tags, heading, or body, best ten first; `--full` for every match | No |
+| [`docs <query>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-docs/) | Prints the few documentation sections that match a question, each with its heading path and site URL, plus the installed references they name. It prints text from the pages bundled in the installed package, so it works offline and matches the installed version | No |
 | [`where <name>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-where/) | Shows the files a customization can go in, who each reaches, what hides each, and the heading paths to match | No |
 | [`create <name>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-create/) | Starts a contribution from a template, or a stub from an interface with `--implements` | Yes |
 | [`customize <name>`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/reference-customize/) | Picks what a name builds on with `--extends`, or writes a body generated from a request; runs no model | Yes |
@@ -75,7 +76,7 @@ stderr. The value holds `error`, a stable `code`, any detail fields, and `help`.
 
 | Exit | Means |
 | --- | --- |
-| 0 | The command answered. This includes `load` for a name not found (its `status` and `code` are in the answer), a `check` with failures, and an empty `list`, `search`, or `implementations` |
+| 0 | The command answered. This includes `load` for a name not found (its `status` and `code` are in the answer), a `check` with failures, and an empty `list`, `search`, `docs`, or `implementations` |
 | 1 | The command could not complete, such as a refused write (`file-exists`, `name-outside-interface`) or a missing root |
 | 2 | A usage error, such as a missing name or two scope flags at once |
 
