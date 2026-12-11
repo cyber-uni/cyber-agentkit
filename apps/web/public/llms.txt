@@ -30,6 +30,15 @@ Every page below is also plain Markdown, with no HTML: append `.md` to a page's 
 - [Migrating from version 1](https://cyber-uni.github.io/cyber-agentkit/reference-system/migrating.md): The reference file forms version 1 wrote, their 2.0 forms, and how `reference migrate` rewrites them, along with files under a name a plugin renamed.
 - [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution.md): How the reference command builds one document from the files that hold a name, across the managed, repo, user, plugin, and default tiers, with extends, the merge operations, project sections, aliases, and data files.
 
+## Skill testing
+
+- [What skill testing is](https://cyber-uni.github.io/cyber-agentkit/skill-testing.md): What testing a skill means, what its eval cases check, how one run is judged against a run without the skill, and where to read next.
+- [Writing eval cases](https://cyber-uni.github.io/cyber-agentkit/skill-testing/cases.md): The evals.yaml format, trigger and outcome cases, the checks that grade a run, setup scripts, stubs for called skills, and eval folders per part.
+- [The skill test commands](https://cyber-uni.github.io/cyber-agentkit/skill-testing/command.md): Every skill subcommand a test uses, what each writes, the options that change a test, the output, and the exit codes, with the skill that runs them.
+- [When a case fails](https://cyber-uni.github.io/cyber-agentkit/skill-testing/failures.md): Finding whose fault a failing case is, marking a known failure, attesting a pass from real use, checking a judge against labeled replies, and publishing the accepted results.
+- [Results and the expected result](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results.md): What a saved result holds, which cases a test runs, how an accepted result becomes the committed expected result, and how to carry or migrate entries without a run.
+- [How a test runs](https://cyber-uni.github.io/cyber-agentkit/skill-testing/runs.md): What each run starts with, the baseline run, how a run is contained, the models and harnesses a test drives, and the budget a test stays within before it asks.
+
 ## Agent configuration
 
 - [Purpose](https://cyber-uni.github.io/cyber-agentkit/agent-configuration/instruction-purpose.md): What a block of instruction is for — procedure, criteria, policy, reference, menu, tone, or structure — and why separating them makes instructions composable.

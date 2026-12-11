@@ -108,6 +108,17 @@ export default defineConfig({
 					],
 				},
 				{
+					label: 'Skill testing',
+					items: [
+						{ label: 'What skill testing is', slug: 'skill-testing' },
+						{ label: 'Writing eval cases', slug: 'skill-testing/cases' },
+						{ label: 'How a test runs', slug: 'skill-testing/runs' },
+						{ label: 'Results and the expected result', slug: 'skill-testing/results' },
+						{ label: 'When a case fails', slug: 'skill-testing/failures' },
+						{ label: 'The skill test commands', slug: 'skill-testing/command' },
+					],
+				},
+				{
 					label: 'Registry',
 					items: [
 						{ label: 'All entries', slug: 'registry' },
