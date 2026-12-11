@@ -1,0 +1,21 @@
+packages/cyber-agentkit/src/skill-design/promptfoo-provider-source.test.ts
+  s_96aae320e8aedd::t_a11977b21407c9 211,2008
+packages/cyber-agentkit/src/skill-design/promptfoo-provider-source.ts
+  s_96aae320e8aedd::t_a87547dc133f3a 19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c9af4d5a94181147d607b1681875e99269ff8cb4",
+  "prompts": {},
+  "sessions": {
+    "s_96aae320e8aedd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4df70d51-a383-4cd5-979e-31a0194499d3",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
