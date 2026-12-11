@@ -383,6 +383,11 @@ plugin’s <a href="/cyber-agentkit/reference-system/kinds/#rename-table">rename
 <td><code dir="auto">load</code></td>
 <td>The record of a document <code dir="auto">customize</code> generated</td>
 </tr>
+<tr>
+<td><code dir="auto">notice</code></td>
+<td>agents that open the file by path</td>
+<td>Says the file is one tier of the reference and how to resolve it. <code dir="auto">create</code>, <code dir="auto">customize</code>, and <code dir="auto">defaults</code> write it; <code dir="auto">load</code> never prints it, with or without <code dir="auto">--metadata</code></td>
+</tr>
 </tbody>
 </table>
 <p>Any other key passes into the composed metadata that <code dir="auto">load --metadata</code> prints, and a higher contribution wins each key.</p>
