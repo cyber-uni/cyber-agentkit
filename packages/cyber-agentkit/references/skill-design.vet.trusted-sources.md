@@ -1,6 +1,7 @@
 ---
 description: The skill sources /skill vet trusts - GitHub repositories or owners, git URLs, and local folders. A team adds its own with merge combine.
 tags: [skill-design, vet, trust]
+notice: "One tier of the reference `skill-design.vet.trusted-sources`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.vet.trusted-sources`), and read this file only when that cannot run."
 ---
 
 ## Trusted sources

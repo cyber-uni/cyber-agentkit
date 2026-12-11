@@ -1,6 +1,7 @@
 ---
 description: How to install the plugins another plugin depends on, for Claude Code and for every harness that has no dependency field.
 tags: [plugin, dependencies, install]
+notice: "One tier of the reference `plugin-dependencies`. Another tier may override it: resolve it with the `reference` skill (`reference load plugin-dependencies`), and read this file only when that cannot run."
 ---
 
 ## What a plugin declares

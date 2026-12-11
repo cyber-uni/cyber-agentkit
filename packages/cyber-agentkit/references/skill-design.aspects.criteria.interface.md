@@ -6,9 +6,10 @@ interface:
   version: 1
   sections:
     - {heading: Draft, required: true, holds: How create writes a skill's Criteria from its approved Intent.}
-    - {heading: Criteria, required: true, holds: The aspect's own checks on a skill's Criteria, each with an ID and how it is decided.}
+    - {heading: Criteria, required: true, holds: The aspect's own checks on a skill's Criteria, each with an ID and how it is decided.:}
     - {heading: Fix, holds: How to repair each failed check.}
     - {heading: Enhance, holds: What to look for when suggesting a better set of Criteria.}
+notice: "One tier of the reference `skill-design.aspects.criteria.interface`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.criteria.interface`), and read this file only when that cannot run."
 ---
 
 ## Receives

@@ -3,6 +3,7 @@ description: The default Security aspect of /skill - a skill asks before outside
 tags: [skill-design, aspect, security]
 implements: skill-design.aspects.security@1
 check-script: ../skills/skill/scripts/check-security.mjs
+notice: "One tier of the reference `skill-design.aspects.security`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.security`), and read this file only when that cannot run."
 ---
 
 ## Criteria

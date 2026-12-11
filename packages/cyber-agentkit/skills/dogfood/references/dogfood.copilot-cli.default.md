@@ -1,6 +1,7 @@
 ---
 description: How /dogfood loads a plugin repository's own copy in GitHub Copilot CLI and restarts after an edit.
 tags: [dogfood, copilot-cli]
+notice: "One tier of the reference `dogfood.copilot-cli`. Another tier may override it: resolve it with the `reference` skill (`reference load dogfood.copilot-cli`), and read this file only when that cannot run."
 ---
 
 ## On

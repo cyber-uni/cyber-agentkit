@@ -3,6 +3,7 @@ description: The default Criteria aspect of /skill - a skill's Criteria as a Don
 tags: [skill-design, aspect, criteria]
 implements: skill-design.aspects.criteria@1
 check-script: ../skills/skill/scripts/check-criteria.mjs
+notice: "One tier of the reference `skill-design.aspects.criteria`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.criteria`), and read this file only when that cannot run."
 ---
 
 Every skill needs a done condition, including a skill that only another skill loads: the agent, or the skill that

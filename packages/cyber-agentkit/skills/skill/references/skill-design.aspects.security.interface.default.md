@@ -5,9 +5,10 @@ interface:
   cardinality: one
   version: 1
   sections:
-    - {heading: Criteria, required: true, holds: The aspect's checks on a skill, each with an ID and how it is decided.}
+    - {heading: Criteria, required: true, holds: The aspect's checks on a skill, each with an ID and how it is decided.:}
     - {heading: Fix, holds: How to repair each failed check.}
     - {heading: Enhance, holds: What to look for when suggesting a safer skill.}
+notice: "One tier of the reference `skill-design.aspects.security.interface`. Another tier may override it: resolve it with the `reference` skill (`reference load skill-design.aspects.security.interface`), and read this file only when that cannot run."
 ---
 
 ## Receives
