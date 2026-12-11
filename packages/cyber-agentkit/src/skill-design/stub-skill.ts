@@ -1,6 +1,7 @@
 /**
  * A stub replaces a skill the skill under test calls, for one case (#484, R198): a folder of one SKILL.md that has the
- * replaced skill's name and description, so it triggers as the real one does, and whose body tells the model that the case's text
+ * replaced skill's name and description, so it triggers as the real one does, and its other front-matter fields (#621),
+ * such as `metadata`, so a lookup by them finds it as it finds the real one. Its body tells the model that the case's text
  * is what the call returns, and to do nothing else but go on with the calling task. The Skill call is logged by name as for any skill, so the case checks what was sent.
  *
  * The one source of the stub's text: the plugin-eval backend calls it, and the promptfoo provider embeds its text with
@@ -11,15 +12,23 @@
  */
 export function stubSkillText(name: string, replaced: string | undefined, reply: string, command?: string): string {
 	let description = 'description: By name only'
+	// The other front-matter fields a lookup could read (#621), such as `metadata` or `user-invocable`, as written.
+	// Not the ones that change how the skill runs (`allowed-tools`, `hooks`, `context`, `agent`, `model`): a stub does no work.
+	const carried: string[] = []
 	if (replaced !== undefined) {
 		const front = /^---\r?\n([\s\S]*?)\r?\n---/.exec(replaced)
 		const lines = front ? (front[1] as string).split(/\r?\n/) : []
-		const at = lines.findIndex((line) => /^description:/.test(line))
-		if (at >= 0) {
-			// The description as written, with the lines of a folded or quoted block that follow it.
-			let end = at + 1
-			while (end < lines.length && (lines[end] === '' || /^\s/.test(lines[end] as string))) end++
-			description = lines.slice(at, end).join('\n').replace(/\s+$/, '')
+		// Each top-level field is its key line and the lines that follow it up to the next key line.
+		const fields: { key: string; lines: string[] }[] = []
+		for (const line of lines) {
+			const key = /^([A-Za-z_][\w-]*)\s*:/.exec(line)
+			if (key) fields.push({ key: key[1] as string, lines: [line] })
+			else if (fields.length) (fields[fields.length - 1] as { lines: string[] }).lines.push(line)
+		}
+		for (const field of fields) {
+			const text = field.lines.join('\n').replace(/\s+$/, '')
+			if (field.key === 'description') description = text
+			else if (!['name', 'allowed-tools', 'hooks', 'context', 'agent', 'model'].includes(field.key)) carried.push(text)
 		}
 	}
 	// A stub whose reply depends on the call (#588) runs the one command that picks it, with the call's text.
@@ -49,6 +58,7 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 		'---',
 		`name: ${name}`,
 		description,
+		...carried,
 		'---',
 		'',
 		...body,

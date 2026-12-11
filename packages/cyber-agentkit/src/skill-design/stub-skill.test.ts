@@ -116,6 +116,53 @@ describe('stubSkillText (#484, #588)', () => {
 	})
 })
 
+describe('stubSkillText carries the replaced skill front matter (#621)', () => {
+	const replaced = [
+		'---',
+		'name: workflow',
+		'description: >-',
+		'  Runs the workflow.',
+		'  Second line.',
+		'user-invocable: false',
+		'metadata:',
+		'  reads:',
+		'    - specs',
+		'  owns: [plans]',
+		'allowed-tools: Bash',
+		'---',
+		'',
+		'The real body, which a stub must not keep.',
+		'',
+	].join('\n')
+
+	it('keeps the metadata block and other fields, with only the body replaced', () => {
+		const text = stubSkillText('workflow', replaced, 'R')
+		const front = /^---\n([\s\S]*?)\n---\n/.exec(text)?.[1]
+		expect(front).toBe(
+			[
+				'name: workflow',
+				'description: >-',
+				'  Runs the workflow.',
+				'  Second line.',
+				'user-invocable: false',
+				'metadata:',
+				'  reads:',
+				'    - specs',
+				'  owns: [plans]',
+			].join('\n'),
+		)
+		expect(text).not.toContain('The real body')
+		expect(text).toContain('--- BEGIN STUB REPLY ---\nR\n--- END STUB REPLY ---')
+	})
+
+	it('adds no field for a skill with none, or with no replaced text', () => {
+		expect(stubSkillText('a', '---\nname: a\ndescription: D\n---\nbody', 'R').split('---\n')[1]).toBe(
+			'name: a\ndescription: D\n',
+		)
+		expect(stubSkillText('a', undefined, 'R').split('---\n')[1]).toBe('name: a\ndescription: By name only\n')
+	})
+})
+
 describe('stubReplyScript (#588)', () => {
 	const setup = (log?: string) => {
 		const root = mkdtempSync(join(tmpdir(), 'stub-reply-'))
