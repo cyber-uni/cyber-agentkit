@@ -205,7 +205,25 @@ stubs:
     reply: Nothing to do.            # a call no entry answers
 ```
 
-A stub with `replies` still does no other work: its text tells the model to run one command, a script the runner
+A reply, an entry or a stub's own, may also carry the file changes the real skill would make, so a caller that checks
+the callee's work with `git diff` or by running tests finds the reply true: `patch`, a diff file of the case's, applied
+to the run folder with `git apply`, or `files`, a folder of the case's, copied over the run folder. They are applied
+when that reply is picked, before the caller reads it; give one of the two. A patch that does not apply fails the call
+with the reason. The checks and the Skill call log stay as they are, and a reply with neither changes nothing.
+
+```yaml
+stubs:
+  sdd:code:
+    replies:
+      - matches: '^\W*Fix\b'
+        reply: Fixed src/archive.js
+        patch: stubs/fix.diff        # applied with git apply
+      - matches: '^\W*Add\b'
+        reply: Added the module
+        files: stubs/after/          # copied over the run folder
+```
+
+A stub with `replies`, or with effects, still does no other work: its text tells the model to run one command, a script the runner
 places beside it, and to reply with what it prints, or with the `reply` when the command cannot run. On Claude Code
 the script reads the call from the run's skill-call log; elsewhere it takes the call's text from the command's input
 and keeps its own record of calls in `.skill-test/`, out of git status. Each call is still logged under the replaced
@@ -460,8 +478,8 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
 - **VER-2** [script, warning] It has at least three `skip` trigger cases, and at least three `fire` ones unless the skill is
   name-only.
 - **VER-3** [script] Every Criteria ID has a rubric, and every rubric names a Criteria ID.
-- **VER-4** [script] Every `files` folder, `setup` script, and `stubs` reply file (each `reply-file` of a stub with
-  `replies` too) an outcome case names exists.
+- **VER-4** [script] Every `files` folder, `setup` script, and `stubs` reply file (each `reply-file` and `patch` of a stub with
+  `replies` too, and each `files` folder of one) an outcome case names exists.
 - **VER-5** [script] `threshold` is between 1 and `runs`.
 - **VER-6** [read, warning] Each `skip` case is a request a user could plausibly make that belongs to another job, not
   an unrelated one, and the skill's own description rules it out, not another skill being installed to take it. A

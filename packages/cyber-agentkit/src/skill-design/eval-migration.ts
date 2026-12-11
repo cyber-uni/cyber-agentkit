@@ -267,9 +267,11 @@ function stubFields(stub: Stub): { field?: (string | number)[]; file: string }[]
 	if (!stub || typeof stub !== 'object') return []
 	const fields: { field: (string | number)[]; file: string }[] = []
 	if (typeof stub['reply-file'] === 'string') fields.push({ field: ['reply-file'], file: stub['reply-file'] })
+	if (typeof stub.patch === 'string') fields.push({ field: ['patch'], file: stub.patch })
+	if (typeof stub.files === 'string') fields.push({ field: ['files'], file: stub.files })
 	;(Array.isArray(stub.replies) ? stub.replies : []).forEach((entry, index) => {
-		if (typeof entry?.['reply-file'] === 'string')
-			fields.push({ field: ['replies', index, 'reply-file'], file: entry['reply-file'] })
+		for (const key of ['reply-file', 'patch', 'files'] as const)
+			if (typeof entry?.[key] === 'string') fields.push({ field: ['replies', index, key], file: entry[key] })
 	})
 	return fields
 }

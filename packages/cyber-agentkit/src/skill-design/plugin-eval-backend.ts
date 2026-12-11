@@ -19,7 +19,14 @@ import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, copySkill, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentTool } from './skill-test-harness.js'
 import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
-import { type Stub, type StubReplies, stubReplies, stubReplyScript, stubSkillText } from './stub-skill.js'
+import {
+	type Stub,
+	type StubReplies,
+	stubNeedsScript,
+	stubReplies,
+	stubReplyScript,
+	stubSkillText,
+} from './stub-skill.js'
 import { runsPluginPerRun } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
@@ -215,7 +222,7 @@ function writeStubFolder(
 	rmSync(folder, { recursive: true, force: true })
 	mkdirSync(folder, { recursive: true })
 	let command: string | undefined
-	if (reply.replies.length) {
+	if (stubNeedsScript(reply)) {
 		mkdirSync(join(folder, 'scripts'))
 		writeFileSync(join(folder, 'scripts', 'stub-reply.mjs'), stubReplyScript(skill, reply, undefined))
 		command = `node ${JSON.stringify(join(at, 'scripts', 'stub-reply.mjs'))}`
