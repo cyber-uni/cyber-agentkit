@@ -16,7 +16,7 @@ import {
  * Leave it for a change to logging, progress lines, cost or usage-limit handling, error wording, or a refactor that runs
  * the same way. Its test pins the source's hash, so each change to the source makes that call.
  */
-export const promptfooProviderVersion = 4
+export const promptfooProviderVersion = 5
 
 /**
  * How a run of a harness is held apart from the user's setup: `isolatedEnv(isolation, home)`, the provider's, which

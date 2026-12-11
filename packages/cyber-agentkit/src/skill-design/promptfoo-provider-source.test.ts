@@ -208,7 +208,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 4, hash: '5e4c4840c4aebeef59cc089e97cca0c4f50a7052093d1a37263ebcea9ec5b74b' }
+		const pinned = { version: 5, hash: 'd6eea840a2c54b0b7e1517fd7f6f94c437a161e99a8deb4e56b603958cd80484' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -2005,7 +2005,7 @@ describe('promptfooProviderSource stubs (#484, R198)', () => {
 			read: ['plugin|spec/SKILL.md'],
 		})
 		expect(report.files['plugin|spec/SKILL.md']).toContain(
-			'name: spec\ndescription: >-\n  Writes a spec\n  for a feature.\n---',
+			'name: spec\ndescription: >-\n  Writes a spec\n  for a feature.\nmetadata: x\n---',
 		)
 	})
 
