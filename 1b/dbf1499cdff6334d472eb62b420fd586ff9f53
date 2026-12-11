@@ -1,0 +1,26 @@
+apps/web/public/llms.txt
+  s_96b7b2aa55dd88::t_03766de9ccf19b 60,62
+apps/web/scripts/llms-txt-lib.test.mjs
+  s_96b7b2aa55dd88::t_03766de9ccf19b 40-54
+apps/web/src/route-middleware.ts
+  s_96b7b2aa55dd88::t_4984671e59e92c 8-11,13-24
+apps/web/scripts/llms-txt-lib.mjs
+  s_96b7b2aa55dd88::t_02165f87b0bb1a 57-59,61-66,72,90,99,101,103
+  s_96b7b2aa55dd88::t_3f427cfeaf35e3 94
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "1bdbf1499cdff6334d472eb62b420fd586ff9f53",
+  "prompts": {},
+  "sessions": {
+    "s_96b7b2aa55dd88": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8511b5b4-6aac-4fab-bc3b-dc0a4a2c4f5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
