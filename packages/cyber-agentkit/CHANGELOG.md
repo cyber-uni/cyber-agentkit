@@ -1,5 +1,11 @@
 # cyber-agentkit
 
+## 2.22.1
+
+### Patch Changes
+
+- 09b77d6: A `skill test` stub's body now says its text is what the call returns, so the skill under test goes on with its task instead of ending the run with the stub's text.
+
 ## 2.22.0
 
 ### Minor Changes
