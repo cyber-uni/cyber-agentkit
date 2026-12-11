@@ -8,7 +8,7 @@ import { type EvalSuite, readEvalSuite, rootScope, type SuiteCase, suiteCases, t
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
-import { type Stub, stubFiles, stubReplies } from './stub-skill.js'
+import { type Stub, stubFiles, stubFolders, stubReplies } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
 import type { EvalsFile } from './verification-checks.js'
 
@@ -252,6 +252,12 @@ function caseHash(
 						return isFile(path) ? readFileSync(path, 'utf8') : ''
 					}
 					runParts.push([`stub/${name}`, JSON.stringify(stubReplies(value as Stub, read))])
+					// The files a reply's `files` folder holds are what it writes into the run (#601).
+					for (const folder of stubFolders(value as Stub)) {
+						const root = resolve(item.folder, folder)
+						for (const path of filesUnder(root))
+							runParts.push([`stub/${name}/${folder}/${path}`, readFileSync(join(root, path), 'utf8')])
+					}
 				}
 			}
 	}
@@ -262,7 +268,11 @@ function caseHash(
 function ownedPaths(cases: SuiteCase[], folder: string): string[] {
 	return cases.flatMap((item) => {
 		if (item.kind !== 'outcome' || item.folder !== folder) return []
-		return [item.item.files, item.item.setup, ...Object.values(item.item.stubs ?? {}).flatMap(stubFiles)]
+		return [
+			item.item.files,
+			item.item.setup,
+			...Object.values(item.item.stubs ?? {}).flatMap((stub) => [...stubFiles(stub), ...stubFolders(stub)]),
+		]
 			.filter((path): path is string => typeof path === 'string')
 			.map((path) => relative(folder, resolve(folder, path)).split('\\').join('/'))
 	})

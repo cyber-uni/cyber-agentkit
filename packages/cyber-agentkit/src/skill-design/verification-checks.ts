@@ -7,7 +7,7 @@ import { isNameOnly } from './name-only-skills.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin } from './skill-plugin.js'
-import { type Stub, stubFiles } from './stub-skill.js'
+import { type Stub, stubFiles, stubFolders } from './stub-skill.js'
 
 /** The checks a rubric may list; each is a mapping with exactly one of these keys. */
 export const rubricChecks = [
@@ -89,6 +89,7 @@ export const positionalTriggerId = /^trigger-\d+$/
 export const triggerCaseId = (item: { id?: unknown }, index: number): string =>
 	typeof item.id === 'string' ? item.id : `trigger-${index + 1}`
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
+const isDirectory = (path: string) => existsSync(path) && statSync(path).isDirectory()
 /** A run's own cost cap (#394): a positive number of US dollars. */
 /** A run's own turn cap (#600): a positive whole number. */
 const isTurnCap = (value: unknown) => typeof value === 'number' && Number.isInteger(value) && value > 0
@@ -139,9 +140,20 @@ function replySourceProblems(item: Record<string, unknown>, what: string, needed
 	return []
 }
 
+/** The problems with the file changes a reply reports (#601): `patch`, a diff file, or `files`, a folder; not both. */
+function replyEffectProblems(item: Record<string, unknown>, what: string): string[] {
+	if (item['patch'] !== undefined && item['files'] !== undefined)
+		return [`${what} has both \`patch\` and \`files\`; give one`]
+	return ['patch', 'files'].flatMap((key) =>
+		item[key] !== undefined && (typeof item[key] !== 'string' || item[key] === '')
+			? [`${what}: \`${key}\` is not a path`]
+			: [],
+	)
+}
+
 /** The problems with a stub object (#588): `{ replies?, reply?, reply-file? }`, each entry `{ matches?, with?, nth?, reply | reply-file }`. */
 function stubObjectProblems(stub: Record<string, unknown>, what: string): string[] {
-	const known = ['replies', 'reply', 'reply-file']
+	const known = ['replies', 'reply', 'reply-file', 'patch', 'files']
 	const problems = Object.keys(stub)
 		.filter((key) => !known.includes(key))
 		.map((key) => `${what} has \`${key}\`, which is not one of ${known.join(', ')}`)
@@ -149,6 +161,7 @@ function stubObjectProblems(stub: Record<string, unknown>, what: string): string
 	if (replies !== undefined && (!Array.isArray(replies) || !replies.length))
 		problems.push(`${what}: \`replies\` is not a list of entries`)
 	problems.push(...replySourceProblems(stub, what, !Array.isArray(replies)))
+	problems.push(...replyEffectProblems(stub, what))
 	const texts = (value: unknown) =>
 		value === undefined ||
 		typeof value === 'string' ||
@@ -159,7 +172,7 @@ function stubObjectProblems(stub: Record<string, unknown>, what: string): string
 			problems.push(`${at} is not a mapping`)
 			return
 		}
-		const keys = ['matches', 'with', 'nth', 'reply', 'reply-file']
+		const keys = ['matches', 'with', 'nth', 'reply', 'reply-file', 'patch', 'files']
 		for (const key of Object.keys(entry).filter((key) => !keys.includes(key)))
 			problems.push(`${at} has \`${key}\`, which is not one of ${keys.join(', ')}`)
 		if (!texts(entry['with'])) problems.push(`${at}: \`with\` is not a text or a list of texts`)
@@ -175,6 +188,7 @@ function stubObjectProblems(stub: Record<string, unknown>, what: string): string
 		if (nth !== undefined && !(typeof nth === 'number' && Number.isInteger(nth) && nth > 0))
 			problems.push(`${at}: \`nth\` is not a whole number from 1`)
 		problems.push(...replySourceProblems(entry, at, true))
+		problems.push(...replyEffectProblems(entry, at))
 	})
 	return problems
 }
@@ -629,11 +643,14 @@ function withEvals(skill: SkillFiles): CheckOutcome[] {
 		...(item.setup !== undefined && !isFile(join(skill.folder, base, item.setup))
 			? [`case ${item.id}: setup script ${base}/${item.setup} does not exist`]
 			: []),
-		...Object.entries(item.stubs ?? {}).flatMap(([name, stub]) =>
-			stubFiles(stub)
+		...Object.entries(item.stubs ?? {}).flatMap(([name, stub]) => [
+			...stubFiles(stub)
 				.filter((path) => !isFile(join(skill.folder, base, path)))
 				.map((path) => `case ${item.id}: stub file for ${name} ${base}/${path} does not exist`),
-		),
+			...stubFolders(stub)
+				.filter((path) => !isDirectory(join(skill.folder, base, path)))
+				.map((path) => `case ${item.id}: stub files folder for ${name} ${base}/${path} does not exist`),
+		]),
 	])
 	outcomes.push(
 		missing.length

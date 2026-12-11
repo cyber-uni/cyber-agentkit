@@ -1,5 +1,5 @@
-import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -9,6 +9,8 @@ import {
 	pickStubReply,
 	type StubReplies,
 	stubFiles,
+	stubFolders,
+	stubNeedsScript,
 	stubReplies,
 	stubReplyScript,
 	stubSkillText,
@@ -150,5 +152,105 @@ describe('stubReplyScript (#588)', () => {
 	it('reads standard input when the log names no call to the skill yet', () => {
 		const { run } = setup('skill-calls.jsonl')
 		expect(run('Ask what\n')).toBe('ASK\n')
+	})
+})
+
+describe('a stub reply that applies file changes (#601)', () => {
+	const diff = [
+		'diff --git a/src/archive.js b/src/archive.js',
+		'--- a/src/archive.js',
+		'+++ b/src/archive.js',
+		'@@ -1 +1 @@',
+		'-broken',
+		'+fixed',
+		'',
+	].join('\n')
+
+	const repo = () => {
+		const root = mkdtempSync(join(tmpdir(), 'stub-effects-'))
+		mkdirSync(join(root, 'src'))
+		writeFileSync(join(root, 'src', 'archive.js'), 'broken\n')
+		execFileSync('git', ['init', '-q'], { cwd: root })
+		const run = (stub: Parameters<typeof stubReplyScript>[1], input = '') => {
+			const script = join(root, '..', `${root.split('/').pop()}-script.mjs`)
+			writeFileSync(script, stubReplyScript('code', stub, undefined))
+			return spawnSync(process.execPath, [script], { cwd: root, input, encoding: 'utf8' })
+		}
+		return { root, run, read: (file: string) => readFileSync(join(root, file), 'utf8') }
+	}
+
+	it('carries the patch text and the files folder of a stub and its entries', () => {
+		const stub = stubReplies(
+			{
+				replies: [
+					{ with: 'fix', reply: 'Fixed', patch: 'fix.diff' },
+					{ reply: 'Done', files: 'after' },
+				],
+				reply: 'x',
+				files: 'base',
+			},
+			(file) => `text of ${file}`,
+		)
+		expect(stub.replies[0]).toMatchObject({ patch: 'text of fix.diff' })
+		expect(stub.replies[1]).toMatchObject({ files: 'after' })
+		expect(stub).toMatchObject({ files: 'base' })
+		expect(stubNeedsScript({ replies: [], reply: 'plain' })).toBe(false)
+		expect(stubNeedsScript({ replies: [], reply: 'plain', patch: 'd' })).toBe(true)
+	})
+
+	it('names the patch and the folder among the files a stub owns, and maps them', () => {
+		const stub = {
+			replies: [
+				{ reply: 'a', patch: 'p.diff' },
+				{ reply: 'b', files: 'after' },
+			],
+			reply: 'c',
+		}
+		expect(stubFiles(stub)).toEqual(['p.diff'])
+		expect(stubFolders(stub)).toEqual(['after'])
+		expect(mapStubFiles(stub, (file) => `/abs/${file}`)).toEqual({
+			replies: [
+				{ reply: 'a', patch: '/abs/p.diff' },
+				{ reply: 'b', files: '/abs/after' },
+			],
+			reply: 'c',
+		})
+	})
+
+	it('applies the picked entry patch to the run folder before it prints the reply', () => {
+		const { run, read } = repo()
+		const out = run(
+			{ replies: [{ with: 'fix', reply: 'Fixed src/archive.js', patch: diff }], reply: 'Nothing' },
+			'fix it',
+		)
+		expect(out.status).toBe(0)
+		expect(out.stdout).toBe('Fixed src/archive.js\n')
+		expect(read('src/archive.js')).toBe('fixed\n')
+	})
+
+	it('copies the picked entry files folder over the run folder', () => {
+		const { root, run, read } = repo()
+		mkdirSync(join(root, '..', 'after-folder'), { recursive: true })
+		writeFileSync(join(root, '..', 'after-folder', 'new.txt'), 'new\n')
+		const out = run({ replies: [{ with: 'add', reply: 'Added', files: join(root, '..', 'after-folder') }] }, 'add it')
+		expect(out.stdout).toBe('Added\n')
+		expect(read('new.txt')).toBe('new\n')
+	})
+
+	it('leaves the tree alone for a reply with no effects, and applies a stub-level patch to its own reply', () => {
+		const { run, read } = repo()
+		expect(run({ replies: [{ with: 'ask', reply: 'Asked', patch: diff }], reply: 'Plain' }, 'other').stdout).toBe(
+			'Plain\n',
+		)
+		expect(read('src/archive.js')).toBe('broken\n')
+		expect(run({ replies: [], reply: 'Fixed', patch: diff }, 'any').stdout).toBe('Fixed\n')
+		expect(read('src/archive.js')).toBe('fixed\n')
+	})
+
+	it('reports a patch that does not apply, and fails', () => {
+		const { run } = repo()
+		const out = run({ replies: [], reply: 'Fixed', patch: diff.replace('-broken', '-other') }, 'x')
+		expect(out.status).toBe(1)
+		expect(out.stdout).toContain('could not apply the file changes')
 	})
 })

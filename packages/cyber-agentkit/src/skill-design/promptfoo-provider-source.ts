@@ -1,4 +1,12 @@
-import { callFits, pickStubReply, stubReplies, stubReplyScript, stubSkillText } from './stub-skill.js'
+import {
+	callFits,
+	pickStubEntry,
+	pickStubReply,
+	stubNeedsScript,
+	stubReplies,
+	stubReplyScript,
+	stubSkillText,
+} from './stub-skill.js'
 
 /**
  * The version of what `promptfooProviderSource` does to a run (#562): a part of each outcome case's baseline key, in
@@ -439,7 +447,9 @@ ${stubSkillText.toString()}
 
 // A stub with replies picked by the call (#588) runs a script beside it, from stub-skill.ts too.
 ${stubReplies.toString()}
+${pickStubEntry.toString()}
 ${pickStubReply.toString()}
+${stubNeedsScript.toString()}
 ${stubReplyScript.toString()}
 
 // Replaces the whole skill folder with the stub's SKILL.md alone, so its references and scripts are gone. A stub with
@@ -451,7 +461,7 @@ function writeStub(folder, name, stub, log) {
   fs.rmSync(folder, { recursive: true, force: true })
   fs.mkdirSync(folder, { recursive: true })
   let command
-  if (stub.replies.length) {
+  if (stubNeedsScript(stub)) {
     const script = path.join(folder, 'scripts', 'stub-reply.mjs')
     fs.mkdirSync(path.dirname(script), { recursive: true })
     fs.writeFileSync(script, stubReplyScript(name, stub, log))

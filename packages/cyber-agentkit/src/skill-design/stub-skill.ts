@@ -67,32 +67,63 @@ export type StubReplyEntry = {
 	nth?: number
 	reply?: string
 	'reply-file'?: string
+	/** The file changes the reply reports (#601): `patch`, a diff file applied with `git apply`, or `files`, a folder copied over the run folder. */
+	patch?: string
+	files?: string
 }
 /** A stub with replies picked by the call (#588), or a fixed reply, inline or from a file of the case's. */
-export type StubObject = { replies?: StubReplyEntry[]; reply?: string; 'reply-file'?: string }
+export type StubObject = {
+	replies?: StubReplyEntry[]
+	reply?: string
+	'reply-file'?: string
+	patch?: string
+	files?: string
+}
 /** A case's stub of one skill (#484): the path of the file holding its reply, or a stub object (#588). */
 export type Stub = string | StubObject
 /** A stub with its replies as text: the entries in order, and the reply to a call no entry answers. */
 export type StubReplies = {
-	replies: { matches?: string | string[]; with?: string | string[]; nth?: number; reply: string }[]
+	replies: {
+		matches?: string | string[]
+		with?: string | string[]
+		nth?: number
+		reply: string
+		patch?: string
+		files?: string
+	}[]
 	reply?: string
+	/** The stub's own effects (#601), for its `reply`; an entry's are its own. `patch` is the diff's text, `files` a folder's path. */
+	patch?: string
+	files?: string
 }
 
-/** The files a stub names, in order: its own path, or each `reply-file` of the stub and its entries. */
+/** The files a stub names, in order: its own path, or each `reply-file` and `patch` of the stub and its entries. */
 export function stubFiles(stub: Stub): string[] {
 	if (typeof stub === 'string') return [stub]
 	if (!stub || typeof stub !== 'object') return []
 	const replies = Array.isArray(stub.replies) ? stub.replies : []
-	return [stub['reply-file'], ...replies.map((entry) => entry?.['reply-file'])].filter(
+	return [stub['reply-file'], stub.patch, ...replies.flatMap((entry) => [entry?.['reply-file'], entry?.patch])].filter(
 		(file): file is string => typeof file === 'string',
+	)
+}
+
+/** The folders a stub's `files` name (#601), of the stub and its entries. */
+export function stubFolders(stub: Stub): string[] {
+	if (typeof stub === 'string' || !stub || typeof stub !== 'object') return []
+	const replies = Array.isArray(stub.replies) ? stub.replies : []
+	return [stub.files, ...replies.map((entry) => entry?.files)].filter(
+		(folder): folder is string => typeof folder === 'string',
 	)
 }
 
 /** The stub with each file it names mapped through `to`, such as to an absolute path. */
 export function mapStubFiles(stub: Stub, to: (file: string) => string): Stub {
 	if (typeof stub === 'string') return to(stub)
-	const map = <T extends { 'reply-file'?: string }>(item: T): T =>
-		item['reply-file'] !== undefined ? { ...item, 'reply-file': to(item['reply-file']) } : item
+	const map = <T extends { 'reply-file'?: string; patch?: string; files?: string }>(item: T): T => {
+		const out = { ...item }
+		for (const key of ['reply-file', 'patch', 'files'] as const) if (out[key] !== undefined) out[key] = to(out[key])
+		return out
+	}
 	return { ...map(stub), ...(stub.replies ? { replies: stub.replies.map(map) } : {}) }
 }
 
@@ -120,14 +151,20 @@ export function stubReplies(stub: Stub, read: (file: string) => string): StubRep
 	if (typeof stub === 'string') return { replies: [], reply: read(stub) }
 	const text = (item: { reply?: string; 'reply-file'?: string }) =>
 		item['reply-file'] !== undefined ? read(item['reply-file']) : item.reply
+	// The effects a reply reports (#601): a diff as its text, a folder as its path.
+	const effects = (item: { patch?: string; files?: string }) => ({
+		...(item.patch !== undefined ? { patch: read(item.patch) } : {}),
+		...(item.files !== undefined ? { files: item.files } : {}),
+	})
 	const replies = (stub.replies ?? []).map((entry) => ({
 		...(entry.matches !== undefined ? { matches: entry.matches } : {}),
 		...(entry.with !== undefined ? { with: entry.with } : {}),
 		...(entry.nth !== undefined ? { nth: entry.nth } : {}),
 		reply: text(entry) ?? '',
+		...effects(entry),
 	}))
 	const reply = text(stub)
-	return { replies, ...(reply !== undefined ? { reply } : {}) }
+	return { replies, ...(reply !== undefined ? { reply } : {}), ...effects(stub) }
 }
 
 /**
@@ -136,12 +173,35 @@ export function stubReplies(stub: Stub, read: (file: string) => string): StubRep
  * `earlier` holds the arguments of the stub's calls before this one. It calls `callFits`, so it is embedded beside it.
  */
 export function pickStubReply(stub: StubReplies, args: string, earlier: string[]): string | undefined {
+	return pickStubEntry(stub, args, earlier)?.reply
+}
+
+/**
+ * The reply `pickStubReply` picks, with the file changes it reports (#601): `{ reply, patch?, files? }`, or undefined
+ * when the stub has no reply for the call. The stub's own effects go with its own `reply`. Self-contained, as
+ * `pickStubReply` is, since it is embedded beside it.
+ */
+export function pickStubEntry(
+	stub: StubReplies,
+	args: string,
+	earlier: string[],
+): { reply: string; patch?: string; files?: string } | undefined {
 	for (const entry of stub.replies) {
 		if (!callFits(entry, args)) continue
-		if (entry.nth === undefined) return entry.reply
-		if (earlier.filter((before) => callFits(entry, before)).length + 1 === entry.nth) return entry.reply
+		if (entry.nth === undefined || earlier.filter((before) => callFits(entry, before)).length + 1 === entry.nth)
+			return entry
 	}
-	return stub.reply
+	if (stub.reply === undefined) return undefined
+	return {
+		reply: stub.reply,
+		...(stub.patch !== undefined ? { patch: stub.patch } : {}),
+		...(stub.files !== undefined ? { files: stub.files } : {}),
+	}
+}
+
+/** Whether a stub has to run its script (#601): its reply depends on the call, or it reports file changes. */
+export function stubNeedsScript(stub: StubReplies): boolean {
+	return stub.replies.length > 0 || stub.patch !== undefined || stub.files !== undefined
 }
 
 /**
@@ -154,11 +214,13 @@ export function pickStubReply(stub: StubReplies, args: string, earlier: string[]
 export function stubReplyScript(name: string, stub: StubReplies, log: string | undefined): string {
 	return [
 		"import fs from 'node:fs'",
+		"import { execFileSync } from 'node:child_process'",
 		'',
 		`const stub = ${JSON.stringify(stub)}`,
 		`const name = ${JSON.stringify(name)}`,
 		`const log = ${JSON.stringify(log ?? null)}`,
 		callFits.toString(),
+		pickStubEntry.toString(),
 		pickStubReply.toString(),
 		"const bare = (skill) => skill.slice(skill.lastIndexOf(':') + 1)",
 		"const lines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\\n').filter(Boolean) : [])",
@@ -174,8 +236,20 @@ export function stubReplyScript(name: string, stub: StubReplies, log: string | u
 		"  fs.mkdirSync('.skill-test', { recursive: true })",
 		"  fs.appendFileSync(own, JSON.stringify(args) + '\\n')",
 		'}',
-		'const reply = pickStubReply(stub, calls[calls.length - 1], calls.slice(0, -1))',
-		"process.stdout.write(reply === undefined ? '' : reply.replace(/\\n*$/, '\\n'))",
+		'const picked = pickStubEntry(stub, calls[calls.length - 1], calls.slice(0, -1))',
+		// The picked reply's file changes are made before it is printed, so the caller reads a tree that matches (#601).
+		'try {',
+		'  if (picked?.patch !== undefined) {',
+		"    fs.mkdirSync('.skill-test', { recursive: true })",
+		"    fs.writeFileSync('.skill-test/stub-effect.diff', picked.patch)",
+		"    execFileSync('git', ['apply', '--whitespace=nowarn', '.skill-test/stub-effect.diff'], { stdio: 'pipe' })",
+		'  }',
+		"  if (picked?.files !== undefined) fs.cpSync(picked.files, '.', { recursive: true })",
+		'} catch (error) {',
+		"  process.stdout.write('The stub could not apply the file changes of its reply: ' + String(error?.stderr || error?.message || error).trim() + '\\n')",
+		'  process.exit(1)',
+		'}',
+		"process.stdout.write(picked === undefined ? '' : picked.reply.replace(/\\n*$/, '\\n'))",
 		'',
 	].join('\n')
 }
