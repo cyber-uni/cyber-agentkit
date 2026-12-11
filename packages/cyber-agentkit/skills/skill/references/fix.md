@@ -66,6 +66,7 @@ names the reference section, out of the shared sections into the parts that use 
 leave it shared when every part truly needs it, and say so. Never drop a use to clear the warning. For SHP-25, move the
 repeated passage into a reference both skills load (the `reference` skill composes it), and replace it in each skill with
 the load.
+For SHP-27, name the reference where the link was, say to load it with the `reference` skill, and describe the fallback without a link to each file, such as "the bundled defaults in `references/`".
 
 **Trigger.** Rewrite the description as Draft says; for TRG-4, use the failed cases in the `test` result. For TRG-3, leave out
 what the body already says of how the skill works, such as the files it reads and writes. For TRG-5 and

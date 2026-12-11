@@ -212,6 +212,13 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				statement:
 					'Every file under `references/` is linked from the body or from a file it links, except a reference default (`<name>.default.md`), which is loaded by name.',
 			},
+			{
+				id: 'SHP-27',
+				how: 'script',
+				severity: 'warning',
+				statement:
+					'The text links no file of a reference the skill loads, such as `[default](references/<name>.default.md)`: it names the reference, says to load it with the `reference` skill, and describes the fallback without a link to each file.',
+			},
 		],
 	},
 	{

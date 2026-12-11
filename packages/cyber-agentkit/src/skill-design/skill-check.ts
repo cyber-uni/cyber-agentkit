@@ -3,6 +3,7 @@ import { builtInAspects } from './built-in-aspects.js'
 import { type AspectToCheck, mergeChecks, type SkillCheckReport } from './check-skill.js'
 import { checkLayout } from './layout-checks.js'
 import { checkLoads } from './load-checks.js'
+import { checkReferenceLinks } from './reference-link-checks.js'
 import { isNameOnly } from './name-only-skills.js'
 import { checkRepeatedGuidance } from './repeated-guidance-checks.js'
 import type { ScriptRun } from './run-check-script.js'
@@ -28,6 +29,7 @@ const builtInCode: Record<
 		...checkLayout(skill),
 		...checkShapeBody(skill),
 		checkLoads(skill, known),
+		checkReferenceLinks(skill, known),
 		checkSharedSections(skill, resolve),
 		checkRepeatedGuidance(skill, siblings),
 	],

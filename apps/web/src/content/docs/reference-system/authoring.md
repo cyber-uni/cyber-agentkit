@@ -222,6 +222,12 @@ root `README.md`.
 
 The fix for the last one is to move the names to the declared lists.
 
+`skill check` also warns under SHP-27 when the text links a file of a reference the skill loads, such as
+`[default](references/<name>.default.md)`. The link puts the bundled default one step from the agent, which reads it
+instead of loading the name, and the file may be overridden by another tier. Name the reference, say to load it with
+the `reference` skill, and describe the fallback without a link to each file, such as "the bundled defaults in
+`references/`".
+
 ## Rename a name you ship
 
 - List the old name in the new file's `aliases`, so load lines and customizations written for the old name still
