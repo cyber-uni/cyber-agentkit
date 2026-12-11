@@ -19,7 +19,7 @@ import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, copySkill, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentTool } from './skill-test-harness.js'
 import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
-import { stubSkillText } from './stub-skill.js'
+import { type Stub, type StubReplies, stubReplies, stubReplyScript, stubSkillText } from './stub-skill.js'
 import { runsPluginPerRun } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
@@ -197,29 +197,49 @@ function runnableCases(plan: TestPlan): TestPlan['cases'] {
 
 const quote = (text: string) => `'${text.replace(/'/g, `'\\''`)}'`
 
-/** A stub's skill (bare) and the text it replies with. */
-export type PlacedStub = { skill: string; reply: string }
+/** A stub's skill (bare) and the replies it gives (#588). */
+export type PlacedStub = { skill: string; reply: StubReplies }
+
+/**
+ * Writes a stub's folder: its SKILL.md and, for a stub with replies picked by the call (#588), the script that picks
+ * one, which here takes the call's text on standard input since this backend keeps no Skill call log. `at` is where
+ * the run finds the folder, when that differs from `folder`, such as a project skill the scaffold copies.
+ */
+function writeStubFolder(
+	folder: string,
+	skill: string,
+	replaced: string | undefined,
+	reply: StubReplies,
+	at = folder,
+): void {
+	rmSync(folder, { recursive: true, force: true })
+	mkdirSync(folder, { recursive: true })
+	let command: string | undefined
+	if (reply.replies.length) {
+		mkdirSync(join(folder, 'scripts'))
+		writeFileSync(join(folder, 'scripts', 'stub-reply.mjs'), stubReplyScript(skill, reply, undefined))
+		command = `node ${JSON.stringify(join(at, 'scripts', 'stub-reply.mjs'))}`
+	}
+	writeFileSync(join(folder, 'SKILL.md'), stubSkillText(skill, replaced, reply.reply ?? '', command))
+}
 
 /**
  * Puts a case group's stubs in a plugin copy (#484, R198): `skills/<skill>/` becomes a folder of the stub's SKILL.md
  * alone, with the replaced skill's description as written, when the key is bare or names this plugin and the copy
  * holds that skill. Answers the stubs it could not place, for the scaffold to write as project skills.
  */
-function placeStubs(plugin: string, pluginName: string, stubs: Record<string, string>): PlacedStub[] {
+function placeStubs(plugin: string, pluginName: string, stubs: Record<string, Stub>): PlacedStub[] {
 	const unplaced: PlacedStub[] = []
-	for (const [key, file] of Object.entries(stubs)) {
+	for (const [key, stub] of Object.entries(stubs)) {
 		const colon = key.indexOf(':')
 		const owner = colon < 0 ? undefined : key.slice(0, colon)
 		const skill = colon < 0 ? key : key.slice(colon + 1)
-		const reply = readFileSync(file, 'utf8')
+		const reply = stubReplies(stub, (file) => readFileSync(file, 'utf8'))
 		const folder = join(plugin, 'skills', skill)
 		const replaced = join(folder, 'SKILL.md')
-		if ((owner === undefined || owner === pluginName) && existsSync(replaced)) {
-			const text = stubSkillText(skill, readFileSync(replaced, 'utf8'), reply)
-			rmSync(folder, { recursive: true, force: true })
-			mkdirSync(folder, { recursive: true })
-			writeFileSync(replaced, text)
-		} else unplaced.push({ skill, reply })
+		if ((owner === undefined || owner === pluginName) && existsSync(replaced))
+			writeStubFolder(folder, skill, readFileSync(replaced, 'utf8'), reply)
+		else unplaced.push({ skill, reply })
 	}
 	return unplaced
 }
@@ -264,13 +284,14 @@ export function writePluginEvalSuite(
 		)
 		const stubs = unplaced?.[item.id] ?? []
 		if (stubs.length) script.push('mkdir -p .git/info', "echo '/.claude/skills/' >> .git/info/exclude")
+		// A stub with replies keeps its record of calls in .skill-test/ of the workspace, out of git status (#588).
+		if (Object.values(item.stubs ?? {}).some((stub) => typeof stub !== 'string' && stub.replies?.length))
+			script.push('mkdir -p .git/info', "echo '/.skill-test/' >> .git/info/exclude")
 		stubs.forEach((stub, index) => {
-			const text = join(folder, `skill-test-stub-${index + 1}.md`)
-			writeFileSync(text, stubSkillText(stub.skill, undefined, stub.reply))
-			script.push(
-				`mkdir -p ${quote(`.claude/skills/${stub.skill}`)}`,
-				`cp ${quote(text)} ${quote(`.claude/skills/${stub.skill}/SKILL.md`)}`,
-			)
+			const at = `.claude/skills/${stub.skill}`
+			const text = join(folder, `skill-test-stub-${index + 1}`)
+			writeStubFolder(text, stub.skill, undefined, stub.reply, at)
+			script.push(`mkdir -p ${quote(at)}`, `cp -R ${quote(text)}/. ${quote(at)}`)
 		})
 		if (item.setup) {
 			if (!sandbox) throw new Error(`case ${item.id} has a setup script, and no script sandbox was given`)

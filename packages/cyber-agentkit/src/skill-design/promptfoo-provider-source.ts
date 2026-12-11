@@ -1,4 +1,4 @@
-import { stubSkillText } from './stub-skill.js'
+import { callFits, pickStubReply, stubReplies, stubReplyScript, stubSkillText } from './stub-skill.js'
 
 /**
  * The version of what `promptfooProviderSource` does to a run (#562): a part of each outcome case's baseline key, in
@@ -141,6 +141,9 @@ function skillNameMatches(want, got) {
   return (!want.includes(':') || !got.includes(':')) && bare(want) === bare(got)
 }
 
+// with and matches as a skill check and a stub's replies read them (#583, #588), from stub-skill.ts.
+${callFits.toString()}
+
 // A skill check's spec: a name, a list of names, or { skill, with, matches, count, min, first }. with is a text the
 // call's arguments contain and matches a regular expression they match; a list asks for every one.
 function skillMatcher(spec) {
@@ -149,10 +152,9 @@ function skillMatcher(spec) {
   const names = list(object.skill)
   const texts = list(object.with)
   const patterns = list(object.matches)
-  const regexes = patterns.map((pattern) => new RegExp(pattern))
   const label = names.join(' or ') + (texts.length ? ' with ' + texts.map((t) => JSON.stringify(t)).join(' and ') : '') + (patterns.length ? ' matching ' + patterns.map((p) => '/' + p + '/').join(' and ') : '')
   const named = (call) => names.some((name) => skillNameMatches(name, call.skill))
-  const fits = (call) => texts.every((text) => call.args.includes(text)) && regexes.every((regex) => regex.test(call.args))
+  const fits = (call) => callFits(object, call.args)
   return { label, names: names.join(' or '), named, matches: (call) => named(call) && fits(call), fits, count: object.count, min: object.min, first: object.first === true }
 }
 
@@ -435,13 +437,27 @@ function spawnInGroup(children) {
 // The stub's text comes from stub-skill.ts, the one source the plugin-eval backend uses too (#484, R198).
 ${stubSkillText.toString()}
 
-// Replaces the whole skill folder with the stub's SKILL.md alone, so its references and scripts are gone.
-function writeStub(folder, name, reply) {
+// A stub with replies picked by the call (#588) runs a script beside it, from stub-skill.ts too.
+${stubReplies.toString()}
+${pickStubReply.toString()}
+${stubReplyScript.toString()}
+
+// Replaces the whole skill folder with the stub's SKILL.md alone, so its references and scripts are gone. A stub with
+// replies (#588) gets the script that picks one beside it, reading the call from log, the run's Skill call log, when
+// the harness records each call's arguments there.
+function writeStub(folder, name, stub, log) {
   const file = path.join(folder, 'SKILL.md')
   const replaced = fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : undefined
   fs.rmSync(folder, { recursive: true, force: true })
   fs.mkdirSync(folder, { recursive: true })
-  fs.writeFileSync(file, stubSkillText(name, replaced, reply))
+  let command
+  if (stub.replies.length) {
+    const script = path.join(folder, 'scripts', 'stub-reply.mjs')
+    fs.mkdirSync(path.dirname(script), { recursive: true })
+    fs.writeFileSync(script, stubReplyScript(name, stub, log))
+    command = 'node ' + JSON.stringify(script)
+  }
+  fs.writeFileSync(file, stubSkillText(name, replaced, stub.reply ?? '', command))
   return replaced !== undefined
 }
 
@@ -450,17 +466,18 @@ function writeStub(folder, name, reply) {
 // dependency folder is shared by every run and read-only, so the first stub for one makes a copy for this run in a temp
 // folder (pushed to copies, for the run to remove) and rewrites that. Answers the dependency folders the run uses in
 // place of dependencyDirs, and the stubs found in none of them, for the project skills.
-function placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies }) {
+function placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies, log }) {
   const dependencies = [...dependencyDirs]
   const unplaced = []
   for (const [key, file] of Object.entries(stubs)) {
     const colon = key.indexOf(':')
     const owner = colon < 0 ? undefined : key.slice(0, colon)
     const skill = colon < 0 ? key : key.slice(colon + 1)
-    const reply = fs.readFileSync(file, 'utf8')
+    // A stub is the path of its reply's file, or an object of replies picked by the call (#588).
+    const reply = stubReplies(file, (at) => fs.readFileSync(at, 'utf8'))
     const has = (root) => fs.existsSync(path.join(root, 'skills', skill, 'SKILL.md'))
     if (plugin && (owner === undefined || owner === pluginName) && has(plugin)) {
-      writeStub(path.join(plugin, 'skills', skill), skill, reply)
+      writeStub(path.join(plugin, 'skills', skill), skill, reply, log)
       continue
     }
     const at = dependencies.findIndex((root, index) => (owner === undefined || owner === (dependencyNames[index] ?? path.basename(dependencyDirs[index]))) && has(root))
@@ -471,7 +488,7 @@ function placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames
       fs.cpSync(dependencies[at], copy, { recursive: true })
       dependencies[at] = copy
     }
-    writeStub(path.join(dependencies[at], 'skills', skill), skill, reply)
+    writeStub(path.join(dependencies[at], 'skills', skill), skill, reply, log)
   }
   return { dependencies, unplaced }
 }
@@ -869,7 +886,10 @@ export default class SkillRun {
       // Timestamps kept: the copy is a git checkout, so the CLI's stale-build guard compares its src/ and dist/ by
       // modification time, and a copy stamped in copy order would refuse skill check and skill test (#543).
       if (plugin) fs.cpSync(pluginDir, plugin, { recursive: true, preserveTimestamps: true })
-      const placed = placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies })
+      // Claude Code's Skill calls are logged with their arguments before the skill loads, so a stub with replies reads
+      // its call there (#588); another harness's log has no arguments, so its stub takes them on standard input.
+      const stubLog = harness === 'claude-code' ? path.join(dir, '.skill-test', 'skill-calls.jsonl') : undefined
+      const placed = placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames, copies, log: stubLog })
       dependencyDirs = placed.dependencies
       readOnly = [...dependencyDirs, ...(pluginGit ? [pluginGit] : [])]
       if (plugin) {
@@ -894,7 +914,7 @@ export default class SkillRun {
       // A stub found in neither the plugin nor a dependency replaces a project skill, or is one the run did not have.
       if (placed.unplaced.length) {
         let tracked = false
-        for (const { skill, reply } of placed.unplaced) writeStub(path.join(skills, skill), skill, reply)
+        for (const { skill, reply } of placed.unplaced) writeStub(path.join(skills, skill), skill, reply, stubLog)
         try { tracked = execFileSync('git', ['ls-files', '--', isolation.projectSkills], { cwd: dir, encoding: 'utf8', stdio: 'pipe' }).trim() !== '' } catch {}
         // A case's own project skill is committed, so the stub goes in that commit and git status stays clean.
         if (tracked) execFileSync('git', ['commit', '-q', '--amend', '--no-edit', '--allow-empty', '--only', '--', isolation.projectSkills], { cwd: dir, stdio: 'pipe' })

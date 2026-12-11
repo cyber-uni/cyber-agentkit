@@ -411,6 +411,57 @@ describe("a case's `stubs` (#484, R198)", () => {
 		expect(byId(checkVerification(present))['VER-4']).toEqual({ id: 'VER-4', status: 'pass' })
 	})
 
+	it('accepts a stub object of replies picked by the call, with a fallback inline or from a file (#588)', () => {
+		const stubs = {
+			spec: {
+				replies: [
+					{ matches: '^\\W*Ask\\b', reply: 'a' },
+					{ matches: ['^Write', 'R2'], with: 'spec', nth: 2, 'reply-file': 'w.md' },
+					{ with: ['x', 'y'], reply: 'b' },
+				],
+				reply: 'rest',
+			},
+			code: { 'reply-file': 'c.md' },
+			other: { reply: 'only' },
+		}
+		expect(evalsProblems({ outcome: [{ id: 'a', prompt: 'p', stubs }] })).toEqual([])
+	})
+
+	it('names each problem of a stub object (#588)', () => {
+		const problem = (stub: unknown) => evalsProblems({ outcome: [{ id: 'a', prompt: 'p', stubs: { spec: stub } }] })
+		expect(problem({})).toEqual(['outcome case 1: `stubs` spec has no `reply` or `reply-file`'])
+		expect(problem({ reply: 'a', 'reply-file': 'b.md' })).toEqual([
+			expect.stringContaining('both `reply` and `reply-file`'),
+		])
+		expect(problem({ replies: [] })).toEqual([expect.stringContaining('`replies` is not a list of entries')])
+		expect(problem({ replies: [{ matches: '(', reply: 'a' }] })).toEqual([
+			'outcome case 1: `stubs` spec reply 1: `matches` "(" is not a regular expression',
+		])
+		expect(problem({ replies: [{ nth: 0, reply: 'a' }] })).toEqual([
+			expect.stringContaining('`nth` is not a whole number from 1'),
+		])
+		expect(problem({ replies: [{ matches: 'a' }] })).toEqual([
+			'outcome case 1: `stubs` spec reply 1 has no `reply` or `reply-file`',
+		])
+		expect(problem({ replies: [{ with: 3, reply: 'a' }] })).toEqual([expect.stringContaining('`with` is not a text')])
+		expect(problem({ replies: [{ when: 'a', reply: 'a' }] })).toEqual([expect.stringContaining('has `when`')])
+		expect(problem({ reply: 'a', fallback: 'b' })).toEqual([expect.stringContaining('has `fallback`')])
+	})
+
+	it('fails each reply file of a stub object that does not exist (VER-4, #588)', () => {
+		const evals = withStubs(
+			"{ spec: { replies: [{ matches: '^Ask', reply-file: stubs/ask.md }], reply-file: stubs/rest.md } }",
+		)
+		expect(
+			byId(checkVerification(goodSkill({ 'evals/evals.yaml': evals, 'evals/stubs/rest.md': 'r' })))['VER-4'],
+		).toMatchObject({
+			status: 'fail',
+			message: 'case two-prs: stub file for spec evals/stubs/ask.md does not exist',
+		})
+		const present = goodSkill({ 'evals/evals.yaml': evals, 'evals/stubs/rest.md': 'r', 'evals/stubs/ask.md': 'a' })
+		expect(byId(checkVerification(present))['VER-4']).toEqual({ id: 'VER-4', status: 'pass' })
+	})
+
 	it('fails the evals file for a stub that replaces the skill under test (VER-1)', () => {
 		const evals = withStubs('{ release-notes: stubs/spec.md }')
 		expect(byId(checkVerification(goodSkill({ 'evals/evals.yaml': evals })))['VER-1']).toMatchObject({

@@ -121,6 +121,27 @@ describe('writePluginEvalSuite', () => {
 		expect(trigger.graders.map((g: { name: string }) => g.name)).toEqual(['fired'])
 	})
 
+	it('writes a project-skill stub with replies as a folder with its script, read from standard input (#588)', () => {
+		const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
+		const stubbed = plan()
+		const replies = { matches: '^Ask', reply: 'ASKED' }
+		stubbed.cases = stubbed.cases.map((item) =>
+			item.id === 'two-prs' ? { ...item, stubs: { ghost: { replies: [replies], reply: 'REST' } } } : item,
+		)
+		writePluginEvalSuite(stubbed, target, 'release-notes', undefined, undefined, {
+			'two-prs': [{ skill: 'ghost', reply: { replies: [replies], reply: 'REST' } }],
+		})
+		const folder = join(target, pluginEvalDir, 'two-prs')
+		const stub = readFileSync(join(folder, 'skill-test-stub-1', 'SKILL.md'), 'utf8')
+		expect(stub).toContain(`node ".claude/skills/ghost/scripts/stub-reply.mjs" <<'STUB_CALL'`)
+		expect(stub).toContain('--- BEGIN STUB REPLY ---\nREST\n--- END STUB REPLY ---')
+		const script = readFileSync(join(folder, 'skill-test-stub-1', 'scripts', 'stub-reply.mjs'), 'utf8')
+		expect(script).toContain('const log = null')
+		const setup = readFileSync(join(folder, 'setup.sh'), 'utf8')
+		expect(setup).toContain("echo '/.skill-test/' >> .git/info/exclude")
+		expect(setup).toContain("cp -R '")
+	})
+
 	it("writes a case's own model over the run's (R161)", () => {
 		const target = mkdtempSync(join(tmpdir(), 'plugin-eval-suite-'))
 		const own = plan()
@@ -530,7 +551,7 @@ describe('runPluginEvalTest', () => {
 				expect(call?.spec).toBe(specSkill)
 				const script = call?.setup['stub-ghost'] as string
 				expect(script).toContain("echo '/.claude/skills/' >> .git/info/exclude")
-				expect(script).toContain('.claude/skills/ghost/SKILL.md')
+				expect(script).toMatch(/cp -R '[^']*skill-test-stub-1'\/\. '\.claude\/skills\/ghost'/)
 				expect(script.indexOf('case files')).toBeLessThan(script.indexOf('.claude/skills/ghost'))
 			}
 			expect(plain?.setup['plain']).not.toContain('.claude/skills')

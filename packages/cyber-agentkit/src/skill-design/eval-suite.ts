@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parse } from 'yaml'
+import { mapStubFiles } from './stub-skill.js'
 import { type EvalsFile, evalsProblems, failsProblems, skillNames, triggerCaseId } from './verification-checks.js'
 
 /**
@@ -150,7 +151,14 @@ export function mergedEvals(suite: EvalSuite, evalsFolder: string): EvalsFile {
 		...(item.files !== undefined ? { files: resolve(folder, item.files) } : {}),
 		...(item.setup !== undefined ? { setup: resolve(folder, item.setup) } : {}),
 		...(item.stubs !== undefined
-			? { stubs: Object.fromEntries(Object.entries(item.stubs).map(([name, file]) => [name, resolve(folder, file)])) }
+			? {
+					stubs: Object.fromEntries(
+						Object.entries(item.stubs).map(([name, stub]) => [
+							name,
+							mapStubFiles(stub, (file) => resolve(folder, file)),
+						]),
+					),
+				}
 			: {}),
 	})
 	const outcome = [

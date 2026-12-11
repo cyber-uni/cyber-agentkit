@@ -105,6 +105,27 @@ describe('inputHashes stubs (#484)', () => {
 	})
 })
 
+describe('inputHashes stubs with replies (#588)', () => {
+	const withReplies = (pattern: string, reply: string) => {
+		const evals = goodEvals.replace(
+			'files: files/two-prs }',
+			`files: files/two-prs, stubs: { spec: { replies: [{ matches: '${pattern}', reply-file: stubs/ask.md }], reply: rest } } }`,
+		)
+		return goodSkill({ 'evals/evals.yaml': evals, 'evals/stubs/ask.md': reply })
+	}
+
+	it('changes a case for a change to an entry or to a reply file it names, and not the folder inputs', () => {
+		const skill = withReplies('^Ask', 'first')
+		const before = hashes(skill)
+		writeFileSync(join(skill.folder, 'evals', 'stubs', 'ask.md'), 'second')
+		const after = hashes(skill)
+		expect(after.cases['two-prs']).not.toBe(before.cases['two-prs'])
+		expect(after.cases['trigger-1']).toBe(before.cases['trigger-1'])
+		expect(after.inputs).toEqual(before.inputs)
+		expect(hashes(withReplies('^Write', 'first')).cases['two-prs']).not.toBe(before.cases['two-prs'])
+	})
+})
+
 describe('inputHashes caseRuns (#565)', () => {
 	const evals = goodEvals.replace(
 		'files: files/two-prs }',
