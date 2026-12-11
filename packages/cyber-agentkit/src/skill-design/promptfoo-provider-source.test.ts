@@ -95,6 +95,13 @@ exports.loadApiProvider = async (_id, { options }) => ({
       const base = where === 'project' ? dir + '/.claude/skills' : where === 'plugin' ? loaded[0].path + '/skills' : loaded[Number(where.slice(3)) + 1].path + '/skills'
       report.files[entry] = fs.readFileSync(base + '/' + rel, 'utf8')
     }
+    // A stub with replies (#588): each call goes through the Skill hook, as the SDK's would, then runs the stub's script.
+    report.stubReplies = []
+    for (const call of JSON.parse(process.env.FAKE_STUB_CALLS ?? '[]')) {
+      for (const entry of options.config.hooks.PreToolUse) if (entry.matcher === 'Skill') for (const hook of entry.hooks) await hook({ tool_name: 'Skill', tool_input: { skill: call.skill, args: call.args } })
+      const command = /^(node "[^"]*")/m.exec(fs.readFileSync(loaded[0].path + '/skills/' + call.skill.split(':').pop() + '/SKILL.md', 'utf8'))[1]
+      report.stubReplies.push(execFileSync('/bin/sh', ['-c', command + ' </dev/null'], { cwd: dir, encoding: 'utf8' }))
+    }
     return { output: JSON.stringify(report), metadata: {} }
   },
 })
@@ -114,6 +121,8 @@ function runProvider(
 		runs = 1,
 		removes,
 		stubs,
+		stubObjects,
+		stubCalls,
 		dependencyNames,
 		pluginFiles,
 		caseFiles,
@@ -121,6 +130,10 @@ function runProvider(
 	}: {
 		/** Stubs by skill name, each the reply text the run's stub file holds (#484). */
 		stubs?: Record<string, string>
+		/** Stubs by skill name, each a stub object passed as written (#588). */
+		stubObjects?: Record<string, unknown>
+		/** Skill calls the fake inner provider makes to a stub with replies, each running the stub's script. */
+		stubCalls?: { skill: string; args: string }[]
 		dependencyNames?: string[]
 		/** Files added to the plugin the run copies, by path in it. */
 		pluginFiles?: Record<string, string>
@@ -172,7 +185,7 @@ function runProvider(
 		`${platform ? `Object.defineProperty(process, 'platform', { value: ${JSON.stringify(platform)} })\n` : ''}const { default: Provider } = await import('./provider.mjs')
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {}, ${unsandboxed ? `sandbox: ${folderBox}, ` : ''}${box ? `sandbox: ${JSON.stringify(box)}, ` : ''}${instruction === undefined ? '' : `instruction: ${JSON.stringify(instruction)}, `}${withSkill ? `skillDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${plugin ? ` pluginName: 'kit', pluginDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${dependencies ? ` dependencyDirs: ${JSON.stringify(dependencies)},` : ''}${dependencyNames ? ` dependencyNames: ${JSON.stringify(dependencyNames)},` : ''} } })
 let response
-for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: '{}'${stubs ? `, stubs: ${JSON.stringify(JSON.stringify(stubFiles))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
+for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: '{}'${stubs || stubObjects ? `, stubs: ${JSON.stringify(JSON.stringify({ ...stubFiles, ...stubObjects }))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
 console.log(response.output)
 `,
 	)
@@ -183,6 +196,7 @@ console.log(response.output)
 				...process.env,
 				...(removes ? { FAKE_RUN_REMOVES: removes } : {}),
 				...(read ? { FAKE_READ: JSON.stringify(read) } : {}),
+				...(stubCalls ? { FAKE_STUB_CALLS: JSON.stringify(stubCalls) } : {}),
 			},
 		}),
 	)
@@ -194,7 +208,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 2, hash: 'ccf6b2f8d4a2f57397013307698f834897508cd746706c0dee610b72d4bb1a76' }
+		const pinned = { version: 2, hash: 'a236adddfbd5056ae9daf540258b1464151975cb29223387e3ab2e645e964223' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -1910,6 +1924,41 @@ describe('promptfooProviderSource stubs (#484, R198)', () => {
 		expect(report.files['plugin|other/SKILL.md']).toContain('The real skill')
 		expect(report.pluginStatus).toBe('')
 		expect(report.trees.project).toEqual([])
+	})
+
+	it('gives a stub with replies the script that picks each by the call from the Skill call log (#588)', () => {
+		const report = runProvider(false, {
+			plugin: true,
+			unsandboxed: true,
+			pluginFiles: { 'skills/spec/SKILL.md': spec('Writes a spec.'), 'skills/spec/references/guide.md': 'real' },
+			stubObjects: {
+				'kit:spec': {
+					replies: [
+						{ matches: '^\\W*Ask\\b', reply: 'ASKED' },
+						{ matches: '^\\W*Write\\b', nth: 2, reply: 'WROTE AGAIN' },
+						{ matches: '^\\W*Write\\b', reply: 'WROTE' },
+						{ with: 'archive', reply: 'ARCHIVED' },
+					],
+					reply: 'OTHER',
+				},
+			},
+			stubCalls: [
+				{ skill: 'kit:spec', args: 'Write the spec' },
+				{ skill: 'spec', args: 'Ask the user' },
+				{ skill: 'kit:spec', args: 'Write it again' },
+				{ skill: 'kit:spec', args: 'Write a third' },
+				{ skill: 'kit:spec', args: 'Ready: archive it' },
+				{ skill: 'kit:spec', args: 'Reconcile' },
+			],
+			read: ['plugin|spec/SKILL.md'],
+		})
+		const stub = report.files['plugin|spec/SKILL.md']
+		expect(stub).toContain('description: Writes a spec.')
+		expect(stub).toContain("scripts/stub-reply.mjs\" <<'STUB_CALL'")
+		expect(stub).toContain('--- BEGIN STUB REPLY ---\nOTHER\n--- END STUB REPLY ---')
+		expect(report.trees.plugin).toEqual(['spec/SKILL.md', 'spec/scripts/stub-reply.mjs'])
+		expect(report.pluginStatus).toBe('')
+		expect(report.stubReplies).toEqual(['WROTE\n', 'ASKED\n', 'WROTE AGAIN\n', 'WROTE\n', 'ARCHIVED\n', 'OTHER\n'])
 	})
 
 	it('keeps a folded description as written', () => {

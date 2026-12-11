@@ -8,6 +8,7 @@ import { type EvalSuite, readEvalSuite, rootScope, type SuiteCase, suiteCases, t
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
+import { type Stub, stubFiles, stubReplies } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
 import type { EvalsFile } from './verification-checks.js'
 
@@ -239,9 +240,18 @@ function caseHash(
 		// A stub's reply is an input of the case as its setup is (#484).
 		const stubs = item.item.stubs
 		if (stubs && typeof stubs === 'object')
-			for (const [name, file] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
-				const stub = typeof file === 'string' ? resolve(item.folder, file) : ''
-				if (isFile(stub)) runParts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
+			for (const [name, value] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
+				if (typeof value === 'string') {
+					const stub = resolve(item.folder, value)
+					if (isFile(stub)) runParts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
+				} else if (value && typeof value === 'object') {
+					// A stub with replies (#588): its entries, each reply as the text its file holds.
+					const read = (file: string) => {
+						const path = resolve(item.folder, file)
+						return isFile(path) ? readFileSync(path, 'utf8') : ''
+					}
+					runParts.push([`stub/${name}`, JSON.stringify(stubReplies(value as Stub, read))])
+				}
 			}
 	}
 	return { definition: hashOf([...parts, ...graded, ...runParts.slice(1)]), run: hashOf(runParts) }
@@ -251,7 +261,7 @@ function caseHash(
 function ownedPaths(cases: SuiteCase[], folder: string): string[] {
 	return cases.flatMap((item) => {
 		if (item.kind !== 'outcome' || item.folder !== folder) return []
-		return [item.item.files, item.item.setup, ...Object.values(item.item.stubs ?? {})]
+		return [item.item.files, item.item.setup, ...Object.values(item.item.stubs ?? {}).flatMap(stubFiles)]
 			.filter((path): path is string => typeof path === 'string')
 			.map((path) => relative(folder, resolve(folder, path)).split('\\').join('/'))
 	})

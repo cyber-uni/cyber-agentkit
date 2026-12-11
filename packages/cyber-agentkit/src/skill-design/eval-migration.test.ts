@@ -298,6 +298,62 @@ rubrics:
 		expect(existsSync(join(skill.folder, 'evals', 'stubs', 'shared.md'))).toBe(true)
 	})
 
+	it('moves the reply files of a stub object with its case (#588)', () => {
+		const skill = makeSkill({
+			'SKILL.md': scopedSkillFiles['SKILL.md'] as string,
+			'references/write.md': scopedSkillFiles['references/write.md'] as string,
+			'references/style.md': scopedSkillFiles['references/style.md'] as string,
+			'references/audit.md': scopedSkillFiles['references/audit.md'] as string,
+			'evals/evals.yaml': `trigger:
+  - { id: write-release-notes, prompt: write release notes, expect: fire }
+outcome:
+  - id: overview
+    prompt: what can you do
+    criteria: [C1]
+    stubs:
+      changelog: stubs/shared.md
+  - id: write-stubbed
+    prompt: write the notes
+    criteria: [C1]
+    stubs:
+      changelog:
+        replies:
+          - matches: '^Ask'
+            reply-file: stubs/ask.md
+          - matches: '^Write'
+            reply: inline
+        reply-file: stubs/shared.md
+rubrics:
+  C1:
+    - contains: "## Release notes"
+`,
+			'evals/stubs/ask.md': 'asked\n',
+			'evals/stubs/shared.md': 'blocked\n',
+		})
+		const made = plan(skill)
+		expect(made.paths.map((p) => [p.case, p.stub, p.field, p.to, p.moved])).toEqual([
+			['write-stubbed', 'changelog', ['reply-file'], '../stubs/shared.md', false],
+			['write-stubbed', 'changelog', ['replies', 0, 'reply-file'], 'stubs/ask.md', true],
+		])
+		const done = write(skill, made)
+		expect(done.rewritten).toEqual([])
+		expect(text(skill, 'evals/write/evals.yaml')).toBe(`outcome:
+  - id: write-stubbed
+    prompt: write the notes
+    criteria: [C1]
+    stubs:
+      changelog:
+        replies:
+          - matches: '^Ask'
+            reply-file: stubs/ask.md
+          - matches: '^Write'
+            reply: inline
+        reply-file: ../stubs/shared.md
+`)
+		expect(existsSync(join(skill.folder, 'evals', 'write', 'stubs', 'ask.md'))).toBe(true)
+		expect(existsSync(join(skill.folder, 'evals', 'stubs', 'shared.md'))).toBe(true)
+	})
+
 	it('carries each matched entry, marked carried by migration with its date, so only the cases with none are stale', () => {
 		const skill = singleList()
 		legacy(skill, [

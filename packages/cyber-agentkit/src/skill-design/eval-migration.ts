@@ -8,6 +8,7 @@ import { type ExpectedEntry, type ExpectedFile, expectedView, isExpectedFile, re
 import type { SkillFiles } from './skill-files.js'
 import { acceptedFolder, expectedPath, readExpectedFile, stem, writeExpectedFile } from './skill-test.js'
 import { isExternal, linkTargets, resolveIn } from './skill-text.js'
+import type { Stub } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
 import { caseIdPattern, type EvalsFile, positionalTriggerId, triggerCaseId } from './verification-checks.js'
 
@@ -40,6 +41,8 @@ export type PathMove = {
 	case: string
 	key: 'files' | 'setup' | 'stubs'
 	stub?: string
+	/** For a file inside a stub object (#588): where it sits in the stub, such as `['replies', 0, 'reply-file']`. */
+	field?: (string | number)[]
 	from: string
 	to: string
 	moved: boolean
@@ -216,15 +219,18 @@ function pathMoves(suite: EvalSuite, evalsFolder: string, moves: CaseMove[]): Pa
 					]
 				: [],
 		)
-		// Each stub reply moves with its case as a setup script does (#484).
-		const stubs = Object.entries(item.item.stubs ?? {}).map(([stub, value]) => ({
-			case: item.id,
-			key: 'stubs' as const,
-			stub,
-			value,
-			path: resolve(item.folder, value),
-			lister,
-		}))
+		// Each stub reply moves with its case as a setup script does (#484), each file of a stub object too (#588).
+		const stubs = Object.entries(item.item.stubs ?? {}).flatMap(([stub, value]) =>
+			stubFields(value).map(({ field, file }) => ({
+				case: item.id,
+				key: 'stubs' as const,
+				stub,
+				...(field ? { field } : {}),
+				value: file,
+				path: resolve(item.folder, file),
+				lister,
+			})),
+		)
 		return [...single, ...stubs]
 	})
 	const overlaps = (a: string, b: string) => a === b || a.startsWith(`${b}/`) || b.startsWith(`${a}/`)
@@ -246,12 +252,35 @@ function pathMoves(suite: EvalSuite, evalsFolder: string, moves: CaseMove[]): Pa
 				case: entry.case,
 				key: entry.key,
 				...('stub' in entry ? { stub: entry.stub } : {}),
+				...('field' in entry ? { field: entry.field } : {}),
 				from: posix(relative(evalsFolder, entry.path)),
 				to: movable ? posix(entry.value) : posix(relative(folder, entry.path)),
 				moved: movable,
 			},
 		]
 	})
+}
+
+/** Each file a stub names and where it sits in the stub: none for a path stub, a field for a stub object (#588). */
+function stubFields(stub: Stub): { field?: (string | number)[]; file: string }[] {
+	if (typeof stub === 'string') return [{ file: stub }]
+	if (!stub || typeof stub !== 'object') return []
+	const fields: { field: (string | number)[]; file: string }[] = []
+	if (typeof stub['reply-file'] === 'string') fields.push({ field: ['reply-file'], file: stub['reply-file'] })
+	;(Array.isArray(stub.replies) ? stub.replies : []).forEach((entry, index) => {
+		if (typeof entry?.['reply-file'] === 'string')
+			fields.push({ field: ['replies', index, 'reply-file'], file: entry['reply-file'] })
+	})
+	return fields
+}
+
+/** A copy of `value` with `to` at `field`, a path of keys and list indexes. */
+function withField(value: unknown, field: (string | number)[], to: string): Stub {
+	const copy = structuredClone(value) as Record<string | number, unknown>
+	let at: Record<string | number, unknown> = copy
+	for (const step of field.slice(0, -1)) at = at[step] as Record<string | number, unknown>
+	at[field[field.length - 1] as string | number] = to
+	return copy as Stub
 }
 
 /** The case IDs after the migration, by the ID each had before it. */
@@ -484,9 +513,16 @@ function caseText(
 			holder instanceof YAMLMap
 				? [...holder.pairs()].find((p) => p.key instanceof Scalar && p.key.value === path.stub)
 				: undefined
-		const value = (path.key === 'stubs' ? inner?.value : pair?.value) as
-			| { range?: [number, number, number] }
-			| undefined
+		let found: unknown = path.key === 'stubs' ? inner?.value : pair?.value
+		// A file inside a stub object (#588) sits deeper, along its field.
+		for (const step of path.field ?? [])
+			found =
+				found instanceof YAMLMap
+					? [...found.pairs()].find((p) => p.key instanceof Scalar && p.key.value === step)?.value
+					: found instanceof YAMLSeq && typeof step === 'number'
+						? found[step]
+						: undefined
+		const value = found as { range?: [number, number, number] } | undefined
 		if (!value?.range) return undefined
 		edits.push({ start: value.range[0] - start, end: value.range[1] - start, text: scalar(path.to) })
 	}
@@ -539,7 +575,13 @@ export function writeMigration(
 	const pointed = (item: OutcomeItem): OutcomeItem => {
 		const out = { ...item }
 		for (const path of plan.paths.filter((p) => p.case === item.id))
-			if (path.key === 'stubs') out.stubs = { ...out.stubs, [path.stub as string]: path.to }
+			if (path.key === 'stubs')
+				out.stubs = {
+					...out.stubs,
+					[path.stub as string]: path.field
+						? withField(out.stubs?.[path.stub as string], path.field, path.to)
+						: path.to,
+				}
 			else out[path.key] = path.to
 		return out
 	}

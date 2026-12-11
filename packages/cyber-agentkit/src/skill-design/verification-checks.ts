@@ -7,6 +7,7 @@ import { isNameOnly } from './name-only-skills.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin } from './skill-plugin.js'
+import { type Stub, stubFiles } from './stub-skill.js'
 
 /** The checks a rubric may list; each is a mapping with exactly one of these keys. */
 export const rubricChecks = [
@@ -51,9 +52,10 @@ export type EvalsFile = {
 		setup?: string
 		/**
 		 * Skills the case replaces with a stub (#484, R198): a skill name, bare or `<plugin>:<skill>`, and the path, relative
-		 * to the folder of the eval file, of the file holding the stub's reply.
+		 * to the folder of the eval file, of the file holding the stub's reply, or a stub object whose `replies` pick the
+		 * reply by the call (#588).
 		 */
-		stubs?: Record<string, string>
+		stubs?: Record<string, Stub>
 		criteria?: string[]
 		effects?: 'outside'
 		/** Hosts the case's runs may reach, such as `registry.npmjs.org` or `*.github.com`; none by default. */
@@ -104,16 +106,72 @@ function checkListProblems(list: unknown, what: string): string[] {
 	return problems
 }
 
-/** The problems with a case's `stubs` (#484, R198): a mapping of skill name to the path of the file holding the stub's reply. */
+/**
+ * The problems with a case's `stubs` (#484, R198): a mapping of skill name to the path of the file holding the stub's
+ * reply, or to a stub object (#588).
+ */
 function stubsProblems(stubs: unknown, where: string, own: string[]): string[] {
 	if (!isRecord(stubs)) return [`${where}: \`stubs\` is not a mapping of skill names to paths`]
 	const problems: string[] = []
-	for (const [name, file] of Object.entries(stubs)) {
-		if (name.trim() === '' || typeof file !== 'string' || file === '')
+	for (const [name, stub] of Object.entries(stubs)) {
+		if (name.trim() === '' || (typeof stub !== 'string' && !isRecord(stub)) || stub === '')
 			problems.push(`${where}: \`stubs\` entry ${JSON.stringify(name)} is not a skill name with the path of its reply`)
 		else if (own.includes(name))
 			problems.push(`${where}: \`stubs\` replaces ${name}, the skill under test; stub a skill it calls`)
+		else if (isRecord(stub)) problems.push(...stubObjectProblems(stub, `${where}: \`stubs\` ${name}`))
 	}
+	return problems
+}
+
+/** The problems with a reply's source, inline `reply` or `reply-file` (#588); `what` names the stub or entry. */
+function replySourceProblems(item: Record<string, unknown>, what: string, needed: boolean): string[] {
+	const inline = item['reply'] !== undefined
+	const file = item['reply-file'] !== undefined
+	if (inline && file) return [`${what} has both \`reply\` and \`reply-file\`; give one`]
+	if (inline && typeof item['reply'] !== 'string') return [`${what}: \`reply\` is not text`]
+	if (file && (typeof item['reply-file'] !== 'string' || item['reply-file'] === ''))
+		return [`${what}: \`reply-file\` is not a path`]
+	if (needed && !inline && !file) return [`${what} has no \`reply\` or \`reply-file\``]
+	return []
+}
+
+/** The problems with a stub object (#588): `{ replies?, reply?, reply-file? }`, each entry `{ matches?, with?, nth?, reply | reply-file }`. */
+function stubObjectProblems(stub: Record<string, unknown>, what: string): string[] {
+	const known = ['replies', 'reply', 'reply-file']
+	const problems = Object.keys(stub)
+		.filter((key) => !known.includes(key))
+		.map((key) => `${what} has \`${key}\`, which is not one of ${known.join(', ')}`)
+	const replies = stub['replies']
+	if (replies !== undefined && (!Array.isArray(replies) || !replies.length))
+		problems.push(`${what}: \`replies\` is not a list of entries`)
+	problems.push(...replySourceProblems(stub, what, !Array.isArray(replies)))
+	const texts = (value: unknown) =>
+		value === undefined ||
+		typeof value === 'string' ||
+		(Array.isArray(value) && value.every((v) => typeof v === 'string'))
+	;(Array.isArray(replies) ? replies : []).forEach((entry, index) => {
+		const at = `${what} reply ${index + 1}`
+		if (!isRecord(entry)) {
+			problems.push(`${at} is not a mapping`)
+			return
+		}
+		const keys = ['matches', 'with', 'nth', 'reply', 'reply-file']
+		for (const key of Object.keys(entry).filter((key) => !keys.includes(key)))
+			problems.push(`${at} has \`${key}\`, which is not one of ${keys.join(', ')}`)
+		if (!texts(entry['with'])) problems.push(`${at}: \`with\` is not a text or a list of texts`)
+		if (!texts(entry['matches'])) problems.push(`${at}: \`matches\` is not a pattern or a list of patterns`)
+		else
+			for (const pattern of [entry['matches'] ?? []].flat() as string[])
+				try {
+					new RegExp(pattern)
+				} catch {
+					problems.push(`${at}: \`matches\` ${JSON.stringify(pattern)} is not a regular expression`)
+				}
+		const nth = entry['nth']
+		if (nth !== undefined && !(typeof nth === 'number' && Number.isInteger(nth) && nth > 0))
+			problems.push(`${at}: \`nth\` is not a whole number from 1`)
+		problems.push(...replySourceProblems(entry, at, true))
+	})
 	return problems
 }
 
@@ -566,9 +624,9 @@ function withEvals(skill: SkillFiles): CheckOutcome[] {
 			? [`case ${item.id}: setup script ${base}/${item.setup} does not exist`]
 			: []),
 		...Object.entries(item.stubs ?? {}).flatMap(([name, stub]) =>
-			typeof stub === 'string' && !isFile(join(skill.folder, base, stub))
-				? [`case ${item.id}: stub file for ${name} ${base}/${stub} does not exist`]
-				: [],
+			stubFiles(stub)
+				.filter((path) => !isFile(join(skill.folder, base, path)))
+				.map((path) => `case ${item.id}: stub file for ${name} ${base}/${path} does not exist`),
 		),
 	])
 	outcomes.push(

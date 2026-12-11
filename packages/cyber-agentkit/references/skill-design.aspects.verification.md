@@ -65,7 +65,9 @@ instructions make the model do: whether it triggers, what it does, and what it r
    other checks grade what this skill did with the canned reply. Name each stub in the case's `stubs`: the skill's
    name, bare or as `<plugin>:<skill>`, and the file with its reply, as Cases says. The skill under test needs no
    setting to make the swap. Write one reply file per answer the case needs, such as `stubs/approved.md` and
-   `stubs/blocked.md`, and grade the branch each one leads to in its own case.
+   `stubs/blocked.md`, and grade the branch each one leads to in its own case. When the skill calls the stubbed skill
+   more than once with different requests, give the stub `replies`, so each call gets the answer it needs, as Cases
+   says.
    A run has no user to answer a question, so a case whose skill asks before it writes states the approval in its
    prompt, such as "I approve writing it; don't ask again".
 3. **Rubrics.** For each Criteria ID, write the checks that decide it from a run's output. Call them all checks; the
@@ -117,7 +119,7 @@ outcome:
     files: files/two-prs      # copied into the run's folder; optional
     setup: setup/two-prs.sh   # optional; run in the run's folder after the files are committed, before the model starts
     stubs:                    # optional; each skill a run replaces with a stub, and the file holding its reply
-      changelog: stubs/changelog.md
+      changelog: stubs/changelog.md  # or { replies: [...], reply: ... }, to pick the reply by the call
     criteria: [C1, C2]        # optional; every criterion by default
     effects: outside          # optional; the case is not run
     network: [registry.npmjs.org]  # optional; the hosts its runs may reach (`*.example.com` for subdomains), none by default
@@ -180,6 +182,34 @@ test. `--backend plugin-eval` runs every case on one plugin copy, so it runs no 
 not run with the reason `stubs-unsupported:`, and the test warns with the command that reruns them with
 `--sequential`, which makes one `claude plugin eval` call per set of stubs, each on a copy with those stubs in place.
 On the default backend `--sequential` runs one run at a time; it is not needed for stubs there.
+
+A stub may instead pick its reply by the call: a mapping of `replies`, a list of entries `{ matches, with, nth, reply }`,
+and, optionally, a `reply` for a call no entry answers. `matches` and `with` read the call's arguments as a skill check reads them,
+and an entry with neither answers every call. The call takes the reply of the first entry that holds for it; an entry
+with `nth` holds only for the nth call to the stub that fits its `matches` and `with`, so put it before the entry with
+the same pattern and no `nth`. Each `reply` may be `reply-file` instead, a file of the case's as above, so a long reply
+stays out of the eval file. A stub with no `replies`, such as `{ reply-file: stubs/spec.md }`, gives every call the
+same reply, as a path does.
+
+```yaml
+stubs:
+  sdd:spec:
+    replies:
+      - matches: '^\W*Ask\b'
+        reply-file: stubs/ask.md
+      - matches: '^\W*Write\b'
+        nth: 2                       # the second call that starts with Write
+        reply-file: stubs/write-again.md
+      - matches: '^\W*Write\b'
+        reply-file: stubs/write.md   # every other call that starts with Write
+    reply: Nothing to do.            # a call no entry answers
+```
+
+A stub with `replies` still does no other work: its text tells the model to run one command, a script the runner
+places beside it, and to reply with what it prints, or with the `reply` when the command cannot run. On Claude Code
+the script reads the call from the run's skill-call log; elsewhere it takes the call's text from the command's input
+and keeps its own record of calls in `.skill-test/`, out of git status. Each call is still logged under the replaced
+skill's name.
 
 Mark a case `subagents: true` when the skill hands a step to a fresh subagent: without it, a run has no subagent tool
 on Claude Code, and a criterion on that step fails in both arms for a reason that is not the skill's. The mark gives
@@ -430,7 +460,8 @@ own definition (`headlessInvocation(<harness>).isolation` in the library), not f
 - **VER-2** [script, warning] It has at least three `skip` trigger cases, and at least three `fire` ones unless the skill is
   name-only.
 - **VER-3** [script] Every Criteria ID has a rubric, and every rubric names a Criteria ID.
-- **VER-4** [script] Every `files` folder, `setup` script, and `stubs` reply file an outcome case names exists.
+- **VER-4** [script] Every `files` folder, `setup` script, and `stubs` reply file (each `reply-file` of a stub with
+  `replies` too) an outcome case names exists.
 - **VER-5** [script] `threshold` is between 1 and `runs`.
 - **VER-6** [read, warning] Each `skip` case is a request a user could plausibly make that belongs to another job, not
   an unrelated one, and the skill's own description rules it out, not another skill being installed to take it. A

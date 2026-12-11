@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
 import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
+import { mapStubFiles, type Stub } from './stub-skill.js'
 import { type EvalsFile, triggerCaseId } from './verification-checks.js'
 
 export const defaultRuns = 3
@@ -27,8 +28,11 @@ export type PlannedCase = {
 	files?: string
 	/** For an outcome case: the setup script each run runs in its folder before the model starts (R155). */
 	setup?: string
-	/** For an outcome case: the skills it replaces with a stub, each name with the absolute path of the file holding the stub's reply (#484, R198). */
-	stubs?: Record<string, string>
+	/**
+	 * For an outcome case: the skills it replaces with a stub, each name with the absolute path of the file holding the
+	 * stub's reply (#484, R198), or a stub object whose files are absolute paths (#588).
+	 */
+	stubs?: Record<string, Stub>
 	/** For an outcome case: the hosts its runs may reach; none by default (R107). */
 	network?: string[]
 	/** For an outcome case: set when its runs, in both arms, get the harness's subagent tool (#439). */
@@ -325,7 +329,7 @@ export function planEvals(
 		if (item.setup !== undefined) planned.setup = resolve(folder, item.setup)
 		if (item.stubs && Object.keys(item.stubs).length)
 			planned.stubs = Object.fromEntries(
-				Object.entries(item.stubs).map(([name, file]) => [name, resolve(folder, file)]),
+				Object.entries(item.stubs).map(([name, stub]) => [name, mapStubFiles(stub, (file) => resolve(folder, file))]),
 			)
 		if (item.network?.length) planned.network = item.network
 		if (item.subagents) planned.subagents = true
