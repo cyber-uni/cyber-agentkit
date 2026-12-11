@@ -199,6 +199,13 @@ saves one result holding both, with `resumedFrom` naming the stopped one. It tak
 `--baseline`, `--no-baseline`, `--harness`, or `--backend`, and it refuses (`resume-changed`) when the skill or its evals changed since:
 then the whole test has to run again. Estimate a resume against the test budget like any test, by the runs left.
 
+A test over the budget splits into batches of whole cases, each within the budget or the ceiling `--batch-cost` and
+`--batch-runs` set. `skill test <folder>` then runs the first batch only, saves the cases that passed, and prints
+`batch 1 of 4 done` with the line that runs the next; `--batches all` runs every batch, stopping at the usage limit. Run
+the same command again for each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`).
+Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is the answer to the
+budget, as before.
+
 `blocked`, left out when nothing was, lists what a run tried that its containment refused: `what` is `read`, `write`,
 or `network`, and `target` the path or host. A refused attempt does not by itself fail a criterion.
 
@@ -318,6 +325,9 @@ a rubric`, `it is known to fail`, or `its known-failure mark is out of date; cle
 `skill accept` if they want it kept anyway; for `it failed`, offer a fix and a rerun first, and `skill accept
 --allow-failing` only if they want the failing result kept as its entry. A case whose runs had sandbox failures is saved by neither rule nor
 `--accept`: `expectedHeld` lists it, and only `skill accept <folder>`, run after the author has seen it, saves it.
+
+`skill test <folder> --accept-passing` does the same for the cases that passed only, and leaves the entry of a case that
+failed as it was; it cannot be used with `--accept`.
 
 `skill test <folder> --accept` runs the test as usual, then writes the entry of each case it finished; `expectedWritten`
 then holds one group, `"by": "accept"`. A case with no entry that failed gets none even so: `notSavedAsExpected` lists

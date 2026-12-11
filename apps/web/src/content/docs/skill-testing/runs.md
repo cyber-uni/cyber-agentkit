@@ -104,7 +104,26 @@ it all, run some cases with `--case`, or not run it. A request that names the ru
 answer for that run.
 
 A usage limit stops a test early. The result is then `incomplete`, no case with a run at the limit gets an expected
-entry, and `skill test <folder> --resume` runs only the runs left once the limit resets.
+entry, and `skill test <folder> --resume` runs only the runs left once the limit resets. A resume works after a test
+that saved entries for the cases it finished: it plans each case's baseline as the stopped test did.
+
+### Batches
+
+A test that is over the budget is split into batches, each within it. `--batch-cost` and `--batch-runs` set another
+ceiling for a batch. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing`
+does, stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
+still stale, so a case that failed runs once more after the others. `--batches all` runs every batch one after
+another, and stops at the usage limit.
+
+```sh
+npx -y cyber-agentkit skill test skills/release-notes --estimate --batch-runs 30
+npx -y cyber-agentkit skill test skills/release-notes --batches all
+```
+
+A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. Batches
+split by scope first, so a scope that fits a batch is kept whole, and a scope that is bigger than the ceiling is split by
+case. A case bigger than the ceiling is a batch of its own. `--estimate` lists the batches. A finished batch needs no
+merge, so `--resume` is needed only for a batch the usage limit cut off partway.
 
 ## Login
 
