@@ -1,0 +1,19 @@
+packages/cyber-agentkit/scripts/sync-docs.mjs
+  s_4fdcbafd7ff5fd::t_43eb3bab9283e8 57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "c67f5ef3db9552d8399db61a48d942f854ff59ff",
+  "prompts": {},
+  "sessions": {
+    "s_4fdcbafd7ff5fd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "472437c5-b073-4cca-b86c-f0ca66000433",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
