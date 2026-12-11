@@ -16,7 +16,7 @@ import {
  * Leave it for a change to logging, progress lines, cost or usage-limit handling, error wording, or a refactor that runs
  * the same way. Its test pins the source's hash, so each change to the source makes that call.
  */
-export const promptfooProviderVersion = 3
+export const promptfooProviderVersion = 4
 
 /**
  * How a run of a harness is held apart from the user's setup: `isolatedEnv(isolation, home)`, the provider's, which
@@ -60,7 +60,7 @@ function isolatedEnv(isolation, home) {
  * (0.125.1) runs in a temp folder it deletes and has no `copy_working_dir` (research E20), so this
  * wrapper makes each run's folder: a fresh copy of the case's files committed in a new git repository, plus the
  * skill under the harness's project skills folder (`.claude/skills/<name>/` for Claude Code) in the arm that has it (excluded from git status), or, for a skill developed in a plugin, a fresh copy of that arm's plugin loaded as a local plugin (R91), committed in a git repository of its own whose git folder is kept outside it, holding ahead each path the harness's shell sandbox mounts over (E-CC-D20), as each dependency copy also does (E-CC-D22), and named to script checks by `SKILL_TEST_PLUGIN`, or its skills copied into the project skills folder for a harness with no local-plugin flag. Claude Code runs through promptfoo's Agent SDK provider; another harness (`config.harness`) runs through its own CLI (`config.command`), and with `config.judge` the provider is that harness's judge for `llm-rubric` checks (#357). Each Skill call is recorded in `.skill-test/skill-calls.jsonl` (excluded from git status), and the response's `metadata.skillCalls` lists the skills they named (#566). A trigger run ends at its first Skill call, or after three turns. A run that passes its time limit (`timeout`, seconds) is stopped, process group and all, and answers the error `time limit`. A case's setup script (`vars.setup`) runs in the
- * folder after the files are committed and before the model starts; the run's `.skill-test/bin/` goes first on `PATH` for the setup, the run, and its script checks, so an executable the setup writes there stubs that command (#436), and it and each `script` check run in the script
+ * folder after the files are committed and before the model starts; the run's `.skill-test/bin/` goes first on `PATH` for the setup, the run, and its script checks, so an executable the setup writes there stubs that command (#436), and the model's own shell tool finds it too, as the run's home profile files put it first (#602); it and each `script` check run in the script
  * sandbox (R155, R157). The config's `sandbox` holds the settings `skill-design.test.sandbox` resolved to (#302): with
  * `shell.sandbox` false shell commands run with no OS sandbox, and the response's `metadata.wroteOutside` lists each
  * path outside the run's folders a shell command named and changed; with `scripts.sandbox` false the setup script and
@@ -871,6 +871,11 @@ export default class SkillRun {
       fs.mkdirSync(bin, { recursive: true })
       fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '.skill-test/\n')
       env.PATH = [bin, env.PATH].filter(Boolean).join(path.delimiter)
+      // The model's own shell tool snapshots the shell its profile files set up and takes PATH from that snapshot, so the
+      // variable above never reaches it (#602). The run's home is isolated and holds no profile of its own, so each profile
+      // file a shell reads there puts the bin folder first again.
+      const profile = 'export PATH=' + JSON.stringify(bin) + ':"$PATH"\n'
+      for (const name of ['.profile', '.bash_profile', '.bashrc', '.zshenv', '.zprofile', '.zshrc']) fs.appendFileSync(path.join(home, name), profile)
       // The case's setup script makes the state the model starts from, after the files are committed (R155). It runs
       // from a copy in the run's home, so it is not part of the run's folder, contained as a script check is (R157). A
       // script that fails ends the run as not run, with its output (R156).

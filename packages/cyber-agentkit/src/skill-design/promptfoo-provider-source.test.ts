@@ -208,7 +208,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 3, hash: 'ebb92f4e414e12b6e5ed34295247111194251cededf7c4ccabdd179445e06f81' }
+		const pinned = { version: 4, hash: '5e4c4840c4aebeef59cc089e97cca0c4f50a7052093d1a37263ebcea9ec5b74b' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -264,7 +264,16 @@ describe('promptfooProviderSource home (F4, F10)', () => {
 		expect(env.PATH?.split(delimiter)[1]).toBe(dirname(process.execPath))
 		expect(env.TMPDIR).toBe(join(env.HOME, 'tmp'))
 		expect(env.ENABLE_CLAUDEAI_MCP_SERVERS).toBe('false')
-		expect(homeEntries).toEqual(['tmp'])
+		// Nothing is copied from the real home; only the profile files that put the stub folder first (#602) and tmp.
+		expect(homeEntries.sort()).toEqual([
+			'.bash_profile',
+			'.bashrc',
+			'.profile',
+			'.zprofile',
+			'.zshenv',
+			'.zshrc',
+			'tmp',
+		])
 	})
 
 	it('on macOS also gives each run an empty Claude config folder, and names the default keychain entry for the login (E-CC-D13)', () => {
@@ -1722,6 +1731,17 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: ${JSON.stringify
 			expect(JSON.parse(response.output).env.PATH.split(':')[0]).toMatch(/skill-test-run-[^/]+\/\.skill-test\/bin$/)
 		},
 	)
+
+	it("puts .skill-test/bin first again in a shell that rebuilds PATH from the run's home profile files, as the model's own shell tool does (R195, #602)", () => {
+		const { response } = scripted({
+			...stubGh,
+			unsandboxed: true,
+			shell:
+				'mkdir -p sub && cd sub && env -i HOME="$HOME" PATH=/usr/bin:/bin bash -ic \'gh issue create --title "Broken link"\' && env -i HOME="$HOME" PATH=/usr/bin:/bin zsh -ic "true" 2>/dev/null; true',
+		})
+		expect(response.error).toBeUndefined()
+		expect(response.metadata.checks.C1).toEqual({ pass: true })
+	})
 
 	it('in a folder-only run, also puts .skill-test/bin first on PATH (R195, #436)', () => {
 		const { response } = scripted({ ...stubGh, unsandboxed: true })
