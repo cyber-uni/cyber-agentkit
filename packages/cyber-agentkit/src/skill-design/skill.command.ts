@@ -101,7 +101,7 @@ import { type Selection, selectionLines, selectStale, sharedInputHint } from './
 import { measureStructure, type StructureMeasure } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
-import { planScripts, planTest, withoutScripts, withRuns } from './test-plan.js'
+import { planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
 	BaselinePass,
@@ -111,6 +111,7 @@ import type {
 	KnownFailure,
 	Reply,
 	ResumeOptions,
+	ReuseSnapshot,
 	Row,
 	TestResult,
 } from './test-result.js'
@@ -1073,8 +1074,11 @@ function testCommand({
 			const baselineContext = { harness: harness.id, sandbox, skillFolder: skill.folder, models }
 			const baselines =
 				inputs && keyed ? baselineKeys(planned.plan, inputs, baselineContext, recordedCalls(expectedFile)) : undefined
+			// A resume plans each case's baseline as the stopped test did, not from the entries that test wrote since (#620).
 			if (args['no-baseline']) planned.plan = { ...planned.plan, noBaseline: true }
+			else if (resume) planned.plan = withSnapshotBaselines(planned.plan, resume.incomplete.reuse)
 			else if (baselines) planned.plan = withReusedBaselines(planned.plan, baselines, expectedFile)
+			const reuse = reuseSnapshot(planned.plan)
 			const fingerprint = backend === 'promptfoo' ? testFingerprint(planned.plan, skill.folder) : undefined
 			if (resume && resume.incomplete.fingerprint !== fingerprint) {
 				process.stderr.write(
@@ -1276,7 +1280,15 @@ function testCommand({
 			}
 			const toSave: TestResult =
 				recorded.incomplete && fingerprint
-					? { ...recorded, incomplete: { ...recorded.incomplete, fingerprint, options } }
+					? {
+							...recorded,
+							incomplete: {
+								...recorded.incomplete,
+								fingerprint,
+								options,
+								...(Object.keys(reuse).length ? { reuse } : {}),
+							},
+						}
 					: recorded
 			const saved = saveResult(
 				resultFolder,
@@ -1306,6 +1318,36 @@ function testCommand({
 			return answer
 		},
 	})
+}
+
+/** What the plan decided about each case's saved baseline runs, for a resume to plan the same (#620). */
+function reuseSnapshot(plan: TestPlan): Record<string, ReuseSnapshot> {
+	return Object.fromEntries(
+		plan.cases.flatMap((item) => {
+			const { baselineFrom, baselineRerun, baselineRegrade } = item
+			return baselineFrom || baselineRerun || baselineRegrade
+				? [[item.id, { baselineFrom, baselineRerun, baselineRegrade }]]
+				: []
+		}),
+	)
+}
+
+/** The plan with each case's baseline decision set to the snapshot's, so a resume plans what the stopped test did (#620). */
+function withSnapshotBaselines(plan: TestPlan, snapshot: Record<string, ReuseSnapshot> | undefined): TestPlan {
+	if (!snapshot) return plan
+	return {
+		...plan,
+		cases: plan.cases.map((item) => {
+			const kept = snapshot[item.id]
+			if (!kept) return item
+			return {
+				...item,
+				...(kept.baselineFrom ? { baselineFrom: kept.baselineFrom } : {}),
+				...(kept.baselineRerun ? { baselineRerun: kept.baselineRerun } : {}),
+				...(kept.baselineRegrade ? { baselineRegrade: kept.baselineRegrade } : {}),
+			}
+		}),
+	}
 }
 
 /**

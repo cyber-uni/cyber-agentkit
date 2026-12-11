@@ -2132,6 +2132,42 @@ describe('skill test and the usage limit (R162, R163)', () => {
 		expect(run).not.toHaveBeenCalled()
 	})
 
+	it('resumes after its own stop saved the expected entry of an outcome case it finished (#620)', async () => {
+		const skill = goodSkill({
+			'evals/evals.yaml': goodEvals.replace(
+				'rubrics:',
+				'  - { id: second, prompt: write more notes, files: files/two-prs }\nrubrics:',
+			),
+		})
+		const root = gitRepo()
+		// only the second outcome case reaches the limit; two-prs finishes and gets its entry, baseline included
+		const secondLimited: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if (!('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+				if (item['testCase'].description === 'second' && item['repeatIndex'] === 2) {
+					item['response'].error = `limit reached: ${limitText}`
+					item['response'].metadata.limitReached = { text: limitText, started: false }
+				}
+			return ran
+		}
+		await test(skill.folder, secondLimited, root)
+		const stopped = latestOf(root)
+		expect(stopped.incomplete).toBeDefined()
+		expect(
+			Object.keys(JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries),
+		).toContain('two-prs')
+		const seen: { config?: Record<string, unknown> } = {}
+		expect(await test(skill.folder, resuming(seen), root, '--resume')).toBe(0)
+		expect(stderr.mock.calls.join('')).not.toContain('resume-changed')
+		const merged = latestOf(root)
+		expect(merged.resumedFrom).toBe(stopped.at)
+		expect(merged.cases.find((item) => item.case === 'two-prs')).toMatchObject({ passed: 3, ran: 3 })
+		expect(merged.cases.find((item) => item.case === 'second')).toMatchObject({ passed: 3, ran: 3 })
+		// the finished case's baseline runs are counted once, not again from its own fresh entry
+		expect(merged.criteria.find((item) => item.id === 'C1')?.baseline?.ran).toBe(6)
+	})
+
 	it('refuses options a resume takes from the result it resumes', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()
