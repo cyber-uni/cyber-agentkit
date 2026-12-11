@@ -1,5 +1,17 @@
 # cyber-agentkit
 
+## 2.23.0
+
+### Minor Changes
+
+- d5f0848: `skill test` cases can set their own turn cap. An outcome case in `evals.yaml` takes `turnCap`, a whole number of turns, beside `costCap`, so a case that drives several skills is no longer stopped at the fixed 20. A run that uses up the case's own cap says so in its error.
+- f8c1ddb: `reference docs <query>` prints the few documentation sections that match a question, each with its heading path and site URL, plus the installed references they name, in under 3,000 characters. It reads the hand-written pages now bundled in the package (`docs/`, copied from the site's content), so it works offline and answers for the installed version. It runs no model and writes nothing. The `reference` skill gets a Docs route, `/reference docs <query>` (#608).
+- 6140241: A skill test stub's reply, or a `replies` entry, can carry the file changes the real skill would make: `patch` (a diff file, applied with `git apply`) or `files` (a folder copied over the run folder). They are applied when the reply is picked, before the caller reads it, so a caller that checks its callee's work with `git diff` or the tests finds the reply true.
+
+### Patch Changes
+
+- 7225db7: `skill test` puts the run's `.skill-test/bin/` first on `PATH` inside the model's own Bash tool too, not only for the setup, the script checks and the process environment, so a command stub the setup writes there is found when the model runs it (#602).
+
 ## 2.22.1
 
 ### Patch Changes
