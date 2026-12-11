@@ -1,5 +1,6 @@
 import { harnessIds } from '../harness/harness-id.js'
 import { supportsPluginDependencies } from '../plugins/plugin-dependencies.js'
+import { referenceNotice } from '../references/reference-notice.js'
 
 /**
  * Render the `plugin-dependencies` reference from the dependency domain's facts: which harnesses
@@ -12,6 +13,7 @@ export function renderDependencyReference(): string {
 	return `---
 description: How to install the plugins another plugin depends on, for Claude Code and for every harness that has no dependency field.
 tags: [plugin, dependencies, install]
+notice: "${referenceNotice('plugin-dependencies')}"
 ---
 
 ## What a plugin declares

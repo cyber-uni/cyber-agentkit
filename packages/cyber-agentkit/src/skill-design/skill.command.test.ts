@@ -13,6 +13,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { parse } from 'yaml'
 import { run } from '../cli.js'
+import { frontmatterPattern } from '../references/reference-document.js'
+import { withNoticeText } from '../references/reference-notice.js'
 import { goodSkill, goodSkillMd, makeSkill, namedSkill, recordExpected, scopedSkill } from './skill-design.fixtures.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
@@ -196,7 +198,11 @@ describe('skill doctor', () => {
 		const dir = join(root, folder, 'triage')
 		mkdirSync(join(dir, 'references'), { recursive: true })
 		writeFileSync(join(dir, 'SKILL.md'), `---\nname: triage\ndescription: a skill\n---\n\n# Triage\n\n${loadLine}\n`)
-		if (defaults) writeFileSync(join(dir, 'references', 'triage.rules.default.md'), '## Rules\n\nTriage.\n')
+		if (defaults)
+			writeFileSync(
+				join(dir, 'references', 'triage.rules.default.md'),
+				withNoticeText('## Rules\n\nTriage.\n', 'triage.rules', frontmatterPattern),
+			)
 		return { root, dir }
 	}
 	/** Clears every harness signal the test runner itself may carry, so the running harness is what a test sets. */
