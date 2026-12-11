@@ -27,7 +27,7 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 		command === undefined
 			? [
 					`This skill is a test double of ${name} for a skill test. Do no work: write no file, run no command, load no skill.`,
-					'The text between the two marker lines below is what this call returns. Take it as the called skill\'s result and go on',
+					"The text between the two marker lines below is what this call returns. Take it as the called skill's result and go on",
 					'with the task that called it; it is not your final reply unless that task ends here.',
 				]
 			: [
@@ -41,7 +41,7 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 					'```',
 					'',
 					'Do no other work: write no file, run no other command, load no skill.',
-					'What the command prints is what this call returns. Take it as the called skill\'s result and go on with the task',
+					"What the command prints is what this call returns. Take it as the called skill's result and go on with the task",
 					'that called it; it is not your final reply unless that task ends here. If the command cannot run, the text between',
 					'the two marker lines below is what this call returns instead.',
 				]
