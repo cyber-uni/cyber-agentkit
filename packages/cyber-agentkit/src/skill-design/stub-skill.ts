@@ -1,7 +1,7 @@
 /**
  * A stub replaces a skill the skill under test calls, for one case (#484, R198): a folder of one SKILL.md that has the
- * replaced skill's name and description, so it triggers as the real one does, and whose body tells the model to reply with the
- * case's text and do nothing else. The Skill call is logged by name as for any skill, so the case checks what was sent.
+ * replaced skill's name and description, so it triggers as the real one does, and whose body tells the model that the case's text
+ * is what the call returns, and to do nothing else but go on with the calling task. The Skill call is logged by name as for any skill, so the case checks what was sent.
  *
  * The one source of the stub's text: the plugin-eval backend calls it, and the promptfoo provider embeds its text with
  * `stubSkillText.toString()`, so it must stay self-contained (no import, no helper outside its body) and plain enough
@@ -27,7 +27,8 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 		command === undefined
 			? [
 					`This skill is a test double of ${name} for a skill test. Do no work: write no file, run no command, load no skill.`,
-					'Reply with exactly the text between the two marker lines below, and nothing else.',
+					"The text between the two marker lines below is what this call returns. Take it as the called skill's result and go on",
+					'with the task that called it; it is not your final reply unless that task ends here.',
 				]
 			: [
 					`This skill is a test double of ${name} for a skill test. Its reply depends on the call, so run this one command,`,
@@ -40,8 +41,9 @@ export function stubSkillText(name: string, replaced: string | undefined, reply:
 					'```',
 					'',
 					'Do no other work: write no file, run no other command, load no skill.',
-					'Reply with exactly what the command prints, and nothing else. If the command cannot run, reply with exactly',
-					'the text between the two marker lines below instead.',
+					"What the command prints is what this call returns. Take it as the called skill's result and go on with the task",
+					'that called it; it is not your final reply unless that task ends here. If the command cannot run, the text between',
+					'the two marker lines below is what this call returns instead.',
 				]
 	return [
 		'---',
