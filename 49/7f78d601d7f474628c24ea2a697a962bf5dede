@@ -1,0 +1,78 @@
+packages/cyber-agentkit/docs/packages/cyber-agentkit/library.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-126
+packages/cyber-agentkit/docs/reference-system/command.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-101
+packages/cyber-agentkit/docs/agent-configuration/skills/overview.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-196
+packages/cyber-agentkit/docs/agent-configuration/skills/gateway-skill.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-72
+packages/cyber-agentkit/package.json
+  s_4fdcbafd7ff5fd::t_aa4613ec86288f 54,63-64,68
+packages/cyber-agentkit/docs/reference-system/customizing.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-311
+packages/cyber-agentkit/docs/reference-system/contracts.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-110
+packages/cyber-agentkit/docs/reference-system/interfaces.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-300
+turbo.json
+  s_4fdcbafd7ff5fd::t_aa4613ec86288f 32-33,53-54
+  s_4fdcbafd7ff5fd::t_2f2e1d657cacce 55-56
+packages/cyber-agentkit/docs/reference-system/index.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-129
+packages/cyber-agentkit/docs/agent-configuration/skills/governances.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-57
+packages/cyber-agentkit/docs/reference-system/resolution.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-366
+packages/cyber-agentkit/scripts/sync-docs.mjs
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-71
+packages/cyber-agentkit/docs/agent-configuration/skills/disciplines.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-81
+packages/cyber-agentkit/docs/concepts/harness-detection.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-153
+packages/cyber-agentkit/docs/agent-configuration/skills/commands.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-79
+packages/cyber-agentkit/docs/reference-system/checking.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-192
+packages/cyber-agentkit/docs/agent-configuration/instruction-purpose.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-80
+packages/cyber-agentkit/docs/agent-configuration/skills/responsibility.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-52
+packages/cyber-agentkit/docs/reference-system/capabilities.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-179
+packages/cyber-agentkit/docs/packages/cyber-agentkit/install.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-87
+packages/cyber-agentkit/docs/reference-system/kinds.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-169
+packages/cyber-agentkit/docs/agent-configuration/instruction-target.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-133
+packages/cyber-agentkit/docs/agent-configuration/skills/persona.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-92
+packages/cyber-agentkit/docs/packages/cyber-agentkit/index.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-24
+packages/cyber-agentkit/docs/reference-system/authoring.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-293
+packages/cyber-agentkit/docs/agent-configuration/skills/direct-skill.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-89
+package.json
+  s_4fdcbafd7ff5fd::t_aa4613ec86288f 23-24
+packages/cyber-agentkit/docs/reference-system/migrating.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-49
+packages/cyber-agentkit/docs/agent-configuration/overview.md
+  s_4fdcbafd7ff5fd::t_a3ca54387640c8 1-28
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "497f78d601d7f474628c24ea2a697a962bf5dede",
+  "prompts": {},
+  "sessions": {
+    "s_4fdcbafd7ff5fd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "472437c5-b073-4cca-b86c-f0ca66000433",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
