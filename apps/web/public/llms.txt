@@ -57,6 +57,6 @@ Every page below is also plain Markdown, with no HTML: append `.md` to a page's 
 
 - [Harness detection](https://cyber-uni.github.io/cyber-agentkit/concepts/harness-detection.md): How cyber-agentkit identifies which AI agent harness is running and which are installed, when it answers unknown, and how to declare a harness it cannot find.
 
-## Optional
+## Source
 
-- [Source](https://github.com/cyber-uni/cyber-agentkit): the repository, issues, and releases.
+- [cyber-agentkit on GitHub](https://github.com/cyber-uni/cyber-agentkit): the repository, issues, and releases.

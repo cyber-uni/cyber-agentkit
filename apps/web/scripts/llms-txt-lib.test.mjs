@@ -37,3 +37,18 @@ test('parseFrontmatter reads plain and quoted values', () => {
 test('markdownPath names the home page index', () => {
 	assert.equal(markdownPath(''), 'index.md')
 })
+
+test('no section is named Optional, which llmstxt.org v2.1 gives no meaning', () => {
+	const text = renderLlmsTxt([page('concepts/x')], '')
+	assert.doesNotMatch(text, /^## Optional$/m)
+	assert.match(text, /^## Source$/m)
+})
+
+test('the href option sets the link form, and interactive: false drops data pages', () => {
+	const text = renderLlmsTxt([page('concepts/x', { file: 'concepts/x.md' }), page('registry')], '', {
+		href: (p) => `./docs/${p.file}`,
+		interactive: false,
+	})
+	assert.ok(text.includes('(./docs/concepts/x.md)'))
+	assert.doesNotMatch(text, /registry\.json|https:\/\/cyber-uni\.github\.io/)
+})
