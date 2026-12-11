@@ -1,0 +1,31 @@
+.changeset/stub-keeps-front-matter.md
+  s_96aae320e8aedd::t_a12ca3a0044a84 1-5
+packages/cyber-agentkit/src/skill-design/stub-skill.test.ts
+  s_96aae320e8aedd::t_6d0bd126f03067 119-165
+packages/cyber-agentkit/src/skill-design/stub-skill.ts
+  s_96aae320e8aedd::t_271e4538da73ed 3-4,15-17,21-31,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "10e9b23a0623eb3ddee6d06e01cf0e990244b238",
+  "prompts": {},
+  "sessions": {
+    "s_96aae320e8aedd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4df70d51-a383-4cd5-979e-31a0194499d3",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    },
+    "s_c87ae3744e2d57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f2e1e707-89e8-4ffa-b6da-89f9df27a830",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
