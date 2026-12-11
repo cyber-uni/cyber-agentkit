@@ -96,6 +96,7 @@ in the design-spec skill.
 | A1.8 | Skill user | Knows whether a skill's references work as this machine and this repository resolve them, and what to do about each that does not. |
 | A1.9 | Skill author | Has an existing skill changed for a reason other work names, such as a request, an issue, or a bug, and the change proven by `check` and by running only the evals it touched. |
 | A1.10 | Skill author | Knows, for each hand-off to a subagent, the role, the tier and effort it asked for, and the model it got. |
+| A1.11 | Skill author | Says, for an eval case, which tier and effort run it, and sees on which model it passed or failed. |
 | A2.1 | Agent improving a skill it uses | Makes the skill better from what happened while using it, keeping only changes the evals show help, within the autonomy the user allowed. |
 | A3.1 | Team lead | Swaps or extends one aspect and keeps the rest. |
 | A3.2 | Team lead | Chooses an implementation for every aspect in one pass, such as taking one plugin's whole set or mixing several, instead of changing aspects one at a time. |
