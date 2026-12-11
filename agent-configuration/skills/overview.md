@@ -10,10 +10,34 @@ This page is the overview. **Commands, gateway skills, personas, governances, an
 
 A `SKILL.md` file has two parts:
 
-- **`description` frontmatter** — the only field loaded at startup, and the entire basis on which the model decides whether to load the body. For a situational skill it states the capability, "Use this skill when…", and at least one implicit phrasing an agent might not otherwise connect to the trigger. For a skill that should never be matched, it is kept deliberately empty of anything matchable — see [Name-only skills](#name-only-skills).
+- **`description` frontmatter** — the only field loaded at startup, and the entire basis on which the model decides whether to load the body. It has two purposes, set out in [What a description is for](#what-a-description-is-for). For a situational skill it opens with a sentence stating what the skill does, then names the job in the words users type. For a skill that should never be matched, it is kept deliberately empty of anything matchable — see [Name-only skills](#name-only-skills).
 - **Body** — the workflow itself: numbered steps for a process skill, tool usage and guardrails for a tool-based skill, or rules and pass conditions for a standard (tone/format/quality) skill.
 
 Skills stay narrow and composable by design: one workflow per skill.
+
+## What a description is for
+
+A skill's `description` serves two purposes, and the first sentence is where they meet.
+
+1. **Trigger (primary).** The description is prose the agent reads to decide when to load the skill. It names the job in the words users type, with a few phrasings, and it carries the near misses the skill rules out.
+2. **Menu line (secondary).** The first sentence is what the user sees beside the skill in the slash-command completion list. Its reader is the user, so it says what the skill does, and it is terse on purpose.
+
+The second purpose must not degrade the first. That gives the first-sentence rule:
+
+> **Open the description with one sentence of at most 100 characters that states the main thing the skill does. Use no lead-in such as "Use this skill when".**
+
+A completion menu shows only the start of a description, so the sentence has to carry its meaning in the first 100 characters. A lead-in spends those characters on words that say nothing about the skill. The rest of the description stays free for the trigger prose.
+
+```yaml
+---
+name: skill
+description: Create, check, fix, and test agent skills. Also use it for "write a skill for X", or "my skill doesn't trigger".
+---
+```
+
+Because the first sentence is short and written for a person, it is a good base for documentation. A docs page, or a line in `llms.txt`, may start from a skill's first sentence and expand it to improve readability. The expansion adds detail; it does not contradict the sentence.
+
+The `skill` skill enforces the rule as check TRG-10 and drafts descriptions as its [Trigger draft](https://github.com/cyber-uni/cyber-agentkit/blob/main/packages/cyber-agentkit/skills/skill/references/trigger-draft.md) says. Link to this section as `/cyber-agentkit/agent-configuration/skills/overview/#what-a-description-is-for`.
 
 ## Kinds of skill
 
@@ -168,7 +192,7 @@ Skills travel in the `skills` field of a plugin manifest. Installing a plugin th
 ```markdown
 ---
 name: my-skill
-description: Use this skill when <trigger>. <One-line capability summary.>
+description: <What the skill does, in at most 100 characters.> <The job in the words users type.>
 ---
 
 # My Skill

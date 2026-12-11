@@ -209,7 +209,7 @@ Declare the same names in the skill's frontmatter, under the `metadata` map the
 ```yaml
 ---
 name: triage
-description: Use this skill when triaging a new bug.
+description: Triage a new bug and label it. Also for "file this bug" or "what is the severity".
 metadata:
   references: acme-bugs.labels release-checklist
   reference-interfaces: bug-rank
