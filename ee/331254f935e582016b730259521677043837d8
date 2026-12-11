@@ -1,0 +1,19 @@
+apps/web/scripts/llms-txt-lib.test.mjs
+  s_222de08414f8f3::t_b80b21fe1262fc 13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "ee331254f935e582016b730259521677043837d8",
+  "prompts": {},
+  "sessions": {
+    "s_222de08414f8f3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "196bf33f-57e2-4e73-85c7-d7419a75969f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "unional <homawong@gmail.com>"
+    }
+  }
+}
