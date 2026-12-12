@@ -74,6 +74,25 @@ up. Never copy private data into a case. Each run starts from a fresh copy of th
 
 Every criterion of the skill's `## Done when` needs a check, and at least one case that tests it.
 
+### Fields and staleness
+
+A case goes stale when what it runs or checks changes. Every field a case holds is one of three kinds, and only the
+first is hashed:
+
+| Kind | Fields | Editing one |
+| --- | --- | --- |
+| Behavioral | `id`, `prompt`, `expect`, `model`, `files`, `setup`, `stubs`, `criteria`, `checks`, `effects`, `network`, `subagents`, `guard` | Stales the case |
+| Run bound | `costCap`, `turnCap` | Leaves the case current; a cap bounds a run and changes no result |
+| Annotation | `fails`, `notes`, `comment`, `priority`, `edges` | Leaves the case current; no rerun and no `skill carry` |
+
+`notes` is free text for why a case fails, the issue that tracks it, or why a check is weak. It is either one text, or a
+mapping of a criterion ID marked in `fails` to the text for that mark. Adding, editing, or clearing a `fails` mark does not
+stale the case. The next `skill test` still judges the mark against the saved result: below the threshold it is a known
+failure, and at or above it the test reports `fixed?` until the mark is cleared.
+
+A field in none of these kinds is unclassified. It is not hashed, so a field a later version adds never stales cases by
+accident, and `skill test` warns `unclassified-field` for each one until it is classified.
+
 ## Checks
 
 A rubric is a list of checks under a criterion's ID. A run passes the criterion when every check passes.

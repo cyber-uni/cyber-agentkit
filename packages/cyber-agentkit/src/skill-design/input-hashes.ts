@@ -4,6 +4,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
 import { resolveReference } from '../references/resolve-reference.js'
+import { behavioralPart } from './case-fields.js'
 import { type EvalSuite, readEvalSuite, rootScope, type SuiteCase, suiteCases, triggerScope } from './eval-suite.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
@@ -212,7 +213,7 @@ function referenceInputs(name: string, content: string | undefined, read: string
 
 /**
  * A case's own definition as hash parts (R180): its entry, the shared rubrics it tests, its files folder, its setup
- * script, its stub files. `run` leaves out how the case is graded, its `criteria`, `checks`, `fails`, and rubrics, so it
+ * script, its stub files. `run` leaves out how the case is graded, its `criteria`, `checks`, and rubrics, so it
  * hashes only what a run of the case sees (#565).
  */
 function caseHash(
@@ -220,10 +221,10 @@ function caseHash(
 	rubrics: NonNullable<EvalsFile['rubrics']>,
 	criteria: string[],
 ): { definition: string; run: string } {
-	// A case's own cost cap bounds a run's spend and changes no result, so it is no part of the definition (#394).
-	// Nor does a turn cap, which only decides when a run that has not finished is stopped (#600).
-	const { costCap: _costCap, turnCap: _turnCap, ...definition } = item.item as { costCap?: number; turnCap?: number }
-	const { criteria: _criteria, checks: _checks, fails: _fails, ...seen } = definition as Record<string, unknown>
+	// Only a behavioral field is hashed (#628): an annotation, a run cap (#394, #600), and a field no list names change
+	// no result, so an edit to one never stales the case.
+	const definition = behavioralPart(item.item as Record<string, unknown>)
+	const { criteria: _criteria, checks: _checks, ...seen } = definition
 	const parts: [string, string][] = [['case', JSON.stringify(definition)]]
 	const graded: [string, string][] = []
 	const runParts: [string, string][] = [['case', JSON.stringify(seen)]]
