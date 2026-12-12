@@ -1,5 +1,15 @@
 # cyber-agentkit
 
+## 2.25.0
+
+### Minor Changes
+
+- 0ca42a4: `skill test` recovers from a usage-limit stop and keeps a large test within its budget. `--resume` now works after the stopped test saved `evals/**/expected.json` entries of its own, which it refused with `resume-changed`. `--accept-passing` writes an entry only for each case that passed, so a failing or stopped run keeps every passing case and a plain rerun covers the rest. A test over its budget splits into batches of whole cases within `--batch-cost` and `--batch-runs` (the budget by default): it runs the first batch, saves its passing cases, and prints the line for the next, while `--batches all` runs every batch and stops cleanly at the usage limit. `--estimate` lists the batches.
+
+### Patch Changes
+
+- 10e9b23: A `skill test` stub now keeps the replaced skill's other front-matter fields, such as `metadata` and `user-invocable`, so a lookup by what a skill declares finds the stub as it finds the real skill. Only the body is replaced; `name` and `description` are unchanged. Fields that change how a skill runs (`allowed-tools`, `hooks`, `context`, `agent`, `model`) are still left out.
+
 ## 2.24.0
 
 ### Minor Changes
