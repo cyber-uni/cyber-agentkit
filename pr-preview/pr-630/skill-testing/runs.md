@@ -1,0 +1,131 @@
+# How a test runs
+
+> What each run starts with, the baseline run, how a run is contained, the models and harnesses a test drives, and the budget a test stays within before it asks.
+
+`skill test <skill folder>` runs the cases on promptfoo at a pinned version, through `npx`, so the first run downloads
+it. Each run makes model calls.
+
+```sh
+npx -y cyber-agentkit skill test skills/release-notes
+```
+
+## What each run starts with
+
+- A fresh copy of the case's files, committed in a git repository with a throwaway identity, so a skill or a `script`
+  check can use git. The installed skill is left out of `git status`.
+- No user configuration, memory, or user-level skills. Only the skill under test is installed.
+- Web tools off. A run stops at 20 turns, or when its cost passes a cap of $0.50. A case's `turnCap` and `costCap`
+  raise those for that case.
+- A time limit of `timeout` seconds, 300 by default. A run that passes it is killed, with the shells and commands it
+  started, and counts as not run.
+- One shell command stops after 30 seconds unless the model asks for longer, and after 2 minutes at most. A skill under
+  test cannot start a background command.
+
+A run that errors or hits its time or token limit counts as **not run**. It never counts as a pass.
+
+A skill developed in a plugin runs inside a copy of that plugin from the working copy, so it reads the plugin's
+references and other skills as an install would, and is called `<plugin>:<skill>`. The copy leaves out each skill's
+`evals/` folder, so a run cannot read the checks it is graded on. When the plugin declares `dependencies`, each run
+loads the plugins it depends on, from folders passed with `--plugin <folder>` or else from Claude Code's installed
+plugins.
+
+## The baseline
+
+Each outcome case also runs without the skill, which is the baseline, or against another version of the skill that
+`--baseline <folder>` names. A trigger case runs with the skill only.
+
+A run without the skill never reads the skill, so a case reuses its expected entry's baseline runs while nothing they
+depend on has changed: the case, the shared settings, what the plugin shows a run without the skill, the harness, the
+sandbox, and the model and judge. The result lists each case that did, as `baselineReused`, and each case whose
+baseline ran again, as `baselineRerun`, with the reason. `--no-baseline` runs the skill alone for a quick rerun. Its result
+cannot tell whether a case is too easy without the skill.
+
+## Containment
+
+Each Claude Code run is contained to its folder:
+
+- File tools read and write only the run's folder, its own home, and its own plugin copy.
+- Shell commands run in Claude Code's sandbox: bubblewrap and socat on Linux and WSL, Seatbelt on macOS. The sandbox
+  hides the home folders and the system temp folder.
+- The network is closed except for the hosts the case lists in `network`.
+- A setup script and a `script` check are shell the case's author wrote, so each runs in Anthropic's sandbox runtime and
+  writes only to the run's own folders.
+
+When the sandbox cannot start, the test stops with `error: sandbox:` and runs nothing outside it. It then offers the
+folder-only template, and never takes it on its own. That template runs shell commands, setup scripts, and `script`
+checks with no sandbox and with the network open. Each run still gets a fresh folder, an empty home, and file tools
+that reach only that folder. Choose it for one test with `--sandbox folder-only`. To make it the repository's default,
+write `.agents/references/skill-design.test.sandbox.meta.md` holding
+`extends: [cyber-agentkit/skill-design.test.sandbox.folder-only]`, beside a `skill-design.test.sandbox.yaml` of only
+the settings to change. A result that went without a sandbox says so, and lists in `wroteOutside` each path outside the
+run's folders that a shell command named and changed.
+
+A skill from outside the repository may carry scripts. The test lists each setup script and `script` check with
+`warning: untrusted-scripts:`, and runs none of them unless you pass `--trust-scripts`.
+
+## Models and judges
+
+Each run uses the harness's mid-tier model, such as `sonnet` on Claude Code. `--model` takes a tier (`low`, `mid`,
+`top`) or a model ID. A case's own `model` wins over it for that case.
+
+`judge` checks are graded on the harness the runs drive, by its mid-tier model, and the result names the judge.
+`--judge` changes it, and `--no-judge` runs without one, which reports the criteria whose checks are all `judge` as
+not tested. `--model` never changes the judge. When the judge is of the runs' own family, the test warns with
+`same-family-judge:`, and the result is that family grading its own work.
+
+A run never moves to a stronger model because a case failed. A rerun on a stronger tier is a diagnosis, started when
+the author asks, and its result stands beside the default tier's.
+
+## Harnesses and backends
+
+Runs drive Claude Code by default.
+
+- `--harness codex` runs each case through `codex exec --json`, writing only inside the run's folder. Codex reports no
+  cost, and its definition declares no containment, so only Codex's own `workspace-write` sandbox applies. The test
+  warns about it.
+- `--backend plugin-eval` runs the cases on Claude Code's own `claude plugin eval` instead of promptfoo. It has no
+  custom-code graders, so a criterion with a `script` check is reported as not tested. It runs every case on one plugin
+  copy, so a case with stubs is not run (`stubs-unsupported:`) unless you pass `--sequential`. A plugin that declares
+  `dependencies` stops it with `error: dependency-unsupported:`.
+
+## The budget
+
+A full test makes many runs. Before any test starts, estimate it:
+
+```sh
+npx -y cyber-agentkit skill test skills/release-notes --estimate --format json
+```
+
+The estimate makes no run. It counts the runs the test would make, prices them from the last saved result, and says
+whether that is within the test budget. The budget is the `test budget` section of the `skill-design.autonomy`
+reference, `$5 or 60 runs` as shipped. Within it, the test starts. Over it, the `skill` skill stops and asks whether to run
+it all, run some cases with `--case`, or not run it. A request that names the runs, such as "run the full test", is the
+answer for that run.
+
+A usage limit stops a test early. The result is then `incomplete`, no case with a run at the limit gets an expected
+entry, and `skill test <folder> --resume` runs only the runs left once the limit resets. A resume works after a test
+that saved entries for the cases it finished: it plans each case's baseline as the stopped test did.
+
+### Batches
+
+A test that is over the budget is split into batches, each within it. `--batch-cost` and `--batch-runs` set another
+ceiling for a batch. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing`
+does, stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
+still stale, so a case that failed runs once more after the others. `--batches all` runs every batch one after
+another, and stops at the usage limit.
+
+```sh
+npx -y cyber-agentkit skill test skills/release-notes --estimate --batch-runs 30
+npx -y cyber-agentkit skill test skills/release-notes --batches all
+```
+
+A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. Batches
+split by scope first, so a scope that fits a batch is kept whole, and a scope that is bigger than the ceiling is split by
+case. A case bigger than the ceiling is a batch of its own. `--estimate` lists the batches. A finished batch needs no
+merge, so `--resume` is needed only for a batch the usage limit cut off partway.
+
+## Login
+
+Before the first run, the test asks Claude Code whether a run is logged in, which spends nothing. When it is not, the
+test stops with `error: login:` and says why. It also stops with `error: plugin-load:` when a plugin a run loads does
+not load, so no case is scored on a run that loaded no skill.
