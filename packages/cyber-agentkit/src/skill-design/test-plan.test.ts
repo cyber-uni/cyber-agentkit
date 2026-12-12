@@ -53,6 +53,20 @@ describe('planTest', () => {
 		expect(none.plan.cases.at(-1)?.guard).toBeUndefined()
 	})
 
+	it('accepts notes and reports a field no list classifies (#628)', () => {
+		const entry = (extra: string) =>
+			goodEvals.replace(
+				'  - { id: two-prs, prompt: write the notes, files: files/two-prs }',
+				`  - { id: two-prs, prompt: write the notes, files: files/two-prs, ${extra} }`,
+			)
+		const noted = planTest(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': entry('notes: "tracked in #12"') }))
+		if (!('plan' in noted)) throw new Error(noted.problem)
+		expect(noted.warnings).toEqual([])
+		const odd = planTest(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': entry('flavor: new') }))
+		if (!('plan' in odd)) throw new Error(odd.problem)
+		expect(odd.warnings).toEqual([expect.stringMatching(/^unclassified-field: case two-prs has `flavor`/)])
+	})
+
 	it('plans a five-minute time limit, or the evals timeout (F8)', () => {
 		const planned = (evals: string) => {
 			const result = planTest(makeSkill({ 'SKILL.md': goodSkillMd, 'evals/evals.yaml': evals }))

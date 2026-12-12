@@ -1,5 +1,6 @@
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
+import { unclassifiedFields } from './case-fields.js'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
 import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
@@ -349,6 +350,19 @@ export function planEvals(
 		cases.push(planned)
 	}
 	const warnings: string[] = []
+	// A field no list classifies is not hashed (#628), so say so instead of letting an edit to it go unseen.
+	const items: [string, Record<string, unknown>][] = [
+		...(evals.trigger ?? []).map((item, index): [string, Record<string, unknown>] => [
+			triggerCaseId(item, index),
+			item,
+		]),
+		...(evals.outcome ?? []).map((item): [string, Record<string, unknown>] => [item.id, item]),
+	]
+	for (const [id, item] of items)
+		for (const field of unclassifiedFields(item))
+			warnings.push(
+				`unclassified-field: case ${id} has \`${field}\`, which is neither behavioral nor an annotation; it is not hashed, so editing it does not stale the case`,
+			)
 	const bound = concurrencyBound(threads)
 	let concurrency = bound
 	if (evals.concurrency !== undefined) {

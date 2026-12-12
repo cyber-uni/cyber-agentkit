@@ -39,7 +39,15 @@ export type EvalsFile = {
 	 * `mid`, `top`) or a model ID, wins over the test's model (R161). `fails` marks it known to fail, with the reason
 	 * (#329).
 	 */
-	trigger?: { id?: string; prompt: string; expect: 'fire' | 'skip'; model?: string; costCap?: number; fails?: string }[]
+	trigger?: {
+		id?: string
+		prompt: string
+		expect: 'fire' | 'skip'
+		model?: string
+		costCap?: number
+		fails?: string
+		notes?: string | Record<string, string>
+	}[]
 	outcome?: {
 		id: string
 		prompt: string
@@ -75,6 +83,11 @@ export type EvalsFile = {
 		checks?: Record<string, Record<string, unknown>[]>
 		/** The criteria of the case known to fail, each with the reason (#329), as `it.fails` marks a test. */
 		fails?: Record<string, string>
+		/**
+		 * Free text an annotation holds (#628): why the case fails, the issue that tracks it, why a check is weak; or one
+		 * text for each criterion marked known to fail. It never stales the case.
+		 */
+		notes?: string | Record<string, string>
 	}[]
 	rubrics?: Record<string, Record<string, unknown>[]>
 }
@@ -195,6 +208,14 @@ function stubObjectProblems(stub: Record<string, unknown>, what: string): string
 
 const isReason = (value: unknown) => typeof value === 'string' && value.trim() !== ''
 
+/** The problems with a case's `notes` (#628): free text, or free text for each criterion marked known to fail. */
+function notesProblems(item: Record<string, unknown>, where: string): string[] {
+	const notes = item['notes']
+	if (notes === undefined || typeof notes === 'string') return []
+	if (isRecord(notes) && Object.values(notes).every((note) => typeof note === 'string')) return []
+	return [`${where}: \`notes\` is not text, or a mapping of criterion IDs to text`]
+}
+
 /**
  * The problems with the known-failure marks (#329) of an `evals/evals.yaml` value: a mark with no reason, and a criterion
  * a case marks but does not list in its `criteria`. A case with no `criteria` tests every criterion, so its marks are
@@ -273,6 +294,7 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 					problems.push(`trigger case ${index + 1}: \`model\` is not a tier or a model ID`)
 				if (isRecord(item) && item['costCap'] !== undefined && !isCostCap(item['costCap']))
 					problems.push(`trigger case ${index + 1}: \`costCap\` is not a positive number of US dollars`)
+				if (isRecord(item)) problems.push(...notesProblems(item, `trigger case ${index + 1}`))
 				if (isRecord(item) && item['id'] !== undefined) {
 					const id = item['id']
 					if (typeof id !== 'string' || !caseIdPattern.test(id) || id.includes('..'))
@@ -314,6 +336,7 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 					)
 				)
 					problems.push(`${where}: \`network\` is not a list of host names`)
+				problems.push(...notesProblems(item, where))
 				if (item['model'] !== undefined && !isModel(item['model']))
 					problems.push(`${where}: \`model\` is not a tier or a model ID`)
 				if (item['costCap'] !== undefined && !isCostCap(item['costCap']))

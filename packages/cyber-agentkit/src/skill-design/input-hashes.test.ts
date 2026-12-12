@@ -61,6 +61,50 @@ describe('inputHashes (R178 to R180)', () => {
 		expect(hashes(skill)).toEqual(before)
 	})
 
+	const twoPrs = '{ id: two-prs, prompt: write the notes, files: files/two-prs }'
+	const withTwoPrs = (entry: string) => goodEvals.replace(twoPrs, entry)
+
+	it("leaves a case's hash alone for an edit to an annotation (#628)", () => {
+		const skill = goodSkill()
+		const before = hashes(skill)
+		for (const annotation of [
+			'fails: { C1: "the judge misreads it" }',
+			'notes: "tracked in #12"',
+			'notes: { C1: weak check }',
+			'comment: a note',
+			'priority: high',
+			'edges: [trigger-1]',
+		]) {
+			writeFileSync(
+				join(skill.folder, 'evals', 'evals.yaml'),
+				withTwoPrs(`{ id: two-prs, prompt: write the notes, files: files/two-prs, ${annotation} }`),
+			)
+			expect(hashes(skill)).toEqual(before)
+		}
+	})
+
+	it("changes a case's hash for an edit to a behavioral field (#628)", () => {
+		const skill = goodSkill()
+		const before = hashes(skill)
+		for (const behavioral of ['network: [registry.npmjs.org]', 'guard: true', 'criteria: [C1]']) {
+			writeFileSync(
+				join(skill.folder, 'evals', 'evals.yaml'),
+				withTwoPrs(`{ id: two-prs, prompt: write the notes, files: files/two-prs, ${behavioral} }`),
+			)
+			expect(hashes(skill).cases['two-prs']).not.toBe(before.cases['two-prs'])
+		}
+	})
+
+	it("leaves a case's hash alone for an edit to a field no list classifies (#628)", () => {
+		const skill = goodSkill()
+		const before = hashes(skill)
+		writeFileSync(
+			join(skill.folder, 'evals', 'evals.yaml'),
+			withTwoPrs('{ id: two-prs, prompt: write the notes, files: files/two-prs, flavor: new }'),
+		)
+		expect(hashes(skill)).toEqual(before)
+	})
+
 	it('changes a case for a change to its files folder or a shared rubric it tests', () => {
 		const skill = goodSkill()
 		const before = hashes(skill)
