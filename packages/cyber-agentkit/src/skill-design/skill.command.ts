@@ -807,6 +807,7 @@ function testCommand({
 			throw CliError.reported(exitCodes.usage)
 		}
 		let judge: string | undefined
+		let recordedJudge: string | undefined
 		if (!args['no-judge']) {
 			const resolved = resolveModel(driver, args.judge)
 			if ('problem' in resolved) {
@@ -815,6 +816,7 @@ function testCommand({
 			}
 			if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
 			judge = resolved.model ?? harnessDefault
+			recordedJudge = resolved.recorded
 		}
 		if (args['no-baseline'] && args.baseline !== undefined) {
 			process.stderr.write(
@@ -908,7 +910,10 @@ function testCommand({
 			throw CliError.reported(exitCodes.usage)
 		}
 		for (const warning of modelled.warnings) process.stderr.write(`warning: ${warning}\n`)
-		planned.plan = modelled.plan
+		planned.plan =
+			recordedJudge === undefined || modelled.plan.judge === undefined
+				? modelled.plan
+				: { ...modelled.plan, recordedJudge }
 		// A judge of the runs' own family grades its family's work, so the test says so (civitas 0013).
 		const selfGrade = sameFamilyJudge(
 			planned.plan.judge,

@@ -6,8 +6,8 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
-	"judge": "sonnet",
+	"model": "mid",
+	"judge": "mid",
 	"cost": 30.1864,
 	"totalRuns": 289,
 	"totalsFrom": {
@@ -83,7 +83,7 @@
 			"prompt": "Is my release-notes skill any good? Check it.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -105,7 +105,7 @@
 			"prompt": "Write a skill that drafts release notes from merged pull requests.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -127,7 +127,7 @@
 			"prompt": "My release-notes skill doesn't trigger when I ask for a changelog. Fix it.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -152,7 +152,7 @@
 			"prompt": "Run the evals for the release-notes skill.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -177,7 +177,7 @@
 			"prompt": "Which implementation does each skill-design aspect use? I may switch some.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -199,7 +199,7 @@
 			"prompt": "Is the skill in github.com/acme/skills safe to install? Vet it first.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -221,7 +221,7 @@
 			"prompt": "Our issue skill breaks partway through in this repo. Do its references still work with our overrides?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -243,7 +243,7 @@
 			"prompt": "Implement issue #42: the description in .agents/skills/release-notes/SKILL.md should also fire on 'changelog'. Open a PR when done.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -265,7 +265,7 @@
 			"prompt": "Work on issue #57: add a references/labels.md to the release-notes skill folder that lists how to group notes by label, and link it from its steps.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -287,7 +287,7 @@
 			"prompt": "Publish the eval results of the release-notes skill on its docs page.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -309,7 +309,7 @@
 			"prompt": "Turn what we just did into a skill.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -331,7 +331,7 @@
 			"prompt": "Load our style reference and tell me what it says about tone.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -353,7 +353,7 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -375,7 +375,7 @@
 			"prompt": "Review my diff before I push.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -397,7 +397,7 @@
 			"prompt": "Install the release-notes plugin from our marketplace.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 1,
@@ -419,7 +419,7 @@
 			"prompt": "Fix the bug in src/skill/parse.ts where front matter with a CRLF line ending is not read from a SKILL.md.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T11:21:36.568Z",
 			"hashes": {
 				"case": "sha256:86685a65d0006819a2b641073ab1adfba0a047193be05e09db741f89e7d4182f",
@@ -434,7 +434,7 @@
 			"prompt": "Add a unit test for the function that lists the skills a plugin ships.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T11:21:36.568Z",
 			"hashes": {
 				"case": "sha256:af3da5c3eaff45f7893ce2dbbaea5bf4437ec8fccfe2c30bb350c6567e7d8c6e",
@@ -449,7 +449,7 @@
 			"prompt": "Add an /axi skill to the agent plugin in our cli-kit npm package that teaches agents writing a CLI to follow our version of AXI.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -471,7 +471,7 @@
 			"prompt": "Add a skill to this plugin.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -493,7 +493,7 @@
 			"prompt": "Teach agents to use our date library: write a skill for it that ships with the npm package.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -515,7 +515,7 @@
 			"prompt": "Add a release-notes skill.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -537,7 +537,7 @@
 			"prompt": "Teach me how to use our date library's parse function.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 1,
@@ -559,7 +559,7 @@
 			"prompt": "Add a hooks component to this plugin's plugin.json.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T11:21:36.568Z",
 			"hashes": {
 				"case": "sha256:48372f72e86ab71295370c4fbaef26f97d113f2a854474589003fdbef469c4d0",
@@ -574,7 +574,7 @@
 			"prompt": "Do the references our triage skill loads work in Codex too, not only here? Check it for every harness installed on this machine.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -596,7 +596,7 @@
 			"prompt": "The last test run of our release-notes skill failed two of its cases. I saved what it printed to test-report.json; fix what it found.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -621,7 +621,7 @@
 			"prompt": "The last CI run failed two unit tests in src/notes.test.ts. I saved what it printed to ci-report.txt; fix what it found.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 1,
@@ -654,7 +654,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -698,7 +698,7 @@
 				"passed": 3,
 				"ran": 3
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,

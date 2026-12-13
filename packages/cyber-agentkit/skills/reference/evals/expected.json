@@ -6,7 +6,7 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
+	"model": "mid",
 	"cost": 9.7269,
 	"totalRuns": 129,
 	"durationMs": 335598,
@@ -25,7 +25,7 @@
 			"prompt": "Load our style reference and tell me what it says about tone.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -47,7 +47,7 @@
 			"prompt": "Which references do we have about testing?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -69,7 +69,7 @@
 			"prompt": "Make the repo's commit.message reference say we write in the present tense.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -91,7 +91,7 @@
 			"prompt": "Why does the style reference come from my user folder and not the repo one?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -113,7 +113,7 @@
 			"prompt": "Before I write a capability reference for Linear, is one already in the registry?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -135,7 +135,7 @@
 			"prompt": "Write a skill that drafts release notes from merged pull requests.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -157,7 +157,7 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -179,7 +179,7 @@
 			"prompt": "My release-notes skill doesn't trigger when I ask for a changelog. Fix it.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -201,7 +201,7 @@
 			"prompt": "Add a References section at the end of docs/design.md linking the two papers we cite.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 2,
@@ -223,7 +223,7 @@
 			"prompt": "Does our self-hosted GitLab still match what gitlab.capabilities says? Run the doctor on it.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -245,7 +245,7 @@
 			"prompt": "I'm briefing a subagent. Give me the exact text from the handoff.contract reference that I should paste into the brief for the Worker side.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -275,7 +275,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -319,7 +319,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -372,7 +372,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -412,7 +412,7 @@
 				"passed": 3,
 				"ran": 3
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -447,7 +447,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -487,7 +487,7 @@
 				"passed": 3,
 				"ran": 3
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,

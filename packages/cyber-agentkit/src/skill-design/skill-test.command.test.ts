@@ -1766,7 +1766,7 @@ describe('skill test model (R161)', () => {
 		expect(await test(goodSkill().folder, fakeRun(seen), repo())).toBe(0)
 		expect(providers(seen).map((p) => p.config.inner.model)).toEqual(['sonnet', 'sonnet'])
 		expect(tests(seen).every((item) => item.vars['model'] === undefined)).toBe(true)
-		expect(latest().model).toBe('sonnet')
+		expect(latest().model).toBe('mid')
 		expect(latest().cases.every((item) => item.model === undefined)).toBe(true)
 	})
 
@@ -1774,6 +1774,7 @@ describe('skill test model (R161)', () => {
 		const tier: Seen = {}
 		await test(goodSkill().folder, fakeRun(tier), repo(), '--model', 'top')
 		expect(providers(tier)[0]?.config.inner.model).toBe('opus')
+		expect(latest().model).toBe('top')
 		const id: Seen = {}
 		await test(goodSkill().folder, fakeRun(id), repo(), '--model', 'claude-haiku-5-5')
 		expect(providers(id)[0]?.config.inner.model).toBe('claude-haiku-5-5')
@@ -1787,7 +1788,7 @@ describe('skill test model (R161)', () => {
 		expect(vars).toMatchObject({ 'trigger-1': 'haiku', 'trigger-2': undefined, 'two-prs': 'claude-opus-5-5' })
 		expect(providers(seen)[0]?.config.inner.model).toBe('sonnet')
 		const cases = Object.fromEntries(latest().cases.map((item) => [item.case, item.model]))
-		expect(cases).toMatchObject({ 'trigger-1': 'haiku', 'trigger-2': undefined, 'two-prs': 'claude-opus-5-5' })
+		expect(cases).toMatchObject({ 'trigger-1': 'low', 'trigger-2': undefined, 'two-prs': 'claude-opus-5-5' })
 	})
 
 	it('still runs the old tier word small as low, for --model, --judge, and a case, and warns for each (civitas 0014)', async () => {
@@ -1813,11 +1814,28 @@ describe('skill test model (R161)', () => {
 		const seen: Seen = {}
 		await test(goodSkill({ 'evals/evals.yaml': judgeEvals() }).folder, fakeRun(seen), repo())
 		expect(judgeOf(seen)?.provider.config.model).toBe('sonnet')
-		expect(latest().judge).toBe('sonnet')
-		expect(latest().model).toBe('sonnet')
+		expect(latest().judge).toBe('mid')
+		expect(latest().model).toBe('mid')
 		expect(errors()).toContain(
 			'warning: same-family-judge: the judge (sonnet) is of the Claude family, as the runs (sonnet) are',
 		)
+	})
+
+	it('records a family alias named with --model or --judge as the portable tier (#646)', async () => {
+		const seen: Seen = {}
+		await test(
+			goodSkill({ 'evals/evals.yaml': judgeEvals() }).folder,
+			fakeRun(seen),
+			repo(),
+			'--model',
+			'sonnet',
+			'--judge',
+			'opus',
+		)
+		expect(providers(seen)[0]?.config.inner.model).toBe('sonnet')
+		expect(judgeOf(seen)?.provider.config.model).toBe('opus')
+		expect(latest().model).toBe('mid')
+		expect(latest().judge).toBe('top')
 	})
 
 	describe('judge agreement with labeled replies (#495)', () => {
@@ -1912,7 +1930,7 @@ describe('skill test model (R161)', () => {
 		const seen: Seen = {}
 		await test(goodSkill({ 'evals/evals.yaml': judgeEvals() }).folder, fakeRun(seen), repo(), '--judge', 'top')
 		expect(judgeOf(seen)?.provider.config.model).toBe('opus')
-		expect(latest().judge).toBe('opus')
+		expect(latest().judge).toBe('top')
 	})
 
 	it('reports the criteria a judge would grade as not tested with --no-judge (#357)', async () => {
@@ -1944,6 +1962,7 @@ describe('skill test model (R161)', () => {
 			.find((check) => check.type === 'llm-rubric')
 		expect(judged?.provider.config.model).toBe('opus')
 		expect(providers(seen)[0]?.config.inner.model).toBe('sonnet')
+		expect(latest().judge).toBe('top')
 	})
 
 	it('runs Codex on its own default when no model is named, since its tiers are not known, and says so', async () => {
@@ -1980,19 +1999,19 @@ describe('skill test model (R161)', () => {
 		const first = await text()
 		// The fake runs report no model they ran on, so the model is recorded by the name passed (#567).
 		expect(first).toMatch(
-			/^release-notes: 3 runs per case, threshold 2, baseline without the skill, model sonnet \(recorded by the name passed: the harness reported no model the runs ran on\)$/m,
+			/^release-notes: 3 runs per case, threshold 2, baseline without the skill, model mid \(recorded by the name passed: the harness reported no model the runs ran on\)$/m,
 		)
-		expect(first).toContain('model trigger-1: haiku\nmodel two-prs: claude-opus-5-5\n')
+		expect(first).toContain('model trigger-1: low\nmodel two-prs: claude-opus-5-5\n')
 		expect(first).toMatch(/^score /m)
 		expect(first).toMatch(/^category acceptance /m)
 		expect(first).toMatch(/^category trigger /m)
 		expect(first).not.toContain('model changed')
 		const second = await text('--model', 'top', '--all')
 		expect(second).toContain(
-			'warning: model changed since expected: sonnet → opus for trigger-2, trigger-3, trigger-4, trigger-5, trigger-6',
+			'warning: model changed since expected: mid → top for trigger-2, trigger-3, trigger-4, trigger-5, trigger-6',
 		)
 		const third = await text('--model', 'top', '--all')
-		expect(third).toContain('warning: model changed since expected: sonnet → opus')
+		expect(third).toContain('warning: model changed since expected: mid → top')
 		acceptLatest(skill.folder)
 		expect(await text('--model', 'top', '--all')).not.toContain('model changed')
 	})
@@ -2912,11 +2931,11 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 				skill.folder,
 				root,
 			)
-			expect(said).toMatch(/^release-notes: .*, model sonnet \(ran on claude-sonnet-5-5\)/m)
+			expect(said).toMatch(/^release-notes: .*, model mid \(ran on claude-sonnet-5-5\)/m)
 			const latest = latestOf(root)
-			expect(latest).toMatchObject({ model: 'sonnet', actualModel: 'claude-sonnet-5-5' })
+			expect(latest).toMatchObject({ model: 'mid', actualModel: 'claude-sonnet-5-5' })
 			expect(latest).not.toHaveProperty('modelRecordedBy')
-			expect(expectedOf(skill).entries['two-prs']).toMatchObject({ model: 'sonnet', actualModel: 'claude-sonnet-5-5' })
+			expect(expectedOf(skill).entries['two-prs']).toMatchObject({ model: 'mid', actualModel: 'claude-sonnet-5-5' })
 		})
 
 		it('reruns the baseline, saying model changed, when a new model takes over the alias', async () => {
@@ -2961,7 +2980,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 			// the trend reads it as a change of model too
 			expect(said).toContain('warning: model changed since')
 			expect(said).toContain('claude-sonnet-5-5 → claude-sonnet-6')
-			expect(latestOf(root)).toMatchObject({ model: 'sonnet', actualModel: 'claude-sonnet-6' })
+			expect(latestOf(root)).toMatchObject({ model: 'mid', actualModel: 'claude-sonnet-6' })
 		})
 
 		it("reruns the baseline when the harness's default moves to a new model", async () => {

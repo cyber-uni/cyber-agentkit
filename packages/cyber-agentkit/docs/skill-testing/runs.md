@@ -67,9 +67,12 @@ A skill from outside the repository may carry scripts. The test lists each setup
 ## Models and judges
 
 Each run uses the harness's mid-tier model, such as `sonnet` on Claude Code. `--model` takes a tier (`low`, `mid`,
-`top`) or a model ID. A case's own `model` wins over it for that case.
+`top`) or a model ID. A case's own `model` wins over it for that case. The result records the portable tier (`mid` when
+none was named), a versioned ID when one was pinned, or `default` on a harness whose tiers are not known, never a
+family alias such as `sonnet`.
 
-`judge` checks are graded on the harness the runs drive, by its mid-tier model, and the result names the judge.
+`judge` checks are graded on the harness the runs drive, by its mid-tier model, and the result records the judge the
+same way.
 `--judge` changes it, and `--no-judge` runs without one, which reports the criteria whose checks are all `judge` as
 not tested. `--model` never changes the judge. When the judge is of the runs' own family, the test warns with
 `same-family-judge:`, and the result is that family grading its own work.

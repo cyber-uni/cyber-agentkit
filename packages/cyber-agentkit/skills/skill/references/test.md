@@ -26,8 +26,9 @@ drive, by its mid-tier model, and the result names the judge. Pass `--judge <mod
 one, and `--no-judge` only when the author asks to run without one; then the criteria whose checks are all `judge` are
 reported as not tested. After a run without a judge, never read the replies and grade a not-tested criterion yourself:
 report it as not tested, and offer a rerun without `--no-judge`. Pass `--model` only when the
-author named a model or a tier; without it the runs take the harness's mid-tier model. The result records each model
-as the harness's tier table resolved it, such as `sonnet`, and `default` only on a harness whose tiers are not known.
+author named a model or a tier; without it the runs take the harness's mid-tier model. The result records the portable
+tier (`mid` when none was named), a versioned ID when one was pinned, or `default` on a harness whose tiers are not
+known. It never records a family alias such as `sonnet`.
 When the test warns `same-family-judge:`, the judge is of the runs' own family: pass the warning on, and say beside the
 pass rates that the result is that family grading its own work.
 
@@ -117,8 +118,8 @@ whose `latest.json` has no `folder` or cannot be read is left alone, and nothing
   "folder": "/home/me/code/app/skills/release-notes",
   "at": "2026-11-10T21:00:00Z",
   "verification": "skill-design.aspects.verification from cyber-agentkit",
-  "model": "sonnet",
-  "judge": "sonnet",
+  "model": "mid",
+  "judge": "mid",
   "runs": 3,
   "threshold": 2,
   "baseline": "without the skill",
@@ -170,7 +171,7 @@ whose `latest.json` has no `folder` or cannot be read is left alone, and nothing
 }
 ```
 
-`judge` names the model that graded the `judge` checks, or `default` when the harness picked it; it is left out when none ran: the test ran with `--no-judge`,
+`judge` names the portable tier or pinned ID that graded the `judge` checks, or `default` when the harness picked it, the same way `model` is named; it is left out when none ran: the test ran with `--no-judge`,
 or no case that ran has one. `status` is `pass`, `fail`, `not-tested` (with a `reason`), or `not-run` (with a `reason`). Each `notRun` entry has a
 `kind`. `skipped` is a planned skip: a case the plan left out before running, such as one with an outside effect or one
 whose scripts were not trusted to run. `failed` is a harness failure: a run that started and errored, its `case` naming
@@ -255,9 +256,9 @@ case is too easy without the skill. `--estimate` prices both by the runs they ma
 `cases` holds each case's status: an outcome case passes when every criterion it tests meets the threshold in it.
 A case marked `guard: true` in `evals.yaml` carries `guard: true` and, when the baseline ran, `baseline`: its baseline
 runs in which every criterion it tests passed. A criterion that only guard cases test carries `guard: true` too.
-`model` names the model the cases ran on by the name passed to the harness (`default` when the harness picked it), and a case that named its own in
+`model` names the portable tier the cases ran on (`mid` when none was named), a versioned ID when one was pinned, or `default` when the harness picked it, and a case that named its own in
 `evals.yaml` carries its own `model`. `actualModel` is the model ID the runs ran on as the harness reported it, such as
-`claude-sonnet-5-5` for `sonnet`, and each expected entry records it beside `model`; a case whose runs ran on another
+`claude-sonnet-5-5` for `mid`, and each expected entry records it beside `model`; a case whose runs ran on another
 carries its own. When the harness reported none, `modelRecordedBy: "name"` says the model is recorded by the name
 passed, and the text report says so after the model. `modelChanged`, left out when none did, lists the cases whose model differs from
 the result `changed` compares with, each `from` and `to`: the model IDs when both results record them, else the names

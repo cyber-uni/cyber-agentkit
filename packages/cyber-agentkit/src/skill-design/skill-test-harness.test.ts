@@ -67,15 +67,24 @@ describe('resolveModel (R161)', () => {
 	const codex = { id: 'codex' as const }
 
 	it("takes the harness's mid tier when no model is named, or its own default when its tiers are not known", () => {
-		expect(resolveModel(claude, undefined)).toEqual({ model: 'sonnet' })
-		expect(resolveModel(codex, undefined)).toEqual({ model: undefined })
+		expect(resolveModel(claude, undefined)).toEqual({ model: 'sonnet', recorded: 'mid' })
+		expect(resolveModel(codex, undefined)).toEqual({ model: undefined, recorded: 'default' })
 	})
 
 	it('turns a tier into the harness model and passes a model ID as given', () => {
-		expect(resolveModel(claude, 'low')).toEqual({ model: 'haiku' })
-		expect(resolveModel(claude, 'top')).toEqual({ model: 'opus' })
-		expect(resolveModel(claude, 'claude-sonnet-5-5')).toEqual({ model: 'claude-sonnet-5-5' })
-		expect(resolveModel(codex, 'gpt-5.6-luna')).toEqual({ model: 'gpt-5.6-luna' })
+		expect(resolveModel(claude, 'low')).toEqual({ model: 'haiku', recorded: 'low' })
+		expect(resolveModel(claude, 'top')).toEqual({ model: 'opus', recorded: 'top' })
+		expect(resolveModel(claude, 'claude-sonnet-5-5')).toEqual({
+			model: 'claude-sonnet-5-5',
+			recorded: 'claude-sonnet-5-5',
+		})
+		expect(resolveModel(codex, 'gpt-5.6-luna')).toEqual({ model: 'gpt-5.6-luna', recorded: 'gpt-5.6-luna' })
+	})
+
+	it('records a family alias as the portable tier it stands for, not the alias (#646)', () => {
+		expect(resolveModel(claude, 'sonnet')).toEqual({ model: 'sonnet', recorded: 'mid' })
+		expect(resolveModel(claude, 'haiku')).toEqual({ model: 'haiku', recorded: 'low' })
+		expect(resolveModel(claude, 'opus')).toEqual({ model: 'opus', recorded: 'top' })
 	})
 
 	it('answers a problem for a tier the harness does not map', () => {
@@ -88,7 +97,11 @@ describe('resolveModel (R161)', () => {
 	})
 
 	it('still takes the old tier word small as low, and says it was renamed (civitas 0014)', () => {
-		expect(resolveModel(claude, 'small')).toEqual({ model: 'haiku', renamed: { from: 'small', to: 'low' } })
+		expect(resolveModel(claude, 'small')).toEqual({
+			model: 'haiku',
+			recorded: 'low',
+			renamed: { from: 'small', to: 'low' },
+		})
 		expect(renamedTierWarning('--model', { from: 'small', to: 'low' })).toBe(
 			'deprecated-tier: --model names the tier small, which is now low; small stops working in a later release, so name low',
 		)
@@ -117,15 +130,16 @@ describe('resolvePlanModels (R161)', () => {
 
 	it("resolves each case's own tier and records the test's model on the plan", () => {
 		const resolved = resolvePlanModels(plan([undefined, 'top', 'm-1']), claude, 'low')
-		expect(resolved).toMatchObject({ model: 'haiku', plan: { model: 'haiku' }, warnings: [] })
+		expect(resolved).toMatchObject({ model: 'haiku', plan: { model: 'haiku', recorded: 'low' }, warnings: [] })
 		expect('plan' in resolved && resolved.plan.cases.map((item) => item.model)).toEqual([undefined, 'opus', 'm-1'])
+		expect('plan' in resolved && resolved.plan.cases.map((item) => item.recorded)).toEqual([undefined, 'top', 'm-1'])
 	})
 
 	it('records `default` when the harness picks the model, and names the case whose tier it does not map', () => {
 		const codex = skillTestHarness('codex') as typeof claude
 		expect(resolvePlanModels(plan([undefined]), codex, undefined)).toMatchObject({
 			model: undefined,
-			plan: { model: 'default' },
+			plan: { model: 'default', recorded: 'default' },
 		})
 		expect(resolvePlanModels(plan([undefined, 'mid']), codex, 'gpt-x')).toEqual({
 			problem: 'case c2: codex has no known mid-tier model; name a model ID instead of the tier',
@@ -135,6 +149,7 @@ describe('resolvePlanModels (R161)', () => {
 	it('warns for each case that names the old tier word small (civitas 0014)', () => {
 		const resolved = resolvePlanModels(plan(['small', 'low']), claude, 'mid')
 		expect('plan' in resolved && resolved.plan.cases.map((item) => item.model)).toEqual(['haiku', 'haiku'])
+		expect('plan' in resolved && resolved.plan.cases.map((item) => item.recorded)).toEqual(['low', 'low'])
 		expect(resolved).toMatchObject({
 			warnings: [renamedTierWarning('case c1', { from: 'small', to: 'low' })],
 		})

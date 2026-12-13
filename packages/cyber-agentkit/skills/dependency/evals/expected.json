@@ -6,7 +6,7 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
+	"model": "mid",
 	"cost": 2.3602,
 	"totalRuns": 48,
 	"durationMs": 93782,
@@ -25,7 +25,7 @@
 			"prompt": "Is this plugin missing any of the plugins it depends on?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -51,7 +51,7 @@
 			"prompt": "Check my plugin's dependencies on Codex.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -77,7 +77,7 @@
 			"prompt": "My plugin won't load. Does it need another plugin that isn't installed?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -103,7 +103,7 @@
 			"prompt": "Install the plugins this plugin depends on.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -129,7 +129,7 @@
 			"prompt": "Check that my plugin's vendor manifests are up to date.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:4ff17420f28bf0132fe8a3fb9f5bbc85709b908bb43647047e7764e0c58cf036",
@@ -148,7 +148,7 @@
 			"prompt": "Find the npm dependencies this package uses but doesn't declare.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 1,
@@ -174,7 +174,7 @@
 			"prompt": "Do my skill's references work as installed here?",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -209,7 +209,7 @@
 					"ran": 3
 				}
 			],
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -270,7 +270,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -318,7 +318,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -375,7 +375,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -423,7 +423,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
