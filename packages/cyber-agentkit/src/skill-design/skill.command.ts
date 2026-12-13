@@ -30,13 +30,13 @@ import {
 	recordedCalls,
 	withReusedBaselines,
 } from './baseline-reuse.js'
-import { scoreText } from './category-score.js'
+import { resolveWeights, scoreText } from './category-score.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
 import { type MigrationPlan, type MigrationWrite, planMigration, writeMigration } from './eval-migration.js'
 import { type EvalReport, readEvalReport, reportMarkdown, resultScore, skillCriteria } from './eval-report.js'
-import { triggerScope } from './eval-suite.js'
+import { readEvalSuite, triggerScope } from './eval-suite.js'
 import {
 	carryEntries,
 	entryIsStale,
@@ -110,6 +110,7 @@ import { measureStructure, type StructureMeasure } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
+import { categoryOf, orderPlan, unmarkedGateFailure } from './test-phases.js'
 import { planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
@@ -411,23 +412,6 @@ const sandboxOption = {
  * as passed: an attested pass is a skipped variant, not a failure. A stale one counts for nothing, and a run's own `fail` or
  * `not-run` is never changed.
  */
-function withAttestedStatus(
-	entries: ({ case: string; status: string } | { id: string; status: string })[],
-	skillFolder: string,
-): { status: string }[] {
-	const attested = viewAttestations(readAttestations(skillFolder), skillFingerprint(skillFolder)).filter(
-		(item) => !item.stale,
-	)
-	if (!attested.length) return entries
-	return entries.map((item) => {
-		if (item.status !== 'not-tested') return item
-		const seen = attested.some((entry) =>
-			'case' in item ? entry.case === item.case : entry.case === undefined && entry.id === item.id,
-		)
-		return seen ? { ...item, status: 'pass' } : item
-	})
-}
-
 /** A `test` report with the skill's attested passes beside the run (#323), each marked stale when the skill changed since. */
 function withAttested(result: TestResult, skillFolder: string): TestResult {
 	const attested = readAttestations(skillFolder)
@@ -671,7 +655,14 @@ function testCommand({
 	threads,
 }: SkillCommandOptions): cli.Command {
 	type Executed =
-		| { kind: 'done'; data: unknown; text: () => string; fails: boolean; incomplete: boolean }
+		| {
+				kind: 'done'
+				data: unknown
+				text: () => string
+				fails: boolean
+				incomplete: boolean
+				gateFailed?: boolean
+		  }
 		| { kind: 'split'; planned: PlannedBatches }
 	/** One test of the planned cases: the whole test, or one batch of it (#620). */
 	const execute = async function (
@@ -998,9 +989,23 @@ function testCommand({
 			runs: args['budget-runs'] ?? defaultTestBudget.runs,
 		}
 		const budgetFrom = flagged ? 'flags' : configured ? 'reference' : 'default'
-		const lastSaved = lastResult(resultsFolder(resultsBase(args.root, home), skillName), skill.folder)
+		const resultFolderForHistory = resultsFolder(resultsBase(args.root, home), skillName)
+		const lastSaved = lastResult(resultFolderForHistory, skill.folder)
 		const entryCosts = recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)))
+		const suite = readEvalSuite(skill.folder)
+		const weights = resolveWeights(!('code' in suite) ? suite.root.weights : undefined)
+		// Phases follow category weight. corpus and acceptance share the first phase (#639). A resume or an already-split
+		// batch keeps the order it was given.
+		if (!resume && !batch) {
+			planned.plan = orderPlan(planned.plan, {
+				weights,
+				history: listSavedResults(resultFolderForHistory).map((item) => item.result),
+				harness: harness.id,
+				model: planned.plan.model,
+			})
+		}
 		// A test over its budget, or over the ceiling `--batch-cost` and `--batch-runs` set, splits into batches (#620).
+		// Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the next phase (#639).
 		// A resume finishes the test it resumes, and a batch is one already.
 		const ceiling = { cost: args['batch-cost'] ?? budget.cost, runs: args['batch-runs'] ?? budget.runs }
 		const split = (): PlannedBatches | undefined => {
@@ -1008,16 +1013,10 @@ function testCommand({
 			const price = (plan: TestPlan) =>
 				estimateTest(skillName, plan, lastSaved, harness.id, ceiling, budgetFrom, entryCosts)
 			if (price(planned.plan).within) return undefined
-			const scopeOf = Object.fromEntries(
-				(readEvalSet(skill.folder, planned.plan.criteria)?.cases ?? []).map((item) => [item.id, item.scope]),
-			)
-			const failedLast = new Set(
-				(lastSaved?.cases ?? []).filter((item) => item.status === 'fail').map((item) => item.case),
-			)
+			const weightOf = Object.fromEntries(planned.plan.cases.map((item) => [item.id, weights[categoryOf(item)]]))
 			return splitIntoBatches(planned.plan, {
 				ceiling,
-				scopeOf,
-				failedLast,
+				weightOf,
 				price: (item) => {
 					const one = price({ ...planned.plan, cases: [item] })
 					return { runs: one.runs, estimate: one.estimate }
@@ -1026,7 +1025,17 @@ function testCommand({
 		}
 		const batches = split()
 		if (args.estimate) {
-			const estimate = estimateTest(skillName, planned.plan, lastSaved, harness.id, budget, budgetFrom, entryCosts)
+			const prefix =
+				batches && args.batches !== 'all' && batches.batches[0]
+					? {
+							...planned.plan,
+							cases: batches.batches[0].cases.flatMap((id) => {
+								const found = planned.plan.cases.find((item) => item.id === id)
+								return found ? [found] : []
+							}),
+						}
+					: planned.plan
+			const estimate = estimateTest(skillName, prefix, lastSaved, harness.id, budget, budgetFrom, entryCosts)
 			const hint = selection
 				? sharedInputHint(selection, [
 						...new Set(
@@ -1036,11 +1045,12 @@ function testCommand({
 						),
 					])
 				: undefined
+			const showBatches = batches && batches.batches.length > 1
 			const answered = {
 				...estimate,
 				...(selection ? { selected: selection } : {}),
 				...(hint ? { hint } : {}),
-				...(batches && batches.batches.length > 1 ? { batches } : {}),
+				...(showBatches ? { batches } : {}),
 			}
 			return {
 				kind: 'done',
@@ -1054,7 +1064,7 @@ function testCommand({
 									.map((line) => `${line}\n`)
 									.join('')
 							: ''
-					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}${batches && batches.batches.length > 1 ? batchesText(batches) : ''}`,
+					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}${showBatches ? batchesText(batches) : ''}`,
 			}
 		}
 		// Every case is current: nothing runs, and the report says so (R177).
@@ -1227,8 +1237,7 @@ function testCommand({
 			ran.replies && withRegradedReplies(ran.replies, regraded.replies),
 			'rows' in ran ? (ran.rows as Row[]) : undefined,
 		)
-		const entries = withAttestedStatus([...saved.trigger, ...saved.criteria], skill.folder)
-		const failed = entries.some((item) => item.status === 'fail')
+		const gateFailed = unmarkedGateFailure(saved, planned.plan.cases, weights)
 		// A test in which no run finished is no pass (#322): every case not run.
 		const noneRan = saved.cases.length > 0 && saved.cases.every((item) => item.status === 'not-run')
 		// A planned skip is no failure, but a harness failure is (#327): a run that started and errored, a run the
@@ -1251,15 +1260,16 @@ function testCommand({
 			kind: 'done',
 			data: reported,
 			text: () => testText(reported, resultFolder),
-			fails: failed || fixed || !!saved.incomplete || harnessFailed,
+			fails: gateFailed || fixed || !!saved.incomplete || harnessFailed,
 			incomplete: !!saved.incomplete,
+			gateFailed,
 		}
 	}
 	/**
 	 * Runs the test, or when it is over its budget its first batch, or with `--batches all` every batch one after
-	 * another, stopping at the usage limit (#620). Each batch keeps the cases that pass, so a plain rerun runs what is
-	 * left. `--batches all` then rewrites the last saved result so it holds every case that command ran, or the prefix
-	 * that finished when the limit stops it (#638).
+	 * another, stopping at the usage limit (#620) or an unmarked failure in the heaviest phase (#639). Each batch keeps
+	 * the cases that pass, so a plain rerun runs what is left. `--batches all` then rewrites the last saved result so it
+	 * holds every case that command ran, or the prefix that finished when the limit or a gate failure stops it (#638).
 	 */
 	const drive = async function (this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
 		const finish = (data: unknown, text: () => string, fails: boolean) => {
@@ -1287,7 +1297,7 @@ function testCommand({
 				const reported = ran.data as TestResult
 				held.push(holdBatchResult(resultsFolder(resultsBase(args.root, homedir()), reported.skill), reported))
 			}
-			if (ran.incomplete) break
+			if (ran.incomplete || ran.gateFailed) break
 		}
 		if (held.length > 1) {
 			const name = held[0]?.result.skill
@@ -1295,12 +1305,15 @@ function testCommand({
 		}
 		const last = done.at(-1)
 		const stopped = !!last?.incomplete
+		const gated = !!last?.gateFailed
 		const command = `cyber-agentkit skill test ${args.folder}`
 		const closing = stopped
 			? `batch ${done.length} of ${batches.length} stopped by the usage limit: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
-			: done.length === batches.length
-				? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
-				: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
+			: gated && done.length !== batches.length
+				? `batch ${done.length} of ${batches.length} stopped by an unmarked failure in the heaviest phase`
+				: done.length === batches.length
+					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
+					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
 		const batch = { number: done.length, of: batches.length, ...(runAll ? { all: true } : {}) }
 		const data =
 			runAll || done.length !== 1
@@ -1316,7 +1329,7 @@ function testCommand({
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Makes model calls. Exits 1 when a case or criterion fails, a run errors or is a sandbox failure, or the usage limit stops the test; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the heaviest phase stops later phases and exits 1; an unmarked failure in a lighter phase is listed and does not fail the command. `--estimate` prices the prefix this command would run. Makes model calls. Exits 1 when an unmarked heaviest-phase case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -1420,7 +1433,7 @@ function testCommand({
 			},
 			estimate: {
 				description:
-					'Make no run: print how many runs the test plans (the stale cases only, unless --case or --all), its estimated cost (from the last saved result, else the default per-run cost), whether that is within the budget, and the `Test budget:` line to report. The budget is the one `skill-design.autonomy` sets under `## test budget`, unless --budget-cost or --budget-runs gives one.',
+					'Make no run: print how many runs the prefix this command would run plans (the stale cases only, unless --case or --all; when the test is over the budget, the first batch), its estimated cost (from the last saved result, else the default per-run cost), whether that is within the budget, and the `Test budget:` line to report. The budget is the one `skill-design.autonomy` sets under `## test budget`, unless --budget-cost or --budget-runs gives one.',
 				type: t.boolean().optional(),
 			},
 			'budget-cost': {

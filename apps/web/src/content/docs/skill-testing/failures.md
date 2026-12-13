@@ -63,7 +63,8 @@ an outcome case marks only a criterion it tests.
 
 A test judges a mark at the same threshold as a pass:
 
-- below it, the result is `known failure (<reason>)`, apart from passes and failures, and the test exits 0;
+- below it, the result is `known failure (<reason>)`, apart from passes and failures, the test exits 0, and no phase
+  stops;
 - at or above it, the result is `fixed? remove the mark`, with the command that clears it, and the test exits 1.
 
 A known failure never counts as a pass, and its case gets no expected entry unless the author accepts one. `skill check`

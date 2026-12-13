@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { unclassifiedFields } from './case-fields.js'
+import { type Category, resolveCategory } from './category-score.js'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
 import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
@@ -51,6 +52,13 @@ export type PlannedCase = {
 	 * reason. A mark is judged at the same threshold: below it is a known failure, at or above it the mark is out of date.
 	 */
 	fails?: string | Record<string, string>
+	/** The category the result's score weighs this case in (#637). Set when the plan is built. */
+	category?: Category
+	/**
+	 * The criteria this outcome case named (#639). Left out when the case omits `criteria`, which tests every criterion,
+	 * so the load-bearing signal is empty until a scheduled case names the criteria it informs.
+	 */
+	namedCriteria?: string[]
 	/**
 	 * For an outcome case: the baseline runs it reuses instead of running its baseline arm again (#551), read from its
 	 * expected entry, recorded when nothing a run without the skill depends on was different.
@@ -306,6 +314,7 @@ export function planEvals(
 			kind: 'trigger',
 			prompt: item.prompt,
 			expect: item.expect,
+			category: resolveCategory('trigger', item.category),
 			...(item.model ? { model: item.model } : {}),
 			...(item.costCap ? { costCap: item.costCap } : {}),
 			...(item.fails !== undefined ? { fails: item.fails } : {}),
@@ -325,7 +334,15 @@ export function planEvals(
 			notRun.push({ case: item.id, reason: checksNothing(cited, notTested), kind: 'skipped' })
 			continue
 		}
-		const planned: PlannedCase = { id: item.id, kind: 'outcome', prompt: item.prompt, rubrics: {}, judged: {} }
+		const planned: PlannedCase = {
+			id: item.id,
+			kind: 'outcome',
+			prompt: item.prompt,
+			category: resolveCategory('outcome', item.category),
+			rubrics: {},
+			judged: {},
+		}
+		if (item.criteria) planned.namedCriteria = item.criteria
 		if (item.model) planned.model = item.model
 		if (item.costCap) planned.costCap = item.costCap
 		if (item.turnCap) planned.turnCap = item.turnCap
