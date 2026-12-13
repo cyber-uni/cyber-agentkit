@@ -202,7 +202,7 @@ Each name below links to its CLI page, which lists every argument and option.</p
 </tr>
 <tr>
 <td><code dir="auto">--estimate</code></td>
-<td>Makes no run and prints the estimate against the budget, and the batches a test over it splits into</td>
+<td>Makes no run and prints the estimate of the prefix this command would run against the budget, and the batches a test over it splits into</td>
 </tr>
 <tr>
 <td><code dir="auto">--budget-cost</code>, <code dir="auto">--budget-runs</code></td>
@@ -233,11 +233,11 @@ prints one progress line on stderr for each finished run, <code dir="auto">[n/to
 <tbody>
 <tr>
 <td>0</td>
-<td>The command answered. For <code dir="auto">test</code>, this includes a planned skip, a <code dir="auto">not-tested</code> criterion, an attested pass, and a known failure</td>
+<td>The command answered. For <code dir="auto">test</code>, this includes a planned skip, a <code dir="auto">not-tested</code> criterion, an attested pass, a known failure, and an unmarked failure in a lighter phase</td>
 </tr>
 <tr>
 <td>1</td>
-<td>A case or criterion failed, a run errored, a run was a sandbox failure, the usage limit stopped the test, or a <code dir="auto">fixed?</code> mark is still set</td>
+<td>An unmarked heaviest-phase case failed, a run errored, a run was a sandbox failure, the usage limit stopped the test, or a <code dir="auto">fixed?</code> mark is still set</td>
 </tr>
 <tr>
 <td>2</td>

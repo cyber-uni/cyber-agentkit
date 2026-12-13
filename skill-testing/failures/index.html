@@ -117,7 +117,8 @@ mark with the reason, as <code dir="auto">it.fails</code> marks a test.</p>
 an outcome case marks only a criterion it tests.</p>
 <p>A test judges a mark at the same threshold as a pass:</p>
 <ul>
-<li>below it, the result is <code dir="auto">known failure (&lt;reason&gt;)</code>, apart from passes and failures, and the test exits 0;</li>
+<li>below it, the result is <code dir="auto">known failure (&lt;reason&gt;)</code>, apart from passes and failures, the test exits 0, and no phase
+stops;</li>
 <li>at or above it, the result is <code dir="auto">fixed? remove the mark</code>, with the command that clears it, and the test exits 1.</li>
 </ul>
 <p>A known failure never counts as a pass, and its case gets no expected entry unless the author accepts one. <code dir="auto">skill check</code>
