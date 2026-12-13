@@ -68,22 +68,39 @@ export const harnessDefault = 'default'
 export const defaultTier: ModelTier = 'mid'
 
 /**
+ * The portable name a result records for a model the harness ran (R161): a tier the harness maps that alias to, else
+ * the name itself, so a family alias such as `sonnet` is stored as `mid` and a versioned ID is stored as given.
+ */
+export function recordedFromExecution(harness: Pick<SkillTestHarness, 'tiers'>, execution: string): string {
+	if (execution === harnessDefault) return execution
+	const tiers = harness.tiers
+	if (!tiers) return execution
+	for (const tier of modelTiers) if (tiers[tier] === execution) return tier
+	return execution
+}
+
+/**
  * The model a run passes to the harness for a model or tier the author named (R161): a tier the harness's definition
  * maps becomes its model, and anything else is a model ID, passed as given. With none named it is the harness's
  * mid-tier model, or `undefined`, the harness's own default, when its tiers are not known. A tier the harness does
- * not map is a problem. An old tier word (`small`) names its new tier and adds a warning (civitas 0014).
+ * not map is a problem. An old tier word (`small`) names its new tier and adds a warning (civitas 0014). `recorded` is
+ * the portable name the result stores: a tier (`mid` when none was named), a versioned ID, or `default`.
  */
 export function resolveModel(
 	harness: Pick<SkillTestHarness, 'id' | 'tiers'>,
 	named: string | undefined,
-): { model: string | undefined; renamed?: RenamedTier } | { problem: string } {
-	if (named === undefined) return { model: harness.tiers?.[defaultTier] }
+): { model: string | undefined; recorded: string; renamed?: RenamedTier } | { problem: string } {
+	if (named === undefined) {
+		const model = harness.tiers?.[defaultTier]
+		return { model, recorded: model === undefined ? harnessDefault : defaultTier }
+	}
 	const renamed = Object.hasOwn(deprecatedModelTiers, named) ? deprecatedModelTiers[named] : undefined
 	const tier = renamed ?? named
-	if (!(modelTiers as readonly string[]).includes(tier)) return { model: named }
+	if (!(modelTiers as readonly string[]).includes(tier))
+		return { model: named, recorded: recordedFromExecution(harness, named) }
 	const model = harness.tiers?.[tier as ModelTier]
 	if (!model) return { problem: `${harness.id} has no known ${tier}-tier model; name a model ID instead of the tier` }
-	return renamed ? { model, renamed: { from: named, to: renamed } } : { model }
+	return renamed ? { model, recorded: renamed, renamed: { from: named, to: renamed } } : { model, recorded: tier }
 }
 
 /** An old tier word an author named, and the tier it now is (civitas 0014). */
@@ -116,9 +133,13 @@ export function resolvePlanModels(
 		const own = resolveModel(harness, item.model)
 		if ('problem' in own) return { problem: `case ${item.id}: ${own.problem}` }
 		if (own.renamed) warnings.push(renamedTierWarning(`case ${item.id}`, own.renamed))
-		cases.push({ ...item, model: own.model as string })
+		cases.push({ ...item, model: own.model as string, recorded: own.recorded })
 	}
-	return { plan: { ...plan, model: run.model ?? harnessDefault, cases }, model: run.model, warnings }
+	return {
+		plan: { ...plan, model: run.model ?? harnessDefault, recorded: run.recorded, cases },
+		model: run.model,
+		warnings,
+	}
 }
 
 /**

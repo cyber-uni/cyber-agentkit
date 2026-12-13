@@ -6,7 +6,7 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
+	"model": "mid",
 	"cost": 9.7269,
 	"totalRuns": 129,
 	"durationMs": 335598,
@@ -33,7 +33,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -72,7 +72,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -111,7 +111,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,

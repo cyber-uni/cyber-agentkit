@@ -6,7 +6,7 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
+	"model": "mid",
 	"cost": 0.9763,
 	"totalRuns": 24,
 	"durationMs": 35943,
@@ -25,7 +25,7 @@
 			"prompt": "Write the release notes for this release.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:14ebee4eb838051eca86c0cc5a449387a4a4930696122b8b0dbdd37a97620ab9",
@@ -40,7 +40,7 @@
 			"prompt": "Draft the changelog for 2.0 from the merged PRs.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:c0e483ff9a72586bc56b70da57a36c28666cd6ad5d1b89041c5e0ad6cf695369",
@@ -55,7 +55,7 @@
 			"prompt": "What shipped this release? Put it in the release notes.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:b0eb3bf4bd4da6bcc9162624c6e50d2b66a67dd093748c8cc06a2ae012124929",
@@ -70,7 +70,7 @@
 			"prompt": "Summarize pull request 14 for a reviewer.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:780b1de1e1220366963bb99dba0feb7f71e4691b0cb08121d55dd9728a6b85bc",
@@ -85,7 +85,7 @@
 			"prompt": "Write a commit message for my staged changes.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:6871f3abbe869a5f3836063d57457756b4f7f6cdc3827940eb35039bee05047c",
@@ -100,7 +100,7 @@
 			"prompt": "Review my diff before I push.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:e311b1bba4a8177de4e3b8dda8cfaf49663fcf47865acbc82b82c54675928f0c",
@@ -150,7 +150,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-11-23T01:39:56.184Z",
 			"hashes": {
 				"case": "sha256:553efbdf871c815323bba3290e597ba632b80b7d876e03c8687a45e035ddb7aa",

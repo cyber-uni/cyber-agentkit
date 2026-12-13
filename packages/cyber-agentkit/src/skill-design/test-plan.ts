@@ -24,6 +24,11 @@ export type PlannedCase = {
 	 * turns a tier into the harness's model.
 	 */
 	model?: string
+	/**
+	 * The portable name the result records for this case (R161): a tier, a versioned ID, or `default`, set by
+	 * `resolvePlanModels` when the case named its own model.
+	 */
+	recorded?: string
 	/** The most one run of the case may cost, in US dollars: the case's own cap, which wins over the one its recorded cost sets (#394). */
 	costCap?: number
 	/** The most turns one run of the outcome case may take, over the default of 20 (#600). */
@@ -120,8 +125,18 @@ export type TestPlan = {
 	 * harness, or `default` when the harness picks it. A plan not resolved leaves it out.
 	 */
 	model?: string
+	/**
+	 * The portable name the result records for the test's model (R161): a tier (`mid` when none was named), a versioned
+	 * ID, or `default`. Set by `resolvePlanModels`.
+	 */
+	recorded?: string
 	/** The model that grades `judge` checks (#357), left out when no case that runs has one or there is no judge. */
 	judge?: string
+	/**
+	 * The portable name the result records for the judge (R161): a tier, a versioned ID, or `default`. Left out when
+	 * there is no judge.
+	 */
+	recordedJudge?: string
 	runs: number
 	threshold: number
 	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */

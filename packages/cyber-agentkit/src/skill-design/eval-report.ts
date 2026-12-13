@@ -35,11 +35,11 @@ export type EvalReport = {
 	baseline?: string
 	baselineRan?: boolean
 	/**
-	 * The model the cases ran on unless one names its own (R161), `default` when the harness picked it; left out for a
-	 * result saved before it was recorded.
+	 * The portable tier or pinned model ID the cases ran on unless one names its own (R161), `default` when the
+	 * harness picked it; left out for a result saved before it was recorded.
 	 */
 	model?: string
-	/** The model that graded the `judge` checks (#357); left out when none ran. */
+	/** The portable tier or pinned ID that graded the `judge` checks (#357); left out when none ran. */
 	judge?: string
 	/** The cases that ran on a model of their own, each with it (R161). */
 	caseModels?: { case: string; model: string }[]

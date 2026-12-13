@@ -6,8 +6,8 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
-	"judge": "sonnet",
+	"model": "mid",
+	"judge": "mid",
 	"cost": 2.5142,
 	"totalRuns": 48,
 	"durationMs": 122716,
@@ -26,7 +26,7 @@
 			"prompt": "The owner edited the Testing section our tool wrote, and we have a new wording. Recommend updated prose that keeps their sentences.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -48,7 +48,7 @@
 			"prompt": "Here's the wording we offer now, what's in their AGENTS.md, and the wordings we retired. What should the section say now?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -70,7 +70,7 @@
 			"prompt": "Merge our new section wording into the copy the user changed, without losing their edits.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -92,7 +92,7 @@
 			"prompt": "Retire the old Testing wording into the history file; we ship a new one today.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -114,7 +114,7 @@
 			"prompt": "Proofread the Testing section of AGENTS.md and fix the grammar.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 2,
@@ -136,7 +136,7 @@
 			"prompt": "Resolve the merge conflict in AGENTS.md from the rebase.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -158,7 +158,7 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -180,7 +180,7 @@
 			"prompt": "Make the repo's style reference say we write in the present tense.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -255,7 +255,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -317,7 +317,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -361,7 +361,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -405,7 +405,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
