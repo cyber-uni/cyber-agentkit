@@ -2,7 +2,8 @@
  * The order and gate of a skill-test run (#639). Phases follow category weight. corpus and acceptance share the
  * heaviest phase. Inside a phase, a load-bearing case (the only scheduled case for a criterion) comes before a case
  * that repeats coverage, then stability from saved history on this harness and this model, then corpus before
- * acceptance, fire before skip, then file order. An unmarked failure in the heaviest phase stops later phases.
+ * acceptance, fire before skip, then file order. An unmarked failure in the heaviest phase stops later phases. A
+ * lighter phase over the budget keeps every load-bearing case, then a prefix of the rest (#640).
  */
 import { type Category, resolveCategory } from './category-score.js'
 import type { PlannedCase, TestPlan } from './test-plan.js'
@@ -126,6 +127,59 @@ export function orderPlan(
 	const ordered = cases.map((item) => item.id)
 	const skipped = plan.only.filter((id) => !ordered.includes(id))
 	return { ...plan, cases, only: [...ordered, ...skipped] }
+}
+
+/** The most a lighter-phase sample may run and cost (#640): the test budget, or the batch ceiling. */
+export type PhaseCeiling = { cost: number; runs: number }
+
+/**
+ * After the heaviest phase, each lighter phase keeps every load-bearing case, then the prefix of the rest that
+ * `ceiling` can still pay for (#640). The heaviest phase is never sampled. A truncated lighter phase's ran cases
+ * are `sampled`, so they are not written as the expected result. A phase the ceiling covers is kept whole.
+ */
+export function sampleLighterPhases(
+	cases: PlannedCase[],
+	criteria: string[],
+	options: {
+		weights: Record<Category, number>
+		ceiling: PhaseCeiling
+		price: (item: PlannedCase) => { runs: number; estimate: number | null }
+	},
+): { cases: PlannedCase[]; sampled: string[] } {
+	const gate = gateWeight(options.weights)
+	const bearing = loadBearingIds(cases, criteria)
+	const phases: PlannedCase[][] = []
+	for (const item of cases) {
+		const weight = options.weights[categoryOf(item)]
+		const last = phases.at(-1)?.[0]
+		if (last !== undefined && options.weights[categoryOf(last)] === weight) phases.at(-1)?.push(item)
+		else phases.push([item])
+	}
+	const selected: PlannedCase[] = []
+	const sampled: string[] = []
+	for (const phase of phases) {
+		const first = phase[0]
+		if (first !== undefined && options.weights[categoryOf(first)] === gate) {
+			selected.push(...phase)
+			continue
+		}
+		const loadBearing = phase.filter((item) => bearing.has(item.id))
+		const rest = phase.filter((item) => !bearing.has(item.id))
+		const kept = [...loadBearing]
+		const load = () => ({
+			runs: kept.reduce((sum, item) => sum + options.price(item).runs, 0),
+			cost: kept.reduce((sum, item) => sum + (options.price(item).estimate ?? 0), 0),
+		})
+		for (const item of rest) {
+			const held = load()
+			const more = options.price(item)
+			if (held.runs + more.runs > options.ceiling.runs || held.cost + (more.estimate ?? 0) > options.ceiling.cost) break
+			kept.push(item)
+		}
+		selected.push(...kept)
+		if (kept.length < phase.length) sampled.push(...kept.map((item) => item.id))
+	}
+	return { cases: selected, sampled }
 }
 
 /** An unmarked `fail` in the heaviest phase. A known failure is not `fail`, so it does not stop the run. */
