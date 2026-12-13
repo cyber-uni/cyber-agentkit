@@ -74,6 +74,7 @@ import { criteriaItems, readSkill } from './skill-files.js'
 import { rescoreText, runRescore } from './skill-rescore.js'
 import {
 	acceptResult,
+	holdBatchResult,
 	lastResult,
 	listSavedResults,
 	lookupSavedResult,
@@ -87,6 +88,7 @@ import {
 	runPromptfoo,
 	runTest,
 	type SavedResult,
+	saveCombinedBatches,
 	saveResult,
 	testFingerprint,
 	writeExpectedFile,
@@ -116,6 +118,7 @@ import type {
 	Incomplete,
 	InputHashes,
 	KnownFailure,
+	Reply,
 	ResumeOptions,
 	ReuseSnapshot,
 	Row,
@@ -1254,8 +1257,9 @@ function testCommand({
 	}
 	/**
 	 * Runs the test, or when it is over its budget its first batch, or with `--batches all` every batch one after
-	 * another, stopping at the usage limit (#620). Each batch runs as a test of its cases that keeps only the cases that
-	 * pass, so a plain rerun runs what is left.
+	 * another, stopping at the usage limit (#620). Each batch keeps the cases that pass, so a plain rerun runs what is
+	 * left. `--batches all` then rewrites the last saved result so it holds every case that command ran, or the prefix
+	 * that finished when the limit stops it (#638).
 	 */
 	const drive = async function (this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
 		const finish = (data: unknown, text: () => string, fails: boolean) => {
@@ -1268,6 +1272,7 @@ function testCommand({
 		const { batches } = first.planned
 		const runAll = args.batches === 'all'
 		const done: Extract<Executed, { kind: 'done' }>[] = []
+		const held: { result: TestResult; replies: Reply[] }[] = []
 		for (const [index, item] of batches.entries()) {
 			if (!runAll && index > 0) break
 			const ran = await execute.call(
@@ -1277,7 +1282,16 @@ function testCommand({
 			)
 			if (ran.kind !== 'done') break
 			done.push(ran)
+			// The replies are read before the next batch's save drops the older ones (#638).
+			if (runAll) {
+				const reported = ran.data as TestResult
+				held.push(holdBatchResult(resultsFolder(resultsBase(args.root, homedir()), reported.skill), reported))
+			}
 			if (ran.incomplete) break
+		}
+		if (held.length > 1) {
+			const name = held[0]?.result.skill
+			if (name) saveCombinedBatches(resultsFolder(resultsBase(args.root, homedir()), name), held)
 		}
 		const last = done.at(-1)
 		const stopped = !!last?.incomplete
@@ -1302,7 +1316,7 @@ function testCommand({
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all. Makes model calls. Exits 1 when a case or criterion fails, a run errors or is a sandbox failure, or the usage limit stops the test; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Makes model calls. Exits 1 when a case or criterion fails, a run errors or is a sandbox failure, or the usage limit stops the test; a case the plan skips, such as one with an outside effect, is no failure.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -1396,7 +1410,7 @@ function testCommand({
 			},
 			batches: {
 				description:
-					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
+					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit, and leave the last saved result holding every case that command ran, or the prefix that finished when the limit stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
 				type: t.string().optional(),
 			},
 			runs: {

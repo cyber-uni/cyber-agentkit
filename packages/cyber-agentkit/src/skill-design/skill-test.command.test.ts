@@ -3560,6 +3560,67 @@ describe('skill test batches (#620)', () => {
 		])
 	})
 
+	const latestOf = (root: string): TestResult =>
+		JSON.parse(readFileSync(join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json'), 'utf8'))
+
+	it('leaves the last test holding every case --batches all ran (#638)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const { run, seen } = recording()
+		stderr.mockClear()
+		expect(await test(skill.folder, run, root, '--batch-runs', '9', '--batches', 'all')).toBe(0)
+		const latest = latestOf(root)
+		expect(latest.cases.map((item) => item.case)).toEqual(seen.flat())
+		expect(seen.flat()).toEqual([...triggers, 'two-prs'])
+		expect(latest.criteria.filter((item) => item.id === 'C1')).toEqual([
+			expect.objectContaining({ status: 'pass', ran: 3 }),
+		])
+		expect(latest.partial?.cases).toEqual(expect.arrayContaining(['trigger-1', 'two-prs']))
+		const replies = JSON.parse(
+			readFileSync(join(root, '.agents', 'skill-design', 'results', 'release-notes', latest.replies as string), 'utf8'),
+		) as { case: string }[]
+		expect(replies.some((item) => item.case === 'trigger-1')).toBe(true)
+		expect(replies.some((item) => item.case === 'two-prs')).toBe(true)
+		expect(stderr.mock.calls.join('')).toContain('skill test: batch 1 of 3')
+		expect(expectedOf(skill)).toEqual([...triggers, 'two-prs'])
+	})
+
+	it('leaves the last test holding the prefix a usage limit finished (#638)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const calls: number[] = []
+		const { run, seen } = recording(async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			calls.push(calls.length)
+			if (calls.length !== 2 || !('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+				if (item['repeatIndex'] === 2) {
+					item['response'].error = `limit reached: ${limitText}`
+					item['response'].metadata.limitReached = { text: limitText, started: false }
+				}
+			return ran
+		})
+		expect(await test(skill.folder, run, root, '--batch-runs', '9', '--batches', 'all')).toBe(1)
+		expect(calls).toHaveLength(2)
+		const latest = latestOf(root)
+		expect(latest.cases.map((item) => item.case)).toEqual(seen.flat())
+		expect(seen.flat()).toEqual(triggers)
+		expect(latest.cases.some((item) => item.case === 'two-prs')).toBe(false)
+		expect(latest.incomplete?.options?.cases).toEqual(seen[1])
+		expect(latest.incomplete?.left.length).toBeGreaterThan(0)
+	})
+
+	it('runs only the cases still left on a later plain rerun (#638)', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		await test(skill.folder, recording(fakeRun({}, false)).run, root, '--batch-runs', '9', '--batches', 'all')
+		expect(latestOf(root).cases.map((item) => item.case)).toEqual([...triggers, 'two-prs'])
+		expect(expectedOf(skill)).toEqual(triggers)
+		const { run, seen } = recording()
+		expect(await test(skill.folder, run, root)).toBe(0)
+		expect(seen).toEqual([['two-prs']])
+	})
+
 	it('takes no --resume with a batch option, and refuses a bad one', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()

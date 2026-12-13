@@ -37,6 +37,7 @@ import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, evalFolders, findSkillPlugin } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentsWarning } from './skill-test-harness.js'
 import { slashNamesSkill } from './slash-prompt.js'
+import { combineBatchResults } from './test-batch-result.js'
 import type { TestPlan } from './test-plan.js'
 import { type ProgressWatch, plannedRuns, watchProgress } from './test-progress.js'
 import {
@@ -608,6 +609,46 @@ export function saveResult(
 	pruneHistory(folder)
 	removeVanished(join(folder, '..'), basename(folder))
 	return saved
+}
+
+/** Report fields added after a result is saved. The combined batch file is a saved result, so they stay off it (#638). */
+function withoutReportFields(result: TestResult): TestResult {
+	const saved = { ...result }
+	delete saved.expectedWritten
+	delete saved.notSavedAsExpected
+	delete saved.expectedHeld
+	delete saved.attested
+	return saved
+}
+
+/**
+ * The batch just saved, with the replies it wrote. Read them now: the next batch's save keeps only the newest past
+ * results, and drops the older reply files (#638).
+ */
+export function holdBatchResult(folder: string, result: TestResult): { result: TestResult; replies: Reply[] } {
+	const saved = withoutReportFields(result)
+	if (!saved.replies) return { result: saved, replies: [] }
+	try {
+		const parsed = JSON.parse(readFileSync(join(folder, saved.replies), 'utf8'))
+		return { result: saved, replies: Array.isArray(parsed) ? (parsed as Reply[]) : [] }
+	} catch {
+		return { result: saved, replies: [] }
+	}
+}
+
+/**
+ * Rewrites the last saved result so it holds every batch of this command (#638). Each batch already saved the cases
+ * that passed. The last batch's resume record stays, so a usage limit still resumes that batch.
+ */
+export function saveCombinedBatches(folder: string, batches: { result: TestResult; replies: Reply[] }[]): TestResult {
+	const combined = combineBatchResults(batches.map((item) => item.result))
+	const replies = batches.flatMap((item) => item.replies)
+	if (replies.length) {
+		combined.replies = combined.replies ?? `${stem(combined.at)}.replies.json`
+		writeFileSync(join(folder, combined.replies), `${JSON.stringify(replies, null, '\t')}\n`)
+	}
+	writeFileSync(join(folder, 'latest.json'), `${JSON.stringify(combined, null, '\t')}\n`)
+	return combined
 }
 
 /** How many past results (`<at>.json`) a skill keeps beside `latest.json`. */
