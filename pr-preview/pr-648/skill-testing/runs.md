@@ -109,25 +109,36 @@ A usage limit stops a test early. The result is then `incomplete`, no case with 
 entry, and `skill test <folder> --resume` runs only the runs left once the limit resets. A resume works after a test
 that saved entries for the cases it finished: it plans each case's baseline as the stopped test did.
 
+### Order
+
+Cases run heaviest category first: corpus and acceptance together, then trigger, unit, and edge. Inside a phase, a
+load-bearing case (the only scheduled case for a criterion) comes before one that repeats coverage, then a stable
+history on this harness and this model, then corpus before acceptance, and fire before skip. A budget stop is a prefix
+of that order: the next phase does not start. `--estimate` prices that prefix.
+
+An unmarked failure in the heaviest phase (corpus and acceptance) stops later phases and exits 1. An unmarked failure
+in a lighter phase is listed and does not fail the command. A known failure stays out of the pass rate, stops no
+phase, and exits 0. A mark the runs have outgrown still exits 1 (`fixed?`).
+
 ### Batches
 
 A test that is over the budget is split into batches, each within it. `--batch-cost` and `--batch-runs` set another
-ceiling for a batch. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing`
-does, stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
-still stale, so a case that failed runs once more after the others. `--batches all` runs every batch one after
-another, and stops at the usage limit. The last saved result then holds every case that command ran, or the prefix
-that finished when the limit stops it. Each batch still saves the cases that passed, so a later run runs only the
-cases still left.
+ceiling for a batch. Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the
+next phase. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing` does,
+stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
+still stale. `--batches all` runs every batch one after another, and stops at the usage limit or at an unmarked
+failure in the heaviest phase. The last saved result then holds every case that command ran, or the prefix that
+finished when the limit or that failure stops it. Each batch still saves the cases that passed, so a later run runs
+only the cases still left.
 
 ```sh
 npx -y cyber-agentkit skill test skills/release-notes --estimate --batch-runs 30
 npx -y cyber-agentkit skill test skills/release-notes --batches all
 ```
 
-A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. Batches
-split by scope first, so a scope that fits a batch is kept whole, and a scope that is bigger than the ceiling is split by
-case. A case bigger than the ceiling is a batch of its own. `--estimate` lists the batches. `--resume` is needed only
-for a batch the usage limit cut off partway.
+A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. A case
+bigger than the ceiling is a batch of its own. `--estimate` lists the batches and prices the prefix this command would
+run. `--resume` is needed only for a batch the usage limit cut off partway.
 
 ## Login
 
