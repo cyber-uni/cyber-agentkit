@@ -43,6 +43,13 @@ npx -y cyber-agentkit reference customize dogfood.claude-code --base
 
 Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
+**Score** 1. Coverage 8 of 8 weight.
+
+| Category | Weight | Passed | Coverage |
+| --- | --- | --- | --- |
+| acceptance | 5 | 1 of 1 | 1 of 1 |
+| trigger | 3 | 7 of 7 | 7 of 7 |
+
 The cases ran on `sonnet`.
 
 The run cost $1.15 for 27 runs, with the skill and without.
