@@ -79,9 +79,19 @@ const isResultFile = (path: string) =>
 	path.startsWith('accepted/') ||
 	/(^|\/)expected\.json$/.test(path)
 
-/** The settings of `evals.yaml` every case shares: all but its cases, its rubrics, and how many runs go at once. */
+/**
+ * The settings of `evals.yaml` every case shares: all but its cases, its rubrics, how many runs go at once, and the
+ * category weights (#637). A weight changes the score of a saved result and stales nothing.
+ */
 function sharedSettings(evals: EvalsFile): string {
-	const { trigger: _trigger, outcome: _outcome, rubrics: _rubrics, concurrency: _concurrency, ...rest } = evals
+	const {
+		trigger: _trigger,
+		outcome: _outcome,
+		rubrics: _rubrics,
+		concurrency: _concurrency,
+		weights: _weights,
+		...rest
+	} = evals
 	return JSON.stringify(rest)
 }
 

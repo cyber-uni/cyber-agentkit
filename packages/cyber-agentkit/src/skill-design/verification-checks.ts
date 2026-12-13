@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { parse } from 'yaml'
 import { readAttestations, skillFingerprint } from './attestation.js'
+import { type Category, categories } from './category-score.js'
 import { evalFolderNames } from './eval-suite.js'
 import { isNameOnly } from './name-only-skills.js'
 import type { CheckOutcome } from './skill-check-types.js'
@@ -35,6 +36,11 @@ export type EvalsFile = {
 	/** Runs at once, never above the bound `skill test` sets from the hardware threads; optional. */
 	concurrency?: number
 	/**
+	 * A category's weight, over the shipped one (#637). A category this omits keeps its shipped weight. Reweighting
+	 * scores the saved verdicts again and stales nothing.
+	 */
+	weights?: Partial<Record<Category, number>>
+	/**
 	 * A trigger case; `id` names it (R175), `trigger-<n>` from its place when it has none. `model`, a tier (`low`,
 	 * `mid`, `top`) or a model ID, wins over the test's model (R161). `fails` marks it known to fail, with the reason
 	 * (#329).
@@ -47,6 +53,8 @@ export type EvalsFile = {
 		costCap?: number
 		fails?: string
 		notes?: string | Record<string, string>
+		/** The category the result's score weighs this case in (#637). A trigger case is `trigger` when this is left out. */
+		category?: Category
 	}[]
 	outcome?: {
 		id: string
@@ -88,6 +96,11 @@ export type EvalsFile = {
 		 * text for each criterion marked known to fail. It never stales the case.
 		 */
 		notes?: string | Record<string, string>
+		/**
+		 * The category the result's score weighs this case in (#637). An outcome case is `acceptance` when this is left
+		 * out. A guard is still a guard: this does not turn it into its own category.
+		 */
+		category?: Category
 	}[]
 	rubrics?: Record<string, Record<string, unknown>[]>
 }
@@ -208,6 +221,14 @@ function stubObjectProblems(stub: Record<string, unknown>, what: string): string
 
 const isReason = (value: unknown) => typeof value === 'string' && value.trim() !== ''
 
+/** The problems with a case's `category` (#637): one of the five, or left out so the case takes its default. */
+function categoryProblems(item: Record<string, unknown>, where: string): string[] {
+	const category = item['category']
+	if (category === undefined) return []
+	if (typeof category === 'string' && (categories as readonly string[]).includes(category)) return []
+	return [`${where}: \`category\` is not one of ${categories.join(', ')}`]
+}
+
 /** The problems with a case's `notes` (#628): free text, or free text for each criterion marked known to fail. */
 function notesProblems(item: Record<string, unknown>, where: string): string[] {
 	const notes = item['notes']
@@ -279,6 +300,17 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 	const timeout = value['timeout']
 	if (timeout !== undefined && (typeof timeout !== 'number' || !(timeout > 0)))
 		problems.push('`timeout` is not a positive number of seconds')
+	const weights = value['weights']
+	if (weights !== undefined) {
+		if (!isRecord(weights)) problems.push('`weights` is not a mapping of categories to weights')
+		else
+			for (const [key, weight] of Object.entries(weights)) {
+				if (!(categories as readonly string[]).includes(key))
+					problems.push(`\`weights\` has \`${key}\`, which is not one of ${categories.join(', ')}`)
+				else if (typeof weight !== 'number' || !Number.isFinite(weight) || !(weight > 0))
+					problems.push(`\`weights.${key}\` is not a positive number`)
+			}
+	}
 	const trigger = value['trigger']
 	if (trigger !== undefined) {
 		if (!Array.isArray(trigger)) problems.push('`trigger` is not a list')
@@ -294,7 +326,10 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 					problems.push(`trigger case ${index + 1}: \`model\` is not a tier or a model ID`)
 				if (isRecord(item) && item['costCap'] !== undefined && !isCostCap(item['costCap']))
 					problems.push(`trigger case ${index + 1}: \`costCap\` is not a positive number of US dollars`)
-				if (isRecord(item)) problems.push(...notesProblems(item, `trigger case ${index + 1}`))
+				if (isRecord(item)) {
+					problems.push(...notesProblems(item, `trigger case ${index + 1}`))
+					problems.push(...categoryProblems(item, `trigger case ${index + 1}`))
+				}
 				if (isRecord(item) && item['id'] !== undefined) {
 					const id = item['id']
 					if (typeof id !== 'string' || !caseIdPattern.test(id) || id.includes('..'))
@@ -337,6 +372,7 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 				)
 					problems.push(`${where}: \`network\` is not a list of host names`)
 				problems.push(...notesProblems(item, where))
+				problems.push(...categoryProblems(item, where))
 				if (item['model'] !== undefined && !isModel(item['model']))
 					problems.push(`${where}: \`model\` is not a tier or a model ID`)
 				if (item['costCap'] !== undefined && !isCostCap(item['costCap']))

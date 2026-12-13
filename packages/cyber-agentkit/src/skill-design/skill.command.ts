@@ -30,11 +30,12 @@ import {
 	recordedCalls,
 	withReusedBaselines,
 } from './baseline-reuse.js'
+import { scoreText } from './category-score.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
 import { type MigrationPlan, type MigrationWrite, planMigration, writeMigration } from './eval-migration.js'
-import { type EvalReport, readEvalReport, reportMarkdown, skillCriteria } from './eval-report.js'
+import { type EvalReport, readEvalReport, reportMarkdown, resultScore, skillCriteria } from './eval-report.js'
 import { triggerScope } from './eval-suite.js'
 import {
 	carryEntries,
@@ -531,6 +532,8 @@ function testText(result: TestResult, folder?: string): string {
 			`warning: incomplete: the usage limit was reached (${incomplete.text})${incomplete.resets && !incomplete.text.includes(incomplete.resets) ? `; it resets ${incomplete.resets}` : ''}; ${incomplete.left.length} ${incomplete.left.length === 1 ? 'run is' : 'runs are'} left and count toward no pass rate: ${left}`,
 		)
 	}
+	// After the warnings, so a score is not read as covering a run the sandbox or the limit left out (#637).
+	lines.push(...scoreText(resultScore(result, result.folder)))
 	const known = result.knownFailures ?? []
 	for (const item of result.trigger) {
 		const mark = known.find((entry) => entry.case === item.case && entry.criterion === undefined)
@@ -2258,7 +2261,7 @@ function reportCommand(_options: SkillCommandOptions): cli.Command {
 	return command({
 		name: 'report',
 		description:
-			"Report a skill's accepted eval results for its docs: the summary and cost, the gap over the no-skill baseline, the trigger cases, each criterion with the skill and without, the outcome cases, runs the sandbox broke, and the trend over the kept accepted results. Reads `evals/expected.json` and `evals/accepted/` and runs nothing. Prints Markdown ready to paste into a docs page or README by default, or JSON for a site generator with `--format json`. Says so plainly when the skill has no accepted result.",
+			"Report a skill's accepted eval results for its docs: the weighted category score and its coverage, the summary and cost, the gap over the no-skill baseline, the trigger cases, each criterion with the skill and without, the outcome cases, runs the sandbox broke, and the trend over the kept accepted results. Reads `evals/expected.json` and `evals/accepted/` and runs nothing. Prints Markdown ready to paste into a docs page or README by default, or JSON for a site generator with `--format json`. Says so plainly when the skill has no accepted result.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
