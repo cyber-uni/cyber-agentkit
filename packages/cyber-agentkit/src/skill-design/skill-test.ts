@@ -8,10 +8,11 @@ import {
 	readFileSync,
 	renameSync,
 	rmSync,
+	statSync,
 	writeFileSync,
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join, relative, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { stringify } from 'yaml'
 import { writeJsonFile } from '../repository-format/write-json-file.js'
 import { readAttestations } from './attestation.js'
@@ -749,6 +750,98 @@ function pruneAccepted(folder: string): void {
 export function readLatest(folder: string): TestResult | undefined {
 	const latest = join(folder, 'latest.json')
 	return existsSync(latest) ? (JSON.parse(readFileSync(latest, 'utf8')) as TestResult) : undefined
+}
+
+/** A saved test result and the file it was read from. */
+export type SavedResult = { result: TestResult; path: string }
+
+/** Why `lookupSavedResult` could not choose a result. */
+export type ResultLookupProblem = 'no-result' | 'result-missing' | 'result-unreadable' | 'case-not-in-result'
+
+/** A result file: `latest.json` or `<at>.json`, never a replies or runs file beside one. */
+function isSavedResultName(name: string): boolean {
+	return name.endsWith('.json') && !name.endsWith('.replies.json') && !name.endsWith('.runs.json')
+}
+
+/** Whether `result` ran `caseId`: the case is among its outcome cases or its trigger cases. */
+export function resultRanCase(result: TestResult, caseId: string): boolean {
+	return (
+		(result.cases ?? []).some((item) => item.case === caseId) ||
+		(result.trigger ?? []).some((item) => item.case === caseId)
+	)
+}
+
+/** The skill's saved results, newest first by `at`. A file that cannot be read, or has no `at`, is left out. */
+export function listSavedResults(folder: string): SavedResult[] {
+	if (!existsSync(folder)) return []
+	const found: SavedResult[] = []
+	for (const name of readdirSync(folder)) {
+		if (!isSavedResultName(name)) continue
+		try {
+			const result = JSON.parse(readFileSync(join(folder, name), 'utf8')) as TestResult
+			if (typeof result?.at === 'string') found.push({ result, path: join(folder, name) })
+		} catch {}
+	}
+	return found.sort((a, b) => {
+		if (a.result.at !== b.result.at) return a.result.at < b.result.at ? 1 : -1
+		return (basename(b.path) === 'latest.json' ? 1 : 0) - (basename(a.path) === 'latest.json' ? 1 : 0)
+	})
+}
+
+function isFile(path: string): boolean {
+	try {
+		return statSync(path).isFile()
+	} catch {
+		return false
+	}
+}
+
+/** `file` as given when it is a file, else that name inside the skill's results folder. */
+function resolveResultPath(folder: string, file: string): string | undefined {
+	const direct = isAbsolute(file) ? file : resolve(file)
+	if (isFile(direct)) return direct
+	const named = join(folder, file)
+	return named !== direct && isFile(named) ? named : undefined
+}
+
+/**
+ * The saved result `skill triage`, `skill rescore`, and `skill accept` read (#626). `file` is `--result` and is read
+ * as named. Otherwise the newest saved result, or, when `caseId` is given, the newest one that ran that case.
+ */
+export function lookupSavedResult(
+	folder: string,
+	options: { caseId?: string; file?: string } = {},
+): { ok: true; saved: SavedResult } | { ok: false; code: ResultLookupProblem } {
+	if (options.file !== undefined) {
+		const path = resolveResultPath(folder, options.file)
+		if (!path) return { ok: false, code: 'result-missing' }
+		try {
+			const result = JSON.parse(readFileSync(path, 'utf8')) as TestResult
+			if (typeof result?.at !== 'string') return { ok: false, code: 'result-unreadable' }
+			if (options.caseId !== undefined && !resultRanCase(result, options.caseId))
+				return { ok: false, code: 'case-not-in-result' }
+			return { ok: true, saved: { result, path } }
+		} catch {
+			return { ok: false, code: 'result-unreadable' }
+		}
+	}
+	const saved = listSavedResults(folder)
+	if (!saved.length) return { ok: false, code: 'no-result' }
+	if (options.caseId === undefined) return { ok: true, saved: saved[0] as SavedResult }
+	const found = saved.find((item) => resultRanCase(item.result, options.caseId as string))
+	return found ? { ok: true, saved: found } : { ok: false, code: 'case-not-in-result' }
+}
+
+/** The replies a saved result names, read from beside its file. Undefined when it names none or the file cannot be read. */
+export function readSavedReplies(saved: SavedResult): Reply[] | undefined {
+	const name = saved.result.replies
+	if (!name) return undefined
+	try {
+		const parsed = JSON.parse(readFileSync(join(dirname(saved.path), name), 'utf8'))
+		return Array.isArray(parsed) ? (parsed as Reply[]) : undefined
+	} catch {
+		return undefined
+	}
 }
 
 /** The result a new run is measured against for the plan line (R97): the latest saved one, else the skill's expected result. */

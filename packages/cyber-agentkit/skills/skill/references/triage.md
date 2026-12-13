@@ -11,8 +11,9 @@ node <this skill's folder>/scripts/cyber-agentkit.mjs skill triage <skill folder
 ```
 
 Find the skill as [check](check.md) does. The case is the one the author names, or the one `fix` was repairing. The
-script reads the last saved result of the skill and the replies it names, so run [test](test.md) first when none is
-saved or the saved one did not run the case; the script then stops with `no-replies` or `case-not-in-result`. It
+script reads the skill's saved results, newest first, and uses the newest one that ran the case. It names that result.
+`--result <file>` reads that saved result instead. Run [test](test.md) first when none is saved or no saved result ran
+the case; the script then stops with `no-replies` or `case-not-in-result`. It
 settles these questions, in this order, and prints the evidence for each:
 
 1. Is the run a verdict at all? A run that hit the turn or cost cap, died on a sandbox fault, failed its setup, or paid
