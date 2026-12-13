@@ -102,6 +102,13 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
+**Score** 1. Coverage 7.3571 of 8 weight.
+
+| Category | Weight | Passed | Coverage |
+| --- | --- | --- | --- |
+| acceptance | 5 | 16 of 16 | 16 of 16 |
+| trigger | 3 | 11 of 11 | 11 of 14 |
+
 The cases ran on `sonnet`.
 
 The run cost $9.73 for 129 runs, with the skill and without.
