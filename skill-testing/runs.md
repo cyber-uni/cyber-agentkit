@@ -112,7 +112,9 @@ A test that is over the budget is split into batches, each within it. `--batch-c
 ceiling for a batch. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing`
 does, stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
 still stale, so a case that failed runs once more after the others. `--batches all` runs every batch one after
-another, and stops at the usage limit.
+another, and stops at the usage limit. The last saved result then holds every case that command ran, or the prefix
+that finished when the limit stops it. Each batch still saves the cases that passed, so a later run runs only the
+cases still left.
 
 ```sh
 npx -y cyber-agentkit skill test skills/release-notes --estimate --batch-runs 30
@@ -121,8 +123,8 @@ npx -y cyber-agentkit skill test skills/release-notes --batches all
 
 A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. Batches
 split by scope first, so a scope that fits a batch is kept whole, and a scope that is bigger than the ceiling is split by
-case. A case bigger than the ceiling is a batch of its own. `--estimate` lists the batches. A finished batch needs no
-merge, so `--resume` is needed only for a batch the usage limit cut off partway.
+case. A case bigger than the ceiling is a batch of its own. `--estimate` lists the batches. `--resume` is needed only
+for a batch the usage limit cut off partway.
 
 ## Login
 
