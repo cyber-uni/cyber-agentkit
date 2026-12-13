@@ -52,7 +52,7 @@ The pages of this section explain them by task:
 | `--estimate` | Makes no run and prints the estimate against the budget, and the batches a test over it splits into |
 | `--budget-cost`, `--budget-runs` | Overrides the budget |
 | `--batch-cost`, `--batch-runs` | Overrides the ceiling of each batch, which is the budget by default |
-| `--batches all` | Runs every batch of a test split into batches, one after another |
+| `--batches all` | Runs every batch of a test split into batches, one after another. The last saved result holds every case that command ran |
 
 ## Output
 
