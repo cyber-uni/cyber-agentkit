@@ -109,7 +109,7 @@ Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts w
 | acceptance | 5 | 16 of 16 | 16 of 16 |
 | trigger | 3 | 11 of 11 | 11 of 14 |
 
-The cases ran on `sonnet`.
+The cases ran on `mid`.
 
 The run cost $9.73 for 129 runs, with the skill and without.
 
