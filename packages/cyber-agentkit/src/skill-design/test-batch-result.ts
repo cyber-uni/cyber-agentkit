@@ -1,0 +1,201 @@
+import type { BaselinePass, CriterionResult, InputHashes, Status, TestResult } from './test-result.js'
+
+/**
+ * One saved result for a command that ran several batches (#638). The cases stay in the order the batches ran, on the
+ * last batch's result. A usage limit stops the command on its last batch, so that batch's resume record stays and the
+ * result holds the prefix that finished.
+ */
+export function combineBatchResults(results: TestResult[]): TestResult {
+	const last = results.at(-1)
+	if (!last || results.length < 2) return last ?? results[0]!
+	const {
+		trigger: _trigger,
+		criteria: _criteria,
+		cases: _cases,
+		notRun: _notRun,
+		knownFailures: _knownFailures,
+		baselinePasses: _baselinePasses,
+		blocked: _blocked,
+		wroteOutside: _wroteOutside,
+		sandboxFailures: _sandboxFailures,
+		baselineReused: _baselineReused,
+		baselineRerun: _baselineRerun,
+		baselineRegraded: _baselineRegraded,
+		baselineCalls: _baselineCalls,
+		partial: _partial,
+		cost: _cost,
+		durationMs: _durationMs,
+		totalRuns: _totalRuns,
+		inputs: _inputs,
+		agreement: _agreement,
+		changed: _changed,
+		modelChanged: _modelChanged,
+		comparedCarried: _comparedCarried,
+		moved: _moved,
+		comparedWith: _comparedWith,
+		noPrevious: _noPrevious,
+		...header
+	} = last
+	const comparedWith = results.some((item) => item.comparedWith === 'expected')
+		? 'expected'
+		: results.some((item) => item.comparedWith === 'previous')
+			? 'previous'
+			: undefined
+	const cost = sumOf(results.map((item) => item.cost))
+	const durationMs = sumOf(results.map((item) => item.durationMs))
+	const totalRuns = sumOf(results.map((item) => item.totalRuns))
+	const inputs = mergeInputs(results)
+	const agreement = mergeRecords(results.map((item) => item.agreement))
+	const baselineCalls = mergeRecords(results.map((item) => item.baselineCalls))
+	const knownFailures = joinBy(results, (item) => item.knownFailures)
+	const baselinePasses = mergeBaselinePasses(results)
+	const blocked = joinBy(results, (item) => item.blocked)
+	const wroteOutside = joinBy(results, (item) => item.wroteOutside)
+	const sandboxFailures = joinBy(results, (item) => item.sandboxFailures)
+	const baselineReused = joinBy(results, (item) => item.baselineReused)
+	const baselineRerun = joinBy(results, (item) => item.baselineRerun)
+	const baselineRegraded = joinBy(results, (item) => item.baselineRegraded)
+	const modelChanged = joinBy(results, (item) => item.modelChanged)
+	const comparedCarried = joinBy(results, (item) => item.comparedCarried)
+	const moved = joinBy(results, (item) => item.moved)
+	const changed = present(results, (item) => item.changed) ? (joinBy(results, (item) => item.changed) ?? []) : undefined
+	const partial = results.every((item) => item.partial)
+		? { cases: [...new Set(results.flatMap((item) => item.partial?.cases ?? []))] }
+		: undefined
+	return {
+		...header,
+		trigger: results.flatMap((item) => item.trigger),
+		criteria: mergeCriteria(results),
+		cases: results.flatMap((item) => item.cases),
+		notRun: results.flatMap((item) => item.notRun),
+		...(knownFailures ? { knownFailures } : {}),
+		...(baselinePasses ? { baselinePasses } : {}),
+		...(blocked ? { blocked } : {}),
+		...(wroteOutside ? { wroteOutside } : {}),
+		...(sandboxFailures ? { sandboxFailures } : {}),
+		...(baselineReused ? { baselineReused } : {}),
+		...(baselineRerun ? { baselineRerun } : {}),
+		...(baselineRegraded ? { baselineRegraded } : {}),
+		...(baselineCalls ? { baselineCalls } : {}),
+		...(partial ? { partial } : {}),
+		...(cost !== undefined ? { cost: Math.round(cost * 10000) / 10000 } : {}),
+		...(durationMs !== undefined ? { durationMs } : {}),
+		...(totalRuns !== undefined ? { totalRuns } : {}),
+		...(inputs ? { inputs } : {}),
+		...(agreement ? { agreement } : {}),
+		...(changed ? { changed } : {}),
+		...(modelChanged ? { modelChanged } : {}),
+		...(comparedCarried ? { comparedCarried } : {}),
+		...(moved ? { moved } : {}),
+		...(comparedWith ? { comparedWith } : {}),
+		...(comparedWith || !results.some((item) => item.noPrevious) ? {} : { noPrevious: true as const }),
+	}
+}
+
+/** The lists a field holds across batches, when any batch recorded the field. An empty list stays empty. */
+function joinBy<T>(results: TestResult[], read: (result: TestResult) => T[] | undefined): T[] | undefined {
+	if (!present(results, read)) return undefined
+	return results.flatMap((item) => read(item) ?? [])
+}
+
+function present<T>(results: TestResult[], read: (result: TestResult) => T | undefined): boolean {
+	return results.some((item) => read(item) !== undefined)
+}
+
+function sumOf(values: (number | undefined)[]): number | undefined {
+	const presentValues = values.filter((item): item is number => item !== undefined)
+	return presentValues.length ? presentValues.reduce((sum, item) => sum + item, 0) : undefined
+}
+
+/** A criterion's status across the batches that tested it: a failure wins, as one batch's own cases do. */
+function mergedStatus(statuses: Status[]): Status {
+	if (statuses.includes('fail')) return 'fail'
+	if (statuses.includes('known-failure')) return 'known-failure'
+	if (statuses.every((status) => status === 'not-run')) return 'not-run'
+	if (statuses.every((status) => status === 'not-tested')) return 'not-tested'
+	return 'pass'
+}
+
+/**
+ * Criteria in the order the batches first named them. A batch that did not run a criterion records it as not tested;
+ * the batches that did test it decide its status and its counts.
+ */
+function mergeCriteria(results: TestResult[]): CriterionResult[] {
+	const ids: string[] = []
+	for (const result of results) for (const item of result.criteria) if (!ids.includes(item.id)) ids.push(item.id)
+	return ids.map((id) => {
+		const items = results.flatMap((result) => result.criteria.filter((item) => item.id === id))
+		const tested = items.filter((item) => item.status !== 'not-tested')
+		const source = tested.length ? tested : items
+		const status = mergedStatus(source.map((item) => item.status))
+		const failures = source.flatMap((item) => item.failures ?? [])
+		const counted = source.filter((item) => item.passed !== undefined || item.ran !== undefined)
+		const baseline = source.filter((item) => item.baseline)
+		const reason = source.find((item) => item.reason)?.reason
+		const merged: CriterionResult = { id, status }
+		if ((status === 'not-tested' || status === 'not-run') && reason) merged.reason = reason
+		if (counted.length) {
+			merged.passed = counted.reduce((sum, item) => sum + (item.passed ?? 0), 0)
+			merged.ran = counted.reduce((sum, item) => sum + (item.ran ?? 0), 0)
+		}
+		if (source.length > 0 && source.every((item) => item.guard)) merged.guard = true
+		if (baseline.length)
+			merged.baseline = baseline.reduce(
+				(sum, item) => ({
+					passed: sum.passed + (item.baseline?.passed ?? 0),
+					ran: sum.ran + (item.baseline?.ran ?? 0),
+				}),
+				{ passed: 0, ran: 0 },
+			)
+		if (failures.length) merged.failures = failures
+		return merged
+	})
+}
+
+function mergeBaselinePasses(results: TestResult[]): BaselinePass[] | undefined {
+	const found = new Map<string, string[]>()
+	for (const result of results)
+		for (const item of result.baselinePasses ?? []) {
+			const cases = found.get(item.criterion) ?? []
+			for (const id of item.cases) if (!cases.includes(id)) cases.push(id)
+			found.set(item.criterion, cases)
+		}
+	const merged = [...found].map(([criterion, cases]) => ({ criterion, cases }))
+	return merged.length ? merged : undefined
+}
+
+function mergeInputs(results: TestResult[]): InputHashes | undefined {
+	const presentInputs = results.flatMap((item) => (item.inputs ? [item.inputs] : []))
+	if (!presentInputs.length) return undefined
+	const record = <T>(pick: (item: InputHashes) => Record<string, T> | undefined): Record<string, T> | undefined => {
+		const merged: Record<string, T> = {}
+		for (const item of presentInputs) Object.assign(merged, pick(item))
+		return Object.keys(merged).length ? merged : undefined
+	}
+	const reported = [...presentInputs].reverse().find((item) => item.reported)?.reported
+	const caseRuns = record((item) => item.caseRuns)
+	const scopeOf = record((item) => item.scopeOf)
+	const inputs = record((item) => item.inputs)
+	const baselines = record((item) => item.baselines)
+	const baselineParts = record((item) => item.baselineParts)
+	const baselineSkills = record((item) => item.baselineSkills)
+	const baselineGrading = record((item) => item.baselineGrading)
+	return {
+		scopes: record((item) => item.scopes) ?? {},
+		cases: record((item) => item.cases) ?? {},
+		...(caseRuns ? { caseRuns } : {}),
+		...(scopeOf ? { scopeOf } : {}),
+		...(inputs ? { inputs } : {}),
+		...(reported ? { reported } : {}),
+		...(baselines ? { baselines } : {}),
+		...(baselineParts ? { baselineParts } : {}),
+		...(baselineSkills ? { baselineSkills } : {}),
+		...(baselineGrading ? { baselineGrading } : {}),
+	}
+}
+
+function mergeRecords<T>(records: (Record<string, T> | undefined)[]): Record<string, T> | undefined {
+	const merged: Record<string, T> = {}
+	for (const record of records) if (record) Object.assign(merged, record)
+	return Object.keys(merged).length ? merged : undefined
+}
