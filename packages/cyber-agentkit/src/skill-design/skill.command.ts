@@ -118,6 +118,7 @@ import type {
 	Incomplete,
 	InputHashes,
 	KnownFailure,
+	Reply,
 	ResumeOptions,
 	ReuseSnapshot,
 	Row,
