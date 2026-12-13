@@ -37,6 +37,13 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-11-13: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
+**Score** 1. Coverage 8 of 8 weight.
+
+| Category | Weight | Passed | Coverage |
+| --- | --- | --- | --- |
+| acceptance | 5 | 9 of 9 | 9 of 9 |
+| trigger | 3 | 8 of 8 | 8 of 8 |
+
 The run cost $7.33 for 78 runs, with the skill and without.
 
 **What the skill adds:** with the skill, 62 of 63 criterion checks pass; without it, 46 of 63.
