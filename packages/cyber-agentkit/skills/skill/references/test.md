@@ -331,8 +331,9 @@ failed as it was; it cannot be used with `--accept`.
 
 `skill test <folder> --accept` runs the test as usual, then writes the entry of each case it finished; `expectedWritten`
 then holds one group, `"by": "accept"`. A case with no entry that failed gets none even so: `notSavedAsExpected` lists
-it with `it failed`. `skill accept <folder>` does the same with the last saved result without
-running the test, so it spends nothing. It leaves out each case with no entry that failed, lists them in `refused`, and
+it with `it failed`. `skill accept <folder>` does the same from the newest saved result without
+running the test, so it spends nothing, and names the result file it used. `--case <id>` reads the newest saved result
+that ran that case and writes its entry only. `--result <file>` reads that saved result instead of searching. It leaves out each case with no entry that failed, lists them in `refused`, and
 warns `failing-without-entry`; with `--allow-failing`, run only when the author asks to keep that failing result, it
 writes them too and warns `failing-accepted`. It fails with `no-result` when there is none saved, `nothing-finished` when it finished no
 case, or `failing-without-entry` when every case it finished is one it leaves out. Either way, every other entry stays as it was, so a run of some cases (`--case`), or one the usage limit stopped,
@@ -353,8 +354,9 @@ for named cases. Each entry carried takes the hashes as they are now and `carrie
 and `at` stay. Carry only on the author's request, with their reason. A later `test` lists each carried entry it
 compared with under `comparedCarried`; say it was carried forward, never a pass from a run.
 
-When the author changes a `judge` rubric, or the judge, and asks what it does to the last test, grade its saved replies
-again instead of running every case: `skill rescore <folder>` (`--judge <model>` when they name one). It grades each
+When the author changes a `judge` rubric, or the judge, and asks what it does to a saved test, grade its saved replies
+again instead of running every case: `skill rescore <folder>` (`--judge <model>` when they name one, `--case <id>` for
+the newest saved result that ran that case, `--result <file>` for one saved result). It names the result it graded. It grades each
 criterion decided by a judge alone, makes no skill run, and lists each verdict that changed from the saved one. A
 criterion with a shell or script check stays as saved. It writes no result and no expected entry: report what changed,
 and run `skill test` when the author wants a new result recorded.

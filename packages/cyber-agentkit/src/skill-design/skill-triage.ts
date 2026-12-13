@@ -64,6 +64,8 @@ export type TriageReport = {
 	case: string
 	kind: 'trigger' | 'outcome'
 	of: string
+	/** The saved result file the case was read from, when the command names one. */
+	result?: string
 	/** `not a verdict` when the runs cannot judge anyone; otherwise `open`, and the agent judges step 4. */
 	verdict: 'not a verdict' | 'open'
 	/** Why it is not a verdict. */
@@ -149,12 +151,17 @@ function runWrong(reply: Reply, expect: 'fire' | 'skip' | undefined): boolean {
 	return false
 }
 
-/** The pass rate in each kept result, then the latest, oldest first, and the shape those rates make. */
+/**
+ * The pass rate in each kept result that ran the case, oldest first, and the shape those rates make. `latest` is the
+ * result being triaged, which may be older than another kept result (#626); the points are ordered by `at`.
+ */
 export function historyOf(caseId: string, history: TestResult[], latest: TestResult): TriageReport['history'] {
-	const points = [...history, latest].flatMap((item) => {
-		const rate = caseRates(item).get(caseId)
-		return rate ? [{ at: item.at, ...rate, threshold: item.threshold }] : []
-	})
+	const points = [...history, latest]
+		.flatMap((item) => {
+			const rate = caseRates(item).get(caseId)
+			return rate ? [{ at: item.at, ...rate, threshold: item.threshold }] : []
+		})
+		.sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0))
 	const failing = points.map((point) => point.passed < point.threshold)
 	const shape: TriageReport['history']['shape'] =
 		points.length < 3
@@ -309,8 +316,9 @@ export function triageCase(input: TriageInput): TriageReport {
 
 /** The text of a triage report. */
 export function triageText(report: TriageReport): string {
+	const source = report.result ? `result ${report.result} (${report.of})` : `test of ${report.of}`
 	const lines = [
-		`${report.skill}: case ${report.case} (${report.kind}), test of ${report.of}: ${report.verdict === 'not a verdict' ? 'not a verdict' : `open, leaning ${report.lean}`}`,
+		`${report.skill}: case ${report.case} (${report.kind}), ${source}: ${report.verdict === 'not a verdict' ? 'not a verdict' : `open, leaning ${report.lean}`}`,
 	]
 	if (report.notVerdict) lines.push(`why: ${report.notVerdict}`)
 	lines.push(

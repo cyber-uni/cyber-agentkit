@@ -29,6 +29,8 @@ export type RescoreReport = {
 	skill: string
 	/** When the saved result was made. */
 	of: string
+	/** The saved result file the replies were read from, when the command names one. */
+	result?: string
 	/** The model that graded again. */
 	judge: string
 	/** How many verdicts were graded again, how many came out as saved, and the ones that did not. */
@@ -150,8 +152,9 @@ export async function runRescore(options: {
 
 /** The text of a rescore report. */
 export function rescoreText(report: RescoreReport): string {
+	const from = report.result ? `${report.result} (${report.of})` : `the test at ${report.of}`
 	const lines = [
-		`${report.skill}: graded ${report.graded} saved verdicts of the test at ${report.of} again with the current rubrics, judge ${report.judge}; ${report.changed.length} changed, ${report.unchanged} as saved`,
+		`${report.skill}: graded ${report.graded} saved verdicts of ${from} again with the current rubrics, judge ${report.judge}; ${report.changed.length} changed, ${report.unchanged} as saved`,
 	]
 	for (const item of report.changed)
 		lines.push(

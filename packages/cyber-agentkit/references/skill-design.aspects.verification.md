@@ -324,8 +324,8 @@ those of the trigger and root cases, with the settings of the last write and the
 `evals/expected.json` for every case is still read, and the next write splits it. It holds one entry per case, keyed by
 its ID: its result per criterion, the model, when it
 was recorded, and the hashes of its definition and its scope's inputs. A case with no entry whose runs pass gets one;
-add `--accept` to write the entry of every case the run finished, or run `skill accept <folder>` to do the same with
-the last saved result without running. Either leaves every other entry as it was, so a run of some cases updates
+add `--accept` to write the entry of every case the run finished, or run `skill accept <folder>` to do the same from
+the newest saved result (`--case <id>` for the one that ran that case, `--result <file>` for one file) without running. Either leaves every other entry as it was, so a run of some cases updates
 those cases only; a case with a run at the usage limit gets none, and a case no longer in the evals loses its entry. A
 criterion's expected result is computed from the entries of the cases that test it, with the oldest date when they
 differ. With no `--case`, `test` runs only the stale cases: a case with no entry, or whose own definition (its entry,

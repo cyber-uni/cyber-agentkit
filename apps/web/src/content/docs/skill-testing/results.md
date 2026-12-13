@@ -90,7 +90,9 @@ To keep a result:
 npx -y cyber-agentkit skill accept skills/release-notes
 ```
 
-`skill accept` writes the entry of each case the last saved result finished, with no run and no cost. `skill test --accept`
+`skill accept` writes the entry of each case the newest saved result finished, with no run and no cost, and names that
+result. `--case <id>` reads the newest saved result that ran that case and writes its entry only. `--result <file>`
+reads that file. `skill test --accept`
 runs the test and then does the same. Either leaves every other entry as it was, so a run of some cases updates those
 cases only. A case that failed with no entry yet gets none, unless you pass `--allow-failing` to keep that failing
 result. `skill test --accept-passing` writes the entry of the cases that passed only, and leaves the entry of a case
