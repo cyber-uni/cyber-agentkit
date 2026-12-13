@@ -75,7 +75,7 @@ Each name below links to its CLI page, which lists every argument and option.</p
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/skill-accept/"><code dir="auto">accept &lt;folder&gt;</code></a></td>
-<td>Writes the entry of each case the last result finished to the expected result, with no run</td>
+<td>Writes the entry of each case the newest saved result finished, and names that result. <code dir="auto">--case</code> and <code dir="auto">--result</code> choose which result</td>
 <td><code dir="auto">evals/**/expected.json</code></td>
 </tr>
 <tr>
@@ -85,12 +85,12 @@ Each name below links to its CLI page, which lists every argument and option.</p
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/skill-rescore/"><code dir="auto">rescore &lt;folder&gt;</code></a></td>
-<td>Grades the last test’s saved replies again with the current judge and rubrics</td>
+<td>Grades a saved result’s replies again with the current judge and rubrics, and names that result</td>
 <td>No</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/packages/cyber-agentkit/cli/skill-triage/"><code dir="auto">triage &lt;folder&gt; &lt;case&gt;</code></a></td>
-<td>Says whose fault a failing case is, from the saved result</td>
+<td>Says whose fault a failing case is, from the newest saved result that ran it</td>
 <td>No</td>
 </tr>
 <tr>
