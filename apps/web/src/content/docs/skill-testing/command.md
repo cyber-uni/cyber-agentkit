@@ -50,7 +50,7 @@ The pages of this section explain them by task:
 | `--accept` | Writes the expected entry of each case the test finished |
 | `--accept-passing` | Writes the expected entry of each case that passed, and none for a case that failed. Cannot be used with `--accept` |
 | `--resume` | Runs the runs a usage limit left |
-| `--estimate` | Makes no run and prints the estimate against the budget, and the batches a test over it splits into |
+| `--estimate` | Makes no run and prints the estimate of the prefix this command would run against the budget, and the batches a test over it splits into |
 | `--budget-cost`, `--budget-runs` | Overrides the budget |
 | `--batch-cost`, `--batch-runs` | Overrides the ceiling of each batch, which is the budget by default |
 | `--batches all` | Runs every batch of a test split into batches, one after another. The last saved result holds every case that command ran |
@@ -65,6 +65,6 @@ prints one progress line on stderr for each finished run, `[n/total] <case> run 
 
 | Exit | Means |
 | --- | --- |
-| 0 | The command answered. For `test`, this includes a planned skip, a `not-tested` criterion, an attested pass, and a known failure |
-| 1 | A case or criterion failed, a run errored, a run was a sandbox failure, the usage limit stopped the test, or a `fixed?` mark is still set |
+| 0 | The command answered. For `test`, this includes a planned skip, a `not-tested` criterion, an attested pass, a known failure, and an unmarked failure in a lighter phase |
+| 1 | An unmarked heaviest-phase case failed, a run errored, a run was a sandbox failure, the usage limit stopped the test, or a `fixed?` mark is still set |
 | 2 | A usage error |

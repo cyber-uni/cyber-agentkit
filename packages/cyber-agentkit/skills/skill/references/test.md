@@ -199,12 +199,17 @@ saves one result holding both, with `resumedFrom` naming the stopped one. It tak
 `--baseline`, `--no-baseline`, `--harness`, or `--backend`, and it refuses (`resume-changed`) when the skill or its evals changed since:
 then the whole test has to run again. Estimate a resume against the test budget like any test, by the runs left.
 
+Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the
+heaviest phase stops later phases and exits 1. An unmarked failure in a lighter phase is listed and does not fail the
+command. A known failure stops no phase and exits 0; a `fixed?` mark still exits 1.
+
 A test over the budget splits into batches of whole cases, each within the budget or the ceiling `--batch-cost` and
-`--batch-runs` set. `skill test <folder>` then runs the first batch only, saves the cases that passed, and prints
-`batch 1 of 4 done` with the line that runs the next; `--batches all` runs every batch, stopping at the usage limit. Run
-the same command again for each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`).
-Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is the answer to the
-budget, as before.
+`--batch-runs` set. Batches keep phase order and never mix weights. `skill test <folder>` then runs the first batch
+only, saves the cases that passed, and prints `batch 1 of 4 done` with the line that runs the next; `--batches all`
+runs every batch, stopping at the usage limit or at an unmarked heaviest-phase failure. Run the same command again for
+each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`) and prices the prefix this
+command would run. Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is
+the answer to the budget, as before.
 
 `blocked`, left out when nothing was, lists what a run tried that its containment refused: `what` is `read`, `write`,
 or `network`, and `target` the path or host. A refused attempt does not by itself fail a criterion.
@@ -341,11 +346,11 @@ writes the entries of the cases it finished only, and an entry of a case the eva
 else writes into the skill's folder. The expected result is kept in version control with the skill, so the team
 compares with the same result.
 
-`skill test` exits 1 on a fail, on an incomplete result, and on a harness failure: a `failed` entry in `notRun`, a
-sandbox failure even when the other runs pass, or no run finished though the plan ran some case. A result held for
-sandbox failures still reports the pass rates of its finished runs. A planned skip, a `not-tested` criterion, an
-attested pass, and a known failure exit 0: they never count as a pass, but they are no failure. A mark the run passed
-(`fixed?`) exits 1.
+`skill test` exits 1 on an unmarked heaviest-phase fail, on an incomplete result, and on a harness failure: a `failed`
+entry in `notRun`, a sandbox failure even when the other runs pass, or no run finished though the plan ran some case.
+A result held for sandbox failures still reports the pass rates of its finished runs. A planned skip, a `not-tested`
+criterion, an attested pass, a known failure, and an unmarked lighter-phase fail exit 0: they never count as a pass,
+but they are no failure of the command. A mark the run passed (`fixed?`) exits 1.
 
 When a change alters no behavior, such as a typo fix, the author can carry entries forward to the current inputs
 instead of running them: `skill carry <folder> --scope <scope> --reason "<why>"`, with `trigger`, `root`, or an eval
