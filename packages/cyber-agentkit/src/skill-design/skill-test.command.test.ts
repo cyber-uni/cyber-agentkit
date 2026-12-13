@@ -1972,6 +1972,9 @@ describe('skill test model (R161)', () => {
 			/^release-notes: 3 runs per case, threshold 2, baseline without the skill, model sonnet \(recorded by the name passed: the harness reported no model the runs ran on\)$/m,
 		)
 		expect(first).toContain('model trigger-1: haiku\nmodel two-prs: claude-opus-5-5\n')
+		expect(first).toMatch(/^score /m)
+		expect(first).toMatch(/^category acceptance /m)
+		expect(first).toMatch(/^category trigger /m)
 		expect(first).not.toContain('model changed')
 		const second = await text('--model', 'top', '--all')
 		expect(second).toContain(

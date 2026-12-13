@@ -32,6 +32,17 @@ case is `not-run` when it did not run.
 A sandbox failure is not the skill's failure, so a test reports it before any pass rate and offers no fix for it. A
 case with a sandbox failure gets no expected entry, and `skill accept` saves it once you have seen it.
 
+## The score
+
+`skill test` and `skill report` show one weighted score for the result, a line per category, and coverage. The score
+is the weighted mean of the category pass rates, over the categories that have a verdict. A case passes when it meets
+the result's threshold. Coverage is the share of each category, and of the weight, that has a verdict.
+
+The saved result does not store the score. It is computed when the report is shown, from that result's verdicts and
+the categories and weights in `evals.yaml` now, so changing either does not take a new run. The score is for the one
+result, which names its harness and model. How a case gets its category, and the shipped weights, are in
+[Categories and the score](/cyber-agentkit/skill-testing/cases/#categories-and-the-score).
+
 ## Which cases run
 
 With no `--case` and no `--all`, a test runs only the stale cases:

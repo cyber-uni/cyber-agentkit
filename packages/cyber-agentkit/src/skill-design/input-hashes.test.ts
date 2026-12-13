@@ -74,6 +74,7 @@ describe('inputHashes (R178 to R180)', () => {
 			'comment: a note',
 			'priority: high',
 			'edges: [trigger-1]',
+			'category: corpus',
 		]) {
 			writeFileSync(
 				join(skill.folder, 'evals', 'evals.yaml'),
@@ -81,6 +82,13 @@ describe('inputHashes (R178 to R180)', () => {
 			)
 			expect(hashes(skill)).toEqual(before)
 		}
+	})
+
+	it("leaves every case's hash alone when the skill overrides a category weight (#637)", () => {
+		const skill = goodSkill()
+		const before = hashes(skill)
+		writeFileSync(join(skill.folder, 'evals', 'evals.yaml'), `weights:\n  edge: 4\n${goodEvals}`)
+		expect(hashes(skill)).toEqual(before)
 	})
 
 	it("changes a case's hash for an edit to a behavioral field (#628)", () => {
