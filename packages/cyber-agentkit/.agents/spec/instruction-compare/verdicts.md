@@ -11,6 +11,7 @@
 | R7 | holds | edges R7-E1; tests wording E7; command E10 | 2026-12-14 | 45d11758e |  | packages/cyber-agentkit/.agents/spec/instruction-compare/README.md#R7@ae7837c0d66c; packages/cyber-agentkit/.agents/spec/instruction-compare/realization.md#R7@409d02d669a6 |
 | R8 | holds | edges R8-E1, E2; tests wording E8, E11; command E10; find E11 | 2026-12-14 | 45d11758e |  | packages/cyber-agentkit/.agents/spec/instruction-compare/README.md#R8@57056e3bbc03; packages/cyber-agentkit/.agents/spec/instruction-compare/realization.md#R8@05464ef153d7 |
 | R9 | holds | edges R9-E1; tests wording E9 | 2026-12-14 | 45d11758e |  | packages/cyber-agentkit/.agents/spec/instruction-compare/README.md#R9@5decf94fdd05; packages/cyber-agentkit/.agents/spec/instruction-compare/realization.md#R9@f1e68779bef0 |
+| R10 | holds | edges R10-E1; tests wording E11 | 2026-12-14 | a3c08502b |  | packages/cyber-agentkit/.agents/spec/instruction-compare/README.md#R10@4c06b8396da6; packages/cyber-agentkit/.agents/spec/instruction-compare/realization.md#R10@de779f185283 |
 
 ## Readiness
 
