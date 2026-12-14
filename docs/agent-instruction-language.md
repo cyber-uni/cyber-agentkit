@@ -100,6 +100,8 @@ A file opts in by declaring `instruction-lang` with a version (currently `"1.0"`
   # AGENTS.md
   ```
 
+A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)).
+
 ### Section identifiers
 
 A section that other parts of the file or eval cases refer to declares an id in an HTML comment on the line after its heading. The id is unique within the file:
@@ -265,6 +267,18 @@ Which operations ship first, and the commands that run them, are still open.
 - **Not every edge is a read.** A section may describe a script, run it, or write to a file. Its eval goes stale when that file changes, even though the agent never reads it.
 - **Broad first, narrow later.** Under D2, a later slice can add narrower keys such as `loads` or `runs`, each a kind of `depends`. Widening a narrow key would mean renaming a key that files already use.
 
+### D6. The opt-in key and its form
+
+**Decision.** The opt-in key is `instruction-lang`, and it never changes, even if the language is given another name later. A file without frontmatter opts in with the comment, and opting in never adds frontmatter to it.
+
+**Why.**
+
+- **An agent reads the key cold.** `instruction-lang: 1.0` explains itself to a model that has never seen the language. A bare `instruction: 1.0` at the top of AGENTS.md reads like an instruction, and a brand name would explain nothing.
+- **Files carry the key forever.** A descriptive key leaves the language free to be named or renamed for documentation without migrating a file.
+- **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them.
+- **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
+- **The comment form is needed anyway,** for a section of a global instruction file and for reference files. Allowing frontmatter as well would give one kind of file two ways to opt in.
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |
@@ -272,6 +286,7 @@ Which operations ship first, and the commands that run them, are still open.
 | D3 lenient parsing | Decided |
 | D4 quoting, dotted keys, `x-` keys | Reserved |
 | D5 edge key `depends` | Decided |
+| D6 opt-in key `instruction-lang`, comment form without frontmatter | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
