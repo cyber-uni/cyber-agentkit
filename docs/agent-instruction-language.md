@@ -19,7 +19,7 @@ The language has two layers:
 | Profile | File | Status |
 | --- | --- | --- |
 | Skill | `SKILL.md` and the files under its folder | Specified below; first to ship |
-| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md`, a section of a global instruction file | Planned, for `instruction compare` |
+| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md`, a section of a global instruction file | Planned, for `instruction compare` and section wording history |
 | Subagent definition | An agent definition Markdown file | Planned, when something tests agent definitions |
 | Command, reference | Slash-command files, reference documents | Not planned |
 
@@ -150,7 +150,22 @@ A skill that does not opt in keeps today's hashing: heading-name matching, with 
 ## Other consumers
 
 - **`instruction compare`** already addresses a wording as `<file>#<heading>`. With the always-loaded profile, it can address a declared id instead and reuse a measured result while that section and its edges are unchanged.
+- **Section wording history** ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) offers a plugin's new wording of an AGENTS.md section to users who adopted an older one, and leaves alone users who wrote their own. Today each section is found and matched by its heading and its full text. A declared id gives a section an identity that survives rewording, so its history can be keyed by id and a present section can be judged against that history. Amending writes to a section by id, and a check can require a history entry whenever a section with an id changes its wording.
 - **Subagent definitions** are read by `src/subagents`. A profile for them would put the opt-in under the harness's frontmatter rules, which differ from the Agent Skills ones.
+
+## Processing instructions
+
+People and agents both edit instruction files, so the language needs tools that rewrite a file, not only read it. Every rewrite goes through the model: parse the file, change the model, then render the file again. A rewrite never changes the wording inside a section, and the result must parse to the model that was intended.
+
+The operations this needs:
+
+- **Format:** render a file in canonical form: where the id and `reads` comments go, the form of criterion items, and whitespace. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
+- **Assign ids:** give an id to each section that an edge, an eval scope, or a history entry needs to name.
+- **Rename an id:** change it and update every edge that targets it, in this file and in others.
+- **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
+- **Opt in:** add the declaration to an existing file, suggest ids, and suggest `reads` from the links each section already has.
+
+Which operations ship first, and the commands that run them, are still open.
 
 ## Design decisions
 
@@ -189,9 +204,9 @@ A skill that does not opt in keeps today's hashing: heading-name matching, with 
 
 1. Write the JSON Schema of the intermediate model and the core parser, with this document's examples as fixtures.
 2. Add the skill profile to `skill check` (new check ids) and `skill test` (dependency-scoped hashing).
-3. Opt in a few example skills.
-4. Measure how much unnecessary staleness this removes on the existing SDD v2 eval suite.
-5. Add the always-loaded profile when `instruction compare` adopts it.
+3. Design and build the processing operations, starting with format.
+4. Opt in a few example skills, and measure how much unnecessary staleness this removes.
+5. Add the always-loaded profile for `instruction compare` and for section wording history.
 
 ## References
 
