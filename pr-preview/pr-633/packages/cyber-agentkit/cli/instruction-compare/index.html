@@ -74,7 +74,7 @@
 <td><code dir="auto">a</code></td>
 <td>string</td>
 <td>yes</td>
-<td>Wording A: a file, or a section of one as <code dir="auto">&lt;file&gt;#&lt;heading&gt;</code>, such as <code dir="auto">AGENTS.md#Commit Discipline</code>.</td>
+<td>Wording A: a file, or a section of one as <code dir="auto">&lt;file&gt;#&lt;id&gt;</code> (a section address; the id survives a reworded heading) or <code dir="auto">&lt;file&gt;#&lt;heading&gt;</code>, such as <code dir="auto">AGENTS.md#commits</code> or <code dir="auto">AGENTS.md#Commit Discipline</code>.</td>
 </tr>
 <tr>
 <td><code dir="auto">b</code></td>
@@ -99,7 +99,7 @@
 <td><code dir="auto">--cases</code></td>
 <td>string</td>
 <td>no</td>
-<td>The cases file. Defaults to <code dir="auto">.agents/instruction-design/cases/&lt;name&gt;.yaml</code> under the root, where <code dir="auto">&lt;name&gt;</code> is wording A’s heading anchor, else its file name.</td>
+<td>The cases file. Defaults to <code dir="auto">.agents/instruction-design/cases/&lt;name&gt;.yaml</code> under the root, where <code dir="auto">&lt;name&gt;</code> is wording A’s section id, else its heading anchor, else its file name.</td>
 </tr>
 <tr>
 <td><code dir="auto">--runs</code></td>

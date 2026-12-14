@@ -14,14 +14,14 @@ cyber-agentkit instruction compare <arguments> [options]
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `a` | string | yes | Wording A: a file, or a section of one as `<file>#<heading>`, such as `AGENTS.md#Commit Discipline`. |
+| `a` | string | yes | Wording A: a file, or a section of one as `<file>#<id>` (a section address; the id survives a reworded heading) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`. |
 | `b` | string | yes | Wording B, named the same way. |
 
 ## Options
 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--cases` | string | no | The cases file. Defaults to `.agents/instruction-design/cases/<name>.yaml` under the root, where `<name>` is wording A's heading anchor, else its file name. |
+| `--cases` | string | no | The cases file. Defaults to `.agents/instruction-design/cases/<name>.yaml` under the root, where `<name>` is wording A's section id, else its heading anchor, else its file name. |
 | `--runs` | number | no | Runs per case per wording, in place of the cases file's `runs` (3 by default). |
 | `--name` | string | no | The name the default cases file and the results go under, in place of the one taken from wording A. |
 | `--plan` | boolean | no | Print how many runs the comparison makes, and start none. |
