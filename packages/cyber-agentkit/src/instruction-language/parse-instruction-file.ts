@@ -25,6 +25,15 @@ function isParagraphText(line: string): boolean {
 	return !/^\s*$|^ {0,3}(<!--|>|[-*+][ \t]|\d+[.)][ \t]|([-*_][ \t]*){3,}$)|^ {4}/.test(line)
 }
 
+/**
+ * Whether a line ends the block before it, so the next line can start a setext heading: a blank line, the
+ * end of a comment, or an ATX heading. A comment ends at `-->` only, as CommonMark's HTML block does.
+ * String checks, not a regex, so a copy of this code in a bundle trips no HTML-filter scanner.
+ */
+function endsBlock(line: string): boolean {
+	return line.trim() === '' || line.trimEnd().endsWith('-->') || headingPattern.test(line)
+}
+
 /** Finds the headings and the standalone comments outside fenced code, from line `from` (0-based). */
 function scan(lines: string[], from: number): { headings: Heading[]; comments: Comment[] } {
 	const headings: Heading[] = []
@@ -47,11 +56,7 @@ function scan(lines: string[], from: number): { headings: Heading[]; comments: C
 			continue
 		}
 		const underline = setextPattern.exec(lines[i + 1] ?? '')?.[1]
-		if (
-			underline &&
-			isParagraphText(line) &&
-			(i === from || /^\s*$|-->\s*$|^ {0,3}#{1,6}[ \t]/.test(lines[i - 1] as string))
-		) {
+		if (underline && isParagraphText(line) && (i === from || endsBlock(lines[i - 1] as string))) {
 			headings.push({ line: i, last: i + 1, level: underline[0] === '=' ? 1 : 2, text: line.trim() })
 			i++
 			continue
