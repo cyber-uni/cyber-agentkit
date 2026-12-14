@@ -5,10 +5,9 @@ status: draft
 
 # skill-design: a skill author designs a skill through aspects they can swap one at a time
 
-**Outcome:** an author, human or agent, creates, checks, tests, fixes, and enhances a skill by running `/skill`, and
-turns work already done into one by running `/skillify`. Each
-step of that work is an aspect whose default ships with `cyber-agentkit`, and any plugin can replace a swappable aspect without
-editing the others.
+An author, human or agent, creates, checks, tests, fixes, and enhances a skill by running `/skill`, and
+turns work already done into one by running `/skillify`, where each step of that work is an aspect whose default ships
+with `cyber-agentkit` and any plugin can replace a swappable aspect without editing the others.
 
 ## What
 
@@ -78,6 +77,9 @@ aspect with its own and keeps the rest.
   cases are the trigger scope. A skill with no instructions files has the root scope and the trigger scope only.
 - **K12. Stale.** A case is stale when it has no entry in its scope's expected result, or when its own definition, or
   an input of its scope, differs from what its entry was recorded against.
+- **K19. Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.instruction-lang`.
+  Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227). (induced, from
+  the design record's Skill profile)
 
 Default, implementation, extend, selection, and interface are as in [reference](../reference/README.md). Criterion is as
 in the design-spec skill.
@@ -108,22 +110,6 @@ in the design-spec skill.
 | A4.2 | Plugin author | Knows their implementation meets the aspect's criteria. |
 | A5.1 | Skill maintainer | Knows whether a skill from a source they do not own is safe to install, and where it comes from, before installing it. |
 
-**Child specs.** Each use case lives in the child that owns it; UC11 and UC25 stay here.
-
-| Child | Use cases | Criteria |
-| --- | --- | --- |
-| [create](./create/README.md) | UC1 | Create |
-| [skillify](./skillify/README.md) | UC2 | Skillify |
-| [check](./check/README.md) | UC3 | Check |
-| [test](./test/README.md) | UC6 | Test |
-| [fix](./fix/README.md) | UC4 | Fix |
-| [update](./update/README.md) | UC29 | Update |
-| [enhance](./enhance/README.md) | UC5, UC7 | Enhance and self-improvement |
-| [customize](./customize/README.md) | UC8, UC9, UC10 | Autonomy, Aspects and implementations |
-| [vet](./vet/README.md) | UC26, UC27 | Vet, Trust |
-| [doctor](./doctor/README.md) | UC28 | Doctor |
-| [roles](./roles/README.md) | UC30, UC31 | Roles (N8 to N10, K13 to K16) |
-
 ## Use cases
 
 ### UC11 — Ship a new open aspect or an implementation (A4.1, A4.2)
@@ -140,10 +126,10 @@ in the design-spec skill.
   skills with the implementation picked: `/skill check` reports a pass or the problems it found, as a linter does,
   and `/skill test` reports its results beside the default's.
 - **Extensions:**
-  - **UC11.1** A new aspect is named `interface` or `default`. It is refused, because `skill-design.aspects.interface`
+  - UC11.1 A new aspect is named `interface` or `default`. It is refused, because `skill-design.aspects.interface`
     and `skill-design.aspects.default` would collide with the name endings the `reference` spec gives interface
     documents and defaults (its K8 and K13).
-  - **UC11.2** A plugin tries to add a core aspect. It becomes an open aspect; only `cyber-agentkit` defines the core
+  - UC11.2 A plugin tries to add a core aspect. It becomes an open aspect; only `cyber-agentkit` defines the core
     five (K2).
 
 ### UC25 — Learn the commands (A1.7)
@@ -202,6 +188,22 @@ Where a run stops is drawn once, in this spec's [decision graph](./graph.md); ev
 None.
 
 ## References
+
+**Child specs.** Each use case lives in the child that owns it; UC11 and UC25 stay here.
+
+| Child | Use cases | Criteria |
+| --- | --- | --- |
+| [create](./create/README.md) | UC1 | Create |
+| [skillify](./skillify/README.md) | UC2 | Skillify |
+| [check](./check/README.md) | UC3 | Check |
+| [test](./test/README.md) | UC6 | Test |
+| [fix](./fix/README.md) | UC4 | Fix |
+| [update](./update/README.md) | UC29 | Update |
+| [enhance](./enhance/README.md) | UC5, UC7 | Enhance and self-improvement |
+| [customize](./customize/README.md) | UC8, UC9, UC10 | Autonomy, Aspects and implementations |
+| [vet](./vet/README.md) | UC26, UC27 | Vet, Trust |
+| [doctor](./doctor/README.md) | UC28 | Doctor |
+| [roles](./roles/README.md) | UC30, UC31 | Roles (N8 to N10, K13 to K16) |
 
 - Design record: issue #153. Why aspects, the ownership split between `cyber-agentkit`, aced, and `universal-plugin`,
   and the tools compared: `.research/skill-design-interface`.

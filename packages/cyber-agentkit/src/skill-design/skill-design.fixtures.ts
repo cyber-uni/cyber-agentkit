@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { ExpectedFile } from './expected-result.js'
-import { inputHashes } from './input-hashes.js'
+import { type InputOptions, inputHashes } from './input-hashes.js'
 import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
 import { parseSandbox, type SandboxSettings } from './test-sandbox.js'
 
@@ -203,6 +203,134 @@ rubrics:
 `,
 }
 
+/**
+ * A skill that opts in to the instruction language (K19): `SKILL.md` has sections with ids (`style` with a subsection
+ * `tone`, `voice`, `unused`) and a front-matter edge to `#style`; `write.md` depends on `#voice` of `SKILL.md`, a file
+ * that did not opt in, an opted-in file, a file that is not there, and a section of an opted-in file that is not there; the two opted-in
+ * files depend on each other. Its text stays outside what the edges reach, so a case is fresh by section for an edit to it.
+ */
+export const optedInSkillFiles: Record<string, string> = {
+	...scopedSkillFiles,
+	'SKILL.md': `---
+name: release-notes
+description: Write or audit release notes for a release. Not for summarizing one pull request.
+metadata:
+  instruction-lang: "1.0"
+  depends: "#style"
+---
+
+# Release notes
+
+Route the request to one command, and follow its file. See [the guide](references/guide.md).
+
+| Command | File |
+| --- | --- |
+| \`write\` | [write.md](references/write.md) |
+| \`audit\` | [audit.md](references/audit.md) |
+
+## Style
+<!-- id: style -->
+
+Keep lines short.
+
+### Tone
+<!-- id: tone -->
+
+Use plain words.
+
+## Voice
+<!-- id: voice -->
+
+Speak in the active voice.
+
+## Unused
+<!-- id: unused -->
+
+Nothing reaches this.
+
+## Done when
+
+- **C1.** The notes start with a \`## Release notes\` heading.
+- **C2.** No merge commit appears.
+- **C3.** Each problem names the line it is on.
+`,
+	'references/write.md': `<!-- instruction-lang: 1.0; depends: ../SKILL.md#voice, notes.md, shared.md#a, missing.md, extra.md#nope -->
+# Write
+
+1. Read the merged pull requests.
+2. Follow [the style guide](style.md).
+`,
+	'references/notes.md': '# Notes\n\nA file that did not opt in.\n',
+	'references/shared.md': `<!-- instruction-lang: 1.0 -->
+# Shared
+
+## A
+<!-- id: a; depends: #b -->
+
+Text of a.
+
+## B
+<!-- id: b; depends: #a -->
+
+Text of b.
+`,
+	'references/extra.md': '<!-- instruction-lang: 1.0 -->\n# Extra\n\n## X\n<!-- id: x -->\n\nText of x.\n',
+	'references/guide.md': `<!-- instruction-lang: 1.0 -->
+# Guide
+
+## One
+<!-- id: one -->
+
+First.
+
+## Two
+<!-- id: two -->
+
+Second.
+`,
+}
+
+/** A skill holding `optedInSkillFiles`, with `extra` over them. */
+export const optedInSkill = (extra: Record<string, string> = {}): SkillFiles =>
+	makeSkill({ ...optedInSkillFiles, ...extra })
+
+/** A reference `voice.guide` that opts in, with a root text and two sections with ids, for a skill that names it. */
+export const voiceGuide = `---
+name: voice.guide
+description: How the voice reads.
+metadata:
+  instruction-lang: "1.0"
+---
+
+# Voice guide
+
+Root text of the guide.
+
+## Tone
+<!-- id: tone -->
+
+Tone text.
+
+## Other
+<!-- id: other -->
+
+Other text.
+`
+
+/**
+ * `optedInSkill` that declares the reference `voice.guide`, with `depends` over the front matter's own, and a load of
+ * it by name in the text before the first section when `named`.
+ */
+export const voiceSkill = (depends: string, named = false): SkillFiles =>
+	optedInSkill({
+		'SKILL.md': optedInSkillFiles['SKILL.md']
+			?.replace('  depends: "#style"', `  references: voice.guide\n  depends: "#style${depends}"`)
+			.replace(
+				'See [the guide]',
+				named ? 'Follow the `voice.guide` reference. See [the guide]' : 'See [the guide]',
+			) as string,
+	})
+
 /** A skill holding `scopedSkillFiles`, with `extra` over them. */
 export const scopedSkill = (extra: Record<string, string> = {}): SkillFiles =>
 	makeSkill({ ...scopedSkillFiles, ...extra })
@@ -214,9 +342,10 @@ export const scopedSkill = (extra: Record<string, string> = {}): SkillFiles =>
 export function recordExpected(
 	skill: SkillFiles,
 	change: (file: ExpectedFile) => ExpectedFile = (file) => file,
+	options: InputOptions = {},
 ): SkillFiles {
 	const criteria = (criteriaItems(skill)?.ids ?? []).filter((id): id is string => id !== undefined)
-	const inputs = inputHashes(skill, criteria)
+	const inputs = inputHashes(skill, criteria, options)
 	if (!inputs) throw new Error(`the evals of ${skill.folder} cannot be read`)
 	const at = '2026-11-01T00:00:00.000Z'
 	const file: ExpectedFile = {
@@ -231,7 +360,14 @@ export function recordExpected(
 		entries: Object.fromEntries(
 			Object.keys(inputs.cases).map((id) => {
 				const scope = inputs.scopeOf?.[id] as string
-				const hashes = { case: inputs.cases[id] as string, scope: inputs.scopes[scope] as string }
+				const basis = inputs.bases?.[scope]
+				const outside = basis ? inputs.outside?.[scope] : undefined
+				const hashes = {
+					case: inputs.cases[id] as string,
+					scope: inputs.scopes[scope] as string,
+					...(basis ? { basis } : {}),
+					...(outside ? { outside } : {}),
+				}
 				return [id, { scope, status: 'pass' as const, at, hashes }]
 			}),
 		),

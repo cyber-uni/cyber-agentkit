@@ -136,6 +136,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   reported in the model, and the file still parses. (UC3)
 - R6 (induced, design Dependency edges, UC3.1) An edge to a section of another opted-in file is resolved against that
   file's declared ids. (UC3)
+- R14 (induced, design D8) An item of `depends` written `ref:<name>` or `ref:<name>#<id>` is read as a reference edge:
+  the model gives the reference name, and the id when there is one, never a file path, and the model does not resolve it
+  against a file path; resolving it is left to a lookup by name that the caller supplies, as the lookup of a section in
+  another file is. An invalid id after `#` is still reported as an invalid target. (UC3)
 
 **Leniency** (UC4)
 

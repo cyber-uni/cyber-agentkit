@@ -30,6 +30,14 @@ export type Selection = {
 	/** How many cases are current, so they do not run. */
 	current: number
 	/**
+	 * The current cases of a scope taken by edges that are fresh only because the text edited since they were recorded
+	 * lies outside their scope's inputs (R229), apart from those with nothing changed that they could read. Counted in
+	 * `current`; left out when none.
+	 */
+	freshBySection?: string[]
+	/** The edges of an opted-in skill that did not resolve (R227), one line each; left out when none. */
+	unresolvedEdges?: string[]
+	/**
 	 * What changed since the expected result was written that is no input (R179), such as the built scripts: listed, and
 	 * no case is selected for it.
 	 */
@@ -71,6 +79,7 @@ const add = (list: string[] | undefined, value: string) => (list?.includes(value
 export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: ExpectedFile | undefined): Selection {
 	const scopes = new Map<string, ScopeSelection>()
 	const stale: string[] = []
+	const bySection: string[] = []
 	let current = 0
 	for (const item of evalSet.cases) {
 		const scope = inputs.scopeOf?.[item.id] ?? item.scope
@@ -82,6 +91,10 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 		else {
 			if (entry.hashes.case !== inputs.cases[item.id]) reasons.push('caseChanged')
 			if (entry.scope !== scope) changed = [`the case moved from scope ${entry.scope}`]
+			else if ((entry.hashes.basis ?? 'headings') !== (inputs.bases?.[scope] ?? 'headings'))
+				changed = [
+					`how the scope's inputs are taken changed: ${entry.hashes.basis ? 'edges' : 'headings'} to ${inputs.bases?.[scope] ? 'edges' : 'headings'}`,
+				]
 			else if (entry.hashes.scope !== inputs.scopes[scope]) {
 				const before = file?.inputs?.[entry.hashes.scope]
 				const after = inputs.inputs?.[scope]
@@ -92,6 +105,8 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 		}
 		if (!reasons.length && !changed.length) {
 			current++
+			const outside = inputs.outside?.[scope]
+			if (entry?.hashes?.outside && outside && entry.hashes.outside !== outside) bySection.push(item.id)
 			continue
 		}
 		stale.push(item.id)
@@ -102,7 +117,14 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 		scopes.set(scope, selection)
 	}
 	const reported = notSelecting(file?.reported, inputs.reported)
-	return { stale, scopes: [...scopes.values()], current, ...(reported.length ? { notSelecting: reported } : {}) }
+	return {
+		stale,
+		scopes: [...scopes.values()],
+		current,
+		...(bySection.length ? { freshBySection: bySection } : {}),
+		...(inputs.unresolvedEdges?.length ? { unresolvedEdges: inputs.unresolvedEdges } : {}),
+		...(reported.length ? { notSelecting: reported } : {}),
+	}
 }
 
 /** One line per scope selected, for a text report: the scope, its cases, and why (R177). */
@@ -116,7 +138,14 @@ export function selectionLines(selection: Selection): string[] {
 		]
 		return `stale: scope ${item.scope}, ${item.cases.length} case${item.cases.length === 1 ? '' : 's'} (${why.join('; ')})`
 	})
-	if (selection.current) lines.push(`current: ${selection.current} case${selection.current === 1 ? '' : 's'} not run`)
+	const bySection = selection.freshBySection ?? []
+	const plain = selection.current - bySection.length
+	if (plain) lines.push(`current: ${plain} case${plain === 1 ? '' : 's'} not run`)
+	if (bySection.length)
+		lines.push(
+			`fresh by section: ${bySection.length} case${bySection.length === 1 ? '' : 's'} not run, since the text edited lies outside their scope's inputs (${bySection.join(', ')})`,
+		)
+	for (const edge of selection.unresolvedEdges ?? []) lines.push(`unresolved edge: ${edge}`)
 	for (const item of selection.notSelecting ?? []) lines.push(`not selecting: ${item}; no case is stale for it`)
 	return lines
 }

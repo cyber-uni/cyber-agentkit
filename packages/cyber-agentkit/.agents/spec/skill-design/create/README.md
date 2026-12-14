@@ -20,16 +20,16 @@ contract apply here; IDs are shared across the parent and its children.
   criteria, and Verification has passed against the Criteria. The author approved the output of Intent, Criteria, Shape,
   and Trigger before each was written.
 - **Extensions:**
-  - **UC1.1** A skill with that name already exists. `/skill` stops without overwriting it and points to `check`, `fix`,
+  - UC1.1 A skill with that name already exists. `/skill` stops without overwriting it and points to `check`, `fix`,
     or `enhance`.
-  - **UC1.2** The author rejects an aspect's draft. That aspect is redrafted, and any aspect approved after it is
+  - UC1.2 The author rejects an aspect's draft. That aspect is redrafted, and any aspect approved after it is
     reopened.
-  - **UC1.3** The selected implementation for an aspect cannot be found. That aspect uses the default, and the author is
+  - UC1.3 The selected implementation for an aspect cannot be found. That aspect uses the default, and the author is
     told which aspect fell back and which implementation was missing.
-  - **UC1.4** Verification fails. The skill stays in place, and the failing criteria are reported so `fix` can repair
+  - UC1.4 Verification fails. The skill stays in place, and the failing criteria are reported so `fix` can repair
     them.
-  - **UC1.5** The author stops partway. The aspects already approved stay on disk.
-  - **UC1.6** Research finds an existing skill that already does the job. `/skill` names it and asks whether to adopt
+  - UC1.5 The author stops partway. The aspects already approved stay on disk.
+  - UC1.6 Research finds an existing skill that already does the job. `/skill` names it and asks whether to adopt
     it, extend it, or build anyway, before any Criteria is written; on adopt, it creates nothing.
 - **Example:** `/skill create "summarize a PR for release notes"`. The author approves the intent, two criteria, a
   single-file shape, and the trigger description; Verification runs the two criteria against a sample PR.

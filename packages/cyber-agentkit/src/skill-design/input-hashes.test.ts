@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { inputHashes } from './input-hashes.js'
-import { goodEvals, goodSkill } from './skill-design.fixtures.js'
+import { goodEvals, goodSkill, optedInSkill, optedInSkillFiles, scopedSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
@@ -232,5 +232,170 @@ describe('inputHashes caseRuns (#565)', () => {
 			edit(made.folder, path, change)
 			expect(hashes(made).caseRuns?.['two-prs'], path).not.toBe(before)
 		}
+	})
+})
+
+describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () => {
+	const evalCriteria = ['C1', 'C2', 'C3']
+	const read = (skill: { folder: string }): InputHashes =>
+		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria) as InputHashes
+	const edit = (skill: { folder: string }, path: string, change: (text: string) => string) =>
+		writeFileSync(join(skill.folder, path), change(readFileSync(join(skill.folder, path), 'utf8')))
+	const changed = (before: InputHashes, after: InputHashes) =>
+		Object.keys(after.scopes).filter((scope) => before.scopes[scope] !== after.scopes[scope])
+	const names = (inputs: InputHashes, scope: string) => Object.keys(inputs.inputs?.[scope] ?? {})
+
+	it('E1: leaves the root scope fresh for an edit to a section nothing reaches, and stales it for one inside (#662, R224)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => text.replace('Nothing reaches this.', 'Still nothing.'))
+		expect(changed(before, read(skill))).toEqual([])
+		edit(skill, 'SKILL.md', (text) => text.replace('Speak in the active voice.', 'Speak in the passive voice.'))
+		expect(changed(before, read(skill))).toEqual(['write'])
+		// The front matter's edge to `#style` is in the shared part every instructions file's scope reads (R226).
+		edit(skill, 'SKILL.md', (text) => text.replace('Use plain words.', 'Use short words.'))
+		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E1: takes the root scope from the text before the first section, the unowned text, and what the front matter reaches (R224)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		expect(names(before, 'root')).toEqual(
+			expect.arrayContaining(['SKILL.md front matter', 'SKILL.md root text', 'SKILL.md#style']),
+		)
+		expect(names(before, 'root')).not.toContain('SKILL.md#voice')
+		edit(skill, 'SKILL.md', (text) => text.replace('**C2.** No merge', '**C2.** No merged'))
+		expect(changed(before, read(skill))).toEqual(['root'])
+		// The text before the first section is the shared part of an instructions file's scope too (R226).
+		edit(skill, 'SKILL.md', (text) => text.replace('Route the request', 'Send the request'))
+		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E2: reads a linked file that opts in as the root scope reads SKILL.md: its unowned text, not a section nothing reaches (R225)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		expect(names(before, 'root')).toContain('references/guide.md')
+		expect(names(before, 'root')).not.toContain('references/guide.md#two')
+		// The link is in the text before the first section, which every instructions file's scope shares.
+		edit(skill, 'references/guide.md', (text) => text.replace('Second.', 'Second one.'))
+		expect(changed(before, read(skill))).toEqual([])
+		edit(skill, 'references/guide.md', (text) => text.replace('# Guide', '# Guide book'))
+		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E7: leaves the description of SKILL.md to the trigger scope, and reads no other description (R233)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => text.replace('Write or audit', 'Write and audit'))
+		expect(changed(before, read(skill))).toEqual(['trigger'])
+	})
+
+	it('E7: leaves the scope fresh for an edit to the description in a linked opted-in file (R233)', () => {
+		const skill = optedInSkill()
+		const front = (description: string) =>
+			`---\ndescription: ${description}\nmetadata:\n  instruction-lang: "1.0"\n---\n\n# Guide\n`
+		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('One.'))
+		const before = read(skill)
+		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('Two.'))
+		expect(changed(before, read(skill))).toEqual([])
+	})
+
+	it('E8: covers the text of a reached file that no scope reads in the outside hash (R229)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'references/guide.md', (text) => text.replace('Second.', 'Second one.'))
+		const after = read(skill)
+		expect(changed(before, after)).toEqual([])
+		expect(after.outside?.['root']).not.toBe(before.outside?.['root'])
+	})
+
+	it('E3: takes an instructions file whole, and what its edges reach, and no heading decides anything (R226)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		const write = names(before, 'write')
+		expect(write).toEqual(
+			expect.arrayContaining([
+				'references/write.md',
+				'references/style.md',
+				'SKILL.md shared text',
+				'SKILL.md#voice',
+				'references/shared.md#a',
+				'references/shared.md#b',
+			]),
+		)
+		expect(write.filter((name) => name.startsWith('SKILL.md ## '))).toEqual([])
+		expect(names(before, 'audit')).not.toContain('SKILL.md#voice')
+		edit(skill, 'references/shared.md', (text) => text.replace('Text of b.', 'Text of bee.'))
+		expect(changed(before, read(skill))).toEqual(['write'])
+	})
+
+	it('E4: keeps the trigger scope and every case as for a skill that does not opt in (R228)', () => {
+		const opted = read(optedInSkill())
+		const plain = read(
+			optedInSkill({
+				'SKILL.md': (optedInSkillFiles['SKILL.md'] as string)
+					.replace('  instruction-lang: "1.0"\n', '')
+					.replace(/<!-- id: \w+ -->\n/g, ''),
+			}),
+		)
+		expect(opted.scopes['trigger']).toBe(plain.scopes['trigger'])
+		expect(opted.cases).toEqual(plain.cases)
+		expect(plain.bases).toBeUndefined()
+	})
+
+	it('E5: records the basis of each scope taken by edges, and no basis for one taken by headings (R181)', () => {
+		expect(read(optedInSkill()).bases).toEqual({ root: 'edges', write: 'edges', audit: 'edges' })
+		expect(read(scopedSkill()).bases).toBeUndefined()
+	})
+
+	it('E6: a skill that does not opt in keeps the heading basis, with no basis recorded and each section a scope names an input (R178)', () => {
+		const out = read(scopedSkill())
+		expect(out.bases).toBeUndefined()
+		expect(out.outside).toBeUndefined()
+		expect(out.unresolvedEdges).toBeUndefined()
+		expect(names(out, 'write')).toContain('SKILL.md ## Done when')
+		expect(names(out, 'root')).toContain('SKILL.md body')
+	})
+
+	it('E3: follows the edges the shared part of SKILL.md declares, in its front matter and before the first section (R226)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		expect(names(before, 'write')).toContain('SKILL.md#style')
+		expect(names(before, 'audit')).toContain('SKILL.md#style')
+		edit(skill, 'SKILL.md', (text) => text.replace('Keep lines short.', 'Keep lines brief.'))
+		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
+		const annotated = optedInSkill({
+			'SKILL.md': (optedInSkillFiles['SKILL.md'] as string)
+				.replace('  depends: "#style"\n', '')
+				.replace('# Release notes\n', '# Release notes\n<!-- depends: #unused -->\n'),
+		})
+		expect(names(read(annotated), 'audit')).toContain('SKILL.md#unused')
+		expect(names(read(annotated), 'audit')).not.toContain('SKILL.md#style')
+	})
+
+	it('E3: reads the shared text from the preamble, whatever a comment or a fence holds (R226)', () => {
+		const skill = optedInSkill({
+			'SKILL.md': (optedInSkillFiles['SKILL.md'] as string).replace(
+				'Route the request to one command, and follow its file.',
+				'Route the request.\n\n<!--\n## Hidden\n-->\n\nKeep it brief.\n\n~~~\n## Fenced\n~~~\n\nThen stop.',
+			),
+		})
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => text.replace('Keep it brief.', 'Keep it short.'))
+		edit(skill, 'SKILL.md', (text) => text.replace('Then stop.', 'Then halt.'))
+		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E1: keeps an id-less section root text when the title carries an id, and still reaches the title subtree by an edge (R224, R227)', () => {
+		const files = (depends: string) =>
+			(optedInSkillFiles['SKILL.md'] as string)
+				.replace('# Release notes\n', '# Release notes\n<!-- id: top -->\n')
+				.replace('  depends: "#style"\n', depends)
+		const skill = optedInSkill({ 'SKILL.md': files('') })
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => text.replace('**C2.** No merge', '**C2.** No merged'))
+		expect(changed(before, read(skill))).toEqual(['root'])
+		const reached = optedInSkill({ 'SKILL.md': files('  depends: "#top"\n') })
+		expect(names(read(reached), 'root')).toContain('SKILL.md#top')
 	})
 })

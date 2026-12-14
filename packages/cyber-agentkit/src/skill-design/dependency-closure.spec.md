@@ -1,0 +1,48 @@
+---
+implements:
+  - ../../.agents/spec/skill-design/test/README.md
+tests:
+  - dependency-closure.test.ts
+---
+
+# Dependency closure: what the edges of an opted-in skill reach
+
+## Intent
+
+Walks the edges of an opted-in skill from a scope's seeds, across files, and answers the sections and whole files the
+scope reads, the edges that did not resolve, and the parts of a file read only in part. It reads the skill's files
+through the instruction model and leaves hashing and the report to its callers. It never changes a file.
+
+- E1 (induced, skill-design#R227): an edge to `#id` or `path#id` reaches that section and its whole subtree, a
+  subsection with an id of its own included, as a slice named `<path>#<id>`; an edge to a file reaches the whole file.
+- E2 (induced, skill-design#R227): a reached file (or reference, E6) that did not opt in counts whole, and so does a file whose section an
+  edge names when it does not declare it; an edge to a file that is not there is an input of its own, and each edge
+  that did not resolve is reported as a line naming the file, the line, and the edge, as is an edge that leaves the skill folder, one that is not a valid target, and one to a folder; an edge to a built script is no input and no report.
+- E3 (induced, skill-design#R227): the walk ends when nothing new is reached, so edges that lead back to a section or
+  file already reached add nothing.
+- E4 (induced, skill-design#R225): the links and named references of the text reached are followed, and the edges of
+  every opted-in file read, whole or by its root, are followed in turn.
+- E5 (induced, skill-design#R229): a file reached in part is returned with the ranges read, and the text outside them
+  is available as one string.
+- E6 (induced, skill-design#R225): a file or named reference that opts in, reached by a link, a name, or an edge to the
+  whole file, is read as the root scope reads `SKILL.md`: one input of its front matter but the description and the
+  text no section with an id owns (the title rule of `SKILL.md`: an id on the `#` title owns only the text before the
+  first `##`), named by its path, or `reference <name>`; the edges of that text and file-wide are followed in turn. A section
+  with an id is an input only when an edge reaches it. A file named as the scope's own instructions file is read whole
+  (R226). Resolved content that does not opt in counts whole.
+- E7 (induced, skill-design#R232): an edge `ref:<name>` reaches the named reference as E6 says, and `ref:<name>#<id>`
+  its section with the subtree, as the input `reference <name>#<id>`. The reference is the content the caller's resolver
+  gives for the name; the references of a skill are read by name alone and never by path.
+- E8 (induced, skill-design#R232, skill-design#R227): a `ref:` edge whose name does not resolve is reported and counts
+  the input `reference <name>` as `(unresolved) <name>`, as an unresolved named reference does; one whose id the
+  reference does not declare, or that did not opt in, is reported and counts the reference whole.
+- E9 (induced, skill-design#R233): the `description` in the front matter of every reached Markdown file (by its
+  `.md` or `.mdx` extension) or reference that opts in, whether read whole or by its root, is no input; a reference that
+  does not opt in is read whole as it is, since it may be YAML, not Markdown; `SKILL.md` also leaves out its argument hint. Another key still is.
+- E10 (induced, skill-design#R232): a reference does not say where it lives, so an edge from it to a file, other than
+  `#id` into itself and `ref:` edges, is reported and reaches nothing. The links and name loads in a named
+  reference's text are not followed, the same as for a skill that does not opt in.
+- E12 (induced, skill-design#R232): when the caller gives no resolver, a `ref:` edge is not looked up: it is no input
+  and is not reported. It is reported only when a resolver ran and could not resolve it.
+- E11 (induced, skill-design#R229): a reference or file reached in part is returned with the ranges read, so the text
+  outside them, such as a section nothing reaches, is available as one string.

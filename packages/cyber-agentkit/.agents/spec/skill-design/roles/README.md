@@ -75,19 +75,19 @@ it, the triager is that session and no subagent starts.
 - **Success:** the subagent starts on the role's tier and effort, as the harness resolves them, and the report names,
   for each role used, its tier, its effort, and the model it resolved to.
 - **Extensions:**
-  - **UC30.1** The harness cannot express the role's effort. The role runs on its tier at the harness's own effort,
+  - UC30.1 The harness cannot express the role's effort. The role runs on its tier at the harness's own effort,
     and the report says it fell back, and from which effort.
-  - **UC30.2** The harness does not know its tiers. The role runs on the harness's default, and the report says so, as
+  - UC30.2 The harness does not know its tiers. The role runs on the harness's default, and the report says so, as
     `test` does today (UC6.21).
-  - **UC30.3** No subagent can start. The invoking session does the work, and the report names the role and says so.
-  - **UC30.4** The invoking session is already at or above the triager's tier. No subagent starts; the session
+  - UC30.3 No subagent can start. The invoking session does the work, and the report names the role and says so.
+  - UC30.4 The invoking session is already at or above the triager's tier. No subagent starts; the session
     triages, and the report says the session was the triager.
-  - **UC30.5** A writer's drafts fail `check` twice. The next writer starts one tier up (`low`, `mid`, `top`) at the same
+  - UC30.5 A writer's drafts fail `check` twice. The next writer starts one tier up (`low`, `mid`, `top`) at the same
     effort, never on a tier that failed; after two failures on `top`, the command stops and reports it.
-  - **UC30.6** A `runs` or `judge` case fails. The role stays as listed, on the same tier and effort. A rerun on a
+  - UC30.6 A `runs` or `judge` case fails. The role stays as listed, on the same tier and effort. A rerun on a
     stronger tier or higher effort is a diagnosis, reported beside the default's result, which stays the result of the
     test (as UC6.21).
-  - **UC30.7** A `read` check fails. The `read-checker` stays as listed; the check is not rerun on a stronger tier.
+  - UC30.7 A `read` check fails. The `read-checker` stays as listed; the check is not rerun on a stronger tier.
 
 ### UC31 — Customize the roles (A3.6)
 
@@ -98,10 +98,10 @@ it, the triager is that session and no subagent starts.
 - **Success:** the next hand-off for that role uses the new tier and effort, and every other role keeps its entry.
   An entry names only what it changes; the rest comes from the next tier down, as the `reference` spec composes it.
 - **Extensions:**
-  - **UC31.1** An entry names a role the list does not define, a tier other than `low`, `mid`, or `top`, or an effort
+  - UC31.1 An entry names a role the list does not define, a tier other than `low`, `mid`, or `top`, or an effort
     other than the five names. The entry is ignored, the default for that part is used, and the report names the entry.
-  - **UC31.2** An effort is written as "extra high" or "extra-high". It is read as `xhigh`.
-  - **UC31.3** The author names a model for one command, as `test --model` does today. That wins over the role list
+  - UC31.2 An effort is written as "extra high" or "extra-high". It is read as `xhigh`.
+  - UC31.3 The author names a model for one command, as `test --model` does today. That wins over the role list
     for that command's hand-offs; the report names it.
 
 ### UC32 — Declare the tier and effort of an eval case (A1.11)
@@ -116,19 +116,19 @@ it, the triager is that session and no subagent starts.
   then the default: `mid` and no effort. A part is resolved on its own, so a case that names only an effort takes its
   tier from the next level down.
 - **Extensions:**
-  - **UC32.1** A declaration names a tier other than `low`, `mid`, or `top`, or an effort other than the five names. The
+  - UC32.1 A declaration names a tier other than `low`, `mid`, or `top`, or an effort other than the five names. The
     declaration is ignored, the next level down is used, and the report names it. "extra high" and "extra-high" read
     as `xhigh`.
-  - **UC32.2** A case declares a list of tiers. Each entry is one run row with its own runs, result, and report row,
+  - UC32.2 A case declares a list of tiers. Each entry is one run row with its own runs, result, and report row,
     and a single tier is a list of one. Running a list waits for a later build; until then a list longer than one is
     reported as not run, naming the entries left, and runs nothing.
-  - **UC32.3** The harness cannot express the effort or resolve the tier. The run falls back as in K16 and the row
+  - UC32.3 The harness cannot express the effort or resolve the tier. The run falls back as in K16 and the row
     says so.
-  - **UC32.4** The author names a model for the test, or for the case (UC6.21). That model wins over any tier the case
+  - UC32.4 The author names a model for the test, or for the case (UC6.21). That model wins over any tier the case
     or the file declares, and the report names it.
-  - **UC32.5** A case failed. The declaration stays as written: the tooling never changes a case's tier or effort in
+  - UC32.5 A case failed. The declaration stays as written: the tooling never changes a case's tier or effort in
     response to an outcome. The author can raise it by editing the case, and the next result is a new result.
-  - **UC32.6** The judge. A case or file that declares a judge is not read for it; the `judge` stays the role the
+  - UC32.6 The judge. A case or file that declares a judge is not read for it; the `judge` stays the role the
     repository or user sets (UC31), so results on different models are graded alike.
 
 ## Criteria

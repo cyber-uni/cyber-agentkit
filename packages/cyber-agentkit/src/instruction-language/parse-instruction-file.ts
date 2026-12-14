@@ -212,6 +212,24 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 				edges.push({ ...(section === undefined ? {} : { section }), target, path: target, status: 'unchecked', line })
 				continue
 			}
+			if (target.startsWith('ref:')) {
+				const rest = target.slice('ref:'.length)
+				const at = rest.indexOf('#')
+				const name = at < 0 ? rest : rest.slice(0, at)
+				const id = at < 0 ? undefined : rest.slice(at + 1)
+				const invalid = name === '' || (id !== undefined && !idPattern.test(id))
+				edges.push({
+					...(section === undefined ? {} : { section }),
+					target,
+					path: target,
+					...(name === '' ? {} : { reference: name }),
+					...(id === undefined || invalid ? {} : { id }),
+					status: invalid ? 'unresolved' : 'unchecked',
+					...(invalid ? { reason: 'invalid-target' as const } : {}),
+					line,
+				})
+				continue
+			}
 			const hash = target.indexOf('#')
 			const file = hash < 0 ? target : target.slice(0, hash)
 			const id = hash < 0 ? undefined : target.slice(hash + 1)

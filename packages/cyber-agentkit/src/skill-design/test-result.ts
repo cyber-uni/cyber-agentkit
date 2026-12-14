@@ -256,6 +256,15 @@ export type InputHashes = {
 	scopeOf?: Record<string, string>
 	/** Each scope's inputs, each by name to its hash, so a report names the one that changed (R177). */
 	inputs?: Record<string, Record<string, string>>
+	/** The scopes whose inputs were taken by edges (R181, R224 to R227), by scope; a scope left out was taken by the headings its text names. */
+	bases?: Record<string, 'edges'>
+	/**
+	 * For a scope taken by edges, a hash of the text of the skill's files that lies outside its inputs (R229), by scope,
+	 * so a later run tells a case fresh because an edit lay outside its inputs from one with nothing changed.
+	 */
+	outside?: Record<string, string>
+	/** The edges of an opted-in skill that did not resolve (R227), one line each, for the report. */
+	unresolvedEdges?: string[]
 	/** What a run depends on that selects no case, to be reported when it changes (R179). */
 	reported?: Reported
 	/**

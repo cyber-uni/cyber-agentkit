@@ -21,12 +21,12 @@ contract apply here; IDs are shared across the parent and its children.
   part it changes. `check` passes, and `test` runs only the cases the change made stale (K12). The report says which
   scopes ran and why, and which stayed current.
 - **Extensions:**
-  - **UC29.1** The change asks for a different job from the skill's Intent. Nothing changes, and the run stops with
+  - UC29.1 The change asks for a different job from the skill's Intent. Nothing changes, and the run stops with
     the options of changing the Intent or creating a new skill.
-  - **UC29.2** The change lands in a shared section of `SKILL.md` but concerns only some parts. `update` proposes
+  - UC29.2 The change lands in a shared section of `SKILL.md` but concerns only some parts. `update` proposes
     moving that text into those parts' instructions files, so a later change to it selects only them.
-  - **UC29.3** The stale cases are over the test budget. The run stops as E2 says, and the change is kept.
-  - **UC29.4** The skill came from an installed plugin. Before the first edit, the author is told that a plugin
+  - UC29.3 The stale cases are over the test budget. The run stops as E2 says, and the change is kept.
+  - UC29.4 The skill came from an installed plugin. Before the first edit, the author is told that a plugin
     update will overwrite it.
 
 ## Criteria

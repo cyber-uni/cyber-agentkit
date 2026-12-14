@@ -1,0 +1,35 @@
+---
+implements:
+  - ../../.agents/spec/skill-design/test/README.md
+tests:
+  - input-hashes.test.ts
+---
+
+# Input hashes: each scope's inputs by name, taken by headings or by edges
+
+## Intent
+
+Hashes the inputs of each scope of a skill's evals, by name, and each case's own definition. A skill that opts in to
+the instruction language (K19) has its scopes taken by edges; any other skill, by the headings its text names, exactly
+as before.
+
+- E1 (induced, skill-design#R224): for a skill that opts in, the root scope's inputs are the front matter but the
+  description and the argument hint, the text before the first `##` section, the text no section with an id owns, and
+  what the edges declared there reach; a section with an id that nothing reaches is no input. An id on the `#` title owns only the text before the first `##`.
+- E2 (induced, skill-design#R225): for a skill that opts in, a Markdown link and a named reference stay inputs, a file
+  that does not opt in as a whole file and one that does as the root scope counts `SKILL.md`: its unowned text and the
+  sections an edge reaches, and not a section with an id that nothing reaches. A named reference is the content the
+  resolver gives, and a `ref:` edge reaches it (R232).
+- E3 (induced, skill-design#R226): for a skill that opts in, an instructions file's scope reads the whole file, its
+  eval folder, the shared part of `SKILL.md` (its front matter and the text before the first `##`) with the edges declared there, its router row, and what the file's edges reach; a heading the scope's text names
+  decides nothing.
+- E4 (induced, skill-design#R228): the trigger scope and every case's hash are the same as for a skill that does not
+  opt in.
+- E5 (induced, skill-design#R181, skill-design#R229): for a skill that opts in, each scope reports its basis, `edges`,
+  and a hash of the skill's text outside its inputs; a skill that does not opt in reports neither.
+- E6 (induced, skill-design#R178): a skill that does not opt in reports no basis, and a scope that names a section
+  reads it by its heading.
+- E7 (induced, skill-design#R233): for a skill that opts in, the description in the front matter of a reached file or
+  reference is no input of any scope but the trigger scope's, which reads the description of `SKILL.md` as before.
+- E8 (induced, skill-design#R229): the outside hash of a scope of a skill that opts in also covers the text of the
+  reached files and references that the scope does not read, so an edit there is reported fresh by section.

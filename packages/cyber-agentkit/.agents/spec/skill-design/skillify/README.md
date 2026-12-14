@@ -28,16 +28,16 @@ contract apply here; IDs are shared across the parent and its children. The crit
   them is its inputs; from one source, it proposes what would differ on the next run. The author confirms all of it
   when `create` asks them to approve the Intent. The sources are left unchanged.
 - **Extensions:**
-  - **UC2.1** The prompt names a source that cannot be read. `/skillify` stops and names the source.
-  - **UC2.2** The sources say nothing for an aspect. `create` drafts that aspect from the author's answers, as in UC1.
-  - **UC2.3** One source holds more than one job, and the prompt does not say which. `/skillify` proposes one skill
+  - UC2.1 The prompt names a source that cannot be read. `/skillify` stops and names the source.
+  - UC2.2 The sources say nothing for an aspect. `create` drafts that aspect from the author's answers, as in UC1.
+  - UC2.3 One source holds more than one job, and the prompt does not say which. `/skillify` proposes one skill
     per job, and the author picks which to build.
-  - **UC2.4** The same outcomes as UC1.1 and UC1.3 to UC1.5.
-  - **UC2.5** The session holds no work to capture and the prompt names no other source. `/skillify` says there is
+  - UC2.4 The same outcomes as UC1.1 and UC1.3 to UC1.5.
+  - UC2.5 The session holds no work to capture and the prompt names no other source. `/skillify` says there is
     nothing to skillify and points to `/skill create`.
-  - **UC2.6** A source states a fact about the repository that no longer holds. The description uses what holds now
+  - UC2.6 A source states a fact about the repository that no longer holds. The description uses what holds now
     and names the difference.
-  - **UC2.7** Several sources do not share one job. `/skillify` proposes one skill per job found in more than one
+  - UC2.7 Several sources do not share one job. `/skillify` proposes one skill per job found in more than one
     source, names the jobs found in only one, and the author picks which to build.
 - **Example:** `/skillify notes/build.md`, where the notes record rebuilding a package's skill scripts after a code
   change. The description names "a change left generated files stale" as the job, with the plugin manifests as a

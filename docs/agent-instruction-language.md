@@ -52,7 +52,8 @@ value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
 name       = letter , { letter | digit | "-" } ;
 
-target     = path | "#" , name | path , "#" , name ;   (* an item of "depends" *)
+target     = path | "#" , name | path , "#" , name | reference ;   (* an item of "depends" *)
+reference  = "ref:" , ? a reference name ? , [ "#" , name ] ;
 path       = ? an item with no "#", relative to the file ? ;
 
 criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
@@ -130,7 +131,8 @@ An edge targets one of:
 
 - a file, as a path relative to the file;
 - a section in the same file, as `#<id>`;
-- a section in another opted-in file, as `<path>#<id>`.
+- a section in another opted-in file, as `<path>#<id>`;
+- a reference loaded by name, as `ref:<name>`, or a section of it, as `ref:<name>#<id>`. It resolves to the content a run resolves for that name, from whichever tier holds it ([D8](#d8-an-edge-can-name-a-reference)).
 
 A file may also list edges that apply to the whole file. Where they go is set by the profile, in frontmatter `metadata.depends` or in the opt-in comment.
 
@@ -191,6 +193,12 @@ A skill that does not opt in keeps today's checks. It may also get a warning tha
 ### `skill test`
 
 When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections and criteria, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
+
+- A command file's scope counts that whole file, plus the parts of `SKILL.md` every run loads (the front matter and the text before the first `##`) and what the file's edges reach.
+- The root scope counts the front matter, the text before the first `##`, the text no section with an id owns, and what `metadata.depends` and the edges in that text reach. A section with an id that nothing reaches is outside the root scope.
+- A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no section with an id owns, and what its own edges reach. A section of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
+- A reached file that does not opt in counts whole, since it has no ids to narrow by.
+- The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
 
 A skill that does not opt in keeps today's hashing: heading-name matching, with the whole body included for the root scope.
 
@@ -291,6 +299,16 @@ Which operations ship first, and the commands that run them, are still open.
 - **It leans toward re-running too much rather than missing a change.** An eval that depends on a section may re-run when a subsection changes. It never stays fresh when what it read has changed.
 - **A narrower edge stays possible.** A case that needs only the subsection can depend on its id directly.
 
+### D8. An edge can name a reference
+
+**Decision.** A `depends` item may be `ref:<name>` or `ref:<name>#<id>`. It names a reference loaded by name and resolves to the content a run resolves for that name, from whichever tier holds it (managed, repo, user, or plugin).
+
+**Why.**
+
+- **Skills offload instructions to references.** Without a way to name one, a scope could never narrow to a section of a reference it loads by name, so every edit to that reference would stale it. (User said.)
+- **It adds no syntax.** `ref:` is a prefix on an item, read like a URL scheme. The grammar's forms and the annotation stay the same.
+- **A path cannot do it.** The same name can resolve to a different file in each tier, and to a file outside the skill's folder.
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |
@@ -300,6 +318,7 @@ Which operations ship first, and the commands that run them, are still open.
 | D5 edge key `depends` | Decided |
 | D6 opt-in key `instruction-lang`, comment form without frontmatter | Decided |
 | D7 an edge reaches the whole subtree | Decided |
+| D8 an edge can name a reference | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
