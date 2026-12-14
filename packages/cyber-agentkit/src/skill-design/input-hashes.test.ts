@@ -271,13 +271,42 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
 	})
 
-	it('E2: keeps a Markdown link as a whole file of the root scope (R225)', () => {
+	it('E2: reads a linked file that opts in as the root scope reads SKILL.md: its unowned text, not a section nothing reaches (R225)', () => {
 		const skill = optedInSkill()
 		const before = read(skill)
 		expect(names(before, 'root')).toContain('references/guide.md')
+		expect(names(before, 'root')).not.toContain('references/guide.md#two')
 		// The link is in the text before the first section, which every instructions file's scope shares.
 		edit(skill, 'references/guide.md', (text) => text.replace('Second.', 'Second one.'))
+		expect(changed(before, read(skill))).toEqual([])
+		edit(skill, 'references/guide.md', (text) => text.replace('# Guide', '# Guide book'))
 		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E7: leaves the description of SKILL.md to the trigger scope, and reads no other description (R233)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => text.replace('Write or audit', 'Write and audit'))
+		expect(changed(before, read(skill))).toEqual(['trigger'])
+	})
+
+	it('E7: leaves the scope fresh for an edit to the description in a linked opted-in file (R233)', () => {
+		const skill = optedInSkill()
+		const front = (description: string) =>
+			`---\ndescription: ${description}\nmetadata:\n  instruction-lang: "1.0"\n---\n\n# Guide\n`
+		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('One.'))
+		const before = read(skill)
+		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('Two.'))
+		expect(changed(before, read(skill))).toEqual([])
+	})
+
+	it('E8: covers the text of a reached file that no scope reads in the outside hash (R229)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'references/guide.md', (text) => text.replace('Second.', 'Second one.'))
+		const after = read(skill)
+		expect(changed(before, after)).toEqual([])
+		expect(after.outside?.['root']).not.toBe(before.outside?.['root'])
 	})
 
 	it('E3: takes an instructions file whole, and what its edges reach, and no heading decides anything (R226)', () => {

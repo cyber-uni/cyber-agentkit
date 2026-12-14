@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { outsideText } from './dependency-closure.js'
 import { inputHashes } from './input-hashes.js'
-import { optedInSkill } from './skill-design.fixtures.js'
+import { optedInSkill, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
@@ -101,5 +101,152 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 		expect(names(out, 'write')).not.toContain('scripts/run.mjs')
 		expect(out.unresolvedEdges).toEqual([expect.stringContaining('`../scripts` names a folder, not a file')])
 		expect(names(out, 'write')).not.toContain('scripts (unresolved edge)')
+	})
+})
+
+describe('reached references of a skill that opts in (R225, R232, R233)', () => {
+	const evalCriteria = ['C1', 'C2', 'C3']
+	const reference = { text: voiceGuide }
+	const read = (skill: { folder: string }): InputHashes =>
+		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
+			resolve: (name) => (name === 'voice.guide' ? reference.text : undefined),
+		}) as InputHashes
+	const names = (inputs: InputHashes, scope: string) => Object.keys(inputs.inputs?.[scope] ?? {})
+	const stale = (before: InputHashes, after: InputHashes) =>
+		Object.keys(after.scopes).filter((scope) => before.scopes[scope] !== after.scopes[scope])
+	const mine = (inputs: InputHashes) =>
+		(inputs.unresolvedEdges ?? []).filter((line) => !line.startsWith('references/write.md'))
+	const edit = (change: (text: string) => string) => {
+		reference.text = change(reference.text)
+	}
+	const reset = () => {
+		reference.text = voiceGuide
+	}
+
+	it('E7: a ref:<name>#<id> edge reaches the section of the reference; an edit inside stales, one outside does not (R232)', () => {
+		reset()
+		const skill = voiceSkill(', ref:voice.guide#tone')
+		const before = read(skill)
+		expect(names(before, 'root')).toContain('reference voice.guide#tone')
+		expect(names(before, 'root').filter((name) => name === 'reference voice.guide')).toEqual([])
+		edit((text) => text.replace('Other text.', 'Other words.'))
+		expect(stale(before, read(skill))).toEqual([])
+		// The reference's own root text is not read either: only the section the edge names.
+		edit((text) => text.replace('Root text of the guide.', 'Root words.'))
+		expect(stale(before, read(skill))).toEqual([])
+		edit((text) => text.replace('Tone text.', 'Tone words.'))
+		// the edge is in the front matter, shared by every instructions file's scope (R226)
+		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E6: a linked file that opts in counts its unowned text, and a section only when an edge reaches it (R225)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		expect(names(before, 'root')).toContain('references/guide.md')
+		expect(names(before, 'root')).not.toContain('references/guide.md#two')
+		writeFileSync(
+			join(skill.folder, 'references', 'guide.md'),
+			readFileSync(join(skill.folder, 'references', 'guide.md'), 'utf8').replace('Second.', 'Other.'),
+		)
+		expect(stale(before, read(skill))).toEqual([])
+	})
+
+	it('E6: a reference loaded by name that opts in counts its root text, and a section only when an edge reaches it (R225)', () => {
+		reset()
+		const skill = voiceSkill('', true)
+		const before = read(skill)
+		expect(names(before, 'root')).toContain('reference voice.guide')
+		expect(names(before, 'root')).not.toContain('reference voice.guide#tone')
+		edit((text) => text.replace('Tone text.', 'Tone words.'))
+		expect(stale(before, read(skill))).toEqual([])
+		edit((text) => text.replace('Root text of the guide.', 'Root words.'))
+		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E6: a reference that does not opt in counts whole, as the content a run resolves (R225)', () => {
+		reset()
+		const skill = voiceSkill('', true)
+		edit(() => '# Voice\n\n## Tone\n\nTone text.\n')
+		const before = read(skill)
+		edit((text) => text.replace('Tone text.', 'Tone words.'))
+		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E8: reports a ref: edge whose name does not resolve and one whose id the reference does not declare (R227, R232)', () => {
+		reset()
+		const out = read(voiceSkill(', ref:nope, ref:voice.guide#gone'))
+		expect(mine(out)).toEqual([
+			expect.stringContaining('`ref:nope` names a reference that does not resolve'),
+			expect.stringContaining('`ref:voice.guide#gone` names a section its reference does not declare'),
+		])
+		// The name still counts as an unresolved named reference does, and the reference whole for the id it lacks.
+		expect(names(out, 'root')).toContain('reference nope')
+		expect(names(out, 'root')).toContain('reference voice.guide')
+	})
+
+	it('E9: reads the description of a reached file or reference for no scope but the trigger scope (R233)', () => {
+		reset()
+		const skill = voiceSkill('', true)
+		const front = (description: string) =>
+			`---\nname: guide\ndescription: ${description}\nmetadata:\n  instruction-lang: "1.0"\n---\n\n# Guide\n\n## One\n<!-- id: one -->\n\nFirst.\n`
+		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('The first words.'))
+		const before = read(skill)
+		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('The second words.'))
+		edit((text) => text.replace('How the voice reads.', 'How the voice sounds.'))
+		expect(stale(before, read(skill))).toEqual([])
+		// A file that does not opt in counts whole, and still leaves its description out.
+		writeFileSync(join(skill.folder, 'references', 'notes.md'), '---\ndescription: One.\n---\n# Notes\n')
+		const plain = read(skill)
+		writeFileSync(join(skill.folder, 'references', 'notes.md'), '---\ndescription: Two.\n---\n# Notes\n')
+		expect(stale(plain, read(skill))).toEqual([])
+		writeFileSync(join(skill.folder, 'references', 'notes.md'), '---\ndescription: Two.\n---\n# Notes changed\n')
+		expect(stale(plain, read(skill))).toEqual(['write'])
+		// Another front matter key still counts.
+		edit((text) => text.replace('name: voice.guide', 'name: voice.guide2'))
+		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E10: an edge from a reference to a file is reported, since a reference does not say where it lives (R232)', () => {
+		reset()
+		const skill = voiceSkill('', true)
+		edit((text) =>
+			text.replace('# Voice guide', '# Voice guide\n<!-- depends: sibling.md, #tone, ref:voice.guide#other -->'),
+		)
+		const out = read(skill)
+		expect(mine(out)).toHaveLength(1)
+		expect(mine(out)[0]).toContain('names a file, and a reference does not say where it lives')
+		expect(names(out, 'root')).toEqual(
+			expect.arrayContaining(['reference voice.guide#tone', 'reference voice.guide#other']),
+		)
+	})
+
+	it('E11: counts the text of a reached reference that no scope reads as outside, and the description as neither (R229)', () => {
+		reset()
+		const skill = voiceSkill(', ref:voice.guide#tone', true)
+		const before = read(skill)
+		edit((text) => text.replace('Other text.', 'Other words.'))
+		const after = read(skill)
+		expect(stale(before, after)).toEqual([])
+		expect(after.outside?.['root']).not.toBe(before.outside?.['root'])
+		edit((text) => text.replace('How the voice reads.', 'How the voice sounds.'))
+		expect(read(skill).outside).toEqual(after.outside)
+	})
+
+	it('E9: keeps the description of a reference that does not opt in, which may be YAML (R233)', () => {
+		reset()
+		const skill = voiceSkill('', true)
+		edit(() => '---\ndescription: keep this terse\nrules: a\n---\nmore: b\n')
+		const before = read(skill)
+		edit((text) => text.replace('keep this terse', 'say more'))
+		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E12: does not report a ref: edge when no resolver ran, and reports it when one did (R232)', () => {
+		reset()
+		const skill = voiceSkill(', ref:voice.guide#tone, ref:nope')
+		const none = inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria) as InputHashes
+		expect(none.unresolvedEdges?.some((line) => line.includes('ref:'))).toBe(false)
+		expect(names(none, 'root').filter((name) => name.startsWith('reference '))).toEqual([])
+		expect(mine(read(skill))).toHaveLength(1)
 	})
 })

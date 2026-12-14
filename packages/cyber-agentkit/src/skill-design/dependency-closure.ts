@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
+import { parse } from 'yaml'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
@@ -25,15 +26,78 @@ export type Slice = { name: string; text: string }
 export type PartialFile = { path: string; text: string; included: InstructionRange[] }
 
 export type Closure = {
-	/** Every file the scope reads whole: those its links and names reach, and those its edges reach whole. */
-	files: string[]
-	names: string[]
+	/**
+	 * Every file and named reference the scope reads whole, each as the input it is: a file by its path, a reference as
+	 * `reference <name>`, its text without the `description` of its front matter (R233).
+	 */
+	wholes: Slice[]
+	/**
+	 * What a scope reads of a file or reference in part, each by name: a section with its subtree as `<path>#<id>` (a
+	 * reference as `reference <name>#<id>`), and the root of an opted-in file as its path (`reference <name>`): its front
+	 * matter except the description, and the text no section with an id owns (R225).
+	 */
 	slices: Slice[]
 	/** Each edge that did not resolve (R227), as a line for the report. */
 	unresolved: string[]
 	/** The inputs an unresolved edge to a missing file stands for, by name to the text to hash. */
 	missing: Slice[]
+	/** The files and references reached in part, each by its path or as `reference <name>`. */
 	partial: PartialFile[]
+}
+
+/** The key of a named reference among the paths of a skill's files: a path never holds a `:` before its first `/`. */
+export const referenceKey = (name: string) => `ref:${name}`
+const isReferenceKey = (key: string) => key.startsWith('ref:')
+/** How a key reads in a report and as an input name: a path as it is, a reference as `reference <name>`. */
+const labelOf = (key: string) => (isReferenceKey(key) ? `reference ${key.slice('ref:'.length)}` : key)
+
+const frontMatterPattern = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/
+
+/** Where the body of a Markdown text starts: after its front matter, or 0 when it has none. */
+export const bodyStartOf = (text: string) => frontMatterPattern.exec(text)?.[0].length ?? 0
+
+/**
+ * A text with the keys of its front matter named in `without` left out, as the front matter's JSON and the body:
+ * a reached file's `description` is the listing's and no input of a scope (R233). A text with no front matter that
+ * reads, or that is not Markdown, is as it is.
+ */
+export function withoutFrontKeys(text: string, without: string[] = ['description']): string {
+	const match = frontMatterPattern.exec(text)
+	if (!match) return text
+	let value: unknown
+	try {
+		value = parse(match[1] as string)
+	} catch {
+		return text
+	}
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return text
+	const rest = Object.fromEntries(Object.entries(value).filter(([key]) => !without.includes(key)))
+	return `${JSON.stringify(rest)}\n${text.slice(match[0].length)}`
+}
+
+const lineRange = (start: number, end: number): InstructionRange => ({ start, end, startLine: 1, endLine: 1 })
+
+/**
+ * The text of an opted-in file that no section with an id owns, the text the root scope reads (R224, R225): the
+ * model's root text, the preamble up to the first `##` section, and each section that has no id and sits under no
+ * `##` section or deeper that has one. An id on the `#` title owns only the text before the first `##`. Offsets are
+ * those of the text, from the start of its body.
+ */
+export function rootRangesOf(model: InstructionModel, text: string): InstructionRange[] {
+	const bodyStart = bodyStartOf(text)
+	const firstSection = model.sections.find((item) => item.level === 2)
+	const preamble = lineRange(bodyStart, firstSection ? firstSection.range.start : text.length)
+	const owned: InstructionRange[] = []
+	const ancestors: { level: number; id: string | undefined }[] = []
+	for (const section of model.sections) {
+		while (ancestors.length && (ancestors.at(-1) as { level: number }).level >= section.level) ancestors.pop()
+		if (section.id === undefined && !ancestors.some((above) => above.level >= 2 && above.id !== undefined))
+			owned.push(section.range)
+		ancestors.push({ level: section.level, id: section.id })
+	}
+	return [...model.owned.root, ...owned, preamble].map((range) =>
+		lineRange(Math.max(range.start, bodyStart), Math.max(range.end, bodyStart)),
+	)
 }
 
 export const stripComments = (text: string) => text.replace(/<!--[\s\S]*?-->/g, '')
@@ -57,11 +121,19 @@ export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Se
 }
 
 /** The file read as an instruction model, with its edges resolved against the skill's files; undefined when it did not opt in. */
-export function skillModels(skill: SkillFiles) {
+export function skillModels(skill: SkillFiles, resolve?: (name: string) => string | undefined) {
 	const texts = new Map<string, string | undefined>()
 	const parsed = new Map<string, InstructionModel | undefined>()
 	const resolved = new Map<string, InstructionModel | undefined>()
 	const text = (path: string): string | undefined => {
+		if (isReferenceKey(path)) {
+			// A named reference is the content a run resolves for its name (R179, R232), read as Markdown.
+			if (!texts.has(path)) {
+				const content = resolve?.(path.slice('ref:'.length))
+				texts.set(path, content === undefined ? undefined : modelText(content))
+			}
+			return texts.get(path)
+		}
 		if (!texts.has(path)) {
 			const file = join(skill.folder, path)
 			const readable = skill.files.includes(path) && existsSync(file) && statSync(file).isFile()
@@ -72,7 +144,12 @@ export function skillModels(skill: SkillFiles) {
 	const parse = (path: string) => {
 		if (!parsed.has(path)) {
 			const content = text(path)
-			parsed.set(path, content === undefined || !isMarkdown(path) ? undefined : parseInstructionFile(content, path))
+			parsed.set(
+				path,
+				content === undefined || !(isMarkdown(path) || isReferenceKey(path))
+					? undefined
+					: parseInstructionFile(content, path),
+			)
 		}
 		return parsed.get(path)
 	}
@@ -82,8 +159,11 @@ export function skillModels(skill: SkillFiles) {
 			resolved.set(
 				path,
 				found &&
-					resolveInstructionEdges(found, (target) =>
-						text(target) === undefined ? undefined : { model: parse(target) },
+					resolveInstructionEdges(
+						found,
+						// A named reference does not say where it lives, so a path from it names no file.
+						(target) => (isReferenceKey(path) || text(target) === undefined ? undefined : { model: parse(target) }),
+						(name) => (text(referenceKey(name)) === undefined ? undefined : { model: parse(referenceKey(name)) }),
 					),
 			)
 		}
@@ -93,75 +173,128 @@ export function skillModels(skill: SkillFiles) {
 		const file = join(skill.folder, path)
 		return existsSync(file) && statSync(file).isDirectory()
 	}
-	return { text, model, isFolder }
+	return { text, model, isFolder, resolves: resolve !== undefined }
 }
 
 /**
  * Walks from `seeds`, and from every file `reach` finds in `texts` and in what the walk reads, until nothing new is
- * reached. A file edge reaches the whole file; `#id` and `path#id` reach that section and its subtree; a file that did
- * not opt in, and an edge that names nothing in a file that exists, reach the whole file (R227). `reach` finds what the
- * links and named references of texts reach (R225); the walk adds the edges of every opted-in file it reads whole.
+ * reached. A `#id` and `path#id` edge reaches that section and its subtree, and `ref:<name>#<id>` that section of the
+ * named reference (R232, R227). A file edge, a link, and a named reference reach a file read as the root scope reads
+ * `SKILL.md` when it opts in, and whole when it does not (R225). A file named in `whole` is read whole whatever it
+ * holds (R226). An edge that names nothing in a file that exists reaches the whole file (R227). `reach` finds what the
+ * links and named references of texts reach, and the walk adds the edges of every opted-in file it reads.
  */
 export function closureOf(
 	models: ReturnType<typeof skillModels>,
 	texts: { text: string; from: string }[],
 	seeds: Seed[],
 	reach: (texts: { text: string; from: string }[]) => Reach,
+	options: { whole?: string[] } = {},
 ): Closure {
+	const forced = new Set(options.whole ?? [])
 	const wholes = new Set<string>()
+	const roots = new Set<string>()
 	const visited = new Set<string>()
-	const slices = new Map<string, string>()
+	const slices = new Map<string, { key: string; text: string }>()
 	const missing = new Map<string, string>()
 	const unresolved = new Set<string>()
 	const partial = new Map<string, PartialFile>()
 	const read: { text: string; from: string }[] = []
 	const queue = [...seeds]
+	// `SKILL.md` keeps neither its description nor its argument hint: they are the trigger scope's (#526).
+	const frontOut = (key: string) => (key === 'SKILL.md' ? ['description', 'argument-hint'] : ['description'])
+	const inPart = (key: string, text: string, range: InstructionRange) => {
+		const at = partial.get(key) ?? { path: labelOf(key), text, included: [] }
+		at.included.push(range)
+		partial.set(key, at)
+	}
 
-	const whole = (path: string) => {
-		if (wholes.has(path)) return
-		wholes.add(path)
-		const text = models.text(path)
-		if (text !== undefined && isMarkdown(path)) read.push({ text: stripComments(text), from: dirname(path) })
-		const model = models.model(path)
-		if (model) queue.push(...edgesIn(model, [{ start: 0, end: text?.length ?? 0, startLine: 1, endLine: 1 }]))
+	const whole = (key: string) => {
+		if (wholes.has(key)) return
+		wholes.add(key)
+		const text = models.text(key)
+		if (text !== undefined && !isReferenceKey(key) && isMarkdown(key))
+			read.push({ text: stripComments(text), from: dirname(key) })
+		const model = models.model(key)
+		if (model)
+			queue.push(
+				...edgesIn(model, [{ start: 0, end: text?.length ?? 0, startLine: 1, endLine: 1 }]).map((seed) => ({
+					...seed,
+					from: key,
+				})),
+			)
+	}
+
+	// A file opted in that a link, a name, or an edge to it reaches whole is read as the root scope reads `SKILL.md` (R225).
+	const root = (key: string) => {
+		if (wholes.has(key) || roots.has(key)) return
+		const text = models.text(key)
+		const model = models.model(key)
+		if (text === undefined || !model || forced.has(key)) return whole(key)
+		roots.add(key)
+		const ranges = rootRangesOf(model, text)
+		const bodyStart = bodyStartOf(text)
+		const rootText = ranges.map((range) => text.slice(range.start, range.end)).join('\n')
+		slices.set(labelOf(key), {
+			key,
+			text: `${withoutFrontKeys(text.slice(0, bodyStart), frontOut(key))}\n${rootText}`,
+		})
+		for (const range of [...ranges, lineRange(0, bodyStart)]) inPart(key, text, range)
+		if (!isReferenceKey(key)) read.push({ text: stripComments(rootText), from: dirname(key) })
+		queue.push(...edgesIn(model, ranges).map((seed) => ({ ...seed, from: key })))
 	}
 
 	const follow = ({ from, edge }: Seed) => {
 		if (isUrl(edge.target)) return
-		const note = (why: string) => unresolved.add(`${from} line ${edge.line}: the edge \`${edge.target}\` ${why}`)
-		if (edge.reason === 'invalid-target') return note('is not a file, `#id`, or `path#id`')
-		const path = edge.path
-		if (leavesFolder(path)) return note('names a file outside the skill folder')
-		if (isBuiltScript(path) || wholes.has(path)) return
-		const text = models.text(path)
+		const where = isReferenceKey(from) ? labelOf(from) : from
+		const note = (why: string) => unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\` ${why}`)
+		if (edge.reason === 'invalid-target')
+			return note('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')
+		const named = edge.reference !== undefined
+		const key = named ? referenceKey(edge.reference as string) : edge.path
+		if (!named && isReferenceKey(from) && key !== from)
+			return note('names a file, and a reference does not say where it lives')
+		if (!named && leavesFolder(key)) return note('names a file outside the skill folder')
+		if (!named && (isBuiltScript(key) || wholes.has(key))) return
+		if (named && wholes.has(key)) return
+		// With no resolver a reference is not looked up, so its edge stays unchecked and is not reported (R232).
+		if (named && !models.resolves) return
+		const text = models.text(key)
 		if (text === undefined) {
-			note(models.isFolder(path) ? 'names a folder, not a file' : 'names a file that is not there')
-			if (models.isFolder(path)) return
-			missing.set(`${path} (unresolved edge)`, `(unresolved) ${edge.target}`)
+			if (named) {
+				note('names a reference that does not resolve')
+				missing.set(labelOf(key), `(unresolved) ${edge.reference}`)
+				return
+			}
+			note(models.isFolder(key) ? 'names a folder, not a file' : 'names a file that is not there')
+			if (models.isFolder(key)) return
+			missing.set(`${key} (unresolved edge)`, `(unresolved) ${edge.target}`)
 			return
 		}
-		if (edge.id === undefined) return whole(path)
-		const model = models.model(path)
+		if (edge.id === undefined) return root(key)
+		const model = models.model(key)
 		const index = model?.sections.findIndex((section) => section.id === edge.id) ?? -1
 		if (!model || index < 0) {
-			note(model ? 'names a section its file does not declare' : 'names a section of a file that did not opt in')
-			return whole(path)
+			note(
+				model
+					? `names a section its ${named ? 'reference' : 'file'} does not declare`
+					: `names a section of a ${named ? 'reference' : 'file'} that did not opt in`,
+			)
+			return whole(key)
 		}
-		const key = `${path}#${edge.id}`
-		if (visited.has(key)) return
-		visited.add(key)
+		const id = `${key}#${edge.id}`
+		if (visited.has(id)) return
+		visited.add(id)
 		const range = model.owned.sections.find((owned) => owned.section === index)?.reach
-		if (!range) return whole(path)
+		if (!range) return whole(key)
 		const slice = text.slice(range.start, range.end)
-		slices.set(key, slice)
-		const at = partial.get(path) ?? { path, text, included: [] }
-		at.included.push(range)
-		partial.set(path, at)
-		if (isMarkdown(path)) read.push({ text: stripComments(slice), from: dirname(path) })
+		slices.set(`${labelOf(key)}#${edge.id}`, { key, text: slice })
+		inPart(key, text, range)
+		if (!isReferenceKey(key)) read.push({ text: stripComments(slice), from: dirname(key) })
 		queue.push(
 			...model.edges
 				.filter((item) => item.section !== undefined && within(range, model.sections[item.section]?.range.start ?? -1))
-				.map((item) => ({ from: path, edge: item })),
+				.map((item) => ({ from: key, edge: item })),
 		)
 	}
 
@@ -169,21 +302,29 @@ export function closureOf(
 	for (;;) {
 		while (queue.length) follow(queue.shift() as Seed)
 		found = reach([...texts, ...read])
-		const before = wholes.size
-		for (const path of found.files) whole(path)
-		if (!queue.length && wholes.size === before) break
+		const before = wholes.size + roots.size + missing.size
+		for (const path of found.files) forced.has(path) ? whole(path) : root(path)
+		for (const name of found.names) {
+			const key = referenceKey(name)
+			if (models.text(key) === undefined) missing.set(labelOf(key), `(unresolved) ${name}`)
+			else root(key)
+		}
+		if (!queue.length && wholes.size + roots.size + missing.size === before) break
 	}
-	const files = [...wholes].sort()
+	// A section of a file or reference read whole is no input of its own, and neither is a root read whole after.
+	const inWhole = (key: string) => wholes.has(key)
 	return {
-		files,
-		names: found.names,
-		// A section of a file read whole is no input of its own.
-		slices: [...slices]
-			.filter(([name]) => !wholes.has(name.split('#')[0] as string))
-			.map(([name, text]) => ({ name, text })),
+		wholes: [...wholes].sort().flatMap((key) => {
+			const text = models.text(key)
+			if (text === undefined) return []
+			// Only Markdown front matter loses its description: a reference that does not opt in may be YAML, and keeps it (R233).
+			const markdown = isReferenceKey(key) ? models.model(key) !== undefined : isMarkdown(key)
+			return [{ name: labelOf(key), text: markdown ? withoutFrontKeys(text, frontOut(key)) : text }]
+		}),
+		slices: [...slices].filter(([, item]) => !inWhole(item.key)).map(([name, item]) => ({ name, text: item.text })),
 		unresolved: [...unresolved].sort(),
 		missing: [...missing].map(([name, text]) => ({ name, text })),
-		partial: [...partial.values()].filter((item) => !wholes.has(item.path)),
+		partial: [...partial].filter(([key]) => !inWhole(key)).map(([, item]) => item),
 	}
 }
 

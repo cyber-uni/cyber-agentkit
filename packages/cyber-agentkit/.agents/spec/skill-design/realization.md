@@ -1,7 +1,7 @@
 # Realization: skill-design
 
 The realization of the [skill-design](README.md) design criteria for dependency-scoped hashing of a skill that opts in
-(R178, R181, R224 to R229). The pieces are in `src/skill-design/`: the hasher (`input-hashes.ts`), the closure
+(R178, R181, R224 to R229, R232, R233). The pieces are in `src/skill-design/`: the hasher (`input-hashes.ts`), the closure
 (`dependency-closure.ts`, new), the stale report (`stale-cases.ts`), and the entry writer (`expected-result.ts`); the
 closure reads files through the instruction model of `src/instruction-language/`.
 
@@ -22,7 +22,8 @@ closure reads files through the instruction model of `src/instruction-language/`
 ## skill-design#R225
 
 - R225-E1 (induced, from input-hashes.ts) hasher -> hasher: [hasher intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E2`.
-- R225-E2 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E4`.
+- R225-E2 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E4`, `src/skill-design/dependency-closure.test.ts#E6`.
+- R225-E3 (induced, from input-hashes.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E6`.
 
 ## skill-design#R226
 
@@ -43,3 +44,15 @@ closure reads files through the instruction model of `src/instruction-language/`
 
 - R229-E1 (induced, from input-hashes.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E1`, `src/skill-design/dependency-closure.test.ts#E5`.
 - R229-E2 (induced, from stale-cases.ts) report -> report: [report intent](../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/stale-cases.test.ts#E2`.
+- R229-E3 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E11`, `src/skill-design/input-hashes.test.ts#E8`.
+
+## skill-design#R232
+
+- R232-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E7`, `src/skill-design/dependency-closure.test.ts#E8`, `src/skill-design/dependency-closure.test.ts#E10`, `src/skill-design/dependency-closure.test.ts#E12`.
+- R232-E2 (induced, from dependency-closure.ts) closure -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E7`.
+- R232-E3 (induced, from stale-cases.ts) report -> report: [report intent](../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/stale-cases.test.ts#E3`.
+
+## skill-design#R233
+
+- R233-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E9`.
+- R233-E2 (induced, from input-hashes.ts) hasher -> hasher: [hasher intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E7`.

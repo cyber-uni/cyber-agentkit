@@ -7,12 +7,14 @@ import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../refer
 import { resolveReference } from '../references/resolve-reference.js'
 import { behavioralPart } from './case-fields.js'
 import {
+	bodyStartOf,
 	type Closure,
 	closureOf,
 	edgesIn,
 	isBuiltScript,
 	outsideText,
 	type Reach,
+	rootRangesOf,
 	skillModels,
 	stripComments,
 } from './dependency-closure.js'
@@ -150,10 +152,15 @@ export type { Reach }
 
 /**
  * Every file the texts link or name as a plain path, and every file those reach in turn, and every named reference any
- * of them loads (R178). A file outside the skill folder, under `evals/`, or a built script is not followed; a name
+ * of them loads (R178); `shallow` stops at the files the texts themselves reach. A file outside the skill folder, under `evals/`, or a built script is not followed; a name
  * counts when a load line names it or it is backticked and the skill declares it.
  */
-export function reachOf(skill: SkillFiles, texts: { text: string; from: string }[], declared: Set<string>): Reach {
+export function reachOf(
+	skill: SkillFiles,
+	texts: { text: string; from: string }[],
+	declared: Set<string>,
+	shallow = false,
+): Reach {
 	const files = new Set<string>()
 	const names = new Set<string>()
 	const known = new Set(skill.files)
@@ -162,7 +169,8 @@ export function reachOf(skill: SkillFiles, texts: { text: string; from: string }
 		if (!known.has(path) || path === 'SKILL.md' || files.has(path)) return
 		if (path.startsWith('evals/') || isBuiltScript(path)) return
 		files.add(path)
-		if (/\.mdx?$/i.test(path)) {
+		// A walk of its own reads the files it reaches, and only the text of them it counts (R225), so it asks for no more.
+		if (!shallow && /\.mdx?$/i.test(path)) {
 			const text = readFileSync(join(skill.folder, path), 'utf8')
 			queue.push({ text, from: dirname(path) })
 		}
@@ -367,7 +375,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const settings = { 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }
 	const frontmatter = { 'SKILL.md front matter': hashText(frontmatterWithoutListing(skill)) }
 	const { shared, rows } = splitBody(skill.body)
-	const models = skillModels(skill)
+	const models = skillModels(skill, options.resolve)
 	const skillModel = models.model('SKILL.md')
 
 	const inputs: Record<string, Record<string, string>> = {}
@@ -394,16 +402,11 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const sharedParts = splitSections(shared)
 	if (skillModel) {
 		const skillText = models.text('SKILL.md') as string
-		const front = /^---\n[\s\S]*?\n---\n?/.exec(skillText)
-		const bodyStart = front ? front[0].length : 0
+		const bodyStart = bodyStartOf(skillText)
 		const line = (start: number, end: number): InstructionRange => ({ start, end, startLine: 1, endLine: 1 })
 		const firstSection = skillModel.sections.find((item) => item.level === 2)
 		const preamble = line(bodyStart, firstSection ? firstSection.range.start : skillText.length)
-		const reachOfTexts = (texts: { text: string; from: string }[]) => reachOf(skill, texts, declared)
-		const wholeReference = (name: string) => {
-			const content = options.resolve?.(name)
-			return { [`reference ${name}`]: hashText(content === undefined ? `(unresolved) ${name}` : content) }
-		}
+		const reachOfTexts = (texts: { text: string; from: string }[]) => reachOf(skill, texts, declared, true)
 		const closed = (scope: string, closure: Closure, base: InstructionRange[], skip: (line: string) => boolean) => {
 			for (const item of closure.unresolved) unresolvedEdges.add(item)
 			bases[scope] = 'edges'
@@ -418,26 +421,13 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 					.filter((item) => item.path !== 'SKILL.md')
 					.map((item): [string, string] => [item.path, outsideText(item.text, item.included)]),
 			])
-			return {
-				...fileInputs({ files: closure.files, names: [] }),
-				...Object.fromEntries([...closure.slices, ...closure.missing].map((item) => [item.name, hashText(item.text)])),
-				...Object.assign({}, ...closure.names.map(wholeReference)),
-			}
+			// Each file and named reference reached, whole or in part, is an input by its name (R225, R232).
+			return Object.fromEntries(
+				[...closure.wholes, ...closure.slices, ...closure.missing].map((item) => [item.name, hashText(item.text)]),
+			)
 		}
 		// The root scope reads the text before the first `##` section and what no section with an id owns (R224).
-		// An id on the `#` title owns only the text before the first `##`: a section with no id under it, and its subsections
-		// with none, stay root text, though the model's ownership gives them to the title.
-		const rootOwned: InstructionRange[] = []
-		const ancestors: { level: number; id: string | undefined }[] = []
-		for (const section of skillModel.sections) {
-			while (ancestors.length && (ancestors.at(-1) as { level: number }).level >= section.level) ancestors.pop()
-			if (section.id === undefined && !ancestors.some((above) => above.level >= 2 && above.id !== undefined))
-				rootOwned.push(section.range)
-			ancestors.push({ level: section.level, id: section.id })
-		}
-		const rootRanges = [...skillModel.owned.root, ...rootOwned, preamble].map((range) =>
-			line(Math.max(range.start, bodyStart), Math.max(range.end, bodyStart)),
-		)
+		const rootRanges = rootRangesOf(skillModel, skillText)
 		const rootText = splitBody(rootRanges.map((range) => skillText.slice(range.start, range.end)).join('\n')).shared
 		const rootClosure = closureOf(
 			models,
@@ -469,6 +459,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 				],
 				edgesIn(skillModel, [preamble]),
 				reachOfTexts,
+				{ whole: [instructions] },
 			)
 			const rowLines = new Set(own.map((text) => text.trim()))
 			inputs[folder.name] = {

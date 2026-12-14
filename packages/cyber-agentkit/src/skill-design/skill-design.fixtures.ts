@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import type { ExpectedFile } from './expected-result.js'
-import { inputHashes } from './input-hashes.js'
+import { type InputOptions, inputHashes } from './input-hashes.js'
 import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
 import { parseSandbox, type SandboxSettings } from './test-sandbox.js'
 
@@ -294,6 +294,43 @@ Second.
 export const optedInSkill = (extra: Record<string, string> = {}): SkillFiles =>
 	makeSkill({ ...optedInSkillFiles, ...extra })
 
+/** A reference `voice.guide` that opts in, with a root text and two sections with ids, for a skill that names it. */
+export const voiceGuide = `---
+name: voice.guide
+description: How the voice reads.
+metadata:
+  instruction-lang: "1.0"
+---
+
+# Voice guide
+
+Root text of the guide.
+
+## Tone
+<!-- id: tone -->
+
+Tone text.
+
+## Other
+<!-- id: other -->
+
+Other text.
+`
+
+/**
+ * `optedInSkill` that declares the reference `voice.guide`, with `depends` over the front matter's own, and a load of
+ * it by name in the text before the first section when `named`.
+ */
+export const voiceSkill = (depends: string, named = false): SkillFiles =>
+	optedInSkill({
+		'SKILL.md': optedInSkillFiles['SKILL.md']
+			?.replace('  depends: "#style"', `  references: voice.guide\n  depends: "#style${depends}"`)
+			.replace(
+				'See [the guide]',
+				named ? 'Follow the `voice.guide` reference. See [the guide]' : 'See [the guide]',
+			) as string,
+	})
+
 /** A skill holding `scopedSkillFiles`, with `extra` over them. */
 export const scopedSkill = (extra: Record<string, string> = {}): SkillFiles =>
 	makeSkill({ ...scopedSkillFiles, ...extra })
@@ -305,9 +342,10 @@ export const scopedSkill = (extra: Record<string, string> = {}): SkillFiles =>
 export function recordExpected(
 	skill: SkillFiles,
 	change: (file: ExpectedFile) => ExpectedFile = (file) => file,
+	options: InputOptions = {},
 ): SkillFiles {
 	const criteria = (criteriaItems(skill)?.ids ?? []).filter((id): id is string => id !== undefined)
-	const inputs = inputHashes(skill, criteria)
+	const inputs = inputHashes(skill, criteria, options)
 	if (!inputs) throw new Error(`the evals of ${skill.folder} cannot be read`)
 	const at = '2026-11-01T00:00:00.000Z'
 	const file: ExpectedFile = {
