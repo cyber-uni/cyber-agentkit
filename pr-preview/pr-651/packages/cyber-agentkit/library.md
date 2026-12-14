@@ -119,6 +119,10 @@ ran, and a warning says so. Warnings go to `console.warn` unless you pass `onWar
 
 ## Instruction files
 
+:::caution[Experimental]
+The agent instruction language and the `instruction` commands are experimental. Their syntax, model, and commands may change in a minor release.
+:::
+
 `parseInstructionFile(text, path)` reads an agent instruction file that opted in to the
 [agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
