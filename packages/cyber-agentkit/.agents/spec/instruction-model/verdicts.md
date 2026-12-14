@@ -15,6 +15,7 @@
 | R11 | unevaluated | retired, no longer applies; replaced by R13 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R11@5b74ee674051 |
 | R12 | holds | edges R12-E1; tests parse E17 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R12@f787a5a69eda; instruction-model/realization.md#R12@c0fb2006764f |
 | R13 | holds | edges R13-E1; tests parse E16; schema E5 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R13@2e2675a21224; instruction-model/realization.md#R13@12d3adc2c613 |
+| R14 | holds | edges R14-E1..E3; tests parse E22, resolve-edges E7, schema E6 | 2026-12-13 | 9b3be226d |  | instruction-model/README.md#R14@3696df506da9; instruction-model/realization.md#R14@d6bf51bf4591 |
 
 ## Readiness
 
