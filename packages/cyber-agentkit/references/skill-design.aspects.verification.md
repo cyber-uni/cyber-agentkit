@@ -304,14 +304,15 @@ check.
 
 Run `test <skill folder>` with the `/skill` command, as its Run the command says. It runs promptfoo at a pinned version
 through `npx`, so the first run downloads it. `judge` checks are graded on the harness the runs drive, by its mid-tier model (`sonnet` on Claude Code); a harness
-whose tiers are not known, such as Codex, judges on its own default, and the test warns. The result names the judge in
-`judge`. Add `--judge <model>` (a tier or a model ID) only when the author named a judge,
+whose tiers are not known, such as Codex, judges on its own default, and the test warns. The result records the judge
+as the portable tier (`mid` when none was named), a versioned ID when one was pinned, or `default` on a harness whose
+tiers are not known, never a family alias. Add `--judge <model>` (a tier or a model ID) only when the author named a judge,
 `--no-judge` only when the author asks to run without one, which reports the criteria whose checks are all `judge` as
 not tested, `--baseline
 <folder>` to compare with another version instead of a run without the skill, and `--model <model>` to choose the model
 each run uses: a tier (`low`, `mid`, `top`) or a model ID. Without `--model`, each run uses the harness's mid-tier
-model (`sonnet` on Claude Code), not its most capable one; a harness whose tiers are not known, such as Codex, runs on
-its own default, and the test warns. A case's own `model`, a tier or an ID, wins over `--model` for that case: set it
+model (`sonnet` on Claude Code), not its most capable one, and the result records that as `mid`; a harness whose tiers
+are not known, such as Codex, runs on its own default, and the test warns. A case's own `model`, a tier or an ID, wins over `--model` for that case: set it
 on a case known to need a stronger model, or one a cheaper model does well. A tier the harness does not map is an
 error before any run. `small`, the old name of `low`, still runs as `low` for one release, with a `deprecated-tier`
 warning. `--model` does not change the judge; only `--judge` does. A skill tested only on a mid-tier model may behave
@@ -324,8 +325,8 @@ those of the trigger and root cases, with the settings of the last write and the
 `evals/expected.json` for every case is still read, and the next write splits it. It holds one entry per case, keyed by
 its ID: its result per criterion, the model, when it
 was recorded, and the hashes of its definition and its scope's inputs. A case with no entry whose runs pass gets one;
-add `--accept` to write the entry of every case the run finished, or run `skill accept <folder>` to do the same with
-the last saved result without running. Either leaves every other entry as it was, so a run of some cases updates
+add `--accept` to write the entry of every case the run finished, or run `skill accept <folder>` to do the same from
+the newest saved result (`--case <id>` for the one that ran that case, `--result <file>` for one file) without running. Either leaves every other entry as it was, so a run of some cases updates
 those cases only; a case with a run at the usage limit gets none, and a case no longer in the evals loses its entry. A
 criterion's expected result is computed from the entries of the cases that test it, with the oldest date when they
 differ. With no `--case`, `test` runs only the stale cases: a case with no entry, or whose own definition (its entry,

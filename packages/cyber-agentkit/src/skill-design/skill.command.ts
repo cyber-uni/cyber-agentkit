@@ -1,6 +1,6 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { basename, isAbsolute, join, relative, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
 import { type Answer, CliError, type Format, printAnswer, result } from 'clibuilder/axi'
@@ -30,12 +30,13 @@ import {
 	recordedCalls,
 	withReusedBaselines,
 } from './baseline-reuse.js'
+import { resolveWeights, scoreText } from './category-score.js'
 import { type FailOn, failOnPolicies, failsPolicy, type SkillCheckReport } from './check-skill.js'
 import { combineReports, defaultSkillDirs, findSkills, type RepositoryCheckReport } from './check-skills.js'
 import { addCase, addTriggerCase, type CaseChange, type CaseCheck, removeCase } from './eval-case.js'
 import { type MigrationPlan, type MigrationWrite, planMigration, writeMigration } from './eval-migration.js'
-import { type EvalReport, readEvalReport, reportMarkdown, skillCriteria } from './eval-report.js'
-import { triggerScope } from './eval-suite.js'
+import { type EvalReport, readEvalReport, reportMarkdown, resultScore, skillCriteria } from './eval-report.js'
+import { readEvalSuite, triggerScope } from './eval-suite.js'
 import {
 	carryEntries,
 	entryIsStale,
@@ -73,14 +74,21 @@ import { criteriaItems, readSkill } from './skill-files.js'
 import { rescoreText, runRescore } from './skill-rescore.js'
 import {
 	acceptResult,
+	holdBatchResult,
 	lastResult,
+	listSavedResults,
+	lookupSavedResult,
 	type PromptfooRun,
+	type ResultLookupProblem,
 	readExpected,
 	readExpectedFile,
 	readLatest,
+	readSavedReplies,
 	resultsFolder,
 	runPromptfoo,
 	runTest,
+	type SavedResult,
+	saveCombinedBatches,
 	saveResult,
 	testFingerprint,
 	writeExpectedFile,
@@ -102,7 +110,8 @@ import { measureStructure, type StructureMeasure } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
-import { planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
+import { categoryOf, orderPlan, sampleLighterPhases, unmarkedGateFailure } from './test-phases.js'
+import { type PlannedCase, planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
 	BaselinePass,
@@ -403,23 +412,6 @@ const sandboxOption = {
  * as passed: an attested pass is a skipped variant, not a failure. A stale one counts for nothing, and a run's own `fail` or
  * `not-run` is never changed.
  */
-function withAttestedStatus(
-	entries: ({ case: string; status: string } | { id: string; status: string })[],
-	skillFolder: string,
-): { status: string }[] {
-	const attested = viewAttestations(readAttestations(skillFolder), skillFingerprint(skillFolder)).filter(
-		(item) => !item.stale,
-	)
-	if (!attested.length) return entries
-	return entries.map((item) => {
-		if (item.status !== 'not-tested') return item
-		const seen = attested.some((entry) =>
-			'case' in item ? entry.case === item.case : entry.case === undefined && entry.id === item.id,
-		)
-		return seen ? { ...item, status: 'pass' } : item
-	})
-}
-
 /** A `test` report with the skill's attested passes beside the run (#323), each marked stale when the skill changed since. */
 function withAttested(result: TestResult, skillFolder: string): TestResult {
 	const attested = readAttestations(skillFolder)
@@ -531,6 +523,8 @@ function testText(result: TestResult, folder?: string): string {
 			`warning: incomplete: the usage limit was reached (${incomplete.text})${incomplete.resets && !incomplete.text.includes(incomplete.resets) ? `; it resets ${incomplete.resets}` : ''}; ${incomplete.left.length} ${incomplete.left.length === 1 ? 'run is' : 'runs are'} left and count toward no pass rate: ${left}`,
 		)
 	}
+	// After the warnings, so a score is not read as covering a run the sandbox or the limit left out (#637).
+	lines.push(...scoreText(resultScore(result, result.folder)))
 	const known = result.knownFailures ?? []
 	for (const item of result.trigger) {
 		const mark = known.find((entry) => entry.case === item.case && entry.criterion === undefined)
@@ -661,13 +655,20 @@ function testCommand({
 	threads,
 }: SkillCommandOptions): cli.Command {
 	type Executed =
-		| { kind: 'done'; data: unknown; text: () => string; fails: boolean; incomplete: boolean }
-		| { kind: 'split'; planned: PlannedBatches }
+		| {
+				kind: 'done'
+				data: unknown
+				text: () => string
+				fails: boolean
+				incomplete: boolean
+				gateFailed?: boolean
+		  }
+		| { kind: 'split'; planned: PlannedBatches; sampled?: string[] }
 	/** One test of the planned cases: the whole test, or one batch of it (#620). */
 	const execute = async function (
 		this: { ui?: { displayLevel?: string } },
 		args: TestArgs,
-		batch?: { number: number; of: number },
+		batch?: { number: number; of: number; sampled?: string[] },
 	): Promise<Executed> {
 		const skill = readSkill(args.folder)
 		if (!skill) {
@@ -806,6 +807,7 @@ function testCommand({
 			throw CliError.reported(exitCodes.usage)
 		}
 		let judge: string | undefined
+		let recordedJudge: string | undefined
 		if (!args['no-judge']) {
 			const resolved = resolveModel(driver, args.judge)
 			if ('problem' in resolved) {
@@ -814,6 +816,7 @@ function testCommand({
 			}
 			if (resolved.renamed) process.stderr.write(`warning: ${renamedTierWarning('--judge', resolved.renamed)}\n`)
 			judge = resolved.model ?? harnessDefault
+			recordedJudge = resolved.recorded
 		}
 		if (args['no-baseline'] && args.baseline !== undefined) {
 			process.stderr.write(
@@ -907,7 +910,10 @@ function testCommand({
 			throw CliError.reported(exitCodes.usage)
 		}
 		for (const warning of modelled.warnings) process.stderr.write(`warning: ${warning}\n`)
-		planned.plan = modelled.plan
+		planned.plan =
+			recordedJudge === undefined || modelled.plan.judge === undefined
+				? modelled.plan
+				: { ...modelled.plan, recordedJudge }
 		// A judge of the runs' own family grades its family's work, so the test says so (civitas 0013).
 		const selfGrade = sameFamilyJudge(
 			planned.plan.judge,
@@ -988,35 +994,69 @@ function testCommand({
 			runs: args['budget-runs'] ?? defaultTestBudget.runs,
 		}
 		const budgetFrom = flagged ? 'flags' : configured ? 'reference' : 'default'
-		const lastSaved = lastResult(resultsFolder(resultsBase(args.root, home), skillName), skill.folder)
+		const resultFolderForHistory = resultsFolder(resultsBase(args.root, home), skillName)
+		const lastSaved = lastResult(resultFolderForHistory, skill.folder)
 		const entryCosts = recordedCosts(readExpectedFile(skill.folder, readEvalSet(skill.folder, planned.plan.criteria)))
+		const suite = readEvalSuite(skill.folder)
+		const weights = resolveWeights(!('code' in suite) ? suite.root.weights : undefined)
+		// Phases follow category weight. corpus and acceptance share the first phase (#639). A resume or an already-split
+		// batch keeps the order it was given.
+		if (!resume && !batch) {
+			planned.plan = orderPlan(planned.plan, {
+				weights,
+				history: listSavedResults(resultFolderForHistory).map((item) => item.result),
+				harness: harness.id,
+				model: planned.plan.model,
+			})
+		}
 		// A test over its budget, or over the ceiling `--batch-cost` and `--batch-runs` set, splits into batches (#620).
-		// A resume finishes the test it resumes, and a batch is one already.
+		// Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the next phase (#639).
+		// A resume finishes the test it resumes, and a batch is one already. A lighter phase over the ceiling keeps every
+		// load-bearing case, then a budget prefix of the rest; the heaviest phase is never sampled (#640).
 		const ceiling = { cost: args['batch-cost'] ?? budget.cost, runs: args['batch-runs'] ?? budget.runs }
+		const pricePlan = (plan: TestPlan) =>
+			estimateTest(skillName, plan, lastSaved, harness.id, ceiling, budgetFrom, entryCosts)
+		const priceCase = (item: PlannedCase) => {
+			const one = pricePlan({ ...planned.plan, cases: [item] })
+			return { runs: one.runs, estimate: one.estimate }
+		}
+		let sampledLighter = batch?.sampled ?? []
+		if (!resume && !batch && !args.case?.length && planned.plan.cases.length >= 2 && !pricePlan(planned.plan).within) {
+			const sampled = sampleLighterPhases(planned.plan.cases, planned.plan.criteria, {
+				weights,
+				ceiling,
+				price: priceCase,
+			})
+			sampledLighter = sampled.sampled
+			planned.plan = {
+				...planned.plan,
+				cases: sampled.cases,
+				...(sampled.sampled.length ? { only: sampled.cases.map((item) => item.id) } : {}),
+			}
+		}
 		const split = (): PlannedBatches | undefined => {
 			if (resume || batch || planned.plan.cases.length < 2) return undefined
-			const price = (plan: TestPlan) =>
-				estimateTest(skillName, plan, lastSaved, harness.id, ceiling, budgetFrom, entryCosts)
-			if (price(planned.plan).within) return undefined
-			const scopeOf = Object.fromEntries(
-				(readEvalSet(skill.folder, planned.plan.criteria)?.cases ?? []).map((item) => [item.id, item.scope]),
-			)
-			const failedLast = new Set(
-				(lastSaved?.cases ?? []).filter((item) => item.status === 'fail').map((item) => item.case),
-			)
+			if (pricePlan(planned.plan).within) return undefined
+			const weightOf = Object.fromEntries(planned.plan.cases.map((item) => [item.id, weights[categoryOf(item)]]))
 			return splitIntoBatches(planned.plan, {
 				ceiling,
-				scopeOf,
-				failedLast,
-				price: (item) => {
-					const one = price({ ...planned.plan, cases: [item] })
-					return { runs: one.runs, estimate: one.estimate }
-				},
+				weightOf,
+				price: priceCase,
 			})
 		}
 		const batches = split()
 		if (args.estimate) {
-			const estimate = estimateTest(skillName, planned.plan, lastSaved, harness.id, budget, budgetFrom, entryCosts)
+			const prefix =
+				batches && args.batches !== 'all' && batches.batches[0]
+					? {
+							...planned.plan,
+							cases: batches.batches[0].cases.flatMap((id) => {
+								const found = planned.plan.cases.find((item) => item.id === id)
+								return found ? [found] : []
+							}),
+						}
+					: planned.plan
+			const estimate = estimateTest(skillName, prefix, lastSaved, harness.id, budget, budgetFrom, entryCosts)
 			const hint = selection
 				? sharedInputHint(selection, [
 						...new Set(
@@ -1026,11 +1066,12 @@ function testCommand({
 						),
 					])
 				: undefined
+			const showBatches = batches && batches.batches.length > 1
 			const answered = {
 				...estimate,
 				...(selection ? { selected: selection } : {}),
 				...(hint ? { hint } : {}),
-				...(batches && batches.batches.length > 1 ? { batches } : {}),
+				...(showBatches ? { batches } : {}),
 			}
 			return {
 				kind: 'done',
@@ -1044,7 +1085,7 @@ function testCommand({
 									.map((line) => `${line}\n`)
 									.join('')
 							: ''
-					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}${batches && batches.batches.length > 1 ? batchesText(batches) : ''}`,
+					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}${showBatches ? batchesText(batches) : ''}`,
 			}
 		}
 		// Every case is current: nothing runs, and the report says so (R177).
@@ -1070,7 +1111,8 @@ function testCommand({
 					].join('\n')}\n`,
 			}
 		}
-		if (batches && batches.batches.length > 1) return { kind: 'split', planned: batches }
+		if (batches && batches.batches.length > 1)
+			return { kind: 'split', planned: batches, ...(sampledLighter.length ? { sampled: sampledLighter } : {}) }
 		// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
 		planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
 		const name =
@@ -1217,8 +1259,7 @@ function testCommand({
 			ran.replies && withRegradedReplies(ran.replies, regraded.replies),
 			'rows' in ran ? (ran.rows as Row[]) : undefined,
 		)
-		const entries = withAttestedStatus([...saved.trigger, ...saved.criteria], skill.folder)
-		const failed = entries.some((item) => item.status === 'fail')
+		const gateFailed = unmarkedGateFailure(saved, planned.plan.cases, weights)
 		// A test in which no run finished is no pass (#322): every case not run.
 		const noneRan = saved.cases.length > 0 && saved.cases.every((item) => item.status === 'not-run')
 		// A planned skip is no failure, but a harness failure is (#327): a run that started and errored, a run the
@@ -1235,20 +1276,23 @@ function testCommand({
 			skill.folder,
 			planned.plan.criteria,
 			args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
+			sampledLighter,
 		)
 		const reported: TestResult = withAttested({ ...saved, ...written }, skill.folder)
 		return {
 			kind: 'done',
 			data: reported,
 			text: () => testText(reported, resultFolder),
-			fails: failed || fixed || !!saved.incomplete || harnessFailed,
+			fails: gateFailed || fixed || !!saved.incomplete || harnessFailed,
 			incomplete: !!saved.incomplete,
+			gateFailed,
 		}
 	}
 	/**
 	 * Runs the test, or when it is over its budget its first batch, or with `--batches all` every batch one after
-	 * another, stopping at the usage limit (#620). Each batch runs as a test of its cases that keeps only the cases that
-	 * pass, so a plain rerun runs what is left.
+	 * another, stopping at the usage limit (#620) or an unmarked failure in the heaviest phase (#639). Each batch keeps
+	 * the cases that pass, so a plain rerun runs what is left. `--batches all` then rewrites the last saved result so it
+	 * holds every case that command ran, or the prefix that finished when the limit or a gate failure stops it (#638).
 	 */
 	const drive = async function (this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
 		const finish = (data: unknown, text: () => string, fails: boolean) => {
@@ -1261,25 +1305,39 @@ function testCommand({
 		const { batches } = first.planned
 		const runAll = args.batches === 'all'
 		const done: Extract<Executed, { kind: 'done' }>[] = []
+		const held: { result: TestResult; replies: Reply[] }[] = []
 		for (const [index, item] of batches.entries()) {
 			if (!runAll && index > 0) break
+			const sampled = (first.sampled ?? []).filter((id) => item.cases.includes(id))
 			const ran = await execute.call(
 				this,
 				{ ...args, case: item.cases, all: undefined, accept: undefined, 'accept-passing': true, batches: undefined },
-				{ number: index + 1, of: batches.length },
+				{ number: index + 1, of: batches.length, ...(sampled.length ? { sampled } : {}) },
 			)
 			if (ran.kind !== 'done') break
 			done.push(ran)
-			if (ran.incomplete) break
+			// The replies are read before the next batch's save drops the older ones (#638).
+			if (runAll) {
+				const reported = ran.data as TestResult
+				held.push(holdBatchResult(resultsFolder(resultsBase(args.root, homedir()), reported.skill), reported))
+			}
+			if (ran.incomplete || ran.gateFailed) break
+		}
+		if (held.length > 1) {
+			const name = held[0]?.result.skill
+			if (name) saveCombinedBatches(resultsFolder(resultsBase(args.root, homedir()), name), held)
 		}
 		const last = done.at(-1)
 		const stopped = !!last?.incomplete
+		const gated = !!last?.gateFailed
 		const command = `cyber-agentkit skill test ${args.folder}`
 		const closing = stopped
 			? `batch ${done.length} of ${batches.length} stopped by the usage limit: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
-			: done.length === batches.length
-				? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
-				: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
+			: gated && done.length !== batches.length
+				? `batch ${done.length} of ${batches.length} stopped by an unmarked failure in the heaviest phase`
+				: done.length === batches.length
+					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
+					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
 		const batch = { number: done.length, of: batches.length, ...(runAll ? { all: true } : {}) }
 		const data =
 			runAll || done.length !== 1
@@ -1295,7 +1353,7 @@ function testCommand({
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all. Makes model calls. Exits 1 when a case or criterion fails, a run errors or is a sandbox failure, or the usage limit stops the test; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the heaviest phase stops later phases and exits 1; an unmarked failure in a lighter phase is listed and does not fail the command. A lighter phase over the ceiling runs every load-bearing case, then a budget prefix of the rest; that sample is partial and is not written as the expected result. The heaviest phase is never sampled. `--estimate` prices the prefix this command would run. Makes model calls. Exits 1 when an unmarked heaviest-phase case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -1389,7 +1447,7 @@ function testCommand({
 			},
 			batches: {
 				description:
-					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
+					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit, and leave the last saved result holding every case that command ran, or the prefix that finished when the limit stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
 				type: t.string().optional(),
 			},
 			runs: {
@@ -1399,7 +1457,7 @@ function testCommand({
 			},
 			estimate: {
 				description:
-					'Make no run: print how many runs the test plans (the stale cases only, unless --case or --all), its estimated cost (from the last saved result, else the default per-run cost), whether that is within the budget, and the `Test budget:` line to report. The budget is the one `skill-design.autonomy` sets under `## test budget`, unless --budget-cost or --budget-runs gives one.',
+					'Make no run: print how many runs the prefix this command would run plans (the stale cases only, unless --case or --all; when the test is over the budget, the first batch), its estimated cost (from the last saved result, else the default per-run cost), whether that is within the budget, and the `Test budget:` line to report. The budget is the one `skill-design.autonomy` sets under `## test budget`, unless --budget-cost or --budget-runs gives one.',
 				type: t.boolean().optional(),
 			},
 			'budget-cost': {
@@ -1524,11 +1582,15 @@ function casesWithEntry(skillFolder: string): Set<string> {
 	)
 }
 
+/** Why a sampled lighter-phase case is not written as the expected result (#640). */
+const spotCheckReason = 'it is a spot check of a lighter phase'
+
 function writeExpectedEntries(
 	saved: TestResult,
 	skillFolder: string,
 	criteria: string[],
 	mode: 'all' | 'passing' | undefined,
+	sampledLighter: string[] = [],
 ): Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> {
 	const accept = mode !== undefined
 	const evalSet = readEvalSet(skillFolder, criteria)
@@ -1541,11 +1603,14 @@ function writeExpectedEntries(
 	// A case with no entry that failed is never accepted here: only `skill accept --allow-failing` records it (#479).
 	// With `--accept-passing` only a case that passed gets an entry, so a failing one keeps its entry or has none (#620).
 	const failing = mode === 'all' ? failingWithoutEntry(saved, skillFolder, [...finished]) : []
-	const firstPass = accept
-		? [...finished].filter((id) =>
-				mode === 'passing' ? statusOf.get(id) === 'pass' && !outdated.has(id) : !failing.includes(id),
-			)
-		: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
+	const skip = mode === 'all' ? new Set<string>() : new Set(sampledLighter)
+	const firstPass = (
+		accept
+			? [...finished].filter((id) =>
+					mode === 'passing' ? statusOf.get(id) === 'pass' && !outdated.has(id) : !failing.includes(id),
+				)
+			: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
+	).filter((id) => !skip.has(id))
 	const held = firstPass.filter((id) => broken.has(id))
 	const cases = firstPass.filter((id) => !broken.has(id))
 	// A stale entry is replaced without an accept when the rerun is no worse (#458); a sandbox failure holds it as before.
@@ -1554,6 +1619,7 @@ function writeExpectedEntries(
 		? [...finished].filter((id) => {
 				const entry = stored[id]
 				return (
+					!skip.has(id) &&
 					hasEntry.has(id) &&
 					!!entry &&
 					!broken.has(id) &&
@@ -1586,9 +1652,11 @@ function writeExpectedEntries(
 		const unsaved = saved.cases.flatMap((item) => {
 			if (hasEntry.has(item.case) || broken.has(item.case)) return []
 			if (item.status === 'pass')
-				return outdated.has(item.case)
-					? [{ case: item.case, reason: 'its known-failure mark is out of date; clear it first' }]
-					: []
+				return skip.has(item.case)
+					? [{ case: item.case, reason: spotCheckReason }]
+					: outdated.has(item.case)
+						? [{ case: item.case, reason: 'its known-failure mark is out of date; clear it first' }]
+						: []
 			if (saved.partial && !saved.partial.cases.includes(item.case)) return []
 			const skipped = saved.notRun.find((entry) => entry.case === item.case)
 			const reason = limited.has(item.case)
@@ -1838,17 +1906,65 @@ function failsCommand(_options: SkillCommandOptions): cli.Command {
 	})
 }
 
+/** Says why a saved-result lookup failed, and stops. `replies` is triage and rescore; `result` is accept. */
+function savedResultError(
+	name: string,
+	code: ResultLookupProblem,
+	options: { caseId?: string | undefined; file?: string | undefined },
+	kind: 'replies' | 'result',
+): never {
+	if (code === 'result-missing') process.stderr.write(`error: result-missing: no saved result at ${options.file}\n`)
+	else if (code === 'result-unreadable')
+		process.stderr.write(`error: result-unreadable: ${options.file} is not a saved test result\n`)
+	else if (code === 'case-not-in-result')
+		process.stderr.write(
+			`error: case-not-in-result: ${options.file ? `${options.file} did not run ${options.caseId}` : `no saved result of ${name} ran ${options.caseId}`}; run \`skill test --case ${options.caseId}\` first\n`,
+		)
+	else if (kind === 'replies')
+		process.stderr.write(`error: no-replies: the last test of ${name} is not saved; run \`skill test\` first\n`)
+	else process.stderr.write(`error: no-result: no saved test result for ${name}; run \`skill test\` first\n`)
+	throw CliError.reported(code === 'result-missing' || code === 'result-unreadable' ? exitCodes.usage : exitCodes.error)
+}
+
+/** Stops because the chosen result names no replies that can be read. */
+function missingReplies(name: string, file: string): never {
+	process.stderr.write(`error: no-replies: ${file} of ${name} is saved without its replies; run \`skill test\` first\n`)
+	throw CliError.reported(exitCodes.error)
+}
+
+/** The saved result triage, rescore, and accept read, or a stop that already reported why. */
+function requireSavedResult(
+	name: string,
+	folder: string,
+	options: { caseId?: string | undefined; file?: string | undefined },
+	kind: 'replies' | 'result',
+): SavedResult {
+	const looked = lookupSavedResult(folder, options)
+	if (!looked.ok) savedResultError(name, looked.code, options, kind)
+	return looked.saved
+}
+
 function acceptCommand(_options: SkillCommandOptions): cli.Command {
 	return command({
 		name: 'accept',
 		description:
-			"Write the entry of each case the skill's last saved test result finished to its `evals/expected.json`, without running the test or spending anything, and leave every other case's entry as it was. A result of some cases (`--case`) writes theirs only; one the usage limit stopped writes no entry for a case with a run at the limit; an entry of a case the evals no longer hold is dropped. A case with no entry yet that failed gets none unless `--allow-failing` is given. The expected result an accept changes moves to `evals/accepted/`, which keeps the 3 newest. Fails when there is no saved result, when it finished no case, or when every case it finished failed with no entry yet and `--allow-failing` is not given.",
+			"Write the entry of each case a saved test result finished to its `evals/expected.json`, without running the test or spending anything, and leave every other case's entry as it was. It reads the newest saved result, or with `--case` the newest one that ran that case and writes that case only, and names the result file it used. `--result <file>` reads that saved result instead of searching. A result the usage limit stopped writes no entry for a case with a run at the limit; an entry of a case the evals no longer hold is dropped. A case with no entry yet that failed gets none unless `--allow-failing` is given. The expected result an accept changes moves to `evals/accepted/`, which keeps the 3 newest. Fails when there is no saved result, when it finished no case, or when every case it finished failed with no entry yet and `--allow-failing` is not given.",
 		arguments: [{ name: 'folder', description: 'The skill folder, holding its SKILL.md.', type: t.string() }],
 		options: {
 			'allow-failing': {
 				description:
 					'Also write the entry of a case that has none yet and failed, so its failing result becomes the expected result later runs compare with. Without it such a case gets no entry, and the accept warns which.',
 				type: t.boolean().optional(),
+			},
+			case: {
+				description:
+					'Write the entry of this case from the newest saved result that ran it. With --result, that file must have run the case.',
+				type: t.string().optional(),
+			},
+			result: {
+				description:
+					"Read this saved result file instead of searching. A path, or a file name in the skill's results folder.",
+				type: t.string().optional(),
 			},
 			root: {
 				description: 'The repository root the result was saved under. Defaults to the nearest folder holding `.git`.',
@@ -1858,7 +1974,7 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 		examples: [
 			{
 				command: 'cyber-agentkit skill accept .agents/skills/release-notes',
-				description: 'Keep the cases of the last saved result as their expected entries',
+				description: 'Keep the cases of the newest saved result as their expected entries',
 			},
 			{
 				command: 'cyber-agentkit skill accept .agents/skills/release-notes --allow-failing',
@@ -1867,7 +1983,13 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 		],
 		async run(
 			this: { format: Format },
-			args: { folder: string; root?: string | undefined; 'allow-failing'?: boolean | undefined },
+			args: {
+				folder: string
+				root?: string | undefined
+				case?: string | undefined
+				result?: string | undefined
+				'allow-failing'?: boolean | undefined
+			},
 		) {
 			const skill = readSkill(args.folder)
 			if (!skill) {
@@ -1876,22 +1998,25 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 			}
 			const name =
 				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
-			const latest = readLatest(resultsFolder(resultsBase(args.root, homedir()), name))
-			if (!latest) {
-				process.stderr.write(`error: no-result: no saved test result for ${name}; run \`skill test\` first\n`)
-				throw CliError.reported(exitCodes.error)
-			}
-			const finished = finishedCases(latest)
+			const saved = requireSavedResult(
+				name,
+				resultsFolder(resultsBase(args.root, homedir()), name),
+				{ caseId: args.case, file: args.result },
+				'result',
+			)
+			const latest = saved.result
+			const resultFile = basename(saved.path)
+			const finished = finishedCases(latest).filter((id) => args.case === undefined || id === args.case)
 			if (!finished.length) {
 				process.stderr.write(
-					`error: nothing-finished: the last test of ${name} finished no case, so it has no entry to accept; run \`skill test\`${latest.incomplete ? ' --resume after the limit resets' : ''}\n`,
+					`error: nothing-finished: ${resultFile} of ${name} finished no case, so it has no entry to accept; run \`skill test\`${latest.incomplete ? ' --resume after the limit resets' : ''}\n`,
 				)
 				throw CliError.reported(exitCodes.error)
 			}
 			const limited = [...new Set((latest.incomplete?.left ?? []).map((item) => item.case))]
 			if (limited.length)
 				process.stderr.write(
-					`warning: limit-reached: the usage limit stopped the last test of ${name}, so ${limited.join(', ')} get no entry; run \`skill test --resume\` to finish them\n`,
+					`warning: limit-reached: the usage limit stopped ${resultFile} of ${name}, so ${limited.join(', ')} get no entry; run \`skill test --resume\` to finish them\n`,
 				)
 			if (latest.sandboxFailures?.length)
 				process.stderr.write(
@@ -1903,7 +2028,7 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 			const cases = finished.filter((id) => !refused.includes(id))
 			if (!cases.length) {
 				process.stderr.write(
-					`error: failing-without-entry: every case the last test of ${name} finished failed and has no expected entry yet: ${refused.join(', ')}; fix and rerun them, or pass --allow-failing to save the failing result as their expected entry\n`,
+					`error: failing-without-entry: every case ${resultFile} of ${name} finished failed and has no expected entry yet: ${refused.join(', ')}; fix and rerun them, or pass --allow-failing to save the failing result as their expected entry\n`,
 				)
 				throw CliError.reported(exitCodes.error)
 			}
@@ -1928,6 +2053,7 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 				{
 					skill: name,
 					accepted: latest.at,
+					result: resultFile,
 					expected: accepted.path,
 					cases: accepted.written,
 					...(accepted.dropped.length ? { dropped: accepted.dropped } : {}),
@@ -1936,7 +2062,7 @@ function acceptCommand(_options: SkillCommandOptions): cli.Command {
 				{
 					render: {
 						text: () =>
-							`accepted ${latest.at} into ${accepted.path}: ${accepted.written.join(', ')}\n${accepted.dropped.length ? `dropped the entries of cases no longer in the evals: ${accepted.dropped.join(', ')}\n` : ''}${refused.length ? `not accepted, failed with no expected entry yet: ${refused.join(', ')}\n` : ''}`,
+							`accepted ${latest.at} (${resultFile}) into ${accepted.path}: ${accepted.written.join(', ')}\n${accepted.dropped.length ? `dropped the entries of cases no longer in the evals: ${accepted.dropped.join(', ')}\n` : ''}${refused.length ? `not accepted, failed with no expected entry yet: ${refused.join(', ')}\n` : ''}`,
 					},
 				},
 			)
@@ -2258,7 +2384,7 @@ function reportCommand(_options: SkillCommandOptions): cli.Command {
 	return command({
 		name: 'report',
 		description:
-			"Report a skill's accepted eval results for its docs: the summary and cost, the gap over the no-skill baseline, the trigger cases, each criterion with the skill and without, the outcome cases, runs the sandbox broke, and the trend over the kept accepted results. Reads `evals/expected.json` and `evals/accepted/` and runs nothing. Prints Markdown ready to paste into a docs page or README by default, or JSON for a site generator with `--format json`. Says so plainly when the skill has no accepted result.",
+			"Report a skill's accepted eval results for its docs: the weighted category score and its coverage, the summary and cost, the gap over the no-skill baseline, the trigger cases, each criterion with the skill and without, the outcome cases, runs the sandbox broke, and the trend over the kept accepted results. Reads `evals/expected.json` and `evals/accepted/` and runs nothing. Prints Markdown ready to paste into a docs page or README by default, or JSON for a site generator with `--format json`. Says so plainly when the skill has no accepted result.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -2993,12 +3119,12 @@ function doctorCommand({ plugin }: SkillCommandOptions): cli.Command {
 	})
 }
 
-/** `skill rescore`: grade the saved replies of the last test again with the current rubrics and judge, with no skill run. */
+/** `skill rescore`: grade the saved replies of a saved test again with the current rubrics and judge, with no skill run. */
 function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOptions): cli.Command {
 	return command({
 		name: 'rescore',
 		description:
-			"Grade the saved replies of the skill's last test again with the current `judge` rubrics and judge, without running the skill, and list each verdict that differs from the saved one. A criterion with a shell or script check is left as saved, since its verdict depends on what the run did. Makes judge calls only. Writes no result and no expected entry: to record the outcome, run `skill test`.",
+			'Grade the saved replies of a saved test again with the current `judge` rubrics and judge, without running the skill, and list each verdict that differs from the saved one. It reads the newest saved result, or with `--case` the newest one that ran that case, and names the result file it used. `--result <file>` reads that saved result instead of searching. A criterion with a shell or script check is left as saved, since its verdict depends on what the run did. Makes judge calls only. Writes no result and no expected entry: to record the outcome, run `skill test`.',
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -3012,6 +3138,16 @@ function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOption
 					"The model that decides `judge` rubrics: a tier (`low`, `mid`, `top`) or a model ID. Defaults to the harness's mid-tier model, or its own default when its tiers are not known.",
 				type: t.string().optional(),
 			},
+			case: {
+				description:
+					'Grade the newest saved result that ran this case. With --result, that file must have run the case.',
+				type: t.string().optional(),
+			},
+			result: {
+				description:
+					"Read this saved result file instead of searching. A path, or a file name in the skill's results folder.",
+				type: t.string().optional(),
+			},
 			root: {
 				description: 'The repository root the result is saved under. Defaults to the nearest folder holding `.git`.',
 				type: t.string().optional(),
@@ -3020,12 +3156,19 @@ function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOption
 		examples: [
 			{
 				command: 'cyber-agentkit skill rescore .agents/skills/release-notes',
-				description: 'Grade the last test again after tightening a rubric',
+				description: 'Grade the newest saved result again after tightening a rubric',
 			},
 		],
 		async run(
 			this: { format: Format },
-			args: { folder: string; harness?: string | undefined; judge?: string | undefined; root?: string | undefined },
+			args: {
+				folder: string
+				harness?: string | undefined
+				judge?: string | undefined
+				case?: string | undefined
+				result?: string | undefined
+				root?: string | undefined
+			},
 		) {
 			const skill = readSkill(args.folder)
 			if (!skill) {
@@ -3035,21 +3178,10 @@ function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOption
 			const name =
 				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
 			const folder = resultsFolder(resultsBase(args.root, homedir()), name)
-			const latest = readLatest(folder)
-			let replies: Reply[] | undefined
-			try {
-				replies = latest?.replies
-					? (JSON.parse(readFileSync(join(folder, latest.replies), 'utf8')) as Reply[])
-					: undefined
-			} catch {
-				replies = undefined
-			}
-			if (!latest || !replies) {
-				process.stderr.write(
-					`error: no-replies: the last test of ${name} is ${latest ? 'saved without its replies' : 'not saved'}; run \`skill test\` first\n`,
-				)
-				throw CliError.reported(exitCodes.error)
-			}
+			const saved = requireSavedResult(name, folder, { caseId: args.case, file: args.result }, 'replies')
+			const latest = saved.result
+			const replies = readSavedReplies(saved)
+			if (!replies) missingReplies(name, basename(saved.path))
 			const harnessId = args.harness ?? latest.inputs?.reported?.harness ?? 'claude-code'
 			if (!(harnessIds as readonly string[]).includes(harnessId)) {
 				process.stderr.write(
@@ -3087,22 +3219,28 @@ function rescoreCommand({ runPromptfoo: run = runPromptfoo }: SkillCommandOption
 				process.stderr.write(`error: rescore-failed: ${report.problem}\n`)
 				throw CliError.reported(exitCodes.error)
 			}
-			return result(report, { render: { text: () => rescoreText(report) } })
+			const named = { ...report, result: basename(saved.path) }
+			return result(named, { render: { text: () => rescoreText(named) } })
 		},
 	})
 }
 
-/** `skill triage`: whose fault a failing case in the last saved test is, from the result and its replies, with no run. */
+/** `skill triage`: whose fault a failing case is, from the newest saved result that ran it and its replies, with no run. */
 function triageCommand(_options: SkillCommandOptions): cli.Command {
 	return command({
 		name: 'triage',
 		description:
-			"Say whose fault a failing case in the skill's last saved test is, from the saved result and its replies, without running anything: whether the runs are a verdict at all (cap, sandbox, setup), the case's pass rate across the kept results, each failed check's pattern tested against the reply it judged, and the run without the skill. Prints the evidence and a lean; whether the reply obeys the skill's instruction is left to the agent. Writes nothing.",
+			"Say whose fault a failing case is, from the newest saved result that ran it and that result's replies, without running anything. The report names the result file it used. `--result <file>` reads that saved result instead of searching. It says whether the runs are a verdict at all (cap, sandbox, setup), the case's pass rate across the kept results, each failed check's pattern tested against the reply it judged, and the run without the skill. Prints the evidence and a lean; whether the reply obeys the skill's instruction is left to the agent. Writes nothing.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 			{ name: 'case', description: 'The ID of the failing outcome or trigger case.', type: t.string() },
 		],
 		options: {
+			result: {
+				description:
+					"Read this saved result file instead of searching. A path, or a file name in the skill's results folder.",
+				type: t.string().optional(),
+			},
 			root: {
 				description: 'The repository root the result is saved under. Defaults to the nearest folder holding `.git`.',
 				type: t.string().optional(),
@@ -3111,10 +3249,13 @@ function triageCommand(_options: SkillCommandOptions): cli.Command {
 		examples: [
 			{
 				command: 'cyber-agentkit skill triage .agents/skills/release-notes two-prs',
-				description: 'Judge whose fault the failing case two-prs is',
+				description: 'Judge whose fault the failing case two-prs is, from the newest saved result that ran it',
 			},
 		],
-		async run(this: { format: Format }, args: { folder: string; case: string; root?: string | undefined }) {
+		async run(
+			this: { format: Format },
+			args: { folder: string; case: string; result?: string | undefined; root?: string | undefined },
+		) {
 			const skill = readSkill(args.folder)
 			if (!skill) {
 				process.stderr.write(`error: skill-missing: no SKILL.md in ${args.folder}\n`)
@@ -3123,21 +3264,6 @@ function triageCommand(_options: SkillCommandOptions): cli.Command {
 			const name =
 				typeof skill.frontmatter?.['name'] === 'string' ? (skill.frontmatter['name'] as string) : skill.folderName
 			const folder = resultsFolder(resultsBase(args.root, homedir()), name)
-			const latest = readLatest(folder)
-			let replies: Reply[] | undefined
-			try {
-				replies = latest?.replies
-					? (JSON.parse(readFileSync(join(folder, latest.replies), 'utf8')) as Reply[])
-					: undefined
-			} catch {
-				replies = undefined
-			}
-			if (!latest || !replies) {
-				process.stderr.write(
-					`error: no-replies: the last test of ${name} is ${latest ? 'saved without its replies' : 'not saved'}; run \`skill test\` first\n`,
-				)
-				throw CliError.reported(exitCodes.error)
-			}
 			const planned = planTest(skill, {})
 			if ('problem' in planned) {
 				process.stderr.write(`error: ${planned.code}: ${planned.problem}\n`)
@@ -3150,29 +3276,13 @@ function triageCommand(_options: SkillCommandOptions): cli.Command {
 				)
 				throw CliError.reported(exitCodes.usage)
 			}
-			const inResult =
-				latest.cases.some((c) => c.case === item.id) || (latest.trigger ?? []).some((c) => c.case === item.id)
-			if (!inResult) {
-				process.stderr.write(
-					`error: case-not-in-result: the last test of ${name} did not run ${item.id}; run \`skill test --case ${item.id}\` first\n`,
-				)
-				throw CliError.reported(exitCodes.error)
-			}
-			const past = readdirSync(folder)
-				.filter(
-					(file) =>
-						file.endsWith('.json') &&
-						!file.endsWith('.replies.json') &&
-						!file.endsWith('.runs.json') &&
-						file !== 'latest.json',
-				)
-				.sort()
-			const history: TestResult[] = []
-			for (const file of past) {
-				try {
-					history.push(JSON.parse(readFileSync(join(folder, file), 'utf8')) as TestResult)
-				} catch {}
-			}
+			const saved = requireSavedResult(name, folder, { caseId: item.id, file: args.result }, 'replies')
+			const latest = saved.result
+			const replies = readSavedReplies(saved)
+			if (!replies) missingReplies(name, basename(saved.path))
+			const history = listSavedResults(folder)
+				.filter((candidate) => candidate.path !== saved.path)
+				.map((candidate) => candidate.result)
 			const skillText = skill.files
 				.filter((file) => file === 'SKILL.md' || (file.startsWith('references/') && file.endsWith('.md')))
 				.map((file) => readFileSync(join(skill.folder, file), 'utf8'))
@@ -3185,7 +3295,10 @@ function triageCommand(_options: SkillCommandOptions): cli.Command {
 				rubrics: item.rubrics,
 				judged: Object.keys(item.judged),
 			}
-			const report = triageCase({ skill: name, planned: triaged, latest, replies, history, skillText })
+			const report = {
+				...triageCase({ skill: name, planned: triaged, latest, replies, history, skillText }),
+				result: basename(saved.path),
+			}
 			return result(report, { render: { text: () => triageText(report) } })
 		},
 	})

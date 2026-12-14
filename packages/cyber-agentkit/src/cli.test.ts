@@ -162,7 +162,18 @@ describe('bare invocation', () => {
 		vi.stubEnv('USERPROFILE', home)
 		vi.stubEnv('PATH', bin)
 		vi.stubEnv('CODEX_THREAD_ID', 't')
-		for (const name of ['CLAUDECODE', 'CLAUDE_CODE_CHILD_SESSION', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_ENTRYPOINT'])
+		for (const name of [
+			'CLAUDECODE',
+			'CLAUDE_CODE_CHILD_SESSION',
+			'CLAUDE_CODE_SESSION_ID',
+			'CLAUDE_CODE_ENTRYPOINT',
+			'CURSOR_AGENT',
+			'CURSOR_VERSION',
+			'CURSOR_PROJECT_DIR',
+			'GROK_AGENT',
+			'GROK_HOOK_EVENT',
+			'GROK_WORKSPACE_ROOT',
+		])
 			vi.stubEnv(name, undefined)
 		try {
 			expect(await run(['node', 'cyber-agentkit', '--format', 'json'])).toBe(0)

@@ -43,6 +43,7 @@ A skill written for one harness only may add that harness's typed form after the
 | --- | --- | --- |
 | `claude-code` | `/cyber-agentkit:reference` (pnpm install: `pnpm-cyber-agentkit-reference`) | yes |
 | `cursor` | `/reference` | no |
+| `grok` | no typed form recorded | — |
 | `codex` | `$cyber-agentkit:reference` | yes |
 | `copilot-cli` | `/reference` | no |
 | `opencode` | `/reference` | no |

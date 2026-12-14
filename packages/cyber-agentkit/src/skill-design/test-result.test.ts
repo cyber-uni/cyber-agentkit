@@ -74,17 +74,26 @@ const triggerRows = (fires: boolean[]): RowSpec[] =>
 		.flatMap((item, index) => [0, 1, 2].map((run) => ({ case: item.id, run, fired: fires[index] as boolean })))
 
 describe('readPromptfooOutput', () => {
-	it("records the plan's model, and the model of each case that names its own (R161)", () => {
+	it("records the plan's portable model, and the model of each case that names its own (R161)", () => {
 		const modelled = {
 			...plan,
 			model: 'sonnet',
-			cases: plan.cases.map((item) => (item.id === 'two-prs' ? { ...item, model: 'opus' } : item)),
+			recorded: 'mid',
+			cases: plan.cases.map((item) => (item.id === 'two-prs' ? { ...item, model: 'opus', recorded: 'top' } : item)),
 		} as TestPlan
 		const result = readPromptfooOutput(output(triggerRows([true, true, true, false, false, false])), modelled, meta)
-		expect(result.model).toBe('sonnet')
-		expect(result.cases.find((item) => item.case === 'two-prs')?.model).toBe('opus')
+		expect(result.model).toBe('mid')
+		expect(result.cases.find((item) => item.case === 'two-prs')?.model).toBe('top')
 		expect(result.cases.filter((item) => item.model).map((item) => item.case)).toEqual(['two-prs'])
 		expect(readPromptfooOutput(output([]), plan, meta)).not.toHaveProperty('model')
+	})
+
+	it('records the portable judge over the execution name, and names none when the plan had no judge (R161)', () => {
+		const judged = { ...plan, judge: 'sonnet', recordedJudge: 'mid' } as TestPlan
+		expect(readPromptfooOutput(output([]), judged, meta).judge).toBe('mid')
+		expect(readPromptfooOutput(output([]), { ...plan, recordedJudge: 'mid' } as TestPlan, meta)).not.toHaveProperty(
+			'judge',
+		)
 	})
 
 	it("lists the skills each outcome case's baseline runs called, and none of the runs with the skill (#566)", () => {

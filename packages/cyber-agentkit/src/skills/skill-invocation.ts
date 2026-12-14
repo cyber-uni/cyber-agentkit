@@ -66,6 +66,7 @@ export function skillInvocation(harness: HarnessId, { plugin, skill }: PluginSki
 		case 'crush':
 		case 'openhands':
 		case 'augment':
+		case 'grok':
 			return undefined
 	}
 }

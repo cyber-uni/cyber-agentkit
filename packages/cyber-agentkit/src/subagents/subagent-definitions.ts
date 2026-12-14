@@ -170,6 +170,7 @@ export function subagentDefinitions(harness: HarnessId): SubagentDefinitions | u
 			}
 		case 'cline':
 		case 'crush':
+		case 'grok':
 			return undefined
 	}
 }

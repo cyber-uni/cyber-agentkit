@@ -76,8 +76,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   - **UC6.21** The author names no model. The runs use a mid-tier model of the harness, not its most capable one, so a
     full test costs less. The author can name a model, or a tier, for the whole test, and a case can name its own,
     which wins over both, for a case known to need a stronger or a cheaper model. The judge's model is set apart. The
-    result names the model each case ran on, and a comparison with a result taken on another model says so. A harness
-    whose tiers are not known runs on its own default, and the report says so.
+    result names the portable tier each case ran on (`mid` when none was named, or the named `low` / `mid` / `top`), or
+    a versioned model ID when one was pinned, never a harness family alias. A comparison with a result taken on another
+    model or tier says so. A harness whose tiers are not known runs on its own default, and the report says so.
   - **UC6.22** The account's usage limit is reached partway through. No new run starts; the result says the limit was
     reached, when it resets, and which runs are left, and it is incomplete, so no case with a run at the limit gets an entry.
     After the reset, the author runs only the runs left and they join the incomplete result.
@@ -223,7 +224,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R161 (UC6.21): With no model named, each run uses the harness's mid-tier model. A model or tier named for the test
   applies to every case, and a case's own model or tier wins over it; neither changes the judge's model. A tier that
   the harness's definition does not map to a model is an error before any run, and with no model named on such a
-  harness the runs use its default and the report says so. The result names the model each case ran on, and the
+  harness the runs use its default and the report says so. The result names the portable tier each case ran on (`mid`
+  when none was named), or a versioned model ID when the test or case pinned one, never a harness family alias such as
+  `sonnet`; the default judge is named the same way. The model ID the runs actually ran on is recorded beside it. The
   cases whose model differs from the result they are compared with are listed with both models.
 - R162 (UC6.22): A run that the harness ends with its usage-limit message, recognized by the message's fixed text, is
   reported as limit reached, not as a pass, a fail, or not run. Once one is, no new run starts, and each run left is
@@ -275,9 +278,9 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R180 (UC6.25): A case's own definition is its entry in the eval set, its files folder, its setup script, and the
   rubrics of the criteria it tests. A change to it makes that case stale and no other.
 - R181 (UC6.11, UC6.12): The expected result is kept per scope, in the scope's eval folder, as one entry per case keyed
-  by its ID. Each entry records the case's result per criterion, the model, when it was recorded, and what R180 and
-  R178 hash at that time. Writing it changes only the entries of cases the run finished; an entry of a case no longer
-  in the eval set is dropped. The history of earlier expected results is kept per scope.
+  by its ID. Each entry records the case's result per criterion, the portable tier or pinned model ID (R161), when it
+  was recorded, and what R180 and R178 hash at that time. Writing it changes only the entries of cases the run finished;
+  an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
 - R182 (UC6.11): A criterion's result beside the expected one is computed from the entries of the cases that test it.
   When those entries were recorded at different times, the report gives the oldest.
 - R183 (UC6.26): The author can carry the entries of a scope, or of named cases, forward to the current inputs with a

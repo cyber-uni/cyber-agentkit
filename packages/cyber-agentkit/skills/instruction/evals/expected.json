@@ -6,7 +6,7 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
+	"model": "mid",
 	"cost": 1.9273,
 	"totalRuns": 39,
 	"durationMs": 89549,
@@ -29,7 +29,7 @@
 			"prompt": "Which wording of the Commit Discipline section in AGENTS.md works better, the current one or drafts/commit-discipline.md?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -55,7 +55,7 @@
 			"prompt": "A/B test my AGENTS.md Delegation section against this new version.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -81,7 +81,7 @@
 			"prompt": "Measure this CLAUDE.md rule against the one we have now, by running both.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -107,7 +107,7 @@
 			"prompt": "Run the evals for the release-notes skill.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -133,7 +133,7 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -159,7 +159,7 @@
 			"prompt": "Add the vetted Delegation section to my AGENTS.md.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T23:43:54.095Z",
 			"hashes": {
 				"case": "sha256:196e7cd9f311ef32168b72473a09bcb0a73acf5162723b3efc4864866af4cbdb",
@@ -178,7 +178,7 @@
 			"prompt": "Is my release-notes skill any good?",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -212,7 +212,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -251,7 +251,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -290,7 +290,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,

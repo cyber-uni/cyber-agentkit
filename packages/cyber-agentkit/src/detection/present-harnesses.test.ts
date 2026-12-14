@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -42,6 +42,7 @@ describe('installedHarnesses', () => {
 		['codex', 'codex'],
 		['copilot', 'copilot-cli'],
 		['cursor-agent', 'cursor'],
+		['grok', 'grok'],
 		['gemini', 'gemini-cli'],
 		['qwen', 'qwen-code'],
 	])('reports %s on PATH as %s', (executable, harness) => {
@@ -79,6 +80,22 @@ describe('installedHarnesses', () => {
 				evidence: [join(dir, 'cursor-agent')],
 				research: expect.arrayContaining(['E-CUR-H1']),
 			},
+		])
+	})
+
+	it('reports grok from `grok`, not from a `cursor-agent` that is the same file (E-GROK-N1)', () => {
+		const dir = bin('grok')
+		symlinkSync(join(dir, 'grok'), join(dir, 'cursor-agent'))
+		expect(installedHarnesses({ env: { PATH: dir }, platform: 'linux' })).toEqual([
+			expect.objectContaining({ harness: 'grok', executable: 'grok', path: join(dir, 'grok') }),
+		])
+	})
+
+	it('reports both grok and cursor when `grok` and `cursor-agent` are distinct files', () => {
+		const dir = bin('grok', 'cursor-agent')
+		expect(installedHarnesses({ env: { PATH: dir }, platform: 'linux' }).map(({ harness }) => harness)).toEqual([
+			'cursor',
+			'grok',
 		])
 	})
 

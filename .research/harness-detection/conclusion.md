@@ -2,8 +2,8 @@
 
 ## Last updated
 
-2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
-2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
+2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
+2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), Grok Build 2.0.21 (`87734434fd21`, public 1.0.112), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
 rust-v0.153.4 for R7, and 0.159.3 with source at 4ad985e for R9), GitHub Copilot CLI 1.0.83 (1.0.88
 for R7, 1.0.90 for R9).
 
@@ -23,7 +23,7 @@ captured live, with a mock LLM driving its terminal tool and a hook.
 
 ## Question
 
-How can a process tell which agent harness it runs under — Claude Code, Cursor, Codex, GitHub
+How can a process tell which agent harness it runs under — Claude Code, Cursor, Grok Build, Codex, GitHub
 Copilot CLI, OpenCode, Kilo Code, Gemini CLI, Qwen Code, GitHub Copilot in VS Code, Cline, Crush,
 OpenHands, or the Auggie CLI — and, for that harness, where do its plugins live, which plugins are
 enabled, where does managed policy live, how does it name plugin skills, can plugins depend on
@@ -42,7 +42,8 @@ report `unknown` when signals from two harnesses are present.
 
 Forks inherit their parent's code, and with it some of the parent's variables. Kilo Code still sets
 OpenCode's `OPENCODE=1`. The parent's rule must require a variable the fork does not set, so a fork
-is never read as its parent. Qwen Code renamed Gemini CLI's variable outright, so the two never
+is never read as its parent. Grok Build keeps Cursor's `CURSOR_AGENT=1` for compatibility, so Cursor's
+rule must fail when `GROK_AGENT=1`. Qwen Code renamed Gemini CLI's variable outright, so the two never
 overlap. Several harnesses also set cross-vendor variables (`AGENT=1`, `AI_AGENT`). Those say that
 some agent is running, not which one.
 
@@ -51,8 +52,10 @@ some agent is running, not which one.
 | Harness | Accept as detection | Contexts | Confidence | Evidence |
 | --- | --- | --- | --- | --- |
 | Claude Code | `CLAUDECODE=1` **and** either `CLAUDE_CODE_CHILD_SESSION=1` or `CLAUDE_CODE_SESSION_ID` set | Bash/PowerShell/Monitor tools, hooks, status line (child session); stdio MCP servers (session id) | High | E-CC-D1, E-CC-D3, E-CC-D6 |
-| Cursor | `CURSOR_AGENT=1` | Terminal commands the agent runs, in both the IDE and the `cursor-agent` CLI | High for the CLI (observed); Medium for the IDE (read from its code) | E-CUR-D1, E-CUR-D2, E-CUR-D11 |
-| Cursor (hooks) | `CURSOR_VERSION` and `CURSOR_PROJECT_DIR` both set | Hook commands | High | E-CUR-D10 |
+| Cursor | `CURSOR_AGENT=1` **and** `GROK_AGENT` is not `1` | Terminal commands the agent runs, in both the IDE and the leftover `cursor-agent` CLI | High for the CLI (observed); Medium for the IDE (read from its code) | E-CUR-D1, E-CUR-D2, E-CUR-D11, E-GROK-D2 |
+| Cursor (hooks) | `CURSOR_VERSION` and `CURSOR_PROJECT_DIR` both set, **and** `GROK_HOOK_EVENT` unset | Hook commands | High | E-CUR-D10, E-GROK-D5 |
+| Grok Build | `GROK_AGENT=1` (exact value) | Terminal commands the agent runs; the login-profile capture shell | High | E-GROK-D1, E-GROK-D2, E-GROK-D3, E-GROK-D6 |
+| Grok Build (hooks) | `GROK_HOOK_EVENT` and `GROK_WORKSPACE_ROOT` both set | Hook commands, including Cursor-compat entries Grok runs | High | E-GROK-D4, E-GROK-D5 |
 | Codex | `CODEX_THREAD_ID` set | Shell tool commands; injected even under a restrictive shell env policy | High (source read, undocumented on the docs site) | E-CODEX-D2 |
 | Copilot CLI | `COPILOT_CLI=1`, or `COPILOT_AGENT_SESSION_ID` set | Shell commands (and git hooks they trigger); MCP servers | High (vendor changelog) | E-COPILOT-D1, E-COPILOT-D2 |
 | Copilot CLI (hooks) | `COPILOT_PLUGIN_ROOT` set | Plugin hook commands | High (vendor changelog) | E-COPILOT-D6 |
@@ -99,6 +102,11 @@ Signals to **reject** as proof:
   shell tool (E-DROID-D1–D3).
 - `OPENCODE=1` alone. Kilo Code still sets it (E-KILO-D1); only `OPENCODE_PID`, which Kilo replaced
   with `KILO_PID`, separates the two.
+- `GROK_AGENT` with any value but `1`. The same name is a user-set agent-profile selector (a path or
+  a plain agent name) (E-GROK-D3).
+- `CURSOR_AGENT=1` when `GROK_AGENT=1`. Grok sets both on agent shells (E-GROK-D2, E-GROK-D6).
+- `agent` on `PATH` as a harness ID or an installed signal. Grok and leftover Cursor CLI both use
+  that name (E-CUR-N3, E-GROK-N1, E-GROK-N3).
 - `VSCODE_AGENT`. The VS Code 1.121 release note names it, but no such variable exists in source
   (E-VSC-D6).
 - `GEMINI_PROJECT_DIR`, `QWEN_PROJECT_DIR`. Gemini CLI and Qwen Code hand hooks these alongside a
@@ -108,6 +116,7 @@ Signals to **reject** as proof:
 
 - Codex hook commands, which receive only the plugin-root variables (E-CODEX-D11).
 - MCP servers started by the Cursor IDE (E-CUR-D12).
+- MCP servers started by Grok Build: no live capture yet ([cyber-agentkit#650](https://github.com/cyber-uni/cyber-agentkit/issues/650)).
 - Gemini CLI and Qwen Code hook commands, which get no identifying variable (E-GEM-D3, E-QWEN-D3).
 - Qwen Code MCP servers: the fork dropped the variable Gemini CLI sets there (E-QWEN-D2).
 - Copilot in VS Code hooks and MCP servers (E-VSC-D9, E-VSC-D10).
@@ -276,6 +285,7 @@ directory. This is the second axis the drift check watches; the library does not
 | --- | --- | --- | --- | --- |
 | Claude Code | `CLAUDE.md` or `.claude/CLAUDE.md`, `CLAUDE.local.md` | `.claude/CLAUDE.md` | Yes, alone or alongside `CLAUDE.md` | E-CC-I1 |
 | Cursor | `.cursor/rules`, `AGENTS.md` (root and subdirectories) | Settings, no file | Yes | E-CUR-I1 |
+| Grok Build | `AGENTS.md`, `AGENT.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.grok/rules`, plus `.claude/rules` and `.cursor/rules` (plain `*.md` only) | `~/.grok/` (the Discovery section names the directory, not a file) | Yes | E-GROK-I1 |
 | Codex | `AGENTS.override.md`, else `AGENTS.md`, per directory from the root down | `.codex/AGENTS.md` (or `CODEX_HOME`) | Yes | E-CODEX-I1 |
 | Copilot CLI | `.github/copilot-instructions.md`, `.github/instructions/**/*.instructions.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | `.copilot/copilot-instructions.md`, `.copilot/instructions` | Yes | E-COPILOT-I1 |
 | Copilot in VS Code | `.github/copilot-instructions.md`, `AGENTS.md`, `.github/instructions`, `CLAUDE.md` or `.claude/CLAUDE.md`, `.claude/rules` (set by the selected harness) | `.copilot/copilot-instructions.md`, `.copilot/instructions`, `.claude/CLAUDE.md`, `.claude/rules` | Yes | E-VSC-I1 |
@@ -301,6 +311,7 @@ with no vendor doc, so the library reports them as `unknown` rather than guess.
 | Codex | `codex exec <prompt>` | `--dangerously-bypass-approvals-and-sandbox` | `--json`: `usage` on each `turn.completed`, summed; no cost | `~/.codex/sessions/<yyyy>/<mm>/<dd>/rollout-*.jsonl` | 0 / 1 (source) | E-CODEX-H1–H5 |
 | Copilot CLI | `copilot -p <prompt>` | `--allow-all` | Not documented; `--usage-output-file` | `~/.copilot/session-state/<id>/events.jsonl` | Not documented for `-p` | E-COPILOT-H1–H3 |
 | Cursor | `cursor-agent -p <prompt>` | `--force` | None documented | Not documented | 0 / 1 (example only) | E-CUR-H1–H3 |
+| Grok Build | `grok -p <prompt>` | `--permission-mode bypassPermissions` | `--output-format json` (fields not documented) | Not documented | Not documented | E-GROK-H1 |
 | Gemini CLI | `gemini -p <prompt>` | `--approval-mode yolo` | `stats` / `result` event; fields not documented | `~/.gemini/tmp/<project_hash>/chats/` | 0, 1, 42, 53 | E-GEM-H1–H3 |
 | Qwen Code | `qwen -p <prompt>` | `--approval-mode yolo` | `result` message `usage`; fields not documented | `~/.qwen/projects/<sanitized-cwd>/chats/` | 53, 55, 130 | E-QWEN-H1–H2 |
 | OpenCode, Kilo Code, Cline, Crush, OpenHands, Auggie CLI | Each has a one-shot mode | — | — | — | — | E-OC-H1, E-KILO-H1, E-CLINE-H1, E-CRUSH-H1, E-OH-H1, E-AUG-H1 |
@@ -344,9 +355,11 @@ E-PA-5): the file and its `dependencies.tools` field are in Codex's own source a
 
 R1 detects only the harness running the process. A harness that is installed but not running leaves no
 environment signal. Its command does: each harness with a verified headless mode (R9) runs as a named
-executable (`claude`, `codex`, `copilot`, `cursor-agent`, `gemini`, `qwen`, per E-CC-H1, E-CODEX-H1,
-E-COPILOT-H1, E-CUR-H1, E-GEM-H1, E-QWEN-H1). An executable of that name on `PATH` is the signal this
-package accepts for "installed".
+executable (`claude`, `codex`, `copilot`, `cursor-agent`, `grok`, `gemini`, `qwen`, per E-CC-H1, E-CODEX-H1,
+E-COPILOT-H1, E-CUR-H1, E-GROK-H1, E-GEM-H1, E-QWEN-H1). An executable of that name on `PATH` is the signal this
+package accepts for "installed". `grok` is the Grok Build command (E-GROK-N1). `agent` is not accepted
+(E-GROK-N3). When `cursor-agent` on `PATH` is the same file as `grok` (Grok's installer alias), it is
+not accepted as Cursor (E-GROK-N1).
 
 Limits:
 
@@ -373,7 +386,11 @@ for them was checked against vendor sources and rejected, so neither is reported
 signal. It would still read "VS Code is installed" as "Copilot is set up", so it is not accepted.
 
 Cursor's CLI page now calls the command `agent`; its installer still links `cursor-agent` beside it, so
-the R11 check still finds Cursor (E-CUR-N3).
+the R11 check still finds Cursor when that binary is Cursor's (E-CUR-N3). Grok Build 2.0.9+ occupies
+`agent` and `cursor-agent` when those names are free, and those PATH names then resolve to `agent-host`,
+the same file as `grok` (E-GROK-N1). In that case R11 reports grok from `grok` and does not report cursor
+from the alias. Leftover Cursor CLI builds may still sit under `~/.local/share/cursor-agent/versions/`
+(E-GROK-N2); they are installed only if a distinct `cursor-agent` is on `PATH`.
 
 ## Drift watch
 

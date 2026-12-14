@@ -26,8 +26,9 @@ drive, by its mid-tier model, and the result names the judge. Pass `--judge <mod
 one, and `--no-judge` only when the author asks to run without one; then the criteria whose checks are all `judge` are
 reported as not tested. After a run without a judge, never read the replies and grade a not-tested criterion yourself:
 report it as not tested, and offer a rerun without `--no-judge`. Pass `--model` only when the
-author named a model or a tier; without it the runs take the harness's mid-tier model. The result records each model
-as the harness's tier table resolved it, such as `sonnet`, and `default` only on a harness whose tiers are not known.
+author named a model or a tier; without it the runs take the harness's mid-tier model. The result records the portable
+tier (`mid` when none was named), a versioned ID when one was pinned, or `default` on a harness whose tiers are not
+known. It never records a family alias such as `sonnet`.
 When the test warns `same-family-judge:`, the judge is of the runs' own family: pass the warning on, and say beside the
 pass rates that the result is that family grading its own work.
 
@@ -117,8 +118,8 @@ whose `latest.json` has no `folder` or cannot be read is left alone, and nothing
   "folder": "/home/me/code/app/skills/release-notes",
   "at": "2026-11-10T21:00:00Z",
   "verification": "skill-design.aspects.verification from cyber-agentkit",
-  "model": "sonnet",
-  "judge": "sonnet",
+  "model": "mid",
+  "judge": "mid",
   "runs": 3,
   "threshold": 2,
   "baseline": "without the skill",
@@ -170,7 +171,7 @@ whose `latest.json` has no `folder` or cannot be read is left alone, and nothing
 }
 ```
 
-`judge` names the model that graded the `judge` checks, or `default` when the harness picked it; it is left out when none ran: the test ran with `--no-judge`,
+`judge` names the portable tier or pinned ID that graded the `judge` checks, or `default` when the harness picked it, the same way `model` is named; it is left out when none ran: the test ran with `--no-judge`,
 or no case that ran has one. `status` is `pass`, `fail`, `not-tested` (with a `reason`), or `not-run` (with a `reason`). Each `notRun` entry has a
 `kind`. `skipped` is a planned skip: a case the plan left out before running, such as one with an outside effect or one
 whose scripts were not trusted to run. `failed` is a harness failure: a run that started and errored, its `case` naming
@@ -199,12 +200,20 @@ saves one result holding both, with `resumedFrom` naming the stopped one. It tak
 `--baseline`, `--no-baseline`, `--harness`, or `--backend`, and it refuses (`resume-changed`) when the skill or its evals changed since:
 then the whole test has to run again. Estimate a resume against the test budget like any test, by the runs left.
 
+Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the
+heaviest phase stops later phases and exits 1. An unmarked failure in a lighter phase is listed and does not fail the
+command. A known failure stops no phase and exits 0; a `fixed?` mark still exits 1. The heaviest phase always runs
+whole. A lighter phase that does not fit the budget runs every load-bearing case, then the prefix of the rest that
+budget can pay for; that sample is partial and is not written as the expected result. A lighter phase the budget covers
+runs whole.
+
 A test over the budget splits into batches of whole cases, each within the budget or the ceiling `--batch-cost` and
-`--batch-runs` set. `skill test <folder>` then runs the first batch only, saves the cases that passed, and prints
-`batch 1 of 4 done` with the line that runs the next; `--batches all` runs every batch, stopping at the usage limit. Run
-the same command again for each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`).
-Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is the answer to the
-budget, as before.
+`--batch-runs` set. Batches keep phase order and never mix weights. `skill test <folder>` then runs the first batch
+only, saves the cases that passed, and prints `batch 1 of 4 done` with the line that runs the next; `--batches all`
+runs every batch, stopping at the usage limit or at an unmarked heaviest-phase failure. Run the same command again for
+each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`) and prices the prefix this
+command would run. Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is
+the answer to the budget, as before.
 
 `blocked`, left out when nothing was, lists what a run tried that its containment refused: `what` is `read`, `write`,
 or `network`, and `target` the path or host. A refused attempt does not by itself fail a criterion.
@@ -250,9 +259,9 @@ case is too easy without the skill. `--estimate` prices both by the runs they ma
 `cases` holds each case's status: an outcome case passes when every criterion it tests meets the threshold in it.
 A case marked `guard: true` in `evals.yaml` carries `guard: true` and, when the baseline ran, `baseline`: its baseline
 runs in which every criterion it tests passed. A criterion that only guard cases test carries `guard: true` too.
-`model` names the model the cases ran on by the name passed to the harness (`default` when the harness picked it), and a case that named its own in
+`model` names the portable tier the cases ran on (`mid` when none was named), a versioned ID when one was pinned, or `default` when the harness picked it, and a case that named its own in
 `evals.yaml` carries its own `model`. `actualModel` is the model ID the runs ran on as the harness reported it, such as
-`claude-sonnet-5-5` for `sonnet`, and each expected entry records it beside `model`; a case whose runs ran on another
+`claude-sonnet-5-5` for `mid`, and each expected entry records it beside `model`; a case whose runs ran on another
 carries its own. When the harness reported none, `modelRecordedBy: "name"` says the model is recorded by the name
 passed, and the text report says so after the model. `modelChanged`, left out when none did, lists the cases whose model differs from
 the result `changed` compares with, each `from` and `to`: the model IDs when both results record them, else the names
@@ -331,8 +340,9 @@ failed as it was; it cannot be used with `--accept`.
 
 `skill test <folder> --accept` runs the test as usual, then writes the entry of each case it finished; `expectedWritten`
 then holds one group, `"by": "accept"`. A case with no entry that failed gets none even so: `notSavedAsExpected` lists
-it with `it failed`. `skill accept <folder>` does the same with the last saved result without
-running the test, so it spends nothing. It leaves out each case with no entry that failed, lists them in `refused`, and
+it with `it failed`. `skill accept <folder>` does the same from the newest saved result without
+running the test, so it spends nothing, and names the result file it used. `--case <id>` reads the newest saved result
+that ran that case and writes its entry only. `--result <file>` reads that saved result instead of searching. It leaves out each case with no entry that failed, lists them in `refused`, and
 warns `failing-without-entry`; with `--allow-failing`, run only when the author asks to keep that failing result, it
 writes them too and warns `failing-accepted`. It fails with `no-result` when there is none saved, `nothing-finished` when it finished no
 case, or `failing-without-entry` when every case it finished is one it leaves out. Either way, every other entry stays as it was, so a run of some cases (`--case`), or one the usage limit stopped,
@@ -340,11 +350,11 @@ writes the entries of the cases it finished only, and an entry of a case the eva
 else writes into the skill's folder. The expected result is kept in version control with the skill, so the team
 compares with the same result.
 
-`skill test` exits 1 on a fail, on an incomplete result, and on a harness failure: a `failed` entry in `notRun`, a
-sandbox failure even when the other runs pass, or no run finished though the plan ran some case. A result held for
-sandbox failures still reports the pass rates of its finished runs. A planned skip, a `not-tested` criterion, an
-attested pass, and a known failure exit 0: they never count as a pass, but they are no failure. A mark the run passed
-(`fixed?`) exits 1.
+`skill test` exits 1 on an unmarked heaviest-phase fail, on an incomplete result, and on a harness failure: a `failed`
+entry in `notRun`, a sandbox failure even when the other runs pass, or no run finished though the plan ran some case.
+A result held for sandbox failures still reports the pass rates of its finished runs. A planned skip, a `not-tested`
+criterion, an attested pass, a known failure, and an unmarked lighter-phase fail exit 0: they never count as a pass,
+but they are no failure of the command. A mark the run passed (`fixed?`) exits 1.
 
 When a change alters no behavior, such as a typo fix, the author can carry entries forward to the current inputs
 instead of running them: `skill carry <folder> --scope <scope> --reason "<why>"`, with `trigger`, `root`, or an eval
@@ -353,8 +363,9 @@ for named cases. Each entry carried takes the hashes as they are now and `carrie
 and `at` stay. Carry only on the author's request, with their reason. A later `test` lists each carried entry it
 compared with under `comparedCarried`; say it was carried forward, never a pass from a run.
 
-When the author changes a `judge` rubric, or the judge, and asks what it does to the last test, grade its saved replies
-again instead of running every case: `skill rescore <folder>` (`--judge <model>` when they name one). It grades each
+When the author changes a `judge` rubric, or the judge, and asks what it does to a saved test, grade its saved replies
+again instead of running every case: `skill rescore <folder>` (`--judge <model>` when they name one, `--case <id>` for
+the newest saved result that ran that case, `--result <file>` for one saved result). It names the result it graded. It grades each
 criterion decided by a judge alone, makes no skill run, and lists each verdict that changed from the saved one. A
 criterion with a shell or script check stays as saved. It writes no result and no expected entry: report what changed,
 and run `skill test` when the author wants a new result recorded.

@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { type AttestationView, attestationsIn, skillFingerprint, viewAttestations } from './attestation.js'
+import { type CategoryScore, type ScoreSource, scoreResult, shown } from './category-score.js'
+import { readEvalSuite, suiteCases } from './eval-suite.js'
 import { type LiftUsage, liftCostLine, liftUsage, perPassingLine } from './run-cost.js'
 import { criteriaFiles, readText, type SkillFiles } from './skill-files.js'
 import { acceptedHistory, expectedPath, readExpected } from './skill-test.js'
@@ -33,11 +35,11 @@ export type EvalReport = {
 	baseline?: string
 	baselineRan?: boolean
 	/**
-	 * The model the cases ran on unless one names its own (R161), `default` when the harness picked it; left out for a
-	 * result saved before it was recorded.
+	 * The portable tier or pinned model ID the cases ran on unless one names its own (R161), `default` when the
+	 * harness picked it; left out for a result saved before it was recorded.
 	 */
 	model?: string
-	/** The model that graded the `judge` checks (#357); left out when none ran. */
+	/** The portable tier or pinned ID that graded the `judge` checks (#357); left out when none ran. */
 	judge?: string
 	/** The cases that ran on a model of their own, each with it (R161). */
 	caseModels?: { case: string; model: string }[]
@@ -95,6 +97,11 @@ export type EvalReport = {
 	trend?: { at: string; cost?: number; totalRuns?: number; with?: Count; without?: Count }[]
 	/** The cases whose pass rate moved across `trend`, each with its rate in each result that holds one. */
 	moved?: { case: string; rates: RatePoint[] }[]
+	/**
+	 * The weighted score of this result (#637), from its verdicts and the skill's categories and weights now. Left out
+	 * when the result holds no case. `value` is left out when no category has a verdict.
+	 */
+	score?: CategoryScore
 }
 
 /** The criterion text in a `SKILL.md` body's `## Done when`, by ID: `- **C1.** text`. */
@@ -171,6 +178,35 @@ function gapOf(result: TestResult): { with: Count; without: Count } | undefined 
 	}
 }
 
+/** The categories and weights a suite gives the score: the root file's weights, and every case with the category it names. */
+function scoreSource(folder: string): ScoreSource | undefined {
+	const suite = readEvalSuite(folder)
+	if ('code' in suite) return undefined
+	return {
+		...(suite.root.weights ? { weights: suite.root.weights } : {}),
+		cases: suiteCases(suite, folder).map((item) => ({
+			id: item.id,
+			kind: item.kind,
+			...(item.item.category ? { category: item.item.category } : {}),
+		})),
+	}
+}
+
+/**
+ * The weighted score of one result (#637). `folder` is the skill folder, whose evals name each case's category and may
+ * override the weights. With no readable evals, each case of the result takes its default: a trigger case is `trigger`,
+ * any other is `acceptance`.
+ */
+export function resultScore(result: TestResult, folder?: string): CategoryScore {
+	const source = (folder ? scoreSource(folder) : undefined) ?? {
+		cases: result.cases.map((item) => ({
+			id: item.case,
+			kind: result.trigger.some((trigger) => trigger.case === item.case) ? ('trigger' as const) : ('outcome' as const),
+		})),
+	}
+	return scoreResult(result, source)
+}
+
 /**
  * The report on a skill's accepted results: `result` is its `evals/expected.json`, `history` its kept accepted results
  * oldest first with the expected one last (`acceptedHistory`), and `labels` each criterion's text by ID.
@@ -182,7 +218,13 @@ export function evalReport(
 		labels = {},
 		history = [],
 		attested = [],
-	}: { labels?: Record<string, string>; history?: TestResult[]; attested?: AttestationView[] } = {},
+		score,
+	}: {
+		labels?: Record<string, string>
+		history?: TestResult[]
+		attested?: AttestationView[]
+		score?: CategoryScore
+	} = {},
 ): EvalReport {
 	const attestedOf = attested.length ? { attested } : {}
 	if (!result) return { skill, hasResult: false, ...attestedOf }
@@ -197,6 +239,7 @@ export function evalReport(
 		threshold: result.threshold,
 		baseline: result.baseline,
 		baselineRan: result.baseline === 'without the skill',
+		...(score?.categories.length ? { score } : {}),
 		...attestedOf,
 	}
 	const dates = [...new Set((result.cases ?? []).flatMap((c) => (c.at ? [c.at] : [])))].sort()
@@ -318,7 +361,7 @@ export function readEvalReport(skill: string, folder: string, labels: Record<str
 		if (attested.length) return evalReport(skill, undefined, { attested })
 		throw new Error(`${path} is not a saved test result: it has no \`at\` and no entries`)
 	}
-	return evalReport(skill, result, { labels, history, attested })
+	return evalReport(skill, result, { labels, history, attested, score: resultScore(result, folder) })
 }
 
 const cell = (text: unknown) =>
@@ -352,6 +395,20 @@ export function reportMarkdown(report: EvalReport, { testLink = defaultTestLink 
 		}`,
 		'',
 	)
+	if (report.score?.categories.length) {
+		const verdict = report.score.value === undefined ? 'no verdict' : shown(report.score.value)
+		out.push(
+			`**Score** ${verdict}. Coverage ${shown(report.score.covered)} of ${shown(report.score.weight)} weight.`,
+			'',
+			'| Category | Weight | Passed | Coverage |',
+			'| --- | --- | --- | --- |',
+		)
+		for (const line of report.score.categories) {
+			const passed = line.verdicts === 0 ? 'no verdict' : `${line.passed} of ${line.verdicts}`
+			out.push(`| ${line.category} | ${shown(line.weight)} | ${passed} | ${line.verdicts} of ${line.cases} |`)
+		}
+		out.push('')
+	}
 	if (report.model) {
 		const own = (report.caseModels ?? []).map((c) => `\`${cell(c.case)}\` on \`${cell(c.model)}\``)
 		out.push(

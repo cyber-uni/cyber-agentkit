@@ -44,7 +44,7 @@ export type ExpectedEntry = {
 	knownFailures?: KnownFailure[]
 	/** Its runs the sandbox broke, which the author accepted after seeing them (R154). */
 	sandboxFailures?: SandboxFailure[]
-	/** The model its runs used, by the name passed to the harness; left out when the run did not record one. */
+	/** The portable tier or pinned model ID its runs used (R161); left out when the run did not record one. */
 	model?: string
 	/**
 	 * The model ID its runs ran on, as the harness reported it (#567), such as `claude-sonnet-5-5` for `sonnet`; left out

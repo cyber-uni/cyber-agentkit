@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
 import { unclassifiedFields } from './case-fields.js'
+import { type Category, resolveCategory } from './category-score.js'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
 import type { ArmCost } from './run-cost.js'
 import { criteriaItems, type SkillFiles } from './skill-files.js'
@@ -23,6 +24,11 @@ export type PlannedCase = {
 	 * turns a tier into the harness's model.
 	 */
 	model?: string
+	/**
+	 * The portable name the result records for this case (R161): a tier, a versioned ID, or `default`, set by
+	 * `resolvePlanModels` when the case named its own model.
+	 */
+	recorded?: string
 	/** The most one run of the case may cost, in US dollars: the case's own cap, which wins over the one its recorded cost sets (#394). */
 	costCap?: number
 	/** The most turns one run of the outcome case may take, over the default of 20 (#600). */
@@ -51,6 +57,13 @@ export type PlannedCase = {
 	 * reason. A mark is judged at the same threshold: below it is a known failure, at or above it the mark is out of date.
 	 */
 	fails?: string | Record<string, string>
+	/** The category the result's score weighs this case in (#637). Set when the plan is built. */
+	category?: Category
+	/**
+	 * The criteria this outcome case named (#639). Left out when the case omits `criteria`, which tests every criterion,
+	 * so the load-bearing signal is empty until a scheduled case names the criteria it informs.
+	 */
+	namedCriteria?: string[]
 	/**
 	 * For an outcome case: the baseline runs it reuses instead of running its baseline arm again (#551), read from its
 	 * expected entry, recorded when nothing a run without the skill depends on was different.
@@ -112,8 +125,18 @@ export type TestPlan = {
 	 * harness, or `default` when the harness picks it. A plan not resolved leaves it out.
 	 */
 	model?: string
+	/**
+	 * The portable name the result records for the test's model (R161): a tier (`mid` when none was named), a versioned
+	 * ID, or `default`. Set by `resolvePlanModels`.
+	 */
+	recorded?: string
 	/** The model that grades `judge` checks (#357), left out when no case that runs has one or there is no judge. */
 	judge?: string
+	/**
+	 * The portable name the result records for the judge (R161): a tier, a versioned ID, or `default`. Left out when
+	 * there is no judge.
+	 */
+	recordedJudge?: string
 	runs: number
 	threshold: number
 	/** Set when `--runs` replaced the skill's run count (#536): the runs and threshold its evals configure. */
@@ -306,6 +329,7 @@ export function planEvals(
 			kind: 'trigger',
 			prompt: item.prompt,
 			expect: item.expect,
+			category: resolveCategory('trigger', item.category),
 			...(item.model ? { model: item.model } : {}),
 			...(item.costCap ? { costCap: item.costCap } : {}),
 			...(item.fails !== undefined ? { fails: item.fails } : {}),
@@ -325,7 +349,15 @@ export function planEvals(
 			notRun.push({ case: item.id, reason: checksNothing(cited, notTested), kind: 'skipped' })
 			continue
 		}
-		const planned: PlannedCase = { id: item.id, kind: 'outcome', prompt: item.prompt, rubrics: {}, judged: {} }
+		const planned: PlannedCase = {
+			id: item.id,
+			kind: 'outcome',
+			prompt: item.prompt,
+			category: resolveCategory('outcome', item.category),
+			rubrics: {},
+			judged: {},
+		}
+		if (item.criteria) planned.namedCriteria = item.criteria
 		if (item.model) planned.model = item.model
 		if (item.costCap) planned.costCap = item.costCap
 		if (item.turnCap) planned.turnCap = item.turnCap

@@ -71,6 +71,7 @@ up. Never copy private data into a case. Each run starts from a fresh copy of th
 | `model` | A tier (`low`, `mid`, `top`) or a model ID its runs use, over `--model` |
 | `costCap`, `turnCap` | More room for a case whose runs stop at the default cap |
 | `fails` | The criteria known to fail, each with its reason; see [When a case fails](/cyber-agentkit/skill-testing/failures/#known-failures) |
+| `category` | `corpus`, `acceptance`, `trigger`, `unit`, or `edge`. An outcome case is `acceptance` when this is left out. See [Categories and the score](/cyber-agentkit/skill-testing/cases/#categories-and-the-score) |
 
 Every criterion of the skill's `## Done when` needs a check, and at least one case that tests it.
 
@@ -83,7 +84,7 @@ first is hashed:
 | --- | --- | --- |
 | Behavioral | `id`, `prompt`, `expect`, `model`, `files`, `setup`, `stubs`, `criteria`, `checks`, `effects`, `network`, `subagents`, `guard` | Stales the case |
 | Run bound | `costCap`, `turnCap` | Leaves the case current; a cap bounds a run and changes no result |
-| Annotation | `fails`, `notes`, `comment`, `priority`, `edges` | Leaves the case current; no rerun and no `skill carry` |
+| Annotation | `fails`, `notes`, `comment`, `priority`, `edges`, `category` | Leaves the case current; no rerun and no `skill carry` |
 
 `notes` is free text for why a case fails, the issue that tracks it, or why a check is weak. It is either one text, or a
 mapping of a criterion ID marked in `fails` to the text for that mark. Adding, editing, or clearing a `fails` mark does not
@@ -92,6 +93,44 @@ failure, and at or above it the test reports `fixed?` until the mark is cleared.
 
 A field in none of these kinds is unclassified. It is not hashed, so a field a later version adds never stales cases by
 accident, and `skill test` warns `unclassified-field` for each one until it is classified.
+
+### Categories and the score
+
+Each case has one category. `skill test` and `skill report` show one score for that result: the weighted mean of the
+category pass rates, over the categories that have a verdict. A case passes when it meets the threshold. Cases in a
+category that have a verdict count equally, and a category is weighed once.
+
+Coverage is separate. For a category it is how many of its cases have a verdict. Overall it is how much of the weight
+those cases carry.
+
+| Category | What it is | When it is the default | Weight |
+| --- | --- | --- | --- |
+| `corpus` | A curated case taken from real use | never; someone sets it | 5 |
+| `acceptance` | Written from the spec, the intent, or a criterion | an outcome case | 5 |
+| `trigger` | The skill fires or skips | a trigger case | 3 |
+| `unit` | One narrow behavior, still a model run | never | 2 |
+| `edge` | An unusual or deferrable path | never | 1 |
+
+There is no `extension` category. A secondary path the author would release on is `acceptance`. One they can defer is
+`edge`. A guard stays a mark. An acceptance case that is also a guard counts as `acceptance`.
+
+The shipped weights are the default. Override any of them in the root `evals/evals.yaml`:
+
+```yaml
+weights:
+  edge: 2
+```
+
+A category left out of `weights` keeps its shipped weight. Changing a weight or a category does not stale a case. The
+next report scores the saved verdicts with the weights and categories the evals hold now. The score belongs to one
+result, the harness and model that result names. Pass rates from two results are not averaged. A case that ran on
+another model than the result's is left out of this score. A known failure, and a case that did not run, have no
+verdict.
+
+The category also sets run order: corpus and acceptance run first, then trigger, unit, and edge. That order, the
+heaviest-phase gate, and how `--estimate` prices a budget prefix are in
+[How a test runs](/cyber-agentkit/skill-testing/runs/#order). Load-bearing coverage changes that order only; it does
+not change the category rate.
 
 ## Checks
 

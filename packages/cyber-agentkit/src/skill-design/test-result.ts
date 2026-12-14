@@ -80,7 +80,7 @@ export type CaseStatus = {
 	 */
 	guard?: true
 	baseline?: { passed: number; ran: number }
-	/** Set when the case named its own model (R161): the model its runs used, instead of the result's `model`. */
+	/** Set when the case named its own model (R161): the portable tier or pinned ID its runs used, instead of the result's `model`. */
 	model?: string
 	/**
 	 * The model ID its runs ran on, as the harness reported it (#567), when that is not the result's `actualModel`, as
@@ -296,8 +296,9 @@ export type TestResult = {
 	/** In a result whose shell commands ran without a sandbox, each path outside a run's folders that one changed (#302). */
 	wroteOutside?: WroteOutside[]
 	/**
-	 * The model the cases ran on unless one names its own (R161): the model passed to the harness, or `default` when
-	 * the harness picked it. Results saved before it was recorded lack it, and their model is unknown.
+	 * The model the cases ran on unless one names its own (R161): the portable tier (`mid` when none was named), a
+	 * versioned model ID when one was pinned, or `default` when the harness picked it. Never a harness family alias.
+	 * Results saved before it was recorded lack it, and their model is unknown.
 	 */
 	model?: string
 	/**
@@ -309,8 +310,9 @@ export type TestResult = {
 	/** Set when runs ran and the harness reported no model they ran on (#567): the model is recorded by the name passed. */
 	modelRecordedBy?: 'name'
 	/**
-	 * The model that graded the `judge` checks (#357). Left out when none ran: the test ran with `--no-judge`, no case
-	 * that ran has one, or the result was saved before it was recorded.
+	 * The model that graded the `judge` checks (#357): the portable tier (`mid` when none was named), a versioned ID
+	 * when one was pinned, or `default` when the harness picked it. Never a harness family alias. Left out when none
+	 * ran: the test ran with `--no-judge`, no case that ran has one, or the result was saved before it was recorded.
 	 */
 	judge?: string
 	/**
@@ -830,7 +832,12 @@ export function readPromptfooOutput(
 			...(reused ? { baselineReused: { at: reused.at, runs: reused.runs, ...(added ? { added } : {}) } } : {}),
 		}
 	}
-	const ownModel = new Map(plan.cases.flatMap((item) => (item.model ? [[item.id, item.model] as const] : [])))
+	const ownModel = new Map(
+		plan.cases.flatMap((item) => {
+			const named = item.recorded ?? item.model
+			return named ? [[item.id, named] as const] : []
+		}),
+	)
 	const withModel = (item: CaseStatus): CaseStatus =>
 		ownModel.has(item.case) ? { ...item, model: ownModel.get(item.case) as string } : item
 	const cases: CaseStatus[] = [
@@ -936,9 +943,9 @@ export function readPromptfooOutput(
 		skill: meta.skill,
 		at: meta.at,
 		verification: meta.verification,
-		...(plan.model ? { model: plan.model } : {}),
+		...((plan.recorded ?? plan.model) ? { model: plan.recorded ?? plan.model } : {}),
 		...(ranOn.model ? { actualModel: ranOn.model } : ranOn.ran ? { modelRecordedBy: 'name' as const } : {}),
-		...(plan.judge ? { judge: plan.judge } : {}),
+		...(plan.judge ? { judge: plan.recordedJudge ?? plan.judge } : {}),
 		runs: plan.runs,
 		threshold: plan.threshold,
 		...(plan.configured ? { configured: plan.configured } : {}),

@@ -44,6 +44,12 @@ interface Signal {
 interface DetectionRule {
 	readonly harness: HarnessId
 	readonly all: readonly Signal[]
+	/**
+	 * When any of these match, the rule does not fire. Used so a fork that still sets the parent's
+	 * variables is never read as the parent (Grok vs Cursor; Kilo vs OpenCode uses a missing parent
+	 * variable instead).
+	 */
+	readonly none?: readonly Signal[]
 }
 
 const isOne = (value: string) => value === '1'
@@ -83,6 +89,35 @@ const rules: readonly DetectionRule[] = [
 		],
 	},
 	{
+		harness: 'grok',
+		all: [
+			{
+				name: 'GROK_AGENT',
+				matches: isOne,
+				description:
+					'Grok Build sets GROK_AGENT=1 on agent shell commands; the same name is also a user-set agent-profile selector, so only the value 1 counts',
+				research: 'E-GROK-D1',
+			},
+		],
+	},
+	{
+		harness: 'grok',
+		all: [
+			{
+				name: 'GROK_HOOK_EVENT',
+				matches: isSet,
+				description: 'Grok Build sets GROK_HOOK_EVENT for hook commands',
+				research: 'E-GROK-D4',
+			},
+			{
+				name: 'GROK_WORKSPACE_ROOT',
+				matches: isSet,
+				description: 'Grok Build sets GROK_WORKSPACE_ROOT for hook commands',
+				research: 'E-GROK-D4',
+			},
+		],
+	},
+	{
 		harness: 'cursor',
 		all: [
 			{
@@ -90,6 +125,14 @@ const rules: readonly DetectionRule[] = [
 				matches: isOne,
 				description: 'Cursor sets CURSOR_AGENT=1 on terminal commands its agent runs',
 				research: 'E-CUR-D1',
+			},
+		],
+		none: [
+			{
+				name: 'GROK_AGENT',
+				matches: isOne,
+				description: 'Grok Build also sets CURSOR_AGENT=1; GROK_AGENT=1 means the process is grok',
+				research: 'E-GROK-D2',
 			},
 		],
 	},
@@ -107,6 +150,21 @@ const rules: readonly DetectionRule[] = [
 				matches: isSet,
 				description: 'Cursor sets CURSOR_PROJECT_DIR for hook commands',
 				research: 'E-CUR-D10',
+			},
+		],
+		none: [
+			{
+				name: 'GROK_HOOK_EVENT',
+				matches: isSet,
+				description:
+					'Grok Build injects CURSOR_VERSION and CURSOR_PROJECT_DIR on Cursor-compat hooks; GROK_HOOK_EVENT means the process is grok',
+				research: 'E-GROK-D5',
+			},
+			{
+				name: 'GROK_AGENT',
+				matches: isOne,
+				description: 'Grok Build also sets CURSOR_AGENT=1; GROK_AGENT=1 means the process is grok',
+				research: 'E-GROK-D2',
 			},
 		],
 	},
@@ -321,7 +379,11 @@ export function detectHarness(options: DetectHarnessOptions = {}): HarnessDetect
 				})
 			}
 		}
-		if (found.length === rule.all.length && !candidates.includes(rule.harness)) {
+		const blocked = (rule.none ?? []).some((signal) => {
+			const value = env[signal.name]
+			return value !== undefined && signal.matches(value)
+		})
+		if (found.length === rule.all.length && !blocked && !candidates.includes(rule.harness)) {
 			candidates.push(rule.harness)
 		}
 	}

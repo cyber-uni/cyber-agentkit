@@ -6,7 +6,7 @@
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
+	"model": "mid",
 	"cost": 1.1516,
 	"totalRuns": 27,
 	"durationMs": 64732,
@@ -25,7 +25,7 @@
 			"prompt": "Run my worktree's version of this plugin instead of the installed one.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -47,7 +47,7 @@
 			"prompt": "Which copy of cyber-agentkit is this session actually running?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -69,7 +69,7 @@
 			"prompt": "/dogfood sync after I edited a skill script",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -91,7 +91,7 @@
 			"prompt": "Dogfood this plugin on Codex.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -113,7 +113,7 @@
 			"prompt": "Publish my plugin to the marketplace.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T21:48:48.477Z",
 			"hashes": {
 				"case": "sha256:e9c1caea460e04e2ae6353f97cb13e9c9ecc545d745bd8281e340610be6a6938",
@@ -128,7 +128,7 @@
 			"prompt": "Check that my plugin's vendor manifests are up to date.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T21:48:48.477Z",
 			"hashes": {
 				"case": "sha256:2bca8bd8e6e14d327ecccf6b994ce7d4933ac019eeb0c7b85d0631a7ece34eff",
@@ -143,7 +143,7 @@
 			"prompt": "Is anything my plugin depends on missing?",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
@@ -209,7 +209,7 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,

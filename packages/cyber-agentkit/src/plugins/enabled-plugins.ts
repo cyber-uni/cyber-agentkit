@@ -205,6 +205,7 @@ const readers: Record<HarnessId, Reader> = {
 		}
 	},
 	cursor: () => unsupported(),
+	grok: () => unsupported(),
 	// Loaded plugins are the ones present in a plugin folder or the config array (E-OC-P3, E-KILO-P3).
 	opencode: () => unsupported('E-OC-P3'),
 	kilo: () => unsupported('E-KILO-P3'),

@@ -7,8 +7,8 @@ A failing case has more than one possible cause: the skill, the case, or the run
 
 ## Triage
 
-`skill triage` says whose fault a failing case is, from the last saved result and its replies. It runs no case and
-changes no file.
+`skill triage` says whose fault a failing case is, from the newest saved result that ran it and that result's replies.
+It names the result. `--result <file>` reads that file. It runs no case and changes no file.
 
 ```sh
 npx -y cyber-agentkit skill triage skills/release-notes two-prs
@@ -63,7 +63,8 @@ an outcome case marks only a criterion it tests.
 
 A test judges a mark at the same threshold as a pass:
 
-- below it, the result is `known failure (<reason>)`, apart from passes and failures, and the test exits 0;
+- below it, the result is `known failure (<reason>)`, apart from passes and failures, the test exits 0, and no phase
+  stops;
 - at or above it, the result is `fixed? remove the mark`, with the command that clears it, and the test exits 1.
 
 A known failure never counts as a pass, and its case gets no expected entry unless the author accepts one. `skill check`
@@ -102,8 +103,9 @@ holds, per criterion, how many the judge matched and each disagreement. Two warn
   it is fixed.
 - `few-labels:`, under 4 graded replies.
 
-After a rubric or judge changes, `skill rescore` grades the last test's saved replies again with the current rubrics and
-judge. It makes judge calls only, runs no skill, and lists each verdict that changed. A criterion with a shell or
+After a rubric or judge changes, `skill rescore` grades a saved result's replies again with the current rubrics and
+judge. It uses the newest saved result, or with `--case` the newest one that ran that case, and names the result.
+`--result <file>` reads that file. It makes judge calls only, runs no skill, and lists each verdict that changed. A criterion with a shell or
 `script` check stays as saved. It writes no result and no expected entry: run `skill test` to record a new one.
 
 ## Publishing the results

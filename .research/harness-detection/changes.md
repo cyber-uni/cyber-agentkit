@@ -336,3 +336,14 @@ skills, plugins, and login live, and `skill test` builds each run's environment 
   model call, and a run's `modelUsage` names the models it called. Added E-CODEX-H9: `codex exec --json` names no
   model. `skill test` keys a baseline on the first and records the model each run ran on
   ([cyber-agentkit#567](https://github.com/cyber-uni/cyber-agentkit/issues/567)).
+
+## 2026-12-13 (Grok Build)
+
+Added Grok Build as harness `grok` for [cyber-agentkit#650](https://github.com/cyber-uni/cyber-agentkit/issues/650).
+Live dump of Grok Build TUI 2.0.21 plus the vendor user guide (Configuration, Hooks, Sessions) and
+`grok --help`. Cursor's R1 rules now fail when Grok's markers are present, because Grok still sets
+`CURSOR_AGENT=1` and injects `CURSOR_VERSION` / `CURSOR_PROJECT_DIR` on Cursor-compat hooks. `agent` and
+`cursor-agent` on PATH can be Grok's installer aliases of the same `agent-host` binary; they are not harness
+IDs. R11 reports grok from `grok` only, and does not report cursor from a `cursor-agent` that is the same
+file as `grok`. R8 now watches Grok's public Discovery section
+(https://docs.grok.com/build/features/project-rules.md). R2–R7 and MCP detection are not recorded.

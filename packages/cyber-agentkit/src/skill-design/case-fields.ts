@@ -30,9 +30,9 @@ export const boundFields = ['costCap', 'turnCap'] as const
 
 /**
  * Fields that annotate a case: a known-failure mark and its reason, a note, a priority (#625), the cross-reference
- * labels. Editing one never stales a case.
+ * labels, and the category a result is scored by (#637). Editing one never stales a case.
  */
-export const annotationFields = ['fails', 'notes', 'comment', 'priority', 'edges'] as const
+export const annotationFields = ['fails', 'notes', 'comment', 'priority', 'edges', 'category'] as const
 
 const behavioral: ReadonlySet<string> = new Set(behavioralFields)
 
