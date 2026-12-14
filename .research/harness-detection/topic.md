@@ -303,6 +303,29 @@ Record variable names only, never values. For each harness:
 | Amp | Not installed; needs an Amp account | shell, MCP |
 | OpenHands CLI binary | Captured: CLI 1.16.0 with a local mock LLM. Shell commands carry no `AI_AGENT`; hooks carry `OPENHANDS_*` (E-OH-D9, E-OH-D10) | done (shell, hook) |
 
+## Grok Build (2026-12-13)
+
+[cyber-agentkit#650](https://github.com/cyber-uni/cyber-agentkit/issues/650) asked to detect Grok Build as
+harness `grok`, distinct from Cursor, because cyber-mux and cyberlegion cannot treat a Grok pane as Cursor.
+
+The vendor user guide documents `GROK_AGENT=1` on agent shells (E-GROK-D1) and `GROK_HOOK_EVENT` with
+`GROK_WORKSPACE_ROOT` on hooks (E-GROK-D4). A live 2.0.21 TUI shell also had `CURSOR_AGENT=1` (E-GROK-D2).
+The same name `GROK_AGENT` is a profile selector, so the rule matches the exact value `1` (E-GROK-D3).
+Cursor-compat hook entries Grok runs also get `CURSOR_VERSION` and `CURSOR_PROJECT_DIR` (E-GROK-D5), so
+Cursor's hook rule would fire on those unless it requires `GROK_HOOK_EVENT` to be unset.
+
+This is the Kilo/OpenCode fork pattern with the parent variable still present: Cursor's rules must fail
+when Grok's markers are set, or both candidates match and the result is `unknown`.
+
+On this machine `grok`, `agent`, and `cursor-agent` all symlink to Grok's `agent-host` (E-GROK-N1).
+`agent --help` says `Usage: agent`; the env does not change. `agent` is not a harness ID. Leftover Cursor
+CLI builds remain under `~/.local/share/cursor-agent/versions/` (E-GROK-N2). R11 reports grok from a `grok`
+executable; a `cursor-agent` that is the same file as `grok` is not Cursor. MCP servers were not captured.
+
+`grok -p` is the documented headless one-shot; `--permission-mode bypassPermissions` and `--output-format`
+values come from `grok --help` (E-GROK-H1). Usage fields and exit codes are not documented. Plugin storage,
+skill directories, managed policy, and skill naming are out of scope until researched.
+
 ## Installed signals for IDE-only harnesses (2026-11-22)
 
 [cyber-agentkit#350](https://github.com/cyber-uni/cyber-agentkit/issues/350) asked what shows that the Cursor IDE
@@ -329,7 +352,8 @@ VS Code user as a Copilot user, so it was rejected (E-VSC-N2).
   innermost. The honest answer is `unknown`, with both candidates in the evidence.
 - **Plugin dependencies are Claude Code only.** R5 is settled for all thirteen detected harnesses.
 - **Forks keep some parent variables.** Kilo Code kept `OPENCODE=1`; Qwen Code renamed everything.
-  A parent's rule must rest on a variable its forks do not set.
+  A parent's rule must rest on a variable its forks do not set. Grok Build keeps `CURSOR_AGENT=1`,
+  so Cursor's rule also fails when `GROK_AGENT=1`.
 - **Cross-vendor variables are spreading.** `AGENT=1` and `AI_AGENT` announce that an agent is
   running, not which. VS Code sets `AI_AGENT` for agents it merely hosts. Crush, Goose, and
   OpenHands write their own names into these shared variables; only OpenHands' value is used, and

@@ -216,7 +216,8 @@ const unverified =
  * Returns `supported: false` for Copilot in VS Code, which documents no headless mode (E-VSC-H1).
  * Returns `supported: 'unknown'` for OpenCode, Kilo Code, Cline, Crush, OpenHands, and the Auggie
  * CLI: each has a one-shot mode, but the research read it only through a summarizing fetch or from
- * source (E-OC-H1, E-KILO-H1, E-CLINE-H1, E-CRUSH-H1, E-OH-H1, E-AUG-H1).
+ * source (E-OC-H1, E-KILO-H1, E-CLINE-H1, E-CRUSH-H1, E-OH-H1, E-AUG-H1). Grok Build's `grok -p` is
+ * supported (E-GROK-H1).
  */
 export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 	switch (harness) {
@@ -418,6 +419,28 @@ export function headlessInvocation(harness: HarnessId): HeadlessInvocation {
 					{ code: 1, meaning: 'failure' },
 				],
 				research: ['E-CUR-H1', 'E-CUR-H2', 'E-CUR-H3'],
+			}
+		case 'grok':
+			return {
+				harness,
+				supported: true,
+				executable: 'grok',
+				oneShot: ['-p'],
+				modelFlag: '--model',
+				permission: {
+					flag: '--permission-mode',
+					values: ['default', 'acceptEdits', 'auto', 'dontAsk', 'bypassPermissions', 'plan'],
+					unattended: ['--permission-mode', 'bypassPermissions'],
+				},
+				outputFormats: [
+					{ name: 'plain', args: [] },
+					{ name: 'json', args: ['--output-format', 'json'] },
+					{ name: 'streaming-json', args: ['--output-format', 'streaming-json'] },
+					{ name: 'streaming-messages-json', args: ['--output-format', 'streaming-messages-json'] },
+					{ name: 'stream-json', args: ['--output-format', 'stream-json'] },
+				],
+				exitCodes: [],
+				research: ['E-GROK-H1'],
 			}
 		case 'gemini-cli':
 			return {

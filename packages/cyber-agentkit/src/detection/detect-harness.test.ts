@@ -31,6 +31,39 @@ describe('detectHarness', () => {
 		expect(result.harness).toBe('cursor')
 	})
 
+	it('detects Grok Build from an agent shell, even though it also sets CURSOR_AGENT=1', () => {
+		const result = detectHarness({ env: { GROK_AGENT: '1', CURSOR_AGENT: '1' } })
+
+		expect(result.harness).toBe('grok')
+		expect(result.candidates).toEqual(['grok'])
+		expect(result.evidence.map((e) => e.signal)).toContain('GROK_AGENT')
+	})
+
+	it('detects Grok Build from a hook command, even when Cursor-compat vars are also set', () => {
+		const result = detectHarness({
+			env: {
+				GROK_HOOK_EVENT: 'session_start',
+				GROK_WORKSPACE_ROOT: '/repo',
+				CURSOR_VERSION: '1.0.0',
+				CURSOR_PROJECT_DIR: '/repo',
+			},
+		})
+
+		expect(result.harness).toBe('grok')
+		expect(result.candidates).toEqual(['grok'])
+	})
+
+	it('does not treat GROK_AGENT as grok when it names an agent profile rather than the sentinel 1', () => {
+		const result = detectHarness({ env: { GROK_AGENT: 'reviewer', CURSOR_AGENT: '1' } })
+
+		expect(result.harness).toBe('cursor')
+		expect(result.candidates).toEqual(['cursor'])
+	})
+
+	it('still detects leftover Cursor when GROK_AGENT is unset', () => {
+		expect(detectHarness({ env: { CURSOR_AGENT: '1' } }).harness).toBe('cursor')
+	})
+
 	it('detects Codex from a shell tool command', () => {
 		const result = detectHarness({ env: { CODEX_THREAD_ID: 't-1', CODEX_CI: '1' } })
 

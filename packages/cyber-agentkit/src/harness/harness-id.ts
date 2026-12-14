@@ -7,6 +7,7 @@
 export type HarnessId =
 	| 'claude-code'
 	| 'cursor'
+	| 'grok'
 	| 'codex'
 	| 'copilot-cli'
 	| 'opencode'
@@ -22,6 +23,7 @@ export type HarnessId =
 export const harnessIds: readonly HarnessId[] = [
 	'claude-code',
 	'cursor',
+	'grok',
 	'codex',
 	'copilot-cli',
 	'opencode',

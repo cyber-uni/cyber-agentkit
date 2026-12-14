@@ -117,6 +117,15 @@ describe('pluginStorage', () => {
 		).toBe('/cli')
 	})
 
+	it('gives Grok Build a config dir but no plugin locations until those are researched', () => {
+		expect(pluginStorage('grok', { homedir: '/home/u', env: {} })).toEqual({
+			harness: 'grok',
+			configDir: '/home/u/.grok',
+			locations: [],
+		})
+		expect(pluginStorage('grok', { homedir: '/home/u', env: { GROK_HOME: '/g' } }).configDir).toBe('/g')
+	})
+
 	it('places Auggie marketplaces and settings under ~/.augment', () => {
 		expect(pathsOf(pluginStorage('augment', { homedir: '/home/u', env: {} }))).toEqual([
 			['marketplaces', '/home/u/.augment/plugins/marketplaces'],

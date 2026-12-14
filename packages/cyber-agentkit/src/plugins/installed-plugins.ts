@@ -315,6 +315,7 @@ const readers: Record<HarnessId, Reader> = {
 		}
 	},
 	cursor: () => unsupported,
+	grok: () => unsupported,
 	opencode: () => unsupported,
 	kilo: () => unsupported,
 	'gemini-cli': () => unsupported,

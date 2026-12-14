@@ -166,6 +166,10 @@ describe('managedPolicyLocations', () => {
 		])
 	})
 
+	it('records no managed-policy locations for Grok Build until those are researched', () => {
+		expect(managedPolicyLocations('grok', { platform: 'linux' })).toEqual([])
+	})
+
 	it('lists only the server-side admin console for Cline', () => {
 		expect(managedPolicyLocations('cline', { platform: 'linux' }).map((l) => l.kind)).toEqual(['server'])
 	})
