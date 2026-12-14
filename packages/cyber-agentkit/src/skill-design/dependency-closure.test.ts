@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { outsideText } from './dependency-closure.js'
+import { outsideText, stripComments } from './dependency-closure.js'
 import { inputHashes } from './input-hashes.js'
 import { optedInSkill, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
@@ -248,5 +248,19 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 		expect(none.unresolvedEdges?.some((line) => line.includes('ref:'))).toBe(false)
 		expect(names(none, 'root').filter((name) => name.startsWith('reference '))).toEqual([])
 		expect(mine(read(skill))).toHaveLength(1)
+	})
+})
+
+describe('stripComments', () => {
+	it('removes each HTML comment, across lines', () => {
+		expect(stripComments('a<!-- x -->b<!--\ny\n-->c')).toBe('abc')
+	})
+
+	it('keeps an unclosed comment and what follows it', () => {
+		expect(stripComments('a<!-- x -->b<!-- open')).toBe('ab<!-- open')
+	})
+
+	it('does not end a comment on the `-->` that shares its opening dashes', () => {
+		expect(stripComments('a<!-->b-->c')).toBe('ac')
 	})
 })

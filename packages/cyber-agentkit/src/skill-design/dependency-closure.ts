@@ -100,7 +100,18 @@ export function rootRangesOf(model: InstructionModel, text: string): Instruction
 	)
 }
 
-export const stripComments = (text: string) => text.replace(/<!--[\s\S]*?-->/g, '')
+/** The text without its HTML comments, scanned in one pass; an unclosed `<!--` and what follows it stay. */
+export function stripComments(text: string) {
+	let out = ''
+	let at = 0
+	for (;;) {
+		const open = text.indexOf('<!--', at)
+		const close = open < 0 ? -1 : text.indexOf('-->', open + 4)
+		if (close < 0) return out + text.slice(at)
+		out += text.slice(at, open)
+		at = close + 3
+	}
+}
 const within = (range: InstructionRange, at: number) => at >= range.start && at < range.end
 /** A built script: a JavaScript file under the skill's `scripts/`, which the library's own tests cover (O13a, R179). */
 export const isBuiltScript = (path: string) => path.startsWith('scripts/') && /\.(mjs|cjs|js)$/.test(path)
