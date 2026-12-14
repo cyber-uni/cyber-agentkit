@@ -166,4 +166,17 @@ describe('instruction find', () => {
 		expect(errors()).toMatch(/section-not-found/)
 		expect(printed()).toBe('')
 	})
+
+	it('E16: find takes an id path, and an address under two parents fails listing each full id path', async () => {
+		const scoped = `${head}## A\n<!-- id: a -->\n\n### References\n<!-- id: references -->\n\nOne.\n\n## B\n<!-- id: b -->\n\n### References\n<!-- id: references -->\n\nTwo.\n`
+		const file = write('AGENTS.md', scoped)
+		expect(await run('find', file, 'b/references')).toBe(0)
+		expect(printed()).toContain('Two.')
+		expect(printed()).not.toContain('One.')
+		stdout.mockClear()
+		expect(await run('find', file, 'references')).toBe(1)
+		expect(errors()).toMatch(/section-ambiguous/)
+		expect(errors()).toContain('a/references, b/references')
+		expect(printed()).toBe('')
+	})
 })

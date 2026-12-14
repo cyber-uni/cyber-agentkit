@@ -90,3 +90,86 @@ it('E7: a ref: edge is found by name, never by path, and stays unchecked without
 	])
 	expect(found.problems.filter((problem) => problem.code === 'unresolved-edge')).toHaveLength(3)
 })
+
+const scoped = `<!-- instruction-lang: 1.0 -->
+# T
+
+## Commit Discipline
+<!-- id: commit-discipline -->
+
+### References
+<!-- id: references -->
+
+## Skills
+<!-- id: skills -->
+
+### References
+<!-- id: references -->
+
+### Other
+<!-- id: other; depends: SKILL_EDGES -->
+`
+const withEdges = (depends: string, path = 'skills/s/AGENTS.md') =>
+	parseInstructionFile(scoped.replace('SKILL_EDGES', depends), path)!
+
+it('E8: an address names the section whose id path ends with it, and one that matches two is ambiguous', () => {
+	const model = withEdges(
+		'#references, #skills/references, #commit-discipline/references, #skills, #other, #discipline',
+	)
+	expect(model.edges.map((edge) => [edge.status, edge.reason])).toEqual([
+		['unresolved', 'ambiguous'],
+		['resolved', undefined],
+		['resolved', undefined],
+		['resolved', undefined],
+		['resolved', undefined],
+		['unresolved', 'missing-section'],
+	])
+	const problems = model.problems.filter((problem) => problem.code === 'unresolved-edge')
+	expect(problems).toHaveLength(2)
+	expect(problems[0]?.message).toBe(
+		'the edge `#references` does not resolve: it names more than one section: `commit-discipline/references`, `skills/references`; name one by a longer id path',
+	)
+})
+
+it('E9: an ambiguous address is reported through path#address and ref:name#address, listing each full path', () => {
+	const api = parseInstructionFile(scoped, 'skills/s/references/api.md')
+	const lookup: InstructionFileLookup = (path) => (path === 'skills/s/references/api.md' ? { model: api } : undefined)
+	const model = resolveInstructionEdges(
+		withEdges(
+			'references/api.md#references, references/api.md#skills/references, ref:api#references, ref:api#commit-discipline/references',
+		),
+		lookup,
+		(name) => (name === 'api' ? { model: api } : undefined),
+	)
+	expect(model.edges.map((edge) => [edge.status, edge.reason])).toEqual([
+		['unresolved', 'ambiguous'],
+		['resolved', undefined],
+		['unresolved', 'ambiguous'],
+		['resolved', undefined],
+	])
+	for (const problem of model.problems.filter((item) => item.code === 'unresolved-edge'))
+		expect(problem.message).toContain('`commit-discipline/references`, `skills/references`')
+})
+
+it('E10: an id-less section in the middle is skipped, and the ambiguous reason survives resolving again', () => {
+	const model = parseInstructionFile(
+		'<!-- instruction-lang: 1.0 -->\n## A\n<!-- id: a -->\n### Mid\n#### Deep\n<!-- id: deep -->\n## B\n<!-- id: b -->\n### Deep\n<!-- id: deep; depends: #a/deep, #b/deep, #deep, #Mid/deep -->\n',
+		'skills/s/AGENTS.md',
+	)!
+	expect(model.edges.map((edge) => [edge.target, edge.status, edge.reason])).toEqual([
+		['#a/deep', 'resolved', undefined],
+		['#b/deep', 'resolved', undefined],
+		['#deep', 'unresolved', 'ambiguous'],
+		['#Mid/deep', 'unresolved', 'missing-section'],
+	])
+	const again = resolveInstructionEdges(model)
+	expect(again.edges).toEqual(model.edges)
+	expect(again.problems).toEqual(model.problems)
+})
+
+it('E11: every edge of a file valid before resolves as before', () => {
+	const model = resolveInstructionEdges(parseInstructionFile(fixtures.skillWithFrontmatter, 'skills/example/SKILL.md')!)
+	expect(model.edges.filter((edge) => edge.id !== undefined).map((edge) => [edge.id, edge.status])).toEqual([
+		['setup', 'resolved'],
+	])
+})

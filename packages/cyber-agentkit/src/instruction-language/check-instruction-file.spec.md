@@ -25,3 +25,7 @@ files are seen only through a lookup the caller passes.
 - E7 (induced, instruction-check#R11): a core key (`id`, `depends`, `instruction-lang`) is never reported as an unknown
   key: one that sits where it has no effect, such as an `id` in the opt-in comment or the preamble, or an
   `instruction-lang` inside a section, is a warning `unplaced-key` with its own message, and does not fail the check.
+- E8 (induced, instruction-check#R4, instruction-model#R20): the same id under different parents is no problem; under one
+  parent it is a failing `duplicate-id`.
+- E9 (induced, instruction-check#R4, R14): an edge whose address matches sections under different parents is a failing
+  `unresolved-edge` whose message lists each full id path.

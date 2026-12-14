@@ -121,12 +121,21 @@ An id is unique only among the sections that share its parent: the nearest enclo
 
 A section's **id path** joins the ids from the file root down to it with `/`, skipping sections that have no id. A section with no id above it has its id as its path. For example, in an AGENTS.md where two sections each have a "References" subsection:
 
-| Heading | Declared id | Id path |
-| --- | --- | --- |
-| `## Commit Discipline` | `commit-discipline` | `commit-discipline` |
-| `### References`, under it | `references` | `commit-discipline/references` |
-| `## Skills` | `skills` | `skills` |
-| `### References`, under it | `references` | `skills/references` |
+```markdown
+## Commit Discipline
+<!-- id: commit-discipline -->
+
+### References
+<!-- id: references -->
+
+## Skills
+<!-- id: skills -->
+
+### References
+<!-- id: references -->
+```
+
+The two `References` sections have the id paths `commit-discipline/references` and `skills/references`.
 
 An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it. A full id path always matches exactly one section, unless the file has a duplicate.
 

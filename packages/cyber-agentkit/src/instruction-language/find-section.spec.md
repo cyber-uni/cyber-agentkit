@@ -19,10 +19,16 @@ why there is none. It is pure: it reads no file.
 - E3 (induced, instruction-model#R17): the same id finds the same section after its heading is reworded.
 - E4 (induced, instruction-model#R18): an id no section declares answers `not-found`, a status apart from a found
   section with empty text; a file that does not opt in answers `not-opted-in`.
-- E5 (induced, instruction-model#R19): an id declared on two sections finds the first, and the model still reports the
-  duplicate.
+- E5 (induced, instruction-model#R19): an id declared twice under one parent is on the first section only, so the
+  address finds the first, and the model still reports the duplicate.
 - E6 (induced, instruction-model#R15): a `CLAUDE.md` with no frontmatter that opts in with the comment before its first
   heading gets a model, and the sections that declare ids are found.
 - E7 (induced, instruction-model#R16, instruction-check#R7): the range and the text are of the file as it is: a file with
   a BOM or `\r\n` line ends answers its own text, with its line ends, and offsets in its own characters. The model's
   own ranges stay on the normalized text.
+- E8 (induced, instruction-model#R18, K9): an address is an id, an id path, or a trailing part of one, and finds the one
+  section it names.
+- E9 (induced, instruction-model#R24, instruction-check#R7, UC6.4): an address that matches sections under different
+  parents answers `ambiguous` with the full id path of each match, and finds no section.
+- E10 (induced, instruction-model#R19, R5): a duplicate under one parent is not a second match: the first section is
+  found.

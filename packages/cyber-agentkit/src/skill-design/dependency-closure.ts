@@ -4,13 +4,14 @@ import { parse } from 'yaml'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
+import { matchSection } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
 import type { SkillFiles } from './skill-files.js'
 import { leavesFolder } from './skill-text.js'
 
 /**
  * What the edges of an opted-in skill reach (R224 to R227): the sections and files a scope's text depends on, walked
- * across files until nothing new is reached, so a cycle ends. Slices are named by what they are, `<path>#<id>` for a
+ * across files until nothing new is reached, so a cycle ends. Slices are named by what they are, `<path>#<id path>` for a
  * section with its whole subtree, so a report names the one that changed.
  */
 
@@ -33,8 +34,8 @@ export type Closure = {
 	 */
 	wholes: Slice[]
 	/**
-	 * What a scope reads of a file or reference in part, each by name: a section with its subtree as `<path>#<id>` (a
-	 * reference as `reference <name>#<id>`), and the root of an opted-in file as its path (`reference <name>`): its front
+	 * What a scope reads of a file or reference in part, each by name: a section with its subtree as `<path>#<id path>` (a
+	 * reference as `reference <name>#<id path>`), and the root of an opted-in file as its path (`reference <name>`): its front
 	 * matter except the description, and the text no section with an id owns (R225).
 	 */
 	slices: Slice[]
@@ -208,7 +209,7 @@ export function skillModels(
 
 /**
  * Walks from `seeds`, and from every file `reach` finds in `texts` and in what the walk reads, until nothing new is
- * reached. A `#id` and `path#id` edge reaches that section and its subtree, and `ref:<name>#<id>` that section of the
+ * reached. A `#address` and `path#address` edge reaches the one section its address names and its subtree, and `ref:<name>#<address>` that section of the
  * named reference (R232, R227). A file edge, a link, and a named reference reach a file read as the root scope reads
  * `SKILL.md` when it opts in, and whole when it does not (R225). A file named in `whole` is read whole whatever it
  * holds (R226). An edge that names nothing in a file that exists reaches the whole file (R227). `reach` finds what the
@@ -311,22 +312,27 @@ export function closureOf(
 		}
 		if (edge.id === undefined) return root(key)
 		const model = models.model(key)
-		const index = model?.sections.findIndex((section) => section.id === edge.id) ?? -1
-		if (!model || index < 0) {
+		const match = model ? matchSection(model.sections, edge.id) : undefined
+		if (!model || match?.status !== 'found') {
+			const place = named ? 'reference' : 'file'
 			note(
-				model
-					? `names a section its ${named ? 'reference' : 'file'} does not declare`
-					: `names a section of a ${named ? 'reference' : 'file'} that did not opt in`,
+				!model
+					? `names a section of a ${place} that did not opt in`
+					: match?.status === 'ambiguous'
+						? `names more than one section of its ${place}: ${match.paths.map((path) => `\`${path}\``).join(', ')}`
+						: `names a section its ${place} does not declare`,
 			)
 			return whole(key)
 		}
-		const id = `${key}#${edge.id}`
+		const index = match.index
+		const path = (model.sections[index] as { idPath?: string }).idPath as string
+		const id = `${key}#${path}`
 		if (visited.has(id)) return
 		visited.add(id)
 		const range = model.owned.sections.find((owned) => owned.section === index)?.reach
 		if (!range) return whole(key)
 		const slice = text.slice(range.start, range.end)
-		slices.set(`${labelOf(key)}#${edge.id}`, { key, text: slice })
+		slices.set(`${labelOf(key)}#${path}`, { key, text: slice })
 		inPart(key, text, range)
 		if (!isReferenceKey(key)) read.push({ text: stripComments(slice), from: dirname(key) })
 		queue.push(

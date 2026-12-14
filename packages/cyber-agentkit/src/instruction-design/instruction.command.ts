@@ -336,15 +336,24 @@ function findCommand(): cli.Command {
 	return command({
 		name: 'find',
 		description:
-			"Print the section of an opted-in agent instruction file that declares an id, as the file's own text: the section and the subsections under it. Fails when the file does not opt in or no section declares the id.",
+			"Print the section of an opted-in agent instruction file that an address names, as the file's own text: the section and the subsections under it. The address is a section id, or an id path (`parent/child`) or its trailing part. Fails when the file does not opt in, no section matches the address, or it matches sections under different parents, in which case it lists each full id path.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
-			{ name: 'id', description: 'The section id.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The section address: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
 		],
 		examples: [
 			{
 				command: 'cyber-agentkit instruction find AGENTS.md commits',
 				description: 'Print the section with id commits',
+			},
+			{
+				command: 'cyber-agentkit instruction find AGENTS.md skills/references',
+				description: 'Print the references section under the section with id skills',
 			},
 		],
 		async run(this: { format: Format }, args: { file: string; id: string }) {
@@ -356,7 +365,12 @@ function findCommand(): cli.Command {
 					`${args.file} does not opt in to the instruction language, so it has no sections with ids`,
 				)
 			if (found.status === 'not-found')
-				return fail('section-not-found', `no section of ${args.file} declares the id ${args.id}`)
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
+			if (found.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section of ${args.file}: ${found.paths.join(', ')}; use a longer id path`,
+				)
 			return result(
 				{ file: args.file, id: args.id, heading: found.heading, range: found.range, text: found.text },
 				{ render: { text: () => found.text } },

@@ -23,3 +23,5 @@ each object stays open to added properties.
 - E5 (induced, instruction-model#R13): the schema validates the model of each example read from the design document.
 - E6 (induced, instruction-model#R14): the schema validates the model of a file with `ref:` edges, a reference edge
   with its `reference` name, and the model the resolver returns for them.
+- E7 (induced, instruction-model#R21): the schema describes a section's `idPath` and an edge's `ambiguous` reason
+  and address, and still validates a model with no `idPath`.

@@ -27,8 +27,8 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E7 (induced, instruction-model#R8): a comment that is not an annotation is skipped, and the annotation after it is read.
 - E8 (induced, instruction-model#R9): reserved syntax is kept as plain text, an item as written and a dotted or `x-` key
   as an unknown entry, and a `reserved-syntax` problem is reported.
-- E9 (induced, instruction-model#R5): an id declared by more than one section is reported as a `duplicate-id` problem,
-  naming the line of the first; the first section keeps the id and the later one does not carry it, so an edge `#id`
+- E9 (induced, instruction-model#R5): an id declared by more than one section under the same parent (the nearest
+  ancestor that has an id, or the file root) is reported as a `duplicate-id` problem, naming the line of the first; the first section keeps the id and the later one does not carry it, so an edge `#id`
   resolves to exactly one section, and the file still reads.
 - E10 (induced, instruction-model#R4): an edge to a section the file does not declare comes back unresolved, with an
   `unresolved-edge` problem, and the file still reads.
@@ -53,6 +53,18 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E18 (induced, instruction-model#R14, design D8): a `depends` item `ref:<name>` or `ref:<name>#<id>` is an edge with a
   `reference` name (and the `id` when there is one) that names no file: its `path` is the item as written, never a path
   of the folder. An invalid id, or no name, is an `invalid-target` edge.
+- E23 (induced, instruction-model#R20, R21, K8): the same id declared under different parents is no problem, and each
+  section keeps its id; a section with an id carries its id path, its ancestors' ids that have one, outermost first, then
+  its own, joined by `/`, and a section with no id carries none.
+- E24 (induced, instruction-model#R5): an id declared twice under one parent, with an id-less section between them or
+  not, or twice at the top, is a `duplicate-id` problem and the second is not taken.
+- E25 (induced, instruction-model#R21, K8): a section with no id between a section with an id and its descendant is
+  skipped in the descendant's id path.
+- E26 (induced, instruction-model#R14, R22, K9): an edge address after `#` is a name, or names joined by `/`, for a file,
+  a `path#`, and a `ref:<name>#` edge; an empty or invalid segment is an `invalid-target` edge.
+- E27 (induced, instruction-model#R5, K4): a declaration is one name: an id with a `/` is an `invalid-id` problem.
+- E28 (induced, instruction-model#R25): a file whose ids are unique is read as before, each section's id path being its
+  id, with the same owned text.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

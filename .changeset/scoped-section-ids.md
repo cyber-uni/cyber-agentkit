@@ -1,0 +1,5 @@
+---
+"cyber-agentkit": minor
+---
+
+Scope section ids to their parent and address them by id path. An id is now unique only among the sections under the same nearest ancestor that has an id (or under the file root), so two `References` subsections under different parents are no longer a duplicate; the same id under one parent is still a `duplicate-id`. Each section with an id gains an `idPath` in the model and its JSON Schema (`commit-discipline/references`), and an edge or `find` address may be an id, an id path, or any trailing part of one. An address that matches sections under different parents is ambiguous: an edge to it is unresolved with the new reason `ambiguous` and the check fails listing each full id path, and `instruction find` gains an `ambiguous` answer (`section-ambiguous`, exit 1) that lists the candidates and prints no section. Every file and edge that was valid before still resolves to the same section. Recorded skill-test results for a section nested under a parent with an id go stale once, because the input is now named by its full id path (`SKILL.md#style/tone`).

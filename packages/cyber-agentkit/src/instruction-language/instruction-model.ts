@@ -9,12 +9,15 @@ export type InstructionSection = {
 	level: number
 	/** The declared id, when the section declares a valid one. */
 	id?: string
+	/** The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`; absent when it has no id. */
+	idPath?: string
 	range: InstructionRange
 }
 
 export type InstructionEdgeStatus = 'resolved' | 'unresolved' | 'unchecked'
 export type InstructionEdgeReason =
 	| 'missing-section'
+	| 'ambiguous'
 	| 'missing-file'
 	| 'missing-reference'
 	| 'not-opted-in'
@@ -33,7 +36,7 @@ export type InstructionEdge = {
 	path: string
 	/** The name of the reference a `ref:<name>` or `ref:<name>#<id>` item names. Such an edge names no file and is never resolved against a path. */
 	reference?: string
-	/** The section id it names, when it names one. */
+	/** The address of the section it names (an id, an id path, or its trailing part), when it names one. */
 	id?: string
 	/** `unchecked` is an edge to another file that nothing has looked up yet. */
 	status: InstructionEdgeStatus
