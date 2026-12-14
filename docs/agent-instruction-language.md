@@ -115,6 +115,8 @@ The comment goes on the line right after the heading, never on the heading line 
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 
+An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
+
 ### Dependency edges
 
 A section declares what it depends on in the same comment, or in another comment right after its heading:
@@ -279,6 +281,16 @@ Which operations ship first, and the commands that run them, are still open.
 - **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
 - **The comment form is needed anyway,** for a section of a global instruction file and for reference files. Allowing frontmatter as well would give one kind of file two ways to opt in.
 
+### D7. An edge reaches the whole subtree
+
+**Decision.** An edge to a section depends on the section's own text and on every subsection under it, including a subsection that has an id of its own. Each piece of text still belongs to one id, the nearest enclosing one, for tools that track sections one by one, such as wording history.
+
+**Why.**
+
+- **Section structure carries meaning.** A subsection elaborates its parent, so changing it changes what the parent says. (User said.)
+- **It leans toward re-running too much rather than missing a change.** An eval that depends on a section may re-run when a subsection changes. It never stays fresh when what it read has changed.
+- **A narrower edge stays possible.** A case that needs only the subsection can depend on its id directly.
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |
@@ -287,6 +299,7 @@ Which operations ship first, and the commands that run them, are still open.
 | D4 quoting, dotted keys, `x-` keys | Reserved |
 | D5 edge key `depends` | Decided |
 | D6 opt-in key `instruction-lang`, comment form without frontmatter | Decided |
+| D7 an edge reaches the whole subtree | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
