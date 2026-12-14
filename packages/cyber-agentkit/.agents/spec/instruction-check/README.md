@@ -1,0 +1,103 @@
+---
+spec-type: behavioral
+---
+
+# instruction-check — an author or CI learns whether an opted-in instruction file has structural problems, and can print a section by id
+
+Reads the model of [instruction-model](../instruction-model/README.md) and reports; syntax is the design's:
+[agent instruction language](../../../../../docs/agent-instruction-language.md). Slice 2 of epic
+[#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue
+[#668](https://github.com/cyber-uni/cyber-agentkit/issues/668). It reopens the choice of
+[#658](https://github.com/cyber-uni/cyber-agentkit/issues/658) not to have a separate check command; the Council chose one on 2026-12-14 (Q1 O2).
+
+## What
+
+- G1 (directed, the Council 2026-12-14, Q1 O2: "Add an `instruction check <file>` command now. It reports structural problems for any profile and exits non-zero when it finds one.") Purpose: an author or a CI job runs one command on an instruction file and learns whether the file has structural problems.
+
+Today the problems the reader finds in an opted-in file (an id declared twice, an edge to nothing) sit in the model, and no one acts on them: a duplicate id can stand until a tool that relies on the id picks the wrong section. A person or a CI job has no way to ask whether an `AGENTS.md` is sound.
+
+This capability reports those problems for a file of any profile. It fails on the ones that break an id or an edge, warns about the rest, and treats an ordinary Markdown file as valid. It also prints one section of an opted-in file by its id.
+
+## Non-goals
+
+- N1 (directed, the Council 2026-12-14, Q2 O5: "It reports problems and doesn't show or rewrite the model, so N4 stays as it is.") Showing or rewriting the model. The check reports problems only.
+- N2 (induced, design Intermediate model, Scope) Checks on criteria, and checks a profile adds such as required sections. They come with their slices.
+
+## Key terms
+
+Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
+
+- K1 (induced, the Council 2026-12-14, Q3 O8) **failing problem**: a section id declared twice, an id that is not a valid id, or an edge that resolves to nothing.
+- K2 (induced, the Council 2026-12-14, Q3 O8) **warning**: a problem that is not failing: a section that declares more than one id, an annotation key the reader does not know, a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
+
+## Actors and goals
+
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 file author or CI job | Learn whether an instruction file has structural problems, and be stopped by the ones that break ids or edges |
+| A1.2 | A1 | Know that a file that does not opt in is fine as it is |
+| A2.1 | A2 plugin author or tool user (here the one who needs one section) | Print the section of an opted-in file that declares a given id |
+
+Actors are assumed: the Council named the commands, not the actors.
+
+## Use cases
+
+### UC1 — Check a file (A1.1, A1.2)
+
+- **Trigger:** an author or a CI job asks to check an instruction file.
+- **Entry points:** command `instruction check <file>`, primary. The check works for a file of any profile.
+- **Inputs:** the file.
+- **Success:** each problem of the file is reported, each failing problem makes the check fail, and a file with none, or with warnings only, passes.
+- **Extensions:**
+  - UC1.1 (directed, the Council 2026-12-14, Q4 O11: "Print that the file doesn't opt in and exit 0. An ordinary Markdown file is valid.") The file does not opt in: the check says so and passes.
+  - UC1.2 (directed, the Council 2026-12-14, Q3 O8) The file has only warnings: they are printed and the check passes.
+  - UC1.3 (induced, UC1.1) The file cannot be read: the check fails and says why, and that outcome is told apart from a problem of the file.
+
+### UC2 — Print a section by id (A2.1)
+
+- **Trigger:** a person or tool asks for the section of a file with a given id.
+- **Entry points:** command `instruction find <file> <id>`, primary. It is the delivery of the library function of [instruction-model](../instruction-model/README.md) UC6.
+- **Inputs:** the file and the id.
+- **Success:** the section's text is printed. The command prints the file's own text of the section, not the model, so N1 of this spec and N4 of instruction-model are untouched.
+- **Extensions:**
+  - UC2.1 (induced, instruction-model UC6.1; revised from the code, evidence: find fails when the file does not opt in) The file does not opt in: the command says so and fails, and prints nothing as a section.
+  - UC2.2 (induced, instruction-model UC6.2) No section declares the id: the command says so and fails, and that outcome is told apart from an empty section.
+
+## Criteria
+
+**Check** (UC1)
+
+- R1 (directed, the Council 2026-12-14, Q1 O2) The check reports each problem the reader found in the file, for a file of any profile. (UC1)
+- R2 (directed, the Council 2026-12-14, Q3 O8) The check fails when the file has a failing problem. (UC1)
+- R3 (directed, the Council 2026-12-14, Q3 O8) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
+- R4 (directed, the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id") A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice fails. (UC1.1, UC1)
+- R5 (induced, UC1.3) A file that cannot be read fails the check with a reason that is told apart from a problem of the file. (UC1.3)
+- R6 (directed, the Council 2026-12-14, Q2 O5) The check changes no file and shows no model. (UC1)
+
+- R10 (induced, UC1; from the code: each reported problem names its file, line, and section, and says failing or warning) The check reports each problem with where in the file it is, which section it belongs to (or that it belongs to the whole file), and whether it fails the check or only warns, and gives the report also when the check fails. (UC1)
+
+- R11 (induced, design document D3 Lenient parsing; builds on instruction-model R7, which it does not change) The check reports an annotation key the reader does not know as a warning, and that warning alone does not fail the check. (UC1.2)
+
+- R12 (induced, from the code; builds on R11) A key the language defines is never reported as an unknown annotation key, and syntax the design reserves gets only the reserved-syntax warning, not also an unknown-key one. (UC1.2)
+
+- R13 (induced, from the code, commit a333d2709; builds on R11 and R12) A key the language defines that sits where it has no effect, such as an id outside any section or the language key inside a section, is reported as a warning that it has no effect, not as an unknown key, and that warning alone does not fail the check. (UC1.2)
+
+**Find** (UC2)
+
+- R7 (directed, the Council 2026-12-14, Q5 O14: "Also add `instruction find <file> <id>`, which prints the section.") The find command prints the text of the section that declares the id, which is the text the library function returns. (UC2)
+- R8 (induced, UC2.1, UC2.2) A file that does not opt in, and an id no section declares, each end the find command without a section printed, and the two are told apart. (UC2.1, UC2.2)
+
+**Adapters** (UC1, UC2)
+
+- R9 (induced, parent guidance on several surfaces) The commands tell a passing check, a failing check, a file that does not opt in, and an id not found apart, and the same file gives the same answer each time. (UC1, UC2)
+
+## Open questions
+
+None.
+
+## References
+
+- [instruction-model](../instruction-model/README.md): the model, its problems, and the library function that finds a section.
+- [Agent instruction language](../../../../../docs/agent-instruction-language.md): opt-in, section identifiers, D3 lenient parsing, D6.
+- Issue [#668](https://github.com/cyber-uni/cyber-agentkit/issues/668), and the Council's words of 2026-12-14 (Q1 O2, Q2 O5, Q3 O8, Q4 O11, Q5 O14).
+- Research: skipped, the design document the Council approved (epic #654) holds the prior art; this adds a command over it.

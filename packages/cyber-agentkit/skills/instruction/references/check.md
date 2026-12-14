@@ -1,0 +1,16 @@
+# Check an instruction file
+
+Report the structural problems of one instruction file, such as an `AGENTS.md`, a `CLAUDE.md`, or a `SKILL.md`. It
+reads the file and changes none.
+
+1. Take the file the author names. When they name none, ask which file.
+2. Run `check <file>`.
+3. Report the output as it prints:
+   - Each `error` line fails the check: a section id declared twice, an id that is not a valid name, or an edge to a
+     file or section that does not exist.
+   - Each `warning` line is a problem that does not fail the check.
+   - The last line gives `passed` or `failed` with the counts. A failed check ends with a non-zero exit.
+   - A file that does not opt in to the instruction language prints that nothing was checked, and passes. Say so; it
+     is not a finding.
+   - When the file cannot be read, say why, apart from any problem of the file.
+4. Offer to fix a problem only when the author asks. Fixing one edits the file, which is the author's decision.

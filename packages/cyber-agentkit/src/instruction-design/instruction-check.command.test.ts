@@ -1,0 +1,169 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { cli } from 'clibuilder'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createInstructionCommand } from './instruction.command.js'
+
+const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+let root = ''
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), 'instruction-check-'))
+})
+afterEach(() => {
+	rmSync(root, { recursive: true, force: true })
+	stdout.mockClear()
+	stderr.mockClear()
+})
+const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+
+const head = '<!-- instruction-lang: 1.0 -->\n# T\n'
+const write = (name: string, text: string) => {
+	mkdirSync(root, { recursive: true })
+	writeFileSync(join(root, name), text)
+	return join(root, name)
+}
+
+async function run(...args: string[]): Promise<number> {
+	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+		createInstructionCommand(),
+	)
+	try {
+		const code = await app.parse<number | undefined>(['node', 'cyber-agentkit', 'instruction', ...args])
+		return typeof code === 'number' ? code : 0
+	} catch (error) {
+		return (error as { code?: number }).code ?? 1
+	}
+}
+
+describe('instruction check', () => {
+	it('E1: check fails on a duplicate id and names it', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n`)
+		expect(await run('check', file)).toBe(1)
+		expect(printed()).toMatch(/error duplicate-id/)
+		expect(printed()).toMatch(/failed \(1 failing, 0 warnings\)/)
+	})
+
+	it('E2: check passes a file with warnings only, and prints them', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a, b -->\n`)
+		expect(await run('check', file)).toBe(0)
+		expect(printed()).toMatch(/warning extra-id/)
+		expect(printed()).toMatch(/passed \(0 failing, 1 warnings\)/)
+	})
+
+	it('E3: check passes a file that does not opt in, and says so', async () => {
+		const file = write('AGENTS.md', '# Plain\n')
+		expect(await run('check', file)).toBe(0)
+		expect(printed()).toMatch(/does not opt in/)
+	})
+
+	it('E4: check resolves an edge to another file relative to the checked file, and fails when it names nothing', async () => {
+		write('other.md', `${head}## Y\n<!-- id: y -->\n`)
+		const ok = write('AGENTS.md', `${head}## A\n<!-- id: a; depends: other.md#y -->\n`)
+		expect(await run('check', ok)).toBe(0)
+		const bad = write('BAD.md', `${head}## A\n<!-- id: a; depends: other.md#z, gone.md -->\n`)
+		expect(await run('check', bad)).toBe(1)
+		expect(printed()).toMatch(/other\.md#z/)
+		expect(printed()).toMatch(/gone\.md/)
+	})
+
+	it('E5: check tells a file that cannot be read apart from a problem of the file', async () => {
+		expect(await run('check', join(root, 'missing.md'))).toBe(1)
+		expect(errors()).toMatch(/file-unreadable/)
+		expect(printed()).toBe('')
+	})
+
+	it('E6: check changes no file and answers the same each time', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n`)
+		const before = readFileSync(file, 'utf8')
+		await run('check', file)
+		expect(readFileSync(file, 'utf8')).toBe(before)
+		const first = printed()
+		stdout.mockClear()
+		await run('check', file)
+		expect(printed()).toBe(first)
+	})
+})
+
+describe('instruction check report', () => {
+	it('E10: a failing check gives its report as json on stdout, the shape of a passing one, and exits 1', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a, c -->\n`)
+		expect(await run('check', file, '--format', 'json')).toBe(1)
+		const report = JSON.parse(printed())
+		expect(report).toEqual({
+			error: expect.any(String),
+			code: 'check-failed',
+			file,
+			optedIn: true,
+			status: 'failed',
+			failing: [{ severity: 'error', code: 'duplicate-id', message: expect.any(String), line: 6, section: 2 }],
+			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 6, section: 2 }],
+		})
+	})
+
+	it('E10: a passing check gives its report as json, with where each problem is', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a, b -->\n`)
+		expect(await run('check', file, '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed())).toEqual({
+			file,
+			optedIn: true,
+			status: 'passed',
+			failing: [],
+			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 4, section: 1 }],
+		})
+	})
+
+	it('E11: a SKILL.md that opts in through frontmatter is checked and its problems reported', async () => {
+		const skill =
+			'---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n'
+		const file = write('SKILL.md', skill)
+		expect(await run('check', file)).toBe(1)
+		expect(printed()).toMatch(/SKILL\.md:11: error duplicate-id/)
+	})
+
+	it('E12: an annotation key the reader does not know is a warning, a core key with no effect is another, and the check passes', async () => {
+		const core = write('CORE.md', '<!-- instruction-lang: 1.0; id: top -->\n# T\n')
+		expect(await run('check', core)).toBe(0)
+		expect(printed()).toMatch(/warning unplaced-key/)
+		expect(printed()).not.toMatch(/not known/)
+		stdout.mockClear()
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a; owner: me -->\n`)
+		expect(await run('check', file)).toBe(0)
+		expect(printed()).toMatch(/warning unknown-key/)
+	})
+})
+
+describe('instruction find', () => {
+	const agents = `${head}## Commit Discipline\n<!-- id: commits -->\n\nCommit each unit.\n\n## Other\n\nx\n`
+
+	it("E13: find prints the file's own text, with its line ends and a BOM kept out of the section", async () => {
+		const file = write('AGENTS.md', `\uFEFF${agents.replace(/\n/g, '\r\n')}`)
+		expect(await run('find', file, 'commits')).toBe(0)
+		expect(printed()).toBe('## Commit Discipline\r\n<!-- id: commits -->\r\n\r\nCommit each unit.\r\n\r\n')
+	})
+
+	it('E7: find prints the section text of the id, after its heading is reworded', async () => {
+		const file = write('AGENTS.md', agents.replace('Commit Discipline', 'How we commit'))
+		expect(await run('find', file, 'commits')).toBe(0)
+		expect(printed()).toBe('## How we commit\n<!-- id: commits -->\n\nCommit each unit.\n\n')
+	})
+
+	it('E8: find returns the first section of a duplicated id', async () => {
+		const file = write('AGENTS.md', `${agents}## Third\n<!-- id: commits -->\n\nlater\n`)
+		expect(await run('find', file, 'commits')).toBe(0)
+		expect(printed()).not.toContain('later')
+	})
+
+	it('E9: find tells a file that does not opt in apart from an id nobody declares', async () => {
+		const plain = write('PLAIN.md', '# Plain\n')
+		expect(await run('find', plain, 'a')).toBe(1)
+		expect(errors()).toMatch(/not-opted-in/)
+		stderr.mockClear()
+		const file = write('AGENTS.md', agents)
+		expect(await run('find', file, 'nope')).toBe(1)
+		expect(errors()).toMatch(/section-not-found/)
+		expect(printed()).toBe('')
+	})
+})
