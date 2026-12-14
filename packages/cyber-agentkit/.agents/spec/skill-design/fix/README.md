@@ -21,18 +21,18 @@ contract apply here; IDs are shared across the parent and its children.
 - **Success:** each failure is repaired, or reported as not repaired with the reason. Each change touches only what a
   failure named. The checks that failed are run again and pass.
 - **Extensions:**
-  - **UC4.1** The skill cannot be found. `/skill` stops and names what it looked for.
-  - **UC4.2** There are no failures. `/skill` says there is nothing to fix and leaves the skill unchanged.
-  - **UC4.3** A repair needs a decision only the author can make, such as changing the Intent. The author is asked;
+  - UC4.1 The skill cannot be found. `/skill` stops and names what it looked for.
+  - UC4.2 There are no failures. `/skill` says there is nothing to fix and leaves the skill unchanged.
+  - UC4.3 A repair needs a decision only the author can make, such as changing the Intent. The author is asked;
     with no author present, the failure is reported as not repaired.
-  - **UC4.4** A repair makes another criterion fail. With the author present, `/skill` shows both criteria and the
+  - UC4.4 A repair makes another criterion fail. With the author present, `/skill` shows both criteria and the
     author keeps the change, undoes it, or asks for another repair. With no author present, the repair is undone and
     both criteria are reported.
-  - **UC4.5** The skill came from an installed plugin. Before the first edit, `/skill` says that a plugin update will
+  - UC4.5 The skill came from an installed plugin. Before the first edit, `/skill` says that a plugin update will
     overwrite it, then edits, and offers to file an issue with the plugin's source. With no author present, no issue is
     filed.
-  - **UC4.6** The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
-  - **UC4.7** The `test` result warns that a criterion passes without the skill too in some cases (UC6.30). `fix`
+  - UC4.6 The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
+  - UC4.7 The `test` result warns that a criterion passes without the skill too in some cases (UC6.30). `fix`
     drafts a harder case for each, one where the natural move without the skill breaks the criterion, runs it, and
     keeps it when the baseline fails and the skill passes. When the author says the behavior is meant to hold without
     the skill, the case is marked a guard instead. `test` itself drafts no case.

@@ -36,7 +36,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   the implementation it uses and the ones available. The wildcard is the `reference` spec's family ([reference UC24](../../reference/interfaces/README.md)),
   which owns its behavior; this spec states only the goal (N5).
 - **Extensions:**
-  - **UC9.1** One plugin is picked for all aspects and does not implement some of them. Those aspects keep their
+  - UC9.1 One plugin is picked for all aspects and does not implement some of them. Those aspects keep their
     current pick, and the result names them.
 
 ### UC10 — Set how much each command applies on its own (A3.3)
@@ -51,8 +51,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   the author picks them from one list instead of being asked about each in turn. The setting lives outside the `aspects` segment, so the aspect wildcard
   never matches it.
 - **Extensions:**
-  - **UC10.1** A level is set for `check` or `test`. It has no effect, and `/skill` says so.
-  - **UC10.2** A level names no known value. That command uses its default, and `/skill` says so.
+  - UC10.1 A level is set for `check` or `test`. It has no effect, and `/skill` says so.
+  - UC10.2 A level names no known value. That command uses its default, and `/skill` says so.
 
 ## Criteria
 

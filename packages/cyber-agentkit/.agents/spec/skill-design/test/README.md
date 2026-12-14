@@ -29,91 +29,91 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   how many runs it will make, each run as it ends, and a sign it is still working when no run has ended for a while,
   so a long test never looks stuck.
 - **Extensions:**
-  - **UC6.1** The skill cannot be found. `/skill` stops and names what it looked for.
-  - **UC6.2** The skill has no Criteria. Outcomes are reported as not tested, pointing to `check` and `fix`; trigger
+  - UC6.1 The skill cannot be found. `/skill` stops and names what it looked for.
+  - UC6.2 The skill has no Criteria. Outcomes are reported as not tested, pointing to `check` and `fix`; trigger
     cases still run.
-  - **UC6.3** The skill has no eval cases. `/skill` proposes cases from the Intent and Criteria, and the author approves
+  - UC6.3 The skill has no eval cases. `/skill` proposes cases from the Intent and Criteria, and the author approves
     them before any run. With no author present, nothing is tested and the missing cases are reported.
-  - **UC6.4** A run errors or hits a limit, such as time or token budget. That case is reported as not run, with the
+  - UC6.4 A run errors or hits a limit, such as time or token budget. That case is reported as not run, with the
     reason, and never as a pass. The account's usage limit is UC6.22.
-  - **UC6.5** A case gives different results on different runs. That is expected: the pass rate over the runs is the
+  - UC6.5 A case gives different results on different runs. That is expected: the pass rate over the runs is the
     result.
-  - **UC6.6** The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
-  - **UC6.7** A criterion has no rubric. That criterion is reported as not tested, pointing to `fix`.
-  - **UC6.8** A case would cause an outside effect the run cannot contain, such as posting to GitHub. It is not run, and
+  - UC6.6 The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
+  - UC6.7 A criterion has no rubric. That criterion is reported as not tested, pointing to `fix`.
+  - UC6.8 A case would cause an outside effect the run cannot contain, such as posting to GitHub. It is not run, and
     is reported as such.
-  - **UC6.9** There is no earlier result. The list of changed cases is left out, and the report says so.
-  - **UC6.10** The baseline cannot be run, for example because the previous version cannot be found. Results are
+  - UC6.9 There is no earlier result. The list of changed cases is left out, and the report says so.
+  - UC6.10 The baseline cannot be run, for example because the previous version cannot be found. Results are
     reported without it, and the report says so.
-  - **UC6.11** The author accepts a result. Each case the run finished gets its entry in its scope's expected result,
+  - UC6.11 The author accepts a result. Each case the run finished gets its entry in its scope's expected result,
     and every other entry stays as it was. The expected result is kept with the skill and shared through version
     control, while each run's own result stays local to the author's copy.
-  - **UC6.12** A case has no expected entry yet, and its runs pass. Its entry is saved, and the report says so. A case
+  - UC6.12 A case has no expected entry yet, and its runs pass. Its entry is saved, and the report says so. A case
     with a fail gets no entry.
-  - **UC6.13** The skill is part of a plugin the author is developing in the working copy. Each run loads that plugin
+  - UC6.13 The skill is part of a plugin the author is developing in the working copy. Each run loads that plugin
     from the working copy, with its references and its other skills, as an install of it would; the baseline loads
     the same plugin without the skill. A copy of the plugin installed elsewhere is not used.
-  - **UC6.14** The author names some cases, to try a change without paying for every case. Only those cases run, and
+  - UC6.14 The author names some cases, to try a change without paying for every case. Only those cases run, and
     the result says it covers only them. It is compared with their entries only, and accepting it writes theirs
     only, as in UC6.11.
-  - **UC6.15** The author names a harness other than Claude Code. Each run drives that harness, isolated the same way,
+  - UC6.15 The author names a harness other than Claude Code. Each run drives that harness, isolated the same way,
     and the result has the same shape. A harness the test cannot drive is an error, and nothing runs. What still
     reaches a run from the author's setup on that harness is reported.
-  - **UC6.16** The author names another engine to run the cases, such as Claude Code's own plugin evals. The result
+  - UC6.16 The author names another engine to run the cases, such as Claude Code's own plugin evals. The result
     has the same shape. A check that engine cannot run is reported as not tested.
-  - **UC6.17** A case needs a starting state that plain files cannot hold, such as a git history with uncommitted
+  - UC6.17 A case needs a starting state that plain files cannot hold, such as a git history with uncommitted
     work. The case names a setup script that makes it in each run's folder before the model starts, in both arms and
     on every engine, so its prompt holds only the request. When the script fails, the run is not run and the report
     shows the script's output.
-  - **UC6.18** The skill comes from outside the current repository, such as another author's plugin. The test lists
+  - UC6.18 The skill comes from outside the current repository, such as another author's plugin. The test lists
     each script its cases would run and runs none until the author says to trust them; the cases that need them are
     reported as not run.
-  - **UC6.19** The author adds or removes a case. A command makes or deletes that case's files and its entry, and
+  - UC6.19 The author adds or removes a case. A command makes or deletes that case's files and its entry, and
     nothing outside the skill's eval files.
-  - **UC6.20** A case keeps a behavior that passes without the skill too, such as one another part of the plugin
+  - UC6.20 A case keeps a behavior that passes without the skill too, such as one another part of the plugin
     teaches. The author marks it as a guard, and the report shows its pass in both arms as expected rather than as a
     skill that adds nothing. A guard that fails with the skill is still a failure.
-  - **UC6.21** The author names no model. The runs use a mid-tier model of the harness, not its most capable one, so a
+  - UC6.21 The author names no model. The runs use a mid-tier model of the harness, not its most capable one, so a
     full test costs less. The author can name a model, or a tier, for the whole test, and a case can name its own,
     which wins over both, for a case known to need a stronger or a cheaper model. The judge's model is set apart. The
     result names the portable tier each case ran on (`mid` when none was named, or the named `low` / `mid` / `top`), or
     a versioned model ID when one was pinned, never a harness family alias. A comparison with a result taken on another
     model or tier says so. A harness whose tiers are not known runs on its own default, and the report says so.
-  - **UC6.22** The account's usage limit is reached partway through. No new run starts; the result says the limit was
+  - UC6.22 The account's usage limit is reached partway through. No new run starts; the result says the limit was
     reached, when it resets, and which runs are left, and it is incomplete, so no case with a run at the limit gets an entry.
     After the reset, the author runs only the runs left and they join the incomplete result.
-  - **UC6.23** The estimate for the runs is over the test budget, whichever command starts `test` and at every
+  - UC6.23 The estimate for the runs is over the test budget, whichever command starts `test` and at every
     autonomy level. No run starts, and the run stops, offering to run every case, to run some cases, or not to run.
-  - **UC6.24** The author's machine cannot run the sandbox, or the author's team chose to test without one. The
+  - UC6.24 The author's machine cannot run the sandbox, or the author's team chose to test without one. The
     author, the team, or an administrator picks the folder-only sandbox, for one test or for every test. The runs,
     setup scripts and script checks included, go on with no sandbox, and the result says they did.
-  - **UC6.25** The author names no cases. Only the stale cases (K12) run, and the report says, for each scope, which
+  - UC6.25 The author names no cases. Only the stale cases (K12) run, and the report says, for each scope, which
     input changed. With none stale, nothing runs and the report says the expected result is current. The author can
     ask for every case instead.
-  - **UC6.26** The author made a change that alters no behavior, such as a typo fix, and it made cases stale. The
+  - UC6.26 The author made a change that alters no behavior, such as a typo fix, and it made cases stale. The
     author carries their entries forward with a reason, without a run. The entries are marked carried, and the report
     shows them as carried, never as a pass from a run.
-  - **UC6.27** The skill's evals are in the single-list form, with one expected result for every case. A command shows
+  - UC6.27 The skill's evals are in the single-list form, with one expected result for every case. A command shows
     a plan to move them into scopes, and writes it only on the author's request. Each entry it carries over is marked
     as carried by migration, with the date it was recorded. A skill not migrated keeps working as one root scope.
-  - **UC6.28** A trigger case has no ID of its own. Its ID is its place in the list, as before, and `check` warns.
-  - **UC6.29** A case costs more than the others, such as one that works through many steps. Its runs are held to a cost
+  - UC6.28 A trigger case has no ID of its own. Its ID is its place in the list, as before, and `check` warns.
+  - UC6.29 A case costs more than the others, such as one that works through many steps. Its runs are held to a cost
     cap that grows from what the case last cost, so they finish and are judged on their result; the author can give
     the case a cap of its own. A run stopped at the cap says so.
-  - **UC6.30** A criterion passes in a case without the skill as it does with it, in a case not marked as a guard. The
+  - UC6.30 A criterion passes in a case without the skill as it does with it, in a case not marked as a guard. The
     report warns, naming the criterion and each such case, so the author sees which criteria the evals do not exercise
     without reading every row. The case is too easy: the fix is a harder case, or a guard when the behavior is meant to
     hold without the skill, never dropping the criterion.
-  - **UC6.31** The skill hands work to another skill that has evals of its own. A case names a stub for that skill
+  - UC6.31 The skill hands work to another skill that has evals of its own. A case names a stub for that skill
     and the reply it gives, so the case tests what the skill sends and what it does with the answer without paying
     again for the other skill's work, and the skill under test needs no setting to make the swap.
-  - **UC6.32** The author changed a rubric or the judge and wants to know what it does to the last test. A command grades
+  - UC6.32 The author changed a rubric or the judge and wants to know what it does to the last test. A command grades
     that test's saved replies with the current rubrics and judge, with no skill run, and lists each verdict that
     differs from the saved one. It records no result and no expected entry.
-  - **UC6.33** A case passes only some of its runs, and the author wants a fix to it checked over more runs than the
+  - UC6.33 A case passes only some of its runs, and the author wants a fix to it checked over more runs than the
     skill's own count. The author gives that one test a run count, for chosen cases. The skill's evals and every other
     case stay as they were.
-  - **UC6.34** The skill opts in to the instruction language (K19), and the author edits one section of it. Only the
+  - UC6.34 The skill opts in to the instruction language (K19), and the author edits one section of it. Only the
     scopes that read that section, through the text they hold or through an edge that reaches it, have cases that go
     stale; the cases of every other scope stay current, and the report says they stayed fresh by section, apart from
     cases that stayed fresh because nothing they could read changed.
@@ -322,7 +322,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   was recorded, and a case whose old entry no longer matches gets none.
 - R185 (UC6.27, UC6.28): A skill whose evals are in the single-list form is tested as one root scope, with the
   criteria above applied to it, and nothing about it fails until the author migrates it.
-- R186 (UC6.29): Each case's expected entry records what its runs cost, per arm. A run is stopped when its cost passes
+- R230 (UC6.29): Each case's expected entry records what its runs cost, per arm. A run is stopped when its cost passes
   a cap: the case's own cap when the evals name one, else twice what the case's dearest run last cost, and never
   below the default cap; a case with no recorded cost takes the default. The cap is held by the test, never shown to
   the model. A run stopped at the cap is reported as not run, says it was stopped at the cap, and has the cost it

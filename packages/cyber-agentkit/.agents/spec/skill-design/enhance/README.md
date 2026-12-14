@@ -25,13 +25,13 @@ contract apply here; IDs are shared across the parent and its children.
   reopens the core aspects after it, as in UC1.2. `check` passes afterwards. With no author present, `/skill` applies
   only what the autonomy setting allows (UC10) and reports the rest.
 - **Extensions:**
-  - **UC5.1** The skill cannot be found. `/skill` stops and names what it looked for.
-  - **UC5.3** The skill fails `check`. `/skill` points to `fix`, and continues only if the author says so.
-  - **UC5.4** An accepted suggestion makes a criterion fail. Handled as in UC4.4.
-  - **UC5.5** There is nothing to suggest. That is reported, and the skill is unchanged.
-  - **UC5.6** The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
-  - **UC5.7** The request describes a different job from the skill's Intent. `/skill` says so and points to `create`.
-  - **UC5.9** The prompt names evidence that cannot be read. `/skill` stops and names it.
+  - UC5.1 The skill cannot be found. `/skill` stops and names what it looked for.
+  - UC5.3 The skill fails `check`. `/skill` points to `fix`, and continues only if the author says so.
+  - UC5.4 An accepted suggestion makes a criterion fail. Handled as in UC4.4.
+  - UC5.5 There is nothing to suggest. That is reported, and the skill is unchanged.
+  - UC5.6 The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
+  - UC5.7 The request describes a different job from the skill's Intent. `/skill` says so and points to `create`.
+  - UC5.9 The prompt names evidence that cannot be read. `/skill` stops and names it.
 - **Example:** after a run in which the author told the skill to leave out merge commits, `/skill enhance
   release-notes` suggests a criterion excluding them, citing that correction, and Security suggests asking before the
   skill posts to GitHub. The author accepts both.
@@ -50,13 +50,13 @@ contract apply here; IDs are shared across the parent and its children.
   failure is tested from then on. A suggestion is applied only when the autonomy setting allows it and `test` shows no
   criterion worse than the last result; every other suggestion is left for the author, citing its evidence.
 - **Extensions:**
-  - **UC7.1** The evidence points at another skill, or at no skill (for example a fault in the harness). Nothing
+  - UC7.1 The evidence points at another skill, or at no skill (for example a fault in the harness). Nothing
     changes, and the report says where the evidence points.
-  - **UC7.2** `test` cannot run, for example because there are no cases or the budget ran out. The change is not
+  - UC7.2 `test` cannot run, for example because there are no cases or the budget ran out. The change is not
     applied, and is left as a suggestion.
-  - **UC7.3** The change makes a criterion worse than the last result. The change is not applied, as in UC4.4 with no
+  - UC7.3 The change makes a criterion worse than the last result. The change is not applied, as in UC4.4 with no
     author present.
-  - **UC7.4** The skill came from an installed plugin. The skill is not edited, because a plugin update would overwrite
+  - UC7.4 The skill came from an installed plugin. The skill is not edited, because a plugin update would overwrite
     the change; the suggestion is left for the author to contribute upstream.
 - **Example:** in one session the user tells the agent twice to leave out merge commits. At the end the agent runs
   `enhance` with that session; it adds a "no merge commits" criterion and a case for it, `test` shows the criterion

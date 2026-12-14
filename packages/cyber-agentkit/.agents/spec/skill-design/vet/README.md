@@ -28,12 +28,12 @@ from. It reuses the Security aspect, so a new Security check applies to both.
   signals: whether the source is trusted, who publishes it, how many installs it has where a verified source
   counts them, whether it is maintained, and its license.
 - **Extensions:**
-  - **UC26.1** The source holds no skill, or cannot be fetched. `vet` stops and says why; it gives no verdict.
-  - **UC26.2** No verified source counts the skill's installs, or the count cannot be matched to this skill alone.
+  - UC26.1 The source holds no skill, or cannot be fetched. `vet` stops and says why; it gives no verdict.
+  - UC26.2 No verified source counts the skill's installs, or the count cannot be matched to this skill alone.
     The report says there is no count and why, and shows no other number in its place.
-  - **UC26.3** A signal cannot be read, such as when the host refuses or is not GitHub. The report says which signal
+  - UC26.3 A signal cannot be read, such as when the host refuses or is not GitHub. The report says which signal
     is missing and why, and the verdict stands on the Security checks and the trust list alone.
-  - **UC26.4** No entry on the trust list covers the source. A warning blocks the install, and the report says the
+  - UC26.4 No entry on the trust list covers the source. A warning blocks the install, and the report says the
     block comes from the source being untrusted.
 - **Example:** a maintainer vets a skill that hides an instruction in zero-width characters and runs `rm -rf ~` in a
   setup step. `/skill vet` reports both findings with their locations, says the install is blocked, and shows the
