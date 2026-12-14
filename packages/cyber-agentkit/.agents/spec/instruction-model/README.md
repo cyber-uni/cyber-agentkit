@@ -48,7 +48,7 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
   is named by it and not by its heading text.
 - K5 (induced, design Dependency edges) **edge**: a statement that a section or file depends on a file, on a section of
   the same file, or on a section of another opted-in file.
-- K6 (induced, design Dependency edges) **resolved, unresolved**: an edge is resolved when what it names is declared, and
+- K6 (induced, design Dependency edges; revised on the Oracle review, evidence: the design's Dependency edges section and resolve-edges test E3) **resolved, unresolved**: an edge to a file is resolved when the file exists, and an edge to a section (`#id` or `path#id`) is resolved when the id is declared; otherwise it is unresolved.
   unresolved when it is not.
 - K7 (induced, design Intermediate model) **model**: what an opted-in file is read into: its sections, their ids, and
   their edges, each with whether it resolved, plus the problems found.
@@ -95,7 +95,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   is reported, both in the model, so the check can report them.
 - **Extensions:**
   - UC3.1 (induced, design Dependency edges) An edge names a section of another file that opted in: it is resolved against that file's declared ids.
-  - UC3.2 (induced, design Opt-in and Dependency edges) An edge names another file that did not opt in: it is unresolved.
+  - UC3.2 (induced, design Dependency edges; revised on the Oracle review, evidence: the design's Dependency edges section) An edge names a section (`path#id`) of another file that did not opt in: it is unresolved.
 
 ### UC4 — Read a file with parts the reader does not know (A1.4)
 
