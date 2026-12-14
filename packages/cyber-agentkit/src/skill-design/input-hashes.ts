@@ -2,9 +2,10 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import type { InstructionRange } from '../instruction-language/instruction-model.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
-import { resolveReference } from '../references/resolve-reference.js'
+import { type ResolvedReference, resolveReference } from '../references/resolve-reference.js'
 import { behavioralPart } from './case-fields.js'
 import {
 	bodyStartOf,
@@ -12,6 +13,7 @@ import {
 	closureOf,
 	edgesIn,
 	isBuiltScript,
+	modelText,
 	outsideText,
 	type Reach,
 	rootRangesOf,
@@ -19,6 +21,7 @@ import {
 	stripComments,
 } from './dependency-closure.js'
 import { type EvalSuite, readEvalSuite, rootScope, type SuiteCase, suiteCases, triggerScope } from './eval-suite.js'
+import { walkReference } from './reference-walk.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
@@ -323,6 +326,11 @@ export type InputOptions = {
 	 * reference counts by its name alone.
 	 */
 	resolve?: ((name: string) => string | undefined) | undefined
+	/**
+	 * The folder of the file a run resolves a named reference from, so the links in a reference that does not opt in
+	 * resolve against it (#673). Without it, such a reference's links are not followed, only its loads by name.
+	 */
+	folderOf?: ((name: string) => string | undefined) | undefined
 	/** The folders of the other skills a run loads, beyond the skills of the skill's own plugin, such as its dependencies'. */
 	otherSkills?: string[] | undefined
 }
@@ -368,14 +376,29 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const named = (reach: Reach, texts: string[]) => {
 		const files = reach.files.filter((path) => /\.mdx?$/i.test(path))
 		const read = [...texts, ...files.map((path) => readFileSync(join(skill.folder, path), 'utf8'))].join('\n')
-		return Object.assign({}, ...reach.names.map((name) => referenceInputs(name, options.resolve?.(name), read)))
+		const inputs: Record<string, string> = {}
+		// A reference that does not opt in reads on into what it links and loads, and those in turn (#673).
+		const seen = new Set<string>()
+		const queue = [...reach.names]
+		while (queue.length) {
+			const name = queue.shift() as string
+			if (seen.has(name)) continue
+			seen.add(name)
+			const content = options.resolve?.(name)
+			Object.assign(inputs, referenceInputs(name, content, read))
+			if (content === undefined || parseInstructionFile(modelText(content), `ref:${name}`)) continue
+			const walked = walkReference(content, options.folderOf?.(name), declared)
+			for (const file of walked.files) inputs[`reference ${name} -> ${file.path}`] = hashText(file.text)
+			queue.push(...walked.names)
+		}
+		return inputs
 	}
 	const fileInputs = (reach: Reach) =>
 		Object.fromEntries(reach.files.map((path) => [path, hashText(readFileSync(join(skill.folder, path), 'utf8'))]))
 	const settings = { 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }
 	const frontmatter = { 'SKILL.md front matter': hashText(frontmatterWithoutListing(skill)) }
 	const { shared, rows } = splitBody(skill.body)
-	const models = skillModels(skill, options.resolve)
+	const models = skillModels(skill, options.resolve, { folderOf: options.folderOf, declared })
 	const skillModel = models.model('SKILL.md')
 
 	const inputs: Record<string, Record<string, string>> = {}
@@ -423,7 +446,10 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 			])
 			// Each file and named reference reached, whole or in part, is an input by its name (R225, R232).
 			return Object.fromEntries(
-				[...closure.wholes, ...closure.slices, ...closure.missing].map((item) => [item.name, hashText(item.text)]),
+				[...closure.wholes, ...closure.slices, ...closure.linked, ...closure.missing].map((item) => [
+					item.name,
+					hashText(item.text),
+				]),
 			)
 		}
 		// The root scope reads the text before the first `##` section and what no section with an id owns (R224).
@@ -556,12 +582,7 @@ export function builtScriptsHash(skill: SkillFiles): string | undefined {
 	return hashOf(scripts.map((path) => [path, readFileSync(join(skill.folder, path), 'utf8')]))
 }
 
-/**
- * The content a run resolves for a named reference (R179). A run starts in an empty home folder and a folder of its
- * own, so it reads no user or repository tier: it reads the managed tier, the references of the plugin the skill is
- * developed in (the run loads a copy of it), the host plugin's, and the skill's own defaults.
- */
-export function runResolver(layers: ReferenceLayers, skillFolder: string): (name: string) => string | undefined {
+function runResolved(layers: ReferenceLayers, skillFolder: string): (name: string) => ResolvedReference {
 	const found = findSkillPlugin(skillFolder)
 	const read: ReferenceLayer[] = [
 		...layers.layers.filter((layer) => layer.tier === 'managed'),
@@ -571,8 +592,28 @@ export function runResolver(layers: ReferenceLayers, skillFolder: string): (name
 		),
 		defaultLayer(skillFolder),
 	]
+	return (name) => resolveReference(name, { layers: read, harnesses: [] }, { projectSections: false })
+}
+
+/**
+ * The content a run resolves for a named reference (R179). A run starts in an empty home folder and a folder of its
+ * own, so it reads no user or repository tier: it reads the managed tier, the references of the plugin the skill is
+ * developed in (the run loads a copy of it), the host plugin's, and the skill's own defaults.
+ */
+export function runResolver(layers: ReferenceLayers, skillFolder: string): (name: string) => string | undefined {
+	const resolved = runResolved(layers, skillFolder)
 	return (name) => {
-		const resolved = resolveReference(name, { layers: read, harnesses: [] }, { projectSections: false })
-		return resolved.status === 'found' ? resolved.content : undefined
+		const reference = resolved(name)
+		return reference.status === 'found' ? reference.content : undefined
+	}
+}
+
+/** The folder of the file a run reads a named reference from, so the links in it resolve against it (#673). */
+export function runFolder(layers: ReferenceLayers, skillFolder: string): (name: string) => string | undefined {
+	const resolved = runResolved(layers, skillFolder)
+	return (name) => {
+		const reference = resolved(name)
+		const path = reference.status === 'found' ? reference.trace.contributions.at(-1)?.path : undefined
+		return path === undefined ? undefined : dirname(path)
 	}
 }

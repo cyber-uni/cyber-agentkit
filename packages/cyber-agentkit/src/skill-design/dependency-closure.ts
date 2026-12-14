@@ -4,6 +4,7 @@ import { parse } from 'yaml'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
+import { walkReference } from './reference-walk.js'
 import type { SkillFiles } from './skill-files.js'
 import { leavesFolder } from './skill-text.js'
 
@@ -37,6 +38,11 @@ export type Closure = {
 	 * matter except the description, and the text no section with an id owns (R225).
 	 */
 	slices: Slice[]
+	/**
+	 * The files a reference that does not opt in links, and what those link in turn, each as the input
+	 * `reference <name> -> <path relative to the reference's folder>` (#673).
+	 */
+	linked: Slice[]
 	/** Each edge that did not resolve (R227), as a line for the report. */
 	unresolved: string[]
 	/** The inputs an unresolved edge to a missing file stands for, by name to the text to hash. */
@@ -132,7 +138,11 @@ export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Se
 }
 
 /** The file read as an instruction model, with its edges resolved against the skill's files; undefined when it did not opt in. */
-export function skillModels(skill: SkillFiles, resolve?: (name: string) => string | undefined) {
+export function skillModels(
+	skill: SkillFiles,
+	resolve?: (name: string) => string | undefined,
+	where: { folderOf?: ((name: string) => string | undefined) | undefined; declared?: Set<string> | undefined } = {},
+) {
 	const texts = new Map<string, string | undefined>()
 	const parsed = new Map<string, InstructionModel | undefined>()
 	const resolved = new Map<string, InstructionModel | undefined>()
@@ -184,7 +194,16 @@ export function skillModels(skill: SkillFiles, resolve?: (name: string) => strin
 		const file = join(skill.folder, path)
 		return existsSync(file) && statSync(file).isDirectory()
 	}
-	return { text, model, isFolder, resolves: resolve !== undefined }
+	const reached = new Map<string, ReturnType<typeof walkReference>>()
+	// What a named reference that does not opt in links and loads, walked on from each file it links (#673).
+	const reaches = (key: string) => {
+		if (!reached.has(key)) {
+			const name = key.slice('ref:'.length)
+			reached.set(key, walkReference(text(key) ?? '', where.folderOf?.(name), where.declared ?? new Set()))
+		}
+		return reached.get(key) as ReturnType<typeof walkReference>
+	}
+	return { text, model, isFolder, reaches, resolves: resolve !== undefined }
 }
 
 /**
@@ -210,6 +229,8 @@ export function closureOf(
 	const missing = new Map<string, string>()
 	const unresolved = new Set<string>()
 	const partial = new Map<string, PartialFile>()
+	const linked = new Map<string, string>()
+	const loaded: string[] = []
 	const read: { text: string; from: string }[] = []
 	const queue = [...seeds]
 	// `SKILL.md` keeps neither its description nor its argument hint: they are the trigger scope's (#526).
@@ -227,6 +248,12 @@ export function closureOf(
 		if (text !== undefined && !isReferenceKey(key) && isMarkdown(key))
 			read.push({ text: stripComments(text), from: dirname(key) })
 		const model = models.model(key)
+		if (isReferenceKey(key) && !model && text !== undefined) {
+			// A reference that does not opt in is read as it is: what it links and loads is read with it (#673).
+			const reach = models.reaches(key)
+			for (const file of reach.files) linked.set(`${labelOf(key)} -> ${file.path}`, file.text)
+			loaded.push(...reach.names)
+		}
 		if (model)
 			queue.push(
 				...edgesIn(model, [{ start: 0, end: text?.length ?? 0, startLine: 1, endLine: 1 }]).map((seed) => ({
@@ -315,7 +342,7 @@ export function closureOf(
 		found = reach([...texts, ...read])
 		const before = wholes.size + roots.size + missing.size
 		for (const path of found.files) forced.has(path) ? whole(path) : root(path)
-		for (const name of found.names) {
+		for (const name of [...found.names, ...loaded.splice(0)]) {
 			const key = referenceKey(name)
 			if (models.text(key) === undefined) missing.set(labelOf(key), `(unresolved) ${name}`)
 			else root(key)
@@ -333,6 +360,7 @@ export function closureOf(
 			return [{ name: labelOf(key), text: markdown ? withoutFrontKeys(text, frontOut(key)) : text }]
 		}),
 		slices: [...slices].filter(([, item]) => !inWhole(item.key)).map(([name, item]) => ({ name, text: item.text })),
+		linked: [...linked].map(([name, text]) => ({ name, text })),
 		unresolved: [...unresolved].sort(),
 		missing: [...missing].map(([name, text]) => ({ name, text })),
 		partial: [...partial].filter(([key]) => !inWhole(key)).map(([, item]) => item),

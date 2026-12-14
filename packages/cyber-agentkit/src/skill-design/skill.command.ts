@@ -46,7 +46,7 @@ import {
 	recordedCosts,
 	sandboxFailedCases,
 } from './expected-result.js'
-import { builtScriptsHash, inputHashes, runResolver } from './input-hashes.js'
+import { builtScriptsHash, inputHashes, runFolder, runResolver } from './input-hashes.js'
 import { agreementLines, withMovement } from './judge-agreement.js'
 import {
 	clearKnownFailure,
@@ -863,6 +863,7 @@ function testCommand({
 		// What the run's inputs hash to, recorded with it (R181), and what it depends on that selects nothing (R179).
 		const hashed = inputHashes(skill, planned.plan.criteria, {
 			resolve: runResolver(layers, skill.folder),
+			folderOf: runFolder(layers, skill.folder),
 			otherSkills:
 				harness.id === 'claude-code'
 					? await dependencySkillFolders(skill.folder, {
@@ -2134,7 +2135,11 @@ function carryCommand({
 				plugin,
 			})
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
-			const inputs = inputHashes(skill, criteria, { resolve: runResolver(layers, skill.folder), otherSkills })
+			const inputs = inputHashes(skill, criteria, {
+				resolve: runResolver(layers, skill.folder),
+				folderOf: runFolder(layers, skill.folder),
+				otherSkills,
+			})
 			if (inputs && args.scope !== undefined && !(args.scope in inputs.scopes)) {
 				process.stderr.write(
 					`error: unknown-scope: no scope ${args.scope}; the scopes are ${Object.keys(inputs.scopes).join(', ')}\n`,
@@ -2227,7 +2232,11 @@ function structureCommand({
 				plugin,
 			})
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
-			const inputs = inputHashes(skill, criteria, { resolve: runResolver(layers, skill.folder), otherSkills })
+			const inputs = inputHashes(skill, criteria, {
+				resolve: runResolver(layers, skill.folder),
+				folderOf: runFolder(layers, skill.folder),
+				otherSkills,
+			})
 			if (!inputs) {
 				process.stderr.write(`error: no-evals: ${name} has no readable evals/evals.yaml to measure\n`)
 				throw CliError.reported(exitCodes.error)
@@ -2350,7 +2359,7 @@ function migrateCommand({
 			})
 			const resolve = runResolver(layers, skill.folder)
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
-			const before = inputHashes(skill, criteria, { resolve, otherSkills })
+			const before = inputHashes(skill, criteria, { resolve, folderOf: runFolder(layers, skill.folder), otherSkills })
 			const plan = planMigration(skill, criteria, { ids, before })
 			if ('problem' in plan) {
 				process.stderr.write(`error: ${plan.code}: ${plan.problem}\n`)

@@ -1,6 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { afterAll, describe, expect, it } from 'vitest'
 import { mergedEvals, readEvalSuite, suiteCases } from './eval-suite.js'
 import { type ExpectedFile, readEvalSet } from './expected-result.js'
 import { builtScriptsHash, inputHashes, splitBody } from './input-hashes.js'
@@ -303,6 +304,66 @@ Keep a plain voice.
 		expect(changedScopes(before, hashes(skill, { resolve }))).toEqual([])
 		content = 'level two'
 		expect(changedScopes(before, hashes(skill, { resolve }))).toEqual(['audit'])
+	})
+
+	describe('what a named reference that does not opt in reaches (#673)', () => {
+		const skill = () =>
+			scopedSkill({
+				'references/audit.md': '# Audit\n\nLoad `acme.guide` with the `reference` skill.\n',
+			})
+		const folder = mkdtempSync(join(tmpdir(), 'reach-'))
+		const files: Record<string, string> = {}
+		const put = (path: string, text: string) => {
+			files[path] = text
+			mkdirSync(dirname(join(folder, path)), { recursive: true })
+			writeFileSync(join(folder, path), text)
+		}
+		const options = () => ({
+			resolve: (name: string) => (name === 'acme.guide' ? files['guide.md'] : files[`${name}.md`]),
+			folderOf: () => folder,
+		})
+		afterAll(() => rmSync(folder, { recursive: true, force: true }))
+
+		it('stales the scope when a file the reference links changes, resolved against its own folder', () => {
+			put('guide.md', 'Read [the notes](notes/detail.md).\n')
+			put('notes/detail.md', 'one')
+			const before = hashes(skill(), options())
+			expect(before.inputs?.['audit']).toHaveProperty(['reference acme.guide -> notes/detail.md'])
+			expect(before.inputs?.['write']).not.toHaveProperty(['reference acme.guide -> notes/detail.md'])
+			put('notes/detail.md', 'two')
+			expect(changedScopes(before, hashes(skill(), options()))).toEqual(['audit'])
+		})
+
+		it('follows the links of a linked file, and the references any of them loads, to the end', () => {
+			put('guide.md', 'Read [the notes](notes/detail.md). Load `acme.examples` with the `reference` skill.\n')
+			put('notes/detail.md', 'See [deeper](../deep.md).')
+			put('deep.md', 'deep one')
+			put('acme.examples.md', 'Load `acme.more` with the `reference` skill.')
+			put('acme.more.md', 'more one')
+			const before = hashes(skill(), options())
+			for (const path of ['deep.md', 'acme.examples.md', 'acme.more.md']) {
+				put(path, `${files[path]} changed`)
+				expect(changedScopes(before, hashes(skill(), options()))).toEqual(['audit'])
+				put(path, (files[path] as string).replace(' changed', ''))
+			}
+			expect(changedScopes(before, hashes(skill(), options()))).toEqual([])
+		})
+
+		it('ends on a cycle, and ignores a link that names no file or leaves the web', () => {
+			put('guide.md', 'Read [self](guide.md), [gone](nope.md), [web](https://example.com/x.md), [dir](notes).\n')
+			put('notes/detail.md', 'one')
+			const before = hashes(skill(), options())
+			expect(Object.keys(before.inputs?.['audit'] ?? {}).filter((name) => name.includes(' -> '))).toEqual([
+				'reference acme.guide -> guide.md',
+			])
+		})
+
+		it('follows no link when it does not know the reference folder', () => {
+			put('guide.md', 'Read [the notes](notes/detail.md).\n')
+			put('notes/detail.md', 'one')
+			const before = hashes(skill(), { resolve: options().resolve })
+			expect(Object.keys(before.inputs?.['audit'] ?? {}).filter((name) => name.includes(' -> '))).toEqual([])
+		})
 	})
 
 	describe('a named reference with `##` sections (#416)', () => {
