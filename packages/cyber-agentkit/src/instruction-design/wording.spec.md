@@ -28,9 +28,14 @@ names no section is it a heading, as before.
 - E6 (induced, instruction-compare#R6): a wording read by id holds the section and every subsection under it.
 - E7 (induced, instruction-compare#R7): a part that matches no address and no heading gives the problem
   `section-missing`, a code apart from `section-ambiguous`.
-- E8 (induced, instruction-compare#R8): a wording read by id is named by that id: the default cases file and the
-  results go under it, and a reworded heading keeps them.
+- E8 (induced, instruction-compare#R8): a wording read by id is named by the section's full id path (the file's own
+  `idPath`): the default cases file and the results go under it as nested folders (`commits/refs.yaml`,
+  `results/commits/refs/`), so equal ids under different parents get different names, and a reworded heading keeps
+  them. `--name` still overrides it.
 - E9 (induced, instruction-compare#R9): a wording read by heading is named by the heading's anchor, as before; a whole
   file by its file name.
 - E10 (induced, instruction-compare#R1, R3, R7): `instruction compare` takes the same names, and with `--plan` resolves
   by id, fails on an ambiguous or missing section, and makes no model call.
+- E11 (induced, instruction-compare#R6, R8): a section read by id has the text a heading read of it has (trimmed, one
+  trailing newline), so the same section hashes the same by either name.
+- E12 (induced, instruction-compare#R3): the `section-ambiguous` problem names the address as trimmed.

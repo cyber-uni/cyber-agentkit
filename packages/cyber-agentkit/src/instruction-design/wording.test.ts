@@ -165,6 +165,12 @@ describe('naming a wording by section address', () => {
 		})
 	})
 
+	it('E12: the ambiguous-address problem names the address trimmed', () => {
+		expect(readWording('AGENTS.md# refs ', opted())).toMatchObject({
+			problem: expect.stringContaining('the address refs matches'),
+		})
+	})
+
 	it('E4: a name that is itself a file is the whole file, even when its path holds #', () => {
 		expect(read('a#b.md', opted())).toMatchObject({ text: 'whole\n' })
 		expect(read('a#b.md', opted())).not.toHaveProperty('section')
@@ -188,6 +194,20 @@ describe('naming a wording by section address', () => {
 		const name = (dir: string) => comparisonName(read('AGENTS.md#commits', dir))
 		expect(name(opted())).toBe('commits')
 		expect(name(opted(scoped.replace('## Commit Discipline', '## How we commit')))).toBe('commits')
+	})
+
+	it('E8: a wording read by id is named by its full id path, so equal ids under different parents differ', () => {
+		const dir = opted()
+		expect(comparisonName(read('AGENTS.md#commits/refs', dir))).toBe('commits/refs')
+		expect(comparisonName(read('AGENTS.md#skills/refs', dir))).toBe('skills/refs')
+		expect(comparisonName(read('AGENTS.md#commits/refs', dir))).not.toBe(
+			comparisonName(read('AGENTS.md#skills/refs', dir)),
+		)
+	})
+
+	it('E11: the same section read by id and by heading gives the same text', () => {
+		const dir = opted()
+		expect(read('AGENTS.md#commits', dir).text).toBe(read('AGENTS.md#Commit Discipline', dir).text)
 	})
 
 	it('E9: a wording read by heading is named by its anchor, a whole file by its name', () => {

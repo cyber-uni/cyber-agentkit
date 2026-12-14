@@ -13,6 +13,8 @@ export type Wording = {
 	section?: string
 	/** The id the section was found by, when the name was an address; absent for a whole file and for a heading. */
 	id?: string
+	/** The section's full id path, such as `commits/refs`; set with `id`. */
+	idPath?: string
 	/** The text a run loads: the whole file, or the section from its heading to the next heading at its level or above. */
 	text: string
 }
@@ -83,11 +85,19 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 	const fileText = readFileSync(path, 'utf8')
 	const addressed = findInstructionSection(fileText, path, name.trim())
 	if (addressed.status === 'found')
-		return { source, path, section: addressed.heading, id: addressed.id, text: addressed.text }
+		return {
+			source,
+			path,
+			section: addressed.heading,
+			id: addressed.id,
+			idPath: addressed.idPath,
+			// the same trailing-newline form a heading read gives, so one section hashes the same under either name
+			text: `${addressed.text.trimEnd()}\n`,
+		}
 	if (addressed.status === 'ambiguous')
 		return {
 			code: 'section-ambiguous',
-			problem: `the address ${name} matches more than one section of ${file}: ${addressed.paths.join(', ')}; use a longer id path`,
+			problem: `the address ${name.trim()} matches more than one section of ${file}: ${addressed.paths.join(', ')}; use a longer id path`,
 		}
 	const found = sectionOf(fileText, name)
 	if ('problem' in found) {
@@ -99,9 +109,12 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 	return { source, path, section: found.section, text: found.text }
 }
 
-/** The name a comparison's cases and results go under: the first wording's section id, else its heading anchor, else its file's name. */
+/**
+ * The name a comparison's cases and results go under: the first wording's full section id path (nested folders, as ids
+ * are unique only under their parent), else its heading anchor, else its file's name.
+ */
 export function comparisonName(wording: Wording): string {
-	if (wording.id) return wording.id
+	if (wording.idPath) return wording.idPath
 	if (wording.section) return slug(wording.section) || 'instruction'
 	return slug(basename(wording.path, extname(wording.path))) || 'instruction'
 }

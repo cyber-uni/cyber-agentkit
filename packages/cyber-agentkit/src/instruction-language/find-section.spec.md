@@ -32,5 +32,5 @@ why there is none. It is pure: it reads no file.
   parents answers `ambiguous` with the full id path of each match, and finds no section.
 - E10 (induced, instruction-model#R19, R5): a duplicate under one parent is not a second match: the first section is
   found.
-- E11 (induced, instruction-compare#R8): a found section also answers the id it declares and its full id path, so a
-  caller can name it by its id.
+- E11 (induced, instruction-compare#R8): a found section also answers the id it declares and its full id path;
+  `instruction compare` names a comparison's cases and results by that full id path.
