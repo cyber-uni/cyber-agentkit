@@ -1,5 +1,7 @@
 # Agent Instruction Language (opt-in dialect)
 
+Status: experimental. The syntax, the model, and the `instruction` commands may change in a minor release.
+
 ## Goal
 
 Give tools a precise, machine-readable view of the structure of an agent instruction file: its sections, what each section depends on, and the criteria it is judged by. Two payoffs drive the design:
