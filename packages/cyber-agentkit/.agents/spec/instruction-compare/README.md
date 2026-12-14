@@ -58,6 +58,8 @@ Actors are assumed: the Council named the change, not the actors.
 - **Success:** the default cases file and the saved results belong to the wording, and are found again for it.
 - **Extensions:**
   - UC2.1 (approved, the Council, P-e: "A wording named by heading keeps today's heading anchor") The wording is named by heading: the cases and results go under the heading anchor, as today.
+  - UC2.2 (assumed) A top-level id and a heading anchor on another section give the same name: the two wordings share one cases file and one results folder. This is accepted and documented, not prevented.
+  - UC2.3 (assumed) An existing comparison is switched from its heading name to its id: the earlier cases and results stay under the heading anchor, and the id path starts with none.
 
 ## Criteria
 
@@ -73,7 +75,7 @@ Actors are assumed: the Council named the change, not the actors.
 
 **Cases and results** (UC2)
 
-- R8 (approved, the Council, P-e: "when a wording is addressed by id, the default cases file and the results go under the section's id") When a wording is named by id, the default cases file and the saved results go under the section's id, so a reworded heading keeps the same cases and results. (UC2)
+- R8 (approved, the Council 2026-12-14, Q25 O31: "ok", and P-e: "when a wording is addressed by id, the default cases file and the results go under the section's id"; Oracle F1: section ids are unique only under their parent) When a wording is named by id, the default cases file and the saved results go under the section's full id path as nested folders (for example `commits/refs.yaml` and `results/commits/refs/`), so the place is unique within the file and a reworded heading keeps the same cases and results. (UC2)
 - R9 (approved, the Council, P-e: "A wording named by heading keeps today's heading anchor.") A wording named by heading keeps its cases and results under the heading anchor. (UC2.1)
 
 ## Open questions

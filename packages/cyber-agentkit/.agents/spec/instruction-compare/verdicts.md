@@ -17,3 +17,4 @@
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
 | instruction-compare/README.md | all | 2026-12-14 | 875694aed | instruction-compare/README.md@26a25d9fd05b |
+| README.md | all | 2026-12-14 | ba083232f | README.md@50e6894b4cae |
