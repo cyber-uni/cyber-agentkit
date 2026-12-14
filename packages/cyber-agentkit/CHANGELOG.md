@@ -1,5 +1,20 @@
 # cyber-agentkit
 
+## 2.27.0
+
+### Minor Changes
+
+- 2a589ab: Show a weighted category score and its coverage in `skill test` and `skill report`.
+- 8dd0e09: Detect Grok Build as harness `grok`, distinct from Cursor. `detectHarness()` reports `grok` when `GROK_AGENT` is `1`, even if `CURSOR_AGENT=1` is also set. `installedHarnesses()` finds `grok` from a `grok` executable, and does not treat Grok's `cursor-agent` alias as Cursor.
+- 272a16b: Run `skill test` heaviest category first, stop later phases on an unmarked weight-5 failure, and have `--estimate` price that prefix.
+- 5d2f69a: Leave the last saved result of `skill test --batches all` holding every case that command ran, or the prefix that finished when a usage limit stops it.
+- 70e3d15: Spot-check each lighter `skill test` phase: run every load-bearing case, then a budget prefix of the rest. Leave that sample partial and out of the expected result. The heaviest phase still runs whole.
+- 7dc8269: `skill triage`, `skill rescore`, and `skill accept` read the newest saved result that ran a case, and name that result. `--result <file>` reads one saved result.
+
+### Patch Changes
+
+- ae563a0: Record `skill test` results as the portable model tier (`mid` when none was named) or a versioned ID, never a harness family alias such as `sonnet`.
+
 ## 2.26.0
 
 ### Minor Changes
