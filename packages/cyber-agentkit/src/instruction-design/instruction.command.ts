@@ -313,6 +313,7 @@ function checkCommand(): cli.Command {
 					code: 'check-failed',
 					details: {
 						file: args.file,
+						optedIn: true,
 						status,
 						failing: records(checked.failing),
 						warnings: records(checked.warnings),

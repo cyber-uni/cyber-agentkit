@@ -30,10 +30,10 @@ its edges name, resolved relative to the file's own folder.
   `section-not-found` for an id no section declares, and prints no section in either.
 - E10 (induced, instruction-check#R10): each problem is reported with its line and whether it is an `error` or a
   `warning`, in the format asked for, and a failing check gives that report too, in `--format json` as well as text, and
-  exits 1.
+  exits 1. The failing report has the shape of the passing one (`file`, `optedIn`, `status`, `failing`, `warnings`).
 - E11 (induced, instruction-check#R1): a file that opts in through frontmatter, such as a `SKILL.md` with
   `metadata.instruction-lang`, is checked and its problems are reported.
 - E12 (induced, instruction-check#R11): an annotation key the reader does not know is printed as a warning and the check
-  passes.
+  passes; a core key with no effect is printed as an `unplaced-key` warning, never as an unknown key.
 - E13 (induced, instruction-check#R7): `find` prints the file's own text of the section, with its line ends as the file
   holds them.

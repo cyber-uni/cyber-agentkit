@@ -88,25 +88,30 @@ describe('instruction check', () => {
 })
 
 describe('instruction check report', () => {
-	it('E10: a failing check gives the report in the format asked for and still exits 1', async () => {
+	it('E10: a failing check gives its report as json on stdout, the shape of a passing one, and exits 1', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a, c -->\n`)
 		expect(await run('check', file, '--format', 'json')).toBe(1)
-		const out = printed() + errors()
-		const report = JSON.parse(out.slice(out.indexOf('{')))
-		const details = report.details ?? report.error?.details ?? report
-		expect(details.failing).toEqual([
-			expect.objectContaining({ severity: 'error', code: 'duplicate-id', line: 6, section: 2 }),
-		])
-		expect(details.warnings).toEqual([expect.objectContaining({ severity: 'warning', code: 'extra-id', line: 6 })])
+		const report = JSON.parse(printed())
+		expect(report).toEqual({
+			error: expect.any(String),
+			code: 'check-failed',
+			file,
+			optedIn: true,
+			status: 'failed',
+			failing: [{ severity: 'error', code: 'duplicate-id', message: expect.any(String), line: 6, section: 2 }],
+			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 6, section: 2 }],
+		})
 	})
 
 	it('E10: a passing check gives its report as json, with where each problem is', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- id: a, b -->\n`)
 		expect(await run('check', file, '--format', 'json')).toBe(0)
-		expect(JSON.parse(printed())).toMatchObject({
+		expect(JSON.parse(printed())).toEqual({
+			file,
+			optedIn: true,
 			status: 'passed',
 			failing: [],
-			warnings: [{ severity: 'warning', code: 'extra-id', line: 4 }],
+			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 4, section: 1 }],
 		})
 	})
 
@@ -118,7 +123,12 @@ describe('instruction check report', () => {
 		expect(printed()).toMatch(/SKILL\.md:11: error duplicate-id/)
 	})
 
-	it('E12: an annotation key the reader does not know is a warning, and the check passes', async () => {
+	it('E12: an annotation key the reader does not know is a warning, a core key with no effect is another, and the check passes', async () => {
+		const core = write('CORE.md', '<!-- instruction-lang: 1.0; id: top -->\n# T\n')
+		expect(await run('check', core)).toBe(0)
+		expect(printed()).toMatch(/warning unplaced-key/)
+		expect(printed()).not.toMatch(/not known/)
+		stdout.mockClear()
 		const file = write('AGENTS.md', `${head}## A\n<!-- id: a; owner: me -->\n`)
 		expect(await run('check', file)).toBe(0)
 		expect(printed()).toMatch(/warning unknown-key/)
