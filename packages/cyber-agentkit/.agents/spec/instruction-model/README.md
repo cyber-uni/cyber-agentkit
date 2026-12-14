@@ -1,0 +1,165 @@
+---
+spec-type: behavioral
+---
+
+# instruction-model — an opted-in agent instruction file is read into a model of its sections, ids, and dependency edges
+
+Syntax (opt-in forms, annotation grammar, key names) is the design's, not this spec's:
+[agent instruction language](../../../../../docs/agent-instruction-language.md). Slice 1 of epic
+[#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue
+[#657](https://github.com/cyber-uni/cyber-agentkit/issues/657).
+
+## What
+
+- G1 (directed, #657 "an opted-in agent instruction file is read into a model of its sections, their ids, and their dependency edges, described by a published JSON Schema") Purpose: an opted-in agent instruction file is read into a model of its sections, their ids, and their dependency edges, described by a published JSON Schema.
+
+Today no tool reads the agent instruction language. A skill's sections, the ids that name them, and the edges that say
+one section or file depends on another are, to every tool, ordinary text and comments. So a tool that needs to know
+what a section depends on (such as scoping what a skill test must rerun when one reference changes) has nothing to ask,
+and each such tool would have to parse the files its own way.
+
+This capability reads an opted-in instruction file into one model of its sections, their ids, and their dependency
+edges, and publishes a JSON Schema that describes the model. A file that does not opt in yields no model, and every tool
+behaves as it does today. The reading is lenient: what it does not understand is kept or skipped, and a problem such as a
+duplicate id or an edge to a missing section is reported in the model, for a check to act on, not raised as a failure.
+
+## Non-goals
+
+- N1 (directed, #657) Criteria in the model. They come in slice 3, once a consumer needs them.
+- N2 (directed, #657) The `AGENTS.md` profile. It is slice 2.
+- N3 (directed, #657) Changing how a skill test hashes its inputs. That is
+  [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662), which this capability serves but does not change.
+- N4 (directed, #657) Any command that shows or rewrites the model (explain, format:
+  [#658](https://github.com/cyber-uni/cyber-agentkit/issues/658),
+  [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660),
+  [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661)).
+
+## Key terms
+
+Shared terms: [glossary](../glossary.md). The terms below are the design's, induced from it.
+
+- K1 (induced, design Grammar, Intermediate model) **instruction file**: a Markdown file an agent reads as
+  instructions, such as a skill's `SKILL.md` or a reference file under a skill.
+- K2 (induced, design Opt-in) **opted in**: the file declares that it is written in the language, in either form the
+  design names. No other sign counts.
+- K3 (induced, design Grammar) **annotation**: an HTML comment that holds `key: value` entries. A comment that is not
+  one is not read.
+- K4 (induced, design Section identifiers) **section id**: a name a file declares for one of its sections, so the section
+  is named by it and not by its heading text.
+- K5 (induced, design Dependency edges) **edge**: a statement that a section or file depends on a file, on a section of
+  the same file, or on a section of another opted-in file.
+- K6 (induced, design Dependency edges) **resolved, unresolved**: an edge is resolved when what it names is declared, and
+  unresolved when it is not.
+- K7 (induced, design Intermediate model) **model**: what an opted-in file is read into: its sections, their ids, and
+  their edges, each with whether it resolved, plus the problems found.
+
+## Actors and goals
+
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 tool or check author (writes a tool that reads instruction files; such as dependency-scoped hashing, [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Ask for a skill's model and get its sections, ids, and edges |
+| A1.2 | A1 | Get a model of a reference file under a skill that opted in on its own |
+| A1.3 | A1 | Find edges that resolve to nothing, and ids declared twice, to report them |
+| A1.4 | A1 | Keep annotation keys the reader does not know, and read the rest of the file |
+| A2.1 | A2 instruction file author (never invokes) | Write a file that opts in without breaking it for tools that do not read the language |
+
+Actor A1 is assumed: the Council named the use cases, not the actor.
+
+## Use cases
+
+### UC1 — Get the model of a skill (A1.1)
+
+- **Trigger:** a tool asks for the model of a skill's instruction file.
+- **Entry points:** library call, primary. Skill and command deliveries are other slices.
+- **Inputs:** the instruction file.
+- **Success:** the model holds the file's sections, their ids, and their edges, and validates against the published
+  schema.
+- **Extensions:**
+  - UC1.1 (directed, #657 "A file that does not opt in yields no model") The file does not opt in: no model is returned, and the tool carries on as it does today.
+
+### UC2 — Get the model of a reference file (A1.2)
+
+- **Trigger:** a tool asks for the model of a reference file under a skill that opts in with the comment form.
+- **Entry points:** library call, primary.
+- **Inputs:** the reference file, which has no frontmatter.
+- **Success:** the file gets a model of its own, apart from the skill's.
+- **Extensions:**
+  - UC2.1 (induced, UC1.1) The reference file does not opt in: no model, as UC1.1.
+
+### UC3 — Find what does not resolve (A1.3)
+
+- **Trigger:** a check asks the model for edges that resolve to nothing, and for ids declared twice.
+- **Entry points:** library call, primary.
+- **Inputs:** a model.
+- **Success:** each edge that names a missing section or file comes back unresolved, and each id declared more than once
+  is reported, both in the model, so the check can report them.
+- **Extensions:**
+  - UC3.1 (induced, design Dependency edges) An edge names a section of another file that opted in: it is resolved against that file's declared ids.
+  - UC3.2 (induced, design Opt-in and Dependency edges) An edge names another file that did not opt in: it is unresolved.
+
+### UC4 — Read a file with parts the reader does not know (A1.4)
+
+- **Trigger:** a tool asks for the model of an opted-in file that holds an annotation key, a comment, or syntax the
+  reader does not know.
+- **Entry points:** library call, primary.
+- **Inputs:** the instruction file.
+- **Success:** the file still parses; an annotation with an unknown key is kept in the model.
+- **Extensions:**
+  - UC4.1 (directed, design D3) A comment that is not an annotation: it is skipped.
+  - UC4.2 (directed, design D4) Syntax the design reserves for later (quoting, dotted keys, `x-` keys): it is read as plain text.
+
+### UC5 — Opt a file in without breaking it (A2.1)
+
+- **Trigger:** an author adds the opt-in declaration to a file.
+- **Entry points:** library call, primary (the file is read by it); the author does not invoke it.
+- **Inputs:** the file with its declaration.
+- **Success:** the file is read into a model, and a tool that does not read the language sees the file as it did before.
+- **Extensions:** none, the declaration and annotations are the design's host-compatible syntax.
+
+## Criteria
+
+**Model** (UC1, UC2, UC5)
+
+- R1 (directed, #657 "A file that does not opt in yields no model, and every tool behaves as it does today") A file that
+  does not opt in yields no model, and every tool behaves as it does today. (UC1, UC2, UC5)
+- R2 (directed, #657 "gets its sections, ids, and edges") The model of an opted-in skill holds each of its sections, the
+  id of each section that declares one, and each of its edges. (UC1)
+- R3 (directed, #657 "a reference file under a skill opts in with the comment form and gets a model of its own") A
+  reference file under a skill that opts in with the comment form gets a model of its own, separate from the skill's. (UC2)
+
+**Problems reported in the model** (UC3)
+
+- R4 (directed, #657 "an edge that names a missing section comes back unresolved, for a check to report") An edge that
+  names a missing section comes back unresolved in the model, and the file still parses. (UC3)
+- R5 (directed, #657 and design D3 "duplicate ids ... reported in the model, not parse failures") A duplicate id is
+  reported in the model, and the file still parses. (UC3)
+- R6 (induced, design Dependency edges, UC3.1) An edge to a section of another opted-in file is resolved against that
+  file's declared ids. (UC3)
+
+**Leniency** (UC4)
+
+- R7 (directed, #657 "an annotation with a key the parser does not know is kept in the model, and the file still
+  parses") An annotation with a key the reader does not know is kept in the model, and the file still parses. (UC4)
+- R8 (directed, design D3) A comment that is not an annotation is skipped, and the file still parses. (UC4)
+- R9 (directed, design D4) Reserved syntax is read as plain text, and the file still parses. (UC4)
+
+**Schema and examples** (UC1, UC2, UC3, UC4)
+
+- R10 (directed, #657 "The JSON Schema validates every resulting model") The published JSON Schema validates every model
+  the reader returns, including those of the cases in R4, R5, and R7 to R9. (UC1, UC2, UC3, UC4)
+- R11 (directed, #657 "every slice-1 example in the design parses to the model it shows") Every slice-1 example in the
+  design document reads to the model it shows. (UC1, UC2, UC3, UC4)
+
+## Open questions
+
+None.
+
+## References
+
+- [Agent instruction language](../../../../../docs/agent-instruction-language.md): the grammar, opt-in forms, the
+  intermediate model, decisions D1 to D6, and Delivery. This spec states outcomes and does not copy it.
+- Issue [#657](https://github.com/cyber-uni/cyber-agentkit/issues/657) under epic
+  [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), which the Council approved.
+- Research: skipped, the Council approved the design document (epic #654), which holds the prior art and decisions.
+- [skill-design/test](../skill-design/test/README.md): its hashing is not changed here (N3,
+  [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)).
