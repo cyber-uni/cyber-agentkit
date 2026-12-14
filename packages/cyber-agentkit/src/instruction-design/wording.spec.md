@@ -1,0 +1,36 @@
+---
+implements:
+  - ../../.agents/spec/instruction-compare/README.md
+tests:
+  - wording.test.ts
+  - instruction.command.test.ts
+---
+
+# Reading a wording by name: a file, a section address, or a heading
+
+## Intent
+
+Turns the name an author gives `instruction compare` into the wording it runs: a whole file, or one section of a file,
+and the name the comparison's cases and results go under. In a file that opts in, the part after `#` is first an
+address, as `instruction find` reads it (the finder in `src/instruction-language/find-section.ts`); only when it
+names no section is it a heading, as before.
+
+- E1 (induced, instruction-compare#R1): in an opted-in file, `<file>#<id>` reads the section that declares the id, and
+  reads the same section after its heading is reworded.
+- E2 (induced, instruction-compare#R2): a part that matches no address but matches a heading reads that heading's
+  section; a part that matches both reads the address's section.
+- E3 (induced, instruction-compare#R3): an address that matches sections under different parents gives the problem
+  `section-ambiguous`, lists each full id path, and gives no wording.
+- E4 (induced, instruction-compare#R4): a name that is itself an existing file reads that whole file, even when its path
+  holds `#`.
+- E5 (induced, instruction-compare#R5): in a file that does not opt in, the part after `#` is a heading, by its text or
+  its anchor, ignoring case.
+- E6 (induced, instruction-compare#R6): a wording read by id holds the section and every subsection under it.
+- E7 (induced, instruction-compare#R7): a part that matches no address and no heading gives the problem
+  `section-missing`, a code apart from `section-ambiguous`.
+- E8 (induced, instruction-compare#R8): a wording read by id is named by that id: the default cases file and the
+  results go under it, and a reworded heading keeps them.
+- E9 (induced, instruction-compare#R9): a wording read by heading is named by the heading's anchor, as before; a whole
+  file by its file name.
+- E10 (induced, instruction-compare#R1, R3, R7): `instruction compare` takes the same names, and with `--plan` resolves
+  by id, fails on an ambiguous or missing section, and makes no model call.
