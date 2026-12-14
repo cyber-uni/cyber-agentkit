@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync, statSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
@@ -6,6 +6,10 @@ import { command, exitCodes, t } from 'clibuilder'
 import { CliError, type Format, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
+import { checkInstructionFile } from '../instruction-language/check-instruction-file.js'
+import { findInstructionSection } from '../instruction-language/find-section.js'
+import type { InstructionProblem } from '../instruction-language/instruction-model.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
@@ -253,12 +257,96 @@ function compareCommand({
 	})
 }
 
+/** The text of a file, or why it cannot be read. */
+function readInstructionFile(file: string): { text: string; path: string } {
+	const path = resolve(file)
+	try {
+		return { text: readFileSync(path, 'utf8'), path }
+	} catch (error) {
+		return fail('file-unreadable', `${file} cannot be read: ${(error as Error).message}`)
+	}
+}
+
+function checkCommand(): cli.Command {
+	return command({
+		name: 'check',
+		description:
+			'Check an agent instruction file, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings. A file that does not opt in is valid. Changes no file.',
+		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
+		examples: [{ command: 'cyber-agentkit instruction check AGENTS.md', description: 'Check an AGENTS.md' }],
+		async run(this: { format: Format }, args: { file: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const lookup = (target: string) => {
+				try {
+					if (!statSync(target).isFile()) return undefined
+					return { model: parseInstructionFile(readFileSync(target, 'utf8'), target) }
+				} catch {
+					return undefined
+				}
+			}
+			const checked = checkInstructionFile(text, path, lookup)
+			if (!checked.optedIn)
+				return result(
+					{ file: args.file, optedIn: false, status: 'not-opted-in', failing: [], warnings: [] },
+					{
+						render: { text: () => `${args.file}: does not opt in to the instruction language, so nothing to check\n` },
+					},
+				)
+			const status = checked.failing.length > 0 ? 'failed' : 'passed'
+			const line = (kind: string, p: InstructionProblem) => `${args.file}:${p.line}: ${kind} ${p.code}: ${p.message}\n`
+			const report = `${[
+				...checked.failing.map((p) => line('error', p)),
+				...checked.warnings.map((p) => line('warning', p)),
+			].join('')}${args.file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
+			const data = { file: args.file, optedIn: true, status, failing: checked.failing, warnings: checked.warnings }
+			if (status === 'failed') {
+				process.stdout.write(report)
+				throw CliError.reported(exitCodes.error)
+			}
+			return result(data, { render: { text: () => report } })
+		},
+	})
+}
+
+function findCommand(): cli.Command {
+	return command({
+		name: 'find',
+		description:
+			"Print the section of an opted-in agent instruction file that declares an id, as the file's own text: the section and the subsections under it. Fails when the file does not opt in or no section declares the id.",
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{ name: 'id', description: 'The section id.', type: t.string() },
+		],
+		examples: [
+			{
+				command: 'cyber-agentkit instruction find AGENTS.md commits',
+				description: 'Print the section with id commits',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const found = findInstructionSection(text, path, args.id)
+			if (found.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections with ids`,
+				)
+			if (found.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} declares the id ${args.id}`)
+			return result(
+				{ file: args.file, id: args.id, heading: found.heading, range: found.range, text: found.text },
+				{ render: { text: () => found.text } },
+			)
+		},
+	})
+}
+
 /** `instruction`: the commands `/instruction` runs without an agent. */
 export function createInstructionCommand(options: InstructionCommandOptions = {}): cli.Command {
 	return command({
 		name: 'instruction',
 		description:
-			'Measure an always-loaded instruction, such as an AGENTS.md section, by running it: compare two wordings of it on the same cases.',
-		commands: [compareCommand(options)],
+			'Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, print a section by id, or compare two wordings of it on the same cases by running them.',
+		commands: [compareCommand(options), checkCommand(), findCommand()],
 	})
 }

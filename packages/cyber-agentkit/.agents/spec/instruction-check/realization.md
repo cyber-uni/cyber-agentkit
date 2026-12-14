@@ -1,0 +1,48 @@
+# Realization: instruction-check
+
+The realization of the [instruction-check](README.md) design spec: for each design criterion, a collaboration graph over
+the pieces that carry it out: the checker and the finder in `src/instruction-language/`, and the two commands of the
+`instruction` group in `src/instruction-design/`. The commands call the checker or the finder, which call the file reader.
+
+## instruction-check#R1
+
+- R1-E1 (induced, from instruction.command.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E2`.
+- R1-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E1`, `src/instruction-design/instruction-check.command.test.ts#E4`.
+
+## instruction-check#R2
+
+- R2-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E2`.
+- R2-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E1`, `src/instruction-design/instruction-check.command.test.ts#E4`.
+
+## instruction-check#R3
+
+- R3-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E3`.
+- R3-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E2`.
+
+## instruction-check#R4
+
+- R4-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E1`.
+- R4-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E1`, `src/instruction-design/instruction-check.command.test.ts#E3`.
+
+## instruction-check#R5
+
+- R5-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E5`.
+
+## instruction-check#R6
+
+- R6-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E4`.
+- R6-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E6`.
+
+## instruction-check#R7
+
+- R7-E1 (induced, from instruction.command.ts) command -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E2`.
+- R7-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E7`, `src/instruction-design/instruction-check.command.test.ts#E8`.
+
+## instruction-check#R8
+
+- R8-E1 (induced, from find-section.ts) command -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E4`.
+- R8-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E9`.
+
+## instruction-check#R9
+
+- R9-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E3`, `src/instruction-design/instruction-check.command.test.ts#E5`, `src/instruction-design/instruction-check.command.test.ts#E6`, `src/instruction-design/instruction-check.command.test.ts#E9`.

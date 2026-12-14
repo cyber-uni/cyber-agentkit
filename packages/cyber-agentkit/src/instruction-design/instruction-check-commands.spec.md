@@ -1,0 +1,29 @@
+---
+implements:
+  - ../../.agents/spec/instruction-check/README.md
+tests:
+  - instruction-check.command.test.ts
+---
+
+# The `instruction check` and `instruction find` commands
+
+## Intent
+
+Delivers the instruction-language library over two commands of the `instruction` group: `check <file>` reports the
+problems of a file, and `find <file> <id>` prints one section. Both read the file named and nothing else but the files
+its edges name, resolved relative to the file's own folder.
+
+- E1 (induced, instruction-check#R1, R2, R4): `check` fails, exit 1, on a file with a duplicate id, naming the problem
+  and its line.
+- E2 (induced, instruction-check#R3): `check` prints the warnings of a file with no failing problem, and passes.
+- E3 (induced, instruction-check#R4): `check` says a file that does not opt in does not, and passes.
+- E4 (induced, instruction-check#R1, R2): an edge to another file is resolved against that file, found relative to the
+  checked file's folder; an edge to a missing file or section fails the check.
+- E5 (induced, instruction-check#R5, R9): a file that cannot be read fails with the code `file-unreadable`, on stderr and
+  with nothing printed as a report, apart from a problem of the file.
+- E6 (induced, instruction-check#R6, R9): `check` changes no file, and the same file gives the same report each time.
+- E7 (induced, instruction-check#R7): `find` prints the text of the section that declares the id, the same after its
+  heading is reworded.
+- E8 (induced, instruction-model#R19, instruction-check#R7): for a duplicated id, `find` prints the first section.
+- E9 (induced, instruction-check#R8, R9): `find` fails with `not-opted-in` for a file that does not opt in, and with
+  `section-not-found` for an id no section declares, and prints no section in either.
