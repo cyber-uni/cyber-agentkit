@@ -16,10 +16,10 @@ In scope:
 Out of scope:
 
 - Reproducing benchmark tables except where a number explains why a definition choice exists.
-- Implementing the dialect, writing an ADR, or changing `docs/skill-instruction-language.md`.
+- Implementing the dialect, writing an ADR, or changing `docs/agent-instruction-language.md`.
 - Other agent-language papers, unless one of these four cites a formalism it actually uses.
 
-The consuming design is the opt-in overlay in `docs/skill-instruction-language.md`: YAML frontmatter plus Markdown body, `skill-lang` version, stable `##` sections, a `depends` / reads edge, criterion IDs, an intermediate model validated by JSON Schema, used by `skill check` and by `skill test` input hashing.
+The consuming design is the opt-in overlay in `docs/agent-instruction-language.md`: YAML frontmatter plus Markdown body, `skill-lang` version, stable `##` sections, a `depends` / reads edge, criterion IDs, an intermediate model validated by JSON Schema, used by `skill check` and by `skill test` input hashing.
 
 ## Source angles
 
@@ -106,4 +106,4 @@ The word “formal” covers four different definition methods. SPL publishes an
 - Agentic Context Description Language (ACDL) — https://arxiv.org/abs/2605.01920
 - Formal-LLM — https://arxiv.org/abs/2402.00798
 - FASTRIC — https://arxiv.org/abs/2512.18940
-- Skill Instruction Language draft — `docs/skill-instruction-language.md` (design context only, not evidence about the four languages)
+- Skill Instruction Language draft — `docs/agent-instruction-language.md` (design context only, not evidence about the four languages)

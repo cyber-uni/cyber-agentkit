@@ -16,7 +16,7 @@ What transfers is the way a language is defined, and the split between structure
 
 Define the skill dialect the way SPL defines a language, and separate structure from wording the way ACDL does. Keep the formal object inside the Markdown file. FASTRIC and the Formal-LLM TravelPlanner note both score behavior against a machine the text does not fully contain, so a check or a hash that uses a second, richer oracle will not match the skill as written.
 
-The current draft in `docs/skill-instruction-language.md` already has the right host: an explicit `skill-lang` version on the same file, an intermediate model, structural checks, and hashing of declared dependencies. The prior art tightens how that dialect is defined. Stable identity is a declared identifier. A dependency is an identifier use that resolves to a scoped edge. The grammar, the examples, and the intermediate model are one definition. Paragraph prose stays unchecked.
+The current draft in `docs/agent-instruction-language.md` already has the right host: an explicit `skill-lang` version on the same file, an intermediate model, structural checks, and hashing of declared dependencies. The prior art tightens how that dialect is defined. Stable identity is a declared identifier. A dependency is an identifier use that resolves to a scoped edge. The grammar, the examples, and the intermediate model are one definition. Paragraph prose stays unchecked.
 
 ## Reference material
 
@@ -55,7 +55,7 @@ The draft’s `skill-lang` version, intermediate model, structural `skill check`
 
 High on what each language is and how it is defined. Each definition claim is taken from the paper text, with the companion repository used where the paper points at one.
 
-Medium on the transfer to the skill dialect. The papers do not build an optional Markdown overlay, do not assign criterion ids, and do not hash a dependency subset. P1–P6 are judgments from those definitions onto the draft in `docs/skill-instruction-language.md`.
+Medium on the transfer to the skill dialect. The papers do not build an optional Markdown overlay, do not assign criterion ids, and do not hash a dependency subset. P1–P6 are judgments from those definitions onto the draft in `docs/agent-instruction-language.md`.
 
 ## Strongest support
 
