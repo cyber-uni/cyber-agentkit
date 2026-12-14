@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, resolve } from 'node:path'
+import { findInstructionSection } from '../instruction-language/find-section.js'
 
 /** One wording `instruction compare` measures: a whole file, or one section of it. */
 export type Wording = {
@@ -10,6 +11,8 @@ export type Wording = {
 	path: string
 	/** The heading the section was found under, as written in the file; absent for a whole file. */
 	section?: string
+	/** The id the section was found by, when the name was an address; absent for a whole file and for a heading. */
+	id?: string
 	/** The text a run loads: the whole file, or the section from its heading to the next heading at its level or above. */
 	text: string
 }
@@ -64,7 +67,8 @@ export function sectionOf(
 
 /**
  * Reads a wording named as a file, or as `<file>#<section>`. A name that is itself a file is the whole file, so a path
- * holding `#` still works; otherwise the part after the first `#` names the section.
+ * holding `#` still works; otherwise the part after the first `#` names the section: first as an address in a file that
+ * opts in (an address match wins), then as a heading.
  */
 export function readWording(source: string, cwd: string): Wording | WordingProblem {
 	const whole = resolve(cwd, source)
@@ -76,7 +80,16 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 	if (!isFile(path)) return { code: 'wording-missing', problem: `no file ${file}` }
 	if (hash < 0 || source.slice(hash + 1).trim() === '') return { source, path, text: readFileSync(path, 'utf8') }
 	const name = source.slice(hash + 1)
-	const found = sectionOf(readFileSync(path, 'utf8'), name)
+	const fileText = readFileSync(path, 'utf8')
+	const addressed = findInstructionSection(fileText, path, name.trim())
+	if (addressed.status === 'found')
+		return { source, path, section: addressed.heading, id: addressed.id, text: addressed.text }
+	if (addressed.status === 'ambiguous')
+		return {
+			code: 'section-ambiguous',
+			problem: `the address ${name} matches more than one section of ${file}: ${addressed.paths.join(', ')}; use a longer id path`,
+		}
+	const found = sectionOf(fileText, name)
 	if ('problem' in found) {
 		const listed = found.headings.length ? found.headings.join(', ') : 'none'
 		return found.problem === 'missing'
@@ -86,8 +99,9 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 	return { source, path, section: found.section, text: found.text }
 }
 
-/** The name a comparison's cases and results go under: the first wording's section anchor, else its file's name. */
+/** The name a comparison's cases and results go under: the first wording's section id, else its heading anchor, else its file's name. */
 export function comparisonName(wording: Wording): string {
+	if (wording.id) return wording.id
 	if (wording.section) return slug(wording.section) || 'instruction'
 	return slug(basename(wording.path, extname(wording.path))) || 'instruction'
 }

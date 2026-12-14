@@ -104,7 +104,7 @@ function compareCommand({
 			{
 				name: 'a',
 				description:
-					'Wording A: a file, or a section of one as `<file>#<heading>`, such as `AGENTS.md#Commit Discipline`.',
+					'Wording A: a file, or a section of one as `<file>#<id>` (a section address; the id survives a reworded heading) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`.',
 				type: t.string(),
 			},
 			{ name: 'b', description: 'Wording B, named the same way.', type: t.string() },
@@ -112,7 +112,7 @@ function compareCommand({
 		options: {
 			cases: {
 				description:
-					"The cases file. Defaults to `.agents/instruction-design/cases/<name>.yaml` under the root, where `<name>` is wording A's heading anchor, else its file name.",
+					"The cases file. Defaults to `.agents/instruction-design/cases/<name>.yaml` under the root, where `<name>` is wording A's section id, else its heading anchor, else its file name.",
 				type: t.string().optional(),
 			},
 			runs: {
@@ -150,6 +150,10 @@ function compareCommand({
 			{
 				command: "cyber-agentkit instruction compare 'AGENTS.md#Commit Discipline' drafts/commit-discipline.md",
 				description: 'Compare a section of AGENTS.md with a new wording of it',
+			},
+			{
+				command: 'cyber-agentkit instruction compare AGENTS.md#commits drafts/commit-discipline.md --plan',
+				description: 'Name the section by its id in an opted-in file, so a reworded heading keeps the comparison',
 			},
 			{
 				command: "cyber-agentkit instruction compare 'AGENTS.md#Commit Discipline' drafts/commit-discipline.md --plan",

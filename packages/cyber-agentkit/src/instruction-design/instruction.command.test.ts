@@ -116,6 +116,40 @@ async function compare(root: string, run: PromptfooRun, ...extra: string[]) {
 	}
 }
 
+describe('instruction compare, naming a wording by section address', () => {
+	const opted = (heading: string) =>
+		`<!-- instruction-lang: 1.0 -->\n# AGENTS.md\n\n## ${heading}\n<!-- id: commits -->\n\nCommit each unit.\n\n## Refs A\n<!-- id: refs -->\n\nx\n\n## Other\n<!-- id: other -->\n\n### Refs B\n<!-- id: refs -->\n\ny\n`
+	const forRoot = (heading: string) => {
+		const root = repo(null)
+		writeFileSync(join(root, 'AGENTS.md'), opted(heading))
+		const dir = join(root, '.agents', 'instruction-design', 'cases')
+		mkdirSync(join(dir, 'files', 'repo'), { recursive: true })
+		writeFileSync(join(dir, 'commits.yaml'), casesYaml)
+		return root
+	}
+	const never: PromptfooRun = async () => {
+		throw new Error('model call')
+	}
+
+	it('E10: --plan resolves AGENTS.md#<id>, names it by the id, and still does after the heading is reworded', async () => {
+		for (const heading of ['Commit Discipline', 'How we commit']) {
+			stdout.mockClear()
+			expect(await compare(forRoot(heading), never, 'AGENTS.md#commits', 'draft.md', '--plan')).toBe(0)
+			expect(JSON.parse(printed())).toMatchObject({ instruction: 'commits', caseCount: 1 })
+		}
+	})
+
+	it('E10: an ambiguous address fails listing the paths, and a missing one fails apart from it', async () => {
+		const root = forRoot('Commit Discipline')
+		expect(await compare(root, never, 'AGENTS.md#refs', 'draft.md', '--plan')).toBe(1)
+		expect(errors()).toMatch(/section-ambiguous/)
+		expect(errors()).toMatch(/refs, other\/refs/)
+		stderr.mockClear()
+		expect(await compare(root, never, 'AGENTS.md#nope', 'draft.md', '--plan')).toBe(1)
+		expect(errors()).toMatch(/section-missing/)
+	})
+})
+
 describe('instruction compare', () => {
 	it('runs both wordings over the same cases, each as the project instruction file, and reports per-criterion pass rates and the winner', async () => {
 		const root = repo()
