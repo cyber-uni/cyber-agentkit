@@ -120,6 +120,29 @@ configuration (including a `prettier` key in `package.json`), or `dprint.json`. 
 not installed, or that fails on the file, never fails the write: the file keeps the text written before the formatter
 ran, and a warning says so. Warnings go to `console.warn` unless you pass `onWarning`, and the result lists them.
 
+## Instruction files
+
+`parseInstructionFile(text, path)` reads an agent instruction file that opted in to the
+[agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
+into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
+with `metadata.instruction-lang` in its frontmatter, or with an `<!-- instruction-lang: 1.0 -->` comment before its
+first heading. The model holds each section (heading, level, source range, and the id it declares in a comment on the
+line after the heading), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation entries whose keys the reader
+does not know, and the problems found. The reader is lenient: it never throws on content, and a duplicate id, an
+extra id, an edge that names nothing, or reserved syntax is a problem in the model.
+
+```ts
+import { parseInstructionFile, resolveInstructionEdges } from 'cyber-agentkit'
+
+const model = parseInstructionFile(text, 'skills/my-skill/SKILL.md')
+// model?.sections, model?.edges, model?.problems; undefined when the file did not opt in
+```
+
+`parseInstructionFile()` is pure, so it resolves only edges inside the file. An edge to another file stays `unchecked`
+until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)` answers `{ model }` for a file that is
+there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
+`instructionModelSchema` is the JSON Schema of the model.
+
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)

@@ -1,0 +1,116 @@
+const range = {
+	type: 'object',
+	required: ['start', 'end', 'startLine', 'endLine'],
+	properties: {
+		start: { type: 'integer', minimum: 0 },
+		end: { type: 'integer', minimum: 0 },
+		startLine: { type: 'integer', minimum: 1 },
+		endLine: { type: 'integer', minimum: 0 },
+	},
+	additionalProperties: true,
+} as const
+
+/**
+ * The JSON Schema of an instruction model, draft 2020-12. A closed set of values, such as an edge's status, is a plain
+ * string here and its known values are in the description, because a later slice adds a value without changing the schema. Each object leaves `additionalProperties` open, because a
+ * later slice adds a property by adding a key and never by changing one.
+ */
+export const instructionModelSchema = {
+	$schema: 'https://json-schema.org/draft/2020-12/schema',
+	title: 'Agent instruction model',
+	type: 'object',
+	required: ['path', 'version', 'optIn', 'sections', 'edges', 'entries', 'problems', 'owned'],
+	properties: {
+		path: { type: 'string' },
+		version: { type: 'string', minLength: 1 },
+		optIn: { enum: ['frontmatter', 'comment'] },
+		sections: {
+			type: 'array',
+			items: {
+				type: 'object',
+				required: ['heading', 'level', 'range'],
+				properties: {
+					heading: { type: 'string' },
+					level: { type: 'integer', minimum: 1, maximum: 6 },
+					id: { type: 'string' },
+					range,
+				},
+				additionalProperties: true,
+			},
+		},
+		edges: {
+			type: 'array',
+			items: {
+				type: 'object',
+				required: ['target', 'path', 'status', 'line'],
+				properties: {
+					section: { type: 'integer', minimum: 0 },
+					target: { type: 'string' },
+					path: { type: 'string' },
+					id: { type: 'string' },
+					status: { type: 'string', description: 'Known values: resolved, unresolved, unchecked.' },
+					reason: {
+						type: 'string',
+						description: 'Known values: missing-section, missing-file, not-opted-in, invalid-target.',
+					},
+					line: { type: 'integer', minimum: 1 },
+				},
+				additionalProperties: true,
+			},
+		},
+		entries: {
+			type: 'array',
+			items: {
+				type: 'object',
+				required: ['key', 'values', 'line'],
+				properties: {
+					key: { type: 'string' },
+					values: { type: 'array', items: { type: 'string' } },
+					section: { type: 'integer', minimum: 0 },
+					line: { type: 'integer', minimum: 1 },
+				},
+				additionalProperties: true,
+			},
+		},
+		owned: {
+			type: 'object',
+			required: ['root', 'sections'],
+			properties: {
+				root: { type: 'array', items: range },
+				sections: {
+					type: 'array',
+					items: {
+						type: 'object',
+						required: ['section', 'ranges', 'reach'],
+						properties: {
+							section: { type: 'integer', minimum: 0 },
+							ranges: { type: 'array', items: range },
+							reach: range,
+						},
+						additionalProperties: true,
+					},
+				},
+			},
+			additionalProperties: true,
+		},
+		problems: {
+			type: 'array',
+			items: {
+				type: 'object',
+				required: ['code', 'message', 'line'],
+				properties: {
+					code: {
+						type: 'string',
+						description:
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text.',
+					},
+					message: { type: 'string' },
+					section: { type: 'integer', minimum: 0 },
+					line: { type: 'integer', minimum: 1 },
+				},
+				additionalProperties: true,
+			},
+		},
+	},
+	additionalProperties: true,
+} as const

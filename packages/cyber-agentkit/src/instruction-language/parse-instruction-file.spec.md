@@ -1,0 +1,55 @@
+---
+implements:
+  - ../../.agents/spec/instruction-model/README.md
+tests:
+  - parse-instruction-file.test.ts
+---
+
+# Parse an instruction file: text and path in, model out
+
+## Intent
+
+Reads the text of an agent instruction file, with the file's path, into its model, or into nothing when the file does
+not opt in. It is pure: it reads no file, so a caller passes the text. It is lenient and never throws on the content.
+
+- E1 (induced, instruction-model#R1): a file that does not opt in, in either form, yields no model, however many
+  annotations it holds.
+- E2 (induced, instruction-model#R2): a file with frontmatter opts in with `metadata.instruction-lang`; the model holds
+  its version, each heading as a section, each declared id, and each edge, including `metadata.depends` as file edges.
+- E3 (induced, instruction-model#R2): a file without frontmatter opts in with the comment before its first heading,
+  which may also carry file edges.
+- E4 (induced, instruction-model#R3): a reference file opted in with the comment form gets its own model, with its own
+  path and the edges resolved against it.
+- E5 (induced, instruction-model#R2): an `id` and `depends` annotation on the lines right after a heading describes that
+  section; a heading or comment inside fenced code, or any comment not right after a heading, describes nothing.
+- E6 (induced, instruction-model#R7): an entry with a key the reader does not know is kept, with its values, the section
+  it sits in, and its line.
+- E7 (induced, instruction-model#R8): a comment that is not an annotation is skipped, and the annotation after it is read.
+- E8 (induced, instruction-model#R9): reserved syntax is kept as plain text, an item as written and a dotted or `x-` key
+  as an unknown entry, and a `reserved-syntax` problem is reported.
+- E9 (induced, instruction-model#R5): an id declared by more than one section is reported as a `duplicate-id` problem,
+  naming the line of the first; the first section keeps the id and the later one does not carry it, so an edge `#id`
+  resolves to exactly one section, and the file still reads.
+- E10 (induced, instruction-model#R4): an edge to a section the file does not declare comes back unresolved, with an
+  `unresolved-edge` problem, and the file still reads.
+- E11 (induced, instruction-model#R2): source ranges are on the text with `\r\n` read as `\n`.
+- E12 (induced, instruction-model#R5): a section has one id. A second `id` entry on it, or a second item of one `id`
+  entry, is reported as an `extra-id` problem on that section and is not taken; an id that is rejected (not a name, a
+  duplicate, or extra) is not registered, so it cannot make a later section a duplicate.
+- E13 (induced, instruction-model#R2, design Section identifiers): the model says which text each section owns. A
+  section with an id owns its own text and that of the descendant sections that have no id of their own; a descendant
+  with its own id is not owned (the current rule, which may change). The root owns the preamble before the first heading
+  and the top-level sections that have no id and no ancestor with one. Each section keeps its own range as it was.
+- E14 (induced, instruction-model#R2): a setext heading (a text line underlined by `===` for level 1 or `---` for level
+  2) is a heading, and an annotation on the line after its underline describes it.
+- E15 (induced, instruction-model#R2): a `depends` item that is a URL (has a scheme such as `https://`) is kept as
+  written, is not normalized as a path, and stays `unchecked`.
+- E16 (induced, instruction-model#R13): every slice-1 example of the design document (the fenced examples of its Opt-in,
+  Section identifiers, and Dependency edges sections) is read from the document itself, parsed (a fragment with no opt-in
+  of its own after an opt-in comment), and gives the model the test records for it.
+- E17 (induced, instruction-model#R12, design D7): each section with an id has a `reach`: its own text and every
+  subsection under it, up to the next heading of the same or a higher level, including subsections with an id of their
+  own. `owned` is unchanged: each piece of text belongs to exactly one id, or the root.
+
+Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
+a heading-like line or comment inside it is read as one.

@@ -1,0 +1,385 @@
+import { expect, it } from 'vitest'
+import { designExamples } from './design-examples.fixture.js'
+import * as fixtures from './instruction-fixtures.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+
+const skill = 'skills/example/SKILL.md'
+
+it('E1: a file that does not opt in yields no model', () => {
+	expect(parseInstructionFile(fixtures.notOptedIn, skill)).toBeUndefined()
+	expect(parseInstructionFile('# Title\n\n## A\n<!-- id: a -->\n', skill)).toBeUndefined()
+	expect(parseInstructionFile('---\nname: x\nmetadata:\n  other: 1\n---\n# T\n', skill)).toBeUndefined()
+	// the comment form does not count in a file that has frontmatter
+	expect(parseInstructionFile('---\nname: x\n---\n<!-- instruction-lang: 1.0 -->\n# T\n', skill)).toBeUndefined()
+	expect(parseInstructionFile('---\nname: [unclosed\n---\n# T\n', skill)).toBeUndefined()
+})
+
+it('E2: reads the frontmatter form into sections, ids, and edges', () => {
+	expect(parseInstructionFile(fixtures.skillWithFrontmatter, skill)).toEqual({
+		path: skill,
+		version: '1.0',
+		optIn: 'frontmatter',
+		sections: [
+			{ heading: 'Example', level: 1, range: { start: 113, end: 124, startLine: 8, endLine: 9 } },
+			{
+				heading: 'Implementation notes',
+				level: 2,
+				id: 'impl-notes',
+				range: { start: 124, end: 224, startLine: 10, endLine: 12 },
+			},
+			{ heading: 'Setup', level: 2, id: 'setup', range: { start: 224, end: 252, startLine: 13, endLine: 14 } },
+		],
+		edges: [
+			{ target: 'references/shared.md', path: 'skills/example/references/shared.md', status: 'unchecked', line: 6 },
+			{
+				section: 1,
+				target: 'references/api.md',
+				path: 'skills/example/references/api.md',
+				status: 'unchecked',
+				line: 11,
+			},
+			{ section: 1, target: '#setup', path: skill, id: 'setup', status: 'resolved', line: 11 },
+			{ section: 1, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 11 },
+		],
+		entries: [],
+		problems: [],
+		owned: {
+			root: [{ start: 113, end: 124, startLine: 8, endLine: 9 }],
+			sections: [
+				{
+					section: 1,
+					ranges: [{ start: 124, end: 224, startLine: 10, endLine: 12 }],
+					reach: { start: 124, end: 224, startLine: 10, endLine: 12 },
+				},
+				{
+					section: 2,
+					ranges: [{ start: 224, end: 252, startLine: 13, endLine: 14 }],
+					reach: { start: 224, end: 252, startLine: 13, endLine: 14 },
+				},
+			],
+		},
+	})
+})
+
+it('E2: a version written as a YAML number, and a list of file edges, read too', () => {
+	const model = parseInstructionFile(
+		'---\nmetadata:\n  instruction-lang: 1.0\n  depends: [a.md, b.md]\n---\n# T\n',
+		'S.md',
+	)
+	expect(model?.version).toBe('1.0')
+	expect(model?.edges.map((edge) => edge.path)).toEqual(['a.md', 'b.md'])
+})
+
+it('E3: reads the comment form before the first heading, with file edges in the opt-in comment', () => {
+	const model = parseInstructionFile('<!-- instruction-lang: 1.0; depends: a.md -->\n# T\n', 'AGENTS.md')
+	expect(model).toMatchObject({ optIn: 'comment', version: '1.0', edges: [{ target: 'a.md', status: 'unchecked' }] })
+	expect(model?.edges[0]?.section).toBeUndefined()
+})
+
+it('E4: a reference file gets its own model, with edges resolved from its own path', () => {
+	const model = parseInstructionFile(fixtures.referenceFile, 'skills/example/references/api.md')
+	expect(model?.path).toBe('skills/example/references/api.md')
+	expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'endpoints'])
+	expect(model?.edges).toEqual([
+		{ target: '../SKILL.md#intent', path: 'skills/example/SKILL.md', id: 'intent', status: 'unchecked', line: 1 },
+	])
+	const skillModel = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
+	expect(skillModel?.path).not.toBe(model?.path)
+})
+
+it('E5: an annotation right after a heading describes it; one in fenced code or elsewhere describes nothing', () => {
+	expect(parseInstructionFile(fixtures.fencedAnnotation, skill)?.sections.map((section) => section.heading)).toEqual([
+		'Title',
+	])
+	const text =
+		'<!-- instruction-lang: 1.0 -->\n# T\n\n## A\ntext\n<!-- id: late -->\n## B\n<!-- id: b -->\n<!-- depends: #b -->\n'
+	const model = parseInstructionFile(text, skill)
+	expect(model?.sections.map((section) => section.id)).toEqual([undefined, undefined, 'b'])
+	expect(model?.edges).toMatchObject([{ section: 2, id: 'b', status: 'resolved' }])
+})
+
+it('E6: keeps an entry with an unknown key, where it sits', () => {
+	const model = parseInstructionFile(fixtures.unknownKey, skill)
+	expect(model?.entries).toEqual([{ key: 'owner', values: ['team-a', 'team-b'], section: 1, line: 5 }])
+	expect(model?.sections[1]?.id).toBe('notes')
+	const file = parseInstructionFile('<!-- instruction-lang: 1.0; owner: me -->\n# T\n', skill)
+	expect(file?.entries).toEqual([{ key: 'owner', values: ['me'], line: 1 }])
+})
+
+it('E7: skips a comment that is not an annotation and reads the next one', () => {
+	const model = parseInstructionFile(fixtures.nonAnnotationComment, skill)
+	expect(model?.sections[1]?.id).toBe('notes')
+	expect(model?.entries).toEqual([])
+	expect(model?.problems).toEqual([])
+})
+
+it('E8: reads reserved syntax as plain text and reports it', () => {
+	const model = parseInstructionFile(fixtures.reservedSyntax, skill)
+	expect(model?.edges).toMatchObject([{ target: '"my file.md"', status: 'unchecked' }])
+	expect(model?.entries.map((entry) => entry.key)).toEqual(['x-tool', 'vendor.key'])
+	expect(model?.problems.map((problem) => problem.code)).toEqual([
+		'reserved-syntax',
+		'reserved-syntax',
+		'reserved-syntax',
+	])
+})
+
+it('E9: the first section keeps a duplicated id, and the later one does not carry it', () => {
+	const model = parseInstructionFile(fixtures.duplicateId, skill)
+	expect(model?.problems).toMatchObject([{ code: 'duplicate-id', section: 2, line: 8 }])
+	expect(model?.problems[0]?.message).toContain('line 5')
+	expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'same', undefined])
+	const edge = parseInstructionFile(`${fixtures.duplicateId}\n## Three\n<!-- depends: #same -->\n`, skill)?.edges[0]
+	expect(edge).toMatchObject({ id: 'same', status: 'resolved' })
+})
+
+it('E10: an edge to a missing section is unresolved in the model', () => {
+	const model = parseInstructionFile(fixtures.unresolvedEdge, skill)
+	expect(model?.edges).toMatchObject([{ id: 'missing', status: 'unresolved', reason: 'missing-section' }])
+	expect(model?.problems).toMatchObject([{ code: 'unresolved-edge', section: 1, line: 5 }])
+})
+
+it('E11: ranges are on LF-normalized text', () => {
+	const lf = parseInstructionFile(fixtures.duplicateId, skill)
+	const crlf = parseInstructionFile(fixtures.duplicateId.replace(/\n/g, '\r\n'), skill)
+	expect(crlf).toEqual(lf)
+	expect(parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T', skill)?.sections[0]?.range).toEqual({
+		start: 31,
+		end: 34,
+		startLine: 2,
+		endLine: 2,
+	})
+})
+
+it('E12: a second id on a section is a problem, and a rejected id is not registered', () => {
+	const head = '<!-- instruction-lang: 1.0 -->\n# T\n\n'
+	const twice = parseInstructionFile(`${head}## A\n<!-- id: a -->\n<!-- id: b -->\n\n## B\n<!-- id: b -->\n`, skill)
+	expect(twice?.sections.map((section) => section.id)).toEqual([undefined, 'a', 'b'])
+	expect(twice?.problems).toMatchObject([{ code: 'extra-id', section: 1, line: 6 }])
+	const list = parseInstructionFile(`${head}## A\n<!-- id: a, b -->\n\n## B\n<!-- id: b -->\n`, skill)
+	expect(list?.sections.map((section) => section.id)).toEqual([undefined, 'a', 'b'])
+	expect(list?.problems).toMatchObject([{ code: 'extra-id', section: 1 }])
+	const bad = parseInstructionFile(`${head}## A\n<!-- id: 1x -->\n\n## B\n<!-- id: 1x -->\n`, skill)
+	expect(bad?.problems.map((problem) => problem.code)).toEqual(['invalid-id', 'invalid-id'])
+})
+
+it('E13: a section with an id owns the text of the descendants that have none', () => {
+	const text = [
+		'<!-- instruction-lang: 1.0 -->',
+		'# Title',
+		'',
+		'## A',
+		'<!-- id: a -->',
+		'### A1',
+		'### A2',
+		'<!-- id: a2 -->',
+		'### A3',
+		'## B',
+		'',
+	].join('\n')
+	const model = parseInstructionFile(text, skill)
+	const lines = (ranges: { startLine: number; endLine: number }[] | undefined) =>
+		ranges?.map((range) => [range.startLine, range.endLine])
+	// Title and B belong to the root, with the preamble; A owns A1 and A3 but not A2, which owns itself
+	expect(lines(model?.owned.root)).toEqual([
+		[1, 3],
+		[10, 10],
+	])
+	const owner = (id: string) => model?.owned.sections.find((o) => model.sections[o.section]?.id === id)
+	expect(lines(owner('a')?.ranges)).toEqual([
+		[4, 6],
+		[9, 9],
+	])
+	expect(lines(owner('a2')?.ranges)).toEqual([[7, 8]])
+	// a section keeps its own range
+	expect(model?.sections[1]?.range).toMatchObject({ startLine: 4, endLine: 5 })
+	expect(parseInstructionFile('<!-- instruction-lang: 1.0 -->\nloose\n', skill)?.owned.root).toHaveLength(1)
+})
+
+it('E14: reads a setext heading as a heading', () => {
+	const text = '<!-- instruction-lang: 1.0 -->\nTitle\n=====\n\nSection\n-------\n<!-- id: sec -->\n\n- item\n---\n'
+	const model = parseInstructionFile(text, skill)
+	expect(model?.sections.map((section) => [section.heading, section.level, section.id])).toEqual([
+		['Title', 1, undefined],
+		['Section', 2, 'sec'],
+	])
+	expect(model?.sections[1]?.range.startLine).toBe(5)
+})
+
+it('E15: a URL item is kept as written and not resolved', () => {
+	const text =
+		'<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a; depends: https://example.com/docs/../a#top, ./b.md -->\n'
+	const model = parseInstructionFile(text, 'skills/s/SKILL.md')
+	expect(model?.edges[0]).toEqual({
+		section: 1,
+		target: 'https://example.com/docs/../a#top',
+		path: 'https://example.com/docs/../a#top',
+		status: 'unchecked',
+		line: 5,
+	})
+	expect(model?.edges[1]).toMatchObject({ path: 'skills/s/b.md' })
+})
+
+it('E16: reads every slice-1 example of the design document, and records the model each gives', () => {
+	const examples = designExamples()
+	expect(examples.map((example) => [example.section, example.language])).toEqual([
+		['Opt-in', 'yaml'],
+		['Opt-in', 'markdown'],
+		['Section identifiers', 'markdown'],
+		['Dependency edges', 'markdown'],
+	])
+	// an example that is a fragment, with no opt-in of its own, is read after the opt-in comment
+	const read = (index: number) => {
+		const text = (examples[index] as { text: string }).text
+		return parseInstructionFile(
+			/^---|instruction-lang/.test(text) ? text : `<!-- instruction-lang: 1.0 -->\n${text}`,
+			skill,
+		)
+	}
+	const noEntries = { entries: [], owned: { root: [], sections: [] } }
+	expect(read(0)).toEqual({
+		path: skill,
+		version: '1.0',
+		optIn: 'frontmatter',
+		sections: [],
+		edges: [],
+		problems: [],
+		...noEntries,
+	})
+	expect(read(1)).toEqual({
+		path: skill,
+		version: '1.0',
+		optIn: 'comment',
+		sections: [{ heading: 'AGENTS.md', level: 1, range: { start: 31, end: 43, startLine: 2, endLine: 2 } }],
+		edges: [],
+		entries: [],
+		problems: [],
+		owned: { root: [{ start: 0, end: 43, startLine: 1, endLine: 2 }], sections: [] },
+	})
+	const impl = { start: 31, end: 79, startLine: 2, endLine: 3 }
+	expect(read(2)).toEqual({
+		path: skill,
+		version: '1.0',
+		optIn: 'comment',
+		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', range: impl }],
+		edges: [],
+		entries: [],
+		problems: [],
+		owned: {
+			root: [{ start: 0, end: 31, startLine: 1, endLine: 1 }],
+			sections: [{ section: 0, ranges: [impl], reach: impl }],
+		},
+	})
+	// the third example names `#setup`, which the example does not declare, so that edge is unresolved
+	const withEdges = { ...impl, end: 130 }
+	expect(read(3)).toEqual({
+		path: skill,
+		version: '1.0',
+		optIn: 'comment',
+		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', range: withEdges }],
+		edges: [
+			{
+				section: 0,
+				target: 'references/api.md',
+				path: 'skills/example/references/api.md',
+				status: 'unchecked',
+				line: 3,
+			},
+			{
+				section: 0,
+				target: '#setup',
+				path: skill,
+				id: 'setup',
+				status: 'unresolved',
+				reason: 'missing-section',
+				line: 3,
+			},
+			{ section: 0, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 3 },
+		],
+		entries: [],
+		problems: [
+			{
+				code: 'unresolved-edge',
+				message: 'the edge `#setup` does not resolve: it names a section its file does not declare',
+				section: 0,
+				line: 3,
+			},
+		],
+		owned: {
+			root: [{ start: 0, end: 31, startLine: 1, endLine: 1 }],
+			sections: [{ section: 0, ranges: [withEdges], reach: withEdges }],
+		},
+	})
+})
+
+it('E17: an id section reaches its whole subtree, and owns only the text no nearer id owns', () => {
+	const text = [
+		'<!-- instruction-lang: 1.0 -->',
+		'# Title',
+		'## A',
+		'<!-- id: a -->',
+		'text a',
+		'### A1',
+		'<!-- id: a1 -->',
+		'text a1',
+		'#### A1x',
+		'### A2',
+		'## B',
+		'',
+	].join('\n')
+	const model = parseInstructionFile(text, skill)
+	const of = (id: string) => model?.owned.sections.find((entry) => model.sections[entry.section]?.id === id)
+	const lines = (ranges: { startLine: number; endLine: number }[] | undefined) =>
+		ranges?.map((range) => [range.startLine, range.endLine])
+	// a reaches its own text, A1 (which has an id), A1x, and A2, up to B
+	expect([of('a')?.reach.startLine, of('a')?.reach.endLine]).toEqual([3, 10])
+	expect(of('a')?.reach.end).toBe(model?.sections[4]?.range.end)
+	// but owns neither A1 nor A1x, which a1 owns, and owns A2 again after them
+	expect(lines(of('a')?.ranges)).toEqual([
+		[3, 5],
+		[10, 10],
+	])
+	expect(lines(of('a1')?.ranges)).toEqual([[6, 9]])
+	expect([of('a1')?.reach.startLine, of('a1')?.reach.endLine]).toEqual([6, 9])
+	// each piece of text belongs to exactly one id, or to the root
+	const owners = [...(model?.owned.root ?? []), ...(model?.owned.sections.flatMap((entry) => entry.ranges) ?? [])]
+	expect(owners.reduce((size, range) => size + range.end - range.start, 0)).toBe(text.length)
+})
+
+it('E18: reads a setext heading after a fence, a setext heading, or a rule, and one of more than one line', () => {
+	const heads = (body: string) =>
+		parseInstructionFile(`<!-- instruction-lang: 1.0 -->\n${body}`, skill)?.sections.map((s) => [s.heading, s.id])
+	expect(heads('Intro\n=====\nSetup\n-----\n<!-- id: setup -->\n')).toEqual([
+		['Intro', undefined],
+		['Setup', 'setup'],
+	])
+	expect(heads('```\ncode\n```\nTitle\n---\n<!-- id: t -->\n')).toEqual([['Title', 't']])
+	expect(heads('***\nTitle\n---\n')).toEqual([['Title', undefined]])
+	expect(heads('\nImplementation\nnotes\n---\n<!-- id: impl -->\n')).toEqual([['Implementation notes', 'impl']])
+	// text that continues a list item or a quote is not a heading's text
+	expect(heads('- item\n  more\n---\n> quote\nlazy\n---\n')).toEqual([])
+})
+
+it('E19: a comment ends at its first `-->`, and text after an annotation there is reported', () => {
+	const model = (body: string) => parseInstructionFile(`<!-- instruction-lang: 1.0 -->\n${body}`, skill)
+	expect(model('<!--\n## Old section\n--> (old)\n## Kept\n')?.sections.map((s) => s.heading)).toEqual(['Kept'])
+	const trailing = model('## A\n<!-- id: a --> <!-- depends: #b -->\n')
+	expect(trailing?.sections[0]?.id).toBe('a')
+	expect(trailing?.problems).toContainEqual(expect.objectContaining({ code: 'trailing-text', section: 0, line: 3 }))
+	// a plain comment with text after it is skipped without a problem
+	expect(model('## A\n<!-- note --> text\n')?.problems).toEqual([])
+})
+
+it('E20: a backtick fence whose info string holds a backtick is inline code, not a fence', () => {
+	const model = parseInstructionFile(
+		'<!-- instruction-lang: 1.0 -->\n```npm i``` installs it\n## Later\n<!-- id: later -->\n',
+		skill,
+	)
+	expect(model?.sections.map((s) => [s.heading, s.id])).toEqual([['Later', 'later']])
+})
+
+it('E21: reads frontmatter after a byte order mark, and with spaces after its `---` lines', () => {
+	const body = 'metadata:\n  instruction-lang: "1.0"\n'
+	expect(parseInstructionFile(`﻿---\n${body}---\n## A\n<!-- id: a -->\n`, skill)?.sections[0]?.id).toBe('a')
+	expect(parseInstructionFile(`--- \n${body}---\t\n## A\n<!-- id: a -->\n`, skill)?.sections[0]?.id).toBe('a')
+})
