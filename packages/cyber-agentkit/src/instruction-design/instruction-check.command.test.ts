@@ -69,6 +69,18 @@ describe('instruction check', () => {
 		expect(printed()).toMatch(/gone\.md/)
 	})
 
+	it('E17: check fails on an edge whose address matches sections under different parents, and lists each full id path', async () => {
+		write(
+			'other.md',
+			`${head}## P\n<!-- id: p -->\n\n### Inner\n<!-- id: inner -->\n\n## Q\n<!-- id: q -->\n\n### Inner\n<!-- id: inner -->\n`,
+		)
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a; depends: other.md#inner -->\n`)
+		expect(await run('check', file)).toBe(1)
+		expect(printed()).toMatch(/unresolved-edge.*more than one section/)
+		expect(printed()).toContain('p/inner')
+		expect(printed()).toContain('q/inner')
+	})
+
 	it('E5: check tells a file that cannot be read apart from a problem of the file', async () => {
 		expect(await run('check', join(root, 'missing.md'))).toBe(1)
 		expect(errors()).toMatch(/file-unreadable/)
@@ -164,6 +176,19 @@ describe('instruction find', () => {
 		const file = write('AGENTS.md', agents)
 		expect(await run('find', file, 'nope')).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)
+		expect(printed()).toBe('')
+	})
+
+	it('E16: find takes an id path, and an address under two parents fails listing each full id path', async () => {
+		const scoped = `${head}## A\n<!-- id: a -->\n\n### References\n<!-- id: references -->\n\nOne.\n\n## B\n<!-- id: b -->\n\n### References\n<!-- id: references -->\n\nTwo.\n`
+		const file = write('AGENTS.md', scoped)
+		expect(await run('find', file, 'b/references')).toBe(0)
+		expect(printed()).toContain('Two.')
+		expect(printed()).not.toContain('One.')
+		stdout.mockClear()
+		expect(await run('find', file, 'references')).toBe(1)
+		expect(errors()).toMatch(/section-ambiguous/)
+		expect(errors()).toContain('a/references, b/references')
 		expect(printed()).toBe('')
 	})
 })

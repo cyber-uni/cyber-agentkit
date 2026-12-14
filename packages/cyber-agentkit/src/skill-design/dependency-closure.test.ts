@@ -295,3 +295,89 @@ describe('stripComments', () => {
 		expect(stripComments('a<!-->b-->c')).toBe('ac')
 	})
 })
+
+describe('scoped section ids in the closure (R227, R232, R234)', () => {
+	const evalCriteria = ['C1', 'C2', 'C3']
+	const scoped = `<!-- instruction-lang: 1.0 -->
+# Scoped
+
+## Commit
+<!-- id: commit -->
+
+### References
+<!-- id: references -->
+
+Commit refs.
+
+## Skills
+<!-- id: skills -->
+
+### References
+<!-- id: references -->
+
+Skill refs.
+`
+	const read = (skill: { folder: string }, resolve?: (name: string) => string | undefined): InputHashes =>
+		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, resolve ? { resolve } : {}) as InputHashes
+	const names = (inputs: InputHashes, scope: string) => Object.keys(inputs.inputs?.[scope] ?? {})
+	const withEdges = (depends: string) =>
+		optedInSkill({
+			'references/scoped.md': scoped,
+			'references/write.md': `<!-- instruction-lang: 1.0; depends: ${depends} -->\n# Write\n`,
+		})
+
+	it('E13: a section is named by its full id path, and the other of the same id is not reached (R234)', () => {
+		const skill = withEdges('scoped.md#skills/references')
+		const out = read(skill)
+		expect(names(out, 'write')).toContain('references/scoped.md#skills/references')
+		expect(names(out, 'write').filter((name) => name.startsWith('references/scoped.md'))).toEqual([
+			'references/scoped.md#skills/references',
+		])
+		expect(out.unresolvedEdges ?? []).toEqual([])
+		const before = out
+		writeFileSync(join(skill.folder, 'references/scoped.md'), scoped.replace('Commit refs.', 'Commit words.'))
+		const after = read(skill)
+		expect(Object.keys(after.scopes).filter((scope) => before.scopes[scope] !== after.scopes[scope])).toEqual([])
+		writeFileSync(join(skill.folder, 'references/scoped.md'), scoped.replace('Skill refs.', 'Skill words.'))
+		expect(read(skill).scopes['write']).not.toBe(before.scopes['write'])
+	})
+
+	it('E15: a trailing part names the section by its full id path too, and an ambiguous address is an edge that did not resolve (R227)', () => {
+		const out = read(withEdges('scoped.md#commit/references'))
+		expect(names(out, 'write')).toContain('references/scoped.md#commit/references')
+		const bare = read(withEdges('scoped.md#references'))
+		expect(bare.unresolvedEdges).toEqual([
+			expect.stringContaining(
+				'`scoped.md#references` names more than one section of its file: `commit/references`, `skills/references`',
+			),
+		])
+		// the file whole stands for it
+		expect(names(bare, 'write')).toContain('references/scoped.md')
+		expect(names(bare, 'write').some((name) => name.startsWith('references/scoped.md#'))).toBe(false)
+	})
+
+	it('E14: ref:<name>#<address> names a section of a reference by its id path, and an ambiguous one is reported (R232)', () => {
+		const resolve = (name: string) => (name === 'scoped.guide' ? scoped : undefined)
+		const named = read(withEdges('ref:scoped.guide#skills/references'), resolve)
+		expect(names(named, 'write')).toContain('reference scoped.guide#skills/references')
+		const bare = read(withEdges('ref:scoped.guide#references'), resolve)
+		expect(bare.unresolvedEdges).toEqual([
+			expect.stringContaining('names more than one section of its reference: `commit/references`, `skills/references`'),
+		])
+		expect(names(bare, 'write')).toContain('reference scoped.guide')
+	})
+
+	it('E16: a skill whose ids are unique keeps its input names and its walk (R25)', () => {
+		const out = read(optedInSkill())
+		expect(names(out, 'root')).toContain('SKILL.md#style')
+		expect(names(out, 'write')).toEqual(expect.arrayContaining(['SKILL.md#voice', 'references/shared.md#a']))
+	})
+
+	it('E16: a nested section under a parent with an id gains the path in its input name (R234)', () => {
+		const out = read(
+			optedInSkill({ 'references/write.md': '<!-- instruction-lang: 1.0; depends: ../SKILL.md#tone -->\n# Write\n' }),
+		)
+		expect(names(out, 'write')).toContain('SKILL.md#style/tone')
+		expect(names(out, 'write')).not.toContain('SKILL.md#tone')
+	})
+})

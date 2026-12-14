@@ -5,6 +5,7 @@ import type {
 	InstructionModel,
 	InstructionProblem,
 } from './instruction-model.js'
+import { matchSection } from './section-address.js'
 
 /** What a lookup knows of another file: the model when the file opted in, nothing when it did not. */
 export type InstructionFileLookup = (path: string) => { model: InstructionModel | undefined } | undefined
@@ -43,43 +44,52 @@ function settled(
 	return { ...rest, status, ...(reason ? { reason } : {}) }
 }
 
+type Checked = { edge: InstructionEdge; paths?: string[] }
+
 function checked(
 	model: InstructionModel,
 	edge: InstructionEdge,
 	lookup: InstructionFileLookup | undefined,
 	references: InstructionReferenceLookup | undefined,
-) {
-	if (isUrl(edge.target) || (edge.status === 'unresolved' && edge.reason === 'invalid-target')) return edge
-	const declares = (target: InstructionModel) => target.sections.some((section) => section.id === edge.id)
+): Checked {
+	const same = (edge: InstructionEdge): Checked => ({ edge })
+	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked => ({
+		edge: settled(edge, status, reason),
+	})
+	if (isUrl(edge.target) || (edge.status === 'unresolved' && edge.reason === 'invalid-target')) return same(edge)
 	let target: InstructionModel | undefined
 	if (edge.reference !== undefined) {
 		// A reference is found by name, never by path; with no lookup by name it stays unchecked.
-		if (!references) return edge
+		if (!references) return same(edge)
 		const found = references(edge.reference)
-		if (!found) return settled(edge, 'unresolved', 'missing-reference')
-		if (edge.id === undefined) return settled(edge, 'resolved')
-		if (!found.model) return settled(edge, 'unresolved', 'not-opted-in')
+		if (!found) return settle('unresolved', 'missing-reference')
+		if (edge.id === undefined) return settle('resolved')
+		if (!found.model) return settle('unresolved', 'not-opted-in')
 		target = found.model
 	} else if (edge.path === model.path) target = model
 	else {
-		if (!lookup) return edge
+		if (!lookup) return same(edge)
 		const found = lookup(edge.path)
-		if (!found) return settled(edge, 'unresolved', 'missing-file')
-		if (edge.id === undefined) return settled(edge, 'resolved')
-		if (!found.model) return settled(edge, 'unresolved', 'not-opted-in')
+		if (!found) return settle('unresolved', 'missing-file')
+		if (edge.id === undefined) return settle('resolved')
+		if (!found.model) return settle('unresolved', 'not-opted-in')
 		target = found.model
 	}
-	if (edge.id === undefined || declares(target)) return settled(edge, 'resolved')
-	return settled(edge, 'unresolved', 'missing-section')
+	if (edge.id === undefined) return settle('resolved')
+	const match = matchSection(target.sections, edge.id)
+	if (match.status === 'found') return settle('resolved')
+	if (match.status === 'ambiguous') return { edge: settled(edge, 'unresolved', 'ambiguous'), paths: match.paths }
+	return settle('unresolved', 'missing-section')
 }
 
-function describe(edge: InstructionEdge): string {
+function describe(edge: InstructionEdge, paths: string[] = []): string {
 	const why = {
 		'missing-section': 'it names a section its file does not declare',
+		ambiguous: `it names more than one section: ${paths.map((path) => `\`${path}\``).join(', ')}; name one by a longer id path`,
 		'missing-file': 'it names a file that is not there',
 		'missing-reference': 'it names a reference that does not resolve',
 		'not-opted-in': 'it names a section of a file that did not opt in',
-		'invalid-target': 'it is not a file, `#id`, or `path#id`',
+		'invalid-target': 'it is not a file, `#address`, or `path#address`',
 	}[edge.reason ?? 'missing-file']
 	return `the edge \`${edge.target}\` does not resolve: ${why}`
 }
@@ -95,12 +105,13 @@ export function resolveInstructionEdges(
 	lookup?: InstructionFileLookup,
 	references?: InstructionReferenceLookup,
 ): InstructionModel {
-	const edges = model.edges.map((edge) => checked(model, edge, lookup, references))
-	const unresolved: InstructionProblem[] = edges
-		.filter((edge) => edge.status === 'unresolved')
-		.map((edge) => ({
+	const results = model.edges.map((edge) => checked(model, edge, lookup, references))
+	const edges = results.map((result) => result.edge)
+	const unresolved: InstructionProblem[] = results
+		.filter(({ edge }) => edge.status === 'unresolved')
+		.map(({ edge, paths }) => ({
 			code: 'unresolved-edge',
-			message: describe(edge),
+			message: describe(edge, paths),
 			...(edge.section === undefined ? {} : { section: edge.section }),
 			line: edge.line,
 		}))

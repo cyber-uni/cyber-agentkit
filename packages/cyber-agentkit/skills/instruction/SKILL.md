@@ -1,7 +1,7 @@
 ---
 name: instruction
-description: Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, and prints the section that declares an id. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", or "print the section with id commits".
-argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | find <file> <id>"
+description: Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, and prints the section an address names. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", or "print the section with id commits".
+argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | find <file> <address>"
 ---
 
 # Instruction
@@ -13,8 +13,8 @@ Route the request to one command, load that command's file from this skill's fol
 | Command | Use it when | Instructions |
 | --- | --- | --- |
 | `compare <wording A> <wording B> [--cases <file>] [--runs <n>]` | the author wants to know which of two wordings of an instruction serves the repository better | [references/compare.md](references/compare.md) |
-| `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing | [references/check.md](references/check.md) |
-| `find <file> <id>` | the author wants the section of an opted-in instruction file that declares an id | [references/find.md](references/find.md) |
+| `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing or to several sections | [references/check.md](references/check.md) |
+| `find <file> <address>` | the author wants the section of an opted-in instruction file that an address names | [references/find.md](references/find.md) |
 
 A wording is a file, or one section of a file named as `<file>#<heading>`, such as `AGENTS.md#Commit Discipline`. With
 no command named, the request is a `compare`. `check` and `find` read one file, and a file that does not opt in to the

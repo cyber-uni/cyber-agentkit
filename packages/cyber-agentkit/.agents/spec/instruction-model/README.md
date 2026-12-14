@@ -45,14 +45,15 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
   design names. No other sign counts.
 - K3 (induced, design Grammar) **annotation**: an HTML comment that holds `key: value` entries. A comment that is not
   one is not read.
-- K4 (induced, design Section identifiers) **section id**: a name a file declares for one of its sections, so the section
-  is named by it and not by its heading text.
+- K4 (induced, design Section identifiers; revised by the Council 2026-12-14, P1 and P2) **section id**: a name a file declares for one of its sections, so the section
+  is named by it and not by its heading text. It is unique only among the sections under the same nearest ancestor with an id, or under the file root.
 - K5 (induced, design Dependency edges) **edge**: a statement that a section or file depends on a file, on a section of
   the same file, or on a section of another opted-in file.
-- K6 (induced, design Dependency edges; revised on the Oracle review, evidence: the design's Dependency edges section and resolve-edges test E3) **resolved, unresolved**: an edge to a file is resolved when the file exists, and an edge to a section (`#id` or `path#id`) is resolved when the id is declared; otherwise it is unresolved.
-  unresolved when it is not.
+- K6 (induced, design Dependency edges; revised on the Oracle review, evidence: the design's Dependency edges section and resolve-edges test E3; revised by the Council 2026-12-14, P3 and P4) **resolved, unresolved**: an edge to a file is resolved when the file exists, and an edge to a section (`#address` or `path#address`) is resolved when its address names exactly one section; otherwise it is unresolved, as missing when it names none and as ambiguous when it names more than one.
 - K7 (induced, design Intermediate model) **model**: what an opted-in file is read into: its sections, their ids, and
   their edges, each with whether it resolved, plus the problems found.
+- K8 (approved, the Council 2026-12-14, P2: "`/` joins ids into an id path, skipping sections with no id") **id path**: the ids of a section's ancestors that declare one, outermost first, then its own id, joined by `/`, such as `a/b`. A section with no id has none.
+- K9 (approved, the Council 2026-12-14, P3: "an address is a full id path or any trailing part of it down to the bare id") **address**: a full id path or any trailing part of one, down to the bare id. An address names a section when it matches exactly one section of the file. There is no relative form.
 
 ## Actors and goals
 
@@ -100,6 +101,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - UC3.1 (induced, design Dependency edges) An edge names a section of another file that opted in: it is resolved against that file's declared ids.
   - UC3.2 (induced, design Dependency edges; revised on the Oracle review, evidence: the design's Dependency edges section) An edge names a section (`path#id`) of another file that did not opt in: it is unresolved.
   - UC3.3 (induced, from the code: an edge target file that is missing or a folder) An edge whose target file is missing, or is a folder and not a file, is unresolved as an edge to a missing file.
+  - UC3.4 (approved, the Council 2026-12-14, P4: "an address that matches more than one section is `unresolved-edge` with a new reason `ambiguous`") An edge whose address matches more than one section of the target file is unresolved as ambiguous, and the model gives the full id path of each match.
 
 ### UC4 — Read a file with parts the reader does not know (A1.4)
 
@@ -122,14 +124,15 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 
 ### UC6 — Find a section by id (A1.5, A2.2)
 
-- **Trigger:** a tool asks for the section of an `AGENTS.md` or `CLAUDE.md` that declares a given id.
+- **Trigger:** a tool asks for the section of an `AGENTS.md` or `CLAUDE.md` that an address names.
 - **Entry points:** library call, primary. The command that prints the section is the entry point of [instruction-check](../instruction-check/README.md) UC2.
-- **Inputs:** the instruction file and the id.
+- **Inputs:** the instruction file and the address (K9).
 - **Success:** the section's heading, its range in the file, and its text come back, and the same section is found when its heading has been reworded and its id kept.
 - **Extensions:**
   - UC6.1 (induced, UC1.1) The file does not opt in: no model, so nothing is found, as UC1.1.
-  - UC6.2 (induced, design Section identifiers) The file opts in but declares no section with the id: nothing is found, and the tool is told so.
-  - UC6.3 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate.") The id is declared on two sections: the section of the first declaration is found, and the duplicate stays reported in the model, as R5.
+  - UC6.2 (induced, design Section identifiers) The file opts in but no section matches the address: nothing is found, and the tool is told so.
+  - UC6.3 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate."; narrowed by P4: "it returns the first section only for a true duplicate under one parent") The id is declared twice under one parent: the section of the first declaration is found, and the duplicate stays reported in the model, as R5.
+  - UC6.4 (approved, the Council 2026-12-14, P4) The address matches sections under different parents: nothing is found, the tool is told the address is ambiguous, and it gets the full id path of each match.
 
 ## Criteria
 
@@ -148,21 +151,22 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R15 (directed, #668 "the always-loaded profile from the design: the comment opt-in, section ids"; the Council 2026-12-14, Q2 O5) An `AGENTS.md` or `CLAUDE.md` with no frontmatter that opts in with the comment form before its first heading gets a model, and its sections declare ids as any opted-in file's do. (UC2, UC6)
 - R16 (directed, #668 "a test finds a section by id in an opted-in AGENTS.md fixture after its heading is reworded"; the Council 2026-12-14, Q5 O14 "Export a library function that returns the section's heading, range and text by id") A library function returns, for an id declared in an opted-in file, the heading, the range, and the text of the section that declares it, the text being what R12 says an edge to it reaches. (UC6)
 - R17 (directed, #668 as R16; design Section identifiers "Heading text is how a section is rendered, not its identity") The same id finds the same section after its heading text is reworded. (UC6)
-- R18 (induced, UC6.2) An id that no section of the file declares finds nothing, and the answer says so in a way that is reported differently from an empty section. (UC6)
-- R19 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate.") An id declared on two sections finds the first section that declares it, and the duplicate stays reported in the model. (UC6.3)
+- R18 (induced, UC6.2; revised by the Council 2026-12-14, P4) An address that no section of the file matches finds nothing, and the answer says so in a way that is reported differently from an empty section and from an ambiguous address. (UC6)
+- R19 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate."; narrowed by P4: "it returns the first section only for a true duplicate under one parent") An id declared twice under one parent finds the first section that declares it, and the duplicate stays reported in the model. (UC6.3)
+- R24 (approved, the Council 2026-12-14, P4) An address that matches sections under different parents finds nothing, and the answer says it is ambiguous and lists the full id path of each match. (UC6.4)
 
 **Problems reported in the model** (UC3)
 
 - R4 (directed, #657 "an edge that names a missing section comes back unresolved, for a check to report") An edge that
   names a missing section comes back unresolved in the model, and the file still parses. (UC3)
-- R5 (directed, #657 and design D3 "duplicate ids ... reported in the model, not parse failures") A duplicate id is
-  reported in the model, and the file still parses. (UC3)
-- R6 (induced, design Dependency edges, UC3.1) An edge to a section of another opted-in file is resolved against that
-  file's declared ids. (UC3)
-- R14 (induced, design D8) An item of `depends` written `ref:<name>` or `ref:<name>#<id>` is read as a reference edge:
-  the model gives the reference name, and the id when there is one, never a file path, and the model does not resolve it
+- R5 (directed, #657 and design D3 "duplicate ids ... reported in the model, not parse failures"; scoped per parent by the Council 2026-12-14, P1: "Two sections with the same id under the same parent are still `duplicate-id`") An id declared on two sections under the same nearest ancestor with an id, or under the file root, is reported in the model as a duplicate, and the file still parses. (UC3)
+- R6 (induced, design Dependency edges, UC3.1; revised by the Council 2026-12-14, P3) An edge to a section of another opted-in file is resolved against that file's declared sections by address (K9). (UC3)
+- R14 (induced, design D8; revised by the Council 2026-12-14, P2) An item of `depends` written `ref:<name>` or `ref:<name>#<address>` is read as a reference edge:
+  the model gives the reference name, and the address when there is one, never a file path, and the model does not resolve it
   against a file path; resolving it is left to a lookup by name that the caller supplies, as the lookup of a section in
-  another file is. An invalid id after `#` is still reported as an invalid target. (UC3)
+  another file is. An invalid address after `#` is still reported as an invalid target. (UC3)
+- R22 (approved, the Council 2026-12-14, P3: "it names a section when it matches exactly one. No relative syntax.") An edge to `#address` or `path#address` is resolved when its address matches exactly one section of the target file, and is unresolved as missing when it matches none. (UC3)
+- R23 (approved, the Council 2026-12-14, P4) An edge whose address matches more than one section is reported in the model as unresolved with the reason ambiguous, with the full id path of each match, and the file still parses. (UC3.4)
 
 **Leniency** (UC4)
 
@@ -170,6 +174,13 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   parses") An annotation with a key the reader does not know is kept in the model, and the file still parses. (UC4)
 - R8 (directed, design D3) A comment that is not an annotation is skipped, and the file still parses. (UC4)
 - R9 (directed, design D4) Reserved syntax is read as plain text, and the file still parses. (UC4)
+
+**Scoped ids** (UC1, UC3, UC6)
+
+- R20 (approved, the Council 2026-12-14, P1) The same id declared on sections under different parents is not a duplicate, and each such section keeps its own id. (UC1, UC3)
+- R21 (approved, the Council 2026-12-14, P2 and P5: "each section in the model gains its id path, and the JSON Schema gains it (additive)") Each section of the model with an id carries its id path (K8), which skips ancestors that have no id, and the published JSON Schema describes it as an addition: a model valid before stays valid. (UC1)
+- R25 (approved, the Council 2026-12-14, "every file and every edge that is valid today stays valid and resolves to the same section") Every file and every edge that was valid before ids were scoped stays valid and resolves to the same section. (UC1, UC3, UC6)
+- R26 (induced, from the code of the #681 change: the edge's `id` field holds the address as written; Council 2026-12-14, P3) For each edge to a section, the model gives the address as the file wrote it, a bare id or a longer id path, so a caller can tell which section the author meant and report it back in the author's own words. (UC3)
 
 **Schema and examples** (UC1, UC2, UC3, UC4)
 
@@ -186,7 +197,7 @@ None.
 ## References
 
 - [Agent instruction language](../../../../../docs/agent-instruction-language.md): the grammar, opt-in forms, the
-  intermediate model, decisions D1 to D6, and Delivery. This spec states outcomes and does not copy it.
+  intermediate model, decisions D1 to D9 (D9: scoped section ids, [#681](https://github.com/cyber-uni/cyber-agentkit/issues/681)), and Delivery. This spec states outcomes and does not copy it.
 - Issue [#657](https://github.com/cyber-uni/cyber-agentkit/issues/657) under epic
   [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), which the Council approved.
 - Research: skipped, the Council approved the design document (epic #654), which holds the prior art and decisions.

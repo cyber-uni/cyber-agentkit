@@ -88,3 +88,17 @@ it('E6: validates a model with reference edges, resolved or not', () => {
 	])
 	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
 })
+
+it('E7: validates the id path of a section and an ambiguous edge, and a model with no id path stays valid', () => {
+	const model = parseInstructionFile(
+		'<!-- instruction-lang: 1.0 -->\n## A\n<!-- id: a -->\n### R\n<!-- id: r -->\n## B\n<!-- id: b; depends: #r -->\n### R\n<!-- id: r -->\n',
+		'A.md',
+	)!
+	expect(model.sections.map((section) => section.idPath)).toEqual(['a', 'a/r', 'b', 'b/r'])
+	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
+	const resolved = resolveInstructionEdges(model)
+	expect(resolved.edges[0]?.reason).toBe('ambiguous')
+	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
+	const { idPath: _path, ...older } = model.sections[0]!
+	expect(validate({ ...model, sections: [older] }), JSON.stringify(validate.errors)).toBe(true)
+})

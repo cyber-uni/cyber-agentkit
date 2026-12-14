@@ -25,9 +25,16 @@ it('E2: reads the frontmatter form into sections, ids, and edges', () => {
 				heading: 'Implementation notes',
 				level: 2,
 				id: 'impl-notes',
+				idPath: 'impl-notes',
 				range: { start: 124, end: 224, startLine: 10, endLine: 12 },
 			},
-			{ heading: 'Setup', level: 2, id: 'setup', range: { start: 224, end: 252, startLine: 13, endLine: 14 } },
+			{
+				heading: 'Setup',
+				level: 2,
+				id: 'setup',
+				idPath: 'setup',
+				range: { start: 224, end: 252, startLine: 13, endLine: 14 },
+			},
 		],
 		edges: [
 			{ target: 'references/shared.md', path: 'skills/example/references/shared.md', status: 'unchecked', line: 6 },
@@ -226,6 +233,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		['Opt-in', 'yaml'],
 		['Opt-in', 'markdown'],
 		['Section identifiers', 'markdown'],
+		['Section identifiers', 'markdown'],
 		['Dependency edges', 'markdown'],
 	])
 	// an example that is a fragment, with no opt-in of its own, is read after the opt-in comment
@@ -261,7 +269,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		path: skill,
 		version: '1.0',
 		optIn: 'comment',
-		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', range: impl }],
+		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: impl }],
 		edges: [],
 		entries: [],
 		problems: [],
@@ -270,13 +278,24 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 			sections: [{ section: 0, ranges: [impl], reach: impl }],
 		},
 	})
-	// the third example names `#setup`, which the example does not declare, so that edge is unresolved
+	// the same id under two parents is two sections with their own id paths, and no problem
+	const section = (heading: string, level: number, id: string, idPath: string, line: number) =>
+		expect.objectContaining({ heading, level, id, idPath, range: expect.objectContaining({ startLine: line }) })
+	const scoped = read(3)
+	expect(scoped?.problems).toEqual([])
+	expect(scoped?.sections).toEqual([
+		section('Commit Discipline', 2, 'commit-discipline', 'commit-discipline', 2),
+		section('References', 3, 'references', 'commit-discipline/references', 5),
+		section('Skills', 2, 'skills', 'skills', 8),
+		section('References', 3, 'references', 'skills/references', 11),
+	])
+	// the fifth example names `#setup`, which the example does not declare, so that edge is unresolved
 	const withEdges = { ...impl, end: 130 }
-	expect(read(3)).toEqual({
+	expect(read(4)).toEqual({
 		path: skill,
 		version: '1.0',
 		optIn: 'comment',
-		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', range: withEdges }],
+		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: withEdges }],
 		edges: [
 			{
 				section: 0,
@@ -400,4 +419,100 @@ it('E22: a `ref:` depends item is a reference edge that names no file, and an in
 	expect(file).toMatchObject({ path: 'skills/s/references/x.md', status: 'unchecked' })
 	expect(file?.reference).toBeUndefined()
 	expect(whole?.path).not.toContain('skills/s')
+})
+
+const lang = '<!-- instruction-lang: 1.0 -->\n'
+const paths = (text: string) => parseInstructionFile(`${lang}${text}`, skill)?.sections.map((item) => item.idPath)
+
+it('E23: an id is unique only under its nearest ancestor with an id, and a section has its id path', () => {
+	const model = parseInstructionFile(
+		[
+			`${lang}# T`,
+			'## Commit Discipline',
+			'<!-- id: commit-discipline -->',
+			'### References',
+			'<!-- id: references -->',
+			'## Skills',
+			'<!-- id: skills -->',
+			'### References',
+			'<!-- id: references -->',
+			'## Free',
+			'### References',
+			'<!-- id: references -->',
+			'',
+		].join('\n'),
+		skill,
+	)
+	expect(model?.problems).toEqual([])
+	expect(model?.sections.map((item) => item.idPath)).toEqual([
+		undefined,
+		'commit-discipline',
+		'commit-discipline/references',
+		'skills',
+		'skills/references',
+		undefined,
+		'references',
+	])
+	expect(model?.sections.map((item) => item.id)).toEqual([
+		undefined,
+		'commit-discipline',
+		'references',
+		'skills',
+		'references',
+		undefined,
+		'references',
+	])
+})
+
+it('E24: the same id twice under one parent, or twice at the top, is a duplicate, and the second is not taken', () => {
+	for (const text of [
+		'## A\n<!-- id: a -->\n### X\n<!-- id: x -->\n### X2\n<!-- id: x -->\n',
+		// an id-less section between the parent and the children does not make a parent of its own
+		'## A\n<!-- id: a -->\n### X\n<!-- id: x -->\n### M\n#### X2\n<!-- id: x -->\n',
+		'## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n',
+	]) {
+		const model = parseInstructionFile(`${lang}${text}`, skill)
+		expect(model?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
+		expect(model?.problems[0]?.message).toContain('under the same parent')
+	}
+	expect(paths('## A\n<!-- id: a -->\n### X\n<!-- id: x -->\n### X2\n<!-- id: x -->\n')).toEqual([
+		'a',
+		'a/x',
+		undefined,
+	])
+})
+
+it('E25: an id-less section in the middle is skipped in the id path', () => {
+	expect(paths('## A\n<!-- id: a -->\n### Middle\n#### Deep\n<!-- id: deep -->\n')).toEqual(['a', undefined, 'a/deep'])
+})
+
+it('E26: an edge address is a name, or names joined by `/`; an empty or bad segment is an invalid target', () => {
+	const model = parseInstructionFile(
+		`${lang}## A\n<!-- id: a; depends: #a/b, other.md#a/b/c, ref:r#a/b, #a//b, #/a, #a/, #a/1b, ref:r#a//b -->\n`,
+		skill,
+	)
+	expect(model?.edges.map((edge) => [edge.target, edge.id, edge.reason])).toEqual([
+		['#a/b', 'a/b', 'missing-section'],
+		['other.md#a/b/c', 'a/b/c', undefined],
+		['ref:r#a/b', 'a/b', undefined],
+		['#a//b', undefined, 'invalid-target'],
+		['#/a', undefined, 'invalid-target'],
+		['#a/', undefined, 'invalid-target'],
+		['#a/1b', undefined, 'invalid-target'],
+		['ref:r#a//b', undefined, 'invalid-target'],
+	])
+})
+
+it('E27: a declaration is one name: an id with a `/` is an invalid id', () => {
+	const model = parseInstructionFile(`${lang}## A\n<!-- id: a/b -->\n`, skill)
+	expect(model?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
+	expect(model?.sections[0]?.id).toBeUndefined()
+})
+
+it('E28: a file with no duplicate gives the same sections, owned text, and edge resolution as ids unscoped', () => {
+	// every id unique across the file: each section's idPath ends with its id, and a bare id still names it
+	const model = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
+	expect(model?.sections.map((item) => item.id)).toEqual([undefined, 'impl-notes', 'setup'])
+	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'impl-notes', 'setup'])
+	expect(model?.owned.sections.map((owned) => owned.section)).toEqual([1, 2])
 })

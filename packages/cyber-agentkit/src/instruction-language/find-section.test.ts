@@ -89,3 +89,57 @@ it('E7: the range and the text are of the file as it is, with a BOM and with CRL
 	const model = parseInstructionFile(`\uFEFF${plain.replace(/\n/g, '\r\n')}`, 'AGENTS.md')
 	expect(model?.sections[1]?.range.start).toBe(plain.indexOf('## A'))
 })
+
+const scoped = `<!-- instruction-lang: 1.0 -->
+# Project
+
+## Commit Discipline
+<!-- id: commit-discipline -->
+
+### References
+
+Commit refs.
+
+### Notes
+<!-- id: references -->
+
+Commit notes.
+
+## Skills
+<!-- id: skills -->
+
+### References
+<!-- id: references -->
+
+Skill refs.
+`
+
+it('E8: an id path or a trailing part finds the one section; the full path is always unique', () => {
+	for (const [address, heading, text] of [
+		['skills/references', 'References', 'Skill refs.'],
+		['commit-discipline/references', 'Notes', 'Commit notes.'],
+		['commit-discipline', 'Commit Discipline', 'Commit notes.'],
+	] as const) {
+		const found = findInstructionSection(scoped, 'AGENTS.md', address)
+		if (found.status !== 'found') throw new Error(`${address} not found`)
+		expect(found.heading).toBe(heading)
+		expect(found.text).toContain(text)
+	}
+})
+
+it('E9: an address that matches sections under different parents is ambiguous, with each full id path', () => {
+	expect(findInstructionSection(scoped, 'AGENTS.md', 'references')).toEqual({
+		status: 'ambiguous',
+		paths: ['commit-discipline/references', 'skills/references'],
+	})
+	expect(findInstructionSection(scoped, 'AGENTS.md', 'a//b')).toEqual({ status: 'not-found' })
+})
+
+it('E10: a duplicate under one parent finds the first, and the second is not a second match', () => {
+	const twice = `${scoped}\n### Again\n<!-- id: references -->\n\nAgain.\n`
+	const found = findInstructionSection(twice, 'AGENTS.md', 'skills/references')
+	if (found.status !== 'found') throw new Error('not found')
+	expect(found.text).toContain('Skill refs.')
+	expect(found.text).not.toContain('Again.')
+	expect(parseInstructionFile(twice, 'AGENTS.md')?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
+})

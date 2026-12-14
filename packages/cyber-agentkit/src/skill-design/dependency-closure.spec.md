@@ -46,3 +46,12 @@ through the instruction model and leaves hashing and the report to its callers. 
   and is not reported. It is reported only when a resolver ran and could not resolve it.
 - E11 (induced, skill-design#R229): a reference or file reached in part is returned with the ranges read, so the text
   outside them, such as a section nothing reaches, is available as one string.
+- E13 (induced, skill-design#R227, R234): an edge `#address` or `path#address` reaches the one section its address names,
+  as a slice named `<path>#<id path>` by the section's full id path, and never the other section of the same id.
+- E14 (induced, skill-design#R232): `ref:<name>#<address>` reaches the one section of the reference its address names, as
+  the input `reference <name>#<id path>`.
+- E15 (induced, skill-design#R227): an address that matches more than one section is an edge that did not resolve: it is
+  reported with the full id path of each match and counts the file or reference whole, as an address that names nothing
+  does.
+- E16 (induced, skill-design#R234): a section nested under a parent with an id is named by the path, so its input name
+  gains the parent's id; a skill whose ids are unique keeps its input names for top-level sections.

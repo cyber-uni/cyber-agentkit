@@ -84,3 +84,20 @@ it('E7: a core key is never an unknown key; one with no effect is an unplaced-ke
 	const message = checkInstructionFile('<!-- instruction-lang: 1.0; id: top -->\n# T\n', 'AGENTS.md')
 	expect(message.optedIn && message.warnings[0]?.message).not.toContain('not known')
 })
+
+it('E8: the same id under different parents is no problem, and under one parent it is failing', () => {
+	const scoped = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r -->\n## B\n<!-- id: b -->\n### R\n<!-- id: r -->\n`
+	expect(checkInstructionFile(scoped, 'AGENTS.md')).toEqual({ optedIn: true, failing: [], warnings: [] })
+	const same = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r -->\n### S\n<!-- id: r -->\n`
+	const result = checkInstructionFile(same, 'AGENTS.md')
+	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['duplicate-id'])
+})
+
+it('E9: an edge whose address matches sections under different parents is failing, and lists each full id path', () => {
+	const text = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r; depends: #r, #b/r -->\n## B\n<!-- id: b -->\n### R\n<!-- id: r -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toHaveLength(1)
+	expect(result.failing[0]).toMatchObject({ code: 'unresolved-edge', severity: 'error' })
+	expect(result.failing[0]?.message).toContain('`a/r`, `b/r`')
+})

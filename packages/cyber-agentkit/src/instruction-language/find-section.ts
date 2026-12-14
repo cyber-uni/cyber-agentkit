@@ -1,5 +1,6 @@
 import type { InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { matchSection } from './section-address.js'
 
 /** What finding a section by id answers: the section, or why there is none. */
 export type FoundSection =
@@ -14,15 +15,19 @@ export type FoundSection =
 	  }
 	| { status: 'not-opted-in' }
 	| { status: 'not-found' }
+	/** The address matches sections under different parents; `paths` is each one's full id path. */
+	| { status: 'ambiguous'; paths: string[] }
 
 /**
- * Finds the section of an instruction file that declares `id`. It is pure: the caller passes the text and the file's
- * path. The first section that declares an id is the one found, and the model keeps reporting the duplicate.
+ * Finds the section of an instruction file that an address (an id, an id path, or its trailing part) names. It is pure: the caller passes the text and the file's
+ * path. An id declared twice under one parent is on the first section only, which is the one found, and the model keeps reporting the duplicate; an address that matches sections under different parents is `ambiguous`.
  */
-export function findInstructionSection(text: string, path: string, id: string): FoundSection {
+export function findInstructionSection(text: string, path: string, address: string): FoundSection {
 	const model = parseInstructionFile(text, path)
 	if (!model) return { status: 'not-opted-in' }
-	const index = model.sections.findIndex((section) => section.id === id)
+	const match = matchSection(model.sections, address)
+	if (match.status === 'ambiguous') return { status: 'ambiguous', paths: match.paths }
+	const index = match.status === 'found' ? match.index : -1
 	const section = model.sections[index]
 	const reach = model.owned.sections.find((owned) => owned.section === index)?.reach
 	if (!section || !reach) return { status: 'not-found' }

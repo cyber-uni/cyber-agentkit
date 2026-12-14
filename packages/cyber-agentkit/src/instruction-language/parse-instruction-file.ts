@@ -10,6 +10,7 @@ import type {
 	InstructionSection,
 } from './instruction-model.js'
 import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
+import { addressPattern } from './section-address.js'
 
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
@@ -217,7 +218,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 				const at = rest.indexOf('#')
 				const name = at < 0 ? rest : rest.slice(0, at)
 				const id = at < 0 ? undefined : rest.slice(at + 1)
-				const invalid = name === '' || (id !== undefined && !idPattern.test(id))
+				const invalid = name === '' || (id !== undefined && !addressPattern.test(id))
 				edges.push({
 					...(section === undefined ? {} : { section }),
 					target,
@@ -233,7 +234,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 			const hash = target.indexOf('#')
 			const file = hash < 0 ? target : target.slice(0, hash)
 			const id = hash < 0 ? undefined : target.slice(hash + 1)
-			const invalid = target === '' || (id !== undefined && !idPattern.test(id))
+			const invalid = target === '' || (id !== undefined && !addressPattern.test(id))
 			edges.push({
 				...(section === undefined ? {} : { section }),
 				target,
@@ -264,7 +265,18 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 			version ??= annotation.items[0]
 		} else entries.push({ key: annotation.key, values: annotation.items, ...at, line })
 	}
+	// The line of each id declared, by the nearest ancestor with an id ('' for the file root) and the id.
 	const seen = new Map<string, number>()
+	const parentOf = (section: number): number | undefined => {
+		let level = (sections[section] as InstructionSection).level
+		for (let i = section - 1; i >= 0; i--) {
+			const above = sections[i] as InstructionSection
+			if (above.level >= level) continue
+			if (above.id !== undefined) return i
+			level = above.level
+		}
+		return undefined
+	}
 	const declareId = (items: string[], section: number, line: number) => {
 		const own = sections[section] as InstructionSection
 		if (own.id !== undefined) {
@@ -289,18 +301,22 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 			problems.push({ code: 'invalid-id', message: `the id \`${id}\` is not a name`, section, line })
 			return
 		}
-		const first = seen.get(id)
+		const parent = parentOf(section)
+		const key = `${parent ?? ''}:${id}`
+		const first = seen.get(key)
 		if (first !== undefined) {
 			problems.push({
 				code: 'duplicate-id',
-				message: `the id \`${id}\` is already declared on line ${first}, so this section does not take it`,
+				message: `the id \`${id}\` is already declared on line ${first} under the same parent, so this section does not take it`,
 				section,
 				line,
 			})
 			return
 		}
-		seen.set(id, line)
+		seen.set(key, line)
 		own.id = id
+		const above = parent === undefined ? undefined : (sections[parent] as InstructionSection).idPath
+		own.idPath = above === undefined ? id : `${above}/${id}`
 	}
 
 	const readComment = (comment: Comment, section: number | undefined) => {

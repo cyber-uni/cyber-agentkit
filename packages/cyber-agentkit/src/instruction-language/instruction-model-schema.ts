@@ -33,6 +33,11 @@ export const instructionModelSchema = {
 					heading: { type: 'string' },
 					level: { type: 'integer', minimum: 1, maximum: 6 },
 					id: { type: 'string' },
+					idPath: {
+						type: 'string',
+						description:
+							"The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`. Absent when the section has no id.",
+					},
 					range,
 				},
 				additionalProperties: true,
@@ -51,12 +56,15 @@ export const instructionModelSchema = {
 						type: 'string',
 						description: 'The reference name of a ref: edge, which names no file.',
 					},
-					id: { type: 'string' },
+					id: {
+						type: 'string',
+						description: 'The address the edge names: a section id, an id path, or a trailing part of one.',
+					},
 					status: { type: 'string', description: 'Known values: resolved, unresolved, unchecked.' },
 					reason: {
 						type: 'string',
 						description:
-							'Known values: missing-section, missing-file, missing-reference, not-opted-in, invalid-target.',
+							'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, invalid-target.',
 					},
 					line: { type: 'integer', minimum: 1 },
 				},

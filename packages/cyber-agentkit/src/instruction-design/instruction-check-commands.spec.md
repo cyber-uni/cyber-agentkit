@@ -37,3 +37,8 @@ its edges name, resolved relative to the file's own folder.
   passes; a core key with no effect is printed as an `unplaced-key` warning, never as an unknown key.
 - E13 (induced, instruction-check#R7): `find` prints the file's own text of the section, with its line ends as the file
   holds them.
+- E16 (induced, instruction-check#R7, R8, UC2.3): `find` takes an address, an id, an id path, or a trailing part; one
+  that matches sections under different parents fails `section-ambiguous`, lists each full id path, and prints no
+  section.
+- E17 (induced, instruction-check#R4, R14): `check` fails, exit 1, on an edge whose address matches sections under
+  different parents, and the report lists each full id path.
