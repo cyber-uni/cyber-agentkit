@@ -316,7 +316,7 @@
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/instruction-find/"><code dir="auto">instruction find</code></a></td>
-<td>Print the section of an opted-in agent instruction file that declares an id, as the file’s own text: the section and the subsections under it. Fails when the file does not opt in or no section declares the id.</td>
+<td>Print the section of an opted-in agent instruction file that an address names, as the file’s own text: the section and the subsections under it. The address is a section id, or an id path (<code dir="auto">parent/child</code>) or its trailing part. Fails when the file does not opt in, no section matches the address, or it matches sections under different parents, in which case it lists each full id path.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-651/packages/cyber-agentkit/cli/harness/"><code dir="auto">harness</code></a></td>
