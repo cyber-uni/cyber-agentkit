@@ -113,6 +113,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   - **UC6.33** A case passes only some of its runs, and the author wants a fix to it checked over more runs than the
     skill's own count. The author gives that one test a run count, for chosen cases. The skill's evals and every other
     case stay as they were.
+  - **UC6.34** The skill opts in to the instruction language (K19), and the author edits one section of it. Only the
+    scopes that read that section, through the text they hold or through an edge that reaches it, have cases that go
+    stale; the cases of every other scope stay current, and the report says they stayed fresh by section, apart from
+    cases that stayed fresh because nothing they could read changed.
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -261,16 +265,17 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - R177 (UC6.25): Given no case IDs, `test` runs exactly the stale cases (K12), and the report names, for each scope it
   ran, the input that changed or the cases that had no entry. Given the request for every case, it runs every case.
   The estimate and the test budget (R166) count only the runs selected.
-- R178 (UC6.25): The inputs of an instructions file's scope are that file, every file it links and every named
-  reference it loads, what each of those reaches in turn, its eval folder, and the shared part of `SKILL.md`. The shared part is
-  the front matter except the description and the argument hint, the text of the body before its first `##` section,
-  and each `##` section the scope's own text names by its heading; the router table's rows are left out, and a row
-  belongs to the scope of the file it links. A section no part of the scope's text names is no input of it, and an
-  edit to one stales only the scopes that name it. A scope whose text names none of the sections cannot be told what it
-  uses, so every section is an input of it, as every section of a named reference is. The inputs of the root scope are the body of `SKILL.md` and what it
-  reaches. The inputs of the trigger scope are the description, the argument hint, the trigger cases, and the
-  descriptions of the other skills a run loads. A skill added to or removed from the plugin therefore stales the
-  trigger scope, and the report says that a skill of the plugin changed, not that this skill drifted.
+- R178 (UC6.25): For a skill that does not opt in (K19), the inputs of an instructions file's scope are that file, every
+  file it links and every named reference it loads, what each of those reaches in turn, its eval folder, and the shared
+  part of `SKILL.md`. The shared part is the front matter except the description and the argument hint, the text of the
+  body before its first `##` section, and each `##` section the scope's own text names by its heading; the router
+  table's rows are left out, and a row belongs to the scope of the file it links. A section no part of the scope's text
+  names is no input of it, and an edit to one stales only the scopes that name it. A scope whose text names none of the
+  sections cannot be told what it uses, so every section is an input of it, as every section of a named reference is.
+  The inputs of the root scope are the body of `SKILL.md` and what it reaches. The inputs of the trigger scope are the
+  description, the argument hint, the trigger cases, and the descriptions of the other skills a run loads. A skill added
+  to or removed from the plugin therefore stales the trigger scope, and the report says that a skill of the plugin
+  changed, not that this skill drifted.
 - R179 (UC6.25): A named reference counts as the content a run resolves for it, so a copy in the author's own user or
   repository tier that no run reads changes nothing. A change only to whitespace or line wrapping is not a change.
   Built scripts, the model, the harness, and the Verification implementation are not inputs: a change to one makes no
@@ -279,10 +284,33 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   rubrics of the criteria it tests. A change to it makes that case stale and no other.
 - R181 (UC6.11, UC6.12): The expected result is kept per scope, in the scope's eval folder, as one entry per case keyed
   by its ID. Each entry records the case's result per criterion, the portable tier or pinned model ID (R161), when it
-  was recorded, and what R180 and R178 hash at that time. Writing it changes only the entries of cases the run finished;
+  was recorded, what R180 and R178 hash at that time, and which way the scope's inputs were taken (by the headings its
+  text names, or by edges, R224 to R227), so that a skill opting in or out makes its entries stale instead of reusing
+  them. Writing it changes only the entries of cases the run finished;
   an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
 - R182 (UC6.11): A criterion's result beside the expected one is computed from the entries of the cases that test it.
   When those entries were recorded at different times, the report gives the oldest.
+- R224 (UC6.25, UC6.34, approved, Council this session, Q1 O2 "the root scope's inputs"): For a skill that opts in
+  (K19), the inputs of the root scope are the front matter except the description and the argument hint, the text before
+  the first `##` section, the text that no section with an id owns, and what `metadata.depends` and the edges declared
+  in that text reach. A section with an id that nothing reaches is no input of the root scope.
+- R225 (UC6.25, UC6.34, approved, Council this session, Q2 O2): For a skill that opts in (K19), Markdown links and named
+  references stay inputs as whole files even when no edge lists them, a named reference as the content a run resolves
+  for it (R179). Edges add section-level precision on top of that and never remove an input.
+- R226 (UC6.25, UC6.34, induced, from the design record's Skill profile): For a skill that opts in (K19), the inputs of an
+  instructions file's scope are that whole file, its eval folder, the shared part of `SKILL.md` (the front matter except
+  the description and the argument hint, and the text before the first `##` section), the router row that links the
+  file, and what the file's edges, file-wide and per section, reach, and what each of those reaches in turn. A heading
+  the scope's text names decides nothing.
+- R227 (UC6.25, UC6.34, induced, from the design record's D7): An edge to a file reaches that whole file. An edge to
+  `#id` or `path#id` reaches that section and its whole subtree, subsections that have an id of their own included. A
+  reached file that does not opt in counts as a whole file. An edge that does not resolve counts its target file
+  whole when that file exists, and the test report names each edge that did not resolve.
+- R228 (UC6.25, induced, from the design record's Skill profile): The trigger scope and a case's own definition (R180)
+  are the same for a skill that opts in as for one that does not.
+- R229 (UC6.34, induced, from the design record's Skill profile): The report marks a case that stays fresh only because
+  the edited text lies outside its scope's inputs as fresh by section, apart from a case that stays fresh because
+  nothing it could read changed.
 - R183 (UC6.26): The author can carry the entries of a scope, or of named cases, forward to the current inputs with a
   reason, without a run. Each such entry is marked carried, with the reason, and the report and `check` show it as
   carried, never as a pass from a run.
