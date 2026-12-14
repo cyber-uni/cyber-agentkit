@@ -45,3 +45,7 @@ the finder in `src/instruction-language/find-section.ts`, which resolves an addr
 ## instruction-compare#R9
 
 - R9-E1 (induced, from wording.ts) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E9`.
+
+## instruction-compare#R10
+
+- R10-E1 (induced, from wording.ts) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E11`.

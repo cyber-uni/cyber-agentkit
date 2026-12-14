@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { comparisonName, readWording, sectionOf, slug } from './wording.js'
+import { comparisonName, readWording, sectionOf, slug, textHash } from './wording.js'
 
 const agents = [
 	'# AGENTS.md',
@@ -205,9 +205,12 @@ describe('naming a wording by section address', () => {
 		)
 	})
 
-	it('E11: the same section read by id and by heading gives the same text', () => {
+	it('E11: the same section read by id and by heading gives the same text and hash', () => {
 		const dir = opted()
-		expect(read('AGENTS.md#commits', dir).text).toBe(read('AGENTS.md#Commit Discipline', dir).text)
+		const byId = read('AGENTS.md#commits', dir)
+		const byHeading = read('AGENTS.md#Commit Discipline', dir)
+		expect(byId.text).toBe(byHeading.text)
+		expect(textHash(byId.text)).toBe(textHash(byHeading.text))
 	})
 
 	it('E9: a wording read by heading is named by its anchor, a whole file by its name', () => {
