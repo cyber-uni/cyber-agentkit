@@ -17,7 +17,8 @@ rule applies there, so detection reports `unknown`.
 | Harness | Commands the agent runs | Hooks | MCP servers |
 | --- | --- | --- | --- |
 | Claude Code | `CLAUDECODE=1` with `CLAUDE_CODE_CHILD_SESSION=1` or `CLAUDE_CODE_SESSION_ID` | Same as commands; also the status line | `CLAUDECODE=1` with `CLAUDE_CODE_SESSION_ID` (stdio servers) |
-| Cursor | `CURSOR_AGENT=1` | `CURSOR_VERSION` with `CURSOR_PROJECT_DIR` | — |
+| Cursor | `CURSOR_AGENT=1` without `GROK_AGENT=1` | `CURSOR_VERSION` with `CURSOR_PROJECT_DIR`, without `GROK_HOOK_EVENT` | — |
+| Grok Build | `GROK_AGENT=1` | `GROK_HOOK_EVENT` with `GROK_WORKSPACE_ROOT` | — |
 | Codex | `CODEX_THREAD_ID` | — | — |
 | GitHub Copilot CLI | `COPILOT_CLI=1` or `COPILOT_AGENT_SESSION_ID` | `COPILOT_PLUGIN_ROOT` (plugin hooks) | `COPILOT_CLI=1` or `COPILOT_AGENT_SESSION_ID` |
 | OpenCode | `OPENCODE=1` with `OPENCODE_PID` | — | `OPENCODE=1` with `OPENCODE_PID` |
@@ -70,7 +71,7 @@ Each harness comes from one or more of four sources. The first three are detecte
 | --- | --- | --- |
 | `running` | The one harness whose rule matches this process's environment (the table above) | Environment variables |
 | `environment` | One of several harnesses whose rules match, as in a nested session; `running` is then `unknown` | Environment variables |
-| `installed` | Its headless command is on `PATH`; the command is not run | `claude`, `codex`, `copilot`, `cursor-agent`, `gemini`, or `qwen` |
+| `installed` | Its headless command is on `PATH`; the command is not run | `claude`, `codex`, `copilot`, `cursor-agent`, `grok`, `gemini`, or `qwen` |
 | `declared` | The repo or the user declares it | A `harnesses` declaration file |
 
 Each harness is listed once. Its `sources` lists every source that found it, detected ones first, and its
@@ -89,6 +90,9 @@ rejected:
 
 Another program named like a harness command reads as that harness. To have such a harness checked anyway,
 declare it.
+
+Grok Build's installer also links `agent` and `cursor-agent` to the same `grok` binary. `agent` is not an
+installed signal. A `cursor-agent` that is the same file as `grok` is reported as grok, not cursor.
 
 ## Declared harnesses
 
@@ -118,7 +122,7 @@ files that declare each one. A repo declaration cannot take away a harness the u
 how a data reference resolves elsewhere, where the highest tier answers whole, so each tier's file is read on its
 own and the lists are joined. Only the repo and user tiers are read.
 
-An ID must be one of `harnessIds`: `claude-code`, `cursor`, `codex`, `copilot-cli`, `opencode`, `kilo`,
+An ID must be one of `harnessIds`: `claude-code`, `cursor`, `grok`, `codex`, `copilot-cli`, `opencode`, `kilo`,
 `gemini-cli`, `qwen-code`, `vscode-copilot`, `cline`, `crush`, `openhands`, or `augment`. `harness add` refuses
 any other ID as a usage error that names the valid ones. An unknown ID written in a file by hand is skipped and
 reported under `rejected`, as is a file that is not a mapping with a `declared` list.
@@ -128,7 +132,8 @@ reported under `rejected`, as is a file that is not a mapping with a `declared` 
 A fork inherits its parent's code, and sometimes its variables. Kilo Code still sets OpenCode's
 `OPENCODE=1`, but not `OPENCODE_PID`, which OpenCode's rule requires, so Kilo Code is read as Kilo
 Code. Kilo Code started from an OpenCode shell carries both, which is nesting and gives `unknown`.
-Qwen Code renamed Gemini CLI's variable to `QWEN_CODE`, so the two never overlap.
+Grok Build still sets Cursor's `CURSOR_AGENT=1`, so Cursor's rule also requires that `GROK_AGENT` is
+not `1`. Qwen Code renamed Gemini CLI's variable to `QWEN_CODE`, so the two never overlap.
 
 ## Beyond detection
 
