@@ -23,3 +23,6 @@ It answers a new model and leaves the given one as it was.
   other problems.
 - E6 (induced, instruction-model#R4): an edge whose target is a URL stays `unchecked`, with or without a lookup and
   with no problem; a resolved edge carries no `reason`, not even an empty one.
+- E7 (induced, instruction-model#R14): a `ref:` edge is never looked up by path. Without a lookup by name it stays
+  `unchecked`; with one it resolves against the reference's model, and is `missing-reference` when the lookup does not
+  know the name, `not-opted-in` for a section of one that did not opt in, and `missing-section` for an id it does not declare.

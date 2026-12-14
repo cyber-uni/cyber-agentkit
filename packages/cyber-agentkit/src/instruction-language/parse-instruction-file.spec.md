@@ -50,6 +50,9 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E17 (induced, instruction-model#R12, design D7): each section with an id has a `reach`: its own text and every
   subsection under it, up to the next heading of the same or a higher level, including subsections with an id of their
   own. `owned` is unchanged: each piece of text belongs to exactly one id, or the root.
+- E18 (induced, instruction-model#R14, design D8): a `depends` item `ref:<name>` or `ref:<name>#<id>` is an edge with a
+  `reference` name (and the `id` when there is one) that names no file: its `path` is the item as written, never a path
+  of the folder. An invalid id, or no name, is an `invalid-target` edge.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

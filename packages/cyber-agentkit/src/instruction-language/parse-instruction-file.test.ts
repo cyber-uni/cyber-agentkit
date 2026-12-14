@@ -383,3 +383,21 @@ it('E21: reads frontmatter after a byte order mark, and with spaces after its `-
 	expect(parseInstructionFile(`﻿---\n${body}---\n## A\n<!-- id: a -->\n`, skill)?.sections[0]?.id).toBe('a')
 	expect(parseInstructionFile(`--- \n${body}---\t\n## A\n<!-- id: a -->\n`, skill)?.sections[0]?.id).toBe('a')
 })
+
+it('E22: a `ref:` depends item is a reference edge that names no file, and an invalid id is an invalid target', () => {
+	const model = parseInstructionFile(
+		'<!-- instruction-lang: 1.0; depends: ref:style, ref:api#auth, ref:api#Bad_Id, ref:, x.md -->\n# T\n',
+		'skills/s/references/a.md',
+	)
+	const [whole, section, bad, empty, file] = model?.edges ?? []
+	expect(whole).toEqual({ target: 'ref:style', path: 'ref:style', reference: 'style', status: 'unchecked', line: 1 })
+	expect(section).toMatchObject({ reference: 'api', id: 'auth', status: 'unchecked' })
+	expect(bad).toMatchObject({ reference: 'api', status: 'unresolved', reason: 'invalid-target' })
+	expect(bad?.id).toBeUndefined()
+	expect(empty).toMatchObject({ status: 'unresolved', reason: 'invalid-target' })
+	expect(empty?.reference).toBeUndefined()
+	// a path edge carries no reference, and the reference edge is not made a path of the folder
+	expect(file).toMatchObject({ path: 'skills/s/references/x.md', status: 'unchecked' })
+	expect(file?.reference).toBeUndefined()
+	expect(whole?.path).not.toContain('skills/s')
+})

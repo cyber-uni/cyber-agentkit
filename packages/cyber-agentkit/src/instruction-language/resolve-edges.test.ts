@@ -70,3 +70,23 @@ it('E6: a URL edge stays unchecked even when a lookup is given, and a resolved e
 	expect(again.edges[0]).toMatchObject({ status: 'resolved' })
 	expect('reason' in (again.edges[0] as object)).toBe(false)
 })
+
+it('E7: a ref: edge is found by name, never by path, and stays unchecked without a lookup by name', () => {
+	const target = parseInstructionFile(fixtures.referenceFile, 'ref:api')
+	const byPath: InstructionFileLookup = () => {
+		throw new Error('a reference is not looked up by path')
+	}
+	const model = parse('ref:api#endpoints, ref:api#gone, ref:api, ref:other, ref:plain#x')
+	expect(resolveInstructionEdges(model, byPath).edges.map((edge) => edge.status)).toEqual(Array(5).fill('unchecked'))
+	const found = resolveInstructionEdges(model, byPath, (name) =>
+		name === 'api' ? { model: target } : name === 'plain' ? { model: undefined } : undefined,
+	)
+	expect(found.edges.map((edge) => [edge.status, edge.reason])).toEqual([
+		['resolved', undefined],
+		['unresolved', 'missing-section'],
+		['resolved', undefined],
+		['unresolved', 'missing-reference'],
+		['unresolved', 'not-opted-in'],
+	])
+	expect(found.problems.filter((problem) => problem.code === 'unresolved-edge')).toHaveLength(3)
+})

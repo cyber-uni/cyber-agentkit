@@ -47,11 +47,16 @@ export const instructionModelSchema = {
 					section: { type: 'integer', minimum: 0 },
 					target: { type: 'string' },
 					path: { type: 'string' },
+					reference: {
+						type: 'string',
+						description: 'The reference name of a ref: edge, which names no file.',
+					},
 					id: { type: 'string' },
 					status: { type: 'string', description: 'Known values: resolved, unresolved, unchecked.' },
 					reason: {
 						type: 'string',
-						description: 'Known values: missing-section, missing-file, not-opted-in, invalid-target.',
+						description:
+							'Known values: missing-section, missing-file, missing-reference, not-opted-in, invalid-target.',
 					},
 					line: { type: 'integer', minimum: 1 },
 				},

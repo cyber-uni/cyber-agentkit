@@ -13,7 +13,12 @@ export type InstructionSection = {
 }
 
 export type InstructionEdgeStatus = 'resolved' | 'unresolved' | 'unchecked'
-export type InstructionEdgeReason = 'missing-section' | 'missing-file' | 'not-opted-in' | 'invalid-target'
+export type InstructionEdgeReason =
+	| 'missing-section'
+	| 'missing-file'
+	| 'missing-reference'
+	| 'not-opted-in'
+	| 'invalid-target'
 
 /** A `depends` item: the file or the section of a file that the source depends on. */
 export type InstructionEdge = {
@@ -21,8 +26,13 @@ export type InstructionEdge = {
 	section?: number
 	/** The item as written. */
 	target: string
-	/** The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. */
+	/**
+	 * The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. A URL
+	 * and a reference edge keep the item as written: they name no file of the folder.
+	 */
 	path: string
+	/** The name of the reference a `ref:<name>` or `ref:<name>#<id>` item names. Such an edge names no file and is never resolved against a path. */
+	reference?: string
 	/** The section id it names, when it names one. */
 	id?: string
 	/** `unchecked` is an edge to another file that nothing has looked up yet. */

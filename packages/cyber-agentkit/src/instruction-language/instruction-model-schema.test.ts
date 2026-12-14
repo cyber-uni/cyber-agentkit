@@ -73,3 +73,18 @@ it('E5: validates the model of each design example', () => {
 		expect(validate(parseInstructionFile(text, 'skills/s/SKILL.md')), JSON.stringify(validate.errors)).toBe(true)
 	}
 })
+
+it('E6: validates a model with reference edges, resolved or not', () => {
+	const model = parseInstructionFile(
+		'<!-- instruction-lang: 1.0; depends: ref:a#x, ref:b, ref:c#Bad_Id -->\n# T\n',
+		'A.md',
+	)!
+	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
+	const resolved = resolveInstructionEdges(model, undefined, () => undefined)
+	expect(resolved.edges.map((edge) => edge.reason)).toEqual([
+		'missing-reference',
+		'missing-reference',
+		'invalid-target',
+	])
+	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
+})

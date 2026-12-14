@@ -21,3 +21,5 @@ each object stays open to added properties.
 - E4 (induced, instruction-model#R10): the schema validates the model the resolver returns, with and without a lookup,
   including edges that are `missing-file` or `not-opted-in`.
 - E5 (induced, instruction-model#R13): the schema validates the model of each example read from the design document.
+- E6 (induced, instruction-model#R14): the schema validates the model of a file with `ref:` edges, a reference edge
+  with its `reference` name, and the model the resolver returns for them.
