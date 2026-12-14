@@ -290,22 +290,28 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
 - R182 (UC6.11): A criterion's result beside the expected one is computed from the entries of the cases that test it.
   When those entries were recorded at different times, the report gives the oldest.
-- R224 (UC6.25, UC6.34, approved, Council this session, Q1 O2 "the root scope's inputs"): For a skill that opts in
-  (K19), the inputs of the root scope are the front matter except the description and the argument hint, the text before
-  the first `##` section, the text that no section with an id owns, and what `metadata.depends` and the edges declared
-  in that text reach. A section with an id that nothing reaches is no input of the root scope.
+- R224 (UC6.25, UC6.34, approved, Council this session, Q1 O2; F2 O2): For a skill that opts in (K19), the inputs of the
+  root scope are the front matter except the description and the argument hint, the text before the first `##` section,
+  the text that no section with an id owns, and what `metadata.depends` and the edges declared in that text reach. A
+  section with an id that nothing reaches is no input of the root scope. In `SKILL.md`, an id on the `#` title owns only
+  the text before the first `##` section; a `##` section with no id of its own, and its subsections without one, stay
+  root text.
 - R225 (UC6.25, UC6.34, approved, Council this session, Q2 O2): For a skill that opts in (K19), Markdown links and named
   references stay inputs as whole files even when no edge lists them, a named reference as the content a run resolves
   for it (R179). Edges add section-level precision on top of that and never remove an input.
-- R226 (UC6.25, UC6.34, induced, from the design record's Skill profile): For a skill that opts in (K19), the inputs of an
-  instructions file's scope are that whole file, its eval folder, the shared part of `SKILL.md` (the front matter except
-  the description and the argument hint, and the text before the first `##` section), the router row that links the
-  file, and what the file's edges, file-wide and per section, reach, and what each of those reaches in turn. A heading
-  the scope's text names decides nothing.
-- R227 (UC6.25, UC6.34, induced, from the design record's D7): An edge to a file reaches that whole file. An edge to
-  `#id` or `path#id` reaches that section and its whole subtree, subsections that have an id of their own included. A
-  reached file that does not opt in counts as a whole file. An edge that does not resolve counts its target file
-  whole when that file exists, and the test report names each edge that did not resolve.
+- R226 (UC6.25, UC6.34, induced, from the design record's Skill profile; revised on the Oracle's finding that the edges
+  declared in the shared part of `SKILL.md` were never followed, so an edit to a section they reach left the command
+  scopes fresh): For a skill that opts in (K19), the inputs of an instructions file's scope are that whole file, its
+  eval folder, the shared part of `SKILL.md` (the front matter except the description and the argument hint, and the
+  text before the first `##` section), the router row that links the file, what the file's own edges, file-wide and per
+  section, reach, and what the edges declared in the shared part reach (its file-wide `metadata.depends` and the edges
+  in the text before the first `##`), and what each of those reaches in turn. A heading the scope's text names decides
+  nothing.
+- R227 (UC6.25, UC6.34, induced, from the design record's D7; revised on the Oracle's review): An edge to a file reaches
+  that whole file. An edge to `#id` or `path#id` reaches that section and its whole subtree, subsections that have an id
+  of their own included. A reached file that does not opt in counts as a whole file. An edge that does not resolve
+  counts its target file whole when that file exists, and the test report names each edge that did not resolve,
+  including an edge whose target leaves the skill's folder and an edge whose target is not valid.
 - R228 (UC6.25, induced, from the design record's Skill profile): The trigger scope and a case's own definition (R180)
   are the same for a skill that opts in as for one that does not.
 - R229 (UC6.34, induced, from the design record's Skill profile): The report marks a case that stays fresh only because
