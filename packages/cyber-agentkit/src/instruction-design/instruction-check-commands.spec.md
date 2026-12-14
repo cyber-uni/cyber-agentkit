@@ -21,9 +21,19 @@ its edges name, resolved relative to the file's own folder.
   checked file's folder; an edge to a missing file or section fails the check.
 - E5 (induced, instruction-check#R5, R9): a file that cannot be read fails with the code `file-unreadable`, on stderr and
   with nothing printed as a report, apart from a problem of the file.
-- E6 (induced, instruction-check#R6, R9): `check` changes no file, and the same file gives the same report each time.
+- E6 (induced, instruction-check#R6, R9): `check` changes no file, its content is as it was after the check, and the
+  same file gives the same report each time.
 - E7 (induced, instruction-check#R7): `find` prints the text of the section that declares the id, the same after its
   heading is reworded.
 - E8 (induced, instruction-model#R19, instruction-check#R7): for a duplicated id, `find` prints the first section.
 - E9 (induced, instruction-check#R8, R9): `find` fails with `not-opted-in` for a file that does not opt in, and with
   `section-not-found` for an id no section declares, and prints no section in either.
+- E10 (induced, instruction-check#R10): each problem is reported with its line and whether it is an `error` or a
+  `warning`, in the format asked for, and a failing check gives that report too, in `--format json` as well as text, and
+  exits 1.
+- E11 (induced, instruction-check#R1): a file that opts in through frontmatter, such as a `SKILL.md` with
+  `metadata.instruction-lang`, is checked and its problems are reported.
+- E12 (induced, instruction-check#R11): an annotation key the reader does not know is printed as a warning and the check
+  passes.
+- E13 (induced, instruction-check#R7): `find` prints the file's own text of the section, with its line ends as the file
+  holds them.

@@ -6,9 +6,8 @@ import { command, exitCodes, t } from 'clibuilder'
 import { CliError, type Format, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
-import { checkInstructionFile } from '../instruction-language/check-instruction-file.js'
+import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
-import type { InstructionProblem } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { testSandbox } from '../skill-design/skill.command.js'
@@ -293,15 +292,39 @@ function checkCommand(): cli.Command {
 					},
 				)
 			const status = checked.failing.length > 0 ? 'failed' : 'passed'
-			const line = (kind: string, p: InstructionProblem) => `${args.file}:${p.line}: ${kind} ${p.code}: ${p.message}\n`
-			const report = `${[
-				...checked.failing.map((p) => line('error', p)),
-				...checked.warnings.map((p) => line('warning', p)),
-			].join('')}${args.file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
-			const data = { file: args.file, optedIn: true, status, failing: checked.failing, warnings: checked.warnings }
+			const line = (p: InstructionCheckProblem) => `${args.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}\n`
+			const report = `${[...checked.failing, ...checked.warnings].map(line).join('')}${args.file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
+			const records = (list: InstructionCheckProblem[]) =>
+				list.map(({ severity, code, message, line, section }) => ({
+					severity,
+					code,
+					message,
+					line,
+					section: section ?? null,
+				}))
 			if (status === 'failed') {
-				process.stdout.write(report)
-				throw CliError.reported(exitCodes.error)
+				// The report is given in the format asked for, and the check still exits 1.
+				if (this.format === 'text') {
+					process.stdout.write(report)
+					throw CliError.reported(exitCodes.error)
+				}
+				throw new CliError({
+					message: `${args.file}: failed (${checked.failing.length} failing, ${checked.warnings.length} warnings)`,
+					code: 'check-failed',
+					details: {
+						file: args.file,
+						status,
+						failing: records(checked.failing),
+						warnings: records(checked.warnings),
+					},
+				})
+			}
+			const data = {
+				file: args.file,
+				optedIn: true,
+				status,
+				failing: records(checked.failing),
+				warnings: records(checked.warnings),
 			}
 			return result(data, { render: { text: () => report } })
 		},

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { cli } from 'clibuilder'
@@ -77,7 +77,9 @@ describe('instruction check', () => {
 
 	it('E6: check changes no file and answers the same each time', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n`)
+		const before = readFileSync(file, 'utf8')
 		await run('check', file)
+		expect(readFileSync(file, 'utf8')).toBe(before)
 		const first = printed()
 		stdout.mockClear()
 		await run('check', file)
@@ -85,8 +87,52 @@ describe('instruction check', () => {
 	})
 })
 
+describe('instruction check report', () => {
+	it('E10: a failing check gives the report in the format asked for and still exits 1', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a, c -->\n`)
+		expect(await run('check', file, '--format', 'json')).toBe(1)
+		const out = printed() + errors()
+		const report = JSON.parse(out.slice(out.indexOf('{')))
+		const details = report.details ?? report.error?.details ?? report
+		expect(details.failing).toEqual([
+			expect.objectContaining({ severity: 'error', code: 'duplicate-id', line: 6, section: 2 }),
+		])
+		expect(details.warnings).toEqual([expect.objectContaining({ severity: 'warning', code: 'extra-id', line: 6 })])
+	})
+
+	it('E10: a passing check gives its report as json, with where each problem is', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a, b -->\n`)
+		expect(await run('check', file, '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject({
+			status: 'passed',
+			failing: [],
+			warnings: [{ severity: 'warning', code: 'extra-id', line: 4 }],
+		})
+	})
+
+	it('E11: a SKILL.md that opts in through frontmatter is checked and its problems reported', async () => {
+		const skill =
+			'---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n'
+		const file = write('SKILL.md', skill)
+		expect(await run('check', file)).toBe(1)
+		expect(printed()).toMatch(/SKILL\.md:11: error duplicate-id/)
+	})
+
+	it('E12: an annotation key the reader does not know is a warning, and the check passes', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- id: a; owner: me -->\n`)
+		expect(await run('check', file)).toBe(0)
+		expect(printed()).toMatch(/warning unknown-key/)
+	})
+})
+
 describe('instruction find', () => {
 	const agents = `${head}## Commit Discipline\n<!-- id: commits -->\n\nCommit each unit.\n\n## Other\n\nx\n`
+
+	it("E13: find prints the file's own text, with its line ends and a BOM kept out of the section", async () => {
+		const file = write('AGENTS.md', `\uFEFF${agents.replace(/\n/g, '\r\n')}`)
+		expect(await run('find', file, 'commits')).toBe(0)
+		expect(printed()).toBe('## Commit Discipline\r\n<!-- id: commits -->\r\n\r\nCommit each unit.\r\n\r\n')
+	})
 
 	it('E7: find prints the section text of the id, after its heading is reworded', async () => {
 		const file = write('AGENTS.md', agents.replace('Commit Discipline', 'How we commit'))
