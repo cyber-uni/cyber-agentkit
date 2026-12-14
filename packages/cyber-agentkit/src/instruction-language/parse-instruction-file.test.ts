@@ -377,3 +377,9 @@ it('E20: a backtick fence whose info string holds a backtick is inline code, not
 	)
 	expect(model?.sections.map((s) => [s.heading, s.id])).toEqual([['Later', 'later']])
 })
+
+it('E21: reads frontmatter after a byte order mark, and with spaces after its `---` lines', () => {
+	const body = 'metadata:\n  instruction-lang: "1.0"\n'
+	expect(parseInstructionFile(`﻿---\n${body}---\n## A\n<!-- id: a -->\n`, skill)?.sections[0]?.id).toBe('a')
+	expect(parseInstructionFile(`--- \n${body}---\t\n## A\n<!-- id: a -->\n`, skill)?.sections[0]?.id).toBe('a')
+})

@@ -1,4 +1,4 @@
-/** Where a section or an entry sits in the LF-normalized text: character offsets (end exclusive) and 1-based lines. */
+/** Where a section or an entry sits in the LF-normalized text, with a leading BOM dropped: character offsets (end exclusive) and 1-based lines. */
 export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
 
 /** One heading of the file and what follows it, up to the next heading. */

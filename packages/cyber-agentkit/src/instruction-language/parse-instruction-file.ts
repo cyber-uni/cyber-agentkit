@@ -120,7 +120,7 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 }
 
 function frontmatterOf(text: string) {
-	const match = /^---\n([\s\S]*?)\n---(?:\n|$)/.exec(text)
+	const match = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text)
 	if (!match) return undefined
 	let value: unknown
 	try {
@@ -189,7 +189,7 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
  * `resolveInstructionEdges`.
  */
 export function parseInstructionFile(text: string, path: string): InstructionModel | undefined {
-	const source = text.replace(/\r\n?/g, '\n')
+	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const filePath = normalizePath(path)
 	const lines = source.split('\n')
 	const offsets: number[] = []
