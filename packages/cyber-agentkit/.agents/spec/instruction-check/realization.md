@@ -76,3 +76,4 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 - R14-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E9`.
 - R14-E2 (induced, from resolve-edges.ts) checker -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E8`, `src/instruction-language/resolve-edges.test.ts#E9`.
+- R14-E3 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E17`.
