@@ -2,7 +2,7 @@
 
 ## Goal
 
-Give tools a precise, machine-readable view of the structure of an agent instruction file: its sections, what each section reads, and the criteria it is judged by. Two payoffs drive the design:
+Give tools a precise, machine-readable view of the structure of an agent instruction file: its sections, what each section depends on, and the criteria it is judged by. Two payoffs drive the design:
 
 - Fewer eval results go stale because of unrelated edits. A case is re-run only when something it depends on changes.
 - Checks can validate structure (ids, edges, required sections) instead of guessing from heading text.
@@ -52,7 +52,7 @@ value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
 name       = letter , { letter | digit | "-" } ;
 
-target     = path | "#" , name | path , "#" , name ;   (* an item of "reads" *)
+target     = path | "#" , name | path , "#" , name ;   (* an item of "depends" *)
 path       = ? an item with no "#", relative to the file ? ;
 
 criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
@@ -64,8 +64,8 @@ Where an annotation sits decides what it describes:
 
 | Placement | Describes | Keys today |
 | --- | --- | --- |
-| Before the first heading, in a file without frontmatter | The file | `instruction-lang`, `reads` |
-| On the line right after a heading ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)) | That section | `id`, `reads` |
+| Before the first heading, in a file without frontmatter | The file | `instruction-lang`, `depends` |
+| On the line right after a heading ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)) | That section | `id`, `depends` |
 
 A file with frontmatter puts its file-level keys under `metadata` instead (see [Opt-in](#opt-in)).
 
@@ -115,11 +115,11 @@ A section with no declared id can't be the target of an edge. Its content belong
 
 ### Dependency edges
 
-A section declares what it reads in the same comment, or in another comment right after its heading:
+A section declares what it depends on in the same comment, or in another comment right after its heading:
 
 ```markdown
 ## Implementation notes
-<!-- id: impl-notes; reads: references/api.md, #setup, src/client.ts -->
+<!-- id: impl-notes; depends: references/api.md, #setup, src/client.ts -->
 ```
 
 An edge targets one of:
@@ -180,7 +180,7 @@ When a skill opts in, structural failures get check ids of their own:
 - an edge resolves to nothing;
 - a required section is missing.
 
-The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `reads` does not list.
+The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `depends` does not list.
 
 A skill that does not opt in keeps today's checks. It may also get a warning that suggests opting in.
 
@@ -202,11 +202,11 @@ People and agents both edit instruction files, so the language needs tools that 
 
 The operations this needs:
 
-- **Format:** render a file in canonical form: where the id and `reads` comments go, the form of criterion items, and whitespace. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
+- **Format:** render a file in canonical form: where the id and `depends` comments go, the form of criterion items, and whitespace. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
 - **Assign ids:** give an id to each section that an edge, an eval scope, or a history entry needs to name.
 - **Rename an id:** change it and update every edge that targets it, in this file and in others.
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
-- **Opt in:** add the declaration to an existing file, suggest ids, and suggest `reads` from the links each section already has.
+- **Opt in:** add the declaration to an existing file, suggest ids, and suggest `depends` from the links each section already has.
 
 Which operations ship first, and the commands that run them, are still open.
 
@@ -214,7 +214,7 @@ Which operations ship first, and the commands that run them, are still open.
 
 ### D1. Section ids live in a comment after the heading
 
-**Decision.** A section declares its id, and its `reads`, in an HTML comment on the line right after its heading. The language has no other form.
+**Decision.** A section declares its id, and its `depends`, in an HTML comment on the line right after its heading. The language has no other form.
 
 **Options considered.**
 
@@ -232,7 +232,7 @@ Which operations ship first, and the commands that run them, are still open.
 - **A heading attribute changes the heading's anchor on GitHub.** Tested on GitHub on 2026-12-13: `## Implementation notes {#impl-notes}` gets the anchor `#implementation-notes-impl-notes`, so existing links to `#implementation-notes` break.
 - **A comment on the heading line also changes the anchor.** GitHub hides the comment but keeps the space before it: `## Implementation notes <!-- id: impl-notes -->` gets the anchor `#implementation-notes-`. Without the space (`## Implementation notes<!-- id: impl-notes -->`), the anchor stays `#implementation-notes`. But a formatter or an editor adding that one space would silently break links, so the form is too fragile to allow.
 - **A comment after the heading changes nothing that renders.** Tested on GitHub on 2026-12-13: the heading and its anchor are the same as without the comment.
-- **The comment also carries `reads`.** A heading attribute would need a comment beside it anyway, or a long attribute such as `{#impl-notes reads="..."}` that also renders. That makes two syntaxes for one job.
+- **The comment also carries `depends`.** A heading attribute would need a comment beside it anyway, or a long attribute such as `{#impl-notes depends="..."}` that also renders. That makes two syntaxes for one job.
 - **A frontmatter list sits far from the section it names,** so a heading can be renamed or moved without the list noticing, and a file without frontmatter can't use it.
 
 **What the visible form would have given.** A visible id warns an editor that something depends on the section. The parser covers this: a heading can be reworded freely because it is not the id, and `skill check` fails when an id that an edge or an eval scope uses disappears.
@@ -255,19 +255,30 @@ Which operations ship first, and the commands that run them, are still open.
 
 **Why.** Reserving these now costs nothing. If they were defined later on top of files that already use the characters, existing files would change meaning.
 
+### D5. The edge key is `depends`
+
+**Decision.** An edge is declared with the key `depends`, both in an annotation and as `metadata.depends` in frontmatter.
+
+**Why.**
+
+- **The agent reads the key too.** `reads: references/api.md` reads like an instruction, and it could lead an agent to load the file at once, even when the skill loads it only on demand. `depends` states a relationship and asks for no action.
+- **Not every edge is a read.** A section may describe a script, run it, or write to a file. Its eval goes stale when that file changes, even though the agent never reads it.
+- **Broad first, narrow later.** Under D2, a later slice can add narrower keys such as `loads` or `runs`, each a kind of `depends`. Widening a narrow key would mean renaming a key that files already use.
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |
 | D2 one annotation form, open keys | Decided |
 | D3 lenient parsing | Decided |
 | D4 quoting, dotted keys, `x-` keys | Reserved |
+| D5 edge key `depends` | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
 
 - A file that does not opt in is unaffected.
 - Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares.
-- Opting in a skill means three edits: add `metadata.instruction-lang`, add ids to the sections that edges or eval scopes name, and add `reads` where a section depends on another file or section.
+- Opting in a skill means three edits: add `metadata.instruction-lang`, add ids to the sections that edges or eval scopes name, and add `depends` where a section depends on another file or section.
 
 ## Delivery
 
@@ -275,7 +286,7 @@ The language is built in slices. Each slice is driven by one consumer and ships 
 
 | Slice | Adds | Consumer | Benefit |
 | --- | --- | --- | --- |
-| 1 | Annotation grammar, opt-in, `id`, `reads`, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
+| 1 | Annotation grammar, opt-in, `id`, `depends`, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
 | 2 | Always-loaded profile (the comment-form opt-in, ids on AGENTS.md sections) | Section wording history ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) | Sections keep their identity through rewording |
 | 3 | Criteria | Eval cases that name the criteria they grade | Hashes scoped to a criterion's section |
 
