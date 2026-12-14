@@ -60,6 +60,7 @@ Actors are assumed: the Council named the change, not the actors.
   - UC2.1 (approved, the Council, P-e: "A wording named by heading keeps today's heading anchor") The wording is named by heading: the cases and results go under the heading anchor, as today.
   - UC2.2 (assumed) A top-level id and a heading anchor on another section give the same name: the two wordings share one cases file and one results folder. This is accepted and documented, not prevented.
   - UC2.3 (assumed) An existing comparison is switched from its heading name to its id: the earlier cases and results stay under the heading anchor, and the id path starts with none.
+  - UC2.4 (induced, from the code of `instruction compare`) The author gives an explicit name for the comparison (the `--name` option): that name is used in place of the default name taken from the id path or the heading.
 
 ## Criteria
 
@@ -72,6 +73,7 @@ Actors are assumed: the Council named the change, not the actors.
 - R5 (assumed) In a file that does not opt in, the part after `#` is looked up as a heading, by its text or its GitHub anchor, ignoring case, as before. (UC1.5)
 - R6 (assumed, instruction-model R12) A wording named by id is the section and every subsection under it. (UC1.1)
 - R7 (assumed) A name that matches nothing fails naming and says so, told apart from an ambiguous address. (UC1.6)
+- R10 (induced, from the code of `instruction compare`; serves R6 and R8) A section named by id gives the same wording text as the same section named by heading, so one section has the same text, and the same hash, under either name. (UC1.1, UC1.2)
 
 **Cases and results** (UC2)
 
