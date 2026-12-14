@@ -28,9 +28,16 @@ export interface WorktreeOwner {
 /** The `library` value a lease reason carries. */
 export const LEASE_LIBRARY = 'cyber-agentkit'
 
+/**
+ * The `library` value leases carried before the library was renamed to cyber-agentkit. Still read, so
+ * a lock written then stays a lease that `release` can clear; never written.
+ */
+const LEGACY_LEASE_LIBRARY = '@cyberuni/agent-harness'
+
 /** A lease as recorded in the `locked` file: one line of JSON (E-GIT-L1, E-GIT-L2). */
 export interface LeaseReason {
-	library: typeof LEASE_LIBRARY
+	/** `LEASE_LIBRARY`, or the tag leases carried before the rename. */
+	library: typeof LEASE_LIBRARY | typeof LEGACY_LEASE_LIBRARY
 	leaseId: string
 	holder: string
 }
@@ -46,7 +53,8 @@ export function parseLeaseReason(reason: string | undefined): LeaseReason | unde
 	}
 	if (typeof value !== 'object' || value === null) return undefined
 	const { library, leaseId, holder } = value as Record<string, unknown>
-	if (library !== LEASE_LIBRARY || typeof leaseId !== 'string' || typeof holder !== 'string') return undefined
+	if (library !== LEASE_LIBRARY && library !== LEGACY_LEASE_LIBRARY) return undefined
+	if (typeof leaseId !== 'string' || typeof holder !== 'string') return undefined
 	return { library, leaseId, holder }
 }
 

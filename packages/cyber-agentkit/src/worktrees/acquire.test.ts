@@ -322,6 +322,15 @@ describe('release', () => {
 		expect(await release(lease, { exec })).toEqual({ released: false, reason: 'lost' })
 	})
 
+	it('releases a lease written under the old library tag', async () => {
+		const lease = await acquire(await options())
+		const path = (await leaseFile(slot(1), exec))!
+		const legacy = { library: '@cyberuni/agent-harness', leaseId: lease.leaseId, holder: lease.holder }
+		await writeFile(path, JSON.stringify(legacy))
+		expect(await release(lease, { exec })).toEqual({ released: true })
+		expect(git(primary, 'worktree', 'list', '--porcelain')).not.toContain('locked')
+	})
+
 	it('reports a lease broken by `git worktree unlock` as lost', async () => {
 		const lease = await acquire(await options())
 		git(primary, 'worktree', 'unlock', slot(1))
