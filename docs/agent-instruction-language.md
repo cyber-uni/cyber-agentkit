@@ -30,11 +30,53 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 - **Keep the host format.** A file stays valid under the specification of its kind: the Agent Skills specification for a skill, the harness's documented format for an agent definition. Opting in adds syntax, never removes compatibility.
 - **One definition.** The JSON Schema of the intermediate model, the parser, and the examples in this document are one definition and change together. A construct that the parser does not read is not part of the language.
 - **Declared identifiers.** A section id and a criterion id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
-- **Dependencies are resolved identifier uses.** An edge names a declared section, a criterion, or a file. The parser resolves it, and an edge that resolves to nothing is an error.
+- **Dependencies are resolved identifier uses.** An edge names a declared section, a criterion, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
 - **Check structure, not prose.** Checks cover parsing, duplicate ids, unresolved names, and required sections. Paragraph wording stays unchecked.
 - **Explicit opt-in.** Only a file that declares a language version is in the dialect. No heuristic counts a file as opted in, so the checks and the hashes always know which rules apply.
+- **Small and open, unsound by design.** As with TypeScript, the language does not try to be sound. Its main reader is an agent, and an agent copes with what the parser lets through. The parser is lenient, and the checks report problems instead of rejecting the file. What the language guards is room to grow: no syntax choice may block a later one. See [Grammar](#grammar) and decisions D2 to D4.
+- **Built one consumer at a time.** A construct enters the language when a tool needs it, together with its grammar rule, its schema property, and its fixtures. See [Delivery](#delivery).
 
 ## Core
+
+### Grammar
+
+The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
+
+Everything the language adds is written in a single form: an **annotation**, which is an HTML comment holding `key: value` entries. A criterion marker is the only other construct.
+
+```ebnf
+annotation = "<!--" , ws , entry , { ws , ";" , ws , entry } , ws , "-->" ;
+entry      = key , ws , ":" , ws , value ;
+key        = name , { "." , name } ;
+value      = item , { ws , "," , ws , item } ;
+item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
+name       = letter , { letter | digit | "-" } ;
+
+target     = path | "#" , name | path , "#" , name ;   (* an item of "reads" *)
+path       = ? an item with no "#", relative to the file ? ;
+
+criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
+
+ws         = ? zero or more spaces, tabs, or line breaks ? ;
+```
+
+Where an annotation sits decides what it describes:
+
+| Placement | Describes | Keys today |
+| --- | --- | --- |
+| Before the first heading, in a file without frontmatter | The file | `instruction-lang`, `reads` |
+| On the line right after a heading ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)) | That section | `id`, `reads` |
+
+A file with frontmatter puts its file-level keys under `metadata` instead (see [Opt-in](#opt-in)).
+
+**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). The parser keeps an entry with an unknown key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
+
+**Reserved.** These are kept free for later and defined only when something needs them ([D4](#d4-reserved-syntax)):
+
+- quoting an item, for a path that contains `,` or `;`;
+- dotted keys (`<profile>.<key>`) for a profile's own keys, and `x-` keys for tools outside this project.
+
+**Leniency.** A comment after a heading that does not parse as an annotation is an ordinary comment, and the parser skips it. A check warns only when the comment uses a known key, since that looks like a mistake.
 
 ### Opt-in
 
@@ -106,7 +148,8 @@ The parser produces one model per file, validated by a published JSON Schema:
 - the language version and the profile;
 - the sections, with id, heading text, level, and source range;
 - the edges, each with its source (file, section, or criterion) and its resolved target;
-- the criteria, with id and owning section.
+- the criteria, with id and owning section;
+- the entries with keys it does not know, with where they sit, so later tools and checks can read them.
 
 The model can be dumped, so a person or an agent can see exactly what a section or an eval case depends on.
 
@@ -194,19 +237,49 @@ Which operations ship first, and the commands that run them, are still open.
 
 **What the visible form would have given.** A visible id warns an editor that something depends on the section. The parser covers this: a heading can be reworded freely because it is not the id, and `skill check` fails when an id that an edge or an eval scope uses disappears.
 
+### D2. One annotation form, open keys
+
+**Decision.** The language adds one syntactic form, the `key: value` annotation, and grows only by adding keys and placement rules. This keeps it open for extension but closed for modification. A profile adds keys and placement rules on top of the core and changes none of its rules. So any file that follows a profile is also a valid core file, and its model is a valid core model.
+
+**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker is the one exception, because a criterion is a list item that readers see.
+
+### D3. Lenient parsing
+
+**Decision.** The parser accepts any well-formed annotation and records unknown keys in the model. It skips a comment that is not an annotation. Problems such as a duplicate id or an edge that resolves to nothing are check results, not parse failures. The JSON Schema leaves `additionalProperties` open wherever a key can be added.
+
+**Why.** The main reader is an agent, and an agent still works when a file is slightly wrong. Rejecting a file would cost more than it protects. A stricter mode can come later as a check option without a change to the language.
+
+### D4. Reserved syntax
+
+**Decision.** Quoting items, dotted keys, and `x-` keys are reserved but not defined. Until a consumer needs one of them, the parser treats it as plain text, and a check warns that it is reserved.
+
+**Why.** Reserving these now costs nothing. If they were defined later on top of files that already use the characters, existing files would change meaning.
+
+| Decision | Status |
+| --- | --- |
+| D1 comment after the heading | Decided |
+| D2 one annotation form, open keys | Decided |
+| D3 lenient parsing | Decided |
+| D4 quoting, dotted keys, `x-` keys | Reserved |
+| Criterion id form (`C1` or any `name`) | Open until slice 3 |
+
 ## Compatibility and migration
 
 - A file that does not opt in is unaffected.
 - Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares.
 - Opting in a skill means three edits: add `metadata.instruction-lang`, add ids to the sections that edges or eval scopes name, and add `reads` where a section depends on another file or section.
 
-## Next steps
+## Delivery
 
-1. Write the JSON Schema of the intermediate model and the core parser, with this document's examples as fixtures.
-2. Add the skill profile to `skill check` (new check ids) and `skill test` (dependency-scoped hashing).
-3. Design and build the processing operations, starting with format.
-4. Opt in a few example skills, and measure how much unnecessary staleness this removes.
-5. Add the always-loaded profile for `instruction compare` and for section wording history.
+The language is built in slices. Each slice is driven by one consumer and ships something useful on its own. A slice adds its grammar rules, its schema properties, its fixtures, and its parser code together. Nothing is built ahead of the consumer that needs it.
+
+| Slice | Adds | Consumer | Benefit |
+| --- | --- | --- | --- |
+| 1 | Annotation grammar, opt-in, `id`, `reads`, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
+| 2 | Always-loaded profile (the comment-form opt-in, ids on AGENTS.md sections) | Section wording history ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) | Sections keep their identity through rewording |
+| 3 | Criteria | Eval cases that name the criteria they grade | Hashes scoped to a criterion's section |
+
+Processing operations, starting with format, follow a slice once the files they rewrite exist. Each syntax choice is tracked as a decision with a status (decided, reserved, open) and the slices that depend on it. A slice needs only its own decisions settled.
 
 ## References
 
