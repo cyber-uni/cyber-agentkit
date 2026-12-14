@@ -16,7 +16,7 @@ that.
 /instruction compare 'AGENTS.md#Commit Discipline' drafts/commit-discipline.md
 ```
 
-A wording is a file, or one section of a file named as `<file>#<heading>`. The cases live in
+A wording is a file, or one section of a file named as `<file>#<id>` (in a file that opts in) or `<file>#<heading>`. The cases live in
 `.agents/instruction-design/cases/<name>.yaml`, or the file `--cases` names; with none, the skill drafts them for
 approval. Installed as a Claude Code plugin, it is `/cyber-agentkit:instruction` (pnpm install: `pnpm-cyber-agentkit-instruction`).
 

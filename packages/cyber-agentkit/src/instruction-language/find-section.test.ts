@@ -143,3 +143,9 @@ it('E10: a duplicate under one parent finds the first, and the second is not a s
 	expect(found.text).not.toContain('Again.')
 	expect(parseInstructionFile(twice, 'AGENTS.md')?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
 })
+
+it('E11: a found section answers the id it declares and its full id path', () => {
+	const found = findInstructionSection(scoped, 'AGENTS.md', 'skills/references')
+	if (found.status !== 'found') throw new Error('not found')
+	expect(found).toMatchObject({ id: 'references', idPath: 'skills/references' })
+})

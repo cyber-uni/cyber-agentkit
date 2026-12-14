@@ -1,0 +1,5 @@
+---
+"cyber-agentkit": minor
+---
+
+Name a wording for `cyber-agentkit instruction compare` by the section's id, such as `AGENTS.md#commits`, in a file that opts in to the instruction language. The comparison finds the section by its id, so it still finds it after the heading is reworded, and the default cases file and the saved results go under the section's full id path as nested folders (`commits/refs.yaml`), so they stay with the section. Switching an existing comparison from its heading name to its id leaves the earlier cases and results under the heading's name; move them or pass `--name`. A top-level id and another section's heading can give the same name. An id path or a trailing part of one works as it does for `instruction find`, and an address that matches sections under different parents fails and lists each full id path. A name that matches no id but matches a heading still finds that heading's section, and a file that does not opt in is looked up by heading as before. A section named by heading keeps its cases and results under the heading anchor.

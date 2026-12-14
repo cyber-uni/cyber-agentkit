@@ -8,6 +8,10 @@ export type FoundSection =
 			status: 'found'
 			/** The heading text of the section that declares the id. */
 			heading: string
+			/** The id the section declares. */
+			id: string
+			/** The ids of its ancestors that declare one, then its own, joined by `/`. */
+			idPath: string
 			/** Where the section and every subsection under it sit in the text as the file holds it, offsets in its characters. */
 			range: InstructionRange
 			/** The file's own text of that range, with its line ends: what an edge to the section reaches. */
@@ -30,12 +34,14 @@ export function findInstructionSection(text: string, path: string, address: stri
 	const index = match.status === 'found' ? match.index : -1
 	const section = model.sections[index]
 	const reach = model.owned.sections.find((owned) => owned.section === index)?.reach
-	if (!section || !reach) return { status: 'not-found' }
+	if (!section || !reach || section.id === undefined || section.idPath === undefined) return { status: 'not-found' }
 	const start = originalOffset(text, reach.start)
 	const end = originalOffset(text, reach.end)
 	return {
 		status: 'found',
 		heading: section.heading,
+		id: section.id,
+		idPath: section.idPath,
 		range: { ...reach, start, end },
 		text: text.slice(start, end),
 	}

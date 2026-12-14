@@ -6,8 +6,8 @@ fires.
 
 ## 1. Read the wordings
 
-Name each wording as the author did: a file, or `<file>#<heading>` for one section, matched by its heading text or
-its anchor. When the author names a wording only in words ("our Commit Discipline section", "the version in my
+Name each wording as the author did: a file, or `<file>#<id>` for one section of a file that opts in, found by its id, an id path, or a trailing part of one (an address match wins), else `<file>#<heading>`, matched by its heading text or
+its anchor. The cases and results go under the section's full id path as nested folders (`commits/refs.yaml`, `results/commits/refs/`), so they stay with the section when its heading is reworded. Switching an existing comparison from its heading name to its id leaves the earlier cases and results under the heading's name: move them, or pass `--name`. A top-level id and another section's heading anchor can give the same name, and then share one cases file and one results folder. When the author names a wording only in words ("our Commit Discipline section", "the version in my
 draft"), find the file and the heading yourself, and say which you took. A section runs from its heading to the next heading at its level or above, subsections included. Run
 `compare <A> <B> --plan`. When it stops with `error: wording-missing`, `error: section-missing`, or
 `error: section-ambiguous`, tell the author which wording it names, and stop.
@@ -15,7 +15,7 @@ draft"), find the file and the heading yourself, and say which you took. A secti
 ## 2. Find the cases
 
 Without `--cases`, the command looks for `.agents/instruction-design/cases/<name>.yaml` at the repository root, where
-`<name>` is wording A's heading anchor (`commit-discipline`), else its file name; `--name` sets another. When `--plan`
+`<name>` is wording A's id path (`commits/refs`), else its heading anchor (`commit-discipline`), else its file name; `--name` sets another. When `--plan`
 stops with `error: no-cases`, draft the cases:
 
 1. List the criteria: what must be true of a run's result when the instruction is followed. Write each as one
