@@ -345,3 +345,35 @@ it('E17: an id section reaches its whole subtree, and owns only the text no near
 	const owners = [...(model?.owned.root ?? []), ...(model?.owned.sections.flatMap((entry) => entry.ranges) ?? [])]
 	expect(owners.reduce((size, range) => size + range.end - range.start, 0)).toBe(text.length)
 })
+
+it('E18: reads a setext heading after a fence, a setext heading, or a rule, and one of more than one line', () => {
+	const heads = (body: string) =>
+		parseInstructionFile(`<!-- instruction-lang: 1.0 -->\n${body}`, skill)?.sections.map((s) => [s.heading, s.id])
+	expect(heads('Intro\n=====\nSetup\n-----\n<!-- id: setup -->\n')).toEqual([
+		['Intro', undefined],
+		['Setup', 'setup'],
+	])
+	expect(heads('```\ncode\n```\nTitle\n---\n<!-- id: t -->\n')).toEqual([['Title', 't']])
+	expect(heads('***\nTitle\n---\n')).toEqual([['Title', undefined]])
+	expect(heads('\nImplementation\nnotes\n---\n<!-- id: impl -->\n')).toEqual([['Implementation notes', 'impl']])
+	// text that continues a list item or a quote is not a heading's text
+	expect(heads('- item\n  more\n---\n> quote\nlazy\n---\n')).toEqual([])
+})
+
+it('E19: a comment ends at its first `-->`, and text after an annotation there is reported', () => {
+	const model = (body: string) => parseInstructionFile(`<!-- instruction-lang: 1.0 -->\n${body}`, skill)
+	expect(model('<!--\n## Old section\n--> (old)\n## Kept\n')?.sections.map((s) => s.heading)).toEqual(['Kept'])
+	const trailing = model('## A\n<!-- id: a --> <!-- depends: #b -->\n')
+	expect(trailing?.sections[0]?.id).toBe('a')
+	expect(trailing?.problems).toContainEqual(expect.objectContaining({ code: 'trailing-text', section: 0, line: 3 }))
+	// a plain comment with text after it is skipped without a problem
+	expect(model('## A\n<!-- note --> text\n')?.problems).toEqual([])
+})
+
+it('E20: a backtick fence whose info string holds a backtick is inline code, not a fence', () => {
+	const model = parseInstructionFile(
+		'<!-- instruction-lang: 1.0 -->\n```npm i``` installs it\n## Later\n<!-- id: later -->\n',
+		skill,
+	)
+	expect(model?.sections.map((s) => [s.heading, s.id])).toEqual([['Later', 'later']])
+})

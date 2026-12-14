@@ -40,7 +40,13 @@ export type InstructionEntry = {
 	line: number
 }
 
-export type InstructionProblemCode = 'duplicate-id' | 'invalid-id' | 'extra-id' | 'unresolved-edge' | 'reserved-syntax'
+export type InstructionProblemCode =
+	| 'duplicate-id'
+	| 'invalid-id'
+	| 'extra-id'
+	| 'unresolved-edge'
+	| 'reserved-syntax'
+	| 'trailing-text'
 
 /** Something a check can report: it is in the model and does not stop the file from being read. */
 export type InstructionProblem = {

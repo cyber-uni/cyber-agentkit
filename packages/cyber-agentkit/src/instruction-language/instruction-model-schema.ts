@@ -101,7 +101,8 @@ export const instructionModelSchema = {
 				properties: {
 					code: {
 						type: 'string',
-						description: 'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax.',
+						description:
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

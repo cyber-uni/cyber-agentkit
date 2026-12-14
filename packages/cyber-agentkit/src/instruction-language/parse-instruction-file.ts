@@ -13,7 +13,8 @@ import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resol
 
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
-type Comment = { start: number; end: number; text: string }
+/** `trailing` is text after the comment's `-->` on its last line. */
+type Comment = { start: number; end: number; text: string; trailing?: string }
 
 const idPattern = /^[A-Za-z][A-Za-z0-9-]*$/
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
@@ -25,56 +26,97 @@ function isParagraphText(line: string): boolean {
 	return !/^\s*$|^ {0,3}(<!--|>|[-*+][ \t]|\d+[.)][ \t]|([-*_][ \t]*){3,}$)|^ {4}/.test(line)
 }
 
-/**
- * Whether a line ends the block before it, so the next line can start a setext heading: a blank line, the
- * end of a comment, or an ATX heading. A comment ends at `-->` only, as CommonMark's HTML block does.
- * String checks, not a regex, so a copy of this code in a bundle trips no HTML-filter scanner.
- */
-function endsBlock(line: string): boolean {
-	return line.trim() === '' || line.trimEnd().endsWith('-->') || headingPattern.test(line)
+/** The mark of a fence the line opens, if any. A backtick fence's info string holds no backtick, as in CommonMark. */
+function fenceOpen(line: string): string | undefined {
+	const mark = fencePattern.exec(line)?.[1]
+	if (!mark) return undefined
+	if (mark[0] === '`' && line.slice(line.indexOf(mark) + mark.length).includes('`')) return undefined
+	return mark
 }
 
-/** Finds the headings and the standalone comments outside fenced code, from line `from` (0-based). */
+/**
+ * Finds the headings and the standalone comments outside fenced code, from line `from` (0-based). It tracks the open
+ * block: a paragraph of one or more lines followed by `===` or `---` is a setext heading, while a line that only
+ * continues a list item or a quote is not. A comment ends at the first line holding `-->`, as CommonMark's HTML block
+ * does; text after it on that line is kept as `trailing`. The end is found with string checks, not a regex, so a copy of
+ * this code in a bundle trips no HTML-filter scanner.
+ */
 function scan(lines: string[], from: number): { headings: Heading[]; comments: Comment[] } {
 	const headings: Heading[] = []
 	const comments: Comment[] = []
 	let fence: string | undefined
+	let block: 'none' | 'paragraph' | 'other' = 'none'
+	let paragraph = from
 	for (let i = from; i < lines.length; i++) {
 		const line = lines[i] as string
-		const mark = fencePattern.exec(line)?.[1]
 		if (fence) {
-			if (mark?.[0] === fence[0] && mark.length >= fence.length && line.trim() === mark) fence = undefined
+			const mark = fencePattern.exec(line)?.[1]
+			if (mark?.[0] === fence[0] && mark.length >= fence.length && line.trim() === mark) {
+				fence = undefined
+				block = 'none'
+			}
 			continue
 		}
-		if (mark) {
-			fence = mark
+		const open = fenceOpen(line)
+		if (open) {
+			fence = open
 			continue
 		}
 		const heading = headingPattern.exec(line)
 		if (heading) {
 			headings.push({ line: i, last: i, level: (heading[1] as string).length, text: (heading[2] as string).trim() })
+			block = 'none'
 			continue
 		}
-		const underline = setextPattern.exec(lines[i + 1] ?? '')?.[1]
-		if (underline && isParagraphText(line) && (i === from || endsBlock(lines[i - 1] as string))) {
-			headings.push({ line: i, last: i + 1, level: underline[0] === '=' ? 1 : 2, text: line.trim() })
-			i++
+		if (line.trim() === '') {
+			block = 'none'
+			continue
+		}
+		const underline = setextPattern.exec(line)?.[1]
+		if (underline && block === 'paragraph') {
+			const text = lines
+				.slice(paragraph, i)
+				.map((part) => part.trim())
+				.join(' ')
+			headings.push({ line: paragraph, last: i, level: underline[0] === '=' ? 1 : 2, text })
+			block = 'none'
 			continue
 		}
 		if (/^ {0,3}<!--/.test(line)) {
-			for (let j = i; j < lines.length; j++) {
-				const at = (lines[j] as string).indexOf('-->', j === i ? line.indexOf('<!--') + 4 : 0)
-				if (at < 0) continue
-				const last = lines[j] as string
-				if (last.slice(at + 3).trim() === '') {
-					comments.push({ start: i, end: j, text: [...lines.slice(i, j), last].join('\n').trim() })
-					i = j
-				}
-				break
+			const comment = commentAt(lines, i)
+			if (comment) {
+				comments.push(comment)
+				i = comment.end
+				block = 'none'
+				continue
 			}
+		}
+		if (block === 'paragraph' && /^ {4}/.test(line)) continue
+		if (/^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/.test(line)) {
+			block = 'none'
+			continue
+		}
+		if (!isParagraphText(line)) block = 'other'
+		else if (block === 'none') {
+			block = 'paragraph'
+			paragraph = i
 		}
 	}
 	return { headings, comments }
+}
+
+/** The comment that starts on line `start`, ending at the first `-->` after its `<!--`, or `undefined` when none closes it. */
+function commentAt(lines: string[], start: number): Comment | undefined {
+	const first = lines[start] as string
+	for (let j = start; j < lines.length; j++) {
+		const line = lines[j] as string
+		const at = line.indexOf('-->', j === start ? first.indexOf('<!--') + 4 : 0)
+		if (at < 0) continue
+		const text = [...lines.slice(start, j), line.slice(0, at + 3)].join('\n').trim()
+		const trailing = line.slice(at + 3).trim()
+		return { start, end: j, text, ...(trailing === '' ? {} : { trailing }) }
+	}
+	return undefined
 }
 
 function frontmatterOf(text: string) {
@@ -243,6 +285,21 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		own.id = id
 	}
 
+	const readComment = (comment: Comment, section: number | undefined) => {
+		const annotations = parseAnnotation(comment.text)
+		if (!annotations) return
+		const line = comment.end + 1
+		if (comment.trailing !== undefined) {
+			problems.push({
+				code: 'trailing-text',
+				message: `\`${comment.trailing}\` after the annotation's end on line ${line} is not read`,
+				...(section === undefined ? {} : { section }),
+				line,
+			})
+		}
+		for (const annotation of annotations) entry(annotation, section, comment.start + 1)
+	}
+
 	const firstHeading = headings[0]?.line ?? lines.length
 	if (front) {
 		const metadata = (front.value as { metadata?: unknown } | undefined)?.metadata
@@ -261,7 +318,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		}
 	} else {
 		for (const comment of comments.filter((c) => c.end < firstHeading)) {
-			for (const annotation of parseAnnotation(comment.text) ?? []) entry(annotation, undefined, comment.start + 1)
+			readComment(comment, undefined)
 		}
 	}
 	if (version === undefined) return undefined
@@ -286,7 +343,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 			(c) => c.start >= expected && c.start < (headings[index + 1]?.line ?? Number.POSITIVE_INFINITY),
 		)) {
 			if (comment.start !== expected) break
-			for (const annotation of parseAnnotation(comment.text) ?? []) entry(annotation, index, comment.start + 1)
+			readComment(comment, index)
 			expected = comment.end + 1
 		}
 	})
