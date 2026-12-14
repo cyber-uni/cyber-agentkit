@@ -296,9 +296,13 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   section with an id that nothing reaches is no input of the root scope. In `SKILL.md`, an id on the `#` title owns only
   the text before the first `##` section; a `##` section with no id of its own, and its subsections without one, stay
   root text.
-- R225 (UC6.25, UC6.34, approved, Council this session, Q2 O2): For a skill that opts in (K19), Markdown links and named
-  references stay inputs as whole files even when no edge lists them, a named reference as the content a run resolves
-  for it (R179). Edges add section-level precision on top of that and never remove an input.
+- R225 (UC6.25, UC6.34, approved, Council this session, Q2 O2 reopened; Q5 O1): For a skill that opts in (K19), Markdown
+  links and named references stay inputs even when no edge lists them, a named reference as the content a run resolves
+  for it (R179). A Markdown link or a named reference that reaches a file that does not opt in counts that file whole. A
+  reached Markdown file that opts in, whether linked by path or loaded by name, counts the way R224 counts `SKILL.md`
+  for the root scope: its front matter except the description, the text no section with an id owns, and what its own
+  edges reach, in turn. A section of it with an id counts only when an edge reaches it. Edges add inputs and never
+  remove a link or a named reference.
 - R226 (UC6.25, UC6.34, induced, from the design record's Skill profile; revised on the Oracle's finding that the edges
   declared in the shared part of `SKILL.md` were never followed, so an edit to a section they reach left the command
   scopes fresh): For a skill that opts in (K19), the inputs of an instructions file's scope are that whole file, its
@@ -307,16 +311,27 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   section, reach, and what the edges declared in the shared part reach (its file-wide `metadata.depends` and the edges
   in the text before the first `##`), and what each of those reaches in turn. A heading the scope's text names decides
   nothing.
-- R227 (UC6.25, UC6.34, induced, from the design record's D7; revised on the Oracle's review): An edge to a file reaches
-  that whole file. An edge to `#id` or `path#id` reaches that section and its whole subtree, subsections that have an id
-  of their own included. A reached file that does not opt in counts as a whole file. An edge that does not resolve
-  counts its target file whole when that file exists, and the test report names each edge that did not resolve,
-  including an edge whose target leaves the skill's folder and an edge whose target is not valid.
+- R227 (UC6.25, UC6.34, induced, from the design record's D7 and Skill profile; revised on the Oracle's review and on
+  R225's reopening): An edge to a file reaches that file, counted as R225 says: whole when it does not opt in, and by
+  its unowned text, its front matter except the description, and its own edges when it opts in. An edge to `#id` or
+  `path#id` reaches that section and its whole subtree, subsections that have an id of their own included. An edge that
+  does not resolve counts its target file whole when that file exists, and the test report names each edge that did not
+  resolve, including an edge whose target leaves the skill's folder and an edge whose target is not valid.
 - R228 (UC6.25, induced, from the design record's Skill profile): The trigger scope and a case's own definition (R180)
   are the same for a skill that opts in as for one that does not.
 - R229 (UC6.34, induced, from the design record's Skill profile): The report marks a case that stays fresh only because
   the edited text lies outside its scope's inputs as fresh by section, apart from a case that stays fresh because
   nothing it could read changed.
+- R232 (UC6.25, UC6.34, approved, Council this session, Q6 O1; design D8): For a skill that opts in (K19), an edge may
+  name a reference loaded by name, as `ref:<name>` or `ref:<name>#<id>`. `ref:<name>` reaches the whole reference, read
+  as R225 says when it opts in; `ref:<name>#<id>` reaches that section and its subtree (R227). It resolves to the
+  content a run resolves for that name (R179). A `ref:` edge whose name does not resolve, or whose id the reference does
+  not declare, is reported as an edge that did not resolve (R227), and the name still counts as an unresolved named
+  reference does today.
+- R233 (UC6.25, UC6.34, approved, Council this session: "the description in the frontmatter should only affect
+  triggering"): For a skill that opts in (K19), the `description` in the front matter of a reached file, a reference
+  included, is no input of any scope but the trigger scope, and it is an input of that scope only where R178 already
+  makes it one.
 - R183 (UC6.26): The author can carry the entries of a scope, or of named cases, forward to the current inputs with a
   reason, without a run. Each such entry is marked carried, with the reason, and the report and `check` show it as
   carried, never as a pass from a run.

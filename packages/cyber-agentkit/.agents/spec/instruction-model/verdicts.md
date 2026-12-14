@@ -20,4 +20,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | all | 2026-12-13 | d72a899a5 | instruction-model/README.md@1786f449c828 |
+| instruction-model/README.md | Criteria | 2026-12-13 | b0220262c | instruction-model/README.md@364e1ed01579 |
