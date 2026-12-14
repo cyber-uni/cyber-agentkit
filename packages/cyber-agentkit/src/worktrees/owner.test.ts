@@ -59,6 +59,12 @@ async function ownerOf(path: string, codexHome?: string) {
 }
 
 const leaseReason = JSON.stringify({ library: LEASE_LIBRARY, leaseId: 'l-1', holder: 'pod "a"\nb' })
+// A lease written before the library was renamed to cyber-agentkit.
+const legacyLeaseReason = JSON.stringify({
+	library: '@cyberuni/agent-harness',
+	leaseId: '96a254f4-bb7f-48c1-a029-dfc33bbe2566',
+	holder: 'cyberlegion:c5561bd6b396dd88',
+})
 
 describe('classifyOwner', () => {
 	it('classifies the primary checkout as the user', async () => {
@@ -68,6 +74,12 @@ describe('classifyOwner', () => {
 	it('classifies a worktree holding our lease as self, through porcelain quoting', async () => {
 		const path = add(join(root, 'repo.worktrees', 'repo-1'))
 		await lease(path, leaseReason)
+		expect(await ownerOf(path)).toBe('self')
+	})
+
+	it('classifies a worktree holding a lease under the old library tag as self', async () => {
+		const path = add(join(root, 'repo.worktrees', 'repo-1'))
+		await lease(path, legacyLeaseReason)
 		expect(await ownerOf(path)).toBe('self')
 	})
 
@@ -124,6 +136,14 @@ describe('parseLeaseReason', () => {
 		expect(parseLeaseReason(leaseReason)).toEqual({ library: LEASE_LIBRARY, leaseId: 'l-1', holder: 'pod "a"\nb' })
 	})
 
+	it('reads back a lease written under the old library tag', () => {
+		expect(parseLeaseReason(legacyLeaseReason)).toEqual({
+			library: '@cyberuni/agent-harness',
+			leaseId: '96a254f4-bb7f-48c1-a029-dfc33bbe2566',
+			holder: 'cyberlegion:c5561bd6b396dd88',
+		})
+	})
+
 	it.each([
 		undefined,
 		'',
@@ -132,6 +152,7 @@ describe('parseLeaseReason', () => {
 		'null',
 		'{"library":"other","leaseId":"a","holder":"b"}',
 		`{"library":"${LEASE_LIBRARY}","leaseId":1,"holder":"b"}`,
+		'{"library":"@cyberuni/agent-harness","leaseId":"a"}',
 	])('rejects %j', (reason) => {
 		expect(parseLeaseReason(reason)).toBeUndefined()
 	})
