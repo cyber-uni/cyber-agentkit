@@ -329,6 +329,7 @@ const locators: Record<HarnessId, Locator> = {
 			research: 'E-CLINE-M1',
 		},
 	],
+	grok: () => [],
 	crush: (platform) =>
 		when(platform !== 'win32', {
 			kind: 'file',

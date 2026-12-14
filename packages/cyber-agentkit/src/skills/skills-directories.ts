@@ -25,8 +25,8 @@ export interface SkillsDirectories {
  * set elsewhere, it reads `$COPILOT_HOME/skills` instead (`relocatedBy`, E-SR-COPILOT-9). Cline's `.agents/skills` rests on its source, which its docs do not yet name (E-CLINE-S3).
  *
  * Returns `undefined` where the directories are not confirmed: Qwen Code, whose source names the
- * `.agents` root but not the directory under it (E-QWEN-S1); and Crush and OpenHands, where no
- * directory is recorded.
+ * `.agents` root but not the directory under it (E-QWEN-S1); Crush and OpenHands, where no
+ * directory is recorded; and Grok Build, whose skill directories are not recorded yet.
  */
 export function skillsDirectories(harness: HarnessId): SkillsDirectories | undefined {
 	switch (harness) {
@@ -87,6 +87,7 @@ export function skillsDirectories(harness: HarnessId): SkillsDirectories | undef
 		case 'qwen-code':
 		case 'crush':
 		case 'openhands':
+		case 'grok':
 			return undefined
 	}
 }

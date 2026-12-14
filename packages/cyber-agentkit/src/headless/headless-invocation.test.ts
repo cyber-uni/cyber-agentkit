@@ -78,10 +78,20 @@ describe('headlessInvocation', () => {
 	})
 
 	it('declares no isolation for a harness whose run layout is not verified', () => {
-		for (const id of ['copilot-cli', 'cursor', 'gemini-cli', 'qwen-code'] as const) {
+		for (const id of ['copilot-cli', 'cursor', 'grok', 'gemini-cli', 'qwen-code'] as const) {
 			const mode = headlessInvocation(id)
 			expect(mode.supported === true && mode.isolation).toBeUndefined()
 		}
+	})
+
+	it('runs Grok Build with -p and bypassPermissions', () => {
+		expect(headlessInvocation('grok')).toMatchObject({
+			supported: true,
+			executable: 'grok',
+			oneShot: ['-p'],
+			permission: { flag: '--permission-mode', unattended: ['--permission-mode', 'bypassPermissions'] },
+			research: ['E-GROK-H1'],
+		})
 	})
 
 	it('cites research for every harness', () => {

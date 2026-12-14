@@ -8,6 +8,9 @@ describe('detectHarness', () => {
 	})
 
 	it('reads process.env when no environment is passed', () => {
+		vi.stubEnv('GROK_AGENT', undefined)
+		vi.stubEnv('GROK_HOOK_EVENT', undefined)
+		vi.stubEnv('GROK_WORKSPACE_ROOT', undefined)
 		vi.stubEnv('CURSOR_AGENT', '1')
 
 		expect(detectHarness().evidence).toContainEqual(

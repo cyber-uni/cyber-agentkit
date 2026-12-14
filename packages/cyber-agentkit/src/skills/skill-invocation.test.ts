@@ -55,7 +55,7 @@ describe('skillInvocation', () => {
 		})
 	})
 
-	it.each(['gemini-cli', 'qwen-code', 'crush', 'openhands', 'augment'] as const)(
+	it.each(['gemini-cli', 'qwen-code', 'crush', 'openhands', 'augment', 'grok'] as const)(
 		'returns undefined for %s, where no typed form of a plugin skill is confirmed',
 		(harness) => {
 			expect(skillInvocation(harness, { plugin: 'p', skill: 'review' })).toBeUndefined()

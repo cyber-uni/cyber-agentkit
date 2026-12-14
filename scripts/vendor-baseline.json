@@ -51,6 +51,24 @@
 			"paths": [".cursor/rules", "AGENTS.md"]
 		},
 		{
+			"harness": "grok",
+			"axis": "instructions",
+			"evidence": "E-GROK-I1",
+			"confidence": "High — vendor doc",
+			"cited": "https://docs.grok.com/build/features/project-rules",
+			"url": "https://docs.grok.com/build/features/project-rules.md",
+			"section": "Discovery",
+			"paths": [
+				".claude/rules",
+				".cursor/rules",
+				".grok/rules",
+				"AGENT.md",
+				"AGENTS.md",
+				"CLAUDE.local.md",
+				"CLAUDE.md"
+			]
+		},
+		{
 			"harness": "codex",
 			"axis": "skills",
 			"evidence": "E-CODEX-L1",

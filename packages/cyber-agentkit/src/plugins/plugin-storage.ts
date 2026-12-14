@@ -270,6 +270,10 @@ const storages: Record<HarnessId, (environment: ResolvedHarnessEnvironment) => P
 			],
 		}
 	},
+	grok: ({ env, homedir }) => {
+		const configDir = env.GROK_HOME || join(homedir, '.grok')
+		return { harness: 'grok', configDir, locations: [] }
+	},
 	crush: ({ env, homedir }) => {
 		// Crush has no plugin system; it extends through MCP servers, skills, and hooks in crush.json.
 		const configDir = env.CRUSH_GLOBAL_CONFIG || join(env.XDG_CONFIG_HOME || join(homedir, '.config'), 'crush')

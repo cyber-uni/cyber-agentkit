@@ -25,7 +25,7 @@ A dependency in another marketplace than the declaring plugin's is not installed
 
 ## Every other harness
 
-`cursor`, `codex`, `copilot-cli`, `opencode`, `kilo`, `gemini-cli`, `qwen-code`, `vscode-copilot`, `cline`, `crush`, `openhands`, `augment` have no dependency field (E-DEP-4, E-DEP-5, E-CC-X1). Nothing is installed for you, and no install command is given because none has been verified. Act only on a dependency that is missing, disabled, or unknown, and do not reload.
+`cursor`, `grok`, `codex`, `copilot-cli`, `opencode`, `kilo`, `gemini-cli`, `qwen-code`, `vscode-copilot`, `cline`, `crush`, `openhands`, `augment` have no dependency field (E-DEP-4, E-DEP-5, E-CC-X1). Nothing is installed for you, and no install command is given because none has been verified. Act only on a dependency that is missing, disabled, or unknown, and do not reload.
 
 1. Read the dependencies as above.
 2. For a missing one, tell the user which marketplace it needs. You cannot tell whether the harness has that marketplace added, so ask the user to check, and to add it if it is not.

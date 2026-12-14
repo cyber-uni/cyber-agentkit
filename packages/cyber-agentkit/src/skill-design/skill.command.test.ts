@@ -208,7 +208,9 @@ describe('skill doctor', () => {
 	/** Clears every harness signal the test runner itself may carry, so the running harness is what a test sets. */
 	const noHarness = () => {
 		for (const key of Object.keys(process.env))
-			if (/^(CLAUDE|CODEX|CURSOR|COPILOT|OPENCODE|KILO|GEMINI|QWEN|CLINE|CRUSH|OPENHANDS|AUGMENT|AI_AGENT)/.test(key))
+			if (
+				/^(CLAUDE|CODEX|CURSOR|GROK|COPILOT|OPENCODE|KILO|GEMINI|QWEN|CLINE|CRUSH|OPENHANDS|AUGMENT|AI_AGENT)/.test(key)
+			)
 				vi.stubEnv(key, undefined)
 	}
 	const inClaudeCode = () => {

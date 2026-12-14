@@ -71,7 +71,7 @@ describe('skillsDirectories', () => {
 		expect(skillsDirectories('gemini-cli')?.project).toEqual(['.agents/skills', '.gemini/skills'])
 	})
 
-	it.each(['qwen-code', 'crush', 'openhands'] as const)(
+	it.each(['qwen-code', 'crush', 'openhands', 'grok'] as const)(
 		'returns undefined for %s, where the directories are not confirmed',
 		(harness) => {
 			expect(skillsDirectories(harness)).toBeUndefined()
