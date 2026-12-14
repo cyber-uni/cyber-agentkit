@@ -16,9 +16,14 @@
 | R12 | holds | edges R12-E1; tests parse E17 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R12@f787a5a69eda; instruction-model/realization.md#R12@c0fb2006764f |
 | R13 | holds | edges R13-E1; tests parse E16; schema E5 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R13@2e2675a21224; instruction-model/realization.md#R13@12d3adc2c613 |
 | R14 | holds | edges R14-E1..E3; tests parse E22, resolve-edges E7, schema E6 | 2026-12-13 | 9b3be226d |  | instruction-model/README.md#R14@3696df506da9; instruction-model/realization.md#R14@d6bf51bf4591 |
+| R15 | holds | edges R15-E1, E2; tests find-section E6; parse E3 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R15@bd8ec518066c; instruction-model/realization.md#R15@24cbb8c957e4 |
+| R16 | holds | edges R16-E1; tests find-section E2, E7 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R16@f9ab72f53ab9; instruction-model/realization.md#R16@881621b59432 |
+| R17 | holds | edges R17-E1; tests find-section E3 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R17@2c1b62bd19eb; instruction-model/realization.md#R17@df2da5b8c219 |
+| R18 | holds | edges R18-E1; tests find-section E4 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R18@176c7e6ba978; instruction-model/realization.md#R18@a204f3f74a41 |
+| R19 | holds | edges R19-E1; tests find-section E5 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R19@76154dc50626; instruction-model/realization.md#R19@dbf2027025b9 |
 
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Criteria | 2026-12-13 | b0220262c | instruction-model/README.md@364e1ed01579 |
+| instruction-model/README.md | Criteria | 2026-12-14 | 7a5912be7 | instruction-model/README.md@2f25206336f8 |

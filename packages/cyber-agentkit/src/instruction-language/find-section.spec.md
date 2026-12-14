@@ -1,0 +1,28 @@
+---
+implements:
+  - ../../.agents/spec/instruction-model/README.md
+tests:
+  - find-section.test.ts
+---
+
+# Find a section by id: text, path, and id in, the section out
+
+## Intent
+
+Finds the section of an instruction file that declares a given id, and answers its heading, its range, and its text, or
+why there is none. It is pure: it reads no file.
+
+- E1 (induced, instruction-model#R15): a file with no frontmatter that opts in with the comment before its first
+  heading gets sections with ids, so a section of it is found by id.
+- E2 (induced, instruction-model#R16): the answer holds the heading, the range, and the text of the section's reach:
+  its own text and its subsections, which is what an edge to it reaches.
+- E3 (induced, instruction-model#R17): the same id finds the same section after its heading is reworded.
+- E4 (induced, instruction-model#R18): an id no section declares answers `not-found`, a status apart from a found
+  section with empty text; a file that does not opt in answers `not-opted-in`.
+- E5 (induced, instruction-model#R19): an id declared on two sections finds the first, and the model still reports the
+  duplicate.
+- E6 (induced, instruction-model#R15): a `CLAUDE.md` with no frontmatter that opts in with the comment before its first
+  heading gets a model, and the sections that declare ids are found.
+- E7 (induced, instruction-model#R16, instruction-check#R7): the range and the text are of the file as it is: a file with
+  a BOM or `\r\n` line ends answers its own text, with its line ends, and offsets in its own characters. The model's
+  own ranges stay on the normalized text.

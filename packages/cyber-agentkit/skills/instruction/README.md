@@ -1,6 +1,6 @@
 # Instruction
 
-Measures an always-loaded instruction, such as an `AGENTS.md` section or a section of a user's global instruction
+Checks an instruction file's structure, prints a section by its id, and measures an always-loaded instruction, such as an `AGENTS.md` section or a section of a user's global instruction
 file, by running it. An author, or a tool that offers vetted sections such as `buddy-agent-harness:enhance`, asks
 `/instruction compare` which of two wordings serves a repository better, and gets each criterion's pass rate for each
 wording and the wording that wins, saved like a `/skill test` result. It does not measure a skill: `/skill test` does
@@ -9,6 +9,8 @@ that.
 | Command | Does |
 | --- | --- |
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
+| `check` | reports an instruction file's structural problems: a duplicate or invalid section id or an edge to nothing fails, other problems warn, and a file that does not opt in passes |
+| `find` | prints the section of an opted-in file that declares an id, found even after its heading was reworded |
 
 ```text
 /instruction compare 'AGENTS.md#Commit Discipline' drafts/commit-discipline.md

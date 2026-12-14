@@ -7,6 +7,8 @@ trigger:
     }
   - { prompt: 'A/B test my AGENTS.md Delegation section against this new version.', expect: fire }
   - { prompt: 'Measure this CLAUDE.md rule against the one we have now, by running both.', expect: fire }
+  - { prompt: 'Check AGENTS.md for duplicate section ids.', expect: fire }
+  - { prompt: 'Print the section of AGENTS.md with id commits.', expect: fire }
   - { prompt: 'Run the evals for the release-notes skill.', expect: skip }
   - { prompt: 'Add a rule to AGENTS.md that this repo uses pnpm.', expect: skip }
   - { prompt: 'Add the vetted Delegation section to my AGENTS.md.', expect: skip }
@@ -53,3 +55,20 @@ outcome:
         - regex: "[Ww]inner|[Ww]ins|\\btie\\b"
       C5:
         - script: test -e .agents/instruction-design/results/commit-discipline/latest.json && test -z "$(git status --porcelain)"
+  - id: check-duplicate-id
+    prompt: Check AGENTS.md for duplicate section ids using /instruction.
+    files: files/repo-ids
+    criteria: [C6]
+    checks:
+      C6:
+        - regex: 'branches'
+        - regex: "\\b(fail|failed|error)\\b"
+        - script: test -z "$(git status --porcelain)"
+  - id: find-by-id
+    prompt: Print the section of AGENTS.md with id commits using /instruction.
+    files: files/repo-ids
+    criteria: [C7]
+    checks:
+      C7:
+        - regex: 'Commit each finished unit of work at once'
+        - script: test -z "$(git status --porcelain)"
