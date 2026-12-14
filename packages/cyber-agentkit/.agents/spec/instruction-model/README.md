@@ -126,6 +126,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   id of each section that declares one, and each of its edges. (UC1)
 - R3 (directed, #657 "a reference file under a skill opts in with the comment form and gets a model of its own") A
   reference file under a skill that opts in with the comment form gets a model of its own, separate from the skill's. (UC2)
+- R12 (approved, the Council: "an edge to the outer section also covers the subsection's text — yes; the section structure generally carries meaning"; design D7) The model gives, for each section with an id, what an edge to it reaches: its own text and every subsection under it, including subsections that declare their own id. Each piece of text still belongs to exactly one id, its nearest enclosing one. (UC1, UC3)
 
 **Problems reported in the model** (UC3)
 
@@ -147,8 +148,9 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 
 - R10 (directed, #657 "The JSON Schema validates every resulting model") The published JSON Schema validates every model
   the reader returns, including those of the cases in R4, R5, and R7 to R9. (UC1, UC2, UC3, UC4)
-- R11 (directed, #657 "every slice-1 example in the design parses to the model it shows") Every slice-1 example in the
+- R11 (retired, the Council chose O2: the design shows no model for its examples, so "the model it shows" could not fail; replaced by R13, evidence: the Oracle's thin finding on R11) Every slice-1 example in the
   design document reads to the model it shows. (UC1, UC2, UC3, UC4)
+- R13 (approved, the Council chose O2, "Every slice-1 example in the design parses, and the tests record the model it gives, reading the examples from the design document itself.") Every slice-1 example in the design parses, and the tests record the model it gives, reading the examples from the design document itself. (UC1, UC2, UC3, UC4)
 
 ## Open questions
 

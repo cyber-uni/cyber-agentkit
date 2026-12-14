@@ -14,14 +14,8 @@
 | R10 | holds | edges R10-E1; tests schema E1-E4 | 2026-12-13 | b8ae57950 |  | instruction-model/README.md#R10@3d6838cfd530; instruction-model/realization.md#R10@db1d45225d6c |
 | R11 | unevaluated | thin mark stands; edges R11-E1, R11-E2 hold; tests parse E2, E3 pass | 2026-12-13 | b8ae57950 |  | instruction-model/README.md#R11@3086aacb32e7; instruction-model/realization.md#R11@3408ac4ad70b |
 
-## Coverage marks
-
-| Criterion | Mark | Found | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| R11 | thin | R11 says every slice-1 example in the design reads to "the model it shows", but the design document shows no model for any example, so the tests check a model the builder chose and R11 cannot fail against the design. | 2026-12-13 | 165205c94 | instruction-model/README.md#R11@3086aacb32e7 |
-
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | all | 2026-12-13 | 165205c94 | instruction-model/README.md@ce5503b7329a |
+| instruction-model/README.md | all | 2026-12-13 | d72a899a5 | instruction-model/README.md@1786f449c828 |
