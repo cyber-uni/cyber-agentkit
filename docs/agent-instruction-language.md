@@ -67,6 +67,8 @@ A section that other parts of the file or eval cases refer to declares an id in 
 <!-- id: impl-notes -->
 ```
 
+The comment goes on the line right after the heading, never on the heading line itself. [D1](#d1-section-ids-live-in-a-comment-after-the-heading) records why.
+
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 
 ### Dependency edges
@@ -149,6 +151,33 @@ A skill that does not opt in keeps today's hashing: heading-name matching, with 
 
 - **`instruction compare`** already addresses a wording as `<file>#<heading>`. With the always-loaded profile, it can address a declared id instead and reuse a measured result while that section and its edges are unchanged.
 - **Subagent definitions** are read by `src/subagents`. A profile for them would put the opt-in under the harness's frontmatter rules, which differ from the Agent Skills ones.
+
+## Design decisions
+
+### D1. Section ids live in a comment after the heading
+
+**Decision.** A section declares its id, and its `reads`, in an HTML comment on the line right after its heading. The language has no other form.
+
+**Options considered.**
+
+| Form | Example |
+| --- | --- |
+| Comment after the heading (chosen) | `## Implementation notes` then `<!-- id: impl-notes -->` |
+| Heading attribute | `## Implementation notes {#impl-notes}` |
+| Comment on the heading line | `## Implementation notes <!-- id: impl-notes -->` |
+| Section list in frontmatter | `metadata.sections: [{ id: impl-notes, heading: ... }]` |
+
+**Why.**
+
+- **The id is for tools and editors, not for readers.** Agents and editors read the raw Markdown, where every form is visible. Only readers of the rendered page see a difference, and an id gives them nothing. So hiding the id when rendered is a plus, not a loss.
+- **A heading attribute shows as literal text where skills are read.** GitHub, the `npx skills` listings, and default CommonMark render `{#impl-notes}` as part of the heading. Only Pandoc, MkDocs with `attr_list`, or remark with a plugin hide it.
+- **A heading attribute changes the heading's anchor on GitHub.** Tested on GitHub on 2026-12-13: `## Implementation notes {#impl-notes}` gets the anchor `#implementation-notes-impl-notes`, so existing links to `#implementation-notes` break.
+- **A comment on the heading line also changes the anchor.** GitHub hides the comment but keeps the space before it: `## Implementation notes <!-- id: impl-notes -->` gets the anchor `#implementation-notes-`. Without the space (`## Implementation notes<!-- id: impl-notes -->`), the anchor stays `#implementation-notes`. But a formatter or an editor adding that one space would silently break links, so the form is too fragile to allow.
+- **A comment after the heading changes nothing that renders.** Tested on GitHub on 2026-12-13: the heading and its anchor are the same as without the comment.
+- **The comment also carries `reads`.** A heading attribute would need a comment beside it anyway, or a long attribute such as `{#impl-notes reads="..."}` that also renders. That makes two syntaxes for one job.
+- **A frontmatter list sits far from the section it names,** so a heading can be renamed or moved without the list noticing, and a file without frontmatter can't use it.
+
+**What the visible form would have given.** A visible id warns an editor that something depends on the section. The parser covers this: a heading can be reworded freely because it is not the id, and `skill check` fails when an id that an edge or an eval scope uses disappears.
 
 ## Compatibility and migration
 
