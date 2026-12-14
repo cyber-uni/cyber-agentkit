@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { outsideText, stripComments } from './dependency-closure.js'
@@ -170,6 +171,36 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 		const before = read(skill)
 		edit((text) => text.replace('Tone text.', 'Tone words.'))
 		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E6: a reference that does not opt in reads on into the files it links and the references it loads (R178, #673)', () => {
+		reset()
+		const skill = voiceSkill('', true)
+		const folder = mkdtempSync(join(tmpdir(), 'closure-reach-'))
+		try {
+			const put = (path: string, text: string) => writeFileSync(join(folder, path), text)
+			put('notes.md', 'Notes one. Load `voice.extra` with the `reference` skill.')
+			put('extra.md', 'Extra one.')
+			edit(() => '# Voice\n\nRead [the notes](notes.md).\n')
+			const options = () => ({
+				resolve: (name: string) =>
+					name === 'voice.guide' ? reference.text : name === 'voice.extra' ? 'Extra text one.' : undefined,
+				folderOf: () => folder,
+			})
+			const hashed = () => inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, options()) as InputHashes
+			const before = hashed()
+			expect(names(before, 'root')).toContain('reference voice.guide -> notes.md')
+			expect(names(before, 'root')).toContain('reference voice.extra')
+			put('notes.md', 'Notes two. Load `voice.extra` with the `reference` skill.')
+			expect(stale(before, hashed())).toEqual(['root', 'audit', 'write'])
+			put('notes.md', 'Notes one. Load `voice.extra` with the `reference` skill.')
+			expect(stale(before, hashed())).toEqual([])
+			// A reference loaded by name in the linked file is an input too: with no such name, the load is gone.
+			put('notes.md', 'Notes one.')
+			expect(names(hashed(), 'root')).not.toContain('reference voice.extra')
+		} finally {
+			rmSync(folder, { recursive: true, force: true })
+		}
 	})
 
 	it('E8: reports a ref: edge whose name does not resolve and one whose id the reference does not declare (R227, R232)', () => {
