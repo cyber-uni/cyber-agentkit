@@ -53,9 +53,16 @@ npx -y cyber-agentkit reference customize skill-design.autonomy --base
 
 Tested 2026-12-04 to 2026-12-10: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-The cases ran on `sonnet`.
+**Score** 1. Coverage 8 of 8 weight.
 
-A judge, `sonnet`, graded the `judge` checks.
+| Category | Weight | Passed | Coverage |
+| --- | --- | --- | --- |
+| acceptance | 5 | 38 of 38 | 38 of 38 |
+| trigger | 3 | 26 of 26 | 26 of 26 |
+
+The cases ran on `mid`.
+
+A judge, `mid`, graded the `judge` checks.
 
 The run cost $30.19 for 289 runs, with the skill and without.
 

@@ -82,6 +82,7 @@ The skill runs `load commit-style --trace` and reports the stack, the contributi
 | --- | --- | --- |
 | `claude-code` | `/cyber-agentkit:reference` (pnpm install: `pnpm-cyber-agentkit-reference`) | yes |
 | `cursor` | `/reference` | no |
+| `grok` | no typed form recorded | — |
 | `codex` | `$cyber-agentkit:reference` | yes |
 | `copilot-cli` | `/reference` | no |
 | `opencode` | `/reference` | no |
@@ -102,7 +103,14 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-The cases ran on `sonnet`.
+**Score** 1. Coverage 7.3571 of 8 weight.
+
+| Category | Weight | Passed | Coverage |
+| --- | --- | --- | --- |
+| acceptance | 5 | 16 of 16 | 16 of 16 |
+| trigger | 3 | 11 of 11 | 11 of 14 |
+
+The cases ran on `mid`.
 
 The run cost $9.73 for 129 runs, with the skill and without.
 

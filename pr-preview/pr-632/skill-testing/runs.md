@@ -66,9 +66,12 @@ A skill from outside the repository may carry scripts. The test lists each setup
 ## Models and judges
 
 Each run uses the harness's mid-tier model, such as `sonnet` on Claude Code. `--model` takes a tier (`low`, `mid`,
-`top`) or a model ID. A case's own `model` wins over it for that case.
+`top`) or a model ID. A case's own `model` wins over it for that case. The result records the portable tier (`mid` when
+none was named), a versioned ID when one was pinned, or `default` on a harness whose tiers are not known, never a
+family alias such as `sonnet`.
 
-`judge` checks are graded on the harness the runs drive, by its mid-tier model, and the result names the judge.
+`judge` checks are graded on the harness the runs drive, by its mid-tier model, and the result records the judge the
+same way.
 `--judge` changes it, and `--no-judge` runs without one, which reports the criteria whose checks are all `judge` as
 not tested. `--model` never changes the judge. When the judge is of the runs' own family, the test warns with
 `same-family-judge:`, and the result is that family grading its own work.
@@ -106,23 +109,41 @@ A usage limit stops a test early. The result is then `incomplete`, no case with 
 entry, and `skill test <folder> --resume` runs only the runs left once the limit resets. A resume works after a test
 that saved entries for the cases it finished: it plans each case's baseline as the stopped test did.
 
+### Order
+
+Cases run heaviest category first: corpus and acceptance together, then trigger, unit, and edge. Inside a phase, a
+load-bearing case (the only scheduled case for a criterion) comes before one that repeats coverage, then a stable
+history on this harness and this model, then corpus before acceptance, and fire before skip. A budget stop is a prefix
+of that order: the next phase does not start. `--estimate` prices that prefix.
+
+The heaviest phase always runs whole. A lighter phase that does not fit the budget runs every load-bearing case, then
+the prefix of the rest that the budget left for that phase can pay for. That sample is the prefix of the phase's own
+order, not a random sample. The result is partial, and those cases are not written as the expected result. A run whose
+budget covers the whole lighter phase runs it whole.
+
+An unmarked failure in the heaviest phase (corpus and acceptance) stops later phases and exits 1. An unmarked failure
+in a lighter phase is listed and does not fail the command. A known failure stays out of the pass rate, stops no
+phase, and exits 0. A mark the runs have outgrown still exits 1 (`fixed?`).
+
 ### Batches
 
 A test that is over the budget is split into batches, each within it. `--batch-cost` and `--batch-runs` set another
-ceiling for a batch. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing`
-does, stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
-still stale, so a case that failed runs once more after the others. `--batches all` runs every batch one after
-another, and stops at the usage limit.
+ceiling for a batch. Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the
+next phase. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing` does,
+stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
+still stale. `--batches all` runs every batch one after another, and stops at the usage limit or at an unmarked
+failure in the heaviest phase. The last saved result then holds every case that command ran, or the prefix that
+finished when the limit or that failure stops it. Each batch still saves the cases that passed, so a later run runs
+only the cases still left.
 
 ```sh
 npx -y cyber-agentkit skill test skills/release-notes --estimate --batch-runs 30
 npx -y cyber-agentkit skill test skills/release-notes --batches all
 ```
 
-A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. Batches
-split by scope first, so a scope that fits a batch is kept whole, and a scope that is bigger than the ceiling is split by
-case. A case bigger than the ceiling is a batch of its own. `--estimate` lists the batches. A finished batch needs no
-merge, so `--resume` is needed only for a batch the usage limit cut off partway.
+A batch is made of whole cases: the runs of a case, and its baseline runs, are never split between batches. A case
+bigger than the ceiling is a batch of its own. `--estimate` lists the batches and prices the prefix this command would
+run. `--resume` is needed only for a batch the usage limit cut off partway.
 
 ## Login
 

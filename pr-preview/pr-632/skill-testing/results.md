@@ -31,6 +31,17 @@ case is `not-run` when it did not run.
 A sandbox failure is not the skill's failure, so a test reports it before any pass rate and offers no fix for it. A
 case with a sandbox failure gets no expected entry, and `skill accept` saves it once you have seen it.
 
+## The score
+
+`skill test` and `skill report` show one weighted score for the result, a line per category, and coverage. The score
+is the weighted mean of the category pass rates, over the categories that have a verdict. A case passes when it meets
+the result's threshold. Coverage is the share of each category, and of the weight, that has a verdict.
+
+The saved result does not store the score. It is computed when the report is shown, from that result's verdicts and
+the categories and weights in `evals.yaml` now, so changing either does not take a new run. The score is for the one
+result, which names its harness and model. How a case gets its category, and the shipped weights, are in
+[Categories and the score](https://cyber-uni.github.io/cyber-agentkit/skill-testing/cases/#categories-and-the-score).
+
 ## Which cases run
 
 With no `--case` and no `--all`, a test runs only the stale cases:
@@ -78,7 +89,9 @@ To keep a result:
 npx -y cyber-agentkit skill accept skills/release-notes
 ```
 
-`skill accept` writes the entry of each case the last saved result finished, with no run and no cost. `skill test --accept`
+`skill accept` writes the entry of each case the newest saved result finished, with no run and no cost, and names that
+result. `--case <id>` reads the newest saved result that ran that case and writes its entry only. `--result <file>`
+reads that file. `skill test --accept`
 runs the test and then does the same. Either leaves every other entry as it was, so a run of some cases updates those
 cases only. A case that failed with no entry yet gets none, unless you pass `--allow-failing` to keep that failing
 result. `skill test --accept-passing` writes the entry of the cases that passed only, and leaves the entry of a case
@@ -112,6 +125,8 @@ entry or already behind.
 
 ## Exit codes
 
-`skill test` exits 1 on a failure, on an incomplete result, and on a harness failure: a run that errored, a sandbox failure
-even when the other runs pass, or no finished run though the plan had some. A planned skip, a `not-tested` criterion,
-an attested pass, and a known failure exit 0. None of them counts as a pass.
+`skill test` exits 1 on an unmarked failure in the heaviest phase (corpus and acceptance), on an incomplete result, and
+on a harness failure: a run that errored, a sandbox failure even when the other runs pass, or no finished run though
+the plan had some. A planned skip, a `not-tested` criterion, an attested pass, a known failure, and an unmarked
+failure in a lighter phase exit 0. None of them counts as a pass. A mark the runs have outgrown still exits 1
+(`fixed?`).
