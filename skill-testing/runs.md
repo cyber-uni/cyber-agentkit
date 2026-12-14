@@ -116,6 +116,11 @@ load-bearing case (the only scheduled case for a criterion) comes before one tha
 history on this harness and this model, then corpus before acceptance, and fire before skip. A budget stop is a prefix
 of that order: the next phase does not start. `--estimate` prices that prefix.
 
+The heaviest phase always runs whole. A lighter phase that does not fit the budget runs every load-bearing case, then
+the prefix of the rest that the budget left for that phase can pay for. That sample is the prefix of the phase's own
+order, not a random sample. The result is partial, and those cases are not written as the expected result. A run whose
+budget covers the whole lighter phase runs it whole.
+
 An unmarked failure in the heaviest phase (corpus and acceptance) stops later phases and exits 1. An unmarked failure
 in a lighter phase is listed and does not fail the command. A known failure stays out of the pass rate, stops no
 phase, and exits 0. A mark the runs have outgrown still exits 1 (`fixed?`).
