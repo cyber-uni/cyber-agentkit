@@ -1,0 +1,174 @@
+# Agent Instruction Language (opt-in dialect)
+
+## Goal
+
+Give tools a precise, machine-readable view of the structure of an agent instruction file: its sections, what each section reads, and the criteria it is judged by. Two payoffs drive the design:
+
+- Fewer eval results go stale because of unrelated edits. A case is re-run only when something it depends on changes.
+- Checks can validate structure (ids, edges, required sections) instead of guessing from heading text.
+
+The language is an **optional overlay** on Markdown. A file that does not opt in is ordinary Markdown and works exactly as it does today.
+
+## Scope
+
+The language has two layers:
+
+- **Core.** It does not depend on the kind of file. It defines how a file opts in, declared identifiers for sections and criteria, dependency edges, and the intermediate model. Nothing in the core knows what a skill is.
+- **Profiles.** There is one profile per kind of instruction file. A profile says where the opt-in goes, which sections are required, and which checks apply.
+
+| Profile | File | Status |
+| --- | --- | --- |
+| Skill | `SKILL.md` and the files under its folder | Specified below; first to ship |
+| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md`, a section of a global instruction file | Planned, for `instruction compare` |
+| Subagent definition | An agent definition Markdown file | Planned, when something tests agent definitions |
+| Command, reference | Slash-command files, reference documents | Not planned |
+
+A planned profile is added when a tool needs it, not before. The reason for the change, fewer stale evals, has so far been argued only for skills.
+
+## Design principles
+
+- **Keep the host format.** A file stays valid under the specification of its kind: the Agent Skills specification for a skill, the harness's documented format for an agent definition. Opting in adds syntax, never removes compatibility.
+- **One definition.** The JSON Schema of the intermediate model, the parser, and the examples in this document are one definition and change together. A construct that the parser does not read is not part of the language.
+- **Declared identifiers.** A section id and a criterion id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
+- **Dependencies are resolved identifier uses.** An edge names a declared section, a criterion, or a file. The parser resolves it, and an edge that resolves to nothing is an error.
+- **Check structure, not prose.** Checks cover parsing, duplicate ids, unresolved names, and required sections. Paragraph wording stays unchecked.
+- **Explicit opt-in.** Only a file that declares a language version is in the dialect. No heuristic counts a file as opted in, so the checks and the hashes always know which rules apply.
+
+## Core
+
+### Opt-in
+
+A file opts in by declaring `instruction-lang` with a version (currently `"1.0"`). The profile decides where the declaration goes:
+
+- **A file with frontmatter** declares it under `metadata`. Hosts such as the Agent Skills specification reject unknown top-level frontmatter keys but allow anything under `metadata`:
+
+  ```yaml
+  ---
+  name: example-skill
+  description: ...
+  metadata:
+    instruction-lang: "1.0"
+  ---
+  ```
+
+- **A file without frontmatter**, such as `AGENTS.md`, declares it in an HTML comment before its first heading:
+
+  ```markdown
+  <!-- instruction-lang: 1.0 -->
+  # AGENTS.md
+  ```
+
+### Section identifiers
+
+A section that other parts of the file or eval cases refer to declares an id in an HTML comment on the line after its heading. The id is unique within the file:
+
+```markdown
+## Implementation notes
+<!-- id: impl-notes -->
+```
+
+A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
+
+### Dependency edges
+
+A section declares what it reads in the same comment, or in another comment right after its heading:
+
+```markdown
+## Implementation notes
+<!-- id: impl-notes; reads: references/api.md, #setup, src/client.ts -->
+```
+
+An edge targets one of:
+
+- a file, as a path relative to the file;
+- a section in the same file, as `#<id>`;
+- a section in another opted-in file, as `<path>#<id>`.
+
+A file may also list edges that apply to the whole file. Where they go is set by the profile, in frontmatter `metadata.depends` or in the opt-in comment.
+
+### Criteria
+
+A criterion is a list item that starts with a declared id in bold:
+
+```markdown
+- **C1.** The response restates the scope and asks for confirmation.
+- **C2.** `topic.md` contains a `Status: assumed` marker when running headless.
+```
+
+Criterion ids are unique within the file. An eval case may name the criteria it grades, and those criteria's sections become its dependencies.
+
+### Intermediate model
+
+The parser produces one model per file, validated by a published JSON Schema:
+
+- the language version and the profile;
+- the sections, with id, heading text, level, and source range;
+- the edges, each with its source (file, section, or criterion) and its resolved target;
+- the criteria, with id and owning section.
+
+The model can be dumped, so a person or an agent can see exactly what a section or an eval case depends on.
+
+## Skill profile
+
+### Opt-in
+
+Use `metadata.instruction-lang` in `SKILL.md` frontmatter. File-wide edges go in `metadata.depends`. A file under `references/` that a skill loads may opt in with the comment form.
+
+### Sections
+
+The profile recognizes these section ids:
+
+| Id | Holds | Required |
+| --- | --- | --- |
+| `intent` | What the skill is for | No |
+| `commands` | The command router of a skill with several commands | When the skill routes to command files |
+| `done-when` | The skill's criteria | When the skill has an eval suite |
+
+The heading text of these sections is free.
+
+### `skill check`
+
+When a skill opts in, structural failures get check ids of their own:
+
+- the file fails to parse, or its model fails the schema;
+- a section or criterion id is used twice;
+- an edge resolves to nothing;
+- a required section is missing.
+
+The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `reads` does not list.
+
+A skill that does not opt in keeps today's checks. It may also get a warning that suggests opting in.
+
+### `skill test`
+
+When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections and criteria, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
+
+A skill that does not opt in keeps today's hashing: heading-name matching, with the whole body included for the root scope.
+
+## Other consumers
+
+- **`instruction compare`** already addresses a wording as `<file>#<heading>`. With the always-loaded profile, it can address a declared id instead and reuse a measured result while that section and its edges are unchanged.
+- **Subagent definitions** are read by `src/subagents`. A profile for them would put the opt-in under the harness's frontmatter rules, which differ from the Agent Skills ones.
+
+## Compatibility and migration
+
+- A file that does not opt in is unaffected.
+- Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares.
+- Opting in a skill means three edits: add `metadata.instruction-lang`, add ids to the sections that edges or eval scopes name, and add `reads` where a section depends on another file or section.
+
+## Next steps
+
+1. Write the JSON Schema of the intermediate model and the core parser, with this document's examples as fixtures.
+2. Add the skill profile to `skill check` (new check ids) and `skill test` (dependency-scoped hashing).
+3. Opt in a few example skills.
+4. Measure how much unnecessary staleness this removes on the existing SDD v2 eval suite.
+5. Add the always-loaded profile when `instruction compare` adopts it.
+
+## References
+
+- Prior art and what transfers from it: `.research/skill-instruction-language-prior-art/conclusion.md`
+- Structured Prompt Language (SPL), arXiv:2602.21257
+- Agentic Context Description Language (ACDL), arXiv:2605.01920
+- Formal-LLM, arXiv:2402.00798
+- FASTRIC, arXiv:2512.18940
+- Agent Skills specification and its reference validator (`skills-ref`), which allows only `name`, `description`, `license`, `allowed-tools`, `metadata`, and `compatibility` at the top level of frontmatter
