@@ -81,10 +81,11 @@ export const instructionModelSchema = {
 					type: 'array',
 					items: {
 						type: 'object',
-						required: ['section', 'ranges'],
+						required: ['section', 'ranges', 'reach'],
 						properties: {
 							section: { type: 'integer', minimum: 0 },
 							ranges: { type: 'array', items: range },
+							reach: range,
 						},
 						additionalProperties: true,
 					},

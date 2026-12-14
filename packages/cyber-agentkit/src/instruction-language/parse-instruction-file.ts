@@ -102,6 +102,16 @@ function joined(ranges: InstructionRange[]): InstructionRange[] {
 	return out
 }
 
+/** The text of a section and of every subsection under it: up to the next heading of the same or a higher level. */
+function reachOf(sections: InstructionSection[], index: number): InstructionRange {
+	const section = sections[index] as InstructionSection
+	let last = section
+	for (let i = index + 1; i < sections.length && (sections[i] as InstructionSection).level > section.level; i++) {
+		last = sections[i] as InstructionSection
+	}
+	return { ...section.range, end: last.range.end, endLine: last.range.endLine }
+}
+
 /** Gives each section's text to the nearest section with an id at or above it, else to the file root. */
 function ownedRanges(sections: InstructionSection[], preamble: InstructionRange | undefined): InstructionOwnedRanges {
 	const root: InstructionRange[] = preamble ? [preamble] : []
@@ -116,7 +126,11 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
 	})
 	return {
 		root: joined(root),
-		sections: [...owners].map(([section, ranges]) => ({ section, ranges: joined(ranges) })),
+		sections: [...owners].map(([section, ranges]) => ({
+			section,
+			ranges: joined(ranges),
+			reach: reachOf(sections, section),
+		})),
 	}
 }
 

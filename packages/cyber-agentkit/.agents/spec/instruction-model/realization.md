@@ -2,7 +2,7 @@
 
 The realization of the [instruction-model](README.md) design spec: for each design criterion, a collaboration graph over
 the pieces that carry it out. The pieces are in `src/instruction-language/`: the annotation reader, the file reader, the
-edge resolver, and the schema. R11 is carried by the file reader's tests, which hold each slice-1 example of the design.
+edge resolver, and the schema. R13 is carried by the file reader's tests, which read each slice-1 example from the design document itself.
 
 ## instruction-model#R1
 
@@ -50,7 +50,10 @@ edge resolver, and the schema. R11 is carried by the file reader's tests, which 
 
 - R10-E1 (induced, from instruction-model-schema.ts) caller -> schema: [schema intent](../../../src/instruction-language/instruction-model-schema.spec.md#intent). Tests: vitest tests `src/instruction-language/instruction-model-schema.test.ts#E1`, `src/instruction-language/instruction-model-schema.test.ts#E2`, `src/instruction-language/instruction-model-schema.test.ts#E3`, `src/instruction-language/instruction-model-schema.test.ts#E4`.
 
-## instruction-model#R11
+## instruction-model#R12
 
-- R11-E1 (induced, from the fixtures) reader -> fixtures: integration test `src/instruction-language/parse-instruction-file.test.ts` `E2`.
-- R11-E2 (induced, from the fixtures) reader -> fixtures: integration test `src/instruction-language/parse-instruction-file.test.ts` `E3`.
+- R12-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E17`.
+
+## instruction-model#R13
+
+- R13-E1 (induced, from design-examples.fixture.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E16`, `src/instruction-language/instruction-model-schema.test.ts#E5`.

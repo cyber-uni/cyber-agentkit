@@ -20,3 +20,4 @@ each object stays open to added properties.
   the description. The schema has no `$id`: it is published as the package export.
 - E4 (induced, instruction-model#R10): the schema validates the model the resolver returns, with and without a lookup,
   including edges that are `missing-file` or `not-opted-in`.
+- E5 (induced, instruction-model#R13): the schema validates the model of each example read from the design document.

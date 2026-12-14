@@ -1,6 +1,7 @@
-// Fixtures for the instruction language: each example of the design document's slice 1, and the negative cases.
+// Fixtures for the instruction language: files that combine features, and the negative cases. The design document's
+// own examples are read from the document by `design-examples.fixture.ts`, not copied here.
 
-/** The design's frontmatter opt-in example (Opt-in), with the section examples of Section identifiers and Dependency edges. */
+/** A skill with frontmatter opt-in and file-level `metadata.depends`, with sections that carry ids and edges. */
 export const skillWithFrontmatter = `---
 name: example-skill
 description: ...
@@ -15,19 +16,6 @@ metadata:
 
 ## Setup
 <!-- id: setup -->
-`
-
-/** The design's comment-form opt-in example, for a file without frontmatter. */
-export const agentsFile = `<!-- instruction-lang: 1.0 -->
-# AGENTS.md
-`
-
-/** The design's Section identifiers example. */
-export const sectionWithId = `<!-- instruction-lang: 1.0 -->
-# Title
-
-## Implementation notes
-<!-- id: impl-notes -->
 `
 
 /** A reference file under a skill, opted in with the comment form, with file-level edges in the opt-in comment. */

@@ -50,8 +50,12 @@ export type InstructionProblem = {
 	line: number
 }
 
-/** The ranges of text one section owns: its own text, and that of the descendant sections that declare no id. */
-export type InstructionOwnership = { section: number; ranges: InstructionRange[] }
+/**
+ * What one section with an id covers. `ranges` is the text it owns: its own, and that of the descendant sections that
+ * declare no id. `reach` is what an edge to it reaches: its own text and every subsection under it, including those
+ * with an id of their own.
+ */
+export type InstructionOwnership = { section: number; ranges: InstructionRange[]; reach: InstructionRange }
 
 /**
  * Who owns the text of the file. A section with an id owns its own text and its descendants' that have no id of their

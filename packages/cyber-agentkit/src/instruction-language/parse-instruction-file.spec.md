@@ -44,6 +44,12 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   2) is a heading, and an annotation on the line after its underline describes it.
 - E15 (induced, instruction-model#R2): a `depends` item that is a URL (has a scheme such as `https://`) is kept as
   written, is not normalized as a path, and stays `unchecked`.
+- E16 (induced, instruction-model#R13): every slice-1 example of the design document (the fenced examples of its Opt-in,
+  Section identifiers, and Dependency edges sections) is read from the document itself, parsed (a fragment with no opt-in
+  of its own after an opt-in comment), and gives the model the test records for it.
+- E17 (induced, instruction-model#R12, design D7): each section with an id has a `reach`: its own text and every
+  subsection under it, up to the next heading of the same or a higher level, including subsections with an id of their
+  own. `owned` is unchanged: each piece of text belongs to exactly one id, or the root.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

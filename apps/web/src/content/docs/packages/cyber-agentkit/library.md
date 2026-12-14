@@ -127,7 +127,7 @@ ran, and a warning says so. Warnings go to `console.warn` unless you pass `onWar
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
 with `metadata.instruction-lang` in its frontmatter, or with an `<!-- instruction-lang: 1.0 -->` comment before its
 first heading. The model holds each section (heading, level, source range, and the id it declares in a comment on the
-line after the heading), each `depends` edge, the text each section owns, the annotation entries whose keys the reader
+line after the heading), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation entries whose keys the reader
 does not know, and the problems found. The reader is lenient: it never throws on content, and a duplicate id, an
 extra id, an edge that names nothing, or reserved syntax is a problem in the model.
 

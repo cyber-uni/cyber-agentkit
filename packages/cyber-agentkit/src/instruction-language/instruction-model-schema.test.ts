@@ -1,5 +1,6 @@
 import { Ajv2020 } from 'ajv/dist/2020.js'
 import { expect, it } from 'vitest'
+import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
 import { instructionModelSchema } from './instruction-model-schema.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
@@ -21,8 +22,10 @@ it('E1: validates the model of every fixture that opts in', () => {
 it('E2: rejects a value that is not a model', () => {
 	expect(validate({})).toBe(false)
 	expect(validate({ path: 'a', version: '1.0', optIn: 'comment', edges: [], entries: [], problems: [] })).toBe(false)
-	expect(validate(parseInstructionFile(fixtures.agentsFile, 'A.md'))).toBe(true)
-	expect(validate({ ...parseInstructionFile(fixtures.agentsFile, 'A.md'), optIn: 'other' })).toBe(false)
+	expect(validate(parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'A.md'))).toBe(true)
+	expect(validate({ ...parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'A.md'), optIn: 'other' })).toBe(
+		false,
+	)
 })
 
 it('E3: leaves additionalProperties open on every object', () => {
@@ -35,12 +38,12 @@ it('E3: leaves additionalProperties open on every object', () => {
 	const flags = open(instructionModelSchema)
 	expect(flags.length).toBeGreaterThan(5)
 	expect(flags.every(Boolean)).toBe(true)
-	const model = { ...parseInstructionFile(fixtures.agentsFile, 'A.md'), added: 1 }
+	const model = { ...parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'A.md'), added: 1 }
 	expect(validate(model)).toBe(true)
 })
 
 it('E4: validates the models the resolver returns', () => {
-	const plain = parseInstructionFile(fixtures.agentsFile, 'skills/s/references/plain.md')
+	const plain = parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'skills/s/references/plain.md')
 	const text =
 		'<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a; depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
 	const model = parseInstructionFile(text, 'skills/s/references/api.md')!
@@ -60,4 +63,13 @@ it('E4: validates the models the resolver returns', () => {
 	])
 	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
 	expect(validate(resolveInstructionEdges(model)), JSON.stringify(validate.errors)).toBe(true)
+})
+
+it('E5: validates the model of each design example', () => {
+	for (const example of designExamples()) {
+		const text = /^---|instruction-lang/.test(example.text)
+			? example.text
+			: `<!-- instruction-lang: 1.0 -->\n${example.text}`
+		expect(validate(parseInstructionFile(text, 'skills/s/SKILL.md')), JSON.stringify(validate.errors)).toBe(true)
+	}
 })
