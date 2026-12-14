@@ -5,11 +5,14 @@ import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-e
 /** The problems that break an id or an edge; every other problem is a warning. */
 const failingCodes: readonly InstructionProblemCode[] = ['duplicate-id', 'invalid-id', 'unresolved-edge']
 
+/** The keys the reader acts on; one of them kept as an entry is not unknown, it is misplaced. */
+const coreKeys = ['id', 'depends', 'instruction-lang']
+
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {
 	severity: 'error' | 'warning'
-	/** A problem the model holds, or `unknown-key` for an annotation key the reader does not know. */
-	code: InstructionProblemCode | 'unknown-key'
+	/** A problem the model holds, `unknown-key` for an annotation key the reader does not know, or `unplaced-key` for a core key where it has no effect. */
+	code: InstructionProblemCode | 'unknown-key' | 'unplaced-key'
 	message: string
 	/** The index in the model's `sections` of the section it sits in; absent for one of the whole file. */
 	section?: number
@@ -36,13 +39,21 @@ export function checkInstructionFile(text: string, path: string, lookup?: Instru
 			severity: failingCodes.includes(p.code) ? ('error' as const) : ('warning' as const),
 			...p,
 		})),
-		// A key the reader does not know is kept in `entries`; reserved keys already carry a `reserved-syntax` problem.
+		// A key the reader does not know is kept in `entries`; reserved keys already carry a `reserved-syntax` problem. A core
+		// key that is kept sits where it has no effect: an `id` outside a section, or `instruction-lang` inside one.
 		...entries
 			.filter((entry) => !/^x-|\./.test(entry.key))
 			.map((entry) => ({
 				severity: 'warning' as const,
-				code: 'unknown-key' as const,
-				message: `the annotation key \`${entry.key}\` is not known, so it is kept and not acted on`,
+				...(coreKeys.includes(entry.key)
+					? {
+							code: 'unplaced-key' as const,
+							message: `the annotation \`${entry.key}\` sits ${entry.section === undefined ? 'outside a section' : 'inside a section'}, where it has no effect, so it is not read`,
+						}
+					: {
+							code: 'unknown-key' as const,
+							message: `the annotation key \`${entry.key}\` is not known, so it is kept and not acted on`,
+						}),
 				...(entry.section === undefined ? {} : { section: entry.section }),
 				line: entry.line,
 			})),

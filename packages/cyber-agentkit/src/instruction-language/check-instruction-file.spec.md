@@ -22,3 +22,6 @@ files are seen only through a lookup the caller passes.
   is an `error` or a `warning`.
 - E6 (induced, instruction-check#R11): an annotation key the reader does not know is a warning `unknown-key` built from
   the model's kept entries, and does not fail the check; a reserved key stays the model's `reserved-syntax` warning only.
+- E7 (induced, instruction-check#R11): a core key (`id`, `depends`, `instruction-lang`) is never reported as an unknown
+  key: one that sits where it has no effect, such as an `id` in the opt-in comment or the preamble, or an
+  `instruction-lang` inside a section, is a warning `unplaced-key` with its own message, and does not fail the check.

@@ -69,3 +69,18 @@ it('E6: an annotation key the reader does not know is a warning, and does not fa
 	const reserved = checkInstructionFile(`${head}## A\n<!-- id: a; x-owner: me -->\n`, 'AGENTS.md')
 	expect(reserved.optedIn && reserved.warnings.map((p) => p.code)).toEqual(['reserved-syntax'])
 })
+
+it('E7: a core key is never an unknown key; one with no effect is an unplaced-key warning', () => {
+	const codes = (text: string) => {
+		const result = checkInstructionFile(text, 'AGENTS.md')
+		if (!result.optedIn) throw new Error('not opted in')
+		expect(result.failing).toEqual([])
+		return result.warnings.map((p) => [p.code, p.line])
+	}
+	expect(codes('<!-- instruction-lang: 1.0; id: top -->\n# T\n')).toEqual([['unplaced-key', 1]])
+	expect(codes('<!-- instruction-lang: 1.0 -->\n<!-- id: top -->\n# T\n')).toEqual([['unplaced-key', 2]])
+	expect(codes(`${head}## A\n<!-- id: a; instruction-lang: 2.0 -->\n`)).toEqual([['unplaced-key', 4]])
+	expect(codes('<!-- instruction-lang: 1.0 -->\n<!-- instruction-lang: 2.0 -->\n# T\n')).toEqual([])
+	const message = checkInstructionFile('<!-- instruction-lang: 1.0; id: top -->\n# T\n', 'AGENTS.md')
+	expect(message.optedIn && message.warnings[0]?.message).not.toContain('not known')
+})
