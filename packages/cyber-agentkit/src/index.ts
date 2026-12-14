@@ -76,7 +76,7 @@ export type {
 	ModelTier,
 } from './headless/headless-invocation.js'
 export { headlessCommand, headlessInvocation } from './headless/headless-invocation.js'
-export type { InstructionCheck } from './instruction-language/check-instruction-file.js'
+export type { InstructionCheck, InstructionCheckProblem } from './instruction-language/check-instruction-file.js'
 export { checkInstructionFile } from './instruction-language/check-instruction-file.js'
 export type { FoundSection } from './instruction-language/find-section.js'
 export { findInstructionSection } from './instruction-language/find-section.js'

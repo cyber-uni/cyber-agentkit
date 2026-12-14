@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { findInstructionSection } from './find-section.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
 
 const agents = `<!-- instruction-lang: 1.0 -->
 # Project
@@ -63,4 +64,28 @@ it('E5: a duplicated id finds the first section, and the model still reports the
 	if (found.status !== 'found') throw new Error('not found')
 	expect(found.heading).toBe('Commit Discipline')
 	expect(found.text).not.toContain('Second.')
+	const duplicate = parseInstructionFile(twice, 'AGENTS.md')?.problems.find((p) => p.code === 'duplicate-id')
+	expect(duplicate?.line).toBe(21)
+})
+
+it('E6: a CLAUDE.md that opts in with the comment gets a model, and its ids are found', () => {
+	const claude = '<!-- instruction-lang: 1.0 -->\n# CLAUDE.md\n\n## Style\n<!-- id: style -->\n\nBe brief.\n'
+	expect(parseInstructionFile(claude, 'CLAUDE.md')).toMatchObject({ optIn: 'comment' })
+	const found = findInstructionSection(claude, 'CLAUDE.md', 'style')
+	expect(found).toMatchObject({ status: 'found', heading: 'Style' })
+})
+
+it('E7: the range and the text are of the file as it is, with a BOM and with CRLF line ends', () => {
+	const plain = '<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a -->\n\nOne.\n\n## B\n\nTwo.\n'
+	for (const text of [`\uFEFF${plain}`, plain.replace(/\n/g, '\r\n'), `\uFEFF${plain.replace(/\n/g, '\r\n')}`]) {
+		const found = findInstructionSection(text, 'AGENTS.md', 'a')
+		if (found.status !== 'found') throw new Error('not found')
+		expect(found.text).toBe(
+			text.includes('\r') ? '## A\r\n<!-- id: a -->\r\n\r\nOne.\r\n\r\n' : '## A\n<!-- id: a -->\n\nOne.\n\n',
+		)
+		expect(text.slice(found.range.start, found.range.end)).toBe(found.text)
+		expect(found.range.startLine).toBe(4)
+	}
+	const model = parseInstructionFile(`\uFEFF${plain.replace(/\n/g, '\r\n')}`, 'AGENTS.md')
+	expect(model?.sections[1]?.range.start).toBe(plain.indexOf('## A'))
 })

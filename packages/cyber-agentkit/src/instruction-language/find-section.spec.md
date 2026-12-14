@@ -21,3 +21,8 @@ why there is none. It is pure: it reads no file.
   section with empty text; a file that does not opt in answers `not-opted-in`.
 - E5 (induced, instruction-model#R19): an id declared on two sections finds the first, and the model still reports the
   duplicate.
+- E6 (induced, instruction-model#R15): a `CLAUDE.md` with no frontmatter that opts in with the comment before its first
+  heading gets a model, and the sections that declare ids are found.
+- E7 (induced, instruction-model#R16, instruction-check#R7): the range and the text are of the file as it is: a file with
+  a BOM or `\r\n` line ends answers its own text, with its line ends, and offsets in its own characters. The model's
+  own ranges stay on the normalized text.

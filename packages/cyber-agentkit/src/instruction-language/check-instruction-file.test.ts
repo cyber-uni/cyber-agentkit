@@ -46,3 +46,26 @@ it('E4: the result is the same each time and holds no model', () => {
 	expect(checkInstructionFile(text, 'AGENTS.md')).toEqual(first)
 	expect(Object.keys(first).sort()).toEqual(['failing', 'optedIn', 'warnings'])
 })
+
+it('E5: each problem carries its line, its section, and whether it fails or warns', () => {
+	const text = `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a, c -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toEqual([
+		expect.objectContaining({ severity: 'error', code: 'duplicate-id', line: 6, section: 2 }),
+	])
+	expect(result.warnings).toEqual([
+		expect.objectContaining({ severity: 'warning', code: 'extra-id', line: 6, section: 2 }),
+	])
+})
+
+it('E6: an annotation key the reader does not know is a warning, and does not fail the check', () => {
+	const result = checkInstructionFile(`${head}## A\n<!-- id: a; owner: me -->\n`, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toEqual([])
+	expect(result.warnings).toEqual([
+		expect.objectContaining({ severity: 'warning', code: 'unknown-key', line: 4, section: 1 }),
+	])
+	const reserved = checkInstructionFile(`${head}## A\n<!-- id: a; x-owner: me -->\n`, 'AGENTS.md')
+	expect(reserved.optedIn && reserved.warnings.map((p) => p.code)).toEqual(['reserved-syntax'])
+})
