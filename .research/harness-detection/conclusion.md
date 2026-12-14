@@ -2,7 +2,7 @@
 
 ## Last updated
 
-2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
+2026-12-13 (Grok Build as harness `grok`, distinct from Cursor; R1, R8, R9, R11). Earlier: 2026-11-22 (R11 IDE-only harnesses; R10, R11 on 2026-11-21; earlier rows 2026-10-04, R9). Versions checked: Claude Code 2.1.283 (2.1.289 for R9), cursor-agent
 2026.07.01-41b2de7 (2026.09.28-64d2043 for R9), Grok Build 2.0.21 (`87734434fd21`, public 1.0.112), codex-cli 0.153.4 (source at openai/codex b8d5e3f,
 rust-v0.153.4 for R7, and 0.159.3 with source at 4ad985e for R9), GitHub Copilot CLI 1.0.83 (1.0.88
 for R7, 1.0.90 for R9).
@@ -285,6 +285,7 @@ directory. This is the second axis the drift check watches; the library does not
 | --- | --- | --- | --- | --- |
 | Claude Code | `CLAUDE.md` or `.claude/CLAUDE.md`, `CLAUDE.local.md` | `.claude/CLAUDE.md` | Yes, alone or alongside `CLAUDE.md` | E-CC-I1 |
 | Cursor | `.cursor/rules`, `AGENTS.md` (root and subdirectories) | Settings, no file | Yes | E-CUR-I1 |
+| Grok Build | `AGENTS.md`, `AGENT.md`, `CLAUDE.md`, `CLAUDE.local.md`, `.grok/rules`, plus `.claude/rules` and `.cursor/rules` (plain `*.md` only) | `~/.grok/` (the Discovery section names the directory, not a file) | Yes | E-GROK-I1 |
 | Codex | `AGENTS.override.md`, else `AGENTS.md`, per directory from the root down | `.codex/AGENTS.md` (or `CODEX_HOME`) | Yes | E-CODEX-I1 |
 | Copilot CLI | `.github/copilot-instructions.md`, `.github/instructions/**/*.instructions.md`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md` | `.copilot/copilot-instructions.md`, `.copilot/instructions` | Yes | E-COPILOT-I1 |
 | Copilot in VS Code | `.github/copilot-instructions.md`, `AGENTS.md`, `.github/instructions`, `CLAUDE.md` or `.claude/CLAUDE.md`, `.claude/rules` (set by the selected harness) | `.copilot/copilot-instructions.md`, `.copilot/instructions`, `.claude/CLAUDE.md`, `.claude/rules` | Yes | E-VSC-I1 |

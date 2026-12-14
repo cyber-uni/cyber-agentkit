@@ -345,4 +345,5 @@ Live dump of Grok Build TUI 2.0.21 plus the vendor user guide (Configuration, Ho
 `CURSOR_AGENT=1` and injects `CURSOR_VERSION` / `CURSOR_PROJECT_DIR` on Cursor-compat hooks. `agent` and
 `cursor-agent` on PATH can be Grok's installer aliases of the same `agent-host` binary; they are not harness
 IDs. R11 reports grok from `grok` only, and does not report cursor from a `cursor-agent` that is the same
-file as `grok`. R2–R8 and MCP detection are not recorded.
+file as `grok`. R8 now watches Grok's public Discovery section
+(https://docs.grok.com/build/features/project-rules.md). R2–R7 and MCP detection are not recorded.
