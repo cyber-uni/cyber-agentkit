@@ -12,6 +12,7 @@ Syntax (opt-in forms, annotation grammar, key names) is the design's, not this s
 ## What
 
 - G1 (directed, #657 "an opted-in agent instruction file is read into a model of its sections, their ids, and their dependency edges, described by a published JSON Schema") Purpose: an opted-in agent instruction file is read into a model of its sections, their ids, and their dependency edges, described by a published JSON Schema.
+- G2 (directed, #668 and the Council 2026-12-14, Q2 O5: "add the always-loaded profile (opt-in, finding a section by id)") Purpose: an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form is read into the same model, and a section of it is found by its id, so the section is still found after its heading is reworded. Slice 2 of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#668](https://github.com/cyber-uni/cyber-agentkit/issues/668).
 
 Today no tool reads the agent instruction language. A skill's sections, the ids that name them, and the edges that say
 one section or file depends on another are, to every tool, ordinary text and comments. So a tool that needs to know
@@ -26,7 +27,7 @@ duplicate id or an edge to a missing section is reported in the model, for a che
 ## Non-goals
 
 - N1 (directed, #657) Criteria in the model. They come in slice 3, once a consumer needs them.
-- N2 (directed, #657) The `AGENTS.md` profile. It is slice 2.
+- N2 (retired, the Council 2026-12-14, Q2 O5: "Retire N2 and add the always-loaded profile (opt-in, finding a section by id) to the instruction-model spec.") The `AGENTS.md` profile. It was slice 2; G2 and UC6 now hold it.
 - N3 (directed, #657) Changing how a skill test hashes its inputs. That is
   [#662](https://github.com/cyber-uni/cyber-agentkit/issues/662), which this capability serves but does not change.
 - N4 (directed, #657) Any command that shows or rewrites the model (explain, format:
@@ -61,7 +62,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 | A1.2 | A1 | Get a model of a reference file under a skill that opted in on its own |
 | A1.3 | A1 | Find edges that resolve to nothing, and ids declared twice, to report them |
 | A1.4 | A1 | Keep annotation keys the reader does not know, and read the rest of the file |
+| A1.5 | A1 (here also a plugin that keeps a section in a user's `AGENTS.md`) | Find a section of an opted-in `AGENTS.md` by its id, after the user reworded its heading |
 | A2.1 | A2 instruction file author (never invokes) | Write a file that opts in without breaking it for tools that do not read the language |
+| A2.2 | A2 (here the author of an `AGENTS.md`; never invokes) | Reword a section's heading without losing the section for the tools that find it by id |
 
 Actor A1 is assumed: the Council named the use cases, not the actor.
 
@@ -116,6 +119,17 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Success:** the file is read into a model, and a tool that does not read the language sees the file as it did before.
 - **Extensions:** none, the declaration and annotations are the design's host-compatible syntax.
 
+### UC6 — Find a section by id (A1.5, A2.2)
+
+- **Trigger:** a tool asks for the section of an `AGENTS.md` or `CLAUDE.md` that declares a given id.
+- **Entry points:** library call, primary. The command that prints the section is the entry point of [instruction-check](../instruction-check/README.md) UC2.
+- **Inputs:** the instruction file and the id.
+- **Success:** the section's heading, its range in the file, and its text come back, and the same section is found when its heading has been reworded and its id kept.
+- **Extensions:**
+  - UC6.1 (induced, UC1.1) The file does not opt in: no model, so nothing is found, as UC1.1.
+  - UC6.2 (induced, design Section identifiers) The file opts in but declares no section with the id: nothing is found, and the tool is told so.
+  - UC6.3 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate.") The id is declared on two sections: the section of the first declaration is found, and the duplicate stays reported in the model, as R5.
+
 ## Criteria
 
 **Model** (UC1, UC2, UC5)
@@ -127,6 +141,14 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R3 (directed, #657 "a reference file under a skill opts in with the comment form and gets a model of its own") A
   reference file under a skill that opts in with the comment form gets a model of its own, separate from the skill's. (UC2)
 - R12 (approved, the Council: "an edge to the outer section also covers the subsection's text — yes; the section structure generally carries meaning"; design D7) The model gives, for each section with an id, what an edge to it reaches: its own text and every subsection under it, including subsections that declare their own id. Each piece of text still belongs to exactly one id, its nearest enclosing one. (UC1, UC3)
+
+**Always-loaded profile** (UC2, UC6)
+
+- R15 (directed, #668 "the always-loaded profile from the design: the comment opt-in, section ids"; the Council 2026-12-14, Q2 O5) An `AGENTS.md` or `CLAUDE.md` with no frontmatter that opts in with the comment form before its first heading gets a model, and its sections declare ids as any opted-in file's do. (UC2, UC6)
+- R16 (directed, #668 "a test finds a section by id in an opted-in AGENTS.md fixture after its heading is reworded"; the Council 2026-12-14, Q5 O14 "Export a library function that returns the section's heading, range and text by id") A library function returns, for an id declared in an opted-in file, the heading, the range, and the text of the section that declares it, the text being what R12 says an edge to it reaches. (UC6)
+- R17 (directed, #668 as R16; design Section identifiers "Heading text is how a section is rendered, not its identity") The same id finds the same section after its heading text is reworded. (UC6)
+- R18 (induced, UC6.2) An id that no section of the file declares finds nothing, and the answer says so in a way that is reported differently from an empty section. (UC6)
+- R19 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate.") An id declared on two sections finds the first section that declares it, and the duplicate stays reported in the model. (UC6.3)
 
 **Problems reported in the model** (UC3)
 

@@ -21,4 +21,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Criteria | 2026-12-13 | b0220262c | instruction-model/README.md@364e1ed01579 |
+| instruction-model/README.md | What, Non-goals, Actors and goals, Use cases, Criteria | 2026-12-14 | 196e9cb0d | instruction-model/README.md@8bf700eb889e |
