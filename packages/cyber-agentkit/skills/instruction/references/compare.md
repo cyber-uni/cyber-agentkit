@@ -6,8 +6,8 @@ fires.
 
 ## 1. Read the wordings
 
-Name each wording as the author did: a file, or `<file>#<heading>` for one section, matched by its heading text or
-its anchor. When the author names a wording only in words ("our Commit Discipline section", "the version in my
+Name each wording as the author did: a file, or `<file>#<id>` for one section of a file that opts in, found by its id, an id path, or a trailing part of one (an address match wins), else `<file>#<heading>`, matched by its heading text or
+its anchor. The cases and results go under the id, so they stay with the section when its heading is reworded. When the author names a wording only in words ("our Commit Discipline section", "the version in my
 draft"), find the file and the heading yourself, and say which you took. A section runs from its heading to the next heading at its level or above, subsections included. Run
 `compare <A> <B> --plan`. When it stops with `error: wording-missing`, `error: section-missing`, or
 `error: section-ambiguous`, tell the author which wording it names, and stop.

@@ -16,7 +16,7 @@ Route the request to one command, load that command's file from this skill's fol
 | `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing or to several sections | [references/check.md](references/check.md) |
 | `find <file> <address>` | the author wants the section of an opted-in instruction file that an address names | [references/find.md](references/find.md) |
 
-A wording is a file, or one section of a file named as `<file>#<heading>`, such as `AGENTS.md#Commit Discipline`. With
+A wording is a file, or one section of a file named as `<file>#<id>` (a section address, in a file that opts in) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`. Prefer the id: it still finds the section after its heading is reworded. With
 no command named, the request is a `compare`. `check` and `find` read one file, and a file that does not opt in to the
 instruction language has no sections with ids.
 
