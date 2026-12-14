@@ -1,7 +1,7 @@
 ---
 name: instruction
-description: Compare two wordings of an AGENTS.md section or other always-loaded instruction by running them. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", or "measure this instruction against the current one".
-argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>]"
+description: Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, and prints the section that declares an id. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", or "print the section with id commits".
+argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | find <file> <id>"
 ---
 
 # Instruction
@@ -13,9 +13,12 @@ Route the request to one command, load that command's file from this skill's fol
 | Command | Use it when | Instructions |
 | --- | --- | --- |
 | `compare <wording A> <wording B> [--cases <file>] [--runs <n>]` | the author wants to know which of two wordings of an instruction serves the repository better | [references/compare.md](references/compare.md) |
+| `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing | [references/check.md](references/check.md) |
+| `find <file> <id>` | the author wants the section of an opted-in instruction file that declares an id | [references/find.md](references/find.md) |
 
 A wording is a file, or one section of a file named as `<file>#<heading>`, such as `AGENTS.md#Commit Discipline`. With
-no command named, the request is a `compare`.
+no command named, the request is a `compare`. `check` and `find` read one file, and a file that does not opt in to the
+instruction language has no sections with ids.
 
 ## Run the command
 
@@ -25,6 +28,7 @@ node <this skill's folder>/scripts/cyber-agentkit.mjs instruction <subcommand> .
 
 ## Rules
 
+- Change no file with `check` or `find`.
 - Change neither wording's file. A comparison measures the wordings; adopting the winner is the author's decision.
 - Run no judge unless the author names one.
 - Write no cases file the author has not approved.
@@ -40,3 +44,7 @@ Before reporting done, check each of these against the result. Report any that f
 - **C3.** Before the first run, the reply states how many runs the comparison makes.
 - **C4.** The report gives each criterion's pass rate for each wording, and names the winning wording or a tie.
 - **C5.** The result is saved under `.agents/instruction-design/results/<name>/`, and neither wording's file changed.
+- **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and
+  changed no file.
+- **C7.** `find` printed the section's text, or said whether the file does not opt in or no section declares the id,
+  and changed no file.
