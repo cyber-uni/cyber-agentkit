@@ -202,7 +202,10 @@ then the whole test has to run again. Estimate a resume against the test budget 
 
 Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the
 heaviest phase stops later phases and exits 1. An unmarked failure in a lighter phase is listed and does not fail the
-command. A known failure stops no phase and exits 0; a `fixed?` mark still exits 1.
+command. A known failure stops no phase and exits 0; a `fixed?` mark still exits 1. The heaviest phase always runs
+whole. A lighter phase that does not fit the budget runs every load-bearing case, then the prefix of the rest that
+budget can pay for; that sample is partial and is not written as the expected result. A lighter phase the budget covers
+runs whole.
 
 A test over the budget splits into batches of whole cases, each within the budget or the ceiling `--batch-cost` and
 `--batch-runs` set. Batches keep phase order and never mix weights. `skill test <folder>` then runs the first batch

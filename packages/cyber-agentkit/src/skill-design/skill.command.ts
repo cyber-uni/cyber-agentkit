@@ -110,8 +110,8 @@ import { measureStructure, type StructureMeasure } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
-import { categoryOf, orderPlan, unmarkedGateFailure } from './test-phases.js'
-import { planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
+import { categoryOf, orderPlan, sampleLighterPhases, unmarkedGateFailure } from './test-phases.js'
+import { type PlannedCase, planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
 	BaselinePass,
@@ -663,12 +663,12 @@ function testCommand({
 				incomplete: boolean
 				gateFailed?: boolean
 		  }
-		| { kind: 'split'; planned: PlannedBatches }
+		| { kind: 'split'; planned: PlannedBatches; sampled?: string[] }
 	/** One test of the planned cases: the whole test, or one batch of it (#620). */
 	const execute = async function (
 		this: { ui?: { displayLevel?: string } },
 		args: TestArgs,
-		batch?: { number: number; of: number },
+		batch?: { number: number; of: number; sampled?: string[] },
 	): Promise<Executed> {
 		const skill = readSkill(args.folder)
 		if (!skill) {
@@ -1011,21 +1011,37 @@ function testCommand({
 		}
 		// A test over its budget, or over the ceiling `--batch-cost` and `--batch-runs` set, splits into batches (#620).
 		// Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the next phase (#639).
-		// A resume finishes the test it resumes, and a batch is one already.
+		// A resume finishes the test it resumes, and a batch is one already. A lighter phase over the ceiling keeps every
+		// load-bearing case, then a budget prefix of the rest; the heaviest phase is never sampled (#640).
 		const ceiling = { cost: args['batch-cost'] ?? budget.cost, runs: args['batch-runs'] ?? budget.runs }
+		const pricePlan = (plan: TestPlan) =>
+			estimateTest(skillName, plan, lastSaved, harness.id, ceiling, budgetFrom, entryCosts)
+		const priceCase = (item: PlannedCase) => {
+			const one = pricePlan({ ...planned.plan, cases: [item] })
+			return { runs: one.runs, estimate: one.estimate }
+		}
+		let sampledLighter = batch?.sampled ?? []
+		if (!resume && !batch && !args.case?.length && planned.plan.cases.length >= 2 && !pricePlan(planned.plan).within) {
+			const sampled = sampleLighterPhases(planned.plan.cases, planned.plan.criteria, {
+				weights,
+				ceiling,
+				price: priceCase,
+			})
+			sampledLighter = sampled.sampled
+			planned.plan = {
+				...planned.plan,
+				cases: sampled.cases,
+				...(sampled.sampled.length ? { only: sampled.cases.map((item) => item.id) } : {}),
+			}
+		}
 		const split = (): PlannedBatches | undefined => {
 			if (resume || batch || planned.plan.cases.length < 2) return undefined
-			const price = (plan: TestPlan) =>
-				estimateTest(skillName, plan, lastSaved, harness.id, ceiling, budgetFrom, entryCosts)
-			if (price(planned.plan).within) return undefined
+			if (pricePlan(planned.plan).within) return undefined
 			const weightOf = Object.fromEntries(planned.plan.cases.map((item) => [item.id, weights[categoryOf(item)]]))
 			return splitIntoBatches(planned.plan, {
 				ceiling,
 				weightOf,
-				price: (item) => {
-					const one = price({ ...planned.plan, cases: [item] })
-					return { runs: one.runs, estimate: one.estimate }
-				},
+				price: priceCase,
 			})
 		}
 		const batches = split()
@@ -1095,7 +1111,8 @@ function testCommand({
 					].join('\n')}\n`,
 			}
 		}
-		if (batches && batches.batches.length > 1) return { kind: 'split', planned: batches }
+		if (batches && batches.batches.length > 1)
+			return { kind: 'split', planned: batches, ...(sampledLighter.length ? { sampled: sampledLighter } : {}) }
 		// --sequential on a backend that copies the plugin per run is one run at a time (#484, R198).
 		planned.plan = sequentialPlan(backend, planned.plan, args.sequential)
 		const name =
@@ -1259,6 +1276,7 @@ function testCommand({
 			skill.folder,
 			planned.plan.criteria,
 			args.accept ? 'all' : args['accept-passing'] ? 'passing' : undefined,
+			sampledLighter,
 		)
 		const reported: TestResult = withAttested({ ...saved, ...written }, skill.folder)
 		return {
@@ -1290,10 +1308,11 @@ function testCommand({
 		const held: { result: TestResult; replies: Reply[] }[] = []
 		for (const [index, item] of batches.entries()) {
 			if (!runAll && index > 0) break
+			const sampled = (first.sampled ?? []).filter((id) => item.cases.includes(id))
 			const ran = await execute.call(
 				this,
 				{ ...args, case: item.cases, all: undefined, accept: undefined, 'accept-passing': true, batches: undefined },
-				{ number: index + 1, of: batches.length },
+				{ number: index + 1, of: batches.length, ...(sampled.length ? { sampled } : {}) },
 			)
 			if (ran.kind !== 'done') break
 			done.push(ran)
@@ -1334,7 +1353,7 @@ function testCommand({
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the heaviest phase stops later phases and exits 1; an unmarked failure in a lighter phase is listed and does not fail the command. `--estimate` prices the prefix this command would run. Makes model calls. Exits 1 when an unmarked heaviest-phase case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the heaviest phase stops later phases and exits 1; an unmarked failure in a lighter phase is listed and does not fail the command. A lighter phase over the ceiling runs every load-bearing case, then a budget prefix of the rest; that sample is partial and is not written as the expected result. The heaviest phase is never sampled. `--estimate` prices the prefix this command would run. Makes model calls. Exits 1 when an unmarked heaviest-phase case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -1563,11 +1582,15 @@ function casesWithEntry(skillFolder: string): Set<string> {
 	)
 }
 
+/** Why a sampled lighter-phase case is not written as the expected result (#640). */
+const spotCheckReason = 'it is a spot check of a lighter phase'
+
 function writeExpectedEntries(
 	saved: TestResult,
 	skillFolder: string,
 	criteria: string[],
 	mode: 'all' | 'passing' | undefined,
+	sampledLighter: string[] = [],
 ): Pick<TestResult, 'expectedWritten' | 'notSavedAsExpected' | 'expectedHeld'> {
 	const accept = mode !== undefined
 	const evalSet = readEvalSet(skillFolder, criteria)
@@ -1580,11 +1603,14 @@ function writeExpectedEntries(
 	// A case with no entry that failed is never accepted here: only `skill accept --allow-failing` records it (#479).
 	// With `--accept-passing` only a case that passed gets an entry, so a failing one keeps its entry or has none (#620).
 	const failing = mode === 'all' ? failingWithoutEntry(saved, skillFolder, [...finished]) : []
-	const firstPass = accept
-		? [...finished].filter((id) =>
-				mode === 'passing' ? statusOf.get(id) === 'pass' && !outdated.has(id) : !failing.includes(id),
-			)
-		: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
+	const skip = mode === 'all' ? new Set<string>() : new Set(sampledLighter)
+	const firstPass = (
+		accept
+			? [...finished].filter((id) =>
+					mode === 'passing' ? statusOf.get(id) === 'pass' && !outdated.has(id) : !failing.includes(id),
+				)
+			: [...finished].filter((id) => !hasEntry.has(id) && statusOf.get(id) === 'pass' && !outdated.has(id))
+	).filter((id) => !skip.has(id))
 	const held = firstPass.filter((id) => broken.has(id))
 	const cases = firstPass.filter((id) => !broken.has(id))
 	// A stale entry is replaced without an accept when the rerun is no worse (#458); a sandbox failure holds it as before.
@@ -1593,6 +1619,7 @@ function writeExpectedEntries(
 		? [...finished].filter((id) => {
 				const entry = stored[id]
 				return (
+					!skip.has(id) &&
 					hasEntry.has(id) &&
 					!!entry &&
 					!broken.has(id) &&
@@ -1625,9 +1652,11 @@ function writeExpectedEntries(
 		const unsaved = saved.cases.flatMap((item) => {
 			if (hasEntry.has(item.case) || broken.has(item.case)) return []
 			if (item.status === 'pass')
-				return outdated.has(item.case)
-					? [{ case: item.case, reason: 'its known-failure mark is out of date; clear it first' }]
-					: []
+				return skip.has(item.case)
+					? [{ case: item.case, reason: spotCheckReason }]
+					: outdated.has(item.case)
+						? [{ case: item.case, reason: 'its known-failure mark is out of date; clear it first' }]
+						: []
 			if (saved.partial && !saved.partial.cases.includes(item.case)) return []
 			const skipped = saved.notRun.find((entry) => entry.case === item.case)
 			const reason = limited.has(item.case)

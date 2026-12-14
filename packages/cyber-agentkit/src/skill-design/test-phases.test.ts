@@ -5,6 +5,7 @@ import {
 	orderCases,
 	orderPlan,
 	sameRunConfiguration,
+	sampleLighterPhases,
 	stabilityOf,
 	unmarkedGateFailure,
 } from './test-phases.js'
@@ -177,6 +178,79 @@ describe('orderCases (#639)', () => {
 		)
 		expect(ordered.cases.map((item) => item.id)).toEqual(['a', 't'])
 		expect(ordered.only).toEqual(['a', 't'])
+	})
+})
+
+describe('sampleLighterPhases (#640)', () => {
+	const price = (item: PlannedCase) => ({ runs: item.kind === 'outcome' ? 6 : 3, estimate: 1 })
+
+	it('keeps the weight-5 phase whole, even when it is over the ceiling', () => {
+		const sampled = sampleLighterPhases(
+			[
+				outcome('h1', { category: 'corpus' }),
+				outcome('h2'),
+				trigger('t1', 'fire'),
+				trigger('t2', 'fire'),
+				trigger('t3', 'fire'),
+			],
+			[],
+			{ weights, ceiling: { runs: 6, cost: 100 }, price },
+		)
+		expect(sampled.cases.map((item) => item.id)).toEqual(['h1', 'h2', 't1', 't2'])
+		expect(sampled.sampled).toEqual(['t1', 't2'])
+	})
+
+	it('runs every load-bearing case in a lighter phase, then a budget prefix of the rest', () => {
+		const sampled = sampleLighterPhases(
+			[
+				outcome('heavy', { namedCriteria: ['C1'] }),
+				outcome('only-c2', { category: 'unit', namedCriteria: ['C2'] }),
+				outcome('repeat-c1', { category: 'unit', namedCriteria: ['C1'] }),
+				outcome('repeat-c1-b', { category: 'unit', namedCriteria: ['C1'] }),
+			],
+			['C1', 'C2'],
+			{ weights, ceiling: { runs: 12, cost: 100 }, price },
+		)
+		expect(sampled.cases.map((item) => item.id)).toEqual(['heavy', 'only-c2', 'repeat-c1'])
+		expect(sampled.sampled).toEqual(['only-c2', 'repeat-c1'])
+	})
+
+	it('takes a prefix of the lighter-phase order, not a later case that would fit after a skip', () => {
+		const sampled = sampleLighterPhases(
+			[outcome('heavy'), trigger('t1', 'fire'), trigger('t2', 'fire'), trigger('t3', 'fire')],
+			[],
+			{
+				weights,
+				ceiling: { runs: 9, cost: 100 },
+				price: (item) => ({ runs: item.id === 't2' ? 12 : item.kind === 'outcome' ? 6 : 3, estimate: 1 }),
+			},
+		)
+		expect(sampled.cases.map((item) => item.id)).toEqual(['heavy', 't1'])
+		expect(sampled.sampled).toEqual(['t1'])
+	})
+
+	it('runs a lighter phase whole when the budget covers it, and samples nothing', () => {
+		const sampled = sampleLighterPhases([outcome('heavy'), trigger('t1', 'fire'), trigger('t2', 'fire')], [], {
+			weights,
+			ceiling: { runs: 100, cost: 100 },
+			price,
+		})
+		expect(sampled.cases.map((item) => item.id)).toEqual(['heavy', 't1', 't2'])
+		expect(sampled.sampled).toEqual([])
+	})
+
+	it('still runs every load-bearing case when they exceed the ceiling', () => {
+		const sampled = sampleLighterPhases(
+			[
+				outcome('heavy', { namedCriteria: ['C1'] }),
+				outcome('only-c2', { category: 'unit', namedCriteria: ['C2'] }),
+				outcome('repeat', { category: 'unit', namedCriteria: ['C1'] }),
+			],
+			['C1', 'C2'],
+			{ weights, ceiling: { runs: 3, cost: 100 }, price },
+		)
+		expect(sampled.cases.map((item) => item.id)).toEqual(['heavy', 'only-c2'])
+		expect(sampled.sampled).toEqual(['only-c2'])
 	})
 })
 
