@@ -99,6 +99,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Extensions:**
   - UC3.1 (induced, design Dependency edges) An edge names a section of another file that opted in: it is resolved against that file's declared ids.
   - UC3.2 (induced, design Dependency edges; revised on the Oracle review, evidence: the design's Dependency edges section) An edge names a section (`path#id`) of another file that did not opt in: it is unresolved.
+  - UC3.3 (induced, from the code: an edge target file that is missing or a folder) An edge whose target file is missing, or is a folder and not a file, is unresolved as an edge to a missing file.
 
 ### UC4 — Read a file with parts the reader does not know (A1.4)
 

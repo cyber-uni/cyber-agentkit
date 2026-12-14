@@ -28,7 +28,7 @@ This capability reports those problems for a file of any profile. It fails on th
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
 - K1 (induced, the Council 2026-12-14, Q3 O8) **failing problem**: a section id declared twice, an id that is not a valid id, or an edge that resolves to nothing.
-- K2 (induced, the Council 2026-12-14, Q3 O8) **warning**: a problem that is not failing: a section that declares more than one id, syntax the design reserves, or text after an annotation.
+- K2 (induced, the Council 2026-12-14, Q3 O8) **warning**: a problem that is not failing: a section that declares more than one id, an annotation key the reader does not know, a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
 
 ## Actors and goals
 
@@ -60,7 +60,7 @@ Actors are assumed: the Council named the commands, not the actors.
 - **Inputs:** the file and the id.
 - **Success:** the section's text is printed. The command prints the file's own text of the section, not the model, so N1 of this spec and N4 of instruction-model are untouched.
 - **Extensions:**
-  - UC2.1 (induced, instruction-model UC6.1) The file does not opt in: the command says so, and prints nothing as a section.
+  - UC2.1 (induced, instruction-model UC6.1; revised from the code, evidence: find fails when the file does not opt in) The file does not opt in: the command says so and fails, and prints nothing as a section.
   - UC2.2 (induced, instruction-model UC6.2) No section declares the id: the command says so and fails, and that outcome is told apart from an empty section.
 
 ## Criteria
@@ -73,6 +73,14 @@ Actors are assumed: the Council named the commands, not the actors.
 - R4 (directed, the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id") A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice fails. (UC1.1, UC1)
 - R5 (induced, UC1.3) A file that cannot be read fails the check with a reason that is told apart from a problem of the file. (UC1.3)
 - R6 (directed, the Council 2026-12-14, Q2 O5) The check changes no file and shows no model. (UC1)
+
+- R10 (induced, UC1; from the code: each reported problem names its file, line, and section, and says failing or warning) The check reports each problem with where in the file it is, which section it belongs to (or that it belongs to the whole file), and whether it fails the check or only warns, and gives the report also when the check fails. (UC1)
+
+- R11 (induced, design document D3 Lenient parsing; builds on instruction-model R7, which it does not change) The check reports an annotation key the reader does not know as a warning, and that warning alone does not fail the check. (UC1.2)
+
+- R12 (induced, from the code; builds on R11) A key the language defines is never reported as an unknown annotation key, and syntax the design reserves gets only the reserved-syntax warning, not also an unknown-key one. (UC1.2)
+
+- R13 (induced, from the code, commit a333d2709; builds on R11 and R12) A key the language defines that sits where it has no effect, such as an id outside any section or the language key inside a section, is reported as a warning that it has no effect, not as an unknown key, and that warning alone does not fail the check. (UC1.2)
 
 **Find** (UC2)
 
