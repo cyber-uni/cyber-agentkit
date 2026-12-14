@@ -192,6 +192,10 @@ A skill that does not opt in keeps today's checks. It may also get a warning tha
 
 When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections and criteria, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
 
+- A command file's scope counts that whole file, plus the parts of `SKILL.md` every run loads (the front matter and the text before the first `##`) and what the file's edges reach.
+- The root scope counts the front matter, the text before the first `##`, the text no section with an id owns, and what `metadata.depends` and the edges in that text reach. A section with an id that nothing reaches is outside the root scope.
+- Edges narrow sections, never files. A Markdown link or a reference loaded by name still counts as a whole file when no edge lists it, because an edge cannot name a reference by name, and a missed input would leave a case fresh when it should not be.
+
 A skill that does not opt in keeps today's hashing: heading-name matching, with the whole body included for the root scope.
 
 ## Other consumers
