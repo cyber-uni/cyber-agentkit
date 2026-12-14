@@ -27,7 +27,7 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- K1 (induced, the Council 2026-12-14, Q3 O8) **failing problem**: a section id declared twice, an id that is not a valid id, or an edge that resolves to nothing.
+- K1 (induced, the Council 2026-12-14, Q3 O8; revised by P1 and P4) **failing problem**: a section id declared twice under one parent, an id that is not a valid id, or an edge that resolves to nothing or is ambiguous.
 - K2 (induced, the Council 2026-12-14, Q3 O8) **warning**: a problem that is not failing: a section that declares more than one id, an annotation key the reader does not know, a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
 
 ## Actors and goals
@@ -55,13 +55,14 @@ Actors are assumed: the Council named the commands, not the actors.
 
 ### UC2 — Print a section by id (A2.1)
 
-- **Trigger:** a person or tool asks for the section of a file with a given id.
-- **Entry points:** command `instruction find <file> <id>`, primary. It is the delivery of the library function of [instruction-model](../instruction-model/README.md) UC6.
-- **Inputs:** the file and the id.
+- **Trigger:** a person or tool asks for the section of a file that an address names.
+- **Entry points:** command `instruction find <file> <address>`, primary. It is the delivery of the library function of [instruction-model](../instruction-model/README.md) UC6.
+- **Inputs:** the file and the address ([instruction-model](../instruction-model/README.md) K9).
 - **Success:** the section's text is printed. The command prints the file's own text of the section, not the model, so N1 of this spec and N4 of instruction-model are untouched.
 - **Extensions:**
   - UC2.1 (induced, instruction-model UC6.1; revised from the code, evidence: find fails when the file does not opt in) The file does not opt in: the command says so and fails, and prints nothing as a section.
-  - UC2.2 (induced, instruction-model UC6.2) No section declares the id: the command says so and fails, and that outcome is told apart from an empty section.
+  - UC2.2 (induced, instruction-model UC6.2) No section matches the address: the command says so and fails, and that outcome is told apart from an empty section.
+  - UC2.3 (approved, the Council 2026-12-14, P4: "`instruction find` answers an `ambiguous` status listing the candidates' paths") The address matches sections under different parents: the command says it is ambiguous and fails, lists the full id path of each match, and prints no section.
 
 ## Criteria
 
@@ -70,7 +71,7 @@ Actors are assumed: the Council named the commands, not the actors.
 - R1 (directed, the Council 2026-12-14, Q1 O2) The check reports each problem the reader found in the file, for a file of any profile. (UC1)
 - R2 (directed, the Council 2026-12-14, Q3 O8) The check fails when the file has a failing problem. (UC1)
 - R3 (directed, the Council 2026-12-14, Q3 O8) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
-- R4 (directed, the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id") A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice fails. (UC1.1, UC1)
+- R4 (directed, the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id"; changed by the Council 2026-12-14, P1 and P4) A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice under one parent, or with an edge whose address is ambiguous, fails; the same id under different parents does not. (UC1.1, UC1)
 - R5 (induced, UC1.3) A file that cannot be read fails the check with a reason that is told apart from a problem of the file. (UC1.3)
 - R6 (directed, the Council 2026-12-14, Q2 O5) The check changes no file and shows no model. (UC1)
 
@@ -82,14 +83,16 @@ Actors are assumed: the Council named the commands, not the actors.
 
 - R13 (induced, from the code, commit a333d2709; builds on R11 and R12) A key the language defines that sits where it has no effect, such as an id outside any section or the language key inside a section, is reported as a warning that it has no effect, not as an unknown key, and that warning alone does not fail the check. (UC1.2)
 
+- R14 (approved, the Council 2026-12-14, P4: "the check fails; the message lists the full path of each match") The check reports an edge whose address matches more than one section as a failing problem, and its message lists the full id path of each match. (UC1)
+
 **Find** (UC2)
 
-- R7 (directed, the Council 2026-12-14, Q5 O14: "Also add `instruction find <file> <id>`, which prints the section.") The find command prints the text of the section that declares the id, which is the text the library function returns. (UC2)
-- R8 (induced, UC2.1, UC2.2) A file that does not opt in, and an id no section declares, each end the find command without a section printed, and the two are told apart. (UC2.1, UC2.2)
+- R7 (directed, the Council 2026-12-14, Q5 O14: "Also add `instruction find <file> <id>`, which prints the section."; changed by P3 and P4: it takes an address and answers `ambiguous` with the candidates) The find command takes an address and prints the text of the section it names, which is the text the library function returns; an ambiguous address ends it with no section printed and each candidate's full id path listed. (UC2, UC2.3)
+- R8 (induced, UC2.1, UC2.2, UC2.3; revised by the Council 2026-12-14, P4) A file that does not opt in, an address no section matches, and an ambiguous address each end the find command without a section printed, and the three are told apart. (UC2.1, UC2.2, UC2.3)
 
 **Adapters** (UC1, UC2)
 
-- R9 (induced, parent guidance on several surfaces) The commands tell a passing check, a failing check, a file that does not opt in, and an id not found apart, and the same file gives the same answer each time. (UC1, UC2)
+- R9 (induced, parent guidance on several surfaces; revised by the Council 2026-12-14, P4) The commands tell a passing check, a failing check, a file that does not opt in, an address not found, and an ambiguous address apart, and the same file gives the same answer each time. (UC1, UC2)
 
 ## Open questions
 

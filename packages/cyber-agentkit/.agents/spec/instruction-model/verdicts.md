@@ -26,4 +26,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Criteria | 2026-12-14 | 7a5912be7 | instruction-model/README.md@2f25206336f8 |
+| instruction-model/README.md | Key terms, Use cases, Criteria | 2026-12-14 | 20d43cb73 | instruction-model/README.md@778f9343385d |

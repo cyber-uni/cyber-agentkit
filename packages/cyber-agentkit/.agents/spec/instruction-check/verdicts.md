@@ -20,4 +20,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-check/README.md | Key terms, Criteria | 2026-12-14 | 62d2848db | instruction-check/README.md@ad8c760657f9 |
+| instruction-check/README.md | Key terms, Use cases, Criteria | 2026-12-14 | 20d43cb73 | instruction-check/README.md@57b1e44dd0b8 |
