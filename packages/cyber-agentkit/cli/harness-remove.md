@@ -14,7 +14,7 @@ cyber-agentkit harness remove <arguments> [options]
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `harnesses` | string[] | yes | Harness IDs: claude-code, cursor, codex, copilot-cli, opencode, kilo, gemini-cli, qwen-code, vscode-copilot, cline, crush, openhands, augment. |
+| `harnesses` | string[] | yes | Harness IDs: claude-code, cursor, grok, codex, copilot-cli, opencode, kilo, gemini-cli, qwen-code, vscode-copilot, cline, crush, openhands, augment. |
 
 ## Options
 

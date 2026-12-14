@@ -82,6 +82,7 @@ The skill runs `load commit-style --trace` and reports the stack, the contributi
 | --- | --- | --- |
 | `claude-code` | `/cyber-agentkit:reference` (pnpm install: `pnpm-cyber-agentkit-reference`) | yes |
 | `cursor` | `/reference` | no |
+| `grok` | no typed form recorded | — |
 | `codex` | `$cyber-agentkit:reference` | yes |
 | `copilot-cli` | `/reference` | no |
 | `opencode` | `/reference` | no |

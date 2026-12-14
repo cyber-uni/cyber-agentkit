@@ -15,6 +15,6 @@ cyber-agentkit dependency doctor [options]
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `--plugin` | string | no | The plugin root whose manifests declare the dependencies. Defaults to the current directory. |
-| `--harness` | string | no | The harness to examine, instead of the one detected running: claude-code, cursor, codex, copilot-cli, opencode, kilo, gemini-cli, qwen-code, vscode-copilot, cline, crush, openhands, augment. |
+| `--harness` | string | no | The harness to examine, instead of the one detected running: claude-code, cursor, grok, codex, copilot-cli, opencode, kilo, gemini-cli, qwen-code, vscode-copilot, cline, crush, openhands, augment. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).

@@ -83,8 +83,14 @@ rule applies there, so detection reports <code dir="auto">unknown</code>.</p>
 </tr>
 <tr>
 <td>Cursor</td>
-<td><code dir="auto">CURSOR_AGENT=1</code></td>
-<td><code dir="auto">CURSOR_VERSION</code> with <code dir="auto">CURSOR_PROJECT_DIR</code></td>
+<td><code dir="auto">CURSOR_AGENT=1</code> without <code dir="auto">GROK_AGENT=1</code></td>
+<td><code dir="auto">CURSOR_VERSION</code> with <code dir="auto">CURSOR_PROJECT_DIR</code>, without <code dir="auto">GROK_HOOK_EVENT</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>Grok Build</td>
+<td><code dir="auto">GROK_AGENT=1</code></td>
+<td><code dir="auto">GROK_HOOK_EVENT</code> with <code dir="auto">GROK_WORKSPACE_ROOT</code></td>
 <td>—</td>
 </tr>
 <tr>
@@ -209,7 +215,7 @@ the files that declare each one. <code dir="auto">skill doctor --all-harnesses</
 <tr>
 <td><code dir="auto">installed</code></td>
 <td>Its headless command is on <code dir="auto">PATH</code>; the command is not run</td>
-<td><code dir="auto">claude</code>, <code dir="auto">codex</code>, <code dir="auto">copilot</code>, <code dir="auto">cursor-agent</code>, <code dir="auto">gemini</code>, or <code dir="auto">qwen</code></td>
+<td><code dir="auto">claude</code>, <code dir="auto">codex</code>, <code dir="auto">copilot</code>, <code dir="auto">cursor-agent</code>, <code dir="auto">grok</code>, <code dir="auto">gemini</code>, or <code dir="auto">qwen</code></td>
 </tr>
 <tr>
 <td><code dir="auto">declared</code></td>
@@ -233,6 +239,8 @@ Chat built in, so the extensions folder does not show it.</li>
 </ul>
 <p>Another program named like a harness command reads as that harness. To have such a harness checked anyway,
 declare it.</p>
+<p>Grok Build’s installer also links <code dir="auto">agent</code> and <code dir="auto">cursor-agent</code> to the same <code dir="auto">grok</code> binary. <code dir="auto">agent</code> is not an
+installed signal. A <code dir="auto">cursor-agent</code> that is the same file as <code dir="auto">grok</code> is reported as grok, not cursor.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="declared-harnesses">Declared harnesses</h2><a class="sl-anchor-link" href="#declared-harnesses"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Declared harnesses”</span></a></div>
 <p>When detection cannot find a harness you use, declare it. A declaration needs no signal, so it covers the
 Cursor IDE and GitHub Copilot in VS Code:</p>
@@ -246,7 +254,7 @@ root, or with <code dir="auto">--scope user</code> your own, <code dir="auto">~/
 files that declare each one. A repo declaration cannot take away a harness the user declares. This differs from
 how a data reference resolves elsewhere, where the highest tier answers whole, so each tier’s file is read on its
 own and the lists are joined. Only the repo and user tiers are read.</p>
-<p>An ID must be one of <code dir="auto">harnessIds</code>: <code dir="auto">claude-code</code>, <code dir="auto">cursor</code>, <code dir="auto">codex</code>, <code dir="auto">copilot-cli</code>, <code dir="auto">opencode</code>, <code dir="auto">kilo</code>,
+<p>An ID must be one of <code dir="auto">harnessIds</code>: <code dir="auto">claude-code</code>, <code dir="auto">cursor</code>, <code dir="auto">grok</code>, <code dir="auto">codex</code>, <code dir="auto">copilot-cli</code>, <code dir="auto">opencode</code>, <code dir="auto">kilo</code>,
 <code dir="auto">gemini-cli</code>, <code dir="auto">qwen-code</code>, <code dir="auto">vscode-copilot</code>, <code dir="auto">cline</code>, <code dir="auto">crush</code>, <code dir="auto">openhands</code>, or <code dir="auto">augment</code>. <code dir="auto">harness add</code> refuses
 any other ID as a usage error that names the valid ones. An unknown ID written in a file by hand is skipped and
 reported under <code dir="auto">rejected</code>, as is a file that is not a mapping with a <code dir="auto">declared</code> list.</p>
@@ -254,7 +262,8 @@ reported under <code dir="auto">rejected</code>, as is a file that is not a mapp
 <p>A fork inherits its parent’s code, and sometimes its variables. Kilo Code still sets OpenCode’s
 <code dir="auto">OPENCODE=1</code>, but not <code dir="auto">OPENCODE_PID</code>, which OpenCode’s rule requires, so Kilo Code is read as Kilo
 Code. Kilo Code started from an OpenCode shell carries both, which is nesting and gives <code dir="auto">unknown</code>.
-Qwen Code renamed Gemini CLI’s variable to <code dir="auto">QWEN_CODE</code>, so the two never overlap.</p>
+Grok Build still sets Cursor’s <code dir="auto">CURSOR_AGENT=1</code>, so Cursor’s rule also requires that <code dir="auto">GROK_AGENT</code> is
+not <code dir="auto">1</code>. Qwen Code renamed Gemini CLI’s variable to <code dir="auto">QWEN_CODE</code>, so the two never overlap.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="beyond-detection">Beyond detection</h2><a class="sl-anchor-link" href="#beyond-detection"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Beyond detection”</span></a></div>
 <p>The same research backs the harness queries:</p>
 <ul>
