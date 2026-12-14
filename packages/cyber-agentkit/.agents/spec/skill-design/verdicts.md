@@ -7,11 +7,12 @@
 | R224 | holds | edges R224-E1, E2; tests input-hashes E1, closure E1 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R224@92f36164cd2f; skill-design/realization.md#R224@5c7f1bab8ec5 |
 | R225 | holds | edges R225-E1..E3; tests input-hashes E2, closure E4, E6 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R225@62d633b34813; skill-design/realization.md#R225@2e2f1d35b220 |
 | R226 | holds | edges R226-E1, E2; tests input-hashes E3, closure E4 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R226@df942a0adbbe; skill-design/realization.md#R226@129b95e05dce |
-| R227 | holds | edges R227-E1..E3; tests closure E1-E3, resolve-edges E2, E3, stale-cases E3 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R227@1eb8f7defcca; skill-design/realization.md#R227@984c4eb0904e |
+| R227 | holds | edges R227-E1..E5; tests dependency-closure, stale-cases E3 (incl. ambiguous-edge case) | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R227@b9161dd40008; skill-design/realization.md#R227@977398aa1731 |
 | R228 | holds | edge R228-E1; test input-hashes E4 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R228@ff146539f1c9; skill-design/realization.md#R228@cfffd05fbe3f |
 | R229 | holds | edges R229-E1..E3; tests closure E1, E5, E11, stale-cases E2, input-hashes E8 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R229@3fac8b8c9064; skill-design/realization.md#R229@9c0a85b3bccf |
-| R232 | holds | edges R232-E1..E3; tests closure E7, E8, E10, E12, resolve-edges E7, stale-cases E3 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R232@de0bf1970bef; skill-design/realization.md#R232@08629a0464b2 |
+| R232 | holds | edges R232-E1..E5; tests dependency-closure, stale-cases | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R232@d7fc78d70704; skill-design/realization.md#R232@83d3037a502e |
 | R233 | holds | edges R233-E1, E2; tests closure E9, input-hashes E7 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R233@bfe8da8641e7; skill-design/realization.md#R233@668f39f5e74c |
+| R234 | holds | edges R234-E1, E2; tests dependency-closure E13, E16; section-address E1; stale-cases E3 | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R234@fb92cffcf248; skill-design/realization.md#R234@719f97beed6a |
 
 ## Readiness
 

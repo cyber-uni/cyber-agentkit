@@ -6,8 +6,8 @@
 | R2 | holds | edges R2-E1, E2, E3; tests annotations E1; parse E2, E3, E5, E11, E13, E14, E15 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R2@ad8b8b71ba92; instruction-model/realization.md#R2@6644e4d366a1 |
 | R3 | holds | edges R3-E1; tests parse E4 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R3@c57f60bb60f0; instruction-model/realization.md#R3@b1909053886c |
 | R4 | holds | edges R4-E1, E2; tests resolve-edges E1, E3, E5, E6; parse E10 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R4@841c8caaddd0; instruction-model/realization.md#R4@3b903d8b3bf6 |
-| R5 | holds | edges R5-E1, E2; tests parse E9, E12 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R5@6636b2a9d050; instruction-model/realization.md#R5@da371e9fc6c6 |
-| R6 | holds | edges R6-E1; tests resolve-edges E2, E4 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R6@310349b66335; instruction-model/realization.md#R6@1f13e980d9e0 |
+| R5 | holds | edges R5-E1..E4; tests parse-instruction-file E9, E12, E24, E27; section-address E3 | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R5@c632133742a5; instruction-model/realization.md#R5@7f6e456ecba1 |
+| R6 | holds | edges R6-E1..E3; tests resolve-edges, section-address, parse-instruction-file | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R6@7d14dceaf914; instruction-model/realization.md#R6@15d29403504f |
 | R7 | holds | edges R7-E1; tests parse E6 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R7@c735977a3270; instruction-model/realization.md#R7@292e5fc4b044 |
 | R8 | holds | edges R8-E1, E2; tests annotations E2; parse E7 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R8@a651cef29e05; instruction-model/realization.md#R8@509e2b95507a |
 | R9 | holds | edges R9-E1, E2; tests annotations E3; parse E8 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R9@42f536d1e6a1; instruction-model/realization.md#R9@3a7241958bfe |
@@ -15,15 +15,21 @@
 | R11 | unevaluated | retired, no longer applies; replaced by R13 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R11@5b74ee674051 |
 | R12 | holds | edges R12-E1; tests parse E17 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R12@f787a5a69eda; instruction-model/realization.md#R12@c0fb2006764f |
 | R13 | holds | edges R13-E1; tests parse E16; schema E5 | 2026-12-13 | c90aa51e8 |  | instruction-model/README.md#R13@2e2675a21224; instruction-model/realization.md#R13@12d3adc2c613 |
-| R14 | holds | edges R14-E1..E3; tests parse E22, resolve-edges E7, schema E6 | 2026-12-13 | 9b3be226d |  | instruction-model/README.md#R14@3696df506da9; instruction-model/realization.md#R14@d6bf51bf4591 |
+| R14 | holds | edges R14-E1..E6; tests resolve-edges, instruction-model-schema, parse-instruction-file | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R14@c8c799e5211d; instruction-model/realization.md#R14@65c4edc888cd |
 | R15 | holds | edges R15-E1, E2; tests find-section E6; parse E3 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R15@bd8ec518066c; instruction-model/realization.md#R15@24cbb8c957e4 |
 | R16 | holds | edges R16-E1; tests find-section E2, E7 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R16@f9ab72f53ab9; instruction-model/realization.md#R16@881621b59432 |
 | R17 | holds | edges R17-E1; tests find-section E3 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R17@2c1b62bd19eb; instruction-model/realization.md#R17@df2da5b8c219 |
-| R18 | holds | edges R18-E1; tests find-section E4 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R18@176c7e6ba978; instruction-model/realization.md#R18@a204f3f74a41 |
-| R19 | holds | edges R19-E1; tests find-section E5 | 2026-12-14 | 62d2848db |  | instruction-model/README.md#R19@76154dc50626; instruction-model/realization.md#R19@dbf2027025b9 |
+| R18 | holds | edges R18-E1, E2; tests find-section | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R18@fb36c8f4fd7a; instruction-model/realization.md#R18@09b7f1d80d45 |
+| R19 | holds | edges R19-E1..E4; tests parse-instruction-file, section-address | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R19@f59806045eb7; instruction-model/realization.md#R19@16f787ea06dd |
+| R20 | holds | edges R20-E1, E2; tests parse-instruction-file, section-address | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R20@78f74be7f557; instruction-model/realization.md#R20@474ff47d6a2d |
+| R21 | holds | edges R21-E1, E2; tests parse-instruction-file, instruction-model-schema | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R21@2bbd5fb81e7c; instruction-model/realization.md#R21@38a23c0f00bf |
+| R22 | holds | edges R22-E1..E3; tests resolve-edges | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R22@a6edc8ff148d; instruction-model/realization.md#R22@1a70a3920dd9 |
+| R23 | holds | edges R23-E1..E3; tests resolve-edges | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R23@74cae824a153; instruction-model/realization.md#R23@7553cf320722 |
+| R24 | holds | edges R24-E1, E2; tests find-section, section-address | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R24@ddd037b55252; instruction-model/realization.md#R24@eb03f04bb459 |
+| R25 | holds | edges R25-E1..E3; tests resolve-edges, find-section | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R25@7bbdd3ddc399; instruction-model/realization.md#R25@fe129a364736 |
 
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Key terms, Use cases, Criteria | 2026-12-14 | 20d43cb73 | instruction-model/README.md@778f9343385d |
+| instruction-model/README.md | Criteria | 2026-12-14 | e02ca4086 | instruction-model/README.md@659b05205938 |

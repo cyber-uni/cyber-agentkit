@@ -180,6 +180,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R20 (approved, the Council 2026-12-14, P1) The same id declared on sections under different parents is not a duplicate, and each such section keeps its own id. (UC1, UC3)
 - R21 (approved, the Council 2026-12-14, P2 and P5: "each section in the model gains its id path, and the JSON Schema gains it (additive)") Each section of the model with an id carries its id path (K8), which skips ancestors that have no id, and the published JSON Schema describes it as an addition: a model valid before stays valid. (UC1)
 - R25 (approved, the Council 2026-12-14, "every file and every edge that is valid today stays valid and resolves to the same section") Every file and every edge that was valid before ids were scoped stays valid and resolves to the same section. (UC1, UC3, UC6)
+- R26 (induced, from the code of the #681 change: the edge's `id` field holds the address as written; Council 2026-12-14, P3) For each edge to a section, the model gives the address as the file wrote it, a bare id or a longer id path, so a caller can tell which section the author meant and report it back in the author's own words. (UC3)
 
 **Schema and examples** (UC1, UC2, UC3, UC4)
 
