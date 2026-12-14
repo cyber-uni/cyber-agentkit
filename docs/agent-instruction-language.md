@@ -52,8 +52,9 @@ value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
 name       = letter , { letter | digit | "-" } ;
 
-target     = path | "#" , name | path , "#" , name | reference ;   (* an item of "depends" *)
-reference  = "ref:" , ? a reference name ? , [ "#" , name ] ;
+target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
+reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
+address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9) *)
 path       = ? an item with no "#", relative to the file ? ;
 
 criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
@@ -105,7 +106,7 @@ A file without frontmatter keeps that form. Opting in does not add frontmatter t
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in an HTML comment on the line after its heading. The id is unique within the file:
+A section that other parts of the file or eval cases refer to declares an id in an HTML comment on the line after its heading:
 
 ```markdown
 ## Implementation notes
@@ -115,6 +116,19 @@ A section that other parts of the file or eval cases refer to declares an id in 
 The comment goes on the line right after the heading, never on the heading line itself. [D1](#d1-section-ids-live-in-a-comment-after-the-heading) records why.
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
+
+An id is unique only among the sections that share its parent: the nearest enclosing section that has an id, or the file root ([D9](#d9-section-ids-are-scoped-to-their-parent)). Two sections may both use `references` when they sit under different parents. Two sections with the same id under the same parent are a duplicate.
+
+A section's **id path** joins the ids from the file root down to it with `/`, skipping sections that have no id. A section with no id above it has its id as its path. For example, in an AGENTS.md where two sections each have a "References" subsection:
+
+| Heading | Declared id | Id path |
+| --- | --- | --- |
+| `## Commit Discipline` | `commit-discipline` | `commit-discipline` |
+| `### References`, under it | `references` | `commit-discipline/references` |
+| `## Skills` | `skills` | `skills` |
+| `### References`, under it | `references` | `skills/references` |
+
+An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it. A full id path always matches exactly one section, unless the file has a duplicate.
 
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
 
@@ -130,9 +144,11 @@ A section declares what it depends on in the same comment, or in another comment
 An edge targets one of:
 
 - a file, as a path relative to the file;
-- a section in the same file, as `#<id>`;
-- a section in another opted-in file, as `<path>#<id>`;
-- a reference loaded by name, as `ref:<name>`, or a section of it, as `ref:<name>#<id>`. It resolves to the content a run resolves for that name, from whichever tier holds it ([D8](#d8-an-edge-can-name-a-reference)).
+- a section in the same file, as `#<address>`;
+- a section in another opted-in file, as `<path>#<address>`;
+- a reference loaded by name, as `ref:<name>`, or a section of it, as `ref:<name>#<address>`. It resolves to the content a run resolves for that name, from whichever tier holds it ([D8](#d8-an-edge-can-name-a-reference)).
+
+An address is the section's id, or its id path, or a trailing part of it (see [Section identifiers](#section-identifiers)). An edge whose address matches no section, or more than one, resolves to nothing.
 
 A file may also list edges that apply to the whole file. Where they go is set by the profile, in frontmatter `metadata.depends` or in the opt-in comment.
 
@@ -145,14 +161,14 @@ A criterion is a list item that starts with a declared id in bold:
 - **C2.** `topic.md` contains a `Status: assumed` marker when running headless.
 ```
 
-Criterion ids are unique within the file. An eval case may name the criteria it grades, and those criteria's sections become its dependencies.
+Criterion ids are unique within the file, whatever section holds them, until slice 3 designs criteria. An eval case may name the criteria it grades, and those criteria's sections become its dependencies.
 
 ### Intermediate model
 
 The parser produces one model per file, validated by a published JSON Schema:
 
 - the language version and the profile;
-- the sections, with id, heading text, level, and source range;
+- the sections, with id, id path, heading text, level, and source range;
 - the edges, each with its source (file, section, or criterion) and its resolved target;
 - the criteria, with id and owning section;
 - the entries with keys it does not know, with where they sit, so later tools and checks can read them.
@@ -182,7 +198,8 @@ The heading text of these sections is free.
 When a skill opts in, structural failures get check ids of their own:
 
 - the file fails to parse, or its model fails the schema;
-- a section or criterion id is used twice;
+- a section id is used twice under one parent, or a criterion id twice in the file;
+- an edge's address matches more than one section;
 - an edge resolves to nothing;
 - a required section is missing.
 
@@ -199,6 +216,8 @@ When a skill opts in, an eval case's input hash covers only what the case depend
 - A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no section with an id owns, and what its own edges reach. A section of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
+
+A section is named in the inputs by its full id path, such as `SKILL.md #commands/route`, never by a shorter address. The full path stays the same as the file grows; a shorter one could become ambiguous.
 
 A skill that does not opt in keeps today's hashing: heading-name matching, with the whole body included for the root scope.
 
@@ -309,6 +328,27 @@ Which operations ship first, and the commands that run them, are still open.
 - **It adds no syntax.** `ref:` is a prefix on an item, read like a URL scheme. The grammar's forms and the annotation stay the same.
 - **A path cannot do it.** The same name can resolve to a different file in each tier, and to a file outside the skill's folder.
 
+### D9. Section ids are scoped to their parent
+
+**Decision.** An id is unique only among the sections under the same nearest ancestor with an id. A section is named by its id path, ids joined by `/`, or by any trailing part of that path down to the bare id. An address that matches more than one section is ambiguous, and an edge with one fails the check, as an edge that matches nothing does. Plugins get no namespace of their own in the language.
+
+**Options considered.**
+
+| Option | Why not chosen |
+| --- | --- |
+| Ids unique across the whole file (as shipped first) | The same kind of section often appears twice in one file, such as a "References" subsection under two sections. Authors and agents then invent names nobody else uses, and agents have been seen searching back and forth for an unused one. |
+| Only bare ids or full paths | It is stricter, but a sibling's subsection must then be named by its full path even when a shorter one is clear. |
+| Relative paths (`../other/references`) | It adds syntax that suffix matching makes unnecessary, and a relative address breaks when the section holding the edge moves. |
+| A namespace per plugin | Nesting does not separate two plugins that each keep a top-level `delegation` section in one user's AGENTS.md. How a plugin claims its sections belongs to [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), which owns amending that file, not to the core. |
+
+**Why.**
+
+- **Compatible with what shipped.** Ids allow only letters, digits, and `-`, so `/` was free. Scoping relaxes the duplicate rule, and a bare id that is unique in the file matches the section it matched before. Every file and every edge that is valid today stays valid and names the same section.
+- **One rule for every address.** A bare id is the one-part case of a trailing path, so there is no separate lookup for bare ids and paths.
+- **Ambiguity is reported, never guessed.** Picking the first match would silently move an edge when a section is added. A duplicate under one parent is still a `duplicate-id`, and `instruction find` still returns the first section for one. An ambiguous address instead lists every match.
+- **Stable names in recorded results.** Inputs are named by full id path, which changes only when an id on that path changes. A recorded result for a nested section that sits under a parent with an id goes stale once, when its input name gains the path.
+- **`/` reads as nesting.** It is the separator people already read as a path, and the `#` before it still divides the file from the section, so a reference name that contains `.` is unaffected.
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |
@@ -319,6 +359,7 @@ Which operations ship first, and the commands that run them, are still open.
 | D6 opt-in key `instruction-lang`, comment form without frontmatter | Decided |
 | D7 an edge reaches the whole subtree | Decided |
 | D8 an edge can name a reference | Decided |
+| D9 section ids scoped to their parent, addressed by trailing path | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
