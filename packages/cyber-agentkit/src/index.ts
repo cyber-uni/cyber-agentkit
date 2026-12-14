@@ -76,6 +76,23 @@ export type {
 	ModelTier,
 } from './headless/headless-invocation.js'
 export { headlessCommand, headlessInvocation } from './headless/headless-invocation.js'
+export type {
+	InstructionEdge,
+	InstructionEdgeReason,
+	InstructionEdgeStatus,
+	InstructionEntry,
+	InstructionModel,
+	InstructionOwnedRanges,
+	InstructionOwnership,
+	InstructionProblem,
+	InstructionProblemCode,
+	InstructionRange,
+	InstructionSection,
+} from './instruction-language/instruction-model.js'
+export { instructionModelSchema } from './instruction-language/instruction-model-schema.js'
+export { parseInstructionFile } from './instruction-language/parse-instruction-file.js'
+export type { InstructionFileLookup } from './instruction-language/resolve-edges.js'
+export { resolveInstructionEdges } from './instruction-language/resolve-edges.js'
 export type { InterfaceEntry, InterfaceEntryResult, InterfaceLink } from './interface-registry/interface-entry.js'
 export {
 	interfaceEntryLinks,

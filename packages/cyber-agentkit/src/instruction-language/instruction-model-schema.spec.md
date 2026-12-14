@@ -1,0 +1,22 @@
+---
+implements:
+  - ../../.agents/spec/instruction-model/README.md
+tests:
+  - instruction-model-schema.test.ts
+---
+
+# The instruction model's JSON Schema
+
+## Intent
+
+The published description of the model. It is one definition with the reader: a model the reader returns validates, and
+each object stays open to added properties.
+
+- E1 (induced, instruction-model#R10): the schema validates the model of every fixture, including those with a duplicate
+  id, an unresolved edge, an unknown key, and reserved syntax.
+- E2 (induced, instruction-model#R10): the schema rejects a value that is not a model, such as one with no sections.
+- E3 (induced, instruction-model#R10): each object of the schema leaves `additionalProperties` open, and a value that
+  a later slice can extend (an edge's status and reason, a problem's code) is a plain string, with its known values in
+  the description. The schema has no `$id`: it is published as the package export.
+- E4 (induced, instruction-model#R10): the schema validates the model the resolver returns, with and without a lookup,
+  including edges that are `missing-file` or `not-opted-in`.

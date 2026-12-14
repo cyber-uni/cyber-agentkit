@@ -1,0 +1,63 @@
+import { Ajv2020 } from 'ajv/dist/2020.js'
+import { expect, it } from 'vitest'
+import * as fixtures from './instruction-fixtures.js'
+import { instructionModelSchema } from './instruction-model-schema.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
+
+const validate = new Ajv2020({ strict: true }).compile(instructionModelSchema)
+
+it('E1: validates the model of every fixture that opts in', () => {
+	let read = 0
+	for (const [name, text] of Object.entries(fixtures)) {
+		const model = parseInstructionFile(text, 'skills/example/SKILL.md')
+		if (!model) continue
+		read++
+		expect(validate(model), `${name}: ${JSON.stringify(validate.errors)}`).toBe(true)
+	}
+	expect(read).toBe(Object.keys(fixtures).length - 1)
+})
+
+it('E2: rejects a value that is not a model', () => {
+	expect(validate({})).toBe(false)
+	expect(validate({ path: 'a', version: '1.0', optIn: 'comment', edges: [], entries: [], problems: [] })).toBe(false)
+	expect(validate(parseInstructionFile(fixtures.agentsFile, 'A.md'))).toBe(true)
+	expect(validate({ ...parseInstructionFile(fixtures.agentsFile, 'A.md'), optIn: 'other' })).toBe(false)
+})
+
+it('E3: leaves additionalProperties open on every object', () => {
+	const open = (node: unknown): boolean[] => {
+		if (!node || typeof node !== 'object') return []
+		const object = node as Record<string, unknown>
+		const own = object.type === 'object' ? [object.additionalProperties === true] : []
+		return [...own, ...Object.values(object).flatMap(open)]
+	}
+	const flags = open(instructionModelSchema)
+	expect(flags.length).toBeGreaterThan(5)
+	expect(flags.every(Boolean)).toBe(true)
+	const model = { ...parseInstructionFile(fixtures.agentsFile, 'A.md'), added: 1 }
+	expect(validate(model)).toBe(true)
+})
+
+it('E4: validates the models the resolver returns', () => {
+	const plain = parseInstructionFile(fixtures.agentsFile, 'skills/s/references/plain.md')
+	const text =
+		'<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a; depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
+	const model = parseInstructionFile(text, 'skills/s/references/api.md')!
+	const lookup: InstructionFileLookup = (path) =>
+		path.endsWith('gone.md')
+			? undefined
+			: path.endsWith('ok.md') || path.endsWith('plain.md')
+				? { model: undefined }
+				: { model: plain }
+	const resolved = resolveInstructionEdges(model, lookup)
+	expect(resolved.edges.map((edge) => edge.reason)).toEqual([
+		'missing-file',
+		'not-opted-in',
+		undefined,
+		'missing-section',
+		undefined,
+	])
+	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
+	expect(validate(resolveInstructionEdges(model)), JSON.stringify(validate.errors)).toBe(true)
+})

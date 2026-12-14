@@ -256,6 +256,9 @@ importers:
       '@types/node':
         specifier: ^24.10.1
         version: 24.19.4
+      ajv:
+        specifier: ^8.20.0
+        version: 8.20.0
       clibuilder:
         specifier: ^12.2.0
         version: 12.4.1(js-yaml@4.3.2)

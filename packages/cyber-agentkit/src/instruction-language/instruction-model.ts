@@ -1,0 +1,76 @@
+/** Where a section or an entry sits in the LF-normalized text: character offsets (end exclusive) and 1-based lines. */
+export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
+
+/** One heading of the file and what follows it, up to the next heading. */
+export type InstructionSection = {
+	/** The heading text, without its `#` marks. */
+	heading: string
+	/** The heading level, 1 to 6. */
+	level: number
+	/** The declared id, when the section declares a valid one. */
+	id?: string
+	range: InstructionRange
+}
+
+export type InstructionEdgeStatus = 'resolved' | 'unresolved' | 'unchecked'
+export type InstructionEdgeReason = 'missing-section' | 'missing-file' | 'not-opted-in' | 'invalid-target'
+
+/** A `depends` item: the file or the section of a file that the source depends on. */
+export type InstructionEdge = {
+	/** The index in `sections` of the section that declares it; absent for an edge of the whole file. */
+	section?: number
+	/** The item as written. */
+	target: string
+	/** The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. */
+	path: string
+	/** The section id it names, when it names one. */
+	id?: string
+	/** `unchecked` is an edge to another file that nothing has looked up yet. */
+	status: InstructionEdgeStatus
+	reason?: InstructionEdgeReason
+	line: number
+}
+
+/** An annotation entry whose key the reader does not know, kept with where it sits. */
+export type InstructionEntry = {
+	key: string
+	values: string[]
+	/** The index in `sections` of the section it sits in; absent for an entry of the whole file. */
+	section?: number
+	line: number
+}
+
+export type InstructionProblemCode = 'duplicate-id' | 'invalid-id' | 'extra-id' | 'unresolved-edge' | 'reserved-syntax'
+
+/** Something a check can report: it is in the model and does not stop the file from being read. */
+export type InstructionProblem = {
+	code: InstructionProblemCode
+	message: string
+	section?: number
+	line: number
+}
+
+/** The ranges of text one section owns: its own text, and that of the descendant sections that declare no id. */
+export type InstructionOwnership = { section: number; ranges: InstructionRange[] }
+
+/**
+ * Who owns the text of the file. A section with an id owns its own text and its descendants' that have no id of their
+ * own; a descendant with an id is not owned (the current rule, which may change). The root owns the preamble before
+ * the first heading, and the top-level sections that have no id and no ancestor with one.
+ */
+export type InstructionOwnedRanges = { root: InstructionRange[]; sections: InstructionOwnership[] }
+
+/** What an opted-in instruction file is read into. */
+export type InstructionModel = {
+	/** The file's path, as given to the reader. */
+	path: string
+	/** The declared language version, such as `1.0`. */
+	version: string
+	/** Where the file declared it: the `metadata` of its frontmatter, or a comment before its first heading. */
+	optIn: 'frontmatter' | 'comment'
+	sections: InstructionSection[]
+	edges: InstructionEdge[]
+	entries: InstructionEntry[]
+	problems: InstructionProblem[]
+	owned: InstructionOwnedRanges
+}
