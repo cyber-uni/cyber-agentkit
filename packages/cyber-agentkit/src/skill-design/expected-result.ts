@@ -61,6 +61,10 @@ export type ExpectedEntry = {
 	hashes?: {
 		case: string
 		scope: string
+		/** Set to `edges` when its scope's inputs were taken by edges (R181); left out when by the headings its text names. */
+		basis?: 'edges'
+		/** Set with `basis`: a hash of the text outside its scope's inputs (R229). */
+		outside?: string
 		/** The baseline key its baseline counts were recorded against (#551); left out when it has none, or the run had no key. */
 		baseline?: string
 		/** The hash of each part of that key (#562), so a later run whose key differs names the part that changed. */
@@ -169,7 +173,10 @@ export function entryIsStale(result: TestResult, id: string, stored: ExpectedEnt
 	const now = entryOf(result, id)
 	if (!now?.hashes) return false
 	return (
-		now.scope !== stored.scope || now.hashes.case !== stored.hashes.case || now.hashes.scope !== stored.hashes.scope
+		now.scope !== stored.scope ||
+		now.hashes.case !== stored.hashes.case ||
+		now.hashes.scope !== stored.hashes.scope ||
+		now.hashes.basis !== stored.hashes.basis
 	)
 }
 
@@ -207,6 +214,8 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const actualModel = item.actualModel ?? result.actualModel
 	const caseHash = result.inputs?.cases[id]
 	const scopeHash = result.inputs?.scopes[scope]
+	const basis = result.inputs?.bases?.[scope]
+	const outside = basis ? result.inputs?.outside?.[scope] : undefined
 	// Only baseline counts from a run without the skill are recorded against a baseline key, to be reused (#551).
 	const baselineKey =
 		result.baseline === 'without the skill' && !result.noBaseline && item.criteria
@@ -243,6 +252,8 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 					hashes: {
 						case: caseHash,
 						scope: scopeHash,
+						...(basis ? { basis } : {}),
+						...(outside ? { outside } : {}),
 						...(baselineKey && hasBaseline ? { baseline: baselineKey } : {}),
 						...(baselineKey && hasBaseline && baselineParts ? { baselineParts } : {}),
 						...(baselineKey && hasBaseline && baselineSkills ? { baselineSkills } : {}),
@@ -479,6 +490,8 @@ export function carryEntries(
 			missing.push(id)
 			continue
 		}
+		const basis = inputs.bases?.[scope]
+		const outside = basis ? inputs.outside?.[scope] : undefined
 		const baseline = entry.hashes?.baseline
 		const baselineParts = entry.hashes?.baselineParts
 		const baselineSkills = entry.hashes?.baselineSkills
@@ -489,6 +502,8 @@ export function carryEntries(
 			hashes: {
 				case: caseHash,
 				scope: scopeHash,
+				...(basis ? { basis } : {}),
+				...(outside ? { outside } : {}),
 				...(baseline ? { baseline } : {}),
 				...(baseline && baselineParts ? { baselineParts } : {}),
 				...(baseline && baselineSkills ? { baselineSkills } : {}),

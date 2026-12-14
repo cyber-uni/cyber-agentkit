@@ -1,10 +1,21 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import type { InstructionRange } from '../instruction-language/instruction-model.js'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
 import { resolveReference } from '../references/resolve-reference.js'
 import { behavioralPart } from './case-fields.js'
+import {
+	type Closure,
+	closureOf,
+	edgesIn,
+	isBuiltScript,
+	outsideText,
+	type Reach,
+	skillModels,
+	stripComments,
+} from './dependency-closure.js'
 import { type EvalSuite, readEvalSuite, rootScope, type SuiteCase, suiteCases, triggerScope } from './eval-suite.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
@@ -69,8 +80,7 @@ function filesUnder(folder: string): string[] {
 
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
 
-/** A built script: a JavaScript file under the skill's `scripts/`, which the library's own tests cover (O13a). */
-export const isBuiltScript = (path: string) => path.startsWith('scripts/') && /\.(mjs|cjs|js)$/.test(path)
+export { isBuiltScript }
 
 /** The expected and accepted results an eval folder keeps, which are no input of anything. */
 const isResultFile = (path: string) =>
@@ -136,8 +146,7 @@ export function splitBody(body: string): { shared: string; rows: Record<string, 
 	return { shared: shared.join('\n'), rows }
 }
 
-/** What a set of texts reaches in the skill: the files, by path relative to the skill, and the named references. */
-export type Reach = { files: string[]; names: string[] }
+export type { Reach }
 
 /**
  * Every file the texts link or name as a plain path, and every file those reach in turn, and every named reference any
@@ -358,6 +367,8 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const settings = { 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }
 	const frontmatter = { 'SKILL.md front matter': hashText(frontmatterWithoutListing(skill)) }
 	const { shared, rows } = splitBody(skill.body)
+	const models = skillModels(skill)
+	const skillModel = models.model('SKILL.md')
 
 	const inputs: Record<string, Record<string, string>> = {}
 	const description = skill.frontmatter?.['description']
@@ -377,73 +388,174 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		...settings,
 	}
 	const scopeFolders = new Set(suite.folders.map((folder) => folder.name))
-	const rootReach = reachOf(skill, [{ text: shared, from: '.' }], declared)
-	inputs[rootScope] = {
-		...frontmatter,
-		'SKILL.md body': hashText(shared),
-		...fileInputs(rootReach),
-		...named(rootReach, [shared]),
-		...folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
-			scopeFolders.has(path.split('/')[0] as string),
-		),
-		...settings,
-	}
+	const bases: Record<string, 'edges'> = {}
+	const outside: Record<string, string> = {}
+	const unresolvedEdges = new Set<string>()
 	const sharedParts = splitSections(shared)
-	for (const folder of suite.folders) {
-		const instructions = `references/${folder.name}.md`
-		const own = rows[folder.name] ?? []
-		const ownTexts = [
-			{ text: own.join('\n'), from: '.' },
-			{ text: `[${folder.name}](${instructions})`, from: '.' },
-		]
-		// A scope uses the shared text before the first section, and each section its own text names by its heading, or
-		// that a file reached through such a section names (#526). Repeat until no new section is named.
-		let used = new Set<number>()
-		let reach: Reach = { files: [], names: [] }
-		let usedText = ''
-		const settle = () => {
-			usedText = [
-				sharedParts.preamble,
-				...sharedParts.sections.filter((_, index) => used.has(index)).map((section) => section.text),
-			].join('\n')
-			reach = reachOf(skill, [{ text: usedText, from: '.' }, ...ownTexts], declared)
+	if (skillModel) {
+		const skillText = models.text('SKILL.md') as string
+		const front = /^---\n[\s\S]*?\n---\n?/.exec(skillText)
+		const bodyStart = front ? front[0].length : 0
+		const line = (start: number, end: number): InstructionRange => ({ start, end, startLine: 1, endLine: 1 })
+		const firstSection = skillModel.sections.find((item) => item.level === 2)
+		const preamble = line(bodyStart, firstSection ? firstSection.range.start : skillText.length)
+		const reachOfTexts = (texts: { text: string; from: string }[]) => reachOf(skill, texts, declared)
+		const wholeReference = (name: string) => {
+			const content = options.resolve?.(name)
+			return { [`reference ${name}`]: hashText(content === undefined ? `(unresolved) ${name}` : content) }
 		}
-		for (;;) {
-			settle()
-			const read = [
-				...own,
-				...reach.files
-					.filter((path) => /\.mdx?$/i.test(path))
-					.map((path) => readFileSync(join(skill.folder, path), 'utf8')),
-			].join('\n')
-			const before = used.size
-			sharedParts.sections.forEach((section, index) => {
-				if (names(read, section.heading)) used.add(index)
-			})
-			if (used.size === before) break
+		const closed = (scope: string, closure: Closure, base: InstructionRange[], skip: (line: string) => boolean) => {
+			for (const item of closure.unresolved) unresolvedEdges.add(item)
+			bases[scope] = 'edges'
+			const own = closure.partial.find((item) => item.path === 'SKILL.md')
+			const kept = outsideText(skillText, [...base, ...(own?.included ?? [])], bodyStart)
+				.split('\n')
+				.filter((text) => !skip(text))
+				.join('\n')
+			outside[scope] = hashOf([
+				['SKILL.md', kept],
+				...closure.partial
+					.filter((item) => item.path !== 'SKILL.md')
+					.map((item): [string, string] => [item.path, outsideText(item.text, item.included)]),
+			])
+			return {
+				...fileInputs({ files: closure.files, names: [] }),
+				...Object.fromEntries([...closure.slices, ...closure.missing].map((item) => [item.name, hashText(item.text)])),
+				...Object.assign({}, ...closure.names.map(wholeReference)),
+			}
 		}
-		// A scope that names none cannot be told what it uses of them, so it uses every section, as with a reference.
-		if (!used.size && sharedParts.sections.length) {
-			used = new Set(sharedParts.sections.keys())
-			settle()
+		// The root scope reads the text before the first `##` section and what no section with an id owns (R224).
+		// An id on the `#` title owns only the text before the first `##`: a section with no id under it, and its subsections
+		// with none, stay root text, though the model's ownership gives them to the title.
+		const rootOwned: InstructionRange[] = []
+		const ancestors: { level: number; id: string | undefined }[] = []
+		for (const section of skillModel.sections) {
+			while (ancestors.length && (ancestors.at(-1) as { level: number }).level >= section.level) ancestors.pop()
+			if (section.id === undefined && !ancestors.some((above) => above.level >= 2 && above.id !== undefined))
+				rootOwned.push(section.range)
+			ancestors.push({ level: section.level, id: section.id })
 		}
-		inputs[folder.name] = {
+		const rootRanges = [...skillModel.owned.root, ...rootOwned, preamble].map((range) =>
+			line(Math.max(range.start, bodyStart), Math.max(range.end, bodyStart)),
+		)
+		const rootText = splitBody(rootRanges.map((range) => skillText.slice(range.start, range.end)).join('\n')).shared
+		const rootClosure = closureOf(
+			models,
+			[{ text: stripComments(rootText), from: '.' }],
+			edgesIn(skillModel, rootRanges),
+			reachOfTexts,
+		)
+		inputs[rootScope] = {
 			...frontmatter,
-			'SKILL.md shared text': hashText(sharedParts.preamble),
-			...Object.fromEntries(
-				sharedParts.sections.flatMap((section, index) =>
-					used.has(index) ? [[`SKILL.md ## ${section.heading}`, hashText(section.text)]] : [],
-				),
+			'SKILL.md root text': hashText(rootText),
+			...closed(rootScope, rootClosure, rootRanges, () => false),
+			...folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
+				scopeFolders.has(path.split('/')[0] as string),
 			),
-			...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
-			...fileInputs(reach),
-			...named(reach, [usedText, own.join('\n')]),
-			...folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
 			...settings,
+		}
+		// The shared part is the text of the model's preamble range, the range its outside hash leaves out (R226).
+		const sharedPreamble = splitBody(skillText.slice(preamble.start, preamble.end)).shared
+		// An instructions file's scope reads the whole file and what its edges reach; a heading decides nothing (R226).
+		for (const folder of suite.folders) {
+			const instructions = `references/${folder.name}.md`
+			const own = rows[folder.name] ?? []
+			const closure = closureOf(
+				models,
+				[
+					{ text: stripComments(sharedPreamble), from: '.' },
+					{ text: stripComments(own.join('\n')), from: '.' },
+					{ text: `[${folder.name}](${instructions})`, from: '.' },
+				],
+				edgesIn(skillModel, [preamble]),
+				reachOfTexts,
+			)
+			const rowLines = new Set(own.map((text) => text.trim()))
+			inputs[folder.name] = {
+				...frontmatter,
+				'SKILL.md shared text': hashText(sharedPreamble),
+				...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
+				...closed(folder.name, closure, [preamble], (text) => rowLines.has(text.trim())),
+				...folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				...settings,
+			}
+		}
+	} else {
+		const rootReach = reachOf(skill, [{ text: shared, from: '.' }], declared)
+		inputs[rootScope] = {
+			...frontmatter,
+			'SKILL.md body': hashText(shared),
+			...fileInputs(rootReach),
+			...named(rootReach, [shared]),
+			...folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
+				scopeFolders.has(path.split('/')[0] as string),
+			),
+			...settings,
+		}
+		for (const folder of suite.folders) {
+			const instructions = `references/${folder.name}.md`
+			const own = rows[folder.name] ?? []
+			const ownTexts = [
+				{ text: own.join('\n'), from: '.' },
+				{ text: `[${folder.name}](${instructions})`, from: '.' },
+			]
+			// A scope uses the shared text before the first section, and each section its own text names by its heading, or
+			// that a file reached through such a section names (#526). Repeat until no new section is named.
+			let used = new Set<number>()
+			let reach: Reach = { files: [], names: [] }
+			let usedText = ''
+			const settle = () => {
+				usedText = [
+					sharedParts.preamble,
+					...sharedParts.sections.filter((_, index) => used.has(index)).map((section) => section.text),
+				].join('\n')
+				reach = reachOf(skill, [{ text: usedText, from: '.' }, ...ownTexts], declared)
+			}
+			for (;;) {
+				settle()
+				const read = [
+					...own,
+					...reach.files
+						.filter((path) => /\.mdx?$/i.test(path))
+						.map((path) => readFileSync(join(skill.folder, path), 'utf8')),
+				].join('\n')
+				const before = used.size
+				sharedParts.sections.forEach((section, index) => {
+					if (names(read, section.heading)) used.add(index)
+				})
+				if (used.size === before) break
+			}
+			// A scope that names none cannot be told what it uses of them, so it uses every section, as with a reference.
+			if (!used.size && sharedParts.sections.length) {
+				used = new Set(sharedParts.sections.keys())
+				settle()
+			}
+			inputs[folder.name] = {
+				...frontmatter,
+				'SKILL.md shared text': hashText(sharedParts.preamble),
+				...Object.fromEntries(
+					sharedParts.sections.flatMap((section, index) =>
+						used.has(index) ? [[`SKILL.md ## ${section.heading}`, hashText(section.text)]] : [],
+					),
+				),
+				...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
+				...fileInputs(reach),
+				...named(reach, [usedText, own.join('\n')]),
+				...folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				...settings,
+			}
 		}
 	}
 	const scopes = Object.fromEntries(Object.entries(inputs).map(([scope, list]) => [scope, scopeHash(list)]))
-	return { scopes, cases, caseRuns, scopeOf, inputs }
+	return {
+		scopes,
+		cases,
+		caseRuns,
+		scopeOf,
+		inputs,
+		...(Object.keys(bases).length ? { bases, outside } : {}),
+		...(unresolvedEdges.size ? { unresolvedEdges: [...unresolvedEdges].sort() } : {}),
+	}
 }
 
 /** The hash of a skill's built scripts, which are reported when they change and select no case (O13a, R179). */
