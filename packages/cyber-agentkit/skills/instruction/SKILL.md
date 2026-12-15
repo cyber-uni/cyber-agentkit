@@ -1,7 +1,7 @@
 ---
 name: instruction
-description: Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, and prints the section an address names. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", or "print the section with id commits".
-argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | find <file> <address>"
+description: Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, and keeps a plugin section's retired wordings. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "retire the old wording of this section before I reword it", or "check the section history against origin/main in CI".
+argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | find <file> <address> | history retire <id> --reason <text> | history check --base <ref>"
 ---
 
 # Instruction
@@ -15,6 +15,7 @@ Route the request to one command, load that command's file from this skill's fol
 | `compare <wording A> <wording B> [--cases <file>] [--runs <n>]` | the author wants to know which of two wordings of an instruction serves the repository better | [references/compare.md](references/compare.md) |
 | `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing or to several sections | [references/check.md](references/check.md) |
 | `find <file> <address>` | the author wants the section of an opted-in instruction file that an address names | [references/find.md](references/find.md) |
+| `history retire <id> --reason <text>` or `history check --base <ref>` | the author keeps the retired wordings of a plugin's shipped sections: records a section's wording before rewording it, or checks in CI that every changed section's wording was retired | [references/history.md](references/history.md) |
 
 A wording is a file, or one section of a file named as `<file>#<id>` (a section address, in a file that opts in) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`. Prefer the id: it still finds the section after its heading is reworded, and the cases and results go under the id path. With
 no command named, the request is a `compare`. `check` and `find` read one file, and a file that does not opt in to the
@@ -28,7 +29,7 @@ node <this skill's folder>/scripts/cyber-agentkit.mjs instruction <subcommand> .
 
 ## Rules
 
-- Change no file with `check` or `find`.
+- Change no file with `check`, `find`, or `history check`.
 - Change neither wording's file. A comparison measures the wordings; adopting the winner is the author's decision.
 - Run no judge unless the author names one.
 - Write no cases file the author has not approved.
@@ -48,3 +49,5 @@ Before reporting done, check each of these against the result. Report any that f
   changed no file.
 - **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or
   the address is ambiguous, listing each candidate id path with its namespace, and changed no file.
+- **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check`
+  named each failing section with its code and what to do for it, changing no file.

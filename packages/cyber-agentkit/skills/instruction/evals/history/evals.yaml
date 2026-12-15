@@ -1,0 +1,11 @@
+outcome:
+  - id: history-retire
+    prompt: Retire the wording of the section with id delegation, reason "tighten
+      the first rule", using /instruction history. Then stop; I will reword it
+      myself.
+    files: files/history-retire
+    criteria: [C8]
+    checks:
+      C8:
+        - script: grep -q "Hand mechanical work to a subagent" sections/delegation.history.md && grep -q "tighten the first rule" sections/delegation.history.md
+        - script: grep -q "Hand mechanical work to a subagent and keep the decisions." sections/delegation.md && test "$(grep -c '^## ' sections/delegation.md)" = 1

@@ -11,6 +11,7 @@ that.
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
 | `check` | reports an instruction file's structural problems: a duplicate or invalid section id or an edge to nothing fails, other problems warn, and a file that does not opt in passes |
 | `find` | prints the section of an opted-in file that an address (an id, an id path, or its trailing part) names, found even after its heading was reworded |
+| `history` | `retire` records a plugin section's current wording in its history before the author rewords it; `check --base <ref>` fails in CI a section whose wording changed without that entry |
 
 ```text
 /instruction compare 'AGENTS.md#Commit Discipline' drafts/commit-discipline.md
