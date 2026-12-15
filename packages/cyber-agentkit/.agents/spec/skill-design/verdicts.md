@@ -18,4 +18,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| skill-design/README.md | Criteria | 2026-12-13 | b0220262c | skill-design/README.md@11f0d9a73e11 |
+| skill-design/README.md | Criteria | 2026-12-15 | 8ac667cf9 | skill-design/README.md@11f0d9a73e11 |
