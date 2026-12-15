@@ -219,8 +219,9 @@ rubrics:
 }
 
 /**
- * A skill that loads three named references by name: `demo.guide`, opted in with `##` sections; `demo.flat`, opted in
- * with no `##` section; and `demo.links`, which does not opt in and links `references/extra.md`. When `optIn` is false
+ * A skill that loads four named references by name: `demo.guide`, opted in with `##` sections; `demo.flat`, opted in
+ * with no `##` section; `demo.links`, which does not opt in and links `references/extra.md`; and `demo.front`, opted in
+ * by its front matter, which also says how its layers merge. When `optIn` is false
  * the skill does not opt in, so its scopes read the references by their `##` headings, and its text names `Tone`.
  */
 export function referenceSkillFiles(optIn: boolean): Record<string, string> {
@@ -229,12 +230,12 @@ export function referenceSkillFiles(optIn: boolean): Record<string, string> {
 name: reference-demo
 description: Route a reference demo request. Not for anything else.
 metadata:
-${optIn ? '  instruction-lang: "1.0"\n' : ''}  references: demo.guide demo.flat demo.links
+${optIn ? '  instruction-lang: "1.0"\n' : ''}  references: demo.guide demo.flat demo.links demo.front
 ---
 
 # Reference demo
 
-Load \`demo.guide\` with the \`reference\` skill. Load \`demo.flat\` with the \`reference\` skill. Load \`demo.links\` with the \`reference\` skill. Use the Tone part.
+Load \`demo.guide\` with the \`reference\` skill. Load \`demo.flat\` with the \`reference\` skill. Load \`demo.links\` with the \`reference\` skill. Load \`demo.front\` with the \`reference\` skill. Use the Tone part.
 
 ## Done when
 
@@ -263,6 +264,22 @@ A reference with one section, on its title.
 <!-- id: detail -->
 
 Detail text.
+`,
+		'references/demo.front.default.md': `---
+description: A guide with front matter.
+merge: patch
+metadata:
+  instruction-lang: "1.0"
+---
+
+# Front guide
+
+Front root text.
+
+## Front part
+<!-- id: fpart -->
+
+Front part text.
 `,
 		'references/demo.links.default.md': '# Links\n\nA reference that does not opt in. See [extra](extra.md).\n',
 		'references/extra.md': `${head}# Extra\n\nExtra root text.\n\n## Part\n<!-- id: part -->\n\nPart text.\n`,

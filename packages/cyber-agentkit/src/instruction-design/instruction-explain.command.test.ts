@@ -14,6 +14,7 @@ import {
 	definitionSkillFiles,
 	explainSkill,
 	innerSkillPath,
+	nestedSkillFiles,
 	nestedSkills,
 	referenceSkillFiles,
 	titledSkillFiles,
@@ -105,7 +106,7 @@ async function hashed(folder: string) {
 }
 
 const pinnedSections = `SKILL.md: in the skill explain-demo
-note: what a change would make stale is for an edit to text that leaves every id and edge as it is
+note: what a change would make stale is for an edit that adds, removes, or changes no id, edge, link, router row, or heading
 SKILL.md (file root)
   reads directly:
     line 8: #commands -> SKILL.md#commands
@@ -160,7 +161,7 @@ SKILL.md#unused (Unused)
 `
 
 const pinnedSection = `SKILL.md: in the skill explain-demo
-note: what a change would make stale is for an edit to text that leaves every id and edge as it is
+note: what a change would make stale is for an edit that adds, removes, or changes no id, edge, link, router row, or heading
 SKILL.md#commands/route (Route)
   reads directly:
     line 25: #style -> SKILL.md#style
@@ -173,7 +174,7 @@ SKILL.md#commands/route (Route)
     cases: overview, route-one, route-two
 `
 
-const pinnedCase = `case route-one of the skill explain-demo, scope route: 10 inputs (marked [whole] when read whole, [root only] when read outside its sections with an id)
+const pinnedCase = `case route-one of the skill explain-demo, scope route: 10 inputs (marked [whole] when read whole, [root only] when read at its root only: the text before its first ## heading and the text no ## or deeper section with an id owns; --section tells whether a section is read)
   SKILL.md front matter
   SKILL.md router row for references/route.md
   SKILL.md shared text
@@ -191,7 +192,7 @@ the case's own definition, which skill test hashes with the case:
   the rubrics it tests, in evals/evals.yaml: C1
 `
 
-const pinnedOverview = `case overview of the skill explain-demo, scope root: 9 inputs (marked [whole] when read whole, [root only] when read outside its sections with an id)
+const pinnedOverview = `case overview of the skill explain-demo, scope root: 9 inputs (marked [whole] when read whole, [root only] when read at its root only: the text before its first ## heading and the text no ## or deeper section with an id owns; --section tells whether a section is read)
   SKILL.md front matter
   SKILL.md root text
   SKILL.md#commands
@@ -538,7 +539,7 @@ describe('instruction explain: file root, membership, and evals that cannot be r
 		expect(rootEntry).toContain('      SKILL.md root text: root\n')
 		expect(rootEntry).toContain('      argument-hint: trigger\n')
 		// The router row sits under `#commands`, so the section that holds it lists it, and the root does not.
-		expect(rootEntry).not.toContain('router row')
+		expect(rootEntry).not.toContain('SKILL.md router row')
 		clear()
 		expect(await run(join(skill.folder, 'SKILL.md'), '--format', 'json')).toBe(0)
 		const hashes = await hashed(skill.folder)
@@ -716,7 +717,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		const file = join(skill.folder, 'SKILL.md')
 		expect(await run(file)).toBe(0)
 		const out = printed()
-		expect(out.split('\nSKILL.md#')[0]).not.toContain('router row')
+		expect(out.split('\nSKILL.md#')[0]).not.toContain('SKILL.md router row')
 		expect(out).toContain(
 			`SKILL.md#top/commands (Commands)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n    scopes: route\n    cases: route-one, route-two\n    ${parts}\n    by part of the section:\n      SKILL.md router row for references/route.md: route\n`,
 		)
@@ -844,7 +845,8 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 	})
 
 	it('E31: says once that the lists are for an edit that keeps ids and edges, and what it does not search or list', async () => {
-		const note = 'note: what a change would make stale is for an edit to text that leaves every id and edge as it is'
+		const note =
+			'note: what a change would make stale is for an edit that adds, removes, or changes no id, edge, link, router row, or heading'
 		const skill = explainSkill()
 		expect(await run(join(skill.folder, 'SKILL.md'))).toBe(0)
 		expect(
@@ -866,31 +868,31 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			[
 				'AGENTS.md: in no skill, so no scope or case',
 				note,
-				'note: the file is in no skill: skills that load it by a reference name are not searched, so a change may stale cases of theirs that are not listed',
+				'note: the file is in no skill: skills that load it by a reference name, and skills whose cases hold it in their own files, are not searched, so a change may stale cases of theirs that are not listed',
 				'AGENTS.md (file root)',
 				'  reads directly: none',
 				'  reaches: none',
 				'  depended on by: none',
-				'  a change would make stale: no section here; skills that load the file by a reference name are not searched',
+				"  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files",
 				'AGENTS.md#commits (Commits)',
 				'  reads directly:',
 				'    line 5: #style -> AGENTS.md#style',
 				'    line 5: docs/guide.md#tone -> docs/guide.md#tone',
 				'  reaches: AGENTS.md#style, docs/guide.md#tone',
 				'  depended on by: none',
-				'  a change would make stale: no section here; skills that load the file by a reference name are not searched',
+				"  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files",
 				'AGENTS.md#style (Style)',
 				'  reads directly: none',
 				'  reaches: none',
 				'  depended on by: AGENTS.md#commits',
 				'  a change would make stale:',
 				'    sections: AGENTS.md#commits',
-				'    not searched: the skills that load the file by a reference name',
+				"    not searched: the skills that load the file by a reference name or hold it in a case's own files",
 				'AGENTS.md#alone (Alone)',
 				'  reads directly: none',
 				'  reaches: none',
 				'  depended on by: none',
-				'  a change would make stale: no section here; skills that load the file by a reference name are not searched',
+				"  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files",
 				'',
 			].join('\n'),
 		)
@@ -900,7 +902,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			clear()
 			expect(await run(reference)).toBe(0)
 			expect(printed()).toContain(
-				'(Tone)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale: no section here; skills that load the file by a reference name are not searched\n',
+				"(Tone)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files\n",
 			)
 			clear()
 			expect(await run(reference, '--format', 'json')).toBe(0)
@@ -914,5 +916,88 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		expect(help).toContain('[whole]')
 		expect(help).toContain("the case's own definition")
 		expect(help).toContain('the cases whose own definition holds the file')
+	})
+})
+
+describe('instruction explain: what the output claims', () => {
+	const legend =
+		'[root only] when read at its root only: the text before its first ## heading and the text no ## or deeper section with an id owns; --section tells whether a section is read)'
+
+	it('E24: marks [root only] a file whose title has an id, and --section tells that the section on the title is read', async () => {
+		const skill = makeSkill(titledSkillFiles, 'titled-demo')
+		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')).toBe(0)
+		expect(printed().split('\n')[0]).toContain(legend)
+		expect(printed()).toContain('  references/guide.md [root only]\n')
+		expect(printed()).not.toContain('references/guide.md#gtop')
+		const guide = join(skill.folder, 'references', 'guide.md')
+		clear()
+		expect(await run(guide, '--case', 'overview', '--section', 'gtop')).toBe(0)
+		expect(printed()).toMatch(
+			/\nsection references\/guide\.md#gtop: in the closure, read through references\/guide\.md\n$/,
+		)
+		clear()
+		expect(await run(guide, '--case', 'overview', '--section', 'deep')).toBe(0)
+		expect(printed()).toMatch(/\nsection references\/guide\.md#gtop\/deep: not in the closure\n$/)
+	})
+
+	it("E32: counts the front matter of a named reference's file as read by the scopes that read the reference, and says it may list more", async () => {
+		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
+		expect(await run(join(skill.folder, 'references', 'demo.front.default.md'), '--section', 'fpart')).toBe(0)
+		clear()
+		expect(await run(join(skill.folder, 'references', 'demo.front.default.md'))).toBe(0)
+		expect(printed()).toContain(
+			'references/demo.front.default.md (file root)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n    scopes: root\n    cases: overview\n    may list more: the front matter counts as read by every scope that reads the named reference this file resolves, though only a key that changes what it resolves to stales them\n',
+		)
+		expect(printed()).not.toContain('read by no scope')
+		clear()
+		expect(await run(join(skill.folder, 'references', 'demo.front.default.md'), '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed()).sections[0].stale.mayListMore).toEqual(['reference-front-matter'])
+		// A linked file that no reference resolves from still names the keys no scope reads.
+		const titled = makeSkill(titledSkillFiles, 'titled-demo')
+		clear()
+		expect(await run(join(titled.folder, 'references', 'guide.md'))).toBe(0)
+		expect(printed()).toContain('    read by no scope: description in the front matter\n')
+	})
+
+	it('E29: answers --case for a case of a skill that holds the file when the own skill has no evals, and names every case it could take', async () => {
+		const files = { ...nestedSkillFiles }
+		delete files[`${innerSkillPath}/evals/evals.yaml`]
+		const outer = makeSkill(files, 'outer')
+		const file = join(outer.folder, innerSkillPath, 'SKILL.md')
+		expect(await run(file, '--case', 'explain-case')).toBe(0)
+		expect(printed().split('\n')[0]).toMatch(/^case explain-case of the skill outer, scope root:/)
+		clear()
+		expect(await run(file, '--case', 'nope')).toBe(1)
+		expect(errors()).toMatch(
+			/error: unknown-case: no case nope in the skill inner or a skill that holds it; the evals of the skill inner cannot be read \(.+\); the skill outer, which holds it, has the cases explain-case, other-case/,
+		)
+		const { inner } = nestedSkills()
+		clear()
+		expect(await run(join(inner.folder, 'SKILL.md'), '--case', 'nope')).toBe(1)
+		expect(errors()).toMatch(
+			/error: unknown-case: no case nope in the skill inner or a skill that holds it; the cases are inner-case; the skill outer, which holds it, has the cases explain-case, other-case/,
+		)
+	})
+
+	it('E29: answers for the own skill a case name a holding skill also has, and says so', async () => {
+		const shared = makeSkill(
+			{
+				...nestedSkillFiles,
+				[`${innerSkillPath}/evals/evals.yaml`]:
+					'outcome:\n  - { id: explain-case, prompt: route it, criteria: [C1] }\nrubrics:\n  C1:\n    - contains: "route"\n',
+			},
+			'outer',
+		)
+		expect(await run(join(shared.folder, innerSkillPath, 'SKILL.md'), '--case', 'explain-case')).toBe(0)
+		const lines = printed().split('\n')
+		expect(lines[0]).toMatch(/^case explain-case of the skill inner, scope root:/)
+		expect(lines[1]).toBe(
+			'the skill outer, which holds this one, also has a case explain-case; this answers for the skill inner',
+		)
+		clear()
+		expect(
+			await run(join(shared.folder, innerSkillPath, 'SKILL.md'), '--case', 'explain-case', '--format', 'json'),
+		).toBe(0)
+		expect(JSON.parse(printed()).alsoIn).toEqual(['outer'])
 	})
 })

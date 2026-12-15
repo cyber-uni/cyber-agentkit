@@ -83,6 +83,16 @@ function editsOf(text: string, model: InstructionModel): Edit[] {
 			edits.push({ what: `the ${key}`, text: `${text.slice(0, end)} Mutated zebra.${text.slice(end)}`, at: span.start })
 		}
 	}
+	const merge = keys['merge']
+	if (merge) {
+		// How a named reference's layers merge: a key of the front matter that changes what the reference resolves to.
+		const line = text.indexOf('\n', merge.start)
+		edits.push({
+			what: 'the merge key',
+			text: `${text.slice(0, merge.start)}merge: remove${text.slice(line)}`,
+			at: merge.start,
+		})
+	}
 	if (bodyStart) {
 		const close = text.lastIndexOf('---', bodyStart)
 		edits.push({
@@ -106,18 +116,24 @@ function editsOf(text: string, model: InstructionModel): Edit[] {
 	return edits
 }
 
-type Outcome = { edits: number; missed: string[]; unsaid: string[]; more: string[] }
+type Outcome = { skill: string; edits: number; failed: string[]; missed: string[]; unsaid: string[]; more: string[] }
 
 /** Runs every edit of every opted-in Markdown file of `skill` and checks explain's lists against the rehashing. */
 async function mutate(skill: SkillFiles): Promise<Outcome> {
-	const outcome: Outcome = { edits: 0, missed: [], unsaid: [], more: [] }
+	const outcome: Outcome = { skill: skill.folderName, edits: 0, failed: [], missed: [], unsaid: [], more: [] }
 	for (const rel of skill.files.filter((path) => /\.md$/.test(path))) {
 		const path = join(skill.folder, rel)
 		const original = readFileSync(path, 'utf8')
+		// Only a file that opts in has a model to explain; every one of them is explained and edited.
+		if (!parseInstructionFile(modelText(original), rel)) continue
 		const contexts: SkillContext[] = await skillContexts(path, layers, async () => [])
 		const [own, ...enclosing] = contexts
 		// A file of a skill nested inside this one is mutated as that skill's.
-		if (!own || own.skill.folder !== skill.folder) continue
+		if (own && own.skill.folder !== skill.folder) continue
+		if (!own) {
+			outcome.failed.push(`${skill.folderName}/${rel}: in no skill`)
+			continue
+		}
 		const explained = explainInstruction({
 			file: rel,
 			path,
@@ -127,7 +143,10 @@ async function mutate(skill: SkillFiles): Promise<Outcome> {
 			sourcesOf: own.sourcesOf,
 			enclosing,
 		})
-		if ('problem' in explained || !('sections' in explained)) continue
+		if ('problem' in explained || !('sections' in explained)) {
+			outcome.failed.push(`${skill.folderName}/${rel}: ${'problem' in explained ? explained.problem : 'not sections'}`)
+			continue
+		}
 		const sections = (explained as SectionsExplanation).sections
 		const before = contexts.map((context) => hashOf(context.skill.folder, context.inputs))
 		const text = modelText(original)
@@ -175,6 +194,17 @@ async function mutate(skill: SkillFiles): Promise<Outcome> {
 	return outcome
 }
 
+/** The edits made in each fixture skill, in order: a skipped file or edit changes a count. */
+const EDITS: [string, number][] = [
+	['explain-demo', 21],
+	['titled-demo', 24],
+	['reference-demo', 19],
+	['reference-demo', 14],
+	['definition-demo', 24],
+	['outer', 5],
+	['inner', 7],
+]
+
 describe('instruction explain against the hashing, one edit at a time (R28)', () => {
 	it('E26: lists every case an edit stales, in every fixture shape, and says so where it lists more', async () => {
 		const nested = nestedSkills()
@@ -189,11 +219,13 @@ describe('instruction explain against the hashing, one edit at a time (R28)', ()
 		]
 		const outcomes = []
 		for (const skill of skills) outcomes.push(await mutate(skill))
+		expect(outcomes.flatMap((item) => item.failed)).toEqual([])
 		expect(outcomes.flatMap((item) => item.missed)).toEqual([])
 		expect(outcomes.flatMap((item) => item.unsaid)).toEqual([])
-		expect(outcomes.reduce((sum, item) => sum + item.edits, 0)).toBeGreaterThanOrEqual(90)
+		// Every edit of every opted-in file was made and checked: none was skipped.
+		expect(outcomes.map((item) => [item.skill, item.edits])).toEqual(EDITS)
 		if (process.env['EXPLAIN_MUTATION_REPORT'])
-			console.log(
+			console.info(
 				outcomes.reduce((sum, item) => sum + item.edits, 0),
 				outcomes.flatMap((item) => item.more).join('\n'),
 			)
