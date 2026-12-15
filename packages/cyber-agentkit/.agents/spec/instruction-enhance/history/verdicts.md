@@ -23,4 +23,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-enhance/history/README.md | Use cases, Criteria | 2026-12-14 | 441e2d0f6 | instruction-enhance/history/README.md@e7d239bd016d |
+| instruction-enhance/history/README.md | all | 2026-12-14 | 56ec0f95c | instruction-enhance/history/README.md@0dd73000b60c |

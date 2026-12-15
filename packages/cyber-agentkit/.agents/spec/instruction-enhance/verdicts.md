@@ -14,5 +14,5 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-enhance/README.md | all | 2026-12-14 | 441e2d0f6 | instruction-enhance/README.md@794ebc00561a |
+| instruction-enhance/README.md | all | 2026-12-14 | 56ec0f95c | instruction-enhance/README.md@14c5b463aeb8 |
 | instruction-enhance/judge/README.md | Criteria | 2026-12-14 | 441e2d0f6 | instruction-enhance/judge/README.md@e4cd6defb47c |
