@@ -1,6 +1,6 @@
 # instruction
 
-> Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, and prints the section an address names. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", or "print the section with id commits".
+> Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, and keeps a plugin section's retired wordings. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "retire the old wording of this section before I reword it", or "check the section history against origin/main in CI".
 
 The `instruction` skill of the `cyber-agentkit` plugin.
 
@@ -16,7 +16,7 @@ that.
 
 The harness loads the skill when a request matches its description:
 
-> Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, and prints the section an address names. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", or "print the section with id commits".
+> Compare two instruction wordings, check an instruction file, or print a section by id. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, and keeps a plugin section's retired wordings. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "retire the old wording of this section before I reword it", or "check the section history against origin/main in CI".
 
 ## Customization
 
@@ -26,18 +26,18 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-15 to 2026-12-15: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.2857 of 8 weight.
+**Score** 1. Coverage 7.375 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 6 of 6 | 6 of 7 |
-| trigger | 3 | 9 of 9 | 9 of 9 |
+| acceptance | 5 | 7 of 7 | 7 of 8 |
+| trigger | 3 | 12 of 12 | 12 of 12 |
 
 The cases ran on `mid`.
 
-The run cost $3.05 for 60 runs, with the skill and without.
+The run cost $3.75 for 72 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 18 of 18 criterion checks pass; without it, 10 of 18.
+**What the skill adds:** with the skill, 21 of 21 criterion checks pass; without it, 12 of 21.
 
 ### Trigger cases
 
@@ -54,6 +54,9 @@ Whether the skill loads for each prompt, or stays out of it.
 | Add a rule to AGENTS.md that this repo uses pnpm. | stay out | 0 of 3 | pass |
 | Add the vetted Delegation section to my AGENTS.md. | stay out | 0 of 3 | pass |
 | Is my release-notes skill any good? | stay out | 0 of 3 | pass |
+| Retire the current wording of the delegation section in my plugin before I reword it. | fire | 3 of 3 | pass |
+| Check that every section whose wording changed has a history entry, against origin/main, for CI. | fire | 3 of 3 | pass |
+| Bump the version of my plugin and tag the release. | stay out | 0 of 3 | pass |
 
 ### Outcome criteria
 
@@ -62,10 +65,11 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | Criterion | With the skill | Without | Result |
 | --- | --- | --- | --- |
 | **C2.** With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval. | 3 of 3 | 0 of 3 | pass |
-| **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 3 of 6 | pass |
+| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 0 of 3 | pass |
 | **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 2 of 3 | pass |
-| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 2 of 3 | pass |
+| **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 4 of 6 | pass; oldest entry 2026-12-15T07:24:11.531Z |
 | **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass |
+| **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check` named each failing section with its code and what to do for it, changing no file. | 3 of 3 | 3 of 3 | pass |
 | **C4.** The report gives each criterion's pass rate for each wording, and names the winning wording or a tie. | — | — | not-tested: no outcome case that runs tests it |
 | **C5.** The result is saved under `.agents/instruction-design/results/<name>/`, and neither wording's file changed. | — | — | not-tested: no outcome case that runs tests it |
 
@@ -79,17 +83,19 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `check-duplicate-id` | pass |
 | `find-by-id` | pass |
 | `find-namespace-ambiguous` | pass |
+| `history-retire` | pass |
 
 ### Trend
 
-The last 4 accepted results, oldest first.
+The last 5 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
-| 2026-12-14 | 15 of 15 | 9 of 15 | $2.81 for 48 runs |
-| 2026-12-14 | 15 of 15 | 9 of 15 | $3.07 for 53 runs |
-| 2026-12-15 | 18 of 18 | 10 of 18 | $3.08 for 59 runs |
-| 2026-12-15 | 18 of 18 | 10 of 18 | $3.05 for 60 runs |
+| 2026-12-15 | 18 of 18 | 8 of 18 | $3.54 for 66 runs |
+| 2026-12-15 | 3 of 3 | 3 of 3 | $3.76 for 72 runs |
+| 2026-12-15 | 18 of 18 | 8 of 18 | $3.76 for 72 runs |
+| 2026-12-15 | 18 of 18 | 9 of 18 | $3.75 for 72 runs |
+| 2026-12-15 | 21 of 21 | 12 of 21 | $3.75 for 72 runs |
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
