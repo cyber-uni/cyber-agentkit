@@ -60,3 +60,4 @@ file marked by front matter `instruction-section: 1`; its wording is its body.
   (the ref itself when there is none), so a branch is not charged for what the ref gained since; the help says so.
 - E22 (induced, instruction-enhance#R39): `history check` fails `section-id-invalid` for a marked file whose id path
   `retire` refuses, and `retire` refuses it with `bad-id`, by the one shared predicate.
+- E23 (induced, history#R41, UC2.4): a file without the marker at the baseline is no section there, so a change that adds the marker to it makes it a new section, changed or not, and `history check` requires nothing of it.

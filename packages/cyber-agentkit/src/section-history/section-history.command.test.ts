@@ -338,6 +338,14 @@ describe('instruction history, the P3 section format', () => {
 		expect(errors()).toMatch(/bad-id/)
 	})
 
+	it('E23: a file unmarked at the baseline and marked now is a new section, changed or not, so it requires nothing (R41)', async () => {
+		const root = plugin({ 'refs/a.md': '## A\nold\n', 'refs/b.md': '## B\nsame\n' })
+		put(root, 'refs/a.md', sectionFile('## A\nnew\n'))
+		put(root, 'refs/b.md', sectionFile('## B\nsame\n'))
+		expect(await check(root)).toBe(0)
+		expect(printed()).toMatch(/0 changed, 0 failing/)
+	})
+
 	it('E16: the same inputs give the same verdicts and text', async () => {
 		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		put(root, 'refs/a.md', sectionFile('new\n'))

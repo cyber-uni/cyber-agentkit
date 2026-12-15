@@ -16,9 +16,11 @@
 | R28 | holds | declared E6; command E3 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R28@cf90ab1b5d63; instruction-enhance/realization.md#R28@633772dcad1a |
 | R29 | holds | check E2, E3 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R29@4a3874788bf7; instruction-enhance/realization.md#R29@9325b316b4bb |
 | R30 | holds | command E7 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R30@6a4babfaa7c3; instruction-enhance/realization.md#R30@0403c23f9b51 |
-| R35 | holds | check E11; command E13, E10 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R35@63edd8e6f57d; instruction-enhance/realization.md#R35@14b8d69a59bb |
+| R35 | holds | check E11; command E13, E10 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R35@62ec7ce8bcc8; instruction-enhance/realization.md#R35@14b8d69a59bb |
 | R37 | holds | check E9, E1 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R37@22a422185841; instruction-enhance/realization.md#R37@27ae07b05a69 |
-| R38 | holds | reader E13; command E21 | 2026-12-14 | 8b21483ed |  | instruction-enhance/history/README.md#R38@92dc5211a3c0; instruction-enhance/realization.md#R38@e44597c64668 |
+| R38 | holds | reader E13; command E21 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R38@e90e9ad076ab; instruction-enhance/realization.md#R38@e44597c64668 |
+| R40 | holds | command E10 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R40@7f7d47b8cdb1; instruction-enhance/realization.md#R40@517ec0482b61 |
+| R41 | holds | reader E9; command E23 | 2026-12-14 | 96970ca09 |  | instruction-enhance/history/README.md#R41@71c37420e17e; instruction-enhance/realization.md#R41@6b0f32943951 |
 
 ## Readiness
 
