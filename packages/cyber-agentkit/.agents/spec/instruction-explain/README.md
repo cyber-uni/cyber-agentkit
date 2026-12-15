@@ -37,7 +37,9 @@ Shared terms: [glossary](../glossary.md); opted in, edge, resolved and unresolve
 - K3 (induced, skill-design/test R224 to R227, R232) **closure of a case**: the set of files and sections that the case's scope reads, which `skill test` hashes to decide whether the case is stale.
 - K4 (induced, instruction-model K5) **depended on by**: the sections whose edges lead to a section.
 - K5 (assumed) **a change would make stale**: for a section, the sections that depend on it, and the scopes and eval cases whose closure includes it.
-- K6 (induced, skill-design/test R234) **input name**: how a section is named as an input of a case: its file and its full id path, such as `SKILL.md #commands/route`.
+- K6 (induced, skill-design/test R234; revised from the code, evidence: the command test of the case closure with a section, and the way `skill test` names an input when it hashes) **input name**: how a section is named as an input of a case: its file and its full id path joined by `#` with no space, such as `SKILL.md#commands/route`.
+- K7 (induced, from the code, evidence: the file-root tests of the command) **file root**: the part of an opted-in file that belongs to no section with an id: its front matter, and the text no such section owns.
+- K8 (induced, from the code, evidence: the no-skill tests of the command) **part of a skill**: a file is part of a skill when the nearest folder above it that holds a `SKILL.md` lists the file; the search stops at a repository root, and a file with no such folder is part of no skill.
 
 ## Actors and goals
 
@@ -65,6 +67,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - UC1.3 (assumed) An edge resolves to nothing, or its address is ambiguous: the edge is shown as unresolved with the reason, and is not dropped.
   - UC1.4 (directed, the Council 2026-12-14, Q2 O4: "Sections only: show each section's dependencies and the sections that depend on it, straight from the model.") The file is opted in and is not part of a skill, such as an `AGENTS.md`: the command shows each section's dependencies and the sections that depend on it, from the model, and no scopes or cases.
   - UC1.5 (assumed) A section has no edge and nothing depends on it: the command says so for that section.
+  - UC1.6 (induced, from the code, evidence: the file-root tests of the command) The file has edges that belong to no section with an id, such as `depends` in its front matter: they are shown under an entry for the file root (K7), so none is left out.
+  - UC1.7 (induced, from the code, evidence: the skill and no-skill tests of the command) The file is part of a skill: the sections that depend on a section come from every opted-in Markdown file of the skill outside its evals. A file in no skill: from that file alone.
+  - UC1.8 (induced, from the code, evidence: the unreadable-evals tests of the command) The file is part of a skill whose evals cannot be read: the command says the evals cannot be read and shows no scope or case.
 
 ### UC2 — Explain one section (A2.1, A1.2)
 
@@ -87,8 +92,11 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - UC3.1 (assumed) The case name is not a case of the skill the file belongs to: the command fails and says no such case, told apart from the other failures.
   - UC3.2 (directed, the Council 2026-12-14, Q2 O4: "`--case` fails there, saying the file belongs to no skill.") The file is not part of a skill: the command fails and says the file belongs to no skill.
   - UC3.3 (induced, skill-design/test R227) An edge of the scope resolves to nothing: the closure counts what `skill test` counts for it, and the command names each edge that did not resolve.
-  - UC3.4 (assumed) `--section` is given with `--case`: the closure of the case is printed, and it says whether the named section is in it.
+  - UC3.4 (assumed, narrowed by UC3.7) `--section` is given with `--case`, for a skill that opts in: the closure of the case is printed, and it says whether the named section is in it.
   - UC3.5 (assumed) The skill does not opt in (skill-design K19): the closure is the one `skill test` uses for such a skill (skill-design/test R178), with no section of an opted-in model to name.
+  - UC3.6 (induced, from the code, evidence: the unreadable-evals tests of the command) The skill's evals cannot be read: the command fails with a reason told apart from an unknown case.
+  - UC3.7 (induced, from the code, evidence: the command test for a skill that does not opt in) `--section` is given with `--case` for a skill that does not opt in: the command fails and says the file does not opt in, since it has no sections with ids.
+  - UC3.8 (induced, from the code, evidence: the no-skill test of the command) The file is part of no skill: the command fails for that reason before it looks at whether the file opts in.
 
 ### UC4 — Read the facts as data (A4.1)
 
@@ -109,6 +117,11 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 - R5 (induced, instruction-check R7, R8; UC2.1, UC2.2) With `--section`, the command takes an address as `instruction find` does, shows the facts of the section it names, and tells apart a file that does not opt in, an address no section matches, and an ambiguous address, listing the full id path of each match for the last. (UC2)
 - R6 (assumed) A file that does not opt in ends the command with a statement that it has no model to explain, told apart from a file that cannot be read. (UC1.1, UC1.2, UC2.3)
 
+- R18 (induced, from the code, evidence: the file-root tests of the command and of the dependencies) Edges that belong to no section with an id are shown under an entry for the file root (K7), and are never left out; what a change to the file root would make stale counts the scopes that read the file whole or read a part of it outside its sections, and does not count the trigger scope. (UC1.6)
+- R19 (induced, from the code, evidence: the reach and unresolved tests of the dependencies) What a section reaches, as the command shows it, is not a scope's closure: an edge that does not resolve leads nowhere, an edge to an opted-in file leads to that file's root and not its sections, and a cycle lists the section itself. (UC1, UC2)
+- R20 (induced, from the code, evidence: the skill and no-skill tests of the command) In a skill, the sections counted as depending on a section come from every opted-in Markdown file of the skill outside its evals; for a file in no skill, from that file alone. (UC1.7)
+- R21 (induced, from the code, evidence: the no-skill tests of the command) A file is treated as part of a skill exactly as K8 says, and any other file as part of no skill. (UC1.4, UC3.2)
+
 **Cases** (UC3)
 
 - R7 (directed, the Council 2026-12-14, Q1 O1: "`--case <name>` names the case's scope and prints everything that scope reads.") With `--case`, the command prints everything that the named case's scope reads, and no other option names a scope. (UC3)
@@ -116,8 +129,13 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 - R9 (directed, #661 "Done when: the command prints the closure for a fixture skill, and a test pins that output.") For a fixture skill, the closure printed for a case is the same on every run, so a test can pin it. (UC3)
 - R10 (directed, the Council 2026-12-14, Q2 O4: "`--case` fails there, saying the file belongs to no skill.") `--case` on a file that is not part of a skill fails and says the file belongs to no skill. (UC3.2)
 - R11 (assumed) A case name that is not a case of the skill fails and says so, told apart from a file that belongs to no skill. (UC3.1)
-- R12 (assumed) With `--case` and `--section` together, the command prints the case's closure and says whether the named section is in it. (UC3.4)
+- R12 (assumed, narrowed by R24) For a skill that opts in, with `--case` and `--section` together, the command prints the case's closure and says whether the named section is in it. (UC3.4)
 - R13 (assumed) For a skill that does not opt in, the closure printed for a case is the one `skill test` uses for such a skill (skill-design/test R178). (UC3.5)
+
+- R22 (induced, from the code, evidence: the command's wiring; an interface fact) In a skill, named references and other skills resolve as a default run of `skill test` resolves them, so the closure printed is the one that run hashes; a run of `skill test` given other options can differ. (UC3)
+- R23 (induced, from the code, evidence: the unreadable-evals tests of the command) For a skill whose evals cannot be read, `--case` fails with a reason told apart from an unknown case, and the command without `--case` says the evals cannot be read and shows no scope or case. (UC1.8, UC3.6)
+- R24 (induced, from the code, evidence: the command test for a skill that does not opt in) `--case` with `--section` on a skill that does not opt in fails and says the file does not opt in. (UC3.7)
+- R25 (induced, from the code, evidence: the no-skill test of the command) With `--case`, a file that is part of no skill fails for that reason before the file's opt-in status is looked at. (UC3.8)
 
 **Data** (UC4)
 

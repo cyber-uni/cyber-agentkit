@@ -7,4 +7,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-explain/README.md | all | 2026-12-14 | 1d742a1fc | instruction-explain/README.md@10f8d2a3c220 |
+| instruction-explain/README.md | all | 2026-12-14 | cbd5b0715 | instruction-explain/README.md@3caf131a4bde |
