@@ -1,0 +1,31 @@
+---
+implements:
+  - ../../.agents/spec/instruction-enhance/README.md
+  - ../../.agents/spec/instruction-enhance/amend/README.md
+tests:
+  - apply-enhancement.test.ts
+---
+
+# Write one approved change into an instruction file's text
+
+## Intent
+
+Applies one change the owner approved to an instruction file's text: rewrite the text of a section found by its key, or
+add a section the file lacks with its id comment. It is the library function `applyEnhancement`, pure over the text and
+answering the new text or a refusal with its code. It decides nothing about what to offer.
+
+- E1 (induced, amend#R18, UC4): a rewrite reaches the section by its key, so it still reaches a section whose heading
+  the owner reworded; the heading line, the id comment, and every other part of the file stay as they were.
+- E2 (induced, amend#R21, UC4.3): a file that does not opt in is refused as `not-opted-in`, and no text is returned.
+- E3 (induced, instruction-enhance#R32, amend#R45): an addition writes the section's heading, an id comment for its key
+  (the whole key on a top-level section, its last id on a nested one), and its text, at the end of the file; the section
+  is found by its key afterwards.
+- E4 (induced, instruction-model#R1): an addition under a nested key goes at the end of its parent section, and is
+  refused as `parent-missing` when the file holds no parent.
+- E5 (induced, amend#R19): a refusal changes nothing: an addition of a section the file holds is `section-exists`, a
+  write to a section held twice is `held-twice`, to one the file lacks is `section-not-found`, and a write that would
+  leave the section unfound after it is `not-accepted`.
+- E6 (induced, instruction-enhance#R26): a leading BOM and the file's CRLF line endings are kept.
+- E7 (induced, instruction-model#R4): a rewrite replaces the section's own text and that of its subsections with no id,
+  and leaves each subsection with an id of its own, and every later section, as they were.
+- E8 (induced, instruction-enhance#R2): the same input gives the same result, and the input text is not changed.

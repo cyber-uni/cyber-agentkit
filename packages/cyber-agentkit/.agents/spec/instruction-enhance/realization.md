@@ -3,7 +3,7 @@
 The realization of the design criteria of [instruction-enhance](README.md) and its [history](history/README.md) child that
 the wording history carries: the pieces are in `src/section-history/`. The `history` commands call the declared-sections
 reader (which finds the folder in the manifest, in the working folder or at a git ref), the pure history check, the
-history key, and `retire` of `prose-update`, unchanged. The judge child is realized in `src/section-judge/`: `judgeSections`, `judgeInstructionFile`, and the `instruction judge` subcommand, over the declared-sections reader and `classify` of `prose-update`, unchanged. The amend child is not realized here.
+history key, and `retire` of `prose-update`, unchanged. The judge child is realized in `src/section-judge/`: `judgeSections`, `judgeInstructionFile`, and the `instruction judge` subcommand, over the declared-sections reader and `classify` of `prose-update`, unchanged. The amend child is realized in `src/section-enhance/`: `planEnhance` (what to offer), `applyEnhancement` (one approved write, found by id), and `enhanceInstructionFiles` with the `instruction enhance` subcommand, over the judge and the declared-sections reader; whether an owner already covers a missing section (R46) is the `enhance` skill's agent's, checked by its eval.
 
 ## instruction-enhance#R1
 
@@ -172,3 +172,63 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 ## instruction-enhance#R36
 
 - R36-E1 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E5`, `src/section-judge/judge-sections.test.ts#E11`.
+
+## instruction-enhance#R42
+
+- R42-E1 (induced, from declared-sections.ts) caller -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E14`.
+
+## instruction-enhance#R43
+
+- R43-E1 (induced, from declared-sections.ts) caller -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E14`.
+
+## instruction-enhance#R50
+
+- R50-E1 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E19`.
+
+## instruction-enhance#R17
+
+- R17-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E3`.
+- R17-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E5`.
+
+## instruction-enhance#R18
+
+- R18-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E1`.
+- R18-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E2`.
+
+## instruction-enhance#R19
+
+- R19-E1 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E1`, `src/section-enhance/enhance.command.test.ts#E2`, `src/section-enhance/enhance.command.test.ts#E5`.
+- R19-E2 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E5`, `src/section-enhance/apply-enhancement.test.ts#E8`.
+
+## instruction-enhance#R20
+
+- R20-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E4`.
+- R20-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E3`.
+
+## instruction-enhance#R21
+
+- R21-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E8`.
+- R21-E2 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E2`.
+- R21-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E4`.
+
+## instruction-enhance#R44
+
+- R44-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E6`.
+- R44-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E6`.
+
+## instruction-enhance#R45
+
+- R45-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E5`.
+- R45-E2 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E3`, `src/section-enhance/apply-enhancement.test.ts#E4`.
+- R45-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E6`.
+
+## instruction-enhance#R47
+
+- R47-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E1`, `src/section-enhance/plan-enhance.test.ts#E2`.
+- R47-E2 (induced, from judge-sections.ts) plan -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E18`.
+- R47-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E2`.
+
+## instruction-enhance#R48
+
+- R48-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E7`.
+- R48-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E6`.

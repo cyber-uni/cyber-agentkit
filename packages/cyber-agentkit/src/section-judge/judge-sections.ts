@@ -181,7 +181,7 @@ function verdictOf(
 }
 
 /** The case the model reports for the plugin section at `key` (`plugin:id path`), when it did not take it. */
-function placementProblem(
+export function placementProblem(
 	model: NonNullable<ReturnType<typeof parseInstructionFile>>,
 	key: string,
 ): { case: MisplacedSection['case']; line: number; message: string } | undefined {

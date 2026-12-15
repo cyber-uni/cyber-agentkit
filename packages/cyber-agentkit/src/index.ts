@@ -299,6 +299,23 @@ export type {
 	WriteJsonFileOptions,
 } from './repository-format/write-json-file.js'
 export { writeJsonFile } from './repository-format/write-json-file.js'
+export type { ApplyResult, Enhancement, EnhanceRefusalCode } from './section-enhance/apply-enhancement.js'
+export { applyEnhancement } from './section-enhance/apply-enhancement.js'
+export type {
+	EnhanceRefused,
+	EnhanceResult,
+	EnhanceWritten,
+} from './section-enhance/enhance-files.js'
+export { enhanceInstructionFiles } from './section-enhance/enhance-files.js'
+export type {
+	EnhanceAction,
+	EnhanceFile,
+	EnhanceFileState,
+	EnhanceInput,
+	EnhanceItem,
+	EnhancePlan,
+} from './section-enhance/plan-enhance.js'
+export { planEnhance } from './section-enhance/plan-enhance.js'
 export type {
 	InvalidHistory,
 	JudgedSection,

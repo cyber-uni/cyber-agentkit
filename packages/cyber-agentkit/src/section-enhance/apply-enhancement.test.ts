@@ -1,0 +1,102 @@
+import { describe, expect, it } from 'vitest'
+import { applyEnhancement } from './apply-enhancement.js'
+
+const head = '<!-- instruction-lang: 1.0 -->\n# Project\n\n'
+const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- id: ${id} -->\n\n${body}\n\n`
+const path = 'AGENTS.md'
+const written = (result: ReturnType<typeof applyEnhancement>) => {
+	if (result.status !== 'written') throw new Error(`${result.code}: ${result.message}`)
+	return result.text
+}
+
+describe('apply enhancement', () => {
+	it('E1: a replace reaches the section by its id after its heading was reworded, and keeps the heading, the id comment, and the rest of the file', () => {
+		const text = `${head}## Reworded by the owner\n<!-- id: plug:s -->\n\nOld body.\n\n${block('mine', 'Mine', 'Keep me.')}`
+		const next = written(
+			applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New body.' } }),
+		)
+		expect(next).toBe(
+			`${head}## Reworded by the owner\n<!-- id: plug:s -->\n\nNew body.\n\n${block('mine', 'Mine', 'Keep me.')}`,
+		)
+	})
+
+	it('E2: a file that does not opt in is refused and its text is not returned', () => {
+		const result = applyEnhancement({
+			text: '# Plain\n\n## S\n\nBody.\n',
+			path,
+			change: { kind: 'replace', key: 'plug:s', body: 'x' },
+		})
+		expect(result).toMatchObject({ status: 'refused', code: 'not-opted-in' })
+	})
+
+	it('E3: an add writes the section with its id comment at the end of the file, found by its id afterwards', () => {
+		const text = `${head}${block('mine', 'Mine', 'Keep me.')}`
+		const next = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s', section: '## Tests\n\nRun them.\n' } }),
+		)
+		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n<!-- id: plug:s -->\n\nRun them.\n`)
+		expect(
+			applyEnhancement({ text: next, path, change: { kind: 'replace', key: 'plug:s', body: 'Run all.' } }).status,
+		).toBe('written')
+	})
+
+	it('E4: a nested add goes at the end of its parent section, and is refused when the parent is missing', () => {
+		const text = `${head}${block('plug:p', 'Parent', 'Parent body.')}## Other\n\nOther.\n`
+		const next = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:p/c', section: '### Child\n\nChild body.\n' } }),
+		)
+		expect(next.indexOf('### Child')).toBeLessThan(next.indexOf('## Other'))
+		expect(next).toContain('### Child\n<!-- id: c -->\n\nChild body.')
+		expect(
+			applyEnhancement({
+				text: `${head}`,
+				path,
+				change: { kind: 'add', key: 'plug:p/c', section: '### Child\n\nx\n' },
+			}),
+		).toMatchObject({ status: 'refused', code: 'parent-missing' })
+	})
+
+	it('E5: an add of a section the file holds is refused, and so is a write to a section held twice', () => {
+		const text = `${head}${block('plug:s', 'A', 'Body.')}`
+		expect(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s', section: '## A\n\nx\n' } }),
+		).toMatchObject({
+			status: 'refused',
+			code: 'section-exists',
+		})
+		const twice = `${text}${block('plug:s', 'B', 'Body.')}`
+		expect(
+			applyEnhancement({ text: twice, path, change: { kind: 'replace', key: 'plug:s', body: 'x' } }),
+		).toMatchObject({
+			status: 'refused',
+			code: 'held-twice',
+		})
+		expect(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:none', body: 'x' } })).toMatchObject({
+			status: 'refused',
+			code: 'section-not-found',
+		})
+	})
+
+	it('E6: a BOM and CRLF line endings are kept', () => {
+		const text = `﻿${head}${block('plug:s', 'A', 'Old.')}`.replaceAll('\n', '\r\n')
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(next.startsWith('﻿')).toBe(true)
+		expect(next.replaceAll('\r\n', '')).not.toMatch(/\n/)
+		expect(next).toContain('New.')
+	})
+
+	it('E7: a subsection with an id of its own is not touched, and the owner subsection without one is part of the text replaced', () => {
+		const text = `${head}${block('plug:s', 'A', 'Old.')}### Sub\n<!-- id: sub -->\n\nSub body.\n\n## After\n\nAfter body.\n`
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(next).toContain('New.')
+		expect(next).toContain('### Sub\n<!-- id: sub -->\n\nSub body.')
+		expect(next).toContain('## After\n\nAfter body.')
+		expect(next).not.toContain('Old.')
+	})
+
+	it('E8: applying is pure: the input text is unchanged and the same input gives the same result', () => {
+		const text = `${head}${block('plug:s', 'A', 'Old.')}`
+		const change = { kind: 'replace', key: 'plug:s', body: 'New.' } as const
+		expect(applyEnhancement({ text, path, change })).toEqual(applyEnhancement({ text, path, change }))
+	})
+})

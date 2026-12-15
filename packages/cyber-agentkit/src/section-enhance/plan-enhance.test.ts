@@ -1,0 +1,147 @@
+import { describe, expect, it } from 'vitest'
+import type { DeclaredSection, DeclaredSections } from '../section-history/declared-sections.js'
+import { entry } from '../section-history/section-fixture.js'
+import { decide, planEnhance } from './plan-enhance.js'
+
+const OLD = 'Run the tests first. Keep commits small. Never push red.'
+const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
+const head = '<!-- instruction-lang: 1.0 -->\n# Project\n\n'
+const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- id: ${id} -->\n\n${body}\n\n`
+
+const plugin = (sections: Record<string, Partial<DeclaredSection> & { text: string }>): DeclaredSections => ({
+	plugin: 'plug',
+	folder: 'refs',
+	sections: new Map(Object.entries(sections).map(([id, one]) => [id, { history: '', meta: {}, ...one }])),
+	lostMarkers: [],
+	malformed: [],
+	invalidIds: [],
+})
+const shipped = { text: `# Whatever\n${NEW}\n`, history: entry(`## Whatever\n${OLD}`) }
+const repo = (text: string) => ({ text, path: 'AGENTS.md' })
+const global = (text: string) => ({ text, path: 'CLAUDE.md' })
+const item = (plan: ReturnType<typeof planEnhance>, key = 'plug:s') => plan.items.find((one) => one.key === key)
+
+describe('plan enhance', () => {
+	it('E1: an outdated section, and an edited one whose edits merge, are offered the newer wording with the owner sentences kept', () => {
+		const plugins = [plugin({ s: shipped })]
+		const outdated = planEnhance({ repository: repo(head + block('plug:s', 'A', OLD)), plugins })
+		expect(item(outdated)).toMatchObject({ action: 'offer', file: 'repository', verdict: 'outdated', merged: NEW })
+		const edited = planEnhance({ repository: repo(head + block('plug:s', 'A', `${OLD} Mine too.`)), plugins })
+		expect(item(edited)).toMatchObject({ action: 'offer', verdict: 'edited', merged: `${NEW} Mine too.` })
+	})
+
+	it('E2: merged text equal to what the file holds offers nothing, and the verdict stays edited', () => {
+		// no sentence-level fixture merges to the same text yet stays `edited`, so the decision is given such a verdict
+		const same = {
+			plugin: 'plug',
+			key: 'plug:s',
+			id: 's',
+			verdict: 'edited',
+			found: 'A. B.',
+			merged: 'A.  B.',
+		} as const
+		expect(decide(same, 'repository', false)).toMatchObject({ action: 'nothing', verdict: 'edited' })
+		expect(decide({ ...same, merged: 'A. C.' }, 'repository', false)).toMatchObject({
+			action: 'offer',
+			merged: 'A. C.',
+		})
+	})
+
+	it("E3: an owner's own section is left, and is not offered a change", () => {
+		const plan = planEnhance({
+			repository: repo(head + block('plug:s', 'A', 'Wholly mine.')),
+			plugins: [plugin({ s: shipped })],
+		})
+		expect(item(plan)).toMatchObject({ action: 'leave', verdict: "owner's own" })
+		expect(item(plan)?.merged).toBeUndefined()
+	})
+
+	it("E4: a section whose edits collide, or that can't be told, asks the owner", () => {
+		const colliding = plugin({
+			s: { text: '# W\nOne. Two changed by plugin. Three.\n', history: entry('## W\nOne. Two. Three.') },
+		})
+		const plan = planEnhance({
+			repository: repo(head + block('plug:s', 'A', 'One. Two changed by owner. Three.')),
+			plugins: [colliding],
+		})
+		expect(item(plan)).toMatchObject({ action: 'ask', verdict: 'edited', file: 'repository' })
+		expect(item(plan)?.collisions?.length).toBeGreaterThan(0)
+		const tied = planEnhance({ repository: repo(head + block('plug:s', 'A', '')), plugins: [plugin({ s: shipped })] })
+		expect(item(tied)).toMatchObject({ action: 'ask', verdict: "can't tell" })
+	})
+
+	it('E5: a missing section is an addition for the destination its front matter names, with the plugin coverage test', () => {
+		const plugins = [
+			plugin({
+				s: { text: `# Whatever\n${NEW}\n`, meta: { coveredWhen: 'The file names tests.', staleWhen: 'Never.' } },
+				g: { text: '# Global\nBe brief.\n', meta: { destination: 'global' } },
+			}),
+		]
+		const plan = planEnhance({ repository: repo(head), global: global(head), plugins })
+		expect(item(plan)).toMatchObject({
+			action: 'add',
+			file: 'repository',
+			destination: 'repository',
+			verdict: 'missing',
+			text: `# Whatever\n${NEW}\n`,
+			coveredWhen: 'The file names tests.',
+			staleWhen: 'Never.',
+		})
+		expect(item(plan, 'plug:g')).toMatchObject({ action: 'add', file: 'global', destination: 'global' })
+	})
+
+	it('E6: a section the global file holds at its current wording is reported, not offered again', () => {
+		const plugins = [plugin({ g: { text: '# Global\nBe brief.\n', meta: { destination: 'global' } } })]
+		const plan = planEnhance({
+			repository: repo(head),
+			global: global(head + block('plug:g', 'G', 'Be brief.')),
+			plugins,
+		})
+		expect(item(plan, 'plug:g')).toMatchObject({ action: 'already-global', verdict: 'current' })
+	})
+
+	it('E7: an outdated section in the global file is offered the newer wording there', () => {
+		const plugins = [
+			plugin({
+				s: { ...shipped, meta: { destination: 'global' } },
+			}),
+		]
+		const plan = planEnhance({
+			repository: repo(head),
+			global: global(head + block('plug:s', 'A', OLD)),
+			plugins,
+		})
+		expect(item(plan)).toMatchObject({ action: 'offer', file: 'global', verdict: 'outdated', merged: NEW })
+	})
+
+	it('E8: a file that does not opt in is not written: the owner is told where the section belongs', () => {
+		const plugins = [
+			plugin({
+				s: { text: '# S\nOne.\n' },
+				g: { text: '# G\nTwo.\n', meta: { destination: 'global' } },
+			}),
+		]
+		const notGiven = planEnhance({ repository: repo(head), plugins })
+		expect(item(notGiven, 'plug:g')).toMatchObject({ action: 'tell-where', file: 'global' })
+		const notOptedIn = planEnhance({ repository: repo(head), global: global('# no opt in\n'), plugins })
+		expect(notOptedIn.global.status).toBe('not-opted-in')
+		expect(item(notOptedIn, 'plug:g')).toMatchObject({ action: 'tell-where', file: 'global' })
+		const repoNot = planEnhance({ repository: repo('# no opt in\n'), global: global(head), plugins })
+		expect(repoNot.repository.status).toBe('not-opted-in')
+		expect(item(repoNot, 'plug:s')).toMatchObject({ action: 'tell-where', file: 'repository' })
+		expect(item(repoNot, 'plug:g')?.action).toBe('add')
+	})
+
+	it('E9: the same inputs give the same plan, and planning changes nothing', () => {
+		const input = { repository: repo(head + block('plug:s', 'A', OLD)), plugins: [plugin({ s: shipped })] }
+		const frozen = JSON.stringify(input)
+		expect(planEnhance(input)).toEqual(planEnhance(input))
+		expect(JSON.stringify(input)).toBe(frozen)
+	})
+
+	it('E10: a section held twice, or where none is accepted, is unresolved and never added', () => {
+		const twice = `${head}${block('plug:s', 'A', OLD)}${block('plug:s', 'B', OLD)}`
+		const plan = planEnhance({ repository: repo(twice), plugins: [plugin({ s: shipped })] })
+		expect(item(plan)?.action).toBe('unresolved')
+	})
+})
