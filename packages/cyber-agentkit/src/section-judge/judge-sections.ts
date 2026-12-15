@@ -2,10 +2,11 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
-import { classify, ProseUpdateError } from '../prose-update/classify.js'
+import { classify } from '../prose-update/classify.js'
 import { parseHistory } from '../prose-update/history.js'
+import { parseParts } from '../prose-update/parts.js'
 import { sameSentence, splitSentences } from '../prose-update/split-sentences.js'
-import { wordingOf } from '../section-history/check-history.js'
+import { invalidHint, wordingOf } from '../section-history/check-history.js'
 import {
 	type DeclaredSections,
 	folderSource,
@@ -31,14 +32,28 @@ export type JudgedSection = {
 	collisions?: VerdictCollision[]
 }
 
-/** An address that matches more than one section of the file, so it has no verdict. */
-export type AmbiguousSection = { plugin: string; key: string; id: string; paths: string[] }
+/**
+ * A plugin section the file holds twice (`held-twice`), or holds where the model does not accept one, under the owner's
+ * own section or in a file the profile does not select (`not-accepted`). It has no verdict and is not `missing`.
+ */
+export type MisplacedSection = {
+	plugin: string
+	key: string
+	id: string
+	case: 'held-twice' | 'not-accepted'
+	/** The line of the declaration the model did not take. */
+	line: number
+	message: string
+}
+
+/** A plugin section whose history file holds entries that do not parse; it is still judged, on the entries that do. */
+export type InvalidHistory = { plugin: string; key: string; id: string; message: string }
 
 /** A plugin section file that is never judged: it is no well-formed section. */
 export type UnjudgedSection = {
 	plugin: string
 	id: string
-	code: 'section-marker-lost' | 'section-body-malformed' | 'section-id-invalid'
+	code: 'section-marker-lost' | 'section-body-malformed' | 'section-id-invalid' | 'section-wording-empty'
 	message: string
 }
 
@@ -47,7 +62,8 @@ export type JudgeResult = {
 	status: 'judged' | 'not-opted-in'
 	file: string
 	verdicts: JudgedSection[]
-	ambiguous: AmbiguousSection[]
+	misplaced: MisplacedSection[]
+	invalidHistory: InvalidHistory[]
 	unjudged: UnjudgedSection[]
 }
 
@@ -92,18 +108,29 @@ const sameText = (a: string, b: string) => {
 	)
 }
 
+/**
+ * The found text without the subsections the owner added: a part with a heading that neither the current wording nor a
+ * retired one holds counts as owner-added sentences, as a plain added paragraph does (K3 `current`, R36). Kept only when
+ * some other part stays, so a text that is all owner's own is still the owner's own.
+ */
+function withoutOwnerSubsections(found: string, wordings: readonly string[]): string {
+	const known = new Set(wordings.flatMap((wording) => parseParts(wording).map((part) => part.key)))
+	const parts = parseParts(found)
+	const kept = parts.filter((part) => part.heading === undefined || known.has(part.key))
+	if (kept.length === parts.length || !kept.some((part) => part.sentences.length > 0)) return found
+	return kept.map((part) => part.raw).join('\n\n')
+}
+
 function verdictOf(found: string, current: string, history: string): Pick<JudgedSection, 'verdict' | 'collisions'> {
 	const offered = comparable(current)
 	const retired = parseHistory(history).entries.map((entry) => comparable(entry.wording))
 	// With no retired wording, the current wording alone stands as the history (K3).
 	const wordings = retired.length > 0 ? retired : [offered]
-	let outcome: ReturnType<typeof classify>
-	try {
-		outcome = classify({ found, offered, history: wordings })
-	} catch (error) {
-		if (error instanceof ProseUpdateError) return { verdict: "can't tell" }
-		throw error
-	}
+	const outcome = classify({
+		found: withoutOwnerSubsections(found, [offered, ...wordings]),
+		offered,
+		history: wordings,
+	})
 	switch (outcome.outcome) {
 		case 'up-to-date':
 			return { verdict: 'current' }
@@ -126,6 +153,34 @@ function verdictOf(found: string, current: string, history: string): Pick<Judged
 	}
 }
 
+/** The case the model reports for the plugin section at `key` (`plugin:id path`), when it did not take it. */
+function placementProblem(
+	model: NonNullable<ReturnType<typeof parseInstructionFile>>,
+	key: string,
+): { case: MisplacedSection['case']; line: number; message: string } | undefined {
+	const first = key.split('/')[0]
+	for (const problem of model.problems) {
+		if (problem.code !== 'duplicate-id' && problem.code !== 'invalid-id') continue
+		const raw = /^the id `([^`]+)`/.exec(problem.message)?.[1]
+		if (raw === undefined) continue
+		if (problem.code === 'invalid-id') {
+			if (raw === first) return { case: 'not-accepted', line: problem.line, message: problem.message }
+			continue
+		}
+		const at = problem.section ?? -1
+		const level = model.sections[at]?.level ?? 1
+		const parent = model.sections
+			.slice(0, Math.max(at, 0))
+			.reverse()
+			.find((one) => one.level < level && one.idPath !== undefined)
+		if ((parent ? `${parent.idPath}/${raw}` : raw) === key)
+			return { case: 'held-twice', line: problem.line, message: problem.message }
+	}
+	return undefined
+}
+
+const byId = (a: { id: string }, b: { id: string }) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+
 /**
  * Judges each plugin section of an instruction file against its plugin's history (instruction-enhance#R10 to R15, R36).
  * Pure: it reads nothing and writes nothing, and the same inputs give the same result (R2, R15).
@@ -138,12 +193,13 @@ export function judgeSections(input: {
 	path: string
 	plugins: readonly DeclaredSections[]
 }): JudgeResult {
-	const base = { file: input.path, verdicts: [], ambiguous: [], unjudged: [] }
+	const base = { file: input.path, verdicts: [], misplaced: [], invalidHistory: [], unjudged: [] }
 	const model = parseInstructionFile(input.text, input.path)
 	if (!model) return { status: 'not-opted-in', ...base }
 	const text = normalizeText(input.text)
 	const verdicts: JudgedSection[] = []
-	const ambiguous: AmbiguousSection[] = []
+	const misplaced: MisplacedSection[] = []
+	const invalidHistory: InvalidHistory[] = []
 	const unjudged: UnjudgedSection[] = []
 	for (const plugin of input.plugins) {
 		for (const id of [...plugin.lostMarkers].sort())
@@ -160,7 +216,7 @@ export function judgeSections(input: {
 				code: 'section-id-invalid',
 				message: `${id}.md is marked as a section but its id path is not one \`retire\` accepts`,
 			})
-		for (const { id, rule } of [...plugin.malformed].sort((a, b) => a.id.localeCompare(b.id)))
+		for (const { id, rule } of [...plugin.malformed].sort(byId))
 			unjudged.push({
 				plugin: plugin.plugin,
 				id,
@@ -173,15 +229,33 @@ export function judgeSections(input: {
 			const section = plugin.sections.get(id)
 			if (!section) continue
 			const key = historyKey(plugin.plugin, id)
-			const match = matchSection(model.sections, key)
-			if (match.status === 'ambiguous') {
-				ambiguous.push({ plugin: plugin.plugin, key, id, paths: match.paths })
+			if (comparable(section.text) === '') {
+				unjudged.push({
+					plugin: plugin.plugin,
+					id,
+					code: 'section-wording-empty',
+					message: `${id}.md holds nothing but its heading, so there is no wording to judge against`,
+				})
 				continue
 			}
-			if (match.status === 'none') {
+			const placed = placementProblem(model, key)
+			if (placed) {
+				misplaced.push({ plugin: plugin.plugin, key, id, ...placed })
+				continue
+			}
+			const match = matchSection(model.sections, key)
+			if (match.status !== 'found') {
 				verdicts.push({ plugin: plugin.plugin, key, id, verdict: 'missing' })
 				continue
 			}
+			const hint = invalidHint(section.history)
+			if (hint !== '')
+				invalidHistory.push({
+					plugin: plugin.plugin,
+					key,
+					id,
+					message: `${id}.history.md${hint}; judged on the entries that parse`,
+				})
 			// The section's own text: its own range and its descendants' that declare no id, never a subsection with one (R36).
 			const owned = model.owned.sections.find((one) => one.section === match.index)
 			const own = (owned?.ranges ?? []).map((range) => text.slice(range.start, range.end)).join('')
@@ -193,7 +267,7 @@ export function judgeSections(input: {
 			})
 		}
 	}
-	return { status: 'judged', file: input.path, verdicts, ambiguous, unjudged }
+	return { status: 'judged', file: input.path, verdicts, misplaced, invalidHistory, unjudged }
 }
 
 /**

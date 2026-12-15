@@ -8,15 +8,6 @@ import { JudgeInputError, type JudgeResult, judgeInstructionFile } from './judge
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-const ambiguity = vi.hoisted(() => ({ on: false }))
-vi.mock('../instruction-language/section-address.js', async (original) => {
-	const real = await original<typeof import('../instruction-language/section-address.js')>()
-	return {
-		...real,
-		matchSection: (...args: Parameters<typeof real.matchSection>) =>
-			ambiguity.on ? { status: 'ambiguous' as const, paths: ['plug:s', 'plug:x/s'] } : real.matchSection(...args),
-	}
-})
 const roots: string[] = []
 afterEach(() => {
 	for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
@@ -65,7 +56,7 @@ async function both(file: string, root: string): Promise<JudgeResult> {
 	const library = judgeInstructionFile({ file, roots: [root] })
 	stdout.mockClear()
 	const command = await viaCommand(file, root)
-	expect(command).toMatchObject({ status: library.status, verdicts: library.verdicts })
+	expect(command).toEqual(library)
 	return library
 }
 
@@ -152,22 +143,29 @@ describe('judge plugin sections', () => {
 		const root = plugin(withHistory)
 		const file = agents('# Plain\n\n## A\n<!-- id: plug:s -->\n\ntext\n')
 		const judged = await both(file, root)
-		expect(judged).toMatchObject({ status: 'not-opted-in', verdicts: [], ambiguous: [] })
+		expect(judged).toMatchObject({ status: 'not-opted-in', verdicts: [], misplaced: [] })
 	})
 
-	it('E7: an address that matches more than one section is listed apart and has no verdict', async () => {
-		// A namespaced address names exactly one id path, so the model cannot match two; the answer is faked to reach R14.
-		const real = await vi.importActual<typeof import('../instruction-language/section-address.js')>(
-			'../instruction-language/section-address.js',
-		)
-		ambiguity.on = true
+	it('E7: a plugin section held twice, or where the model accepts none, is reported apart and never missing', async () => {
 		const root = plugin(withHistory)
-		const file = agents(head + block('plug:s', 'A', OLD))
-		const judged = judgeInstructionFile({ file, roots: [root] })
-		ambiguity.on = false
-		expect(real.matchSection).toBeTypeOf('function')
-		expect(judged.verdicts).toEqual([])
-		expect(judged.ambiguous).toEqual([{ plugin: 'plug', key: 'plug:s', id: 's', paths: ['plug:s', 'plug:x/s'] }])
+		const twice = agents(head + block('plug:s', 'A', OLD) + block('plug:s', 'B', NEW))
+		const nested = agents(`${head}${block('owner', 'Mine', 'x')}### Plug\n<!-- id: plug:s -->\n\n${OLD}\n`)
+		const profile = agents(
+			`---\nmetadata:\n  instruction-lang: "1.0"\n---\n# P\n\n## A\n<!-- id: plug:s -->\n\n${OLD}\n`,
+		)
+		const cases: [string, string][] = [
+			[twice, 'held-twice'],
+			[nested, 'not-accepted'],
+			[profile, 'not-accepted'],
+		]
+		for (const [file, kind] of cases) {
+			const judged = await both(file, root)
+			expect(judged.verdicts, kind).toEqual([])
+			expect(
+				judged.misplaced.map((one) => [one.key, one.case]),
+				kind,
+			).toEqual([['plug:s', kind]])
+		}
 	})
 
 	it('E8: a section file that is no well-formed section is reported apart, never judged', () => {
@@ -175,11 +173,13 @@ describe('judge plugin sections', () => {
 			...withHistory,
 			'refs/lost.md': '# no marker\n',
 			'refs/lost.history.md': entry('x'),
+			'refs/bad id.md': sectionFile('x\n'),
 			'refs/bad.md': sectionFile('no heading\n').replace('# S\n', ''),
 		})
 		const judged = judgeInstructionFile({ file: agents(head + block('plug:s', 'A', NEW)), roots: [root] })
 		expect(judged.unjudged.map((one) => [one.id, one.code])).toEqual([
 			['lost', 'section-marker-lost'],
+			['bad id', 'section-id-invalid'],
 			['bad', 'section-body-malformed'],
 		])
 		expect(judged.verdicts.map((one) => one.id)).toEqual(['s'])
@@ -209,5 +209,52 @@ describe('judge plugin sections', () => {
 			.catch((error: { code?: number }) => error.code ?? 1)
 		expect(code).not.toBe(0)
 		expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toMatch(/error: manifest-missing/)
+	})
+
+	it('E11: a subsection the owner added with no id counts as owner-added sentences (R36)', async () => {
+		const root = plugin({
+			...withHistory,
+			'refs/own.md': section('Wholly different text here.'),
+		})
+		const notes = '### Notes\n\nOwner wrote this.'
+		const plain = (await both(agents(head + block('plug:s', 'A', `${NEW}\n\n${notes}`)), root)).verdicts
+		expect(plain.map((one) => [one.id, one.verdict])).toEqual([
+			['own', 'missing'],
+			['s', 'current'],
+		])
+		const old = (await both(agents(head + block('plug:s', 'A', `${OLD}\n\n${notes}`)), root)).verdicts
+		expect(old.find((one) => one.id === 's')?.verdict).toBe('edited')
+	})
+
+	it("E12: a found text that ties two retired wordings is can't tell", async () => {
+		const root = plugin({
+			'refs/s.md': section('Fresh start. Brand new.'),
+			'refs/s.history.md':
+				entry('## Whatever\nAlpha one. Beta two.', '2026-02-01') + entry('## Whatever\nAlpha one. Gamma three.'),
+		})
+		expect(verdict(await both(agents(head + block('plug:s', 'A', 'Alpha one.')), root))).toBe("can't tell")
+	})
+
+	it('E13: a history with entries that do not parse is reported, and the section is judged on the rest', async () => {
+		const root = plugin({ 'refs/s.md': section(NEW), 'refs/s.history.md': '## Superseded nonsense\n\nnot a fence\n' })
+		const judged = await both(agents(head + block('plug:s', 'A', NEW)), root)
+		expect(verdict(judged)).toBe('current')
+		expect(judged.invalidHistory.map((one) => one.key)).toEqual(['plug:s'])
+		expect(judged.invalidHistory[0]?.message).toMatch(/do(es)? not parse/)
+	})
+
+	it('E14: a plugin wording that is only a heading is not judged', async () => {
+		const root = plugin({ 'refs/s.md': sectionFile('## Empty\n') })
+		const judged = await both(agents(head + block('plug:s', 'A', NEW)), root)
+		expect(judged.verdicts).toEqual([])
+		expect(judged.unjudged.map((one) => [one.id, one.code])).toEqual([['s', 'section-wording-empty']])
+	})
+
+	it('E15: the plugin sections are read from the folder its manifest declares', async () => {
+		const root = tempRoot()
+		roots.push(root)
+		put(root, 'plugin.json', manifest('plug', 'wherever/it/is'))
+		put(root, 'wherever/it/is/s.md', section(NEW))
+		expect(verdict(await both(agents(head + block('plug:s', 'A', NEW)), root))).toBe('current')
 	})
 })

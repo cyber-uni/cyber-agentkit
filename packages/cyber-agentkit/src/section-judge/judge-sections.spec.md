@@ -31,11 +31,22 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   below it, and the found text is the section's own text plus that of the subsections that declare no id, never that
   of a subsection with an id.
 - E6 (induced, judge#R14, UC3.1): a file that does not opt in answers status `not-opted-in` with no verdicts.
-- E7 (induced, judge#R14, UC3.2): an address the model matches to more than one section is listed under `ambiguous`
-  with each full id path, and has no verdict.
+- E7 (induced, judge#R14, UC3.2): a plugin section the file holds twice (`held-twice`), or holds under the owner's own
+  section or in a file the profile does not select (`not-accepted`), as the model reports `duplicate-id` and
+  `invalid-id`, is listed under `misplaced` with its case and line, has no verdict, and is never `missing`.
 - E8 (induced, instruction-enhance#R34, R35, R39): a plugin's section file that lost its marker, is malformed, or has an
   id `retire` refuses is listed under `unjudged` with its code, and never judged.
 - E9 (induced, judge#R15, instruction-enhance#R2): judging changes no file, and the same inputs give the same result.
 - E10 (induced, judge#UC3): a file or a plugin that cannot be read fails with the code of the problem (`file-unreadable`
   or the code of the declared-sections reader); the subcommand writes it to stderr and exits non-zero. Whenever judging
   ran the exit is 0, whatever the verdicts.
+- E11 (induced, judge#R36, K3): a subsection of the found text with a heading that neither the current wording nor a
+  retired one holds counts as sentences the owner added: the current wording with one is `current`, a retired wording
+  with one is `edited`. When nothing else of the found text stays, the text is judged as it is.
+- E12 (induced, judge#R12): a found text that ties two retired wordings is `can't tell`.
+- E13 (induced, judge#R12, history#R35): a history with entries that do not parse is listed under `invalidHistory`
+  with the history check's hint, and its section is judged on the entries that do.
+- E14 (induced, judge#K3, R12): a plugin wording that is only a heading is listed under `unjudged` as
+  `section-wording-empty` and not judged: `can't tell` is for a tied base or an empty found section.
+- E15 (induced, instruction-enhance#R1, R23): each plugin's sections and histories are read from the folder its manifest
+  declares, whatever it is named.

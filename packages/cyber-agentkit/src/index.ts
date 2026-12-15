@@ -300,9 +300,10 @@ export type {
 } from './repository-format/write-json-file.js'
 export { writeJsonFile } from './repository-format/write-json-file.js'
 export type {
-	AmbiguousSection,
+	InvalidHistory,
 	JudgedSection,
 	JudgeResult,
+	MisplacedSection,
 	SectionVerdict,
 	UnjudgedSection,
 	VerdictCollision,
