@@ -11,6 +11,7 @@ import { findInstructionSection } from '../instruction-language/find-section.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
+import { createHistoryCommand } from '../section-history/section-history.command.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
@@ -389,7 +390,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			'Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, print a section by id, or compare two wordings of it on the same cases by running them.',
-		commands: [compareCommand(options), checkCommand(), findCommand()],
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, print a section by id, compare two wordings of it on the same cases by running them, or keep and check the history of a plugin section's wordings.",
+		commands: [compareCommand(options), checkCommand(), findCommand(), createHistoryCommand()],
 	})
 }
