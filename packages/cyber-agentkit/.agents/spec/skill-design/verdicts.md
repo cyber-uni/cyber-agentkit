@@ -13,6 +13,10 @@
 | R232 | holds | edges R232-E1..E5; tests dependency-closure, stale-cases | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R232@d7fc78d70704; skill-design/realization.md#R232@83d3037a502e |
 | R233 | holds | edges R233-E1, E2; tests closure E9, input-hashes E7 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R233@bfe8da8641e7; skill-design/realization.md#R233@668f39f5e74c |
 | R234 | holds | edges R234-E1, E2; tests dependency-closure E13, E16; section-address E1; stale-cases E3 | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R234@fb92cffcf248; skill-design/realization.md#R234@719f97beed6a |
+| R235 | holds | edges R235-E1 (dependency-closure E18), R235-E2 (input-hashes E11) | 2026-12-15 | 25882e4d4 |  | skill-design/test/README.md#R235@9ee2d2fa9323; skill-design/realization.md#R235@3998ac8b8914 |
+| R236 | holds | edge R236-E1; test dependency-closure E19 | 2026-12-15 | 25882e4d4 |  | skill-design/test/README.md#R236@33a7f7201f2b; skill-design/realization.md#R236@35cafbf1a654 |
+| R237 | holds | edges R237-E1 (dependency-closure E18), R237-E2 (reference-composed-front, front matter of only merge and extends adds no key), R237-E3 (parse-instruction-file E34) | 2026-12-15 | 25882e4d4 |  | skill-design/test/README.md#R237@d5b71a749e06; skill-design/realization.md#R237@c9b60f6eed2a |
+| R238 | holds | edges R238-E1 (dependency-closure E19), R238-E2 (input-hashes E11) | 2026-12-15 | 25882e4d4 |  | skill-design/test/README.md#R238@daf5072a7c4b; skill-design/realization.md#R238@3b139f8d6cfb |
 
 ## Readiness
 

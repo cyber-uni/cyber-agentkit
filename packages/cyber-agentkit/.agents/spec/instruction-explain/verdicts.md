@@ -39,6 +39,8 @@
 | R35 | holds | edges R35-E1; tests passed: command E27, E32 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R35@d9a74538beab; instruction-explain/realization.md#R35@db0af3e07bc9 |
 | R36 | holds | edges R36-E1; tests passed: command E31 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R36@9bb024c6021b; instruction-explain/realization.md#R36@abfbbf744e76 |
 | R37 | holds | edges R37-E1; tests passed: command E29 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R37@af1d799bb22c; instruction-explain/realization.md#R37@e4295d239c37 |
+| R38 | holds | edge R38-E1; test instruction-explain.command E33 | 2026-12-15 | 25882e4d4 |  | instruction-explain/README.md#R38@9a1b5d25313c; instruction-explain/realization.md#R38@dad4acbde104 |
+| R39 | holds | edges R39-E1 (instruction-explain.command E33), R39-E2 (input-hashes E11) | 2026-12-15 | 25882e4d4 |  | instruction-explain/README.md#R39@e5a167456780; instruction-explain/realization.md#R39@ec4da8abda52 |
 
 ## Readiness
 
