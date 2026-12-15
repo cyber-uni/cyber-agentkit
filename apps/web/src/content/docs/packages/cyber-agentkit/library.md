@@ -156,6 +156,21 @@ it names a section when only one matches. An address that equals a section's ful
 match with the namespace left out, so `delegation` is the owner's own section. Otherwise it is ambiguous, with each full id
 path, when more than one matches. Namespaces are part of the experimental language.
 
+### Section wording history in CI
+
+A plugin that ships `AGENTS.md` sections keeps each section's retired wordings, so tools can still recognise a section
+a user adopted from an older wording. Before rewording a section, run `cyber-agentkit instruction history retire <id>
+--reason <text>`. In CI, `cyber-agentkit instruction history check --base <ref>` fails when a section's wording changed
+and its history's newest entry is not the wording it replaced. The check compares at the merge base of `HEAD` and the
+ref, so the CI checkout must hold the base ref's history. A shallow checkout fails `baseline-unreadable`:
+
+```yaml
+- uses: actions/checkout@v4
+  with:
+    fetch-depth: 0
+- run: npx cyber-agentkit instruction history check --base origin/${{ github.base_ref }}
+```
+
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)
