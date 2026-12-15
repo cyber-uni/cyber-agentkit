@@ -40,12 +40,12 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 
 - K1 (approved, the Council 2026-12-14, #505 answer 6: "A plugin's id carries its name, for example `<!-- id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare."; design D10) **plugin section**: a section of a user's `AGENTS.md` whose id carries a plugin's name as a namespace ([instruction-model](../instruction-model/README.md) K10), written `<plugin>:<id>` on the first id of its id path, so the id shows which plugin claims it. A section whose id has no namespace is the owner's own.
 - K2 (approved, the Council 2026-12-14, #505 answer 6: "the history key becomes namespace plus id path") **history key**: a plugin section's namespace plus its id path, that is, its id path with `<plugin>:` on the first id.
-- K3 (approved, the Council 2026-12-14, #505 answer 4: "each section's verdict (current, retired wording edited, owner's own, can't tell)"; revised by the Council 2026-12-14, Q1: "use doctor's names for the six verdicts") **verdict**: what a plugin section is judged to be against its history, one of six:
+- K3 (approved, the Council 2026-12-14, #505 answer 4: "each section's verdict (current, retired wording edited, owner's own, can't tell)"; revised by the Council 2026-12-14, Q1: "use doctor's names for the six verdicts"; revised by the Council 2026-12-15, #691 Q18: "let the current wording stand in for the history, as buddy does. That changes K3.") **verdict**: what a plugin section is judged to be against its history, one of six:
   - `current`: the current wording, possibly with sentences the owner added.
   - `outdated`: a retired wording, unchanged.
   - `edited`: a retired wording the owner changed, whether the change merges cleanly or collides. The collision detail travels with the verdict.
   - `owner's own`: shares no sentence with any wording the plugin shipped.
-  - `can't tell`: no history, a tied base, or an empty section.
+  - `can't tell`: a tied base, or an empty section. A section with no history is judged as if its history held the current wording alone.
   - `missing`: a plugin section the file does not hold. `enhance` offers it as an addition.
 - K4 (approved, the Council 2026-12-14, #505 answer 3: "a baseline, such as the base branch in CI") **baseline**: an earlier state of the plugin's section text, such as the base branch in CI, that a change is compared with.
 - K5 (approved, the Council 2026-12-14, #505 answer 7: "buddy-agent-harness keeps shipping its section text and history, and cyber-agentkit's enhance reads them from a declared location"; the Council 2026-12-14, Q2: "The plugin declares the location in its own manifest, because it ships the text and history.") **declared location**: where a plugin says, in its own manifest, that its section text and history are, which `enhance` reads.
