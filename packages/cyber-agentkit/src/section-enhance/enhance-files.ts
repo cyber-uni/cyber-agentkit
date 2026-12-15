@@ -23,7 +23,9 @@ export type EnhanceResult = {
  * Plans the enhancement of an `AGENTS.md` (and a global agent instructions file) from each plugin root's declared
  * sections, then writes only what the owner approved (instruction-enhance#R19). `approve` names the sections whose
  * planned `offer` or `add` is written; `resolve` gives, for a section the owner had to choose about (`ask`) or chose
- * to word differently, the body to write. Nothing else is written. Throws `JudgeInputError` when a file or a plugin
+ * to word differently, the body to write. `to` names, for a section that belongs in a global file that does not opt
+ * in (`tell-where`), the file the owner picks instead, the repository's `AGENTS.md`; naming it is the owner's
+ * approval of that write (R56). Nothing else is written. Throws `JudgeInputError` when a file or a plugin
  * cannot be read.
  */
 export function enhanceInstructionFiles(input: {
@@ -32,6 +34,7 @@ export function enhanceInstructionFiles(input: {
 	roots: readonly string[]
 	approve?: readonly string[]
 	resolve?: Readonly<Record<string, string>>
+	to?: Readonly<Record<string, EnhanceFile>>
 }): EnhanceResult {
 	const read = (file: string) => {
 		const path = resolve(file)
@@ -54,7 +57,9 @@ export function enhanceInstructionFiles(input: {
 	const texts = { repository: repository.text, global: global?.text ?? '' }
 	const paths = { repository: repository.path, global: global?.path ?? '' }
 	const dirty = new Set<EnhanceFile>()
-	const keys = [...new Set([...(input.approve ?? []), ...Object.keys(input.resolve ?? {})])]
+	const keys = [
+		...new Set([...(input.approve ?? []), ...Object.keys(input.resolve ?? {}), ...Object.keys(input.to ?? {})]),
+	]
 	for (const key of keys) {
 		const item = plan.items.find((one) => one.key === key)
 		if (!item) {
@@ -62,8 +67,17 @@ export function enhanceInstructionFiles(input: {
 			continue
 		}
 		const chosen = input.resolve?.[key]
-		const file = item.file
-		if (file === undefined || !['offer', 'add', 'ask'].includes(item.action)) {
+		const picked = input.to?.[key]
+		if (picked !== undefined && !(item.action === 'tell-where' && item.alternative === picked)) {
+			refused.push({
+				key,
+				code: 'not-offered',
+				message: `${key} offers no write to the ${picked} file${item.alternative ? `; the alternative is the ${item.alternative} file` : ''}`,
+			})
+			continue
+		}
+		const file = picked ?? item.file
+		if (file === undefined || !(picked !== undefined || ['offer', 'add', 'ask'].includes(item.action))) {
 			refused.push({
 				key,
 				code: 'nothing-to-write',
@@ -80,9 +94,9 @@ export function enhanceInstructionFiles(input: {
 			continue
 		}
 		const change =
-			item.action === 'add' && chosen === undefined
+			(item.action === 'add' || picked !== undefined) && chosen === undefined
 				? ({ kind: 'add', key, section: item.text ?? '' } as const)
-				: item.action === 'add'
+				: item.action === 'add' || picked !== undefined
 					? ({ kind: 'add', key, section: chosen as string } as const)
 					: ({ kind: 'replace', key, body: chosen ?? item.merged ?? '' } as const)
 		const applied = applyEnhancement({ text: texts[file], path: paths[file], change })

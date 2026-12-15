@@ -30,9 +30,11 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   not added anywhere.
 - E7 (induced, amend#R48, UC4.8, judge#R50): a section the global file holds with verdict `outdated` or `edited` is
   offered the newer wording for the global file, as any section is (E1).
-- E8 (induced, amend#R21, UC4.3): a section that belongs in a file that does not opt in, or that was not given, is
-  `tell-where` with that file and why, and is never an `add` or an `offer` for it. A repository file that does not opt
-  in still lets a section for the global file be added.
+- E8 (induced, amend#R21, R56, UC4.3, UC4.9): a section that belongs in a file that does not opt in, or that was not
+  given, is `tell-where` with that file and why, and is never an `add` or an `offer` for it. A repository file that
+  does not opt in still lets a section for the global file be added. For a section that belongs in the global file the
+  item also names the repository's `AGENTS.md` as the `alternative` and carries the section's wording as `text`, when
+  the repository's file opts in (E12).
 - E9 (induced, instruction-enhance#R2, judge#R15): the same inputs give the same plan, and planning changes no input.
 - E10 (induced, judge#R14, UC3.2): a section the file holds twice, or where the model accepts none, is `unresolved` and
   is never offered as an addition.
@@ -40,3 +42,10 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   item, handled in the repository's file: its verdict, merged text, and `file` are the repository's, and the global
   copy is neither offered nor reported. When the repository's copy holds the section, a global copy held twice or
   where the model accepts none does not make it `unresolved`.
+- E12 (induced, amend#R56, UC4.9, K6, Q27): the `tell-where` of a section that belongs in a global file that does not
+  opt in (or was not given) carries the destination's reason as `destinationReason` and in its `reason` when the front
+  matter gives one, and the repository's `AGENTS.md` as the `alternative` for the owner to pick; planning writes
+  nothing, and the global file is never the file of a write.
+- E13 (induced, instruction-enhance#R42, K6): a missing section whose destination is neither `global` nor `repository`
+  is `unresolved`, saying so, and is not offered for the repository as if it had named none; a section that names no
+  destination still belongs in the repository (amend#R51).

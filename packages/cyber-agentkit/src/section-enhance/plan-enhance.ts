@@ -22,7 +22,8 @@ export type EnhanceFile = 'repository' | 'global'
  * - `leave`: the owner's own section, left alone (R17);
  * - `already-global`: held by the global file at its current wording, reported and not offered again (R44);
  * - `nothing`: current, or the merged text equals what the file holds (R47);
- * - `tell-where`: the file it belongs in does not opt in, or was not given; the owner is told where it belongs (R21);
+ * - `tell-where`: the file it belongs in does not opt in, or was not given; the owner is told where it belongs (R21),
+ *   with the destination's reason, and for the global file is offered the repository's `AGENTS.md` instead (R56);
  * - `unresolved`: the file holds it twice or where the model accepts none; nothing is offered.
  */
 export type EnhanceAction =
@@ -55,6 +56,13 @@ export type EnhanceItem = {
 	collisions?: VerdictCollision[]
 	/** The section's destination, from its front matter, defaulting to the repository. */
 	destination: SectionDestination
+	/** The reason the front matter gives after the destination, for the skill to show the owner (R42, R56). */
+	destinationReason?: string
+	/**
+	 * For `tell-where` of a section that belongs in the global file: the file the owner may pick instead, the
+	 * repository's `AGENTS.md`; it is written only if the owner picks it (R56). The section's wording is in `text`.
+	 */
+	alternative?: EnhanceFile
 	/** The plugin's coverage test and staleness guidance for the section (K7), for the skill's agent. */
 	coveredWhen?: string
 	staleWhen?: string
@@ -113,6 +121,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 			key,
 			id,
 			destination,
+			...(declared?.meta.destinationReason === undefined ? {} : { destinationReason: declared.meta.destinationReason }),
 			...(declared?.meta.coveredWhen === undefined ? {} : { coveredWhen: declared.meta.coveredWhen }),
 			...(declared?.meta.staleWhen === undefined ? {} : { staleWhen: declared.meta.staleWhen }),
 		}
@@ -134,6 +143,15 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 		}
 		// The file lacks the section: it is an addition for its destination.
 		const wording = declared?.text ?? ''
+		const invalid = declared?.meta.invalidDestination
+		if (invalid !== undefined) {
+			items.push({
+				...base,
+				action: 'unresolved',
+				reason: `the section names the destination "${invalid}", which is neither global nor repository, so it is not offered anywhere`,
+			})
+			continue
+		}
 		if (destination === 'repository') {
 			items.push(
 				repo.status === 'judged'
@@ -148,13 +166,17 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 		} else if (global?.status === 'judged') {
 			items.push({ ...base, action: 'add', file: 'global', verdict: 'missing', text: wording })
 		} else {
+			const because = declared?.meta.destinationReason === undefined ? '' : ` (${declared.meta.destinationReason})`
 			items.push({
 				...base,
 				action: 'tell-where',
 				file: 'global',
-				reason: global
-					? 'the global agent instructions file does not opt in to the instruction language, so nothing is written to it'
-					: 'the section belongs in the global agent instructions file, which was not given',
+				...(repo.status === 'judged' ? { alternative: 'repository' as const, text: wording } : {}),
+				reason: `${
+					global
+						? 'the section belongs in the global agent instructions file, which does not opt in to the instruction language, so nothing is written to it'
+						: 'the section belongs in the global agent instructions file, which was not given'
+				}${because}${repo.status === 'judged' ? "; the repository's AGENTS.md is the alternative, written only if the owner picks it" : ''}`,
 			})
 		}
 	}

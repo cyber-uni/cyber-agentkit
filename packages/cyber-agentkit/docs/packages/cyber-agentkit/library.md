@@ -191,14 +191,21 @@ global agent instructions file, one action: `offer` (the plugin's newer wording 
 it), `ask` (the owner chooses what to keep when the edits collide), `leave` (the owner's own section), `already-global`,
 `nothing`, `tell-where` (the file it belongs in does not opt in, or was not given), or `unresolved`. It reads and writes
 nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
-matter, and keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
+matter, optionally followed by the reason in prose (`destination: global, it is personal`), which the item carries as
+`destinationReason` for the skill to show the owner; any other value is `unresolved` for a missing section and fails
+`history check` as `section-destination-invalid`, so a misspelt destination is never read as the repository. When a
+section belongs in a global file that does not opt in, the `tell-where` item names the repository's `AGENTS.md` as its
+`alternative`, and nothing is written there unless the owner picks it (`to`, or `--to <key>=repository`). The section
+file also keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
 part of the wording. `applyEnhancement({ text, path, change })` writes one approved change to a file's text, found by
 the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in.
-`enhanceInstructionFiles({ file, global, roots, approve, resolve })` reads the files and plugins, plans, and writes only
-the sections named in `approve`, or given the owner's chosen text in `resolve`. `cyber-agentkit instruction enhance
+`enhanceInstructionFiles({ file, global, roots, approve, resolve, to })` reads the files and plugins, plans, and writes only
+the sections named in `approve`, or given the owner's chosen text in `resolve`, or whose alternative file the owner
+picked in `to`. `cyber-agentkit instruction enhance
 <file> --root <plugin root>` prints the plan as data and changes no file until `--approve <key>` or
-`--resolve <key>=<file>` names what the owner approved. The `enhance` skill runs it as a dialogue, one section at a
-time, and applies the plugin's coverage test before it offers a section the owner may already cover.
+`--resolve <key>=<file>` or `--to <key>=repository` names what the owner approved. The `enhance` skill runs it as a
+dialogue, one section at a time. It always passes the global agent instructions file it has loaded, applies the plugin's
+coverage test before it offers a section the owner may already cover, and applies a present section's staleness test.
 
 ## Full signatures
 

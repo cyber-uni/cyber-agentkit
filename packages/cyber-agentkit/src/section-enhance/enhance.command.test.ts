@@ -171,7 +171,7 @@ describe('enhance command', () => {
 		expect(read(f.repository)).toBe(head)
 	})
 
-	it('E4: an approved offer is refused for a global file that does not opt in, which stays as it was', () => {
+	it('E10: an approved offer is refused for a global file that does not opt in, which stays as it was', () => {
 		const global = {
 			'refs/g.md': sectionFile(`# G\n${NEW}\n`, 'destination: global'),
 			'refs/g.history.md': entry(`## G\n${OLD}`),
@@ -183,5 +183,74 @@ describe('enhance command', () => {
 		expect(done.refused).toMatchObject([{ key: 'plug:g', code: 'nothing-to-write' }])
 		expect(read(f.global as string)).toBe(text)
 		expect(read(f.repository)).toBe(head)
+	})
+
+	it('E9: the owner picks the repository for a section that belongs in a global file that does not opt in, and only then is it written there', () => {
+		const global = { 'refs/g.md': sectionFile('# G\nBe brief.\n', 'destination: "global: it is personal"') }
+		const f = fixture(global, head, '# not opted in\n')
+		const plan = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root] }).plan
+		expect(plan.items).toMatchObject([
+			{
+				key: 'plug:g',
+				action: 'tell-where',
+				file: 'global',
+				alternative: 'repository',
+				destinationReason: 'it is personal',
+			},
+		])
+		const declined = enhanceInstructionFiles({
+			file: f.repository,
+			global: f.global,
+			roots: [f.root],
+			approve: ['plug:g'],
+		})
+		expect(declined.written).toEqual([])
+		expect(read(f.repository)).toBe(head)
+		const picked = enhanceInstructionFiles({
+			file: f.repository,
+			global: f.global,
+			roots: [f.root],
+			to: { 'plug:g': 'repository' },
+		})
+		expect(picked.written).toMatchObject([{ key: 'plug:g', file: 'repository' }])
+		expect(read(f.repository)).toContain('# G\n<!-- id: plug:g -->\n\nBe brief.')
+		expect(read(f.global as string)).toBe('# not opted in\n')
+	})
+
+	it('E9: the subcommand writes the repository file for --to <key>=repository, and refuses a pick the plan does not offer', async () => {
+		const files = { ...shipped, 'refs/g.md': sectionFile('# G\nBe brief.\n', 'destination: global') }
+		const f = fixture(files, head, '# not opted in\n')
+		const { code, result } = await viaCommand([
+			f.repository,
+			'--global',
+			f.global as string,
+			'--root',
+			f.root,
+			'--to',
+			'plug:g=repository',
+			'--to',
+			'plug:t=repository',
+		])
+		expect(code).toBe(0)
+		expect(result.written).toMatchObject([{ key: 'plug:g', file: 'repository' }])
+		expect(result.refused).toMatchObject([{ key: 'plug:t', code: 'not-offered' }])
+		expect(read(f.global as string)).toBe('# not opted in\n')
+		expect(read(f.repository)).not.toContain('plug:t')
+	})
+
+	it('E11: a pick that names the global file, or a section the plan offers no such write for, is refused', () => {
+		const global = { 'refs/g.md': sectionFile('# G\nBe brief.\n', 'destination: global') }
+		const f = fixture(global, head, '# not opted in\n')
+		const done = enhanceInstructionFiles({
+			file: f.repository,
+			global: f.global,
+			roots: [f.root],
+			to: { 'plug:g': 'global', 'plug:nope': 'repository' },
+		})
+		expect(done.written).toEqual([])
+		expect(done.refused.map((one) => [one.key, one.code])).toEqual([
+			['plug:g', 'not-offered'],
+			['plug:nope', 'unknown-section'],
+		])
 	})
 })

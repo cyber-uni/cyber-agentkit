@@ -165,4 +165,42 @@ describe('plan enhance', () => {
 		})
 		expect(item(plan)).toMatchObject({ action: 'offer', file: 'repository', merged: NEW })
 	})
+
+	it('E12: a section that belongs in a global file that does not opt in is told where, with its reason and the repository as the alternative', () => {
+		const plugins = [
+			plugin({
+				g: { text: '# G\nBe brief.\n', meta: { destination: 'global', destinationReason: 'it is personal' } },
+				h: { text: '# H\nTwo.\n', meta: { destination: 'global' } },
+			}),
+		]
+		const plan = planEnhance({ repository: repo(head), global: global('# no opt in\n'), plugins })
+		expect(item(plan, 'plug:g')).toMatchObject({
+			action: 'tell-where',
+			file: 'global',
+			alternative: 'repository',
+			destinationReason: 'it is personal',
+			text: '# G\nBe brief.\n',
+		})
+		expect(item(plan, 'plug:g')?.reason).toMatch(
+			/belongs in the global.*does not opt in.*\(it is personal\).*repository/,
+		)
+		expect(item(plan, 'plug:h')?.destinationReason).toBeUndefined()
+		const notGiven = planEnhance({ repository: repo(head), plugins })
+		expect(item(notGiven, 'plug:g')).toMatchObject({ action: 'tell-where', alternative: 'repository' })
+		const bothNot = planEnhance({ repository: repo('# no\n'), global: global('# no\n'), plugins })
+		expect(item(bothNot, 'plug:g')?.alternative).toBeUndefined()
+	})
+
+	it('E13: a missing section with a destination that is neither global nor repository is unresolved, not read as the repository', () => {
+		const plugins = [
+			plugin({
+				s: { text: '# S\nOne.\n', meta: { invalidDestination: 'elsewhere' } },
+				t: { text: '# T\nTwo.\n' },
+			}),
+		]
+		const plan = planEnhance({ repository: repo(head), global: global(head), plugins })
+		expect(item(plan)).toMatchObject({ action: 'unresolved' })
+		expect(item(plan)?.reason).toMatch(/"elsewhere".*neither global nor repository/)
+		expect(item(plan, 'plug:t')).toMatchObject({ action: 'add', file: 'repository' })
+	})
 })

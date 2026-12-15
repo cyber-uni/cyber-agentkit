@@ -22,9 +22,9 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
 - E3 (induced, amend#R20, UC4.2): an `ask` section is written only with the text the owner resolved to, and is refused
   as `needs-choice` without it. The resolved text is the whole chosen body of the section: one that opens with a
   heading line is refused as `heading-in-body`, and nothing is written.
-- E4 (induced, amend#R21, UC4.3): a global file that does not opt in is not written, whatever is approved: the plan says
-  `tell-where` for a section that belongs there, and an approval of it, an addition or an offer, is refused as
-  `nothing-to-write`.
+- E4 (induced, amend#R21, R56, UC4.3, UC4.9): a global file that does not opt in is not written, whatever is approved:
+  the plan says `tell-where` for a section that belongs there, and an approval of it, an addition or an offer, is
+  refused as `nothing-to-write`, unless the owner picks the repository's `AGENTS.md` (E9).
 - E5 (induced, amend#R17, R19): approving a section that has nothing to write (`leave`, `nothing`, `already-global`), or
   that is no plugin section, writes nothing and is refused with its code.
 - E6 (induced, amend#R45, R44, R48): an approved addition for the global file is written there when it opts in, and the
@@ -32,6 +32,14 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
   written there too, and the repository file is not touched.
 - E7 (induced, judge#E10): a file or plugin that cannot be read fails with the code of the problem, written to stderr,
   and the exit is non-zero; nothing is written.
-- E8 (induced, amend#R53, R44, R21, UC4.3, UC4.6): the global file is read only when the owner names it with `--global`;
-  without it a section that belongs there is `tell-where` for the global file, nothing is written to any global file,
-  and the plan says where it belongs.
+- E8 (induced, amend#R55, R44, R21, UC4.3, UC4.6): the library takes the global file's path and names no harness;
+  without a path a section that belongs there is `tell-where` for the global file, nothing is written to any global
+  file, and the plan says where it belongs.
+- E9 (induced, amend#R56, UC4.9, Q26): a section that belongs in a global file that does not opt in is written to the
+  repository's `AGENTS.md` only when the owner picks it with `to` (`--to <key>=repository`); the owner's choice is the
+  approval, the section is added there by its id with its wording (or the `resolve`d text), and the global file is
+  left as it was.
+- E10 (induced, amend#R48, R21, UC4.3, UC4.8): an approved offer for a section a global file that does not opt in
+  holds is refused as `nothing-to-write`, and neither file is written.
+- E11 (induced, amend#R56): a `to` for a section the plan offers no write to that file for (an addition for the
+  repository, or `global`) is refused as `not-offered`, and an unknown section as `unknown-section`; nothing is written.
