@@ -128,3 +128,35 @@ edge resolver, and the schema. R13 is carried by the file reader's tests, which 
 - R25-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E28`.
 - R25-E2 (induced, from resolve-edges.ts) caller -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E11`.
 - R25-E3 (induced, from find-section.ts) caller -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E8`.
+
+## instruction-model#R27
+
+- R27-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E29`, `src/instruction-language/parse-instruction-file.test.ts#E30`, `src/instruction-language/parse-instruction-file.test.ts#E33`.
+- R27-E2 (induced, from section-address.ts) finder -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E9`.
+
+## instruction-model#R28
+
+- R28-E1 (induced, from find-section.ts) finder -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E5`, `src/instruction-language/section-address.test.ts#E7`.
+- R28-E2 (induced, from find-section.ts) caller -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E12`, `src/instruction-language/find-section.test.ts#E13`.
+- R28-E3 (induced, from resolve-edges.ts) resolver -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E5`, `src/instruction-language/section-address.test.ts#E7`.
+- R28-E4 (induced, from resolve-edges.ts) caller -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E12`, `src/instruction-language/resolve-edges.test.ts#E13`.
+- R28-E5 (induced, from parse-instruction-file.ts) reader -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E6`.
+- R28-E6 (induced, from resolve-edges.ts) resolver -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E8`.
+
+## instruction-model#R29
+
+- R29-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E31`.
+- R29-E2 (induced, from resolve-edges.ts) caller -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E13`.
+
+## instruction-model#R30
+
+- R30-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E32`, `src/instruction-language/parse-instruction-file.test.ts#E28`.
+- R30-E4 (induced, from find-section.ts) caller -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E8`, `src/instruction-language/find-section.test.ts#E14`.
+- R30-E5 (induced, from find-section.ts) finder -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E1`, `src/instruction-language/section-address.test.ts#E2`, `src/instruction-language/section-address.test.ts#E3`, `src/instruction-language/section-address.test.ts#E4`.
+- R30-E2 (induced, from instruction-model-schema.ts) caller -> schema: [schema intent](../../../src/instruction-language/instruction-model-schema.spec.md#intent). Tests: vitest tests `src/instruction-language/instruction-model-schema.test.ts#E8`.
+- R30-E3 (induced, from resolve-edges.ts) caller -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E12`, `src/instruction-language/resolve-edges.test.ts#E11`.
+
+## instruction-model#R31
+
+- R31-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E29`, `src/instruction-language/parse-instruction-file.test.ts#E32`.
+- R31-E2 (induced, from find-section.ts) caller -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E13`.

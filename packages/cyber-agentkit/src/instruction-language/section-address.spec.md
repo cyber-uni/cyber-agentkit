@@ -21,3 +21,19 @@ same answer for the same address.
   one section, the first. A parsed file has no such pair: its second declaration under one parent is not taken.
 - E4 (induced, instruction-model#R14, R22): an address is names joined by `/`; an empty or invalid segment is not an
   address.
+- E5 (induced, instruction-model#R28, K9, K10): an address may leave out the namespace on the first id of a path: it
+  matches a section whose id path, without that namespace, equals it or ends with it at a `/` boundary; exactly one
+  match is `found`, more than one is `ambiguous` with the full id path of each match, namespace included. An address
+  that carries the namespace matches only the section with that namespace.
+- E6 (induced, instruction-model#R28, K9, K10): an address is names joined by `/`, and its first name may carry a
+  namespace as `<plugin>:<name>`; a namespace on any other name is not an address.
+- E7 (induced, instruction-model#R28, K9, R24): an address that equals one section's full id path names that section
+  when every other match differs from it only by namespace, so `delegation` names the owner's `delegation` and not
+  `plugin:delegation`; the exact match is `found`. When any other match differs by more than the namespace, such as a
+  nested `a/b` beside a top-level `b`, the address stays `ambiguous` with each full id path.
+- E8 (induced, instruction-model#R28, K10): whether some of the full id paths differ only by the namespace of their
+  first id is answered apart, so each message that lists the paths of an ambiguous address can tell the author to add the
+  namespace, and says it only then.
+- E9 (induced, instruction-model#R27, R28, K10): the namespace of an address is a plugin's name: ASCII letters, digits,
+  `_`, and `-`, and `.` between non-empty parts, so `my_plugin:a`, `acme.tools:a`, and `2fa:a` are addresses and `.a:b`,
+  `a..b:c`, `a.:b`, and `a b:c` are not (E-CODEX-P8). Such a namespace matches as any other does.

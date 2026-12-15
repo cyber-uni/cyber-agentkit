@@ -29,3 +29,8 @@ files are seen only through a lookup the caller passes.
   parent it is a failing `duplicate-id`.
 - E9 (induced, instruction-check#R4, R14): an edge whose address matches sections under different parents is a failing
   `unresolved-edge` whose message lists each full id path.
+- E10 (induced, instruction-check#R15, instruction-model#R27): in the always-loaded profile (`AGENTS.md` or `CLAUDE.md`), an id with a namespace is no
+  problem, two sections are a failing `duplicate-id` only when they share the namespace and the bare id under one
+  parent, and the same bare id under different namespaces passes.
+- E11 (induced, instruction-check#R15, instruction-model#R29): an id with a namespace in a file that opts in through
+  frontmatter, or in a comment-opted-in file that is not an `AGENTS.md` or `CLAUDE.md`, fails as an `invalid-id`.

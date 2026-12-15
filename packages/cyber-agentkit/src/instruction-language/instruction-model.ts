@@ -9,7 +9,9 @@ export type InstructionSection = {
 	level: number
 	/** The declared id, when the section declares a valid one. */
 	id?: string
-	/** The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`; absent when it has no id. */
+	/** The plugin's name written before the id as `<plugin>:<id>`; only the always-loaded profile has one, and only on a section with no ancestor that has an id. `id` is the bare id. */
+	namespace?: string
+	/** The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`; absent when it has no id. The first id carries its namespace as `<plugin>:<id>`. */
 	idPath?: string
 	range: InstructionRange
 }

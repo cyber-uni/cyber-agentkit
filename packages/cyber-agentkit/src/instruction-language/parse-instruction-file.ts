@@ -10,14 +10,16 @@ import type {
 	InstructionSection,
 } from './instruction-model.js'
 import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
-import { addressPattern } from './section-address.js'
+import { addressPattern, idGrammar, namespacePattern } from './section-address.js'
 
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
 /** `trailing` is text after the comment's `-->` on its last line. */
 type Comment = { start: number; end: number; text: string; trailing?: string }
 
-const idPattern = /^[A-Za-z][A-Za-z0-9-]*$/
+// A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
+// (E-CODEX-P8). The id after it keeps the id grammar.
+const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 const setextPattern = /^ {0,3}(=+|-+)[ \t]*$/
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/
@@ -249,6 +251,11 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 
 	let version: string | undefined
 	let optIn: InstructionModel['optIn'] = 'comment'
+	// The always-loaded profile (instruction-model R15): an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form.
+	// Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
+	// E-CUR-I1 for `AGENTS.md`).
+	const alwaysLoaded = () =>
+		optIn === 'comment' && /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
 	const entry = (annotation: AnnotationEntry, section: number | undefined, line: number) => {
 		for (const reserved of reservedSyntax(annotation)) {
 			problems.push({
@@ -282,7 +289,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		if (own.id !== undefined) {
 			problems.push({
 				code: 'extra-id',
-				message: `the section already has the id \`${own.id}\`, so \`${items.join(', ')}\` is not taken`,
+				message: `the section already has the id \`${own.namespace === undefined ? own.id : `${own.namespace}:${own.id}`}\`, so \`${items.join(', ')}\` is not taken`,
 				section,
 				line,
 			})
@@ -297,11 +304,20 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 				line,
 			})
 		}
-		if (!idPattern.test(id)) {
-			problems.push({ code: 'invalid-id', message: `the id \`${id}\` is not a name`, section, line })
+		const named = idPattern.exec(id)
+		const parent = parentOf(section)
+		const namespace = named?.[1]
+		// A namespace is the always-loaded profile's (the comment form), on the first id of an id path only.
+		if (!named || (namespace !== undefined && (!alwaysLoaded() || parent !== undefined))) {
+			const why =
+				named === null || named === undefined
+					? 'is not a name'
+					: !alwaysLoaded()
+						? 'has a namespace, which only an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form takes'
+						: 'has a namespace, which only an id with no ancestor id has'
+			problems.push({ code: 'invalid-id', message: `the id \`${id}\` ${why}`, section, line })
 			return
 		}
-		const parent = parentOf(section)
 		const key = `${parent ?? ''}:${id}`
 		const first = seen.get(key)
 		if (first !== undefined) {
@@ -314,9 +330,10 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 			return
 		}
 		seen.set(key, line)
-		own.id = id
+		own.id = named[2] as string
+		if (namespace !== undefined) own.namespace = namespace
 		const above = parent === undefined ? undefined : (sections[parent] as InstructionSection).idPath
-		own.idPath = above === undefined ? id : `${above}/${id}`
+		own.idPath = above === undefined ? id : `${above}/${named[2]}`
 	}
 
 	const readComment = (comment: Comment, section: number | undefined) => {

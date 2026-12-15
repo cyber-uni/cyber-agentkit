@@ -53,7 +53,7 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - K7 (induced, design Intermediate model) **model**: what an opted-in file is read into: its sections, their ids, and
   their edges, each with whether it resolved, plus the problems found.
 - K8 (approved, the Council 2026-12-14, P2: "`/` joins ids into an id path, skipping sections with no id") **id path**: the ids of a section's ancestors that declare one, outermost first, then its own id, joined by `/`, such as `a/b`. A section with no id has none.
-- K9 (approved, the Council 2026-12-14, P3; amended by the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix, and an address may leave it out when only one section matches."; design D10: "an address is a full id path or any trailing part of it down to the bare id") **address**: a full id path or any trailing part of one, down to the bare id; in the always-loaded profile, it may also leave out a namespace (K10) when only one section matches. An address names a section when it matches exactly one section of the file. There is no relative form.
+- K9 (approved, the Council 2026-12-14, P3; amended by the Council 2026-12-14, Q1 and the Council 2026-12-14, Q1 O3; Q1 text: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix, and an address may leave it out when only one section matches."; design D10: "an address is a full id path or any trailing part of it down to the bare id") **address**: a full id path or any trailing part of one, down to the bare id; in the always-loaded profile, it may also leave out a namespace (K10) when only one section matches. An address names a section when it matches exactly one section of the file, or, among sections that differ only by namespace, when it equals one section's full id path (R28). There is no relative form.
 
 - K10 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10) **namespace**: in the always-loaded profile only, a plugin's name written as `<plugin>:<id>` on the first id of an id path, such as `buddy-agent-harness:delegation`. An id with a namespace is unique with its namespace. An id with no namespace is the owner's own. The core and the skill profile have none.
 
@@ -68,6 +68,8 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 | A1.5 | A1 (here also a plugin that keeps a section in a user's `AGENTS.md`) | Find a section of an opted-in `AGENTS.md` by its id, after the user reworded its heading |
 | A2.1 | A2 instruction file author (never invokes) | Write a file that opts in without breaking it for tools that do not read the language |
 | A2.2 | A2 (here the author of an `AGENTS.md`; never invokes) | Reword a section's heading without losing the section for the tools that find it by id |
+| A2.3 | A2 (here a plugin that adds a section to a user's `AGENTS.md`; never invokes) | Keep its section under a bare id that another plugin also uses, without a clash |
+| A1.6 | A1 | Learn which plugin claims a section of an `AGENTS.md` |
 
 Actor A1 is assumed: the Council named the use cases, not the actor.
 
@@ -135,6 +137,28 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   - UC6.2 (induced, design Section identifiers) The file opts in but no section matches the address: nothing is found, and the tool is told so.
   - UC6.3 (approved, the Council 2026-12-14, Q6 O15: "Return the first section that declares the id, and keep reporting the duplicate."; narrowed by P4: "it returns the first section only for a true duplicate under one parent") The id is declared twice under one parent: the section of the first declaration is found, and the duplicate stays reported in the model, as R5.
   - UC6.4 (approved, the Council 2026-12-14, P4) The address matches sections under different parents: nothing is found, the tool is told the address is ambiguous, and it gets the full id path of each match.
+  - UC6.5 (directed, #688 "A tool finds `delegation` by its short address when only one plugin has that section") In the always-loaded profile, the address leaves out a namespace and exactly one section matches: that section is found.
+  - UC6.6 (directed, #688 "gets an ambiguity error listing each full id when two do") In the always-loaded profile, the address leaves out a namespace and more than one section matches, and it equals none's full id path: nothing is found, the tool is told the address is ambiguous, and it gets the full id of each match, namespace included.
+  - UC6.7 (induced, R28, the Council 2026-12-14, Q1 O3 "Exact match wins") The address equals one section's full id path while others match it with the namespace left out: that section is found, as R28 says.
+
+### UC7 — Keep two plugins' sections of one name in one file (A2.3)
+
+- **Trigger:** two plugins each add a section with the same bare id, such as `delegation`, to one user's `AGENTS.md`, each id carrying its plugin's namespace (K10).
+- **Entry points:** library call, primary (the file is read by it); the plugin does not invoke it. The check of [instruction-check](../instruction-check/README.md) UC1 is the delivery that reports.
+- **Inputs:** the opted-in always-loaded file with both sections.
+- **Success:** the model holds both sections, each with its own full id, and neither is reported as a duplicate.
+- **Extensions:**
+  - UC7.1 (induced, R5, R27) Two sections share the namespace and the bare id under one parent: the duplicate is reported, as R5 says.
+  - UC7.2 (induced, R29) The file is of the core or the skill profile: an id with a namespace is not a valid id and is reported as one, so the sections are not kept.
+
+### UC8 — Read which plugin claims a section (A1.6)
+
+- **Trigger:** a tool asks the model, or the finder, for the namespace of a section of an `AGENTS.md`.
+- **Entry points:** library call, primary.
+- **Inputs:** the opted-in always-loaded file, and for the finder an address.
+- **Success:** the section's namespace comes back apart from its bare id, so the tool learns which plugin claims it.
+- **Extensions:**
+  - UC8.1 (induced, K10) The section's id has no namespace: it comes back with no namespace, as the owner's own.
 
 ## Criteria
 
@@ -184,12 +208,13 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R25 (approved, the Council 2026-12-14, "every file and every edge that is valid today stays valid and resolves to the same section") Every file and every edge that was valid before ids were scoped stays valid and resolves to the same section. (UC1, UC3, UC6)
 - R26 (induced, from the code of the #681 change: the edge's `id` field holds the address as written; Council 2026-12-14, P3) For each edge to a section, the model gives the address as the file wrote it, a bare id or a longer id path, so a caller can tell which section the author meant and report it back in the author's own words. (UC3)
 
-**Namespaces in the always-loaded profile** (UC1, UC3, UC6)
+**Namespaces in the always-loaded profile** (UC1, UC3, UC6, UC7, UC8)
 
-- R27 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10) In the always-loaded profile, a section id may carry a namespace (K10), and it is unique with its namespace: the same bare id under different namespaces under one parent is not a duplicate. (UC1, UC3)
-- R28 (approved, the Council 2026-12-14, Q1: "an address may leave it out when only one section matches"; design D10) In the always-loaded profile, an address that leaves out the namespace names a section when exactly one section matches, and finds nothing as ambiguous, as R24 says, when more than one matches. (UC6)
-- R29 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only"; design D10 "The core and the skill profile keep D9: they have no namespaces") In a file of the core or the skill profile, an id with a namespace is not a valid id and stays reported as one. (UC1, UC3)
-- R30 (approved, the Council 2026-12-14, Q1, with R25) Every file and every edge that was valid before namespaces stays valid and resolves to the same section, and the published JSON Schema describes a namespace as an addition. (UC1, UC3, UC6)
+- R27 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10) In the always-loaded profile, a section id may carry a namespace (K10), and it is unique with its namespace: the same bare id under different namespaces under one parent is not a duplicate. (UC7, UC3)
+- R28 (approved, the Council 2026-12-14, Q1: "an address may leave it out when only one section matches"; amended by the Council 2026-12-14, Q1 O3, "Exact match wins": "An address that equals a section's full id path names that section, even when others match with the namespace left out. `delegation` names the owner's own section. Amends R28 for namespaces only; the D9 nesting case stays ambiguous."; design D10) In the always-loaded profile, an address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. Otherwise an address that leaves out the namespace names a section when exactly one section matches, and finds nothing as ambiguous, as R24 says, when more than one matches. (UC6, UC6.5, UC6.6, UC6.7)
+- R29 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only"; design D10 "The core and the skill profile keep D9: they have no namespaces") In a file of the core or the skill profile, an id with a namespace is not a valid id and stays reported as one. (UC1, UC3, UC7.2)
+- R30 (approved, the Council 2026-12-14, Q1, with R25) Every file and every edge that was valid before namespaces stays valid and resolves to the same section, and the published JSON Schema describes a namespace as an addition. (UC1, UC3, UC6, UC7)
+- R31 (directed, #688 "A tool reads the namespace to learn which plugin claims a section"; design D10) In the always-loaded profile, the model gives each section's namespace apart from its bare id, and the section the finder returns gives its namespace apart from its bare id; a section whose id has no namespace gives none. (UC8, UC8.1)
 
 **Schema and examples** (UC1, UC2, UC3, UC4)
 

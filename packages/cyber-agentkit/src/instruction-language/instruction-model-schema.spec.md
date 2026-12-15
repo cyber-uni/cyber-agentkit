@@ -25,3 +25,5 @@ each object stays open to added properties.
   with its `reference` name, and the model the resolver returns for them.
 - E7 (induced, instruction-model#R21): the schema describes a section's `idPath` and an edge's `ambiguous` reason
   and address, and still validates a model with no `idPath`.
+- E8 (induced, instruction-model#R30): the schema describes a section's `namespace` as an additional property and
+  validates a model with namespaces and a model with none.

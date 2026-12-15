@@ -10,7 +10,9 @@ export type FoundSection =
 			heading: string
 			/** The id the section declares. */
 			id: string
-			/** The ids of its ancestors that declare one, then its own, joined by `/`. */
+			/** The plugin namespace the id carries, when it carries one. */
+			namespace?: string
+			/** The ids of its ancestors that declare one, then its own, joined by `/`; the first carries its namespace. */
 			idPath: string
 			/** Where the section and every subsection under it sit in the text as the file holds it, offsets in its characters. */
 			range: InstructionRange
@@ -19,12 +21,15 @@ export type FoundSection =
 	  }
 	| { status: 'not-opted-in' }
 	| { status: 'not-found' }
-	/** The address matches sections under different parents; `paths` is each one's full id path. */
+	/**
+	 * The address matches more than one section (under different parents or with different namespaces) and equals no
+	 * section's full id path with every other match differing from it by namespace alone; `paths` is each match's full id path.
+	 */
 	| { status: 'ambiguous'; paths: string[] }
 
 /**
  * Finds the section of an instruction file that an address (an id, an id path, or its trailing part) names. It is pure: the caller passes the text and the file's
- * path. An id declared twice under one parent is on the first section only, which is the one found, and the model keeps reporting the duplicate; an address that matches sections under different parents is `ambiguous`.
+ * path. An id declared twice under one parent is on the first section only, which is the one found, and the model keeps reporting the duplicate; an address that matches sections under different parents or with different namespaces is `ambiguous`, unless it equals one section's full id path and every other match differs from it by namespace alone, which names that section (a top-level `b` beside `a/b` stays `ambiguous` for `b`).
  */
 export function findInstructionSection(text: string, path: string, address: string): FoundSection {
 	const model = parseInstructionFile(text, path)
@@ -41,6 +46,7 @@ export function findInstructionSection(text: string, path: string, address: stri
 		status: 'found',
 		heading: section.heading,
 		id: section.id,
+		...(section.namespace === undefined ? {} : { namespace: section.namespace }),
 		idPath: section.idPath,
 		range: { ...reach, start, end },
 		text: text.slice(start, end),

@@ -1,8 +1,34 @@
 import type { InstructionSection } from './instruction-model.js'
 
-const name = '[A-Za-z][A-Za-z0-9-]*'
+/** An id: a letter, then letters, digits, and hyphens. */
+export const idGrammar = '[A-Za-z][A-Za-z0-9-]*'
+const name = idGrammar
+/**
+ * A namespace is a plugin's name, which may hold ASCII letters, digits, `_`, and `-`, and `.` between non-empty parts
+ * (Codex's `validate_plugin_segment`, E-CODEX-P8). It never holds `:`, `/`, or whitespace.
+ */
+export const namespacePattern = '[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*'
 /** An address: an id, or an id path or its trailing part, names joined by `/`. */
-export const addressPattern = new RegExp(`^${name}(?:/${name})*$`)
+export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?${name}(?:/${name})*$`)
+
+/** An id path without the namespace of its first id. */
+const withoutNamespace = (path: string) => path.replace(new RegExp(`^${namespacePattern}:`), '')
+
+/** An id path split into the namespace of its first id and the rest; `namespace` is absent when the path has none. */
+export function splitNamespace(path: string): { namespace?: string; rest: string } {
+	const found = new RegExp(`^(${namespacePattern}):(.*)$`).exec(path)
+	return found ? { namespace: found[1] as string, rest: found[2] as string } : { rest: path }
+}
+
+/** The advice to add the namespace, when some of the full id paths differ only by it; else nothing. */
+export function namespaceHint(paths: readonly string[]): string {
+	return differByNamespace(paths) ? ', or add the namespace' : ''
+}
+
+/** Whether some of the full id paths differ only by the namespace of the first id, so adding it would tell them apart. */
+export function differByNamespace(paths: readonly string[]): boolean {
+	return new Set(paths.map(withoutNamespace)).size < paths.length
+}
 
 /** What an address names among the sections of a file. */
 export type SectionMatch =
@@ -13,8 +39,10 @@ export type SectionMatch =
 
 /**
  * Finds the section an address names: a section matches when its id path equals the address or ends with it at a `/`
- * boundary, so a bare id matches each section with that id. One match is found, none is `none`, and more than one is
- * `ambiguous` with each full id path. A section with no id has no path and never matches. Sections that share one
+ * boundary, so a bare id matches each section with that id. The namespace of the path's first id may be left out of
+ * the address, so `delegation` matches `plugin:delegation`. One match is found, none is `none`, and more than one is
+ * `ambiguous` with each full id path, except that an address equal to one section's full id path names that section
+ * when every other match differs from it only by namespace. A section with no id has no path and never matches. Sections that share one
  * id path are one section: the model gives a second declaration under one parent no id, so this cannot arise from a
  * parsed file, and the first is taken.
  */
@@ -23,10 +51,16 @@ export function matchSection(sections: readonly Pick<InstructionSection, 'idPath
 	sections.forEach((section, index) => {
 		const path = section.idPath
 		if (path === undefined) return
-		if ((path === address || path.endsWith(`/${address}`)) && !found.some((item) => item.path === path))
-			found.push({ index, path })
+		const bare = withoutNamespace(path)
+		const names = (value: string) => value === address || value.endsWith(`/${address}`)
+		if ((names(path) || names(bare)) && !found.some((item) => item.path === path)) found.push({ index, path })
 	})
 	if (found.length === 0) return { status: 'none' }
 	if (found.length === 1) return { status: 'found', index: (found[0] as { index: number }).index }
+	// An exact match wins among sections that differ only by namespace: `delegation` names the owner's own section.
+	const exact = found.find((item) => item.path === address)
+	if (exact && found.every((item) => withoutNamespace(item.path) === withoutNamespace(exact.path))) {
+		return { status: 'found', index: exact.index }
+	}
 	return { status: 'ambiguous', paths: found.map((item) => item.path) }
 }

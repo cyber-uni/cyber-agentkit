@@ -34,3 +34,12 @@ why there is none. It is pure: it reads no file.
   found.
 - E11 (induced, instruction-compare#R8): a found section also answers the id it declares and its full id path;
   `instruction compare` names a comparison's cases and results by that full id path.
+- E12 (induced, instruction-model#R28, UC6): an address with no namespace finds the one section that matches among
+  sections with and without namespaces, and answers `ambiguous` with each full id path, namespace included, when more
+  than one matches; an address with the namespace finds that section alone. An address equal to one section's full id
+  path finds that section when the other matches differ from it only by namespace, so `delegation` finds the owner's
+  own `delegation` and not `plugin:delegation`.
+- E13 (induced, instruction-model#R27): a found section also answers the namespace it declares, when it declares one.
+- E14 (induced, instruction-model#R30, R25): a file with no namespaces is found exactly as before namespaces: each
+  address finds the same section, with the same id path and no namespace, and an address under different parents stays
+  ambiguous.

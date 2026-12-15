@@ -102,3 +102,10 @@ it('E7: validates the id path of a section and an ambiguous edge, and a model wi
 	const { idPath: _path, ...older } = model.sections[0]!
 	expect(validate({ ...model, sections: [older] }), JSON.stringify(validate.errors)).toBe(true)
 })
+
+it('E8: the schema describes a section namespace, and validates a model with and without one', () => {
+	const sections = instructionModelSchema.properties.sections.items.properties as Record<string, unknown>
+	expect(sections).toHaveProperty('namespace')
+	expect(validate(parseInstructionFile(fixtures.namespacedAgents, 'AGENTS.md'))).toBe(true)
+	expect(validate(parseInstructionFile(fixtures.skillWithFrontmatter, 'SKILL.md'))).toBe(true)
+})

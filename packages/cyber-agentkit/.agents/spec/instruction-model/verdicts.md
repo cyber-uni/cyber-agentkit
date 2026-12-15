@@ -27,9 +27,15 @@
 | R23 | holds | edges R23-E1..E3; tests resolve-edges | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R23@74cae824a153; instruction-model/realization.md#R23@7553cf320722 |
 | R24 | holds | edges R24-E1, E2; tests find-section, section-address | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R24@ddd037b55252; instruction-model/realization.md#R24@eb03f04bb459 |
 | R25 | holds | edges R25-E1..E3; tests resolve-edges, find-section | 2026-12-14 | e02ca4086 |  | instruction-model/README.md#R25@7bbdd3ddc399; instruction-model/realization.md#R25@fe129a364736 |
+| R27 | holds | edges R27-E1, E2; tests parse-instruction-file E29, E30, E33; section-address E9 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R27@e09d07b1bdf9; instruction-model/realization.md#R27@be11b8ea3463 |
+| R28 | holds | edges R28-E1..E6; tests section-address E5, E6, E7, E8; find-section E12, E13; resolve-edges E12, E13 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R28@7424b11a2d21; instruction-model/realization.md#R28@178b9c6082fa |
+| R29 | holds | edges R29-E1, E2; tests parse-instruction-file E31; resolve-edges E13 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R29@ea92d69ab204; instruction-model/realization.md#R29@52be2b4a4151 |
+| R30 | holds | edges R30-E1..E5; tests parse-instruction-file E28, E32; instruction-model-schema E8; resolve-edges E11, E12; find-section E8, E14; section-address E1, E2, E3, E4 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R30@a09ba57dbc5f; instruction-model/realization.md#R30@7f137e7cdb5d |
+| R26 | unevaluated | untraced: no collaboration graph | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R26@42db0fdca7c6; instruction-model/realization.md#R26@missing |
+| R31 | holds | edges R31-E1, E2; tests parse-instruction-file E29, E32; find-section E13 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R31@752c0a70064c; instruction-model/realization.md#R31@0acbe9140d1f |
 
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | all | 2026-12-14 | 3eb5d231b | instruction-model/README.md@9a2a6f5b0909 |
+| instruction-model/README.md | Key terms, Actors and goals, Use cases, Criteria | 2026-12-14 | 26fa321b7 | instruction-model/README.md@0ecae0a49e8c |

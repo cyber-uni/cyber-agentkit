@@ -83,3 +83,20 @@ export const fencedAnnotation = `<!-- instruction-lang: 1.0 -->
 <!-- id: not-read -->
 \`\`\`
 `
+
+/** An always-loaded file with a plugin's sections: two plugins and the owner each keep a `delegation` section. */
+export const namespacedAgents = `<!-- instruction-lang: 1.0 -->
+# Agents
+
+## Delegation
+<!-- id: buddy-agent-harness:delegation -->
+
+### Rules
+<!-- id: rules -->
+
+## Delegation
+<!-- id: other-plugin:delegation -->
+
+## Delegation
+<!-- id: delegation -->
+`

@@ -35,3 +35,14 @@ It answers a new model and leaves the given one as it was.
   resolving again keeps the `ambiguous` reason and its message.
 - E11 (induced, instruction-model#R25): every edge of a file whose ids were unique resolves as it did before ids were
   scoped.
+- E12 (induced, instruction-model#R28, R26, R30): an edge whose address leaves out a namespace is resolved when exactly
+  one section matches and is unresolved as ambiguous, with each full id path, namespace included, when more than one
+  does; the edge keeps the address as written in its `id`. An edge whose address equals one section's full id path
+  resolves to that section when the other matches differ from it only by namespace, so an edge to `delegation` resolves
+  to the owner's own `delegation`, and the same holds for an edge from another opted-in file (`AGENTS.md#delegation`)
+  with a namespaced sibling present. The ambiguity message tells the author to add the namespace when the matches
+  differ by namespace.
+- E13 (induced, instruction-model#R28, R29, R14): an address with a namespace is a valid address in any file: after `#`
+  in a skill or core file, or after `ref:<name>#`, it is not an `invalid-target`, and it is `missing-section` when the
+  file or reference it names has no such section, since only an always-loaded file declares a namespaced id. An edge
+  `AGENTS.md#plugin:id` from such a file resolves against the namespaced ids of that `AGENTS.md`.

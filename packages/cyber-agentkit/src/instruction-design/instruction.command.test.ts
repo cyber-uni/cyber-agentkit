@@ -139,6 +139,22 @@ describe('instruction compare, naming a wording by section address', () => {
 		}
 	})
 
+	it('E10: a namespaced section puts its cases under a top folder @<plugin>, with no segment holding a colon', async () => {
+		const root = repo(null)
+		writeFileSync(
+			join(root, 'AGENTS.md'),
+			'<!-- instruction-lang: 1.0 -->\n# AGENTS.md\n\n## D\n<!-- id: plug:delegation -->\n\nOne.\n',
+		)
+		const dir = join(root, '.agents', 'instruction-design', 'cases')
+		mkdirSync(join(dir, '@plug', 'files', 'repo'), { recursive: true })
+		writeFileSync(join(dir, '@plug', 'delegation.yaml'), casesYaml)
+		expect(await compare(root, never, 'AGENTS.md#plug:delegation', 'draft.md', '--plan')).toBe(0)
+		const plan = JSON.parse(printed())
+		expect(plan.instruction).toBe('@plug/delegation')
+		expect(plan.cases).toContain('cases/@plug/delegation.yaml')
+		expect(plan.instruction).not.toContain(':')
+	})
+
 	it('E10: an ambiguous address fails listing the paths, and a missing one fails apart from it', async () => {
 		const root = forRoot('Commit Discipline')
 		expect(await compare(root, never, 'AGENTS.md#refs', 'draft.md', '--plan')).toBe(1)

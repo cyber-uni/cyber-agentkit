@@ -66,5 +66,24 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E28 (induced, instruction-model#R25): a file whose ids are unique is read as before, each section's id path being its
   id, with the same owned text.
 
+- E29 (induced, instruction-model#R27, R15, K10): a file of the always-loaded profile (an `AGENTS.md` or `CLAUDE.md`, by its base name, with no frontmatter and the comment opt-in) takes an id
+  `<plugin>:<id>` on a section that has no ancestor with an id: the section keeps the bare `id`, gains a `namespace`,
+  and its id path begins with the namespace and the id (`plugin:id`), which its descendants' paths begin with too.
+- E30 (induced, instruction-model#R27, R5): an id is unique with its namespace under one parent: the same bare id under
+  different namespaces, or with and without one, is no problem; the same namespace and bare id twice under one parent is
+  a `duplicate-id` problem and the second is not taken.
+- E31 (induced, instruction-model#R29, R15, K10): an id with a namespace in a file that opts in through frontmatter, in a
+  comment-opted-in file that is not an `AGENTS.md` or `CLAUDE.md` (a reference file, for one), or on a
+  section that sits under a section with an id, is an `invalid-id` problem and the section takes no id (an
+  `AGENTS.md` that opts in through frontmatter is such a file). The message names the cause: the profile, for a file that
+  is not an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form, else the ancestor id.
+- E32 (induced, instruction-model#R30): a file with no namespace is read as before: no section has a `namespace`, and
+  every id path is as it was.
+- E33 (induced, instruction-model#R27, K10): a namespace is a plugin's name, as Codex allows one: ASCII letters, digits,
+  `_`, and `-`, and `.` between non-empty parts, so `my_plugin`, `acme.tools`, and `2fa` are namespaces and `.a` and
+  `a..b` are not (E-CODEX-P8). The id after the `:` keeps the id grammar. The base names `AGENTS.md` and `CLAUDE.md`
+  rest on research E-CC-I1, E-CODEX-I1, and E-CUR-I1.
+  An `extra-id` message names the id as it is declared, with its namespace (`plug:delegation`).
+
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

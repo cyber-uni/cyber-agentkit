@@ -9,6 +9,7 @@ import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { namespaceHint } from '../instruction-language/section-address.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
@@ -340,7 +341,7 @@ function findCommand(): cli.Command {
 	return command({
 		name: 'find',
 		description:
-			"Print the section of an opted-in agent instruction file that an address names, as the file's own text: the section and the subsections under it. The address is a section id, or an id path (`parent/child`) or its trailing part. Fails when the file does not opt in, no section matches the address, or it matches sections under different parents, in which case it lists each full id path.",
+			"Print the section of an opted-in agent instruction file that an address names, as the file's own text: the section and the subsections under it. The address is a section id, or an id path (`parent/child`) or its trailing part. In an always-loaded file an id may carry a plugin namespace (`plugin:id`), which the address may leave out when only one section matches. An address that equals a section's full id path names that section, even when other sections match it with the namespace left out (`delegation` names the owner's own section, not `plugin:delegation`). Fails when the file does not opt in, no section matches the address, or it matches more than one section and the address does not equal one section's full id path with every other match differing from it by namespace alone (for example the same id under different parents, or a top-level `b` beside `a/b` and the address `b`), in which case it lists each full id path.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -373,7 +374,7 @@ function findCommand(): cli.Command {
 			if (found.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
-					`the address ${args.id} matches more than one section of ${args.file}: ${found.paths.join(', ')}; use a longer id path`,
+					`the address ${args.id} matches more than one section of ${args.file}: ${found.paths.join(', ')}; use a longer id path${namespaceHint(found.paths)}`,
 				)
 			return result(
 				{ file: args.file, id: args.id, heading: found.heading, range: found.range, text: found.text },

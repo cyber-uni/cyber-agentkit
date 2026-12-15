@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { checkInstructionFile } from './check-instruction-file.js'
+import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
 const head = '<!-- instruction-lang: 1.0 -->\n# T\n'
@@ -100,4 +101,23 @@ it('E9: an edge whose address matches sections under different parents is failin
 	expect(result.failing).toHaveLength(1)
 	expect(result.failing[0]).toMatchObject({ code: 'unresolved-edge', severity: 'error' })
 	expect(result.failing[0]?.message).toContain('`a/r`, `b/r`')
+})
+
+it('E10: in the always-loaded profile a namespace is no problem, and a duplicate shares the namespace and the bare id', () => {
+	expect(checkInstructionFile(fixtures.namespacedAgents, 'AGENTS.md')).toEqual({
+		optedIn: true,
+		failing: [],
+		warnings: [],
+	})
+	const same = `${fixtures.namespacedAgents}\n## X\n<!-- id: buddy-agent-harness:delegation -->\n`
+	const result = checkInstructionFile(same, 'AGENTS.md')
+	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['duplicate-id'])
+})
+
+it('E11: a namespace in a frontmatter file fails as an invalid id', () => {
+	const skill = `---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n\n## A\n<!-- id: plug:a -->\n`
+	const result = checkInstructionFile(skill, 'SKILL.md')
+	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['invalid-id'])
+	const reference = checkInstructionFile(fixtures.namespacedAgents, 'references/notes.md')
+	expect(reference.optedIn && reference.failing.map((p) => p.code)).toContain('invalid-id')
 })

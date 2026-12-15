@@ -42,3 +42,10 @@ its edges name, resolved relative to the file's own folder.
   section.
 - E17 (induced, instruction-check#R4, R14): `check` fails, exit 1, on an edge whose address matches sections under
   different parents, and the report lists each full id path.
+- E18 (induced, instruction-check#R15, R7, instruction-model#R27, R28): `check` passes a file of the always-loaded profile
+  with the same bare id under two namespaces and fails an `invalid-id` for a namespace in a `SKILL.md`; `find` takes an
+  address with no namespace, prints the one section it matches (the owner's own section when the address equals its
+  full id path), and, when more than one matches, fails `section-ambiguous` listing each full id path with its
+  namespace and, when the matches differ by namespace, telling the author to add it. The `find` help states that an
+  address equal to a full id path wins over matches that differ only by namespace, and that a match under different
+  parents, or beyond the namespace, stays ambiguous.

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { addressPattern, matchSection } from './section-address.js'
+import { addressPattern, differByNamespace, matchSection } from './section-address.js'
 
 const sections = [
 	{ idPath: 'a' },
@@ -32,4 +32,58 @@ it('E3: sections with no id never match, and one id path is one section', () => 
 it('E4: an address is names joined by `/`, with no empty or invalid segment', () => {
 	for (const ok of ['a', 'a/b', 'a-1/b2/c']) expect(addressPattern.test(ok)).toBe(true)
 	for (const bad of ['', 'a//b', '/a', 'a/', '1a', 'a/1b', 'a b', 'a_b']) expect(addressPattern.test(bad)).toBe(false)
+})
+
+it('E5: an address may leave out the namespace of the first id, and one that carries it matches that section alone', () => {
+	const namespaced = [
+		{ idPath: 'a:delegation' },
+		{ idPath: 'a:delegation/rules' },
+		{ idPath: 'b:delegation' },
+		{ idPath: 'owned' },
+	]
+	expect(matchSection(namespaced, 'a:delegation')).toEqual({ status: 'found', index: 0 })
+	expect(matchSection(namespaced, 'delegation/rules')).toEqual({ status: 'found', index: 1 })
+	expect(matchSection(namespaced, 'rules')).toEqual({ status: 'found', index: 1 })
+	expect(matchSection(namespaced, 'owned')).toEqual({ status: 'found', index: 3 })
+	expect(matchSection(namespaced, 'delegation')).toEqual({
+		status: 'ambiguous',
+		paths: ['a:delegation', 'b:delegation'],
+	})
+	expect(matchSection(namespaced, 'c:delegation')).toEqual({ status: 'none' })
+})
+
+it('E6: an address may carry a namespace on its first name only', () => {
+	expect(addressPattern.test('plug:a')).toBe(true)
+	expect(addressPattern.test('plug:a/b')).toBe(true)
+	expect(addressPattern.test('a/plug:b')).toBe(false)
+	expect(addressPattern.test('plug:')).toBe(false)
+	expect(addressPattern.test('a:b:c')).toBe(false)
+})
+
+it('E9: a namespace is a plugin name, so it may hold digits, `_`, and `.` between parts (E-CODEX-P8)', () => {
+	for (const ok of ['my_plugin:a', 'acme.tools:a', '2fa:a', 'acme.tools:a/b'])
+		expect(addressPattern.test(ok)).toBe(true)
+	for (const bad of ['.a:b', 'a..b:c', 'a.:b', 'a b:c']) expect(addressPattern.test(bad)).toBe(false)
+	const sections = [{ idPath: 'acme.tools:delegation' }, { idPath: 'my_plugin:delegation/rules' }]
+	expect(matchSection(sections, 'delegation')).toEqual({ status: 'found', index: 0 })
+	expect(matchSection(sections, 'my_plugin:delegation/rules')).toEqual({ status: 'found', index: 1 })
+	expect(differByNamespace(['acme.tools:d', '2fa:d'])).toBe(true)
+})
+
+it('E7: an exact match wins among sections that differ only by namespace, and nesting stays ambiguous', () => {
+	const own = [{ idPath: 'a:delegation' }, { idPath: 'b:delegation' }, { idPath: 'delegation' }]
+	expect(matchSection(own, 'delegation')).toEqual({ status: 'found', index: 2 })
+	expect(matchSection(own, 'a:delegation')).toEqual({ status: 'found', index: 0 })
+	expect(matchSection([{ idPath: 'b' }, { idPath: 'a/b' }], 'b')).toEqual({ status: 'ambiguous', paths: ['b', 'a/b'] })
+	expect(matchSection([{ idPath: 'p:b' }, { idPath: 'b' }, { idPath: 'a/b' }], 'b')).toEqual({
+		status: 'ambiguous',
+		paths: ['p:b', 'b', 'a/b'],
+	})
+})
+
+it('E8: paths that differ only by namespace are told apart from paths that differ otherwise', () => {
+	expect(differByNamespace(['a:d', 'b:d'])).toBe(true)
+	expect(differByNamespace(['a:d', 'd'])).toBe(true)
+	expect(differByNamespace(['a/refs', 'b/refs'])).toBe(false)
+	expect(differByNamespace(['one', 'two'])).toBe(false)
 })
