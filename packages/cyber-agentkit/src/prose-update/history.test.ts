@@ -89,4 +89,15 @@ describe('retire', () => {
 			})
 		}
 	})
+
+	it('reads CRLF text as LF text, and retire finds a CRLF history entry (R26)', () => {
+		const crlf = '## Superseded 2026-01-01 \u2014 why\r\n\r\n```markdown\r\nold\r\nlines\r\n```\r\n'
+		expect(parseHistory(crlf)).toEqual(parseHistory(crlf.replaceAll('\r\n', '\n')))
+		expect(parseHistory(crlf).entries[0]?.wording).toBe('old\nlines')
+		expect(retire(crlf, 'old\nlines', '2026-02-02', 'again')).toBe(crlf)
+		expect(parseHistory(retire(crlf, 'new', '2026-02-02', 'again')).entries.map((e) => e.wording)).toEqual([
+			'new',
+			'old\nlines',
+		])
+	})
 })

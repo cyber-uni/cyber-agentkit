@@ -17,7 +17,7 @@ function linesOf(text: string): Line[] {
 	while (start <= text.length) {
 		const newline = text.indexOf('\n', start)
 		const end = newline === -1 ? text.length : newline
-		lines.push({ text: text.slice(start, end), start, end })
+		lines.push({ text: text.slice(start, end).replace(/\r$/, ''), start, end })
 		if (newline === -1) break
 		start = newline + 1
 	}
@@ -42,7 +42,9 @@ function entryHeadings(lines: Line[]): number[] {
  * Reads the retired wordings of a history text, newest first. Each entry is a `## Superseded <date> — <reason>`
  * heading followed by the wording in a fence. An entry that does not parse is returned in `invalid`.
  */
-export function parseHistory(text: string): ParsedHistory {
+export function parseHistory(raw: string): ParsedHistory {
+	// CRLF text reads as LF text (instruction-enhance#R26)
+	const text = raw.replace(/\r\n/g, '\n')
 	const lines = linesOf(text)
 	const headings = entryHeadings(lines)
 	const entries: RetiredWording[] = []

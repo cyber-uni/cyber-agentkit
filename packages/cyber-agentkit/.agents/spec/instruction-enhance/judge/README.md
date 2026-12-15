@@ -29,6 +29,7 @@ parent and its children.
 - R11 (approved, the Council 2026-12-14, #505 answer 4: "Both return each section's verdict"; the six verdicts revised by the Council 2026-12-14, Q1: "use doctor's names for the six verdicts") The library function and the subcommand each return, for every plugin section, one verdict of K3. (UC3)
 - R12 (induced, the Council's proposal "The verdicts ... map to `prose-update`'s classes"; prose-update R1; re-derived for the six verdicts of the Council 2026-12-14, Q1) A present plugin section's verdict follows `prose-update`'s class: `up-to-date` is `current`; `update` from a found part equal to its base is `outdated`; `update` with owner sentences, and `conflict`, are `edited`; `owners` is `owner's own`; `undetermined` is `can't tell`. A plugin section the file does not hold is `missing`, which instruction-model finding no section at its address gives. (UC3, UC3.3)
 - R13 (induced, instruction-model R17) A plugin section is found by its id, so its verdict is the same after the owner rewords its heading. (UC3)
+- R36 (induced, R13; R31; G3, G4) The comparison of a present section with a wording leaves out the heading line and the id comment, and uses only the section's own text, without its subsections. (UC3)
 - R14 (induced, UC3.1, UC3.2) A file that does not opt in and an ambiguous address are each reported, told apart from each verdict. (UC3.1, UC3.2)
 - R15 (induced, glossary "doctor": examines and changes nothing) Judging changes no file. (UC3)
 

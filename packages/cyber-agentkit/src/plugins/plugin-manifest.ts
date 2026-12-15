@@ -15,18 +15,32 @@ export const pluginManifestPaths: readonly string[] = [
 	'.github/plugin/plugin.json',
 ]
 
-/** The first plugin manifest a folder holds that gives a `name`. */
-function firstManifest(root: string): Record<string, unknown> | undefined {
+/**
+ * The first plugin manifest that `read` gives (it answers a path's text, relative to the plugin root, or `undefined`),
+ * that names the plugin. The folder's own files and a git ref's are read alike.
+ */
+export function firstManifestOf(read: (path: string) => string | undefined): Record<string, unknown> | undefined {
 	for (const path of pluginManifestPaths) {
 		let manifest: unknown
 		try {
-			manifest = JSON.parse(readFileSync(join(root, path), 'utf8'))
+			manifest = JSON.parse(read(path) ?? '')
 		} catch {
 			continue
 		}
 		if (isRecord(manifest) && typeof manifest['name'] === 'string' && manifest['name']) return manifest
 	}
 	return undefined
+}
+
+/** The first plugin manifest a folder holds that gives a `name`. */
+function firstManifest(root: string): Record<string, unknown> | undefined {
+	return firstManifestOf((path) => {
+		try {
+			return readFileSync(join(root, path), 'utf8')
+		} catch {
+			return undefined
+		}
+	})
 }
 
 /**
