@@ -80,6 +80,7 @@ Edge IDs are in [graph.md](./graph.md).
   matching section, in the main document and in each project section, with a note naming the artifact, the reason, and
   the expiry; the heading stays. A waiver missing a reason or an expiry, with an expiry that is not a date or has
   passed, or matching no section changes nothing, with a warning naming it.
+- R177 (assumed, from R173 and R168; reason: the waiver replaces a section's text and leaves its heading, and the id belongs to the heading) A section a waiver sets aside keeps its id comment, on the line right after its heading, followed by the note R168 gives. (UC39)
 - R169 (UC39, E95): The trace reports each waiver with its artifact, reason, expiry, and outcome, and structured output
   lists each applied waiver. Load tells the user each waiver applied, with its reason and expiry, and each one not
   applied, with why. The second sentence is behavior of the skill's text (C5), checked as the skill's criteria are.

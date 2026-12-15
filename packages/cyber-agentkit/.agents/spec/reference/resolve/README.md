@@ -19,7 +19,8 @@ IDs are shared across the parent and its children.
   (K23), composed as each contribution's `extends` and `merge` declare, followed by each project section below the root,
   in path order, each wrapped with the folder it applies to (R44). The managed contribution applies over the main
   document and over each project section (K27). Every project section in a folder git does not ignore is inlined (N17).
-  No contribution's frontmatter or merge marker is part of it.
+  No contribution's frontmatter or merge marker is part of it; a section's id comment is (R171). The main document's
+  composed front matter (K49) is read apart from it.
 - **Extensions:** each name resolves on its own; a fault in one never stops the others.
   - UC1.1 No contribution answers: status `missing`, with the reason: no tier holds the name; the plugin a qualified
     name asks for is not installed; or a `merge: remove` contribution leaves nothing, so a consumer tells a name turned
@@ -53,6 +54,7 @@ IDs are shared across the parent and its children.
   - UC1.22 A contribution is in a legacy form (K37): it is read as 2.0 reads that key or file, with a warning naming the
     file, the form, its 2.0 form, and `reference migrate` as the fix (R119). An installed plugin's file names its
     author's fix instead.
+  - UC1.23 (assumed, as R105 treats malformed front matter) A contribution whose `metadata` is not a map: it contributes no `metadata` keys, with a warning, and still answers (R175).
 
 ### UC2 — Explain a resolution (A2.1)
 
@@ -230,10 +232,10 @@ Edge IDs are in [graph.md](./graph.md).
 - R6 (UC1): `patch` keeps what is below and puts each section's text in place of the text it matches by heading path,
   unless that text is empty. On a matched section, the subsections the contribution does not match are kept, and the
   ones it matches are replaced, recursively. A section that matches nothing is added at the end of its parent section
-  (at the end of the document, for a top-level one).
+  (at the end of the document, for a top-level one). A section's id comment is kept as R173 says.
 - R5 (UC1): `combine` keeps what is below and adds each section's text after the text it matches, lower first, so the
   later text wins where they conflict. When combined text was joined, the resolved reference says so once, before the
-  first section whose text was joined.
+  first section whose text was joined, so it never stands between a heading and its id comment (R173).
 - R4 (UC1): `replace` drops everything below; each contribution below is `shadowed`.
 - R49 (UC1): `remove` drops everything below, and its body is ignored with a warning. When no contribution above it (a
   managed one included) has a body, there is no main document: the name is `missing` and reported as turned off, unless
@@ -245,6 +247,13 @@ Edge IDs are in [graph.md](./graph.md).
 - R7 (UC1): An unknown `merge` value or marker is read as `patch`, with a warning. An explicit marker that matches
   nothing below warns, and its text goes at the end of its parent section (nothing, for `remove`); an unmarked section
   that matches nothing does not warn. A document repeating a heading warns, and the first is matched.
+- R170 (directed, the Council 2026-12-15, Q10 O23 "Fix it in this pull request": "Keep section ids through composition in the same pull request, so a layered reference is read by its sections.") A section that declares an id in a contribution keeps it through composition, so a layered reference is read by its sections. (UC1)
+- R171 (assumed, from the Council's Q10 O23 and the design document's D1 "an id and its `depends` go in an HTML comment on the line right after the heading; that is the only form"; reason: the reader of ids keeps D1's one form, so composition has to keep each id where it reads it) In the composed reference, and in what `reference load` and `excerpt` print, a section that carries an id comment in a contribution carries it on the line right after its heading. (UC1)
+- R172 (assumed, reason: it is the only order that keeps D1 in the contribution file itself) A section that carries both an id comment and a merge marker in a contribution has the id comment on the line right after its heading, and the marker may follow it; composition reads the marker there as it reads one elsewhere (R42, R7), and the marker is no part of the result. (UC1)
+- R173 (assumed, reason: the same rule as the opt-in in R174, which stays unless an override sets it, and an address keeps resolving after composition) A section's id comment belongs to its heading across layers. When a layer's operation changes the section's text (`patch` with text, `combine`), the composed section keeps the lower layer's id comment unless that layer's own text carries one, which then wins; it carries exactly one id comment, on the line after its heading and never in the middle of its body. The joined-text notice of R5 comes before the section, so it never stands between a heading and its id comment. A section a waiver sets aside keeps its id comment (R177). (UC1)
+- R174 (approved, the Council 2026-12-15, Q11 O24 "Merge metadata by key": "The composed front matter merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer.") The composed front matter (K49) merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer. (UC1)
+- R175 (assumed, as R105 treats malformed front matter) A layer whose `metadata` is not a map contributes no `metadata` keys and warns, and its other front matter and its text are used as before. (UC1.23)
+- R176 (assumed, from K5 "`replace` puts mine in place of everything below"; reason: a replaced layer is dropped whole, so its `metadata` keys go with it; returned to the Council as a question) A contribution with `merge: replace` or `merge: remove` composes over nothing, so the `metadata` keys of the layers below it are not in the composed front matter. (UC1)
 
 **Stack**
 

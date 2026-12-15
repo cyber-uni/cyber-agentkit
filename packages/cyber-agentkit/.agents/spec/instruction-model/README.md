@@ -87,12 +87,13 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 
 ### UC2 — Get the model of a reference file (A1.2)
 
-- **Trigger:** a tool asks for the model of a reference file under a skill that opts in with the comment form.
+- **Trigger:** a tool asks for the model of a reference file under a skill that opts in, by the form its front matter or its lack of one allows (R33).
 - **Entry points:** library call, primary.
-- **Inputs:** the reference file, which has no frontmatter.
+- **Inputs:** the reference file, with its front matter when it has any. For a reference a skill loads by name, the front matter is the composed front matter of the reference ([reference](../reference/README.md) K49).
 - **Success:** the file gets a model of its own, apart from the skill's.
 - **Extensions:**
   - UC2.1 (induced, UC1.1) The reference file does not opt in: no model, as UC1.1.
+  - UC2.2 (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter", words as in R33) The reference file has front matter that does not declare `metadata.instruction-lang`, and holds the comment form: it does not opt in, so no model, as UC1.1.
 
 ### UC3 — Find what does not resolve (A1.3)
 
@@ -168,8 +169,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   does not opt in yields no model, and every tool behaves as it does today. (UC1, UC2, UC5)
 - R2 (directed, #657 "gets its sections, ids, and edges") The model of an opted-in skill holds each of its sections, the
   id of each section that declares one, and each of its edges. (UC1)
-- R3 (directed, #657 "a reference file under a skill opts in with the comment form and gets a model of its own") A
+- R3 (retired, changed by the Council 2026-12-15, Q9 O21 "Run reads front matter"; replaced by R32 and R33) A
   reference file under a skill that opts in with the comment form gets a model of its own, separate from the skill's. (UC2)
+- R32 (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter", words as in R33) A reference file under a skill that opts in gets a model of its own, separate from the skill's. (UC2)
+- R33 (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter": \"A file with frontmatter declares it under `metadata`\" holds for reference files too, and `skill test` is given the reference's composed front matter to read the opt-in from. The comment stops counting in a file with front matter.) A file with front matter opts in only through `metadata.instruction-lang` in it, a reference file under a skill included, and a file with no front matter opts in with the comment form. For a reference loaded by name, the front matter read is its composed front matter. The comment form in a file with front matter does not opt it in. (UC2, UC2.2)
 - R12 (approved, the Council: "an edge to the outer section also covers the subsection's text — yes; the section structure generally carries meaning"; design D7) The model gives, for each section with an id, what an edge to it reaches: its own text and every subsection under it, including subsections that declare their own id. Each piece of text still belongs to exactly one id, its nearest enclosing one. (UC1, UC3)
 
 **Always-loaded profile** (UC2, UC6)

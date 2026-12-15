@@ -38,4 +38,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Key terms, Actors and goals, Use cases, Criteria | 2026-12-14 | 26fa321b7 | instruction-model/README.md@0ecae0a49e8c |
+| instruction-model/README.md | Use cases, Criteria | 2026-12-15 | 8cb9f9a2a | instruction-model/README.md@e45b42c1c77a |
