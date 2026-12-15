@@ -3,8 +3,8 @@ import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
 import { CliError, type Format, result } from 'clibuilder/axi'
 import { JudgeInputError } from '../section-judge/judge-sections.js'
-import type { EnhanceFile } from './plan-enhance.js'
 import { type EnhanceResult, enhanceInstructionFiles } from './enhance-files.js'
+import type { EnhanceFile } from './plan-enhance.js'
 
 export function enhanceText(done: EnhanceResult): string {
 	const { plan } = done
