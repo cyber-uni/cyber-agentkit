@@ -168,6 +168,18 @@ ref, so the CI checkout must hold the base ref's history. A shallow checkout fai
 - run: npx cyber-agentkit instruction history check --base origin/${{ github.base_ref }}
 ```
 
+### Judging a plugin's sections
+
+`judgeInstructionFile({ file, roots })` reads an `AGENTS.md` and each plugin's sections and histories from the folder
+its manifest declares, and returns one verdict per plugin section: `current`, `outdated`, `edited` (with the colliding
+sentences when the owner's change collides with the plugin's), `owner's own`, `can't tell`, or `missing`. A section
+with no history is judged against its current wording. `judgeSections({ text, path, plugins })` does the same from
+text already read. Neither writes a file. A file that does not opt in comes back `not-opted-in` with no verdicts, and a
+plugin section held twice or where a plugin section is not accepted, a history with entries that do not parse, and a
+section file that is no well-formed section are listed apart from the verdicts. A file or plugin that cannot be read
+throws `JudgeInputError`, which carries a stable `code`. `cyber-agentkit instruction judge <file> --root <plugin root>`
+prints the same result as data; it exits 0 whenever judging ran, so a `doctor` or a CI job reads the verdicts itself.
+
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)
