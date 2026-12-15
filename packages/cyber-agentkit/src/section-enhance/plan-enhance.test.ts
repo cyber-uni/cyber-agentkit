@@ -144,4 +144,15 @@ describe('plan enhance', () => {
 		const plan = planEnhance({ repository: repo(twice), plugins: [plugin({ s: shipped })] })
 		expect(item(plan)?.action).toBe('unresolved')
 	})
+
+	it("E11: a section both files hold is handled in the repository's file, once", () => {
+		const plugins = [plugin({ s: shipped })]
+		const plan = planEnhance({
+			repository: repo(head + block('plug:s', 'A', OLD)),
+			global: global(head + block('plug:s', 'A', NEW)),
+			plugins,
+		})
+		expect(plan.items.filter((one) => one.key === 'plug:s')).toHaveLength(1)
+		expect(item(plan)).toMatchObject({ action: 'offer', file: 'repository', verdict: 'outdated', merged: NEW })
+	})
 })

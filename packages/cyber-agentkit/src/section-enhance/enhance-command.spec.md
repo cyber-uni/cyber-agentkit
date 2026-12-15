@@ -29,3 +29,6 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
   section is afterwards reported `already-global`.
 - E7 (induced, judge#E10): a file or plugin that cannot be read fails with the code of the problem, written to stderr,
   and the exit is non-zero; nothing is written.
+- E8 (induced, amend#R53, R44, R21, UC4.3, UC4.6): the global file is read only when the owner names it with `--global`;
+  without it a section that belongs there is `tell-where` for the global file, nothing is written to any global file,
+  and the plan says where it belongs.

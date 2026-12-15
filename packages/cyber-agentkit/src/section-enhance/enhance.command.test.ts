@@ -130,4 +130,14 @@ describe('enhance command', () => {
 		expect(code).not.toBe(0)
 		expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toMatch(/file-unreadable/)
 	})
+
+	it('E8: without a named global file a section that belongs there is told where, and no global file is written', () => {
+		const global = { 'refs/g.md': sectionFile('# G\nBe brief.\n', 'destination: global') }
+		const f = fixture(global, head, head)
+		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], approve: ['plug:g'] })
+		expect(done.plan.global.status).toBe('not-given')
+		expect(done.plan.items).toMatchObject([{ key: 'plug:g', action: 'tell-where', file: 'global' }])
+		expect(done.written).toEqual([])
+		expect(read(join(f.root, 'CLAUDE.md'))).toBe(head)
+	})
 })

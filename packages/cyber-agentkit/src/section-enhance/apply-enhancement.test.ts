@@ -99,4 +99,12 @@ describe('apply enhancement', () => {
 		const change = { kind: 'replace', key: 'plug:s', body: 'New.' } as const
 		expect(applyEnhancement({ text, path, change })).toEqual(applyEnhancement({ text, path, change }))
 	})
+
+	it('E9: a rewrite over an id-less owner subsection keeps the heading and the id comment', () => {
+		const text = `${head}## Reworded\n<!-- id: plug:s -->\n\nOld.\n\n### Mine, no id\n\nOwner words.\n\n### Sub\n<!-- id: sub -->\n\nSub body.\n`
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(next).toContain('## Reworded\n<!-- id: plug:s -->\n\nNew.')
+		expect(next).not.toContain('Owner words.')
+		expect(next).toContain('### Sub\n<!-- id: sub -->\n\nSub body.')
+	})
 })

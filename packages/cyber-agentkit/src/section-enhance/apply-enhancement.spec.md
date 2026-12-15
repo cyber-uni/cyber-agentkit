@@ -29,3 +29,5 @@ answering the new text or a refusal with its code. It decides nothing about what
 - E7 (induced, instruction-model#R4): a rewrite replaces the section's own text and that of its subsections with no id,
   and leaves each subsection with an id of its own, and every later section, as they were.
 - E8 (induced, instruction-enhance#R2): the same input gives the same result, and the input text is not changed.
+- E9 (induced, amend#R54, R18, instruction-enhance#R47, UC4): a rewrite that replaces the owner's subsections without an id
+  keeps the section's heading line and its id comment, and the subsection with an id stays after the new text.

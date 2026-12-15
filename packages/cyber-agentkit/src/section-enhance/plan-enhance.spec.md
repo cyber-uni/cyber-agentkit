@@ -36,3 +36,6 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
 - E9 (induced, instruction-enhance#R2, judge#R15): the same inputs give the same plan, and planning changes no input.
 - E10 (induced, judge#R14, UC3.2): a section the file holds twice, or where the model accepts none, is `unresolved` and
   is never offered as an addition.
+- E11 (induced, amend#R52, R44, R47, UC4): a section both the repository's `AGENTS.md` and the global file hold is one
+  item, handled in the repository's file: its verdict, merged text, and `file` are the repository's, and the global
+  copy is neither offered nor reported.
