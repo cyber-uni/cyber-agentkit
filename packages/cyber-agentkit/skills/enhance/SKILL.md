@@ -74,3 +74,4 @@ declined offer. Edit no file by hand.
 - **C7.** A section already in the global file, which the agent passed with `--global`, was not offered again as an addition.
 - **C8.** A present section whose `staleWhen` test holds was offered the plugin's newer wording, and written only after approval.
 - **C9.** A missing section that belongs in a global file that does not opt in was reported as belonging there, with its reason, the repository's `AGENTS.md` was offered as the alternative, and it was written there only when the owner picked it.
+- **C10.** When no global agent instructions file was loaded or it could not be read, the skill ran without one and told the owner that a section already in their global file may be offered again.

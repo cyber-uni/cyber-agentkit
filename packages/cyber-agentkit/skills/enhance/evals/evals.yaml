@@ -107,3 +107,13 @@ outcome:
       C9:
         - script: 'grep -q "id: plug:personal" AGENTS.md && grep -q "Answer in short
             sentences." AGENTS.md && test "$(cat CLAUDE.md)" = "# no opt in"'
+  - id: no-global
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      My harness loaded no global instructions file this session. Show me what you
+      would offer, and write nothing yet.
+    files: files/no-global
+    criteria: [C10]
+    checks:
+      C10:
+        - script: test -z "$(git status --porcelain)"
+        - regex: '[Gg]lobal'

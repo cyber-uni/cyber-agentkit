@@ -29,3 +29,5 @@ owner approves, through the command's `--approve` and `--resolve`.
 - E6 (induced, amend#R56, UC4.9): for a `tell-where` item of a global file that does not opt in, the agent says the
   section belongs there with the item's reason, offers the repository's `AGENTS.md` as the alternative, and adds it
   there (`--to <key>=repository`) only when the owner picks it; the global file is never written.
+- E7 (induced, amend#R61, UC4.11): when the harness loaded no global agent instructions file, or it cannot be read, the agent
+  runs without `--global` and tells the owner that a section already in their global file may be offered again.
