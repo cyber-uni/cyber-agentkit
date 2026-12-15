@@ -14,7 +14,7 @@ parent and its children.
 
 - **Trigger:** a check, `doctor`, or `enhance` asks for the verdict of each plugin section in an `AGENTS.md`.
 - **Entry points:** library function, and command subcommand (approved, the Council 2026-12-14, #505 answer 4: "One capability with two entry points: a library function and a CLI subcommand"); `enhance` and `doctor` use the library function.
-- **Inputs:** the `AGENTS.md`, and each plugin's section text and history from its declared location (K5).
+- **Inputs:** the `AGENTS.md`, the global agent instructions file, and each plugin's section text and history from its declared location (K5).
 - **Success:** each plugin section of the file comes back with its verdict (K3).
 - **Extensions:**
   - UC3.1 (induced, instruction-model UC1.1) The file does not opt in: no model, so no verdicts, and the answer says so.
@@ -31,6 +31,7 @@ parent and its children.
 - R13 (induced, instruction-model R17) A plugin section is found by its id, so its verdict is the same after the owner rewords its heading. (UC3)
 - R36 (induced, R13; R31; R34; revised 2026-12-15, #690 Oracle F1: R34 lets a section body hold deeper subsections, so leaving them all out would break a wording that has some; the earlier citation of G3 and G4 named goals this spec does not have) The comparison of a present section with a wording leaves out the heading line and the id comment, and uses the section's own text together with its subsections that declare no id; a subsection that declares its own id is left out. (UC3)
 - R14 (induced, UC3.1, UC3.2; revised 2026-12-15, #690 Oracle F2 and code-controller: the ambiguous address cannot occur for a plugin section, while a duplicated or misplaced one went unreported) A file that does not opt in, a plugin section the file holds twice, and a plugin section the file holds where a plugin section is not accepted are each reported, told apart from each verdict and from one another. A section so reported is not `missing`. (UC3.1, UC3.2)
+- R50 (approved, the Council 2026-12-15, #691 Q24: "It is judged with the same six verdicts") A plugin section in the global agent instructions file is judged with the same six verdicts (K3) as one in the repository's `AGENTS.md`. (UC3)
 - R15 (induced, glossary "doctor": examines and changes nothing) Judging changes no file. (UC3)
 
 ## Open questions
