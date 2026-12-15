@@ -31,7 +31,7 @@ parent and its children.
   - UC2.1 (assumed, nothing behind it) A section with no counterpart in the baseline, a new one: nothing is required.
   - UC2.2 (assumed, nothing behind it) A section removed since the baseline: nothing is required.
   - UC2.3 (induced, instruction-check UC1.3) The baseline cannot be read: the check fails and says why, told apart from a missing entry.
-  - UC2.4 (induced, history code, #689 S4; UC2.1) The baseline holds no plugin manifest at all: every section counts as new and nothing is required.
+  - UC2.4 (induced, history code, #689 S4; UC2.1; revised 2026-12-14, #689 reconcile: a baseline with no sections folder declared failed as unreadable, so the first pull request to declare one could not pass) The baseline holds no plugin manifest, or a manifest that declares no sections folder, or declares a folder the baseline does not hold: it holds no sections, so every section counts as new and nothing is required.
 
 ## Criteria
 
@@ -48,10 +48,10 @@ parent and its children.
 - R6 (approved, the Council 2026-12-14, #505 answer 3: "The check compares with a baseline, such as the base branch in CI, and fails when an id's wording changed with no new history entry.") The check compares the plugin's sections with a baseline and fails when a section's wording changed with no new history entry for it. (UC2)
 - R7 (induced, R6; the Council 2026-12-14, #689 Q3 O6) The check passes when every changed section has a new entry that meets R25, and when no section changed. (UC2)
 - R25 (approved, the Council 2026-12-14, #689 Q3 O6: "the history's newest entry must equal the section's wording at the baseline, which is exactly what retiring it produces. It catches a retired entry that holds the wrong text.") When a section's wording changed since the baseline, the check passes it only if the history's newest entry equals the section's wording at the baseline; an entry holding other text does not pass it. (UC2)
-- R8 (induced, UC2.3; instruction-check R5) A baseline that cannot be read fails the check with a reason told apart from a missing entry. (UC2.3)
+- R8 (induced, UC2.3; instruction-check R5; revised 2026-12-14, #689 reconcile) A baseline whose ref cannot be read, or whose manifest cannot be read (such as an unknown ref, or a manifest that does not parse), fails the check with a reason told apart from a missing entry; a baseline that holds no manifest, no sections declaration, or a declared folder it lacks is not unreadable (R28). (UC2.3)
 - R26 (induced, history code, #689 S2) A section's wording, for deciding that it changed and for R25's equality, is its text with trailing whitespace trimmed; a change of trailing whitespace alone is no change. (UC2)
 - R27 (induced, history code, #689 S3) A section with no history has an empty history; a history with no section beside it is not a section, so the check requires nothing of it. (UC2)
-- R28 (induced, history code, #689 S4; UC2.4) A baseline that holds no plugin manifest at all counts every section as new and requires nothing, and it passes the check; this is told apart from R8's unreadable baseline. (UC2.4)
+- R28 (induced, history code, #689 S4; UC2.4; revised 2026-12-14, #689 reconcile: a baseline whose manifest declared no sections folder failed as unreadable, so the pull request that first adds the declaration, or repairs a declared folder the baseline lacks, failed CI with no way to pass, against UC2.1) A baseline that holds no plugin manifest, whose manifest declares no sections folder, or that lacks the folder its manifest declares, holds no sections: the check counts every section as new, requires nothing, and passes; this is told apart from R8's unreadable baseline. (UC2.4)
 - R29 (induced, history code, #689 S5; R25) The check tells apart a changed section whose history has no new entry from a changed section whose new newest entry holds other text than its wording at the baseline. (UC2)
 - R9 (induced, glossary "check": it examines and changes nothing) The check changes no file. (UC2)
 
