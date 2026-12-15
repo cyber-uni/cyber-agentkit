@@ -18,10 +18,12 @@ lookup answers the models of the files and references an edge leads to.
 - E1 (induced, instruction-explain#R1, K1): `reads` lists each edge a section declares, in its own text and in that of
   its subsections that have no id, as written and in file order, with what it leads to; the edges of the front matter
   and of the text no section with an id owns are the file root's.
-- E2 (induced, instruction-explain#R1, K2): `reaches` is everything the edges lead to, through other sections and files
-  in turn: an edge to a section leads to it and its whole subtree, whose edges lead on; an edge to a file that opts in
-  leads to its root, whose edges lead on; a file that does not opt in and a URL lead nowhere further. A cycle ends, and a
-  section a cycle leads back to is listed among what it reaches.
+- E2 (induced, instruction-explain#R1, R19, K2): `reaches` is everything the edges lead to, through other sections and
+  files in turn: an edge to a section leads to it and its whole subtree, whose edges lead on; an edge to a file that
+  opts in leads to its root, whose edges lead on, and not to its sections, as the closure reads such a file; a file that
+  does not opt in and a URL lead nowhere further. A cycle ends, and a section a cycle leads back to is listed among
+  what it reaches. It follows declared edges only: unlike a scope's closure, it follows no Markdown link, plain path, or
+  load by name, and an edge that does not resolve adds nothing.
 - E3 (induced, instruction-explain#R3, UC1.3): an edge that does not resolve, for any reason the model gives, or that
   was not checked, stays in `reads` with its status and reason, and leads nowhere.
 - E4 (induced, instruction-explain#R1, R4, K4): `dependedOnBy` lists the sections and file roots, among the given files,
@@ -33,3 +35,6 @@ lookup answers the models of the files and references an edge leads to.
   gives the inputs of a scope; reaching a section reaches every section under it.
 - E7 (induced, instruction-explain#R15, R17): it reads no file and changes nothing, and the same models give the same
   answer each time.
+- E8 (induced, instruction-explain#R1, R12): given the other names the file goes by, such as `reference <name>` for the
+  file a named reference resolves from, an edge to a section under such a name counts as one to the file's section, in
+  `dependedOnBy` and `stale`.

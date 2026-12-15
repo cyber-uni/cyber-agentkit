@@ -1,8 +1,10 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import type { HarnessId } from '../harness/harness-id.js'
 import type { InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import type { InstalledPlugin } from '../plugins/installed-plugins.js'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
 import { type ResolvedReference, resolveReference } from '../references/resolve-reference.js'
@@ -29,6 +31,7 @@ import {
 	suiteCases,
 	triggerScope,
 } from './eval-suite.js'
+import { dependencySkillFolders } from './plugin-load.js'
 import { walkReference } from './reference-walk.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
@@ -250,15 +253,22 @@ function referenceInputs(name: string, content: string | undefined, read: string
 }
 
 /**
+ * What a case's own definition is made of (R180), as its hash takes it: the rubrics it tests, and the files folder,
+ * setup script, and stubs it names, each path absolute. Its entry in the eval file is always part of it.
+ */
+export type CaseDefinitionParts = { rubrics: string[]; files?: string; setup?: string; stubs: string[] }
+
+/**
  * A case's own definition as hash parts (R180): its entry, the shared rubrics it tests, its files folder, its setup
  * script, its stub files. `run` leaves out how the case is graded, its `criteria`, `checks`, and rubrics, so it
- * hashes only what a run of the case sees (#565).
+ * hashes only what a run of the case sees (#565). `of` is what the parts are made of, read in the same pass.
  */
 function caseHash(
 	item: SuiteCase,
 	rubrics: NonNullable<EvalsFile['rubrics']>,
 	criteria: string[],
-): { definition: string; run: string } {
+): { definition: string; run: string; of: CaseDefinitionParts } {
+	const of: CaseDefinitionParts = { rubrics: [], stubs: [] }
 	// Only a behavioral field is hashed (#628): an annotation, a run cap (#394, #600), and a field no list names change
 	// no result, so an edit to one never stales the case.
 	const definition = behavioralPart(item.item as Record<string, unknown>)
@@ -268,19 +278,27 @@ function caseHash(
 	const runParts: [string, string][] = [['case', JSON.stringify(seen)]]
 	if (item.kind === 'outcome') {
 		for (const id of item.item.criteria ?? criteria)
-			if (rubrics[id]) graded.push([`rubric/${id}`, JSON.stringify(rubrics[id])])
+			if (rubrics[id]) {
+				graded.push([`rubric/${id}`, JSON.stringify(rubrics[id])])
+				of.rubrics.push(id)
+			}
 		if (typeof item.item.files === 'string') {
 			const folder = resolve(item.folder, item.item.files)
+			of.files = folder
 			for (const path of filesUnder(folder)) runParts.push([`files/${path}`, readFileSync(join(folder, path), 'utf8')])
 		}
 		if (typeof item.item.setup === 'string') {
 			const setup = resolve(item.folder, item.item.setup)
-			if (isFile(setup)) runParts.push(['setup', readFileSync(setup, 'utf8')])
+			if (isFile(setup)) {
+				runParts.push(['setup', readFileSync(setup, 'utf8')])
+				of.setup = setup
+			}
 		}
 		// A stub's reply is an input of the case as its setup is (#484).
 		const stubs = item.item.stubs
 		if (stubs && typeof stubs === 'object')
 			for (const [name, value] of Object.entries(stubs).sort(([a], [b]) => a.localeCompare(b))) {
+				of.stubs.push(name)
 				if (typeof value === 'string') {
 					const stub = resolve(item.folder, value)
 					if (isFile(stub)) runParts.push([`stub/${name}`, readFileSync(stub, 'utf8')])
@@ -300,21 +318,27 @@ function caseHash(
 				}
 			}
 	}
-	return { definition: hashOf([...parts, ...graded, ...runParts.slice(1)]), run: hashOf(runParts) }
+	return { definition: hashOf([...parts, ...graded, ...runParts.slice(1)]), run: hashOf(runParts), of }
+}
+
+/**
+ * The paths one case owns, hashed with the case's own definition (R180): its files folder, setup script, and stub files
+ * and folders, relative to the folder of the eval file that lists it.
+ */
+function ownedBy(item: SuiteCase): string[] {
+	if (item.kind !== 'outcome') return []
+	return [
+		item.item.files,
+		item.item.setup,
+		...Object.values(item.item.stubs ?? {}).flatMap((stub) => [...stubFiles(stub), ...stubFolders(stub)]),
+	]
+		.filter((path): path is string => typeof path === 'string')
+		.map((path) => relative(item.folder, resolve(item.folder, path)).split('\\').join('/'))
 }
 
 /** The paths under `folder` that a case owns, its files folder, setup script, and stub files, relative to `folder`. */
 function ownedPaths(cases: SuiteCase[], folder: string): string[] {
-	return cases.flatMap((item) => {
-		if (item.kind !== 'outcome' || item.folder !== folder) return []
-		return [
-			item.item.files,
-			item.item.setup,
-			...Object.values(item.item.stubs ?? {}).flatMap((stub) => [...stubFiles(stub), ...stubFolders(stub)]),
-		]
-			.filter((path): path is string => typeof path === 'string')
-			.map((path) => relative(folder, resolve(folder, path)).split('\\').join('/'))
-	})
+	return cases.flatMap((item) => (item.kind === 'outcome' && item.folder === folder ? ownedBy(item) : []))
 }
 
 /** The files of an eval folder no case owns, as inputs, each named by its path in the skill. */
@@ -376,25 +400,82 @@ export type ScopeInputs = {
 	 * taken by headings, each file it reaches. A section of such a file is in the scope though no input names it.
 	 */
 	whole: string[]
+	/**
+	 * The inputs that are a file or named reference read at its root only, by name: an opted-in file an edge, a link, or
+	 * a load reaches as a whole, which reads its text outside its sections with an id and not those sections.
+	 */
+	root: string[]
 	/** Each edge the scope walked that did not resolve (R227), one line each, sorted. */
 	unresolved: string[]
 }
 
-/** What each scope of a skill's evals reads, by scope, and the scope of each case by case ID. */
-export type ScopeClosures = { scopes: Record<string, ScopeInputs>; scopeOf: Record<string, string> }
+/**
+ * What each scope of a skill's evals reads, by scope; the scope of each case by case ID; and, by case ID, the absolute
+ * paths of the files and folders each case owns, which its own definition hashes (R180).
+ */
+export type ScopeClosures = {
+	scopes: Record<string, ScopeInputs>
+	scopeOf: Record<string, string>
+	owned: Record<string, string[]>
+	/** Each case's own definition (R180), by case ID, as its hash takes it, with paths relative to the skill. */
+	definitions: Record<string, CaseDefinition>
+}
+
+/** A case's own definition, as `skill test` hashes it with the case (R180), with paths relative to the skill. */
+export type CaseDefinition = {
+	/** The eval file that lists the case's entry. */
+	entry: string
+	/** The shared rubrics it tests. */
+	rubrics: string[]
+	/** Its files folder, when it names one. */
+	files?: string
+	/** Its setup script, when it names one that is there. */
+	setup?: string
+	/** The names of its stubs. */
+	stubs: string[]
+}
 
 /**
  * What each scope of a skill's evals reads, from the same walk `inputHashes` hashes (R178, R224 to R227), and the
  * scope of each case; or why its evals cannot be read. It hashes nothing of its own: each scope's `inputs` are the
  * ones `inputHashes` answers for it with the same options.
  */
-export function scopeClosures(skill: SkillFiles, options: InputOptions = {}): ScopeClosures | SuiteProblem {
+export function scopeClosures(
+	skill: SkillFiles,
+	options: InputOptions = {},
+	criteria: string[] = [],
+): ScopeClosures | SuiteProblem {
 	const suite = readEvalSuite(skill.folder)
 	if ('problem' in suite) return suite
-	const all = suiteCases(suite, join(skill.folder, 'evals'))
+	const evalsFolder = join(skill.folder, 'evals')
+	const all = suiteCases(suite, evalsFolder)
+	const inSkill = (path: string) => relative(skill.folder, path).split('\\').join('/')
+	const definitions = Object.fromEntries(
+		all.map((item): [string, CaseDefinition] => {
+			const { of } = caseHash(item, suite.root.rubrics ?? {}, criteria)
+			return [
+				item.id,
+				{
+					entry: inSkill(join(item.kind === 'outcome' ? item.folder : evalsFolder, 'evals.yaml')),
+					rubrics: of.rubrics,
+					...(of.files === undefined ? {} : { files: inSkill(of.files) }),
+					...(of.setup === undefined ? {} : { setup: inSkill(of.setup) }),
+					stubs: of.stubs,
+				},
+			]
+		}),
+	)
 	return {
+		definitions,
 		scopes: scopesOf(skill, suite, all, options).scopes,
 		scopeOf: Object.fromEntries(all.map((item) => [item.id, item.scope])),
+		owned: Object.fromEntries(
+			all.flatMap((item) =>
+				item.kind === 'outcome' && ownedBy(item).length
+					? [[item.id, ownedBy(item).map((path) => resolve(item.folder, path))]]
+					: [],
+			),
+		),
 	}
 }
 
@@ -437,7 +518,13 @@ function scopesOf(
 ): { scopes: Record<string, ScopeInputs>; bases: Record<string, 'edges'>; outside: Record<string, string> } {
 	const evalsFolder = join(skill.folder, 'evals')
 	const wholes: Record<string, string[]> = {}
+	const roots: Record<string, string[]> = {}
 	const unresolvedOf: Record<string, string[]> = {}
+	// The files of an eval folder are inputs read whole.
+	const readWhole = (scope: string, inputs: Record<string, string>) => {
+		wholes[scope] = [...(wholes[scope] ?? []), ...Object.keys(inputs)]
+		return inputs
+	}
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
 	const named = (reach: Reach, texts: string[]) => {
 		const files = reach.files.filter((path) => /\.mdx?$/i.test(path))
@@ -497,7 +584,8 @@ function scopesOf(
 		const reachOfTexts = (texts: { text: string; from: string }[]) => reachOf(skill, texts, declared, true)
 		const closed = (scope: string, closure: Closure, base: InstructionRange[], skip: (line: string) => boolean) => {
 			unresolvedOf[scope] = closure.unresolved
-			wholes[scope] = closure.wholes.map((item) => item.name)
+			wholes[scope] = [...(wholes[scope] ?? []), ...closure.wholes.map((item) => item.name)]
+			roots[scope] = closure.slices.filter((item) => !item.name.includes('#')).map((item) => item.name)
 			bases[scope] = 'edges'
 			const own = closure.partial.find((item) => item.path === 'SKILL.md')
 			const kept = outsideText(skillText, [...base, ...(own?.included ?? [])], bodyStart)
@@ -531,8 +619,11 @@ function scopesOf(
 			...frontmatter,
 			'SKILL.md root text': hashText(rootText),
 			...closed(rootScope, rootClosure, rootRanges, () => false),
-			...folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
-				scopeFolders.has(path.split('/')[0] as string),
+			...readWhole(
+				rootScope,
+				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
+					scopeFolders.has(path.split('/')[0] as string),
+				),
 			),
 			...settings,
 		}
@@ -559,7 +650,10 @@ function scopesOf(
 				'SKILL.md shared text': hashText(sharedPreamble),
 				...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
 				...closed(folder.name, closure, [preamble], (text) => rowLines.has(text.trim())),
-				...folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				...readWhole(
+					folder.name,
+					folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				),
 				...settings,
 			}
 		}
@@ -571,8 +665,11 @@ function scopesOf(
 			'SKILL.md body': hashText(shared),
 			...fileInputs(rootReach),
 			...named(rootReach, [shared]),
-			...folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
-				scopeFolders.has(path.split('/')[0] as string),
+			...readWhole(
+				rootScope,
+				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
+					scopeFolders.has(path.split('/')[0] as string),
+				),
 			),
 			...settings,
 		}
@@ -626,7 +723,10 @@ function scopesOf(
 				...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
 				...fileInputs(reach),
 				...named(reach, [usedText, own.join('\n')]),
-				...folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				...readWhole(
+					folder.name,
+					folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				),
 				...settings,
 			}
 		}
@@ -634,7 +734,12 @@ function scopesOf(
 	const scopes = Object.fromEntries(
 		Object.entries(inputs).map(([scope, list]): [string, ScopeInputs] => [
 			scope,
-			{ inputs: list, whole: [...(wholes[scope] ?? [])].sort(), unresolved: unresolvedOf[scope] ?? [] },
+			{
+				inputs: list,
+				whole: [...new Set(wholes[scope] ?? [])].sort(),
+				root: [...(roots[scope] ?? [])].sort(),
+				unresolved: unresolvedOf[scope] ?? [],
+			},
 		]),
 	)
 	return { scopes, bases, outside }
@@ -680,5 +785,48 @@ export function runFolder(layers: ReferenceLayers, skillFolder: string): (name: 
 		const reference = resolved(name)
 		const path = reference.status === 'found' ? reference.trace.contributions.at(-1)?.path : undefined
 		return path === undefined ? undefined : dirname(path)
+	}
+}
+
+/** The files a run reads a named reference from (R179): each file that supplied its text; none when it resolves to nothing. */
+export function runSources(layers: ReferenceLayers, skillFolder: string): (name: string) => string[] {
+	const resolved = runResolved(layers, skillFolder)
+	return (name) => {
+		const reference = resolved(name)
+		return reference.status === 'found' ? reference.trace.contributions.map((item) => item.path) : []
+	}
+}
+
+/** How a run of `skill test` is set up, as far as the inputs it hashes go. */
+export type RunSetup = {
+	/** The harness the run drives. */
+	harness: HarnessId
+	/** The plugin folders named with `--plugin`, where a dependency is loaded from first. */
+	plugins?: readonly string[] | undefined
+	/** The plugins Claude Code has installed, where a plugin's dependencies are found otherwise. */
+	installed: () => Promise<readonly InstalledPlugin[]>
+}
+
+/**
+ * The options a run of `skill test` hashes a skill's inputs with (R179): named references resolved as the run resolves
+ * them, and, on Claude Code, the skills of the plugins the skill's plugin depends on, whose descriptions the trigger
+ * scope reads (#411). `skill test` and `instruction explain` both take them from here, so the closure explain prints is
+ * the one a run hashes.
+ */
+export async function runInputOptions(
+	layers: ReferenceLayers,
+	skillFolder: string,
+	setup: RunSetup,
+): Promise<InputOptions> {
+	return {
+		resolve: runResolver(layers, skillFolder),
+		folderOf: runFolder(layers, skillFolder),
+		otherSkills:
+			setup.harness === 'claude-code'
+				? await dependencySkillFolders(skillFolder, {
+						folders: (setup.plugins ?? []).map((folder) => resolve(folder)),
+						installed: await setup.installed().catch(() => []),
+					})
+				: [],
 	}
 }

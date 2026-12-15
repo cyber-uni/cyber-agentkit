@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { inputHashes, type ScopeClosures, scopeClosures } from './input-hashes.js'
+import { inputHashes, runInputOptions, type ScopeClosures, scopeClosures } from './input-hashes.js'
 import { goodEvals, goodSkill, optedInSkill, optedInSkillFiles, scopedSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
@@ -440,5 +440,54 @@ describe('scopeClosures (instruction-explain R8, R13)', () => {
 			code: 'evals-invalid',
 			problem: expect.stringContaining('evals/evals.yaml is not valid YAML'),
 		})
+	})
+})
+
+describe('scopeClosures beside the scope inputs (instruction-explain R8, R12)', () => {
+	it('E9: names the opted-in files read at their root only, counts the files of an eval folder as read whole, and gives each case the paths it owns', () => {
+		const skill = optedInSkill({ 'evals/notes.md': 'Notes no case owns.\n' })
+		const closures = scopeClosures(readSkill(skill.folder) as SkillFiles) as ScopeClosures
+		// The root scope links `references/guide.md`, which opts in, so it reads its root only.
+		expect(closures.scopes['root']?.root).toEqual(['references/guide.md'])
+		expect(closures.scopes['root']?.whole).toContain('evals/notes.md')
+		expect(closures.scopes['root']?.inputs).toHaveProperty(['evals/notes.md'])
+		expect(closures.owned['write-two']).toEqual([join(skill.folder, 'evals', 'write', 'files', 'write-two')])
+		expect(closures.owned['overview']).toBeUndefined()
+	})
+
+	it("E10: names each case's own definition from the pass that hashes it: its entry, the rubrics it tests, and its files folder", () => {
+		const skill = optedInSkill()
+		const closures = scopeClosures(readSkill(skill.folder) as SkillFiles, {}, ['C1', 'C2', 'C3']) as ScopeClosures
+		expect(closures.definitions['write-two']).toEqual({
+			entry: 'evals/write/evals.yaml',
+			rubrics: ['C1', 'C2'],
+			files: 'evals/write/files/write-two',
+			stubs: [],
+		})
+		expect(closures.definitions['overview']).toEqual({ entry: 'evals/evals.yaml', rubrics: ['C1'], stubs: [] })
+		expect(closures.definitions['fire-audit']).toEqual({ entry: 'evals/evals.yaml', rubrics: [], stubs: [] })
+	})
+})
+
+describe('runInputOptions (instruction-explain R22)', () => {
+	const layers = { layers: [], harnesses: [] } as unknown as Parameters<typeof runInputOptions>[0]
+
+	it('E11: gives the options a run hashes with, the skills of dependency plugins on Claude Code only', async () => {
+		const skill = optedInSkill()
+		let asked = 0
+		const installed = async () => {
+			asked++
+			return []
+		}
+		const claude = await runInputOptions(layers, skill.folder, { harness: 'claude-code', installed })
+		expect(claude.otherSkills).toEqual([])
+		expect(asked).toBe(1)
+		const codex = await runInputOptions(layers, skill.folder, { harness: 'codex', installed })
+		expect(codex.otherSkills).toEqual([])
+		expect(asked).toBe(1)
+		expect(typeof claude.resolve).toBe('function')
+		expect(typeof claude.folderOf).toBe('function')
+		const read = readSkill(skill.folder) as SkillFiles
+		expect(inputHashes(read, ['C1'], claude)).toEqual(inputHashes(read, ['C1'], codex))
 	})
 })

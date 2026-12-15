@@ -46,7 +46,7 @@ import {
 	recordedCosts,
 	sandboxFailedCases,
 } from './expected-result.js'
-import { builtScriptsHash, inputHashes, runFolder, runResolver } from './input-hashes.js'
+import { builtScriptsHash, inputHashes, runFolder, runInputOptions, runResolver } from './input-hashes.js'
 import { agreementLines, withMovement } from './judge-agreement.js'
 import {
 	clearKnownFailure,
@@ -861,17 +861,11 @@ function testCommand({
 			throw CliError.reported(planned.code === 'unknown-case' ? exitCodes.usage : exitCodes.error)
 		}
 		// What the run's inputs hash to, recorded with it (R181), and what it depends on that selects nothing (R179).
-		const hashed = inputHashes(skill, planned.plan.criteria, {
-			resolve: runResolver(layers, skill.folder),
-			folderOf: runFolder(layers, skill.folder),
-			otherSkills:
-				harness.id === 'claude-code'
-					? await dependencySkillFolders(skill.folder, {
-							folders: (args.plugin ?? []).map((folder) => resolve(folder)),
-							installed: await installed().catch(() => []),
-						})
-					: [],
-		})
+		const hashed = inputHashes(
+			skill,
+			planned.plan.criteria,
+			await runInputOptions(layers, skill.folder, { harness: harness.id, plugins: args.plugin, installed }),
+		)
 		const scriptsHash = builtScriptsHash(skill)
 		const inputs: InputHashes | undefined = hashed && {
 			...hashed,

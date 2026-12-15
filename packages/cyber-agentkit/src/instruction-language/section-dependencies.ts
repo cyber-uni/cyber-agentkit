@@ -87,12 +87,15 @@ function entriesOf(model: InstructionModel): Entry[] {
  * The facts of each section with an id of `model`, after the facts of its root. `files` are the models whose sections
  * count as depending on it, such as every opted-in file of the same skill; `model` counts whether listed or not.
  * `lookup` finds the files and named references an edge leads to. An edge that does not resolve, or is not checked,
- * leads nowhere and is still listed in `reads`. It is pure and reads no file.
+ * leads nowhere and is still listed in `reads`. `aliases` are the other names `model`'s file goes by, such as
+ * `reference <name>` for the file a named reference resolves from: an edge to that name counts as one to the file. It
+ * is pure and reads no file.
  */
 export function sectionDependencies(
 	model: InstructionModel,
 	files: readonly InstructionModel[],
 	lookup: DependencyLookup,
+	aliases: readonly string[] = [],
 ): SectionFacts[] {
 	const modelOf = (from: InstructionModel, key: string) => (key === from.path ? from : lookup(key))
 	const nodeOf = (from: InstructionModel, edge: InstructionEdge): Node | undefined => {
@@ -141,6 +144,11 @@ export function sectionDependencies(
 		reaches: reachOf(entry),
 	}))
 	const sorted = (names: string[]) => [...new Set(names)].sort()
+	const own = labelOf(model.path)
+	// The names an entry of `model` goes by: its own, and the same under each alias of its file.
+	const namesOf = (entry: Entry) => [entry.name, ...aliases.map((alias) => `${alias}${entry.name.slice(own.length)}`)]
+	const leadsTo = (nodes: string[], entry: Entry) =>
+		nodes.some((node) => namesOf(entry).some((name) => covers(node, name)))
 	return facts
 		.filter(({ entry }) => entry.model === model)
 		.map(({ entry, reaches }) => ({
@@ -158,13 +166,11 @@ export function sectionDependencies(
 			}),
 			reaches,
 			dependedOnBy: sorted(
-				facts
-					.filter((other) => other.entry !== entry && other.direct.some((node) => covers(node, entry.name)))
-					.map((other) => other.entry.name),
+				facts.filter((other) => other.entry !== entry && leadsTo(other.direct, entry)).map((other) => other.entry.name),
 			),
 			stale: sorted(
 				facts
-					.filter((other) => other.entry !== entry && other.reaches.some((node) => covers(node, entry.name)))
+					.filter((other) => other.entry !== entry && leadsTo(other.reaches, entry))
 					.map((other) => other.entry.name),
 			),
 		}))

@@ -15,8 +15,7 @@ import { findRoot, type ReferencePlugin, referenceLayers } from '../references/r
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
 import { createHistoryCommand } from '../section-history/section-history.command.js'
 import { judgeCommand } from '../section-judge/judge.command.js'
-import { runFolder, runResolver } from '../skill-design/input-hashes.js'
-import { dependencySkillFolders } from '../skill-design/plugin-load.js'
+import { runInputOptions, runSources } from '../skill-design/input-hashes.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
@@ -441,8 +440,9 @@ function explainCommand({
 			const { text, path } = readInstructionFile(args.file)
 			const skill = skillOfFile(path)
 			let inputs: Parameters<typeof explainInstruction>[0]['inputs']
+			let sourcesOf: Parameters<typeof explainInstruction>[0]['sourcesOf']
 			if (skill) {
-				// A named reference resolves as a run of `skill test` resolves it, so the closure is the one it hashes.
+				// The options a default run of `skill test` hashes with, so the closure is the one that run hashes (R22).
 				const layers = await referenceLayers({
 					cwd: process.cwd(),
 					home: homedir(),
@@ -450,14 +450,8 @@ function explainCommand({
 					env: process.env,
 					plugin,
 				})
-				const otherSkills = await dependencySkillFolders(skill.folder, {
-					installed: await installed().catch(() => []),
-				})
-				inputs = {
-					resolve: runResolver(layers, skill.folder),
-					folderOf: runFolder(layers, skill.folder),
-					otherSkills,
-				}
+				inputs = await runInputOptions(layers, skill.folder, { harness: 'claude-code', installed })
+				sourcesOf = runSources(layers, skill.folder)
 			}
 			const explained = explainInstruction({
 				file: args.file,
@@ -467,6 +461,7 @@ function explainCommand({
 				case: args.case,
 				skill,
 				inputs,
+				sourcesOf,
 			})
 			if ('problem' in explained)
 				return fail(

@@ -144,4 +144,37 @@ describe('section dependencies', () => {
 	it('E7: reads no file and gives the same answer each time', () => {
 		expect(sectionDependencies(model('main.md'), [model('other.md')], lookup)).toEqual(facts)
 	})
+
+	it('E2: an edge to an opted-in file leads to its root: the edges of its root lead on, those of its sections do not', () => {
+		const set = models({
+			'a.md': `${head}# A\n\n## Uses\n<!-- id: uses; depends: whole.md -->\n`,
+			'whole.md':
+				'<!-- instruction-lang: 1.0; depends: deep.md -->\n# Whole\n\nRoot.\n\n## S\n<!-- id: s; depends: leaf.md -->\n\nS.\n',
+			'deep.md': '# Deep\n',
+			'leaf.md': '# Leaf\n',
+		})
+		const uses = sectionDependencies(set.model('a.md'), [], set.lookup).find((item) => item.name === 'a.md#uses')
+		expect(uses?.reaches).toEqual(['deep.md', 'whole.md'])
+		const s = sectionDependencies(set.model('whole.md'), [set.model('a.md')], set.lookup)
+		// A change to the root of whole.md stales `uses`; a change to its section `s` does not.
+		expect(s.find((item) => item.name === 'whole.md')?.stale).toEqual(['a.md#uses'])
+		expect(s.find((item) => item.name === 'whole.md#s')?.stale).toEqual([])
+	})
+
+	it('E8: counts an edge to another name the file goes by, such as the reference it resolves to, as an edge to the file', () => {
+		const set = models({
+			'main.md': `${head}# Main\n\n## Uses\n<!-- id: uses; depends: ref:guide#tone -->\n`,
+			'guide.default.md': `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\n### Inner\n<!-- id: inner -->\n\n## Other\n<!-- id: other -->\n`,
+			'ref:guide': `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\n### Inner\n<!-- id: inner -->\n\n## Other\n<!-- id: other -->\n`,
+		})
+		const plain = sectionDependencies(set.model('guide.default.md'), [set.model('main.md')], set.lookup)
+		expect(plain.find((item) => item.name === 'guide.default.md#tone')?.stale).toEqual([])
+		const known = sectionDependencies(set.model('guide.default.md'), [set.model('main.md')], set.lookup, [
+			'reference guide',
+		])
+		const of = (name: string) => known.find((item) => item.name === name)
+		expect(of('guide.default.md#tone')?.dependedOnBy).toEqual(['main.md#uses'])
+		expect(of('guide.default.md#tone/inner')?.stale).toEqual(['main.md#uses'])
+		expect(of('guide.default.md#other')?.stale).toEqual([])
+	})
 })

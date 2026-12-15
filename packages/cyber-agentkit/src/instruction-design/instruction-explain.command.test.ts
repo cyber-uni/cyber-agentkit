@@ -6,8 +6,8 @@ import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { instructionModelSchema } from '../instruction-language/instruction-model-schema.js'
 import { referenceLayers } from '../references/reference-layers.js'
-import { inputHashes, runFolder, runResolver } from '../skill-design/input-hashes.js'
-import { scopedSkill } from '../skill-design/skill-design.fixtures.js'
+import { inputHashes, runInputOptions } from '../skill-design/input-hashes.js'
+import { makeSkill, scopedSkill } from '../skill-design/skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from '../skill-design/skill-files.js'
 import { createInstructionCommand } from './instruction.command.js'
 import { explainSkill } from './instruction-explain.fixtures.js'
@@ -92,11 +92,9 @@ async function hashed(folder: string) {
 		platform: process.platform,
 		env: process.env,
 	})
-	return inputHashes(readSkill(folder) as SkillFiles, [], {
-		resolve: runResolver(layers, folder),
-		folderOf: runFolder(layers, folder),
-		otherSkills: [],
-	})
+	// The options a default run of `skill test` hashes with, from the one function both commands take them from.
+	const options = await runInputOptions(layers, folder, { harness: 'claude-code', installed: async () => [] })
+	return inputHashes(readSkill(folder) as SkillFiles, [], options)
 }
 
 const pinnedSections = `SKILL.md: in the skill explain-demo
@@ -106,8 +104,14 @@ SKILL.md (file root)
   reaches: SKILL.md#commands, SKILL.md#style, reference demo.guide#tone, references/notes.md
   depended on by: none
   a change would make stale:
-    scopes: root, route
-    cases: overview, route-one
+    scopes: root, route, trigger
+    cases: fire-route, overview, route-one, skip-other
+    by part of the file root:
+      SKILL.md front matter: root, route
+      SKILL.md root text: root
+      SKILL.md router row for references/route.md: route
+      SKILL.md shared text: route
+      description: trigger
 SKILL.md#commands (Commands)
   reads directly: none
   reaches: none
@@ -154,7 +158,7 @@ SKILL.md#commands/route (Route)
     cases: overview, route-one
 `
 
-const pinnedCase = `case route-one of the skill explain-demo, scope route: 10 inputs
+const pinnedCase = `case route-one of the skill explain-demo, scope route: 10 inputs (marked [whole] when read whole, [root only] when read outside its sections with an id)
   SKILL.md front matter
   SKILL.md router row for references/route.md
   SKILL.md shared text
@@ -163,10 +167,30 @@ const pinnedCase = `case route-one of the skill explain-demo, scope route: 10 in
   evals/evals.yaml settings
   reference demo.guide#tone
   references/gone.md (unresolved edge)
-  references/notes.md
-  references/route.md
+  references/notes.md [whole]
+  references/route.md [whole]
 edges that did not resolve:
   SKILL.md line 29: the edge \`references/gone.md\` names a file that is not there
+the case's own definition, which skill test hashes with the case:
+  its entry in evals/route/evals.yaml
+  the rubrics it tests, in evals/evals.yaml: C1
+`
+
+const pinnedOverview = `case overview of the skill explain-demo, scope root: 8 inputs (marked [whole] when read whole, [root only] when read outside its sections with an id)
+  SKILL.md front matter
+  SKILL.md root text
+  SKILL.md#commands
+  SKILL.md#style
+  evals/evals.yaml settings
+  reference demo.guide#tone
+  references/gone.md (unresolved edge)
+  references/notes.md [whole]
+edges that did not resolve:
+  SKILL.md line 29: the edge \`references/gone.md\` names a file that is not there
+the case's own definition, which skill test hashes with the case:
+  its entry in evals/evals.yaml
+  the rubrics it tests, in evals/evals.yaml: C1
+  its files folder evals/files/overview
 `
 
 describe('instruction explain: sections', () => {
@@ -250,6 +274,16 @@ describe('instruction explain: sections', () => {
 		expect(printed()).toBe('')
 	})
 
+	it('E17: says a section has no edge and nothing depends on it only when nothing would go stale either', async () => {
+		const skill = explainSkill()
+		expect(await run(join(skill.folder, 'references', 'route.md'))).toBe(0)
+		expect(printed()).toContain(
+			'references/route.md (file root)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n    scopes: route\n',
+		)
+		expect(printed()).not.toContain('references/route.md (file root)\n  no edge')
+		clear()
+	})
+
 	it('E17: says so for a section with no edge that nothing depends on', async () => {
 		write('docs/guide.md', guide)
 		expect(await run(write('AGENTS.md', agents), '--section', 'alone')).toBe(0)
@@ -326,7 +360,7 @@ describe('instruction explain: cases', () => {
 		expect(printed()).toMatch(/\nsection references\/route\.md#steps: not in the closure\n$/)
 	})
 
-	it('E12: for a skill that does not opt in, prints the inputs skill test hashes for such a skill', async () => {
+	it('E12: for a skill that does not opt in, prints the inputs skill test hashes for such a skill; --section needs the file to opt in', async () => {
 		const skill = scopedSkill()
 		const hashes = await hashed(skill.folder)
 		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'write-two', '--format', 'json')).toBe(0)
@@ -338,6 +372,16 @@ describe('instruction explain: cases', () => {
 		clear()
 		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'write-two', '--section', 'x')).toBe(1)
 		expect(errors()).toMatch(/error: not-opted-in:/)
+		// The file, not the skill, decides: an opted-in file of a skill that does not opt in answers --section.
+		const mixed = scopedSkill({
+			'references/write.md': `${head}# Write\n\n## Steps\n<!-- id: steps -->\n\nWrite it.\n\n## Unreached\n<!-- id: unreached -->\n\nText.\n`,
+		})
+		clear()
+		expect(
+			await run(join(mixed.folder, 'references', 'write.md'), '--case', 'write-two', '--section', 'unreached'),
+		).toBe(0)
+		expect(printed()).toMatch(/\nsection references\/write\.md#unreached: in the closure\n$/)
+		expect(printed()).toContain('  references/write.md [whole]\n')
 	})
 })
 
@@ -370,8 +414,11 @@ describe('instruction explain: data and side effects', () => {
 			pinnedCase
 				.split('\n')
 				.slice(1, 11)
-				.map((line) => line.trim()),
+				.map((line) => line.trim().replace(/ \[whole\]$/, '')),
 		)
+		expect(closure.whole).toEqual(['references/notes.md', 'references/route.md'])
+		expect(closure.rootOnly).toEqual([])
+		expect(closure.definition).toEqual({ entry: 'evals/route/evals.yaml', rubrics: ['C1'], stubs: [] })
 	})
 
 	it('E14: changes no file', async () => {
@@ -434,13 +481,26 @@ describe('instruction explain: data and side effects', () => {
 })
 
 describe('instruction explain: file root, membership, and evals that cannot be read', () => {
-	it('E18: prints the edges of no section under the file root, counting the scopes that read it and not the trigger scope', async () => {
+	it('E18: prints the edges of no section under the file root, and what a change to it stales by part, the trigger scope included', async () => {
 		const skill = explainSkill()
 		expect(await run(join(skill.folder, 'SKILL.md'))).toBe(0)
 		const rootEntry = printed().split('\nSKILL.md#')[0] as string
 		expect(rootEntry).toContain('SKILL.md (file root)\n  reads directly:\n    line 7: #commands -> SKILL.md#commands')
-		expect(rootEntry).toContain('    scopes: root, route\n')
-		expect(rootEntry).not.toContain('trigger')
+		expect(rootEntry).toContain(
+			'    scopes: root, route, trigger\n    cases: fire-route, overview, route-one, skip-other\n',
+		)
+		expect(rootEntry.endsWith('\n      description: trigger')).toBe(true)
+		expect(rootEntry).toContain('      SKILL.md root text: root\n')
+		clear()
+		expect(await run(join(skill.folder, 'SKILL.md'), '--format', 'json')).toBe(0)
+		const hashes = await hashed(skill.folder)
+		const root = JSON.parse(printed()).sections[0]
+		expect(root.name).toBe('SKILL.md')
+		// Each part is an input name the hashing gives, and each scope listed for it hashes that input.
+		for (const part of root.stale.parts)
+			for (const scope of part.scopes) expect(Object.keys(hashes?.inputs?.[scope] ?? {})).toContain(part.input)
+		expect(root.stale.parts).toContainEqual({ input: 'description', scopes: ['trigger'] })
+		expect(root.stale.scopes).toEqual(['root', 'route', 'trigger'])
 	})
 
 	it('E19: counts the opted-in files of a skill outside its evals, and for a file of no skill that file alone', async () => {
@@ -461,6 +521,15 @@ describe('instruction explain: file root, membership, and evals that cannot be r
 		clear()
 		expect(await run(write('AGENTS.md', agents))).toBe(0)
 		expect(printed().split('\n')[0]).toBe('AGENTS.md: in no skill, so no scope or case')
+		// A file under a skill folder that the skill does not list, such as one under node_modules, is part of no skill.
+		const skill = explainSkill({ 'node_modules/pkg/README.md': `${head}# Pkg\n\n## A\n<!-- id: a -->\n` })
+		clear()
+		const unlisted = join(skill.folder, 'node_modules', 'pkg', 'README.md')
+		expect(await run(unlisted)).toBe(0)
+		expect(printed().split('\n')[0]).toBe('README.md: in no skill, so no scope or case')
+		clear()
+		expect(await run(unlisted, '--case', 'overview')).toBe(1)
+		expect(errors()).toMatch(/error: no-skill:/)
 	})
 
 	it('E21: tells apart a skill whose evals cannot be read, and shows no scope or case for it', async () => {
@@ -473,5 +542,113 @@ describe('instruction explain: file root, membership, and evals that cannot be r
 		expect(await run(join(skill.folder, 'SKILL.md'))).toBe(0)
 		expect(printed().split('\n')[0]).toContain('whose evals cannot be read')
 		expect(printed()).not.toMatch(/scopes:|cases:/)
+	})
+})
+
+describe('instruction explain: what the hashing reads beside the edges', () => {
+	it('E22: matches a section of the file a named reference resolves from against the inputs named for that reference', async () => {
+		const skill = explainSkill()
+		const guide = join(skill.folder, 'references', 'demo.guide.default.md')
+		expect(await run(guide, '--section', 'tone')).toBe(0)
+		expect(printed()).toContain(
+			'references/demo.guide.default.md#tone (Tone)\n  reads directly: none\n  reaches: none\n  depended on by: SKILL.md#commands/route\n  a change would make stale:\n    sections: SKILL.md, SKILL.md#commands/route\n    scopes: root, route\n    cases: overview, route-one\n',
+		)
+		clear()
+		expect(await run(guide, '--case', 'route-one', '--section', 'tone')).toBe(0)
+		expect(printed()).toMatch(/\nsection references\/demo\.guide\.default\.md#tone: in the closure\n$/)
+		clear()
+		expect(await run(guide, '--case', 'route-one', '--section', 'other')).toBe(0)
+		expect(printed()).toMatch(/: not in the closure\n$/)
+	})
+
+	it('E22: for a reference read by its ## headings, counts each scope that reads any part, and says it may list more', async () => {
+		const skill = makeSkill(
+			{
+				'SKILL.md':
+					'---\nname: legacy-ref\ndescription: Load a reference. Not for anything else.\nmetadata:\n  references: demo.guide\n---\n\n# Legacy\n\nFollow the `demo.guide` reference.\n',
+				'references/demo.guide.default.md': `${head}# Demo guide\n\n## Tone\n<!-- id: tone -->\n\nPlain tone.\n`,
+				'evals/evals.yaml': 'outcome:\n  - { id: overview, prompt: what can you do }\n',
+			},
+			'legacy-ref',
+		)
+		const guide = join(skill.folder, 'references', 'demo.guide.default.md')
+		expect(await run(guide, '--section', 'tone')).toBe(0)
+		expect(printed()).toContain(
+			'    scopes: root\n      root: may list more: the scope reads the reference this file answers by its ## headings, which do not map to ids\n    cases: overview\n',
+		)
+		clear()
+		expect(await run(guide, '--case', 'overview', '--section', 'tone')).toBe(0)
+		expect(printed()).toMatch(
+			/\nsection references\/demo\.guide\.default\.md#tone: in the closure; may list more: the scope reads the reference this file answers by its ## headings, which do not map to ids\n$/,
+		)
+		clear()
+		expect(await run(guide, '--section', 'tone', '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed()).sections[0].stale.byHeading).toEqual(['root'])
+	})
+
+	it('E23: lists a case whose own definition holds the file as stale, for the root and each section, and says why', async () => {
+		const skill = explainSkill()
+		const fixture = join(skill.folder, 'evals', 'files', 'overview', 'AGENTS.md')
+		expect(await run(fixture)).toBe(0)
+		const why =
+			"    cases: overview\n      overview: the file is part of the case's own definition, which skill test hashes with the case, not something its scope reads\n"
+		expect(printed()).toContain(
+			`evals/files/overview/AGENTS.md (file root)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n${why}`,
+		)
+		expect(printed()).toContain(
+			`evals/files/overview/AGENTS.md#rules (Rules)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n${why}`,
+		)
+		clear()
+		expect(await run(fixture, '--case', 'overview', '--section', 'rules')).toBe(0)
+		expect(printed()).toMatch(
+			/\nsection evals\/files\/overview\/AGENTS\.md#rules: not in the closure; the file is part of the case's own definition, which skill test hashes with the case\n$/,
+		)
+		clear()
+		expect(await run(fixture, '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed()).sections[1].stale).toEqual({
+			sections: [],
+			scopes: [],
+			cases: ['overview'],
+			ownDefinition: ['overview'],
+		})
+	})
+
+	it('E24: marks which inputs of a case are read whole, and which are read at their root only, keeping the names', async () => {
+		const linked = explainSkill({
+			'references/route.md': `${head}# Route\n\nSee [the guide](guide.md).\n\n## Steps\n<!-- id: steps; depends: ../SKILL.md#style -->\n\nPick the command.\n`,
+			'references/guide.md': `${head}# Guide\n\nRoot text.\n\n## Deep\n<!-- id: deep -->\n\nDeep text.\n`,
+		})
+		expect(await run(join(linked.folder, 'SKILL.md'), '--case', 'route-one')).toBe(0)
+		expect(printed()).toContain('  references/guide.md [root only]\n')
+		expect(printed()).toContain('  references/route.md [whole]\n')
+		expect(printed()).toContain('  SKILL.md#style\n')
+		clear()
+		expect(await run(join(linked.folder, 'SKILL.md'), '--case', 'route-one', '--format', 'json')).toBe(0)
+		const out = JSON.parse(printed())
+		expect(out.inputs).toContain('references/guide.md')
+		expect(out.rootOnly).toEqual(['references/guide.md'])
+		expect(out.whole).toContain('references/route.md')
+		clear()
+		expect(await run(join(linked.folder, 'references', 'guide.md'), '--case', 'route-one', '--section', 'deep')).toBe(0)
+		expect(printed()).toMatch(/: not in the closure\n$/)
+	})
+
+	it("E25: after a case's closure, names the case's own definition as skill test hashes it: its entry, rubrics, and files folder", async () => {
+		const skill = explainSkill()
+		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')).toBe(0)
+		expect(printed()).toBe(pinnedOverview)
+		clear()
+		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'overview', '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed()).definition).toEqual({
+			entry: 'evals/evals.yaml',
+			rubrics: ['C1'],
+			files: 'evals/files/overview',
+			stubs: [],
+		})
+		clear()
+		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'fire-route')).toBe(0)
+		expect(printed()).toMatch(
+			/the case's own definition, which skill test hashes with the case:\n {2}its entry in evals\/evals\.yaml\n {2}the rubrics it tests, in evals\/evals\.yaml: none\n$/,
+		)
 	})
 })

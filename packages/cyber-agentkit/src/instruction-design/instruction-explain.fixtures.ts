@@ -5,7 +5,8 @@ import type { SkillFiles } from '../skill-design/skill-files.js'
  * A skill that opts in, for `instruction explain`: the front matter depends on `#commands`, so the root scope reads it;
  * `#commands/route` depends on another section and on a section of the opted-in reference `demo.guide`, which the
  * skill's own default answers; `#style` depends on a file that does not opt in and on a file that is not there. The
- * command file `references/route.md` has its own eval folder and depends on `#style` of `SKILL.md`.
+ * command file `references/route.md` has its own eval folder and depends on `#style` of `SKILL.md`. The root case
+ * `overview` has a files folder holding an opted-in `AGENTS.md`.
  */
 export const explainSkillFiles: Record<string, string> = {
 	'SKILL.md': `---
@@ -77,10 +78,18 @@ Other text.
   - { id: fire-route, prompt: route a demo request, expect: fire }
   - { id: skip-other, prompt: write a poem, expect: skip }
 outcome:
-  - { id: overview, prompt: what can you do, criteria: [C1] }
+  - { id: overview, prompt: what can you do, criteria: [C1], files: files/overview }
 rubrics:
   C1:
     - contains: "command"
+`,
+	'evals/files/overview/AGENTS.md': `<!-- instruction-lang: 1.0 -->
+# Fixture agents
+
+## Rules
+<!-- id: rules -->
+
+Follow the rules.
 `,
 	'evals/route/evals.yaml': `outcome:
   - { id: route-one, prompt: route the request, criteria: [C1] }
