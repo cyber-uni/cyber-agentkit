@@ -20,7 +20,15 @@ import {
 	skillModels,
 	stripComments,
 } from './dependency-closure.js'
-import { type EvalSuite, readEvalSuite, rootScope, type SuiteCase, suiteCases, triggerScope } from './eval-suite.js'
+import {
+	type EvalSuite,
+	readEvalSuite,
+	rootScope,
+	type SuiteCase,
+	type SuiteProblem,
+	suiteCases,
+	triggerScope,
+} from './eval-suite.js'
 import { walkReference } from './reference-walk.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
@@ -359,9 +367,39 @@ export function inputHashes(
 	return hashesOf(skill, read, criteria, options)
 }
 
+/** What one scope of a skill's evals reads, as `inputHashes` hashes it (R178, R224 to R227). */
+export type ScopeInputs = {
+	/** Each input by name to its hash. */
+	inputs: Record<string, string>
+	/**
+	 * The inputs read whole, by name: for a scope taken by edges, each file and named reference it reads whole; for one
+	 * taken by headings, each file it reaches. A section of such a file is in the scope though no input names it.
+	 */
+	whole: string[]
+	/** Each edge the scope walked that did not resolve (R227), one line each, sorted. */
+	unresolved: string[]
+}
+
+/** What each scope of a skill's evals reads, by scope, and the scope of each case by case ID. */
+export type ScopeClosures = { scopes: Record<string, ScopeInputs>; scopeOf: Record<string, string> }
+
+/**
+ * What each scope of a skill's evals reads, from the same walk `inputHashes` hashes (R178, R224 to R227), and the
+ * scope of each case; or why its evals cannot be read. It hashes nothing of its own: each scope's `inputs` are the
+ * ones `inputHashes` answers for it with the same options.
+ */
+export function scopeClosures(skill: SkillFiles, options: InputOptions = {}): ScopeClosures | SuiteProblem {
+	const suite = readEvalSuite(skill.folder)
+	if ('problem' in suite) return suite
+	const all = suiteCases(suite, join(skill.folder, 'evals'))
+	return {
+		scopes: scopesOf(skill, suite, all, options).scopes,
+		scopeOf: Object.fromEntries(all.map((item) => [item.id, item.scope])),
+	}
+}
+
 function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], options: InputOptions): InputHashes {
-	const evalsFolder = join(skill.folder, 'evals')
-	const all = suiteCases(suite, evalsFolder)
+	const all = suiteCases(suite, join(skill.folder, 'evals'))
 	const rubrics = suite.root.rubrics ?? {}
 	const cases: Record<string, string> = {}
 	const caseRuns: Record<string, string> = {}
@@ -372,6 +410,34 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		caseRuns[item.id] = hashed.run
 		scopeOf[item.id] = item.scope
 	}
+	const read = scopesOf(skill, suite, all, options)
+	const inputs = Object.fromEntries(Object.entries(read.scopes).map(([scope, item]) => [scope, item.inputs]))
+	const unresolvedEdges = new Set(Object.values(read.scopes).flatMap((item) => item.unresolved))
+	const scopes = Object.fromEntries(Object.entries(inputs).map(([scope, list]) => [scope, scopeHash(list)]))
+	return {
+		scopes,
+		cases,
+		caseRuns,
+		scopeOf,
+		inputs,
+		...(Object.keys(read.bases).length ? { bases: read.bases, outside: read.outside } : {}),
+		...(unresolvedEdges.size ? { unresolvedEdges: [...unresolvedEdges].sort() } : {}),
+	}
+}
+
+/**
+ * What each scope reads, by scope in the order trigger, root, then each eval folder: the walk `inputHashes` hashes
+ * and `scopeClosures` names, so the two never drift apart.
+ */
+function scopesOf(
+	skill: SkillFiles,
+	suite: EvalSuite,
+	all: SuiteCase[],
+	options: InputOptions,
+): { scopes: Record<string, ScopeInputs>; bases: Record<string, 'edges'>; outside: Record<string, string> } {
+	const evalsFolder = join(skill.folder, 'evals')
+	const wholes: Record<string, string[]> = {}
+	const unresolvedOf: Record<string, string[]> = {}
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
 	const named = (reach: Reach, texts: string[]) => {
 		const files = reach.files.filter((path) => /\.mdx?$/i.test(path))
@@ -421,7 +487,6 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const scopeFolders = new Set(suite.folders.map((folder) => folder.name))
 	const bases: Record<string, 'edges'> = {}
 	const outside: Record<string, string> = {}
-	const unresolvedEdges = new Set<string>()
 	const sharedParts = splitSections(shared)
 	if (skillModel) {
 		const skillText = models.text('SKILL.md') as string
@@ -431,7 +496,8 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		const preamble = line(bodyStart, firstSection ? firstSection.range.start : skillText.length)
 		const reachOfTexts = (texts: { text: string; from: string }[]) => reachOf(skill, texts, declared, true)
 		const closed = (scope: string, closure: Closure, base: InstructionRange[], skip: (line: string) => boolean) => {
-			for (const item of closure.unresolved) unresolvedEdges.add(item)
+			unresolvedOf[scope] = closure.unresolved
+			wholes[scope] = closure.wholes.map((item) => item.name)
 			bases[scope] = 'edges'
 			const own = closure.partial.find((item) => item.path === 'SKILL.md')
 			const kept = outsideText(skillText, [...base, ...(own?.included ?? [])], bodyStart)
@@ -499,6 +565,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		}
 	} else {
 		const rootReach = reachOf(skill, [{ text: shared, from: '.' }], declared)
+		wholes[rootScope] = rootReach.files
 		inputs[rootScope] = {
 			...frontmatter,
 			'SKILL.md body': hashText(shared),
@@ -547,6 +614,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 				used = new Set(sharedParts.sections.keys())
 				settle()
 			}
+			wholes[folder.name] = reach.files
 			inputs[folder.name] = {
 				...frontmatter,
 				'SKILL.md shared text': hashText(sharedParts.preamble),
@@ -563,16 +631,13 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 			}
 		}
 	}
-	const scopes = Object.fromEntries(Object.entries(inputs).map(([scope, list]) => [scope, scopeHash(list)]))
-	return {
-		scopes,
-		cases,
-		caseRuns,
-		scopeOf,
-		inputs,
-		...(Object.keys(bases).length ? { bases, outside } : {}),
-		...(unresolvedEdges.size ? { unresolvedEdges: [...unresolvedEdges].sort() } : {}),
-	}
+	const scopes = Object.fromEntries(
+		Object.entries(inputs).map(([scope, list]): [string, ScopeInputs] => [
+			scope,
+			{ inputs: list, whole: [...(wholes[scope] ?? [])].sort(), unresolved: unresolvedOf[scope] ?? [] },
+		]),
+	)
+	return { scopes, bases, outside }
 }
 
 /** The hash of a skill's built scripts, which are reported when they change and select no case (O13a, R179). */

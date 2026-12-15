@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { inputHashes } from './input-hashes.js'
+import { inputHashes, type ScopeClosures, scopeClosures } from './input-hashes.js'
 import { goodEvals, goodSkill, optedInSkill, optedInSkillFiles, scopedSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
@@ -397,5 +397,48 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 		expect(changed(before, read(skill))).toEqual(['root'])
 		const reached = optedInSkill({ 'SKILL.md': files('  depends: "#top"\n') })
 		expect(names(read(reached), 'root')).toContain('SKILL.md#top')
+	})
+})
+
+describe('scopeClosures (instruction-explain R8, R13)', () => {
+	const evalCriteria = ['C1', 'C2', 'C3']
+	const both = (skill: SkillFiles) => {
+		const read = readSkill(skill.folder) as SkillFiles
+		return {
+			hashed: inputHashes(read, evalCriteria) as InputHashes,
+			closures: scopeClosures(read) as ScopeClosures,
+		}
+	}
+
+	it('E9: names for each scope the inputs inputHashes hashes, what it reads whole, and the edges it walked that did not resolve', () => {
+		const { hashed, closures } = both(optedInSkill())
+		expect(Object.keys(closures.scopes)).toEqual(Object.keys(hashed.inputs ?? {}))
+		for (const [scope, read] of Object.entries(closures.scopes)) expect(read.inputs).toEqual(hashed.inputs?.[scope])
+		expect(closures.scopeOf).toEqual(hashed.scopeOf)
+		expect(closures.scopes['write']?.whole).toEqual(
+			expect.arrayContaining(['references/write.md', 'references/notes.md', 'references/extra.md']),
+		)
+		expect(closures.scopes['write']?.unresolved).toEqual([
+			expect.stringContaining('`extra.md#nope` names a section its file does not declare'),
+			expect.stringContaining('`missing.md` names a file that is not there'),
+		])
+		expect(closures.scopes['audit']?.unresolved).toEqual([])
+		expect([...new Set(Object.values(closures.scopes).flatMap((read) => read.unresolved))].sort()).toEqual(
+			hashed.unresolvedEdges,
+		)
+	})
+
+	it('E9: for a skill that does not opt in, names the inputs inputHashes hashes, each reached file read whole', () => {
+		const { hashed, closures } = both(scopedSkill())
+		for (const [scope, read] of Object.entries(closures.scopes)) expect(read.inputs).toEqual(hashed.inputs?.[scope])
+		expect(closures.scopes['write']?.whole).toContain('references/write.md')
+	})
+
+	it('E9: answers why the evals cannot be read', () => {
+		const skill = optedInSkill({ 'evals/evals.yaml': 'trigger: [' })
+		expect(scopeClosures(readSkill(skill.folder) as SkillFiles)).toEqual({
+			code: 'evals-invalid',
+			problem: expect.stringContaining('evals/evals.yaml is not valid YAML'),
+		})
 	})
 })

@@ -1,6 +1,7 @@
 ---
 implements:
   - ../../.agents/spec/skill-design/test/README.md
+  - ../../.agents/spec/instruction-explain/README.md
 tests:
   - input-hashes.test.ts
 ---
@@ -11,7 +12,8 @@ tests:
 
 Hashes the inputs of each scope of a skill's evals, by name, and each case's own definition. A skill that opts in to
 the instruction language (K19) has its scopes taken by edges; any other skill, by the headings its text names, exactly
-as before.
+as before. What each scope reads is also answered by name, without a hash of its own, from the same walk, so
+`instruction explain` prints the closure `skill test` hashes.
 
 - E1 (induced, skill-design#R224): for a skill that opts in, the root scope's inputs are the front matter but the
   description and the argument hint, the text before the first `##` section, the text no section with an id owns, and
@@ -33,3 +35,7 @@ as before.
   reference is no input of any scope but the trigger scope's, which reads the description of `SKILL.md` as before.
 - E8 (induced, skill-design#R229): the outside hash of a scope of a skill that opts in also covers the text of the
   reached files and references that the scope does not read, so an edit there is reported fresh by section.
+- E9 (induced, instruction-explain#R8, R13; skill-design#R178, R224 to R227): `scopeClosures` answers, for each
+  scope, the inputs `inputHashes` hashes for it with the same options, from the one walk both use; the inputs it reads
+  whole; each edge it walked that did not resolve; and the scope of each case. It answers why the evals cannot be read
+  when they cannot.
