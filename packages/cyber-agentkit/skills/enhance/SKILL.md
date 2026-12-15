@@ -38,7 +38,7 @@ Take the items in order, one at a time. Finish an item, with the owner's answer,
 | `leave` | Say the section is the owner's own and is left alone. Offer nothing. |
 | `nothing` | Say the section is current, or already holds the newer wording. Offer nothing. |
 | `already-global` | Say the global file already holds it. Offer nothing. |
-| `tell-where` | Say the section belongs in `file`, which does not opt in to the instruction language or was not given, with the item's `destinationReason` when it has one; write nothing there. When the item has an `alternative`, offer the repository's `AGENTS.md` instead, showing its `text`, and add it there only if the owner picks it (step 4). An owner who already said, in their request or earlier, that such a section goes to the repository's `AGENTS.md` has picked: write it there with `--to <key>=repository` in the same turn, show what you wrote, and do not ask first. |
+| `tell-where` | Say the section belongs in `file`, which does not opt in to the instruction language or was not given, with the item's `destinationReason` when it has one; write nothing there. When the item has an `alternative`, offer the repository's `AGENTS.md` instead, showing its `text`, and add it there only if the owner picks it (step 4). An owner who already said, in their request or earlier, that such a section goes to the repository's `AGENTS.md` has picked: after step 3 finds the section covered in neither file, write it there with `--to <key>=repository` in the same turn, show what you wrote, and do not ask first. |
 | `unresolved` | Say the file holds the section twice or where no plugin section is accepted, with the item's `reason`. Offer nothing. |
 
 ## 3. Cover before adding
@@ -48,14 +48,14 @@ not the global file opts in to the instruction language (reading it changes noth
 the plugin's own test for whether a file already covers the section in other words. Do this before you offer the
 section, and before you act on an owner's earlier pick of the repository. When either file covers it, name the text that
 does, say the section is not offered, write nothing, and offer nothing. When the item has no `coveredWhen`, ask the owner whether
-their file already covers the section. 
+the repository file or the global file already covers the section. 
 
 For an item whose section the plugin wrote and the file holds (`offer`, `ask`, `nothing`, or `already-global`), never the owner's own (`leave`), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
 
 ## 4. Write what is approved
 
 After the owner approves an item, run the same command again with `--approve <key>` for it, where `<key>` is the item's
-`key`; for an `ask` item, or a newer wording offered on `staleWhen`, with `--resolve <key>=<file>` instead, the file holding the whole body to write; for a `tell-where` item the owner sent to the repository, with `--to <key>=repository` alone (`--approve` on it is refused, and the owner's pick is its approval; do not ask again once they have picked, and an owner who said beforehand to send such sections to the repository has picked). The command writes that section only, to the file the
+`key`; for an `ask` item, or a newer wording offered on `staleWhen`, with `--resolve <key>=<file>` instead, the file holding the whole body to write; for a `tell-where` item the owner sent to the repository, with `--to <key>=repository` alone (`--approve` on it is refused, and the owner's pick is its approval; do not ask again once they have picked, after step 3, and an owner who said beforehand to send such sections to the repository has picked). The command writes that section only, to the file the
 item names, found by its id, and prints `written` and `refused`. Name each refusal with its code. Write nothing for a
 declined offer. Edit no file by hand.
 
