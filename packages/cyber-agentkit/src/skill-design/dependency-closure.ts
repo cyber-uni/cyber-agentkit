@@ -213,10 +213,38 @@ export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Se
 }
 
 /** The file read as an instruction model, with its edges resolved against the skill's files; undefined when it did not opt in. */
+/**
+ * The front matter a named reference is read with: its composed front matter (reference K49) when it has any, as the
+ * resolved text has none (K28). A reference with none opts in with the comment form (instruction-model R33).
+ */
+export function givenFront(front: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
+	return front !== undefined && Object.keys(front).length > 0 ? front : undefined
+}
+
+/** The text of an object as JSON with its keys in order, so the same front matter always hashes the same (R236). */
+function canonical(value: unknown): string {
+	const order = (item: unknown): unknown =>
+		Array.isArray(item)
+			? item.map(order)
+			: item !== null && typeof item === 'object'
+				? Object.fromEntries(
+						Object.entries(item as Record<string, unknown>)
+							.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+							.map(([key, inner]) => [key, order(inner)]),
+					)
+				: item
+	return JSON.stringify(order(value))
+}
+
 export function skillModels(
 	skill: SkillFiles,
 	resolve?: (name: string) => string | undefined,
-	where: { folderOf?: ((name: string) => string | undefined) | undefined; declared?: Set<string> | undefined } = {},
+	where: {
+		folderOf?: ((name: string) => string | undefined) | undefined
+		declared?: Set<string> | undefined
+		/** The composed front matter of a named reference, which its resolved text does not hold (reference K28, K49). */
+		metadataOf?: ((name: string) => Record<string, unknown> | undefined) | undefined
+	} = {},
 ) {
 	const texts = new Map<string, string | undefined>()
 	const parsed = new Map<string, InstructionModel | undefined>()
@@ -244,7 +272,11 @@ export function skillModels(
 				path,
 				content === undefined || !(isMarkdown(path) || isReferenceKey(path))
 					? undefined
-					: parseInstructionFile(content, path),
+					: parseInstructionFile(
+							content,
+							path,
+							isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : undefined,
+						),
 			)
 		}
 		return parsed.get(path)
@@ -278,7 +310,15 @@ export function skillModels(
 		}
 		return reached.get(key) as ReturnType<typeof walkReference>
 	}
-	return { text, model, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
+	// What an opted-in named reference's composed front matter adds to its inputs, apart from the description (R236).
+	const frontOf = (path: string): string | undefined => {
+		if (!isReferenceKey(path) || !model(path)) return undefined
+		const given = givenFront(where.metadataOf?.(path.slice('ref:'.length)))
+		if (given === undefined) return undefined
+		const { description: _description, ...kept } = given
+		return Object.keys(kept).length > 0 ? canonical(kept) : undefined
+	}
+	return { text, model, frontOf, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
 }
 
 /**
@@ -316,9 +356,16 @@ export function closureOf(
 		partial.set(key, at)
 	}
 
+	// The front matter of an opted-in named reference is an input beside its text, which holds none (R236).
+	const frontInput = (key: string) => {
+		const front = models.frontOf(key)
+		if (front !== undefined) linked.set(`${labelOf(key)} front matter`, { text: front, covers: [] })
+	}
+
 	const whole = (key: string) => {
 		if (wholes.has(key)) return
 		wholes.add(key)
+		frontInput(key)
 		const text = models.text(key)
 		if (text !== undefined && !isReferenceKey(key) && isMarkdown(key))
 			read.push({ text: stripComments(text), from: dirname(key) })
@@ -350,6 +397,7 @@ export function closureOf(
 		const model = models.model(key)
 		if (text === undefined || !model || forced.has(key)) return whole(key)
 		roots.add(key)
+		frontInput(key)
 		const ranges = rootRangesOf(model, text)
 		const bodyStart = bodyStartOf(text)
 		const rootText = ranges.map((range) => text.slice(range.start, range.end)).join('\n')
@@ -411,6 +459,7 @@ export function closureOf(
 		visited.add(id)
 		const range = model.owned.sections.find((owned) => owned.section === index)?.reach
 		if (!range) return whole(key)
+		frontInput(key)
 		const slice = text.slice(range.start, range.end)
 		slices.set(`${labelOf(key)}#${path}`, { key, text: slice, covers: [{ file: key, spans: [spanOf(range)] }] })
 		inPart(key, text, range)

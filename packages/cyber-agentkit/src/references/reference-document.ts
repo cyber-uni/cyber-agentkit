@@ -51,6 +51,8 @@ export function hasBody(body: string): boolean {
 }
 
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
+/** A one-line comment that declares a section id, with or without other entries: `<!-- id: a -->`, `<!-- id: a; depends: b -->`. */
+const idCommentPattern = /^\s*<!--(?:[^>]*;)?\s*id\s*:[^>]*-->\s*$/
 
 const isBlank = (char: string | undefined) => char === ' ' || char === '\t'
 
@@ -156,6 +158,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const stack: Section[] = []
 	const inFence = fenceTracker()
 	let awaitingMarker: Section | undefined
+	let idSeen = false
 	for (const line of body.split('\n')) {
 		const fenced = inFence(line)
 		const heading = fenced ? undefined : readHeading(line)
@@ -174,10 +177,17 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			;(stack.at(-1)?.children ?? tree.children).push(section)
 			stack.push(section)
 			awaitingMarker = section
+			idSeen = false
 			continue
 		}
 		if (awaitingMarker && !fenced) {
 			if (!line.trim()) continue
+			// An id comment may stand before the marker (R172); it stays in the section's text, where `takeId` reads it.
+			if (!idSeen && idCommentPattern.test(line)) {
+				idSeen = true
+				awaitingMarker.text.push(line)
+				continue
+			}
 			const marker = markerPattern.exec(line)
 			if (marker) {
 				const op = marker[1] ?? ''
@@ -204,6 +214,14 @@ function trimBlank(lines: readonly string[]): string[] {
 	return lines.slice(start, end)
 }
 
+/** The id comment a section's text opens with, apart from the rest of the text (R171, R173). */
+function takeId(lines: readonly string[]): { id?: string; text: string[] } {
+	const text = trimBlank(lines)
+	const first = text[0]
+	if (first === undefined || !idCommentPattern.test(first)) return { text }
+	return { id: first.trim(), text: trimBlank(text.slice(1)) }
+}
+
 /** Which contribution supplied a section's text, and how. */
 export type SectionSource = { contribution: string; operation: MergeOperation }
 
@@ -215,6 +233,8 @@ export type ComposedSection = {
 	heading: string
 	level: number
 	text: string[]
+	/** The section's id comment, which belongs to its heading across layers (R173). */
+	id?: string
 	sources: SectionSource[]
 	children: ComposedSection[]
 	/** Combined text was joined in this section's own text, so the notice goes before it (R5). */
@@ -289,13 +309,14 @@ function place(section: Section, operation: MergeOperation, parent: string, appl
 		if (child.marker) warnUnmatched(child, path, apply)
 		return child.marker === 'remove' ? [] : [place(child, child.marker ?? operation, path, apply)]
 	})
-	const text = trimBlank(section.text)
+	const { id, text } = takeId(section.text)
 	return {
 		depth: section.depth,
 		title: section.title,
 		heading: section.heading,
 		level: section.level,
 		text,
+		...(id === undefined ? {} : { id }),
 		sources: text.length ? [{ contribution: apply.label, operation }] : [],
 		children,
 	}
@@ -338,7 +359,9 @@ function applyChildren(
 			slots[index] = { ...place(section, 'replace', parent, apply), depth: target.depth }
 			continue
 		}
-		const text = trimBlank(section.text)
+		const { id: own, text } = takeId(section.text)
+		// The lower layer's id stays unless this layer's own text carries one (R173).
+		const id = own ?? target.id
 		const source = text.length ? [{ contribution: apply.label, operation }] : []
 		if (operation === 'combine') {
 			const joined = Boolean(text.length && target.text.length)
@@ -347,6 +370,7 @@ function applyChildren(
 				...target,
 				...(joined ? { joined: true } : {}),
 				text: join(target.text, text),
+				...(id === undefined ? {} : { id }),
 				sources: [...target.sources, ...source],
 				children: applyChildren(target.children, section.children, 'combine', path, apply),
 			}
@@ -356,6 +380,7 @@ function applyChildren(
 		slots[index] = {
 			...(text.length ? kept : target),
 			text: text.length ? text : target.text,
+			...(id === undefined ? {} : { id }),
 			sources: text.length ? source : target.sources,
 			children: applyChildren(target.children, section.children, 'replace', path, apply),
 		}
@@ -420,7 +445,9 @@ export function renderComposed(composed: Composed): string {
 		const level = Math.min(6, top + section.depth)
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
-		blocks.push(section.text.length ? `${heading}\n\n${section.text.join('\n')}` : heading)
+		// An id comment stands on the line right after its heading (R171).
+		const head = section.id === undefined ? heading : `${heading}\n${section.id}`
+		blocks.push(section.text.length ? `${head}\n\n${section.text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
 	for (const section of composed.children) visit(section)
@@ -489,7 +516,10 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		}
 		const first = rest.findIndex((line) => line.trim())
 		const own = first !== -1 && markerPattern.test(rest[first] as string) ? rest.filter((_, at) => at !== first) : rest
-		kept.push(heading, `<!-- merge: ${pick.merge} -->`, ...own)
+		// The id comment stays on the line right after the heading, and the marker follows it (R172).
+		const at = own.findIndex((line) => line.trim())
+		const idAt = at !== -1 && idCommentPattern.test(own[at] as string) ? at + 1 : 0
+		kept.push(heading, ...own.slice(0, idAt), `<!-- merge: ${pick.merge} -->`, ...own.slice(idAt))
 	}
 	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
 	return { body: kept.join('\n'), missing }

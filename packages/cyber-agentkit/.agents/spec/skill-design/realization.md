@@ -65,3 +65,12 @@ closure reads files through the instruction model of `src/instruction-language/`
 
 - R234-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E13`, `src/skill-design/dependency-closure.test.ts#E16`.
 - R234-E2 (induced, from dependency-closure.ts) closure -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E1`.
+
+## skill-design#R235
+
+- R235-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
+- R235-E2 (induced, from input-hashes.ts) hasher -> hasher: [hasher intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.
+
+## skill-design#R236
+
+- R236-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.

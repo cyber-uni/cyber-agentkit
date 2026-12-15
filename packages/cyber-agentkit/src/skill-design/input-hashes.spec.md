@@ -48,7 +48,8 @@ name.
   the pass that hashes it: the eval file that holds its entry, the rubrics it tests, and its files folder, setup script,
   and stubs when it has them, with paths relative to the skill.
 - E11 (induced, instruction-explain#R22; skill-design#R179): `runInputOptions` gives the options a run of `skill test`
-  hashes with: named references resolved as the run resolves them and, on Claude Code only, the skills of the plugins
+  hashes with: named references resolved as the run resolves them, with the composed front matter each resolves with
+  (reference K49), which the content does not hold, and, on Claude Code only, the skills of the plugins
   the skill's plugin depends on, found among the `--plugin` folders, then the installed plugins. `skill test` and
   `instruction explain` both take their options from it.
 - E12 (induced, instruction-explain#R28, R33, R34; skill-design#R178, R180, R224 to R226): `scopeClosures` gives each input of

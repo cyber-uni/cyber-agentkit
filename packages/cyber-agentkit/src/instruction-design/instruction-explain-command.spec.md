@@ -148,3 +148,8 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   as read by every scope that reads an input of the reference, as a key there, such as `merge`, can change what the
   reference resolves to; the root lists those scopes and their cases, says it may list more, as most keys change
   nothing, and calls no key of it read by no scope.
+- E33 (induced, instruction-explain#R38, R39, UC1.15, N9): the command reads the file it is given by its own front matter:
+  a file with front matter opts in only through `metadata.instruction-lang` there, so a reference file with front matter
+  and only the comment form ends in the failure of a file that does not opt in, and a file with none opts in with the
+  comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
+  and adds that front matter to the case's inputs. A file that is one layer of a named reference is not composed.

@@ -17,6 +17,7 @@ import {
 	edgesIn,
 	frontKeySpans,
 	frontSpans,
+	givenFront,
 	type InputCoverage,
 	isBuiltScript,
 	modelText,
@@ -447,6 +448,11 @@ export type InputOptions = {
 	 */
 	resolve?: ((name: string) => string | undefined) | undefined
 	/**
+	 * The composed front matter of a named reference (reference K49), which the content of `resolve` does not hold (K28):
+	 * a reference opts in from it (instruction-model R33), and an opted-in one adds it to its inputs (R236).
+	 */
+	metadataOf?: ((name: string) => Record<string, unknown> | undefined) | undefined
+	/**
 	 * The folder of the file a run resolves a named reference from, so the links in a reference that does not opt in
 	 * resolve against it (#673). Without it, such a reference's links are not followed, only its loads by name.
 	 */
@@ -662,7 +668,11 @@ function scopesOf(
 			const found = referenceInputs(name, content, read)
 			Object.assign(out.inputs, found.inputs)
 			Object.assign(out.covers, found.covers)
-			if (content === undefined || parseInstructionFile(modelText(content), `ref:${name}`)) continue
+			if (
+				content === undefined ||
+				parseInstructionFile(modelText(content), `ref:${name}`, givenFront(options.metadataOf?.(name)))
+			)
+				continue
 			const folder = options.folderOf?.(name)
 			const walked = walkReference(content, folder, declared)
 			for (const file of walked.files) {
@@ -683,7 +693,11 @@ function scopesOf(
 		read: 'part',
 		texts: [{ file: 'evals/evals.yaml' }],
 	}))
-	const models = skillModels(skill, options.resolve, { folderOf: options.folderOf, declared })
+	const models = skillModels(skill, options.resolve, {
+		folderOf: options.folderOf,
+		declared,
+		metadataOf: options.metadataOf,
+	})
 	const skillModel = models.model('SKILL.md')
 	// Where the text each input of `SKILL.md` hashes lies in it, as the instruction model reads the file (R28).
 	const skillText = models.text('SKILL.md') ?? ''
@@ -949,6 +963,18 @@ export function runResolver(layers: ReferenceLayers, skillFolder: string): (name
 	}
 }
 
+/** The composed front matter a run resolves for a named reference (reference K49), which its content does not hold. */
+export function runMetadata(
+	layers: ReferenceLayers,
+	skillFolder: string,
+): (name: string) => Record<string, unknown> | undefined {
+	const resolved = runResolved(layers, skillFolder)
+	return (name) => {
+		const reference = resolved(name)
+		return reference.status === 'found' ? reference.metadata : undefined
+	}
+}
+
 /** The folder of the file a run reads a named reference from, so the links in it resolve against it (#673). */
 export function runFolder(layers: ReferenceLayers, skillFolder: string): (name: string) => string | undefined {
 	const resolved = runResolved(layers, skillFolder)
@@ -991,6 +1017,7 @@ export async function runInputOptions(
 ): Promise<InputOptions> {
 	return {
 		resolve: runResolver(layers, skillFolder),
+		metadataOf: runMetadata(layers, skillFolder),
 		folderOf: runFolder(layers, skillFolder),
 		otherSkills:
 			setup.harness === 'claude-code'

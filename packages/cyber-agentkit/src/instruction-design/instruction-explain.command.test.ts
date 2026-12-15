@@ -792,6 +792,46 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		expect(printed()).toContain('references/demo.guide.default.md#tone (Tone)\n  no edge, and nothing depends on it\n')
 	})
 
+	it("E33: reads a named reference's opt-in from its composed front matter, as skill test does (R39, instruction-model R33)", async () => {
+		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
+		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')).toBe(0)
+		// `demo.front` opts in through `metadata.instruction-lang` of its front matter, which its resolved text does not hold.
+		expect(printed()).toContain('  reference demo.front [root only]\n')
+		expect(printed()).toContain('  reference demo.front front matter [whole]\n')
+		// A reference with front matter and only the comment form does not opt in, so it is read whole.
+		const comment = makeSkill(
+			{
+				...referenceSkillFiles(true),
+				'references/demo.front.default.md': referenceSkillFiles(true)
+					['references/demo.front.default.md']?.replace('metadata:\n  instruction-lang: "1.0"\n', '')
+					.replace('# Front guide', '<!-- instruction-lang: 1.0 -->\n# Front guide') as string,
+			},
+			'reference-comment',
+		)
+		clear()
+		expect(await run(join(comment.folder, 'SKILL.md'), '--case', 'overview')).toBe(0)
+		expect(printed()).toContain('  reference demo.front [whole]\n')
+		expect(printed()).not.toContain('demo.front front matter')
+	})
+
+	it('E33: reads the file it is given by its own front matter: a reference file with front matter and only the comment form does not opt in (R38, UC1.15)', async () => {
+		const skill = makeSkill(
+			{
+				...referenceSkillFiles(true),
+				'references/layer.md':
+					'---\nname: layer\n---\n<!-- instruction-lang: 1.0 -->\n# Layer\n\n## One\n<!-- id: one -->\n\nText.\n',
+				'references/optin.md':
+					'---\nname: optin\nmetadata:\n  instruction-lang: "1.0"\n---\n# Opt\n\n## One\n<!-- id: one -->\n\nText.\n',
+			},
+			'reference-demo',
+		)
+		expect(await run(join(skill.folder, 'references', 'layer.md'))).toBe(1)
+		expect(errors()).toMatch(/error: not-opted-in: .*layer\.md does not opt in/)
+		clear()
+		expect(await run(join(skill.folder, 'references', 'optin.md'))).toBe(0)
+		expect(printed()).toContain('references/optin.md#one')
+	})
+
 	it('E29: lists the cases of a skill that holds the file in a case of its own, and answers --case for such a case', async () => {
 		const { outer, inner } = nestedSkills()
 		const file = join(inner.folder, 'SKILL.md')

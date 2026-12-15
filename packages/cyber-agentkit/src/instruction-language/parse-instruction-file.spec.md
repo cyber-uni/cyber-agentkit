@@ -18,8 +18,8 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   its version, each heading as a section, each declared id, and each edge, including `metadata.depends` as file edges.
 - E3 (induced, instruction-model#R2): a file without frontmatter opts in with the comment before its first heading,
   which may also carry file edges.
-- E4 (induced, instruction-model#R3): a reference file opted in with the comment form gets its own model, with its own
-  path and the edges resolved against it.
+- E4 (induced, instruction-model#R3, R32): a reference file with no front matter, opted in with the comment form, gets its
+  own model, with its own path and the edges resolved against it.
 - E5 (induced, instruction-model#R2): an `id` and `depends` annotation on the lines right after a heading describes that
   section; a heading or comment inside fenced code, or any comment not right after a heading, describes nothing.
 - E6 (induced, instruction-model#R7): an entry with a key the reader does not know is kept, with its values, the section
@@ -84,6 +84,12 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   `a..b` are not (E-CODEX-P8). The id after the `:` keeps the id grammar. The base names `AGENTS.md` and `CLAUDE.md`
   rest on research E-CC-I1, E-CODEX-I1, and E-CUR-I1.
   An `extra-id` message names the id as it is declared, with its namespace (`plug:delegation`).
+
+- E34 (induced, instruction-model#R32, R33, UC2.2): a caller may give the front matter of a file from outside its text,
+  such as the composed front matter of a named reference, whose resolved text has none. The file then opts in only
+  through `metadata.instruction-lang` and takes its file-wide `metadata.depends` from the given front matter, the
+  comment form does not count, and every range still matches the text. Given none, the file is read from its own text
+  as before.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

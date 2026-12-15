@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { closureOf, edgesIn, outsideText, rootRangesOf, skillModels, stripComments } from './dependency-closure.js'
 import { inputHashes, reachOf } from './input-hashes.js'
-import { optedInSkill, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
+import { optedInSkill, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
@@ -110,7 +110,7 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 	const reference = { text: voiceGuide }
 	const read = (skill: { folder: string }): InputHashes =>
 		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
-			resolve: (name) => (name === 'voice.guide' ? reference.text : undefined),
+			...runReference('voice.guide', () => reference.text),
 		}) as InputHashes
 	const names = (inputs: InputHashes, scope: string) => Object.keys(inputs.inputs?.[scope] ?? {})
 	const stale = (before: InputHashes, after: InputHashes) =>
@@ -183,8 +183,13 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 			put('extra.md', 'Extra one.')
 			edit(() => '# Voice\n\nRead [the notes](notes.md).\n')
 			const options = () => ({
+				...runReference('voice.guide', () => reference.text),
 				resolve: (name: string) =>
-					name === 'voice.guide' ? reference.text : name === 'voice.extra' ? 'Extra text one.' : undefined,
+					name === 'voice.guide'
+						? runReference('voice.guide', () => reference.text).resolve?.(name)
+						: name === 'voice.extra'
+							? 'Extra text one.'
+							: undefined,
 				folderOf: () => folder,
 			})
 			const hashed = () => inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, options()) as InputHashes
@@ -266,10 +271,15 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 	it('E9: keeps the description of a reference that does not opt in, which may be YAML (R233)', () => {
 		reset()
 		const skill = voiceSkill('', true)
+		// A data file answers whole, with its front matter in its content (reference K28).
 		edit(() => '---\ndescription: keep this terse\nrules: a\n---\nmore: b\n')
-		const before = read(skill)
+		const whole = () =>
+			inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
+				resolve: (name) => (name === 'voice.guide' ? reference.text : undefined),
+			}) as InputHashes
+		const before = whole()
 		edit((text) => text.replace('keep this terse', 'say more'))
-		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+		expect(stale(before, whole())).toEqual(['root', 'audit', 'write'])
 	})
 
 	it('E12: does not report a ref: edge when no resolver ran, and reports it when one did (R232)', () => {
@@ -279,6 +289,74 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 		expect(none.unresolvedEdges?.some((line) => line.includes('ref:'))).toBe(false)
 		expect(names(none, 'root').filter((name) => name.startsWith('reference '))).toEqual([])
 		expect(mine(read(skill))).toHaveLength(1)
+	})
+})
+
+describe('a named reference reads its opt-in from its composed front matter (R235, R236)', () => {
+	const evalCriteria = ['C1', 'C2', 'C3']
+	const comment = '<!-- instruction-lang: 1.0 -->\n# Voice\n\nRoot text.\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
+	const hashed = (skill: { folder: string }, content: string, metadata: Record<string, unknown>) =>
+		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
+			resolve: (name) => (name === 'voice.guide' ? content : undefined),
+			metadataOf: (name) => (name === 'voice.guide' ? metadata : undefined),
+		}) as InputHashes
+	const inputsOf = (inputs: InputHashes) => Object.keys(inputs.inputs?.['root'] ?? {})
+	const stale = (before: InputHashes, after: InputHashes) =>
+		Object.keys(after.scopes).filter((scope) => before.scopes[scope] !== after.scopes[scope])
+
+	it('E18: opts in through `metadata.instruction-lang` of the composed front matter, which the resolved text does not hold', () => {
+		const skill = voiceSkill('', true)
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const models = skillModels(skill, (name) => (name === 'voice.guide' ? body : undefined), {
+			metadataOf: () => ({ metadata: { 'instruction-lang': '1.0' } }),
+		})
+		expect(models.model('ref:voice.guide')?.optIn).toBe('frontmatter')
+		const before = hashed(skill, body, { metadata: { 'instruction-lang': '1.0' } })
+		expect(inputsOf(before)).toContain('reference voice.guide')
+		expect(inputsOf(before)).toContain('reference voice.guide front matter')
+	})
+
+	it('E18: the comment form does not opt in a reference that has front matter, so it counts whole with no front matter input', () => {
+		const skill = voiceSkill('', true)
+		const models = skillModels(skill, () => comment, { metadataOf: () => ({ description: 'How it reads.' }) })
+		expect(models.model('ref:voice.guide')).toBeUndefined()
+		const before = hashed(skill, comment, { description: 'How it reads.' })
+		expect(inputsOf(before).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+		expect(
+			stale(before, hashed(skill, comment.replace('Tone text.', 'Tone words.'), { description: 'How it reads.' })),
+		).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E18: a reference with no front matter opts in with the comment form, as before', () => {
+		const skill = voiceSkill('', true)
+		const models = skillModels(skill, () => comment, { metadataOf: () => ({}) })
+		expect(models.model('ref:voice.guide')?.optIn).toBe('comment')
+		expect(inputsOf(hashed(skill, comment, {})).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+	})
+
+	it('E19: the composed front matter but the description is an input of an opted-in reference, whatever its key order', () => {
+		const skill = voiceSkill('', true)
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const front = { description: 'One.', metadata: { 'instruction-lang': '1.0', owner: 'a' } }
+		const before = hashed(skill, body, front)
+		expect(stale(before, hashed(skill, body, { ...front, description: 'Two.' }))).toEqual([])
+		expect(
+			stale(before, hashed(skill, body, { metadata: { owner: 'a', 'instruction-lang': '1.0' }, description: 'One.' })),
+		).toEqual([])
+		expect(stale(before, hashed(skill, body, { ...front, metadata: { ...front.metadata, owner: 'b' } }))).toEqual([
+			'root',
+			'audit',
+			'write',
+		])
+	})
+
+	it('E19: an edge to one section of an opted-in reference adds the front matter too', () => {
+		const skill = voiceSkill(', ref:voice.guide#tone')
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const out = hashed(skill, body, { metadata: { 'instruction-lang': '1.0' } })
+		expect(inputsOf(out)).toEqual(
+			expect.arrayContaining(['reference voice.guide#tone', 'reference voice.guide front matter']),
+		)
 	})
 })
 

@@ -191,7 +191,16 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
  * id or an unresolved edge is reported in the model. Edges to other files stay `unchecked`; see
  * `resolveInstructionEdges`.
  */
-export function parseInstructionFile(text: string, path: string): InstructionModel | undefined {
+export function parseInstructionFile(
+	text: string,
+	path: string,
+	/**
+	 * The front matter of the file when it is given from outside the text, such as a named reference's composed front
+	 * matter (instruction-model R33), whose resolved text has none. It is read in place of the text's own, and the spans
+	 * still match the text.
+	 */
+	given?: Record<string, unknown>,
+): InstructionModel | undefined {
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const filePath = normalizePath(path)
 	const lines = source.split('\n')
@@ -201,7 +210,8 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		offsets.push(at)
 		at += line.length + 1
 	}
-	const front = frontmatterOf(source)
+	const own = frontmatterOf(source)
+	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
 	const { headings, comments } = scan(lines, front ? front.lines : 0)
 
 	const sections: InstructionSection[] = []

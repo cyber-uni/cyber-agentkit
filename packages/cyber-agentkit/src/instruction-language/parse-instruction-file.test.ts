@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
@@ -597,4 +597,27 @@ it('E32: a file with no namespace is read as before', () => {
 	const model = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
 	expect(model?.sections.some((item) => item.namespace !== undefined)).toBe(false)
 	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'impl-notes', 'setup'])
+})
+
+describe('front matter given from outside the text (R32, R33, UC2.2)', () => {
+	const body = '# Guide\n\nRoot.\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
+	const ref = 'ref:voice.guide'
+
+	it('E34: reads the opt-in and the edges from the given front matter, with the spans of the text', () => {
+		const given = { metadata: { 'instruction-lang': '1.0', depends: 'other.md' } }
+		const model = parseInstructionFile(body, ref, given)
+		expect(model?.optIn).toBe('frontmatter')
+		expect(model?.version).toBe('1.0')
+		expect(model?.edges.map((edge) => edge.target)).toEqual(['other.md'])
+		expect(model?.sections[1]).toMatchObject({ id: 'tone', range: { start: body.indexOf('## Tone'), startLine: 5 } })
+	})
+
+	it('E34: the comment form does not opt in a file with given front matter, and the front matter without an opt-in does not either', () => {
+		const comment = `<!-- instruction-lang: 1.0 -->\n${body}`
+		expect(parseInstructionFile(comment, ref, { description: 'x' })).toBeUndefined()
+		expect(parseInstructionFile(comment, ref, { metadata: { other: 1 } })).toBeUndefined()
+		expect(parseInstructionFile(comment, ref, { metadata: 'plain' })).toBeUndefined()
+		// with no front matter given, the comment form opts in as it always did
+		expect(parseInstructionFile(comment, ref)?.optIn).toBe('comment')
+	})
 })

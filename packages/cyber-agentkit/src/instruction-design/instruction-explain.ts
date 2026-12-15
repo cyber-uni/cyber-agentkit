@@ -253,7 +253,11 @@ type Models = {
 /** The models of a skill's files and named references, resolved as `skill test` resolves them. */
 function skillFileModels(skill: SkillFiles, inputs: InputOptions): Models {
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
-	const models = skillModels(skill, inputs.resolve, { folderOf: inputs.folderOf, declared })
+	const models = skillModels(skill, inputs.resolve, {
+		folderOf: inputs.folderOf,
+		declared,
+		metadataOf: inputs.metadataOf,
+	})
 	const files = skill.files
 		.filter((path) => /\.mdx?$/i.test(path) && !path.startsWith('evals/'))
 		.flatMap((path) => models.model(path) ?? [])

@@ -46,7 +46,7 @@ import {
 	recordedCosts,
 	sandboxFailedCases,
 } from './expected-result.js'
-import { builtScriptsHash, inputHashes, runFolder, runInputOptions, runResolver } from './input-hashes.js'
+import { builtScriptsHash, inputHashes, runFolder, runInputOptions, runMetadata, runResolver } from './input-hashes.js'
 import { agreementLines, withMovement } from './judge-agreement.js'
 import {
 	clearKnownFailure,
@@ -2131,6 +2131,7 @@ function carryCommand({
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
 			const inputs = inputHashes(skill, criteria, {
 				resolve: runResolver(layers, skill.folder),
+				metadataOf: runMetadata(layers, skill.folder),
 				folderOf: runFolder(layers, skill.folder),
 				otherSkills,
 			})
@@ -2228,6 +2229,7 @@ function structureCommand({
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
 			const inputs = inputHashes(skill, criteria, {
 				resolve: runResolver(layers, skill.folder),
+				metadataOf: runMetadata(layers, skill.folder),
 				folderOf: runFolder(layers, skill.folder),
 				otherSkills,
 			})
@@ -2352,8 +2354,14 @@ function migrateCommand({
 				plugin,
 			})
 			const resolve = runResolver(layers, skill.folder)
+			const metadataOf = runMetadata(layers, skill.folder)
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
-			const before = inputHashes(skill, criteria, { resolve, folderOf: runFolder(layers, skill.folder), otherSkills })
+			const before = inputHashes(skill, criteria, {
+				resolve,
+				metadataOf,
+				folderOf: runFolder(layers, skill.folder),
+				otherSkills,
+			})
 			const plan = planMigration(skill, criteria, { ids, before })
 			if ('problem' in plan) {
 				process.stderr.write(`error: ${plan.code}: ${plan.problem}\n`)
@@ -2367,7 +2375,7 @@ function migrateCommand({
 					plan,
 					() => {
 						const now = readSkill(skill.folder)
-						return now ? inputHashes(now, criteria, { resolve, otherSkills }) : undefined
+						return now ? inputHashes(now, criteria, { resolve, metadataOf, otherSkills }) : undefined
 					},
 					new Date().toISOString(),
 					before,

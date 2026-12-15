@@ -1,9 +1,17 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { referenceSkillFiles } from '../instruction-design/instruction-explain.fixtures.js'
 import { modelText } from './dependency-closure.js'
-import { inputHashes, runInputOptions, type ScopeClosures, scopeClosures } from './input-hashes.js'
-import { goodEvals, goodSkill, optedInSkill, optedInSkillFiles, scopedSkill } from './skill-design.fixtures.js'
+import { inputHashes, runInputOptions, runMetadata, type ScopeClosures, scopeClosures } from './input-hashes.js'
+import {
+	goodEvals,
+	goodSkill,
+	makeSkill,
+	optedInSkill,
+	optedInSkillFiles,
+	scopedSkill,
+} from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
@@ -490,6 +498,14 @@ describe('runInputOptions (instruction-explain R22)', () => {
 		expect(typeof claude.folderOf).toBe('function')
 		const read = readSkill(skill.folder) as SkillFiles
 		expect(inputHashes(read, ['C1'], claude)).toEqual(inputHashes(read, ['C1'], codex))
+	})
+
+	it('E11: gives the composed front matter of a named reference, which the content a run resolves does not hold (reference K49)', async () => {
+		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
+		const options = await runInputOptions(layers, skill.folder, { harness: 'codex', installed: async () => [] })
+		expect(options.resolve?.('demo.front')).not.toContain('instruction-lang')
+		expect(options.metadataOf?.('demo.front')).toMatchObject({ metadata: { 'instruction-lang': '1.0' } })
+		expect(runMetadata(layers, skill.folder)('no.such')).toBeUndefined()
 	})
 })
 
