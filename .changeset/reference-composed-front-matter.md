@@ -1,0 +1,5 @@
+---
+"cyber-agentkit": minor
+---
+
+A layered reference keeps the agent instruction language's section ids, and `skill test` reads a named reference's opt-in the way `instruction explain` does. Composition now writes each section's id comment on the line right after its heading, reads a merge marker that follows an id comment, and keeps the lower layer's id when a `patch` or `combine` changes the section's text, unless the upper layer writes its own, so a layered reference is read by its sections. Composed frontmatter merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, so `reference load --metadata` now keeps the lower tiers' `metadata` keys an override does not set, and a `metadata` that is not a mapping adds nothing and warns. `skill test` reads whether a named reference opts in from its composed frontmatter, under `metadata.instruction-lang`; the opt-in comment no longer counts in a file that has frontmatter. An opted-in named reference adds its composed frontmatter, except the description, to the inputs of the cases that read it. No shipped skill's inputs change.

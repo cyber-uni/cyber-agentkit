@@ -95,8 +95,10 @@ effect, the name is `missing` with the code `reference-removed`, and the trace n
 
 ### One section at a time
 
-A marker on the line after a heading applies one operation to that section alone. A section with no marker takes its
-document's operation:
+A marker on the line after a heading applies one operation to that section alone. In a file that opts in to the agent
+instruction language, the section's id comment takes the line after the heading and the marker may follow it.
+Composition keeps a section's id comment on the line right after its heading, and a layer that changes the section's
+text keeps the id below it unless it writes its own. A section with no marker takes its document's operation:
 
 ```md
 ## Weights
@@ -353,6 +355,10 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 | `notice` | agents that open the file by path | Says the file is one tier of the reference and how to resolve it. `create`, `customize`, and `defaults` write it; `load` never prints it, with or without `--metadata` |
 
 Any other key passes into the composed metadata that `load --metadata` prints, and a higher contribution wins each key.
+`metadata` is merged one level deeper: a higher contribution's `metadata` adds or replaces single keys under it and
+keeps the rest, so an override that sets only `metadata.owner` keeps a lower tier's `metadata.instruction-lang`. A
+`metadata` that is not a mapping adds nothing and warns with `frontmatter-invalid`. A contribution that merges with
+`replace` or `remove` sets aside the tiers below it, their frontmatter included.
 The resolver does nothing with such a key. Code that loads the name reads it, or an interface lists it under
 `frontmatter`, and then `check` requires it of every implementation. `check-script` is such a key:
 
