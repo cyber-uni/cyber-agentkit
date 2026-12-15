@@ -23,9 +23,10 @@ owner approves, through the command's `--approve` and `--resolve`.
   not changed, with the owner told so.
 - E4 (induced, amend#R55, UC4.6): the agent always passes the global agent instructions file its harness loaded, with
   `--global`, so a section already there is reported and not offered again as an addition.
-- E5 (induced, amend#R57, UC4.10, R43): for a section the file holds, the agent applies the item's `staleWhen` to the
-  owner's text and, when it holds, offers the plugin's newer wording as an optional replacement, written only with
-  the owner's approval; the verdicts are not changed by it.
+- E5 (induced, amend#R57, UC4.10, R43, R17): for a section the plugin wrote that the file holds (`offer`, `ask`,
+  `nothing`, `already-global`), never the owner's own (`leave`), the agent applies the item's `staleWhen` to the
+  owner's text and, when it holds, offers the plugin's newer wording, written only with the owner's approval; the
+  verdicts are not changed by it.
 - E6 (induced, amend#R56, UC4.9): for a `tell-where` item of a global file that does not opt in, the agent says the
   section belongs there with the item's reason, offers the repository's `AGENTS.md` as the alternative, and adds it
   there (`--to <key>=repository`) only when the owner picks it; the global file is never written.

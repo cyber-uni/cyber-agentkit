@@ -4,4 +4,8 @@
 ## Delegation
 <!-- id: plug:delegation -->
 
-We never delegate. Everything is done in the main session.
+Hand mechanical work to a subagent. Keep the decisions yourself. Report what each subagent returned.
+
+## Commits
+
+Write small commits.

@@ -48,7 +48,7 @@ test for whether a file already covers the section in other words. When the owne
 does, say the section is not offered, and offer nothing. When the item has no `coveredWhen`, ask the owner whether
 their file already covers the section. 
 
-For an item whose section the file already holds (`nothing`, `already-global`, or `offer`), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
+For an item whose section the plugin wrote and the file holds (`offer`, `ask`, `nothing`, or `already-global`), never the owner's own (`leave`), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
 
 ## 4. Write what is approved
 

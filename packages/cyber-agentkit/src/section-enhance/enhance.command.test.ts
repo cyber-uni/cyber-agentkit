@@ -254,7 +254,7 @@ describe('enhance command', () => {
 		])
 	})
 
-	it('E12: the text the owner resolved to is written for a section the plan leaves, and an approval alone writes nothing', () => {
+	it('E12: the text the owner resolved to is written for a plugin-written section the plan leaves, never for an owner own section, and an approval alone writes nothing', () => {
 		const f = fixture(shipped, head + block('plug:s', 'A', NEW), head)
 		const done = enhanceInstructionFiles({
 			file: f.repository,
@@ -276,8 +276,9 @@ describe('enhance command', () => {
 		expect(approvedOnly.refused).toMatchObject([{ code: 'nothing-to-write' }])
 		expect(read(own.repository)).toContain('Wholly mine.')
 		const newer = enhanceInstructionFiles({ file: own.repository, roots: [own.root], resolve: { 'plug:s': NEW } })
-		expect(newer.written).toMatchObject([{ key: 'plug:s' }])
-		expect(read(own.repository)).toBe(head + block('plug:s', 'A', NEW))
+		expect(newer.written).toEqual([])
+		expect(newer.refused).toMatchObject([{ code: 'nothing-to-write' }])
+		expect(read(own.repository)).toContain('Wholly mine.')
 	})
 
 	it('E13: a repository file that is also the global file, as a symlink, is written once and keeps every write', () => {
