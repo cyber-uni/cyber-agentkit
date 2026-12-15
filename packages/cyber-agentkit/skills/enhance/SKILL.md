@@ -50,7 +50,7 @@ section, and before you act on an owner's earlier pick of the repository. When e
 does, say the section is not offered, write nothing, and offer nothing. When the item has no `coveredWhen`, ask the owner whether
 the repository file or the global file already covers the section. 
 
-For an item whose section the plugin wrote and the file holds (`offer`, `ask`, `nothing`, or `already-global`), never the owner's own (`leave`), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
+For an item whose section the plugin wrote and the file holds (`offer`, `ask`, `nothing`, or `already-global` held by a global file that opts in, which is `global.status` `judged` in the plan), never the owner's own (`leave`), and never an `already-global` item whose global file does not opt in (nothing can be written there), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
 
 ## 4. Write what is approved
 

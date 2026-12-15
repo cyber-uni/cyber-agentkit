@@ -15,7 +15,7 @@ at a time, applies the plugin's coverage test (K7) before it offers a section th
 owner approves, through the command's `--approve` and `--resolve`.
 
 - E1 (induced, amend#R46, UC4.5): before a section the plan would `add`, or would offer as the repository alternative
-  of a `tell-where`, is offered or written (also when the owner picked the repository beforehand), the agent applies the
+  of a `tell-where`, is offered or written (also when the owner picked the repository beforehand: the pick is acted on after this test), the agent applies the
   item's `coveredWhen` to the repository file and to the global file, whether or not the global file opts in, which it
   reads and never writes. A section either file already covers in the owner's own words is not offered or added; one
   they do not cover is offered for the file it belongs in and added only when the owner approves.
@@ -26,9 +26,11 @@ owner approves, through the command's `--approve` and `--resolve`.
 - E4 (induced, amend#R55, UC4.6): the agent always passes the global agent instructions file its harness loaded, with
   `--global`, so a section already there is reported and not offered again as an addition.
 - E5 (induced, amend#R57, UC4.10, R43, R17): for a section the plugin wrote that the file holds (`offer`, `ask`,
-  `nothing`, `already-global`), never the owner's own (`leave`), the agent applies the item's `staleWhen` to the
-  owner's text and, when it holds, offers the plugin's newer wording, written only with the owner's approval; the
-  verdicts are not changed by it.
+  `nothing`, or `already-global` of a global file that opts in), never the owner's own (`leave`) and never an
+  `already-global` item of a global file that does not opt in, the agent applies the item's `staleWhen` to the owner's
+  text and, when it holds, offers the plugin's newer wording, written only with the owner's approval; the verdicts are
+  not changed by it. For a section with no history whose wording is older (judged `edited`, the merge equal to the file,
+  so the plan says `nothing`) only this test brings the newer wording.
 - E6 (induced, amend#R56, UC4.9): for a `tell-where` item of a global file that does not opt in, the agent says the
   section belongs there with the item's reason, offers the repository's `AGENTS.md` as the alternative, and adds it
   there (`--to <key>=repository`) only when the owner picks it, and only after the coverage test of E1 finds the
