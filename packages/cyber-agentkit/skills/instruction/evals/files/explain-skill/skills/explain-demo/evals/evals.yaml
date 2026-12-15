@@ -2,7 +2,7 @@ trigger:
   - { id: fire-route, prompt: route a demo request, expect: fire }
   - { id: skip-other, prompt: write a poem, expect: skip }
 outcome:
-  - { id: route-one, prompt: route the request, criteria: [C1] }
+  - { id: route-one, prompt: route the request, files: files/route-one, criteria: [C1] }
 rubrics:
   C1:
     - contains: 'command'

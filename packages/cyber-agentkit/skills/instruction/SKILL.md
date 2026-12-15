@@ -53,6 +53,6 @@ Before reporting done, check each of these against the result. Report any that f
 - **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check`
   named each failing section with its code and what to do for it, changing no file.
 - **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make
-  stale, or for `--case` the inputs the case's scope reads and each edge that did not resolve; it said apart each failure
+  stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure
   (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a
   file of no skill), and changed no file.

@@ -129,3 +129,14 @@ outcome:
       C9:
         - regex: '\b(no skill|not (in|part of) a skill|belongs to no skill|no-skill)\b'
         - script: test -z "$(git status --porcelain)"
+  - id: explain-own-definition
+    prompt: >-
+      Use /instruction to explain what editing the file evals/files/route-one/request.md under skills/explain-demo
+      would make stale.
+    files: files/explain-skill
+    criteria: [C9]
+    checks:
+      C9:
+        - regex: 'route-one'
+        - regex: 'own definition'
+        - script: test -z "$(git status --porcelain)"
