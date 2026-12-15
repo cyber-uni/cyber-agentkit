@@ -253,4 +253,32 @@ describe('enhance command', () => {
 			['plug:nope', 'unknown-section'],
 		])
 	})
+
+	it('E12: the text the owner resolved to is written for a current section, and never for the owner own section', () => {
+		const f = fixture(shipped, head + block('plug:s', 'A', NEW), head)
+		const done = enhanceInstructionFiles({
+			file: f.repository,
+			roots: [f.root],
+			approve: ['plug:s'],
+		})
+		expect(done.refused).toMatchObject([{ key: 'plug:s', code: 'nothing-to-write' }])
+		const stale = enhanceInstructionFiles({
+			file: f.repository,
+			roots: [f.root],
+			resolve: { 'plug:s': 'Run the tests first. Keep commits tiny. Never push red. Newest.' },
+		})
+		expect(stale.written).toMatchObject([{ key: 'plug:s', file: 'repository' }])
+		expect(read(f.repository)).toBe(
+			head + block('plug:s', 'A', 'Run the tests first. Keep commits tiny. Never push red. Newest.'),
+		)
+		const own = fixture(shipped, head + block('plug:s', 'A', 'Wholly mine.'))
+		const left = enhanceInstructionFiles({
+			file: own.repository,
+			roots: [own.root],
+			resolve: { 'plug:s': 'Overwritten.' },
+		})
+		expect(left.written).toEqual([])
+		expect(left.refused).toMatchObject([{ code: 'nothing-to-write' }])
+		expect(read(own.repository)).toContain('Wholly mine.')
+	})
 })

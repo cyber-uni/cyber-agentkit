@@ -42,7 +42,10 @@ export type EnhanceItem = {
 	key: string
 	id: string
 	action: EnhanceAction
-	/** The file a write for this item goes to, for `offer`, `add`, and `ask`; the file it belongs in, for `tell-where`. */
+	/**
+	 * The file a write for this item goes to, for `offer`, `add`, and `ask`, and the file that holds a `nothing` or
+	 * `already-global` section; the file it belongs in, for `tell-where`.
+	 */
 	file?: EnhanceFile
 	/** The verdict of the section in the file that holds it, when it is judged there. */
 	verdict?: JudgedSection['verdict']
@@ -50,7 +53,10 @@ export type EnhanceItem = {
 	found?: string
 	/** For `offer`: the text to write, without the heading line. */
 	merged?: string
-	/** For `add`: the section as the plugin ships it, heading line included. */
+	/**
+	 * The section as the plugin ships it now, heading line included: for `add`, what is added; for a section the file
+	 * holds, the newer wording the skill's agent may offer when the plugin's `staleWhen` test is met (R57).
+	 */
 	text?: string
 	/** For `ask`: where the owner's change and the plugin's collide. */
 	collisions?: VerdictCollision[]
@@ -138,7 +144,11 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 		const held = inRepo ?? inGlobal
 		if (held) {
 			const file: EnhanceFile = inRepo ? 'repository' : 'global'
-			items.push({ ...base, ...decide(held, file, file === 'global') })
+			items.push({
+				...base,
+				...decide(held, file, file === 'global'),
+				...(declared === undefined ? {} : { text: declared.text }),
+			})
 			continue
 		}
 		// The file lacks the section: it is an addition for its destination.
@@ -201,7 +211,7 @@ export function decide(
 		case "owner's own":
 			return { ...seen, action: 'leave' }
 		case 'current':
-			return { ...seen, action: inGlobal ? 'already-global' : 'nothing' }
+			return { ...seen, action: inGlobal ? 'already-global' : 'nothing', file }
 		case 'outdated':
 		case 'edited':
 			if (held.merged === undefined)
@@ -211,7 +221,7 @@ export function decide(
 					file,
 					...(held.collisions === undefined ? {} : { collisions: held.collisions }),
 				}
-			if (sameText(held.merged, held.found ?? '')) return { ...seen, action: 'nothing' }
+			if (sameText(held.merged, held.found ?? '')) return { ...seen, action: 'nothing', file }
 			return { ...seen, action: 'offer', file, merged: held.merged }
 		default:
 			return { ...seen, action: 'ask', file }

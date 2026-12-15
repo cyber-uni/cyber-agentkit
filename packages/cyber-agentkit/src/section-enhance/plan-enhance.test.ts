@@ -203,4 +203,22 @@ describe('plan enhance', () => {
 		expect(item(plan)?.reason).toMatch(/"elsewhere".*neither global nor repository/)
 		expect(item(plan, 'plug:t')).toMatchObject({ action: 'add', file: 'repository' })
 	})
+
+	it('E14: an item for a section the file holds carries the plugin wording and its stale-when test, and names the file for nothing', () => {
+		const plugins = [plugin({ s: { ...shipped, meta: { staleWhen: 'Models changed.' } } })]
+		const plan = planEnhance({ repository: repo(head + block('plug:s', 'A', NEW)), plugins })
+		expect(item(plan)).toMatchObject({
+			action: 'nothing',
+			file: 'repository',
+			verdict: 'current',
+			text: `# Whatever\n${NEW}\n`,
+			staleWhen: 'Models changed.',
+		})
+		const inGlobal = planEnhance({
+			repository: repo(head),
+			global: global(head + block('plug:s', 'A', NEW)),
+			plugins,
+		})
+		expect(item(inGlobal)).toMatchObject({ action: 'already-global', file: 'global', text: `# Whatever\n${NEW}\n` })
+	})
 })

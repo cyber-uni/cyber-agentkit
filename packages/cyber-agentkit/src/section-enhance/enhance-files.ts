@@ -77,7 +77,12 @@ export function enhanceInstructionFiles(input: {
 			continue
 		}
 		const file = picked ?? item.file
-		if (file === undefined || !(picked !== undefined || ['offer', 'add', 'ask'].includes(item.action))) {
+		// a present section the plan leaves as it is (`nothing`, `already-global`) takes the owner's chosen text, for the
+		// newer wording the skill's agent offered on its `staleWhen` test (R57); the owner's own (`leave`) never does
+		const writable =
+			['offer', 'add', 'ask'].includes(item.action) ||
+			(chosen !== undefined && ['nothing', 'already-global'].includes(item.action))
+		if (file === undefined || !(picked !== undefined || writable)) {
 			refused.push({
 				key,
 				code: 'nothing-to-write',
