@@ -82,3 +82,40 @@ what depends on it, and the scope inputs in `src/skill-design/input-hashes.ts`, 
 
 - R17-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E16`.
 - R17-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E7`.
+
+## instruction-explain#R18
+
+- R18-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E18`.
+- R18-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E1`.
+
+## instruction-explain#R19
+
+- R19-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E1`.
+- R19-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E2`, `src/instruction-language/section-dependencies.test.ts#E3`.
+
+## instruction-explain#R20
+
+- R20-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E19`.
+- R20-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E4`.
+
+## instruction-explain#R21
+
+- R21-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E20`, `src/instruction-design/instruction-explain.command.test.ts#E9`.
+
+## instruction-explain#R22
+
+- R22-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E7`.
+- R22-E2 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E9`.
+
+## instruction-explain#R23
+
+- R23-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E21`.
+- R23-E2 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E9`.
+
+## instruction-explain#R24
+
+- R24-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E12`.
+
+## instruction-explain#R25
+
+- R25-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E20`.

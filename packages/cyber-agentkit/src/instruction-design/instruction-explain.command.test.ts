@@ -432,3 +432,46 @@ describe('instruction explain: data and side effects', () => {
 		expect(printed()).toBe(first)
 	})
 })
+
+describe('instruction explain: file root, membership, and evals that cannot be read', () => {
+	it('E18: prints the edges of no section under the file root, counting the scopes that read it and not the trigger scope', async () => {
+		const skill = explainSkill()
+		expect(await run(join(skill.folder, 'SKILL.md'))).toBe(0)
+		const rootEntry = printed().split('\nSKILL.md#')[0] as string
+		expect(rootEntry).toContain('SKILL.md (file root)\n  reads directly:\n    line 7: #commands -> SKILL.md#commands')
+		expect(rootEntry).toContain('    scopes: root, route\n')
+		expect(rootEntry).not.toContain('trigger')
+	})
+
+	it('E19: counts the opted-in files of a skill outside its evals, and for a file of no skill that file alone', async () => {
+		const skill = explainSkill()
+		expect(await run(join(skill.folder, 'SKILL.md'), '--section', 'style')).toBe(0)
+		expect(printed()).toContain('  depended on by: SKILL.md#commands/route, references/route.md#steps')
+		clear()
+		write('docs/guide.md', guide)
+		write('docs/other.md', `${head}# Other\n\n## Uses\n<!-- id: uses; depends: ../AGENTS.md#style -->\n`)
+		expect(await run(write('AGENTS.md', agents), '--section', 'style')).toBe(0)
+		expect(printed()).toContain('  depended on by: AGENTS.md#commits\n')
+		expect(printed()).not.toContain('other.md')
+	})
+
+	it('E20: treats a file no skill lists as part of no skill, and fails --case on it before its opt-in status', async () => {
+		expect(await run(write('PLAIN.md', '# Plain\n'), '--case', 'overview')).toBe(1)
+		expect(errors()).toMatch(/error: no-skill: .*PLAIN\.md belongs to no skill/)
+		clear()
+		expect(await run(write('AGENTS.md', agents))).toBe(0)
+		expect(printed().split('\n')[0]).toBe('AGENTS.md: in no skill, so no scope or case')
+	})
+
+	it('E21: tells apart a skill whose evals cannot be read, and shows no scope or case for it', async () => {
+		const skill = explainSkill()
+		rmSync(join(skill.folder, 'evals'), { recursive: true, force: true })
+		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')).toBe(1)
+		expect(errors()).toMatch(/error: (no-cases|evals-invalid): /)
+		expect(errors()).not.toContain('unknown-case')
+		clear()
+		expect(await run(join(skill.folder, 'SKILL.md'))).toBe(0)
+		expect(printed().split('\n')[0]).toContain('whose evals cannot be read')
+		expect(printed()).not.toMatch(/scopes:|cases:/)
+	})
+})
