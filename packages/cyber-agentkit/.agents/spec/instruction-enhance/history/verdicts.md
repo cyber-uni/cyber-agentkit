@@ -11,13 +11,14 @@
 | R9 | holds | command E5 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R9@2d76c1274ebf; instruction-enhance/realization.md#R9@eae773e88da0 |
 | R24 | holds | command E7-E10 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R24@3a9303f0e857; instruction-enhance/realization.md#R24@d29287111335 |
 | R25 | holds | check E1, E3; command E2 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R25@3ea78d5029d4; instruction-enhance/realization.md#R25@99b0caa23a1e |
-| R26 | holds | check E7, E10; command E7, E14 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R26@669aa0504c02; instruction-enhance/realization.md#R26@fbf5b70c0654 |
+| R26 | holds | check E7, E10; reader E11; command E7, E14, E19, E20 | 2026-12-14 | 8b21483ed |  | instruction-enhance/history/README.md#R26@0742ceee7a32; instruction-enhance/realization.md#R26@74547c2a3798 |
 | R27 | holds | declared E3, E4 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R27@71d5f31c3c8a; instruction-enhance/realization.md#R27@af98f9231f28 |
 | R28 | holds | declared E6; command E3 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R28@cf90ab1b5d63; instruction-enhance/realization.md#R28@633772dcad1a |
 | R29 | holds | check E2, E3 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R29@4a3874788bf7; instruction-enhance/realization.md#R29@9325b316b4bb |
 | R30 | holds | command E7 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R30@6a4babfaa7c3; instruction-enhance/realization.md#R30@0403c23f9b51 |
 | R35 | holds | check E11; command E13, E10 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R35@63edd8e6f57d; instruction-enhance/realization.md#R35@14b8d69a59bb |
 | R37 | holds | check E9, E1 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R37@22a422185841; instruction-enhance/realization.md#R37@27ae07b05a69 |
+| R38 | holds | reader E13; command E21 | 2026-12-14 | 8b21483ed |  | instruction-enhance/history/README.md#R38@92dc5211a3c0; instruction-enhance/realization.md#R38@e44597c64668 |
 
 ## Readiness
 
