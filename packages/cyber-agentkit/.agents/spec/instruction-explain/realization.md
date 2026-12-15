@@ -179,3 +179,11 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 ## instruction-explain#R35
 
 - R35-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E27`, `src/instruction-design/instruction-explain.command.test.ts#E32`.
+
+## instruction-explain#R36
+
+- R36-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E31`.
+
+## instruction-explain#R37
+
+- R37-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E29`.

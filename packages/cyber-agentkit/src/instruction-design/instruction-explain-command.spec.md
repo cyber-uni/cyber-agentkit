@@ -124,7 +124,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   section and a file a reference that does not opt in links are read whole: each section of them lists the scope, and
   `--case` marks them `[whole]`. In a skill that opts in, a reference loaded by name is marked `[root only]`, and the
   root of the file it resolves from lists the scopes that read it.
-- E29 (induced, instruction-explain#R1, R12, R28, R31): a skill above the file's own skill that holds the file, such as one
+- E29 (induced, instruction-explain#R1, R12, R28, R31, R37): a skill above the file's own skill that holds the file, such as one
   whose case's files folder holds a whole skill, adds to what a change would make stale each of its cases whose own
   definition holds the file or whose scope reads its text, named with that skill, and the reason for those of its own
   definition; the file's own skill is still the one it is explained in. `--case` with a case of such a skill that the
@@ -135,7 +135,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - E30 (induced, instruction-explain#R1, R26, R28, R34): the text that holds the skill's criteria list (a `## Done when` section)
   lists among what a change would make stale every case whose rubrics follow the list, as its entry names no criteria,
   with the reason, and says it may list more, since only a change to a criterion id stales them.
-- E31 (induced, instruction-explain#R1, R4, R18, R28, R32): every explanation of sections says once, in one line, that
+- E31 (induced, instruction-explain#R1, R4, R18, R28, R32, R36): every explanation of sections says once, in one line, that
   what a change would make stale is for an edit that adds, removes, or changes no id, edge, link, router row, or
   heading. The root of a skill's `SKILL.md` says that the trigger scopes of the other skills that run beside it read
   its description and are not listed. A file of no skill, wherever it sits, says once that skills that load it by a
