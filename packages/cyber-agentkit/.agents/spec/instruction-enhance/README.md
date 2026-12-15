@@ -78,6 +78,7 @@ Each use case lives in the child that owns the capability.
 
 - R1 (approved, the Council 2026-12-14, #505 answer 7: "buddy-agent-harness keeps shipping its section text and history, and cyber-agentkit's enhance reads them from a declared location") A plugin keeps its section text and its history; the history, the judgment, and the amendment read them from the location the plugin declared in its own manifest. (UC*)
 - R2 (induced, prose-update R14 "The same inputs give the same outcomes and text on every call") The same section text, history, and file give the same verdicts and the same offered text on every call. (UC*)
+- R23 (approved, the Council 2026-12-14, #689 Q1 O1: "One folder holds `<id>.md` plus `<id>.history.md`, matching today's layout and the reverse-DNS extensions convention plugin.json already uses."; the option's framing: the folder belongs to one plugin, so the namespace comes from the manifest's `name`) A plugin declares one folder in its own manifest; that folder holds each section's text and its history, and the namespace of the plugin's sections is the plugin's name from that manifest. (UC*)
 
 ## Open questions
 

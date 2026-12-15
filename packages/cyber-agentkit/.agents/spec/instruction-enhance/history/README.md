@@ -13,7 +13,7 @@ parent and its children.
 ### UC1 — Retire a section's wording (A1.1)
 
 - **Trigger:** a plugin author changes a plugin section's wording.
-- **Entry points:** library call, primary: `retire` of [prose-update](../../prose-update/history/README.md), unchanged.
+- **Entry points:** library call, primary: `retire` of [prose-update](../../prose-update/history/README.md), unchanged; command, which retires a section's current wording.
 - **Inputs:** the section's history, the outgoing wording, a date, and a reason.
 - **Success:** the section's history, kept under its history key, holds the outgoing wording at the top and every other entry unchanged.
 - **Extensions:**
@@ -25,7 +25,7 @@ parent and its children.
 - **Trigger:** a CI job or an author checks a change against a baseline.
 - **Entry points:** command, primary, for CI.
 - **Inputs:** the plugin's sections and histories now, and the baseline.
-- **Success:** each plugin section whose wording changed since the baseline has a new history entry, and the check passes; otherwise it fails and names each section that has none.
+- **Success:** each plugin section whose wording changed since the baseline has a new history entry that holds its wording at the baseline, and the check passes; otherwise it fails and names each section that has none.
 - **Extensions:**
   - UC2.1 (assumed, nothing behind it) A section with no counterpart in the baseline, a new one: nothing is required.
   - UC2.2 (assumed, nothing behind it) A section removed since the baseline: nothing is required.
@@ -38,11 +38,13 @@ parent and its children.
 - R3 (approved, the Council 2026-12-14, #505 comment "the wording history can be keyed by id"; answer 5: "One history file per full id path, beside the plugin's section text, like today's layout"; answer 6: "the history key becomes namespace plus id path") Each plugin section has one history, kept beside the plugin's section text and keyed by its history key. (UC1)
 - R4 (approved, the Council 2026-12-14, #505 answer 5: "Renaming an id is not supported: it starts a new history.") A renamed id starts a new history; the old one is neither read nor moved for it. (UC1.2)
 - R5 (induced, the Council's proposal "Retiring reuses `retire` unchanged"; prose-update R12) Retiring a wording is `retire` of `prose-update`, unchanged, so the entry keeps `prose-update`'s history text shape. (UC1)
+- R24 (approved, the Council 2026-12-14, #689 Q2 O4: "`instruction history retire <id> --reason <text>`. Retire reads the section's current text, retires it into its history file, and writes the file. The author then edits the section.") Retiring is also offered on a command that takes a section and a reason, retires the section's current wording into its history, and leaves the section's text for the author to edit. (UC1)
 
 **Check** (UC2)
 
 - R6 (approved, the Council 2026-12-14, #505 answer 3: "The check compares with a baseline, such as the base branch in CI, and fails when an id's wording changed with no new history entry.") The check compares the plugin's sections with a baseline and fails when a section's wording changed with no new history entry for it. (UC2)
-- R7 (induced, R6) The check passes when every changed section has a new entry, and when no section changed. (UC2)
+- R7 (induced, R6; the Council 2026-12-14, #689 Q3 O6) The check passes when every changed section has a new entry that meets R25, and when no section changed. (UC2)
+- R25 (approved, the Council 2026-12-14, #689 Q3 O6: "the history's newest entry must equal the section's wording at the baseline, which is exactly what retiring it produces. It catches a retired entry that holds the wrong text.") When a section's wording changed since the baseline, the check passes it only if the history's newest entry equals the section's wording at the baseline; an entry holding other text does not pass it. (UC2)
 - R8 (induced, UC2.3; instruction-check R5) A baseline that cannot be read fails the check with a reason told apart from a missing entry. (UC2.3)
 - R9 (induced, glossary "check": it examines and changes nothing) The check changes no file. (UC2)
 
