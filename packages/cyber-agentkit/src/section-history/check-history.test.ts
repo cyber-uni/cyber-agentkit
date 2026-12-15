@@ -9,6 +9,7 @@ const plugin = (sections: Record<string, DeclaredSection>): DeclaredSections => 
 	sections: new Map(Object.entries(sections)),
 	lostMarkers: [],
 	malformed: [],
+	invalidIds: [],
 })
 const base = plugin({ a: { text: 'old\n', history: '' } })
 
@@ -88,5 +89,22 @@ describe('check history', () => {
 	it('E13: the same inputs give the same verdicts and text', () => {
 		const now = plugin({ a: { text: 'new\n', history: entry('something else') }, b: { text: 'x', history: '' } })
 		expect(JSON.stringify(checkHistory(now, base))).toBe(JSON.stringify(checkHistory(now, base)))
+	})
+	it('E15: a marked file with an invalid id path fails section-id-invalid, told apart from history failures (R39)', () => {
+		const now = { ...plugin({}), invalidIds: ['my notes'] }
+		expect(checkHistory(now, base)).toEqual({
+			changed: [],
+			failing: [expect.objectContaining({ key: 'plug:my notes', code: 'section-id-invalid' })],
+		})
+	})
+	it('E16: compares the wording of the newest entry, and says when an entry below it matches (R25, R26)', () => {
+		const baseline = plugin({ a: { text: 'old\n', history: '' } })
+		const spaced = plugin({ a: { text: 'new\n', history: entry('old   ') } })
+		expect(checkHistory(spaced, baseline).failing).toEqual([])
+		const below = plugin({ a: { text: 'new\n', history: `${entry('other')}\n${entry('old')}` } })
+		const failing = checkHistory(below, baseline).failing
+		expect(failing).toMatchObject([
+			{ code: 'history-entry-differs', message: expect.stringMatching(/below the newest/) },
+		])
 	})
 })

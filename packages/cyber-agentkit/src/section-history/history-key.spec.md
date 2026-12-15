@@ -18,3 +18,5 @@ of a present section can share it.
 - E2 (induced, instruction-enhance#K2, K1): the same id path under two plugins gives two keys, and a plugin with the
   same name as an owner's section never shares its history.
 - E3 (induced, history#R4, UC1.2): a renamed id gives a different key, so the new key shares nothing with the old one.
+- E4 (induced, instruction-enhance#R39): `isSectionIdPath` is the one id-path rule `retire` and the reader share: `/`-joined
+  segments, none empty, `.` or `..`, none holding whitespace, `\` or `:`.

@@ -5,3 +5,11 @@
 export function historyKey(plugin: string, idPath: string): string {
 	return `${plugin}:${idPath}`
 }
+
+/**
+ * Whether `idPath` is a section id path that `retire` accepts and `check` reads (instruction-enhance#R39): `/`-joined
+ * segments, none empty, `.` or `..`, and none holding whitespace, `\` or `:`.
+ */
+export function isSectionIdPath(idPath: string): boolean {
+	return /^[^\s\\:]+$/.test(idPath) && idPath.split('/').every((part) => part !== '' && part !== '.' && part !== '..')
+}

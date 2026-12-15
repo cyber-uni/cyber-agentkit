@@ -44,10 +44,19 @@ file marked by front matter `instruction-section: 1`; its wording is its body.
   marker, apart from a missing entry, and changes no file.
 - E14 (induced, instruction-enhance#R31, history#R26): a change to a section's front matter alone is no change to the
   check.
-- E15 (induced, history#R4, UC1.2): a section renamed through the commands starts a new history: retiring the new id
-  holds only its own wordings.
+- E15 (induced, history#R4, UC1.2): a section renamed through the commands (the section file moved, the old history
+  left where it is) starts a new history: retiring the new id holds only its own wordings, and the old history is
+  neither read nor changed.
 - E16 (induced, instruction-enhance#R2): the same inputs give the same report on every call.
 - E17 (induced, instruction-enhance#R34): `history check` fails `section-body-malformed` for each malformed section of
   the current tree, saying which rule it broke, apart from a missing entry, and changes no file.
 - E18 (induced, instruction-enhance#R34): `history retire <id>` on a malformed section fails `section-body-malformed`
   and writes nothing.
+- E19 (induced, instruction-enhance#R26): both commands work when the plugin root is a subfolder of the git repository
+  (`--root pkg/p`) and a section has a nested id.
+- E20 (induced, instruction-enhance#R26): CRLF line endings (such as a checkout with `core.autocrlf=true` of
+  LF-committed files) and a leading BOM are no change to a section.
+- E21 (induced, instruction-enhance#R38): `history check --base <ref>` compares at the merge base of HEAD and the ref
+  (the ref itself when there is none), so a branch is not charged for what the ref gained since; the help says so.
+- E22 (induced, instruction-enhance#R39): `history check` fails `section-id-invalid` for a marked file whose id path
+  `retire` refuses, and `retire` refuses it with `bad-id`, by the one shared predicate.

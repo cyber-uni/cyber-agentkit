@@ -4,6 +4,7 @@ import { join, posix, resolve, sep } from 'node:path'
 import { parse } from 'yaml'
 import { parseAnnotation } from '../instruction-language/annotations.js'
 import { firstManifestOf, pluginManifestPaths } from '../plugins/plugin-manifest.js'
+import { isSectionIdPath } from './history-key.js'
 
 /** The reverse-DNS key under which a plugin's manifest declares its section folder. */
 export const sectionsExtension = 'org.cyberuni.cyber-agentkit'
@@ -25,30 +26,50 @@ export type DeclaredSections = {
 	lostMarkers: string[]
 	/** The sections whose body breaks a body rule (instruction-enhance#R34); they are still in `sections`. */
 	malformed: MalformedSection[]
+	/** The ids of marked files whose id path `retire` would refuse (instruction-enhance#R39); they are no section. */
+	invalidIds: string[]
 }
 
 /** A section whose body does not open with a heading line (`no-heading`), or holds an id comment (`id-comment`). */
-export type MalformedSection = { id: string; rule: 'no-heading' | 'id-comment' }
+export type MalformedSection = { id: string; rule: 'no-heading' | 'sibling-heading' | 'id-comment' }
 
 /** Why a body is malformed, as a message names it. */
 export const malformedReason: Record<MalformedSection['rule'], string> = {
 	'no-heading': 'its body does not begin with a heading line (`#` to `######` and a space)',
+	'sibling-heading':
+		'it holds a later heading at the same or a higher level than its first heading, so it is more than one section',
 	'id-comment':
 		"its body holds an id comment (`<!-- id: ... -->`), which `enhance` writes in the user's file, not in the section",
 }
 
+/** The text with fenced code blocks removed (instruction-enhance#R34). */
+const outsideFences = (body: string): string =>
+	body.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, '')
+
+/** The text with fenced code blocks and inline code spans removed (instruction-enhance#R34). */
+const outsideCode = (body: string): string => outsideFences(body).replace(/(?<!`)(`+)(?!`)[\s\S]*?(?<!`)\1(?!`)/g, '')
+
 /** The rule a section body breaks (instruction-enhance#R34), or `undefined` when it holds. */
 export function bodyRuleBroken(body: string): MalformedSection['rule'] | undefined {
 	const first = body.split(/\r?\n/).find((line) => line.trim() !== '')
-	if (first === undefined || !/^ {0,3}#{1,6}[ \t]/.test(first)) return 'no-heading'
-	const outsideFences = body.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, '')
-	for (const [comment] of outsideFences.matchAll(/<!--[\s\S]*?-->/g))
+	const level = first === undefined ? undefined : /^ {0,3}(#{1,6})[ \t]/.exec(first)?.[1]?.length
+	if (first === undefined || level === undefined) return 'no-heading'
+	const lines = outsideFences(body).split(/\r?\n/)
+	const firstAt = lines.findIndex((line) => line.trim() !== '')
+	for (const line of lines.slice(firstAt + 1)) {
+		const depth = /^ {0,3}(#{1,6})[ \t]/.exec(line)?.[1]?.length
+		if (depth !== undefined && depth <= level) return 'sibling-heading'
+	}
+	for (const [comment] of outsideCode(body).matchAll(/<!--[\s\S]*?-->/g))
 		if (parseAnnotation(comment)?.some((entry) => entry.key === 'id')) return 'id-comment'
 	return undefined
 }
 
 /** A git read that failed for a reason other than the path being absent. */
 export class SourceReadError extends Error {}
+
+/** A file's text with a leading BOM removed and CRLF read as LF, so a checkout's line endings are no change (R26). */
+export const normalizeText = (text: string): string => text.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n')
 
 /**
  * Splits a file into its front matter and body. A file is a section only when its front matter parses to a map holding
@@ -99,7 +120,7 @@ export function folderSource(root: string): SectionSource {
 	return {
 		read(path) {
 			try {
-				return readFileSync(join(top, ...path.split('/')), 'utf8')
+				return normalizeText(readFileSync(join(top, ...path.split('/')), 'utf8'))
 			} catch {
 				return undefined
 			}
@@ -119,7 +140,7 @@ function git(root: string, args: string[]): string {
 	})
 }
 
-/** The plugin root's files as git ref `ref` holds them; a ref git cannot resolve is a `baseline-unreadable` problem. */
+/** The plugin root's files as git ref `ref` holds them at its merge base with HEAD (R38); a ref git cannot resolve is a `baseline-unreadable` problem. */
 export function gitSource(root: string, ref: string): SectionSource | DeclaredProblem {
 	const unreadable = (reason: string): DeclaredProblem => ({
 		code: 'baseline-unreadable',
@@ -131,12 +152,22 @@ export function gitSource(root: string, ref: string): SectionSource | DeclaredPr
 		git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])
 	} catch (error) {
 		const reason = String((error as { stderr?: string }).stderr ?? '').trim()
-		return unreadable(reason || `git does not know ${ref} in ${root}`)
+		return unreadable(
+			reason ||
+				`git does not know ${ref} in ${root} (a shallow CI checkout lacks the base ref: fetch it first, for example \`fetch-depth: 0\` on actions/checkout, or fetch the base branch)`,
+		)
+	}
+	// the baseline is the ref at its merge base with HEAD, or the ref itself when there is none (instruction-enhance#R38)
+	let at = ref
+	try {
+		at = git(root, ['merge-base', 'HEAD', ref]).trim() || ref
+	} catch {
+		at = ref
 	}
 	return {
 		read(path) {
 			try {
-				return git(root, ['show', `${ref}:./${path}`])
+				return normalizeText(git(root, ['show', `${at}:./${path}`]))
 			} catch (error) {
 				const stderr = String((error as { stderr?: string }).stderr ?? '')
 				if (absent.test(stderr)) return undefined
@@ -145,7 +176,7 @@ export function gitSource(root: string, ref: string): SectionSource | DeclaredPr
 		},
 		list(folder) {
 			try {
-				const names = git(root, ['ls-tree', '-r', '--name-only', '-z', ref, '--', `${folder}/`])
+				const names = git(root, ['ls-tree', '-r', '--name-only', '-z', at, '--', `${folder}/`])
 					.split('\0')
 					.filter(Boolean)
 				return names.length ? names.map((name) => name.slice(folder.length + 1)) : undefined
@@ -191,6 +222,7 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 	const sections = new Map<string, DeclaredSection>()
 	const lostMarkers: string[] = []
 	const malformed: MalformedSection[] = []
+	const invalidIds: string[] = []
 	const histories = new Set(files.filter((file) => file.endsWith('.history.md')))
 	for (const file of [...files].sort()) {
 		if (!file.endsWith('.md') || file.endsWith('.history.md')) continue
@@ -200,11 +232,15 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 			if (histories.has(`${id}.history.md`)) lostMarkers.push(id)
 			continue
 		}
+		if (!isSectionIdPath(id)) {
+			invalidIds.push(id)
+			continue
+		}
 		const broken = bodyRuleBroken(body)
 		if (broken) malformed.push({ id, rule: broken })
 		sections.set(id, { text: body, history: source.read(`${folder}/${id}.history.md`) ?? '' })
 	}
-	return { plugin: manifest['name'] as string, folder, sections, lostMarkers, malformed }
+	return { plugin: manifest['name'] as string, folder, sections, lostMarkers, malformed, invalidIds }
 }
 
 /**
@@ -225,7 +261,14 @@ export function baselineSections(source: SectionSource, plugin: string): Declare
 function readBaseline(source: SectionSource, plugin: string): DeclaredSections | DeclaredProblem {
 	const read = readDeclaredSections(source)
 	if (!('code' in read)) return read
-	const none: DeclaredSections = { plugin, folder: '', sections: new Map(), lostMarkers: [], malformed: [] }
+	const none: DeclaredSections = {
+		plugin,
+		folder: '',
+		sections: new Map(),
+		lostMarkers: [],
+		malformed: [],
+		invalidIds: [],
+	}
 	switch (read.code) {
 		case 'manifest-missing':
 			return pluginManifestPaths.some((path) => source.read(path) !== undefined)

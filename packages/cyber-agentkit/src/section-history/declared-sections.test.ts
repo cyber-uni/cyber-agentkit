@@ -132,6 +132,7 @@ describe('declared sections', () => {
 			sections: new Map(),
 			lostMarkers: [],
 			malformed: [],
+			invalidIds: [],
 		})
 		put(root, 'plugin.json', manifest('plug'))
 		expect(baselineSections(source, 'p')).toMatchObject({ folder: '', sections: new Map() })
@@ -178,5 +179,68 @@ describe('declared sections', () => {
 		expect(gitSource(root, 'no-such-ref')).toMatchObject({ code: 'baseline-unreadable' })
 		expect(gitSource(root, '--help')).toMatchObject({ code: 'baseline-unreadable' })
 		expect(gitSource(track(tempRoot()), 'base')).toMatchObject({ code: 'baseline-unreadable' })
+	})
+
+	it("E10: a later heading at the first heading's level or higher is sibling-heading; deeper ones are allowed (R34)", () => {
+		expect(bodyRuleBroken('## A\n\nx\n\n## B\n\ny')).toBe('sibling-heading')
+		expect(bodyRuleBroken('## A\n## B\ny')).toBe('sibling-heading')
+		expect(bodyRuleBroken('## A\n\nx\n\n# Top')).toBe('sibling-heading')
+		expect(bodyRuleBroken('## A\n\nx\n\n### Sub\n\ny')).toBeUndefined()
+		expect(bodyRuleBroken('## A\n\n```md\n## B\n```\n')).toBeUndefined()
+	})
+	it('E10: an id comment inside an inline code span is no id comment (R34)', () => {
+		expect(bodyRuleBroken('# A\n\nWrite `<!-- id: x -->` in the file.\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\nWrite ``<!-- id: x -->`` in the file.\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\n`code` then <!-- id: x -->\n')).toBe('id-comment')
+	})
+
+	it('E11: CRLF and a leading BOM read as the same text, from a folder and from a git ref (R26)', () => {
+		const lf = sectionFile('## A\nold\n')
+		const crlf = `\uFEFF${lf.replaceAll('\n', '\r\n')}`
+		const root = track(
+			committedPlugin({ 'refs/a.md': crlf, 'refs/a.history.md': '## Superseded 2026-01-01 \u2014 w\r\n' }),
+		)
+		const fromFolder = readDeclaredSections(folderSource(root)) as DeclaredSections
+		expect(fromFolder.sections.get('a')?.text).toBe('## A\nold\n')
+		expect(fromFolder.sections.get('a')?.history).not.toMatch(/\r/)
+		const source = gitSource(root, 'base')
+		if ('code' in source) throw new Error(source.problem)
+		expect(readDeclaredSections(source)).toEqual(fromFolder)
+	})
+
+	it('E12: a marked file whose id path retire would refuse is invalidIds, not a section (R39)', () => {
+		const root = track(tempRoot())
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		put(root, 'refs/my notes.md', sectionFile('x'))
+		put(root, 'refs/a:b.md', sectionFile('x'))
+		put(root, 'refs/ok/sub.md', sectionFile('x'))
+		put(root, 'refs/unmarked file.md', '# plain\n')
+		const read = readDeclaredSections(folderSource(root)) as DeclaredSections
+		expect(read.invalidIds).toEqual(['a:b', 'my notes'])
+		expect([...read.sections.keys()]).toEqual(['ok/sub'])
+	})
+
+	it('E13: a git ref is read at its merge base with HEAD, or at the ref when they share none (R38)', () => {
+		const root = track(committedPlugin({ 'refs/a.md': sectionFile('0\n') }))
+		git(root, 'checkout', '-q', '-b', 'branch')
+		put(root, 'refs/a.md', sectionFile('branch\n'))
+		git(root, 'commit', '-qam', 'branch')
+		git(root, 'checkout', '-q', 'main')
+		put(root, 'refs/a.md', sectionFile('main\n'))
+		git(root, 'commit', '-qam', 'main moved')
+		git(root, 'checkout', '-q', 'branch')
+		const source = gitSource(root, 'main')
+		if ('code' in source) throw new Error(source.problem)
+		expect(source.read('refs/a.md')).toBe(sectionFile('0\n'))
+		git(root, 'checkout', '-q', '--orphan', 'unrelated')
+		git(root, 'commit', '-q', '--allow-empty', '-m', 'unrelated')
+		const none = gitSource(root, 'main')
+		if ('code' in none) throw new Error(none.problem)
+		expect(none.read('refs/a.md')).toBe(sectionFile('main\n'))
+	})
+
+	it('E7: an unknown ref hints that a shallow checkout needs the base fetched', () => {
+		const root = track(committedPlugin({ 'refs/a.md': sectionFile('x') }))
+		expect(gitSource(root, 'origin/main')).toMatchObject({ problem: expect.stringMatching(/fetch-depth: 0/) })
 	})
 })

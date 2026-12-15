@@ -43,4 +43,12 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
 - E10 (induced, instruction-enhance#R34): a section whose body, after leading blank lines, does not begin with an ATX
   heading line (`#` to `######` and a space), or whose body holds an id comment (`<!-- id: ... -->`, outside a fenced
   block), is malformed: it is listed in `malformed` with the rule it broke (`no-heading` or `id-comment`) and is still
-  read as a section, so a baseline's malformed section is read like any other. Later headings are allowed.
+  read as a section, so a baseline's malformed section is read like any other. Later headings deeper than the first are
+  allowed; one at the same or a higher level is `sibling-heading`. Inline code spans are ignored as well as fenced
+  blocks when looking for an id comment (instruction-enhance#R34).
+- E11 (induced, instruction-enhance#R26): every read, from the folder or from a ref, drops a leading U+FEFF and turns
+  `\r\n` into `\n`, so a checkout's line endings or a BOM are no change to a section's text or history.
+- E12 (induced, instruction-enhance#R39): a marked file whose id path fails the shared id-path predicate (a segment
+  with whitespace, `\` or `:`, the rule `retire` uses) is listed in `invalidIds` and is no section.
+- E13 (induced, instruction-enhance#R38): a git ref is read at its merge base with HEAD, or at the ref itself when
+  there is no merge base.

@@ -5,7 +5,12 @@ import { historyKey } from './history-key.js'
 export type HistoryFailure = {
 	key: string
 	id: string
-	code: 'history-entry-missing' | 'history-entry-differs' | 'section-marker-lost' | 'section-body-malformed'
+	code:
+		| 'history-entry-missing'
+		| 'history-entry-differs'
+		| 'section-marker-lost'
+		| 'section-body-malformed'
+		| 'section-id-invalid'
 	message: string
 }
 
@@ -41,6 +46,13 @@ export function checkHistory(now: DeclaredSections, base: DeclaredSections): His
 			code: 'section-marker-lost',
 			message: `${id}.history.md sits beside ${id}.md, which lacks the front-matter marker \`instruction-section: 1\`, so it is no section; restore the marker`,
 		})
+	for (const id of now.invalidIds)
+		failing.push({
+			key: historyKey(now.plugin, id),
+			id,
+			code: 'section-id-invalid',
+			message: `${id}.md is marked as a section but its id path is not one \`retire\` accepts (a segment holds whitespace, \`\\\` or \`:\`); rename the file (instruction-enhance#R39)`,
+		})
 	for (const { id, rule } of now.malformed)
 		failing.push({
 			key: historyKey(now.plugin, id),
@@ -53,22 +65,27 @@ export function checkHistory(now: DeclaredSections, base: DeclaredSections): His
 		if (!before || wordingOf(before.text) === wordingOf(section.text)) continue
 		const key = historyKey(now.plugin, id)
 		changed.push(key)
-		const newest = parseHistory(section.history).entries[0]?.wording
-		const previous = parseHistory(before.history).entries[0]?.wording
-		if (newest === wordingOf(before.text)) continue
+		const entries = parseHistory(section.history).entries
+		const newest = entries[0] && wordingOf(entries[0].wording)
+		const previousEntry = parseHistory(before.history).entries[0]
+		const previous = previousEntry && wordingOf(previousEntry.wording)
+		const wanted = wordingOf(before.text)
+		if (newest === wanted) continue
+		const below = entries.slice(1).some((one) => wordingOf(one.wording) === wanted)
+		const belowHint = below ? ' (an entry below the newest one holds that wording; the newest entry must)' : ''
 		if (newest === undefined || newest === previous)
 			failing.push({
 				key,
 				id,
 				code: 'history-entry-missing',
-				message: `its wording changed since the baseline and its history gained no entry holding the wording at the baseline${invalidHint(section.history)}`,
+				message: `its wording changed since the baseline and its history gained no entry holding the wording at the baseline${belowHint}${invalidHint(section.history)}`,
 			})
 		else
 			failing.push({
 				key,
 				id,
 				code: 'history-entry-differs',
-				message: `its history's newest entry is not the wording at the baseline${invalidHint(section.history)}`,
+				message: `its history's newest entry is not the wording at the baseline${belowHint}${invalidHint(section.history)}`,
 			})
 	}
 	return { changed, failing }

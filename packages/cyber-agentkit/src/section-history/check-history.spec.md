@@ -37,5 +37,9 @@ whitespace removed (history#R26); the front matter is not part of it. It is pure
   many, where the first is, and what an entry looks like.
 - E13 (induced, instruction-enhance#R2): the same inputs give the same verdicts and text.
 - E14 (induced, instruction-enhance#R34, history#R9): each malformed section of the current tree fails
-  `section-body-malformed`, naming its history key and the rule it broke (no leading heading line, or an id comment),
+  `section-body-malformed`, naming its history key and the rule it broke (no leading heading line, a later heading at the first heading's level or higher, or an id comment),
   told apart from a history failure; a malformed section of the baseline fails nothing.
+- E15 (induced, instruction-enhance#R39, history#R9): a marked file whose id path is not one `retire` accepts fails
+  `section-id-invalid`, naming its history key, told apart from a history failure.
+- E16 (induced, history#R25, R26): the newest entry's wording, trimmed as a section's is, is compared with the wording
+  at the baseline; when the newest entry differs but a lower entry equals the baseline wording, the message says so.

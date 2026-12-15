@@ -4,7 +4,7 @@ import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
 import { parseHistory } from '../prose-update/history.js'
-import { committedPlugin, entry, git, manifest, put, rawSectionFile, sectionFile } from './section-fixture.js'
+import { committedPlugin, entry, git, manifest, put, rawSectionFile, sectionFile, tempRoot } from './section-fixture.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -16,6 +16,11 @@ afterEach(() => {
 })
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+const tempRootInRoots = () => {
+	const root = tempRoot()
+	roots.push(root)
+	return root
+}
 const plugin = (files: Record<string, string>) => {
 	const root = committedPlugin(files)
 	roots.push(root)
@@ -253,21 +258,84 @@ describe('instruction history, the P3 section format', () => {
 		expect(errors()).toMatch(/baseline-unreadable/)
 	})
 
-	it('E15: a rename done through the command starts a new history', async () => {
+	it('E15: a rename starts a new history: the old history is neither read nor moved for the new id (R4, UC1.2)', async () => {
 		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n') })
 		await run('text', ...retireArgs(root, 'a'))
 		git(root, 'add', '-A')
 		git(root, 'commit', '-qm', 'retire')
 		git(root, 'tag', 'retired')
+		const oldHistory = readFileSync(join(root, 'refs/a.history.md'), 'utf8')
 		git(root, 'mv', 'refs/a.md', 'refs/b.md')
-		git(root, 'mv', 'refs/a.history.md', 'refs/b.history.md')
-		rmSync(join(root, 'refs/b.history.md'))
 		put(root, 'refs/b.md', sectionFile('## B\nnew\n'))
 		expect(await check(root, 'text', 'retired')).toBe(0)
 		stdout.mockClear()
-		await run('text', ...retireArgs(root, 'b'))
+		expect(await run('text', ...retireArgs(root, 'b'))).toBe(0)
 		const history = parseHistory(readFileSync(join(root, 'refs/b.history.md'), 'utf8')).entries
 		expect(history.map((e) => e.wording)).toEqual(['## B\nnew'])
+		expect(readFileSync(join(root, 'refs/a.history.md'), 'utf8')).toBe(oldHistory)
+	})
+
+	it('E19: a plugin root in a subfolder of the git repository, with a nested id (R26)', async () => {
+		const repo = tempRootInRoots()
+		git(repo, 'init', '-q', '-b', 'main')
+		put(repo, 'pkg/p/plugin.json', manifest('plug', 'refs'))
+		put(repo, 'pkg/p/refs/sub/n.md', sectionFile('## N\nold\n'))
+		put(repo, 'other.txt', 'x')
+		git(repo, 'add', '-A')
+		git(repo, 'commit', '-qm', 'base')
+		git(repo, 'tag', 'base')
+		const pkg = join(repo, 'pkg/p')
+		put(repo, 'pkg/p/refs/sub/n.md', sectionFile('## N\nnew\n'))
+		expect(await check(pkg)).toBe(1)
+		expect(printed()).toMatch(/plug:sub\/n: error history-entry-missing/)
+		await run('text', 'retire', 'sub/n', '--reason', 'r', '--date', '2026-02-02', '--root', pkg)
+		stdout.mockClear()
+		put(repo, 'pkg/p/refs/sub/n.history.md', entry('## N\nold'))
+		expect(await check(pkg)).toBe(0)
+		expect(printed()).toMatch(/1 changed, 0 failing/)
+	})
+
+	it('E20: CRLF checkout of LF-committed files, and a BOM, are no change (R26)', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n'), 'refs/b.md': sectionFile('## B\nsame\n') })
+		put(root, 'refs/a.md', sectionFile('## A\nold\n').replaceAll('\n', '\r\n'))
+		put(root, 'refs/b.md', `\uFEFF${sectionFile('## B\nsame\n')}`)
+		expect(await check(root)).toBe(0)
+		expect(printed()).toMatch(/0 changed, 0 failing/)
+	})
+
+	it('E20: a checkout with core.autocrlf=true of LF-committed files reports nothing changed (R26)', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n') })
+		git(root, 'config', 'core.autocrlf', 'true')
+		rmSync(join(root, 'refs/a.md'))
+		git(root, 'checkout', '--', 'refs/a.md')
+		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toMatch(/\r\n/)
+		expect(await check(root)).toBe(0)
+		expect(printed()).toMatch(/0 changed/)
+	})
+
+	it('E21: --base compares at the merge base with HEAD, so a branch is not charged for the ref moving on (R38)', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('## A\na0\n'), 'refs/b.md': sectionFile('## B\nb0\n') })
+		git(root, 'checkout', '-q', '-b', 'branch')
+		put(root, 'refs/b.md', sectionFile('## B\nb1\n'))
+		put(root, 'refs/b.history.md', entry('## B\nb0'))
+		git(root, 'add', '-A')
+		git(root, 'commit', '-qm', 'branch rewords b')
+		git(root, 'checkout', '-q', 'main')
+		put(root, 'refs/a.md', sectionFile('## A\na1\n'))
+		put(root, 'refs/a.history.md', entry('## A\na0'))
+		git(root, 'add', '-A')
+		git(root, 'commit', '-qm', 'main rewords a')
+		git(root, 'checkout', '-q', 'branch')
+		expect(await check(root, 'text', 'main')).toBe(0)
+		expect(printed()).toMatch(/1 changed, 0 failing/)
+	})
+
+	it('E22: a marked file whose id retire would refuse fails check section-id-invalid, and retire refuses it (R39)', async () => {
+		const root = plugin({ 'refs/my notes.md': sectionFile('x\n') })
+		expect(await check(root)).toBe(1)
+		expect(printed()).toMatch(/plug:my notes: error section-id-invalid/)
+		expect(await run('text', ...retireArgs(root, 'my notes'))).not.toBe(0)
+		expect(errors()).toMatch(/bad-id/)
 	})
 
 	it('E16: the same inputs give the same verdicts and text', async () => {
