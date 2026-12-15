@@ -24,7 +24,8 @@ answering the new text or a refusal with its code. It decides nothing about what
   refused as `parent-missing` when the file holds no parent.
 - E5 (induced, amend#R19): a refusal changes nothing: an addition of a section the file holds is `section-exists`, a
   write to a section held twice is `held-twice`, to one the file lacks is `section-not-found`, and a write that would
-  leave the section unfound after it is `not-accepted`.
+  leave the section unfound after it is `not-accepted`, and a rewrite whose text opens with a heading line is
+  `heading-in-body`.
 - E6 (induced, instruction-enhance#R26): a leading BOM and the file's CRLF line endings are kept.
 - E7 (induced, instruction-model#R4): a rewrite replaces the section's own text and that of its subsections with no id,
   and leaves each subsection with an id of its own, and every later section, as they were.

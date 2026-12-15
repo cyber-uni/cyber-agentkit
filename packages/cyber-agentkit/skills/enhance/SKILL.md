@@ -32,7 +32,7 @@ Take the items in order, one at a time. Finish an item, with the owner's answer,
 | --- | --- |
 | `offer` | Show the section as the file holds it (`found`) beside the offered text (`merged`), which keeps the owner's own sentences. Ask whether to write it. |
 | `add` | Apply the plugin's coverage test, as step 3 says. When the owner's file does not cover the section, show its `text` and the file it belongs in (`file`), and ask whether to add it. |
-| `ask` | The owner's change and the plugin's collide, or the section cannot be told from its history. Show the `collisions`, ask what to keep, write the text the owner chose to a file, and treat that file as the approval. |
+| `ask` | The owner's change and the plugin's collide, or the section cannot be told from its history. Show the `collisions`, ask what to keep, write the whole body the owner chose for the section to a file, without the section's heading line or id comment (it replaces the section's whole text, so a text of only the changed sentence drops the rest), and treat that file as the approval. A file that opens with a heading is refused as `heading-in-body`. |
 | `leave` | Say the section is the owner's own and is left alone. Offer nothing. |
 | `nothing` | Say the section is current, or already holds the newer wording. Offer nothing. |
 | `already-global` | Say the global file already holds it. Offer nothing. |

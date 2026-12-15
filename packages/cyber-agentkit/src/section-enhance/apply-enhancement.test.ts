@@ -117,4 +117,13 @@ describe('apply enhancement', () => {
 			`${head}## A\n<!-- id: plug:s -->\n\nNew.\n\n### Child\n<!-- id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`,
 		)
 	})
+
+	it('E5: a replace whose body opens with a heading line is refused as heading-in-body', () => {
+		const text = `${head}${block('plug:s', 'Testing', 'Old.')}`
+		for (const body of ['## Testing\n\nNew.', '# Testing\n\nNew.', 'Testing\n=======\n\nNew.'])
+			expect(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body } })).toMatchObject({
+				status: 'refused',
+				code: 'heading-in-body',
+			})
+	})
 })

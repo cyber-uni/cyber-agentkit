@@ -14,6 +14,7 @@ export type EnhanceRefusalCode =
 	| 'not-accepted'
 	| 'held-twice'
 	| 'ambiguous'
+	| 'heading-in-body'
 
 export type ApplyResult =
 	| { status: 'written'; text: string }
@@ -34,6 +35,14 @@ function headingEnd(text: string): number {
 	let end = 0
 	for (let i = 0; i < at + heading; i++) end += (lines[i] as string).length + 1
 	return Math.min(end, text.length)
+}
+
+/** Whether the text opens with a heading line (ATX, or setext with its underline): a body never carries its own. */
+function opensWithHeading(text: string): boolean {
+	const lines = normalizeText(text).split('\n')
+	const at = lines.findIndex((line) => line.trim() !== '')
+	if (at < 0) return false
+	return /^ {0,3}#{1,6}([ \t]|$)/.test(lines[at] as string) || /^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '')
 }
 
 const commentsBelow = /^(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/
@@ -71,6 +80,11 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	}
 	if (change.kind === 'replace') {
 		if (match.status !== 'found') return refuse('section-not-found', `${input.path} holds no section ${key}`)
+		if (opensWithHeading(change.body))
+			return refuse(
+				'heading-in-body',
+				`the text for ${key} opens with a heading line; give the whole body of the section, without its heading or id comment, so nothing is written`,
+			)
 		const owned = model.owned.sections.find((one) => one.section === match.index)
 		const ranges = owned?.ranges ?? []
 		const first = ranges[0]
