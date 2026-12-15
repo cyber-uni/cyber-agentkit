@@ -24,6 +24,15 @@ trigger:
   - id: trig-history-skip
     prompt: Bump the version of my plugin and tag the release.
     expect: skip
+  - id: explain-fire-1
+    prompt: Why did my edit to the style section make the route-one eval case stale?
+    expect: fire
+  - id: explain-fire-2
+    prompt: What would a change to the route section of AGENTS.md make stale?
+    expect: fire
+  - id: explain-skip-1
+    prompt: Why does the release-notes skill fail its eval case two-prs?
+    expect: skip
 # files/repo holds AGENTS.md with a Commit Discipline section and a new wording in drafts/; files/repo-cases adds the
 # approved cases file for it. A full comparison makes nested model calls a run cannot contain, so it is not run here;
 # the command's own tests cover the report (C4) and where it is saved (C5).
@@ -91,4 +100,32 @@ outcome:
       C7:
         - regex: 'one:delegation'
         - regex: 'two:delegation'
+        - script: test -z "$(git status --porcelain)"
+  - id: explain-case
+    prompt: >-
+      Use /instruction to explain which inputs the eval case route-one of skills/explain-demo reads, and whether any
+      edge did not resolve.
+    files: files/explain-skill
+    criteria: [C9]
+    checks:
+      C9:
+        - regex: 'SKILL\.md#style'
+        - regex: 'references/gone\.md'
+        - script: test -z "$(git status --porcelain)"
+  - id: explain-section
+    prompt: Use /instruction to explain what the route section of skills/explain-demo/SKILL.md depends on.
+    files: files/explain-skill
+    criteria: [C9]
+    checks:
+      C9:
+        - regex: 'SKILL\.md#style'
+        - regex: 'references/gone\.md[^\n]{0,120}(not there|not resolve|unresolved)'
+        - script: test -z "$(git status --porcelain)"
+  - id: explain-no-skill
+    prompt: Use /instruction to explain the eval case route-one for AGENTS.md.
+    files: files/repo-ids
+    criteria: [C9]
+    checks:
+      C9:
+        - regex: '\b(no skill|not (in|part of) a skill|belongs to no skill|no-skill)\b'
         - script: test -z "$(git status --porcelain)"
