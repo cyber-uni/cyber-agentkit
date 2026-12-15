@@ -24,4 +24,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-enhance/history/README.md | all | 2026-12-14 | 56ec0f95c | instruction-enhance/history/README.md@0dd73000b60c |
+| instruction-enhance/history/README.md | all | 2026-12-14 | c48402dbd | instruction-enhance/history/README.md@9d7a8a16c008 |
