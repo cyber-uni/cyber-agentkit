@@ -1,0 +1,213 @@
+import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { cli } from 'clibuilder'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createInstructionCommand } from '../instruction-design/instruction.command.js'
+import { entry, manifest, put, sectionFile, tempRoot } from '../section-history/section-fixture.js'
+import { JudgeInputError, type JudgeResult, judgeInstructionFile } from './judge-sections.js'
+
+const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+const ambiguity = vi.hoisted(() => ({ on: false }))
+vi.mock('../instruction-language/section-address.js', async (original) => {
+	const real = await original<typeof import('../instruction-language/section-address.js')>()
+	return {
+		...real,
+		matchSection: (...args: Parameters<typeof real.matchSection>) =>
+			ambiguity.on ? { status: 'ambiguous' as const, paths: ['plug:s', 'plug:x/s'] } : real.matchSection(...args),
+	}
+})
+const roots: string[] = []
+afterEach(() => {
+	for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true })
+	stdout.mockClear()
+	stderr.mockClear()
+})
+
+const OLD = 'Run the tests first. Keep commits small. Never push red.'
+const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
+const head = '<!-- instruction-lang: 1.0 -->\n# Project\n\n'
+const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- id: ${id} -->\n\n${body}\n\n`
+
+/** A plugin `plug` whose sections are one file each: current wording NEW, retired OLD (when `history`). */
+function plugin(files: Record<string, string>): string {
+	const root = tempRoot()
+	roots.push(root)
+	put(root, 'plugin.json', manifest('plug', 'refs'))
+	for (const [path, text] of Object.entries(files)) put(root, path, text)
+	return root
+}
+const section = (body: string) => sectionFile(`## Whatever\n${body}\n`)
+const withHistory = { 'refs/s.md': section(NEW), 'refs/s.history.md': entry(`## Whatever\n${OLD}`) }
+
+function agents(text: string): string {
+	const folder = tempRoot()
+	roots.push(folder)
+	const file = join(folder, 'AGENTS.md')
+	writeFileSync(file, text)
+	return file
+}
+const verdict = (judged: JudgeResult, id = 's') => judged.verdicts.find((one) => one.id === id)?.verdict
+
+async function viaCommand(file: string, ...roots: string[]): Promise<JudgeResult> {
+	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
+		createInstructionCommand(),
+	)
+	const args = roots.flatMap((root) => ['--root', root])
+	const code = await app.parse<number | undefined>(['node', 'cyber-agentkit', 'instruction', 'judge', file, ...args])
+	expect(typeof code === 'number' ? code : 0).toBe(0)
+	const printed = stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+	return JSON.parse(printed.slice(printed.indexOf('{'))).data ?? JSON.parse(printed.slice(printed.indexOf('{')))
+}
+
+/** Each check runs through the library function and through the subcommand and must agree. */
+async function both(file: string, root: string): Promise<JudgeResult> {
+	const library = judgeInstructionFile({ file, roots: [root] })
+	stdout.mockClear()
+	const command = await viaCommand(file, root)
+	expect(command).toMatchObject({ status: library.status, verdicts: library.verdicts })
+	return library
+}
+
+describe('judge plugin sections', () => {
+	it('E1: gives each of the six verdicts, one section of each kind', async () => {
+		const root = plugin({
+			'refs/current.md': section(NEW),
+			'refs/current.history.md': entry(`## Whatever\n${OLD}`),
+			'refs/outdated.md': section(NEW),
+			'refs/outdated.history.md': entry(`## Whatever\n${OLD}`),
+			'refs/edited.md': section(NEW),
+			'refs/edited.history.md': entry(`## Whatever\n${OLD}`),
+			'refs/own.md': section(NEW),
+			'refs/own.history.md': entry(`## Whatever\n${OLD}`),
+			'refs/tell.md': section(NEW),
+			'refs/tell.history.md': entry(`## Whatever\n${OLD}`),
+			'refs/missing.md': section(NEW),
+		})
+		const file = agents(
+			head +
+				block('plug:current', 'A', `${NEW} Mine too.`) +
+				block('plug:outdated', 'B', OLD) +
+				block('plug:edited', 'C', `${OLD} Mine too.`) +
+				block('plug:own', 'D', 'Something unrelated entirely.') +
+				block('plug:tell', 'E', ''),
+		)
+		const judged = await both(file, root)
+		expect(Object.fromEntries(judged.verdicts.map((one) => [one.id, one.verdict]))).toEqual({
+			current: 'current',
+			outdated: 'outdated',
+			edited: 'edited',
+			own: "owner's own",
+			tell: "can't tell",
+			missing: 'missing',
+		})
+	})
+
+	it('E2: a section with no history is judged as if its history held the current wording alone (Q18)', async () => {
+		const root = plugin({
+			'refs/a.md': section(NEW),
+			'refs/b.md': section(NEW),
+			'refs/c.md': section(NEW),
+		})
+		const file = agents(
+			head +
+				block('plug:a', 'A', NEW) +
+				block('plug:b', 'B', 'Something unrelated entirely.') +
+				block('plug:c', 'C', ''),
+		)
+		const judged = await both(file, root)
+		expect(verdict(judged, 'a')).toBe('current')
+		expect(verdict(judged, 'b')).toBe("owner's own")
+		expect(verdict(judged, 'c')).toBe("can't tell")
+	})
+
+	it('E3: carries the collision detail with an edited verdict', () => {
+		const root = plugin({
+			'refs/s.md': section(NEW),
+			'refs/s.history.md': entry(`## Whatever\n${OLD}`),
+		})
+		const judged = judgeInstructionFile({
+			file: agents(head + block('plug:s', 'A', 'Run the tests first. Keep commits modest. Never push red.')),
+			roots: [root],
+		})
+		expect(judged.verdicts[0]).toMatchObject({ verdict: 'edited' })
+		expect(judged.verdicts[0]?.collisions?.length).toBeGreaterThan(0)
+	})
+
+	it('E4: a reworded heading keeps the verdict, found by id', async () => {
+		const root = plugin(withHistory)
+		const file = agents(head + block('plug:s', 'How we run tests, reworded', OLD))
+		expect(verdict(await both(file, root))).toBe('outdated')
+	})
+
+	it('E5: the comparison leaves out the id comment and the subsections that carry their own id', async () => {
+		const root = plugin(withHistory)
+		const file = agents(
+			`${head}## A\n<!-- id: plug:s -->\n\n${NEW}\n\n### Sub\n<!-- id: sub -->\n\nOwner wrote this.\n\n`,
+		)
+		expect(verdict(await both(file, root))).toBe('current')
+	})
+
+	it('E6: a file that does not opt in is reported as such, with no verdicts', async () => {
+		const root = plugin(withHistory)
+		const file = agents('# Plain\n\n## A\n<!-- id: plug:s -->\n\ntext\n')
+		const judged = await both(file, root)
+		expect(judged).toMatchObject({ status: 'not-opted-in', verdicts: [], ambiguous: [] })
+	})
+
+	it('E7: an address that matches more than one section is listed apart and has no verdict', async () => {
+		// A namespaced address names exactly one id path, so the model cannot match two; the answer is faked to reach R14.
+		const real = await vi.importActual<typeof import('../instruction-language/section-address.js')>(
+			'../instruction-language/section-address.js',
+		)
+		ambiguity.on = true
+		const root = plugin(withHistory)
+		const file = agents(head + block('plug:s', 'A', OLD))
+		const judged = judgeInstructionFile({ file, roots: [root] })
+		ambiguity.on = false
+		expect(real.matchSection).toBeTypeOf('function')
+		expect(judged.verdicts).toEqual([])
+		expect(judged.ambiguous).toEqual([{ plugin: 'plug', key: 'plug:s', id: 's', paths: ['plug:s', 'plug:x/s'] }])
+	})
+
+	it('E8: a section file that is no well-formed section is reported apart, never judged', () => {
+		const root = plugin({
+			...withHistory,
+			'refs/lost.md': '# no marker\n',
+			'refs/lost.history.md': entry('x'),
+			'refs/bad.md': sectionFile('no heading\n').replace('# S\n', ''),
+		})
+		const judged = judgeInstructionFile({ file: agents(head + block('plug:s', 'A', NEW)), roots: [root] })
+		expect(judged.unjudged.map((one) => [one.id, one.code])).toEqual([
+			['lost', 'section-marker-lost'],
+			['bad', 'section-body-malformed'],
+		])
+		expect(judged.verdicts.map((one) => one.id)).toEqual(['s'])
+	})
+
+	it('E9: judging changes no file, and gives the same result twice', () => {
+		const root = plugin(withHistory)
+		const file = agents(head + block('plug:s', 'A', OLD))
+		const before = readFileSync(file, 'utf8')
+		const first = judgeInstructionFile({ file, roots: [root] })
+		expect(judgeInstructionFile({ file, roots: [root] })).toEqual(first)
+		expect(readFileSync(file, 'utf8')).toBe(before)
+		expect(readFileSync(join(root, 'refs/s.md'), 'utf8')).toBe(section(NEW))
+	})
+
+	it('E10: an unreadable file or plugin fails with a code; the command exits non-zero', async () => {
+		expect(() => judgeInstructionFile({ file: '/no/such/AGENTS.md', roots: ['.'] })).toThrow(JudgeInputError)
+		const empty = tempRoot()
+		roots.push(empty)
+		const file = agents(head)
+		expect(() => judgeInstructionFile({ file, roots: [empty] })).toThrow(JudgeInputError)
+		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
+			createInstructionCommand(),
+		)
+		const code = await app
+			.parse<number | undefined>(['node', 'cyber-agentkit', 'instruction', 'judge', file, '--root', empty])
+			.catch((error: { code?: number }) => error.code ?? 1)
+		expect(code).not.toBe(0)
+		expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toMatch(/error: manifest-missing/)
+	})
+})

@@ -1,0 +1,41 @@
+---
+implements:
+  - ../../.agents/spec/instruction-enhance/README.md
+  - ../../.agents/spec/instruction-enhance/judge/README.md
+tests:
+  - judge-sections.test.ts
+---
+
+# Judge each plugin section of an instruction file against its history
+
+## Intent
+
+Gives each plugin section of an instruction file (an `AGENTS.md` that opts in) one of the six verdicts of K3, as the
+library function `judgeSections` (pure, over the file's text and each plugin's declared sections),
+`judgeInstructionFile` (which reads the file and each plugin root's declared sections first), and the subcommand
+`instruction judge <file> [--root <plugin root>]...` (the working folder by default), which prints the same result as
+data. A plugin section is found in the file by its history key, which is its address, and compared with the plugin's
+current wording and history through `classify` of `prose-update`, unchanged. It writes nothing.
+
+- E1 (induced, judge#R10, R11, R12, UC3): each section of a plugin, from the library function and from the subcommand
+  alike, comes back with one verdict: `current` for `up-to-date`, `outdated` for `update` of a text equal to a retired
+  wording, `edited` for any other `update` and for `conflict`, `owner's own` for `owners`, `can't tell` for
+  `undetermined` (and for a current wording with nothing but a heading), and `missing` for a section the file does not
+  hold.
+- E2 (induced, judge#R12, K3, #691 Q18): a section whose history holds no retired wording is judged with its current
+  wording as the only history entry.
+- E3 (induced, judge#K3, R12): an `edited` verdict whose change collides with the current wording carries each
+  collision as the sentence texts of the base, the found text, and the offered wording.
+- E4 (induced, judge#R13): a section is found by its history key, so a reworded heading gives the same verdict.
+- E5 (induced, judge#R36): the found text and each wording are compared without their heading line and the comments
+  below it, and the found text is the section's own text plus that of the subsections that declare no id, never that
+  of a subsection with an id.
+- E6 (induced, judge#R14, UC3.1): a file that does not opt in answers status `not-opted-in` with no verdicts.
+- E7 (induced, judge#R14, UC3.2): an address the model matches to more than one section is listed under `ambiguous`
+  with each full id path, and has no verdict.
+- E8 (induced, instruction-enhance#R34, R35, R39): a plugin's section file that lost its marker, is malformed, or has an
+  id `retire` refuses is listed under `unjudged` with its code, and never judged.
+- E9 (induced, judge#R15, instruction-enhance#R2): judging changes no file, and the same inputs give the same result.
+- E10 (induced, judge#UC3): a file or a plugin that cannot be read fails with the code of the problem (`file-unreadable`
+  or the code of the declared-sections reader); the subcommand writes it to stderr and exits non-zero. Whenever judging
+  ran the exit is 0, whatever the verdicts.
