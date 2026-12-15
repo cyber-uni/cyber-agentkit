@@ -38,4 +38,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-explain/README.md | all | 2026-12-15 | d9ef2ed09 | instruction-explain/README.md@3b5ef8130134 |
+| instruction-explain/README.md | all | 2026-12-15 | 80309852f | instruction-explain/README.md@6fcea29f5cbf |
