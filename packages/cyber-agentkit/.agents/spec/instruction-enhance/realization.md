@@ -220,6 +220,9 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 - R44-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E6`.
 - R44-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E6`.
+- R44-E3 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E15`.
+- R44-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E13`.
+
 
 ## instruction-enhance#R45
 
@@ -242,6 +245,9 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 ## instruction-enhance#R46
 
 - R46-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `covered-missing`, `uncovered-missing`.
+- R46-E2 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E15`.
+- R46-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `covered-unmarked`.
+
 
 ## instruction-enhance#R51
 
@@ -267,6 +273,8 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 - R57-E1 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E12`.
 - R57-E2 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `stale-when`.
+- R57-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E12`.
+
 
 ## instruction-enhance#R54
 
@@ -283,6 +291,8 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 ## instruction-enhance#R60
 
 - R60-E1 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E12`.
+- R60-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E13`.
+
 
 ## instruction-enhance#R61
 

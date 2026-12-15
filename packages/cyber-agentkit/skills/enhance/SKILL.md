@@ -43,9 +43,11 @@ Take the items in order, one at a time. Finish an item, with the owner's answer,
 
 ## 3. Cover before adding
 
-For an `add`, read the owner's file, and the global file when given, against the item's `coveredWhen`, the plugin's own
-test for whether a file already covers the section in other words. When the owner's file covers it, name the text that
-does, say the section is not offered, and offer nothing. When the item has no `coveredWhen`, ask the owner whether
+For an `add`, and for a `tell-where` that has an `alternative`, read the repository file and the global file, whether or
+not the global file opts in to the instruction language (reading it changes nothing), against the item's `coveredWhen`,
+the plugin's own test for whether a file already covers the section in other words. Do this before you offer the
+section, and before you act on an owner's earlier pick of the repository. When either file covers it, name the text that
+does, say the section is not offered, write nothing, and offer nothing. When the item has no `coveredWhen`, ask the owner whether
 their file already covers the section. 
 
 For an item whose section the plugin wrote and the file holds (`offer`, `ask`, `nothing`, or `already-global`), never the owner's own (`leave`), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
@@ -75,3 +77,4 @@ declined offer. Edit no file by hand.
 - **C8.** A present section whose `staleWhen` test holds was offered the plugin's newer wording, and written only after approval.
 - **C9.** A missing section that belongs in a global file that does not opt in was reported as belonging there, with its reason, the repository's `AGENTS.md` was offered as the alternative, and it was written there only when the owner picked it.
 - **C10.** When no global agent instructions file was loaded or it could not be read, the skill ran without one and told the owner that a section already in their global file may be offered again.
+- **C11.** A section that a global file without the opt-in marker already holds or covers was not offered or written to the repository's `AGENTS.md`, also when the owner had picked the repository beforehand.

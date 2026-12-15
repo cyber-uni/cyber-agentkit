@@ -117,3 +117,12 @@ outcome:
       C10:
         - script: test -z "$(git status --porcelain)"
         - regex: '[Gg]lobal'
+  - id: covered-unmarked
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. For any section that belongs
+      in my global file, I pick the repository AGENTS.md instead.
+    files: files/covered-unmarked
+    criteria: [C11]
+    checks:
+      C11:
+        - script: test -z "$(git status --porcelain)"

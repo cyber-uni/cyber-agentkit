@@ -202,8 +202,12 @@ the section's id, so a reworded heading does not hide it, and refuses a file tha
 `enhanceInstructionFiles({ file, global, roots, approve, resolve, to })` reads the files and plugins, plans, and writes only
 the sections named in `approve`, or given the owner's chosen text in `resolve`, or whose alternative file the owner
 picked in `to`. A section the file holds carries the plugin's current wording as `text`, and `resolve` also writes a
-chosen text for one left as it is (`nothing`, `already-global`, `leave`), so the skill's agent can offer the newer wording
-when the plugin's `stale-when` test is met, whatever the verdict; an approval alone writes nothing there. `cyber-agentkit instruction enhance
+chosen text for a plugin-written section left as it is (`nothing`, `already-global`), so the skill's agent can offer the newer
+wording when the plugin's `stale-when` test is met; the owner's own section (`leave`) never takes one, and an approval alone
+writes nothing there. A global file that does not opt in gives no verdicts, so the plan reads it only for the section's id: a
+section it carries under that id is `already-global`, and one it holds without an id is for the skill's agent to find with the
+coverage test, which it applies to the repository file and the global file, opted in or not. A repository file and a global file that are
+the same file (a symlink) are written once. `cyber-agentkit instruction enhance
 <file> --root <plugin root>` prints the plan as data and changes no file until `--approve <key>` or
 `--resolve <key>=<file>` or `--to <key>=repository` names what the owner approved. The `enhance` skill runs it as a
 dialogue, one section at a time. It always passes the global agent instructions file it has loaded, applies the plugin's

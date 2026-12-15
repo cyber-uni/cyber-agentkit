@@ -52,3 +52,7 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
 - E14 (induced, amend#R57, UC4.10, R43): an item for a section the file holds carries the plugin's current wording as
   `text` and its `staleWhen`, and a `nothing`, `already-global`, or `leave` item names the `file` that holds it, so the skill's
   agent can offer the newer wording when the staleness test is met; the verdicts and actions are unchanged by it.
+- E15 (induced, amend#R44, R46, UC4.6, R21): a section that a global file which does not opt in carries under the
+  plugin's id is `already-global` with a reason saying the file is not judged, and is not offered as an addition to the
+  repository's `AGENTS.md`. The file is only read, never written (R21); a section it holds without an id is for the
+  skill's agent to find by the coverage test.

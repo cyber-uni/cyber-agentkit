@@ -191,6 +191,16 @@ describe('plan enhance', () => {
 		expect(item(bothNot, 'plug:g')?.alternative).toBeUndefined()
 	})
 
+	it('E15: a section a global file that does not opt in holds by its id is reported as held, and not offered for the repository', () => {
+		const plugins = [plugin({ g: { text: '# G\nBe brief.\n', meta: { destination: 'global' } } })]
+		const held = '# no opt in\n\n## G\n<!-- id: plug:g -->\n\nBe brief.\n'
+		const plan = planEnhance({ repository: repo(head), global: global(held), plugins })
+		expect(item(plan, 'plug:g')).toMatchObject({ action: 'already-global', file: 'global' })
+		expect(item(plan, 'plug:g')?.reason).toMatch(/holds this section by its id.*not judged/)
+		const other = planEnhance({ repository: repo(head), global: global('# no opt in\n'), plugins })
+		expect(item(other, 'plug:g')?.action).toBe('tell-where')
+	})
+
 	it('E13: a missing section with a destination that is neither global nor repository is unresolved, not read as the repository', () => {
 		const plugins = [
 			plugin({

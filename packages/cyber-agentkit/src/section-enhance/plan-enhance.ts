@@ -92,6 +92,10 @@ export type EnhanceInput = {
 	plugins: readonly DeclaredSections[]
 }
 
+/** Whether the text carries the section's id comment, as `<!-- id: plugin:section -->`, in a file that is not judged. */
+const holdsId = (text: string, key: string) =>
+	new RegExp(`<!--\\s*id:\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*-->`).test(text)
+
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
 
 /**
@@ -175,6 +179,16 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 			)
 		} else if (global?.status === 'judged') {
 			items.push({ ...base, action: 'add', file: 'global', verdict: 'missing', text: wording })
+		} else if (input.global && global?.status === 'not-opted-in' && holdsId(input.global.text, key)) {
+			// Reading a file is not writing it (R21): a global file that does not opt in gives no verdicts, but a section it
+			// carries under the plugin's id is still held there, so it is reported and never offered again (R44, R46).
+			items.push({
+				...base,
+				action: 'already-global',
+				file: 'global',
+				reason:
+					'the global agent instructions file holds this section by its id; it does not opt in to the instruction language, so its wording is not judged and nothing is written to it',
+			})
 		} else {
 			const because = declared?.meta.destinationReason === undefined ? '' : ` (${declared.meta.destinationReason})`
 			items.push({
