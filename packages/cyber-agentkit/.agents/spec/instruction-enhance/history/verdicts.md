@@ -7,4 +7,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| README.md | Use cases, Criteria | 2026-12-14 | a3512e972 | README.md@203d4b3b5c02 |
+| instruction-enhance/history/README.md | Use cases, Criteria | 2026-12-14 | 441e2d0f6 | instruction-enhance/history/README.md@e7d239bd016d |
