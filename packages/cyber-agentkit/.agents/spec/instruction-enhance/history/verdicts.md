@@ -2,6 +2,22 @@
 
 | Criterion | Verdict | Judged | Date | Commit | Reason | Inputs |
 | --- | --- | --- | --- | --- | --- | --- |
+| R3 | holds | declared E3, E4; key E1, E2; command E12 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R3@18032f4baca1; instruction-enhance/realization.md#R3@610d89ba4e60 |
+| R4 | holds | key E3; check E8; command E15 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R4@2bedd74a84d1; instruction-enhance/realization.md#R4@4b1eed3d4c92 |
+| R5 | holds | command E7 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R5@c016edf20ac3; instruction-enhance/realization.md#R5@0039b9c1b004 |
+| R6 | holds | check E2; command E1, E2, E11 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R6@f4980f152412; instruction-enhance/realization.md#R6@f39eb2fd358e |
+| R7 | holds | check E1, E4; command E1, E11 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R7@b8a48ea94850; instruction-enhance/realization.md#R7@6ec8ce80ab7a |
+| R8 | holds | declared E7; command E4 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R8@9aa0dd60ff24; instruction-enhance/realization.md#R8@ae0ae9cab406 |
+| R9 | holds | command E5 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R9@2d76c1274ebf; instruction-enhance/realization.md#R9@eae773e88da0 |
+| R24 | holds | command E7-E10 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R24@3a9303f0e857; instruction-enhance/realization.md#R24@d29287111335 |
+| R25 | holds | check E1, E3; command E2 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R25@3ea78d5029d4; instruction-enhance/realization.md#R25@99b0caa23a1e |
+| R26 | holds | check E7, E10; command E7, E14 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R26@669aa0504c02; instruction-enhance/realization.md#R26@fbf5b70c0654 |
+| R27 | holds | declared E3, E4 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R27@71d5f31c3c8a; instruction-enhance/realization.md#R27@af98f9231f28 |
+| R28 | holds | declared E6; command E3 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R28@cf90ab1b5d63; instruction-enhance/realization.md#R28@633772dcad1a |
+| R29 | holds | check E2, E3 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R29@4a3874788bf7; instruction-enhance/realization.md#R29@9325b316b4bb |
+| R30 | holds | command E7 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R30@6a4babfaa7c3; instruction-enhance/realization.md#R30@0403c23f9b51 |
+| R35 | holds | check E11; command E13, E10 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R35@63edd8e6f57d; instruction-enhance/realization.md#R35@14b8d69a59bb |
+| R37 | holds | check E9, E1 | 2026-12-14 | ee04f7d2b |  | instruction-enhance/history/README.md#R37@22a422185841; instruction-enhance/realization.md#R37@27ae07b05a69 |
 
 ## Readiness
 
