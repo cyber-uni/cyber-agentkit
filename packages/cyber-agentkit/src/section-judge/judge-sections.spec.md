@@ -54,3 +54,9 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   retired one (headings apart), is `owner's own`, whatever subsections the wording has; `classify` is not asked.
 - E17 (induced, judge#R14, UC3.2): the model's ancestors of a duplicated id are walked as the model walks them, lowering
   the level at each ancestor with no id, so an owner's duplicate elsewhere is not taken for a plugin section held twice.
+- E18 (induced, amend#R47, judge#R12): a section the file holds answers its own text without the heading line (`found`);
+  an `outdated` section, and an `edited` one whose edits merge, also answer `merged`: that text with the plugin's
+  newer wording taken and the owner's sentences kept, the owner's added subsections after it. A section with
+  collisions answers no `merged`.
+- E19 (induced, judge#R50): the text of the global agent instructions file is judged as any instruction file is, with
+  the same six verdicts.
