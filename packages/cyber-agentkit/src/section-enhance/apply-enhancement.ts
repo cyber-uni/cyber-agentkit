@@ -82,12 +82,24 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 		const old = text.slice(start, first.end)
 		const gap = /^\s*/.exec(old)?.[0] ?? ''
 		const tail = /\s*$/.exec(old)?.[0] ?? ''
-		const body = change.body.trim()
+		let body = change.body.trim()
+		// an owner's text that sat after a subsection with an id stays after it, so it is not written ahead of it (R54)
+		const keep = new Set<number>()
+		for (let at = ranges.length - 1; at >= 1; at--) {
+			const range = ranges[at] as { start: number; end: number }
+			const own = text.slice(range.start, range.end).trim()
+			if (own !== '' && body.endsWith(own)) {
+				body = body.slice(0, body.length - own.length).trimEnd()
+				keep.add(at)
+			} else break
+		}
 		let next = `${text.slice(0, start)}${gap.includes('\n') ? gap : '\n'}${body}${tail.includes('\n') ? tail : '\n\n'}${text.slice(first.end)}`
 		// the owner's own text that sat in later ranges (around a subsection with an id) is part of the merged body
 		const shift = next.length - text.length
-		for (const range of ranges.slice(1).reverse())
+		for (const [at, range] of [...ranges.entries()].slice(1).reverse()) {
+			if (keep.has(at)) continue
 			next = `${next.slice(0, range.start + shift)}${next.slice(range.end + shift)}`
+		}
 		return done(next)
 	}
 	if (match.status === 'found') return refuse('section-exists', `${input.path} already holds the section ${key}`)

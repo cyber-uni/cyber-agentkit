@@ -107,4 +107,14 @@ describe('apply enhancement', () => {
 		expect(next).not.toContain('Owner words.')
 		expect(next).toContain('### Sub\n<!-- id: sub -->\n\nSub body.')
 	})
+
+	it("E9: an owner's subsection without an id that sat after a subsection with an id stays after it", () => {
+		const text = `${head}## A\n<!-- id: plug:s -->\n\nOld.\n\n### Child\n<!-- id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`
+		const next = written(
+			applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.\n\n### Notes\n\nMine.' } }),
+		)
+		expect(next).toBe(
+			`${head}## A\n<!-- id: plug:s -->\n\nNew.\n\n### Child\n<!-- id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`,
+		)
+	})
 })
