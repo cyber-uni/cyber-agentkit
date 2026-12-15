@@ -4,7 +4,7 @@ The realization of the [reference](README.md) design criteria the Council decide
 front matter of a name and the section ids that survive composition. The pieces are in `src/references/`: the section
 composer (`reference-document.ts`) and the front matter composer (`reference-compose.ts`), which `resolve-reference.ts`
 drives. They have no piece spec yet, so each edge ends in an integration test of the resolver, in
-`src/references/reference-composed-front.test.ts`. R177 has no edge: the waiver is not built yet.
+`src/references/reference-composed-front.test.ts`. R177 has no edge: the waiver is not built, and R173 no longer names it.
 
 ## reference#R170
 
@@ -40,3 +40,12 @@ drives. They have no piece spec yet, so each edge ends in an integration test of
 
 - R176-E1 (induced, from reference-compose.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R176: a layer with merge: replace composes over nothing, so the lower layers metadata is dropped`.
 - R176-E2 (induced, from reference-compose.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R176: a layer with merge: remove drops the metadata below it, and a layer above it still adds its own`.
+
+## reference#R178
+
+- R178-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R178: a replace marker takes only the id of its own layer, none from the layer below`.
+- R178-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170: a section only a higher layer holds, and a replaced one, carry their own id`.
+
+## reference#R179
+
+- R179-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment that spans lines is plain text of the section, not moved after the heading nor kept across layers`.

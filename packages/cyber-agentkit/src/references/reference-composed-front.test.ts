@@ -85,6 +85,28 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 		expect(resolved.content).toContain('## Close\n<!-- id: stop -->\n\nreplaced\n')
 	})
 
+	it('R178: a replace marker takes only the id of its own layer, none from the layer below', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## Create\n<!-- merge: replace -->\n\nreplaced\n' }),
+			layer('plugin', { [`${name}.md`]: base }, 'a'),
+		)
+
+		expect(resolved.content).toContain('## Create\n\nreplaced\n')
+		expect(resolved.content).not.toContain('id: create')
+	})
+
+	it('R179: a comment that spans lines is plain text of the section, not moved after the heading nor kept across layers', () => {
+		const multi = '## Create\n\n<!-- id:\ncreate -->\n\ntext\n'
+		const alone = resolve(layer('plugin', { [`${name}.md`]: multi }, 'a'))
+		expect(alone.content).toBe(multi)
+
+		const layered = resolve(
+			layer('repo', { [`${name}.md`]: '## Create\n<!-- merge: replace -->\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: multi }, 'a'),
+		)
+		expect(layered.content).not.toContain('id:')
+	})
+
 	it('R171: a section with an id and no text renders its id directly after the heading', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## Close\n<!-- id: close -->\n' }),
@@ -132,6 +154,12 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 		)
 
 		expect(resolved.metadata).toEqual({ metadata: { owner: 'mine' } })
+	})
+
+	it('R237: a layer whose front matter holds only merge and extends adds no key to the composed front matter', () => {
+		const resolved = resolve(layer('repo', { [`${name}.md`]: doc('merge: replace\nextends: other', '## Create\n\nmine\n') }))
+
+		expect(resolved.metadata ?? {}).toEqual({})
 	})
 
 	it('R176: a layer with merge: remove drops the metadata below it, and a layer above it still adds its own', () => {
