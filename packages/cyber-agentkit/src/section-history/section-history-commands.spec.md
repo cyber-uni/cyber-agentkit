@@ -47,3 +47,7 @@ file marked by front matter `instruction-section: 1`; its wording is its body.
 - E15 (induced, history#R4, UC1.2): a section renamed through the commands starts a new history: retiring the new id
   holds only its own wordings.
 - E16 (induced, instruction-enhance#R2): the same inputs give the same report on every call.
+- E17 (induced, instruction-enhance#R34): `history check` fails `section-body-malformed` for each malformed section of
+  the current tree, saying which rule it broke, apart from a missing entry, and changes no file.
+- E18 (induced, instruction-enhance#R34): `history retire <id>` on a malformed section fails `section-body-malformed`
+  and writes nothing.

@@ -40,3 +40,7 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
   `instruction-section: 1` is a section; its text is the body after the front matter, so the metadata is not part of it.
   Any other `.md` file in the folder is not a section. A history file beside an `<id>.md` that lacks the marker is
   answered as a lost marker of that id (`lostMarkers`), so the check can report it.
+- E10 (induced, instruction-enhance#R34): a section whose body, after leading blank lines, does not begin with an ATX
+  heading line (`#` to `######` and a space), or whose body holds an id comment (`<!-- id: ... -->`, outside a fenced
+  block), is malformed: it is listed in `malformed` with the rule it broke (`no-heading` or `id-comment`) and is still
+  read as a section, so a baseline's malformed section is read like any other. Later headings are allowed.

@@ -36,3 +36,6 @@ whitespace removed (history#R26); the front matter is not part of it. It is pure
 - E12 (induced, history#R6): when a failing section's history holds an entry that does not parse, the message says how
   many, where the first is, and what an entry looks like.
 - E13 (induced, instruction-enhance#R2): the same inputs give the same verdicts and text.
+- E14 (induced, instruction-enhance#R34, history#R9): each malformed section of the current tree fails
+  `section-body-malformed`, naming its history key and the rule it broke (no leading heading line, or an id comment),
+  told apart from a history failure; a malformed section of the baseline fails nothing.

@@ -22,9 +22,13 @@ export function git(root: string, ...args: string[]): string {
 	return execFileSync('git', ['-C', root, '-c', 'user.name=t', '-c', 'user.email=t@t', ...args], { encoding: 'utf8' })
 }
 
-/** A section file: the marker front matter (and any more metadata lines), then `body`. */
-export const sectionFile = (body: string, ...meta: string[]) =>
+/** A section file exactly as given: the marker front matter (and any more metadata lines), then `body`. */
+export const rawSectionFile = (body: string, ...meta: string[]) =>
 	`---\ninstruction-section: 1\n${meta.map((line) => `${line}\n`).join('')}---\n${body}`
+
+/** A well-formed section file: `rawSectionFile`, with a heading line put first when `body` has none (R34). */
+export const sectionFile = (body: string, ...meta: string[]) =>
+	rawSectionFile(/^#{1,6} /.test(body.trimStart()) ? body : `# S\n${body}`, ...meta)
 
 /** A history text with one entry holding `wording`. */
 export const entry = (wording: string, date = '2026-01-01', reason = 'why') =>

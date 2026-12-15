@@ -2,13 +2,15 @@ import { rmSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
 import {
 	baselineSections,
+	bodyRuleBroken,
+	type DeclaredSections,
 	folderSource,
 	gitSource,
 	readDeclaredSections,
 	SourceReadError,
 	sectionBody,
 } from './declared-sections.js'
-import { committedPlugin, git, manifest, put, sectionFile, tempRoot } from './section-fixture.js'
+import { committedPlugin, git, manifest, put, rawSectionFile, sectionFile, tempRoot } from './section-fixture.js'
 
 const roots: string[] = []
 const track = (root: string) => {
@@ -46,8 +48,8 @@ describe('declared sections', () => {
 	})
 	it('E3: a section has its history beside it, nested ids in nested folders, or an empty history', () => {
 		const read = fixture()
-		expect(read.sections.get('a')).toEqual({ text: 'A\n', history: 'H\n' })
-		expect(read.sections.get('b/c')).toEqual({ text: 'C\n', history: '' })
+		expect(read.sections.get('a')).toEqual({ text: '# S\nA\n', history: 'H\n' })
+		expect(read.sections.get('b/c')).toEqual({ text: '# S\nC\n', history: '' })
 	})
 	it('E4: a history file with no section beside it is not a section', () => {
 		expect(fixture().sections.has('orphan')).toBe(false)
@@ -65,6 +67,29 @@ describe('declared sections', () => {
 		expect(sectionBody('---\ntitle: T\n---\nx')).toBeUndefined()
 		expect(sectionBody('## A\n---\ninstruction-section: 1\n---\n')).toBeUndefined()
 		expect(sectionBody('---\n: : [\n---\nx')).toBeUndefined()
+	})
+
+	it('E10: a section body must open with a heading line and hold no id comment', () => {
+		expect(bodyRuleBroken('\n\n## A\ntext\n### Sub\nmore\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n```md\n<!-- id: x -->\n```\n<!-- note -->\n')).toBeUndefined()
+		expect(bodyRuleBroken('text\n# A\n')).toBe('no-heading')
+		expect(bodyRuleBroken('#A\n')).toBe('no-heading')
+		expect(bodyRuleBroken('')).toBe('no-heading')
+		expect(bodyRuleBroken('# A\n<!-- id: x -->\ntext\n')).toBe('id-comment')
+		expect(bodyRuleBroken('# A\ntext\n<!-- id: x; depends: y -->\n')).toBe('id-comment')
+	})
+	it('E10: lists each malformed section, still read as a section', () => {
+		const root = tempRoot()
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		put(root, 'refs/ok.md', rawSectionFile('# Ok\n'))
+		put(root, 'refs/bare.md', rawSectionFile('text\n'))
+		put(root, 'refs/ided.md', rawSectionFile('# T\n<!-- id: t -->\n'))
+		const read = readDeclaredSections(folderSource(root)) as DeclaredSections
+		expect(read.malformed).toEqual([
+			{ id: 'bare', rule: 'no-heading' },
+			{ id: 'ided', rule: 'id-comment' },
+		])
+		expect([...read.sections.keys()]).toEqual(['bare', 'ided', 'ok'])
 	})
 
 	it('E5: tells each manifest problem apart', () => {
@@ -89,7 +114,7 @@ describe('declared sections', () => {
 		const read = readDeclaredSections(source)
 		if ('code' in read) throw new Error(read.problem)
 		expect(read.folder).toBe('refs')
-		expect(read.sections.get('a')).toEqual({ text: 'old\n', history: 'h\n' })
+		expect(read.sections.get('a')).toEqual({ text: '# S\nold\n', history: 'h\n' })
 		git(root, 'checkout', '-q', '--orphan', 'bare')
 		git(root, 'rm', '-rqf', '--cached', '.')
 		git(root, 'commit', '-q', '--allow-empty', '-m', 'empty')
@@ -101,7 +126,13 @@ describe('declared sections', () => {
 	it('E6: baselineSections holds no sections for a missing manifest, no declaration, or a missing folder', () => {
 		const root = track(tempRoot())
 		const source = folderSource(root)
-		expect(baselineSections(source, 'p')).toEqual({ plugin: 'p', folder: '', sections: new Map(), lostMarkers: [] })
+		expect(baselineSections(source, 'p')).toEqual({
+			plugin: 'p',
+			folder: '',
+			sections: new Map(),
+			lostMarkers: [],
+			malformed: [],
+		})
 		put(root, 'plugin.json', manifest('plug'))
 		expect(baselineSections(source, 'p')).toMatchObject({ folder: '', sections: new Map() })
 		put(root, 'plugin.json', manifest('plug', 'nope'))

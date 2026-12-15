@@ -10,6 +10,7 @@ import {
 	type DeclaredSections,
 	folderSource,
 	gitSource,
+	malformedReason,
 	readDeclaredSections,
 } from './declared-sections.js'
 import { historyKey } from './history-key.js'
@@ -41,7 +42,7 @@ function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			"Check that every plugin section (a file marked by front matter `instruction-section: 1`) whose wording changed since a baseline has a new history entry holding its wording at the baseline, for CI. A section new or removed since the baseline requires nothing, and a baseline that holds no sections (no manifest, no declaration, or no such folder) makes every section new. A history file beside a section file that lost its marker fails `section-marker-lost`. Reads the plugin's sections where its manifest declares them, now and at the baseline git ref; changes no file.",
+			"Check that every plugin section (a file marked by front matter `instruction-section: 1`) whose wording changed since a baseline has a new history entry holding its wording at the baseline, for CI. A section new or removed since the baseline requires nothing, and a baseline that holds no sections (no manifest, no declaration, or no such folder) makes every section new. A history file beside a section file that lost its marker fails `section-marker-lost`, and a section body that does not begin with a heading line or holds an id comment fails `section-body-malformed`. Reads the plugin's sections where its manifest declares them, now and at the baseline git ref; changes no file.",
 		options: {
 			base: { description: 'The baseline: a git ref, such as `origin/main`.', type: t.string() },
 			root: rootOption,
@@ -119,6 +120,12 @@ function retireCommand(): cli.Command {
 				return fail(
 					'section-marker-lost',
 					`${id}.md in ${plugin.folder} lacks the front-matter marker \`instruction-section: 1\`, so it is no section; restore the marker`,
+				)
+			const malformed = plugin.malformed.find((one) => one.id === id)
+			if (malformed)
+				return fail(
+					'section-body-malformed',
+					`${id}.md in ${plugin.folder} is malformed: ${malformedReason[malformed.rule]}`,
 				)
 			if (!section)
 				return fail('section-not-found', `the plugin ${plugin.plugin} has no section ${id} in ${plugin.folder}`)

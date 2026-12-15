@@ -1,11 +1,11 @@
 import { parseHistory } from '../prose-update/history.js'
-import type { DeclaredSections } from './declared-sections.js'
+import { type DeclaredSections, malformedReason } from './declared-sections.js'
 import { historyKey } from './history-key.js'
 
 export type HistoryFailure = {
 	key: string
 	id: string
-	code: 'history-entry-missing' | 'history-entry-differs' | 'section-marker-lost'
+	code: 'history-entry-missing' | 'history-entry-differs' | 'section-marker-lost' | 'section-body-malformed'
 	message: string
 }
 
@@ -40,6 +40,13 @@ export function checkHistory(now: DeclaredSections, base: DeclaredSections): His
 			id,
 			code: 'section-marker-lost',
 			message: `${id}.history.md sits beside ${id}.md, which lacks the front-matter marker \`instruction-section: 1\`, so it is no section; restore the marker`,
+		})
+	for (const { id, rule } of now.malformed)
+		failing.push({
+			key: historyKey(now.plugin, id),
+			id,
+			code: 'section-body-malformed',
+			message: `${id}.md is malformed: ${malformedReason[rule]}`,
 		})
 	for (const [id, section] of now.sections) {
 		const before = base.sections.get(id)

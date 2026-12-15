@@ -4,7 +4,7 @@ import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
 import { parseHistory } from '../prose-update/history.js'
-import { committedPlugin, entry, git, manifest, put, sectionFile } from './section-fixture.js'
+import { committedPlugin, entry, git, manifest, put, rawSectionFile, sectionFile } from './section-fixture.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -175,11 +175,11 @@ describe('instruction history retire', () => {
 	it('E7: creates a history file for a section with none, in a nested folder', async () => {
 		const root = plugin({ 'refs/p/q.md': sectionFile('text\n') })
 		expect(await run('text', ...retireArgs(root, 'p/q'))).toBe(0)
-		expect(parseHistory(readFileSync(join(root, 'refs/p/q.history.md'), 'utf8')).entries[0]?.wording).toBe('text')
+		expect(parseHistory(readFileSync(join(root, 'refs/p/q.history.md'), 'utf8')).entries[0]?.wording).toBe('# S\ntext')
 	})
 
 	it('E8: a text equal to the newest entry adds nothing', async () => {
-		const root = plugin({ 'refs/a.md': sectionFile('old\n'), 'refs/a.history.md': entry('old') })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n'), 'refs/a.history.md': entry('# S\nold') })
 		const before = git(root, 'status', '--porcelain')
 		expect(await run('text', ...retireArgs(root, 'a'))).toBe(0)
 		expect(printed()).toMatch(/plug:a: unchanged/)
@@ -228,6 +228,20 @@ describe('instruction history, the P3 section format', () => {
 		const before = git(root, 'status', '--porcelain')
 		expect(await check(root)).toBe(1)
 		expect(printed()).toMatch(/plug:a: error section-marker-lost/)
+		expect(printed()).not.toMatch(/history-entry/)
+		expect(git(root, 'status', '--porcelain')).toBe(before)
+	})
+
+	it('E17: a malformed section fails section-body-malformed, apart from history failures, changing no file', async () => {
+		const root = plugin({
+			'refs/a.md': rawSectionFile('no heading\n'),
+			'refs/b.md': rawSectionFile('# B\n<!-- id: b -->\n'),
+			'refs/c.md': sectionFile('fine\n'),
+		})
+		const before = git(root, 'status', '--porcelain')
+		expect(await check(root)).toBe(1)
+		expect(printed()).toMatch(/plug:a: error section-body-malformed: .*heading line/)
+		expect(printed()).toMatch(/plug:b: error section-body-malformed: .*id comment/)
 		expect(printed()).not.toMatch(/history-entry/)
 		expect(git(root, 'status', '--porcelain')).toBe(before)
 	})
@@ -305,5 +319,12 @@ describe('instruction history, the P3 section format', () => {
 		const root = plugin({ 'refs/a.md': '## A\n', 'refs/a.history.md': entry('o') })
 		expect(await run('text', ...retireArgs(root, 'a'))).toBe(1)
 		expect(errors()).toMatch(/section-marker-lost/)
+	})
+
+	it('E18: retire fails section-body-malformed on a malformed section, writing nothing', async () => {
+		const root = plugin({ 'refs/a.md': rawSectionFile('no heading\n') })
+		expect(await run('text', ...retireArgs(root, 'a'))).toBe(1)
+		expect(errors()).toMatch(/section-body-malformed.*heading line/)
+		expect(git(root, 'status', '--porcelain')).toBe('')
 	})
 })

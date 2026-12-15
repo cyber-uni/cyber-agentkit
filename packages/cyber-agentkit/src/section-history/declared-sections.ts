@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, posix, resolve, sep } from 'node:path'
 import { parse } from 'yaml'
+import { parseAnnotation } from '../instruction-language/annotations.js'
 import { firstManifestOf, pluginManifestPaths } from '../plugins/plugin-manifest.js'
 
 /** The reverse-DNS key under which a plugin's manifest declares its section folder. */
@@ -22,6 +23,28 @@ export type DeclaredSections = {
 	folder: string
 	sections: Map<string, DeclaredSection>
 	lostMarkers: string[]
+	/** The sections whose body breaks a body rule (instruction-enhance#R34); they are still in `sections`. */
+	malformed: MalformedSection[]
+}
+
+/** A section whose body does not open with a heading line (`no-heading`), or holds an id comment (`id-comment`). */
+export type MalformedSection = { id: string; rule: 'no-heading' | 'id-comment' }
+
+/** Why a body is malformed, as a message names it. */
+export const malformedReason: Record<MalformedSection['rule'], string> = {
+	'no-heading': 'its body does not begin with a heading line (`#` to `######` and a space)',
+	'id-comment':
+		"its body holds an id comment (`<!-- id: ... -->`), which `enhance` writes in the user's file, not in the section",
+}
+
+/** The rule a section body breaks (instruction-enhance#R34), or `undefined` when it holds. */
+export function bodyRuleBroken(body: string): MalformedSection['rule'] | undefined {
+	const first = body.split(/\r?\n/).find((line) => line.trim() !== '')
+	if (first === undefined || !/^ {0,3}#{1,6}[ \t]/.test(first)) return 'no-heading'
+	const outsideFences = body.replace(/^ {0,3}(`{3,}|~{3,})[^\n]*\n[\s\S]*?(?:^ {0,3}\1[`~]*[ \t]*$|(?![\s\S]))/gm, '')
+	for (const [comment] of outsideFences.matchAll(/<!--[\s\S]*?-->/g))
+		if (parseAnnotation(comment)?.some((entry) => entry.key === 'id')) return 'id-comment'
+	return undefined
 }
 
 /** A git read that failed for a reason other than the path being absent. */
@@ -167,6 +190,7 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 		return { code: 'sections-folder-missing', problem: `the declared sections folder ${folder} is not a folder` }
 	const sections = new Map<string, DeclaredSection>()
 	const lostMarkers: string[] = []
+	const malformed: MalformedSection[] = []
 	const histories = new Set(files.filter((file) => file.endsWith('.history.md')))
 	for (const file of [...files].sort()) {
 		if (!file.endsWith('.md') || file.endsWith('.history.md')) continue
@@ -176,9 +200,11 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 			if (histories.has(`${id}.history.md`)) lostMarkers.push(id)
 			continue
 		}
+		const broken = bodyRuleBroken(body)
+		if (broken) malformed.push({ id, rule: broken })
 		sections.set(id, { text: body, history: source.read(`${folder}/${id}.history.md`) ?? '' })
 	}
-	return { plugin: manifest['name'] as string, folder, sections, lostMarkers }
+	return { plugin: manifest['name'] as string, folder, sections, lostMarkers, malformed }
 }
 
 /**
@@ -199,7 +225,7 @@ export function baselineSections(source: SectionSource, plugin: string): Declare
 function readBaseline(source: SectionSource, plugin: string): DeclaredSections | DeclaredProblem {
 	const read = readDeclaredSections(source)
 	if (!('code' in read)) return read
-	const none: DeclaredSections = { plugin, folder: '', sections: new Map(), lostMarkers: [] }
+	const none: DeclaredSections = { plugin, folder: '', sections: new Map(), lostMarkers: [], malformed: [] }
 	switch (read.code) {
 		case 'manifest-missing':
 			return pluginManifestPaths.some((path) => source.read(path) !== undefined)
