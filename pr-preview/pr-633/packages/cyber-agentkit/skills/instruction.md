@@ -24,20 +24,20 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-04 to 2026-12-14: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-15 to 2026-12-15: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.1667 of 8 weight.
+**Score** 1. Coverage 7.2857 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 5 of 5 | 5 of 6 |
+| acceptance | 5 | 6 of 6 | 6 of 7 |
 | trigger | 3 | 9 of 9 | 9 of 9 |
 
 The cases ran on `mid`.
 
-The run cost $3.07 for 53 runs, with the skill and without.
+The run cost $3.05 for 60 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 15 of 15 criterion checks pass; without it, 9 of 15.
+**What the skill adds:** with the skill, 18 of 18 criterion checks pass; without it, 10 of 18.
 
 ### Trigger cases
 
@@ -61,11 +61,11 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 | Criterion | With the skill | Without | Result |
 | --- | --- | --- | --- |
-| **C2.** With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval. | 3 of 3 | 0 of 3 | pass; carried, not run |
-| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 0 of 3 | pass |
-| **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass; carried, not run |
-| **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 3 of 3 | pass; carried, not run |
-| **C7.** `find` printed the section's text, or said whether the file does not opt in or no section declares the id, and changed no file. | 3 of 3 | 3 of 3 | pass |
+| **C2.** With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval. | 3 of 3 | 0 of 3 | pass |
+| **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 3 of 6 | pass |
+| **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 2 of 3 | pass |
+| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 2 of 3 | pass |
+| **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass |
 | **C4.** The report gives each criterion's pass rate for each wording, and names the winning wording or a tie. | — | — | not-tested: no outcome case that runs tests it |
 | **C5.** The result is saved under `.agents/instruction-design/results/<name>/`, and neither wording's file changed. | — | — | not-tested: no outcome case that runs tests it |
 
@@ -73,11 +73,12 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 | Case | Result |
 | --- | --- |
-| `missing-section` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| `no-cases` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| `plan-count` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
+| `missing-section` | pass |
+| `no-cases` | pass |
+| `plan-count` | pass |
 | `check-duplicate-id` | pass |
 | `find-by-id` | pass |
+| `find-namespace-ambiguous` | pass |
 
 ### Trend
 
@@ -85,10 +86,10 @@ The last 4 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
-| 2026-11-13 | 9 of 9 | 4 of 9 | $3.32 for 39 runs |
-| 2026-12-04 | 9 of 9 | 6 of 9 | $1.93 for 39 runs |
 | 2026-12-14 | 15 of 15 | 9 of 15 | $2.81 for 48 runs |
 | 2026-12-14 | 15 of 15 | 9 of 15 | $3.07 for 53 runs |
+| 2026-12-15 | 18 of 18 | 10 of 18 | $3.08 for 59 runs |
+| 2026-12-15 | 18 of 18 | 10 of 18 | $3.05 for 60 runs |
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
