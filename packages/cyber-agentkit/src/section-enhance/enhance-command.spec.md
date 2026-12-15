@@ -43,6 +43,7 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
   holds is refused as `nothing-to-write`, and neither file is written.
 - E11 (induced, amend#R56): a `to` for a section the plan offers no write to that file for (an addition for the
   repository, or `global`) is refused as `not-offered`, and an unknown section as `unknown-section`; nothing is written.
-- E12 (induced, amend#R57, UC4.10): a section the plan leaves as it is (`nothing`, `already-global`) is written with the
-  text the owner `resolve`d to, in the file that holds it, for the newer wording the skill's agent offered; an
-  approval alone, and the owner's own section (`leave`) even with a `resolve`, write nothing.
+- E12 (induced, amend#R57, UC4.10): a section the plan leaves as it is (`nothing`, `already-global`, `leave`) is written
+  with the text the owner `resolve`d to, in the file that holds it, for the newer wording the skill's agent offered on
+  the section's `staleWhen`, whatever the verdict; an approval alone writes nothing, and a section that is `unresolved`
+  is never written.

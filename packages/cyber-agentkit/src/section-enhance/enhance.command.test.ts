@@ -254,7 +254,7 @@ describe('enhance command', () => {
 		])
 	})
 
-	it('E12: the text the owner resolved to is written for a current section, and never for the owner own section', () => {
+	it('E12: the text the owner resolved to is written for a section the plan leaves, and an approval alone writes nothing', () => {
 		const f = fixture(shipped, head + block('plug:s', 'A', NEW), head)
 		const done = enhanceInstructionFiles({
 			file: f.repository,
@@ -272,13 +272,11 @@ describe('enhance command', () => {
 			head + block('plug:s', 'A', 'Run the tests first. Keep commits tiny. Never push red. Newest.'),
 		)
 		const own = fixture(shipped, head + block('plug:s', 'A', 'Wholly mine.'))
-		const left = enhanceInstructionFiles({
-			file: own.repository,
-			roots: [own.root],
-			resolve: { 'plug:s': 'Overwritten.' },
-		})
-		expect(left.written).toEqual([])
-		expect(left.refused).toMatchObject([{ code: 'nothing-to-write' }])
+		const approvedOnly = enhanceInstructionFiles({ file: own.repository, roots: [own.root], approve: ['plug:s'] })
+		expect(approvedOnly.refused).toMatchObject([{ code: 'nothing-to-write' }])
 		expect(read(own.repository)).toContain('Wholly mine.')
+		const newer = enhanceInstructionFiles({ file: own.repository, roots: [own.root], resolve: { 'plug:s': NEW } })
+		expect(newer.written).toMatchObject([{ key: 'plug:s' }])
+		expect(read(own.repository)).toBe(head + block('plug:s', 'A', NEW))
 	})
 })

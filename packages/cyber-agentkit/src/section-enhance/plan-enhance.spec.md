@@ -50,5 +50,5 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   is `unresolved`, saying so, and is not offered for the repository as if it had named none; a section that names no
   destination still belongs in the repository (amend#R51).
 - E14 (induced, amend#R57, UC4.10, R43): an item for a section the file holds carries the plugin's current wording as
-  `text` and its `staleWhen`, and a `nothing` or `already-global` item names the `file` that holds it, so the skill's
+  `text` and its `staleWhen`, and a `nothing`, `already-global`, or `leave` item names the `file` that holds it, so the skill's
   agent can offer the newer wording when the staleness test is met; the verdicts and actions are unchanged by it.

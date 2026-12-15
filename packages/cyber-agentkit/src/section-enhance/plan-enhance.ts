@@ -209,7 +209,7 @@ export function decide(
 	const seen = { verdict: held.verdict, ...(held.found === undefined ? {} : { found: held.found }) }
 	switch (held.verdict) {
 		case "owner's own":
-			return { ...seen, action: 'leave' }
+			return { ...seen, action: 'leave', file }
 		case 'current':
 			return { ...seen, action: inGlobal ? 'already-global' : 'nothing', file }
 		case 'outdated':
