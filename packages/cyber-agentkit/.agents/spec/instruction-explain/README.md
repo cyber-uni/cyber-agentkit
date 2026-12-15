@@ -1,0 +1,145 @@
+---
+spec-type: behavioral
+---
+
+# instruction-explain — an author or reviewer sees what a section of an opted-in instruction file depends on, and what depends on it
+
+Reads the model of [instruction-model](../instruction-model/README.md) and shows facts derived from it; the closure it
+prints for an eval case is the one of [skill-design/test](../skill-design/test/README.md). Issue
+[#661](https://github.com/cyber-uni/cyber-agentkit/issues/661), under epic
+[#654](https://github.com/cyber-uni/cyber-agentkit/issues/654); the command's place and flags were settled in
+[#658](https://github.com/cyber-uni/cyber-agentkit/issues/658).
+
+## What
+
+- G1 (directed, #661 "a command that prints, from the model, what a section reads, and the closure of files and sections a scope or eval case depends on."; #658 decision "Explain ships with slice 1. For each section, it shows what the section depends on, both directly and through other sections, and what a change to the section would make stale.") Purpose: an author or a reviewer runs one command on an opted-in instruction file and sees, for each section, what it depends on directly and through other sections, and what a change to it would make stale, and for an eval case, the closure of files and sections its scope depends on.
+
+Today the only way to know what an eval case depends on is to read the hashing code's heuristics. An author whose edit made a case stale cannot see why, and a reviewer who reads a new `depends` edge cannot check that it is what the section really needs.
+
+This capability prints those dependencies from the model. For a skill, it also prints what a case's scope reads, which is the set of inputs the stale-case check of `skill test` uses. It changes no file.
+
+## Non-goals
+
+- N1 (directed, #658 decision "Moving, splitting, and merging sections stay deferred, along with a strict check mode, explain for the AGENTS.md profile (slice 2), and criteria in explain (slice 3)."; the Council 2026-12-14, Q2 O4 gives the AGENTS.md profile sections only) Moving, splitting, and merging sections; a strict check mode; criteria in explain (slice 3); and, for the always-loaded profile, anything beyond the sections-only view of UC1.4.
+- N2 (directed, the Council 2026-12-14, Q4 O9: "Separate issue: this pull request adds only the command. The hint changes the skill-testing spec and its output, so it gets its own issue under cyber-agentkit#654.") The hint in `skill test` that suggests `instruction explain <file> --case <name>` for a stale case.
+- N3 (directed, the Council 2026-12-14, Q1 O1: "No new flag. A scope with no case has no result that can go stale, so nothing is lost.") A way to print a scope's closure other than through a case: no `--scope` flag, and the bare command does not print scope closures.
+- N4 (directed, the Council 2026-12-14, Q2 O4: "Nothing is built for `instruction compare` cases.") Explaining the cases of `instruction compare`.
+- N5 (assumed) Comparing with recorded results. "What a change would make stale" comes from dependencies alone; `skill check` already reports which input of a stale case changed.
+- N6 (induced, instruction-model N1) Showing the criteria of a section. They come in slice 3.
+- N7 (assumed) Changing the file, or any other file.
+
+## Key terms
+
+Shared terms: [glossary](../glossary.md); opted in, edge, resolved and unresolved, model, id path, address, and namespace are [instruction-model](../instruction-model/README.md) K2, K5, K6, K7, K8, K9, and K10; stale and opt-in of a skill are [skill-design](../skill-design/README.md) K12 and K19.
+
+- K1 (induced, instruction-model K5 and R12) **reads directly**: what the edges a section declares name, as the file wrote them.
+- K2 (induced, instruction-model R12; skill-design/test R227) **reaches**: everything a section's edges lead to, through other sections and files in turn; an edge to a section leads to that section and its whole subtree.
+- K3 (induced, skill-design/test R224 to R227, R232) **closure of a case**: the set of files and sections that the case's scope reads, which `skill test` hashes to decide whether the case is stale.
+- K4 (induced, instruction-model K5) **depended on by**: the sections whose edges lead to a section.
+- K5 (assumed) **a change would make stale**: for a section, the sections that depend on it, and the scopes and eval cases whose closure includes it.
+- K6 (induced, skill-design/test R234) **input name**: how a section is named as an input of a case: its file and its full id path, such as `SKILL.md #commands/route`.
+
+## Actors and goals
+
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 author of a skill | See why an edit made an eval case stale, by what the case's scope reads |
+| A1.2 | A1 | Know before an edit which sections, scopes, and cases it would make stale |
+| A2.1 | A2 reviewer | Check that a new `depends` edge is what the section really needs |
+| A3.1 | A3 author of an opted-in file that is not part of a skill, such as an `AGENTS.md` | See what each section depends on and what depends on it |
+| A4.1 | A4 program or CI job | Read the same facts as data |
+
+Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, and the command's outputs in #658; the other actors are the agent's.
+
+## Use cases
+
+### UC1 — Explain the sections of a file (A1.2, A2.1, A3.1)
+
+- **Trigger:** a person asks what the sections of an opted-in instruction file depend on.
+- **Entry points:** command `instruction explain <file>`, primary.
+- **Inputs:** the file.
+- **Success:** for each section, what it reads directly, what it reaches, what depends on it, and what a change to it would make stale.
+- **Extensions:**
+  - UC1.1 (assumed) The file does not opt in: the command says it has no model to explain, and that outcome is told apart from a file that cannot be read.
+  - UC1.2 (assumed) The file cannot be read: the command fails and says why.
+  - UC1.3 (assumed) An edge resolves to nothing, or its address is ambiguous: the edge is shown as unresolved with the reason, and is not dropped.
+  - UC1.4 (directed, the Council 2026-12-14, Q2 O4: "Sections only: show each section's dependencies and the sections that depend on it, straight from the model.") The file is opted in and is not part of a skill, such as an `AGENTS.md`: the command shows each section's dependencies and the sections that depend on it, from the model, and no scopes or cases.
+  - UC1.5 (assumed) A section has no edge and nothing depends on it: the command says so for that section.
+
+### UC2 — Explain one section (A2.1, A1.2)
+
+- **Trigger:** a person asks about one section of an opted-in file.
+- **Entry points:** command `instruction explain <file> --section <address>`, primary. The address is as `instruction find` takes it ([instruction-model](../instruction-model/README.md) K9, [instruction-check](../instruction-check/README.md) UC2).
+- **Inputs:** the file and the address.
+- **Success:** the same facts as UC1, for the one section the address names.
+- **Extensions:**
+  - UC2.1 (induced, instruction-check UC2.2) No section matches the address: the command says so and fails, told apart from an ambiguous address.
+  - UC2.2 (induced, instruction-check UC2.3) The address matches sections under different parents: the command says it is ambiguous, fails, and lists the full id path of each match.
+  - UC2.3 (induced, instruction-check UC2.1) The file does not opt in: as UC1.1.
+
+### UC3 — Explain an eval case (A1.1)
+
+- **Trigger:** an author asks what an eval case of a skill depends on, for instance after the case went stale.
+- **Entry points:** command `instruction explain <file> --case <name>`, primary. The case's scope is named by the case; no flag names a scope directly.
+- **Inputs:** a file of the skill, and the case name.
+- **Success:** the closure (K3) of the case's scope: everything that scope reads, each section by its input name (K6).
+- **Extensions:**
+  - UC3.1 (assumed) The case name is not a case of the skill the file belongs to: the command fails and says no such case, told apart from the other failures.
+  - UC3.2 (directed, the Council 2026-12-14, Q2 O4: "`--case` fails there, saying the file belongs to no skill.") The file is not part of a skill: the command fails and says the file belongs to no skill.
+  - UC3.3 (induced, skill-design/test R227) An edge of the scope resolves to nothing: the closure counts what `skill test` counts for it, and the command names each edge that did not resolve.
+  - UC3.4 (assumed) `--section` is given with `--case`: the closure of the case is printed, and it says whether the named section is in it.
+  - UC3.5 (assumed) The skill does not opt in (skill-design K19): the closure is the one `skill test` uses for such a skill (skill-design/test R178), with no section of an opted-in model to name.
+
+### UC4 — Read the facts as data (A4.1)
+
+- **Trigger:** a program or CI job asks for the explanation as data.
+- **Entry points:** the command of UC1 to UC3 with the global `--format json`, primary.
+- **Inputs:** as UC1 to UC3.
+- **Success:** the file's model and the dependency facts, as data.
+- **Extensions:** none, the outcomes and failures are those of the use case the options select.
+
+## Criteria
+
+**Sections** (UC1, UC2)
+
+- R1 (directed, #658 "For each section, it shows what the section depends on, both directly and through other sections, and what a change to the section would make stale.") For each section of an opted-in file, the command shows what it reads directly (K1), what it reaches (K2), and what a change to it would make stale (K5). (UC1, UC2)
+- R2 (assumed) What a change would make stale is derived from the dependencies alone, and the command compares nothing with recorded results. (UC1, UC2)
+- R3 (induced, UC1.3; instruction-model R4, R23) An edge that resolves to nothing, or whose address is ambiguous, is shown as unresolved with the reason, and is never left out of what the section reads directly. (UC1.3)
+- R4 (directed, the Council 2026-12-14, Q2 O4: "Sections only: show each section's dependencies and the sections that depend on it, straight from the model.") For an opted-in file that is not part of a skill, the command shows each section's dependencies and the sections that depend on it, and shows no scope or case. (UC1.4)
+- R5 (induced, instruction-check R7, R8; UC2.1, UC2.2) With `--section`, the command takes an address as `instruction find` does, shows the facts of the section it names, and tells apart a file that does not opt in, an address no section matches, and an ambiguous address, listing the full id path of each match for the last. (UC2)
+- R6 (assumed) A file that does not opt in ends the command with a statement that it has no model to explain, told apart from a file that cannot be read. (UC1.1, UC1.2, UC2.3)
+
+**Cases** (UC3)
+
+- R7 (directed, the Council 2026-12-14, Q1 O1: "`--case <name>` names the case's scope and prints everything that scope reads.") With `--case`, the command prints everything that the named case's scope reads, and no other option names a scope. (UC3)
+- R8 (induced, skill-design/test R224 to R227, R232, R234; #661 "the closure of files and sections a scope or eval case depends on") For a skill that opts in, the closure printed for a case is the set of inputs `skill test` hashes for that case's scope, each section named by its full id path with its file, and it names each edge that did not resolve. (UC3, UC3.3)
+- R9 (directed, #661 "Done when: the command prints the closure for a fixture skill, and a test pins that output.") For a fixture skill, the closure printed for a case is the same on every run, so a test can pin it. (UC3)
+- R10 (directed, the Council 2026-12-14, Q2 O4: "`--case` fails there, saying the file belongs to no skill.") `--case` on a file that is not part of a skill fails and says the file belongs to no skill. (UC3.2)
+- R11 (assumed) A case name that is not a case of the skill fails and says so, told apart from a file that belongs to no skill. (UC3.1)
+- R12 (assumed) With `--case` and `--section` together, the command prints the case's closure and says whether the named section is in it. (UC3.4)
+- R13 (assumed) For a skill that does not opt in, the closure printed for a case is the one `skill test` uses for such a skill (skill-design/test R178). (UC3.5)
+
+**Data** (UC4)
+
+- R14 (directed, the Council 2026-12-14, Q3 O6: "Model plus facts: the file's parsed model, as the published schema defines it, and beside it the same dependency facts the text shows: per section, what it reads directly, what it reaches, and what a change to it makes stale.") With `--format json`, the command gives the file's parsed model, as the published schema defines it, and beside it the same dependency facts the text shows: per section, what it reads directly, what it reaches, and what a change to it makes stale. (UC4)
+
+**No side effects** (UC1, UC2, UC3)
+
+- R15 (assumed) The command changes no file. (UC1, UC2, UC3)
+- R16 (induced, instruction-model N1) The command shows no criteria of a section. (UC1, UC2)
+
+**Adapters** (UC1 to UC4)
+
+- R17 (induced, instruction-check R9) The command tells apart an explanation given, a file that does not opt in, a file that cannot be read, an address no section matches, an ambiguous address, a case that does not exist, and a file that belongs to no skill, and the same file gives the same answer each time. (UC1, UC2, UC3, UC4)
+
+## Open questions
+
+None.
+
+## References
+
+- [instruction-model](../instruction-model/README.md): the model, edges, addresses, and the finder (K5 to K10, R4, R12, R23, N1, N4).
+- [instruction-check](../instruction-check/README.md): the find command (UC2, R7 to R9) whose address answers explain mirrors.
+- [skill-design/test](../skill-design/test/README.md): the stale case and the inputs of a scope (R178, R224 to R227, R232, R234, UC6.25, UC6.34).
+- Issue [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661), the decision comment on [#658](https://github.com/cyber-uni/cyber-agentkit/issues/658), and the Council's words of 2026-12-14 (Q1 O1, Q2 O4, Q3 O6, Q4 O9).
+- Research: skipped, the design document of epic #654 holds the prior art; this adds a command that shows facts the model and `skill test` already hold.
