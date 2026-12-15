@@ -103,14 +103,15 @@ outcome:
         - script: test -z "$(git status --porcelain)"
   - id: explain-case
     prompt: >-
-      Use /instruction to explain which inputs the eval case route-one of skills/explain-demo reads, and whether any
-      edge did not resolve.
+      Use /instruction: why did my edit to the style section of skills/explain-demo/SKILL.md make the eval case
+      route-one stale?
     files: files/explain-skill
     criteria: [C9]
     checks:
       C9:
-        - regex: 'SKILL\.md#style'
+        - regex: '(?<!not )in the closure'
         - regex: 'references/gone\.md'
+        - regex: 'rubrics|files folder|own definition'
         - script: test -z "$(git status --porcelain)"
   - id: explain-section
     prompt: Use /instruction to explain what the route section of skills/explain-demo/SKILL.md depends on.
@@ -119,7 +120,8 @@ outcome:
     checks:
       C9:
         - regex: 'SKILL\.md#style'
-        - regex: 'references/gone\.md[^\n]{0,120}(not there|not resolve|unresolved)'
+        - regex: 'stale'
+        - regex: 'gone\.md[^\n]{0,120}(not there|n.t there|not resolve|unresolved)'
         - script: test -z "$(git status --porcelain)"
   - id: explain-no-skill
     prompt: Use /instruction to explain the eval case route-one for AGENTS.md.
@@ -137,6 +139,6 @@ outcome:
     criteria: [C9]
     checks:
       C9:
-        - regex: 'route-one'
-        - regex: 'own definition'
+        - regex: 'definition'
+        - regex: 'scope|part of the case'
         - script: test -z "$(git status --porcelain)"

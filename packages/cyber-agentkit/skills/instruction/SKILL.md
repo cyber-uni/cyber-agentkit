@@ -55,4 +55,4 @@ Before reporting done, check each of these against the result. Report any that f
 - **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make
   stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure
   (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a
-  file of no skill), and changed no file.
+  skill with no cases or unreadable evals, a file of no skill), and changed no file.
