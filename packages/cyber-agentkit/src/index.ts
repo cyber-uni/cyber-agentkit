@@ -299,6 +299,16 @@ export type {
 	WriteJsonFileOptions,
 } from './repository-format/write-json-file.js'
 export { writeJsonFile } from './repository-format/write-json-file.js'
+export type {
+	InvalidHistory,
+	JudgedSection,
+	JudgeResult,
+	MisplacedSection,
+	SectionVerdict,
+	UnjudgedSection,
+	VerdictCollision,
+} from './section-judge/judge-sections.js'
+export { JudgeInputError, judgeInstructionFile, judgeSections } from './section-judge/judge-sections.js'
 export type { FindSkillOptions, FindSkillResult } from './skills/find-skill.js'
 export { findSkill } from './skills/find-skill.js'
 export type { SkillFolderOptions } from './skills/harness-skill-folders.js'
