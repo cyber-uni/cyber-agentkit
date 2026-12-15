@@ -155,4 +155,13 @@ describe('plan enhance', () => {
 		expect(plan.items.filter((one) => one.key === 'plug:s')).toHaveLength(1)
 		expect(item(plan)).toMatchObject({ action: 'offer', file: 'repository', verdict: 'outdated', merged: NEW })
 	})
+
+	it("E11: a section the repository holds correctly is decided by its copy even when the global file holds it twice", () => {
+		const plan = planEnhance({
+			repository: repo(head + block('plug:s', 'A', OLD)),
+			global: global(`${head}${block('plug:s', 'A', NEW)}${block('plug:s', 'B', NEW)}`),
+			plugins: [plugin({ s: shipped })],
+		})
+		expect(item(plan)).toMatchObject({ action: 'offer', file: 'repository', merged: NEW })
+	})
 })

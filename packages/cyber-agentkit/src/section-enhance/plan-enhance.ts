@@ -118,12 +118,13 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 		}
 		const misplaced = (judged: typeof repo | undefined): MisplacedSection | undefined =>
 			judged?.misplaced.find((one) => one.key === key)
-		const placed = misplaced(repo) ?? misplaced(global)
+		const inRepo = repo.verdicts.find((one) => one.key === key && one.verdict !== 'missing')
+		// the repository's copy decides when it holds the section (R52); the global file's placement matters only without one
+		const placed = misplaced(repo) ?? (inRepo ? undefined : misplaced(global))
 		if (placed) {
 			items.push({ ...base, action: 'unresolved', reason: `${placed.case}: ${placed.message}` })
 			continue
 		}
-		const inRepo = repo.verdicts.find((one) => one.key === key && one.verdict !== 'missing')
 		const inGlobal = global?.verdicts.find((one) => one.key === key && one.verdict !== 'missing')
 		const held = inRepo ?? inGlobal
 		if (held) {

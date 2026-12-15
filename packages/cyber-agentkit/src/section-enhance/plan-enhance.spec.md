@@ -38,4 +38,5 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   is never offered as an addition.
 - E11 (induced, amend#R52, R44, R47, UC4): a section both the repository's `AGENTS.md` and the global file hold is one
   item, handled in the repository's file: its verdict, merged text, and `file` are the repository's, and the global
-  copy is neither offered nor reported.
+  copy is neither offered nor reported. When the repository's copy holds the section, a global copy held twice or
+  where the model accepts none does not make it `unresolved`.
