@@ -33,6 +33,7 @@ what depends on it, and the scope inputs in `src/skill-design/input-hashes.ts`, 
 ## instruction-explain#R6
 
 - R6-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E6`.
+- R6-E2 (induced, from instruction.command.ts) caller -> check-commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E3`.
 
 ## instruction-explain#R7
 
@@ -122,3 +123,34 @@ what depends on it, and the scope inputs in `src/skill-design/input-hashes.ts`, 
 ## instruction-explain#R25
 
 - R25-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E20`.
+
+## instruction-explain#R26
+
+- R26-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E25`.
+- R26-E2 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E10`.
+
+## instruction-explain#R27
+
+- R27-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E17`.
+
+## instruction-explain#R28
+
+- R28-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E1`, `src/instruction-design/instruction-explain.command.test.ts#E17`, `src/instruction-design/instruction-explain.command.test.ts#E18`, `src/instruction-design/instruction-explain.command.test.ts#E22`, `src/instruction-design/instruction-explain.command.test.ts#E23`.
+- R28-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E5`, `src/instruction-language/section-dependencies.test.ts#E8`.
+- R28-E3 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E9`.
+
+## instruction-explain#R29
+
+- R29-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E24`.
+- R29-E2 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E9`.
+
+## instruction-explain#R30
+
+- R30-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E22`.
+- R30-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E8`.
+- R30-E3 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.
+
+## instruction-explain#R31
+
+- R31-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E23`.
+- R31-E2 (induced, from instruction-explain.ts) commands -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E9`.

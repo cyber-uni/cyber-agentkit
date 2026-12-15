@@ -18,7 +18,7 @@ one function both commands call. What it says a change would make stale never le
 stale: where it cannot be exact, it lists more. The text output is plain, sorted, and names no absolute path;
 `--format json` gives the same facts beside the file's model. It changes no file.
 
-- E1 (induced, instruction-explain#R1): for each section with an id, and for the file's root, the command prints what
+- E1 (induced, instruction-explain#R1, R28): for each section with an id, and for the file's root, the command prints what
   it reads directly, what it reaches, what depends on it, and what a change to it would make stale: the sections whose
   reach includes it and, in a skill, the scopes that read it and their cases.
 - E2 (induced, instruction-explain#R2): the output is the same whatever results the skill has recorded.
@@ -53,7 +53,7 @@ stale: where it cannot be exact, it lists more. The text output is plain, sorted
 - E16 (induced, instruction-explain#R17): an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.
-- E17 (induced, instruction-explain#R1, UC1.5): a section or file root with no edge, that nothing depends on and whose
+- E17 (induced, instruction-explain#R1, R27, UC1.5): a section or file root with no edge, that nothing depends on and whose
   change would stale nothing, is printed as such; one that a scope or case would go stale for is printed with its
   facts, never with that line.
 - E18 (induced, instruction-explain#R18): edges that belong to no section with an id are printed under an entry for the
@@ -69,18 +69,18 @@ stale: where it cannot be exact, it lists more. The text output is plain, sorted
 - E21 (induced, instruction-explain#R23): for a skill whose evals cannot be read, `--case` fails with the eval reader's
   code, told apart from `unknown-case`, and the command without `--case` says the evals cannot be read and prints no
   scope or case.
-- E22 (induced, instruction-explain#R1, R12): the file a named reference resolves from, in the run `skill test` makes,
+- E22 (induced, instruction-explain#R1, R12, R28, R30): the file a named reference resolves from, in the run `skill test` makes,
   also goes by `reference <name>`: its sections count the sections and scopes that read the reference's sections, in
   what a change would make stale and in the `--case` with `--section` answer. In a skill that does not opt in, a scope
   that reads the reference split by its `##` headings, which do not map to ids, counts as reading each of its sections,
   and the output says beside the list, in text and as `byHeading` in the JSON, that this may list more.
-- E23 (induced, instruction-explain#R1, skill-design/test R180): for a file in a case's own definition (its files
+- E23 (induced, instruction-explain#R1, R28, R31, skill-design/test R180): for a file in a case's own definition (its files
   folder, setup script, or stub), the root and every section list that case among the cases a change would make stale,
   and say that the file is part of the case's own definition, which skill test hashes with the case, not something its
   scope reads; the JSON names those cases in `ownDefinition`.
-- E24 (induced, instruction-explain#R8): the `--case` listing marks each input read whole `[whole]` and each opted-in
+- E24 (induced, instruction-explain#R8, R29): the `--case` listing marks each input read whole `[whole]` and each opted-in
   file read at its root only `[root only]`, the names kept as the hashing gives them; the JSON carries `whole` and
   `rootOnly`.
-- E25 (induced, instruction-explain#R7, skill-design/test R180): after the scope's inputs, `--case` names the case's
+- E25 (induced, instruction-explain#R7, R26, skill-design/test R180): after the scope's inputs, `--case` names the case's
   own definition as the hashing of the case takes it: its entry and the eval file that holds it, the rubrics it tests,
   and its files folder, setup script, and stubs when it has them, with no hash; the JSON carries it as `definition`.

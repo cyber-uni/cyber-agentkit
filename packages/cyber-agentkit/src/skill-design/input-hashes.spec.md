@@ -35,12 +35,12 @@ as before. What each scope reads is also answered by name, without a hash of its
   reference is no input of any scope but the trigger scope's, which reads the description of `SKILL.md` as before.
 - E8 (induced, skill-design#R229): the outside hash of a scope of a skill that opts in also covers the text of the
   reached files and references that the scope does not read, so an edit there is reported fresh by section.
-- E9 (induced, instruction-explain#R8, R13; skill-design#R178, R224 to R227): `scopeClosures` answers, for each
+- E9 (induced, instruction-explain#R8, R13, R29, R31; skill-design#R178, R224 to R227): `scopeClosures` answers, for each
   scope, the inputs `inputHashes` hashes for it with the same options, from the one walk both use; the inputs it reads
   whole, the files of an eval folder included; the opted-in files and references it reads at their root only; each edge
   it walked that did not resolve; the scope of each case; and the paths each case owns (its files folder, setup script,
   and stub files and folders). It answers why the evals cannot be read when they cannot.
-- E10 (induced, instruction-explain#R7; skill-design#R180): `scopeClosures` also names each case's own definition from
+- E10 (induced, instruction-explain#R7, R26; skill-design#R180): `scopeClosures` also names each case's own definition from
   the pass that hashes it: the eval file that holds its entry, the rubrics it tests, and its files folder, setup script,
   and stubs when it has them, with paths relative to the skill.
 - E11 (induced, instruction-explain#R22; skill-design#R179): `runInputOptions` gives the options a run of `skill test`

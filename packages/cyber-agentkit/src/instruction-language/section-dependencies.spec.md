@@ -28,13 +28,13 @@ lookup answers the models of the files and references an edge leads to.
   was not checked, stays in `reads` with its status and reason, and leads nowhere.
 - E4 (induced, instruction-explain#R1, R4, K4): `dependedOnBy` lists the sections and file roots, among the given files,
   whose own edges lead to the section or to a section above it.
-- E5 (induced, instruction-explain#R1, R2, K5): `stale` lists the sections and file roots, among the given files, whose
+- E5 (induced, instruction-explain#R1, R2, R28, K5): `stale` lists the sections and file roots, among the given files, whose
   reach includes the section: from the edges alone, through other files too.
 - E6 (induced, instruction-explain#R8, K6): a section is named `<path>#<id path>`, a section of a named reference
   `reference <name>#<id path>`, a file by its path, and a named reference `reference <name>`, the names `skill test`
   gives the inputs of a scope; reaching a section reaches every section under it.
 - E7 (induced, instruction-explain#R15, R17): it reads no file and changes nothing, and the same models give the same
   answer each time.
-- E8 (induced, instruction-explain#R1, R12): given the other names the file goes by, such as `reference <name>` for the
+- E8 (induced, instruction-explain#R1, R12, R28, R30): given the other names the file goes by, such as `reference <name>` for the
   file a named reference resolves from, an edge to a section under such a name counts as one to the file's section, in
   `dependedOnBy` and `stale`.
