@@ -1,4 +1,4 @@
-import { readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -278,5 +278,22 @@ describe('enhance command', () => {
 		const newer = enhanceInstructionFiles({ file: own.repository, roots: [own.root], resolve: { 'plug:s': NEW } })
 		expect(newer.written).toMatchObject([{ key: 'plug:s' }])
 		expect(read(own.repository)).toBe(head + block('plug:s', 'A', NEW))
+	})
+
+	it('E13: a repository file that is also the global file, as a symlink, is written once and keeps every write', () => {
+		const f = fixture(shipped, head + block('plug:s', 'A', OLD) + block('plug:t', 'B', 'Tell me.'))
+		const link = join(f.root, 'LINK.md')
+		symlinkSync(f.repository, link)
+		const done = enhanceInstructionFiles({
+			file: f.repository,
+			global: link,
+			roots: [f.root],
+			approve: ['plug:s'],
+			resolve: { 'plug:t': 'Tell me twice.' },
+		})
+		expect(done.written.map((one) => one.key).sort()).toEqual(['plug:s', 'plug:t'])
+		const text = read(f.repository)
+		expect(text).toContain(NEW)
+		expect(text).toContain('Tell me twice.')
 	})
 })

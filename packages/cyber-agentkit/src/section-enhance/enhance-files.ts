@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { folderSource, readDeclaredSections } from '../section-history/declared-sections.js'
 import { JudgeInputError } from '../section-judge/judge-sections.js'
@@ -56,6 +56,15 @@ export function enhanceInstructionFiles(input: {
 	const refused: EnhanceRefused[] = []
 	const texts = { repository: repository.text, global: global?.text ?? '' }
 	const paths = { repository: repository.path, global: global?.path ?? '' }
+	// the repository file and the global file may be one file (a symlink); a write to either lands in one text
+	const real = (path: string) => {
+		try {
+			return realpathSync(path)
+		} catch {
+			return path
+		}
+	}
+	const sameFile = global !== undefined && real(global.path) === real(repository.path)
 	const dirty = new Set<EnhanceFile>()
 	const keys = [
 		...new Set([...(input.approve ?? []), ...Object.keys(input.resolve ?? {}), ...Object.keys(input.to ?? {})]),
@@ -104,14 +113,15 @@ export function enhanceInstructionFiles(input: {
 				: item.action === 'add' || picked !== undefined
 					? ({ kind: 'add', key, section: chosen as string } as const)
 					: ({ kind: 'replace', key, body: chosen ?? item.merged ?? '' } as const)
-		const applied = applyEnhancement({ text: texts[file], path: paths[file], change })
+		const slot = sameFile ? 'repository' : file
+		const applied = applyEnhancement({ text: texts[slot], path: paths[slot], change })
 		if (applied.status === 'refused') {
 			refused.push({ key, code: applied.code, message: applied.message })
 			continue
 		}
-		texts[file] = applied.text
-		dirty.add(file)
-		written.push({ key, file, path: paths[file] })
+		texts[slot] = applied.text
+		dirty.add(slot)
+		written.push({ key, file, path: paths[slot] })
 	}
 	for (const file of dirty) writeFileSync(paths[file], texts[file])
 	return { plan, written, refused }

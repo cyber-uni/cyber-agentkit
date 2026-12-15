@@ -47,3 +47,5 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
   with the text the owner `resolve`d to, in the file that holds it, for the newer wording the skill's agent offered on
   the section's `staleWhen`, whatever the verdict; an approval alone writes nothing, and a section that is `unresolved`
   is never written.
+- E13 (induced, amend#R44, UC4.6): when the repository file and the global file are one file, as a symlink is, the two
+  are one text: every write lands in it and none overwrites another, and each is still reported `written`.
