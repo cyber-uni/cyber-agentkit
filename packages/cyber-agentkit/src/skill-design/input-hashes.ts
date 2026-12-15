@@ -12,14 +12,21 @@ import { behavioralPart } from './case-fields.js'
 import {
 	bodyStartOf,
 	type Closure,
+	type CoveredText,
 	closureOf,
 	edgesIn,
+	frontKeySpans,
+	frontSpans,
+	type InputCoverage,
 	isBuiltScript,
 	modelText,
 	outsideText,
 	type Reach,
+	referenceKey,
 	rootRangesOf,
+	type Span,
 	skillModels,
+	spansWithout,
 	stripComments,
 } from './dependency-closure.js'
 import {
@@ -33,7 +40,7 @@ import {
 } from './eval-suite.js'
 import { dependencySkillFolders } from './plugin-load.js'
 import { walkReference } from './reference-walk.js'
-import { readSkill, type SkillFiles } from './skill-files.js'
+import { criteriaFiles, readSkill, type SkillFiles, sectionSpan } from './skill-files.js'
 import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
 import { type Stub, stubFiles, stubFolders, stubReplies } from './stub-skill.js'
@@ -141,15 +148,62 @@ function linkedInstructions(line: string): string[] {
 		.filter((path) => /^references\/[^/]+\.md$/.test(path))
 }
 
+/** Inputs by name to their hashes, and what each covers (instruction-explain R28). */
+type Covered = { inputs: Record<string, string>; covers: Record<string, InputCoverage> }
+
+/** What an input covers that hashes no text of a file, such as one that names what did not resolve. */
+const none: InputCoverage = { read: 'part', texts: [] }
+
+/** Inputs with what each covers, given by name. */
+const each = (inputs: Record<string, string>, covers: (name: string) => InputCoverage): Covered => ({
+	inputs,
+	covers: Object.fromEntries(Object.keys(inputs).map((name) => [name, covers(name)])),
+})
+
+/** Inputs taken together in order, a later name over an earlier one, as spreading their records does. */
+const merge = (...parts: Covered[]): Covered => ({
+	inputs: Object.assign({}, ...parts.map((item) => item.inputs)),
+	covers: Object.assign({}, ...parts.map((item) => item.covers)),
+})
+
+/** A file of the skill read whole, by its path. */
+const wholeOf = (file: string): InputCoverage => ({ read: 'whole', texts: [{ file }] })
+
+/** A line of a text: its own text, and where it lies in the file, its line end included (instruction-explain R28). */
+type Line = Span & { text: string }
+
+/** The lines of a text, each placed from `from` on. */
+function linesOf(text: string, from = 0): Line[] {
+	let at = from
+	const parts = text.split('\n')
+	return parts.map((line, index) => {
+		const start = at
+		at += line.length + 1
+		return { start, end: start + line.length + (index < parts.length - 1 ? 1 : 0), text: line }
+	})
+}
+
+/** The text of lines, joined as they were. */
+const textOf = (lines: Line[]) => lines.map((line) => line.text).join('\n')
+
+/** Where lines lie, as spans, lines that follow one another joined into one. */
+const spansOf = (lines: Line[]): Span[] =>
+	lines.reduce<Span[]>((spans, { start, end }) => {
+		const last = spans.at(-1)
+		if (last && last.end === start) last.end = end
+		else spans.push({ start, end })
+		return spans
+	}, [])
+
 /**
- * `SKILL.md`'s body split into the shared part and the router rows (O13b): a table row that links an instructions file
- * belongs to that file's scope, by the file's name; every other line is shared.
+ * `SKILL.md`'s body lines split into the shared lines and the router rows (O13b): a table row that links an
+ * instructions file belongs to that file's scope, by the file's name; every other line is shared.
  */
-export function splitBody(body: string): { shared: string; rows: Record<string, string[]> } {
-	const shared: string[] = []
-	const rows: Record<string, string[]> = {}
-	for (const line of body.split('\n')) {
-		const linked = isTableRow(line) ? linkedInstructions(line) : []
+function splitLines(lines: Line[]): { shared: Line[]; rows: Record<string, Line[]> } {
+	const shared: Line[] = []
+	const rows: Record<string, Line[]> = {}
+	for (const line of lines) {
+		const linked = isTableRow(line.text) ? linkedInstructions(line.text) : []
 		if (!linked.length) {
 			shared.push(line)
 			continue
@@ -159,7 +213,19 @@ export function splitBody(body: string): { shared: string; rows: Record<string, 
 			rows[name] = [...(rows[name] ?? []), line]
 		}
 	}
-	return { shared: shared.join('\n'), rows }
+	return { shared, rows }
+}
+
+/**
+ * `SKILL.md`'s body split into the shared part and the router rows (O13b): a table row that links an instructions file
+ * belongs to that file's scope, by the file's name; every other line is shared.
+ */
+export function splitBody(body: string): { shared: string; rows: Record<string, string[]> } {
+	const { shared, rows } = splitLines(linesOf(body))
+	return {
+		shared: textOf(shared),
+		rows: Object.fromEntries(Object.entries(rows).map(([name, lines]) => [name, lines.map((line) => line.text)])),
+	}
 }
 
 export type { Reach }
@@ -207,21 +273,26 @@ export function reachOf(
 	return { files: [...files].sort(), names: [...names].sort() }
 }
 
-/** A reference's text split at its `## ` headings: what comes before the first, and each section by its heading. */
-export function splitSections(content: string): { preamble: string; sections: { heading: string; text: string }[] } {
-	const lines = content.replace(/\r\n/g, '\n').split('\n')
-	const preamble: string[] = []
-	const sections: { heading: string; lines: string[] }[] = []
+/** Lines split at their `## ` headings, outside a fence: those before the first, and each section's by its heading. */
+function sectionLines(lines: Line[]): { preamble: Line[]; sections: { heading: string; lines: Line[] }[] } {
+	const preamble: Line[] = []
+	const sections: { heading: string; lines: Line[] }[] = []
 	let fenced = false
 	for (const line of lines) {
-		if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
-		const heading = fenced ? null : /^##\s+(\S.*?)\s*#*\s*$/.exec(line)
+		if (/^\s*(```|~~~)/.test(line.text)) fenced = !fenced
+		const heading = fenced ? null : /^##\s+(\S.*?)\s*#*\s*$/.exec(line.text)
 		if (heading) sections.push({ heading: heading[1] as string, lines: [line] })
 		else (sections.at(-1)?.lines ?? preamble).push(line)
 	}
+	return { preamble, sections }
+}
+
+/** A reference's text split at its `## ` headings: what comes before the first, and each section by its heading. */
+export function splitSections(content: string): { preamble: string; sections: { heading: string; text: string }[] } {
+	const { preamble, sections } = sectionLines(linesOf(content.replace(/\r\n/g, '\n')))
 	return {
-		preamble: preamble.join('\n'),
-		sections: sections.map(({ heading, lines }) => ({ heading, text: lines.join('\n') })),
+		preamble: textOf(preamble),
+		sections: sections.map(({ heading, lines }) => ({ heading, text: textOf(lines) })),
 	}
 }
 
@@ -239,16 +310,33 @@ export function names(text: string, heading: string): boolean {
  * names does not stale it. When the scope names none of the sections, or the reference has none, it cannot tell what
  * the scope uses, so it records every section: a change then stales it.
  */
-function referenceInputs(name: string, content: string | undefined, read: string): Record<string, string> {
+function referenceInputs(name: string, content: string | undefined, read: string): Covered {
 	const key = `reference ${name}`
-	if (content === undefined) return { [key]: hashText(`(unresolved) ${name}`) }
-	const { preamble, sections } = splitSections(content)
-	if (!sections.length) return { [key]: hashText(content) }
+	if (content === undefined) return { inputs: { [key]: hashText(`(unresolved) ${name}`) }, covers: { [key]: none } }
+	const file = referenceKey(name)
+	const text = content.replace(/\r\n/g, '\n')
+	// The spans are of the text as the instruction model reads it; a BOM or a lone CR moves them, so they are not given.
+	const placed = text === modelText(content)
+	const at = (lines: Line[]): CoveredText => (placed ? { file, spans: spansOf(lines) } : { file, unplaced: true })
+	const { preamble, sections } = sectionLines(linesOf(text))
+	if (!sections.length)
+		return { inputs: { [key]: hashText(content) }, covers: { [key]: { read: 'whole', texts: [{ file }] } } }
 	const named = sections.filter((section) => names(read, section.heading))
 	const used = named.length ? named : sections
 	return {
-		[key]: hashText(preamble),
-		...Object.fromEntries(used.map((section) => [`${key} ## ${section.heading}`, hashText(section.text)])),
+		inputs: {
+			[key]: hashText(textOf(preamble)),
+			...Object.fromEntries(used.map((section) => [`${key} ## ${section.heading}`, hashText(textOf(section.lines))])),
+		},
+		covers: {
+			[key]: { read: 'part', texts: [at(preamble)] },
+			...Object.fromEntries(
+				used.map((section): [string, InputCoverage] => [
+					`${key} ## ${section.heading}`,
+					{ read: 'part', texts: [at(section.lines)] },
+				]),
+			),
+		},
 	}
 }
 
@@ -396,8 +484,14 @@ export type ScopeInputs = {
 	/** Each input by name to its hash. */
 	inputs: Record<string, string>
 	/**
-	 * The inputs read whole, by name: for a scope taken by edges, each file and named reference it reads whole; for one
-	 * taken by headings, each file it reaches. A section of such a file is in the scope though no input names it.
+	 * Each input by name to the text it hashes, from the pass that hashes it: in which file, and which spans of it, so
+	 * what reads a piece of text is told by the text and not by the input's name (instruction-explain R28).
+	 */
+	covers: Record<string, InputCoverage>
+	/**
+	 * The inputs read whole, by name: each file and named reference the scope reads whole, the files of an eval folder,
+	 * and, in a scope taken by headings, each file it reaches, each reference with no `##` section, and each file a
+	 * reference that does not opt in links. A section of such a file is in the scope though no input names it.
 	 */
 	whole: string[]
 	/**
@@ -419,6 +513,12 @@ export type ScopeClosures = {
 	owned: Record<string, string[]>
 	/** Each case's own definition (R180), by case ID, as its hash takes it, with paths relative to the skill. */
 	definitions: Record<string, CaseDefinition>
+	/**
+	 * The skill's criteria list, which the rubrics of a case that names no `criteria` of its own follow: those cases,
+	 * when the evals hold any rubric, and where the list's `## Done when` sections lie. A change to a criterion id there
+	 * changes which rubrics such a case tests, and so its own definition's hash.
+	 */
+	criteria: { cases: string[]; texts: CoveredText[] }
 }
 
 /** A case's own definition, as `skill test` hashes it with the case (R180), with paths relative to the skill. */
@@ -465,8 +565,16 @@ export function scopeClosures(
 			]
 		}),
 	)
+	const rubrics = Object.keys(suite.root.rubrics ?? {})
 	return {
 		definitions,
+		criteria: {
+			cases: all
+				.filter((item) => item.kind === 'outcome' && item.item.criteria === undefined && rubrics.length > 0)
+				.map((item) => item.id)
+				.sort(),
+			texts: criteriaTexts(skill),
+		},
 		scopes: scopesOf(skill, suite, all, options).scopes,
 		scopeOf: Object.fromEntries(all.map((item) => [item.id, item.scope])),
 		owned: Object.fromEntries(
@@ -477,6 +585,24 @@ export function scopeClosures(
 			),
 		),
 	}
+}
+
+/** Where the `## Done when` sections the skill's criteria list is read from lie, each in its file (`criteriaItems`). */
+function criteriaTexts(skill: SkillFiles): CoveredText[] {
+	return criteriaFiles(skill).flatMap((file): CoveredText[] => {
+		const path = join(skill.folder, file)
+		if (!isFile(path)) return []
+		const raw = readFileSync(path, 'utf8')
+		const text = modelText(raw)
+		// `SKILL.md`'s list is read from its body; another file's from its text with CRLF line ends made LF.
+		const read = file === 'SKILL.md' ? skill.body : raw.replace(/\r\n/g, '\n')
+		const at = text.endsWith(read) ? text.length - read.length : undefined
+		const span = sectionSpan(read, 'Done when')
+		if (!span) return []
+		return [
+			at === undefined ? { file, unplaced: true } : { file, spans: [{ start: span.start + at, end: span.end + at }] },
+		]
+	})
 }
 
 function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], options: InputOptions): InputHashes {
@@ -517,19 +643,14 @@ function scopesOf(
 	options: InputOptions,
 ): { scopes: Record<string, ScopeInputs>; bases: Record<string, 'edges'>; outside: Record<string, string> } {
 	const evalsFolder = join(skill.folder, 'evals')
-	const wholes: Record<string, string[]> = {}
-	const roots: Record<string, string[]> = {}
 	const unresolvedOf: Record<string, string[]> = {}
 	// The files of an eval folder are inputs read whole.
-	const readWhole = (scope: string, inputs: Record<string, string>) => {
-		wholes[scope] = [...(wholes[scope] ?? []), ...Object.keys(inputs)]
-		return inputs
-	}
+	const folderFiles = (inputs: Record<string, string>) => each(inputs, (name) => wholeOf(name))
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
-	const named = (reach: Reach, texts: string[]) => {
+	const named = (reach: Reach, texts: string[]): Covered => {
 		const files = reach.files.filter((path) => /\.mdx?$/i.test(path))
 		const read = [...texts, ...files.map((path) => readFileSync(join(skill.folder, path), 'utf8'))].join('\n')
-		const inputs: Record<string, string> = {}
+		const out: Covered = { inputs: {}, covers: {} }
 		// A reference that does not opt in reads on into what it links and loads, and those in turn (#673).
 		const seen = new Set<string>()
 		const queue = [...reach.names]
@@ -538,45 +659,86 @@ function scopesOf(
 			if (seen.has(name)) continue
 			seen.add(name)
 			const content = options.resolve?.(name)
-			Object.assign(inputs, referenceInputs(name, content, read))
+			const found = referenceInputs(name, content, read)
+			Object.assign(out.inputs, found.inputs)
+			Object.assign(out.covers, found.covers)
 			if (content === undefined || parseInstructionFile(modelText(content), `ref:${name}`)) continue
-			const walked = walkReference(content, options.folderOf?.(name), declared)
-			for (const file of walked.files) inputs[`reference ${name} -> ${file.path}`] = hashText(file.text)
+			const folder = options.folderOf?.(name)
+			const walked = walkReference(content, folder, declared)
+			for (const file of walked.files) {
+				const input = `reference ${name} -> ${file.path}`
+				out.inputs[input] = hashText(file.text)
+				out.covers[input] = { read: 'whole', texts: folder === undefined ? [] : [{ file: resolve(folder, file.path) }] }
+			}
 			queue.push(...walked.names)
 		}
-		return inputs
+		return out
 	}
 	const fileInputs = (reach: Reach) =>
-		Object.fromEntries(reach.files.map((path) => [path, hashText(readFileSync(join(skill.folder, path), 'utf8'))]))
-	const settings = { 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }
-	const frontmatter = { 'SKILL.md front matter': hashText(frontmatterWithoutListing(skill)) }
-	const { shared, rows } = splitBody(skill.body)
+		each(
+			Object.fromEntries(reach.files.map((path) => [path, hashText(readFileSync(join(skill.folder, path), 'utf8'))])),
+			(name) => wholeOf(name),
+		)
+	const settings = each({ 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }, () => ({
+		read: 'part',
+		texts: [{ file: 'evals/evals.yaml' }],
+	}))
 	const models = skillModels(skill, options.resolve, { folderOf: options.folderOf, declared })
 	const skillModel = models.model('SKILL.md')
+	// Where the text each input of `SKILL.md` hashes lies in it, as the instruction model reads the file (R28).
+	const skillText = models.text('SKILL.md') ?? ''
+	const bodyAt = skillText.endsWith(skill.body) ? skillText.length - skill.body.length : undefined
+	const inSkillFile = (spans: Span[]): CoveredText =>
+		bodyAt === undefined ? { file: 'SKILL.md', unplaced: true } : { file: 'SKILL.md', spans }
+	const part = (texts: CoveredText[]): InputCoverage => ({ read: 'part', texts })
+	const frontmatter = each({ 'SKILL.md front matter': hashText(frontmatterWithoutListing(skill)) }, () =>
+		part([{ file: 'SKILL.md', spans: frontSpans(skillText, ['description', 'argument-hint']) }]),
+	)
+	const body = splitLines(linesOf(skill.body, bodyAt ?? 0))
+	const shared = textOf(body.shared)
+	const rows = Object.fromEntries(
+		Object.entries(body.rows).map(([name, lines]) => [name, lines.map((line) => line.text)]),
+	)
+	const rowSpans = Object.values(body.rows).flatMap(spansOf)
+	const routerRow = (folder: string, instructions: string): Covered => {
+		const own = body.rows[folder] ?? []
+		return own.length
+			? each({ [`SKILL.md router row for ${instructions}`]: hashText(textOf(own)) }, () =>
+					part([inSkillFile(spansOf(own))]),
+				)
+			: { inputs: {}, covers: {} }
+	}
 
-	const inputs: Record<string, Record<string, string>> = {}
+	const scopes: Record<string, Covered> = {}
 	const description = skill.frontmatter?.['description']
 	const hint = skill.frontmatter?.['argument-hint']
-	inputs[triggerScope] = {
-		description: hashText(typeof description === 'string' ? description : ''),
-		...(hint === undefined
-			? {}
-			: { 'argument-hint': hashText(typeof hint === 'string' ? hint : JSON.stringify(hint)) }),
-		...Object.fromEntries(
-			otherSkills(skill.folder, options.otherSkills).map((folder) => {
-				const other = readSkill(folder)
-				const text = other?.frontmatter?.['description']
-				return [`description of ${basename(folder)}`, hashText(typeof text === 'string' ? text : '')]
-			}),
+	const keys = frontKeySpans(skillText)
+	const keyIn = (file: string, spans: Record<string, Span> | undefined, key: string): CoveredText =>
+		spans?.[key] ? { file, spans: [spans[key] as Span] } : { file, unplaced: true }
+	scopes[triggerScope] = merge(
+		each({ description: hashText(typeof description === 'string' ? description : '') }, () =>
+			part([keyIn('SKILL.md', keys, 'description')]),
 		),
-		...settings,
-	}
+		hint === undefined
+			? { inputs: {}, covers: {} }
+			: each({ 'argument-hint': hashText(typeof hint === 'string' ? hint : JSON.stringify(hint)) }, () =>
+					part([keyIn('SKILL.md', keys, 'argument-hint')]),
+				),
+		...otherSkills(skill.folder, options.otherSkills).map((folder) => {
+			const other = readSkill(folder)
+			const text = other?.frontmatter?.['description']
+			const file = join(folder, 'SKILL.md')
+			const otherKeys = isFile(file) ? frontKeySpans(modelText(readFileSync(file, 'utf8'))) : undefined
+			return each({ [`description of ${basename(folder)}`]: hashText(typeof text === 'string' ? text : '') }, () =>
+				part([keyIn(file, otherKeys, 'description')]),
+			)
+		}),
+		settings,
+	)
 	const scopeFolders = new Set(suite.folders.map((folder) => folder.name))
 	const bases: Record<string, 'edges'> = {}
 	const outside: Record<string, string> = {}
-	const sharedParts = splitSections(shared)
 	if (skillModel) {
-		const skillText = models.text('SKILL.md') as string
 		const bodyStart = bodyStartOf(skillText)
 		const line = (start: number, end: number): InstructionRange => ({ start, end, startLine: 1, endLine: 1 })
 		const firstSection = skillModel.sections.find((item) => item.level === 2)
@@ -584,8 +746,6 @@ function scopesOf(
 		const reachOfTexts = (texts: { text: string; from: string }[]) => reachOf(skill, texts, declared, true)
 		const closed = (scope: string, closure: Closure, base: InstructionRange[], skip: (line: string) => boolean) => {
 			unresolvedOf[scope] = closure.unresolved
-			wholes[scope] = [...(wholes[scope] ?? []), ...closure.wholes.map((item) => item.name)]
-			roots[scope] = closure.slices.filter((item) => !item.name.includes('#')).map((item) => item.name)
 			bases[scope] = 'edges'
 			const own = closure.partial.find((item) => item.path === 'SKILL.md')
 			const kept = outsideText(skillText, [...base, ...(own?.included ?? [])], bodyStart)
@@ -599,12 +759,19 @@ function scopesOf(
 					.map((item): [string, string] => [item.path, outsideText(item.text, item.included)]),
 			])
 			// Each file and named reference reached, whole or in part, is an input by its name (R225, R232).
-			return Object.fromEntries(
-				[...closure.wholes, ...closure.slices, ...closure.linked, ...closure.missing].map((item) => [
-					item.name,
-					hashText(item.text),
-				]),
-			)
+			const items = [
+				...closure.wholes.map((item) => ({ item, read: 'whole' as const })),
+				...closure.slices.map((item) => ({
+					item,
+					read: item.name.includes('#') ? ('part' as const) : ('root' as const),
+				})),
+				...closure.linked.map((item) => ({ item, read: 'whole' as const })),
+				...closure.missing.map((item) => ({ item, read: 'part' as const })),
+			]
+			return {
+				inputs: Object.fromEntries(items.map(({ item }) => [item.name, hashText(item.text)])),
+				covers: Object.fromEntries(items.map(({ item, read }) => [item.name, { read, texts: item.covers }])),
+			}
 		}
 		// The root scope reads the text before the first `##` section and what no section with an id owns (R224).
 		const rootRanges = rootRangesOf(skillModel, skillText)
@@ -615,18 +782,20 @@ function scopesOf(
 			edgesIn(skillModel, rootRanges),
 			reachOfTexts,
 		)
-		inputs[rootScope] = {
-			...frontmatter,
-			'SKILL.md root text': hashText(rootText),
-			...closed(rootScope, rootClosure, rootRanges, () => false),
-			...readWhole(
-				rootScope,
+		const spans = (ranges: InstructionRange[]) => ranges.map(({ start, end }) => ({ start, end }))
+		scopes[rootScope] = merge(
+			frontmatter,
+			each({ 'SKILL.md root text': hashText(rootText) }, () =>
+				part([inSkillFile(spansWithout(spans(rootRanges), rowSpans))]),
+			),
+			closed(rootScope, rootClosure, rootRanges, () => false),
+			folderFiles(
 				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
 					scopeFolders.has(path.split('/')[0] as string),
 				),
 			),
-			...settings,
-		}
+			settings,
+		)
 		// The shared part is the text of the model's preamble range, the range its outside hash leaves out (R226).
 		const sharedPreamble = splitBody(skillText.slice(preamble.start, preamble.end)).shared
 		// An instructions file's scope reads the whole file and what its edges reach; a heading decides nothing (R226).
@@ -645,34 +814,32 @@ function scopesOf(
 				{ whole: [instructions] },
 			)
 			const rowLines = new Set(own.map((text) => text.trim()))
-			inputs[folder.name] = {
-				...frontmatter,
-				'SKILL.md shared text': hashText(sharedPreamble),
-				...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
-				...closed(folder.name, closure, [preamble], (text) => rowLines.has(text.trim())),
-				...readWhole(
-					folder.name,
-					folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+			scopes[folder.name] = merge(
+				frontmatter,
+				each({ 'SKILL.md shared text': hashText(sharedPreamble) }, () =>
+					part([inSkillFile(spansWithout(spans([preamble]), rowSpans))]),
 				),
-				...settings,
-			}
+				routerRow(folder.name, instructions),
+				closed(folder.name, closure, [preamble], (text) => rowLines.has(text.trim())),
+				folderFiles(folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false)),
+				settings,
+			)
 		}
 	} else {
 		const rootReach = reachOf(skill, [{ text: shared, from: '.' }], declared)
-		wholes[rootScope] = rootReach.files
-		inputs[rootScope] = {
-			...frontmatter,
-			'SKILL.md body': hashText(shared),
-			...fileInputs(rootReach),
-			...named(rootReach, [shared]),
-			...readWhole(
-				rootScope,
+		scopes[rootScope] = merge(
+			frontmatter,
+			each({ 'SKILL.md body': hashText(shared) }, () => part([inSkillFile(spansOf(body.shared))])),
+			fileInputs(rootReach),
+			named(rootReach, [shared]),
+			folderFiles(
 				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
 					scopeFolders.has(path.split('/')[0] as string),
 				),
 			),
-			...settings,
-		}
+			settings,
+		)
+		const sharedParts = sectionLines(body.shared)
 		for (const folder of suite.folders) {
 			const instructions = `references/${folder.name}.md`
 			const own = rows[folder.name] ?? []
@@ -687,8 +854,8 @@ function scopesOf(
 			let usedText = ''
 			const settle = () => {
 				usedText = [
-					sharedParts.preamble,
-					...sharedParts.sections.filter((_, index) => used.has(index)).map((section) => section.text),
+					textOf(sharedParts.preamble),
+					...sharedParts.sections.filter((_, index) => used.has(index)).map((section) => textOf(section.lines)),
 				].join('\n')
 				reach = reachOf(skill, [{ text: usedText, from: '.' }, ...ownTexts], declared)
 			}
@@ -711,38 +878,42 @@ function scopesOf(
 				used = new Set(sharedParts.sections.keys())
 				settle()
 			}
-			wholes[folder.name] = reach.files
-			inputs[folder.name] = {
-				...frontmatter,
-				'SKILL.md shared text': hashText(sharedParts.preamble),
-				...Object.fromEntries(
-					sharedParts.sections.flatMap((section, index) =>
-						used.has(index) ? [[`SKILL.md ## ${section.heading}`, hashText(section.text)]] : [],
-					),
+			scopes[folder.name] = merge(
+				frontmatter,
+				each({ 'SKILL.md shared text': hashText(textOf(sharedParts.preamble)) }, () =>
+					part([inSkillFile(spansOf(sharedParts.preamble))]),
 				),
-				...(own.length ? { [`SKILL.md router row for ${instructions}`]: hashText(own.join('\n')) } : {}),
-				...fileInputs(reach),
-				...named(reach, [usedText, own.join('\n')]),
-				...readWhole(
-					folder.name,
-					folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false),
+				...sharedParts.sections.flatMap((section, index) =>
+					used.has(index)
+						? [
+								each({ [`SKILL.md ## ${section.heading}`]: hashText(textOf(section.lines)) }, () =>
+									part([inSkillFile(spansOf(section.lines))]),
+								),
+							]
+						: [],
 				),
-				...settings,
-			}
+				routerRow(folder.name, instructions),
+				fileInputs(reach),
+				named(reach, [usedText, own.join('\n')]),
+				folderFiles(folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false)),
+				settings,
+			)
 		}
 	}
-	const scopes = Object.fromEntries(
-		Object.entries(inputs).map(([scope, list]): [string, ScopeInputs] => [
-			scope,
-			{
-				inputs: list,
-				whole: [...new Set(wholes[scope] ?? [])].sort(),
-				root: [...(roots[scope] ?? [])].sort(),
-				unresolved: unresolvedOf[scope] ?? [],
-			},
-		]),
-	)
-	return { scopes, bases, outside }
+	return {
+		scopes: Object.fromEntries(
+			Object.entries(scopes).map(([scope, { inputs, covers }]): [string, ScopeInputs] => {
+				const names = Object.keys(inputs)
+				const read = (how: InputCoverage['read']) => names.filter((name) => covers[name]?.read === how).sort()
+				return [
+					scope,
+					{ inputs, covers, whole: read('whole'), root: read('root'), unresolved: unresolvedOf[scope] ?? [] },
+				]
+			}),
+		),
+		bases,
+		outside,
+	}
 }
 
 /** The hash of a skill's built scripts, which are reported when they change and select no case (O13a, R179). */

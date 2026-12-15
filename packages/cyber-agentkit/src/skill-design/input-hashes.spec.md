@@ -13,7 +13,9 @@ tests:
 Hashes the inputs of each scope of a skill's evals, by name, and each case's own definition. A skill that opts in to
 the instruction language (K19) has its scopes taken by edges; any other skill, by the headings its text names, exactly
 as before. What each scope reads is also answered by name, without a hash of its own, from the same walk, so
-`instruction explain` prints the closure `skill test` hashes.
+`instruction explain` prints the closure `skill test` hashes; and, for each input, the text it hashes, in which file
+and which spans of it, from the same pass, so what reads a piece of text is told by the text and not by the input's
+name.
 
 - E1 (induced, skill-design#R224): for a skill that opts in, the root scope's inputs are the front matter but the
   description and the argument hint, the text before the first `##` section, the text no section with an id owns, and
@@ -37,9 +39,11 @@ as before. What each scope reads is also answered by name, without a hash of its
   reached files and references that the scope does not read, so an edit there is reported fresh by section.
 - E9 (induced, instruction-explain#R8, R13, R29, R31; skill-design#R178, R224 to R227): `scopeClosures` answers, for each
   scope, the inputs `inputHashes` hashes for it with the same options, from the one walk both use; the inputs it reads
-  whole, the files of an eval folder included; the opted-in files and references it reads at their root only; each edge
-  it walked that did not resolve; the scope of each case; and the paths each case owns (its files folder, setup script,
-  and stub files and folders). It answers why the evals cannot be read when they cannot.
+  whole, the files of an eval folder included, and, in a scope taken by headings, each file it reaches, each named
+  reference with no `##` section, and each file a reference that does not opt in links; the opted-in files and
+  references it reads at their root only; each edge it walked that did not resolve; the scope of each case; and the
+  paths each case owns (its files folder, setup script, and stub files and folders). It answers why the evals cannot be
+  read when they cannot.
 - E10 (induced, instruction-explain#R7, R26; skill-design#R180): `scopeClosures` also names each case's own definition from
   the pass that hashes it: the eval file that holds its entry, the rubrics it tests, and its files folder, setup script,
   and stubs when it has them, with paths relative to the skill.
@@ -47,3 +51,11 @@ as before. What each scope reads is also answered by name, without a hash of its
   hashes with: named references resolved as the run resolves them and, on Claude Code only, the skills of the plugins
   the skill's plugin depends on, found among the `--plugin` folders, then the installed plugins. `skill test` and
   `instruction explain` both take their options from it.
+- E12 (induced, instruction-explain#R28; skill-design#R178, R180, R224 to R226): `scopeClosures` gives each input of
+  each scope the text it hashes, from the pass that hashes it: the file (a path in the skill, `ref:<name>` for a named
+  reference's resolved text, or an absolute path for a file outside the skill) and the spans of its model text, or all
+  of it. A router row is its line, the description and the argument hint their front matter keys, the root and shared
+  text of `SKILL.md` their ranges without the router rows, a section slice its subtree, a heading part of a reference
+  its lines; a span that cannot be placed is marked so and counts as all of the file. It also names the cases whose
+  rubrics follow the skill's criteria list, as their entry names no criteria and the evals hold rubrics, and where the
+  list's `## Done when` sections lie. No hash changes.

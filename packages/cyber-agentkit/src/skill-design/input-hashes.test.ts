@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { modelText } from './dependency-closure.js'
 import { inputHashes, runInputOptions, type ScopeClosures, scopeClosures } from './input-hashes.js'
 import { goodEvals, goodSkill, optedInSkill, optedInSkillFiles, scopedSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
@@ -489,5 +490,85 @@ describe('runInputOptions (instruction-explain R22)', () => {
 		expect(typeof claude.folderOf).toBe('function')
 		const read = readSkill(skill.folder) as SkillFiles
 		expect(inputHashes(read, ['C1'], claude)).toEqual(inputHashes(read, ['C1'], codex))
+	})
+})
+
+describe('scopeClosures: the text each input hashes (instruction-explain R28)', () => {
+	const textOf = (skill: SkillFiles, file: string) => modelText(readFileSync(join(skill.folder, file), 'utf8'))
+	const at = (text: string, part: string) => ({ start: text.indexOf(part), end: text.indexOf(part) + part.length })
+
+	it('E12: gives each input of each scope the text it hashes, from the pass that hashes it', () => {
+		for (const skill of [optedInSkill(), scopedSkill()]) {
+			const read = readSkill(skill.folder) as SkillFiles
+			const closures = scopeClosures(read) as ScopeClosures
+			for (const scope of Object.values(closures.scopes))
+				expect(Object.keys(scope.covers).sort()).toEqual(Object.keys(scope.inputs).sort())
+		}
+	})
+
+	it('E12: places the parts of SKILL.md: a router row, the description, the root text without the rows, and a section', () => {
+		const skill = optedInSkill()
+		const text = textOf(skill, 'SKILL.md')
+		const closures = scopeClosures(readSkill(skill.folder) as SkillFiles) as ScopeClosures
+		const row = '| `write` | [write.md](references/write.md) |\n'
+		expect(closures.scopes['write']?.covers['SKILL.md router row for references/write.md']).toEqual({
+			read: 'part',
+			texts: [{ file: 'SKILL.md', spans: [at(text, row)] }],
+		})
+		const description =
+			'description: Write or audit release notes for a release. Not for summarizing one pull request.\n'
+		expect(closures.scopes['trigger']?.covers['description']?.texts).toEqual([
+			{ file: 'SKILL.md', spans: [at(text, description)] },
+		])
+		const rootText = closures.scopes['root']?.covers['SKILL.md root text']?.texts[0]?.spans ?? []
+		const rowAt = at(text, row)
+		expect(rootText.some((span) => span.start < rowAt.end && rowAt.start < span.end)).toBe(false)
+		expect(
+			rootText.some(
+				(span) => span.start <= text.indexOf('# Release notes') && text.indexOf('# Release notes') < span.end,
+			),
+		).toBe(true)
+		// The front matter depends on `#style`, so the root scope reads that section and its subtree.
+		const style = closures.scopes['root']?.covers['SKILL.md#style']
+		expect(style?.read).toBe('part')
+		expect(style?.texts[0]?.spans).toEqual([{ start: text.indexOf('## Style'), end: text.indexOf('## Voice') }])
+	})
+
+	it('E12: tells a file read whole, at its root only, and a reference split by its headings, each in its own file', () => {
+		const opted = scopeClosures(readSkill(optedInSkill().folder) as SkillFiles) as ScopeClosures
+		expect(opted.scopes['write']?.covers['references/write.md']).toEqual({
+			read: 'whole',
+			texts: [{ file: 'references/write.md' }],
+		})
+		expect(opted.scopes['root']?.covers['references/guide.md']?.read).toBe('root')
+		const skill = scopedSkill({
+			'SKILL.md':
+				'---\nname: release-notes\ndescription: Write release notes. Not for anything else.\nmetadata:\n  references: demo.guide\n---\n\n# Release notes\n\nLoad `demo.guide` for its Tone.\n',
+			'references/demo.guide.default.md': '# Guide\n\nRoot.\n\n## Tone\n\nPlain.\n\n## Other\n\nOther.\n',
+		})
+		const content = readFileSync(join(skill.folder, 'references', 'demo.guide.default.md'), 'utf8')
+		const read = scopeClosures(readSkill(skill.folder) as SkillFiles, {
+			resolve: (name) => (name === 'demo.guide' ? content : undefined),
+		}) as ScopeClosures
+		expect(read.scopes['root']?.covers['reference demo.guide ## Tone']).toEqual({
+			read: 'part',
+			texts: [{ file: 'ref:demo.guide', spans: [at(content, '## Tone\n\nPlain.\n\n')] }],
+		})
+		expect(read.scopes['root']?.covers['reference demo.guide']?.texts).toEqual([
+			{ file: 'ref:demo.guide', spans: [at(content, '# Guide\n\nRoot.\n\n')] },
+		])
+	})
+
+	it("E12: names the cases whose rubrics follow the skill's criteria list, and where the list lies", () => {
+		const skill = optedInSkill({
+			'evals/audit/evals.yaml': 'outcome:\n  - { id: audit-one, prompt: audit the notes }\n',
+		})
+		const text = textOf(skill, 'SKILL.md')
+		const closures = scopeClosures(readSkill(skill.folder) as SkillFiles, {}, ['C1', 'C2', 'C3']) as ScopeClosures
+		// `audit-one` names no criteria, so the rubrics it tests follow the list; the others name their own.
+		expect(closures.criteria.cases).toEqual(['audit-one'])
+		expect(closures.criteria.texts).toEqual([
+			{ file: 'SKILL.md', spans: [{ start: text.indexOf('## Done when'), end: text.length }] },
+		])
 	})
 })

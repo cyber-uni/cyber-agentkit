@@ -5,16 +5,26 @@ import { parseInstructionFile } from '../instruction-language/parse-instruction-
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import {
-	covers,
 	type SectionFacts,
 	type SectionRead,
 	sectionDependencies,
 } from '../instruction-language/section-dependencies.js'
+import type { InstalledPlugin } from '../plugins/installed-plugins.js'
+import type { ReferenceLayers } from '../references/reference-layers.js'
 import { declaredLoads } from '../references/reference-loads.js'
-import { skillModels } from '../skill-design/dependency-closure.js'
+import {
+	bodyStartOf,
+	type CoveredText,
+	frontKeySpans,
+	modelText,
+	type Span,
+	skillModels,
+} from '../skill-design/dependency-closure.js'
 import {
 	type CaseDefinition,
 	type InputOptions,
+	runInputOptions,
+	runSources,
 	type ScopeClosures,
 	type ScopeInputs,
 	scopeClosures,
@@ -24,17 +34,34 @@ import { criteriaItems, inSkill, readSkill, type SkillFiles } from '../skill-des
 /**
  * `instruction explain`: what each section of an opted-in instruction file reads directly, what it reaches, what
  * depends on it, and what a change to it would make stale; and for an eval case of a skill, everything its scope reads,
- * as `skill test` hashes it. It reads files and changes none.
+ * as `skill test` hashes it. What reads a piece of the file is told by the text each hashed input covers, as the pass
+ * that hashes it reports it, never by the input's name. It reads files and changes none.
  */
 
-/** One part of a file root as `skill test` names it as an input, and the scopes that read it. */
-export type RootPart = { input: string; scopes: string[] }
+/** One input that reads a part of an entry's own text, and the scopes that hash it. */
+export type ReadPart = { input: string; scopes: string[] }
+
+/**
+ * Why what a change would make stale can list more than one edit stales: `parts`, the scopes are listed by the part of
+ * the text each reads, and a change stales only those that read the part it is in; `criteria-ids`, the cases that follow
+ * the skill's criteria list go stale only when a criterion id changes; `unplaced`, an input's text could not be placed
+ * in the file, so it counts as read anywhere in it.
+ */
+export type MayListMore = 'parts' | 'criteria-ids' | 'unplaced'
+
+/** The cases of a skill that holds the file's own skill which a change would make stale, as `EnclosingStale` lists them. */
+export type EnclosingStale = {
+	skill: string
+	cases: string[]
+	/** The cases whose own definition holds the file. */
+	ownDefinition: string[]
+}
 
 /**
  * What a change to a section or a file root would make stale. `sections` come from the edges; in a skill, `scopes` are
- * those that read it and `cases` the cases of those scopes, with every case whose own definition holds the file, which
- * are also in `ownDefinition`. For a file root, `parts` breaks the scopes down by the part of the root each reads.
- * `byHeading` names the scopes counted only because they read a reference by its `##` headings, which may list more.
+ * those whose inputs hash some of the entry's own text, and `cases` the cases of those scopes, with every case whose own
+ * definition holds the file (`ownDefinition`) and, for the text that holds the skill's criteria list, every case whose
+ * rubrics follow it (`criteriaList`). `parts` gives each input that reads the entry's text with its scopes.
  */
 export type StaleFacts = {
 	sections: string[]
@@ -42,12 +69,18 @@ export type StaleFacts = {
 	cases?: string[]
 	/** The cases whose own definition (R180: its files folder, setup script, or stubs) holds the file. */
 	ownDefinition?: string[]
-	/**
-	 * The scopes counted only because they read a reference the file answers by its `##` headings (a skill that does not
-	 * opt in): those parts do not map to ids, so the scope is counted though it may not read the section.
-	 */
-	byHeading?: string[]
-	parts?: RootPart[]
+	/** The cases whose rubrics follow the skill's criteria list, when the entry holds that list. */
+	criteriaList?: string[]
+	/** The cases of each skill that holds the file's own skill, such as one whose eval fixture holds a whole skill. */
+	enclosing?: EnclosingStale[]
+	/** Each input that hashes some of the entry's own text, with the scopes that read it, by input. */
+	parts?: ReadPart[]
+	/** The keys of the file's front matter that no scope reads, for the file root. */
+	unread?: string[]
+	/** What else reads the entry and is not listed, each as a sentence. */
+	notListed?: string[]
+	/** Why the lists can hold more than one edit stales; absent when they are exact for any edit to the entry's text. */
+	mayListMore?: MayListMore[]
 }
 
 /** One section's facts as explain gives them, with the scopes and cases a change to it would make stale in a skill. */
@@ -63,6 +96,8 @@ export type SectionsExplanation = {
 	skill?: string
 	/** Why the skill's evals cannot be read, when they cannot; its sections then name no scope or case. */
 	evals?: { problem: string }
+	/** What the lists hold and what they leave out, each as a sentence, said once for the file. */
+	notes: string[]
 	model: InstructionModel
 	sections: ExplainedSection[]
 }
@@ -83,11 +118,20 @@ export type CaseExplanation = {
 	unresolved: string[]
 	/** The case's own definition, which `skill test` hashes with the case (R180): its entry, rubrics, and files. */
 	definition: CaseDefinition
+	/** Whether the rubrics it tests follow the skill's criteria list, as its entry names no `criteria` of its own. */
+	followsCriteria?: true
 	/**
-	 * With `--section`: the section the address names, whether the scope reads it, and whether the file is in the case's
-	 * own files, which the case hashes with its definition.
+	 * With `--section`: the section the address names, whether the scope reads its own text and through which inputs,
+	 * whether the file is in the case's own definition, and whether the section holds the criteria list it follows.
 	 */
-	section?: { name: string; inClosure: boolean; ownDefinition: boolean; byHeading?: true }
+	section?: {
+		name: string
+		inClosure: boolean
+		through: string[]
+		ownDefinition: boolean
+		criteriaList?: true
+		mayListMore?: MayListMore[]
+	}
 	/** The file's model, when it opts in. */
 	model?: InstructionModel
 }
@@ -106,6 +150,15 @@ export type ExplainFailure = {
 	paths?: string[]
 }
 
+/** A skill as a default run of `skill test` hashes it: its files, its options, and where its references come from. */
+export type SkillContext = {
+	skill: SkillFiles
+	/** How a run of the skill resolves its named references, as `skill test` takes them. */
+	inputs: InputOptions
+	/** The files a run reads a named reference from, so a file a reference resolves from is known by its name too. */
+	sourcesOf: (name: string) => readonly string[]
+}
+
 export type ExplainRequest = {
 	/** The file as the person named it, for messages. */
 	file: string
@@ -120,6 +173,22 @@ export type ExplainRequest = {
 	inputs?: InputOptions | undefined
 	/** The files a run reads a named reference from, so a file a reference resolves from is known by its name too. */
 	sourcesOf?: ((name: string) => readonly string[]) | undefined
+	/** The skills above the file's own skill that also hold the file, from `enclosingSkills`, each as a run hashes it. */
+	enclosing?: SkillContext[] | undefined
+}
+
+/** The nearest folder from `folder` up, itself included, whose `SKILL.md` lists `path`; the walk stops at a repository root. */
+function skillAbove(folder: string, path: string): SkillFiles | undefined {
+	let at = folder
+	for (;;) {
+		if (existsSync(join(at, 'SKILL.md'))) {
+			const skill = readSkill(at)
+			if (skill?.files.includes(inSkill(skill, path))) return skill
+		}
+		const parent = dirname(at)
+		if (parent === at || existsSync(join(at, '.git'))) return undefined
+		at = parent
+	}
 }
 
 /**
@@ -127,16 +196,46 @@ export type ExplainRequest = {
  * file among its files; the walk stops at a folder that holds `.git`. Undefined when there is none.
  */
 export function skillOfFile(path: string): SkillFiles | undefined {
-	let folder = dirname(path)
+	return skillAbove(dirname(path), path)
+}
+
+/**
+ * The skills above a file's own skill that also hold the file, nearest first, such as a skill whose eval fixture holds
+ * a whole skill; the walk stops at a repository root, as `skillOfFile`'s does.
+ */
+export function enclosingSkills(path: string, skill: SkillFiles): SkillFiles[] {
+	const found: SkillFiles[] = []
+	let below = skill
 	for (;;) {
-		if (existsSync(join(folder, 'SKILL.md'))) {
-			const skill = readSkill(folder)
-			if (skill?.files.includes(inSkill(skill, path))) return skill
-		}
-		const parent = dirname(folder)
-		if (parent === folder || existsSync(join(folder, '.git'))) return undefined
-		folder = parent
+		if (existsSync(join(below.folder, '.git'))) return found
+		const parent = dirname(below.folder)
+		if (parent === below.folder) return found
+		const next = skillAbove(parent, path)
+		if (!next) return found
+		found.push(next)
+		below = next
 	}
+}
+
+/**
+ * The file's own skill and every skill above it that holds it, each with the options a default run of `skill test`
+ * hashes it with (R22), so the command and its tests take them from one place.
+ */
+export async function skillContexts(
+	path: string,
+	layers: () => Promise<ReferenceLayers>,
+	installed: () => Promise<readonly InstalledPlugin[]>,
+): Promise<SkillContext[]> {
+	const skill = skillOfFile(path)
+	if (!skill) return []
+	const read = await layers()
+	return Promise.all(
+		[skill, ...enclosingSkills(path, skill)].map(async (item) => ({
+			skill: item,
+			inputs: await runInputOptions(read, item.folder, { harness: 'claude-code', installed }),
+			sourcesOf: runSources(read, item.folder),
+		})),
+	)
 }
 
 type Models = {
@@ -180,38 +279,6 @@ function folderModels(folder: string): Models {
 	return { model, files: [] }
 }
 
-/** The input names a file root is read under: the file and each name it goes by, such as `reference <name>`. */
-type Labels = readonly string[]
-
-/**
- * The inputs of a scope that are a part of the root of a file known by `labels`: the file read whole or at its root, or
- * a part outside its sections, such as `SKILL.md front matter` or `SKILL.md root text`; for `SKILL.md`, also the
- * `description` and `argument-hint` the trigger scope reads.
- */
-function rootParts(scope: ScopeInputs, labels: Labels): string[] {
-	const skillFile = labels[0] === 'SKILL.md'
-	return Object.keys(scope.inputs).filter(
-		(input) =>
-			labels.some((label) => input === label || input.startsWith(`${label} `)) ||
-			(skillFile && (input === 'description' || input === 'argument-hint')),
-	)
-}
-
-/**
- * Whether a scope reads the section at `idPath` of a file known by `labels`: `exact` when it reads the file whole, or an
- * input names the section or a section above it; `by-heading` when it only reads a reference the file answers split by
- * its `##` headings (a skill that does not opt in), whose parts do not map to ids. That counts as read, since listing
- * more is safe and leaving one out is not, and the output says it may list more.
- */
-function sectionRead(scope: ScopeInputs, labels: Labels, idPath: string): 'exact' | 'by-heading' | undefined {
-	const inputs = Object.keys(scope.inputs)
-	if (
-		labels.some((label) => scope.whole.includes(label) || inputs.some((input) => covers(input, `${label}#${idPath}`)))
-	)
-		return 'exact'
-	return labels.some((label) => inputs.some((input) => input.startsWith(`${label} ## `))) ? 'by-heading' : undefined
-}
-
 /** The real path of a file, so two names of one file compare equal; the path itself when it cannot be read. */
 function realPath(path: string): string {
 	try {
@@ -221,26 +288,128 @@ function realPath(path: string): string {
 	}
 }
 
+/** Where a covered text lies in the explained file: the spans of its text, and whether they could be placed. */
+type Placed = { spans: Span[]; unplaced?: true }
+
 /**
- * The names the file goes by in the skill: its path in the skill, then `reference <name>` for each named reference a
- * run reads from it, among the references the scopes read and the edges of the skill's files name.
+ * A skill as it reads the explained file: the scopes and cases of its evals, and how the text each input hashes lies in
+ * the file, from its path in the skill, its absolute path, or a named reference a run reads from it.
  */
-function labelsOf(request: ExplainRequest, rel: string, closures: ScopeClosures | undefined, models: Models): string[] {
-	const { sourcesOf } = request
-	if (!sourcesOf) return [rel]
-	const names = new Set<string>()
-	for (const scope of Object.values(closures?.scopes ?? {}))
-		for (const input of Object.keys(scope.inputs)) {
-			const found = /^reference ([^\s#]+)/.exec(input)
-			if (found) names.add(found[1] as string)
+type Reader = {
+	skill: SkillFiles
+	closures: ScopeClosures
+	place: (text: CoveredText) => Placed | undefined
+}
+
+function readerOf(context: SkillContext, closures: ScopeClosures, path: string, text: string): Reader {
+	const rel = inSkill(context.skill, path)
+	const own = realPath(path)
+	const placed = new Map<string, { at: number; length: number; from: number } | 'unplaced' | undefined>()
+	// Where the text a run resolves for a named reference lies in the file, when the file is what the run reads it from.
+	const referenceAt = (name: string) => {
+		if (!placed.has(name)) {
+			const sources = context.sourcesOf(name)
+			const content = context.inputs.resolve?.(name)
+			let at: { at: number; length: number; from: number } | 'unplaced' | undefined
+			if (sources.some((source) => realPath(source) === own)) {
+				const read = content === undefined ? undefined : modelText(content)
+				const core = read?.replace(/\n+$/, '')
+				const index = core === undefined || sources.length !== 1 ? -1 : text.indexOf(core)
+				if (read === undefined || index < 0 || text.indexOf(core as string, index + 1) >= 0) at = 'unplaced'
+				else {
+					// The resolver drops the front matter and the blank lines after it, so an edit there reaches the text too.
+					const bodyStart = bodyStartOf(text)
+					const from = bodyStart <= index && !text.slice(bodyStart, index).trim() ? bodyStart : index
+					at = { at: index, length: read.length, from }
+				}
+			}
+			placed.set(name, at)
 		}
-	for (const file of models.files) for (const edge of file.edges) if (edge.reference) names.add(edge.reference)
-	const own = realPath(request.path)
-	const aliases = [...names]
-		.sort()
-		.filter((name) => sourcesOf(name).some((path) => realPath(path) === own))
-		.map((name) => `reference ${name}`)
-	return [rel, ...aliases]
+		return placed.get(name)
+	}
+	const place = (covered: CoveredText): Placed | undefined => {
+		const whole = { start: 0, end: text.length }
+		if (covered.file.startsWith('ref:')) {
+			const at = referenceAt(covered.file.slice('ref:'.length))
+			if (at === undefined) return undefined
+			if (at === 'unplaced' || covered.unplaced) return { spans: [whole], unplaced: true }
+			const spans = covered.spans ?? [{ start: 0, end: at.length }]
+			return {
+				spans: spans.map((span) => ({
+					start: span.start === 0 ? at.from : span.start + at.at,
+					end: Math.min(span.end + at.at, text.length),
+				})),
+			}
+		}
+		const here = isAbsolute(covered.file) ? realPath(covered.file) === own : covered.file === rel
+		if (!here) return undefined
+		if (covered.unplaced) return { spans: [whole], unplaced: true }
+		return { spans: covered.spans ?? [whole] }
+	}
+	return { skill: context.skill, closures, place }
+}
+
+const overlaps = (spans: Span[], region: Span[]) =>
+	spans.some((span) => region.some((part) => Math.max(span.start, part.start) < Math.min(span.end, part.end)))
+
+/** How much of a region the spans cover, as the length of the region they leave out. */
+function uncovered(region: Span[], spans: Span[]): number {
+	let left = 0
+	for (const part of region) {
+		const inside = spans
+			.map((span) => ({ start: Math.max(span.start, part.start), end: Math.min(span.end, part.end) }))
+			.filter((span) => span.end > span.start)
+			.sort((a, b) => a.start - b.start)
+		let at = part.start
+		for (const span of inside) {
+			if (span.start > at) left += span.start - at
+			at = Math.max(at, span.end)
+		}
+		left += Math.max(0, part.end - at)
+	}
+	return left
+}
+
+/**
+ * The inputs of a scope whose text overlaps a region of the file, each with the spans of the file it hashes, and
+ * whether any could not be placed.
+ */
+function readsOf(
+	reader: Reader,
+	scope: ScopeInputs,
+	region: Span[],
+): { inputs: string[]; spans: Span[]; byInput: Record<string, Span[]>; unplaced: boolean } {
+	const byInput: Record<string, Span[]> = {}
+	let unplaced = false
+	for (const [input, coverage] of Object.entries(scope.covers)) {
+		const found = coverage.texts.flatMap((text) => {
+			const at = reader.place(text)
+			return at && overlaps(at.spans, region) ? [at] : []
+		})
+		if (!found.length) continue
+		byInput[input] = found.flatMap((at) => at.spans)
+		if (found.some((at) => at.unplaced)) unplaced = true
+	}
+	const inputs = Object.keys(byInput).sort()
+	return { inputs, spans: inputs.flatMap((input) => byInput[input] as Span[]), byInput, unplaced }
+}
+
+/**
+ * Whether one edit anywhere in a region stales exactly the same scopes: every stretch of it is read by every scope
+ * that reads any of it. `reads` gives each scope's spans of the file.
+ */
+function evenlyRead(region: Span[], reads: { scope: string; spans: Span[] }[]): boolean {
+	const all = new Set(reads.map((item) => item.scope))
+	const cuts = [
+		...new Set([...region, ...reads.flatMap((item) => item.spans)].flatMap((span) => [span.start, span.end])),
+	].sort((a, b) => a - b)
+	for (let index = 0; index + 1 < cuts.length; index++) {
+		const piece = { start: cuts[index] as number, end: cuts[index + 1] as number }
+		if (!overlaps([piece], region)) continue
+		const scopes = new Set(reads.filter((item) => overlaps(item.spans, [piece])).map((item) => item.scope))
+		if (scopes.size !== all.size) return false
+	}
+	return true
 }
 
 /** The cases whose own files hold the file, sorted. */
@@ -257,12 +426,80 @@ function owningCases(closures: ScopeClosures, path: string): string[] {
 		.sort()
 }
 
-function closuresOf(request: ExplainRequest): ScopeClosures | ExplainFailure {
-	const skill = request.skill as SkillFiles
+/** Whether the region holds some of the skill's criteria list, which the cases that name no criteria follow. */
+const holdsCriteria = (reader: Reader, region: Span[]) =>
+	reader.closures.criteria.texts.some((text) => {
+		const at = reader.place(text)
+		return at !== undefined && overlaps(at.spans, region)
+	})
+
+/** What a change to a region of the file would make stale in one skill, by the text each input hashes. */
+function staleIn(reader: Reader, region: Span[], path: string) {
+	const parts = new Map<string, Set<string>>()
+	const reads: { scope: string; spans: Span[] }[] = []
+	let unplaced = false
+	for (const [name, scope] of Object.entries(reader.closures.scopes)) {
+		const found = readsOf(reader, scope, region)
+		if (found.inputs.length) reads.push({ scope: name, spans: found.spans })
+		if (found.unplaced) unplaced = true
+		for (const input of found.inputs) parts.set(input, (parts.get(input) ?? new Set()).add(name))
+	}
+	const scopes = [...new Set([...parts.values()].flatMap((names) => [...names]))].sort()
+	const ownDefinition = owningCases(reader.closures, path)
+	const criteriaList = holdsCriteria(reader, region) ? reader.closures.criteria.cases : []
+	const cases = [
+		...new Set([
+			...Object.entries(reader.closures.scopeOf)
+				.filter(([, scope]) => scopes.includes(scope))
+				.map(([id]) => id),
+			...ownDefinition,
+			...criteriaList,
+		]),
+	].sort()
+	const byPart = [...parts]
+		.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+		.map(([input, names]): ReadPart => ({ input, scopes: [...names].sort() }))
+	// A change stales only the scopes that read the part it is in: exact when every stretch of the text is read by every
+	// scope listed, else the list may hold more.
+	const split = byPart.length > 0 && !evenlyRead(region, reads)
+	const mayListMore: MayListMore[] = [
+		...(split ? (['parts'] as const) : []),
+		...(criteriaList.length ? (['criteria-ids'] as const) : []),
+		...(unplaced ? (['unplaced'] as const) : []),
+	]
+	return { scopes, cases, ownDefinition, criteriaList, parts: byPart, mayListMore }
+}
+
+/** The names the file goes by in the skill: its path in the skill, then `reference <name>` for each named reference a run reads from it. */
+function labelsOf(request: ExplainRequest, rel: string, closures: ScopeClosures | undefined, models: Models): string[] {
+	const { sourcesOf } = request
+	if (!sourcesOf) return [rel]
+	const names = new Set<string>()
+	for (const scope of Object.values(closures?.scopes ?? {}))
+		for (const coverage of Object.values(scope.covers))
+			for (const text of coverage.texts) if (text.file.startsWith('ref:')) names.add(text.file.slice('ref:'.length))
+	for (const file of models.files) for (const edge of file.edges) if (edge.reference) names.add(edge.reference)
+	const own = realPath(request.path)
+	const aliases = [...names]
+		.sort()
+		.filter((name) => sourcesOf(name).some((path) => realPath(path) === own))
+		.map((name) => `reference ${name}`)
+	return [rel, ...aliases]
+}
+
+function closuresOf(skill: SkillFiles, inputs: InputOptions | undefined): ScopeClosures | ExplainFailure {
 	// The criteria a case with no `criteria` of its own tests, as `skill test` takes them.
 	const criteria = (criteriaItems(skill)?.ids ?? []).filter((id): id is string => id !== undefined)
-	const read = scopeClosures(skill, request.inputs ?? {}, criteria)
+	const read = scopeClosures(skill, inputs ?? {}, criteria)
 	return 'problem' in read ? { code: read.code, problem: read.problem } : read
+}
+
+/** The readers of each skill above the file's own that holds it and whose evals can be read. */
+function enclosingReaders(request: ExplainRequest, text: string): Reader[] {
+	return (request.enclosing ?? []).flatMap((context) => {
+		const closures = closuresOf(context.skill, context.inputs)
+		return 'problem' in closures ? [] : [readerOf(context, closures, request.path, text)]
+	})
 }
 
 /** Finds the section an address names in a model, or why it cannot, as `instruction find` does. */
@@ -283,13 +520,29 @@ const notOptedIn = (request: ExplainRequest): ExplainFailure => ({
 	problem: `${request.file} does not opt in to the instruction language, so it has no model to explain`,
 })
 
+/** The text an entry owns: for a section with an id, its own and that of its subsections with no id; for the root, the rest. */
+function regionOf(model: InstructionModel, text: string, section: number | undefined): Span[] {
+	const spans = (ranges: { start: number; end: number }[]) => ranges.map(({ start, end }) => ({ start, end }))
+	if (section !== undefined) return spans(model.owned.sections.find((item) => item.section === section)?.ranges ?? [])
+	const bodyStart = bodyStartOf(text)
+	return [...(bodyStart ? [{ start: 0, end: bodyStart }] : []), ...spans(model.owned.root)]
+}
+
+/** A statement said once for every explanation of sections: what the lists are for. */
+const textEdits = 'what a change would make stale is for an edit to text that leaves every id and edge as it is'
+
+/** The statement for a file of no skill that sits where named references live. */
+const notSearched =
+	'the file is in no skill and sits in a references folder: skills that load it by a reference name are not searched, so a change may stale cases of theirs that are not listed'
+
 /** Explains a file's sections, one section, or an eval case, from the file's model and, in a skill, its scopes. */
 export function explainInstruction(request: ExplainRequest): SectionsExplanation | CaseExplanation | ExplainFailure {
 	const { skill } = request
 	const rel = skill ? inSkill(skill, request.path) : basename(request.path)
 	const models = skill ? skillFileModels(skill, request.inputs ?? {}) : folderModels(dirname(request.path))
 	const model = models.model(rel)
-	if (request.case !== undefined) return explainCase(request, rel, model, models)
+	const text = modelText(request.text)
+	if (request.case !== undefined) return explainCase(request, model, text)
 	if (!model) return notOptedIn(request)
 	let only: number | undefined
 	if (request.section !== undefined) {
@@ -297,76 +550,96 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 		if (typeof found !== 'number') return found
 		only = found
 	}
-	const closures = skill ? closuresOf(request) : undefined
+	const closures = skill ? closuresOf(skill, request.inputs) : undefined
 	const read = closures && !('problem' in closures) ? closures : undefined
+	const reader =
+		skill && read
+			? readerOf(
+					{ skill, inputs: request.inputs ?? {}, sourcesOf: request.sourcesOf ?? (() => []) },
+					read,
+					request.path,
+					text,
+				)
+			: undefined
+	const enclosing = skill ? enclosingReaders(request, text) : []
 	const labels = labelsOf(request, rel, read, models)
 	const facts = sectionDependencies(model, models.files, (key) => models.model(key), labels.slice(1))
-	const ownDefinition = read ? owningCases(read, request.path) : []
+	const keys = frontKeySpans(text) ?? {}
 	const sections = facts
 		.filter((item) => only === undefined || item.section === only)
 		.map(({ stale, ...item }): ExplainedSection => {
 			const section = item.section === undefined ? undefined : model.sections[item.section]
 			const heading = section?.heading
-			if (!read) return { ...item, ...(heading === undefined ? {} : { heading }), stale: { sections: stale } }
-			const scopeEntries = Object.entries(read.scopes)
-			const parts =
-				section === undefined
-					? [...new Set(scopeEntries.flatMap(([, scope]) => rootParts(scope, labels)))].sort().map((input) => ({
-							input,
-							scopes: scopeEntries
-								.filter(([, scope]) => input in scope.inputs)
-								.map(([name]) => name)
-								.sort(),
-						}))
-					: undefined
-			const reads = (scope: ScopeInputs) => sectionRead(scope, labels, section?.idPath as string)
-			const scopes = parts
-				? [...new Set(parts.flatMap((part) => part.scopes))].sort()
-				: scopeEntries
-						.filter(([, scope]) => reads(scope))
-						.map(([name]) => name)
+			const named = { ...item, ...(heading === undefined ? {} : { heading }) }
+			const region = regionOf(model, text, item.section)
+			const outer = enclosing.flatMap((other): EnclosingStale[] => {
+				const found = staleIn(other, region, request.path)
+				return found.cases.length
+					? [{ skill: other.skill.folderName, cases: found.cases, ownDefinition: found.ownDefinition }]
+					: []
+			})
+			// A skill above that reads the file through a scope, not its own definition, may read only a part of it.
+			const outerParts = outer.some((other) => other.cases.length > other.ownDefinition.length)
+			if (!reader)
+				return {
+					...named,
+					stale: {
+						sections: stale,
+						...(outer.length ? { enclosing: outer, ...(outerParts ? { mayListMore: ['parts' as const] } : {}) } : {}),
+					},
+				}
+			const found = staleIn(reader, region, request.path)
+			const isRoot = item.section === undefined
+			const unread = isRoot
+				? Object.entries(keys)
+						.filter(([, span]) => !someInputReads(reader, [span]))
+						.map(([key]) => key)
 						.sort()
-			const byHeading = parts
-				? []
-				: scopeEntries
-						.filter(([, scope]) => reads(scope) === 'by-heading')
-						.map(([name]) => name)
-						.sort()
-			const cases = [
-				...new Set([
-					...Object.entries(read.scopeOf)
-						.filter(([, scope]) => scopes.includes(scope))
-						.map(([id]) => id),
-					...ownDefinition,
-				]),
-			].sort()
+				: []
+			const mayListMore = [...new Set<MayListMore>([...found.mayListMore, ...(outerParts ? (['parts'] as const) : [])])]
+			const description = isRoot && rel === 'SKILL.md' && keys['description'] !== undefined
 			return {
-				...item,
-				...(heading === undefined ? {} : { heading }),
+				...named,
 				stale: {
 					sections: stale,
-					scopes,
-					cases,
-					...(ownDefinition.length ? { ownDefinition } : {}),
-					...(byHeading.length ? { byHeading } : {}),
-					...(parts ? { parts } : {}),
+					scopes: found.scopes,
+					cases: found.cases,
+					...(found.ownDefinition.length ? { ownDefinition: found.ownDefinition } : {}),
+					...(found.criteriaList.length ? { criteriaList: found.criteriaList } : {}),
+					...(outer.length ? { enclosing: outer } : {}),
+					...(isRoot || mayListMore.includes('parts') || found.parts.length > 1 ? { parts: found.parts } : {}),
+					...(unread.length ? { unread } : {}),
+					...(description
+						? {
+								notListed: [
+									'the trigger scopes of the other skills that run beside this one, which read its description',
+								],
+							}
+						: {}),
+					...(mayListMore.length ? { mayListMore } : {}),
 				},
 			}
 		})
+	const inReferences = !skill && basename(dirname(request.path)) === 'references'
 	return {
 		file: request.file,
 		...(skill ? { skill: skill.folderName } : {}),
 		...(closures && 'problem' in closures ? { evals: { problem: closures.problem } } : {}),
+		notes: [textEdits, ...(inReferences ? [notSearched] : [])],
 		model,
 		sections,
 	}
 }
 
+/** Whether some input of some scope hashes text in the spans. */
+function someInputReads(reader: Reader, spans: Span[]): boolean {
+	return Object.values(reader.closures.scopes).some((scope) => readsOf(reader, scope, spans).inputs.length > 0)
+}
+
 function explainCase(
 	request: ExplainRequest,
-	rel: string,
 	model: InstructionModel | undefined,
-	models: Models,
+	text: string,
 ): CaseExplanation | ExplainFailure {
 	const { skill } = request
 	if (!skill)
@@ -374,40 +647,59 @@ function explainCase(
 			code: 'no-skill',
 			problem: `${request.file} belongs to no skill: no folder above it holds a SKILL.md that lists it, so it has no eval cases`,
 		}
-	const closures = closuresOf(request)
+	const closures = closuresOf(skill, request.inputs)
 	if ('problem' in closures) return closures
 	const name = request.case as string
-	const scopeName = closures.scopeOf[name]
-	const scope = scopeName === undefined ? undefined : closures.scopes[scopeName]
+	let reader = readerOf(
+		{ skill, inputs: request.inputs ?? {}, sourcesOf: request.sourcesOf ?? (() => []) },
+		closures,
+		request.path,
+		text,
+	)
+	// A case the file's own skill does not have may be one of a skill above it that holds the file.
+	if (closures.scopeOf[name] === undefined)
+		reader = enclosingReaders(request, text).find((other) => other.closures.scopeOf[name] !== undefined) ?? reader
+	const scopeName = reader.closures.scopeOf[name]
+	const scope = scopeName === undefined ? undefined : reader.closures.scopes[scopeName]
 	if (scopeName === undefined || !scope)
 		return {
 			code: 'unknown-case',
 			problem: `no case ${name} in the skill ${skill.folderName}; the cases are ${Object.keys(closures.scopeOf).sort().join(', ')}`,
 		}
+	const follows = reader.closures.criteria.cases.includes(name)
 	let section: CaseExplanation['section']
 	if (request.section !== undefined) {
 		if (!model) return notOptedIn(request)
 		const found = sectionOf(request, model, request.section)
 		if (typeof found !== 'number') return found
-		const idPath = model.sections[found]?.idPath as string
-		const read = sectionRead(scope, labelsOf(request, rel, closures, models), idPath)
+		const region = regionOf(model, text, found)
+		const read = readsOf(reader, scope, region)
+		const criteriaList = follows && holdsCriteria(reader, region)
+		const mayListMore: MayListMore[] = [
+			...(read.inputs.length && uncovered(region, read.spans) > 0 ? (['parts'] as const) : []),
+			...(criteriaList ? (['criteria-ids'] as const) : []),
+			...(read.unplaced ? (['unplaced'] as const) : []),
+		]
 		section = {
-			name: `${rel}#${idPath}`,
-			inClosure: read !== undefined,
-			...(read === 'by-heading' ? { byHeading: true as const } : {}),
-			ownDefinition: owningCases(closures, request.path).includes(name),
+			name: `${inSkill(reader.skill, request.path)}#${model.sections[found]?.idPath as string}`,
+			inClosure: read.inputs.length > 0,
+			through: read.inputs,
+			ownDefinition: owningCases(reader.closures, request.path).includes(name),
+			...(criteriaList ? { criteriaList: true as const } : {}),
+			...(mayListMore.length ? { mayListMore } : {}),
 		}
 	}
 	return {
 		file: request.file,
-		skill: skill.folderName,
+		skill: reader.skill.folderName,
 		case: name,
 		scope: scopeName,
 		inputs: Object.keys(scope.inputs).sort(),
 		whole: scope.whole,
 		rootOnly: scope.root,
 		unresolved: scope.unresolved,
-		definition: closures.definitions[name] as CaseDefinition,
+		definition: reader.closures.definitions[name] as CaseDefinition,
+		...(follows ? { followsCriteria: true as const } : {}),
 		...(section ? { section } : {}),
 		...(model ? { model } : {}),
 	}
@@ -416,11 +708,16 @@ function explainCase(
 const list = (names: string[]) => (names.length ? names.join(', ') : 'none')
 
 /** The words for what `skill test` hashes with a case, beside its scope's inputs (R180). */
-const ownDefinitionWords = "the case's own definition, which skill test hashes with the case:"
+const ownDefinitionWords = "the case's own definition, which skill test hashes with the case"
 
-/** The words for a scope counted because it reads a reference by its `##` headings, which may list more. */
-const byHeadingWords =
-	'may list more: the scope reads the reference this file answers by its ## headings, which do not map to ids'
+/** The words for each reason a list may hold more than one edit stales. */
+const mayListMoreWords: Record<MayListMore, string> = {
+	parts: 'a change stales only the scopes that read the part of the text it is in',
+	'criteria-ids': 'a change that keeps every criterion id stales none of the cases that follow the criteria list',
+	unplaced: "a named reference's text could not be placed in the file, so it counts as read anywhere in it",
+}
+
+const reasons = (items: MayListMore[]) => items.map((item) => mayListMoreWords[item]).join('; ')
 
 /** How one edge a section declares reads: where it leads, or why it leads nowhere, with the model's own message. */
 function readLine(read: SectionRead, model: InstructionModel): string {
@@ -433,12 +730,13 @@ function readLine(read: SectionRead, model: InstructionModel): string {
 	return `line ${read.line}: ${read.target}: unresolved, ${problem?.message ?? read.reason ?? 'it names nothing'}`
 }
 
-function sectionText(item: ExplainedSection, model: InstructionModel): string[] {
+function sectionText(item: ExplainedSection, model: InstructionModel, unknown: boolean): string[] {
 	const lines = [item.section === undefined ? `${item.name} (file root)` : `${item.name} (${item.heading})`]
-	const { sections, scopes, cases, ownDefinition, byHeading, parts } = item.stale
-	const staleNothing = !sections.length && !scopes?.length && !cases?.length
+	const { sections, scopes, cases, ownDefinition, criteriaList, enclosing, parts, unread, notListed, mayListMore } =
+		item.stale
+	const staleNothing = !sections.length && !scopes?.length && !cases?.length && !enclosing?.length
 	// Said only when it is true: nothing it reads, and nothing, section, scope, or case, that would go stale.
-	if (!item.reads.length && !item.dependedOnBy.length && staleNothing)
+	if (!item.reads.length && !item.dependedOnBy.length && staleNothing && !unknown)
 		lines.push('  no edge, and nothing depends on it')
 	else {
 		if (item.reads.length) lines.push('  reads directly:', ...item.reads.map((read) => `    ${readLine(read, model)}`))
@@ -448,18 +746,35 @@ function sectionText(item: ExplainedSection, model: InstructionModel): string[] 
 	const stale = [
 		...(sections.length ? [`    sections: ${sections.join(', ')}`] : []),
 		...(scopes?.length ? [`    scopes: ${scopes.join(', ')}`] : []),
-		...(byHeading?.length ? [`      ${byHeading.join(', ')}: ${byHeadingWords}`] : []),
 		...(cases?.length ? [`    cases: ${cases.join(', ')}`] : []),
 		...(ownDefinition?.length
+			? [`      ${ownDefinition.join(', ')}: the file is part of ${ownDefinitionWords}, not something its scope reads`]
+			: []),
+		...(criteriaList?.length
 			? [
-					`      ${ownDefinition.join(', ')}: the file is part of ${ownDefinitionWords.slice(0, -1)}, not something its scope reads`,
+					`      ${criteriaList.join(', ')}: the rubrics it tests follow the skill's criteria list, which this text holds`,
 				]
 			: []),
+		...(enclosing ?? []).flatMap((other) => [
+			`    cases of the skill ${other.skill}, which holds this one: ${other.cases.join(', ')}`,
+			...(other.ownDefinition.length
+				? [
+						`      ${other.ownDefinition.join(', ')}: the file is part of ${ownDefinitionWords}, not something its scope reads`,
+					]
+				: []),
+		]),
+		...(notListed ?? []).map((line) => `    not listed: ${line}`),
+		...(mayListMore?.length ? [`    may list more: ${reasons(mayListMore)}`] : []),
 		...(parts?.length
-			? ['    by part of the file root:', ...parts.map((part) => `      ${part.input}: ${part.scopes.join(', ')}`)]
+			? [
+					item.section === undefined ? '    by part of the file root:' : '    by part of the section:',
+					...parts.map((part) => `      ${part.input}: ${part.scopes.join(', ')}`),
+				]
 			: []),
+		...(unread?.length ? [`    read by no scope: ${unread.join(', ')} in the front matter`] : []),
 	]
-	lines.push(stale.length ? '  a change would make stale:' : '  a change would make stale: nothing', ...stale)
+	const none = unknown ? 'no section here; skills that load the file by a reference name are not searched' : 'nothing'
+	lines.push(stale.length ? '  a change would make stale:' : `  a change would make stale: ${none}`, ...stale)
 	return lines
 }
 
@@ -477,16 +792,22 @@ export function explainText(explained: SectionsExplanation | CaseExplanation): s
 		]
 		const { definition } = explained
 		lines.push(
-			ownDefinitionWords,
+			`${ownDefinitionWords}:`,
 			`  its entry in ${definition.entry}`,
-			`  the rubrics it tests, in evals/evals.yaml: ${list(definition.rubrics)}`,
+			`  the rubrics it tests, in evals/evals.yaml: ${list(definition.rubrics)}${explained.followsCriteria ? " (the skill's criteria list, as its entry names no criteria)" : ''}`,
 			...(definition.files === undefined ? [] : [`  its files folder ${definition.files}`]),
 			...(definition.setup === undefined ? [] : [`  its setup script ${definition.setup}`]),
 			...(definition.stubs.length ? [`  its stubs, named in its entry: ${definition.stubs.join(', ')}`] : []),
 		)
-		if (explained.section)
+		const { section } = explained
+		if (section)
 			lines.push(
-				`section ${explained.section.name}: ${explained.section.inClosure ? 'in the closure' : 'not in the closure'}${explained.section.ownDefinition ? `; the file is part of ${ownDefinitionWords.slice(0, -1)}` : ''}${explained.section.byHeading ? `; ${byHeadingWords}` : ''}`,
+				[
+					`section ${section.name}: ${section.inClosure ? `in the closure, read through ${section.through.join(', ')}` : 'not in the closure'}`,
+					...(section.ownDefinition ? [`the file is part of ${ownDefinitionWords}`] : []),
+					...(section.criteriaList ? ["it holds the skill's criteria list, which the case's rubrics follow"] : []),
+					...(section.mayListMore?.length ? [`may list more: ${reasons(section.mayListMore)}`] : []),
+				].join('; '),
 			)
 		return `${lines.join('\n')}\n`
 	}
@@ -495,6 +816,11 @@ export function explainText(explained: SectionsExplanation | CaseExplanation): s
 			? `${explained.model.path}: in the skill ${explained.skill}, whose evals cannot be read (${explained.evals.problem}), so no scope or case`
 			: `${explained.model.path}: in the skill ${explained.skill}`
 		: `${explained.model.path}: in no skill, so no scope or case`
-	const lines = [head, ...explained.sections.flatMap((item) => sectionText(item, explained.model))]
+	const unknown = explained.notes.includes(notSearched)
+	const lines = [
+		head,
+		...explained.notes.map((note) => `note: ${note}`),
+		...explained.sections.flatMap((item) => sectionText(item, explained.model, unknown)),
+	]
 	return `${lines.join('\n')}\n`
 }

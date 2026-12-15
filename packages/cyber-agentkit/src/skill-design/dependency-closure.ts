@@ -1,5 +1,5 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse } from 'yaml'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
@@ -21,8 +21,25 @@ export const modelText = (text: string) => text.replace(/^﻿/, '').replace(/\r\
 /** What a set of texts reaches in the skill: the files, by path relative to the skill, and the named references. */
 export type Reach = { files: string[]; names: string[] }
 
-/** A reached piece of text: a section of a file with its subtree, by `<path>#<id>`. */
-export type Slice = { name: string; text: string }
+/** A stretch of a file's model text (no BOM, LF line ends) as character offsets, the end excluded. */
+export type Span = { start: number; end: number }
+
+/**
+ * The text of one file that an input hashes (instruction-explain R28). `file` is a path relative to the skill,
+ * `ref:<name>` for the text a named reference resolves to, or an absolute path for a file outside the skill folder.
+ * `spans` are the stretches of that text the input hashes, absent when it hashes all of it; `unplaced` when they could
+ * not be given, so the input counts as reading all of the file.
+ */
+export type CoveredText = { file: string; spans?: Span[]; unplaced?: true }
+
+/**
+ * What one input of a scope reads: how, `whole` for a file or reference read whole, `root` for an opted-in one read at
+ * its root only, `part` for anything else; and the text it hashes in each file.
+ */
+export type InputCoverage = { read: 'whole' | 'root' | 'part'; texts: CoveredText[] }
+
+/** A reached piece of text, by name, such as a section of a file with its subtree as `<path>#<id>`, and what it covers. */
+export type Slice = { name: string; text: string; covers: CoveredText[] }
 
 /** A file reached in part: its text, and the ranges of it a scope reads, for what lies outside them (R229). */
 export type PartialFile = { path: string; text: string; included: InstructionRange[] }
@@ -50,6 +67,62 @@ export type Closure = {
 	missing: Slice[]
 	/** The files and references reached in part, each by its path or as `reference <name>`. */
 	partial: PartialFile[]
+}
+
+/** The spans with the holes cut out of them, in order; an empty stretch is dropped. */
+export function spansWithout(spans: Span[], holes: Span[]): Span[] {
+	let out = spans.map((span) => ({ start: span.start, end: span.end }))
+	for (const hole of holes)
+		out = out.flatMap((span) =>
+			hole.end <= span.start || hole.start >= span.end
+				? [span]
+				: [
+						{ start: span.start, end: hole.start },
+						{ start: hole.end, end: span.end },
+					].filter((part) => part.end > part.start),
+		)
+	return out.filter((span) => span.end > span.start)
+}
+
+const frontKeyLine = /^(?:"([^"]+)"|'([^']+)'|([^\s#:'"][^:]*?))[ \t]*:(?:[ \t]|$)/
+
+/**
+ * The span of each top-level key of a text's front matter, from its line to the next key's line or the closing `---`,
+ * when the front matter reads as a mapping; undefined otherwise, as `withoutFrontKeys` then keeps every key.
+ */
+export function frontKeySpans(text: string): Record<string, Span> | undefined {
+	const match = frontMatterPattern.exec(text)
+	if (!match) return undefined
+	let value: unknown
+	try {
+		value = parse(match[1] as string)
+	} catch {
+		return undefined
+	}
+	if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined
+	const start = text.indexOf('\n') + 1
+	const end = start + (match[1] as string).length
+	const keys: { key: string; at: number }[] = []
+	let at = start
+	for (const line of (match[1] as string).split('\n')) {
+		const found = frontKeyLine.exec(line)
+		if (found) keys.push({ key: (found[1] ?? found[2] ?? found[3]) as string, at })
+		at += line.length + 1
+	}
+	return Object.fromEntries(
+		keys.map((item, index) => [item.key, { start: item.at, end: keys[index + 1]?.at ?? end }] as [string, Span]),
+	)
+}
+
+/** The span of a text's front matter, without the keys `withoutFrontKeys` leaves out of it; none when it has none. */
+export function frontSpans(text: string, without: string[]): Span[] {
+	const bodyStart = bodyStartOf(text)
+	if (!bodyStart) return []
+	const keys = frontKeySpans(text) ?? {}
+	return spansWithout(
+		[{ start: 0, end: bodyStart }],
+		without.flatMap((key) => (keys[key] ? [keys[key] as Span] : [])),
+	)
 }
 
 /** The key of a named reference among the paths of a skill's files: a path never holds a `:` before its first `/`. */
@@ -83,6 +156,7 @@ export function withoutFrontKeys(text: string, without: string[] = ['description
 }
 
 const lineRange = (start: number, end: number): InstructionRange => ({ start, end, startLine: 1, endLine: 1 })
+const spanOf = (range: InstructionRange): Span => ({ start: range.start, end: range.end })
 
 /**
  * The text of an opted-in file that no section with an id owns, the text the root scope reads (R224, R225): the
@@ -204,7 +278,7 @@ export function skillModels(
 		}
 		return reached.get(key) as ReturnType<typeof walkReference>
 	}
-	return { text, model, isFolder, reaches, resolves: resolve !== undefined }
+	return { text, model, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
 }
 
 /**
@@ -226,11 +300,11 @@ export function closureOf(
 	const wholes = new Set<string>()
 	const roots = new Set<string>()
 	const visited = new Set<string>()
-	const slices = new Map<string, { key: string; text: string }>()
+	const slices = new Map<string, { key: string; text: string; covers: CoveredText[] }>()
 	const missing = new Map<string, string>()
 	const unresolved = new Set<string>()
 	const partial = new Map<string, PartialFile>()
-	const linked = new Map<string, string>()
+	const linked = new Map<string, { text: string; covers: CoveredText[] }>()
 	const loaded: string[] = []
 	const read: { text: string; from: string }[] = []
 	const queue = [...seeds]
@@ -252,7 +326,12 @@ export function closureOf(
 		if (isReferenceKey(key) && !model && text !== undefined) {
 			// A reference that does not opt in is read as it is: what it links and loads is read with it (#673).
 			const reach = models.reaches(key)
-			for (const file of reach.files) linked.set(`${labelOf(key)} -> ${file.path}`, file.text)
+			const folder = models.folderOf?.(key.slice('ref:'.length))
+			for (const file of reach.files)
+				linked.set(`${labelOf(key)} -> ${file.path}`, {
+					text: file.text,
+					covers: folder === undefined ? [] : [{ file: resolvePath(folder, file.path) }],
+				})
 			loaded.push(...reach.names)
 		}
 		if (model)
@@ -277,6 +356,7 @@ export function closureOf(
 		slices.set(labelOf(key), {
 			key,
 			text: `${withoutFrontKeys(text.slice(0, bodyStart), frontOut(key))}\n${rootText}`,
+			covers: [{ file: key, spans: [...frontSpans(text, frontOut(key)), ...ranges.map(spanOf)] }],
 		})
 		for (const range of [...ranges, lineRange(0, bodyStart)]) inPart(key, text, range)
 		if (!isReferenceKey(key)) read.push({ text: stripComments(rootText), from: dirname(key) })
@@ -332,7 +412,7 @@ export function closureOf(
 		const range = model.owned.sections.find((owned) => owned.section === index)?.reach
 		if (!range) return whole(key)
 		const slice = text.slice(range.start, range.end)
-		slices.set(`${labelOf(key)}#${path}`, { key, text: slice })
+		slices.set(`${labelOf(key)}#${path}`, { key, text: slice, covers: [{ file: key, spans: [spanOf(range)] }] })
 		inPart(key, text, range)
 		if (!isReferenceKey(key)) read.push({ text: stripComments(slice), from: dirname(key) })
 		queue.push(
@@ -363,12 +443,22 @@ export function closureOf(
 			if (text === undefined) return []
 			// Only Markdown front matter loses its description: a reference that does not opt in may be YAML, and keeps it (R233).
 			const markdown = isReferenceKey(key) ? models.model(key) !== undefined : isMarkdown(key)
-			return [{ name: labelOf(key), text: markdown ? withoutFrontKeys(text, frontOut(key)) : text }]
+			// The text it hashes: all of it, but the front matter keys a Markdown file leaves out (R233).
+			const keys = markdown ? frontKeySpans(text) : undefined
+			const holes = frontOut(key).flatMap((name) => (keys?.[name] ? [keys[name] as Span] : []))
+			const covers: CoveredText =
+				markdown && holes.length
+					? { file: key, spans: spansWithout([{ start: 0, end: text.length }], holes) }
+					: { file: key }
+			return [{ name: labelOf(key), text: markdown ? withoutFrontKeys(text, frontOut(key)) : text, covers: [covers] }]
 		}),
-		slices: [...slices].filter(([, item]) => !inWhole(item.key)).map(([name, item]) => ({ name, text: item.text })),
-		linked: [...linked].map(([name, text]) => ({ name, text })),
+		slices: [...slices]
+			.filter(([, item]) => !inWhole(item.key))
+			.map(([name, item]) => ({ name, text: item.text, covers: item.covers })),
+		linked: [...linked].map(([name, item]) => ({ name, text: item.text, covers: item.covers })),
 		unresolved: [...unresolved].sort(),
-		missing: [...missing].map(([name, text]) => ({ name, text })),
+		// A file that is not there covers no text.
+		missing: [...missing].map(([name, text]) => ({ name, text, covers: [] })),
 		partial: [...partial].filter(([key]) => !inWhole(key)).map(([, item]) => item),
 	}
 }

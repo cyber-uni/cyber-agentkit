@@ -15,7 +15,6 @@ import { findRoot, type ReferencePlugin, referenceLayers } from '../references/r
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
 import { createHistoryCommand } from '../section-history/section-history.command.js'
 import { judgeCommand } from '../section-judge/judge.command.js'
-import { runInputOptions, runSources } from '../skill-design/input-hashes.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
@@ -31,7 +30,7 @@ import {
 	runCompare,
 	saveCompare,
 } from './instruction-compare.js'
-import { explainInstruction, explainText, skillOfFile } from './instruction-explain.js'
+import { explainInstruction, explainText, skillContexts } from './instruction-explain.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
 
 export type InstructionCommandOptions = {
@@ -399,7 +398,7 @@ function explainCommand({
 	return command({
 		name: 'explain',
 		description:
-			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale: the sections whose reach includes it and, in a skill, the eval scopes and cases that read it. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it, and each edge it walked that did not resolve. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. Compares nothing with recorded results, shows no criteria, and changes no file.",
+			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, in its skill or a skill that holds it, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. Compares nothing with recorded results, shows no criteria, and changes no file.",
 		arguments: [
 			{
 				name: 'file',
@@ -415,7 +414,7 @@ function explainCommand({
 			},
 			case: {
 				description:
-					"An eval case of the skill the file belongs to: print everything the case's scope reads, as `skill test` hashes it.",
+					"An eval case of the skill the file belongs to, or of a skill that holds that skill: print everything the case's scope reads, as `skill test` hashes it, each input marked [whole] when read whole and [root only] when read outside its sections with an id, then the case's own definition: its entry, rubrics, files folder, setup script, and stubs.",
 				type: t.string().optional(),
 			},
 		},
@@ -438,30 +437,30 @@ function explainCommand({
 			args: { file: string; section?: string | undefined; case?: string | undefined },
 		) {
 			const { text, path } = readInstructionFile(args.file)
-			const skill = skillOfFile(path)
-			let inputs: Parameters<typeof explainInstruction>[0]['inputs']
-			let sourcesOf: Parameters<typeof explainInstruction>[0]['sourcesOf']
-			if (skill) {
-				// The options a default run of `skill test` hashes with, so the closure is the one that run hashes (R22).
-				const layers = await referenceLayers({
-					cwd: process.cwd(),
-					home: homedir(),
-					platform: process.platform,
-					env: process.env,
-					plugin,
-				})
-				inputs = await runInputOptions(layers, skill.folder, { harness: 'claude-code', installed })
-				sourcesOf = runSources(layers, skill.folder)
-			}
+			// The file's skill and each skill above it that holds it, with the options a default run of `skill test` hashes
+			// with, so the closure is the one that run hashes (R22).
+			const [own, ...enclosing] = await skillContexts(
+				path,
+				() =>
+					referenceLayers({
+						cwd: process.cwd(),
+						home: homedir(),
+						platform: process.platform,
+						env: process.env,
+						plugin,
+					}),
+				installed,
+			)
 			const explained = explainInstruction({
 				file: args.file,
 				path,
 				text,
 				section: args.section,
 				case: args.case,
-				skill,
-				inputs,
-				sourcesOf,
+				skill: own?.skill,
+				inputs: own?.inputs,
+				sourcesOf: own?.sourcesOf,
+				enclosing,
 			})
 			if ('problem' in explained)
 				return fail(

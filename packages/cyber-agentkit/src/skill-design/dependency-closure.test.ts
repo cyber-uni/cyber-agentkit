@@ -2,8 +2,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { outsideText, stripComments } from './dependency-closure.js'
-import { inputHashes } from './input-hashes.js'
+import { closureOf, edgesIn, outsideText, rootRangesOf, skillModels, stripComments } from './dependency-closure.js'
+import { inputHashes, reachOf } from './input-hashes.js'
 import { optedInSkill, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
@@ -379,5 +379,42 @@ Skill refs.
 		)
 		expect(names(out, 'write')).toContain('SKILL.md#style/tone')
 		expect(names(out, 'write')).not.toContain('SKILL.md#tone')
+	})
+})
+
+describe('the text each reached item covers (instruction-explain R28)', () => {
+	it('E17: gives each slice, whole file, and missing file the text of its file it covers', () => {
+		const skill = readSkill(optedInSkill().folder) as SkillFiles
+		const models = skillModels(skill)
+		const model = models.model('SKILL.md') as NonNullable<ReturnType<typeof models.model>>
+		const text = models.text('SKILL.md') as string
+		const ranges = rootRangesOf(model, text)
+		const reach = (texts: { text: string; from: string }[]) => reachOf(skill, texts, new Set(), true)
+		const root = closureOf(
+			models,
+			[{ text: ranges.map((range) => text.slice(range.start, range.end)).join('\n'), from: '.' }],
+			edgesIn(model, ranges),
+			reach,
+		)
+		const covers = (closure: typeof root, name: string) =>
+			[...closure.wholes, ...closure.slices, ...closure.linked, ...closure.missing].find((item) => item.name === name)
+				?.covers
+		expect(covers(root, 'SKILL.md#style')).toEqual([
+			{ file: 'SKILL.md', spans: [{ start: text.indexOf('## Style'), end: text.indexOf('## Voice') }] },
+		])
+		const guide = models.text('references/guide.md') as string
+		const guideSpans = covers(root, 'references/guide.md')?.[0]?.spans ?? []
+		expect(guideSpans.length).toBeGreaterThan(0)
+		expect(guideSpans.every((span) => span.end <= guide.indexOf('## One'))).toBe(true)
+		const write = closureOf(models, [{ text: '[write](references/write.md)', from: '.' }], [], reach, {
+			whole: ['references/write.md'],
+		})
+		const shared = models.text('references/shared.md') as string
+		expect(covers(write, 'references/write.md')).toEqual([{ file: 'references/write.md' }])
+		expect(covers(write, 'references/notes.md')).toEqual([{ file: 'references/notes.md' }])
+		expect(covers(write, 'references/shared.md#a')).toEqual([
+			{ file: 'references/shared.md', spans: [{ start: shared.indexOf('## A'), end: shared.indexOf('## B') }] },
+		])
+		expect(covers(write, 'references/missing.md (unresolved edge)')).toEqual([])
 	})
 })
