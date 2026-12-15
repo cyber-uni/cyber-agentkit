@@ -126,6 +126,13 @@ function verdictOf(found: string, current: string, history: string): Pick<Judged
 	const retired = parseHistory(history).entries.map((entry) => comparable(entry.wording))
 	// With no retired wording, the current wording alone stands as the history (K3).
 	const wordings = retired.length > 0 ? retired : [offered]
+	// Shares no sentence with any wording the plugin shipped: the owner's own (K3), whatever the parts of the wording.
+	const shipped = [offered, ...wordings].flatMap((wording) =>
+		splitSentences(wording).filter((sentence) => sentence.kind !== 'heading'),
+	)
+	const own = splitSentences(found).filter((sentence) => sentence.kind !== 'heading')
+	if (own.length > 0 && !own.some((one) => shipped.some((two) => sameSentence(one.text, two.text))))
+		return { verdict: "owner's own" }
 	const outcome = classify({
 		found: withoutOwnerSubsections(found, [offered, ...wordings]),
 		offered,
@@ -169,10 +176,14 @@ function placementProblem(
 		}
 		const at = problem.section ?? -1
 		const level = model.sections[at]?.level ?? 1
-		const parent = model.sections
-			.slice(0, Math.max(at, 0))
-			.reverse()
-			.find((one) => one.level < level && one.idPath !== undefined)
+		// the nearest ancestor with an id, lowering the level as the model's `parentOf` does
+		let parent: (typeof model.sections)[number] | undefined
+		for (let i = at - 1, up = level; i >= 0 && parent === undefined; i--) {
+			const above = model.sections[i]
+			if (!above || above.level >= up) continue
+			if (above.id !== undefined) parent = above
+			else up = above.level
+		}
 		if ((parent ? `${parent.idPath}/${raw}` : raw) === key)
 			return { case: 'held-twice', line: problem.line, message: problem.message }
 	}

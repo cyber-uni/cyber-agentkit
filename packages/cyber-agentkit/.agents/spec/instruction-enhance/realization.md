@@ -155,7 +155,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 ## instruction-enhance#R12
 
 - R12-E1 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E1`, `src/section-judge/judge-sections.test.ts#E2`, `src/section-judge/judge-sections.test.ts#E3`, `src/section-judge/judge-sections.test.ts#E14`.
-- R12-E2 (induced, from judge-sections.ts) judge -> classify: [classify intent](../../../src/prose-update/classify.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E1`, `src/section-judge/judge-sections.test.ts#E2`, `src/section-judge/judge-sections.test.ts#E3`, `src/section-judge/judge-sections.test.ts#E12`.
+- R12-E2 (induced, from judge-sections.ts) judge -> classify: [classify intent](../../../src/prose-update/classify.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E1`, `src/section-judge/judge-sections.test.ts#E2`, `src/section-judge/judge-sections.test.ts#E3`, `src/section-judge/judge-sections.test.ts#E12`, `src/section-judge/judge-sections.test.ts#E16`.
 
 ## instruction-enhance#R13
 
@@ -163,7 +163,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 ## instruction-enhance#R14
 
-- R14-E1 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E6`, `src/section-judge/judge-sections.test.ts#E7`.
+- R14-E1 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E6`, `src/section-judge/judge-sections.test.ts#E7`, `src/section-judge/judge-sections.test.ts#E17`.
 
 ## instruction-enhance#R15
 

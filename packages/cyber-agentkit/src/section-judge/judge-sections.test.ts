@@ -257,4 +257,32 @@ describe('judge plugin sections', () => {
 		put(root, 'wherever/it/is/s.md', section(NEW))
 		expect(verdict(await both(agents(head + block('plug:s', 'A', NEW)), root))).toBe('current')
 	})
+
+	it("E16: a text sharing no sentence with the plugin's wording is the owner's own, whatever its subsections (G1)", async () => {
+		const detail = '### Detail\n\nDetail text one. Detail text two.'
+		const root = plugin({ 'refs/s.md': section(`${NEW}\n\n${detail}`) })
+		const verdictFor = async (body: string) => verdict(await both(agents(head + block('plug:s', 'A', body)), root))
+		expect(await verdictFor(`${NEW}\n\n${detail}`)).toBe('current')
+		expect(await verdictFor('### Notes\n\nOwner wrote this.')).toBe("owner's own")
+		expect(await verdictFor('Wholly written by the owner.')).toBe("owner's own")
+		expect(await verdictFor(`Wholly written by the owner.\n\n${detail.replaceAll('Detail text', 'My text')}`)).toBe(
+			"owner's own",
+		)
+	})
+
+	it("E17: a plugin section's ancestors are walked as the model does, so an owner's duplicate elsewhere is no copy of it (G2)", async () => {
+		const root = plugin({
+			'refs/s.md': section(NEW),
+			'refs/s/sub.md': sectionFile('### Sub\nSub wording here.\n'),
+		})
+		const file = agents(
+			`${head}${block('plug:s', 'A', NEW)}### Sub\n<!-- id: sub -->\n\nSub wording here.\n\n## B\n\n### X\n<!-- id: sub -->\n\none\n\n### Y\n<!-- id: sub -->\n\ntwo\n`,
+		)
+		const judged = await both(file, root)
+		expect(judged.misplaced).toEqual([])
+		expect(judged.verdicts.map((one) => [one.key, one.verdict])).toEqual([
+			['plug:s', 'current'],
+			['plug:s/sub', 'current'],
+		])
+	})
 })

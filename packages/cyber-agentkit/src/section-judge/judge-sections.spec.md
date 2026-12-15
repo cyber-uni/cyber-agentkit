@@ -19,8 +19,8 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
 
 - E1 (induced, judge#R10, R11, R12, UC3): each section of a plugin, from the library function and from the subcommand
   alike, comes back with one verdict: `current` for `up-to-date`, `outdated` for `update` of a text equal to a retired
-  wording, `edited` for any other `update` and for `conflict`, `owner's own` for `owners`, `can't tell` for
-  `undetermined` (and for a current wording with nothing but a heading), and `missing` for a section the file does not
+  wording, `edited` for any other `update` and for `conflict`, `owner's own` for `owners` and for a text that shares no sentence with the wording (E16), `can't tell` for
+  `undetermined`, and `missing` for a section the file does not
   hold.
 - E2 (induced, judge#R12, K3, #691 Q18): a section whose history holds no retired wording is judged with its current
   wording as the only history entry.
@@ -50,3 +50,7 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   `section-wording-empty` and not judged: `can't tell` is for a tied base or an empty found section.
 - E15 (induced, instruction-enhance#R1, R23): each plugin's sections and histories are read from the folder its manifest
   declares, whatever it is named.
+- E16 (induced, judge#R12, K3): a found text with sentences, none of which is a sentence of the current wording or of a
+  retired one (headings apart), is `owner's own`, whatever subsections the wording has; `classify` is not asked.
+- E17 (induced, judge#R14, UC3.2): the model's ancestors of a duplicated id are walked as the model walks them, lowering
+  the level at each ancestor with no id, so an owner's duplicate elsewhere is not taken for a plugin section held twice.
