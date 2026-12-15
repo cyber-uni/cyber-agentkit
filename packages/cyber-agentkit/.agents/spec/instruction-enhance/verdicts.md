@@ -42,6 +42,12 @@
 | R61 | holds | enhance skill eval no-global 3/3 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R61@afd156acd6f5; instruction-enhance/realization.md#R61@0df210a02143 |
 | R62 | holds | check-history E17; section-history.command E24 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/history/README.md#R62@b6e8207e9f37; instruction-enhance/realization.md#R62@0c81a2280c6c |
 
+## Coverage marks
+
+| Criterion | Mark | Found | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| R57 | thin | Thin collaboration (H3): eval case stale-when (enhance-skill E5) uses an outdated fixture, so the plan already offers the newer wording; the case passes whether or not the skill's agent applies Stale when (2/3 without the skill). | 2026-12-15 | 2a483d8df | instruction-enhance/amend/README.md#R57@62e564e57743; instruction-enhance/realization.md#R57@c812ee8634f0 |
+
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
