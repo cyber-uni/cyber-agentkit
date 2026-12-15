@@ -40,7 +40,7 @@ the finder in `src/instruction-language/find-section.ts`, which resolves an addr
 ## instruction-compare#R8
 
 - R8-E1 (induced, from wording.ts) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E8`, `src/instruction-design/wording.test.ts#E11`, `src/instruction-design/instruction.command.test.ts#E10`.
-- R8-E2 (induced, from find-section.ts) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E11`.
+- R8-E2 (induced, from find-section.ts) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E11`, `src/instruction-language/find-section.test.ts#E12`, `src/instruction-language/find-section.test.ts#E13`.
 
 ## instruction-compare#R9
 

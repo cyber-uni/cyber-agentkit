@@ -2,6 +2,7 @@ import { mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { compareResultsFolder } from './instruction-compare.js'
 import { comparisonName, readWording, sectionOf, slug, textHash } from './wording.js'
 
 const agents = [
@@ -203,6 +204,51 @@ describe('naming a wording by section address', () => {
 		expect(comparisonName(read('AGENTS.md#commits/refs', dir))).not.toBe(
 			comparisonName(read('AGENTS.md#skills/refs', dir)),
 		)
+	})
+
+	it('E8: a namespaced section is named under a top folder @<plugin>, with no segment holding a colon', () => {
+		const text =
+			'<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- id: rules -->\n\nTwo.\n\n## D\n<!-- id: delegation -->\n\nOwn.\n'
+		const dir = folder()
+		writeFileSync(join(dir, 'AGENTS.md'), text)
+		expect(comparisonName(read('AGENTS.md#plug:delegation', dir))).toBe('@plug/delegation')
+		expect(comparisonName(read('AGENTS.md#plug:delegation/rules', dir))).toBe('@plug/delegation/rules')
+		expect(comparisonName(read('AGENTS.md#delegation', dir))).toBe('delegation')
+		expect(comparisonName(read('AGENTS.md#plug:delegation', dir))).not.toContain(':')
+	})
+
+	it('E8: the results folder of a namespaced section is results/@<plugin>/<bare path>/', () => {
+		const text =
+			'<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- id: rules -->\n\nTwo.\n'
+		const dir = folder()
+		writeFileSync(join(dir, 'AGENTS.md'), text)
+		const name = comparisonName(read('AGENTS.md#plug:delegation/rules', dir))
+		expect(compareResultsFolder(dir, name)).toBe(
+			join(dir, '.agents', 'instruction-design', 'results', '@plug', 'delegation', 'rules'),
+		)
+	})
+
+	it('E8: a plugin name with a dot, an underscore, or a leading digit is one folder @<plugin>, with no colon', () => {
+		const dir = folder()
+		for (const space of ['acme.tools', 'my_plugin', '2fa']) {
+			writeFileSync(
+				join(dir, 'AGENTS.md'),
+				`<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: ${space}:delegation -->\n\nOne.\n`,
+			)
+			const name = comparisonName(read(`AGENTS.md#${space}:delegation`, dir))
+			expect(name).toBe(`@${space}/delegation`)
+			expect(name.split('/')[0]).not.toContain(':')
+		}
+	})
+
+	it('E3: an address that differs only by namespace is told to add the namespace', () => {
+		const text = '<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: a:d -->\n\n## D\n<!-- id: b:d -->\n'
+		const dir = folder()
+		writeFileSync(join(dir, 'AGENTS.md'), text)
+		expect(readWording('AGENTS.md#d', dir)).toMatchObject({
+			code: 'section-ambiguous',
+			problem: expect.stringContaining('a:d, b:d; use a longer id path, or add the namespace'),
+		})
 	})
 
 	it('E11: the same section read by id and by heading gives the same text and hash', () => {

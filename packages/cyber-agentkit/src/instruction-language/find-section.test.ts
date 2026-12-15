@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import { findInstructionSection } from './find-section.js'
+import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
 const agents = `<!-- instruction-lang: 1.0 -->
@@ -148,4 +149,42 @@ it('E11: a found section answers the id it declares and its full id path', () =>
 	const found = findInstructionSection(scoped, 'AGENTS.md', 'skills/references')
 	if (found.status !== 'found') throw new Error('not found')
 	expect(found).toMatchObject({ id: 'references', idPath: 'skills/references' })
+})
+
+it('E12: an address with no namespace finds the one match, and is ambiguous with each full id path when two match', () => {
+	const found = findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'rules')
+	if (found.status !== 'found') throw new Error('not found')
+	expect(found.idPath).toBe('buddy-agent-harness:delegation/rules')
+	expect(findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'delegation')).toMatchObject({
+		status: 'found',
+		idPath: 'delegation',
+	})
+	const own = findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'other-plugin:delegation')
+	expect(own).toMatchObject({ status: 'found', id: 'delegation' })
+	const two = '<!-- instruction-lang: 1.0 -->\n# T\n\n## D\n<!-- id: a:d -->\n\n## D\n<!-- id: b:d -->\n'
+	expect(findInstructionSection(two, 'AGENTS.md', 'd')).toEqual({ status: 'ambiguous', paths: ['a:d', 'b:d'] })
+	const one = '<!-- instruction-lang: 1.0 -->\n# T\n\n## D\n<!-- id: plug:delegation -->\n\nBody.\n'
+	expect(findInstructionSection(one, 'AGENTS.md', 'delegation')).toMatchObject({
+		status: 'found',
+		idPath: 'plug:delegation',
+	})
+})
+
+it('E13: a found section answers the namespace it declares', () => {
+	const found = findInstructionSection(fixtures.namespacedAgents, 'AGENTS.md', 'buddy-agent-harness:delegation')
+	expect(found).toMatchObject({ status: 'found', id: 'delegation', namespace: 'buddy-agent-harness' })
+	const bare = findInstructionSection(scoped, 'AGENTS.md', 'skills/references')
+	expect(bare).not.toHaveProperty('namespace')
+})
+
+it('E14: a file with no namespaces finds exactly as before: the same sections, id paths, and ambiguity', () => {
+	const found = findInstructionSection(scoped, 'AGENTS.md', 'skills/references')
+	expect(found).toMatchObject({ status: 'found', id: 'references', idPath: 'skills/references' })
+	expect(found).not.toHaveProperty('namespace')
+	expect(findInstructionSection(agents, 'AGENTS.md', 'commits')).toMatchObject({ status: 'found', idPath: 'commits' })
+	expect(findInstructionSection(scoped, 'AGENTS.md', 'references')).toEqual({
+		status: 'ambiguous',
+		paths: ['commit-discipline/references', 'skills/references'],
+	})
+	expect(findInstructionSection(agents, 'AGENTS.md', 'plug:commits')).toEqual({ status: 'not-found' })
 })

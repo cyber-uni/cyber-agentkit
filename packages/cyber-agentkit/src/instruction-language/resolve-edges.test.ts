@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
+import { matchSection } from './section-address.js'
 
 const text = (depends: string) => `<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a; depends: ${depends} -->\n`
 const parse = (depends: string, path = 'skills/s/SKILL.md') => parseInstructionFile(text(depends), path)!
@@ -172,4 +173,56 @@ it('E11: every edge of a file valid before resolves as before', () => {
 	expect(model.edges.filter((edge) => edge.id !== undefined).map((edge) => [edge.id, edge.status])).toEqual([
 		['setup', 'resolved'],
 	])
+})
+
+it('E12: an edge that leaves out a namespace resolves on one match and is ambiguous on two, keeping its address', () => {
+	const head = '<!-- instruction-lang: 1.0 -->\n# T\n\n'
+	const one = parseInstructionFile(`${head}## A\n<!-- id: plug:a; depends: #a, #plug:a -->\n`, 'AGENTS.md')
+	expect(one?.edges.map((edge) => [edge.id, edge.status])).toEqual([
+		['a', 'resolved'],
+		['plug:a', 'resolved'],
+	])
+	const two = parseInstructionFile(
+		`${head}## A\n<!-- id: plug:a; depends: #a -->\n\n## A\n<!-- id: other:a -->\n`,
+		'AGENTS.md',
+	)
+	expect(two?.edges[0]).toMatchObject({ id: 'a', status: 'unresolved', reason: 'ambiguous' })
+	expect(two?.problems.at(-1)?.message).toContain('`plug:a`, `other:a`')
+	const exact = parseInstructionFile(
+		`${head}## A\n<!-- id: plug:a -->\n\n## A\n<!-- id: a; depends: #a -->\n`,
+		'AGENTS.md',
+	)
+	expect(exact?.edges[0]).toMatchObject({ id: 'a', status: 'resolved' })
+	// the section the edge reached is the owner's own `a`, not `plug:a`
+	const reached = exact?.sections[(matchSection(exact.sections, 'a') as { index: number }).index]
+	expect(reached).toMatchObject({ idPath: 'a' })
+	expect(reached?.namespace).toBeUndefined()
+	expect(two?.problems.at(-1)?.message).toContain('or add the namespace')
+	expect(two?.problems.at(-1)?.message).toContain('`plug:a`, `other:a`')
+})
+
+it("E12: an edge from another opted-in file to the owner's `delegation` resolves with a namespaced sibling present", () => {
+	const head = '<!-- instruction-lang: 1.0 -->\n# T\n\n'
+	const agents = parseInstructionFile(
+		`${head}## D\n<!-- id: plug:delegation -->\n\n## D\n<!-- id: delegation -->\n`,
+		'AGENTS.md',
+	)
+	const lookup: InstructionFileLookup = (path) => (path === 'AGENTS.md' ? { model: agents } : undefined)
+	const other = parseInstructionFile(`${head}## X\n<!-- id: x; depends: AGENTS.md#delegation -->\n`, 'CLAUDE.md')!
+	const model = resolveInstructionEdges(other, lookup)
+	expect(model.edges[0]).toMatchObject({ id: 'delegation', status: 'resolved' })
+	const reached = agents?.sections[(matchSection(agents.sections, 'delegation') as { index: number }).index]
+	expect(reached?.idPath).toBe('delegation')
+})
+
+it('E13: a namespaced address in a skill or core file, or after ref:name#, is a valid address that does not resolve as a section', () => {
+	const model = parse('#plug:a, ref:name#plug:a')
+	expect(model.edges.map((edge) => [edge.id, edge.reason])).toEqual([
+		['plug:a', 'missing-section'],
+		['plug:a', undefined],
+	])
+	expect(model.edges.some((edge) => edge.reason === 'invalid-target')).toBe(false)
+	const target = parseInstructionFile(fixtures.referenceFile, 'skills/s/references/api.md')
+	const byName = resolveInstructionEdges(model, undefined, (name) => (name === 'name' ? { model: target } : undefined))
+	expect(byName.edges[1]).toMatchObject({ status: 'unresolved', reason: 'missing-section' })
 })

@@ -191,4 +191,49 @@ describe('instruction find', () => {
 		expect(errors()).toContain('a/references, b/references')
 		expect(printed()).toBe('')
 	})
+
+	it('E18: check passes the same bare id under two namespaces and fails one in a SKILL.md, and find takes the short address', async () => {
+		const two = `${head}## A\n<!-- id: one:delegation -->\n\nFirst.\n\n## B\n<!-- id: two:delegation -->\n\nSecond.\n\n## C\n<!-- id: rules -->\n\nThird.\n`
+		const file = write('AGENTS.md', two)
+		expect(await run('check', file)).toBe(0)
+		const skill = write(
+			'SKILL.md',
+			'---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n\n## A\n<!-- id: one:a -->\n',
+		)
+		expect(await run('check', skill)).toBe(1)
+		expect(errors() + printed()).toMatch(/invalid-id/)
+		stdout.mockClear()
+		stderr.mockClear()
+		expect(await run('find', file, 'rules')).toBe(0)
+		expect(printed()).toContain('Third.')
+		stdout.mockClear()
+		expect(await run('find', file, 'two:delegation')).toBe(0)
+		expect(printed()).toContain('Second.')
+		stdout.mockClear()
+		expect(await run('find', file, 'delegation')).toBe(1)
+		expect(errors()).toContain('one:delegation, two:delegation')
+		expect(errors()).toContain('or add the namespace')
+		expect(printed()).toBe('')
+	})
+
+	it("E18: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
+		const file = write(
+			'AGENTS.md',
+			`${head}## A\n<!-- id: one:delegation -->\n\nFirst.\n\n## B\n<!-- id: two:delegation -->\n\nSecond.\n\n## Own\n<!-- id: delegation -->\n\nOwner's.\n`,
+		)
+		expect(await run('find', file, 'delegation')).toBe(0)
+		expect(printed()).toContain("Owner's.")
+		expect(printed()).not.toContain('First.')
+		expect(printed()).not.toContain('Second.')
+		expect(errors()).toBe('')
+	})
+
+	it('E18: the find help states the exact-match rule and that a top-level id beside a nested one stays ambiguous', async () => {
+		await run('find', '--help')
+		const help = (printed() + errors()).replace(/\s+/g, ' ')
+		expect(help).toContain(
+			"the address does not equal one section's full id path with every other match differing from it by namespace alone",
+		)
+		expect(help).toContain('a top-level `b` beside `a/b` and the address `b`')
+	})
 })

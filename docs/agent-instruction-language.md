@@ -379,6 +379,12 @@ Which operations ship first, and the commands that run them, are still open.
 - **Common names stay usable.** Plugins can each ship a `delegation` or `commits` section without choosing names nobody else uses.
 - **Short addresses still work.** Leaving out a namespace that only one section has is the same rule as a trailing id path.
 
+**Amendment, 2026-12-14 (the Council).**
+
+- **Scope of the profile.** The always-loaded profile is an `AGENTS.md` or `CLAUDE.md`, by base name, that opts in with the comment form. Only such a file takes a namespace. A namespaced id in any other file, a skill, a file that opts in through frontmatter, or a reference file that opts in with the comment form, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share.
+- **Q1 O3, an exact match wins.** An address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. This holds among sections that differ only by namespace. The D9 nesting case stays ambiguous: `b` is still ambiguous between a top-level `b` and a nested `a/b`.
+- **Q2 O6, an `@plugin/` folder in compare.** `instruction compare` puts a namespaced section's cases and results under a top folder `@<plugin>`, with the bare id path beneath it, such as `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`. No folder name holds a `:`, and `@` cannot appear in an id, so the folder never collides with an owner's section named after the plugin.
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |

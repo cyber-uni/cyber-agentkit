@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, resolve } from 'node:path'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { namespaceHint, splitNamespace } from '../instruction-language/section-address.js'
 
 /** One wording `instruction compare` measures: a whole file, or one section of it. */
 export type Wording = {
@@ -97,7 +98,7 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 	if (addressed.status === 'ambiguous')
 		return {
 			code: 'section-ambiguous',
-			problem: `the address ${name.trim()} matches more than one section of ${file}: ${addressed.paths.join(', ')}; use a longer id path`,
+			problem: `the address ${name.trim()} matches more than one section of ${file}: ${addressed.paths.join(', ')}; use a longer id path${namespaceHint(addressed.paths)}`,
 		}
 	const found = sectionOf(fileText, name)
 	if ('problem' in found) {
@@ -111,10 +112,15 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 
 /**
  * The name a comparison's cases and results go under: the first wording's full section id path (nested folders, as ids
- * are unique only under their parent), else its heading anchor, else its file's name.
+ * are unique only under their parent), under a top folder `@<plugin>` when its id carries a namespace (so no folder
+ * name holds a `:`, and the place never meets an owner's section named after the plugin), else its heading anchor, else its file's name.
  */
 export function comparisonName(wording: Wording): string {
-	if (wording.idPath) return wording.idPath
+	// The namespace is on the path's first id, so a subsection of a namespaced section is under the namespace folder too.
+	if (wording.idPath) {
+		const { namespace, rest } = splitNamespace(wording.idPath)
+		return namespace === undefined ? rest : `@${namespace}/${rest}`
+	}
 	if (wording.section) return slug(wording.section) || 'instruction'
 	return slug(basename(wording.path, extname(wording.path))) || 'instruction'
 }

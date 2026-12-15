@@ -52,6 +52,8 @@ Actors are assumed: the Council named the commands, not the actors.
   - UC1.1 (directed, the Council 2026-12-14, Q4 O11: "Print that the file doesn't opt in and exit 0. An ordinary Markdown file is valid.") The file does not opt in: the check says so and passes.
   - UC1.2 (directed, the Council 2026-12-14, Q3 O8) The file has only warnings: they are printed and the check passes.
   - UC1.3 (induced, UC1.1) The file cannot be read: the check fails and says why, and that outcome is told apart from a problem of the file.
+  - UC1.4 (directed, #688 "Two plugins each add a `delegation` section to one user's AGENTS.md, and the check passes."; instruction-model UC7) An always-loaded file has the same bare id under different namespaces under one parent: the check passes, with no duplicate reported.
+  - UC1.5 (induced, instruction-model UC7.2, R29) A file of another profile has an id with a namespace: the check fails and reports an id that is not valid.
 
 ### UC2 — Print a section by id (A2.1)
 
@@ -63,6 +65,7 @@ Actors are assumed: the Council named the commands, not the actors.
   - UC2.1 (induced, instruction-model UC6.1; revised from the code, evidence: find fails when the file does not opt in) The file does not opt in: the command says so and fails, and prints nothing as a section.
   - UC2.2 (induced, instruction-model UC6.2) No section matches the address: the command says so and fails, and that outcome is told apart from an empty section.
   - UC2.3 (approved, the Council 2026-12-14, P4: "`instruction find` answers an `ambiguous` status listing the candidates' paths") The address matches sections under different parents: the command says it is ambiguous and fails, lists the full id path of each match, and prints no section.
+  - UC2.4 (directed, #688 "A tool finds `delegation` by its short address when only one plugin has that section, and gets an ambiguity error listing each full id when two do."; instruction-model UC6.5, UC6.6) In the always-loaded profile, the address leaves out a namespace: with one match the section is printed; with more than one, and no full-id match, the command says it is ambiguous and fails, lists the full id of each match, namespace included, and prints no section.
 
 ## Criteria
 
@@ -85,7 +88,7 @@ Actors are assumed: the Council named the commands, not the actors.
 
 - R14 (approved, the Council 2026-12-14, P4: "the check fails; the message lists the full path of each match") The check reports an edge whose address matches more than one section as a failing problem, and its message lists the full id path of each match. (UC1)
 
-- R15 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10; instruction-model R27, R29) In the always-loaded profile an id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile an id with a namespace fails the check as an id that is not valid. (UC1)
+- R15 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10; instruction-model R27, R29) In the always-loaded profile an id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile an id with a namespace fails the check as an id that is not valid. (UC1, UC1.4, UC1.5)
 
 **Find** (UC2)
 

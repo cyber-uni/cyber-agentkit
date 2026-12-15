@@ -516,3 +516,85 @@ it('E28: a file with no duplicate gives the same sections, owned text, and edge 
 	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'impl-notes', 'setup'])
 	expect(model?.owned.sections.map((owned) => owned.section)).toEqual([1, 2])
 })
+
+const namespaced =
+	'<!-- instruction-lang: 1.0 -->\n# T\n\n## D\n<!-- id: plug:delegation -->\n\n### Rules\n<!-- id: rules -->\n'
+
+it('E29: the comment-form profile takes a namespace on an id with no ancestor id, and the id path begins with it', () => {
+	const model = parseInstructionFile(namespaced, 'AGENTS.md')
+	expect(model?.problems).toEqual([])
+	expect(model?.sections.map((item) => item.id)).toEqual([undefined, 'delegation', 'rules'])
+	expect(model?.sections.map((item) => item.namespace)).toEqual([undefined, 'plug', undefined])
+	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'plug:delegation', 'plug:delegation/rules'])
+})
+
+it.each(['my_plugin', 'acme.tools', '2fa'])(
+	'E33: %s is a namespace in the comment-form profile (E-CODEX-P8)',
+	(space) => {
+		const model = parseInstructionFile(namespaced.replace('plug:', `${space}:`), 'AGENTS.md')
+		expect(model?.problems).toEqual([])
+		expect(model?.sections.map((item) => item.namespace)).toEqual([undefined, space, undefined])
+		expect(model?.sections[1]?.idPath).toBe(`${space}:delegation`)
+	},
+)
+
+it.each(['.a', 'a..b', 'a.', 'a b'])('E33: %s is not a namespace', (space) => {
+	const model = parseInstructionFile(namespaced.replace('plug:', `${space}:`), 'AGENTS.md')
+	expect(model?.problems).toHaveLength(1)
+	expect(model?.sections.some((item) => item.namespace !== undefined)).toBe(false)
+})
+
+it('E30: an id is unique with its namespace under one parent', () => {
+	const model = parseInstructionFile(fixtures.namespacedAgents, 'AGENTS.md')
+	expect(model?.problems).toEqual([])
+	expect(model?.sections.map((item) => item.idPath)).toEqual([
+		undefined,
+		'buddy-agent-harness:delegation',
+		'buddy-agent-harness:delegation/rules',
+		'other-plugin:delegation',
+		'delegation',
+	])
+	const twice = `${fixtures.namespacedAgents}\n## Again\n<!-- id: other-plugin:delegation -->\n`
+	const again = parseInstructionFile(twice, 'AGENTS.md')
+	expect(again?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
+	expect(again?.sections.at(-1)?.id).toBeUndefined()
+})
+
+it('E31: a namespace is an invalid id in a frontmatter file and under a section with an id', () => {
+	const skill = `---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n\n## A\n<!-- id: plug:a -->\n`
+	const front = parseInstructionFile(skill, 'skills/s/SKILL.md')
+	expect(front?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
+	expect(front?.sections[1]?.id).toBeUndefined()
+	const nested = parseInstructionFile(namespaced.replace('id: rules', 'id: plug:rules'), 'AGENTS.md')
+	expect(nested?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
+	expect(nested?.sections[2]?.id).toBeUndefined()
+	expect(parseInstructionFile(namespaced.replace('plug:delegation', 'plug:'), 'AGENTS.md')?.problems).toHaveLength(1)
+	const reference = parseInstructionFile(namespaced, 'references/notes.md')
+	expect(reference?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
+	expect(reference?.sections[1]?.id).toBeUndefined()
+	expect(parseInstructionFile(namespaced, 'docs/CLAUDE.md')?.problems).toEqual([])
+})
+
+it('E31: an AGENTS.md that opts in through frontmatter rejects a namespace as an invalid id, and the message names the profile', () => {
+	const agents = `---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n\n## A\n<!-- id: plug:a -->\n`
+	const model = parseInstructionFile(agents, 'AGENTS.md')
+	expect(model?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
+	expect(model?.sections[1]?.id).toBeUndefined()
+	const top = parseInstructionFile(agents, 'skills/s/SKILL.md')
+	expect(top?.problems[0]?.message).toContain('only an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form')
+	expect(top?.problems[0]?.message).not.toContain('ancestor')
+	const nested = parseInstructionFile(namespaced.replace('id: rules', 'id: plug:rules'), 'AGENTS.md')
+	expect(nested?.problems[0]?.message).toContain('only an id with no ancestor id has')
+})
+
+it('E33: the extra-id message names the namespaced id', () => {
+	const text = '<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: plug:delegation -->\n<!-- id: other -->\n'
+	const model = parseInstructionFile(text, 'AGENTS.md')
+	expect(model?.problems.find((item) => item.code === 'extra-id')?.message).toContain('`plug:delegation`')
+})
+
+it('E32: a file with no namespace is read as before', () => {
+	const model = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
+	expect(model?.sections.some((item) => item.namespace !== undefined)).toBe(false)
+	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'impl-notes', 'setup'])
+})

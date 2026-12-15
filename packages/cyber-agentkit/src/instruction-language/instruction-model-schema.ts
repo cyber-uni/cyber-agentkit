@@ -33,10 +33,15 @@ export const instructionModelSchema = {
 					heading: { type: 'string' },
 					level: { type: 'integer', minimum: 1, maximum: 6 },
 					id: { type: 'string' },
+					namespace: {
+						type: 'string',
+						description:
+							"The plugin's name written before the id as `<plugin>:<id>`. Only the always-loaded profile has one, and `id` is the bare id. Absent when the id has none.",
+					},
 					idPath: {
 						type: 'string',
 						description:
-							"The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`. Absent when the section has no id.",
+							"The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`; the first id carries its namespace as `<plugin>:<id>`. Absent when the section has no id.",
 					},
 					range,
 				},
