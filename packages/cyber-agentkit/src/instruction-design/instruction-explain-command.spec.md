@@ -27,8 +27,8 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - E2 (induced, instruction-explain#R2): the output is the same whatever results the skill has recorded.
 - E3 (induced, instruction-explain#R3): an edge that does not resolve, or whose address is ambiguous, is printed with
   the model's own message, the full id paths of an ambiguous address included, among what the section reads directly.
-- E4 (induced, instruction-explain#R4, UC1.4): for a file of no skill, the command prints each section and what depends
-  on it, and no scope or case.
+- E4 (induced, instruction-explain#R4, R32, UC1.4): for a file of no skill, the command prints each section and what
+  depends on it, and no scope or case.
 - E5 (induced, instruction-explain#R5): `--section` takes an address as `instruction find` does and prints that
   section's facts; a file that does not opt in fails `not-opted-in`, an address no section matches `section-not-found`,
   and an ambiguous one `section-ambiguous`, listing each full id path.
@@ -59,9 +59,9 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - E16 (induced, instruction-explain#R17): an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.
-- E17 (induced, instruction-explain#R1, R27, UC1.5): a section or file root with no edge, that nothing depends on and whose
-  change would stale nothing, is printed as such; one that a scope or case would go stale for is printed with its
-  facts, never with that line.
+- E17 (induced, instruction-explain#R1, R27, R32, UC1.5): a section or file root of a skill with no edge, that nothing
+  depends on and whose change would stale nothing, is printed as such; one that a scope or case would go stale for is
+  printed with its facts, never with that line. In a file of no skill it is never printed, as E31 says.
 - E18 (induced, instruction-explain#R18, R28): edges that belong to no section with an id are printed under an entry for
   the file root. What a change to the file root would make stale is the union over its parts: each input whose hashed
   text covers some of the root (its front matter, the text before the first heading, and the text no section with an id
@@ -97,7 +97,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   own definition as the hashing of the case takes it: its entry and the eval file that holds it, the rubrics it tests,
   and its files folder, setup script, and stubs when it has them, with no hash; the JSON carries it as `definition`. It
   says when the rubrics follow the skill's criteria list, as the entry names no criteria (`followsCriteria`).
-- E26 (induced, instruction-explain#R28): in fixture skills of every shape the command meets (a router row under a
+- E26 (induced, instruction-explain#R28, R33): in fixture skills of every shape the command meets (a router row under a
   section with an id, a title with an id, a linked file of `#` sections only, named references opted in or not, read by
   headings or by edges, a reference that links a file, every kind of file a case owns, a criteria list in a section with
   an id, and a skill inside another skill's case), an edit to one place of an opted-in file (each entry's own text, the
@@ -105,27 +105,29 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   criterion id, or a file in a case's own definition), rehashed as `skill test` hashes it, stales no case that the
   command does not list for the entry that holds the place, in the file's skill or in a skill that holds it; where it
   lists a case the edit did not stale, the entry says it may list more.
-- E27 (induced, instruction-explain#R1, R12, R18, R28): a scope reads a section or the file root when one of its inputs
+- E27 (induced, instruction-explain#R1, R12, R18, R28, R33, R35): a scope reads a section or the file root when one of its inputs
   hashes some of its own text. A router row under a section with an id stales the row's scope through that section; a
   title with an id stales the scopes that read the text before the first `##`; a linked file of `#` sections only,
   whose root as the hashing reads it is all of it, stales the scope through each of its sections. When the inputs that
   read an entry's text do not each read all of it with the same scopes, the entry lists them by part and says a change
   stales only the scopes that read the part it is in.
-- E28 (induced, instruction-explain#R1, R13, R29, R30): in a skill that does not opt in, a named reference with no `##`
+- E28 (induced, instruction-explain#R1, R13, R28, R29, R30): in a skill that does not opt in, a named reference with no `##`
   section and a file a reference that does not opt in links are read whole: each section of them lists the scope, and
   `--case` marks them `[whole]`. In a skill that opts in, a reference loaded by name is marked `[root only]`, and the
   root of the file it resolves from lists the scopes that read it.
-- E29 (induced, instruction-explain#R1, R12, R31): a skill above the file's own skill that holds the file, such as one
+- E29 (induced, instruction-explain#R1, R12, R28, R31): a skill above the file's own skill that holds the file, such as one
   whose case's files folder holds a whole skill, adds to what a change would make stale each of its cases whose own
   definition holds the file or whose scope reads its text, named with that skill and the reason; the file's own skill
   is still the one it is explained in. `--case` with a case of such a skill that the file's own skill does not have
   answers for that case, naming the section by its path in that skill.
-- E30 (induced, instruction-explain#R1, R26): the text that holds the skill's criteria list (a `## Done when` section)
+- E30 (induced, instruction-explain#R1, R26, R28, R34): the text that holds the skill's criteria list (a `## Done when` section)
   lists among what a change would make stale every case whose rubrics follow the list, as its entry names no criteria,
   with the reason, and says it may list more, since only a change to a criterion id stales them.
-- E31 (induced, instruction-explain#R1, R4, R18, R28): every explanation of sections says once that what a change would
+- E31 (induced, instruction-explain#R1, R4, R18, R28, R32): every explanation of sections says once that what a change would
   make stale is for an edit to text that leaves every id and edge as it is. The root of a skill's `SKILL.md` says that
   the trigger scopes of the other skills that run beside it read its description and are not listed. A file of no
-  skill in a `references` folder says that skills that load it by a reference name are not searched, and prints no
-  "nothing" as if it were known. The command's help names the `[whole]` and `[root only]` marks, the case's own
-  definition, and the cases listed for it.
+  skill, wherever it sits, says once that skills that load it by a reference name are not searched, and never prints
+  "nothing", or that nothing depends on a section, as if it were known: where no section of the file would go stale it
+  says that no section here would and that those skills are not searched; where sections would, it lists them and says
+  beside them that those skills are not searched. The command's help names the `[whole]` and `[root only]` marks, the
+  case's own definition, and the cases listed for it.

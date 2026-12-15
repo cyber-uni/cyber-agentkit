@@ -531,9 +531,12 @@ function regionOf(model: InstructionModel, text: string, section: number | undef
 /** A statement said once for every explanation of sections: what the lists are for. */
 const textEdits = 'what a change would make stale is for an edit to text that leaves every id and edge as it is'
 
-/** The statement for a file of no skill that sits where named references live. */
+/** The statement for a file of no skill: any skill may load it by a reference name, and none is searched (R32). */
 const notSearched =
-	'the file is in no skill and sits in a references folder: skills that load it by a reference name are not searched, so a change may stale cases of theirs that are not listed'
+	'the file is in no skill: skills that load it by a reference name are not searched, so a change may stale cases of theirs that are not listed'
+
+/** Beside what a change would make stale in a file of no skill: what was not searched. */
+const notSearchedHere = 'skills that load the file by a reference name are not searched'
 
 /** Explains a file's sections, one section, or an eval case, from the file's model and, in a skill, its scopes. */
 export function explainInstruction(request: ExplainRequest): SectionsExplanation | CaseExplanation | ExplainFailure {
@@ -620,12 +623,11 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 				},
 			}
 		})
-	const inReferences = !skill && basename(dirname(request.path)) === 'references'
 	return {
 		file: request.file,
 		...(skill ? { skill: skill.folderName } : {}),
 		...(closures && 'problem' in closures ? { evals: { problem: closures.problem } } : {}),
-		notes: [textEdits, ...(inReferences ? [notSearched] : [])],
+		notes: [textEdits, ...(skill ? [] : [notSearched])],
 		model,
 		sections,
 	}
@@ -773,8 +775,12 @@ function sectionText(item: ExplainedSection, model: InstructionModel, unknown: b
 			: []),
 		...(unread?.length ? [`    read by no scope: ${unread.join(', ')} in the front matter`] : []),
 	]
-	const none = unknown ? 'no section here; skills that load the file by a reference name are not searched' : 'nothing'
-	lines.push(stale.length ? '  a change would make stale:' : `  a change would make stale: ${none}`, ...stale)
+	const none = unknown ? `no section here; ${notSearchedHere}` : 'nothing'
+	lines.push(
+		stale.length ? '  a change would make stale:' : `  a change would make stale: ${none}`,
+		...stale,
+		...(stale.length && unknown ? ['    not searched: the skills that load the file by a reference name'] : []),
+	)
 	return lines
 }
 

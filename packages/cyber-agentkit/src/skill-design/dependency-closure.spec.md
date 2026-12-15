@@ -56,7 +56,7 @@ through the instruction model and leaves hashing and the report to its callers. 
   does.
 - E16 (induced, skill-design#R234): a section nested under a parent with an id is named by the path, so its input name
   gains the parent's id; a skill whose ids are unique keeps its input names for top-level sections.
-- E17 (induced, instruction-explain#R28): each item the walk returns, whole, slice, linked, or missing, carries the text
+- E17 (induced, instruction-explain#R28, R33): each item the walk returns, whole, slice, linked, or missing, carries the text
   of its file that it covers, as the pass that names it reads it: a section slice its subtree, the root of an opted-in
   file its front matter but the keys left out and its root ranges, a file read whole all of it but the front matter keys
   left out, a file a reference that does not opt in links all of it by its absolute path, and a file that is not there

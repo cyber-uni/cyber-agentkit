@@ -303,10 +303,10 @@ describe('instruction explain: sections', () => {
 	})
 
 	it('E17: says so for a section with no edge that nothing depends on', async () => {
-		write('docs/guide.md', guide)
-		expect(await run(write('AGENTS.md', agents), '--section', 'alone')).toBe(0)
+		const skill = makeSkill(titledSkillFiles, 'titled-demo')
+		expect(await run(join(skill.folder, 'SKILL.md'), '--section', 'nested')).toBe(0)
 		expect(printed()).toContain(
-			'AGENTS.md#alone (Alone)\n  no edge, and nothing depends on it\n  a change would make stale: nothing\n',
+			'SKILL.md#top/nested (Nested)\n  no edge, and nothing depends on it\n  a change would make stale: nothing\n',
 		)
 	})
 })
@@ -856,24 +856,56 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		expect(printed()).toContain(
 			'    not listed: the trigger scopes of the other skills that run beside this one, which read its description\n',
 		)
-		clear()
-		expect(await run(write('AGENTS.md', agents))).toBe(0)
-		expect(printed().split('\n')[1]).toBe(note)
 		expect(printed()).not.toContain('not searched')
-		// A file of no skill in a references folder: the skills that load it by name are not searched, so nothing is not known.
+		// A file of no skill, wherever it sits: any skill may load it by a reference name, and none is searched, so
+		// "nothing" is never printed as if it were known, and the sections that depend on it are still listed (R32).
 		clear()
-		const reference = write('references/demo.guide.md', guide)
-		expect(await run(reference)).toBe(0)
-		expect(printed()).toContain(
-			'note: the file is in no skill and sits in a references folder: skills that load it by a reference name are not searched',
-		)
-		expect(printed()).toContain(
-			'demo.guide.md#tone (Tone)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale: no section here; skills that load the file by a reference name are not searched\n',
+		write('docs/guide.md', guide)
+		expect(await run(write('AGENTS.md', agents))).toBe(0)
+		expect(printed()).toBe(
+			[
+				'AGENTS.md: in no skill, so no scope or case',
+				note,
+				'note: the file is in no skill: skills that load it by a reference name are not searched, so a change may stale cases of theirs that are not listed',
+				'AGENTS.md (file root)',
+				'  reads directly: none',
+				'  reaches: none',
+				'  depended on by: none',
+				'  a change would make stale: no section here; skills that load the file by a reference name are not searched',
+				'AGENTS.md#commits (Commits)',
+				'  reads directly:',
+				'    line 5: #style -> AGENTS.md#style',
+				'    line 5: docs/guide.md#tone -> docs/guide.md#tone',
+				'  reaches: AGENTS.md#style, docs/guide.md#tone',
+				'  depended on by: none',
+				'  a change would make stale: no section here; skills that load the file by a reference name are not searched',
+				'AGENTS.md#style (Style)',
+				'  reads directly: none',
+				'  reaches: none',
+				'  depended on by: AGENTS.md#commits',
+				'  a change would make stale:',
+				'    sections: AGENTS.md#commits',
+				'    not searched: the skills that load the file by a reference name',
+				'AGENTS.md#alone (Alone)',
+				'  reads directly: none',
+				'  reaches: none',
+				'  depended on by: none',
+				'  a change would make stale: no section here; skills that load the file by a reference name are not searched',
+				'',
+			].join('\n'),
 		)
 		expect(printed()).not.toContain('no edge, and nothing depends on it')
-		clear()
-		expect(await run(reference, '--format', 'json')).toBe(0)
-		expect(JSON.parse(printed()).notes).toHaveLength(2)
+		expect(printed()).not.toMatch(/a change would make stale: nothing/)
+		for (const reference of [write('references/demo.guide.md', guide), write('managed/demo.other.md', guide)]) {
+			clear()
+			expect(await run(reference)).toBe(0)
+			expect(printed()).toContain(
+				'(Tone)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale: no section here; skills that load the file by a reference name are not searched\n',
+			)
+			clear()
+			expect(await run(reference, '--format', 'json')).toBe(0)
+			expect(JSON.parse(printed()).notes).toHaveLength(2)
+		}
 	})
 
 	it("E31: describes in its help the marks, the case's own definition, and the cases listed for it", async () => {

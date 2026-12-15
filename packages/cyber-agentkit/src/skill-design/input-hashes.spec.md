@@ -51,7 +51,7 @@ name.
   hashes with: named references resolved as the run resolves them and, on Claude Code only, the skills of the plugins
   the skill's plugin depends on, found among the `--plugin` folders, then the installed plugins. `skill test` and
   `instruction explain` both take their options from it.
-- E12 (induced, instruction-explain#R28; skill-design#R178, R180, R224 to R226): `scopeClosures` gives each input of
+- E12 (induced, instruction-explain#R28, R33, R34; skill-design#R178, R180, R224 to R226): `scopeClosures` gives each input of
   each scope the text it hashes, from the pass that hashes it: the file (a path in the skill, `ref:<name>` for a named
   reference's resolved text, or an absolute path for a file outside the skill) and the spans of its model text, or all
   of it. A router row is its line, the description and the argument hint their front matter keys, the root and shared
