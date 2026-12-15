@@ -12,8 +12,18 @@ export const sectionsExtension = 'org.cyberuni.cyber-agentkit'
 /** The front-matter key that marks a file as a section, and its version (instruction-enhance#R33). */
 export const sectionMarker = 'instruction-section'
 
-/** One section: its body (the file without its front matter), and its history text (empty when it has none). */
-export type DeclaredSection = { text: string; history: string }
+/** Where a plugin section belongs (instruction-enhance K6): the global agent instructions file or the repository's `AGENTS.md`. */
+export type SectionDestination = 'global' | 'repository'
+
+/**
+ * A section's metadata, read from its front matter and never part of its wording (instruction-enhance#R31, R42, R43):
+ * `destination` (`global` or `repository`; it is also the plugin's "where it belongs" guidance), `covered-when` (the
+ * coverage test, K7), and `stale-when`.
+ */
+export type SectionMetadata = { destination?: SectionDestination; coveredWhen?: string; staleWhen?: string }
+
+/** One section: its body (the file without its front matter), its history text (empty when it has none), and its metadata. */
+export type DeclaredSection = { text: string; history: string; meta?: SectionMetadata }
 
 /**
  * A plugin's sections: its name (the namespace), each section by id path, and the ids whose history sits beside an
@@ -76,6 +86,26 @@ export const normalizeText = (text: string): string => text.replace(/^\uFEFF/, '
  * `instruction-section: 1` (instruction-enhance#R31, R33); then the body is what follows the front matter.
  */
 export function sectionBody(file: string): string | undefined {
+	return parseSectionFile(file)?.body
+}
+
+const metaText = (value: unknown): string | undefined =>
+	typeof value === 'string' && value.trim() !== '' ? value.trim() : undefined
+
+/** The metadata a section file's front matter holds besides the marker (instruction-enhance#R42, R43). */
+export function sectionMetadata(meta: Record<string, unknown>): SectionMetadata {
+	const destination = meta['destination']
+	const out: SectionMetadata = {}
+	if (destination === 'global' || destination === 'repository') out.destination = destination
+	const coveredWhen = metaText(meta['covered-when'])
+	if (coveredWhen !== undefined) out.coveredWhen = coveredWhen
+	const staleWhen = metaText(meta['stale-when'])
+	if (staleWhen !== undefined) out.staleWhen = staleWhen
+	return out
+}
+
+/** A section file split into its body and its metadata, or `undefined` when the file is no section (E9). */
+export function parseSectionFile(file: string): { body: string; meta: SectionMetadata } | undefined {
 	const match = /^---[ \t]*\r?\n([\s\S]*?)(?:\r?\n)?^---[ \t]*(?:\r?\n|$)/m.exec(file)
 	if (!match || match.index !== 0) return undefined
 	let meta: unknown
@@ -86,7 +116,7 @@ export function sectionBody(file: string): string | undefined {
 	}
 	if (typeof meta !== 'object' || meta === null || (meta as Record<string, unknown>)[sectionMarker] !== 1)
 		return undefined
-	return file.slice(match[0].length)
+	return { body: file.slice(match[0].length), meta: sectionMetadata(meta as Record<string, unknown>) }
 }
 
 export type DeclaredProblem = {
@@ -227,8 +257,8 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 	for (const file of [...files].sort()) {
 		if (!file.endsWith('.md') || file.endsWith('.history.md')) continue
 		const id = file.slice(0, -'.md'.length)
-		const body = sectionBody(source.read(`${folder}/${file}`) ?? '')
-		if (body === undefined) {
+		const parsed = parseSectionFile(source.read(`${folder}/${file}`) ?? '')
+		if (parsed === undefined) {
 			if (histories.has(`${id}.history.md`)) lostMarkers.push(id)
 			continue
 		}
@@ -236,9 +266,9 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 			invalidIds.push(id)
 			continue
 		}
-		const broken = bodyRuleBroken(body)
+		const broken = bodyRuleBroken(parsed.body)
 		if (broken) malformed.push({ id, rule: broken })
-		sections.set(id, { text: body, history: source.read(`${folder}/${id}.history.md`) ?? '' })
+		sections.set(id, { text: parsed.body, history: source.read(`${folder}/${id}.history.md`) ?? '', meta: parsed.meta })
 	}
 	return { plugin: manifest['name'] as string, folder, sections, lostMarkers, malformed, invalidIds }
 }

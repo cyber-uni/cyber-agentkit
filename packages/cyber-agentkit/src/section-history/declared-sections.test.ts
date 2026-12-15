@@ -48,8 +48,8 @@ describe('declared sections', () => {
 	})
 	it('E3: a section has its history beside it, nested ids in nested folders, or an empty history', () => {
 		const read = fixture()
-		expect(read.sections.get('a')).toEqual({ text: '# S\nA\n', history: 'H\n' })
-		expect(read.sections.get('b/c')).toEqual({ text: '# S\nC\n', history: '' })
+		expect(read.sections.get('a')).toEqual({ text: '# S\nA\n', history: 'H\n', meta: {} })
+		expect(read.sections.get('b/c')).toEqual({ text: '# S\nC\n', history: '', meta: {} })
 	})
 	it('E4: a history file with no section beside it is not a section', () => {
 		expect(fixture().sections.has('orphan')).toBe(false)
@@ -114,7 +114,7 @@ describe('declared sections', () => {
 		const read = readDeclaredSections(source)
 		if ('code' in read) throw new Error(read.problem)
 		expect(read.folder).toBe('refs')
-		expect(read.sections.get('a')).toEqual({ text: '# S\nold\n', history: 'h\n' })
+		expect(read.sections.get('a')).toEqual({ text: '# S\nold\n', history: 'h\n', meta: {} })
 		git(root, 'checkout', '-q', '--orphan', 'bare')
 		git(root, 'rm', '-rqf', '--cached', '.')
 		git(root, 'commit', '-q', '--allow-empty', '-m', 'empty')
@@ -242,5 +242,31 @@ describe('declared sections', () => {
 	it('E7: an unknown ref hints that a shallow checkout needs the base fetched', () => {
 		const root = track(committedPlugin({ 'refs/a.md': sectionFile('x') }))
 		expect(gitSource(root, 'origin/main')).toMatchObject({ problem: expect.stringMatching(/fetch-depth: 0/) })
+	})
+
+	it('E14: a section answers its destination, coverage test, and staleness guidance from its front matter, not as wording', () => {
+		const root = track(tempRoot())
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		put(
+			root,
+			'refs/a.md',
+			sectionFile(
+				'Body.\n',
+				'destination: global',
+				'covered-when: The file names delegation.',
+				'stale-when: Models change.',
+			),
+		)
+		put(root, 'refs/b.md', sectionFile('Body.\n', 'destination: elsewhere'))
+		put(root, 'refs/c.md', sectionFile('Body.\n'))
+		const read = readDeclaredSections(folderSource(root)) as DeclaredSections
+		expect(read.sections.get('a')?.meta).toEqual({
+			destination: 'global',
+			coveredWhen: 'The file names delegation.',
+			staleWhen: 'Models change.',
+		})
+		expect(read.sections.get('a')?.text).not.toMatch(/destination|covered-when/)
+		expect(read.sections.get('b')?.meta).toEqual({})
+		expect(read.sections.get('c')?.meta).toEqual({})
 	})
 })
