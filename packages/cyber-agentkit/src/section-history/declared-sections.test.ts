@@ -133,6 +133,7 @@ describe('declared sections', () => {
 			lostMarkers: [],
 			malformed: [],
 			invalidIds: [],
+			invalidDestinations: [],
 		})
 		put(root, 'plugin.json', manifest('plug'))
 		expect(baselineSections(source, 'p')).toMatchObject({ folder: '', sections: new Map() })
@@ -266,7 +267,34 @@ describe('declared sections', () => {
 			staleWhen: 'Models change.',
 		})
 		expect(read.sections.get('a')?.text).not.toMatch(/destination|covered-when/)
-		expect(read.sections.get('b')?.meta).toEqual({})
+		expect(read.sections.get('b')?.meta).toEqual({ invalidDestination: 'elsewhere' })
 		expect(read.sections.get('c')?.meta).toEqual({})
+	})
+
+	it('E15: the destination is global or repository, optionally with its reason in prose; any other value is reported', () => {
+		const root = track(tempRoot())
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		put(root, 'refs/a.md', sectionFile('Body.\n', 'destination: global'))
+		put(root, 'refs/b.md', sectionFile('Body.\n', 'destination: global, it holds for every repository'))
+		put(root, 'refs/c.md', sectionFile('Body.\n', 'destination: "repository: it names this project"'))
+		put(root, 'refs/d.md', sectionFile('Body.\n', 'destination: globally'))
+		put(root, 'refs/e.md', sectionFile('Body.\n', 'destination: 7'))
+		const read = readDeclaredSections(folderSource(root)) as DeclaredSections
+		expect(read.sections.get('a')?.meta).toEqual({ destination: 'global' })
+		expect(read.sections.get('b')?.meta).toEqual({
+			destination: 'global',
+			destinationReason: 'it holds for every repository',
+		})
+		expect(read.sections.get('c')?.meta).toEqual({
+			destination: 'repository',
+			destinationReason: 'it names this project',
+		})
+		expect(read.sections.get('d')?.meta).toEqual({ invalidDestination: 'globally' })
+		expect(read.sections.get('e')?.meta).toEqual({ invalidDestination: '7' })
+		expect(read.invalidDestinations).toEqual([
+			{ id: 'd', value: 'globally' },
+			{ id: 'e', value: '7' },
+		])
+		expect([...read.sections.keys()]).toEqual(['a', 'b', 'c', 'd', 'e'])
 	})
 })

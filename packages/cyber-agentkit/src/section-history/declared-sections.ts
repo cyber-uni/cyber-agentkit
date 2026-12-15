@@ -20,7 +20,15 @@ export type SectionDestination = 'global' | 'repository'
  * `destination` (`global` or `repository`; it is also the plugin's "where it belongs" guidance), `covered-when` (the
  * coverage test, K7), and `stale-when`.
  */
-export type SectionMetadata = { destination?: SectionDestination; coveredWhen?: string; staleWhen?: string }
+export type SectionMetadata = {
+	destination?: SectionDestination
+	/** The reason the destination's value gives in prose after the destination (instruction-enhance#R42, K6). */
+	destinationReason?: string
+	/** The destination's value when it is neither `global` nor `repository`, as written (instruction-enhance#R42). */
+	invalidDestination?: string
+	coveredWhen?: string
+	staleWhen?: string
+}
 
 /** One section: its body (the file without its front matter), its history text (empty when it has none), and its metadata. */
 export type DeclaredSection = { text: string; history: string; meta?: SectionMetadata }
@@ -38,7 +46,12 @@ export type DeclaredSections = {
 	malformed: MalformedSection[]
 	/** The ids of marked files whose id path `retire` would refuse (instruction-enhance#R39); they are no section. */
 	invalidIds: string[]
+	/** The sections whose destination is neither `global` nor `repository` (instruction-enhance#R42); they are still in `sections`. */
+	invalidDestinations: InvalidDestination[]
 }
+
+/** A section whose front matter names a destination that is neither `global` nor `repository`. */
+export type InvalidDestination = { id: string; value: string }
 
 /** A section whose body does not open with a heading line (`no-heading`), or holds an id comment (`id-comment`). */
 export type MalformedSection = { id: string; rule: 'no-heading' | 'sibling-heading' | 'id-comment' }
@@ -96,7 +109,19 @@ const metaText = (value: unknown): string | undefined =>
 export function sectionMetadata(meta: Record<string, unknown>): SectionMetadata {
 	const destination = meta['destination']
 	const out: SectionMetadata = {}
-	if (destination === 'global' || destination === 'repository') out.destination = destination
+	if (destination !== undefined && destination !== null) {
+		// `global` or `repository`, optionally followed by the reason in prose (instruction-enhance#R42, K6)
+		const named =
+			typeof destination === 'string'
+				? /^(global|repository)(?:\s*[:,;—–]\s*|\s+|$)([\s\S]*)$/.exec(destination.trim())
+				: null
+		if (named) {
+			out.destination = named[1] as SectionDestination
+			const reason = (named[2] ?? '').trim()
+			if (reason !== '') out.destinationReason = reason
+		} else if (typeof destination !== 'string' || destination.trim() !== '')
+			out.invalidDestination = String(destination).trim()
+	}
 	const coveredWhen = metaText(meta['covered-when'])
 	if (coveredWhen !== undefined) out.coveredWhen = coveredWhen
 	const staleWhen = metaText(meta['stale-when'])
@@ -253,6 +278,7 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 	const lostMarkers: string[] = []
 	const malformed: MalformedSection[] = []
 	const invalidIds: string[] = []
+	const invalidDestinations: InvalidDestination[] = []
 	const histories = new Set(files.filter((file) => file.endsWith('.history.md')))
 	for (const file of [...files].sort()) {
 		if (!file.endsWith('.md') || file.endsWith('.history.md')) continue
@@ -268,9 +294,19 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 		}
 		const broken = bodyRuleBroken(parsed.body)
 		if (broken) malformed.push({ id, rule: broken })
+		if (parsed.meta.invalidDestination !== undefined)
+			invalidDestinations.push({ id, value: parsed.meta.invalidDestination })
 		sections.set(id, { text: parsed.body, history: source.read(`${folder}/${id}.history.md`) ?? '', meta: parsed.meta })
 	}
-	return { plugin: manifest['name'] as string, folder, sections, lostMarkers, malformed, invalidIds }
+	return {
+		plugin: manifest['name'] as string,
+		folder,
+		sections,
+		lostMarkers,
+		malformed,
+		invalidIds,
+		invalidDestinations,
+	}
 }
 
 /**
@@ -298,6 +334,7 @@ function readBaseline(source: SectionSource, plugin: string): DeclaredSections |
 		lostMarkers: [],
 		malformed: [],
 		invalidIds: [],
+		invalidDestinations: [],
 	}
 	switch (read.code) {
 		case 'manifest-missing':

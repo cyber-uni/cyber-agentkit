@@ -10,6 +10,7 @@ const plugin = (sections: Record<string, DeclaredSection>): DeclaredSections => 
 	lostMarkers: [],
 	malformed: [],
 	invalidIds: [],
+	invalidDestinations: [],
 })
 const base = plugin({ a: { text: 'old\n', history: '' } })
 
@@ -106,5 +107,14 @@ describe('check history', () => {
 		expect(failing).toMatchObject([
 			{ code: 'history-entry-differs', message: expect.stringMatching(/below the newest/) },
 		])
+	})
+	it('E17: a section whose destination is neither global nor repository fails section-destination-invalid (R42)', () => {
+		const now = { ...plugin({}), invalidDestinations: [{ id: 'a', value: 'elsewhere' }] }
+		expect(checkHistory(now, base)).toEqual({
+			changed: [],
+			failing: [expect.objectContaining({ key: 'plug:a', code: 'section-destination-invalid' })],
+		})
+		expect(checkHistory(now, base).failing[0]?.message).toMatch(/"elsewhere"/)
+		expect(checkHistory(plugin({}), { ...base, invalidDestinations: [{ id: 'a', value: 'x' }] }).failing).toEqual([])
 	})
 })

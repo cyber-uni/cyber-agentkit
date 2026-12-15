@@ -15,6 +15,7 @@ const plugin = (sections: Record<string, Partial<DeclaredSection> & { text: stri
 	lostMarkers: [],
 	malformed: [],
 	invalidIds: [],
+	invalidDestinations: [],
 })
 const shipped = { text: `# Whatever\n${NEW}\n`, history: entry(`## Whatever\n${OLD}`) }
 const repo = (text: string) => ({ text, path: 'AGENTS.md' })

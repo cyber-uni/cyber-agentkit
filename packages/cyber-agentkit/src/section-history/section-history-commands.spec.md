@@ -61,3 +61,6 @@ file marked by front matter `instruction-section: 1`; its wording is its body.
 - E22 (induced, instruction-enhance#R39): `history check` fails `section-id-invalid` for a marked file whose id path
   `retire` refuses, and `retire` refuses it with `bad-id`, by the one shared predicate.
 - E23 (induced, history#R41, UC2.4): a file without the marker at the baseline is no section there, so a change that adds the marker to it makes it a new section, changed or not, and `history check` requires nothing of it.
+- E24 (induced, instruction-enhance#R42, K6): `history check` fails `section-destination-invalid` for a section whose
+  front matter names a destination that is neither `global` nor `repository`, so a misspelt destination is reported
+  instead of read as the repository's.

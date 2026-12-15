@@ -251,6 +251,16 @@ describe('instruction history, the P3 section format', () => {
 		expect(git(root, 'status', '--porcelain')).toBe(before)
 	})
 
+	it('E24: a section that names a destination that is neither global nor repository fails section-destination-invalid (R42)', async () => {
+		const root = plugin({
+			'refs/a.md': sectionFile('fine\n', 'destination: elsewhere'),
+			'refs/b.md': sectionFile('fine\n', 'destination: global, because it is personal'),
+		})
+		expect(await check(root)).toBe(1)
+		expect(printed()).toMatch(/plug:a: error section-destination-invalid: .*"elsewhere"/)
+		expect(printed()).not.toMatch(/plug:b/)
+	})
+
 	it('E4: a git read that fails is baseline-unreadable, not a pass with no sections', async () => {
 		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		// a ref that resolves to a tree, not a commit, cannot be a baseline
