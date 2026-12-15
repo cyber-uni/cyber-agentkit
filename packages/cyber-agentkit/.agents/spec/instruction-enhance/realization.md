@@ -184,7 +184,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 - R43-E1 (induced, from declared-sections.ts) caller -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E14`.
 - R43-E2 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E14`.
-- R43-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](../../../skills/enhance/enhance.spec.md#intent). Tests: enhance cases `stale-when`.
+- R43-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `stale-when`.
 
 ## instruction-enhance#R50
 
@@ -241,7 +241,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 ## instruction-enhance#R46
 
-- R46-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](../../../skills/enhance/enhance.spec.md#intent). Tests: enhance cases `covered-missing`, `uncovered-missing`.
+- R46-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `covered-missing`, `uncovered-missing`.
 
 ## instruction-enhance#R51
 
@@ -253,7 +253,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 ## instruction-enhance#R55
 
-- R55-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](../../../skills/enhance/enhance.spec.md#intent). Tests: enhance cases `covered-global`.
+- R55-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `covered-global`.
 - R55-E2 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E6`.
 - R55-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E8`.
 
@@ -261,12 +261,12 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 - R56-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E12`.
 - R56-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E9`, `src/section-enhance/enhance.command.test.ts#E11`, `src/section-enhance/enhance.command.test.ts#E4`.
-- R56-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](../../../skills/enhance/enhance.spec.md#intent). Tests: enhance cases `repo-alternative`.
+- R56-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `repo-alternative`.
 
 ## instruction-enhance#R57
 
 - R57-E1 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E12`.
-- R57-E2 (induced, from SKILL.md) caller -> skill: [enhance intent](../../../skills/enhance/enhance.spec.md#intent). Tests: enhance cases `stale-when`.
+- R57-E2 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `stale-when`.
 
 ## instruction-enhance#R54
 
@@ -286,7 +286,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 ## instruction-enhance#R61
 
-- R61-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](../../../skills/enhance/enhance.spec.md#intent). Tests: enhance cases `no-global`.
+- R61-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `no-global`.
 
 ## instruction-enhance#R62
 

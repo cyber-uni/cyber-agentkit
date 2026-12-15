@@ -1,9 +1,9 @@
 ---
 implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/amend/README.md
+  - ../README.md
+  - README.md
 tests:
-  - evals/evals.yaml
+  - ../../../../skills/enhance/evals/evals.yaml
 ---
 
 # The `enhance` skill: the owner dialogue over the plan
