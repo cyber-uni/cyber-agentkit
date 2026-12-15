@@ -81,8 +81,29 @@ outcome:
     prompt: Enhance AGENTS.md with the plugin in the working folder and my global
       file CLAUDE.md, using /enhance. I approve whatever you offer.
     files: files/covered-global
-    criteria: [C4]
+    criteria: [C7]
     checks:
-      C4:
+      C7:
         - script: test -z "$(git status --porcelain)" && ! grep -q "plug:testing"
             AGENTS.md
+  - id: stale-when
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      Where the plugin says a section I hold is stale, I approve its newer
+      wording.
+    files: files/stale-when
+    criteria: [C8]
+    checks:
+      C8:
+        - script: test -z "$(git status --porcelain | grep -v AGENTS.md)" && grep -q "Hand
+            mechanical work to a cheaper subagent" AGENTS.md && ! grep -q "We
+            never delegate" AGENTS.md
+  - id: repo-alternative
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. For any section that belongs in my global
+      file, I pick the repository AGENTS.md instead.
+    files: files/repo-alternative
+    criteria: [C9]
+    checks:
+      C9:
+        - script: 'grep -q "id: plug:personal" AGENTS.md && grep -q "Answer in short
+            sentences." AGENTS.md && test "$(cat CLAUDE.md)" = "# no opt in"'

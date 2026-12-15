@@ -14,11 +14,13 @@ that carries the plugin's name, such as `<!-- id: my-plugin:delegation -->`. The
 
 A plugin to offer from is a folder holding a plugin manifest (`plugin.json`) that declares its sections folder. Take
 each one the owner named; when they named none, or said "this folder" or "the plugin here", take the working folder, as
-`--root .`. Never take the plugin this skill ships in. Run, with `--root` once for each such plugin, and `--global` for the harness's global agent instructions file only when the owner has one and said where it is:
+`--root .`. Never take the plugin this skill ships in. Run, with `--root` once for each such plugin, and `--global` always for the global agent instructions file your harness loaded for this session, or the one the owner named, so a section already there is reported and not offered again:
 
 ```sh
 node <this skill's folder>/scripts/cyber-agentkit.mjs instruction enhance <file> --root <plugin root> --format json
 ```
+
+When the global file cannot be read or the harness loaded none, run without `--global` and tell the owner that a section already in their global file may be offered again.
 
 This changes no file. The result's `plan.items` holds one entry per plugin section, each with an `action`. A file
 that does not opt in to the instruction language has `plan.repository.status` `not-opted-in`; the same holds for the
@@ -36,7 +38,7 @@ Take the items in order, one at a time. Finish an item, with the owner's answer,
 | `leave` | Say the section is the owner's own and is left alone. Offer nothing. |
 | `nothing` | Say the section is current, or already holds the newer wording. Offer nothing. |
 | `already-global` | Say the global file already holds it. Offer nothing. |
-| `tell-where` | Say the file the section belongs in does not opt in to the instruction language, or was not given, and name that file; write nothing there. |
+| `tell-where` | Say the section belongs in `file`, which does not opt in to the instruction language or was not given, with the item's `destinationReason` when it has one; write nothing there. When the item has an `alternative`, offer the repository's `AGENTS.md` instead, showing its `text`, and add it there only if the owner picks it (step 4). |
 | `unresolved` | Say the file holds the section twice or where no plugin section is accepted, with the item's `reason`. Offer nothing. |
 
 ## 3. Cover before adding
@@ -44,13 +46,14 @@ Take the items in order, one at a time. Finish an item, with the owner's answer,
 For an `add`, read the owner's file, and the global file when given, against the item's `coveredWhen`, the plugin's own
 test for whether a file already covers the section in other words. When the owner's file covers it, name the text that
 does, say the section is not offered, and offer nothing. When the item has no `coveredWhen`, ask the owner whether
-their file already covers the section. When the item has a `staleWhen`, apply it to the owner's text and say so when it
-holds.
+their file already covers the section. 
+
+For an item whose section the file already holds (`nothing`, `already-global`, or `offer`), when the item has a `staleWhen`, apply it to the owner's text. When it holds, say so and offer the plugin's newer wording, the item's `text`, as an optional replacement; the verdict stays as it is, and nothing is written unless the owner approves.
 
 ## 4. Write what is approved
 
 After the owner approves an item, run the same command again with `--approve <key>` for it, where `<key>` is the item's
-`key`; for an `ask` item, with `--resolve <key>=<file>` instead. The command writes that section only, to the file the
+`key`; for an `ask` item, or a newer wording offered on `staleWhen`, with `--resolve <key>=<file>` instead, the file holding the whole body to write; for a `tell-where` item the owner sent to the repository, with `--to <key>=repository` alone (`--approve` on it is refused, and the owner's pick is its approval; do not ask again once they have picked). The command writes that section only, to the file the
 item names, found by its id, and prints `written` and `refused`. Name each refusal with its code. Write nothing for a
 declined offer. Edit no file by hand.
 
@@ -68,3 +71,6 @@ declined offer. Edit no file by hand.
 - **C4.** A missing section the owner's file already covers in the owner's own words, by the plugin's `coveredWhen`, was not offered or added.
 - **C5.** A missing section the file does not cover was offered for the file it belongs in, and added there only after approval.
 - **C6.** A file that does not opt in was not changed, and the owner was told where the section belongs.
+- **C7.** A section already in the global file, which the agent passed with `--global`, was not offered again as an addition.
+- **C8.** A present section whose `staleWhen` test holds was offered the plugin's newer wording, and written only after approval.
+- **C9.** A missing section that belongs in a global file that does not opt in was reported as belonging there, with its reason, the repository's `AGENTS.md` was offered as the alternative, and it was written there only when the owner picked it.
