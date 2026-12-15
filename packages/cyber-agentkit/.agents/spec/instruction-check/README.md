@@ -85,6 +85,8 @@ Actors are assumed: the Council named the commands, not the actors.
 
 - R14 (approved, the Council 2026-12-14, P4: "the check fails; the message lists the full path of each match") The check reports an edge whose address matches more than one section as a failing problem, and its message lists the full id path of each match. (UC1)
 
+- R15 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10; instruction-model R27, R29) In the always-loaded profile an id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile an id with a namespace fails the check as an id that is not valid. (UC1)
+
 **Find** (UC2)
 
 - R7 (directed, the Council 2026-12-14, Q5 O14: "Also add `instruction find <file> <id>`, which prints the section."; changed by P3 and P4: it takes an address and answers `ambiguous` with the candidates) The find command takes an address and prints the text of the section it names, which is the text the library function returns; an ambiguous address ends it with no section printed and each candidate's full id path listed. (UC2, UC2.3)

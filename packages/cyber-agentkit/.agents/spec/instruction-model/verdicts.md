@@ -32,4 +32,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Criteria | 2026-12-14 | e02ca4086 | instruction-model/README.md@659b05205938 |
+| instruction-model/README.md | all | 2026-12-14 | 3eb5d231b | instruction-model/README.md@9a2a6f5b0909 |
