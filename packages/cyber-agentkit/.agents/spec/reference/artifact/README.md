@@ -47,6 +47,8 @@ IDs are shared across the parent and its children.
   subsections included, gives way to a note that it is waived for this artifact, with the reason and the expiry. The
   managed contribution still applies over the result, so a managed section at that path brings managed text back. The
   trace shows each waiver with its artifact, reason, expiry, and outcome, and structured output lists each one applied.
+  Intent for when waivers are built, and no criterion until then (from #661, R173): a waived section keeps its id
+  comment on the line after its heading, before the note.
 - **Extensions:**
   - UC39.1 The waiver lacks a reason or an expiry, or its expiry is not a date: not applied, with a warning.
   - UC39.2 The expiry has passed: not applied, and the section stands, with a warning naming the waiver and its expiry,
@@ -80,7 +82,7 @@ Edge IDs are in [graph.md](./graph.md).
   matching section, in the main document and in each project section, with a note naming the artifact, the reason, and
   the expiry; the heading stays. A waiver missing a reason or an expiry, with an expiry that is not a date or has
   passed, or matching no section changes nothing, with a warning naming it.
-- R177 (assumed, from R173 and R168; reason: the waiver replaces a section's text and leaves its heading, and the id belongs to the heading) A section a waiver sets aside keeps its id comment, on the line right after its heading, followed by the note R168 gives. (UC39)
+- R177 (retired, revision 1: untraced, the waiver is not built; evidence: `grep -ri waive packages/cyber-agentkit/src` finds no waiver code and the code controller's realization says UC39 is not built; the statement was an agent assumption of session decision A5, not the Council's words, so it states behavior of a use case nobody has built; its intent is kept in UC39's Outcome) A section a waiver sets aside keeps its id comment, on the line right after its heading, followed by the note R168 gives. (UC39)
 - R169 (UC39, E95): The trace reports each waiver with its artifact, reason, expiry, and outcome, and structured output
   lists each applied waiver. Load tells the user each waiver applied, with its reason and expiry, and each one not
   applied, with why. The second sentence is behavior of the skill's text (C5), checked as the skill's criteria are.
