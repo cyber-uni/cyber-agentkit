@@ -235,7 +235,7 @@ A skill that does not opt in keeps today's hashing: heading-name matching, with 
 ## Other consumers
 
 - **`instruction compare`** already addresses a wording as `<file>#<heading>`. With the always-loaded profile, it can address a declared id instead and reuse a measured result while that section and its edges are unchanged.
-- **Section wording history** ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) offers a plugin's new wording of an AGENTS.md section to users who adopted an older one, and leaves alone users who wrote their own. Today each section is found and matched by its heading and its full text. A declared id gives a section an identity that survives rewording, so its history can be keyed by id and a present section can be judged against that history. Amending writes to a section by id, and a check can require a history entry whenever a section with an id changes its wording.
+- **Section wording history** ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) offers a plugin's new wording of an AGENTS.md section to users who adopted an older one, and leaves alone users who wrote their own. Today each section is found and matched by its heading and its full text. A declared id gives a section an identity that survives rewording, so its history can be keyed by id and a present section can be judged against that history. Amending writes to a section by id, and a check can require a history entry whenever a section with an id changes its wording. A plugin's section carries the plugin's namespace on its id ([D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace)), so the id itself says which plugin claims it.
 - **Subagent definitions** are read by `src/subagents`. A profile for them would put the opt-in under the harness's frontmatter rules, which differ from the Agent Skills ones.
 
 ## Processing instructions
@@ -350,7 +350,7 @@ Which operations ship first, and the commands that run them, are still open.
 | Ids unique across the whole file (as shipped first) | The same kind of section often appears twice in one file, such as a "References" subsection under two sections. Authors and agents then invent names nobody else uses, and agents have been seen searching back and forth for an unused one. |
 | Only bare ids or full paths | It is stricter, but a sibling's subsection must then be named by its full path even when a shorter one is clear. |
 | Relative paths (`../other/references`) | It adds syntax that suffix matching makes unnecessary, and a relative address breaks when the section holding the edge moves. |
-| A namespace per plugin | Nesting does not separate two plugins that each keep a top-level `delegation` section in one user's AGENTS.md. How a plugin claims its sections belongs to [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), which owns amending that file, not to the core. |
+| A namespace per plugin | Nesting does not separate two plugins that each keep a top-level `delegation` section in one user's AGENTS.md. How a plugin claims its sections belongs to [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), which owns amending that file, not to the core. [D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace) later added a namespace to the always-loaded profile only. |
 
 **Why.**
 
@@ -359,6 +359,25 @@ Which operations ship first, and the commands that run them, are still open.
 - **Ambiguity is reported, never guessed.** Picking the first match would silently move an edge when a section is added. A duplicate under one parent is still a `duplicate-id`, and `instruction find` still returns the first section for one. An ambiguous address instead lists every match.
 - **Stable names in recorded results.** Inputs are named by full id path, which changes only when an id on that path changes. A recorded result for a nested section that sits under a parent with an id goes stale once, when its input name gains the path.
 - **`/` reads as nesting.** It is the separator people already read as a path, and the `#` before it still divides the file from the section, so a reference name that contains `.` is unaffected.
+
+### D10. A plugin's section in an always-loaded file carries the plugin's namespace
+
+**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
+
+**Options considered.**
+
+| Option | Why not chosen |
+| --- | --- |
+| No namespace; a plugin lists the id paths it claims | A list records who owns a section but cannot stop two plugins, or a plugin and the owner, from keeping the same top-level id, which is a duplicate. |
+| A namespace in the core language | Every file kind would allow it, but a skill has one owner, so a namespace there means nothing. |
+| An owner key beside the id (`from: <plugin>`) | The id stays short, but uniqueness then counts the owner as well as the parent, which changes D9's rule anyway, and the address cannot name the owner. |
+| Each plugin nests its sections under its own parent section | It needs no language change, but it adds a heading level to the user's file. |
+
+**Why.**
+
+- **The id is the claim.** A section's namespace says which plugin claims it, so `enhance` needs no separate list of claimed sections, and a section's wording history is keyed by namespace and id path.
+- **Common names stay usable.** Plugins can each ship a `delegation` or `commits` section without choosing names nobody else uses.
+- **Short addresses still work.** Leaving out a namespace that only one section has is the same rule as a trailing id path.
 
 | Decision | Status |
 | --- | --- |
@@ -371,6 +390,7 @@ Which operations ship first, and the commands that run them, are still open.
 | D7 an edge reaches the whole subtree | Decided |
 | D8 an edge can name a reference | Decided |
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
+| D10 a plugin namespace on an always-loaded section id | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
@@ -386,7 +406,7 @@ The language is built in slices. Each slice is driven by one consumer and ships 
 | Slice | Adds | Consumer | Benefit |
 | --- | --- | --- | --- |
 | 1 | Annotation grammar, opt-in, `id`, `depends`, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
-| 2 | Always-loaded profile (the comment-form opt-in, ids on AGENTS.md sections) | Section wording history ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) | Sections keep their identity through rewording |
+| 2 | Always-loaded profile (the comment-form opt-in, ids on AGENTS.md sections, plugin namespaces per D10) | Section wording history ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) | Sections keep their identity through rewording |
 | 3 | Criteria | Eval cases that name the criteria they grade | Hashes scoped to a criterion's section |
 
 Processing operations, starting with format, follow a slice once the files they rewrite exist. Each syntax choice is tracked as a decision with a status (decided, reserved, open) and the slices that depend on it. A slice needs only its own decisions settled.

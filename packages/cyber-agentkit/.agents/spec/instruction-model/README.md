@@ -53,7 +53,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - K7 (induced, design Intermediate model) **model**: what an opted-in file is read into: its sections, their ids, and
   their edges, each with whether it resolved, plus the problems found.
 - K8 (approved, the Council 2026-12-14, P2: "`/` joins ids into an id path, skipping sections with no id") **id path**: the ids of a section's ancestors that declare one, outermost first, then its own id, joined by `/`, such as `a/b`. A section with no id has none.
-- K9 (approved, the Council 2026-12-14, P3: "an address is a full id path or any trailing part of it down to the bare id") **address**: a full id path or any trailing part of one, down to the bare id. An address names a section when it matches exactly one section of the file. There is no relative form.
+- K9 (approved, the Council 2026-12-14, P3; amended by the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix, and an address may leave it out when only one section matches."; design D10: "an address is a full id path or any trailing part of it down to the bare id") **address**: a full id path or any trailing part of one, down to the bare id; in the always-loaded profile, it may also leave out a namespace (K10) when only one section matches. An address names a section when it matches exactly one section of the file. There is no relative form.
+
+- K10 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10) **namespace**: in the always-loaded profile only, a plugin's name written as `<plugin>:<id>` on the first id of an id path, such as `buddy-agent-harness:delegation`. An id with a namespace is unique with its namespace. An id with no namespace is the owner's own. The core and the skill profile have none.
 
 ## Actors and goals
 
@@ -182,6 +184,13 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R25 (approved, the Council 2026-12-14, "every file and every edge that is valid today stays valid and resolves to the same section") Every file and every edge that was valid before ids were scoped stays valid and resolves to the same section. (UC1, UC3, UC6)
 - R26 (induced, from the code of the #681 change: the edge's `id` field holds the address as written; Council 2026-12-14, P3) For each edge to a section, the model gives the address as the file wrote it, a bare id or a longer id path, so a caller can tell which section the author meant and report it back in the author's own words. (UC3)
 
+**Namespaces in the always-loaded profile** (UC1, UC3, UC6)
+
+- R27 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10) In the always-loaded profile, a section id may carry a namespace (K10), and it is unique with its namespace: the same bare id under different namespaces under one parent is not a duplicate. (UC1, UC3)
+- R28 (approved, the Council 2026-12-14, Q1: "an address may leave it out when only one section matches"; design D10) In the always-loaded profile, an address that leaves out the namespace names a section when exactly one section matches, and finds nothing as ambiguous, as R24 says, when more than one matches. (UC6)
+- R29 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only"; design D10 "The core and the skill profile keep D9: they have no namespaces") In a file of the core or the skill profile, an id with a namespace is not a valid id and stays reported as one. (UC1, UC3)
+- R30 (approved, the Council 2026-12-14, Q1, with R25) Every file and every edge that was valid before namespaces stays valid and resolves to the same section, and the published JSON Schema describes a namespace as an addition. (UC1, UC3, UC6)
+
 **Schema and examples** (UC1, UC2, UC3, UC4)
 
 - R10 (directed, #657 "The JSON Schema validates every resulting model") The published JSON Schema validates every model
@@ -197,7 +206,7 @@ None.
 ## References
 
 - [Agent instruction language](../../../../../docs/agent-instruction-language.md): the grammar, opt-in forms, the
-  intermediate model, decisions D1 to D9 (D9: scoped section ids, [#681](https://github.com/cyber-uni/cyber-agentkit/issues/681)), and Delivery. This spec states outcomes and does not copy it.
+  intermediate model, decisions D1 to D10 (D9: scoped section ids, [#681](https://github.com/cyber-uni/cyber-agentkit/issues/681); D10: a plugin namespace in the always-loaded profile), and Delivery. This spec states outcomes and does not copy it.
 - Issue [#657](https://github.com/cyber-uni/cyber-agentkit/issues/657) under epic
   [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), which the Council approved.
 - Research: skipped, the Council approved the design document (epic #654), which holds the prior art and decisions.
