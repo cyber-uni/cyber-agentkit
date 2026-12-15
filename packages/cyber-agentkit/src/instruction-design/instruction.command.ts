@@ -10,10 +10,13 @@ import { checkInstructionFile, type InstructionCheckProblem } from '../instructi
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
+import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
 import { createHistoryCommand } from '../section-history/section-history.command.js'
 import { judgeCommand } from '../section-judge/judge.command.js'
+import { runFolder, runResolver } from '../skill-design/input-hashes.js'
+import { dependencySkillFolders } from '../skill-design/plugin-load.js'
 import { testSandbox } from '../skill-design/skill.command.js'
 import { loadAspect } from '../skill-design/skill-aspects.js'
 import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
@@ -29,6 +32,7 @@ import {
 	runCompare,
 	saveCompare,
 } from './instruction-compare.js'
+import { explainInstruction, explainText, skillOfFile } from './instruction-explain.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
 
 export type InstructionCommandOptions = {
@@ -39,6 +43,8 @@ export type InstructionCommandOptions = {
 	progress?: { heartbeatMs?: number | undefined; pollMs?: number | undefined } | undefined
 	/** The machine's hardware threads, which bound how many runs go at once; tests set it. */
 	threads?: number | undefined
+	/** The plugins Claude Code has installed, where a plugin's dependencies are found; tests pass a fake. */
+	installedPlugins?: (() => Promise<readonly InstalledPlugin[]>) | undefined
 }
 
 function fail(code: string, problem: string, exit: number = exitCodes.error): never {
@@ -387,16 +393,104 @@ function findCommand(): cli.Command {
 	})
 }
 
+function explainCommand({
+	plugin,
+	installedPlugins: installed = async () => (await installedPlugins('claude-code')).plugins,
+}: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'explain',
+		description:
+			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale: the sections whose reach includes it and, in a skill, the eval scopes and cases that read it. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it, and each edge it walked that did not resolve. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. Compares nothing with recorded results, shows no criteria, and changes no file.",
+		arguments: [
+			{
+				name: 'file',
+				description: 'The instruction file, such as an AGENTS.md or a file of a skill.',
+				type: t.string(),
+			},
+		],
+		options: {
+			section: {
+				description:
+					'Explain one section: an address as `instruction find` takes it, an id, an id path, or its trailing part. With `--case`, say whether the case reads it.',
+				type: t.string().optional(),
+			},
+			case: {
+				description:
+					"An eval case of the skill the file belongs to: print everything the case's scope reads, as `skill test` hashes it.",
+				type: t.string().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction explain skills/release-notes/SKILL.md',
+				description: 'Show what each section depends on, and what a change to it would make stale',
+			},
+			{
+				command: 'cyber-agentkit instruction explain AGENTS.md --section commits',
+				description: 'Explain one section',
+			},
+			{
+				command: 'cyber-agentkit instruction explain skills/release-notes/SKILL.md --case write-two',
+				description: 'Show everything the scope of the case write-two reads',
+			},
+		],
+		async run(
+			this: { format: Format },
+			args: { file: string; section?: string | undefined; case?: string | undefined },
+		) {
+			const { text, path } = readInstructionFile(args.file)
+			const skill = skillOfFile(path)
+			let inputs: Parameters<typeof explainInstruction>[0]['inputs']
+			if (skill) {
+				// A named reference resolves as a run of `skill test` resolves it, so the closure is the one it hashes.
+				const layers = await referenceLayers({
+					cwd: process.cwd(),
+					home: homedir(),
+					platform: process.platform,
+					env: process.env,
+					plugin,
+				})
+				const otherSkills = await dependencySkillFolders(skill.folder, {
+					installed: await installed().catch(() => []),
+				})
+				inputs = {
+					resolve: runResolver(layers, skill.folder),
+					folderOf: runFolder(layers, skill.folder),
+					otherSkills,
+				}
+			}
+			const explained = explainInstruction({
+				file: args.file,
+				path,
+				text,
+				section: args.section,
+				case: args.case,
+				skill,
+				inputs,
+			})
+			if ('problem' in explained)
+				return fail(
+					explained.code,
+					explained.paths
+						? `${explained.problem}: ${explained.paths.join(', ')}; use a longer id path${namespaceHint(explained.paths)}`
+						: explained.problem,
+				)
+			return result(explained, { render: { text: () => explainText(explained) } })
+		},
+	})
+}
+
 /** `instruction`: the commands `/instruction` runs without an agent. */
 export function createInstructionCommand(options: InstructionCommandOptions = {}): cli.Command {
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, print a section by id, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, print a section by id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
 			findCommand(),
+			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),
 			enhanceCommand(),
