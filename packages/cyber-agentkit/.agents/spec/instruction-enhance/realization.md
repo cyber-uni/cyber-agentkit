@@ -53,8 +53,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge and amend chil
 
 ## instruction-enhance#R9
 
-- R9-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E5`.
-- R9-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E5`.
+- R9-E1 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E5`.
 
 ## instruction-enhance#R24
 
