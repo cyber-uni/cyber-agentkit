@@ -1,0 +1,92 @@
+---
+spec-type: behavioral
+status: draft
+---
+
+# instruction-enhance — a user's plugin-written AGENTS.md sections are brought to a plugin's newer wording, judged against the history of that section's wordings
+
+Builds on [prose-update](../prose-update/README.md) (the mechanics of retiring and classifying wordings) and
+[instruction-model](../instruction-model/README.md) (finding a section by id). Issue
+[#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), under epic
+[#656](https://github.com/cyber-uni/cyber-agentkit/issues/656). Child specs hold the use cases.
+
+## What
+
+- G1 (approved, #505 "One system in cyber-agentkit for the history of a section's wordings: how a plugin retires a wording, how a present section is judged against that history, and how a check or `doctor` can read the result. The user-facing command lives in cyber-agentkit (decided: `enhance` moves here, and buddy-agent-harness only ships its sections).") Purpose: one system holds the history of a section's wordings, so a plugin can retire a wording, a present section can be judged against that history, and a check or `doctor` can read the result.
+- G2 (approved, #505 "Users who adopted the old wording should be offered the new one, with their own added sentences kept. Users who wrote their own should be left alone.") Purpose: when a plugin rewrites a section it keeps in a user's `AGENTS.md`, a user who adopted the old wording is offered the new one with their own sentences kept, and a user who wrote their own is left alone.
+
+Today `enhance` lives in buddy-agent-harness: it finds each of its eight sections by heading, compares the full text, and
+reads a history file per section, and its `doctor` reads those files to say whether a section is current. Another plugin
+that keeps a section in a user's `AGENTS.md` would have to build the same machinery, and a section whose heading the user
+rewords is no longer found.
+
+This capability keys each plugin section's history by the section's id, judges a present section against it, offers the
+newer wording through `enhance`, and lets a check or `doctor` read the verdict. The plugin keeps shipping its own section
+text and history.
+
+## Non-goals
+
+- N1 (approved, epic #656 non-goals "Moving `enhance` into cyber-agentkit beyond what #505 decides.") Moving `enhance` beyond what #505 decides.
+- N2 (approved, epic #656 non-goals "Opting in any repository's AGENTS.md as part of this epic.") Opting in any repository's `AGENTS.md`.
+- N3 (approved, the Council 2026-12-14, #505 answer 5: "Renaming an id is not supported: it starts a new history.") Following a section across a renamed id.
+- N4 (approved, the Council 2026-12-14, #505 answer 1: "builds on prose-update ... and leaves both unchanged"; narrowed by the Council 2026-12-14, instruction-model Q2) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
+- N5 (induced, prose-update N1) Judging by meaning whether a section is already covered. The verdicts come from the sentences compared.
+
+## Key terms
+
+Shared terms: [glossary](../glossary.md) (enhance, doctor, check). Wording, offered wording, retired wording, found text,
+and history are [prose-update](../prose-update/README.md) K1 to K3; section id, id path, and address are
+[instruction-model](../instruction-model/README.md) K4, K8, and K9.
+
+- K1 (approved, the Council 2026-12-14, #505 answer 6: "A plugin's id carries its name, for example `<!-- id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare."; design D10) **plugin section**: a section of a user's `AGENTS.md` whose id carries a plugin's name as a namespace ([instruction-model](../instruction-model/README.md) K10), written `<plugin>:<id>` on the first id of its id path, so the id shows which plugin claims it. A section whose id has no namespace is the owner's own.
+- K2 (approved, the Council 2026-12-14, #505 answer 6: "the history key becomes namespace plus id path") **history key**: a plugin section's namespace plus its id path, that is, its id path with `<plugin>:` on the first id.
+- K3 (approved, the Council 2026-12-14, #505 answer 4: "each section's verdict (current, retired wording edited, owner's own, can't tell)"; revised by the Council 2026-12-14, Q1: "use doctor's names for the six verdicts") **verdict**: what a plugin section is judged to be against its history, one of six:
+  - `current`: the current wording, possibly with sentences the owner added.
+  - `outdated`: a retired wording, unchanged.
+  - `edited`: a retired wording the owner changed, whether the change merges cleanly or collides. The collision detail travels with the verdict.
+  - `owner's own`: shares no sentence with any wording the plugin shipped.
+  - `can't tell`: no history, a tied base, or an empty section.
+  - `missing`: a plugin section the file does not hold. `enhance` offers it as an addition.
+- K4 (approved, the Council 2026-12-14, #505 answer 3: "a baseline, such as the base branch in CI") **baseline**: an earlier state of the plugin's section text, such as the base branch in CI, that a change is compared with.
+- K5 (approved, the Council 2026-12-14, #505 answer 7: "buddy-agent-harness keeps shipping its section text and history, and cyber-agentkit's enhance reads them from a declared location"; the Council 2026-12-14, Q2: "The plugin declares the location in its own manifest, because it ships the text and history.") **declared location**: where a plugin says, in its own manifest, that its section text and history are, which `enhance` reads.
+
+## Actors and goals
+
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 plugin author | Retire a section's wording and keep it, so sections written from it are still recognised |
+| A1.2 | A1, or a CI job acting for them | Learn that a section's wording changed with no history entry added |
+| A2.1 | A2 owner who runs `enhance` | Be offered, one at a time, the newer wording of each plugin section they adopted, with their own sentences kept, and approve each |
+| A2.2 | A2 owner (never invokes) | Have the sentences and sections they wrote left alone |
+| A3.1 | A3 check or `doctor` author (a program) | Get each plugin section's verdict without judgment |
+
+Actors are assumed: the Council named the capabilities, not the actors.
+
+## Use cases
+
+Each use case lives in the child that owns the capability.
+
+| Child | Capability | Use cases |
+| --- | --- | --- |
+| [history](./history/README.md) | Keep and require the retired wordings of a section | UC1, UC2 |
+| [judge](./judge/README.md) | Say what a present section is against its history | UC3 |
+| [amend](./amend/README.md) | Offer the newer wording and write what the owner approves | UC4 |
+
+## Criteria
+
+**Whole system** (UC*)
+
+- R1 (approved, the Council 2026-12-14, #505 answer 7: "buddy-agent-harness keeps shipping its section text and history, and cyber-agentkit's enhance reads them from a declared location") A plugin keeps its section text and its history; the history, the judgment, and the amendment read them from the location the plugin declared in its own manifest. (UC*)
+- R2 (induced, prose-update R14 "The same inputs give the same outcomes and text on every call") The same section text, history, and file give the same verdicts and the same offered text on every call. (UC*)
+
+## Open questions
+
+None.
+
+## References
+
+- [prose-update](../prose-update/README.md): `parseHistory`, `retire`, and the classification used here.
+- [instruction-model](../instruction-model/README.md): finding a section by id and address.
+- Issue [#505](https://github.com/cyber-uni/cyber-agentkit/issues/505) and the Council's words of 2026-12-14.
+- buddy-agent-harness `enhance` and `doctor-buddy-agent-harness`: the behavior this generalises.
+- Research: skipped, the Council decided the design in the #505 session and [prose-update](../../../../../.research/prose-update/conclusion.md) holds the prior art.
