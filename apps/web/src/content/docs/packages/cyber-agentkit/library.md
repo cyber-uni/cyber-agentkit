@@ -183,6 +183,23 @@ section file that is no well-formed section are listed apart from the verdicts. 
 throws `JudgeInputError`, which carries a stable `code`. `cyber-agentkit instruction judge <file> --root <plugin root>`
 prints the same result as data; it exits 0 whenever judging ran, so a `doctor` or a CI job reads the verdicts itself.
 
+### Enhancing a plugin's sections
+
+`planEnhance({ repository, global, plugins })` decides, for each plugin section of an `AGENTS.md` and, when given, the
+global agent instructions file, one action: `offer` (the plugin's newer wording merged with the owner's own sentences),
+`add` (a section the file lacks, for the file its front matter says it belongs in, with the plugin's coverage test beside
+it), `ask` (the owner chooses what to keep when the edits collide), `leave` (the owner's own section), `already-global`,
+`nothing`, `tell-where` (the file it belongs in does not opt in, or was not given), or `unresolved`. It reads and writes
+nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
+matter, and keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
+part of the wording. `applyEnhancement({ text, path, change })` writes one approved change to a file's text, found by
+the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in.
+`enhanceInstructionFiles({ file, global, roots, approve, resolve })` reads the files and plugins, plans, and writes only
+the sections named in `approve`, or given the owner's chosen text in `resolve`. `cyber-agentkit instruction enhance
+<file> --root <plugin root>` prints the plan as data and changes no file until `--approve <key>` or
+`--resolve <key>=<file>` names what the owner approved. The `enhance` skill runs it as a dialogue, one section at a
+time, and applies the plugin's coverage test before it offers a section the owner may already cover.
+
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)
