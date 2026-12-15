@@ -24,8 +24,10 @@ ref, and answers each section's text and history under its id path. It writes no
   `sections-undeclared`; a declared folder that is not a folder, `sections-folder-missing`; a folder outside the plugin
   root, `sections-outside-root`. None is a section with an entry missing.
 - E6 (induced, history#R8, UC2.3): at a git ref, the manifest, the folder, the sections, and the histories are read as
-  the ref holds them, so a moved folder is found where the ref declares it; a manifest the ref does not hold gives no
-  sections.
-- E7 (induced, history#R8, UC2.3): a ref git cannot resolve, or a folder git cannot read, fails `baseline-unreadable`
+  the ref holds them, so a moved folder is found where the ref declares it. A baseline that holds no manifest, a
+  manifest with no sections declaration, or a declared folder it does not hold holds no sections: every section now counts
+  as new and nothing is required (history#UC2.1, UC2.4, R28), so the first adoption of the declaration passes. A manifest
+  the ref holds that does not parse, or a folder outside the root, is `baseline-unreadable` (E7).
+- E7 (induced, history#R8, UC2.3): a ref git cannot resolve, a folder git cannot read, or a manifest the ref holds that does not parse fails `baseline-unreadable`
   with git's reason, apart from every problem of the sections.
 - E8 (induced, history#R9): reading changes no file.

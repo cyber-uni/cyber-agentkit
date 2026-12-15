@@ -1,6 +1,6 @@
 import { rmSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
-import { folderSource, gitSource, readDeclaredSections } from './declared-sections.js'
+import { baselineSections, folderSource, gitSource, readDeclaredSections } from './declared-sections.js'
 import { committedPlugin, git, manifest, put, tempRoot } from './section-fixture.js'
 
 const roots: string[] = []
@@ -72,6 +72,24 @@ describe('declared sections', () => {
 		const empty = gitSource(root, 'bare')
 		if ('code' in empty) throw new Error(empty.problem)
 		expect(readDeclaredSections(empty)).toMatchObject({ code: 'manifest-missing' })
+	})
+
+	it('E6: baselineSections holds no sections for a missing manifest, no declaration, or a missing folder', () => {
+		const root = track(tempRoot())
+		const source = folderSource(root)
+		expect(baselineSections(source, 'p')).toEqual({ plugin: 'p', folder: '', sections: new Map() })
+		put(root, 'plugin.json', manifest('plug'))
+		expect(baselineSections(source, 'p')).toMatchObject({ folder: '', sections: new Map() })
+		put(root, 'plugin.json', manifest('plug', 'nope'))
+		expect(baselineSections(source, 'p')).toMatchObject({ sections: new Map() })
+		put(root, 'plugin.json', manifest('plug', '/abs'))
+		expect(baselineSections(source, 'p')).toMatchObject({ code: 'sections-outside-root' })
+	})
+
+	it('E7: a manifest that does not parse is baseline-unreadable', () => {
+		const root = track(tempRoot())
+		put(root, 'plugin.json', '{ no')
+		expect(baselineSections(folderSource(root), 'p')).toMatchObject({ code: 'baseline-unreadable' })
 	})
 
 	it('E7: a ref git cannot resolve is baseline-unreadable', () => {

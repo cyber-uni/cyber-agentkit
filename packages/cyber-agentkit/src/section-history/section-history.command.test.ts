@@ -78,6 +78,36 @@ describe('instruction history check', () => {
 		expect(printed()).toMatch(/0 changed/)
 	})
 
+	it('E3: first adoption: a baseline with a manifest but no declaration passes, every section new', async () => {
+		const root = plugin({ 'refs/a.md': 'old\n' })
+		put(root, 'plugin.json', manifest('plug'))
+		git(root, 'commit', '-qam', 'undeclared')
+		git(root, 'tag', 'undeclared')
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		put(root, 'refs/a.md', 'new\n')
+		expect(await check(root, 'text', 'undeclared')).toBe(0)
+		expect(printed()).toMatch(/passed against undeclared \(0 changed, 0 failing\)/)
+	})
+
+	it('E3: a baseline declaring a folder it does not hold passes', async () => {
+		const root = plugin({ 'refs/a.md': 'old\n' })
+		put(root, 'plugin.json', manifest('plug', 'gone'))
+		git(root, 'commit', '-qam', 'declared')
+		git(root, 'tag', 'declared')
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		expect(await check(root, 'text', 'declared')).toBe(0)
+	})
+
+	it('E4: a baseline manifest that does not parse fails baseline-unreadable', async () => {
+		const root = plugin({ 'refs/a.md': 'old\n' })
+		put(root, 'plugin.json', '{ not json')
+		git(root, 'commit', '-qam', 'broken')
+		git(root, 'tag', 'broken')
+		put(root, 'plugin.json', manifest('plug', 'refs'))
+		expect(await check(root, 'text', 'broken')).toBe(1)
+		expect(errors()).toMatch(/baseline-unreadable/)
+	})
+
 	it('E4: an unreadable baseline fails baseline-unreadable, apart from a missing entry', async () => {
 		const root = plugin({ 'refs/a.md': 'old\n' })
 		put(root, 'refs/a.md', 'new\n')

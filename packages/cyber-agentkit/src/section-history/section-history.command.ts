@@ -6,7 +6,7 @@ import { CliError, type Format, result } from 'clibuilder/axi'
 import { retire } from '../prose-update/history.js'
 import { checkHistory, type HistoryFailure, wordingOf } from './check-history.js'
 import {
-	type DeclaredProblem,
+	baselineSections,
 	type DeclaredSections,
 	folderSource,
 	gitSource,
@@ -34,7 +34,7 @@ function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			"Check that every plugin section whose wording changed since a baseline has a new history entry holding its wording at the baseline, for CI. A section new or removed since the baseline requires nothing. Reads the plugin's sections where its manifest declares them, now and at the baseline git ref; changes no file.",
+			"Check that every plugin section whose wording changed since a baseline has a new history entry holding its wording at the baseline, for CI. A section new or removed since the baseline requires nothing, and a baseline that holds no sections (no manifest, no declaration, or no such folder) makes every section new. Reads the plugin's sections where its manifest declares them, now and at the baseline git ref; changes no file.",
 		options: {
 			base: { description: 'The baseline: a git ref, such as `origin/main`.', type: t.string() },
 			root: rootOption,
@@ -50,16 +50,8 @@ function checkCommand(): cli.Command {
 			const now = declared(root)
 			const source = gitSource(root, args.base)
 			if ('code' in source) return fail(source.code, source.problem)
-			const before = readDeclaredSections(source)
-			const base: DeclaredSections | DeclaredProblem =
-				'code' in before && before.code === 'manifest-missing'
-					? { plugin: now.plugin, folder: '', sections: new Map() }
-					: before
-			if ('code' in base)
-				return fail(
-					base.code === 'sections-undeclared' ? 'baseline-unreadable' : base.code,
-					`at ${args.base}: ${base.problem}`,
-				)
+			const base = baselineSections(source, now.plugin)
+			if ('code' in base) return fail(base.code, `at ${args.base}: ${base.problem}`)
 			const checked = checkHistory(now, base)
 			const status = checked.failing.length > 0 ? 'failed' : 'passed'
 			const records = (list: HistoryFailure[]) => list.map(({ key, id, code, message }) => ({ key, id, code, message }))

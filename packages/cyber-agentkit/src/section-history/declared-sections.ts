@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, posix, resolve, sep } from 'node:path'
-import { firstManifestOf } from '../plugins/plugin-manifest.js'
+import { firstManifestOf, pluginManifestPaths } from '../plugins/plugin-manifest.js'
 
 /** The reverse-DNS key under which a plugin's manifest declares its section folder. */
 export const sectionsExtension = 'org.cyberuni.cyber-agentkit'
@@ -139,4 +139,27 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 		})
 	}
 	return { plugin: manifest['name'] as string, folder, sections }
+}
+
+/**
+ * The sections a baseline holds, for a check against it. A baseline with no manifest, a manifest with no sections
+ * declaration, or a declared folder it does not hold holds no sections: every section now counts as new. A manifest
+ * the baseline holds but that does not parse (or names no plugin), and a folder outside the root, are
+ * `baseline-unreadable`.
+ */
+export function baselineSections(source: SectionSource, plugin: string): DeclaredSections | DeclaredProblem {
+	const read = readDeclaredSections(source)
+	if (!('code' in read)) return read
+	const none: DeclaredSections = { plugin, folder: '', sections: new Map() }
+	switch (read.code) {
+		case 'manifest-missing':
+			return pluginManifestPaths.some((path) => source.read(path) !== undefined)
+				? { code: 'baseline-unreadable', problem: 'the plugin manifest does not parse or names no plugin' }
+				: none
+		case 'sections-undeclared':
+		case 'sections-folder-missing':
+			return none
+		default:
+			return read
+	}
 }
