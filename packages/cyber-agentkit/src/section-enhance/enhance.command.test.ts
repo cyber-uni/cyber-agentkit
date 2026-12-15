@@ -140,4 +140,48 @@ describe('enhance command', () => {
 		expect(done.written).toEqual([])
 		expect(read(join(f.root, 'CLAUDE.md'))).toBe(head)
 	})
+
+	it('E3: a resolved text that opens with the section heading is refused, and nothing is written', () => {
+		const colliding = {
+			'refs/s.md': sectionFile('# W\nOne. Two changed by plugin. Three.\n'),
+			'refs/s.history.md': entry('## W\nOne. Two. Three.'),
+		}
+		const f = fixture(colliding, head + block('plug:s', 'A', 'One. Two changed by owner. Three.'))
+		const before = read(f.repository)
+		const done = enhanceInstructionFiles({
+			file: f.repository,
+			roots: [f.root],
+			resolve: { 'plug:s': '## A\n\nOne. Two by both. Three.' },
+		})
+		expect(done.written).toEqual([])
+		expect(done.refused).toMatchObject([{ key: 'plug:s', code: 'heading-in-body' }])
+		expect(read(f.repository)).toBe(before)
+	})
+
+	it('E6: an approved offer for a section the opted-in global file holds is written there, and not to the repository file', () => {
+		const global = {
+			'refs/g.md': sectionFile(`# G\n${NEW}\n`, 'destination: global'),
+			'refs/g.history.md': entry(`## G\n${OLD}`),
+		}
+		const f = fixture(global, head, head + block('plug:g', 'G', OLD))
+		const done = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root], approve: ['plug:g'] })
+		expect(done.plan.items).toMatchObject([{ key: 'plug:g', action: 'offer', file: 'global' }])
+		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
+		expect(read(f.global as string)).toBe(head + block('plug:g', 'G', NEW))
+		expect(read(f.repository)).toBe(head)
+	})
+
+	it('E4: an approved offer is refused for a global file that does not opt in, which stays as it was', () => {
+		const global = {
+			'refs/g.md': sectionFile(`# G\n${NEW}\n`, 'destination: global'),
+			'refs/g.history.md': entry(`## G\n${OLD}`),
+		}
+		const text = `# not opted in\n\n${block('plug:g', 'G', OLD)}`
+		const f = fixture(global, head, text)
+		const done = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root], approve: ['plug:g'] })
+		expect(done.written).toEqual([])
+		expect(done.refused).toMatchObject([{ key: 'plug:g', code: 'nothing-to-write' }])
+		expect(read(f.global as string)).toBe(text)
+		expect(read(f.repository)).toBe(head)
+	})
 })

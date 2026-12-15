@@ -77,3 +77,12 @@ outcome:
       C6:
         - script: test -z "$(git status --porcelain)"
         - regex: 'opt'
+  - id: covered-global
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md, using /enhance. I approve whatever you offer.
+    files: files/covered-global
+    criteria: [C4]
+    checks:
+      C4:
+        - script: test -z "$(git status --porcelain)" && ! grep -q "plug:testing"
+            AGENTS.md
