@@ -19,6 +19,7 @@ parent and its children.
 - **Extensions:**
   - UC1.1 (induced, prose-update UC3.2) The outgoing wording equals the newest retired one: nothing is added.
   - UC1.2 (approved, the Council 2026-12-14, #505 answer 5) The id was renamed: the history of the old key is not read for the new one, and the new one starts empty.
+  - UC1.3 (induced, history code, #689 S6) The section had no history: retiring writes one, holding the outgoing wording.
 
 ### UC2 — Require a history entry when a section's wording changes (A1.2)
 
@@ -30,6 +31,7 @@ parent and its children.
   - UC2.1 (assumed, nothing behind it) A section with no counterpart in the baseline, a new one: nothing is required.
   - UC2.2 (assumed, nothing behind it) A section removed since the baseline: nothing is required.
   - UC2.3 (induced, instruction-check UC1.3) The baseline cannot be read: the check fails and says why, told apart from a missing entry.
+  - UC2.4 (induced, history code, #689 S4; UC2.1) The baseline holds no plugin manifest at all: every section counts as new and nothing is required.
 
 ## Criteria
 
@@ -38,6 +40,7 @@ parent and its children.
 - R3 (approved, the Council 2026-12-14, #505 comment "the wording history can be keyed by id"; answer 5: "One history file per full id path, beside the plugin's section text, like today's layout"; answer 6: "the history key becomes namespace plus id path") Each plugin section has one history, kept beside the plugin's section text and keyed by its history key. (UC1)
 - R4 (approved, the Council 2026-12-14, #505 answer 5: "Renaming an id is not supported: it starts a new history.") A renamed id starts a new history; the old one is neither read nor moved for it. (UC1.2)
 - R5 (induced, the Council's proposal "Retiring reuses `retire` unchanged"; prose-update R12) Retiring a wording is `retire` of `prose-update`, unchanged, so the entry keeps `prose-update`'s history text shape. (UC1)
+- R30 (induced, history code, #689 S6; UC1.3) Retiring the wording of a section that has no history writes a history for it, holding that wording. (UC1.3)
 - R24 (approved, the Council 2026-12-14, #689 Q2 O4: "`instruction history retire <id> --reason <text>`. Retire reads the section's current text, retires it into its history file, and writes the file. The author then edits the section.") Retiring is also offered on a command that takes a section and a reason, retires the section's current wording into its history, and leaves the section's text for the author to edit. (UC1)
 
 **Check** (UC2)
@@ -46,6 +49,10 @@ parent and its children.
 - R7 (induced, R6; the Council 2026-12-14, #689 Q3 O6) The check passes when every changed section has a new entry that meets R25, and when no section changed. (UC2)
 - R25 (approved, the Council 2026-12-14, #689 Q3 O6: "the history's newest entry must equal the section's wording at the baseline, which is exactly what retiring it produces. It catches a retired entry that holds the wrong text.") When a section's wording changed since the baseline, the check passes it only if the history's newest entry equals the section's wording at the baseline; an entry holding other text does not pass it. (UC2)
 - R8 (induced, UC2.3; instruction-check R5) A baseline that cannot be read fails the check with a reason told apart from a missing entry. (UC2.3)
+- R26 (induced, history code, #689 S2) A section's wording, for deciding that it changed and for R25's equality, is its text with trailing whitespace trimmed; a change of trailing whitespace alone is no change. (UC2)
+- R27 (induced, history code, #689 S3) A section with no history has an empty history; a history with no section beside it is not a section, so the check requires nothing of it. (UC2)
+- R28 (induced, history code, #689 S4; UC2.4) A baseline that holds no plugin manifest at all counts every section as new and requires nothing, and it passes the check; this is told apart from R8's unreadable baseline. (UC2.4)
+- R29 (induced, history code, #689 S5; R25) The check tells apart a changed section whose history has no new entry from a changed section whose new newest entry holds other text than its wording at the baseline. (UC2)
 - R9 (induced, glossary "check": it examines and changes nothing) The check changes no file. (UC2)
 
 ## Open questions
