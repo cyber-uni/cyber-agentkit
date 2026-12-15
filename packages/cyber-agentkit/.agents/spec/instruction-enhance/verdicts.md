@@ -20,25 +20,25 @@
 | R42 | holds | R42: declared-sections E14, E15; check-history E17; section-history.command E24; plan-enhance E13 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/README.md#R42@01e91d4e863b; instruction-enhance/realization.md#R42@079abd05d97b |
 | R43 | holds | R43: declared-sections E14; plan-enhance E14; enhance-skill eval stale-when 2/3 (threshold 2) | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/README.md#R43@f1c852581844; instruction-enhance/realization.md#R43@e8f59c100c99 |
 | R50 | holds | R50: judge-sections E19 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/judge/README.md#R50@672eab173c4e; instruction-enhance/realization.md#R50@326cbb9cf390 |
-| R17 | holds | plan-enhance E3; enhance.command E5 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R17@f296675ece7b; instruction-enhance/realization.md#R17@e607f2813e1d |
+| R17 | holds | plan-enhance E3; enhance.command E12; eval stale-when 3/3 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R17@7a01c456a137; instruction-enhance/realization.md#R17@e607f2813e1d |
 | R18 | holds | apply-enhancement E1; enhance.command E2 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R18@b4bafc0fd4ea; instruction-enhance/realization.md#R18@ba533983aa40 |
 | R19 | holds | enhance.command E1, E2, E5; apply-enhancement E5, E8 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R19@2fb22e6a09cb; instruction-enhance/realization.md#R19@6a731eb802e4 |
 | R20 | holds | plan-enhance E4; enhance.command E3 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R20@6eaf49542b68; instruction-enhance/realization.md#R20@70ce466b17bc |
-| R21 | holds | plan-enhance E8; apply-enhancement E2; enhance.command E4, E10 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R21@cfc32aa3b563; instruction-enhance/realization.md#R21@4d0c9dfaa65d |
-| R44 | holds | plan-enhance E6; enhance.command E6 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R44@4f8e95775d7f; instruction-enhance/realization.md#R44@39a3156f7bff |
+| R21 | holds | plan-enhance E8, E15; enhance.command E4, E10 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R21@cfc32aa3b563; instruction-enhance/realization.md#R21@4d0c9dfaa65d |
+| R44 | holds | plan-enhance E6, E15; enhance.command E6, E13 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R44@4f8e95775d7f; instruction-enhance/realization.md#R44@8e9b14b601d8 |
 | R45 | holds | plan-enhance E5, E8, E12; apply-enhancement E3, E4; enhance.command E6 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R45@a871e10f8bfa; instruction-enhance/realization.md#R45@89e522859a2d |
-| R46 | holds | enhance skill evals covered-missing 3/3, uncovered-missing 3/3 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R46@437f15e03105; instruction-enhance/realization.md#R46@f78317c9f652 |
+| R46 | holds | evals covered-missing, uncovered-missing, covered-unmarked 3/3 each; plan-enhance E15 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R46@437f15e03105; instruction-enhance/realization.md#R46@533ea37fc036 |
 | R47 | holds | plan-enhance E1, E2; judge-sections E18; enhance.command E2 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R47@1199f0e18b95; instruction-enhance/realization.md#R47@115447b37d5b |
 | R48 | holds | plan-enhance E7; enhance.command E6, E10 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R48@1cf9070e8d69; instruction-enhance/realization.md#R48@6c74c1200212 |
 | R51 | holds | plan-enhance E5 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R51@2b792b797e4a; instruction-enhance/realization.md#R51@2bda627a3670 |
 | R52 | holds | plan-enhance E11 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R52@7738d81136f0; instruction-enhance/realization.md#R52@98210256ddaa |
 | R54 | holds | apply-enhancement E7, E9 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R54@ef02ee47b633; instruction-enhance/realization.md#R54@7f6de2e71c2b |
-| R55 | holds | enhance skill eval covered-global 3/3; plan-enhance E6; enhance.command E8 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R55@8c79179922a8; instruction-enhance/realization.md#R55@7b9b94d0c7ef |
-| R56 | holds | plan-enhance E12; enhance.command E4, E9, E11; enhance skill eval repo-alternative 3/3 after revision 1 (c5abb3fa3; it was strained at 1/3) | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R56@a51c071f6dd3; instruction-enhance/realization.md#R56@4b6c3f35d81c |
-| R57 | holds | enhance.command E12; enhance skill eval stale-when 2/3 (threshold 2) | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R57@b23bfe1bd973; instruction-enhance/realization.md#R57@06cfaf9463b5 |
+| R55 | holds | eval covered-global 3/3 (earlier run; SKILL.md changed only in step 3); plan-enhance E6 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R55@8c79179922a8; instruction-enhance/realization.md#R55@7b9b94d0c7ef |
+| R56 | holds | plan-enhance E12; enhance.command E4, E9, E11; eval repo-alternative 3/3 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R56@a51c071f6dd3; instruction-enhance/realization.md#R56@4b6c3f35d81c |
+| R57 | holds | enhance.command E12; eval stale-when 3/3 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R57@62e564e57743; instruction-enhance/realization.md#R57@c812ee8634f0 |
 | R58 | holds | plan-enhance E12, E5 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R58@1b9420b5637a; instruction-enhance/realization.md#R58@09394dbf678b |
 | R59 | holds | plan-enhance E13 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R59@36cca6d7649b; instruction-enhance/realization.md#R59@ac95eb425339 |
-| R60 | holds | enhance.command E12 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R60@fa24909399fc; instruction-enhance/realization.md#R60@0514bfbae8a0 |
+| R60 | holds | enhance.command E12, E13 | 2026-12-15 | 85bd6c351 |  | instruction-enhance/amend/README.md#R60@1e6d393c585b; instruction-enhance/realization.md#R60@0c836e869e04 |
 | R61 | holds | enhance skill eval no-global 3/3 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/amend/README.md#R61@afd156acd6f5; instruction-enhance/realization.md#R61@0df210a02143 |
 | R62 | holds | check-history E17; section-history.command E24 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/history/README.md#R62@b6e8207e9f37; instruction-enhance/realization.md#R62@0c81a2280c6c |
 
@@ -46,6 +46,7 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-enhance/README.md | all | 2026-12-15 | 791ca8b64 | instruction-enhance/README.md@fcd7c6192451 |
+| instruction-enhance/README.md | Criteria | 2026-12-15 | 85bd6c351 | instruction-enhance/README.md@fcd7c6192451 |
 | instruction-enhance/judge/README.md | Criteria | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
 | README.md | all | 2026-12-15 | 55fc0b291 | README.md@fcd7c6192451 |
+| instruction-enhance/amend/README.md | Criteria | 2026-12-15 | 85bd6c351 | instruction-enhance/amend/README.md@4fb9d0520f82 |
