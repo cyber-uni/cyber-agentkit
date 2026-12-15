@@ -1,7 +1,14 @@
 import { rmSync } from 'node:fs'
 import { afterEach, describe, expect, it } from 'vitest'
-import { baselineSections, folderSource, gitSource, readDeclaredSections } from './declared-sections.js'
-import { committedPlugin, git, manifest, put, tempRoot } from './section-fixture.js'
+import {
+	baselineSections,
+	folderSource,
+	gitSource,
+	readDeclaredSections,
+	SourceReadError,
+	sectionBody,
+} from './declared-sections.js'
+import { committedPlugin, git, manifest, put, sectionFile, tempRoot } from './section-fixture.js'
 
 const roots: string[] = []
 const track = (root: string) => {
@@ -16,11 +23,14 @@ describe('declared sections', () => {
 	const fixture = () => {
 		const root = track(tempRoot())
 		put(root, 'plugin.json', manifest('plug', 'any/where'))
-		put(root, 'any/where/a.md', 'A\n')
+		put(root, 'any/where/a.md', sectionFile('A\n'))
 		put(root, 'any/where/a.history.md', 'H\n')
-		put(root, 'any/where/b/c.md', 'C\n')
+		put(root, 'any/where/b/c.md', sectionFile('C\n'))
 		put(root, 'any/where/orphan.history.md', 'x')
-		put(root, 'elsewhere/z.md', 'Z\n')
+		put(root, 'any/where/README.md', '# Not a section\n')
+		put(root, 'any/where/lost.md', '## Lost\n')
+		put(root, 'any/where/lost.history.md', 'h')
+		put(root, 'elsewhere/z.md', sectionFile('Z\n'))
 		const read = readDeclaredSections(folderSource(root))
 		if ('code' in read) throw new Error(read.problem)
 		return read
@@ -43,6 +53,20 @@ describe('declared sections', () => {
 		expect(fixture().sections.has('orphan')).toBe(false)
 	})
 
+	it('E9: only a file marked by front matter is a section; its body is the text', () => {
+		const read = fixture()
+		expect(read.sections.has('README')).toBe(false)
+		expect(read.sections.has('lost')).toBe(false)
+		expect(read.lostMarkers).toEqual(['lost'])
+	})
+	it('E9: the marker must be `instruction-section: 1` in front matter, and metadata comes along', () => {
+		expect(sectionBody('---\ninstruction-section: 1\ntitle: T\n---\n## A\ntext\n')).toBe('## A\ntext\n')
+		expect(sectionBody('---\ninstruction-section: 2\n---\nx')).toBeUndefined()
+		expect(sectionBody('---\ntitle: T\n---\nx')).toBeUndefined()
+		expect(sectionBody('## A\n---\ninstruction-section: 1\n---\n')).toBeUndefined()
+		expect(sectionBody('---\n: : [\n---\nx')).toBeUndefined()
+	})
+
 	it('E5: tells each manifest problem apart', () => {
 		const root = track(tempRoot())
 		expect(readDeclaredSections(folderSource(root))).toMatchObject({ code: 'manifest-missing' })
@@ -57,9 +81,9 @@ describe('declared sections', () => {
 	})
 
 	it('E6: reads at a git ref what the ref holds, including a moved folder', () => {
-		const root = track(committedPlugin({ 'refs/a.md': 'old\n', 'refs/a.history.md': 'h\n' }))
+		const root = track(committedPlugin({ 'refs/a.md': sectionFile('old\n'), 'refs/a.history.md': 'h\n' }))
 		put(root, 'plugin.json', manifest('plug', 'moved'))
-		put(root, 'moved/a.md', 'new\n')
+		put(root, 'moved/a.md', sectionFile('new\n'))
 		const source = gitSource(root, 'base')
 		if ('code' in source) throw new Error(source.problem)
 		const read = readDeclaredSections(source)
@@ -77,7 +101,7 @@ describe('declared sections', () => {
 	it('E6: baselineSections holds no sections for a missing manifest, no declaration, or a missing folder', () => {
 		const root = track(tempRoot())
 		const source = folderSource(root)
-		expect(baselineSections(source, 'p')).toEqual({ plugin: 'p', folder: '', sections: new Map() })
+		expect(baselineSections(source, 'p')).toEqual({ plugin: 'p', folder: '', sections: new Map(), lostMarkers: [] })
 		put(root, 'plugin.json', manifest('plug'))
 		expect(baselineSections(source, 'p')).toMatchObject({ folder: '', sections: new Map() })
 		put(root, 'plugin.json', manifest('plug', 'nope'))
@@ -92,8 +116,34 @@ describe('declared sections', () => {
 		expect(baselineSections(folderSource(root), 'p')).toMatchObject({ code: 'baseline-unreadable' })
 	})
 
+	it('E7: a git read that fails after the ref resolves is baseline-unreadable, not no sections', () => {
+		const root = track(committedPlugin({ 'refs/a.md': sectionFile('x') }))
+		const source = gitSource(root, 'base')
+		if ('code' in source) throw new Error(source.problem)
+		const broken = {
+			...source,
+			list: () => {
+				throw new SourceReadError('boom')
+			},
+		}
+		expect(baselineSections(broken, 'p')).toMatchObject({
+			code: 'baseline-unreadable',
+			problem: expect.stringMatching(/boom/),
+		})
+		const unreadable = {
+			...source,
+			read: () => {
+				throw new SourceReadError('corrupt')
+			},
+		}
+		expect(baselineSections(unreadable, 'p')).toMatchObject({ code: 'baseline-unreadable' })
+		// a path the ref lacks is absent, not an error
+		expect(source.read('nothing/here.md')).toBeUndefined()
+		expect(source.list('nothing')).toBeUndefined()
+	})
+
 	it('E7: a ref git cannot resolve is baseline-unreadable', () => {
-		const root = track(committedPlugin({ 'refs/a.md': 'x' }))
+		const root = track(committedPlugin({ 'refs/a.md': sectionFile('x') }))
 		expect(gitSource(root, 'no-such-ref')).toMatchObject({ code: 'baseline-unreadable' })
 		expect(gitSource(root, '--help')).toMatchObject({ code: 'baseline-unreadable' })
 		expect(gitSource(track(tempRoot()), 'base')).toMatchObject({ code: 'baseline-unreadable' })

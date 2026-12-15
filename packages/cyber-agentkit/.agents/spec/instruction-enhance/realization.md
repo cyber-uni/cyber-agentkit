@@ -12,8 +12,8 @@ history key, and `retire` of `prose-update`, unchanged. The judge and amend chil
 
 ## instruction-enhance#R2
 
-- R2-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E1`, `src/section-history/check-history.test.ts#E4`.
-- R2-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E5`.
+- R2-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E1`, `src/section-history/check-history.test.ts#E4`, `src/section-history/check-history.test.ts#E13`.
+- R2-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E5`, `src/section-history/section-history.command.test.ts#E16`.
 
 ## instruction-enhance#R23
 
@@ -30,6 +30,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge and amend chil
 
 - R4-E1 (induced, from history-key.ts) commands -> key: [key intent](../../../src/section-history/history-key.spec.md#intent). Tests: vitest tests `src/section-history/history-key.test.ts#E3`.
 - R4-E2 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E8`.
+- R4-E3 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E15`.
 
 ## instruction-enhance#R5
 
@@ -63,3 +64,52 @@ history key, and `retire` of `prose-update`, unchanged. The judge and amend chil
 
 - R25-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E1`, `src/section-history/check-history.test.ts#E3`.
 - R25-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E2`.
+
+## instruction-enhance#R26
+
+- R26-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E7`, `src/section-history/check-history.test.ts#E10`.
+- R26-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E7`, `src/section-history/section-history.command.test.ts#E14`.
+
+## instruction-enhance#R27
+
+- R27-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E3`, `src/section-history/declared-sections.test.ts#E4`.
+
+## instruction-enhance#R28
+
+- R28-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E6`.
+- R28-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E3`.
+
+## instruction-enhance#R29
+
+- R29-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E2`, `src/section-history/check-history.test.ts#E3`.
+
+## instruction-enhance#R30
+
+- R30-E1 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E7`.
+
+## instruction-enhance#R31
+
+- R31-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E9`.
+- R31-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E14`.
+
+## instruction-enhance#R32
+
+- R32-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E2`, `src/section-history/declared-sections.test.ts#E3`.
+- R32-E2 (induced, from history-key.ts) commands -> key: [key intent](../../../src/section-history/history-key.spec.md#intent). Tests: vitest tests `src/section-history/history-key.test.ts#E1`.
+
+## instruction-enhance#R33
+
+- R33-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E9`.
+
+## instruction-enhance#R34
+
+- R34-E1 (induced, from declared-sections.ts) commands -> reader: [declared intent](../../../src/section-history/declared-sections.spec.md#intent). Tests: vitest tests `src/section-history/declared-sections.test.ts#E9`.
+
+## instruction-enhance#R35
+
+- R35-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E11`.
+- R35-E2 (induced, from section-history.command.ts) caller -> commands: [commands intent](../../../src/section-history/section-history-commands.spec.md#intent). Tests: vitest tests `src/section-history/section-history.command.test.ts#E13`, `src/section-history/section-history.command.test.ts#E10`.
+
+## instruction-enhance#R37
+
+- R37-E1 (induced, from check-history.ts) commands -> check: [check intent](../../../src/section-history/check-history.spec.md#intent). Tests: vitest tests `src/section-history/check-history.test.ts#E9`, `src/section-history/check-history.test.ts#E1`.

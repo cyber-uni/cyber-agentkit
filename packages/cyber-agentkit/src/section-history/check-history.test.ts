@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkHistory } from './check-history.js'
+import { checkHistory, wordingOf } from './check-history.js'
 import type { DeclaredSection, DeclaredSections } from './declared-sections.js'
 import { entry } from './section-fixture.js'
 
@@ -7,6 +7,7 @@ const plugin = (sections: Record<string, DeclaredSection>): DeclaredSections => 
 	plugin: 'plug',
 	folder: 'refs',
 	sections: new Map(Object.entries(sections)),
+	lostMarkers: [],
 })
 const base = plugin({ a: { text: 'old\n', history: '' } })
 
@@ -42,5 +43,34 @@ describe('check history', () => {
 	})
 	it('E7: ignores trailing whitespace', () => {
 		expect(checkHistory(plugin({ a: { text: 'old\n\n\n', history: '' } }), base).changed).toEqual([])
+	})
+	it('E9: passes a changed section whose newest entry equals the baseline wording even when it predates the baseline', () => {
+		const older = plugin({ a: { text: 'old\n', history: entry('older') } })
+		const now = plugin({ a: { text: 'new\n', history: entry('older') } })
+		expect(checkHistory(now, older).failing).toMatchObject([{ code: 'history-entry-missing' }])
+		const predated = plugin({ a: { text: 'old\n', history: entry('old') } })
+		expect(checkHistory(plugin({ a: { text: 'new\n', history: entry('old') } }), predated)).toEqual({
+			changed: ['plug:a'],
+			failing: [],
+		})
+	})
+	it('E10: the wording drops leading blank lines and trailing whitespace', () => {
+		expect(wordingOf('\n  \n## A\nold\n\n')).toBe('## A\nold')
+		expect(checkHistory(plugin({ a: { text: '\n\nold', history: '' } }), base).changed).toEqual([])
+	})
+	it('E11: reports a history beside a file that lost its marker, apart from a missing entry', () => {
+		const now = { ...plugin({}), lostMarkers: ['a'] }
+		expect(checkHistory(now, base)).toEqual({
+			changed: [],
+			failing: [expect.objectContaining({ key: 'plug:a', code: 'section-marker-lost' })],
+		})
+	})
+	it('E12: hints at an entry that does not parse', () => {
+		const now = plugin({ a: { text: 'new\n', history: '## Superseded 2026-01-01 — why\n\nno fence\n' } })
+		expect(checkHistory(now, base).failing[0]?.message).toMatch(/does not parse.*line 1/)
+	})
+	it('E13: the same inputs give the same verdicts and text', () => {
+		const now = plugin({ a: { text: 'new\n', history: entry('something else') }, b: { text: 'x', history: '' } })
+		expect(JSON.stringify(checkHistory(now, base))).toBe(JSON.stringify(checkHistory(now, base)))
 	})
 })

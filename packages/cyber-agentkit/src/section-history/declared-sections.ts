@@ -1,16 +1,49 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, posix, resolve, sep } from 'node:path'
+import { parse } from 'yaml'
 import { firstManifestOf, pluginManifestPaths } from '../plugins/plugin-manifest.js'
 
 /** The reverse-DNS key under which a plugin's manifest declares its section folder. */
 export const sectionsExtension = 'org.cyberuni.cyber-agentkit'
 
-/** One section: its text, and its history text (empty when it has none). */
+/** The front-matter key that marks a file as a section, and its version (instruction-enhance#R33). */
+export const sectionMarker = 'instruction-section'
+
+/** One section: its body (the file without its front matter), and its history text (empty when it has none). */
 export type DeclaredSection = { text: string; history: string }
 
-/** A plugin's sections: its name (the namespace) and each section by id path. */
-export type DeclaredSections = { plugin: string; folder: string; sections: Map<string, DeclaredSection> }
+/**
+ * A plugin's sections: its name (the namespace), each section by id path, and the ids whose history sits beside an
+ * `<id>.md` that lacks the marker (history#R35).
+ */
+export type DeclaredSections = {
+	plugin: string
+	folder: string
+	sections: Map<string, DeclaredSection>
+	lostMarkers: string[]
+}
+
+/** A git read that failed for a reason other than the path being absent. */
+export class SourceReadError extends Error {}
+
+/**
+ * Splits a file into its front matter and body. A file is a section only when its front matter parses to a map holding
+ * `instruction-section: 1` (instruction-enhance#R31, R33); then the body is what follows the front matter.
+ */
+export function sectionBody(file: string): string | undefined {
+	const match = /^---[ \t]*\r?\n([\s\S]*?)(?:\r?\n)?^---[ \t]*(?:\r?\n|$)/m.exec(file)
+	if (!match || match.index !== 0) return undefined
+	let meta: unknown
+	try {
+		meta = parse(match[1] ?? '')
+	} catch {
+		return undefined
+	}
+	if (typeof meta !== 'object' || meta === null || (meta as Record<string, unknown>)[sectionMarker] !== 1)
+		return undefined
+	return file.slice(match[0].length)
+}
 
 export type DeclaredProblem = {
 	code:
@@ -69,6 +102,7 @@ export function gitSource(root: string, ref: string): SectionSource | DeclaredPr
 		code: 'baseline-unreadable',
 		problem: `the baseline ${ref} cannot be read: ${reason}`,
 	})
+	const absent = /does not exist|exists on disk, but not in|not a tree object|Not a valid object name/i
 	if (ref.startsWith('-') || ref === '') return unreadable('it is not a git ref')
 	try {
 		git(root, ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`])
@@ -80,8 +114,10 @@ export function gitSource(root: string, ref: string): SectionSource | DeclaredPr
 		read(path) {
 			try {
 				return git(root, ['show', `${ref}:./${path}`])
-			} catch {
-				return undefined
+			} catch (error) {
+				const stderr = String((error as { stderr?: string }).stderr ?? '')
+				if (absent.test(stderr)) return undefined
+				throw new SourceReadError(stderr.trim() || String(error))
 			}
 		},
 		list(folder) {
@@ -90,8 +126,8 @@ export function gitSource(root: string, ref: string): SectionSource | DeclaredPr
 					.split('\0')
 					.filter(Boolean)
 				return names.length ? names.map((name) => name.slice(folder.length + 1)) : undefined
-			} catch {
-				return undefined
+			} catch (error) {
+				throw new SourceReadError(String((error as { stderr?: string }).stderr ?? error).trim())
 			}
 		},
 	}
@@ -130,15 +166,19 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
 	if (!files)
 		return { code: 'sections-folder-missing', problem: `the declared sections folder ${folder} is not a folder` }
 	const sections = new Map<string, DeclaredSection>()
+	const lostMarkers: string[] = []
+	const histories = new Set(files.filter((file) => file.endsWith('.history.md')))
 	for (const file of [...files].sort()) {
 		if (!file.endsWith('.md') || file.endsWith('.history.md')) continue
 		const id = file.slice(0, -'.md'.length)
-		sections.set(id, {
-			text: source.read(`${folder}/${file}`) ?? '',
-			history: source.read(`${folder}/${id}.history.md`) ?? '',
-		})
+		const body = sectionBody(source.read(`${folder}/${file}`) ?? '')
+		if (body === undefined) {
+			if (histories.has(`${id}.history.md`)) lostMarkers.push(id)
+			continue
+		}
+		sections.set(id, { text: body, history: source.read(`${folder}/${id}.history.md`) ?? '' })
 	}
-	return { plugin: manifest['name'] as string, folder, sections }
+	return { plugin: manifest['name'] as string, folder, sections, lostMarkers }
 }
 
 /**
@@ -148,9 +188,18 @@ export function readDeclaredSections(source: SectionSource): DeclaredSections | 
  * `baseline-unreadable`.
  */
 export function baselineSections(source: SectionSource, plugin: string): DeclaredSections | DeclaredProblem {
+	try {
+		return readBaseline(source, plugin)
+	} catch (error) {
+		if (!(error instanceof SourceReadError)) throw error
+		return { code: 'baseline-unreadable', problem: `git could not read the baseline: ${error.message}` }
+	}
+}
+
+function readBaseline(source: SectionSource, plugin: string): DeclaredSections | DeclaredProblem {
 	const read = readDeclaredSections(source)
 	if (!('code' in read)) return read
-	const none: DeclaredSections = { plugin, folder: '', sections: new Map() }
+	const none: DeclaredSections = { plugin, folder: '', sections: new Map(), lostMarkers: [] }
 	switch (read.code) {
 		case 'manifest-missing':
 			return pluginManifestPaths.some((path) => source.read(path) !== undefined)

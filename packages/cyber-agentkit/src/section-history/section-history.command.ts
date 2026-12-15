@@ -3,8 +3,8 @@ import { dirname, join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
 import { CliError, type Format, result } from 'clibuilder/axi'
-import { retire } from '../prose-update/history.js'
-import { checkHistory, type HistoryFailure, wordingOf } from './check-history.js'
+import { parseHistory, retire } from '../prose-update/history.js'
+import { checkHistory, type HistoryFailure, invalidHint, wordingOf } from './check-history.js'
 import {
 	baselineSections,
 	type DeclaredSections,
@@ -24,6 +24,13 @@ const rootOption = {
 	type: t.string().optional(),
 }
 
+/** Today's date in the local time zone, `YYYY-MM-DD`. */
+function localToday(): string {
+	const now = new Date()
+	const two = (n: number) => String(n).padStart(2, '0')
+	return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+}
+
 function declared(root: string): DeclaredSections {
 	const read = readDeclaredSections(folderSource(root))
 	if ('code' in read) return fail(read.code, read.problem)
@@ -34,7 +41,7 @@ function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			"Check that every plugin section whose wording changed since a baseline has a new history entry holding its wording at the baseline, for CI. A section new or removed since the baseline requires nothing, and a baseline that holds no sections (no manifest, no declaration, or no such folder) makes every section new. Reads the plugin's sections where its manifest declares them, now and at the baseline git ref; changes no file.",
+			"Check that every plugin section (a file marked by front matter `instruction-section: 1`) whose wording changed since a baseline has a new history entry holding its wording at the baseline, for CI. A section new or removed since the baseline requires nothing, and a baseline that holds no sections (no manifest, no declaration, or no such folder) makes every section new. A history file beside a section file that lost its marker fails `section-marker-lost`. Reads the plugin's sections where its manifest declares them, now and at the baseline git ref; changes no file.",
 		options: {
 			base: { description: 'The baseline: a git ref, such as `origin/main`.', type: t.string() },
 			root: rootOption,
@@ -82,7 +89,7 @@ function retireCommand(): cli.Command {
 	return command({
 		name: 'retire',
 		description:
-			"Retire a plugin section's current wording into its history: reads the section's text where the plugin's manifest declares its sections, adds it as the newest entry of the section's history file, and writes that file. The section's own text is left for you to edit. A text equal to the newest entry adds nothing.",
+			"Retire a plugin section's current wording into its history: reads the section's body (its wording, without the front matter) where the plugin's manifest declares its sections, adds it as the newest entry of the section's history file, and writes that file. The section's own file is left for you to edit. A wording equal to the newest entry adds nothing.",
 		arguments: [
 			{ name: 'id', description: "The section's id path, such as `delegation` or `commits/refs`.", type: t.string() },
 		],
@@ -108,15 +115,20 @@ function retireCommand(): cli.Command {
 			const root = resolve(args.root ?? process.cwd())
 			const plugin = declared(root)
 			const section = plugin.sections.get(id)
+			if (!section && plugin.lostMarkers.includes(id))
+				return fail(
+					'section-marker-lost',
+					`${id}.md in ${plugin.folder} lacks the front-matter marker \`instruction-section: 1\`, so it is no section; restore the marker`,
+				)
 			if (!section)
 				return fail('section-not-found', `the plugin ${plugin.plugin} has no section ${id} in ${plugin.folder}`)
+			if (parseHistory(section.history).invalid.length > 0)
+				return fail(
+					'history-unparseable',
+					`${id}.history.md holds an entry that does not parse, so retiring would stack on a broken history${invalidHint(section.history)}`,
+				)
 			const file = join(root, ...plugin.folder.split('/'), ...`${id}.history.md`.split('/'))
-			const next = retire(
-				section.history,
-				wordingOf(section.text),
-				args.date ?? new Date().toISOString().slice(0, 10),
-				args.reason.trim(),
-			)
+			const next = retire(section.history, wordingOf(section.text), args.date ?? localToday(), args.reason.trim())
 			const status = next === section.history ? 'unchanged' : 'retired'
 			if (status === 'retired') {
 				mkdirSync(dirname(file), { recursive: true })

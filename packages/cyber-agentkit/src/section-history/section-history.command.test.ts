@@ -4,7 +4,7 @@ import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
 import { parseHistory } from '../prose-update/history.js'
-import { committedPlugin, entry, git, manifest, put } from './section-fixture.js'
+import { committedPlugin, entry, git, manifest, put, sectionFile } from './section-fixture.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -49,8 +49,8 @@ const retireArgs = (root: string, id: string, ...more: string[]) => [
 
 describe('instruction history check', () => {
 	it('E1: fails a changed section with no entry, and passes once the entry is added', async () => {
-		const root = plugin({ 'refs/a.md': '## A\nold\n', 'refs/b.md': '## B\nsame\n' })
-		put(root, 'refs/a.md', '## A\nnew\n')
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n'), 'refs/b.md': sectionFile('## B\nsame\n') })
+		put(root, 'refs/a.md', sectionFile('## A\nnew\n'))
 		expect(await check(root)).toBe(1)
 		expect(printed()).toMatch(/plug:a: error history-entry-missing/)
 		expect(printed()).toMatch(/failed against base \(1 changed, 1 failing\)/)
@@ -62,8 +62,8 @@ describe('instruction history check', () => {
 	})
 
 	it('E2: names an entry holding other text, and reports as json with the same shape', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
-		put(root, 'refs/a.md', 'new\n')
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
+		put(root, 'refs/a.md', sectionFile('new\n'))
 		put(root, 'refs/a.history.md', entry('not it'))
 		expect(await check(root, 'json')).toBe(1)
 		expect(`${printed()}${errors()}`).toMatch(/history-entry-differs/)
@@ -71,26 +71,26 @@ describe('instruction history check', () => {
 	})
 
 	it('E3: a new or removed section requires nothing', async () => {
-		const root = plugin({ 'refs/gone.md': 'x\n' })
+		const root = plugin({ 'refs/gone.md': sectionFile('x\n') })
 		rmSync(join(root, 'refs/gone.md'))
-		put(root, 'refs/fresh.md', 'y\n')
+		put(root, 'refs/fresh.md', sectionFile('y\n'))
 		expect(await check(root)).toBe(0)
 		expect(printed()).toMatch(/0 changed/)
 	})
 
 	it('E3: first adoption: a baseline with a manifest but no declaration passes, every section new', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		put(root, 'plugin.json', manifest('plug'))
 		git(root, 'commit', '-qam', 'undeclared')
 		git(root, 'tag', 'undeclared')
 		put(root, 'plugin.json', manifest('plug', 'refs'))
-		put(root, 'refs/a.md', 'new\n')
+		put(root, 'refs/a.md', sectionFile('new\n'))
 		expect(await check(root, 'text', 'undeclared')).toBe(0)
 		expect(printed()).toMatch(/passed against undeclared \(0 changed, 0 failing\)/)
 	})
 
 	it('E3: a baseline declaring a folder it does not hold passes', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		put(root, 'plugin.json', manifest('plug', 'gone'))
 		git(root, 'commit', '-qam', 'declared')
 		git(root, 'tag', 'declared')
@@ -99,7 +99,7 @@ describe('instruction history check', () => {
 	})
 
 	it('E4: a baseline manifest that does not parse fails baseline-unreadable', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		put(root, 'plugin.json', '{ not json')
 		git(root, 'commit', '-qam', 'broken')
 		git(root, 'tag', 'broken')
@@ -109,16 +109,16 @@ describe('instruction history check', () => {
 	})
 
 	it('E4: an unreadable baseline fails baseline-unreadable, apart from a missing entry', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
-		put(root, 'refs/a.md', 'new\n')
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
+		put(root, 'refs/a.md', sectionFile('new\n'))
 		expect(await check(root, 'text', 'no-such-ref')).toBe(1)
 		expect(errors()).toMatch(/baseline-unreadable/)
 		expect(printed()).not.toMatch(/history-entry/)
 	})
 
 	it('E5: changes no file', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
-		put(root, 'refs/a.md', 'new\n')
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
+		put(root, 'refs/a.md', sectionFile('new\n'))
 		const before = git(root, 'status', '--porcelain')
 		await check(root)
 		const first = printed()
@@ -126,20 +126,20 @@ describe('instruction history check', () => {
 		await check(root)
 		expect(printed()).toBe(first)
 		expect(git(root, 'status', '--porcelain')).toBe(before)
-		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toBe('new\n')
+		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toBe(sectionFile('new\n'))
 	})
 
 	it('E6: fails with the code of a manifest problem', async () => {
-		const root = plugin({ 'refs/a.md': 'x\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('x\n') })
 		put(root, 'plugin.json', manifest('plug'))
 		expect(await check(root)).toBe(1)
 		expect(errors()).toMatch(/sections-undeclared/)
 	})
 
 	it('E6: reads the folder the manifest declares, and a baseline whose manifest declared another', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		put(root, 'plugin.json', manifest('plug', 'text'))
-		put(root, 'text/a.md', 'new\n')
+		put(root, 'text/a.md', sectionFile('new\n'))
 		rmSync(join(root, 'refs'), { recursive: true })
 		expect(await check(root)).toBe(1)
 		expect(printed()).toMatch(/plug:a: error history-entry-missing/)
@@ -148,20 +148,20 @@ describe('instruction history check', () => {
 
 describe('instruction history retire', () => {
 	it('E12: names the section by its history key', async () => {
-		const root = plugin({ 'refs/a.md': 'x\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('x\n') })
 		await run('text', ...retireArgs(root, 'a'))
 		expect(printed()).toMatch(/^plug:a: retired/)
 	})
 
 	it('E9: leaves the section text', async () => {
-		const root = plugin({ 'refs/a.md': '## A\nold\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n') })
 		expect(await run('text', ...retireArgs(root, 'a'))).toBe(0)
-		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toBe('## A\nold\n')
+		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toBe(sectionFile('## A\nold\n'))
 	})
 
 	it('E7: adds the current text to the history under the older entries', async () => {
 		const root = plugin({
-			'refs/a.md': '## A\nold\n',
+			'refs/a.md': sectionFile('## A\nold\n'),
 			'refs/a.history.md': entry('## A\nolder', '2026-01-01', 'first'),
 		})
 		expect(await run('text', ...retireArgs(root, 'a'))).toBe(0)
@@ -169,17 +169,17 @@ describe('instruction history retire', () => {
 		const history = parseHistory(readFileSync(join(root, 'refs/a.history.md'), 'utf8')).entries
 		expect(history[0]).toEqual({ wording: '## A\nold', date: '2026-02-02', reason: 'tightened' })
 		expect(history[1]?.wording).toBe('## A\nolder')
-		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toBe('## A\nold\n')
+		expect(readFileSync(join(root, 'refs/a.md'), 'utf8')).toBe(sectionFile('## A\nold\n'))
 	})
 
 	it('E7: creates a history file for a section with none, in a nested folder', async () => {
-		const root = plugin({ 'refs/p/q.md': 'text\n' })
+		const root = plugin({ 'refs/p/q.md': sectionFile('text\n') })
 		expect(await run('text', ...retireArgs(root, 'p/q'))).toBe(0)
 		expect(parseHistory(readFileSync(join(root, 'refs/p/q.history.md'), 'utf8')).entries[0]?.wording).toBe('text')
 	})
 
 	it('E8: a text equal to the newest entry adds nothing', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n', 'refs/a.history.md': entry('old') })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n'), 'refs/a.history.md': entry('old') })
 		const before = git(root, 'status', '--porcelain')
 		expect(await run('text', ...retireArgs(root, 'a'))).toBe(0)
 		expect(printed()).toMatch(/plug:a: unchanged/)
@@ -187,7 +187,7 @@ describe('instruction history retire', () => {
 	})
 
 	it('E10: fails on an unknown section, a bad id, and a blank reason, writing nothing', async () => {
-		const root = plugin({ 'refs/a.md': 'old\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
 		expect(await run('text', ...retireArgs(root, 'zzz'))).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)
 		expect(await run('text', ...retireArgs(root, '../a'))).not.toBe(0)
@@ -198,11 +198,112 @@ describe('instruction history retire', () => {
 	})
 
 	it('E11: retire, then edit, then check passes', async () => {
-		const root = plugin({ 'refs/a.md': '## A\nold\n' })
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n') })
 		await run('text', ...retireArgs(root, 'a'))
-		put(root, 'refs/a.md', '## A\nnew\n')
+		put(root, 'refs/a.md', sectionFile('## A\nnew\n'))
 		stdout.mockClear()
 		expect(await check(root)).toBe(0)
 		expect(printed()).toMatch(/1 changed, 0 failing/)
+	})
+})
+
+describe('instruction history, the P3 section format', () => {
+	it('E14: editing front-matter metadata alone is no wording change', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n', 'title: One') })
+		put(root, 'refs/a.md', sectionFile('## A\nold\n', 'title: Two'))
+		expect(await check(root)).toBe(0)
+		expect(printed()).toMatch(/0 changed/)
+	})
+
+	it('E14: a file without the marker is no section, so editing it requires nothing', async () => {
+		const root = plugin({ 'refs/notes.md': '# notes\n' })
+		put(root, 'refs/notes.md', '# changed\n')
+		expect(await check(root)).toBe(0)
+		expect(printed()).toMatch(/0 changed/)
+	})
+
+	it('E13: a history beside a file that lost its marker fails section-marker-lost, apart from a missing entry, changing no file', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n'), 'refs/a.history.md': entry('older') })
+		put(root, 'refs/a.md', '## A\nold\n')
+		const before = git(root, 'status', '--porcelain')
+		expect(await check(root)).toBe(1)
+		expect(printed()).toMatch(/plug:a: error section-marker-lost/)
+		expect(printed()).not.toMatch(/history-entry/)
+		expect(git(root, 'status', '--porcelain')).toBe(before)
+	})
+
+	it('E4: a git read that fails is baseline-unreadable, not a pass with no sections', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
+		// a ref that resolves to a tree, not a commit, cannot be a baseline
+		expect(await check(root, 'text', 'HEAD^{tree}')).toBe(1)
+		expect(errors()).toMatch(/baseline-unreadable/)
+	})
+
+	it('E15: a rename done through the command starts a new history', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('## A\nold\n') })
+		await run('text', ...retireArgs(root, 'a'))
+		git(root, 'add', '-A')
+		git(root, 'commit', '-qm', 'retire')
+		git(root, 'tag', 'retired')
+		git(root, 'mv', 'refs/a.md', 'refs/b.md')
+		git(root, 'mv', 'refs/a.history.md', 'refs/b.history.md')
+		rmSync(join(root, 'refs/b.history.md'))
+		put(root, 'refs/b.md', sectionFile('## B\nnew\n'))
+		expect(await check(root, 'text', 'retired')).toBe(0)
+		stdout.mockClear()
+		await run('text', ...retireArgs(root, 'b'))
+		const history = parseHistory(readFileSync(join(root, 'refs/b.history.md'), 'utf8')).entries
+		expect(history.map((e) => e.wording)).toEqual(['## B\nnew'])
+	})
+
+	it('E16: the same inputs give the same verdicts and text', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('old\n') })
+		put(root, 'refs/a.md', sectionFile('new\n'))
+		const outputs: string[] = []
+		for (const format of ['text', 'json'] as const)
+			for (let i = 0; i < 2; i++) {
+				stdout.mockClear()
+				stderr.mockClear()
+				const code = await check(root, format)
+				outputs.push(`${code}|${printed()}|${errors()}`)
+			}
+		expect(outputs[0]).toBe(outputs[1])
+		expect(outputs[2]).toBe(outputs[3])
+	})
+
+	it('E7: retire writes the body wording only, not the front matter', async () => {
+		const root = plugin({ 'refs/a.md': sectionFile('\n## A\nold\n\n', 'title: T') })
+		await run('text', ...retireArgs(root, 'a'))
+		const history = readFileSync(join(root, 'refs/a.history.md'), 'utf8')
+		expect(history).not.toMatch(/instruction-section|title: T/)
+		expect(parseHistory(history).entries[0]?.wording).toBe('## A\nold')
+	})
+
+	it('E7: retire defaults the date to the local date', async () => {
+		vi.useFakeTimers()
+		vi.setSystemTime(new Date(2026, 5, 7, 23, 30))
+		try {
+			const root = plugin({ 'refs/a.md': sectionFile('x\n') })
+			await run('text', 'retire', 'a', '--reason', 'r', '--root', root)
+			expect(parseHistory(readFileSync(join(root, 'refs/a.history.md'), 'utf8')).entries[0]?.date).toBe('2026-06-07')
+		} finally {
+			vi.useRealTimers()
+		}
+	})
+
+	it('E10: retire fails on a history entry that does not parse, with a hint, writing nothing', async () => {
+		const root = plugin({
+			'refs/a.md': sectionFile('x\n'),
+			'refs/a.history.md': '## Superseded 2026-01-01 — why\n\nno fence\n',
+		})
+		expect(await run('text', ...retireArgs(root, 'a'))).toBe(1)
+		expect(errors()).toMatch(/history-unparseable.*line 1.*fenced block/)
+		expect(git(root, 'status', '--porcelain')).toBe('')
+	})
+
+	it('E10: retire fails on a section that lost its marker', async () => {
+		const root = plugin({ 'refs/a.md': '## A\n', 'refs/a.history.md': entry('o') })
+		expect(await run('text', ...retireArgs(root, 'a'))).toBe(1)
+		expect(errors()).toMatch(/section-marker-lost/)
 	})
 })
