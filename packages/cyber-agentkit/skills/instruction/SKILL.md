@@ -46,5 +46,5 @@ Before reporting done, check each of these against the result. Report any that f
 - **C5.** The result is saved under `.agents/instruction-design/results/<name>/`, and neither wording's file changed.
 - **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and
   changed no file.
-- **C7.** `find` printed the section's text, or said whether the file does not opt in or no section declares the id,
-  and changed no file.
+- **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or
+  the address is ambiguous, listing each candidate id path with its namespace, and changed no file.
