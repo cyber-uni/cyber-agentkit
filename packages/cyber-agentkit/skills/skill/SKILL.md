@@ -174,7 +174,7 @@ Applies only to a skill whose `SKILL.md`, or a file under its `references/`, opt
 (`metadata.instruction-lang`): a skill that does not opt in is checked against no INL check. The checks are the
 structural ones `instruction check` makes, under IDs of their own; the profile's coupling warning is not among them.
 
-- **INL-1** [script] Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and the model fits the published schema.
+- **INL-1** [script] Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and every id it declares is a name.
 - **INL-2** [script] In a file that opts in, no section id is used twice under one parent, and no criterion id twice in the file.
 - **INL-3** [script] In a file that opts in, no edge names an address that matches more than one section.
 - **INL-4** [script] In a file that opts in, every edge resolves to a file, a section, or a reference.

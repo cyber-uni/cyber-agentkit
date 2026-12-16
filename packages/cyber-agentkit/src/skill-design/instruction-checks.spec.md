@@ -18,7 +18,8 @@ no `instruction-language` aspect. The coupling warning is not here.
 - E1 (induced, agent-instruction-language#skill-check): a skill opts in through `SKILL.md`, or through a Markdown file
   under `references/`; one that opts in nowhere is not checked.
 - E2 (induced, agent-instruction-language#skill-check): INL-1 fails a file that declares the opt-in and does not parse
-  into a model, a model that fails the published schema, and an id that is not a name.
+  into a model, and an id that is not a name. It does not validate the model against the published schema: the model
+  comes from this package's own reader, whose tests cover that.
 - E3 (induced, agent-instruction-language#skill-check): INL-2 fails a section id used twice under one parent and a
   criterion id used twice in a file; the same id under different parents passes.
 - E4 (induced, agent-instruction-language#skill-check): INL-3 fails an edge whose address matches more than one section,

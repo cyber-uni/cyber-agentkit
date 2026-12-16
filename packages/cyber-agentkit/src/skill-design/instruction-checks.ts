@@ -1,8 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { Ajv2020 } from 'ajv/dist/2020.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
-import { instructionModelSchema } from '../instruction-language/instruction-model-schema.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import type { InstructionFileLookup } from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
@@ -14,7 +12,7 @@ export const instructionChecks = [
 	{
 		id: 'INL-1',
 		statement:
-			'Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and the model fits the published schema.',
+			'Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and every id it declares is a name.',
 	},
 	{
 		id: 'INL-2',
@@ -36,16 +34,6 @@ export const instructionChecks = [
 			'A `SKILL.md` that opts in, for a skill that has an eval suite, declares a section with the id `done-when`.',
 	},
 ] as const
-
-const validate = (() => {
-	let compiled: ReturnType<Ajv2020['compile']> | undefined
-	return (model: unknown) => {
-		compiled ??= new Ajv2020({ strict: true }).compile(instructionModelSchema)
-		return compiled(model)
-			? undefined
-			: (compiled.errors ?? []).map((e) => `${e.instancePath || '/'} ${e.message}`).join(', ')
-	}
-})()
 
 type Problem = { file: string; message: string }
 
@@ -150,8 +138,6 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 			parse.push({ file, message: `${file} declares the instruction language and does not parse into a model` })
 			continue
 		}
-		const invalid = validate(model)
-		if (invalid) parse.push({ file, message: `${file}: the model fails the schema: ${invalid}` })
 		const checked = checkInstructionFile(text, file, lookup)
 		if (!checked.optedIn) continue
 		for (const problem of checked.failing) {
