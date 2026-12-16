@@ -45,12 +45,12 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` entries. A criterion marker is the only other construct.
+Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. A criterion marker is the only other construct.
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
-part       = entry | version ;   (* a version only first, and only before the first heading *)
-entry      = key , ws , ":" , ws , value ;
+part       = keyed | version ;   (* a version only first, and only before the first heading *)
+keyed      = key , ws , ":" , ws , value ;
 key        = name | name , "." , name ;   (* a bare key, or a tool's prefixed key *)
 value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
@@ -67,7 +67,7 @@ criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
 ```
 
-The tag is the lowercase word `ail` and a space, with no symbol in front ([D2](#d2-one-annotation-form-open-keys)). A comment without the tag is never an annotation: the parser reads it as if it were not there.
+The tag is the lowercase word `ail` and a space, with no symbol in front ([D2](#d2-one-annotation-form-open-keys)). A comment without the tag is never an annotation: the parser reads it as if it were not there. A tagged comment that follows nothing it can describe is skipped too, and a check warns about it with its line.
 
 An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-what-it-describes)):
 
@@ -82,7 +82,7 @@ A file with frontmatter puts its file-level keys under `metadata` instead: `ail`
 
 An annotation that follows none of these places describes nothing, and the parser skips it as an ordinary comment.
 
-**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). Every bare key belongs to the language, now and later. The parser keeps an entry with an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
+**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). Every bare key belongs to the language, now and later. The parser keeps an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
 
 **Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.state` or `sdd.from`. The parser keeps a prefixed key in the model, and no check calls it unknown ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
 
@@ -116,7 +116,7 @@ A file opts in by declaring `ail` with a version (currently `"1.0"`). The profil
   # AGENTS.md
   ```
 
-  The comment before the first heading is the file's annotation, `<!-- ail [version][; entries] -->`. It may carry entries too, such as `<!-- ail 1.0; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
+  The comment before the first heading is the file's annotation, `<!-- ail [version][; keys] -->`. It may carry keys too, such as `<!-- ail 1.0; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
 
 A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 
@@ -165,7 +165,7 @@ A paragraph or a list item, an **entry**, takes an id the same way, from an anno
   <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->
 ```
 
-An entry id is unique within its section, may contain `.`, and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root. The criterion marker `- **C1.**` is unchanged and is not an entry id.
+An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. The criterion marker `- **C1.**` is unchanged and is not an entry id.
 
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
 
@@ -353,12 +353,11 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D6. The opt-in key and its form
 
-**Decision.** A file without frontmatter opts in with the comment `<!-- ail 1.0 -->` before its first heading, and opting in never adds frontmatter to it. A file with frontmatter opts in with the key `ail` under `metadata`, as a flat string key with a quoted version, `ail: "1.0"`, and carries its file-wide edges in the flat key `ail.depends` beside it. The key never changes, even if the language is given another name later. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the key was `instruction-lang`, and the comment had no tag.
+**Decision.** A file without frontmatter opts in with the comment `<!-- ail 1.0 -->` before its first heading, and opting in never adds frontmatter to it. A file with frontmatter opts in with the key `ail` under `metadata`, as a flat string key with a quoted version, `ail: "1.0"`, and carries its file-wide edges in the flat key `ail.depends` beside it. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the key was `instruction-lang`, and the comment had no tag.
 
 **Why.**
 
 - **An agent reads the key cold.** `ail` is the name of the language, and the tagged comment `<!-- ail 1.0 -->` is the same tag every annotation carries, so one word marks both the file and its annotations.
-- **Files carry the key forever.** A short key leaves the language free to be renamed for documentation without migrating a file.
 - **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them. The name `ail` is the language's, and a tool that writes to `metadata` follows D4 and prefixes its own keys.
 - **Flat string keys, because Agent Skills `metadata` maps strings to strings.** A nested map such as `metadata.ail: { version: "1.0", depends: ... }` would break a validator that checks the type. So the version is the string `"1.0"`, quoted so YAML does not read it as a number, and the file's edges are the separate string key `ail.depends`, a comma-separated list.
 - **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
