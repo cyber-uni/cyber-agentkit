@@ -104,7 +104,7 @@ A file opts in by declaring `instruction-lang` with a version (currently `"1.0"`
   # AGENTS.md
   ```
 
-A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included.
+A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 
 ### Section identifiers
 
@@ -190,7 +190,7 @@ The model can be dumped, so a person or an agent can see exactly what a section 
 
 ### Opt-in
 
-Use `metadata.instruction-lang` in `SKILL.md` frontmatter. File-wide edges go in `metadata.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the comment form when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` and `instruction explain` read it the same way ([D8](#d8-an-edge-can-name-a-reference)).
+Use `metadata.instruction-lang` in `SKILL.md` frontmatter. File-wide edges go in `metadata.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the comment form when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
 
 ### Sections
 
@@ -317,7 +317,7 @@ Which operations ship first, and the commands that run them, are still open.
 - **Files carry the key forever.** A descriptive key leaves the language free to be named or renamed for documentation without migrating a file.
 - **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them.
 - **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
-- **The comment form is needed anyway,** for a section of a global instruction file and for reference files that have no frontmatter. Allowing frontmatter as well would give one kind of file two ways to opt in. For the same reason the comment does not count in a file that has frontmatter, a reference file included: such a file opts in only under `metadata`. (User said, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9.)
+- **The comment form is needed anyway,** for a section of a global instruction file and for reference files that have no frontmatter. Allowing frontmatter as well would give one kind of file two ways to opt in. For the same reason the comment does not count in a file that has frontmatter, a reference file included: such a file opts in only under `metadata`. Frontmatter that holds only the reference record keys, which the `reference` commands write, counts as none. (User said, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9, Q15, Q17: "For those that should be in frontmatter, keep them in frontmatter".)
 
 ### D7. An edge reaches the whole subtree
 
@@ -341,7 +341,7 @@ Which operations ship first, and the commands that run them, are still open.
 
 **Amendment, 2026-12-15 (the Council, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9 to Q11).** A named reference is read as it is composed from its tiers, never as one file of them:
 
-- **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, as `instruction explain` does for the file, so both read it the same way. What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
+- **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `instruction-lang` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
 - **Q10, section ids survive composition.** A section keeps its id comment on the line right after its heading in the composed reference ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)), so a layered reference is read by its sections.
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
