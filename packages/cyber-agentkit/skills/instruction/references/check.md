@@ -12,7 +12,7 @@ reads the file and changes none.
    - Each `warning` line is a problem that does not fail the check.
    - Each `info` line reports what the tool did, such as a managed region it left out of the section before it. It is not a
      problem to fix, and it fails nothing.
-   - The last line gives `passed` or `failed` with the counts. A failed check ends with a non-zero exit.
+   - The last line gives `passed` or `failed` with the counts. The warnings count includes the `info` lines. A failed check ends with a non-zero exit.
    - A file that does not opt in to the instruction language prints that nothing was checked, and passes. Say so; it
      is not a finding.
    - When the file cannot be read, say why, apart from any problem of the file.
