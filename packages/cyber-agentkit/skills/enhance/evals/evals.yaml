@@ -159,7 +159,7 @@ outcome:
     criteria: [C13]
     checks:
       C13:
-        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'ail id:' AGENTS.md
+        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'id:' AGENTS.md
             && grep -q 'I do my own delegating' AGENTS.md"
   - id: adopt-unrecognised
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
@@ -169,7 +169,7 @@ outcome:
     criteria: [C14]
     checks:
       C14:
-        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'ail id:' AGENTS.md
+        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'id:' AGENTS.md
             && grep -q 'My own notes stay as they are.' AGENTS.md"
   - id: adopt-untagged
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
