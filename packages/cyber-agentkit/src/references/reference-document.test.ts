@@ -129,6 +129,13 @@ describe('applyContribution', () => {
 		)
 	})
 
+	it('keeps the text and subsections of a nested section a patch repeats with nothing under it, at any depth (R6)', () => {
+		const below = '# Guide\n\nguide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\ntone\n'
+
+		expect(compose([below, 'patch'], ['# Guide\n\n## Area\n', 'patch']).output).toBe(below)
+		expect(compose([below, 'patch'], ['# Guide\n\n## Area\n\n### Voice\n', 'patch']).output).toBe(below)
+	})
+
 	it('applies a marker on a section a patch reaches through a parent, and warns only when nothing below matches it', () => {
 		const below = '# Guide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\ntone\n'
 		const marked = (title: string, marker: string) =>
