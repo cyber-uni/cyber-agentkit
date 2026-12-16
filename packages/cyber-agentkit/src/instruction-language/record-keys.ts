@@ -20,9 +20,12 @@ export function withoutRecordKeys(front: Record<string, unknown>): Record<string
 	return Object.fromEntries(Object.entries(front).filter(([key]) => !recorded.has(key)))
 }
 
-/** Whether `front` is a map that holds at least one key and no key but record keys. */
+/**
+ * Whether `front` holds no key but record keys: a map whose keys are all record keys, an empty map, or an empty block
+ * (YAML null), which holds no key at all (instruction-model R33). Text that is not a map, such as invalid YAML, is not.
+ */
 export function isRecordOnly(front: unknown): boolean {
-	if (front === null || typeof front !== 'object' || Array.isArray(front)) return false
-	const keys = Object.keys(front)
-	return keys.length > 0 && keys.every((key) => recorded.has(key))
+	if (front === null) return true
+	if (typeof front !== 'object' || Array.isArray(front)) return false
+	return Object.keys(front).every((key) => recorded.has(key))
 }

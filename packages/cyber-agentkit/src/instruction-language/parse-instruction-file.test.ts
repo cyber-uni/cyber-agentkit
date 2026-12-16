@@ -644,4 +644,20 @@ describe('front matter that holds only record keys (R33, R34, K11)', () => {
 		const declared = '---\nnotice: x\nmetadata:\n  instruction-lang: "1.0"\n---\n'
 		expect(parseInstructionFile(`${declared}${body}`, 'guide.md')?.optIn).toBe('frontmatter')
 	})
+
+	it('E36: a file whose own front matter holds no key at all opts in with the comment form, and its ranges start after the block', () => {
+		for (const front of ['---\n---\n', '---\n\n---\n', '---\n{}\n---\n', '---\n# nothing\n---\n']) {
+			const model = parseInstructionFile(`${front}${comment}${body}`, 'guide.md')
+			expect(model?.optIn, JSON.stringify(front)).toBe('comment')
+			expect(
+				model?.sections.map((item) => item.id),
+				JSON.stringify(front),
+			).toEqual([undefined, 'tone'])
+			expect(model?.owned.root[0]?.start, JSON.stringify(front)).toBe(front.length)
+		}
+	})
+
+	it('E36: front matter that is not valid YAML keeps counting as front matter, so the comment form does not opt in', () => {
+		expect(parseInstructionFile(`---\nkey: [unclosed\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+	})
 })

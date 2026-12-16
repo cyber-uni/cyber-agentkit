@@ -124,16 +124,16 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 }
 
 function frontmatterOf(text: string) {
-	const match = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text)
+	const match = /^---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/.exec(text)
 	if (!match) return undefined
 	let value: unknown
 	try {
-		value = parse(match[1] as string)
+		value = parse(match[1] ?? '')
 	} catch {
 		value = undefined
 	}
 	const lines = match[0].split('\n').length - (match[0].endsWith('\n') ? 1 : 0)
-	return { raw: match[1] as string, value, lines }
+	return { raw: match[1] ?? '', value, lines }
 }
 
 function declaredVersion(value: unknown): string | undefined {
@@ -214,7 +214,7 @@ export function parseInstructionFile(
 	const own = frontmatterOf(source)
 	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
 	const { headings, comments } = scan(lines, front ? front.lines : 0)
-	// Front matter holding only record keys counts as none for the opt-in (instruction-model R33, K11). A given front
+	// Front matter holding only record keys, or no key at all, counts as none for the opt-in (instruction-model R33, K11). A given front
 	// matter is already the composed one, so it counts as it is.
 	const framed = front !== undefined && (given !== undefined || !isRecordOnly(own?.value))
 

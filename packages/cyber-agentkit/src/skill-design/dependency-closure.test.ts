@@ -371,6 +371,7 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 			opted: 'comment' | 'frontmatter' | undefined
 		}[] = [
 			{ name: 'none', own: '', composed: {}, opted: 'comment' },
+			{ name: 'empty block', own: '\u0000', composed: {}, opted: 'comment' },
 			{
 				name: 'record keys only',
 				own: 'notice: x\nmerge: replace',
@@ -386,7 +387,7 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 			},
 		]
 		for (const item of cases) {
-			const text = `${item.own === '' ? '' : `---\n${item.own}\n---\n`}${item.name === 'metadata.instruction-lang' ? '' : '<!-- instruction-lang: 1.0 -->\n'}${body}`
+			const text = `${item.own === '' ? '' : item.own === '\u0000' ? '---\n---\n' : `---\n${item.own}\n---\n`}${item.name === 'metadata.instruction-lang' ? '' : '<!-- instruction-lang: 1.0 -->\n'}${body}`
 			const file = parseInstructionFile(text, 'ref:voice.guide')
 			const run = parseInstructionFile(
 				item.name === 'metadata.instruction-lang' ? body : `<!-- instruction-lang: 1.0 -->\n${body}`,

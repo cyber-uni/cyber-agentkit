@@ -96,6 +96,10 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   ranges still start after the front matter. Front matter holding any other key, `description` for one, opts in only
   through `metadata.instruction-lang`, as E34 says. A given front matter counts as it is: the caller removes its record
   keys (`givenFront`), and an empty one is none.
+- E36 (induced, instruction-model#R33, K11): front matter in the file's own text that holds no key at all, an empty
+  block (`---` then `---`, with nothing or only blank lines or comments between), holds no key but a record key, so it
+  counts as no front matter, as E35 says of one with only record keys: the file opts in with the comment form, and its
+  ranges still start after the block. Front matter that is not valid YAML keeps counting as front matter.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.
