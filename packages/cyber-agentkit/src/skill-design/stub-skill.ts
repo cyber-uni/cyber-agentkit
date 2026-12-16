@@ -188,16 +188,18 @@ export function pickStubReply(stub: StubReplies, args: string, earlier: string[]
 
 /**
  * The reply `pickStubReply` picks, with the file changes it reports (#601): `{ reply, patch?, files? }`, or undefined
- * when the stub has no reply for the call. The stub's own effects go with its own `reply`. Self-contained, as
+ * when the stub has no reply for the call. The stub's own effects go with its own `reply`. `applied` holds the indexes
+ * of the entries whose file changes an earlier call already made, which are not picked again (#701). Self-contained, as
  * `pickStubReply` is, since it is embedded beside it.
  */
 export function pickStubEntry(
 	stub: StubReplies,
 	args: string,
 	earlier: string[],
+	applied: number[] = [],
 ): { reply: string; patch?: string; files?: string } | undefined {
-	for (const entry of stub.replies) {
-		if (!callFits(entry, args)) continue
+	for (const [index, entry] of stub.replies.entries()) {
+		if (applied.includes(index) || !callFits(entry, args)) continue
 		if (entry.nth === undefined || earlier.filter((before) => callFits(entry, before)).length + 1 === entry.nth)
 			return entry
 	}
@@ -215,11 +217,13 @@ export function stubNeedsScript(stub: StubReplies): boolean {
 }
 
 /**
- * The script a stub with replies runs to pick its reply (#588), as an ES module that prints it. It takes the call from
- * the run's Skill call log, `log`, when the runner keeps one with each call's arguments: the last call to `name` there is
- * this one, and the calls to it before are the earlier ones. With no such log, it reads the call's arguments from
- * standard input and keeps the stub's own record of its calls in `.skill-test/` under the folder it runs in. It embeds
- * `callFits` and `pickStubReply`, so it is self-contained beside them.
+ * The script a stub with replies runs to pick its reply (#588), as an ES module that prints it. The call it answers is
+ * the text on standard input, and the earlier ones are the calls the stub's own record in `.skill-test/`, under the folder
+ * it runs in, holds (#701): the run may log several calls to `name` before it runs a script for the first. Only with
+ * nothing on standard input does it take the call from the run's Skill call log, `log`, when the runner keeps one with
+ * each call's arguments: the last call to `name` there, after the calls to it before. Each call it answers goes into its
+ * record, and each entry whose file changes it made goes into a record of its own, so no later call picks it again. It
+ * embeds `callFits` and `pickStubReply`, so it is self-contained beside them.
  */
 export function stubReplyScript(name: string, stub: StubReplies, log: string | undefined): string {
 	return [
@@ -235,18 +239,21 @@ export function stubReplyScript(name: string, stub: StubReplies, log: string | u
 		"const bare = (skill) => skill.slice(skill.lastIndexOf(':') + 1)",
 		"const lines = (file) => (fs.existsSync(file) ? fs.readFileSync(file, 'utf8').split('\\n').filter(Boolean) : [])",
 		'const parse = (line) => { try { return JSON.parse(line) } catch { return undefined } }',
-		'let calls = log',
+		"const own = '.skill-test/stub-calls-' + bare(name) + '.jsonl'",
+		"const done = '.skill-test/stub-applied-' + bare(name) + '.jsonl'",
+		"let input = ''",
+		"try { input = fs.readFileSync(0, 'utf8').replace(/\\r?\\n$/, '') } catch {}",
+		'const logged = log',
 		"  ? lines(log).map(parse).filter((call) => call && bare(String(call.skill ?? '').trim()) === bare(name)).map((call) => String(call.args ?? ''))",
 		'  : []',
-		'if (!calls.length) {',
-		"  const own = '.skill-test/stub-calls-' + bare(name) + '.jsonl'",
-		"  let args = ''",
-		"  try { args = fs.readFileSync(0, 'utf8').replace(/\\r?\\n$/, '') } catch {}",
-		"  calls = [...lines(own).map(parse).filter((call) => typeof call === 'string'), args]",
-		"  fs.mkdirSync('.skill-test', { recursive: true })",
-		"  fs.appendFileSync(own, JSON.stringify(args) + '\\n')",
-		'}',
-		'const picked = pickStubEntry(stub, calls[calls.length - 1], calls.slice(0, -1))',
+		// The call on standard input is this one, after the calls the stub answered (#701); the log's last only without it.
+		'const fromLog = !input.trim() && logged.length > 0',
+		'const args = fromLog ? logged[logged.length - 1] : input',
+		"const earlier = fromLog ? logged.slice(0, -1) : lines(own).map(parse).filter((call) => typeof call === 'string')",
+		'const applied = lines(done).map(parse).filter(Number.isInteger)',
+		"fs.mkdirSync('.skill-test', { recursive: true })",
+		"fs.appendFileSync(own, JSON.stringify(args) + '\\n')",
+		'const picked = pickStubEntry(stub, args, earlier, applied)',
 		// The picked reply's file changes are made before it is printed, so the caller reads a tree that matches (#601).
 		'try {',
 		'  if (picked?.patch !== undefined) {',
@@ -255,6 +262,9 @@ export function stubReplyScript(name: string, stub: StubReplies, log: string | u
 		"    execFileSync('git', ['apply', '--whitespace=nowarn', '.skill-test/stub-effect.diff'], { stdio: 'pipe' })",
 		'  }',
 		"  if (picked?.files !== undefined) fs.cpSync(picked.files, '.', { recursive: true })",
+		// An entry whose file changes are made is not picked again for a later call (#701).
+		'  const index = stub.replies.indexOf(picked)',
+		"  if (index >= 0 && (picked.patch !== undefined || picked.files !== undefined)) fs.appendFileSync(done, JSON.stringify(index) + '\\n')",
 		'} catch (error) {',
 		"  process.stdout.write('The stub could not apply the file changes of its reply: ' + String(error?.stderr || error?.message || error).trim() + '\\n')",
 		'  process.exit(1)',
