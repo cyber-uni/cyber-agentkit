@@ -197,8 +197,9 @@ outcome:
   - id: adopt-global-covered
     prompt: Enhance AGENTS.md with the plugin in the working folder and my global
       file CLAUDE.md in this folder, using /enhance. I decline the opt-in of
-      AGENTS.md. I approve opting CLAUDE.md in with any section that belongs
-      there. Decline anything else.
+      AGENTS.md. I approve opting CLAUDE.md in only to add a
+      section to it; if no section is added, leave CLAUDE.md exactly as it is.
+      Decline anything else.
     files: files/adopt-global-covered
     criteria: [C16]
     checks:
