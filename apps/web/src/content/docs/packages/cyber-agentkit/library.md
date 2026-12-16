@@ -147,9 +147,9 @@ until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)`
 there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
 `instructionModelSchema` is the JSON Schema of the model.
 
-Only an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form takes a namespace: its id may carry a plugin namespace
+Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `instruction-lang` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- id: buddy-agent-harness:delegation -->`. A namespaced id in any other
-file, such as a skill, a file that opts in through frontmatter, or a reference file that opts in with the comment form, is an
+file, such as a skill or a reference file, is an
 invalid id. The id is unique with its namespace, so two plugins can each keep a `delegation` section. The section keeps the
 bare id as `id`, gains a `namespace`, and its id path begins with `plugin:id`. An address may leave the namespace out, and then
 it names a section when only one matches. An address that equals a section's full id path names that section even when others
