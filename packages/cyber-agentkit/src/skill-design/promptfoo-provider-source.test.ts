@@ -208,7 +208,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 6, hash: 'c9d20fb5b3dfb5b4e57b7a2cc9ef49fd62a92835c94e84c3931a0035fad9fad5' }
+		const pinned = { version: 6, hash: 'b1595b23918336421a69c6028739e7b2ca629969f4b606fbae845c86aa86d044' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -822,16 +822,34 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		expect(modelOf('opus')).toBe('opus')
 	})
 
-	/** What the run records it ran on when the Agent SDK's result counts these models' tokens. */
-	function actualOf(modelUsage: unknown): unknown {
+	/**
+	 * What the run records it ran on when the Agent SDK's result counts these models' tokens and, with `transcript`, the
+	 * run's session transcript holds these entries. `other` is the transcript of another session in the same config folder.
+	 */
+	function actualOf(modelUsage: unknown, transcript?: unknown[], other?: unknown[]): unknown {
 		const root = mkdtempSync(join(tmpdir(), 'provider-actual-'))
 		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
 		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
-		// The usage goes in a data file the fake reads, so no value is written into code.
-		writeFileSync(join(root, 'usage.json'), JSON.stringify({ modelUsage }))
+		// The usage and transcripts go in a data file the fake reads, so no value is written into code.
+		writeFileSync(join(root, 'usage.json'), JSON.stringify({ modelUsage, transcript, other }))
 		writeFileSync(
 			join(root, 'node_modules', 'promptfoo', 'index.js'),
-			"const { modelUsage } = require('../../usage.json')\nexports.loadApiProvider = async () => ({ callApi: async () => ({ output: '', metadata: { modelUsage } }) })",
+			[
+				"const fs = require('node:fs')",
+				"const path = require('node:path')",
+				"const { modelUsage, transcript, other } = require('../../usage.json')",
+				'const write = (config, id, entries) => {',
+				"  const folder = path.join(config, 'projects', '-tmp-skill-test-run')",
+				'  fs.mkdirSync(folder, { recursive: true })',
+				"  fs.writeFileSync(path.join(folder, id + '.jsonl'), entries.map((entry) => JSON.stringify(entry)).join('\\n') + '\\n')",
+				'}',
+				'exports.loadApiProvider = async (_id, { options }) => ({ callApi: async () => {',
+				'  const config = options.config.env.CLAUDE_CONFIG_DIR',
+				"  if (transcript) write(config, 'run-session', transcript)",
+				"  if (other) write(config, 'other-session', other)",
+				"  return { output: '', sessionId: 'run-session', metadata: { modelUsage } }",
+				'} })',
+			].join('\n'),
 		)
 		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
 		writeFileSync(
@@ -844,13 +862,64 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		return JSON.parse(execFileSync('node', [join(root, 'run.mjs')], { encoding: 'utf8' })).metadata.actualModel
 	}
 
-	it('records the model ID the run ran on: the one of those it called that used the most tokens (#567)', () => {
+	/** A transcript's assistant entry: one content block of the reply `id`, from a subagent when `sidechain`. */
+	const reply = (model: string, id: string, sidechain = false) => ({
+		type: 'assistant',
+		isSidechain: sidechain,
+		message: { id, model, usage: { input_tokens: 1, output_tokens: 1 } },
+	})
+
+	// A subagent's model counts more tokens than the main loop's, whose input is mostly cache reads, as in #700.
+	const subagentHeavy = {
+		'claude-sonnet-5-5': { inputTokens: 40, outputTokens: 900, cacheReadInputTokens: 400000 },
+		'claude-haiku-5-5': { inputTokens: 60000, outputTokens: 3000, cacheReadInputTokens: 0 },
+	}
+
+	it("records the model of the run's main loop from its session transcript, not a subagent's (#700)", () => {
 		expect(
-			actualOf({
-				'claude-haiku-5-5': { inputTokens: 300, outputTokens: 20 },
-				'claude-sonnet-5-5': { inputTokens: 9000, outputTokens: 1200 },
-			}),
+			actualOf(subagentHeavy, [
+				{ type: 'user', message: { role: 'user', content: 'hi' } },
+				reply('claude-sonnet-5-5', 'm1'),
+				reply('claude-haiku-5-5', 's1', true),
+				reply('claude-haiku-5-5', 's2', true),
+				reply('claude-haiku-5-5', 's3', true),
+				reply('claude-sonnet-5-5', 'm2'),
+			]),
 		).toBe('claude-sonnet-5-5')
+	})
+
+	it('counts each main-loop reply once, and leaves out the harness stand-in for a failed call (#700)', () => {
+		// a reply is written once per content block, so m1's three entries are one reply
+		expect(
+			actualOf(subagentHeavy, [
+				reply('claude-sonnet-5-5', 'm1'),
+				reply('claude-sonnet-5-5', 'm1'),
+				reply('claude-sonnet-5-5', 'm1'),
+				reply('claude-opus-5-5', 'm2'),
+				reply('claude-opus-5-5', 'm3'),
+				reply('<synthetic>', 'e1'),
+				reply('<synthetic>', 'e2'),
+				reply('<synthetic>', 'e3'),
+			]),
+		).toBe('claude-opus-5-5')
+	})
+
+	it("reads only the run's own session transcript (#700)", () => {
+		expect(
+			actualOf(
+				subagentHeavy,
+				[reply('claude-sonnet-5-5', 'm1')],
+				[reply('claude-haiku-5-5', 'x1'), reply('claude-haiku-5-5', 'x2')],
+			),
+		).toBe('claude-sonnet-5-5')
+		// another session's transcript alone tells nothing, and the usage names two models
+		expect(actualOf(subagentHeavy, undefined, [reply('claude-haiku-5-5', 'x1')])).toBeUndefined()
+	})
+
+	it('without a transcript, records the model the usage names only when it names one (#567, #700)', () => {
+		expect(actualOf({ 'claude-sonnet-5-5': { inputTokens: 9000, outputTokens: 1200 } })).toBe('claude-sonnet-5-5')
+		// two models in the usage do not tell which one ran the main loop
+		expect(actualOf(subagentHeavy)).toBeUndefined()
 		// a harness that reports no model leaves it out
 		expect(actualOf(undefined)).toBeUndefined()
 	})

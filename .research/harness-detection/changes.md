@@ -347,3 +347,10 @@ Live dump of Grok Build TUI 2.0.21 plus the vendor user guide (Configuration, Ho
 IDs. R11 reports grok from `grok` only, and does not report cursor from a `cursor-agent` that is the same
 file as `grok`. R8 now watches Grok's public Discovery section
 (https://docs.grok.com/build/features/project-rules.md). R2–R7 and MCP detection are not recorded.
+
+## 2026-12-16 (the model of a run's main loop)
+
+- Added E-CC-H18: a run's `modelUsage` counts its subagents' and internal calls' models beside the main loop's, so
+  only the session transcript tells which model ran the main loop: its assistant entries outside a subagent name the
+  model of each reply. `skill test` records the main loop's model from it, not from a token count
+  ([cyber-agentkit#700](https://github.com/cyber-uni/cyber-agentkit/issues/700)).

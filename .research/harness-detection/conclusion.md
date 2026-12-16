@@ -320,6 +320,10 @@ with no vendor doc, so the library reports them as `unknown` rather than guess.
 Only Claude Code reports a dollar cost. Exit codes are a weak signal across the board: Claude Code
 documents only zero and non-zero, and a capped run is told apart by its `result` subtype.
 
+Claude Code's `result` message counts tokens for every model a run called, its subagents' and internal calls'
+among them, so only the session transcript says which model ran the main loop (E-CC-H17, E-CC-H18). Codex names no
+model (E-CODEX-H9).
+
 ### Isolating a run
 
 `headlessInvocation().isolation` says where a run keeps what it reads, so a runner such as `skill

@@ -230,8 +230,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   the harness's definition does not map to a model is an error before any run, and with no model named on such a
   harness the runs use its default and the report says so. The result names the portable tier each case ran on (`mid`
   when none was named), or a versioned model ID when the test or case pinned one, never a harness family alias such as
-  `sonnet`; the default judge is named the same way. The model ID the runs actually ran on is recorded beside it. The
-  cases whose model differs from the result they are compared with are listed with both models.
+  `sonnet`; the default judge is named the same way. The model ID the runs' main loop actually ran on is recorded beside
+  it, never the model of a subagent, a judge, or a helper call a run made; when the harness does not tell the main
+  loop's model apart, none is recorded. The cases whose model differs from the result they are compared with are listed
+  with both models.
 - R162 (UC6.22): A run that the harness ends with its usage-limit message, recognized by the message's fixed text, is
   reported as limit reached, not as a pass, a fail, or not run. Once one is, no new run starts, and each run left is
   reported as limit reached too. Those runs count toward no pass rate, and a case with none of its runs finished is not
