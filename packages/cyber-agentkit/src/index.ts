@@ -81,6 +81,7 @@ export { checkInstructionFile } from './instruction-language/check-instruction-f
 export type { FoundSection } from './instruction-language/find-section.js'
 export { findInstructionSection } from './instruction-language/find-section.js'
 export type {
+	InstructionBlock,
 	InstructionEdge,
 	InstructionEdgeReason,
 	InstructionEdgeStatus,

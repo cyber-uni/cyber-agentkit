@@ -21,7 +21,7 @@ describe('stale report of a skill that opts in (R181, R227, R229)', () => {
 		const evalSet = readEvalSet(skill.folder, evalCriteria) as NonNullable<ReturnType<typeof readEvalSet>>
 		const file = readExpectedFile(skill.folder, evalSet) as ExpectedFile
 		expect(selectStale(evalSet, read(skill), file).stale).toEqual([])
-		edit(skill, 'SKILL.md', (text) => text.replace('  instruction-lang: "1.0"\n', ''))
+		edit(skill, 'SKILL.md', (text) => text.replace('  ail: "1.0"\n', ''))
 		const selection = selectStale(evalSet, read(skill), file)
 		expect(selection.stale).toEqual(['overview', 'audit-one', 'write-two'])
 		expect(selectionLines(selection).join('\n')).toContain(
@@ -68,10 +68,9 @@ describe('stale report of a skill that opts in (R181, R227, R229)', () => {
 	it('E3: names an edge whose address matches sections under two parents, with each full id path (R227)', () => {
 		const skill = recordExpected(
 			optedInSkill({
-				'references/write.md':
-					'<!-- instruction-lang: 1.0; depends: dup.md#inner -->\n# Write\n\n1. Read the pull requests.\n',
+				'references/write.md': '<!-- ail 1.0; depends: dup.md#inner -->\n# Write\n\n1. Read the pull requests.\n',
 				'references/dup.md':
-					'<!-- instruction-lang: 1.0 -->\n# Dup\n\n## P\n<!-- id: p -->\n\n### Inner\n<!-- id: inner -->\n\nOne.\n\n## Q\n<!-- id: q -->\n\n### Inner\n<!-- id: inner -->\n\nTwo.\n',
+					'<!-- ail 1.0 -->\n# Dup\n\n## P\n<!-- ail id: p -->\n\n### Inner\n<!-- ail id: inner -->\n\nOne.\n\n## Q\n<!-- ail id: q -->\n\n### Inner\n<!-- ail id: inner -->\n\nTwo.\n',
 			}),
 		)
 		const evalSet = readEvalSet(skill.folder, evalCriteria) as NonNullable<ReturnType<typeof readEvalSet>>

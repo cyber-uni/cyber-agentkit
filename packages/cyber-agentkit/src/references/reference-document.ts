@@ -1,5 +1,5 @@
 import { parse } from 'yaml'
-import { parseAnnotation } from '../instruction-language/annotations.js'
+import { annotationBody, parseAnnotation } from '../instruction-language/annotations.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
 
@@ -54,8 +54,8 @@ export function hasBody(body: string): boolean {
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 /**
  * Whether a line is an annotation comment (R171, R179): one comment on one line that the instruction parser reads as
- * an annotation, `key: value` entries with any key, such as `<!-- id: a -->`, `<!-- depends: #b -->`, or
- * `<!-- owner: me; id: a -->`. A merge marker is not one.
+ * an annotation, the tag `ail` and `key: value` entries with any key, such as `<!-- ail id: a -->`,
+ * `<!-- ail depends: #b -->`, or `<!-- ail owner: me; id: a -->`. A merge marker, and a comment without the tag, are not.
  */
 function isAnnotationComment(line: string): boolean {
 	if (markerPattern.test(line)) return false
@@ -66,9 +66,7 @@ function isAnnotationComment(line: string): boolean {
 
 /** The `key: value` parts of an annotation comment, each value as written. */
 function noteParts(line: string): { key: string; value: string }[] {
-	return line
-		.trim()
-		.slice(4, -3)
+	return (annotationBody(line) ?? '')
 		.split(';')
 		.filter((part) => part.trim() !== '')
 		.map((part) => {
@@ -87,7 +85,7 @@ function mergeNotes(below: readonly string[], own: readonly string[]): string[] 
 	if (own.some((line) => noteParts(line).some(({ key }) => key === 'id'))) return [...own]
 	for (const line of below) {
 		const id = noteParts(line).find(({ key }) => key === 'id')
-		if (id) return [`<!-- id: ${id.value} -->`, ...own]
+		if (id) return [`<!-- ail id: ${id.value} -->`, ...own]
 	}
 	return [...own]
 }

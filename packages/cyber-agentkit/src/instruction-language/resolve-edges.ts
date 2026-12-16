@@ -76,7 +76,8 @@ function checked(
 		target = found.model
 	}
 	if (edge.id === undefined) return settle('resolved')
-	const match = matchSection(target.sections, edge.id)
+	// an address names a section or an entry (instruction-model R48)
+	const match = matchSection([...target.sections, ...(target.blocks ?? [])], edge.id)
 	if (match.status === 'found') return settle('resolved')
 	if (match.status === 'ambiguous') return { edge: settled(edge, 'unresolved', 'ambiguous'), paths: match.paths }
 	return settle('unresolved', 'missing-section')

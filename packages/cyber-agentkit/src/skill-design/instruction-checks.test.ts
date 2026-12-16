@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkInstructionLanguage, usesInstructionLanguage } from './instruction-checks.js'
 import { byId, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
 
-const optIn = (md: string) => md.replace('description:', 'metadata:\n  instruction-lang: "1.0"\ndescription:')
+const optIn = (md: string) => md.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
 const optedMd = optIn(goodSkillMd)
 const statuses = (files: Record<string, string>) =>
 	Object.fromEntries(
@@ -14,9 +14,7 @@ describe('usesInstructionLanguage', () => {
 		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd }))).toBe(false)
 		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': optedMd }))).toBe(true)
 		expect(
-			usesInstructionLanguage(
-				makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': '<!-- instruction-lang: 1.0 -->\n# A\n' }),
-			),
+			usesInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': '<!-- ail 1.0 -->\n# A\n' })),
 		).toBe(true)
 	})
 })
@@ -34,18 +32,18 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-1: fails a SKILL.md that declares the opt-in and does not parse into a model', () => {
-		const md = goodSkillMd.replace('description:', 'metadata:\n  instruction-lang: []\ndescription:')
+		const md = goodSkillMd.replace('description:', 'metadata:\n  ail: []\ndescription:')
 		const outcomes = byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))
 		expect(outcomes['INL-1']).toMatchObject({ status: 'fail', file: 'SKILL.md' })
 	})
 
 	it('INL-1: fails an id that is not a name', () => {
-		const md = `${optedMd}\n## Extra\n<!-- id: Not A Name -->\n`
+		const md = `${optedMd}\n## Extra\n<!-- ail id: Not A Name -->\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-1']).toMatchObject({ status: 'fail' })
 	})
 
 	it('INL-2: fails a section id used twice under one parent, and names it', () => {
-		const md = `${optedMd}\n## One\n<!-- id: dup -->\n\n## Two\n<!-- id: dup -->\n`
+		const md = `${optedMd}\n## One\n<!-- ail id: dup -->\n\n## Two\n<!-- ail id: dup -->\n`
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({
 			status: 'fail',
 			message: expect.stringContaining('`dup`'),
@@ -62,16 +60,16 @@ describe('checkInstructionLanguage', () => {
 
 	it('INL-2 and INL-3 apply to a reference that opts in, and pass the same id under different parents', () => {
 		const ref =
-			'<!-- instruction-lang: 1.0 -->\n# A\n\n## X\n<!-- id: x -->\n### S\n<!-- id: s -->\n## Y\n<!-- id: y -->\n### S\n<!-- id: s -->\n'
+			'<!-- ail 1.0 -->\n# A\n\n## X\n<!-- ail id: x -->\n### S\n<!-- ail id: s -->\n## Y\n<!-- ail id: y -->\n### S\n<!-- ail id: s -->\n'
 		expect(statuses({ 'SKILL.md': goodSkillMd, 'references/a.md': ref })).toMatchObject({ 'INL-2': 'pass' })
-		const dup = `${ref}## Z\n<!-- id: x -->\n`
+		const dup = `${ref}## Z\n<!-- ail id: x -->\n`
 		expect(
 			byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': dup })))['INL-2'],
 		).toMatchObject({
 			status: 'fail',
 			file: 'references/a.md',
 		})
-		const ambiguous = `${ref}## Link\n<!-- id: link; depends: #s -->\n`
+		const ambiguous = `${ref}## Link\n<!-- ail id: link; depends: #s -->\n`
 		expect(
 			byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': ambiguous })))['INL-3'],
 		).toMatchObject({
@@ -81,7 +79,7 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-3 fails an address that matches more than one section, INL-4 one that matches none', () => {
-		const md = `${optedMd}\n## X\n<!-- id: x -->\n### S\n<!-- id: s -->\n## Y\n<!-- id: y -->\n### S\n<!-- id: s -->\n## Link\n<!-- id: link; depends: #s, #nothing, references/gone.md -->\n`
+		const md = `${optedMd}\n## X\n<!-- ail id: x -->\n### S\n<!-- ail id: s -->\n## Y\n<!-- ail id: y -->\n### S\n<!-- ail id: s -->\n## Link\n<!-- ail id: link; depends: #s, #nothing, references/gone.md -->\n`
 		const outcomes = byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))
 		expect(outcomes['INL-3']).toMatchObject({ status: 'fail', message: expect.stringContaining('#s') })
 		expect(outcomes['INL-3']?.message).not.toContain('#nothing')
@@ -90,8 +88,8 @@ describe('checkInstructionLanguage', () => {
 	})
 
 	it('INL-4 passes an edge to a section of another file of the skill', () => {
-		const ref = '<!-- instruction-lang: 1.0 -->\n# A\n\n## X\n<!-- id: x -->\n'
-		const md = `${optedMd}\n## Link\n<!-- id: link; depends: references/a.md#x -->\n`
+		const ref = '<!-- ail 1.0 -->\n# A\n\n## X\n<!-- ail id: x -->\n'
+		const md = `${optedMd}\n## Link\n<!-- ail id: link; depends: references/a.md#x -->\n`
 		expect(statuses({ 'SKILL.md': md, 'references/a.md': ref })['INL-4']).toBe('pass')
 	})
 
@@ -102,7 +100,7 @@ describe('checkInstructionLanguage', () => {
 			status: 'fail',
 			file: 'SKILL.md',
 		})
-		const withSection = `${router}\n## Commands\n<!-- id: commands -->\n`
+		const withSection = `${router}\n## Commands\n<!-- ail id: commands -->\n`
 		expect(statuses({ 'SKILL.md': withSection, ...files })['INL-5']).toBe('pass')
 	})
 
@@ -111,16 +109,29 @@ describe('checkInstructionLanguage', () => {
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': optedMd, ...evals })))['INL-6']).toMatchObject({
 			status: 'fail',
 		})
-		const withSection = optedMd.replace('## Done when', '## Done when\n<!-- id: done-when -->')
+		const withSection = optedMd.replace('## Done when', '## Done when\n<!-- ail id: done-when -->')
 		expect(statuses({ 'SKILL.md': withSection, ...evals })['INL-6']).toBe('pass')
 	})
 
 	it('skips the required sections when only a reference opts in', () => {
 		const files = {
 			'SKILL.md': goodSkillMd,
-			'references/a.md': '<!-- instruction-lang: 1.0 -->\n# A\n',
+			'references/a.md': '<!-- ail 1.0 -->\n# A\n',
 			'evals/evals.yaml': 'cases: []\n',
 		}
 		expect(statuses(files)).toMatchObject({ 'INL-5': 'skipped', 'INL-6': 'skipped' })
+	})
+})
+
+describe('the opt-in of a skill (skill-design K19)', () => {
+	it('E7: `metadata.ail` opts a skill in, and the untagged `metadata.instruction-lang` does not', () => {
+		const old = goodSkillMd.replace('description:', 'metadata:\n  instruction-lang: "1.0"\ndescription:')
+		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': old }))).toBe(false)
+		expect(
+			usesInstructionLanguage(
+				makeSkill({ 'SKILL.md': goodSkillMd, 'references/a.md': '<!-- instruction-lang: 1.0 -->\n# A\n' }),
+			),
+		).toBe(false)
+		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': optedMd }))).toBe(true)
 	})
 })

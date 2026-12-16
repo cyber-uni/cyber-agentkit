@@ -17,7 +17,7 @@ const base = plugin({ a: { text: 'old\n', history: '' } })
 describe('check history', () => {
 	it('E14: fails each malformed section of the current tree, apart from history failures; a malformed baseline section does not fail', () => {
 		const now = {
-			...plugin({ a: { text: 'x\n', history: '' }, b: { text: '# B\n<!-- id: b -->\n', history: '' } }),
+			...plugin({ a: { text: 'x\n', history: '' }, b: { text: '# B\n<!-- ail id: b -->\n', history: '' } }),
 			malformed: [
 				{ id: 'a', rule: 'no-heading' as const },
 				{ id: 'b', rule: 'id-comment' as const },

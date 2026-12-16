@@ -10,8 +10,21 @@ const designDocument = resolve(import.meta.dirname, '../../../../docs/agent-inst
 export const slice1Sections = ['Opt-in', 'Section identifiers', 'Dependency edges'] as const
 
 /**
+ * An example in its tagged form (instruction-model R54): the opt-in `ail`, and the tag `ail` on every annotation. An
+ * example the design already writes tagged is left as it is, so this changes nothing once the document is rewritten.
+ */
+export function tagged(text: string): string {
+	return text
+		.replace(/<!--(\s*)instruction-lang:\s*/g, '<!--$1ail ')
+		.replace(/<!--(\s*)(id|depends):/g, '<!--$1ail $2:')
+		.replace(/^(\s*)instruction-lang:/gm, '$1ail:')
+		.replace(/^(\s*)depends:/gm, '$1ail.depends:')
+}
+
+/**
  * Reads the fenced examples of the given sections from the design document itself, so a change to the document
- * changes what the tests parse. A section is found by its `###` heading, the first one with that title.
+ * changes what the tests parse, each in its tagged form (`tagged`). A section is found by its `###` heading, the first
+ * one with that title.
  */
 export function designExamples(sections: readonly string[] = slice1Sections): DesignExample[] {
 	const lines = readFileSync(designDocument, 'utf8').replace(/\r\n/g, '\n').split('\n')
@@ -27,7 +40,11 @@ export function designExamples(sections: readonly string[] = slice1Sections): De
 				fence = { indent: open[1] as string, marker: open[2] as string, language: open[3] as string, body: [] }
 			} else if (fence && line.trim() === fence.marker) {
 				const { indent, language, body } = fence
-				examples.push({ section, language, text: `${body.map((text) => text.slice(indent.length)).join('\n')}\n` })
+				examples.push({
+					section,
+					language,
+					text: tagged(`${body.map((text) => text.slice(indent.length)).join('\n')}\n`),
+				})
 				fence = undefined
 			} else if (fence) fence.body.push(line)
 		}

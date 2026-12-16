@@ -41,7 +41,7 @@ const clear = () => {
 	stderr.mockClear()
 }
 
-const head = '<!-- instruction-lang: 1.0 -->\n'
+const head = '<!-- ail 1.0 -->\n'
 const write = (name: string, text: string) => {
 	mkdirSync(dirname(join(root, name)), { recursive: true })
 	writeFileSync(join(root, name), text)
@@ -63,21 +63,21 @@ async function run(...args: string[]): Promise<number> {
 const agents = `${head}# Agents
 
 ## Commits
-<!-- id: commits; depends: #style, docs/guide.md#tone -->
+<!-- ail id: commits; depends: #style, docs/guide.md#tone -->
 
 Commit often.
 
 ## Style
-<!-- id: style -->
+<!-- ail id: style -->
 
 Write plainly.
 
 ## Alone
-<!-- id: alone -->
+<!-- ail id: alone -->
 
 Nothing here.
 `
-const guide = `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\nPlain.\n`
+const guide = `${head}# Guide\n\n## Tone\n<!-- ail id: tone -->\n\nPlain.\n`
 
 /** Every file under a folder with its content, to tell that nothing changed. */
 function snapshot(folder: string): Record<string, string> {
@@ -238,7 +238,7 @@ describe('instruction explain: sections', () => {
 	it('E3: shows an edge that does not resolve, or whose address is ambiguous, with the reason, and keeps it in what the section reads', async () => {
 		write(
 			'AGENTS.md',
-			`${head}# A\n\n## P\n<!-- id: p -->\n\n### Inner\n<!-- id: inner -->\n\n## Q\n<!-- id: q -->\n\n### Inner\n<!-- id: inner -->\n\n## Uses\n<!-- id: uses; depends: #inner, gone.md -->\n`,
+			`${head}# A\n\n## P\n<!-- ail id: p -->\n\n### Inner\n<!-- ail id: inner -->\n\n## Q\n<!-- ail id: q -->\n\n### Inner\n<!-- ail id: inner -->\n\n## Uses\n<!-- ail id: uses; depends: #inner, gone.md -->\n`,
 		)
 		expect(await run(join(root, 'AGENTS.md'), '--section', 'uses')).toBe(0)
 		expect(printed()).toContain(
@@ -273,7 +273,7 @@ describe('instruction explain: sections', () => {
 		clear()
 		const twice = write(
 			'TWICE.md',
-			`${head}# T\n\n## P\n<!-- id: p -->\n\n### Inner\n<!-- id: inner -->\n\n## Q\n<!-- id: q -->\n\n### Inner\n<!-- id: inner -->\n`,
+			`${head}# T\n\n## P\n<!-- ail id: p -->\n\n### Inner\n<!-- ail id: inner -->\n\n## Q\n<!-- ail id: q -->\n\n### Inner\n<!-- ail id: inner -->\n`,
 		)
 		expect(await run(twice, '--section', 'inner')).toBe(1)
 		expect(errors()).toMatch(/error: section-ambiguous: .*p\/inner, q\/inner; use a longer id path/)
@@ -419,7 +419,7 @@ describe('instruction explain: cases', () => {
 		expect(errors()).toMatch(/error: not-opted-in: .*notes\.md does not opt in/)
 		// The file, not the skill, decides: an opted-in file of a skill that does not opt in answers --section.
 		const mixed = scopedSkill({
-			'references/write.md': `${head}# Write\n\n## Steps\n<!-- id: steps -->\n\nWrite it.\n\n## Unreached\n<!-- id: unreached -->\n\nText.\n`,
+			'references/write.md': `${head}# Write\n\n## Steps\n<!-- ail id: steps -->\n\nWrite it.\n\n## Unreached\n<!-- ail id: unreached -->\n\nText.\n`,
 		})
 		clear()
 		expect(
@@ -493,7 +493,7 @@ describe('instruction explain: data and side effects', () => {
 		const file = write('AGENTS.md', agents)
 		const twice = write(
 			'TWICE.md',
-			`${head}# T\n\n## P\n<!-- id: p -->\n### I\n<!-- id: i -->\n## Q\n<!-- id: q -->\n### I\n<!-- id: i -->\n`,
+			`${head}# T\n\n## P\n<!-- ail id: p -->\n### I\n<!-- ail id: i -->\n## Q\n<!-- ail id: q -->\n### I\n<!-- ail id: i -->\n`,
 		)
 		const outcome = async (...args: string[]) => {
 			clear()
@@ -560,7 +560,7 @@ describe('instruction explain: file root, membership, and evals that cannot be r
 		expect(printed()).toContain('  depended on by: SKILL.md#commands/route, references/route.md#steps')
 		clear()
 		write('docs/guide.md', guide)
-		write('docs/other.md', `${head}# Other\n\n## Uses\n<!-- id: uses; depends: ../AGENTS.md#style -->\n`)
+		write('docs/other.md', `${head}# Other\n\n## Uses\n<!-- ail id: uses; depends: ../AGENTS.md#style -->\n`)
 		expect(await run(write('AGENTS.md', agents), '--section', 'style')).toBe(0)
 		expect(printed()).toContain('  depended on by: AGENTS.md#commits\n')
 		expect(printed()).not.toContain('other.md')
@@ -573,7 +573,7 @@ describe('instruction explain: file root, membership, and evals that cannot be r
 		expect(await run(write('AGENTS.md', agents))).toBe(0)
 		expect(printed().split('\n')[0]).toBe('AGENTS.md: in no skill, so no scope or case')
 		// A file under a skill folder that the skill does not list, such as one under node_modules, is part of no skill.
-		const skill = explainSkill({ 'node_modules/pkg/README.md': `${head}# Pkg\n\n## A\n<!-- id: a -->\n` })
+		const skill = explainSkill({ 'node_modules/pkg/README.md': `${head}# Pkg\n\n## A\n<!-- ail id: a -->\n` })
 		clear()
 		const unlisted = join(skill.folder, 'node_modules', 'pkg', 'README.md')
 		expect(await run(unlisted)).toBe(0)
@@ -619,7 +619,7 @@ describe('instruction explain: what the hashing reads beside the edges', () => {
 			{
 				'SKILL.md':
 					'---\nname: legacy-ref\ndescription: Load a reference. Not for anything else.\nmetadata:\n  references: demo.guide\n---\n\n# Legacy\n\nFollow the `demo.guide` reference for its Tone.\n',
-				'references/demo.guide.default.md': `${head}# Demo guide\n\n## Tone\n<!-- id: tone -->\n\nPlain tone.\n\n## Other\n<!-- id: other -->\n\nOther text.\n`,
+				'references/demo.guide.default.md': `${head}# Demo guide\n\n## Tone\n<!-- ail id: tone -->\n\nPlain tone.\n\n## Other\n<!-- ail id: other -->\n\nOther text.\n`,
 				'evals/evals.yaml': 'outcome:\n  - { id: overview, prompt: what can you do }\n',
 			},
 			'legacy-ref',
@@ -669,8 +669,8 @@ describe('instruction explain: what the hashing reads beside the edges', () => {
 
 	it('E24: marks which inputs of a case are read whole, and which are read at their root only, keeping the names', async () => {
 		const linked = explainSkill({
-			'references/route.md': `${head}# Route\n\nSee [the guide](guide.md).\n\n## Steps\n<!-- id: steps; depends: ../SKILL.md#style -->\n\nPick the command.\n`,
-			'references/guide.md': `${head}# Guide\n\nRoot text.\n\n## Deep\n<!-- id: deep -->\n\nDeep text.\n`,
+			'references/route.md': `${head}# Route\n\nSee [the guide](guide.md).\n\n## Steps\n<!-- ail id: steps; depends: ../SKILL.md#style -->\n\nPick the command.\n`,
+			'references/guide.md': `${head}# Guide\n\nRoot text.\n\n## Deep\n<!-- ail id: deep -->\n\nDeep text.\n`,
 		})
 		expect(await run(join(linked.folder, 'SKILL.md'), '--case', 'route-one')).toBe(0)
 		expect(printed()).toContain('  references/guide.md [root only]\n')
@@ -796,7 +796,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 	it("E33: reads a named reference's opt-in from its composed front matter, as skill test does (R39, instruction-model R33)", async () => {
 		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
 		expect(await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')).toBe(0)
-		// `demo.front` opts in through `metadata.instruction-lang` of its front matter, which its resolved text does not hold.
+		// `demo.front` opts in through `metadata.ail` of its front matter, which its resolved text does not hold.
 		expect(printed()).toContain('  reference demo.front [root only]\n')
 		expect(printed()).toContain('  reference demo.front front matter [whole]\n')
 		// A reference with front matter and only the comment form does not opt in, so it is read whole.
@@ -804,8 +804,8 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			{
 				...referenceSkillFiles(true),
 				'references/demo.front.default.md': referenceSkillFiles(true)
-					['references/demo.front.default.md']?.replace('metadata:\n  instruction-lang: "1.0"\n', '')
-					.replace('# Front guide', '<!-- instruction-lang: 1.0 -->\n# Front guide') as string,
+					['references/demo.front.default.md']?.replace('metadata:\n  ail: "1.0"\n', '')
+					.replace('# Front guide', '<!-- ail 1.0 -->\n# Front guide') as string,
 			},
 			'reference-comment',
 		)
@@ -820,9 +820,9 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			{
 				...referenceSkillFiles(true),
 				'references/layer.md':
-					'---\nname: layer\n---\n<!-- instruction-lang: 1.0 -->\n# Layer\n\n## One\n<!-- id: one -->\n\nText.\n',
+					'---\nname: layer\n---\n<!-- ail 1.0 -->\n# Layer\n\n## One\n<!-- ail id: one -->\n\nText.\n',
 				'references/optin.md':
-					'---\nname: optin\nmetadata:\n  instruction-lang: "1.0"\n---\n# Opt\n\n## One\n<!-- id: one -->\n\nText.\n',
+					'---\nname: optin\nmetadata:\n  ail: "1.0"\n---\n# Opt\n\n## One\n<!-- ail id: one -->\n\nText.\n',
 			},
 			'reference-demo',
 		)
@@ -838,9 +838,9 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 			{
 				...referenceSkillFiles(true),
 				'references/noted.md':
-					'---\nnotice: "Generated."\n---\n<!-- instruction-lang: 1.0 -->\n# Guide\n\n## Tone\n<!-- id: tone -->\n\nText.\n',
+					'---\nnotice: "Generated."\n---\n<!-- ail 1.0 -->\n# Guide\n\n## Tone\n<!-- ail id: tone -->\n\nText.\n',
 				'references/described.md':
-					'---\nnotice: "Generated."\ndescription: d\n---\n<!-- instruction-lang: 1.0 -->\n# Guide\n\n## Tone\n<!-- id: tone -->\n\nText.\n',
+					'---\nnotice: "Generated."\ndescription: d\n---\n<!-- ail 1.0 -->\n# Guide\n\n## Tone\n<!-- ail id: tone -->\n\nText.\n',
 			},
 			'reference-demo',
 		)
@@ -1065,5 +1065,20 @@ describe('instruction explain: what the output claims', () => {
 			await run(join(shared.folder, innerSkillPath, 'SKILL.md'), '--case', 'explain-case', '--format', 'json'),
 		).toBe(0)
 		expect(JSON.parse(printed()).alsoIn).toEqual(['outer'])
+	})
+})
+
+describe('instruction explain: entries stay out of the output (instruction-explain N10)', () => {
+	it('E34: an entry, its id, and its edges appear in no read, reach, or stale output; the sections are as without them', async () => {
+		const sections = `${head}# T\n\n## A\n<!-- ail id: a -->\n\nText.\n\n## B\n<!-- ail id: b; depends: #a -->\n`
+		const withEntries = `${sections}\nText.\n<!-- ail id: UC1.1; depends: other-file.md, #b -->\n\n- item\n  <!-- ail id: UC1.2; depends: #a -->\n`
+		expect(await run(write('plain/AGENTS.md', sections))).toBe(0)
+		const plain = printed()
+		clear()
+		expect(await run(write('entries/AGENTS.md', withEntries))).toBe(0)
+		const shown = printed()
+		expect(shown).not.toContain('other-file.md')
+		expect(shown).not.toContain('UC1')
+		expect(shown.replaceAll('entries/AGENTS.md', 'plain/AGENTS.md')).toBe(plain)
 	})
 })

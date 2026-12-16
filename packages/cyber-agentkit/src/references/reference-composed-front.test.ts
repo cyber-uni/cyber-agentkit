@@ -20,8 +20,8 @@ function layer(tier: ReferenceLayer['tier'], documents: Record<string, string>, 
 const name = 'guide'
 const doc = (front: string, body: string) => `---\n${front}\n---\n\n${body}`
 const resolve = (...layers: ReferenceLayer[]) => resolveReference(name, layers)
-const base = '## Create\n<!-- id: create -->\n\nbase create\n\n## Close\n\nbase close\n'
-const optIn = 'metadata:\n  instruction-lang: "1.0"\n  owner: base'
+const base = '## Create\n<!-- ail id: create -->\n\nbase create\n\n## Close\n\nbase close\n'
+const optIn = 'metadata:\n  ail: "1.0"\n  owner: base'
 
 describe('section ids through composition (resolve R170 to R173)', () => {
 	it('R170, R171: a layered reference keeps a section id on the line right after its heading', () => {
@@ -30,38 +30,38 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 			layer('plugin', { [`${name}.md`]: base }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## Create\n<!-- id: create -->\n\nbase create\n\n## Close\n\nmine\n')
+		expect(resolved.content).toBe('## Create\n<!-- ail id: create -->\n\nbase create\n\n## Close\n\nmine\n')
 	})
 
 	it('R173: a patch with text and no id of its own keeps the lower id; an id of its own wins', () => {
 		const lower = layer('plugin', { [`${name}.md`]: base }, 'a')
 		const kept = resolve(layer('repo', { [`${name}.md`]: '## Create\n\nmine\n' }), lower)
-		const own = resolve(layer('repo', { [`${name}.md`]: '## Create\n<!-- id: make -->\n\nmine\n' }), lower)
+		const own = resolve(layer('repo', { [`${name}.md`]: '## Create\n<!-- ail id: make -->\n\nmine\n' }), lower)
 
-		expect(kept.content).toContain('## Create\n<!-- id: create -->\n\nmine\n')
-		expect(own.content).toContain('## Create\n<!-- id: make -->\n\nmine\n')
+		expect(kept.content).toContain('## Create\n<!-- ail id: create -->\n\nmine\n')
+		expect(own.content).toContain('## Create\n<!-- ail id: make -->\n\nmine\n')
 		expect(own.content).not.toContain('create -->')
 	})
 
 	it('R172, R173: an id comment then a merge marker reads both, and combine yields exactly one id comment', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '## Create\n<!-- id: create -->\n<!-- merge: combine -->\n\nmore create\n' }),
+			layer('repo', { [`${name}.md`]: '## Create\n<!-- ail id: create -->\n<!-- merge: combine -->\n\nmore create\n' }),
 			layer('plugin', { [`${name}.md`]: base }, 'a'),
 		)
 
 		expect(resolved.warnings).toEqual([])
-		expect(resolved.content).toContain('## Create\n<!-- id: create -->\n\nbase create\n\nmore create\n')
-		expect(resolved.content?.match(/<!-- id: create -->/g)).toHaveLength(1)
+		expect(resolved.content).toContain('## Create\n<!-- ail id: create -->\n\nbase create\n\nmore create\n')
+		expect(resolved.content?.match(/<!-- ail id: create -->/g)).toHaveLength(1)
 		expect(resolved.content).not.toContain('merge:')
 	})
 
 	it('R172: a marker then an id comment is read as well, and the id still follows the heading', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '## Create\n<!-- merge: combine -->\n<!-- id: create -->\n\nmore\n' }),
+			layer('repo', { [`${name}.md`]: '## Create\n<!-- merge: combine -->\n<!-- ail id: create -->\n\nmore\n' }),
 			layer('plugin', { [`${name}.md`]: '## Create\n\nbase create\n' }, 'a'),
 		)
 
-		expect(resolved.content).toContain('## Create\n<!-- id: create -->\n\nbase create\n\nmore\n')
+		expect(resolved.content).toContain('## Create\n<!-- ail id: create -->\n\nbase create\n\nmore\n')
 		expect(resolved.content).not.toContain('merge:')
 	})
 
@@ -71,20 +71,20 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 			layer('plugin', { [`${name}.md`]: base }, 'a'),
 		)
 
-		expect(resolved.content).toContain('later text wins.\n\n## Create\n<!-- id: create -->\n\nbase create\n\nmore')
+		expect(resolved.content).toContain('later text wins.\n\n## Create\n<!-- ail id: create -->\n\nbase create\n\nmore')
 	})
 
 	it('R170: a section only a higher layer holds, and a replaced one, carry their own id', () => {
 		const resolved = resolve(
 			layer('repo', {
 				[`${name}.md`]:
-					'## Extra\n<!-- id: extra -->\n\nnew\n\n## Close\n<!-- merge: replace -->\n<!-- id: stop -->\n\nreplaced\n',
+					'## Extra\n<!-- ail id: extra -->\n\nnew\n\n## Close\n<!-- merge: replace -->\n<!-- ail id: stop -->\n\nreplaced\n',
 			}),
 			layer('plugin', { [`${name}.md`]: base }, 'a'),
 		)
 
-		expect(resolved.content).toContain('## Extra\n<!-- id: extra -->\n\nnew\n')
-		expect(resolved.content).toContain('## Close\n<!-- id: stop -->\n\nreplaced\n')
+		expect(resolved.content).toContain('## Extra\n<!-- ail id: extra -->\n\nnew\n')
+		expect(resolved.content).toContain('## Close\n<!-- ail id: stop -->\n\nreplaced\n')
 	})
 
 	it('R178: a replace marker takes only the id of its own layer, none from the layer below', () => {
@@ -98,7 +98,7 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 	})
 
 	it('R179: a comment that spans lines is plain text of the section, not moved after the heading nor kept across layers', () => {
-		const multi = '## Create\n\n<!-- id:\ncreate -->\n\ntext\n'
+		const multi = '## Create\n\n<!-- ail id:\ncreate -->\n\ntext\n'
 		const alone = resolve(layer('plugin', { [`${name}.md`]: multi }, 'a'))
 		expect(alone.content).toBe(multi)
 
@@ -111,22 +111,23 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 
 	it('R171: a section with an id and no text renders its id directly after the heading', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '## Close\n<!-- id: close -->\n' }),
+			layer('repo', { [`${name}.md`]: '## Close\n<!-- ail id: close -->\n' }),
 			layer('plugin', { [`${name}.md`]: base }, 'a'),
 		)
 
-		expect(resolved.content).toContain('## Close\n<!-- id: close -->\n\nbase close\n')
+		expect(resolved.content).toContain('## Close\n<!-- ail id: close -->\n\nbase close\n')
 	})
 })
 
 describe('annotation comments of nested sections through composition (resolve R170 to R173, R179)', () => {
-	const nested = '# Front guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n### Voice\n<!-- id: voice -->\n\nbase voice\n'
+	const nested =
+		'# Front guide\n\n## Tone\n<!-- ail id: tone -->\n\nbase\n\n### Voice\n<!-- ail id: voice -->\n\nbase voice\n'
 	const lower = () => layer('plugin', { [`${name}.md`]: nested }, 'a')
 
 	it('R170, R173: a section nested under a matched parent keeps its id when an override patches its text', () => {
 		const resolved = resolve(layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n\nTone override.\n' }), lower())
 
-		expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n\nTone override.\n')
+		expect(resolved.content).toContain('## Tone\n<!-- ail id: tone -->\n\nTone override.\n')
 	})
 
 	it('R170, R173: a section two levels under a matched parent keeps its id, through a plugin-tier override too', () => {
@@ -140,8 +141,8 @@ describe('annotation comments of nested sections through composition (resolve R1
 		)
 
 		for (const resolved of [repo, plugin]) {
-			expect(resolved.content).toContain('### Voice\n<!-- id: voice -->\n\nVoice override.\n')
-			expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n')
+			expect(resolved.content).toContain('### Voice\n<!-- ail id: voice -->\n\nVoice override.\n')
+			expect(resolved.content).toContain('## Tone\n<!-- ail id: tone -->\n')
 		}
 	})
 
@@ -152,7 +153,7 @@ describe('annotation comments of nested sections through composition (resolve R1
 		)
 
 		expect(resolved.content).toBe(
-			'# Front guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n### Voice\n<!-- id: voice -->\n\nVoice override.\n',
+			'# Front guide\n\n## Tone\n<!-- ail id: tone -->\n\nbase\n\n### Voice\n<!-- ail id: voice -->\n\nVoice override.\n',
 		)
 	})
 
@@ -163,13 +164,13 @@ describe('annotation comments of nested sections through composition (resolve R1
 			lower(),
 		)
 
-		expect(resolved.content).toBe('# Front guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n### Voice\n\nmine\n')
+		expect(resolved.content).toBe('# Front guide\n\n## Tone\n<!-- ail id: tone -->\n\nbase\n\n### Voice\n\nmine\n')
 		expect(resolved.warnings).toEqual([])
 	})
 
 	it('R173: a nested section whose override carries its own id takes it, and a replace marker drops the lower id (R178)', () => {
 		const own = resolve(
-			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n<!-- id: mood -->\n\nmine\n' }),
+			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n<!-- ail id: mood -->\n\nmine\n' }),
 			lower(),
 		)
 		const replaced = resolve(
@@ -177,7 +178,7 @@ describe('annotation comments of nested sections through composition (resolve R1
 			lower(),
 		)
 
-		expect(own.content).toContain('## Tone\n<!-- id: mood -->\n\nmine\n')
+		expect(own.content).toContain('## Tone\n<!-- ail id: mood -->\n\nmine\n')
 		expect(own.content).not.toContain('id: tone')
 		expect(replaced.content).toContain('## Tone\n\nmine\n')
 		expect(replaced.content).not.toContain('id: tone')
@@ -186,45 +187,48 @@ describe('annotation comments of nested sections through composition (resolve R1
 	it('R171, R173: a depends-only comment and an id comment stay on the lines after the heading', () => {
 		const lowerLayer = layer(
 			'plugin',
-			{ [`${name}.md`]: '## A\n<!-- id: a -->\n<!-- depends: #b -->\n\nbase a\n\n## B\n<!-- id: b -->\n\nbase b\n' },
+			{
+				[`${name}.md`]:
+					'## A\n<!-- ail id: a -->\n<!-- ail depends: #b -->\n\nbase a\n\n## B\n<!-- ail id: b -->\n\nbase b\n',
+			},
 			'a',
 		)
 		const resolved = resolve(layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }), lowerLayer)
 
 		expect(resolved.content).toBe(
-			'## A\n<!-- id: a -->\n<!-- depends: #b -->\n\nbase a\n\n## B\n<!-- id: b -->\n\nmine\n',
+			'## A\n<!-- ail id: a -->\n<!-- ail depends: #b -->\n\nbase a\n\n## B\n<!-- ail id: b -->\n\nmine\n',
 		)
 	})
 
 	it('R171, R173: a depends-only comment is kept through a patch, and an own depends replaces it', () => {
-		const lowerLayer = layer('plugin', { [`${name}.md`]: '## A\n<!-- depends: #b -->\n\nbase a\n' }, 'a')
+		const lowerLayer = layer('plugin', { [`${name}.md`]: '## A\n<!-- ail depends: #b -->\n\nbase a\n' }, 'a')
 		const kept = resolve(layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }), lowerLayer)
-		const own = resolve(layer('repo', { [`${name}.md`]: '## A\n<!-- depends: #c -->\n\nmine\n' }), lowerLayer)
+		const own = resolve(layer('repo', { [`${name}.md`]: '## A\n<!-- ail depends: #c -->\n\nmine\n' }), lowerLayer)
 
-		expect(kept.content).toBe('## A\n<!-- depends: #b -->\n\nmine\n')
-		expect(own.content).toBe('## A\n<!-- depends: #c -->\n\nmine\n')
+		expect(kept.content).toBe('## A\n<!-- ail depends: #b -->\n\nmine\n')
+		expect(own.content).toBe('## A\n<!-- ail depends: #c -->\n\nmine\n')
 	})
 
 	it('R172: a depends-only comment then a merge marker reads both, and the marker is no part of the result', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '## A\n<!-- depends: #b -->\n<!-- merge: combine -->\n\nmore\n' }),
-			layer('plugin', { [`${name}.md`]: '## A\n<!-- id: a -->\n\nbase a\n' }, 'a'),
+			layer('repo', { [`${name}.md`]: '## A\n<!-- ail depends: #b -->\n<!-- merge: combine -->\n\nmore\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n<!-- ail id: a -->\n\nbase a\n' }, 'a'),
 		)
 
 		expect(resolved.warnings).toEqual([])
 		// combine merges the annotations key by key (R173), so the lower id stays beside the upper depends
-		expect(resolved.content).toContain('## A\n<!-- id: a -->\n<!-- depends: #b -->\n\nbase a\n\nmore\n')
+		expect(resolved.content).toContain('## A\n<!-- ail id: a -->\n<!-- ail depends: #b -->\n\nbase a\n\nmore\n')
 		expect(resolved.content).not.toContain('merge:')
 	})
 
 	it('R179: a comment after a blank line is body text: composition gives no section an id or an edge', () => {
-		const text = '## A\n\n<!-- id: a -->\n\n## B\n<!-- id: b -->\n\nbase b\n'
+		const text = '## A\n\n<!-- ail id: a -->\n\n## B\n<!-- ail id: b -->\n\nbase b\n'
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: text }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## A\n\n<!-- id: a -->\n\n## B\n<!-- id: b -->\n\nmine\n')
+		expect(resolved.content).toBe('## A\n\n<!-- ail id: a -->\n\n## B\n<!-- ail id: b -->\n\nmine\n')
 		const patched = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: text }, 'a'),
@@ -240,16 +244,16 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 			layer('plugin', { [`${name}.md`]: doc(optIn, base) }, 'a'),
 		)
 
-		expect(resolved.metadata).toEqual({ metadata: { 'instruction-lang': '1.0', owner: 'mine', extra: 1 } })
+		expect(resolved.metadata).toEqual({ metadata: { ail: '1.0', owner: 'mine', extra: 1 } })
 	})
 
 	it('R174: an override that sets the opt-in replaces it', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: doc('metadata:\n  instruction-lang: "1.1"', '## Create\n\nmine\n') }),
+			layer('repo', { [`${name}.md`]: doc('metadata:\n  ail: "1.1"', '## Create\n\nmine\n') }),
 			layer('plugin', { [`${name}.md`]: doc(optIn, base) }, 'a'),
 		)
 
-		expect(resolved.metadata).toEqual({ metadata: { 'instruction-lang': '1.1', owner: 'base' } })
+		expect(resolved.metadata).toEqual({ metadata: { ail: '1.1', owner: 'base' } })
 	})
 
 	it('R175, UC1.23: a layer whose metadata is not a map contributes no keys and warns, and the rest is used', () => {
@@ -259,7 +263,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 		)
 
 		expect(resolved.warnings.map(({ code }) => code)).toEqual(['frontmatter-invalid'])
-		expect(resolved.metadata).toEqual({ description: 'mine', metadata: { 'instruction-lang': '1.0', owner: 'base' } })
+		expect(resolved.metadata).toEqual({ description: 'mine', metadata: { ail: '1.0', owner: 'base' } })
 		expect(resolved.content).toContain('mine')
 	})
 
@@ -291,7 +295,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 			],
 		] as const) {
 			const resolved = resolve(layer('plugin', { [`${name}.md`]: doc(front, '## Create\n\nmine\n') }, 'b'), {
-				...layer('default', { [`${name}.default.md`]: `<!-- instruction-lang: 1.0 -->\n${base}` }),
+				...layer('default', { [`${name}.default.md`]: `<!-- ail 1.0 -->\n${base}` }),
 				skill: 'demo',
 			})
 			// `reference load --metadata` prints the composed front matter as before: `notice` is left out there, while
@@ -313,7 +317,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 })
 
 describe('an upper annotation set replaces the lower one across layers (resolve R171, R173, R178)', () => {
-	const head = '<!-- instruction-lang: 1.0 -->\n'
+	const head = '<!-- ail 1.0 -->\n'
 	const tone = (annotations: string, text = 'base') => `## Tone\n${annotations}\n\n${text}\n`
 	const ids = (content: string | undefined) =>
 		parseInstructionFile(content ?? '', `ref:${name}`)?.sections.map(({ id }) => id)
@@ -322,18 +326,18 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 		const resolved = resolve(
 			layer(
 				'plugin',
-				{ [`${name}.md`]: '---\nmerge: patch\n---\n# Guide\n\n## Tone\n<!-- depends: #style -->\n\nNew tone.\n' },
+				{ [`${name}.md`]: '---\nmerge: patch\n---\n# Guide\n\n## Tone\n<!-- ail depends: #style -->\n\nNew tone.\n' },
 				'b',
 			),
 			{
 				...layer('default', {
-					[`${name}.default.md`]: `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n## Style\n<!-- id: style -->\n\nPlain.\n`,
+					[`${name}.default.md`]: `${head}# Guide\n\n## Tone\n<!-- ail id: tone -->\n\nbase\n\n## Style\n<!-- ail id: style -->\n\nPlain.\n`,
 				}),
 				skill: 'demo',
 			},
 		)
 
-		expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n<!-- depends: #style -->\n\nNew tone.\n')
+		expect(resolved.content).toContain('## Tone\n<!-- ail id: tone -->\n<!-- ail depends: #style -->\n\nNew tone.\n')
 		const model = parseInstructionFile(resolved.content ?? '', `ref:${name}`)
 		expect(model?.sections.map(({ id }) => id)).toEqual([undefined, 'tone', 'style'])
 		expect(model?.edges).toMatchObject([{ section: 1, target: '#style', status: 'resolved' }])
@@ -342,38 +346,53 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 	it('R173, R180: an upper layer that writes any annotation replaces the lower set, and the lower id stays', () => {
 		const lower = layer(
 			'plugin',
-			{ [`${name}.md`]: tone('<!-- TODO: rewrite this -->\n<!-- id: a -->\n<!-- depends: #b -->') },
+			{ [`${name}.md`]: tone('<!-- ail todo: rewrite this -->\n<!-- ail id: a -->\n<!-- ail depends: #b -->') },
 			'a',
 		)
-		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- owner: me -->', 'mine') }), lower)
-		const own = resolve(layer('repo', { [`${name}.md`]: tone('<!-- id: mood -->', 'mine') }), lower)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- ail owner: me -->', 'mine') }), lower)
+		const own = resolve(layer('repo', { [`${name}.md`]: tone('<!-- ail id: mood -->', 'mine') }), lower)
 
-		expect(resolved.content).toBe(tone('<!-- id: a -->\n<!-- owner: me -->', 'mine'))
-		expect(own.content).toBe(tone('<!-- id: mood -->', 'mine'))
+		expect(resolved.content).toBe(tone('<!-- ail id: a -->\n<!-- ail owner: me -->', 'mine'))
+		expect(own.content).toBe(tone('<!-- ail id: mood -->', 'mine'))
 	})
 
 	it('R180: where the lower id shares a line with other keys, only the id is carried', () => {
-		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- id: a; depends: #b -->') }, 'a')
+		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- ail id: a; depends: #b -->') }, 'a')
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: tone('<!-- owner: me; audience: all -->', 'mine') }),
+			layer('repo', { [`${name}.md`]: tone('<!-- ail owner: me; audience: all -->', 'mine') }),
 			lower,
 		)
 
-		expect(resolved.content).toBe(tone('<!-- id: a -->\n<!-- owner: me; audience: all -->', 'mine'))
+		expect(resolved.content).toBe(tone('<!-- ail id: a -->\n<!-- ail owner: me; audience: all -->', 'mine'))
+	})
+
+	it('R171: a comment without the tag is no annotation, so an upper layer that writes only one keeps the lower set', () => {
+		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- ail id: a; depends: #b -->') }, 'a')
+		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- id: mood; owner: me -->', 'mine') }), lower)
+		expect(resolved.content).toContain('<!-- ail id: a; depends: #b -->')
+		expect(resolved.content).not.toContain('<!-- ail id: mood')
 	})
 
 	it('R173: an upper layer that writes no annotation keeps the lower set as written', () => {
-		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- TODO: x -->\n<!-- id: a; depends: #b -->') }, 'a')
+		const lower = layer(
+			'plugin',
+			{ [`${name}.md`]: tone('<!-- ail todo: x -->\n<!-- ail id: a; depends: #b -->') },
+			'a',
+		)
 		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\nmine\n' }), lower)
 
-		expect(resolved.content).toBe(tone('<!-- TODO: x -->\n<!-- id: a; depends: #b -->', 'mine'))
+		expect(resolved.content).toBe(tone('<!-- ail todo: x -->\n<!-- ail id: a; depends: #b -->', 'mine'))
 	})
 
 	it('R171: an open annotation key directly after the heading is kept through a patch, in the order written', () => {
-		const lower = layer('plugin', { [`${name}.md`]: `${head}${tone('<!-- owner: me -->\n<!-- id: tone -->')}` }, 'a')
+		const lower = layer(
+			'plugin',
+			{ [`${name}.md`]: `${head}${tone('<!-- ail owner: me -->\n<!-- ail id: tone -->')}` },
+			'a',
+		)
 		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('', 'mine').replace('\n\n\n', '\n\n') }), lower)
 
-		expect(resolved.content).toBe(`${head}\n${tone('<!-- owner: me -->\n<!-- id: tone -->', 'mine')}`)
+		expect(resolved.content).toBe(`${head}\n${tone('<!-- ail owner: me -->\n<!-- ail id: tone -->', 'mine')}`)
 		const model = parseInstructionFile(resolved.content ?? '', `ref:${name}`)
 		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
 		expect(model?.entries).toMatchObject([{ key: 'owner', values: ['me'], section: 0 }])
@@ -381,35 +400,41 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 
 	it('R173: combine sets the annotations as patch does, and keeps one comment per key', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: combine -->\n<!-- owner: me -->\n\nmore\n' }),
-			layer('plugin', { [`${name}.md`]: tone('<!-- id: tone -->') }, 'a'),
+			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: combine -->\n<!-- ail owner: me -->\n\nmore\n' }),
+			layer('plugin', { [`${name}.md`]: tone('<!-- ail id: tone -->') }, 'a'),
 		)
 
-		expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n<!-- owner: me -->\n\nbase\n\nmore\n')
+		expect(resolved.content).toContain('## Tone\n<!-- ail id: tone -->\n<!-- ail owner: me -->\n\nbase\n\nmore\n')
 		expect(resolved.content).not.toContain('merge:')
 	})
 
 	it('R173: a nested section an override patches keeps the lower id beside its own annotations', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '# G\n\n## Tone\n\n### Voice\n<!-- depends: #tone -->\n\nVoice override.\n' }),
+			layer('repo', {
+				[`${name}.md`]: '# G\n\n## Tone\n\n### Voice\n<!-- ail depends: #tone -->\n\nVoice override.\n',
+			}),
 			layer(
 				'plugin',
-				{ [`${name}.md`]: `# G\n\n${tone('<!-- id: tone -->')}\n### Voice\n<!-- id: voice -->\n\nbase voice\n` },
+				{
+					[`${name}.md`]: `# G\n\n${tone('<!-- ail id: tone -->')}\n### Voice\n<!-- ail id: voice -->\n\nbase voice\n`,
+				},
 				'a',
 			),
 		)
 
-		expect(resolved.content).toContain('### Voice\n<!-- id: voice -->\n<!-- depends: #tone -->\n\nVoice override.\n')
+		expect(resolved.content).toContain(
+			'### Voice\n<!-- ail id: voice -->\n<!-- ail depends: #tone -->\n\nVoice override.\n',
+		)
 		expect(ids(`${head}${resolved.content}`)).toEqual([undefined, 'tone', 'voice'])
 	})
 
 	it('R178: a replace marker drops every lower annotation, open keys included, and keeps its own', () => {
 		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: replace -->\n<!-- depends: #x -->\n\nmine\n' }),
-			layer('plugin', { [`${name}.md`]: tone('<!-- owner: me -->\n<!-- id: tone -->') }, 'a'),
+			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: replace -->\n<!-- ail depends: #x -->\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: tone('<!-- ail owner: me -->\n<!-- ail id: tone -->') }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## Tone\n<!-- depends: #x -->\n\nmine\n')
+		expect(resolved.content).toBe('## Tone\n<!-- ail depends: #x -->\n\nmine\n')
 	})
 
 	it('R171: a one-line comment the parser does not read as an annotation, and a merge marker, are not annotation comments', () => {

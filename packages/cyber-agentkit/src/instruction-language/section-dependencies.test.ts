@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { resolveInstructionEdges } from './resolve-edges.js'
 import { covers, type DependencyLookup, sectionDependencies } from './section-dependencies.js'
 
-const head = '<!-- instruction-lang: 1.0 -->\n'
+const head = '<!-- ail 1.0 -->\n'
 
 /** The files by path, each read and resolved against the others; `ref:<name>` keys are named references. */
 function models(files: Record<string, string>) {
@@ -26,41 +26,41 @@ function models(files: Record<string, string>) {
 	return { lookup, model: (key: string) => lookup(key) as InstructionModel }
 }
 
-const main = `<!-- instruction-lang: 1.0; depends: #a -->
+const main = `<!-- ail 1.0; depends: #a -->
 # Main
 
 Root text.
 
 ## A
-<!-- id: a; depends: #b, other.md#x -->
+<!-- ail id: a; depends: #b, other.md#x -->
 
 Text of a.
 
 ### Inner
-<!-- depends: plain.md -->
+<!-- ail depends: plain.md -->
 
 No id here, so it is part of a.
 
 ## B
-<!-- id: b; depends: #a -->
+<!-- ail id: b; depends: #a -->
 
 ### Child
-<!-- id: child -->
+<!-- ail id: child -->
 
 Text of child.
 
 ## C
-<!-- id: c; depends: #b/child, https://example.com/doc, gone.md, #nope -->
+<!-- ail id: c; depends: #b/child, https://example.com/doc, gone.md, #nope -->
 
 ## Alone
-<!-- id: alone -->
+<!-- ail id: alone -->
 `
 
 const files = {
 	'main.md': main,
-	'other.md': `${head}# Other\n\n## X\n<!-- id: x; depends: ref:guide#tone -->\n\nText of x.\n\n## Y\n<!-- id: y -->\n`,
+	'other.md': `${head}# Other\n\n## X\n<!-- ail id: x; depends: ref:guide#tone -->\n\nText of x.\n\n## Y\n<!-- ail id: y -->\n`,
 	'plain.md': '# Plain\n',
-	'ref:guide': `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\nTone.\n`,
+	'ref:guide': `${head}# Guide\n\n## Tone\n<!-- ail id: tone -->\n\nTone.\n`,
 }
 
 describe('section dependencies', () => {
@@ -147,9 +147,9 @@ describe('section dependencies', () => {
 
 	it('E2: an edge to an opted-in file leads to its root: the edges of its root lead on, those of its sections do not', () => {
 		const set = models({
-			'a.md': `${head}# A\n\n## Uses\n<!-- id: uses; depends: whole.md -->\n`,
+			'a.md': `${head}# A\n\n## Uses\n<!-- ail id: uses; depends: whole.md -->\n`,
 			'whole.md':
-				'<!-- instruction-lang: 1.0; depends: deep.md -->\n# Whole\n\nRoot.\n\n## S\n<!-- id: s; depends: leaf.md -->\n\nS.\n',
+				'<!-- ail 1.0; depends: deep.md -->\n# Whole\n\nRoot.\n\n## S\n<!-- ail id: s; depends: leaf.md -->\n\nS.\n',
 			'deep.md': '# Deep\n',
 			'leaf.md': '# Leaf\n',
 		})
@@ -163,9 +163,9 @@ describe('section dependencies', () => {
 
 	it('E8: counts an edge to another name the file goes by, such as the reference it resolves to, as an edge to the file', () => {
 		const set = models({
-			'main.md': `${head}# Main\n\n## Uses\n<!-- id: uses; depends: ref:guide#tone -->\n`,
-			'guide.default.md': `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\n### Inner\n<!-- id: inner -->\n\n## Other\n<!-- id: other -->\n`,
-			'ref:guide': `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\n### Inner\n<!-- id: inner -->\n\n## Other\n<!-- id: other -->\n`,
+			'main.md': `${head}# Main\n\n## Uses\n<!-- ail id: uses; depends: ref:guide#tone -->\n`,
+			'guide.default.md': `${head}# Guide\n\n## Tone\n<!-- ail id: tone -->\n\n### Inner\n<!-- ail id: inner -->\n\n## Other\n<!-- ail id: other -->\n`,
+			'ref:guide': `${head}# Guide\n\n## Tone\n<!-- ail id: tone -->\n\n### Inner\n<!-- ail id: inner -->\n\n## Other\n<!-- ail id: other -->\n`,
 		})
 		const plain = sectionDependencies(set.model('guide.default.md'), [set.model('main.md')], set.lookup)
 		expect(plain.find((item) => item.name === 'guide.default.md#tone')?.stale).toEqual([])

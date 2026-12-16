@@ -17,8 +17,8 @@ afterEach(() => {
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
-const head = '<!-- instruction-lang: 1.0 -->\n# Project\n\n'
-const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- id: ${id} -->\n\n${body}\n\n`
+const head = '<!-- ail 1.0 -->\n# Project\n\n'
+const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
 
 /** A plugin `plug` whose sections are one file each: current wording NEW, retired OLD (when `history`). */
 function plugin(files: Record<string, string>): string {
@@ -134,14 +134,14 @@ describe('judge plugin sections', () => {
 	it('E5: the comparison leaves out the id comment and the subsections that carry their own id', async () => {
 		const root = plugin(withHistory)
 		const file = agents(
-			`${head}## A\n<!-- id: plug:s -->\n\n${NEW}\n\n### Sub\n<!-- id: sub -->\n\nOwner wrote this.\n\n`,
+			`${head}## A\n<!-- ail id: plug:s -->\n\n${NEW}\n\n### Sub\n<!-- ail id: sub -->\n\nOwner wrote this.\n\n`,
 		)
 		expect(verdict(await both(file, root))).toBe('current')
 	})
 
 	it('E6: a file that does not opt in is reported as such, with no verdicts', async () => {
 		const root = plugin(withHistory)
-		const file = agents('# Plain\n\n## A\n<!-- id: plug:s -->\n\ntext\n')
+		const file = agents('# Plain\n\n## A\n<!-- ail id: plug:s -->\n\ntext\n')
 		const judged = await both(file, root)
 		expect(judged).toMatchObject({ status: 'not-opted-in', verdicts: [], misplaced: [] })
 	})
@@ -149,7 +149,7 @@ describe('judge plugin sections', () => {
 	it('E7: a plugin section held twice, or where the model accepts none, is reported apart and never missing', async () => {
 		const root = plugin(withHistory)
 		const twice = agents(head + block('plug:s', 'A', OLD) + block('plug:s', 'B', NEW))
-		const nested = agents(`${head}${block('owner', 'Mine', 'x')}### Plug\n<!-- id: plug:s -->\n\n${OLD}\n`)
+		const nested = agents(`${head}${block('owner', 'Mine', 'x')}### Plug\n<!-- ail id: plug:s -->\n\n${OLD}\n`)
 		const cases: [string, string][] = [
 			[twice, 'held-twice'],
 			[nested, 'not-accepted'],
@@ -166,7 +166,7 @@ describe('judge plugin sections', () => {
 
 	it('E7a: an AGENTS.md that opts in through frontmatter is judged, and a section before a managed region at the end is judged as without it', async () => {
 		const root = plugin(withHistory)
-		const front = `---\nmetadata:\n  instruction-lang: "1.0"\n---\n# P\n\n${block('plug:s', 'A', OLD)}`
+		const front = `---\nmetadata:\n  ail: "1.0"\n---\n# P\n\n${block('plug:s', 'A', OLD)}`
 		expect(verdict(await both(agents(front), root))).toBe('outdated')
 		const region = '<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
 		const judged = await both(agents(head + block('plug:s', 'A', OLD) + region), root)
@@ -282,7 +282,7 @@ describe('judge plugin sections', () => {
 			'refs/s/sub.md': sectionFile('### Sub\nSub wording here.\n'),
 		})
 		const file = agents(
-			`${head}${block('plug:s', 'A', NEW)}### Sub\n<!-- id: sub -->\n\nSub wording here.\n\n## B\n\n### X\n<!-- id: sub -->\n\none\n\n### Y\n<!-- id: sub -->\n\ntwo\n`,
+			`${head}${block('plug:s', 'A', NEW)}### Sub\n<!-- ail id: sub -->\n\nSub wording here.\n\n## B\n\n### X\n<!-- ail id: sub -->\n\none\n\n### Y\n<!-- ail id: sub -->\n\ntwo\n`,
 		)
 		const judged = await both(file, root)
 		expect(judged.misplaced).toEqual([])

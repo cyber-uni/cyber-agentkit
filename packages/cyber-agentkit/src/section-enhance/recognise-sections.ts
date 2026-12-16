@@ -7,7 +7,7 @@ import { normalizeText } from '../section-history/declared-sections.js'
 import { comparable, verdictOf } from '../section-judge/judge-sections.js'
 
 /** The opt-in marker written to a file that does not opt in: the comment form, the default of an `AGENTS.md` (R70). */
-export const optInMarker = '<!-- instruction-lang: 1.0 -->'
+export const optInMarker = '<!-- ail 1.0 -->'
 
 /** A section of the file that `enhance` recognises as a plugin's, and has no id yet (instruction-enhance K8). */
 export type RecognisedSection = {
@@ -71,9 +71,9 @@ export function sourceOf(text: string): { source: string; optedIn: boolean; shif
 	const top = value as Record<string, unknown>
 	const metadata = top.metadata
 	const inMetadata = metadata !== null && typeof metadata === 'object' && !Array.isArray(metadata)
-	if ('instruction-lang' in top || (inMetadata && 'instruction-lang' in (metadata as object)))
+	if ('ail' in top || (inMetadata && 'ail' in (metadata as object)))
 		return blocked('already names the key, with a value the language does not read')
-	const key = 'instruction-lang: "1.0"'
+	const key = 'ail: "1.0"'
 	const lines = raw === '' ? [] : raw.split('\n')
 	let next: string[]
 	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${key}`]

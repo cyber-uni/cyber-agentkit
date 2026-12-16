@@ -55,6 +55,12 @@ export const instructionModelSchema = {
 				required: ['target', 'path', 'status', 'line'],
 				properties: {
 					section: { type: 'integer', minimum: 0 },
+					block: {
+						type: 'integer',
+						minimum: 0,
+						description:
+							'The index in `blocks` of the paragraph or list item that declares the edge; absent for a section or the file.',
+					},
 					target: { type: 'string' },
 					path: { type: 'string' },
 					reference: {
@@ -84,6 +90,37 @@ export const instructionModelSchema = {
 				properties: {
 					key: { type: 'string' },
 					values: { type: 'array', items: { type: 'string' } },
+					section: { type: 'integer', minimum: 0 },
+					block: {
+						type: 'integer',
+						minimum: 0,
+						description:
+							'The index in `blocks` of the paragraph or list item the annotation describes; absent for a section or the file.',
+					},
+					line: { type: 'integer', minimum: 1 },
+				},
+				additionalProperties: true,
+			},
+		},
+		blocks: {
+			type: 'array',
+			description:
+				'The paragraphs and list items (entries) that carry an annotation. Absent when there are none, so a model without entries is valid as before.',
+			items: {
+				type: 'object',
+				required: ['kind', 'line'],
+				properties: {
+					kind: { type: 'string', description: 'Known values: paragraph, list-item.' },
+					id: {
+						type: 'string',
+						description:
+							'The id the entry declares; it may hold `.`, takes no namespace, and is unique within its section.',
+					},
+					idPath: {
+						type: 'string',
+						description:
+							"The entry's address: the id path of the nearest section with an id at or above it, then `/` and the id; the id alone for an entry of the file root. Absent when it has no id.",
+					},
 					section: { type: 'integer', minimum: 0 },
 					line: { type: 'integer', minimum: 1 },
 				},
@@ -120,7 +157,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text, excluded-region.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text, unplaced-version, excluded-region.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

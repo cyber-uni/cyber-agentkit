@@ -48,9 +48,9 @@ const write = (path: string, text: string) => {
 	return path
 }
 
-const comment = '<!-- instruction-lang: 1.0 -->\n'
-const body = '# Probe\n\nRoot text.\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
-const optedIn = 'metadata:\n  instruction-lang: "1.0"'
+const comment = '<!-- ail 1.0 -->\n'
+const body = '# Probe\n\nRoot text.\n\n## Tone\n<!-- ail id: tone -->\n\nTone text.\n'
+const optedIn = 'metadata:\n  ail: "1.0"'
 
 /**
  * A plugin `probeplug` holding the skill `probe-demo`, which loads `probe.ref` by name and depends on its `#tone`
@@ -62,7 +62,7 @@ function probePlugin(layers: { default: string; plugin?: string }): { skill: Ski
 	const folder = join(plugin, 'skills', 'probe-demo')
 	write(
 		join(folder, 'SKILL.md'),
-		`---\nname: probe-demo\ndescription: Route a probe demo request. Not for anything else.\n${optedIn}\n  references: probe.ref\n  depends: ref:probe.ref#tone\n---\n\n# Probe demo\n\nLoad \`probe.ref\` with the \`reference\` skill.\n\n## Steps\n<!-- id: steps; depends: ref:probe.ref#tone -->\n\nFollow the tone.\n\n## Done when\n\n- **C1.** The request reaches one command.\n`,
+		`---\nname: probe-demo\ndescription: Route a probe demo request. Not for anything else.\n${optedIn}\n  references: probe.ref\n  ail.depends: ref:probe.ref#tone\n---\n\n# Probe demo\n\nLoad \`probe.ref\` with the \`reference\` skill.\n\n## Steps\n<!-- ail id: steps; depends: ref:probe.ref#tone -->\n\nFollow the tone.\n\n## Done when\n\n- **C1.** The request reaches one command.\n`,
 	)
 	write(
 		join(folder, 'evals', 'evals.yaml'),
@@ -100,7 +100,7 @@ const cases: [label: string, text: string, opts: boolean][] = [
 	['sources', `---\nsources: [a.md]\n---\n${comment}${body}`, true],
 	['request', `---\nrequest: write the probe\n---\n${comment}${body}`, true],
 	['description', `---\ndescription: d\n---\n${comment}${body}`, false],
-	['metadata.instruction-lang', `---\n${optedIn}\n---\n${body}`, true],
+	['metadata.ail', `---\n${optedIn}\n---\n${body}`, true],
 	['front matter that is not valid YAML', `---\na: [unclosed\n---\n${comment}${body}`, true],
 	['a list', `---\n- a\n---\n${comment}${body}`, true],
 	['a bare value', `---\nhello\n---\n${comment}${body}`, true],
@@ -126,7 +126,7 @@ describe('instruction explain <file> and a run agree on the opt-in of a referenc
 			const run = await runReads(skill)
 			expect(run.bySections).toBe(opts)
 			expect(run.whole).toBe(!opts)
-			expect(run.front).toBe(text.includes('instruction-lang: "1.0"'))
+			expect(run.front).toBe(text.includes('ail: "1.0"'))
 			const shown = await explain(join(skill.folder, 'SKILL.md'), '--case', 'overview')
 			expect(shown.out).toContain(opts ? '  reference probe.ref [root only]\n' : '  reference probe.ref [whole]\n')
 		})
@@ -139,7 +139,7 @@ describe('instruction explain <file> and a run agree on the opt-in of a referenc
 			const run = await runReads(skill)
 			expect(run.bySections).toBe(opts)
 			expect(run.whole).toBe(!opts)
-			expect(run.front).toBe(text.includes('instruction-lang: "1.0"'))
+			expect(run.front).toBe(text.includes('ail: "1.0"'))
 		})
 })
 
@@ -154,7 +154,7 @@ describe('a layer that adds front matter over a comment-form default (instructio
 		expect((await explain(join(skill.folder, 'references', 'probe.ref.default.md'))).code).toBe(0)
 	})
 
-	it('R34: with metadata.instruction-lang in the composed front matter, the run reads the reference by its sections', async () => {
+	it('R34: with metadata.ail in the composed front matter, the run reads the reference by its sections', async () => {
 		const { skill } = probePlugin({ default: `${comment}${body}`, plugin: `---\ndescription: d\n${optedIn}\n---\n` })
 
 		expect(await runReads(skill)).toEqual({ bySections: true, whole: false, front: true })

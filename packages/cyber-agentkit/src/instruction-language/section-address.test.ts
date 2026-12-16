@@ -87,3 +87,16 @@ it('E8: paths that differ only by namespace are told apart from paths that diffe
 	expect(differByNamespace(['a/refs', 'b/refs'])).toBe(false)
 	expect(differByNamespace(['one', 'two'])).toBe(false)
 })
+
+it('E10: the last name of an address may be an entry id, which holds `.`, and entries match with sections by id path', () => {
+	expect(addressPattern.test('a/UC7.1')).toBe(true)
+	expect(addressPattern.test('UC7.1')).toBe(true)
+	expect(addressPattern.test('plug:a/UC7.1')).toBe(true)
+	expect(addressPattern.test('a.b/UC7.1')).toBe(false)
+	expect(addressPattern.test('a/UC7.1/b')).toBe(false)
+	expect(addressPattern.test('a/.x')).toBe(false)
+	const items = [{ idPath: 'a' }, { idPath: 'a/UC7.1' }, { idPath: 'b' }, { idPath: 'b/UC7.1' }, { idPath: 'UC1' }]
+	expect(matchSection(items, 'a/UC7.1')).toEqual({ status: 'found', index: 1 })
+	expect(matchSection(items, 'UC1')).toEqual({ status: 'found', index: 4 })
+	expect(matchSection(items, 'UC7.1')).toEqual({ status: 'ambiguous', paths: ['a/UC7.1', 'b/UC7.1'] })
+})

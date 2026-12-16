@@ -1,3 +1,4 @@
+import { isPrefixedKey } from './annotations.js'
 import type { InstructionEdge, InstructionEdgeReason, InstructionProblemCode } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
@@ -6,7 +7,7 @@ import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-e
 const failingCodes: readonly InstructionProblemCode[] = ['duplicate-id', 'invalid-id', 'unresolved-edge']
 
 /** The keys the reader acts on; one of them kept as an entry is not unknown, it is misplaced. */
-const coreKeys = ['id', 'depends', 'instruction-lang']
+const coreKeys = ['id', 'depends']
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {
@@ -61,10 +62,11 @@ export function checkInstructionFile(text: string, path: string, lookup?: Instru
 					: ('warning' as const),
 			...p,
 		})),
-		// A key the reader does not know is kept in `entries`; reserved keys already carry a `reserved-syntax` problem. A core
-		// key that is kept sits where it has no effect: an `id` outside a section, or `instruction-lang` inside one.
+		// A bare key the reader does not know is kept in `entries`; a prefixed key is another tool's and never warns (instruction-
+		// model K14), and reserved syntax already carries a `reserved-syntax` problem. A core key that is kept sits where it has
+		// no effect: an `id` outside a section or an entry.
 		...entries
-			.filter((entry) => !/^x-|\./.test(entry.key))
+			.filter((entry) => !isPrefixedKey(entry.key))
 			.map((entry) => ({
 				severity: 'warning' as const,
 				...(coreKeys.includes(entry.key)

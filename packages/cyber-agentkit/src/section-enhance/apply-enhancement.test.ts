@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { applyEnhancement } from './apply-enhancement.js'
 
-const head = '<!-- instruction-lang: 1.0 -->\n# Project\n\n'
-const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- id: ${id} -->\n\n${body}\n\n`
+const head = '<!-- ail 1.0 -->\n# Project\n\n'
+const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
 const path = 'AGENTS.md'
 const written = (result: ReturnType<typeof applyEnhancement>) => {
 	if (result.status !== 'written') throw new Error(`${result.code}: ${result.message}`)
@@ -11,12 +11,12 @@ const written = (result: ReturnType<typeof applyEnhancement>) => {
 
 describe('apply enhancement', () => {
 	it('E1: a replace reaches the section by its id after its heading was reworded, and keeps the heading, the id comment, and the rest of the file', () => {
-		const text = `${head}## Reworded by the owner\n<!-- id: plug:s -->\n\nOld body.\n\n${block('mine', 'Mine', 'Keep me.')}`
+		const text = `${head}## Reworded by the owner\n<!-- ail id: plug:s -->\n\nOld body.\n\n${block('mine', 'Mine', 'Keep me.')}`
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New body.' } }),
 		)
 		expect(next).toBe(
-			`${head}## Reworded by the owner\n<!-- id: plug:s -->\n\nNew body.\n\n${block('mine', 'Mine', 'Keep me.')}`,
+			`${head}## Reworded by the owner\n<!-- ail id: plug:s -->\n\nNew body.\n\n${block('mine', 'Mine', 'Keep me.')}`,
 		)
 	})
 
@@ -34,7 +34,7 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s', section: '## Tests\n\nRun them.\n' } }),
 		)
-		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n<!-- id: plug:s -->\n\nRun them.\n`)
+		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n<!-- ail id: plug:s -->\n\nRun them.\n`)
 		expect(
 			applyEnhancement({ text: next, path, change: { kind: 'replace', key: 'plug:s', body: 'Run all.' } }).status,
 		).toBe('written')
@@ -46,7 +46,7 @@ describe('apply enhancement', () => {
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:p/c', section: '### Child\n\nChild body.\n' } }),
 		)
 		expect(next.indexOf('### Child')).toBeLessThan(next.indexOf('## Other'))
-		expect(next).toContain('### Child\n<!-- id: c -->\n\nChild body.')
+		expect(next).toContain('### Child\n<!-- ail id: c -->\n\nChild body.')
 		expect(
 			applyEnhancement({
 				text: `${head}`,
@@ -86,10 +86,10 @@ describe('apply enhancement', () => {
 	})
 
 	it('E7: a subsection with an id of its own is not touched, and the owner subsection without one is part of the text replaced', () => {
-		const text = `${head}${block('plug:s', 'A', 'Old.')}### Sub\n<!-- id: sub -->\n\nSub body.\n\n## After\n\nAfter body.\n`
+		const text = `${head}${block('plug:s', 'A', 'Old.')}### Sub\n<!-- ail id: sub -->\n\nSub body.\n\n## After\n\nAfter body.\n`
 		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
 		expect(next).toContain('New.')
-		expect(next).toContain('### Sub\n<!-- id: sub -->\n\nSub body.')
+		expect(next).toContain('### Sub\n<!-- ail id: sub -->\n\nSub body.')
 		expect(next).toContain('## After\n\nAfter body.')
 		expect(next).not.toContain('Old.')
 	})
@@ -101,20 +101,20 @@ describe('apply enhancement', () => {
 	})
 
 	it('E9: a rewrite over an id-less owner subsection keeps the heading and the id comment', () => {
-		const text = `${head}## Reworded\n<!-- id: plug:s -->\n\nOld.\n\n### Mine, no id\n\nOwner words.\n\n### Sub\n<!-- id: sub -->\n\nSub body.\n`
+		const text = `${head}## Reworded\n<!-- ail id: plug:s -->\n\nOld.\n\n### Mine, no id\n\nOwner words.\n\n### Sub\n<!-- ail id: sub -->\n\nSub body.\n`
 		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
-		expect(next).toContain('## Reworded\n<!-- id: plug:s -->\n\nNew.')
+		expect(next).toContain('## Reworded\n<!-- ail id: plug:s -->\n\nNew.')
 		expect(next).not.toContain('Owner words.')
-		expect(next).toContain('### Sub\n<!-- id: sub -->\n\nSub body.')
+		expect(next).toContain('### Sub\n<!-- ail id: sub -->\n\nSub body.')
 	})
 
 	it("E9: an owner's subsection without an id that sat after a subsection with an id stays after it", () => {
-		const text = `${head}## A\n<!-- id: plug:s -->\n\nOld.\n\n### Child\n<!-- id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`
+		const text = `${head}## A\n<!-- ail id: plug:s -->\n\nOld.\n\n### Child\n<!-- ail id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.\n\n### Notes\n\nMine.' } }),
 		)
 		expect(next).toBe(
-			`${head}## A\n<!-- id: plug:s -->\n\nNew.\n\n### Child\n<!-- id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`,
+			`${head}## A\n<!-- ail id: plug:s -->\n\nNew.\n\n### Child\n<!-- ail id: child -->\n\nChild body.\n\n### Notes\n\nMine.\n\n## After\n\nz\n`,
 		)
 	})
 
@@ -133,7 +133,7 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:b', section: '## B\n\nTwo.\n' } }),
 		)
-		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n<!-- id: plug:b -->\n\nTwo.\n\n${region}`)
+		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n<!-- ail id: plug:b -->\n\nTwo.\n\n${region}`)
 		const again = written(
 			applyEnhancement({ text: next, path, change: { kind: 'add', key: 'plug:c', section: '## C\n\nThree.\n' } }),
 		)
@@ -153,6 +153,6 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:a/b', section: '### B\n\nTwo.\n' } }),
 		)
-		expect(next).toBe(`${head}## A\n<!-- id: plug:a -->\n\nOne.\n\n### B\n<!-- id: b -->\n\nTwo.\n\n${region}`)
+		expect(next).toBe(`${head}## A\n<!-- ail id: plug:a -->\n\nOne.\n\n### B\n<!-- ail id: b -->\n\nTwo.\n\n${region}`)
 	})
 })

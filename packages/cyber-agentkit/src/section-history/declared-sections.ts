@@ -62,7 +62,7 @@ export const malformedReason: Record<MalformedSection['rule'], string> = {
 	'sibling-heading':
 		'it holds a later heading at the same or a higher level than its first heading, so it is more than one section',
 	'id-comment':
-		"its body holds an id comment (`<!-- id: ... -->`), which `enhance` writes in the user's file, not in the section",
+		"its body holds an id comment (`<!-- ail id: ... -->`), which `enhance` writes in the user's file, not in the section",
 }
 
 /** The text with fenced code blocks removed (instruction-enhance#R34). */
@@ -84,7 +84,7 @@ export function bodyRuleBroken(body: string): MalformedSection['rule'] | undefin
 		if (depth !== undefined && depth <= level) return 'sibling-heading'
 	}
 	for (const [comment] of outsideCode(body).matchAll(/<!--[\s\S]*?-->/g))
-		if (parseAnnotation(comment)?.some((entry) => entry.key === 'id')) return 'id-comment'
+		if (parseAnnotation(comment)?.entries.some((entry) => entry.key === 'id')) return 'id-comment'
 	return undefined
 }
 

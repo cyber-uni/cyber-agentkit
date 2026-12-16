@@ -205,8 +205,10 @@ export type Seed = { from: string; edge: InstructionEdge }
 
 /** The edges of a model that sit in the text of the given ranges, or declare nothing section-bound (file-wide). */
 export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Seed[] {
+	// An entry's edges add no input (skill-design/test R239).
 	return model.edges
 		.filter((edge) => {
+			if (edge.block !== undefined) return false
 			if (edge.section === undefined) return true
 			const at = model.sections[edge.section]?.range.start ?? -1
 			return ranges.some((range) => within(range, at))
@@ -470,7 +472,12 @@ export function closureOf(
 		if (!isReferenceKey(key)) read.push({ text: stripComments(slice), from: dirname(key) })
 		queue.push(
 			...model.edges
-				.filter((item) => item.section !== undefined && within(range, model.sections[item.section]?.range.start ?? -1))
+				.filter(
+					(item) =>
+						item.block === undefined &&
+						item.section !== undefined &&
+						within(range, model.sections[item.section]?.range.start ?? -1),
+				)
 				.map((item) => ({ from: key, edge: item })),
 		)
 	}

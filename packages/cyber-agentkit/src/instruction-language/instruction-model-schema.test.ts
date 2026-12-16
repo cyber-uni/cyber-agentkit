@@ -22,10 +22,8 @@ it('E1: validates the model of every fixture that opts in', () => {
 it('E2: rejects a value that is not a model', () => {
 	expect(validate({})).toBe(false)
 	expect(validate({ path: 'a', version: '1.0', optIn: 'comment', edges: [], entries: [], problems: [] })).toBe(false)
-	expect(validate(parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'A.md'))).toBe(true)
-	expect(validate({ ...parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'A.md'), optIn: 'other' })).toBe(
-		false,
-	)
+	expect(validate(parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'))).toBe(true)
+	expect(validate({ ...parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'), optIn: 'other' })).toBe(false)
 })
 
 it('E3: leaves additionalProperties open on every object', () => {
@@ -38,14 +36,14 @@ it('E3: leaves additionalProperties open on every object', () => {
 	const flags = open(instructionModelSchema)
 	expect(flags.length).toBeGreaterThan(5)
 	expect(flags.every(Boolean)).toBe(true)
-	const model = { ...parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'A.md'), added: 1 }
+	const model = { ...parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'), added: 1 }
 	expect(validate(model)).toBe(true)
 })
 
 it('E4: validates the models the resolver returns', () => {
-	const plain = parseInstructionFile('<!-- instruction-lang: 1.0 -->\n# T\n', 'skills/s/references/plain.md')
+	const plain = parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'skills/s/references/plain.md')
 	const text =
-		'<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a; depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
+		'<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail id: a; depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
 	const model = parseInstructionFile(text, 'skills/s/references/api.md')!
 	const lookup: InstructionFileLookup = (path) =>
 		path.endsWith('gone.md')
@@ -67,18 +65,13 @@ it('E4: validates the models the resolver returns', () => {
 
 it('E5: validates the model of each design example', () => {
 	for (const example of designExamples()) {
-		const text = /^---|instruction-lang/.test(example.text)
-			? example.text
-			: `<!-- instruction-lang: 1.0 -->\n${example.text}`
+		const text = /^---|<!-- ail \d/.test(example.text) ? example.text : `<!-- ail 1.0 -->\n${example.text}`
 		expect(validate(parseInstructionFile(text, 'skills/s/SKILL.md')), JSON.stringify(validate.errors)).toBe(true)
 	}
 })
 
 it('E6: validates a model with reference edges, resolved or not', () => {
-	const model = parseInstructionFile(
-		'<!-- instruction-lang: 1.0; depends: ref:a#x, ref:b, ref:c#Bad_Id -->\n# T\n',
-		'A.md',
-	)!
+	const model = parseInstructionFile('<!-- ail 1.0; depends: ref:a#x, ref:b, ref:c#Bad_Id -->\n# T\n', 'A.md')!
 	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
 	const resolved = resolveInstructionEdges(model, undefined, () => undefined)
 	expect(resolved.edges.map((edge) => edge.reason)).toEqual([
@@ -91,7 +84,7 @@ it('E6: validates a model with reference edges, resolved or not', () => {
 
 it('E7: validates the id path of a section and an ambiguous edge, and a model with no id path stays valid', () => {
 	const model = parseInstructionFile(
-		'<!-- instruction-lang: 1.0 -->\n## A\n<!-- id: a -->\n### R\n<!-- id: r -->\n## B\n<!-- id: b; depends: #r -->\n### R\n<!-- id: r -->\n',
+		'<!-- ail 1.0 -->\n## A\n<!-- ail id: a -->\n### R\n<!-- ail id: r -->\n## B\n<!-- ail id: b; depends: #r -->\n### R\n<!-- ail id: r -->\n',
 		'A.md',
 	)!
 	expect(model.sections.map((section) => section.idPath)).toEqual(['a', 'a/r', 'b', 'b/r'])
@@ -108,4 +101,20 @@ it('E8: the schema describes a section namespace, and validates a model with and
 	expect(sections).toHaveProperty('namespace')
 	expect(validate(parseInstructionFile(fixtures.namespacedAgents, 'AGENTS.md'))).toBe(true)
 	expect(validate(parseInstructionFile(fixtures.skillWithFrontmatter, 'SKILL.md'))).toBe(true)
+})
+
+it('E9: the schema describes an entry, its id and its edges as an addition, and a model without entries stays valid', () => {
+	const properties = instructionModelSchema.properties as Record<string, unknown>
+	expect(properties).toHaveProperty('blocks')
+	expect(instructionModelSchema.required).not.toContain('blocks')
+	const model = parseInstructionFile(fixtures.entriesFile, 'SKILL.md')!
+	expect(model.blocks?.map((block) => block.idPath)).toEqual(['use-cases/UC7.1', 'use-cases/UC7.2'])
+	expect(model.edges.map((edge) => edge.block)).toEqual([0, 0])
+	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
+	const resolved = resolveInstructionEdges(model)
+	expect(resolved.edges.map((edge) => edge.status)).toEqual(['resolved', 'unresolved'])
+	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
+	const { blocks: _blocks, ...older } = model
+	expect(validate(older), JSON.stringify(validate.errors)).toBe(true)
+	expect(validate({ ...model, blocks: [{ kind: 'paragraph' }] })).toBe(false)
 })

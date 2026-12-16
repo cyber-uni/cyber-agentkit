@@ -50,7 +50,7 @@ function textOf(skill: SkillFiles, file: string): string | undefined {
 /** Whether `SKILL.md` names the key, so a file that declares it and still does not parse is a failure, not a skipped file. */
 function declaresOptIn(skill: SkillFiles): boolean {
 	const metadata = skill.frontmatter?.['metadata']
-	return typeof metadata === 'object' && metadata !== null && 'instruction-lang' in metadata
+	return typeof metadata === 'object' && metadata !== null && 'ail' in metadata
 }
 
 /** The files that opt in, and, for `SKILL.md`, whether it declares the opt-in. Read once per check. */
@@ -167,7 +167,7 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 					id,
 					status: 'fail',
 					file: 'SKILL.md',
-					message: `\`SKILL.md\` has no section with the id \`${section}\`; add \`<!-- id: ${section} -->\` under its heading`,
+					message: `\`SKILL.md\` has no section with the id \`${section}\`; add \`<!-- ail id: ${section} -->\` under its heading`,
 				}
 	}
 	outcomes.push(

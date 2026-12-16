@@ -117,9 +117,9 @@ export type EnhanceInput = {
 	plugins: readonly DeclaredSections[]
 }
 
-/** Whether the text carries the section's id comment, as `<!-- id: plugin:section -->`, in a file that is not judged. */
+/** Whether the text carries the section's id comment, as `<!-- ail id: plugin:section -->`, in a file that is not judged. */
 const holdsId = (text: string, key: string) =>
-	new RegExp(`<!--\\s*id:\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*-->`).test(text)
+	new RegExp(`<!--\\s*ail\\s+id:\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*-->`).test(text)
 
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
 
@@ -135,7 +135,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 	const probe =
 		repo.status === 'judged'
 			? repo
-			: judgeSections({ text: '<!-- instruction-lang: 1.0 -->\n', path: 'AGENTS.md', plugins: input.plugins })
+			: judgeSections({ text: '<!-- ail 1.0 -->\n', path: 'AGENTS.md', plugins: input.plugins })
 	const global = input.global ? judgeSections({ ...input.global, plugins: input.plugins }) : undefined
 	const metaOf = new Map<string, { meta: SectionMetadata; text: string }>()
 	for (const plugin of input.plugins)

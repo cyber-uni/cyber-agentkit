@@ -240,7 +240,7 @@ describe('instruction history, the P3 section format', () => {
 	it('E17: a malformed section fails section-body-malformed, apart from history failures, changing no file', async () => {
 		const root = plugin({
 			'refs/a.md': rawSectionFile('no heading\n'),
-			'refs/b.md': rawSectionFile('# B\n<!-- id: b -->\n'),
+			'refs/b.md': rawSectionFile('# B\n<!-- ail id: b -->\n'),
 			'refs/c.md': sectionFile('fine\n'),
 		})
 		const before = git(root, 'status', '--porcelain')

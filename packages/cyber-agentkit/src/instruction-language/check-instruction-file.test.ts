@@ -3,24 +3,24 @@ import { checkInstructionFile } from './check-instruction-file.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
-const head = '<!-- instruction-lang: 1.0 -->\n# T\n'
+const head = '<!-- ail 1.0 -->\n# T\n'
 
 it('E1: a file that does not opt in is not opted in', () => {
-	expect(checkInstructionFile('# Plain\n\n## A\n<!-- id: a -->\n', 'AGENTS.md')).toEqual({ optedIn: false })
+	expect(checkInstructionFile('# Plain\n\n## A\n<!-- ail id: a -->\n', 'AGENTS.md')).toEqual({ optedIn: false })
 })
 
 it('E2: a duplicate id, an invalid id, and an unresolved edge are failing', () => {
-	const duplicate = `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n`
+	const duplicate = `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`
 	const result = checkInstructionFile(duplicate, 'AGENTS.md')
 	expect(result).toMatchObject({ optedIn: true, warnings: [] })
 	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['duplicate-id'])
-	const invalid = checkInstructionFile(`${head}## A\n<!-- id: 1a -->\n`, 'AGENTS.md')
+	const invalid = checkInstructionFile(`${head}## A\n<!-- ail id: 1a -->\n`, 'AGENTS.md')
 	expect(invalid.optedIn && invalid.failing.map((p) => p.code)).toEqual(['invalid-id'])
-	const own = checkInstructionFile(`${head}## A\n<!-- id: a; depends: #nope -->\n`, 'AGENTS.md')
+	const own = checkInstructionFile(`${head}## A\n<!-- ail id: a; depends: #nope -->\n`, 'AGENTS.md')
 	expect(own.optedIn && own.failing.map((p) => p.code)).toEqual(['unresolved-edge'])
-	const other = `${head}## A\n<!-- id: a; depends: docs/x.md#y, docs/missing.md -->\n`
+	const other = `${head}## A\n<!-- ail id: a; depends: docs/x.md#y, docs/missing.md -->\n`
 	const lookup = (path: string) =>
-		path === 'docs/x.md' ? { model: parseInstructionFile(`${head}## Y\n<!-- id: z -->\n`, path) } : undefined
+		path === 'docs/x.md' ? { model: parseInstructionFile(`${head}## Y\n<!-- ail id: z -->\n`, path) } : undefined
 	const through = checkInstructionFile(other, 'AGENTS.md', lookup)
 	expect(through.optedIn && through.failing.map((p) => p.message)).toEqual([
 		expect.stringContaining('docs/x.md#y'),
@@ -31,25 +31,25 @@ it('E2: a duplicate id, an invalid id, and an unresolved edge are failing', () =
 })
 
 it('E3: an extra id, reserved syntax, and trailing text are warnings only', () => {
-	const result = checkInstructionFile(`${head}## A\n<!-- id: a, b -->\n`, 'AGENTS.md')
+	const result = checkInstructionFile(`${head}## A\n<!-- ail id: a, b -->\n`, 'AGENTS.md')
 	expect(result.optedIn && result.failing).toEqual([])
 	expect(result.optedIn && result.warnings.map((p) => p.code)).toEqual(['extra-id'])
-	const trailing = checkInstructionFile(`${head}## A\n<!-- id: a --> tail\n`, 'AGENTS.md')
+	const trailing = checkInstructionFile(`${head}## A\n<!-- ail id: a --> tail\n`, 'AGENTS.md')
 	expect(trailing.optedIn && trailing.warnings.map((p) => p.code)).toEqual(['trailing-text'])
-	const reserved = checkInstructionFile(`${head}## A\n<!-- id: a; x-note: 1 -->\n`, 'AGENTS.md')
+	const reserved = checkInstructionFile(`${head}## A\n<!-- ail id: a; depends: "my file.md" -->\n`, 'AGENTS.md')
 	expect(reserved.optedIn && reserved.failing).toEqual([])
 	expect(reserved.optedIn && reserved.warnings.map((p) => p.code)).toEqual(['reserved-syntax'])
 })
 
 it('E4: the result is the same each time and holds no model', () => {
-	const text = `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a -->\n`
+	const text = `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`
 	const first = checkInstructionFile(text, 'AGENTS.md')
 	expect(checkInstructionFile(text, 'AGENTS.md')).toEqual(first)
 	expect(Object.keys(first).sort()).toEqual(['failing', 'optedIn', 'warnings'])
 })
 
 it('E5: each problem carries its line, its section, and whether it fails or warns', () => {
-	const text = `${head}## A\n<!-- id: a -->\n## B\n<!-- id: a, c -->\n`
+	const text = `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a, c -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toEqual([
@@ -61,14 +61,17 @@ it('E5: each problem carries its line, its section, and whether it fails or warn
 })
 
 it('E6: an annotation key the reader does not know is a warning, and does not fail the check', () => {
-	const result = checkInstructionFile(`${head}## A\n<!-- id: a; owner: me -->\n`, 'AGENTS.md')
+	const result = checkInstructionFile(`${head}## A\n<!-- ail id: a; owner: me -->\n`, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toEqual([])
 	expect(result.warnings).toEqual([
 		expect.objectContaining({ severity: 'warning', code: 'unknown-key', line: 4, section: 1 }),
 	])
-	const reserved = checkInstructionFile(`${head}## A\n<!-- id: a; x-owner: me -->\n`, 'AGENTS.md')
+	const reserved = checkInstructionFile(`${head}## A\n<!-- ail id: a; depends: "my file.md" -->\n`, 'AGENTS.md')
 	expect(reserved.optedIn && reserved.warnings.map((p) => p.code)).toEqual(['reserved-syntax'])
+	// the `x-` form is no longer reserved: it is an unknown bare key
+	const prefixed = checkInstructionFile(`${head}## A\n<!-- ail id: a; x-owner: me -->\n`, 'AGENTS.md')
+	expect(prefixed.optedIn && prefixed.warnings.map((p) => p.code)).toEqual(['unknown-key'])
 })
 
 it('E7: a core key is never an unknown key; one with no effect is an unplaced-key warning', () => {
@@ -78,24 +81,23 @@ it('E7: a core key is never an unknown key; one with no effect is an unplaced-ke
 		expect(result.failing).toEqual([])
 		return result.warnings.map((p) => [p.code, p.line])
 	}
-	expect(codes('<!-- instruction-lang: 1.0; id: top -->\n# T\n')).toEqual([['unplaced-key', 1]])
-	expect(codes('<!-- instruction-lang: 1.0 -->\n<!-- id: top -->\n# T\n')).toEqual([['unplaced-key', 2]])
-	expect(codes(`${head}## A\n<!-- id: a; instruction-lang: 2.0 -->\n`)).toEqual([['unplaced-key', 4]])
-	expect(codes('<!-- instruction-lang: 1.0 -->\n<!-- instruction-lang: 2.0 -->\n# T\n')).toEqual([])
-	const message = checkInstructionFile('<!-- instruction-lang: 1.0; id: top -->\n# T\n', 'AGENTS.md')
+	expect(codes('<!-- ail 1.0; id: top -->\n# T\n')).toEqual([['unplaced-key', 1]])
+	expect(codes('<!-- ail 1.0 -->\n<!-- ail id: top -->\n# T\n')).toEqual([['unplaced-key', 2]])
+	expect(codes('<!-- ail 1.0 -->\n<!-- ail 2.0 -->\n# T\n')).toEqual([])
+	const message = checkInstructionFile('<!-- ail 1.0; id: top -->\n# T\n', 'AGENTS.md')
 	expect(message.optedIn && message.warnings[0]?.message).not.toContain('not known')
 })
 
 it('E8: the same id under different parents is no problem, and under one parent it is failing', () => {
-	const scoped = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r -->\n## B\n<!-- id: b -->\n### R\n<!-- id: r -->\n`
+	const scoped = `${head}## A\n<!-- ail id: a -->\n### R\n<!-- ail id: r -->\n## B\n<!-- ail id: b -->\n### R\n<!-- ail id: r -->\n`
 	expect(checkInstructionFile(scoped, 'AGENTS.md')).toEqual({ optedIn: true, failing: [], warnings: [] })
-	const same = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r -->\n### S\n<!-- id: r -->\n`
+	const same = `${head}## A\n<!-- ail id: a -->\n### R\n<!-- ail id: r -->\n### S\n<!-- ail id: r -->\n`
 	const result = checkInstructionFile(same, 'AGENTS.md')
 	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['duplicate-id'])
 })
 
 it('E9: an edge whose address matches sections under different parents is failing, and lists each full id path', () => {
-	const text = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r; depends: #r, #b/r -->\n## B\n<!-- id: b -->\n### R\n<!-- id: r -->\n`
+	const text = `${head}## A\n<!-- ail id: a -->\n### R\n<!-- ail id: r; depends: #r, #b/r -->\n## B\n<!-- ail id: b -->\n### R\n<!-- ail id: r -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toHaveLength(1)
@@ -109,13 +111,13 @@ it('E10: in the always-loaded profile a namespace is no problem, and a duplicate
 		failing: [],
 		warnings: [],
 	})
-	const same = `${fixtures.namespacedAgents}\n## X\n<!-- id: buddy-agent-harness:delegation -->\n`
+	const same = `${fixtures.namespacedAgents}\n## X\n<!-- ail id: buddy-agent-harness:delegation -->\n`
 	const result = checkInstructionFile(same, 'AGENTS.md')
 	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['duplicate-id'])
 })
 
 it('E11: a namespace in a frontmatter file fails as an invalid id', () => {
-	const skill = `---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n\n## A\n<!-- id: plug:a -->\n`
+	const skill = `---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n\n## A\n<!-- ail id: plug:a -->\n`
 	const result = checkInstructionFile(skill, 'SKILL.md')
 	expect(result.optedIn && result.failing.map((p) => p.code)).toEqual(['invalid-id'])
 	const reference = checkInstructionFile(fixtures.namespacedAgents, 'references/notes.md')
@@ -124,15 +126,83 @@ it('E11: a namespace in a frontmatter file fails as an invalid id', () => {
 
 it('E12: a managed region at the end of the file is reported as an info that fails nothing', () => {
 	const done = checkInstructionFile(
-		`${head}\n## A\n<!-- id: a -->\n\nText.\n\n<!-- x:begin -->\nB.\n<!-- x:end -->\n`,
+		`${head}\n## A\n<!-- ail id: a -->\n\nText.\n\n<!-- x:begin -->\nB.\n<!-- x:end -->\n`,
 		'AGENTS.md',
 	)
 	expect(done).toMatchObject({ optedIn: true, failing: [], warnings: [{ code: 'excluded-region', severity: 'info' }] })
 })
 
 it('E13: a failing unresolved edge carries its reason, ambiguous or missing-section', () => {
-	const text = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r; depends: #r, #nothing -->\n## B\n<!-- id: b -->\n### R\n<!-- id: r -->\n`
+	const text = `${head}## A\n<!-- ail id: a -->\n### R\n<!-- ail id: r; depends: #r, #nothing -->\n## B\n<!-- ail id: b -->\n### R\n<!-- ail id: r -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing.map((p) => p.reason).sort()).toEqual(['ambiguous', 'missing-section'])
+})
+
+it("E14: a prefixed key is another tool's and never warns; an unknown bare key still does", () => {
+	const result = checkInstructionFile(`${head}## A\n<!-- ail id: a; sdd.state: ready; owner: me -->\n`, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toEqual([])
+	expect(result.warnings.map((p) => [p.code, p.message.includes('`owner`')])).toEqual([['unknown-key', true]])
+	// a prefixed key on an entry or at the top of the file says nothing either
+	const placed = checkInstructionFile(
+		'<!-- ail 1.0; sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
+		'AGENTS.md',
+	)
+	expect(placed).toEqual({ optedIn: true, failing: [], warnings: [] })
+})
+
+it('E15: an entry id declared twice in a section, equal to a nested section id, or with a namespace, fails', () => {
+	const codes = (body: string) => {
+		const result = checkInstructionFile(`${head}${body}`, 'AGENTS.md')
+		if (!result.optedIn) throw new Error('not opted in')
+		return result.failing.map((p) => [p.code, p.line])
+	}
+	expect(codes('## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: x -->\n\nTwo.\n<!-- ail id: x -->\n')).toEqual([
+		['duplicate-id', 10],
+	])
+	expect(codes('## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: r -->\n\n### R\n<!-- ail id: r -->\n')).toEqual([
+		['duplicate-id', 10],
+	])
+	expect(codes('## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: p:x -->\n')).toEqual([['invalid-id', 7]])
+	expect(
+		codes(
+			'## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: UC7.1 -->\n\n## B\n<!-- ail id: b -->\n\nTwo.\n<!-- ail id: UC7.1 -->\n',
+		),
+	).toEqual([])
+})
+
+it('E16: an edge from an entry that names nothing, or is ambiguous, fails as a section edge does', () => {
+	const text = `${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail depends: #gone -->\n\n## B\n<!-- ail id: b -->\n### R\n<!-- ail id: r -->\n## C\n<!-- ail id: c -->\n### R\n<!-- ail id: r -->\n\n- item\n  <!-- ail depends: #r, #b/r -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing.map((p) => [p.code, p.reason, p.line])).toEqual([
+		['unresolved-edge', 'missing-section', 7],
+		['unresolved-edge', 'ambiguous', 19],
+	])
+	// an edge from an entry to a declared entry resolves
+	const ok = checkInstructionFile(
+		`${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: UC1.1; depends: #a/UC1.2 -->\n\nTwo.\n<!-- ail id: UC1.2 -->\n`,
+		'AGENTS.md',
+	)
+	expect(ok).toEqual({ optedIn: true, failing: [], warnings: [] })
+})
+
+it('E17: the untagged forms are not read, so such a file is not opted in and nothing warns of them', () => {
+	for (const text of [
+		'<!-- instruction-lang: 1.0 -->\n# T\n\n## A\n<!-- id: a -->\n',
+		'---\nname: x\nmetadata:\n  instruction-lang: "1.0"\n---\n# T\n',
+	]) {
+		expect(checkInstructionFile(text, 'SKILL.md')).toEqual({ optedIn: false })
+	}
+})
+
+it('E18: a bare version after a heading or an entry has no effect and warns, without failing', () => {
+	const result = checkInstructionFile(`${head}## A\n<!-- ail 2.0; id: a -->\n\nText.\n<!-- ail 3.0 -->\n`, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toEqual([])
+	expect(result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([
+		['unplaced-version', 'warning', 4],
+		['unplaced-version', 'warning', 7],
+	])
 })
