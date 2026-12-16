@@ -245,7 +245,7 @@ describe('instruction find', () => {
 			`${head}## Delegation\n<!-- id: buddy:delegation -->\n\n### Rules\n<!-- id: rules -->\n\nPlugin.\n\n## Own\n<!-- id: own -->\n\nOwner's.\n`,
 		)
 		expect(await run('find', file, 'delegation')).toBe(0)
-		expect(printed().startsWith('id path: buddy:delegation\nnamespace: buddy\n\n## Delegation')).toBe(true)
+		expect(printed().startsWith('id path: buddy:delegation\n\n## Delegation')).toBe(true)
 		stdout.mockClear()
 		expect(await run('find', file, 'delegation/rules', '--format', 'json')).toBe(0)
 		const plugin = JSON.parse(printed().slice(printed().indexOf('{')))
@@ -259,7 +259,7 @@ describe('instruction find', () => {
 		stdout.mockClear()
 		expect(await run('find', file, 'own')).toBe(0)
 		expect(printed().startsWith('id path: own\n\n## Own')).toBe(true)
-		expect(printed()).not.toContain('namespace:')
+		expect(printed()).not.toContain('namespace')
 	})
 
 	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
