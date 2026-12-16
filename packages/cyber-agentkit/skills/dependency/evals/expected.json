@@ -39,8 +39,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-2": {
@@ -65,8 +65,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-3": {
@@ -91,8 +91,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-4": {
@@ -117,8 +117,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-5": {
@@ -136,8 +136,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-6": {
@@ -162,8 +162,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-7": {
@@ -188,8 +188,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-8": {
@@ -223,8 +223,8 @@
 				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"missing": {
@@ -289,8 +289,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"none": {
@@ -337,8 +337,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"fix-request": {
@@ -394,8 +394,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"other-harness": {
@@ -442,8 +442,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:08.059Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		}
 	},

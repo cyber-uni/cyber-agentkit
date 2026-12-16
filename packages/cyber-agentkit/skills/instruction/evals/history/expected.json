@@ -86,8 +86,8 @@
 				}
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:30.929Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run",
+				"at": "2026-12-16T22:50:30.785Z"
 			}
 		}
 	},

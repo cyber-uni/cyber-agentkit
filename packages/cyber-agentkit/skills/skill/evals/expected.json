@@ -670,11 +670,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:d4c83d6d437cbf3b5efc7167d32c3897daeb156b4b5f25c7014e2bee264b8d4d",
-				"scope": "sha256:bdbda975668c01022017c0470e4a37d33bf5c96c9d96984257474c4e726866b0"
+				"scope": "sha256:6a40328c6f3e481587ee8db5b53b7c065a979ddbf9f96b5464e27d3a870e8df6"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:10.809Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:28.792Z"
 			}
 		},
 		"case-with-history": {
@@ -714,11 +714,11 @@
 			"at": "2026-12-05T00:31:37.521Z",
 			"hashes": {
 				"case": "sha256:d31df05a5fe16efa8cad8de59ac291f83b61085aa3aa3bba437e538a18e410cd",
-				"scope": "sha256:bdbda975668c01022017c0470e4a37d33bf5c96c9d96984257474c4e726866b0"
+				"scope": "sha256:6a40328c6f3e481587ee8db5b53b7c065a979ddbf9f96b5464e27d3a870e8df6"
 			},
 			"carried": {
-				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
-				"at": "2026-12-16T22:31:10.809Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:28.792Z"
 			}
 		}
 	},
@@ -745,9 +745,9 @@
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:bdbda975668c01022017c0470e4a37d33bf5c96c9d96984257474c4e726866b0": {
+		"sha256:6a40328c6f3e481587ee8db5b53b7c065a979ddbf9f96b5464e27d3a870e8df6": {
 			"SKILL.md front matter": "sha256:d5b75302063a6c5d116261d9a41fba6420abde77a0d06e245865e5cde8ed7afe",
-			"SKILL.md body": "sha256:f29f2ce152d152c828c82b0f99c0f582caa94f02af7b53e6eb831ecda6d91598",
+			"SKILL.md body": "sha256:2bb16746b9b05b9b31916b522c951c40513cc5632644adfd63187f234be4c4bd",
 			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
 			"reference skill-design.aspects.criteria": "sha256:a8e63e41b79dbbbfba60ff5bacc67169be47640a26278cde70a79d95ff6530e4",
 			"reference skill-design.aspects.criteria ## Draft": "sha256:fe272b79ffc77bb4e746854da27e4a29b2d3ba984e99cd4d49fed25a710e76f9",
