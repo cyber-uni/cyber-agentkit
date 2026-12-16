@@ -114,13 +114,13 @@ html {
 	color: var(--sl-color-white);
 }
 
-:root[data-theme="light"] .hero .actions a.minimal {
-	background: rgba(16, 17, 26, 0.03);
-}
-
 .hero .actions a.minimal:hover {
 	border-color: var(--sl-color-accent);
 	color: var(--sl-color-accent);
+}
+
+:root[data-theme="light"] .hero .actions a.minimal {
+	background: rgba(16, 17, 26, 0.03);
 }
 
 .expressive-code pre {
