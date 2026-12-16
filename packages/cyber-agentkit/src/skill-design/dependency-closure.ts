@@ -448,10 +448,8 @@ export function closureOf(
 		const model = models.model(key)
 		const match = model ? matchAddress(model, edge.id) : undefined
 		if (match?.status === 'found' && match.kind === 'entry') {
-			// An entry edge resolves; entries are not inputs of their own yet, so the whole file stays the input (R239).
-			note(
-				`names an entry of its ${named ? 'reference' : 'file'}, which is not read on its own: the whole ${named ? 'reference' : 'file'} is an input`,
-			)
+			// An entry edge resolves, so it is no unresolved edge; entries are not inputs of their own yet, so the whole file
+			// stays the input (R239).
 			return whole(key)
 		}
 		if (!model || match?.status !== 'found') {

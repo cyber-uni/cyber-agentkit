@@ -78,5 +78,5 @@ through the instruction model and leaves hashing and the report to its callers. 
   adds no input to any scope: the walk follows the edges of sections and of the file only, so the inputs, and what an
   unresolved edge reports, are as without the entry's annotation.
 - E21 (induced, skill-design/test#R239; instruction-explain#R40; instruction-model#K6): an edge whose address names an
-  entry of an opted-in file or reference resolves, and is reported as an entry edge, not as an address its file does
-  not declare: the whole file stays the input, as an unresolved address would leave it.
+  entry of an opted-in file or reference resolves, and is reported as no unresolved edge, which `skill test` prints: the
+  whole file stays the input, as an unresolved address would leave it.

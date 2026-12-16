@@ -15,6 +15,7 @@ import {
 import { inputHashes, reachOf } from './input-hashes.js'
 import { optedInSkill, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
+import { selectionLines } from './stale-cases.js'
 import type { InputHashes } from './test-result.js'
 
 describe('dependency closure of a skill that opts in (R227)', () => {
@@ -585,14 +586,15 @@ describe("an entry's edges add no input (skill-design/test R239)", () => {
 		expect(lost.unresolvedEdges ?? []).toEqual(plain.unresolvedEdges ?? [])
 	})
 
-	it('E21: an edge to an entry resolves, is reported as an entry edge, and leaves the whole file as the input', () => {
+	it('E21: an edge to an entry resolves, is reported as no unresolved edge, and leaves the whole file as the input', () => {
 		const files = optedInSkill({
 			'references/other.md': '<!-- ail 1.0 -->\n# Other\n\nText.\n<!-- ail id: UC1 -->\n',
 			'references/write.md': '<!-- ail 1.0; depends: other.md#UC1 -->\n# Write\n\nIntro.\n',
 		})
 		const hashes = inputHashes(readSkill(files.folder) as SkillFiles, evalCriteria, {}) as InputHashes
-		const notes = hashes.unresolvedEdges ?? []
-		expect(notes.join('\n')).toContain('names an entry of its file')
-		expect(notes.join('\n')).not.toMatch(/does not declare|unresolved/)
+		expect(hashes.unresolvedEdges ?? []).toEqual([])
+		const printed = selectionLines({ stale: [], scopes: [], current: 0, unresolvedEdges: hashes.unresolvedEdges })
+		expect(printed.join('\n')).not.toContain('unresolved edge')
+		expect(Object.values(hashes.inputs ?? {}).some((list) => 'references/other.md' in list)).toBe(true)
 	})
 })
