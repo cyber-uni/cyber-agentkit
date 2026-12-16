@@ -1,6 +1,7 @@
 import type { KnownName } from '../references/reference-loads.js'
 import { builtInAspects } from './built-in-aspects.js'
 import { type AspectToCheck, mergeChecks, type SkillCheckReport } from './check-skill.js'
+import { checkInstructionLanguage, usesInstructionLanguage } from './instruction-checks.js'
 import { checkLayout } from './layout-checks.js'
 import { checkLoads } from './load-checks.js'
 import { isNameOnly } from './name-only-skills.js'
@@ -34,6 +35,7 @@ const builtInCode: Record<
 		checkRepeatedGuidance(skill, siblings),
 	],
 	trigger: checkTrigger,
+	'instruction-language': checkInstructionLanguage,
 }
 
 /**
@@ -49,20 +51,24 @@ export function checkSkill(
 	siblings?: SkillFiles[],
 ): SkillCheckReport {
 	const kind = isNameOnly(skill) ? 'name-only' : 'matched'
-	const aspects: AspectToCheck[] = builtInAspects.map(({ aspect, checks }) => {
-		const skipped = Object.fromEntries(
-			checks
-				.filter(({ appliesTo }) => appliesTo !== undefined && appliesTo !== kind)
-				.map(({ id }) => [id, kind === 'name-only' ? 'the skill is name-only' : 'the skill is not name-only']),
-		)
-		return {
-			aspect,
-			implementation: 'built in',
-			checks: checks.map(({ appliesTo: _, ...check }) => check),
-			reported: builtInCode[aspect]?.(skill, known, resolve, siblings),
-			...(Object.keys(skipped).length ? { skipped } : {}),
-		}
-	})
+	// A skill that does not opt in to the instruction language gets no check of it, so its report is as it was before.
+	const opted = usesInstructionLanguage(skill)
+	const aspects: AspectToCheck[] = builtInAspects
+		.filter(({ aspect }) => aspect !== 'instruction-language' || opted)
+		.map(({ aspect, checks }) => {
+			const skipped = Object.fromEntries(
+				checks
+					.filter(({ appliesTo }) => appliesTo !== undefined && appliesTo !== kind)
+					.map(({ id }) => [id, kind === 'name-only' ? 'the skill is name-only' : 'the skill is not name-only']),
+			)
+			return {
+				aspect,
+				implementation: 'built in',
+				checks: checks.map(({ appliesTo: _, ...check }) => check),
+				reported: builtInCode[aspect]?.(skill, known, resolve, siblings),
+				...(Object.keys(skipped).length ? { skipped } : {}),
+			}
+		})
 	for (const loaded of swappable) {
 		const entry: AspectToCheck = {
 			aspect: loaded.aspect,

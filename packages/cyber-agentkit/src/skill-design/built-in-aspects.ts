@@ -1,3 +1,4 @@
+import { instructionChecks } from './instruction-checks.js'
 import type { AspectCheck } from './skill-check-types.js'
 import { specChecks } from './spec-checks.js'
 
@@ -292,5 +293,9 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				appliesTo: 'matched',
 			},
 		],
+	},
+	{
+		aspect: 'instruction-language',
+		checks: instructionChecks.map(({ id, statement }) => ({ id, how: 'script', severity: 'critical', statement })),
 	},
 ]

@@ -36,3 +36,5 @@ files are seen only through a lookup the caller passes.
   frontmatter, or in a comment-opted-in file that is not an `AGENTS.md` or `CLAUDE.md`, fails as an `invalid-id`.
 - E12 (induced, instruction-model#R40): an `excluded-region` problem, a managed region at the end of an always-loaded
   file, is reported with severity `info` among the warnings and fails nothing.
+- E13 (induced, instruction-check#R2): a failing `unresolved-edge` carries the edge's `reason`, such as `ambiguous` for an
+  address that names more than one section and `missing-section` for one that names none, so a caller can tell the two apart.
