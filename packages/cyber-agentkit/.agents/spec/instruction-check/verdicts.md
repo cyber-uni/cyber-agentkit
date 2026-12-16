@@ -19,12 +19,6 @@
 | R15 | holds | edges R15-E1..E3; tests check-instruction-file E10, E11; parse-instruction-file E29, E30, E31; instruction-check.command E18 | 2026-12-14 | 26fa321b7 |  | instruction-check/README.md#R15@fa5a35214cda; instruction-check/realization.md#R15@d3f0f2043e9e |
 | R16 | holds | check-instruction-file E5, E12 passed | 2026-12-15 | 79f5435d9 |  | instruction-check/README.md#R16@14b3926660a2; instruction-check/realization.md#R16@a19494bd9d25 |
 
-## Coverage marks
-
-| Criterion | Mark | Found | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
-| R16 | thin | the edge is labelled command to checker, but its tests stop at the checker; nothing tests the command's text, its JSON output, or its exit 0 with an informational problem | 2026-12-15 | bd8bb40c8 | instruction-check/README.md#R16@14b3926660a2; instruction-check/realization.md#R16@a19494bd9d25 |
-
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
