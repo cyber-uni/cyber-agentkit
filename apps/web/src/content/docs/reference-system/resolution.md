@@ -75,7 +75,9 @@ Under `patch`:
 
 - a section with empty text keeps the text below;
 - a section that matches nothing is added at the end;
-- its subsections replace the ones they match, and the others are kept.
+- its subsections replace the ones they match, and the others are kept;
+- a subsection with no text of its own that only repeats its heading to reach a deeper one keeps its text and the
+  subsections it does not name, at any depth.
 
 Under `combine`, the lower text comes first, and subsections combine too. When any text was joined, the document opens
 with one line saying that the later text wins where combined text conflicts:
