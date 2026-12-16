@@ -160,3 +160,13 @@ edge resolver, and the schema. R13 is carried by the file reader's tests, which 
 
 - R31-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E29`, `src/instruction-language/parse-instruction-file.test.ts#E32`.
 - R31-E2 (induced, from find-section.ts) caller -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E13`.
+
+## instruction-model#R32
+
+- R32-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E31`.
+- R32-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+
+## instruction-model#R33
+
+- R33-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34`.
+- R33-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.

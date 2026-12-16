@@ -32,10 +32,10 @@ owner approves, through the command's `--approve` and `--resolve`.
   text and, when it holds, offers the plugin's newer wording, written only with the owner's approval; the verdicts are
   not changed by it. For a section with no history whose wording is older (judged `edited`, the merge equal to the file,
   so the plan says `nothing`) only this test brings the newer wording.
-- E6 (induced, amend#R56, R64, UC4.9): for a `tell-where` item of a global file that does not opt in, the agent says the
+- E6 (induced, amend#R56, R63, R64, UC4.9): for a `tell-where` item of a global file that does not opt in, the agent says the
   section belongs there with the item's reason, offers the repository's `AGENTS.md` as the alternative, and adds it
   there (`--to <key>=repository`) only when the owner picks it, and only after the coverage test of E1 finds the
-  section in neither file; the agent offers the opt-in of the global file with the section added (`--adopt global`,
+  section in neither file, also when the repository file does not opt in and the item has no alternative; the agent offers the opt-in of the global file with the section added (`--adopt global`,
   `--approve <key>`) as the other choice (R64), and the global file is written only when the owner picks that.
 - E7 (induced, amend#R61, UC4.11): when the harness loaded no global agent instructions file, or it cannot be read, the agent
   runs without `--global` and tells the owner that a section already in their global file may be offered again.

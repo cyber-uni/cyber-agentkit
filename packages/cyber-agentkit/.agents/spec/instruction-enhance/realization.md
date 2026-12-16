@@ -217,6 +217,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 - R21-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E4`, `src/section-enhance/enhance.command.test.ts#E10`.
 - R21-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E14`, `src/section-enhance/enhance.command.test.ts#E16`.
 - R21-E5 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `not-opted-in`.
+- R21-E6 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E5`.
 
 ## instruction-enhance#R44
 
@@ -273,6 +274,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 - R56-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `repo-alternative`.
 - R56-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E16`.
 - R56-E5 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-global`.
+- R56-E6 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-global-covered`.
 
 ## instruction-enhance#R57
 
@@ -290,6 +292,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 - R58-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E12`, `src/section-enhance/plan-enhance.test.ts#E5`.
 - R58-E2 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E16`.
 - R58-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-global`.
+- R58-E4 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E19`.
 
 ## instruction-enhance#R59
 
@@ -316,6 +319,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 - R63-E2 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `covered-unmarked`.
 - R63-E3 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E16`, `src/section-enhance/plan-enhance.test.ts#E17`.
 - R63-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E16`.
+- R63-E5 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-global-covered`.
 
 ## instruction-enhance#R64
 
@@ -349,6 +353,9 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 - R68-E3 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E5`.
 - R68-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E17`.
 - R68-E5 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-untagged`.
+- R68-E6 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E19`.
+- R68-E7 (induced, from judge-sections.ts) plan -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+- R68-E8 (induced, from recognise-sections.ts) plan -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E8`.
 
 ## instruction-enhance#R69
 
@@ -359,6 +366,8 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 - R70-E1 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E1`, `src/section-enhance/adopt-sections.test.ts#E8`.
 - R70-E2 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E6`.
+- R70-E3 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E7`.
+- R70-E4 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E5`.
 
 ## instruction-enhance#R71
 
@@ -371,3 +380,18 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 - R72-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E16`.
 - R72-E2 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E1`, `src/section-enhance/adopt-sections.test.ts#E2`.
 - R72-E3 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E14`, `src/section-enhance/enhance.command.test.ts#E15`.
+- R72-E4 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E5`.
+
+## instruction-enhance#R73
+
+- R73-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E17`, `src/section-enhance/plan-enhance.test.ts#E19`.
+- R73-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E17`.
+- R73-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-untagged`, `adopt-heading-only`.
+
+## instruction-enhance#R81
+
+- R81-E1 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E5`.
+- R81-E2 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E7`.
+- R81-E3 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E16`.
+- R81-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E18`, `src/section-enhance/enhance.command.test.ts#E20`.
+- R81-E5 (induced, from parse-instruction-file.ts) command -> parse: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E31`.
