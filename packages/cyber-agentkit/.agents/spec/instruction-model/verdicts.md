@@ -36,8 +36,15 @@
 | R32 | holds | edge R32-E1; tests parse-instruction-file E4, E34 | 2026-12-15 | 25882e4d4 |  | instruction-model/README.md#R32@634076f99b4e; instruction-model/realization.md#R32@08efd63b2714 |
 | R33 | holds | edge R33-E1; tests parse-instruction-file E1, E34 | 2026-12-15 | 25882e4d4 |  | instruction-model/README.md#R33@d5a3f8860e44; instruction-model/realization.md#R33@7af3704b318c |
 
+## Coverage marks
+
+| Criterion | Mark | Found | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| R33 | thin | the agreement of the two readers (dependency-closure E18) is tested with a composed front matter written by hand; no integration test composes real reference files through the run (runInputOptions / skill test hashing) and compares with `instruction explain <file>`: K1 and K2 got through that way | 2026-12-15 | caa9cb4cb | instruction-model/README.md#R33@470ed723c9dd; instruction-model/realization.md#R33@1765f1e8938f |
+| R34 | thin | a black-box outcome with no integration test through real layers | 2026-12-15 | caa9cb4cb | instruction-model/README.md#R34@e19b3dce3cf6; instruction-model/realization.md#R34@973857a5e81b |
+
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Key terms, Use cases, Criteria | 2026-12-15 | 7e86d0fd0 | instruction-model/README.md@904569ba83cb |
+| instruction-model/README.md | all | 2026-12-15 | caa9cb4cb | instruction-model/README.md@7a940bc6a6c4 |

@@ -22,4 +22,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| skill-design/README.md | Key terms, Use cases, Criteria | 2026-12-15 | 54c95a7d4 | skill-design/README.md@11f0d9a73e11 |
+| skill-design/README.md | all | 2026-12-15 | caa9cb4cb | skill-design/README.md@11f0d9a73e11 |
