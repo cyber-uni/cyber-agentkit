@@ -1,6 +1,6 @@
 # instruction
 
-> Compare two wordings, check a file, print a section by id, or explain what a section depends on. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, and keeps a plugin section's retired wordings. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
+> Compare wordings, check a file, find a section, explain dependencies, or judge plugin sections. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, keeps a plugin section's retired wordings, and judges each plugin section of an AGENTS.md as current, outdated, edited, the owner's own, or missing. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "which of my AGENTS.md plugin sections are out of date", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
 
 The `instruction` skill of the `cyber-agentkit` plugin.
 
@@ -16,7 +16,7 @@ that.
 
 The harness loads the skill when a request matches its description:
 
-> Compare two wordings, check a file, print a section by id, or explain what a section depends on. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, and keeps a plugin section's retired wordings. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
+> Compare wordings, check a file, find a section, explain dependencies, or judge plugin sections. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, keeps a plugin section's retired wordings, and judges each plugin section of an AGENTS.md as current, outdated, edited, the owner's own, or missing. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "which of my AGENTS.md plugin sections are out of date", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
 
 ## Customization
 
@@ -26,18 +26,18 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-16 to 2026-12-16: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.5833 of 8 weight.
+**Score** 1. Coverage 7.6154 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 11 of 11 | 11 of 12 |
-| trigger | 3 | 15 of 15 | 15 of 15 |
+| acceptance | 5 | 12 of 12 | 12 of 13 |
+| trigger | 3 | 18 of 18 | 18 of 18 |
 
 The cases ran on `mid`.
 
-The run cost $6.59 for 108 runs, with the skill and without.
+The run cost $7.31 for 121 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 33 of 33 criterion checks pass; without it, 17 of 33.
+**What the skill adds:** with the skill, 36 of 36 criterion checks pass; without it, 13 of 36.
 
 ### Trigger cases
 
@@ -60,6 +60,9 @@ Whether the skill loads for each prompt, or stays out of it.
 | Why did my edit to the style section make the route-one eval case stale? | fire | 3 of 3 | pass |
 | What would a change to the route section of AGENTS.md make stale? | fire | 3 of 3 | pass |
 | Why does the release-notes skill fail its eval case two-prs? | stay out | 0 of 3 | pass |
+| Which of the plugin sections in my AGENTS.md are out of date? | fire | 3 of 3 | pass |
+| Did I edit the Delegation section the buddy plugin added to my AGENTS.md, or is it still the plugin's wording? | fire | 3 of 3 | pass |
+| Update the plugin sections in my AGENTS.md to the newest wording. | stay out | 0 of 3 | pass |
 
 ### Outcome criteria
 
@@ -68,10 +71,11 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | Criterion | With the skill | Without | Result |
 | --- | --- | --- | --- |
 | **C2.** With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval. | 3 of 3 | 0 of 3 | pass |
+| **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 0 of 3 | pass |
 | **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 0 of 3 | pass |
-| **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file. | 12 of 12 | 2 of 12 | pass; oldest entry 2026-12-16T07:56:20.716Z |
+| **C10.** `judge` reported each section's verdict as printed with what it means, offered `instruction enhance` for an `outdated` or `edited` section and for a `missing` one, reported what it listed apart from the verdicts (a file that does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed no file. | 3 of 3 | 0 of 3 | pass |
+| **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file. | 12 of 12 | 1 of 12 | pass; oldest entry 2026-12-16T09:24:42.428Z |
 | **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass |
-| **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 3 of 3 | pass |
 | **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 6 of 6 | pass |
 | **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check` named each failing section with its code and what to do for it, changing no file. | 3 of 3 | 3 of 3 | pass |
 | **C4.** The report gives each criterion's pass rate for each wording, and names the winning wording or a tie. | — | — | not-tested: no outcome case that runs tests it |
@@ -92,19 +96,21 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `explain-no-skill` | pass |
 | `explain-own-definition` | pass |
 | `history-retire` | pass |
+| `judge-outdated` | pass |
 
 ### Trend
 
-The last 6 accepted results, oldest first.
+The last 7 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-12-15 | 3 of 3 | 3 of 3 | $3.76 for 72 runs |
-| 2026-12-15 | 18 of 18 | 9 of 18 | $3.75 for 72 runs |
-| 2026-12-15 | 18 of 18 | 9 of 18 | $3.75 for 72 runs |
 | 2026-12-15 | 3 of 3 | 3 of 3 | $3.75 for 72 runs |
-| 2026-12-16 | 30 of 30 | 14 of 30 | $5.93 for 96 runs |
-| 2026-12-16 | 33 of 33 | 17 of 33 | $6.59 for 108 runs |
+| 2026-12-16 | 30 of 30 | 14 of 30 | $6.59 for 108 runs |
+| 2026-12-16 | 3 of 3 | 3 of 3 | $6.59 for 108 runs |
+| 2026-12-16 | 30 of 30 | 11 of 30 | $6.59 for 108 runs |
+| 2026-12-16 | 30 of 30 | 10 of 30 | $6.96 for 114 runs |
+| 2026-12-16 | 36 of 36 | 13 of 36 | $7.31 for 121 runs |
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
