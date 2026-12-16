@@ -1,4 +1,4 @@
-# Agent Instruction Language (opt-in dialect)
+# Agent Instruction Language (AIL, an opt-in dialect)
 
 Status: experimental. The syntax, the model, and the `instruction` commands may change in a minor release.
 
@@ -9,7 +9,7 @@ Give tools a precise, machine-readable view of the structure of an agent instruc
 - Fewer eval results go stale because of unrelated edits. A case is re-run only when something it depends on changes.
 - Checks can validate structure (ids, edges, required sections) instead of guessing from heading text.
 
-The language is an **optional overlay** on Markdown. A file that does not opt in is ordinary Markdown and works exactly as it does today.
+The language, AIL, is an **optional overlay** on Markdown. A file that does not opt in is ordinary Markdown and works exactly as it does today.
 
 ## Scope
 
@@ -31,10 +31,11 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 - **Keep the host format.** A file stays valid under the specification of its kind: the Agent Skills specification for a skill, the harness's documented format for an agent definition. Opting in adds syntax, never removes compatibility.
 - **One definition.** The JSON Schema of the intermediate model, the parser, and the examples in this document are one definition and change together. A construct that the parser does not read is not part of the language.
-- **Declared identifiers.** A section id and a criterion id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
-- **Dependencies are resolved identifier uses.** An edge names a declared section, a criterion, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
+- **Declared identifiers.** A section id, an entry id, and a criterion id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
+- **Dependencies are resolved identifier uses.** An edge names a declared section, an entry, a criterion, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
 - **Check structure, not prose.** Checks cover parsing, duplicate ids, unresolved names, and required sections. Paragraph wording stays unchecked.
-- **Explicit opt-in.** Only a file that declares a language version is in the dialect. No heuristic counts a file as opted in, so the checks and the hashes always know which rules apply.
+- **Explicit opt-in.** Only a file that declares a language version is in the dialect, and only in the tagged form. No heuristic counts a file as opted in, so the checks and the hashes always know which rules apply.
+- **Never ours by accident.** Every annotation carries the tag `ail`, so a comment another tool writes, such as `<!-- toc: false -->`, never changes a file's model.
 - **Small and open, unsound by design.** As with TypeScript, the language does not try to be sound. Its main reader is an agent, and an agent copes with what the parser lets through. The parser is lenient, and the checks report problems instead of rejecting the file. What the language guards is room to grow: no syntax choice may block a later one. See [Grammar](#grammar) and decisions D2 to D4.
 - **Built one consumer at a time.** A construct enters the language when a tool needs it, together with its grammar rule, its schema property, and its fixtures. See [Delivery](#delivery).
 
@@ -44,19 +45,21 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is written in a single form: an **annotation**, which is an HTML comment holding `key: value` entries. A criterion marker is the only other construct.
+Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` entries. A criterion marker is the only other construct.
 
 ```ebnf
-annotation = "<!--" , ws , entry , { ws , ";" , ws , entry } , ws , "-->" ;
+annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
+part       = entry | version ;   (* a version only first, and only before the first heading *)
 entry      = key , ws , ":" , ws , value ;
-key        = name , { "." , name } ;
+key        = name | name , "." , name ;   (* a bare key, or a tool's prefixed key *)
 value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
+version    = digit , { digit | "." } ;
 name       = letter , { letter | digit | "-" } ;
 
 target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
 reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
-address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9) *)
+address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9), then an entry id *)
 path       = ? an item with no "#", relative to the file ? ;
 
 criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
@@ -64,27 +67,34 @@ criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
 ```
 
-Where an annotation sits decides what it describes:
+The tag is the lowercase word `ail` and a space, with no symbol in front ([D2](#d2-one-annotation-form-open-keys)). A comment without the tag is never an annotation: the parser reads it as if it were not there.
+
+An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-what-it-describes)):
 
 | Placement | Describes | Keys today |
 | --- | --- | --- |
-| Before the first heading, in a file without frontmatter | The file | `instruction-lang`, `depends` |
-| On the line right after a heading ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)) | That section | `id`, `depends` |
+| Before the first heading, in a file without frontmatter | The file | the version, `depends` |
+| On the line right after a heading | That section | `id`, `depends` |
+| On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
+| On its own indented line at the end of a list item | That list item, an entry | `id`, `depends` |
 
-A file with frontmatter puts its file-level keys under `metadata` instead (see [Opt-in](#opt-in)).
+A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version and `ail.depends` for the file's edges (see [Opt-in](#opt-in)).
 
-**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). The parser keeps an entry with an unknown key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
+An annotation that follows none of these places describes nothing, and the parser skips it as an ordinary comment.
 
-**Reserved.** These are kept free for later and defined only when something needs them ([D4](#d4-reserved-syntax)):
+**Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). Every bare key belongs to the language, now and later. The parser keeps an entry with an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
 
-- quoting an item, for a path that contains `,` or `;`;
-- dotted keys (`<profile>.<key>`) for a profile's own keys, and `x-` keys for tools outside this project.
+**Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.state` or `sdd.from`. The parser keeps a prefixed key in the model, and no check calls it unknown ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
 
-**Leniency.** A comment after a heading that does not parse as an annotation is an ordinary comment, and the parser skips it. A check warns only when the comment uses a known key, since that looks like a mistake.
+**Reserved.** This is kept free for later and defined only when something needs it ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)):
+
+- quoting an item, for a path that contains `,` or `;`.
+
+**Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above is an ordinary comment, and the parser skips it. A check warns only when a tagged comment uses a known key in a place that describes nothing, since that looks like a mistake.
 
 ### Opt-in
 
-A file opts in by declaring `instruction-lang` with a version (currently `"1.0"`). The profile decides where the declaration goes:
+A file opts in by declaring `ail` with a version (currently `"1.0"`). The profile decides where the declaration goes:
 
 - **A file with frontmatter** declares it under `metadata`. Hosts such as the Agent Skills specification reject unknown top-level frontmatter keys but allow anything under `metadata`:
 
@@ -93,29 +103,33 @@ A file opts in by declaring `instruction-lang` with a version (currently `"1.0"`
   name: example-skill
   description: ...
   metadata:
-    instruction-lang: "1.0"
+    ail: "1.0"
   ---
   ```
+
+  Agent Skills makes `metadata` a map from strings to strings, so the key is a flat string and the version is quoted. The file's edges go in the flat key `ail.depends` beside it ([D6](#d6-the-opt-in-key-and-its-form)).
 
 - **A file without frontmatter**, such as `AGENTS.md`, declares it in an HTML comment before its first heading:
 
   ```markdown
-  <!-- instruction-lang: 1.0 -->
+  <!-- ail 1.0 -->
   # AGENTS.md
   ```
+
+  The comment before the first heading is the file's annotation, `<!-- ail [version][; entries] -->`. It may carry entries too, such as `<!-- ail 1.0; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
 
 A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in an HTML comment on the line after its heading:
+A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the line after its heading:
 
 ```markdown
 ## Implementation notes
-<!-- id: impl-notes -->
+<!-- ail id: impl-notes -->
 ```
 
-The comment goes on the line right after the heading, never on the heading line itself. [D1](#d1-section-ids-live-in-a-comment-after-the-heading) records why.
+The comment goes on the line right after the heading, never on the heading line itself or above the heading. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 
@@ -125,43 +139,55 @@ A section's **id path** joins the ids from the file root down to it with `/`, sk
 
 ```markdown
 ## Commit Discipline
-<!-- id: commit-discipline -->
+<!-- ail id: commit-discipline -->
 
 ### References
-<!-- id: references -->
+<!-- ail id: references -->
 
 ## Skills
-<!-- id: skills -->
+<!-- ail id: skills -->
 
 ### References
-<!-- id: references -->
+<!-- ail id: references -->
 ```
 
 The two `References` sections have the id paths `commit-discipline/references` and `skills/references`.
 
 An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it. A full id path always matches exactly one section, unless the file has a duplicate.
 
+A paragraph or a list item, an **entry**, takes an id the same way, from an annotation after it: on the line right after a paragraph, and for a list item on its own indented line at the end of the item:
+
+```markdown
+## Implementation notes
+<!-- ail id: impl-notes -->
+
+- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.
+  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->
+```
+
+An entry id is unique within its section, may contain `.`, and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root. The criterion marker `- **C1.**` is unchanged and is not an entry id.
+
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
 
 ### Dependency edges
 
-A section declares what it depends on in the same comment, or in another comment right after its heading:
+A section declares what it depends on in the same comment, or in another tagged comment right after its heading. An entry declares its edges the same way:
 
 ```markdown
 ## Implementation notes
-<!-- id: impl-notes; depends: references/api.md, #setup, src/client.ts -->
+<!-- ail id: impl-notes; depends: references/api.md, #setup, src/client.ts -->
 ```
 
 An edge targets one of:
 
 - a file, as a path relative to the file;
-- a section in the same file, as `#<address>`;
-- a section in another opted-in file, as `<path>#<address>`;
+- a section or an entry in the same file, as `#<address>`;
+- a section or an entry in another opted-in file, as `<path>#<address>`;
 - a reference loaded by name, as `ref:<name>`, or a section of it, as `ref:<name>#<address>`. It resolves to the content a run resolves for that name, from whichever tier holds it ([D8](#d8-an-edge-can-name-a-reference)).
 
-An address is the section's id, or its id path, or a trailing part of it (see [Section identifiers](#section-identifiers)). An edge whose address matches no section, or more than one, resolves to nothing.
+An address is the section's id, or its id path, or a trailing part of it (see [Section identifiers](#section-identifiers)). An address that ends in an entry id names the entry. An edge whose address matches no section or entry, or more than one, resolves to nothing.
 
-A file may also list edges that apply to the whole file. Where they go is set by the profile, in frontmatter `metadata.depends` or in the opt-in comment.
+A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 1.0; depends: references/api.md -->`.
 
 ### Criteria
 
@@ -180,9 +206,10 @@ The parser produces one model per file, validated by a published JSON Schema:
 
 - the language version and the profile;
 - the sections, with id, id path, heading text, level, and source range;
-- the edges, each with its source (file, section, or criterion) and its resolved target;
+- the entries, with id, owning section, and source range;
+- the edges, each with its source (file, section, entry, or criterion) and its resolved target;
 - the criteria, with id and owning section;
-- the entries with keys it does not know, with where they sit, so later tools and checks can read them.
+- the annotation keys it does not know, and the prefixed keys of other tools, with where they sit, so later tools and checks can read them.
 
 The model can be dumped, so a person or an agent can see exactly what a section or an eval case depends on.
 
@@ -190,7 +217,7 @@ The model can be dumped, so a person or an agent can see exactly what a section 
 
 ### Opt-in
 
-Use `metadata.instruction-lang` in `SKILL.md` frontmatter. File-wide edges go in `metadata.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the comment form when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
+Use `metadata.ail` in `SKILL.md` frontmatter. File-wide edges go in `metadata.ail.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the `<!-- ail 1.0 -->` comment when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
 
 ### Sections
 
@@ -223,7 +250,7 @@ A skill that does not opt in keeps today's checks. It may also get a warning tha
 When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections and criteria, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
 
 - A command file's scope counts that whole file, plus the parts of `SKILL.md` every run loads (the front matter and the text before the first `##`) and what the file's edges reach.
-- The root scope counts the front matter, the text before the first `##`, the text no section with an id owns, and what `metadata.depends` and the edges in that text reach. A section with an id that nothing reaches is outside the root scope.
+- The root scope counts the front matter, the text before the first `##`, the text no section with an id owns, and what `metadata.ail.depends` and the edges in that text reach. A section with an id that nothing reaches is outside the root scope.
 - A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no section with an id owns, and what its own edges reach. A section of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
@@ -244,8 +271,8 @@ People and agents both edit instruction files, so the language needs tools that 
 
 The operations this needs:
 
-- **Format:** render a file in canonical form: where the id and `depends` comments go, the form of criterion items, and whitespace. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
-- **Assign ids:** give an id to each section that an edge, an eval scope, or a history entry needs to name.
+- **Format:** render a file in canonical form: where the tagged `id` and `depends` comments go, the form of criterion items, and whitespace. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
+- **Assign ids:** give an id to each section or entry that an edge, an eval scope, or a history entry needs to name.
 - **Rename an id:** change it and update every edge that targets it, in this file and in others.
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
 - **Opt in:** add the declaration to an existing file, suggest ids, and suggest `depends` from the links each section already has.
@@ -254,52 +281,69 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ## Design decisions
 
-### D1. Section ids live in a comment after the heading
+### D1. An annotation goes after what it describes
 
-**Decision.** A section declares its id, and its `depends`, in an HTML comment on the line right after its heading. The language has no other form.
+**Decision.** An annotation goes after the element it describes: on the line right after a heading or a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment on the line right after its heading. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here.
 
 **Options considered.**
 
 | Form | Example |
 | --- | --- |
-| Comment after the heading (chosen) | `## Implementation notes` then `<!-- id: impl-notes -->` |
+| Comment after the element (chosen) | `## Implementation notes` then `<!-- ail id: impl-notes -->` |
+| Comment above the heading | `<!-- ail id: impl-notes -->` then `## Implementation notes` |
+| Comment above or at the start of a list item | `<!-- ail id: UC7.1 -->` above `- UC7.1 ...`, or `- <!-- ail id: UC7.1 --> UC7.1 ...` |
 | Heading attribute | `## Implementation notes {#impl-notes}` |
-| Comment on the heading line | `## Implementation notes <!-- id: impl-notes -->` |
+| Comment on the heading line | `## Implementation notes <!-- ail id: impl-notes -->` |
 | Section list in frontmatter | `metadata.sections: [{ id: impl-notes, heading: ... }]` |
 
 **Why.**
 
 - **The id is for tools and editors, not for readers.** Agents and editors read the raw Markdown, where every form is visible. Only readers of the rendered page see a difference, and an id gives them nothing. So hiding the id when rendered is a plus, not a loss.
+- **After is the only place that works for every kind of element.** A comment above a heading would fall inside the previous section's range, so the previous section would own the next section's id. A comment above a list item at column 0 splits the list in two, and an indented one above the item joins the previous item. A comment at the start of a list item turns the item into raw HTML, so the item stops rendering as a list item. After the element, none of these happens.
 - **A heading attribute shows as literal text where skills are read.** GitHub, the `npx skills` listings, and default CommonMark render `{#impl-notes}` as part of the heading. Only Pandoc, MkDocs with `attr_list`, or remark with a plugin hide it.
 - **A heading attribute changes the heading's anchor on GitHub.** Tested on GitHub on 2026-12-13: `## Implementation notes {#impl-notes}` gets the anchor `#implementation-notes-impl-notes`, so existing links to `#implementation-notes` break.
-- **A comment on the heading line also changes the anchor.** GitHub hides the comment but keeps the space before it: `## Implementation notes <!-- id: impl-notes -->` gets the anchor `#implementation-notes-`. Without the space (`## Implementation notes<!-- id: impl-notes -->`), the anchor stays `#implementation-notes`. But a formatter or an editor adding that one space would silently break links, so the form is too fragile to allow.
+- **A comment on the heading line also changes the anchor.** GitHub hides the comment but keeps the space before it: `## Implementation notes <!-- ail id: impl-notes -->` gets the anchor `#implementation-notes-`. Without the space (`## Implementation notes<!-- ail id: impl-notes -->`), the anchor stays `#implementation-notes`. But a formatter or an editor adding that one space would silently break links, so the form is too fragile to allow.
 - **A comment after the heading changes nothing that renders.** Tested on GitHub on 2026-12-13: the heading and its anchor are the same as without the comment.
 - **The comment also carries `depends`.** A heading attribute would need a comment beside it anyway, or a long attribute such as `{#impl-notes depends="..."}` that also renders. That makes two syntaxes for one job.
 - **A frontmatter list sits far from the section it names,** so a heading can be renamed or moved without the list noticing, and a file without frontmatter can't use it.
 
 **What the visible form would have given.** A visible id warns an editor that something depends on the section. The parser covers this: a heading can be reworded freely because it is not the id, and `skill check` fails when an id that an edge or an eval scope uses disappears.
 
-### D2. One annotation form, open keys
+### D2. One annotation form, open keys, one tag
 
-**Decision.** The language adds one syntactic form, the `key: value` annotation, and grows only by adding keys and placement rules. This keeps it open for extension but closed for modification. A profile adds keys and placement rules on top of the core and changes none of its rules. So any file that follows a profile is also a valid core file, and its model is a valid core model.
+**Decision.** The language adds one syntactic form, the `key: value` annotation, and grows only by adding keys and placement rules. This keeps it open for extension but closed for modification. A profile adds keys and placement rules on top of the core and changes none of its rules. So any file that follows a profile is also a valid core file, and its model is a valid core model. Every annotation starts with the tag `ail`, the lowercase word and a space, with no symbol in front, so a comment without it is never ours. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)).
 
 **Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker is the one exception, because a criterion is a list item that readers see.
 
+**Why a tag.** Before the tag, any comment that read as `key: value` right after a heading counted as ours, so another tool's `<!-- toc: false -->` landed in the model with an unknown-key warning. The tag makes the claim explicit. The options for the tag:
+
+| Tag | Why not chosen |
+| --- | --- |
+| `@ail` | `@` notifies a GitHub user whenever the syntax is discussed in an issue or a pull request. |
+| `#ail` | VS Code reads `#region` as a folding marker, and our own addresses start with `#`. |
+| `-ail`, `!ail`, `$ail`, `[ail]` | A symbol in front adds noise to every comment and gains nothing over the word. |
+| `ai` | People already write `<!-- AI: ... -->` notes for other readers. |
+| `ail` (chosen) | The name of the language, short, and not a word people open a comment with. |
+
 ### D3. Lenient parsing
 
-**Decision.** The parser accepts any well-formed annotation and records unknown keys in the model. It skips a comment that is not an annotation. Problems such as a duplicate id or an edge that resolves to nothing are check results, not parse failures. The JSON Schema leaves `additionalProperties` open wherever a key can be added.
+**Decision.** The parser accepts any well-formed tagged annotation and records unknown keys in the model. It skips a comment that is not a tagged annotation. Problems such as a duplicate id or an edge that resolves to nothing are check results, not parse failures. The JSON Schema leaves `additionalProperties` open wherever a key can be added.
 
 **Why.** The main reader is an agent, and an agent still works when a file is slightly wrong. Rejecting a file would cost more than it protects. A stricter mode can come later as a check option without a change to the language.
 
-### D4. Reserved syntax
+### D4. Bare keys belong to the language, prefixed keys to a tool
 
-**Decision.** Quoting items, dotted keys, and `x-` keys are reserved but not defined. Until a consumer needs one of them, the parser treats it as plain text, and a check warns that it is reserved.
+**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.state`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved.
 
-**Why.** Reserving these now costs nothing. If they were defined later on top of files that already use the characters, existing files would change meaning.
+**Why.**
+
+- **A new bare key never collides.** Because every bare key belongs to the language, a later version can add `loads` or `runs` without taking a name a tool already uses.
+- **Another tool gets room without a registry.** A tool writes its name in front of its keys and owns that prefix, so two tools never clash, and the language needs no list of them.
+- **One rule is enough.** `x-` for tools outside the project and a dotted key for profiles were two ways to say that a key is not the core's. The prefix says it once.
 
 ### D5. The edge key is `depends`
 
-**Decision.** An edge is declared with the key `depends`, both in an annotation and as `metadata.depends` in frontmatter.
+**Decision.** An edge is declared with the key `depends`, both in a tagged annotation and, for the whole file, as the flat key `metadata.ail.depends` in frontmatter.
 
 **Why.**
 
@@ -309,13 +353,14 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D6. The opt-in key and its form
 
-**Decision.** The opt-in key is `instruction-lang`, and it never changes, even if the language is given another name later. A file without frontmatter opts in with the comment, and opting in never adds frontmatter to it. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any.
+**Decision.** A file without frontmatter opts in with the comment `<!-- ail 1.0 -->` before its first heading, and opting in never adds frontmatter to it. A file with frontmatter opts in with the key `ail` under `metadata`, as a flat string key with a quoted version, `ail: "1.0"`, and carries its file-wide edges in the flat key `ail.depends` beside it. The key never changes, even if the language is given another name later. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the key was `instruction-lang`, and the comment had no tag.
 
 **Why.**
 
-- **An agent reads the key cold.** `instruction-lang: 1.0` explains itself to a model that has never seen the language. A bare `instruction: 1.0` at the top of AGENTS.md reads like an instruction, and a brand name would explain nothing.
-- **Files carry the key forever.** A descriptive key leaves the language free to be named or renamed for documentation without migrating a file.
-- **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them.
+- **An agent reads the key cold.** `ail` is the name of the language, and the tagged comment `<!-- ail 1.0 -->` is the same tag every annotation carries, so one word marks both the file and its annotations.
+- **Files carry the key forever.** A short key leaves the language free to be renamed for documentation without migrating a file.
+- **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them. The name `ail` is the language's, and a tool that writes to `metadata` follows D4 and prefixes its own keys.
+- **Flat string keys, because Agent Skills `metadata` maps strings to strings.** A nested map such as `metadata.ail: { version: "1.0", depends: ... }` would break a validator that checks the type. So the version is the string `"1.0"`, quoted so YAML does not read it as a number, and the file's edges are the separate string key `ail.depends`, a comma-separated list.
 - **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
 - **The comment form is needed anyway,** for a section of a global instruction file and for reference files that have no frontmatter. Allowing frontmatter as well would give one kind of file two ways to opt in. For the same reason the comment does not count in a file that has frontmatter, a reference file included: such a file opts in only under `metadata`. Frontmatter that holds only the reference record keys, which the `reference` commands write, counts as none. (User said, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9, Q15, Q17: "For those that should be in frontmatter, keep them in frontmatter".)
 
@@ -341,8 +386,8 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Amendment, 2026-12-15 (the Council, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9 to Q11).** A named reference is read as it is composed from its tiers, never as one file of them:
 
-- **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `instruction-lang` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
-- **Q10, section ids survive composition.** A section keeps its id comment on the line right after its heading in the composed reference ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)), so a layered reference is read by its sections.
+- **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `ail` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
+- **Q10, section ids survive composition.** A section keeps its tagged id comment on the line right after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections.
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
 ### D9. Section ids are scoped to their parent
@@ -360,7 +405,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Why.**
 
-- **Compatible with what shipped.** Ids allow only letters, digits, and `-`, so `/` was free. Scoping relaxes the duplicate rule, and a bare id that is unique in the file matches the section it matched before. Every file and every edge that is valid today stays valid and names the same section.
+- **Compatible with what shipped.** Section ids allow only letters, digits, and `-`, so `/` was free. Scoping relaxes the duplicate rule, and a bare id that is unique in the file matches the section it matched before. Every file and every edge that is valid today stays valid and names the same section.
 - **One rule for every address.** A bare id is the one-part case of a trailing path, so there is no separate lookup for bare ids and paths.
 - **Ambiguity is reported, never guessed.** Picking the first match would silently move an edge when a section is added. A duplicate under one parent is still a `duplicate-id`, and `instruction find` still returns the first section for one. An ambiguous address instead lists every match.
 - **Stable names in recorded results.** Inputs are named by full id path, which changes only when an id on that path changes. A recorded result for a nested section that sits under a parent with an id goes stale once, when its input name gains the path.
@@ -368,7 +413,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D10. A plugin's section in an always-loaded file carries the plugin's namespace
 
-**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
+**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- ail id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
 
 **Options considered.**
 
@@ -387,7 +432,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Amendment, 2026-12-14 (the Council).**
 
-- **Scope of the profile.** An `AGENTS.md` or `CLAUDE.md`, by base name, belongs to the always-loaded profile when it opts in, by the comment form (a file without frontmatter) or by the `instruction-lang` key in its frontmatter ([D6](#d6-the-opt-in-key-and-its-form)). Either form lets a plugin's sections carry the plugin's namespace on their ids. The core and the skill profile keep D9 and have no namespaces: a namespaced id in any other file, such as a skill or a reference file however it opts in, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share. (The Council, Q33 O32 on [cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696): "Widen D10 in #696", widening the amendment of 2026-12-14 that took only the comment form.)
+- **Scope of the profile.** An `AGENTS.md` or `CLAUDE.md`, by base name, belongs to the always-loaded profile when it opts in, by the comment form (a file without frontmatter) or by the `ail` key in its frontmatter ([D6](#d6-the-opt-in-key-and-its-form)). Either form lets a plugin's sections carry the plugin's namespace on their ids. The core and the skill profile keep D9 and have no namespaces: a namespaced id in any other file, such as a skill or a reference file however it opts in, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share. (The Council, Q33 O32 on [cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696): "Widen D10 in #696", widening the amendment of 2026-12-14 that took only the comment form.)
 - **Q1 O3, an exact match wins.** An address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. This holds among sections that differ only by namespace. The D9 nesting case stays ambiguous: `b` is still ambiguous between a top-level `b` and a nested `a/b`.
 - **Q2 O6, an `@plugin/` folder in compare.** `instruction compare` puts a namespaced section's cases and results under a top folder `@<plugin>`, with the bare id path beneath it, such as `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`. No folder name holds a `:`, and `@` cannot appear in an id, so the folder never collides with an owner's section named after the plugin.
 
@@ -411,12 +456,12 @@ The order is explain, then format, then init, then rename. `instruction explain`
 
 | Decision | Status |
 | --- | --- |
-| D1 comment after the heading | Decided |
-| D2 one annotation form, open keys | Decided |
+| D1 an annotation goes after what it describes | Decided |
+| D2 one annotation form, open keys, the tag `ail` | Decided |
 | D3 lenient parsing | Decided |
-| D4 quoting, dotted keys, `x-` keys | Reserved |
+| D4 bare keys belong to the language, prefixed keys to a tool; quoting reserved | Decided, quoting reserved |
 | D5 edge key `depends` | Decided |
-| D6 opt-in key `instruction-lang`, comment form without frontmatter | Decided |
+| D6 opt-in `<!-- ail 1.0 -->` without frontmatter, `metadata.ail` and `metadata.ail.depends` with it | Decided |
 | D7 an edge reaches the whole subtree | Decided |
 | D8 an edge can name a reference | Decided |
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
@@ -427,8 +472,9 @@ The order is explain, then format, then init, then rename. `instruction explain`
 ## Compatibility and migration
 
 - A file that does not opt in is unaffected.
+- The forms before the tag, the untagged comments such as `<!-- id: x -->`, `<!-- instruction-lang: 1.0 -->`, and `metadata.instruction-lang`, are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated. The user decided this on 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)), replacing the plan to read them for a while.
 - Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares.
-- Opting in a skill means three edits: add `metadata.instruction-lang`, add ids to the sections that edges or eval scopes name, and add `depends` where a section depends on another file or section.
+- Opting in a skill means three edits: add `metadata.ail: "1.0"`, add tagged ids to the sections that edges or eval scopes name, and add `depends` where a section depends on another file or section.
 
 ## Delivery
 
@@ -436,7 +482,7 @@ The language is built in slices. Each slice is driven by one consumer and ships 
 
 | Slice | Adds | Consumer | Benefit |
 | --- | --- | --- | --- |
-| 1 | Annotation grammar, opt-in, `id`, `depends`, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
+| 1 | Annotation grammar with the tag, opt-in, `id`, `depends` on sections and entries, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
 | 2 | Always-loaded profile (the comment-form opt-in, ids on AGENTS.md sections, plugin namespaces per D10) | Section wording history ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) | Sections keep their identity through rewording |
 | 3 | Criteria | Eval cases that name the criteria they grade | Hashes scoped to a criterion's section |
 
