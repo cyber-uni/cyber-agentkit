@@ -69,6 +69,6 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-enhance/README.md | all | 2026-12-16 | ddb319d11 | instruction-enhance/README.md@2c40936c3a33 |
+| instruction-enhance/README.md | all | 2026-12-16 | 3d7b9035d | instruction-enhance/README.md@1ef5a2ea7a9e |
 | instruction-enhance/judge/README.md | Criteria | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
 | instruction-enhance/amend/README.md | all | 2026-12-16 | e1cd7f800 | instruction-enhance/amend/README.md@6bbf184c882a |

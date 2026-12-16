@@ -34,6 +34,8 @@ duplicate id or an edge to a missing section is reported in the model, for a che
   [#658](https://github.com/cyber-uni/cyber-agentkit/issues/658),
   [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660),
   [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661)).
+- N5 (directed, #726 P8, Council 2026-12-16 Q54 O102 "Model and check only") Entries in `instruction explain`'s reads and stale output and in `skill test`'s hashed inputs. An entry's edges are in the model and checked; those two stay section-based, and entries there are a later issue.
+- N6 (directed, #726 "Out of scope") SDD's own keys and moving SDD's specs to them, which is a separate issue, and `instruction format` ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)), which this change leaves out.
 
 ## Key terms
 
@@ -41,9 +43,9 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 
 - K1 (induced, design Grammar, Intermediate model) **instruction file**: a Markdown file an agent reads as
   instructions, such as a skill's `SKILL.md` or a reference file under a skill.
-- K2 (induced, design Opt-in) **opted in**: the file declares that it is written in the language, in either form the
+- K2 (induced, design Opt-in; revised by the Council 2026-12-16, #726 P1, P5, P6 and P7) **opted in**: the file declares it is written in the language with the version, in the tagged form the design names: `<!-- ail 1.0 -->` before the first heading of a file with no front matter (K11), or `metadata.ail` in front matter. No other sign counts: the untagged comment `<!-- instruction-lang: 1.0 -->` and `metadata.instruction-lang` are not read.
   design names. No other sign counts.
-- K3 (induced, design Grammar) **annotation**: an HTML comment that holds `key: value` entries. A comment that is not
+- K3 (induced, design Grammar; revised by the Council 2026-12-16, #726 P1: "An annotation starts with the lowercase word `ail` and a space, with no symbol in front") **annotation**: an HTML comment whose text starts with the tag, the lowercase word `ail` and a space, followed by `key: value` entries, such as `<!-- ail id: impl-notes; depends: #setup -->`. Before the first heading the entries may be preceded by a version (K15). A comment without the tag is never an annotation and is not read.
   one is not read.
 - K4 (induced, design Section identifiers; revised by the Council 2026-12-14, P1 and P2) **section id**: a name a file declares for one of its sections, so the section
   is named by it and not by its heading text. It is unique only among the sections under the same nearest ancestor with an id, or under the file root.
@@ -57,6 +59,10 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 
 - K10 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10) **namespace**: in the always-loaded profile only, a plugin's name written as `<plugin>:<id>` on the first id of an id path, such as `buddy-agent-harness:delegation`. An id with a namespace is unique with its namespace. An id with no namespace is the owner's own. The core and the skill profile have none.
 - K11 (approved, the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter"; list as in the reference docs, Frontmatter table) **record key**: one of the seven front matter keys the reference system writes or reads about a reference file itself and not as the file's own front matter: `merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`. This is the one list; every rule below that says a file has front matter means front matter holding a key that is not a record key.
+- K12 (approved, the Council 2026-12-16, #726 P3: "A paragraph or list item (an entry) takes `id` and `depends` from its annotation") **entry**: a paragraph or a list item of a section, which may carry an annotation (K3) that gives it an `id` and `depends`. The criterion marker `- **C1.**` is unchanged and is not an entry id.
+- K13 (approved, the Council 2026-12-16, #726 P3: "Its id is unique within its section and is reached as `#<section path>/<entry id>`, like a nested section. Ids may contain `.`, so `UC7.1` is valid.") **entry address**: the id path of the entry's section (K8), then `/`, then the entry's id, such as `#a/UC7.1`; like a section address (K9) it may be shortened to a trailing part. An entry id may contain `.` and takes no namespace (K10).
+- K14 (approved, the Council 2026-12-16, #726 P4: "Every bare key belongs to the language, now and later. Another tool prefixes its keys with its name, such as `sdd.state`.") **bare key, prefixed key**: a bare key has no `.` and belongs to the language, whether or not the reader knows it yet; a prefixed key is `<tool>.<key>` and belongs to the tool named by the prefix.
+- K15 (approved, the Council 2026-12-16, #726 P5: "Before the first heading, the comment is `<!-- ail [version][; entries] -->`... The bare version is allowed only there.") **file annotation**: the annotation before the first heading, `<!-- ail [version][; entries] -->`, such as `<!-- ail 1.0; depends: references/api.md -->`. The bare version is allowed only there.
 
 ## Actors and goals
 
@@ -71,6 +77,8 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 | A2.2 | A2 (here the author of an `AGENTS.md`; never invokes) | Reword a section's heading without losing the section for the tools that find it by id |
 | A2.3 | A2 (here a plugin that adds a section to a user's `AGENTS.md`; never invokes) | Keep its section under a bare id that another plugin also uses, without a clash |
 | A1.6 | A1 | Learn which plugin claims a section of an `AGENTS.md` |
+| A1.7 | A1 | Give a paragraph or list item an id and edges, and find it by its address |
+| A2.4 | A2 (here the owner of another tool whose own comments and keys sit in the same file; never invokes) | Keep its comments and its prefixed keys in the file without changing the file's model |
 
 Actor A1 is assumed: the Council named the use cases, not the actor.
 
@@ -94,7 +102,7 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Success:** the file gets a model of its own, apart from the skill's.
 - **Extensions:**
   - UC2.1 (induced, UC1.1) The reference file does not opt in: no model, as UC1.1.
-  - UC2.2 (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter", words as in R33) (amended by the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter") The reference file has front matter holding a key that is not a record key (K11), that does not declare `metadata.instruction-lang`, and holds the comment form: it does not opt in, so no model, as UC1.1.
+  - UC2.2 (approved, revised by the Council 2026-12-16, #726 P6 and P7: the key is `metadata.ail`, the old key is not read; first, the Council 2026-12-15, Q9 O21 "Run reads front matter", words as in R33) (amended by the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter") The reference file has front matter holding a key that is not a record key (K11), that does not declare `metadata.ail`, and holds the comment form: it does not opt in, so no model, as UC1.1.
 
 ### UC3 — Find what does not resolve (A1.3)
 
@@ -118,7 +126,10 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Success:** the file still parses; an annotation with an unknown key is kept in the model.
 - **Extensions:**
   - UC4.1 (directed, design D3) A comment that is not an annotation: it is skipped.
-  - UC4.2 (directed, design D4) Syntax the design reserves for later (quoting, dotted keys, `x-` keys): it is read as plain text.
+  - UC4.2 (directed, design D4; revised by the Council 2026-12-16, #726 P4: "This defines the dotted keys the design reserved and drops the reserved `x-` form." Override: D4 reserved dotted keys and `x-` keys, and the Council's word replaces that) Syntax the design still reserves for later (quoting items): it is read as plain text. A dotted key is a prefixed key (K14, UC4.4), and an `x-` key is no longer reserved: it is an unknown bare key.
+  - UC4.3 (directed, #726 P1, the Council 2026-12-16, #726 Q40/Q50/Q51) A comment without the tag, such as another tool's `<!-- toc: false -->`: it is never an annotation, and the keys it holds change nothing in the model.
+  - UC4.4 (directed, #726 P4, Q46) An annotation key with a prefix, such as `sdd.state`: it is kept in the model as another tool's key, and is not an unknown key.
+  - UC4.5 (directed, the Council 2026-12-16, #726 P7: "don't need to consider backward compatibility") The untagged comment `<!-- instruction-lang: 1.0 -->` or the key `metadata.instruction-lang`: neither is read, so the file does not opt in by it, with no deprecation warning and no fallback.
 
 ### UC5 — Opt a file in without breaking it (A2.1)
 
@@ -162,6 +173,19 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - **Extensions:**
   - UC8.1 (induced, K10) The section's id has no namespace: it comes back with no namespace, as the owner's own.
 
+### UC9 — Give an entry an id and find it (A1.7)
+
+- **Trigger:** a tool asks for the model of an opted-in file whose paragraph or list item has an annotation, or asks for the entry an address names.
+- **Entry points:** library call, primary. The command that reports problems is [instruction-check](../instruction-check/README.md) UC1.
+- **Inputs:** the instruction file, and for a lookup the entry address (K13).
+- **Success:** the model holds the entry with its id, its section, and its edges, and the address `#<section path>/<entry id>` names it.
+- **Extensions:**
+  - UC9.1 (directed, #726 P3) Two entries of one section share an id: the duplicate is reported in the model, and the file still parses.
+  - UC9.2 (induced, #726 P3 "like a nested section", R5; agent decision) An entry id equals the id of a section nested under the same parent: the collision is reported in the model.
+  - UC9.3 (directed, #726 P3 "An entry's `depends` makes edges from that entry") The entry's `depends` names a missing section, entry, or file: the edge is unresolved, as for a section.
+  - UC9.4 (assumed, #726 P2 says where an annotation goes, not what a misplaced one does) A tagged comment is not right after a heading, a paragraph, or a list item's own line: it describes nothing and is skipped.
+  - UC9.5 (assumed, R12; agent decision) The entry sits in a section with no id: its address is taken from the nearest ancestor with an id, or the file root.
+
 ## Criteria
 
 **Model** (UC1, UC2, UC5)
@@ -173,12 +197,12 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R3 (retired, changed by the Council 2026-12-15, Q9 O21 "Run reads front matter"; replaced by R32 and R33) A
   reference file under a skill that opts in with the comment form gets a model of its own, separate from the skill's. (UC2)
 - R32 (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter", words as in R33) A reference file under a skill that opts in gets a model of its own, separate from the skill's. (UC2)
-- R33 (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter": \"A file with frontmatter declares it under `metadata`\" holds for reference files too, and `skill test` is given the reference's composed front matter to read the opt-in from. The comment stops counting in a file with front matter; amended by the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter": "If comment you refers to the html comment `<!-- ... -->`, then I mis-spoken. Those counts. So I guess O33 is the right answer?" Front matter holding only record keys is not front matter here.) A file with front matter opts in only through `metadata.instruction-lang` in it, a reference file under a skill included, and a file with no front matter opts in with the comment form. Front matter holding only record keys (K11) counts as no front matter, so such a file opts in with the comment form. For a reference loaded by name, the front matter read is its composed front matter. The comment form in a file with any other front matter key does not opt it in. (UC2, UC2.2)
+- R33 (approved, revised by the Council 2026-12-16, #726 P5, P6, P7 (overridden: "don't need to consider backward compatibility", the form that opts in is now the tagged one, and `metadata.instruction-lang` and the untagged comment are no longer read); first, the Council 2026-12-15, Q9 O21 "Run reads front matter": \"A file with frontmatter declares it under `metadata`\" holds for reference files too, and `skill test` is given the reference's composed front matter to read the opt-in from. The comment stops counting in a file with front matter; amended by the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter": "If comment you refers to the html comment `<!-- ... -->`, then I mis-spoken. Those counts. So I guess O33 is the right answer?" Front matter holding only record keys is not front matter here.) A file with front matter opts in only through `metadata.ail` in it, a reference file under a skill included, and a file with no front matter opts in with the version in the file annotation (K15), `<!-- ail 1.0 -->`. Front matter holding only record keys (K11) counts as no front matter, so such a file opts in with the version in the file annotation (K15), `<!-- ail 1.0 -->`. For a reference loaded by name, the front matter read is its composed front matter. The comment form in a file with any other front matter key does not opt it in. (UC2, UC2.2)
 - R35 (assumed, agent decision for #661: the run reads an empty composed front matter as no front matter (skill-design/test R237), and the Council's Q8 asked that `instruction explain` and `skill test` read a file the same way; the parser read an empty block as front matter, so the two disagreed; adjoins R33, whose words are unchanged) Front matter with no keys at all (an empty block, `---` then `---`) holds no key other than a record key (K11), so it counts as no front matter, and the comment form opts the file in, in both readers. (UC2, UC2.2)
-- R36 (assumed, agent decision for #661, beside R33 and R35; evidence: `---` then `a: [unclosed` then `---` then `<!-- instruction-lang: 1.0 -->` makes `instruction explain` say not opted in while the run reads the file by sections, and the same for a block that is a list, a bare string, `metadata:` with no value, or `metadata: x`; the Council's Q8 asked that both readers read a file alike; reference/resolve R105 and R175 already ignore such front matter and such a `metadata`) Both readers read the opt-in from the same effective front matter: front matter that is not valid YAML, or not a mapping, is ignored and so counts as no front matter, so the comment form opts the file in; a `metadata` that is not a map contributes nothing, so it does not by itself make the front matter count; then the record-key rule of K11 and R33 applies to what is left. (UC2, UC2.2)
-- R37 (assumed, agent decision for #661, beside R33 and R35; evidence: `---`, `description: d`, `...`, then `<!-- instruction-lang: 1.0 -->` makes `instruction explain` opt the file in while the run reads it whole; the reference parser closes front matter with `---` or `...`) Both readers accept the same front matter block: one that closes with `---` or with `...`. (UC2, UC2.2)
+- R36 (assumed, agent decision for #661, beside R33 and R35; evidence: `---` then `a: [unclosed` then `---` then `<!-- ail 1.0 -->` makes `instruction explain` say not opted in while the run reads the file by sections, and the same for a block that is a list, a bare string, `metadata:` with no value, or `metadata: x`; the Council's Q8 asked that both readers read a file alike; reference/resolve R105 and R175 already ignore such front matter and such a `metadata`) Both readers read the opt-in from the same effective front matter: front matter that is not valid YAML, or not a mapping, is ignored and so counts as no front matter, so the comment form opts the file in; a `metadata` that is not a map contributes nothing, so it does not by itself make the front matter count; then the record-key rule of K11 and R33 applies to what is left. (UC2, UC2.2)
+- R37 (assumed, agent decision for #661, beside R33 and R35; evidence: `---`, `description: d`, `...`, then `<!-- ail 1.0 -->` makes `instruction explain` opt the file in while the run reads it whole; the reference parser closes front matter with `---` or `...`) Both readers accept the same front matter block: one that closes with `---` or with `...`. (UC2, UC2.2)
 - R38 (induced, code, evidence: `src/instruction-language/front-matter.ts` `effectiveFrontMatter`, commit 16625887e; beside R36) An empty `metadata: {}` is a map, so it makes the front matter count and blocks the comment form's opt-in; a `metadata` that is not a map is dropped, as R36 says. (UC2, UC2.2)
-- R34 (approved, the Council 2026-12-15, Q16 O35 "Keep it": "consistent with Q9 and with explain reading each file alone. An author who layers front matter declares metadata.instruction-lang. No shipped reference opts in today. The docs say so.") For a reference loaded by name, when a lower layer opts in with the comment form and has no front matter, and an upper layer adds front matter holding a key that is not a record key (K11), such as the `description` that `reference create` writes, the composed front matter is not empty, so the comment form no longer opts the composed reference in unless its composed `metadata` sets `instruction-lang`. (UC2, UC2.2)
+- R34 (approved, revised by the Council 2026-12-16, #726 P6 and P7: the key is `ail`; first, the Council 2026-12-15, Q16 O35 "Keep it": "consistent with Q9 and with explain reading each file alone. An author who layers front matter declares metadata.instruction-lang. No shipped reference opts in today. The docs say so.") For a reference loaded by name, when a lower layer opts in with the comment form and has no front matter, and an upper layer adds front matter holding a key that is not a record key (K11), such as the `description` that `reference create` writes, the composed front matter is not empty, so the comment form no longer opts the composed reference in unless its composed `metadata` sets `ail`. (UC2, UC2.2)
 - R12 (approved, the Council: "an edge to the outer section also covers the subsection's text — yes; the section structure generally carries meaning"; design D7) The model gives, for each section with an id, what an edge to it reaches: its own text and every subsection under it, including subsections that declare their own id. Each piece of text still belongs to exactly one id, its nearest enclosing one. (UC1, UC3)
 
 **Always-loaded profile** (UC2, UC6)
@@ -227,6 +251,24 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
 - R30 (approved, the Council 2026-12-14, Q1, with R25) Every file and every edge that was valid before namespaces stays valid and resolves to the same section, and the published JSON Schema describes a namespace as an addition. (UC1, UC3, UC6, UC7)
 - R31 (directed, #688 "A tool reads the namespace to learn which plugin claims a section"; design D10) In the always-loaded profile, the model gives each section's namespace apart from its bare id, and the section the finder returns gives its namespace apart from its bare id; a section whose id has no namespace gives none. (UC8, UC8.1)
 
+**Tagged annotations and entries** (UC2, UC4, UC5, UC9)
+
+- R41 (directed, #726 P1 "A comment without the tag is never an annotation, so another tool's comment such as `<!-- toc: false -->` never changes a file's model") A comment is an annotation only when its text starts with the lowercase word `ail` and a space; a comment without the tag, whatever keys it holds, leaves the model as if the comment were absent. (UC4.1, UC4.3)
+- R42 (directed, #726 P2 "An annotation goes after what it describes: on the line right after a heading or a paragraph, and for a list item on its own indented line at the end of the item") An annotation describes what it follows: the heading or paragraph it comes right after, and for a list item the entry whose own indented line at its end it is. (UC9)
+- R43 (assumed, #726 P2 names where an annotation goes and not what a misplaced one does) A tagged comment that follows none of these describes nothing and is skipped as an ordinary comment, and the file still parses. (UC9.4)
+- R44 (directed, #726 P3 "A paragraph or list item (an entry) takes `id` and `depends` from its annotation") An entry takes `id` and `depends` from its annotation, and the model holds it with its id, its section, and its edges. (UC9)
+- R45 (directed, #726 P3 "Its id is unique within its section and is reached as `#<section path>/<entry id>`... Ids may contain `.`, so `UC7.1` is valid.") An entry id is unique within its section, may contain `.`, and is found by the address `#<section path>/<entry id>` (K13). Two entries of one section with the same id are reported in the model as a duplicate, and the file still parses. (UC9, UC9.1)
+- R46 (induced, #726 P3 "like a nested section", R5; agent decision) An entry id equal to the id of a section nested under the same parent is reported in the model as a duplicate. (UC9.2)
+- R47 (induced, K10, R29; #726 agent decision "entry ids take no namespace") An entry id takes no namespace: the namespace goes only on the first id of an id path, as K10 says. An entry id with a namespace is not a valid id and is reported as one. (UC9)
+- R48 (directed, #726 P3 "An entry's `depends` makes edges from that entry") Each item of an entry's `depends` is an edge from that entry, resolved and reported as a section's edge is (R4, R22, R23): a missing target is unresolved, and an address that matches more than one section or entry is ambiguous. (UC9.3)
+- R49 (assumed, UC9.5; agent decision) An entry in a section with no id takes its address from the nearest enclosing section with an id, or the file root, and its id is unique among the entries of that place. (UC9.5)
+- R50 (directed, #726 P4 "Every bare key belongs to the language, now and later. Another tool prefixes its keys with its name, such as `sdd.state`.") The model keeps an annotation's bare key the reader does not know, as R7 says, and keeps a prefixed key (K14) as another tool's key that no check calls unknown. (UC4.4)
+- R51 (directed, #726 P5 "Before the first heading, the comment is `<!-- ail [version][; entries] -->`... The bare version is allowed only there. A file without front matter opts in only when the version is there.") The annotation before the first heading may carry a version and entries, such as `<!-- ail 1.0; depends: references/api.md -->`; a bare version elsewhere is not read, and a file with no front matter (K11) opts in only when the version is there. (UC2, UC5)
+- R52 (directed, #726 P6 "`metadata.ail: \"1.0\"` and `metadata.ail.depends: \"...\"`, as flat string keys, since the Agent Skills specification makes `metadata` a map from strings to strings") In front matter the opt-in is the key `ail` and the file's edges are the key `ail.depends`, both under `metadata` as flat string keys; `ail.depends` replaces the file-wide `metadata.depends`. The rule that the comment form stops counting in a file with front matter stays (R33). (UC2, UC5)
+- R53 (directed, #726 P7 "don't need to consider backward compatibility", replacing the issue's Q41) The untagged comment and `metadata.instruction-lang` are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated or falls back to them. (UC4.5)
+- R54 (directed, #726 P11 "Every example in the language design parses to the same model in the tagged form as in today's untagged form") Every example in the design parses, in its tagged form, to the same model that its untagged form gave before this change, and an entry's id is found by its address. (UC1, UC4, UC9)
+- R55 (induced, R21, R10; #726 P3) The published JSON Schema describes an entry, its id and its edges as an addition, and validates every model with entries; a model valid before stays valid. (UC1, UC9)
+
 **Schema and examples** (UC1, UC2, UC3, UC4)
 
 - R10 (directed, #657 "The JSON Schema validates every resulting model") The published JSON Schema validates every model
@@ -243,6 +285,7 @@ None.
 
 - [Agent instruction language](../../../../../docs/agent-instruction-language.md): the grammar, opt-in forms, the
   intermediate model, decisions D1 to D10 (D9: scoped section ids, [#681](https://github.com/cyber-uni/cyber-agentkit/issues/681); D10: a plugin namespace in the always-loaded profile), and Delivery. This spec states outcomes and does not copy it.
+- Issue [#726](https://github.com/cyber-uni/cyber-agentkit/issues/726) under epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654): the tag `ail`, entries, and prefixed keys (the Council 2026-12-16). It overrides D1, D2, D4, and D6 of the design where they differ.
 - Issue [#657](https://github.com/cyber-uni/cyber-agentkit/issues/657) under epic
   [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), which the Council approved.
 - Research: skipped, the Council approved the design document (epic #654), which holds the prior art and decisions.

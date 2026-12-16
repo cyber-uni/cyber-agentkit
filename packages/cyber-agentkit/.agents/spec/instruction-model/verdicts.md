@@ -47,4 +47,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | all | 2026-12-16 | 999e67a99 | instruction-model/README.md@51f37a56e5de |
+| instruction-model/README.md | all | 2026-12-16 | 3d7b9035d | instruction-model/README.md@66c417d29932 |

@@ -27,8 +27,8 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- K1 (induced, the Council 2026-12-14, Q3 O8; revised by P1 and P4) **failing problem**: a section id declared twice under one parent, an id that is not a valid id, or an edge that resolves to nothing or is ambiguous.
-- K2 (induced, the Council 2026-12-14, Q3 O8) **warning**: a problem that is not failing: a section that declares more than one id, an annotation key the reader does not know, a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
+- K1 (induced, the Council 2026-12-14, Q3 O8; revised by P1 and P4) **failing problem**: a section id declared twice under one parent, entry id declared twice in one section or equal to a nested section's id, an id that is not a valid id, or an edge that resolves to nothing or is ambiguous.
+- K2 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, #726 P4) **warning**: a problem that is not failing: a section that declares more than one id, a bare annotation key the reader does not know (a prefixed key such as `sdd.state` is another tool's and never warns), a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
 - K3 (induced, code-controller's fixes of #696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); instruction-model R40) **informational**: a warning that notes what the tool did and asks nothing of the author, such as a trailing managed region left out of the last section's range. It is reported among the warnings and fails nothing.
 
 ## Actors and goals
@@ -81,9 +81,9 @@ Actors are assumed: the Council named the commands, not the actors.
 
 - R10 (induced, UC1; from the code: each reported problem names its file, line, and section, and says failing or warning) The check reports each problem with where in the file it is, which section it belongs to (or that it belongs to the whole file), and whether it fails the check or only warns, and gives the report also when the check fails. (UC1)
 
-- R11 (induced, design document D3 Lenient parsing; builds on instruction-model R7, which it does not change) The check reports an annotation key the reader does not know as a warning, and that warning alone does not fail the check. (UC1.2)
+- R11 (induced, revised by the Council 2026-12-16, #726 P4: "A check passes a prefixed key and warns about an unknown bare key"; design document D3 Lenient parsing; builds on instruction-model R7, which it does not change) The check reports an bare annotation key the reader does not know as a warning, and a prefixed key (instruction-model K14) not at all, and that warning alone does not fail the check. (UC1.2)
 
-- R12 (induced, from the code; builds on R11) A key the language defines is never reported as an unknown annotation key, and syntax the design reserves gets only the reserved-syntax warning, not also an unknown-key one. (UC1.2)
+- R12 (induced, revised by the Council 2026-12-16, #726 P4, which defines the dotted keys the design reserved and drops `x-`; from the code; builds on R11) A key the language defines is never reported as an unknown annotation key, and syntax the design reserves gets only the reserved-syntax warning, not also an unknown-key one. (UC1.2)
 
 - R13 (induced, from the code, commit a333d2709; builds on R11 and R12) A key the language defines that sits where it has no effect, such as an id outside any section or the language key inside a section, is reported as a warning that it has no effect, not as an unknown key, and that warning alone does not fail the check. (UC1.2)
 
@@ -100,6 +100,11 @@ Actors are assumed: the Council named the commands, not the actors.
 
 - R9 (induced, parent guidance on several surfaces; revised by the Council 2026-12-14, P4) The commands tell a passing check, a failing check, a file that does not opt in, an address not found, and an ambiguous address apart, and the same file gives the same answer each time. (UC1, UC2)
 - R16 (induced, code-controller's fixes of #696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); R3, R10, K3) The check reports an informational problem (K3) among the warnings, with its file, line, and section as R10 says, and it never makes the check fail. (UC1.2)
+
+- R17 (induced, instruction-model R45 to R47, K1) The check fails a file with an entry id declared twice in one section, equal to the id of a section nested under the same parent, or carrying a namespace. (UC1)
+- R18 (induced, instruction-model R48, K1) The check fails an edge from an entry that resolves nothing or is ambiguous, as it does for an edge from a section. (UC1)
+- R19 (directed, the Council 2026-12-16, #726 P7 "don't need to consider backward compatibility") A file that declares only the untagged comment or `metadata.instruction-lang` is reported as not opted in and passes (UC1.1), with no warning that the old forms are deprecated. (UC1.1)
+- R20 (induced, instruction-model R51, R13) A bare version after a heading or an entry, where the language reads none, is reported as a warning that it has no effect, and that warning alone does not fail the check. (UC1.2)
 
 ## Open questions
 
