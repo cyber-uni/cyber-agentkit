@@ -46,4 +46,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-explain/README.md | Criteria | 2026-12-15 | 60e272942 | instruction-explain/README.md@64726f0af8ad |
+| instruction-explain/README.md | Criteria | 2026-12-15 | 685db0a50 | instruction-explain/README.md@b22a49ac98aa |
