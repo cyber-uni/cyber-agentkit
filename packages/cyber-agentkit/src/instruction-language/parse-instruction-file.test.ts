@@ -230,6 +230,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		['Opt-in', 'markdown'],
 		['Section identifiers', 'markdown'],
 		['Section identifiers', 'markdown'],
+		['Section identifiers', 'markdown'],
 		['Dependency edges', 'markdown'],
 	])
 	// an example that is a fragment, with no opt-in of its own, is read after the opt-in comment
@@ -282,9 +283,17 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		section('Skills', 2, 'skills', 'skills', 8),
 		section('References', 3, 'references', 'skills/references', 11),
 	])
-	// the fifth example names `#setup`, which the example does not declare, so that edge is unresolved
+	// the list item of the fifth example is an entry: found by its address, and its prefixed keys are kept
+	const withEntry = read(4)
+	expect(withEntry?.problems).toEqual([])
+	expect(withEntry?.blocks).toEqual([
+		expect.objectContaining({ kind: 'list-item', id: 'UC7.1', idPath: 'impl-notes/UC7.1', section: 0 }),
+	])
+	const entryItems = [...(withEntry?.sections ?? []), ...(withEntry?.blocks ?? [])]
+	expect(matchSection(entryItems, 'impl-notes/UC7.1').status).toBe('found')
+	// the sixth example names `#setup`, which the example does not declare, so that edge is unresolved
 	const withEdges = { ...impl, end: 120 }
-	expect(read(4)).toEqual({
+	expect(read(5)).toEqual({
 		path: skill,
 		version: '1.0',
 		optIn: 'comment',
