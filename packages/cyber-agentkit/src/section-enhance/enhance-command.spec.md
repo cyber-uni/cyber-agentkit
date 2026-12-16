@@ -73,3 +73,5 @@ a file named by `adopt`, through `adoptSections`. The subcommand prints the same
   matter and tags as usual, and the file is read as opted in afterwards.
 - E19 (induced, amend#R64, R67): the subcommand takes `--adopt <repository|global>` and `--confirm <file>=<key>`, prints
   the `adopt` offers and what was `adopted`, and exits non-zero for a value that names neither file.
+- E21 (induced, instruction-model#R33, amend#R82, R64): after an opt-in of a file that ends in a managed region, an approved
+  addition is written before the region, and the section before it is still judged on its own text.

@@ -65,7 +65,7 @@ export function adoptSections(input: {
 	const lines = sourceOf(input.text).source.split('\n')
 	for (const one of [...tagged].sort((a, b) => b.line - a.line)) {
 		const bare = one.id.includes('/') ? one.id.slice(one.id.lastIndexOf('/') + 1) : one.key
-		lines.splice(afterHeading(lines, one.line - 1), 0, `<!-- id: ${bare} -->`)
+		lines.splice(afterHeading(lines, one.line - 1 + recognition.shift), 0, `<!-- id: ${bare} -->`)
 	}
 	const next = lines.join('\n')
 	const check = parseInstructionFile(next, input.path)

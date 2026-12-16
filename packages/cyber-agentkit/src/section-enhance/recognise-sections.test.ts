@@ -32,7 +32,7 @@ describe('recognise sections', () => {
 	it('E2: a section whose heading matches but whose text equals no wording is a heading-only match, and one that matches nothing is not recognised', () => {
 		const found = find('# Project\n\n## Commits\nCommit as you like.\n\n## Other\nNothing to do with it.\n')
 		expect(found.recognised).toEqual([])
-		expect(found.headingOnly).toMatchObject([{ key: 'plug:s', heading: 'Commits', match: 'heading', line: 5 }])
+		expect(found.headingOnly).toMatchObject([{ key: 'plug:s', heading: 'Commits', match: 'heading', line: 3 }])
 		const none = find('# Project\n\n## Unrelated\n' + NEW + '\n')
 		expect(none).toMatchObject({ recognised: [], headingOnly: [] })
 	})
@@ -51,17 +51,23 @@ describe('recognise sections', () => {
 
 	it('E5: a file that opens with front matter is read as it would be opted in, and one whose front matter cannot take the key is blocked', () => {
 		const found = find(`---\nname: x\n---\n\n## Commits\n${NEW}\n`)
-		expect(found).toMatchObject({ optedIn: false, recognised: [{ key: 'plug:s', line: 7 }] })
+		expect(found).toMatchObject({ optedIn: false, recognised: [{ key: 'plug:s', line: 5 }] })
 		expect(found.blocked).toBeUndefined()
 		expect(find(`---\nname: x\nmetadata: { a: 1 }\n---\n## Commits\n${NEW}\n`)).toMatchObject({
 			recognised: [],
 			blocked: expect.stringContaining('block map'),
 		})
+		// an empty metadata takes the key; a mention of the key in prose is no key; flow, quoted and alias forms stay blocked
+		expect(find(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)).toMatchObject({ recognised: [{ line: 4 }] })
+		expect(find(`---\ndescription: Say instruction-lang is on.\n---\n## Commits\n${NEW}\n`).blocked).toBeUndefined()
+		for (const meta of ['"metadata": { a: 1 }', 'metadata: *x', 'metadata: ~', "'metadata':\n  a: 1"])
+			expect(find(`---\nx: &x { a: 1 }\n${meta}\n---\n## Commits\n${NEW}\n`).blocked, meta).toContain('block map')
+		expect(find(`---\nmetadata:\n  instruction-lang: ~\n---\n## Commits\n${NEW}\n`).blocked).toContain('already')
 		expect(find(`---\njust text\n---\n## Commits\n${NEW}\n`).blocked).toContain('not a map')
 		// a horizontal rule is no front matter, and the file takes the comment marker
 		const rule = find(`---\n\n## Commits\n${NEW}\n`)
 		expect(rule.blocked).toBeUndefined()
-		expect(rule.recognised).toMatchObject([{ key: 'plug:s', line: 5 }])
+		expect(rule.recognised).toMatchObject([{ key: 'plug:s', line: 3 }])
 	})
 
 	it('E6: a nested id path is recognised only inside the section its parent is recognised as', () => {

@@ -126,4 +126,24 @@ describe('apply enhancement', () => {
 				code: 'heading-in-body',
 			})
 	})
+
+	it('E10: a top-level addition goes before a managed region at the end of the file, so the region stays last', () => {
+		const region = '<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+		const text = `${head}${block('plug:a', 'A', 'One.')}${region}`
+		const next = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:b', section: '## B\n\nTwo.\n' } }),
+		)
+		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n<!-- id: plug:b -->\n\nTwo.\n\n${region}`)
+		const again = written(
+			applyEnhancement({ text: next, path, change: { kind: 'add', key: 'plug:c', section: '## C\n\nThree.\n' } }),
+		)
+		expect(again.endsWith(region)).toBe(true)
+		// outside the always-loaded profile the region is the section's own text, and the addition goes at the end
+		const reference = applyEnhancement({
+			text: `${head}${block('a', 'A', 'One.')}${region}`,
+			path: 'notes.md',
+			change: { kind: 'add', key: 'b', section: '## B\n\nTwo.\n' },
+		})
+		expect(written(reference).endsWith('Two.\n')).toBe(true)
+	})
 })

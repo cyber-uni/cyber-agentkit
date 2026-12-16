@@ -98,6 +98,12 @@ describe('adopt sections', () => {
 			status: 'refused',
 			code: 'blocked',
 		})
+		const empty = adopt(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)
+		expect((empty as { text: string }).text).toBe(
+			`---\nmetadata:\n  instruction-lang: "1.0"\n---\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`,
+		)
+		const prose = adopt(`---\ndescription: Say instruction-lang is on.\n---\n## Commits\n${NEW}\n`)
+		expect(prose).toMatchObject({ status: 'written', optedIn: true })
 		const rule = adopt(`---\n\n## Commits\n${NEW}\n`)
 		expect((rule as { text: string }).text.startsWith('<!-- instruction-lang: 1.0 -->\n\n---')).toBe(true)
 	})

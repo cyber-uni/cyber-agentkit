@@ -448,4 +448,20 @@ describe('enhance command', () => {
 		)
 		expect(done.plan.repository.status).toBe('judged')
 	})
+
+	it('E21: opting in a file that ends in a managed region and then adding a section leaves the section before it judged current', () => {
+		const region = '<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+		const f = fixture(shipped, `# Project\n\n## Whatever\n${NEW}\n\n${region}`)
+		enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
+		const added = enhanceInstructionFiles({ file: f.repository, roots: [f.root], approve: ['plug:t'] })
+		expect(added.written).toMatchObject([{ key: 'plug:t', file: 'repository' }])
+		const text = read(f.repository)
+		expect(text.endsWith(region)).toBe(true)
+		expect(text.indexOf('id: plug:t')).toBeLessThan(text.indexOf('buddy-agent-harness:begin'))
+		const after = enhanceInstructionFiles({ file: f.repository, roots: [f.root] })
+		expect(after.plan.items.find((one) => one.key === 'plug:s')).toMatchObject({
+			action: 'nothing',
+			verdict: 'current',
+		})
+	})
 })
