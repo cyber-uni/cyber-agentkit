@@ -413,6 +413,22 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
 	})
 
+	it("R182: another tool's comment stays between the heading and the annotation, in a section a layer never touched", () => {
+		const lowerLayer = layer(
+			'plugin',
+			{ [`${name}.md`]: '## Tone\n<!-- toc: false -->\n<!-- ail id: tone -->\n\nbase\n\n## Two\n\nbase two\n' },
+			'a',
+		)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Two\n\nmine\n' }), lowerLayer)
+
+		expect(resolved.content).toBe('## Tone\n<!-- toc: false -->\n<!-- ail id: tone -->\n\nbase\n\n## Two\n\nmine\n')
+		const own = resolve(
+			layer('repo', { [`${name}.md`]: '## Two\n<!-- merge: patch -->\n<!-- toc: false -->\n' }),
+			layer('plugin', { [`${name}.md`]: '## Two\n\nbase two\n' }, 'a'),
+		)
+		expect(own.content).toBe('## Two\n<!-- toc: false -->\n\nbase two\n')
+	})
+
 	it('R181: a comment without the tag, such as a note, is plain section text and stays where it is', () => {
 		const lowerLayer = layer('plugin', { [`${name}.md`]: tone('<!-- ail id: tone -->') }, 'a')
 		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\n<!-- note: x -->\n\nmine\n' }), lowerLayer)

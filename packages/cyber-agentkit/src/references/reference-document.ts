@@ -179,6 +179,10 @@ export type Section = {
 	text: string[]
 	/** How many lines at the start of `text` are annotation comments directly after the heading (R171). */
 	notes: number
+	/** Another tool's comments between the heading and the first annotation, kept where they are (R182). */
+	pre: string[]
+	/** Another tool's comments after the first annotation, still before the text: they stay right after it (R182). */
+	post: string[]
 	children: Section[]
 }
 
@@ -206,11 +210,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const inFence = fenceTracker()
 	let awaitingMarker: Section | undefined
 	let noteSection: Section | undefined
-	// Another tool's comments between the heading and the annotation: they go after the annotation lines, in the text (R182).
-	let held: string[] = []
 	const endNotes = () => {
-		if (noteSection) noteSection.text.push(...held)
-		held = []
 		noteSection = undefined
 	}
 	for (const line of body.split('\n')) {
@@ -227,6 +227,8 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				marker: undefined,
 				text: [],
 				notes: 0,
+				pre: [],
+				post: [],
 				children: [],
 			}
 			while ((stack.at(-1)?.level ?? 0) >= level) stack.pop()
@@ -245,8 +247,10 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				noteSection.notes++
 				continue
 			}
+			// Another tool's comments between the heading and the annotation stay where they are (R182): before the first
+			// annotation line they are the section's `pre`, after it its `post`.
 			if (isForeignComment(line)) {
-				held.push(line)
+				;(noteSection.notes === 0 ? noteSection.pre : noteSection.post).push(line)
 				continue
 			}
 			if (!markerPattern.test(line)) endNotes()
@@ -302,6 +306,9 @@ export type ComposedSection = {
 	text: string[]
 	/** The section's annotation comments, which belong to its heading across layers (R173). */
 	notes: string[]
+	/** Another tool's comments before and after the annotation comments, which stay where they are (R182). */
+	pre: string[]
+	post: string[]
 	sources: SectionSource[]
 	children: ComposedSection[]
 	/** Combined text was joined in this section's own text, so the notice goes before it (R5). */
@@ -394,6 +401,7 @@ function place(
 	const taken = takeNotes(section)
 	const text = taken.text
 	const notes = inherit ? mergeNotes(below.notes, taken.notes) : taken.notes
+	const body = text.length > 0 || hasLead(section)
 	return {
 		depth: section.depth,
 		title: section.title,
@@ -401,10 +409,15 @@ function place(
 		level: section.level,
 		text,
 		notes,
-		sources: text.length ? [{ contribution: apply.label, operation }] : [],
+		pre: section.pre,
+		post: section.post,
+		sources: body ? [{ contribution: apply.label, operation }] : [],
 		children,
 	}
 }
+
+/** Whether a section has another tool's comments of its own, which count as its own text. */
+const hasLead = (section: Pick<Section, 'pre' | 'post'>) => section.pre.length + section.post.length > 0
 
 function join(below: readonly string[], above: readonly string[]): string[] {
 	return below.length && above.length ? [...below, '', ...above] : [...below, ...above]
@@ -445,7 +458,8 @@ function applyChildren(
 		// A section with no marker and no text of its own passes through, as a top section does under `patch`: it keeps its
 		// text and the subsections it does not name, at any depth, whether it reaches a deeper one or has nothing under it
 		// (R6).
-		const passesThrough = !section.marker && !text.length
+		const body = text.length > 0 || hasLead(section)
+		const passesThrough = !section.marker && !body
 		if (operation === 'replace' && !passesThrough) {
 			// Only an explicit `replace` marker drops what is below (R178); a section the parent's patch replaces is a
 			// patch of its text, so its annotation comments follow R173.
@@ -455,7 +469,7 @@ function applyChildren(
 			}
 			continue
 		}
-		const source = text.length ? [{ contribution: apply.label, operation }] : []
+		const source = body ? [{ contribution: apply.label, operation }] : []
 		if (operation === 'combine') {
 			const joined = Boolean(text.length && target.text.length)
 			if (joined) apply.composed.joined = true
@@ -464,6 +478,8 @@ function applyChildren(
 				...(joined ? { joined: true } : {}),
 				text: join(target.text, text),
 				notes,
+				pre: [...target.pre, ...section.pre],
+				post: [...target.post, ...section.post],
 				sources: [...target.sources, ...source],
 				children: applyChildren(target.children, section.children, 'combine', path, apply),
 			}
@@ -471,10 +487,12 @@ function applyChildren(
 		}
 		const { joined: _joined, ...kept } = target
 		slots[index] = {
-			...(text.length ? kept : target),
+			...(body ? kept : target),
 			text: text.length ? text : target.text,
 			notes,
-			sources: text.length ? source : target.sources,
+			pre: body ? section.pre : target.pre,
+			post: body ? section.post : target.post,
+			sources: body ? source : target.sources,
 			children: applyChildren(target.children, section.children, 'replace', path, apply),
 		}
 	}
@@ -539,7 +557,7 @@ export function renderComposed(composed: Composed): string {
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
 		// Annotation comments stand on the lines right after the heading (R171).
-		const head = [heading, ...section.notes].join('\n')
+		const head = [heading, ...section.pre, ...section.notes, ...section.post].join('\n')
 		blocks.push(section.text.length ? `${head}\n\n${section.text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
