@@ -40,4 +40,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Use cases, Criteria | 2026-12-15 | 8cb9f9a2a | instruction-model/README.md@e45b42c1c77a |
+| instruction-model/README.md | Key terms, Use cases, Criteria | 2026-12-15 | 54c95a7d4 | instruction-model/README.md@b6173beb39d5 |

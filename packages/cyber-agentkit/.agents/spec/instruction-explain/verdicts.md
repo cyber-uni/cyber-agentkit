@@ -46,4 +46,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-explain/README.md | Non-goals, Criteria | 2026-12-15 | 196301963 | instruction-explain/README.md@cedc4397efac |
+| instruction-explain/README.md | Key terms, Use cases, Criteria | 2026-12-15 | 54c95a7d4 | instruction-explain/README.md@39978b8a99a8 |
