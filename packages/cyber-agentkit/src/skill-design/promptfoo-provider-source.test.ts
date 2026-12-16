@@ -495,7 +495,7 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 	})
 
 	/** A fake inner provider that makes the Skill calls SKILL_CALLS lists through the hooks it is given, as Claude would. */
-	const skillCalling = String.raw`
+	const skillCalling = `
 exports.loadApiProvider = async (_id, { options }) => ({
   callApi: async () => {
     const c = options.config
@@ -1406,7 +1406,7 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 	})
 
 	/** A fake inner provider that answers whether the run's plugin copy held the skill's eval folder while it ran. */
-	const lookingForEvals = String.raw`
+	const lookingForEvals = `
 const fs = require('node:fs')
 exports.loadApiProvider = async (_id, { options }) => ({
   callApi: async () => ({ output: String(fs.existsSync(options.config.plugins[0].path + '/skills/demo/evals')), metadata: {} }),
