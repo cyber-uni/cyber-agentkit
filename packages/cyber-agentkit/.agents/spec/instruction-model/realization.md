@@ -240,15 +240,17 @@ compose real reference files on disk and compare with `instruction explain <file
 ## instruction-model#R43
 
 - R43-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E42`.
+- R43-E2 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E19`.
 
 ## instruction-model#R44
 
 - R44-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E41`.
 
-## instruction-model#R45
+## instruction-model#R56
 
-- R45-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E41`, `src/instruction-language/parse-instruction-file.test.ts#E43`.
-- R45-E2 (induced, from section-address.ts) reader -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E10`.
+- R56-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E41`, `src/instruction-language/parse-instruction-file.test.ts#E43`, `src/instruction-language/parse-instruction-file.test.ts#E55`.
+- R56-E2 (induced, from section-address.ts) reader -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E10`.
+- R56-E3 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E20`.
 
 ## instruction-model#R46
 
@@ -265,7 +267,7 @@ compose real reference files on disk and compare with `instruction explain <file
 
 ## instruction-model#R49
 
-- R49-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E47`.
+- R49-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E47`, `src/instruction-language/parse-instruction-file.test.ts#E55`.
 
 ## instruction-model#R50
 
@@ -293,3 +295,25 @@ compose real reference files on disk and compare with `instruction explain <file
 ## instruction-model#R55
 
 - R55-E1 (induced, from instruction-model-schema.ts) reader -> schema: [schema intent](../../../src/instruction-language/instruction-model-schema.spec.md#intent). Tests: vitest tests `src/instruction-language/instruction-model-schema.test.ts#E9`.
+
+## instruction-model#R57
+
+- R57-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E41`.
+- R57-E2 (induced, from find-section.ts) caller -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E15`, `src/instruction-language/find-section.test.ts#E16`.
+- R57-E3 (induced, from section-address.ts) finder -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E11`.
+- R57-E4 (induced, from resolve-edges.ts) caller -> resolver: [resolve intent](../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/resolve-edges.test.ts#E14`.
+
+## instruction-model#R58
+
+- R58-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E53`.
+
+## instruction-model#R59
+
+- R59-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E45`, `src/instruction-language/parse-instruction-file.test.ts#E54`.
+- R59-E2 (induced, from section-address.ts) reader -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E10`.
+
+## instruction-model#R60
+
+- R60-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E56`.
+- R60-E2 (induced, from instruction-model-schema.ts) reader -> schema: [schema intent](../../../src/instruction-language/instruction-model-schema.spec.md#intent). Tests: vitest tests `src/instruction-language/instruction-model-schema.test.ts#E9`.
+- R60-E3 (induced, from annotations.ts) reader -> annotations: [annotations intent](../../../src/instruction-language/annotations.spec.md#intent). Tests: vitest tests `src/instruction-language/annotations.test.ts#E1`.

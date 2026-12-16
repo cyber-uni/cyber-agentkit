@@ -208,7 +208,7 @@ export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Se
 	// An entry's edges add no input (skill-design/test R239).
 	return model.edges
 		.filter((edge) => {
-			if (edge.block !== undefined) return false
+			if (edge.entry !== undefined) return false
 			if (edge.section === undefined) return true
 			const at = model.sections[edge.section]?.range.start ?? -1
 			return ranges.some((range) => within(range, at))
@@ -474,7 +474,7 @@ export function closureOf(
 			...model.edges
 				.filter(
 					(item) =>
-						item.block === undefined &&
+						item.entry === undefined &&
 						item.section !== undefined &&
 						within(range, model.sections[item.section]?.range.start ?? -1),
 				)

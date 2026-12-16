@@ -206,3 +206,22 @@ it('E18: a bare version after a heading or an entry has no effect and warns, wit
 		['unplaced-version', 'warning', 7],
 	])
 })
+
+it('E19: a tagged comment that follows nothing it can describe is a warning with its line, and fails nothing (R21)', () => {
+	const text = `${head}## A\n<!-- ail id: a -->\n\nText.\n\n<!-- ail id: lost; depends: #zz -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toEqual([])
+	expect(result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([['unplaced-annotation', 'warning', 8]])
+	// the one an untagged comment would be is another tool's, and says nothing
+	const other = checkInstructionFile(`${head}## A\n<!-- ail id: a -->\n\nText.\n\n<!-- toc: false -->\n`, 'AGENTS.md')
+	if (!other.optedIn) throw new Error('not opted in')
+	expect(other.warnings).toEqual([])
+})
+
+it('E20: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
+	const text = `${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: x -->\n\n### Sub\n\nTwo.\n<!-- ail id: x -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing.map((p) => [p.code, p.line])).toEqual([['duplicate-id', 12]])
+})

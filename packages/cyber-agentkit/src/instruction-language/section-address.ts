@@ -1,9 +1,12 @@
-import type { InstructionSection } from './instruction-model.js'
+import type { InstructionModel, InstructionSection } from './instruction-model.js'
 
 /** A section id: a letter, then letters, digits, and hyphens. */
 export const idGrammar = '[A-Za-z][A-Za-z0-9-]*'
-/** An entry id (instruction-model K13): a section id's grammar, and `.` too, so `UC7.1` is valid. */
-export const entryIdGrammar = '[A-Za-z][A-Za-z0-9.-]*'
+/**
+ * An entry id (instruction-model K13, R59): it starts with a letter, and `.` joins parts that are not empty, so `UC7.1` is
+ * valid, and `UC.`, `.UC`, `a..b`, and `7.1` are not.
+ */
+export const entryIdGrammar = '[A-Za-z][A-Za-z0-9-]*(?:\\.[A-Za-z0-9-]+)*'
 const name = idGrammar
 /**
  * A namespace is a plugin's name, which may hold ASCII letters, digits, `_`, and `-`, and `.` between non-empty parts
@@ -69,4 +72,23 @@ export function matchSection(sections: readonly Pick<InstructionSection, 'idPath
 		return { status: 'found', index: exact.index }
 	}
 	return { status: 'ambiguous', paths: found.map((item) => item.path) }
+}
+
+/** What an address names in a model: a section or an entry, by its index in `sections` or in `entries`. */
+export type AddressMatch =
+	| { status: 'found'; kind: 'section' | 'entry'; index: number }
+	| { status: 'none' }
+	| { status: 'ambiguous'; paths: string[] }
+
+/**
+ * Finds what an address names among the sections and the entries of a model together (instruction-model R57): the one
+ * matcher both an edge and a lookup use, so an address that is ambiguous for one is ambiguous for the other.
+ */
+export function matchAddress(model: Pick<InstructionModel, 'sections' | 'entries'>, address: string): AddressMatch {
+	const entries = model.entries ?? []
+	const match = matchSection([...model.sections, ...entries], address)
+	if (match.status !== 'found') return match
+	return match.index < model.sections.length
+		? { status: 'found', kind: 'section', index: match.index }
+		: { status: 'found', kind: 'entry', index: match.index - model.sections.length }
 }

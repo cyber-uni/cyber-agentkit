@@ -395,7 +395,7 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 		expect(resolved.content).toBe(`${head}\n${tone('<!-- ail owner: me -->\n<!-- ail id: tone -->', 'mine')}`)
 		const model = parseInstructionFile(resolved.content ?? '', `ref:${name}`)
 		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
-		expect(model?.entries).toMatchObject([{ key: 'owner', values: ['me'], section: 0 }])
+		expect(model?.keys).toMatchObject([{ key: 'owner', values: ['me'], section: 0 }])
 	})
 
 	it('R173: combine sets the annotations as patch does, and keeps one comment per key', () => {

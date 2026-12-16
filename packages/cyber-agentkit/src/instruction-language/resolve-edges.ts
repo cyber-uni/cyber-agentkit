@@ -5,7 +5,7 @@ import type {
 	InstructionModel,
 	InstructionProblem,
 } from './instruction-model.js'
-import { matchSection, namespaceHint } from './section-address.js'
+import { matchAddress, namespaceHint } from './section-address.js'
 
 /** What a lookup knows of another file: the model when the file opted in, nothing when it did not. */
 export type InstructionFileLookup = (path: string) => { model: InstructionModel | undefined } | undefined
@@ -77,7 +77,7 @@ function checked(
 	}
 	if (edge.id === undefined) return settle('resolved')
 	// an address names a section or an entry (instruction-model R48)
-	const match = matchSection([...target.sections, ...(target.blocks ?? [])], edge.id)
+	const match = matchAddress(target, edge.id)
 	if (match.status === 'found') return settle('resolved')
 	if (match.status === 'ambiguous') return { edge: settled(edge, 'unresolved', 'ambiguous'), paths: match.paths }
 	return settle('unresolved', 'missing-section')

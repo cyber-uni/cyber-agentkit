@@ -48,4 +48,4 @@ It answers a new model and leaves the given one as it was.
   `AGENTS.md#plugin:id` from such a file resolves against the namespaced ids of that `AGENTS.md`.
 - E14 (induced, instruction-model#R48, UC9.3): an edge, from a section or from an entry, names a section or an entry of its
   target by the same address (`#a/UC7.1`, a trailing part of it, or `path#address`): none is `missing-section`, more than
-  one is `ambiguous`, and an entry's edge keeps its `block`. A resolved edge to an entry is `resolved`.
+  one is `ambiguous`, and an entry's edge keeps its `entry`. A resolved edge to an entry is `resolved`.

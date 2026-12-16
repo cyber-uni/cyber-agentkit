@@ -262,6 +262,32 @@ describe('instruction find', () => {
 		expect(printed()).not.toContain('namespace')
 	})
 
+	it('E21: find prints an entry like a section: its address, its own lines, and its range in JSON (R22, UC2.5)', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n\nFirst.\n<!-- ail id: UC7.1 -->\n\nSecond.\n`)
+		expect(await run('find', file, 'a/UC7.1')).toBe(0)
+		expect(printed()).toBe('id path: a/UC7.1\n\nFirst.\n<!-- ail id: UC7.1 -->\n')
+		stdout.mockClear()
+		expect(await run('find', file, 'UC7.1', '--format', 'json')).toBe(0)
+		const parsed = JSON.parse(printed().slice(printed().indexOf('{')))
+		expect(parsed.data ?? parsed).toMatchObject({
+			kind: 'entry',
+			idPath: 'a/UC7.1',
+			range: { startLine: 6, endLine: 7 },
+			text: 'First.\n<!-- ail id: UC7.1 -->\n',
+		})
+	})
+
+	it('E22: an address ambiguous for an edge is ambiguous for find, listing each full address (R22, UC2.6)', async () => {
+		const file = write(
+			'AGENTS.md',
+			`${head}## X\n<!-- ail id: x -->\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: x -->\n`,
+		)
+		expect(await run('find', file, 'x')).toBe(1)
+		expect(errors()).toMatch(/section-ambiguous/)
+		expect(errors()).toContain('x, a/x')
+		expect(printed()).toBe('')
+	})
+
 	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
 		const file = write(
 			'AGENTS.md',

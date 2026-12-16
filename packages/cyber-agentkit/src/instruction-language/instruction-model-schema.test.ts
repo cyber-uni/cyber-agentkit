@@ -21,7 +21,7 @@ it('E1: validates the model of every fixture that opts in', () => {
 
 it('E2: rejects a value that is not a model', () => {
 	expect(validate({})).toBe(false)
-	expect(validate({ path: 'a', version: '1.0', optIn: 'comment', edges: [], entries: [], problems: [] })).toBe(false)
+	expect(validate({ path: 'a', version: '1.0', optIn: 'comment', edges: [], keys: [], problems: [] })).toBe(false)
 	expect(validate(parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'))).toBe(true)
 	expect(validate({ ...parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'A.md'), optIn: 'other' })).toBe(false)
 })
@@ -105,16 +105,16 @@ it('E8: the schema describes a section namespace, and validates a model with and
 
 it('E9: the schema describes an entry, its id and its edges as an addition, and a model without entries stays valid', () => {
 	const properties = instructionModelSchema.properties as Record<string, unknown>
-	expect(properties).toHaveProperty('blocks')
-	expect(instructionModelSchema.required).not.toContain('blocks')
+	expect(properties).toHaveProperty('entries')
+	expect(instructionModelSchema.required).not.toContain('entries')
 	const model = parseInstructionFile(fixtures.entriesFile, 'SKILL.md')!
-	expect(model.blocks?.map((block) => block.idPath)).toEqual(['use-cases/UC7.1', 'use-cases/UC7.2'])
-	expect(model.edges.map((edge) => edge.block)).toEqual([0, 0])
+	expect(model.entries?.map((entry) => entry.idPath)).toEqual(['use-cases/UC7.1', 'use-cases/UC7.2'])
+	expect(model.edges.map((edge) => edge.entry)).toEqual([0, 0])
 	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
 	const resolved = resolveInstructionEdges(model)
 	expect(resolved.edges.map((edge) => edge.status)).toEqual(['resolved', 'unresolved'])
 	expect(validate(resolved), JSON.stringify(validate.errors)).toBe(true)
-	const { blocks: _blocks, ...older } = model
+	const { entries: _entries, ...older } = model
 	expect(validate(older), JSON.stringify(validate.errors)).toBe(true)
-	expect(validate({ ...model, blocks: [{ kind: 'paragraph' }] })).toBe(false)
+	expect(validate({ ...model, entries: [{ kind: 'paragraph' }] })).toBe(false)
 })

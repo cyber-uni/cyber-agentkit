@@ -21,7 +21,7 @@ files are seen only through a lookup the caller passes.
 - E5 (induced, instruction-check#R10): each problem carries its line, its section when it sits in one, and whether it
   is an `error` or a `warning`.
 - E6 (induced, instruction-check#R11): an annotation key the reader does not know is a warning `unknown-key` built from
-  the model's kept entries, and does not fail the check; a reserved key stays the model's `reserved-syntax` warning only.
+  the model's kept keys, and does not fail the check; a reserved key stays the model's `reserved-syntax` warning only.
 - E7 (induced, instruction-check#R11): a core key (`id`, `depends`) is never reported as an unknown key: one that sits
   where it has no effect, such as an `id` in the file annotation or the preamble, is a warning `unplaced-key` with its
   own message, and does not fail the check.
@@ -41,8 +41,8 @@ files are seen only through a lookup the caller passes.
 - E14 (induced, instruction-check#R11, R12; instruction-model#R50): a prefixed key (`sdd.state`) is another tool's and is
   never reported, on a section, on an entry, or in the file annotation; a bare key the reader does not know, an `x-` key
   included, is the `unknown-key` warning.
-- E15 (induced, instruction-check#R17; instruction-model#R45 to R47): the check fails an entry id declared twice in one
-  section, equal to the id of a section nested under the same parent, or carrying a namespace; the problem is the
+- E15 (induced, instruction-check#R17; instruction-model#R46, R47, R56): the check fails two entries that would get the same
+  address (in one section, or in a section with no id and the nearest ancestor with one), an entry id equal to the id of a section nested under the same parent, or carrying a namespace; the problem is the
   model's `duplicate-id` or `invalid-id`.
 - E16 (induced, instruction-check#R18; instruction-model#R48): an edge from an entry that names nothing is a failing
   `unresolved-edge`, and one that names more than one section or entry is `ambiguous`, as for a section's edge; an edge
@@ -51,3 +51,6 @@ files are seen only through a lookup the caller passes.
   `metadata.instruction-lang` is answered as not opted in, with no problem and no warning about the old forms.
 - E18 (induced, instruction-check#R20; instruction-model#R51): a bare version after a heading or an entry, where the
   language reads none, is an `unplaced-version` warning that does not fail the check.
+- E19 (induced, instruction-check#R21; instruction-model#R43): a tagged comment that follows nothing it can describe is an
+  `unplaced-annotation` warning with its line, which does not fail the check; a comment without the tag says nothing.
+

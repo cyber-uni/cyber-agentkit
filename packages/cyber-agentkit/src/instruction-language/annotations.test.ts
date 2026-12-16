@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
 import { isPrefixedKey, parseAnnotation, reservedSyntax } from './annotations.js'
 
-it('E1: reads entries split on ; and items split on , with each trimmed', () => {
+it('E1: reads keys split on ; and items split on , with each trimmed', () => {
 	expect(parseAnnotation('<!-- ail id: impl-notes; depends: references/api.md, #setup ,src/client.ts -->')).toEqual({
-		entries: [
+		keys: [
 			{ key: 'id', items: ['impl-notes'] },
 			{ key: 'depends', items: ['references/api.md', '#setup', 'src/client.ts'] },
 		],
 	})
-	expect(parseAnnotation('<!--\n  ail depends: a.md\n-->')).toEqual({ entries: [{ key: 'depends', items: ['a.md'] }] })
+	expect(parseAnnotation('<!--\n  ail depends: a.md\n-->')).toEqual({ keys: [{ key: 'depends', items: ['a.md'] }] })
 })
 
 it('E2: a comment that is not an annotation reads to nothing', () => {
@@ -49,22 +49,22 @@ it('E4: a comment is an annotation only when it starts with the lowercase tag `a
 	]) {
 		expect(parseAnnotation(comment), comment).toBeUndefined()
 	}
-	expect(parseAnnotation('<!--ail id: a-->')).toEqual({ entries: [{ key: 'id', items: ['a'] }] })
-	expect(parseAnnotation('<!--   ail   id: a   -->')).toEqual({ entries: [{ key: 'id', items: ['a'] }] })
+	expect(parseAnnotation('<!--ail id: a-->')).toEqual({ keys: [{ key: 'id', items: ['a'] }] })
+	expect(parseAnnotation('<!--   ail   id: a   -->')).toEqual({ keys: [{ key: 'id', items: ['a'] }] })
 })
 
 it('E5: a bare version may come first, with entries after it', () => {
-	expect(parseAnnotation('<!-- ail 1.0 -->')).toEqual({ version: '1.0', entries: [] })
+	expect(parseAnnotation('<!-- ail 1.0 -->')).toEqual({ version: '1.0', keys: [] })
 	expect(parseAnnotation('<!-- ail 1.0; depends: references/api.md -->')).toEqual({
 		version: '1.0',
-		entries: [{ key: 'depends', items: ['references/api.md'] }],
+		keys: [{ key: 'depends', items: ['references/api.md'] }],
 	})
 	expect(parseAnnotation('<!-- ail id: a; 1.0 -->')).toBeUndefined()
 	expect(parseAnnotation('<!-- ail one -->')).toBeUndefined()
 })
 
 it("E6: a dotted key is a prefixed key, another tool's, and a bare key belongs to the language", () => {
-	expect(parseAnnotation('<!-- ail id: a; sdd.state: ready -->')?.entries).toEqual([
+	expect(parseAnnotation('<!-- ail id: a; sdd.state: ready -->')?.keys).toEqual([
 		{ key: 'id', items: ['a'] },
 		{ key: 'sdd.state', items: ['ready'] },
 	])

@@ -227,7 +227,7 @@ it('E13: a namespaced address in a skill or core file, or after ref:name#, is a 
 	expect(byName.edges[1]).toMatchObject({ status: 'unresolved', reason: 'missing-section' })
 })
 
-it("E14: an edge names a section or an entry by the same address, and an entry's edge keeps its block", () => {
+it("E14: an edge names a section or an entry by the same address, and an entry's edge keeps its entry", () => {
 	const text = [
 		'<!-- ail 1.0 -->',
 		'# T',
@@ -254,7 +254,7 @@ it("E14: an edge names a section or an entry by the same address, and an entry's
 		'<!-- ail id: R; depends: #R -->',
 	].join('\n')
 	const model = resolveInstructionEdges(parseInstructionFile(text, 'skills/s/AGENTS.md')!)
-	expect(model.edges.map((edge) => [edge.block, edge.target, edge.status, edge.reason])).toEqual([
+	expect(model.edges.map((edge) => [edge.entry, edge.target, edge.status, edge.reason])).toEqual([
 		[0, '#a/UC1.2', 'resolved', undefined],
 		[0, '#UC1.2', 'resolved', undefined],
 		[0, '#a/UC9', 'unresolved', 'missing-section'],

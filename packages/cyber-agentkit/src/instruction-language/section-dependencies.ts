@@ -77,7 +77,7 @@ function entriesOf(model: InstructionModel): Entry[] {
 			sections.set(index, { model, name: `${file}#${section.idPath}`, section: index, edges: [] })
 	})
 	// An entry's edges are in the model and the check, and not here (instruction-model N5).
-	for (const edge of model.edges.filter((item) => item.block === undefined)) {
+	for (const edge of model.edges.filter((item) => item.entry === undefined)) {
 		const owner = ownerOf(model, edge)
 		;(owner === undefined ? root : (sections.get(owner) ?? root)).edges.push(edge)
 	}
@@ -121,7 +121,7 @@ export function sectionDependencies(
 			from,
 			edges: from.edges.filter(
 				(edge) =>
-					edge.block === undefined &&
+					edge.entry === undefined &&
 					edge.section !== undefined &&
 					within(reach, from.sections[edge.section]?.range.start ?? -1),
 			),

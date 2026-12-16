@@ -123,37 +123,53 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 
 - E40 (induced, instruction-model#R41, UC4.3): a comment without the tag is never an annotation, whatever keys it holds:
   the model is as if it were absent, with no entry, edge, id, or problem from it.
-- E41 (induced, instruction-model#R42, R44, R45, K12, K13): a paragraph, and a list item (a nested or numbered one too),
+- E41 (induced, instruction-model#R42, R44, R57, K12, K13): a paragraph, and a list item (a nested or numbered one too),
   takes `id` and `depends` from the annotation on the line right after the paragraph, or on its own indented line at the
-  end of the item. The model holds the entry in `blocks` with its kind, its section, its line, its id, and its address,
-  the id path of its section and `/` and the id (the id alone at the file root); the address finds it, as a section's finds
+  end of the item. The model holds the entry in `entries` with its kind, its section, its line, its source range (the
+  paragraph's lines to its annotation, or the whole list item with what is nested in it), its id, and its address, the
+  id path of its section and `/` and the id (the id alone at the file root); the address finds it, as a section's finds
   the section. An entry changes no section and no owned text.
 - E42 (assumed, instruction-model#R43, UC9.4): a tagged comment after a blank line, after text that is no paragraph or
-  list item, unindented under a list item, or inside fenced code describes nothing and is skipped.
-- E43 (induced, instruction-model#R45, UC9.1): two entries of one section with one id are reported as a `duplicate-id`
+  list item, unindented under a list item, or inside fenced code describes nothing; it is skipped from the model and
+  reported as an `unplaced-annotation` problem with its line.
+- E43 (induced, instruction-model#R56, UC9.1): two entries of one section with one id are reported as a `duplicate-id`
   problem naming the line of the first; the first keeps the id, the later does not, and the file still reads. A second
   id on an entry is an `extra-id` problem. The same id in two sections is no problem.
 - E44 (induced, instruction-model#R46, UC9.2): an entry id equal to the id of a section nested under the same parent
   (an entry of a section with no id counts under the nearest ancestor with an id) is a `duplicate-id` problem, and the
   one declared later does not take the id.
-- E45 (induced, instruction-model#R47): an entry id takes no namespace, and must start with a letter and hold letters,
-  digits, hyphens, and `.`: any other is an `invalid-id` problem and the entry takes no id. A section id still holds no `.`.
-- E46 (induced, instruction-model#R48, UC9.3): each item of an entry's `depends` is an edge with the entry's `block` and
+- E45 (induced, instruction-model#R47, R59): an entry id takes no namespace, and starts with a letter and holds letters,
+  digits, hyphens, and `.` between parts that are not empty (`UC7.1` is valid; `UC.`, `.UC`, `a..b`, and `7.1` are not):
+  any other is an `invalid-id` problem and the entry takes no id. A section id still holds no `.`.
+- E46 (induced, instruction-model#R48, UC9.3): each item of an entry's `depends` is an edge with the entry's `entry` and
   its section, resolved against the sections and entries as a section's edge is: missing, ambiguous, or resolved; an
-  unresolved one is an `unresolved-edge` problem. An edge of a section carries no `block`.
-- E47 (assumed, instruction-model#R49, UC9.5): an entry before the first heading is of the file root; one in a section
-  with no id takes its address from the nearest ancestor with an id, and its id is unique among the entries of that place.
-- E48 (induced, instruction-model#R50, K14): a prefixed key is kept as an entry, on a section or an entry, with the
-  entry's `block`, and reports no problem; an `x-` key is an ordinary unknown bare key.
+  unresolved one is an `unresolved-edge` problem. An edge of a section carries no `entry`.
+- E47 (assumed, instruction-model#R49, R56, UC9.5): an entry before the first heading is of the file root; one in a
+  section with no id takes its address from the nearest ancestor with an id, and its id is unique among the entries that
+  share that address prefix, so two that would get the same address are a `duplicate-id`.
+- E48 (induced, instruction-model#R50, K14): a prefixed key is kept as a key, on a section or an entry, with the
+  entry's `entry`, and reports no problem; an `x-` key is an ordinary unknown bare key.
 - E49 (induced, instruction-model#R51, K15): the annotation before the first heading may start with a bare version and
-  carry entries; the version opts the file in, and entries alone do not. A bare version after a heading or an entry is
-  not read and is reported as an `unplaced-version` problem; the entries of that comment are read.
+  carry keys; the version opts the file in, and keys alone do not. A bare version after a heading or an entry is
+  not read and is reported as an `unplaced-version` problem; the keys of that comment are read.
 - E50 (induced, instruction-model#R52): in front matter the opt-in is `metadata.ail` and the file's edges are the flat
   key `metadata.ail.depends`, a string or a list; the old `metadata.depends` and a nested `ail` map are not read.
 - E51 (induced, instruction-model#R53, UC4.5): the untagged comment and `metadata.instruction-lang` are not read: a file
   that declares only those yields no model, and in a tagged file the untagged annotations add nothing.
-- E52 (induced, instruction-model#R54): each design example is read in its tagged form (`design-examples.fixture.ts`
-  tags an example the design still writes untagged, and leaves a tagged one), and an entry's id is found by its address.
+- E52 (induced, instruction-model#R54): each design example is read in its tagged form, as `design-examples.fixture.ts`
+  reads it from the design document as written, and an entry's id is found by its address.
+- E53 (induced, instruction-model#R58, UC9.8): an annotation describes a paragraph only when it follows a paragraph: one
+  that follows a table, a code block, an HTML block, or a quote describes nothing. It describes a list item only when it
+  is the item's own indented line at the item's end, or one of several such lines there, not amid the item's content.
+  Each one that describes nothing is skipped and reported as `unplaced-annotation` (E42).
+- E54 (induced, instruction-model#R59): an entry id is valid when it starts with a letter and each `.`-separated part is
+  not empty (E45); the rule is one grammar the address pattern shares, so `a/UC7.1` is an address and `a/UC.` is not.
+- E55 (induced, instruction-model#R56, R49, UC9.5): entries that would get the same address are a duplicate (E43, E47),
+  whether the section has an id, borrows the nearest ancestor's, or is the file root; an entry under a subsection with an
+  id of its own has that id's prefix, so the same id there is no duplicate.
+- E56 (induced, instruction-model#R60, K12, K16): the model names an annotated paragraph or list item an entry (`entries`,
+  each with its `range`), and one `key: value` part of an annotation a key (`keys`); an edge or a key points back to the
+  entry it sits in by `entry`.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

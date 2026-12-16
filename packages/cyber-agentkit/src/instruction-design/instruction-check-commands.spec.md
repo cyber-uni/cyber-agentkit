@@ -56,3 +56,8 @@ its edges name, resolved relative to the file's own folder.
 - E19 (induced, instruction-check#R16, instruction-model#R40): `check` of an always-loaded file that ends in a managed
   region prints a line with severity `info` and the code `excluded-region`, lists it among the JSON `warnings` with
   `severity: "info"`, and exits 0.
+- E21 (induced, instruction-check#R22, UC2.5): `find` takes an address that names an entry and prints, after the `id path:`
+  line, the file's own lines of the entry (the paragraph, or the whole list item); in JSON it gives `kind`, `range`, and
+  `text` as for a section.
+- E22 (induced, instruction-check#R22, UC2.6): an address that matches more than one section or entry fails
+  `section-ambiguous`, as an edge to it is ambiguous, listing each full address, and prints nothing.
