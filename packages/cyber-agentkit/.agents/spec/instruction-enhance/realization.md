@@ -414,3 +414,43 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 ## instruction-enhance#R84
 
 - R84-E1 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-global-covered`.
+
+## instruction-enhance#R75
+
+- R75-E1 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E1`, `src/section-enhance/recognise-sections.test.ts#E3`, `src/section-enhance/recognise-sections.test.ts#E4`.
+- R75-E2 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E17`.
+
+## instruction-enhance#R76
+
+- R76-E1 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E8`.
+- R76-E2 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E6`.
+
+## instruction-enhance#R77
+
+- R77-E1 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E1`, `src/section-enhance/recognise-sections.test.ts#E6`.
+
+## instruction-enhance#R78
+
+- R78-E1 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E14`, `src/section-enhance/enhance.command.test.ts#E15`.
+- R78-E2 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E2`.
+
+## instruction-enhance#R79
+
+- R79-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E5`, `src/section-enhance/plan-enhance.test.ts#E12`.
+- R79-E2 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `adopt-global`.
+
+## instruction-enhance#R80
+
+- R80-E1 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E16`.
+- R80-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E4`, `src/section-enhance/enhance.command.test.ts#E10`.
+- R80-E3 (induced, from SKILL.md) caller -> skill: [enhance intent](amend/enhance-skill.spec.md#intent). Tests: enhance cases `not-opted-in`, `adopt-heading-declined`.
+
+## instruction-enhance#R85
+
+- R85-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E10`.
+- R85-E2 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E21`.
+
+## instruction-enhance#R86
+
+- R86-E1 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E1`, `src/section-enhance/recognise-sections.test.ts#E2`, `src/section-enhance/recognise-sections.test.ts#E5`.
+- R86-E2 (induced, from plan-enhance.ts) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E16`, `src/section-enhance/plan-enhance.test.ts#E17`.
