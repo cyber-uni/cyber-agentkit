@@ -106,6 +106,7 @@ const cases: [label: string, text: string, opts: boolean][] = [
 	['a bare value', `---\nhello\n---\n${comment}${body}`, true],
 	['metadata with no value', `---\nmetadata:\n---\n${comment}${body}`, true],
 	['metadata that is not a map', `---\nmetadata: x\n---\n${comment}${body}`, true],
+	['an empty metadata map', `---\nmetadata: {}\n---\n${comment}${body}`, false],
 	['a block closed by ...', `---\ndescription: d\n...\n${comment}${body}`, false],
 	['a block closed by ... holding the opt-in', `---\n${optedIn}\n...\n${body}`, true],
 	['CRLF, notice', `---\nnotice: n\n---\n${comment}${body}`.replace(/\n/g, '\r\n'), true],

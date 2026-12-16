@@ -73,3 +73,8 @@ parser's own annotation reader (`src/instruction-language/annotations.ts`), so c
 
 - R179-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment that spans lines is plain text of the section, not moved after the heading nor kept across layers`.
 - R179-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment after a blank line is body text: composition gives no section an id or an edge`.
+
+## reference#R181
+
+- R181-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an upper layer that writes no annotation keeps the lower set as written`.
+- R181-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173, R180: an upper layer that writes any annotation replaces the lower set, and the lower id stays`.
