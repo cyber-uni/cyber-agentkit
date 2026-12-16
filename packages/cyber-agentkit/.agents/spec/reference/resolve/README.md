@@ -21,6 +21,7 @@ IDs are shared across the parent and its children.
   document and over each project section (K27). Every project section in a folder git does not ignore is inlined (N17).
   No contribution's frontmatter or merge marker is part of it; a section's id comment is (R171). The main document's
   composed front matter (K49) is read apart from it.
+- **Success:** (induced from the Outcome above) each name asked for comes back with its status and, when `found`, the document its contributions compose; a fault in one name leaves the others answered.
 - **Extensions:** each name resolves on its own; a fault in one never stops the others.
   - UC1.1 No contribution answers: status `missing`, with the reason: no tier holds the name; the plugin a qualified
     name asks for is not installed; or a `merge: remove` contribution leaves nothing, so a consumer tells a name turned
@@ -70,6 +71,7 @@ IDs are shared across the parent and its children.
   itself is unchanged. `where` gives the places a customization or a selection is written to in the `repo` and `user`
   tiers, each with who it reaches, and the heading paths of the main document that a section operation can target;
   given a folder, also the project section file for it.
+- **Success:** (induced from the Outcome above) the person sees what an agent reads for the name and why, each layer's outcome, and where a customization would go, with the resolved reference unchanged.
 - **Extensions:**
   - UC2.5 `where` on an ambiguous name: it lists each `<plugin>/<name>` and the default as options, and the places a
     selection goes to. It is not an error (R43).
@@ -91,6 +93,7 @@ IDs are shared across the parent and its children.
   generated document's as generated, and a project section's row names its folder. `search` resolves each name as
   `load` would, and reads each project section, then gives matches best first, each with its name, description, and
   match kind; a match in a project section also carries its folder.
+- **Success:** (induced from the Outcome above) the person finds the names that exist, each with its description and status, and the ones matching a query.
 - **Extensions:**
   - UC3.1 Nothing matches: axi's empty answer, saying zero explicitly. It is not an error.
   - UC3.2 `search` with an empty query: a usage error.
@@ -117,6 +120,7 @@ IDs are shared across the parent and its children.
   own `extends` of the plugins and the default. The `user` and `repo` contributions apply over the stack in the order
   K23 gives, and the managed one over the result (K27). Anything left out of that `extends`, a plugin or `default`, is
   `not used`. So a house-style plugin changes what a generic skill reads without forking it.
+- **Success:** (induced from the Outcome above) a contribution builds on the ones it names, so the name resolves to the document its steps compose.
 - **Extensions:**
   - UC7.1 A step cannot be used, a lower `extends` differs, or a plugin lists itself: the step is skipped or the entry
     ignored, with a warning (R53, R54, R55).
@@ -137,6 +141,7 @@ IDs are shared across the parent and its children.
   project section with its merge operation (K27), and what it changed in each section (UC2). Placing the file is outside
   this capability: it is written like any other contribution, in the managed folder that harness detection finds for
   each harness.
+- **Success:** (induced from the Outcome above) the person sees that the managed contribution is in effect, and what it applied over.
 - **Extensions:**
   - UC10.1 The harness keeps its managed content where it cannot be read locally (an MDM domain, or a server): the
     trace shows that layer not read, with the reason.
@@ -158,6 +163,7 @@ IDs are shared across the parent and its children.
   the skill's load line gets updated. A contribution filed under an older name in the managed, `repo`, `user`, or
   `project` tier applies as one of the new name, with a warning naming the file to rename. `list` and `search` show
   only the new name; the trace names the alias used.
+- **Success:** (induced from the Outcome above) a load of an older name resolves the new name, with a warning naming it.
 - **Extensions:**
   - UC19.1 A contribution still holds the older name as its own (an old copy of a plugin, say): that name answers as
     itself, and the alias is not used, with a warning.
@@ -193,6 +199,7 @@ IDs are shared across the parent and its children.
   that package's folder (R44), ahead of the folder's own project section, with the managed contribution applied over it
   as over any project section (K27). The main document is the same from every working folder, so work in the package
   follows the plugin's version, and work elsewhere does not see it as theirs (R90).
+- **Success:** (induced from the Outcome above) the package's plugin answers for the name within its folder, as a package plugin.
 - **Extensions:**
   - UC21.1 The plugin tier already holds the plugin (the harness enables it, or the root declares it): it is in the main
     document, and adds no project section.
@@ -253,7 +260,7 @@ Edge IDs are in [graph.md](./graph.md).
 - R172 (induced, from the code, evidence: `src/references/reference-document.ts` `annotationPattern` and the section parser, which read annotation comments before or after a merge marker, and the tests that rely on it, commit c4599ca4b; revised from assumed, which gave only the id-comment-then-marker order, reason: it is the only order that keeps D1 in the contribution file itself, and the code reads both) A section's annotation comments (R171) and its merge marker may stand in either order directly under its heading, with no blank line or other line between them and the heading; composition reads both, and the marker is no part of the result. (UC1)
 - R173 (approved, the Council 2026-12-15, Q18 O40 "Own set replaces, id stays": "An upper layer that writes any annotation replaces the lower set, except `id`, which stays unless it writes its own. An upper layer that writes none keeps the lower set. Lower `depends` and notes can then be dropped by writing any annotation."; replaces the key-by-key rule of revision 3, reason: R170, directed by the Council in Q10, and the address keeps resolving through composition) A section's annotation comments (R171) belong to its heading across layers. When a layer's operation changes the section's text (`patch` text, `combine`), an upper layer that writes any annotation replaces the lower layer's annotation set, except `id`, which stays unless the upper layer writes its own; an upper layer that writes none keeps the lower set. A lower `depends` or note can therefore be dropped by writing any annotation. The composed section writes its annotation comments directly on the lines after its heading and never in the middle of its body. The joined-text notice of R5 comes before the section, so it never stands between a heading and its annotation comments. (UC1)
 - R180 (induced, the Council 2026-12-15, Q18 O40 via R173; revision 1, evidence: the Council's answer replaced the key-by-key merge and its duplicate-key rule; code `mergeNotes` in `src/references/reference-document.ts`, commit 16625887e, still merges by key and no longer agrees) When an upper layer writes any annotation comment (R171), the composed section carries the upper layer's annotation lines as written, plus the lower layer's `id` line when the upper layer writes no `id`; no other lower line is kept. (UC1)
-- R181 (induced, code, evidence: `src/references/reference-document.ts` `isAnnotationComment`, commit 16625887e; revised 2026-12-16 by the Oracle's reconcile finding F15 for #726, evidence: the instruction parser now reads only a tagged comment as an annotation, instruction-model R41, so the earlier statement that `<!-- TODO: x -->` counts is false) With any annotation key counting (instruction-model K16), a one-line tagged comment such as `<!-- ail owner: me -->` right after a heading counts as an annotation in composition (R171), as the instruction parser reads it, so composition keeps it on the lines after the heading and layers it as R173 and R180 say; a comment without the tag, such as `<!-- TODO: x -->`, is not an annotation, and composition treats it as plain section text that stays where it is (R179). (UC1)
+- R181 (induced, code, evidence: commit 16625887e; revised 2026-12-16 by the Oracle's reconcile finding F15 for #726, evidence: the instruction parser now reads only a tagged comment as an annotation, instruction-model R41, so the earlier statement that `<!-- note: x -->` counts is false) With any annotation key counting (instruction-model K16), a one-line tagged comment such as `<!-- ail owner: me -->` right after a heading counts as an annotation in composition (R171), as the instruction parser reads it, so composition keeps it on the lines after the heading and layers it as R173 and R180 say; a comment without the tag, such as `<!-- note: x -->`, is not an annotation, and composition treats it as plain section text that stays where it is (R179). (UC1)
 - R182 (induced, R173 "id stays"; the Oracle's reconcile finding F14: R173 requires the id to survive composition, and a comment without the tag sits between the heading and the tagged id comment in real files) A comment without the tag, such as `<!-- toc: false -->`, between a section's heading and its tagged annotation (R171) does not stop the tagged annotation from being the section's own: composition keeps the section's tagged `id` through every layer, as R173 says, with no blank line between the heading and the annotation. (UC1)
 - R178 (induced, from the code, evidence: `src/references/reference-document.ts`, commit 208350b20) A section that a `replace` merge marker puts in place of everything below carries only the annotation comments (R171) its own layer's text carries, and none from a lower layer; R173's keeping of the lower layer's annotation comments names only `patch` with text and `combine`. (UC1)
 - R174 (approved, the Council 2026-12-15, Q11 O24 "Merge metadata by key": "The composed front matter merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer.") The composed front matter (K49) merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer. (UC1)
@@ -273,16 +280,16 @@ Edge IDs are in [graph.md](./graph.md).
 - R54 (UC1, UC7): A cycle only plugins wrote makes the name `ambiguous`. A plugin listed at two separate places in a
   written list makes it `ambiguous`. A repeat otherwise resolves silently to one place. A plugin listing itself has that
   entry ignored, with a warning.
-- R55 (UC1, UC9): A step not installed, or not holding the name, is skipped with what only it brings in, with a
+- R55 (UC1): A step not installed, or not holding the name, is skipped with what only it brings in, with a
   warning, and the rest of the stack stands. When every step is missing, the `extends` counts as not written, with a
   warning, and the stack falls through. A `default` step with nothing there is skipped without a warning.
-- R113 (UC1, UC9): When the `repo` or `user` `extends` builds the stack, each plugin holding the name that the stack
+- R113 (UC1): When the `repo` or `user` `extends` builds the stack, each plugin holding the name that the stack
   leaves out and that contribution does not decline (K35) is `not used`, with a warning naming the plugin and how to
   add it or leave it out. A declined plugin is `not used` with no warning. A managed `extends` that builds the stack
   raises no such warning, since a customizer cannot change it (R109). For a `user` `extends`, only the harness's enabled
   plugins count (R84). A written `extends` with no `declined` declines nothing.
 - R106 (UC7): A malformed `extends` counts as not written, with a warning.
-- R56 (UC1, UC4): A plugin's contribution answering over the loading skill's default, when no written `extends` names
+- R56 (UC1): A plugin's contribution answering over the loading skill's default, when no written `extends` names
   the plugin or the default, still answers, with a warning naming the plugin and how to pick. A plugin whose own
   `extends` names `default` has placed the default itself, so the warning does not fire for it.
 
@@ -295,7 +302,7 @@ Edge IDs are in [graph.md](./graph.md).
   generated document each recorded source with its recorded and installed plugin versions, and the request.
 - R101 (UC1, UC2): At load, a generated `repo` or `user` document, or a project section, is `stale` when a recorded
   source's plugin version differs from the installed one, or a recorded source is gone. It is still used, with a
-  warning naming each changed or missing source and how to revise it (UC20). A `user` document records only the
+  warning naming each changed or missing source and how to revise it. A `user` document records only the
   harness's enabled plugins as sources (R84), so a plugin found only through a repository's `package.json` (R13) is
   never one of its sources, and its absence in another repository never makes the document stale. A plugin's or a
   default's own file that records `sources` is never stale at load: only `check` compares it (R86). A
@@ -305,7 +312,7 @@ Edge IDs are in [graph.md](./graph.md).
 
 - R119 (UC1, E72): A contribution in a legacy form (K37) answers as 2.0 reads it: `merge-sections` and `first-wins`
   read as `patch`, `overrides` changes nothing, a project-folder selection's `extends` is ignored, a skill's
-  `references/<name>.md` is not read as its default (UC12.5), and a qualified-name override in the `repo` or `user`
+  `references/<name>.md` is not read as its default, and a qualified-name override in the `repo` or `user`
   tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its
   warning, and its `migrate` row, say that no released version read it, so the override never applied, and that
   applying the plan turns it on. Each raises `reference-legacy-format` in place of the
@@ -379,3 +386,7 @@ Edge IDs are in [graph.md](./graph.md).
   its own, with `alias-not-used`; two owners listing the move make it `ambiguous`. A step of `extends` that names the
   old plugin for a moved name is missing, and its warning names the new pin, with a `reference-renamed` warning
   pointing to `reference migrate`. A qualified alias naming the owner's own plugin is invalid (R96).
+
+## Open questions
+
+None.
