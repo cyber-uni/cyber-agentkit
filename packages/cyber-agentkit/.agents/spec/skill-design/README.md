@@ -77,7 +77,7 @@ aspect with its own and keeps the rest.
   cases are the trigger scope. A skill with no instructions files has the root scope and the trigger scope only.
 - **K12. Stale.** A case is stale when it has no entry in its scope's expected result, or when its own definition, or
   an input of its scope, differs from what its entry was recorded against.
-- **K19. Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.ail` (the tagged key; the old `metadata.instruction-lang` is no longer read, the Council 2026-12-16, #726 P7).
+- **K19. Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.ail` (the tagged key; the old `metadata.instruction-lang` is no longer read, the Council 2026-12-16, #726 Q53).
   Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227). (induced, from
   the design record's Skill profile)
 

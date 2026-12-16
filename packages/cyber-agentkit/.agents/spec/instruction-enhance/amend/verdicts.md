@@ -7,4 +7,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-enhance/amend/README.md | all | 2026-12-16 | 3d7b9035d | instruction-enhance/amend/README.md@449b70016e7a |
+| instruction-enhance/amend/README.md | all | 2026-12-16 | fe3ce4fc0 | instruction-enhance/amend/README.md@419accfb2e0b |
