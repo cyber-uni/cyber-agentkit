@@ -175,9 +175,9 @@ Applies only to a skill whose `SKILL.md`, or a file under its `references/`, opt
 structural ones `instruction check` makes, under IDs of their own; the profile's coupling warning is not among them.
 
 - **INL-1** [script] Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and every id it declares is a name.
-- **INL-2** [script] In a file that opts in, no section id is used twice under one parent, and no criterion id twice in the file.
-- **INL-3** [script] In a file that opts in, no edge names an address that matches more than one section.
-- **INL-4** [script] In a file that opts in, every edge resolves to a file, a section, or a reference.
+- **INL-2** [script] In a file that opts in, no section id is used twice under one parent, no two entries get the same address, and no criterion id twice in the file.
+- **INL-3** [script] In a file that opts in, no edge names an address that matches more than one section or entry.
+- **INL-4** [script] In a file that opts in, every edge resolves to a file, a section, an entry, or a reference.
 - **INL-5** [script] A `SKILL.md` that opts in and routes to command files declares a section with the id `commands`.
 - **INL-6** [script] A `SKILL.md` that opts in, for a skill that has an eval suite, declares a section with the id `done-when`.
 

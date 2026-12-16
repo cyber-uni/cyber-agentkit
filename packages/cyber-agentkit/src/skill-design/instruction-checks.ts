@@ -17,13 +17,16 @@ export const instructionChecks = [
 	{
 		id: 'INL-2',
 		statement:
-			'In a file that opts in, no section id is used twice under one parent, and no criterion id twice in the file.',
+			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, and no criterion id twice in the file.',
 	},
 	{
 		id: 'INL-3',
-		statement: 'In a file that opts in, no edge names an address that matches more than one section.',
+		statement: 'In a file that opts in, no edge names an address that matches more than one section or entry.',
 	},
-	{ id: 'INL-4', statement: 'In a file that opts in, every edge resolves to a file, a section, or a reference.' },
+	{
+		id: 'INL-4',
+		statement: 'In a file that opts in, every edge resolves to a file, a section, an entry, or a reference.',
+	},
 	{
 		id: 'INL-5',
 		statement: 'A `SKILL.md` that opts in and routes to command files declares a section with the id `commands`.',

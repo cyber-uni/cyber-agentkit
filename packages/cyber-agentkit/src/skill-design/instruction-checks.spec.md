@@ -20,10 +20,10 @@ no `instruction-language` aspect. The coupling warning is not here.
 - E2 (induced, agent-instruction-language#skill-check): INL-1 fails a file that declares the opt-in and does not parse
   into a model, and an id that is not a name. It does not validate the model against the published schema: the model
   comes from this package's own reader, whose tests cover that.
-- E3 (induced, agent-instruction-language#skill-check): INL-2 fails a section id used twice under one parent and a
-  criterion id used twice in a file; the same id under different parents passes.
-- E4 (induced, agent-instruction-language#skill-check): INL-3 fails an edge whose address matches more than one section,
-  and INL-4 an edge that names nothing, to the file itself or to another file of the skill.
+- E3 (induced, agent-instruction-language#skill-check): INL-2 fails a section id used twice under one parent, two entries
+  that would get the same address, and a criterion id used twice in a file; the same id under different parents passes.
+- E4 (induced, agent-instruction-language#skill-check): INL-3 fails an edge whose address matches more than one section or entry,
+  and INL-4 an edge that names nothing (no section, entry, or file), to the file itself or to another file of the skill.
 - E5 (induced, agent-instruction-language#skill-check): INL-5 fails a `SKILL.md` that opts in and routes to command
   files through a table, with no section of id `commands`; INL-6 one with an eval suite and no `done-when` section. Each
   is skipped when the skill does not need it, or when only a reference opts in.
