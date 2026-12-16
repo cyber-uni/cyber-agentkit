@@ -51,8 +51,11 @@ export function hasBody(body: string): boolean {
 }
 
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
-/** A one-line comment that declares a section id, with or without other entries: `<!-- id: a -->`, `<!-- id: a; depends: b -->`. */
-const idCommentPattern = /^\s*<!--(?:[^>]*;)?\s*id\s*:[^>]*-->\s*$/
+/**
+ * A one-line annotation comment that holds an `id` and/or a `depends` entry: `<!-- id: a -->`, `<!-- depends: #b -->`,
+ * `<!-- id: a; depends: #b -->` (R171, R179).
+ */
+const annotationPattern = /^\s*<!--(?:[^>]*;)?\s*(?:id|depends)\s*:[^>]*-->\s*$/
 
 const isBlank = (char: string | undefined) => char === ' ' || char === '\t'
 
@@ -132,6 +135,8 @@ export type Section = {
 	/** The operation its `<!-- merge: ... -->` marker names; `undefined` when it has none. */
 	marker: MergeOperation | undefined
 	text: string[]
+	/** How many lines at the start of `text` are annotation comments directly after the heading (R171). */
+	notes: number
 	children: Section[]
 }
 
@@ -158,7 +163,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const stack: Section[] = []
 	const inFence = fenceTracker()
 	let awaitingMarker: Section | undefined
-	let idSeen = false
+	let noteSection: Section | undefined
 	for (const line of body.split('\n')) {
 		const fenced = inFence(line)
 		const heading = fenced ? undefined : readHeading(line)
@@ -171,23 +176,29 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				heading: line.trimEnd(),
 				marker: undefined,
 				text: [],
+				notes: 0,
 				children: [],
 			}
 			while ((stack.at(-1)?.level ?? 0) >= level) stack.pop()
 			;(stack.at(-1)?.children ?? tree.children).push(section)
 			stack.push(section)
 			awaitingMarker = section
-			idSeen = false
+			noteSection = section
 			continue
+		}
+		if (noteSection && !fenced) {
+			// Annotation comments stand directly after the heading, before or after the marker (R171, R172); they stay at
+			// the start of the section's text, where `takeNotes` reads them. A blank line, or any other line, ends them, so
+			// a comment after a blank line is body text, not an annotation (R179).
+			if (annotationPattern.test(line)) {
+				noteSection.text.push(line)
+				noteSection.notes++
+				continue
+			}
+			if (!markerPattern.test(line)) noteSection = undefined
 		}
 		if (awaitingMarker && !fenced) {
 			if (!line.trim()) continue
-			// An id comment may stand before the marker (R172); it stays in the section's text, where `takeId` reads it.
-			if (!idSeen && idCommentPattern.test(line)) {
-				idSeen = true
-				awaitingMarker.text.push(line)
-				continue
-			}
 			const marker = markerPattern.exec(line)
 			if (marker) {
 				const op = marker[1] ?? ''
@@ -200,6 +211,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				continue
 			}
 		}
+		noteSection = undefined
 		awaitingMarker = undefined
 		;(stack.at(-1)?.text ?? tree.preamble).push(line)
 	}
@@ -214,12 +226,12 @@ function trimBlank(lines: readonly string[]): string[] {
 	return lines.slice(start, end)
 }
 
-/** The id comment a section's text opens with, apart from the rest of the text (R171, R173). */
-function takeId(lines: readonly string[]): { id?: string; text: string[] } {
-	const text = trimBlank(lines)
-	const first = text[0]
-	if (first === undefined || !idCommentPattern.test(first)) return { text }
-	return { id: first.trim(), text: trimBlank(text.slice(1)) }
+/** The annotation comments a section's text opens with, apart from the rest of the text (R171, R173). */
+function takeNotes(section: Pick<Section, 'text' | 'notes'>): { notes: string[]; text: string[] } {
+	return {
+		notes: section.text.slice(0, section.notes).map((line) => line.trim()),
+		text: trimBlank(section.text.slice(section.notes)),
+	}
 }
 
 /** Which contribution supplied a section's text, and how. */
@@ -233,8 +245,8 @@ export type ComposedSection = {
 	heading: string
 	level: number
 	text: string[]
-	/** The section's id comment, which belongs to its heading across layers (R173). */
-	id?: string
+	/** The section's annotation comments, which belong to its heading across layers (R173). */
+	notes: string[]
 	sources: SectionSource[]
 	children: ComposedSection[]
 	/** Combined text was joined in this section's own text, so the notice goes before it (R5). */
@@ -302,21 +314,38 @@ function warnUnmatched(section: Section, parent: string, { warn }: Apply) {
 	)
 }
 
-/** A section placed whole has nothing below its subsections, so an explicit marker on one matches nothing. */
-function place(section: Section, operation: MergeOperation, parent: string, apply: Apply): ComposedSection {
+/**
+ * A section placed whole has nothing below its subsections, so an explicit marker on one matches nothing. With
+ * `below`, the section the parent's patch replaces, it is a patch of that section's text: a section that carries no
+ * annotation comment of its own keeps the ones below, down the subsections that match, except under a `replace` marker
+ * (R173, R178).
+ */
+function place(
+	section: Section,
+	operation: MergeOperation,
+	parent: string,
+	apply: Apply,
+	below?: ComposedSection,
+): ComposedSection {
 	const path = pathOf(parent, section.title)
+	const inherit = below !== undefined && section.marker !== 'replace'
 	const children = section.children.flatMap((child) => {
 		if (child.marker) warnUnmatched(child, path, apply)
-		return child.marker === 'remove' ? [] : [place(child, child.marker ?? operation, path, apply)]
+		if (child.marker === 'remove') return []
+		const key = sectionKey(child.title)
+		const under = inherit ? below.children.find((candidate) => sectionKey(candidate.title) === key) : undefined
+		return [place(child, child.marker ?? operation, path, apply, under)]
 	})
-	const { id, text } = takeId(section.text)
+	const taken = takeNotes(section)
+	const text = taken.text
+	const notes = taken.notes.length || !inherit ? taken.notes : below.notes
 	return {
 		depth: section.depth,
 		title: section.title,
 		heading: section.heading,
 		level: section.level,
 		text,
-		...(id === undefined ? {} : { id }),
+		notes,
 		sources: text.length ? [{ contribution: apply.label, operation }] : [],
 		children,
 	}
@@ -355,13 +384,18 @@ function applyChildren(
 			apply.composed.removed.push({ path, by: apply.label })
 			continue
 		}
+		const { notes: own, text } = takeNotes(section)
+		// The lower layer's annotation comments stay unless this layer's own text carries one (R173).
+		const notes = own.length ? own : target.notes
 		if (operation === 'replace') {
-			slots[index] = { ...place(section, 'replace', parent, apply), depth: target.depth }
+			// Only an explicit `replace` marker drops what is below (R178); a section the parent's patch replaces is a
+			// patch of its text, so its annotation comments follow R173.
+			slots[index] = {
+				...place(section, 'replace', parent, apply, section.marker ? undefined : target),
+				depth: target.depth,
+			}
 			continue
 		}
-		const { id: own, text } = takeId(section.text)
-		// The lower layer's id stays unless this layer's own text carries one (R173).
-		const id = own ?? target.id
 		const source = text.length ? [{ contribution: apply.label, operation }] : []
 		if (operation === 'combine') {
 			const joined = Boolean(text.length && target.text.length)
@@ -370,7 +404,7 @@ function applyChildren(
 				...target,
 				...(joined ? { joined: true } : {}),
 				text: join(target.text, text),
-				...(id === undefined ? {} : { id }),
+				notes,
 				sources: [...target.sources, ...source],
 				children: applyChildren(target.children, section.children, 'combine', path, apply),
 			}
@@ -380,7 +414,7 @@ function applyChildren(
 		slots[index] = {
 			...(text.length ? kept : target),
 			text: text.length ? text : target.text,
-			...(id === undefined ? {} : { id }),
+			notes,
 			sources: text.length ? source : target.sources,
 			children: applyChildren(target.children, section.children, 'replace', path, apply),
 		}
@@ -445,8 +479,8 @@ export function renderComposed(composed: Composed): string {
 		const level = Math.min(6, top + section.depth)
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
-		// An id comment stands on the line right after its heading (R171).
-		const head = section.id === undefined ? heading : `${heading}\n${section.id}`
+		// Annotation comments stand on the lines right after the heading (R171).
+		const head = [heading, ...section.notes].join('\n')
 		blocks.push(section.text.length ? `${head}\n\n${section.text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
@@ -514,12 +548,14 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 			kept.push(heading, ...rest)
 			continue
 		}
-		const first = rest.findIndex((line) => line.trim())
-		const own = first !== -1 && markerPattern.test(rest[first] as string) ? rest.filter((_, at) => at !== first) : rest
-		// The id comment stays on the line right after the heading, and the marker follows it (R172).
-		const at = own.findIndex((line) => line.trim())
-		const idAt = at !== -1 && idCommentPattern.test(own[at] as string) ? at + 1 : 0
-		kept.push(heading, ...own.slice(0, idAt), `<!-- merge: ${pick.merge} -->`, ...own.slice(idAt))
+		// The annotation comments stay on the lines right after the heading, and the marker follows them (R172).
+		let noteEnd = 0
+		while (noteEnd < rest.length && annotationPattern.test(rest[noteEnd] as string)) noteEnd++
+		const after = rest.slice(noteEnd)
+		const first = after.findIndex((line) => line.trim())
+		const own =
+			first !== -1 && markerPattern.test(after[first] as string) ? after.filter((_, at) => at !== first) : after
+		kept.push(heading, ...rest.slice(0, noteEnd), `<!-- merge: ${pick.merge} -->`, ...own)
 	}
 	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
 	return { body: kept.join('\n'), missing }

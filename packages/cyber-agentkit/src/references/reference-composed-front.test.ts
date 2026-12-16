@@ -117,6 +117,97 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 	})
 })
 
+describe('annotation comments of nested sections through composition (resolve R170 to R173, R179)', () => {
+	const nested = '# Front guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n### Voice\n<!-- id: voice -->\n\nbase voice\n'
+	const lower = () => layer('plugin', { [`${name}.md`]: nested }, 'a')
+
+	it('R170, R173: a section nested under a matched parent keeps its id when an override patches its text', () => {
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n\nTone override.\n' }), lower())
+
+		expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n\nTone override.\n')
+	})
+
+	it('R170, R173: a section two levels under a matched parent keeps its id, through a plugin-tier override too', () => {
+		const repo = resolve(
+			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n\n### Voice\n\nVoice override.\n' }),
+			lower(),
+		)
+		const plugin = resolve(
+			layer('plugin', { [`${name}.md`]: '# Front guide\n\n## Tone\n\n### Voice\n\nVoice override.\n' }, 'b'),
+			{ ...layer('default', { [`${name}.default.md`]: nested }), skill: 'demo' },
+		)
+
+		for (const resolved of [repo, plugin]) {
+			expect(resolved.content).toContain('### Voice\n<!-- id: voice -->\n\nVoice override.\n')
+			expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n')
+		}
+	})
+
+	it('R173: a nested section whose override carries its own id takes it, and a replace marker drops the lower id (R178)', () => {
+		const own = resolve(
+			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n<!-- id: mood -->\n\nmine\n' }),
+			lower(),
+		)
+		const replaced = resolve(
+			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n<!-- merge: replace -->\n\nmine\n' }),
+			lower(),
+		)
+
+		expect(own.content).toContain('## Tone\n<!-- id: mood -->\n\nmine\n')
+		expect(own.content).not.toContain('id: tone')
+		expect(replaced.content).toContain('## Tone\n\nmine\n')
+		expect(replaced.content).not.toContain('id: tone')
+	})
+
+	it('R171, R173: a depends-only comment and an id comment stay on the lines after the heading', () => {
+		const lowerLayer = layer(
+			'plugin',
+			{ [`${name}.md`]: '## A\n<!-- id: a -->\n<!-- depends: #b -->\n\nbase a\n\n## B\n<!-- id: b -->\n\nbase b\n' },
+			'a',
+		)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }), lowerLayer)
+
+		expect(resolved.content).toBe(
+			'## A\n<!-- id: a -->\n<!-- depends: #b -->\n\nbase a\n\n## B\n<!-- id: b -->\n\nmine\n',
+		)
+	})
+
+	it('R171, R173: a depends-only comment is kept through a patch, and an own annotation set wins', () => {
+		const lowerLayer = layer('plugin', { [`${name}.md`]: '## A\n<!-- depends: #b -->\n\nbase a\n' }, 'a')
+		const kept = resolve(layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }), lowerLayer)
+		const own = resolve(layer('repo', { [`${name}.md`]: '## A\n<!-- depends: #c -->\n\nmine\n' }), lowerLayer)
+
+		expect(kept.content).toBe('## A\n<!-- depends: #b -->\n\nmine\n')
+		expect(own.content).toBe('## A\n<!-- depends: #c -->\n\nmine\n')
+	})
+
+	it('R172: a depends-only comment then a merge marker reads both, and the marker is no part of the result', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n<!-- depends: #b -->\n<!-- merge: combine -->\n\nmore\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n<!-- id: a -->\n\nbase a\n' }, 'a'),
+		)
+
+		expect(resolved.warnings).toEqual([])
+		expect(resolved.content).toContain('## A\n<!-- depends: #b -->\n\nbase a\n\nmore\n')
+		expect(resolved.content).not.toContain('merge:')
+	})
+
+	it('R179: a comment after a blank line is body text: composition gives no section an id or an edge', () => {
+		const text = '## A\n\n<!-- id: a -->\n\n## B\n<!-- id: b -->\n\nbase b\n'
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: text }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## A\n\n<!-- id: a -->\n\n## B\n<!-- id: b -->\n\nmine\n')
+		const patched = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: text }, 'a'),
+		)
+		expect(patched.content).toContain('## A\n\nmine\n')
+	})
+})
+
 describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 	it('R174: metadata merges one level deep, so an override keeps the opt-in it does not set', () => {
 		const resolved = resolve(
@@ -157,7 +248,9 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 	})
 
 	it('R237: a layer whose front matter holds only merge and extends adds no key to the composed front matter', () => {
-		const resolved = resolve(layer('repo', { [`${name}.md`]: doc('merge: replace\nextends: other', '## Create\n\nmine\n') }))
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: doc('merge: replace\nextends: other', '## Create\n\nmine\n') }),
+		)
 
 		expect(resolved.metadata ?? {}).toEqual({})
 	})

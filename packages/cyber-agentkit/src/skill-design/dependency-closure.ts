@@ -28,9 +28,10 @@ export type Span = { start: number; end: number }
  * The text of one file that an input hashes (instruction-explain R28). `file` is a path relative to the skill,
  * `ref:<name>` for the text a named reference resolves to, or an absolute path for a file outside the skill folder.
  * `spans` are the stretches of that text the input hashes, absent when it hashes all of it; `unplaced` when they could
- * not be given, so the input counts as reading all of the file.
+ * not be given, so the input counts as reading all of the file. `front` marks the composed front matter of the named
+ * reference `file` names (R238), which lies in the front matter of each file that supplies the reference.
  */
-export type CoveredText = { file: string; spans?: Span[]; unplaced?: true }
+export type CoveredText = { file: string; spans?: Span[]; unplaced?: true; front?: true }
 
 /**
  * What one input of a scope reads: how, `whole` for a file or reference read whole, `root` for an opted-in one read at
@@ -359,7 +360,8 @@ export function closureOf(
 	// The front matter of an opted-in named reference is an input beside its text, which holds none (R236).
 	const frontInput = (key: string) => {
 		const front = models.frontOf(key)
-		if (front !== undefined) linked.set(`${labelOf(key)} front matter`, { text: front, covers: [] })
+		if (front !== undefined)
+			linked.set(`${labelOf(key)} front matter`, { text: front, covers: [{ file: key, front: true }] })
 	}
 
 	const whole = (key: string) => {

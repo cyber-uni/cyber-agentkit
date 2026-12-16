@@ -346,6 +346,13 @@ function readerOf(context: SkillContext, closures: ScopeClosures, path: string, 
 		if (covered.file.startsWith('ref:')) {
 			const at = referenceAt(covered.file.slice('ref:'.length))
 			if (at === undefined) return undefined
+			if (covered.front) {
+				// The input of the composed front matter (R238): it lies in the front matter of each file that supplies it.
+				const frontEnd = bodyStartOf(text)
+				if (!frontEnd) return { spans: [] }
+				const front = { start: 0, end: frontEnd }
+				return { spans: [front], front }
+			}
 			if (at === 'unplaced' || covered.unplaced) return { spans: [whole], unplaced: true }
 			const spans = covered.spans ?? [{ start: 0, end: at.length }]
 			// The front matter is no part of the text the run resolves, but a key there, such as how the layers merge, can
@@ -775,7 +782,7 @@ const mayListMoreWords: Record<MayListMore, string> = {
 	'criteria-ids': 'a change that keeps every criterion id stales none of the cases that follow the criteria list',
 	unplaced: "a named reference's text could not be placed in the file, so it counts as read anywhere in it",
 	'reference-front-matter':
-		'the front matter counts as read by every scope that reads the named reference this file resolves, though only a key that changes what it resolves to stales them',
+		'the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` is an input of its own, and otherwise only a key that changes what it resolves to stales them',
 }
 
 const reasons = (items: MayListMore[]) => items.map((item) => mayListMoreWords[item]).join('; ')
