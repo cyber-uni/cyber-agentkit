@@ -33,13 +33,13 @@
 | R30 | holds | edges R30-E1..E5; tests parse-instruction-file E28, E32; instruction-model-schema E8; resolve-edges E11, E12; find-section E8, E14; section-address E1, E2, E3, E4 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R30@a09ba57dbc5f; instruction-model/realization.md#R30@7f137e7cdb5d |
 | R26 | unevaluated | untraced: no collaboration graph | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R26@42db0fdca7c6; instruction-model/realization.md#R26@missing |
 | R31 | holds | edges R31-E1, E2; tests parse-instruction-file E29, E32; find-section E13 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R31@752c0a70064c; instruction-model/realization.md#R31@0acbe9140d1f |
-| R32 | holds | edge R32-E1; tests parse-instruction-file E4, E34 | 2026-12-15 | 25882e4d4 |  | instruction-model/README.md#R32@634076f99b4e; instruction-model/realization.md#R32@08efd63b2714 |
-| R33 | holds | edge R33-E1; tests parse-instruction-file E1, E34 | 2026-12-15 | 25882e4d4 |  | instruction-model/README.md#R33@d5a3f8860e44; instruction-model/realization.md#R33@7af3704b318c |
-
-## Coverage marks
-
-| Criterion | Mark | Found | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- | --- |
+| R32 | holds | edges R32-E1; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R32@634076f99b4e; instruction-model/realization.md#R32@08efd63b2714 |
+| R33 | holds | edges R33-E1 to E5; tests passed; integration tests in instruction-explain.layers.test.ts | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R33@470ed723c9dd; instruction-model/realization.md#R33@53acdfb3a375 |
+| R34 | holds | edges R34-E1 to E6; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R34@e19b3dce3cf6; instruction-model/realization.md#R34@93b3f3aaf7f5 |
+| R35 | holds | edges R35-E1 to E3; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R35@0e1d99aa54f7; instruction-model/realization.md#R35@3002df006d1c |
+| R36 | holds | edges R36-E1 to E5; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R36@3cb3ba224db2; instruction-model/realization.md#R36@0d722c68c3f4 |
+| R37 | holds | edges R37-E1 to E4; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R37@5350de0d8e54; instruction-model/realization.md#R37@c4f53ccdb0ba |
+| R38 | holds | edges R38-E1 to E4; tests passed: R38-E1 front-matter.test.ts#E3; R38-E2 parse-instruction-file.test.ts#E37; R38-E3, E4 instruction-explain.layers.test.ts only-layer and top-layer groups | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R38@ba668ca9eeae; instruction-model/realization.md#R38@4204711afdd4 |
 
 ## Readiness
 

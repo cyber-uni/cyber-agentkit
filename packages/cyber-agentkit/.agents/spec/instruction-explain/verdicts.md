@@ -36,11 +36,11 @@
 | R32 | holds | edges R32-E1; tests passed: command E31, E4, E17 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R32@3f2641576e19; instruction-explain/realization.md#R32@e93fbcac6d22 |
 | R33 | holds | edges R33-E1 to E4; tests passed: command E27; mutation E26; input-hashes E12; closure E17 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R33@f95df980e607; instruction-explain/realization.md#R33@bd43c75a8259 |
 | R34 | holds | edges R34-E1, E2; tests passed: command E30; input-hashes E12 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R34@be71e9731caa; instruction-explain/realization.md#R34@588649f848c1 |
-| R35 | holds | edges R35-E1; tests passed: command E27, E32 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R35@d9a74538beab; instruction-explain/realization.md#R35@db0af3e07bc9 |
+| R35 | holds | edges R35-E1; tests passed: instruction-explain.command.test.ts E32 and the mutation test | 2026-12-15 | 81132d162 |  | instruction-explain/README.md#R35@55ce9b8cc557; instruction-explain/realization.md#R35@db0af3e07bc9 |
 | R36 | holds | edges R36-E1; tests passed: command E31 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R36@9bb024c6021b; instruction-explain/realization.md#R36@abfbbf744e76 |
 | R37 | holds | edges R37-E1; tests passed: command E29 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R37@af1d799bb22c; instruction-explain/realization.md#R37@e4295d239c37 |
-| R38 | holds | edge R38-E1; test instruction-explain.command E33 | 2026-12-15 | 25882e4d4 |  | instruction-explain/README.md#R38@9a1b5d25313c; instruction-explain/realization.md#R38@dad4acbde104 |
-| R39 | holds | edges R39-E1 (instruction-explain.command E33), R39-E2 (input-hashes E11) | 2026-12-15 | 25882e4d4 |  | instruction-explain/README.md#R39@e5a167456780; instruction-explain/realization.md#R39@ec4da8abda52 |
+| R38 | holds | edges R38-E1 to E3; tests passed, incl. both layer groups | 2026-12-15 | 81132d162 |  | instruction-explain/README.md#R38@e163f58a309e; instruction-explain/realization.md#R38@c9fe74d680bc |
+| R39 | holds | edges R39-E1 to E2; tests passed | 2026-12-15 | 81132d162 |  | instruction-explain/README.md#R39@e5a167456780; instruction-explain/realization.md#R39@ec4da8abda52 |
 
 ## Readiness
 
