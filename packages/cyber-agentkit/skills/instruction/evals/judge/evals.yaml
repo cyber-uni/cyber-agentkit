@@ -1,0 +1,12 @@
+outcome:
+  - id: judge-outdated
+    prompt: Which of the plugin sections in my AGENTS.md are out of date? The demo
+      plugin is in the plugin folder. Use /instruction.
+    files: files/judge-outdated
+    criteria: [C10]
+    checks:
+      C10:
+        - regex: 'delegation[^\n]{0,80}outdated|outdated[^\n]{0,80}delegation'
+        - regex: 'commits[^\n]{0,80}missing|missing[^\n]{0,80}commits'
+        - regex: 'enhance'
+        - script: test -z "$(git status --porcelain)"

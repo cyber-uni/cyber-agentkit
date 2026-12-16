@@ -1,0 +1,6 @@
+{
+	"name": "demo",
+	"version": "1.0.0",
+	"description": "A demo plugin that ships two AGENTS.md sections.",
+	"extensions": { "org.cyberuni.cyber-agentkit": { "sections": "sections" } }
+}
