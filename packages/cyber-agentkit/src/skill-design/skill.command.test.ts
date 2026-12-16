@@ -58,6 +58,30 @@ describe('skill check', () => {
 		expect(report.aspects).toHaveLength(8)
 	})
 
+	it('adds no instruction-language aspect for a skill that does not opt in', async () => {
+		await check(makeSkill({ 'SKILL.md': goodSkillMd }).folder)
+		const report = JSON.parse(printed())
+		expect(report.aspects.map((aspect: { aspect: string }) => aspect.aspect)).not.toContain('instruction-language')
+	})
+
+	it('exits 1 and names the id when an opted-in SKILL.md declares a section id twice', async () => {
+		const md = goodSkillMd
+			.replace('description:', 'metadata:\n  instruction-lang: "1.0"\ndescription:')
+			.concat('\n## One\n<!-- id: dup -->\n\n## Two\n<!-- id: dup -->\n')
+		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
+		const report = JSON.parse(printed())
+		expect(code).toBe(1)
+		const aspect = report.aspects.find((item: { aspect: string }) => item.aspect === 'instruction-language')
+		expect(aspect.checks).toContainEqual(
+			expect.objectContaining({
+				id: 'INL-2',
+				status: 'fail',
+				severity: 'critical',
+				message: expect.stringContaining('dup'),
+			}),
+		)
+	})
+
 	it('reports each failure with its severity, and exits 0 on warnings under the default policy', async () => {
 		const code = await check(recordExpected(namedSkill({ 'SKILL.md': longBody(goodSkillMd) })).folder)
 		const report = JSON.parse(printed())
