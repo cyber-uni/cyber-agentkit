@@ -60,7 +60,7 @@ const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 function isAnnotationComment(line: string): boolean {
 	if (markerPattern.test(line)) return false
 	const text = line.trim()
-	if (!text.startsWith('<!--') || text.indexOf('-->') !== text.length - 3) return false
+	if (!text.startsWith('<!--') || !text.endsWith('-->') || text.slice(0, -3).includes('-->')) return false
 	return parseAnnotation(text) !== undefined
 }
 

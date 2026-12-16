@@ -5,6 +5,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js'
 import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { instructionModelSchema } from '../instruction-language/instruction-model-schema.js'
+import { escapeRegExp } from '../references/reference-advise-patterns.js'
 import { referenceLayers } from '../references/reference-layers.js'
 import { inputHashes, runInputOptions } from '../skill-design/input-hashes.js'
 import { makeSkill, scopedSkill } from '../skill-design/skill-design.fixtures.js'
@@ -864,7 +865,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		expect(printed()).toContain('  its files folder evals/files/explain-skill\n')
 		expect(printed()).toMatch(
 			new RegExp(
-				`\\nsection ${innerSkillPath.replace(/\//g, '\\/')}\\/SKILL\\.md#steps: not in the closure; the file is part of the case's own definition, which skill test hashes with the case\\n$`,
+				`\\nsection ${escapeRegExp(innerSkillPath)}\\/SKILL\\.md#steps: not in the closure; the file is part of the case's own definition, which skill test hashes with the case\\n$`,
 			),
 		)
 		clear()
