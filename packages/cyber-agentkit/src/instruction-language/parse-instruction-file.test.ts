@@ -1,4 +1,4 @@
-import { expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
@@ -603,9 +603,10 @@ it('E34: a section ends before a managed region at the end of the file, so the l
 	}
 	expect(text(body + region, withRegion)).toBe(text(body, without))
 	expect(withRegion?.sections).toHaveLength(2)
-	// headings inside the region are no sections, and a region followed by a heading is not trailing
+	// (ii) a region that begins before the last heading is never excluded, and no heading is dropped
 	const inside = parseInstructionFile(`${body}\n<!-- x:begin -->\n## Inside\n<!-- x:end -->\n`, 'AGENTS.md')
-	expect(inside?.sections).toHaveLength(2)
+	expect(inside?.sections).toHaveLength(3)
+	expect(inside?.problems.map((problem) => problem.code)).toEqual([])
 	const middle = parseInstructionFile(`${body}\n<!-- x:begin -->\nText.\n<!-- x:end -->\n\n## After\n`, 'AGENTS.md')
 	expect(middle?.sections).toHaveLength(3)
 	expect(text(`${body}\n<!-- x:begin -->\nText.\n<!-- x:end -->\n\n## After\n`, middle)).toContain('Text.')
@@ -624,4 +625,44 @@ it('E32: a file with no namespace is read as before', () => {
 	const model = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
 	expect(model?.sections.some((item) => item.namespace !== undefined)).toBe(false)
 	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'impl-notes', 'setup'])
+})
+
+describe('managed regions at the end of an always-loaded file', () => {
+	const body = '<!-- instruction-lang: 1.0 -->\n# T\n\n## Last\n<!-- id: plug:last -->\n\nOne. Two.\n'
+	const lastText = (source: string) => {
+		const model = parseInstructionFile(source, 'AGENTS.md')
+		const range = model?.sections[1]?.range as { start: number; end: number }
+		return { model, text: source.slice(range.start, range.end).trimEnd() }
+	}
+
+	it('E34a: every consecutive trailing region is excluded, whitespace inside either comment is free, and each is named by an info problem', () => {
+		const regions = '\n<!--x:begin-->\nA.\n<!--  x:end  -->\n\n<!-- y:begin -->\nB.\n<!-- y:end -->\n'
+		const { model, text } = lastText(body + regions)
+		expect(text).toBe(lastText(body).text)
+		expect(model?.problems.map((problem) => problem.code)).toEqual(['excluded-region', 'excluded-region'])
+		expect(model?.trailingRegion).toMatchObject({ startLine: 9 })
+		// text between the two regions makes only the later one trailing
+		const apart = lastText(
+			`${body}\n<!-- x:begin -->\nA.\n<!-- x:end -->\n\nBetween.\n\n<!-- y:begin -->\n<!-- y:end -->\n`,
+		)
+		expect(apart.text).toContain('Between.')
+		expect(apart.text).not.toContain('y:begin')
+		expect(apart.model?.problems).toHaveLength(1)
+	})
+
+	it('E34b: a last section whose own body is a comment pair is cut, and the info problem says so', () => {
+		const { text, model } = lastText(`${body}\n<!-- list:begin -->\n- a\n- b\n<!-- list:end -->\n`)
+		expect(text).not.toContain('- a')
+		expect(model?.problems[0]).toMatchObject({ code: 'excluded-region' })
+		expect(model?.problems[0]?.message).toContain('list:begin')
+	})
+
+	it('E34c: a file that is not in the always-loaded profile keeps the region in its section', () => {
+		const source = `${body.replace('plug:last', 'last')}\n<!-- x:begin -->\nA.\n<!-- x:end -->\n`
+		const reference = parseInstructionFile(source, 'references/notes.md')
+		const range = reference?.sections[1]?.range as { start: number; end: number }
+		expect(source.slice(range.start, range.end)).toContain('x:end')
+		expect(reference?.trailingRegion).toBeUndefined()
+		expect(reference?.problems).toEqual([])
+	})
 })

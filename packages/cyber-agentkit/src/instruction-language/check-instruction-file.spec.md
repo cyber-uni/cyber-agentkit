@@ -34,3 +34,5 @@ files are seen only through a lookup the caller passes.
   parent, and the same bare id under different namespaces passes.
 - E11 (induced, instruction-check#R15, instruction-model#R29): an id with a namespace in a file that opts in through
   frontmatter, or in a comment-opted-in file that is not an `AGENTS.md` or `CLAUDE.md`, fails as an `invalid-id`.
+- E12 (induced, instruction-model#R33): an `excluded-region` problem, a managed region at the end of an always-loaded
+  file, is reported with severity `info` among the warnings and fails nothing.

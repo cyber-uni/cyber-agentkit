@@ -120,7 +120,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text, excluded-region.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

@@ -62,6 +62,8 @@ export type InstructionProblemCode =
 	| 'unresolved-edge'
 	| 'reserved-syntax'
 	| 'trailing-text'
+	/** An `info`: a managed region at the end of the file is part of no section (R33). */
+	| 'excluded-region'
 
 /** Something a check can report: it is in the model and does not stop the file from being read. */
 export type InstructionProblem = {
@@ -98,4 +100,6 @@ export type InstructionModel = {
 	entries: InstructionEntry[]
 	problems: InstructionProblem[]
 	owned: InstructionOwnedRanges
+	/** Where the managed regions that end the file begin (character offset and 1-based line), when the file holds any. */
+	trailingRegion?: { start: number; startLine: number }
 }

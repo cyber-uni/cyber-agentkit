@@ -122,22 +122,47 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 	return undefined
 }
 
-const beginPattern = /^<!--\s*(\S+):begin\s*-->$/
+const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const blankOrComment = (lines: string[], from: number, to: number) =>
+	lines.slice(from, to).every((line) => line.trim() === '' || /^\s*<!--/.test(line))
 
 /**
- * The comment-delimited region that ends the file: a begin comment `<!-- name:begin -->`, a later end comment
- * `<!-- name:end -->` of the same name, and no heading after the end comment. Its `start` is the begin comment's line.
+ * The managed regions that end the file (instruction-model R33): each a begin comment `<!-- name:begin -->` and a later
+ * end comment `<!-- name:end -->` of the same name (whitespace inside either comment is free), after the last
+ * heading, with nothing but blank lines and comments after the first of them. Several regions in a row are all
+ * excluded. `start` is the first region's begin line (0-based); each region carries its name and begin line.
  */
-function trailingRegion(headings: Heading[], comments: Comment[], lines: string[]): { start: number } | undefined {
+function trailingRegions(
+	headings: Heading[],
+	comments: Comment[],
+	lines: string[],
+): { start: number; regions: { name: string; line: number }[] } | undefined {
+	const lastHeading = headings.at(-1)?.last ?? -1
+	const pairs: { name: string; begin: number; end: number }[] = []
 	for (const begin of comments) {
+		if (begin.start <= lastHeading || begin.trailing !== undefined) continue
+		if (pairs.length > 0 && begin.start <= (pairs.at(-1) as { end: number }).end) continue
 		const name = beginPattern.exec(begin.text)?.[1]
-		if (name === undefined || begin.trailing !== undefined) continue
-		const end = comments.find((c) => c.start > begin.end && c.text.replace(/\s+/g, ' ') === `<!-- ${name}:end -->`)
-		if (!end || headings.some((heading) => heading.line > end.end)) continue
-		if (lines.slice(end.end + 1).some((line) => line.trim() !== '' && !/^\s*<!--/.test(line))) continue
-		return { start: begin.start }
+		if (name === undefined) continue
+		const closing = new RegExp(`^<!--\\s*${escape(name)}:end\\s*-->$`)
+		const end = comments.find((c) => c.start > begin.end && c.trailing === undefined && closing.test(c.text))
+		if (end) pairs.push({ name, begin: begin.start, end: end.end })
 	}
-	return undefined
+	// from the last pair back: each must be followed by nothing but blank lines and comments, up to the next pair
+	let first = pairs.length
+	for (let i = pairs.length - 1; i >= 0; i--) {
+		const pair = pairs[i] as (typeof pairs)[number]
+		const next = pairs[i + 1]
+		if (!blankOrComment(lines, pair.end + 1, next ? next.begin : lines.length)) break
+		first = i
+	}
+	if (first === pairs.length) return undefined
+	const chain = pairs.slice(first)
+	return {
+		start: (chain[0] as (typeof pairs)[number]).begin,
+		regions: chain.map((p) => ({ name: p.name, line: p.begin })),
+	}
 }
 
 function frontmatterOf(text: string) {
@@ -222,10 +247,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 	const front = frontmatterOf(source)
 	const scanned = scan(lines, front ? front.lines : 0)
 	const { comments } = scanned
-	// A managed region at the end of the file (a begin comment, an end comment, nothing but blank lines or comments
-	// after it) belongs to no section: the last section ends before it (instruction-model R33).
-	const region = trailingRegion(scanned.headings, comments, lines)
-	const headings = region ? scanned.headings.filter((heading) => heading.line < region.start) : scanned.headings
+	const headings = scanned.headings
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
@@ -396,6 +418,16 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 	}
 	if (version === undefined) return undefined
 
+	// A managed region at the end of the file belongs to no section in the always-loaded profile: the last section
+	// ends before it, and an `info` problem names it so nothing is dropped silently (instruction-model R33).
+	const region = alwaysLoaded() ? trailingRegions(headings, comments, lines) : undefined
+	for (const one of region?.regions ?? [])
+		problems.push({
+			code: 'excluded-region',
+			message: `the region \`${one.name}:begin\` to \`${one.name}:end\` at the end of the file is part of no section, so a section before it ends where it begins`,
+			line: one.line + 1,
+		})
+
 	headings.forEach((heading, index) => {
 		const total = source.endsWith('\n') ? lines.length - 1 : lines.length
 		const next = headings[index + 1]?.line ?? region?.start ?? total
@@ -430,5 +462,15 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 			? { start: bodyStart, end: preambleEnd, startLine: bodyLine + 1, endLine: headings[0] ? headings[0].line : total }
 			: undefined
 	const owned = ownedRanges(sections, preamble)
-	return resolveInstructionEdges({ path: filePath, version, optIn, sections, edges, entries, problems, owned })
+	return resolveInstructionEdges({
+		path: filePath,
+		version,
+		optIn,
+		sections,
+		edges,
+		entries,
+		problems,
+		owned,
+		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),
+	})
 }
