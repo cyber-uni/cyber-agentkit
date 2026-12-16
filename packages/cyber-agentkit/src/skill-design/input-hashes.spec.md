@@ -52,6 +52,10 @@ name.
   (reference K49), which the content does not hold, and, on Claude Code only, the skills of the plugins
   the skill's plugin depends on, found among the `--plugin` folders, then the installed plugins. `skill test` and
   `instruction explain` both take their options from it.
+- E13 (induced, skill-design#R179; #715): `runReferenceOptions` gives the three options that resolve a named reference as
+  a run does: its content, its composed front matter, and the folder its links resolve against. `skill test`,
+  `skill check` (the stale-case check), and `skill migrate` take them from it, so the three hash a case's inputs the
+  same way, the files a reference that does not opt in links included.
 - E12 (induced, instruction-explain#R28, R33, R34; skill-design#R178, R180, R224 to R226): `scopeClosures` gives each input of
   each scope the text it hashes, from the pass that hashes it: the file (a path in the skill, `ref:<name>` for a named
   reference's resolved text, or an absolute path for a file outside the skill) and the spans of its model text, or all
