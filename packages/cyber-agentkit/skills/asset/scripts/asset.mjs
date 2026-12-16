@@ -806,17 +806,52 @@ function slashFired({ prompt, names, isolation, env, home }) {
 // A script check finds the run's own plugin copy at SKILL_TEST_PLUGIN.
 // A script check runs contained (R157), with the run's own environment; a run that needs one when the script sandbox
 // cannot start never reaches here (callApi answers the sandbox error first).
-// The model a run ran on, as the harness reports it (#567): the Agent SDK's result counts the tokens of each model the
-// run called by its model ID (modelUsage), the main loop's and any helper's, so the one that wrote the most is the run's.
-// Undefined when the harness reports none, as Codex's events do not.
-function mainModel(usage) {
-  if (!usage || typeof usage !== 'object') return undefined
-  let found
-  let most = -1
-  for (const [model, counts] of Object.entries(usage)) {
-    const wrote = Number(counts?.outputTokens ?? 0) + Number(counts?.inputTokens ?? 0)
-    if (model && wrote > most) { found = model; most = wrote }
+// The model a run's main loop ran on, as the harness reports it (#567, #700). The Agent SDK's result counts the tokens
+// of every model the run called (modelUsage, E-CC-H17): the main loop's, each subagent's, and internal calls such as
+// compaction, so no count of them tells the main loop's apart; a subagent that reads much can outweigh a main loop
+// whose input is mostly cache reads. Claude Code's session transcript names the model of each main-loop reply and keeps
+// a subagent's out (E-CC-H18), so the model that wrote most of those replies is the run's. Without a transcript,
+// modelUsage tells only when it names one model. Undefined when neither tells, as Codex's events do not (E-CODEX-H9).
+function mainModel(usage, transcript) {
+  const replied = transcriptModel(transcript)
+  if (replied) return replied
+  const models = usage && typeof usage === 'object' ? Object.keys(usage).filter(Boolean) : []
+  return models.length === 1 ? models[0] : undefined
+}
+
+// A Claude Code run's session transcript, <config>/projects/<project>/<session-id>.jsonl (E-CC-H5), found by the session
+// ID the Agent SDK's result names, so no other session's transcript is read.
+function sessionTranscript(config, sessionId) {
+  if (!config || typeof sessionId !== 'string' || !/^[\w-]+$/.test(sessionId)) return undefined
+  const projects = path.join(config, 'projects')
+  let folders = []
+  try { folders = fs.readdirSync(projects, { withFileTypes: true }) } catch { return undefined }
+  for (const folder of folders) {
+    const file = path.join(projects, folder.name, sessionId + '.jsonl')
+    if (folder.isDirectory() && fs.existsSync(file)) return file
   }
+  return undefined
+}
+
+// The model that wrote the most main-loop replies in a session transcript (E-CC-H18): its assistant entries not marked
+// isSidechain, each reply counted once though it is written once per content block, leaving out the harness's own
+// <synthetic> stand-in for a failed call. The first seen wins a tie.
+function transcriptModel(file) {
+  if (!file) return undefined
+  let text
+  try { text = fs.readFileSync(file, 'utf8') } catch { return undefined }
+  const replies = new Map()
+  for (const line of text.split('\n')) {
+    let entry
+    try { entry = JSON.parse(line) } catch { continue }
+    const model = entry?.message?.model
+    if (entry?.type !== 'assistant' || entry.isSidechain === true || typeof model !== 'string' || !model || model.startsWith('<')) continue
+    replies.set(entry.message.id ?? entry.uuid ?? 'line ' + replies.size, model)
+  }
+  const counts = new Map()
+  for (const model of replies.values()) counts.set(model, (counts.get(model) ?? 0) + 1)
+  let found
+  for (const [model, count] of counts) if (found === undefined || count > counts.get(found)) found = model
   return found
 }
 
@@ -835,7 +870,7 @@ function placeEvals(plugin, pluginGit, evals = []) {
   }
 }
 
-function finish(response, { arm, vars, dir, home, plugin, pluginGit, evals, dependencies = [], env: runEnv = {}, fired, blocked, wrote, sandboxFault, limits, scriptsOff = false }) {
+function finish(response, { arm, vars, dir, home, plugin, pluginGit, evals, dependencies = [], env: runEnv = {}, fired, blocked, wrote, sandboxFault, limits, scriptsOff = false, transcript }) {
   if (!response.error) placeEvals(plugin, pluginGit, evals)
   const output = typeof response.output === 'string' ? response.output : JSON.stringify(response.output ?? '')
   const checks = {}
@@ -850,7 +885,7 @@ function finish(response, { arm, vars, dir, home, plugin, pluginGit, evals, depe
     }
   const limitReached = limits?.hit(response.error)
   const skillCalls = skillCallsOf(dir)
-  const actualModel = mainModel(response.metadata?.modelUsage)
+  const actualModel = mainModel(response.metadata?.modelUsage, transcript)
   // The run's skill calls are the call log's names alone: promptfoo's own provider lists its calls as objects (#579).
   const { skillCalls: _inner, ...innerMetadata } = response.metadata ?? {}
   response.metadata = { ...innerMetadata, arm, fired, checks, ...(actualModel ? { actualModel } : {}), ...(calls ? { toolCalls: calls } : {}), ...(skillCalls ? { skillCalls } : {}), ...(blocked ? { blocked } : {}), ...(wrote?.length ? { wroteOutside: wrote } : {}), ...(sandboxFault ? { sandboxFault } : {}), ...(limitReached ? { limitReached } : {}) }
@@ -1262,7 +1297,8 @@ export default class SkillRun {
       watch?.review(response.metadata?.toolCalls)
       const calls = response.metadata?.skillCalls ?? []
       const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill)) || slashFired({ prompt, names, isolation, env, home })
-      return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff })
+      const transcript = sessionTranscript(env[isolation.configDir.env], response.sessionId)
+      return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff, transcript })
     } finally {
       for (const folder of [dir, home, plugin, pluginGit, ...copies].filter(Boolean)) try { fs.rmSync(folder, { recursive: true, force: true }) } catch {}
     }
