@@ -60,6 +60,6 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   collisions answers no `merged`.
 - E19 (induced, judge#R50): the text of the global agent instructions file is judged as any instruction file is, with
   the same six verdicts.
-- E7a (induced, instruction-model#R32, R33, instruction-enhance#R68): an `AGENTS.md` that opts in through frontmatter is
+- E7a (induced, instruction-model#R39, R40, instruction-enhance#R68): an `AGENTS.md` that opts in through frontmatter is
   judged as one that opts in with the comment form, and the last section before a managed region at the end of the
   file is judged on the text it has without the region.

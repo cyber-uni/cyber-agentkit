@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type ExpectedFile, readEvalSet } from './expected-result.js'
 import { inputHashes } from './input-hashes.js'
-import { optedInSkill, recordExpected, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
+import { optedInSkill, recordExpected, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { readExpectedFile } from './skill-test.js'
 import { selectionLines, selectStale } from './stale-cases.js'
@@ -86,7 +86,7 @@ describe('stale report of a skill that opts in (R181, R227, R229)', () => {
 
 	it('E2: marks a case fresh by section for an edit to text of a reached reference that no scope reads (R229, R225, R232)', () => {
 		const content = { text: voiceGuide }
-		const options = { resolve: (name: string) => (name === 'voice.guide' ? content.text : undefined) }
+		const options = runReference('voice.guide', () => content.text)
 		const now = (skill: { folder: string }) =>
 			inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, options) as InputHashes
 		const skill = recordExpected(voiceSkill(', ref:voice.guide#tone', true), undefined, options)

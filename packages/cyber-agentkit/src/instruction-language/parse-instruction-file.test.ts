@@ -592,7 +592,7 @@ it('E31: an AGENTS.md or CLAUDE.md that opts in through frontmatter takes a name
 	expect(nested?.problems[0]?.message).toContain('only an id with no ancestor id has')
 })
 
-it('E34: a section ends before a managed region at the end of the file, so the last section is the text it would be without it', () => {
+it('E39: a section ends before a managed region at the end of the file, so the last section is the text it would be without it', () => {
 	const body = '<!-- instruction-lang: 1.0 -->\n# T\n\n## Last\n<!-- id: plug:last -->\n\nOne. Two.\n'
 	const region = '\n<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
 	const without = parseInstructionFile(body, 'AGENTS.md')
@@ -635,7 +635,7 @@ describe('managed regions at the end of an always-loaded file', () => {
 		return { model, text: source.slice(range.start, range.end).trimEnd() }
 	}
 
-	it('E34a: every consecutive trailing region is excluded, whitespace inside either comment is free, and each is named by an info problem', () => {
+	it('E39a: every consecutive trailing region is excluded, whitespace inside either comment is free, and each is named by an info problem', () => {
 		const regions = '\n<!--x:begin-->\nA.\n<!--  x:end  -->\n\n<!-- y:begin -->\nB.\n<!-- y:end -->\n'
 		const { model, text } = lastText(body + regions)
 		expect(text).toBe(lastText(body).text)
@@ -650,19 +650,108 @@ describe('managed regions at the end of an always-loaded file', () => {
 		expect(apart.model?.problems).toHaveLength(1)
 	})
 
-	it('E34b: a last section whose own body is a comment pair is cut, and the info problem says so', () => {
+	it('E39b: a last section whose own body is a comment pair is cut, and the info problem says so', () => {
 		const { text, model } = lastText(`${body}\n<!-- list:begin -->\n- a\n- b\n<!-- list:end -->\n`)
 		expect(text).not.toContain('- a')
 		expect(model?.problems[0]).toMatchObject({ code: 'excluded-region' })
 		expect(model?.problems[0]?.message).toContain('list:begin')
 	})
 
-	it('E34c: a file that is not in the always-loaded profile keeps the region in its section', () => {
+	it('E39c: a file that is not in the always-loaded profile keeps the region in its section', () => {
 		const source = `${body.replace('plug:last', 'last')}\n<!-- x:begin -->\nA.\n<!-- x:end -->\n`
 		const reference = parseInstructionFile(source, 'references/notes.md')
 		const range = reference?.sections[1]?.range as { start: number; end: number }
 		expect(source.slice(range.start, range.end)).toContain('x:end')
 		expect(reference?.trailingRegion).toBeUndefined()
 		expect(reference?.problems).toEqual([])
+	})
+})
+
+describe('front matter given from outside the text (R32, R33, UC2.2)', () => {
+	const body = '# Guide\n\nRoot.\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
+	const ref = 'ref:voice.guide'
+
+	it('E34: reads the opt-in and the edges from the given front matter, with the spans of the text', () => {
+		const given = { metadata: { 'instruction-lang': '1.0', depends: 'other.md' } }
+		const model = parseInstructionFile(body, ref, given)
+		expect(model?.optIn).toBe('frontmatter')
+		expect(model?.version).toBe('1.0')
+		expect(model?.edges.map((edge) => edge.target)).toEqual(['other.md'])
+		expect(model?.sections[1]).toMatchObject({ id: 'tone', range: { start: body.indexOf('## Tone'), startLine: 5 } })
+	})
+
+	it('E34: the comment form does not opt in a file with given front matter, and the front matter without an opt-in does not either', () => {
+		const comment = `<!-- instruction-lang: 1.0 -->\n${body}`
+		expect(parseInstructionFile(comment, ref, { description: 'x' })).toBeUndefined()
+		expect(parseInstructionFile(comment, ref, { metadata: { other: 1 } })).toBeUndefined()
+		// a given `metadata` that is not a map contributes nothing, so it makes no front matter (E37)
+		expect(parseInstructionFile(comment, ref, { metadata: 'plain' })?.optIn).toBe('comment')
+		expect(parseInstructionFile(comment, ref, { metadata: 'plain', description: 'x' })).toBeUndefined()
+		// with no front matter given, the comment form opts in as it always did
+		expect(parseInstructionFile(comment, ref)?.optIn).toBe('comment')
+	})
+})
+
+describe('front matter that holds only record keys (R33, R34, K11)', () => {
+	const body = '# Guide\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
+	const comment = '<!-- instruction-lang: 1.0 -->\n'
+
+	it('E35: a file whose own front matter holds only record keys opts in with the comment form, and reads its sections', () => {
+		for (const front of [
+			'notice: "Do not edit."',
+			'merge: replace\nextends: [default]',
+			'sources: [a]\nrequest: x\naliases: [y]\ndeclined: true',
+		]) {
+			const model = parseInstructionFile(`---\n${front}\n---\n${comment}${body}`, 'guide.md')
+			expect(model?.optIn).toBe('comment')
+			expect(model?.version).toBe('1.0')
+			expect(model?.sections.map((item) => item.id)).toEqual([undefined, 'tone'])
+		}
+	})
+
+	it('E35: a key that is not a record key makes front matter count, so the comment form does not opt in', () => {
+		expect(parseInstructionFile(`---\nnotice: x\ndescription: d\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+		const declared = '---\nnotice: x\nmetadata:\n  instruction-lang: "1.0"\n---\n'
+		expect(parseInstructionFile(`${declared}${body}`, 'guide.md')?.optIn).toBe('frontmatter')
+	})
+
+	it('E36: a file whose own front matter holds no key at all opts in with the comment form, and its ranges start after the block', () => {
+		for (const front of ['---\n---\n', '---\n\n---\n', '---\n{}\n---\n', '---\n# nothing\n---\n']) {
+			const model = parseInstructionFile(`${front}${comment}${body}`, 'guide.md')
+			expect(model?.optIn, JSON.stringify(front)).toBe('comment')
+			expect(
+				model?.sections.map((item) => item.id),
+				JSON.stringify(front),
+			).toEqual([undefined, 'tone'])
+			expect(model?.owned.root[0]?.start, JSON.stringify(front)).toBe(front.length)
+		}
+	})
+
+	it('E37: front matter that is not a YAML mapping, or a metadata that is not a map, counts as none, so the comment form opts in', () => {
+		for (const front of ['key: [unclosed', '- a', 'hello', 'metadata:', 'metadata: x', 'metadata: x\nnotice: n']) {
+			const text = `---\n${front}\n---\n${comment}${body}`
+			const model = parseInstructionFile(text, 'guide.md')
+			expect(model?.optIn, JSON.stringify(front)).toBe('comment')
+			expect(model?.version, JSON.stringify(front)).toBe('1.0')
+			expect(
+				model?.sections.map((item) => item.id),
+				JSON.stringify(front),
+			).toEqual([undefined, 'tone'])
+			expect(model?.owned.root[0]?.start, JSON.stringify(front)).toBe(`---\n${front}\n---\n`.length)
+		}
+		// a `metadata` that is not a map beside another key: the other key still makes the front matter count
+		expect(parseInstructionFile(`---\nmetadata: x\ndescription: d\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+		// an empty map is a map, so it makes the front matter count (reference R175 drops only one that is not a map)
+		expect(parseInstructionFile(`---\nmetadata: {}\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+	})
+
+	it('E38: a front matter block closed by `...` is front matter, as the reference parser reads it', () => {
+		expect(parseInstructionFile(`---\ndescription: d\n...\n${comment}${body}`, 'guide.md')).toBeUndefined()
+		const declared = parseInstructionFile(`---\nmetadata:\n  instruction-lang: "1.0"\n...\n${body}`, 'guide.md')
+		expect(declared?.optIn).toBe('frontmatter')
+		expect(declared?.sections.map((item) => item.id)).toEqual([undefined, 'tone'])
+		const noted = parseInstructionFile(`---\nnotice: n\n...\n${comment}${body}`, 'guide.md')
+		expect(noted?.optIn).toBe('comment')
+		expect(noted?.owned.root[0]?.start).toBe('---\nnotice: n\n...\n'.length)
 	})
 })

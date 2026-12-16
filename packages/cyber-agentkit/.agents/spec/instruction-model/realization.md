@@ -2,7 +2,9 @@
 
 The realization of the [instruction-model](README.md) design spec: for each design criterion, a collaboration graph over
 the pieces that carry it out. The pieces are in `src/instruction-language/`: the annotation reader, the file reader, the
-edge resolver, and the schema. R13 is carried by the file reader's tests, which read each slice-1 example from the design document itself.
+front matter reader (`front-matter.ts`, the one reading of the opt-in's front matter that the file reader and the run's
+`givenFront` share), the edge resolver, and the schema. The run's side of R33 to R37 is carried by integration tests that
+compose real reference files on disk and compare with `instruction explain <file>`. R13 is carried by the file reader's tests, which read each slice-1 example from the design document itself.
 
 ## instruction-model#R1
 
@@ -163,16 +165,65 @@ edge resolver, and the schema. R13 is carried by the file reader's tests, which 
 
 ## instruction-model#R32
 
-- R32-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E31`.
-- R32-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+- R32-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E4`, `src/instruction-language/parse-instruction-file.test.ts#E34`.
 
 ## instruction-model#R33
 
-- R33-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34`.
-- R33-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
-- R33-E3 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34a`, `src/instruction-language/parse-instruction-file.test.ts#E34c`.
-- R33-E4 (induced, from check-instruction-file.ts) caller -> check: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E12`.
-- R33-E5 (induced, from apply-enhancement.ts) writer -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E10`.
-- R33-E6 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E21`.
-- R33-E7 (induced, from recognise-sections.ts) caller -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E9`.
-- R33-E8 (induced, from apply-enhancement.ts) writer -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E11`.
+- R33-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E1`, `src/instruction-language/parse-instruction-file.test.ts#E34`, `src/instruction-language/parse-instruction-file.test.ts#E35`, `src/instruction-language/parse-instruction-file.test.ts#E36`.
+- R33-E2 (induced, from dependency-closure.ts) closure -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
+- R33-E3 (induced, from front-matter.ts) reader -> frontmatter: [front matter intent](../../../src/instruction-language/front-matter.spec.md#intent). Tests: vitest tests `src/instruction-language/front-matter.test.ts#E4`.
+- R33-E4 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
+- R33-E5 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+
+## instruction-model#R34
+
+- R34-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E35`.
+- R34-E2 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
+- R34-E3 (induced, from reference-compose.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: a description-only plugin layer over a comment-form default makes the run read the reference whole`.
+- R34-E4 (induced, from reference-compose.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: with metadata.instruction-lang in the composed front matter, the run reads the reference by its sections`.
+- R34-E5 (induced, from reference-compose.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: a notice-only plugin layer adds no front matter, so the comment form still opts the reference in`.
+- R34-E6 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+
+## instruction-model#R35
+
+- R35-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E36`.
+- R35-E2 (induced, from front-matter.ts) reader -> frontmatter: [front matter intent](../../../src/instruction-language/front-matter.spec.md#intent). Tests: vitest tests `src/instruction-language/front-matter.test.ts#E1`, `src/instruction-language/front-matter.test.ts#E4`.
+- R35-E3 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
+
+## instruction-model#R36
+
+- R36-E1 (induced, from front-matter.ts) reader -> frontmatter: [front matter intent](../../../src/instruction-language/front-matter.spec.md#intent). Tests: vitest tests `src/instruction-language/front-matter.test.ts#E2`, `src/instruction-language/front-matter.test.ts#E3`.
+- R36-E2 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34`, `src/instruction-language/parse-instruction-file.test.ts#E37`.
+- R36-E3 (induced, from dependency-closure.ts) closure -> frontmatter: [front matter intent](../../../src/instruction-language/front-matter.spec.md#intent). Tests: vitest tests `src/instruction-language/front-matter.test.ts#E3`.
+- R36-E4 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
+- R36-E5 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+
+## instruction-model#R37
+
+- R37-E1 (induced, from front-matter.ts) reader -> frontmatter: [front matter intent](../../../src/instruction-language/front-matter.spec.md#intent). Tests: vitest tests `src/instruction-language/front-matter.test.ts#E1`.
+- R37-E2 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E38`.
+- R37-E3 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
+- R37-E4 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+
+## instruction-model#R38
+
+- R38-E1 (induced, from front-matter.ts) reader -> frontmatter: [front matter intent](../../../src/instruction-language/front-matter.spec.md#intent). Tests: vitest tests `src/instruction-language/front-matter.test.ts#E3`.
+- R38-E2 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E37`.
+- R38-E3 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
+- R38-E4 (induced, from input-hashes.ts) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+
+## instruction-model#R39
+
+- R39-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E31`.
+- R39-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+
+## instruction-model#R40
+
+- R40-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E39`.
+- R40-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+- R40-E3 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E39a`, `src/instruction-language/parse-instruction-file.test.ts#E39c`.
+- R40-E4 (induced, from check-instruction-file.ts) caller -> check: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E12`.
+- R40-E5 (induced, from apply-enhancement.ts) writer -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E10`.
+- R40-E6 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E21`.
+- R40-E7 (induced, from recognise-sections.ts) caller -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E9`.
+- R40-E8 (induced, from apply-enhancement.ts) writer -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E11`.

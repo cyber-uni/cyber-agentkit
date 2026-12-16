@@ -49,6 +49,6 @@ its edges name, resolved relative to the file's own folder.
   namespace and, when the matches differ by namespace, telling the author to add it. The `find` help states that an
   address equal to a full id path wins over matches that differ only by namespace, and that a match under different
   parents, or beyond the namespace, stays ambiguous.
-- E19 (induced, instruction-check#R16, instruction-model#R33): `check` of an always-loaded file that ends in a managed
+- E19 (induced, instruction-check#R16, instruction-model#R40): `check` of an always-loaded file that ends in a managed
   region prints a line with severity `info` and the code `excluded-region`, lists it among the JSON `warnings` with
   `severity: "info"`, and exits 0.

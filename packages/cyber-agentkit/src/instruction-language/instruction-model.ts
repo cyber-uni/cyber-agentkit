@@ -62,7 +62,7 @@ export type InstructionProblemCode =
 	| 'unresolved-edge'
 	| 'reserved-syntax'
 	| 'trailing-text'
-	/** An `info`: a managed region at the end of the file is part of no section (R33). */
+	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */
 	| 'excluded-region'
 
 /** Something a check can report: it is in the model and does not stop the file from being read. */

@@ -125,7 +125,7 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 		.trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined
 	if (parentKey === undefined) {
-		// before a managed region at the end of the file, so the region stays last and no section absorbs it (R33)
+		// before a managed region at the end of the file, so the region stays last and no section absorbs it (instruction-model R40)
 		const region = model.trailingRegion?.start
 		if (region !== undefined) return done(`${text.slice(0, region).trimEnd()}\n\n${withId}\n\n${text.slice(region)}`)
 		return done(`${text.trimEnd()}\n\n${withId}\n`)

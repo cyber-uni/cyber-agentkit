@@ -18,8 +18,8 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   its version, each heading as a section, each declared id, and each edge, including `metadata.depends` as file edges.
 - E3 (induced, instruction-model#R2): a file without frontmatter opts in with the comment before its first heading,
   which may also carry file edges.
-- E4 (induced, instruction-model#R3): a reference file opted in with the comment form gets its own model, with its own
-  path and the edges resolved against it.
+- E4 (induced, instruction-model#R3, R32): a reference file with no front matter, opted in with the comment form, gets its
+  own model, with its own path and the edges resolved against it.
 - E5 (induced, instruction-model#R2): an `id` and `depends` annotation on the lines right after a heading describes that
   section; a heading or comment inside fenced code, or any comment not right after a heading, describes nothing.
 - E6 (induced, instruction-model#R7): an entry with a key the reader does not know is kept, with its values, the section
@@ -72,7 +72,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E30 (induced, instruction-model#R27, R5): an id is unique with its namespace under one parent: the same bare id under
   different namespaces, or with and without one, is no problem; the same namespace and bare id twice under one parent is
   a `duplicate-id` problem and the second is not taken.
-- E31 (induced, instruction-model#R29, R15, R32, K10): an id with a namespace in a file that is not an `AGENTS.md` or
+- E31 (induced, instruction-model#R29, R15, R39, K10): an id with a namespace in a file that is not an `AGENTS.md` or
   `CLAUDE.md` (a reference file or a `SKILL.md`, opted in by either form), or on a section that sits under a section
   with an id, is an `invalid-id` problem and the section takes no id. An `AGENTS.md` or `CLAUDE.md` takes a namespace
   whether it opts in with the comment form or with the key in its frontmatter. The message names the cause: the
@@ -85,17 +85,40 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   rest on research E-CC-I1, E-CODEX-I1, and E-CUR-I1.
   An `extra-id` message names the id as it is declared, with its namespace (`plug:delegation`).
 
-Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
-a heading-like line or comment inside it is read as one.
-- E34 (induced, instruction-model#R33, R16): in an `AGENTS.md` or `CLAUDE.md` that opts in, a section's range ends
+- E34 (induced, instruction-model#R32, R33, UC2.2): a caller may give the front matter of a file from outside its text,
+  such as the composed front matter of a named reference, whose resolved text has none. The file then opts in only
+  through `metadata.instruction-lang` and takes its file-wide `metadata.depends` from the given front matter, the
+  comment form does not count, and every range still matches the text. Given none, the file is read from its own text
+  as before.
+- E35 (induced, instruction-model#R33, R34, K11): front matter in the file's own text that holds only record keys
+  (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`, listed once in `record-keys.ts`) counts as
+  no front matter for the opt-in: the file opts in with the comment form, takes its version from the comment, and its
+  ranges still start after the front matter. Front matter holding any other key, `description` for one, opts in only
+  through `metadata.instruction-lang`, as E34 says. A given front matter is read by the same rule as the file's own
+  (E37), so the run's `givenFront` and this reader leave out the same keys, and an empty one is none.
+- E36 (induced, instruction-model#R33, K11): front matter in the file's own text that holds no key at all, an empty
+  block (`---` then `---`, with nothing or only blank lines or comments between), holds no key but a record key, so it
+  counts as no front matter, as E35 says of one with only record keys: the file opts in with the comment form, and its
+  ranges still start after the block.
+- E37 (induced, instruction-model#R36): the opt-in is read from the effective front matter, the one the run reads too
+  (`effectiveFrontMatter` in `front-matter.ts`): front matter that is not a YAML mapping (invalid YAML, a list, a bare
+  value) counts as none, a `metadata` that is not a map (`metadata:` with no value, `metadata: x`) contributes nothing
+  and does not by itself make the front matter count, and then the record keys are left out (E35). Such a file opts in
+  with the comment form, and its ranges still start after the block.
+- E38 (induced, instruction-model#R37): a front matter block closes with `---` or with `...`, as the reference parser
+  closes one, so a block closed by `...` that holds `description` makes the comment form not count.
+- E39 (induced, instruction-model#R40, R16): in an `AGENTS.md` or `CLAUDE.md` that opts in, a section's range ends
   before the managed regions that end the file: each a begin comment `<!-- name:begin -->` and a later end comment
   `<!-- name:end -->` of the same name (whitespace inside either comment free), after the last heading, with nothing
   but blank lines and comments after the first of them. Every consecutive trailing region is excluded, the last section
   has the range and text it has without them, and the model gives where the first begins. A region that begins before
   the last heading, a begin comment with no end comment, or a region followed by a heading ends nothing, and no heading is
   dropped.
-- E34a (induced, instruction-model#R33): each excluded region is named by an `excluded-region` problem (an `info`, which
+- E39a (induced, instruction-model#R40): each excluded region is named by an `excluded-region` problem (an `info`, which
   `instruction check` reports as a warning of severity `info`, and which fails nothing), so nothing is dropped silently,
   also a last section whose own body is such a comment pair.
-- E34c (induced, instruction-model#R33): a file outside the always-loaded profile, a reference file or a `SKILL.md`,
+- E39c (induced, instruction-model#R40): a file outside the always-loaded profile, a reference file or a `SKILL.md`,
   keeps a region in its section and has no such problem.
+
+Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
+a heading-like line or comment inside it is read as one.

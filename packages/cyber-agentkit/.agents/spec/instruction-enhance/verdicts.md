@@ -62,7 +62,7 @@
 | R78 | holds | command E14, E15; adopt E2; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R78@ff4271030063; instruction-enhance/realization.md#R78@162d139b6175 |
 | R79 | holds | plan E5, E12; eval adopt-global; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R79@1de8797813e0; instruction-enhance/realization.md#R79@cb0324d6ff3d |
 | R80 | holds | plan E16; command E4, E10; evals not-opted-in, adopt-heading-declined; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R80@e3bc2d5f9c79; instruction-enhance/realization.md#R80@5d92e9960470 |
-| R85 | holds | apply E10; command E21; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R85@7b327bd6ef13; instruction-enhance/realization.md#R85@ee706e3f1eda |
+| R85 | holds | apply E10; command E21; all passed | 2026-12-16 | 999e67a99 |  | instruction-enhance/amend/README.md#R85@b840e24e1b6e; instruction-enhance/realization.md#R85@ee706e3f1eda |
 | R86 | holds | recognise E1, E2, E5; plan E16, E17; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R86@9cf12ca65308; instruction-enhance/realization.md#R86@39beeac0a9df |
 
 ## Readiness

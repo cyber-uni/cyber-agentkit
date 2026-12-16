@@ -1,6 +1,7 @@
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { parse } from 'yaml'
 import type { ExpectedFile } from './expected-result.js'
 import { type InputOptions, inputHashes } from './input-hashes.js'
 import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
@@ -316,6 +317,27 @@ Tone text.
 
 Other text.
 `
+
+/**
+ * A named reference as a run reads it: the text of `get()` split into its content, with no front matter (reference K28),
+ * and its composed front matter, as the run composes it (K49). Give it as `resolve` and `metadataOf`.
+ */
+export function runReference(name: string, get: () => string): Pick<InputOptions, 'resolve' | 'metadataOf'> {
+	const split = () => {
+		const match = /^---\n([\s\S]*?)\n---\n\n?/.exec(get())
+		return {
+			content: match ? get().slice(match[0].length) : get(),
+			metadata: match ? (parse(match[1] as string) as Record<string, unknown>) : {},
+		}
+	}
+	return {
+		resolve: (asked) => (asked === name ? split().content : undefined),
+		metadataOf: (asked) => {
+			if (asked !== name) return undefined
+			return split().metadata
+		},
+	}
+}
 
 /**
  * `optedInSkill` that declares the reference `voice.guide`, with `depends` over the front matter's own, and a load of

@@ -34,10 +34,10 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
   quoted key, is an alias or is no map. A file that opens with a horizontal rule takes the comment marker.
 - E6 (induced, amend#R70, K1): a section of a nested id path is recognised only inside the section its parent id
   names, and records that parent.
-- E8 (induced, instruction-model#R33, amend#R68): a section held before a managed region at the end of the file is
+- E8 (induced, instruction-model#R40, amend#R68): a section held before a managed region at the end of the file is
   recognised by its text as it would be without the region.
 - E7 (induced, instruction-enhance#R2): the same input gives the same answer, and nothing in the input is changed.
-- E9 (induced, amend#R77, K8, instruction-model#R33): a section's text is compared by the judge's own comparison
+- E9 (induced, amend#R77, K8, instruction-model#R40): a section's text is compared by the judge's own comparison
   (`verdictOf` of the judge: `current` or `outdated` is a text match), over its own text and over its text with its
   subsections (to the next heading of the same or a higher level, or to a trailing managed region), so a section with a
   subsection is recognised by its text at any heading level and with or without a region after it, and what is

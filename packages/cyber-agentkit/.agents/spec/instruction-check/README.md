@@ -29,7 +29,7 @@ Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted
 
 - K1 (induced, the Council 2026-12-14, Q3 O8; revised by P1 and P4) **failing problem**: a section id declared twice under one parent, an id that is not a valid id, or an edge that resolves to nothing or is ambiguous.
 - K2 (induced, the Council 2026-12-14, Q3 O8) **warning**: a problem that is not failing: a section that declares more than one id, an annotation key the reader does not know, a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
-- K3 (induced, code-controller's fixes of #696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); instruction-model R33) **informational**: a warning that notes what the tool did and asks nothing of the author, such as a trailing managed region left out of the last section's range. It is reported among the warnings and fails nothing.
+- K3 (induced, code-controller's fixes of #696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); instruction-model R40) **informational**: a warning that notes what the tool did and asks nothing of the author, such as a trailing managed region left out of the last section's range. It is reported among the warnings and fails nothing.
 
 ## Actors and goals
 

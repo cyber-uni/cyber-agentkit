@@ -33,8 +33,8 @@ answering the new text or a refusal with its code. It decides nothing about what
 - E9 (induced, amend#R54, R18, instruction-enhance#R47, UC4): a rewrite that replaces the owner's subsections without an id
   keeps the section's heading line and its id comment, and the subsection with an id stays after the new text. An owner's subsection without an id that sat after a subsection
   with an id, and that the new text still ends with, stays after that subsection, in the owner's original order.
-- E10 (induced, instruction-model#R33, amend#R82): a top-level addition to an `AGENTS.md` or `CLAUDE.md` that ends in a
+- E10 (induced, instruction-model#R40, amend#R82): a top-level addition to an `AGENTS.md` or `CLAUDE.md` that ends in a
   managed region goes before the region, so the region stays last and no section absorbs it; elsewhere it goes at the
   end of the file.
-- E11 (induced, instruction-model#R33): a child added under the last section before a managed region keeps one blank line
+- E11 (induced, instruction-model#R40): a child added under the last section before a managed region keeps one blank line
   between the new section and the region.

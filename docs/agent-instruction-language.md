@@ -104,7 +104,7 @@ A file opts in by declaring `instruction-lang` with a version (currently `"1.0"`
   # AGENTS.md
   ```
 
-A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)).
+A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 
 ### Section identifiers
 
@@ -190,7 +190,7 @@ The model can be dumped, so a person or an agent can see exactly what a section 
 
 ### Opt-in
 
-Use `metadata.instruction-lang` in `SKILL.md` frontmatter. File-wide edges go in `metadata.depends`. A file under `references/` that a skill loads may opt in with the comment form.
+Use `metadata.instruction-lang` in `SKILL.md` frontmatter. File-wide edges go in `metadata.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the comment form when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
 
 ### Sections
 
@@ -317,7 +317,7 @@ Which operations ship first, and the commands that run them, are still open.
 - **Files carry the key forever.** A descriptive key leaves the language free to be named or renamed for documentation without migrating a file.
 - **`metadata` is shared.** Other tools put keys there, so a generic key such as `instruction` could collide with them.
 - **AGENTS.md has no frontmatter in its format.** Adding frontmatter would take the file outside its host format, and nobody has checked how each harness treats it. GitHub also renders frontmatter as a table, but hides a comment.
-- **The comment form is needed anyway,** for a section of a global instruction file and for reference files. Allowing frontmatter as well would give one kind of file two ways to opt in.
+- **The comment form is needed anyway,** for a section of a global instruction file and for reference files that have no frontmatter. Allowing frontmatter as well would give one kind of file two ways to opt in. For the same reason the comment does not count in a file that has frontmatter, a reference file included: such a file opts in only under `metadata`. Frontmatter that holds only the reference record keys, which the `reference` commands write, counts as none. (User said, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9, Q15, Q17: "For those that should be in frontmatter, keep them in frontmatter".)
 
 ### D7. An edge reaches the whole subtree
 
@@ -338,6 +338,12 @@ Which operations ship first, and the commands that run them, are still open.
 - **Skills offload instructions to references.** Without a way to name one, a scope could never narrow to a section of a reference it loads by name, so every edit to that reference would stale it. (User said.)
 - **It adds no syntax.** `ref:` is a prefix on an item, read like a URL scheme. The grammar's forms and the annotation stay the same.
 - **A path cannot do it.** The same name can resolve to a different file in each tier, and to a file outside the skill's folder.
+
+**Amendment, 2026-12-15 (the Council, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9 to Q11).** A named reference is read as it is composed from its tiers, never as one file of them:
+
+- **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `instruction-lang` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
+- **Q10, section ids survive composition.** A section keeps its id comment on the line right after its heading in the composed reference ([D1](#d1-section-ids-live-in-a-comment-after-the-heading)), so a layered reference is read by its sections.
+- **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
 ### D9. Section ids are scoped to their parent
 
@@ -381,7 +387,7 @@ Which operations ship first, and the commands that run them, are still open.
 
 **Amendment, 2026-12-14 (the Council).**
 
-- **Scope of the profile.** An `AGENTS.md` or `CLAUDE.md`, by base name, belongs to the always-loaded profile when it opts in, by the comment form (a file without frontmatter) or by the `instruction-lang` key in its frontmatter ([D6](#d6-the-opt-in-key-and-its-form)). Either form lets a plugin's sections carry the plugin's namespace on their ids. The core and the skill profile keep D9 and have no namespaces: a namespaced id in any other file, such as a skill or a reference file, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share. (The Council, Q33 O32 on [cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696): "Widen D10 in #696", widening the amendment of 2026-12-14 that took only the comment form.)
+- **Scope of the profile.** An `AGENTS.md` or `CLAUDE.md`, by base name, belongs to the always-loaded profile when it opts in, by the comment form (a file without frontmatter) or by the `instruction-lang` key in its frontmatter ([D6](#d6-the-opt-in-key-and-its-form)). Either form lets a plugin's sections carry the plugin's namespace on their ids. The core and the skill profile keep D9 and have no namespaces: a namespaced id in any other file, such as a skill or a reference file however it opts in, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share. (The Council, Q33 O32 on [cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696): "Widen D10 in #696", widening the amendment of 2026-12-14 that took only the comment form.)
 - **Q1 O3, an exact match wins.** An address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. This holds among sections that differ only by namespace. The D9 nesting case stays ambiguous: `b` is still ambiguous between a top-level `b` and a nested `a/b`.
 - **Q2 O6, an `@plugin/` folder in compare.** `instruction compare` puts a namespaced section's cases and results under a top folder `@<plugin>`, with the bare id path beneath it, such as `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`. No folder name holds a `:`, and `@` cannot appear in an id, so the folder never collides with an owner's section named after the plugin.
 

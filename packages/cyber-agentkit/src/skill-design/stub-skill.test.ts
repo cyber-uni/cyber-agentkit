@@ -172,16 +172,18 @@ describe('stubReplyScript (#588)', () => {
 		return { root, run }
 	}
 
-	it("takes the call from the run's Skill call log: the last call to the skill, by any name, after the earlier ones", () => {
+	const writeLog = (root: string, calls: { skill: string; args: string }[]) =>
+		writeFileSync(join(root, 'skill-calls.jsonl'), `${calls.map((call) => JSON.stringify(call)).join('\n')}\n`)
+
+	it("with nothing on standard input, takes the call from the run's Skill call log: the last call to the skill, by any name, after the earlier ones", () => {
 		const { root, run } = setup('skill-calls.jsonl')
 		const log = join(root, 'skill-calls.jsonl')
-		const calls = [
+		writeLog(root, [
 			{ skill: 'sdd:spec', args: 'Write one' },
 			{ skill: 'sdd:code', args: 'Write the code' },
 			{ skill: 'spec', args: 'Write two' },
-		]
-		writeFileSync(log, `${calls.map((call) => JSON.stringify(call)).join('\n')}\n`)
-		expect(run('ignored')).toBe('WRITE 2\n')
+		])
+		expect(run()).toBe('WRITE 2\n')
 		writeFileSync(log, `${readFileSync(log, 'utf8')}${JSON.stringify({ skill: 'sdd:spec', args: 'Ask x' })}\n`)
 		expect(run()).toBe('ASK\n')
 	})
@@ -199,6 +201,33 @@ describe('stubReplyScript (#588)', () => {
 	it('reads standard input when the log names no call to the skill yet', () => {
 		const { run } = setup('skill-calls.jsonl')
 		expect(run('Ask what\n')).toBe('ASK\n')
+	})
+
+	it("answers the call on standard input, not the log's last, when two calls are logged before either script runs (#701)", () => {
+		const { root, run } = setup('skill-calls.jsonl')
+		writeLog(root, [
+			{ skill: 'sdd:spec', args: 'Write one' },
+			{ skill: 'sdd:spec', args: 'Write two' },
+		])
+		expect(run('Write one\n')).toBe('WRITE\n')
+		expect(run('Write two\n')).toBe('WRITE 2\n')
+	})
+
+	it('answers a script run with no new Skill call by its own call, not the logged one again (#701)', () => {
+		const { root, run } = setup('skill-calls.jsonl')
+		writeLog(root, [{ skill: 'sdd:spec', args: 'Write one' }])
+		expect(run('Write one\n')).toBe('WRITE\n')
+		expect(run('Reconcile the code\n')).toBe('FALLBACK\n')
+	})
+
+	it('answers the call on standard input when the log holds a later call (#701)', () => {
+		const { root, run } = setup('skill-calls.jsonl')
+		writeLog(root, [
+			{ skill: 'sdd:spec', args: 'Ask what the feature is' },
+			{ skill: 'sdd:spec', args: 'Reconcile the code' },
+		])
+		expect(run('Ask what the feature is\n')).toBe('ASK\n')
+		expect(run('Reconcile the code\n')).toBe('FALLBACK\n')
 	})
 })
 
@@ -218,9 +247,9 @@ describe('a stub reply that applies file changes (#601)', () => {
 		mkdirSync(join(root, 'src'))
 		writeFileSync(join(root, 'src', 'archive.js'), 'broken\n')
 		execFileSync('git', ['init', '-q'], { cwd: root })
-		const run = (stub: Parameters<typeof stubReplyScript>[1], input = '') => {
+		const run = (stub: Parameters<typeof stubReplyScript>[1], input = '', log?: string) => {
 			const script = join(root, '..', `${root.split('/').pop()}-script.mjs`)
-			writeFileSync(script, stubReplyScript('code', stub, undefined))
+			writeFileSync(script, stubReplyScript('code', stub, log))
 			return spawnSync(process.execPath, [script], { cwd: root, input, encoding: 'utf8' })
 		}
 		return { root, run, read: (file: string) => readFileSync(join(root, file), 'utf8') }
@@ -291,6 +320,41 @@ describe('a stub reply that applies file changes (#601)', () => {
 		)
 		expect(read('src/archive.js')).toBe('broken\n')
 		expect(run({ replies: [], reply: 'Fixed', patch: diff }, 'any').stdout).toBe('Fixed\n')
+		expect(read('src/archive.js')).toBe('fixed\n')
+	})
+
+	it('applies each once-only patch for its own call when both calls are logged before either script runs (#701)', () => {
+		const { root, run, read } = repo()
+		writeFileSync(join(root, 'src', 'restore.js'), 'old\n')
+		const restore = diff.replaceAll('archive.js', 'restore.js').replace('-broken', '-old').replace('+fixed', '+new')
+		const stub = {
+			replies: [
+				{ with: 'archive', nth: 1, reply: 'Archived', patch: diff },
+				{ with: 'restore', nth: 1, reply: 'Restored', patch: restore },
+			],
+			reply: 'Nothing',
+		}
+		const log = join(root, '..', `${root.split('/').pop()}-calls.jsonl`)
+		writeFileSync(
+			log,
+			`${JSON.stringify({ skill: 'code', args: 'archive it' })}\n${JSON.stringify({ skill: 'code', args: 'restore it' })}\n`,
+		)
+		const first = run(stub, 'archive it\n', log)
+		expect(first.stdout).toBe('Archived\n')
+		const second = run(stub, 'restore it\n', log)
+		expect(second.status).toBe(0)
+		expect(second.stdout).toBe('Restored\n')
+		expect(read('src/archive.js')).toBe('fixed\n')
+		expect(read('src/restore.js')).toBe('new\n')
+	})
+
+	it('does not pick a patch entry already applied for a different call (#701)', () => {
+		const { run, read } = repo()
+		const stub = { replies: [{ with: 'fix', reply: 'Fixed', patch: diff }], reply: 'Nothing' }
+		expect(run(stub, 'fix it\n').stdout).toBe('Fixed\n')
+		const again = run(stub, 'fix the rest\n')
+		expect(again.status).toBe(0)
+		expect(again.stdout).toBe('Nothing\n')
 		expect(read('src/archive.js')).toBe('fixed\n')
 	})
 

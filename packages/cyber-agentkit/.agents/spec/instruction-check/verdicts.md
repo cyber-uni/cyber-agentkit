@@ -23,4 +23,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-check/README.md | all | 2026-12-15 | 77d42da95 | instruction-check/README.md@60dbe670bee4 |
+| instruction-check/README.md | all | 2026-12-16 | 999e67a99 | instruction-check/README.md@c2ae402cfeae |
