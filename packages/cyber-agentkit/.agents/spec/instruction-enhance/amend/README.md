@@ -35,6 +35,7 @@ parent and its children.
   - UC4.16 (approved, #696 "A section it does not recognise is left untouched.") A section is not recognised as a plugin's: it is left untouched.
   - UC4.17 (approved, the Council 2026-12-16, #696 Q31 O24: "Yes, same offer.") The file has already opted in, by hand or otherwise, and holds sections that `enhance` recognises as a plugin's but that carry no id: `enhance` makes the same tagging offer, so those sections are not offered again as missing and the file does not end up with two copies.
   - UC4.18 (induced, #696 agent decision P4) No section of the file is recognised as a plugin's: the opt-in is still offered, so the file's sections the plugin adds later are judged.
+  - UC4.19 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R70) The file has not opted in and opens with front matter, so it cannot take the default marker: its opt-in is reported as blocked, with the reason, and the file is not changed. May be revised after review.
 
 ## Criteria
 
@@ -73,6 +74,14 @@ parent and its children.
 - R70 (induced, #696 agent decisions P2 and P3; R32; instruction-model) The opt-in marker added is the form the instruction language gives files of this kind by default, and a tagged section gets the language's section id annotation with the plugin's namespace on the first id (K1), so it is judged by its history key (K2). (UC4.13)
 - R71 (induced, #696 agent decision P4) The opt-in is offered even when no section of the file is recognised. (UC4.18)
 - R72 (induced, #696 agent decision P5; R67) One approval covers the opt-in and the sections recognised by text; each section recognised by heading only needs its own confirmation (R67). (UC4.13, UC4.15)
+- R73 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R68, R67, UC4.5) A section recognised by its text (K8) that the file holds without an id is offered for tagging and not as `missing`; a section matched by heading only is still offered as `missing`, and its tagging waits for the owner's confirmation (R67). (UC4.13, UC4.15, UC4.17)
+- R74 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R70) A file that does not opt in and opens with front matter cannot take the default marker: its opt-in is reported as blocked, with the reason, and the file is not changed. May be revised after review. (UC4.19)
+- R75 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); K8, R66) A heading matches a plugin section when it equals the section's current heading or a heading in its history, ignoring case and whitespace; a heading shared by two sections, and a section that already holds an id, are not recognised. (UC4.13, UC4.16)
+- R76 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R64) A nested section is tagged only under a parent that is tagged in the same approval or already holds its id. (UC4.13)
+- R77 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); K8, judge R36) A section's text is compared as its own text, or as its text with its subsections, when recognising it. (UC4.13)
+- R78 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R64, R67) After an approved opt-in the remaining offers are judged against the opted-in file; confirming a heading-only match without approving the opt-in is refused. (UC4.13, UC4.15)
+- R79 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R58) For a section whose destination is the global agent instructions file, the owner is always shown the section's text. (UC4.9)
+- R80 (induced, the build of #696 (commits dcd9ad0e2..afd325c38); R21, R64) The owner is told that a file that does not opt in is not changed unless the owner approves its opt-in. (UC4.3, UC4.13)
 
 ## Open questions
 
