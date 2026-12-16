@@ -88,6 +88,16 @@ describe('recognise sections', () => {
 		expect(found.headingOnly).toEqual([])
 	})
 
+	it('E9: a section with a subsection is recognised by its text with its subsection, plain and before a managed region', () => {
+		const plugins = [plugin({ s: { text: `## Commits\n${NEW}\n\n### Detail\nSmall ones.\n` } })]
+		const section = `## Commits\n${NEW}\n\n### Detail\nSmall ones.\n`
+		const region = '\n<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+		for (const text of [`# Project\n\n${section}`, `# Project\n\n${section}${region}`])
+			expect(find(text, plugins).recognised).toMatchObject([{ key: 'plug:s', match: 'text' }])
+		// a different subsection is only a heading match
+		expect(find(`# Project\n\n## Commits\n${NEW}\n\n### Detail\nMine.\n${region}`, plugins).headingOnly).toHaveLength(1)
+	})
+
 	it('E7: reading changes nothing, and the same input gives the same answer', () => {
 		const text = `# Project\n\n## Commits\n${NEW}\n`
 		const plugins = [plugin({ s: shipped })]

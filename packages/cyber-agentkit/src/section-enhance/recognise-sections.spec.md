@@ -37,3 +37,6 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
 - E8 (induced, instruction-model#R33, amend#R68): a section held before a managed region at the end of the file is
   recognised by its text as it would be without the region.
 - E7 (induced, instruction-enhance#R2): the same input gives the same answer, and nothing in the input is changed.
+- E9 (induced, amend#R77, instruction-model#R33): a section is compared with its subsections (to the next heading of the
+  same or a higher level, or to a trailing managed region), so a section with a subsection is recognised by its text,
+  with or without a region after it.

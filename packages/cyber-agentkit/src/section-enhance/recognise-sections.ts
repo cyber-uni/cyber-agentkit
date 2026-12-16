@@ -83,8 +83,9 @@ export function sourceOf(text: string): { source: string; optedIn: boolean; shif
 	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${key}`]
 	else {
 		const at = lines.findIndex((line) => /^metadata[ \t]*:[ \t]*(#.*)?$/.test(line))
-		const indent =
-			metadata === null ? '  ' : /^([ \t]+)\S/.exec(lines.slice(at + 1).find((line) => line.trim() !== '') ?? '')?.[1]
+		// the indent of the map's first key, skipping blank and comment lines
+		const first = lines.slice(at + 1).find((line) => line.trim() !== '' && !/^\s*#/.test(line)) ?? ''
+		const indent = metadata === null ? '  ' : /^([ \t]+)\S/.exec(first)?.[1]
 		if (at < 0 || indent === undefined || !(metadata === null || inMetadata))
 			return blocked(
 				'holds a `metadata` that is flow-style, has a quoted key, is an alias, or is no map, so the key is added only to a block map',
@@ -123,7 +124,7 @@ export function recogniseSections(input: {
 	const subtreeEnd = (index: number) => {
 		const level = (sections[index] as (typeof sections)[number]).level
 		const next = sections.slice(index + 1).find((one) => one.level <= level)
-		return next ? next.range.start : source.length
+		return next ? next.range.start : (model.trailingRegion?.start ?? source.length)
 	}
 	const entries: { plugin: string; id: string; key: string; headings: Set<string>; wordings: string[] }[] = []
 	for (const plugin of input.plugins)

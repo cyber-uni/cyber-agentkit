@@ -136,5 +136,7 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	const reach = model.owned.sections.find((one) => one.section === parent.index)?.reach
 	if (!reach) return refuse('parent-missing', `${input.path} holds no section ${parentKey} to put ${key} in`)
 	const before = text.slice(0, reach.end).trimEnd()
-	return done(`${before}\n\n${withId}\n${text.slice(reach.end).replace(/^\s*/, (blank) => (blank === '' ? '' : '\n'))}`)
+	const after = text.slice(reach.end).replace(/^\s+/, '')
+	// one blank line keeps whatever follows, such as a managed region, apart from the new section
+	return done(`${before}\n\n${withId}\n${after === '' ? '' : `\n${after}`}`)
 }

@@ -36,3 +36,5 @@ answering the new text or a refusal with its code. It decides nothing about what
 - E10 (induced, instruction-model#R33, amend#R82): a top-level addition to an `AGENTS.md` or `CLAUDE.md` that ends in a
   managed region goes before the region, so the region stays last and no section absorbs it; elsewhere it goes at the
   end of the file.
+- E11 (induced, instruction-model#R33): a child added under the last section before a managed region keeps one blank line
+  between the new section and the region.

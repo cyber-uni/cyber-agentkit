@@ -146,4 +146,13 @@ describe('apply enhancement', () => {
 		})
 		expect(written(reference).endsWith('Two.\n')).toBe(true)
 	})
+
+	it('E11: a child added under the last section before a managed region keeps one blank line before the region', () => {
+		const region = '<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+		const text = `${head}${block('plug:a', 'A', 'One.')}${region}`
+		const next = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:a/b', section: '### B\n\nTwo.\n' } }),
+		)
+		expect(next).toBe(`${head}## A\n<!-- id: plug:a -->\n\nOne.\n\n### B\n<!-- id: b -->\n\nTwo.\n\n${region}`)
+	})
 })

@@ -98,6 +98,8 @@ describe('adopt sections', () => {
 			status: 'refused',
 			code: 'blocked',
 		})
+		const note = adopt(`---\nmetadata:\n    # note\n  a: 1\n---\n## Commits\n${NEW}\n`)
+		expect((note as { text: string }).text).toContain('metadata:\n  instruction-lang: "1.0"\n    # note\n  a: 1\n---')
 		const empty = adopt(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)
 		expect((empty as { text: string }).text).toBe(
 			`---\nmetadata:\n  instruction-lang: "1.0"\n---\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`,

@@ -30,7 +30,7 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
   comes back as it was.
 - E6 (induced, instruction-enhance#R26): a leading BOM and CRLF line endings are kept.
 - E7 (induced, amend#R81, R83, R70, UC4.20): a file that opens with front matter gets the key `instruction-lang: "1.0"`
-  under its block-map `metadata` (an empty `metadata:` too; added, in the indentation of the map it joins), every other
+  under its block-map `metadata` (an empty `metadata:` too; added, in the indentation of the map's first key, comment and blank lines skipped), every other
   byte of the front matter kept, and no comment marker; one whose front matter cannot take the key (E5 of
   `recognise-sections.spec.md`) is refused as `blocked` and nothing is returned. A file that opens with a horizontal
   rule is no front matter and takes the comment marker.
