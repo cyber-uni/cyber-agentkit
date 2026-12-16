@@ -64,7 +64,10 @@ through the instruction model and leaves hashing and the report to its callers. 
 - E18 (induced, skill-design#R235; instruction-model#R33): a named reference opts in from the composed front matter the
   caller gives for its name, as `metadata.instruction-lang`, as the resolved text holds no front matter. A reference
   that has front matter and only the comment form does not opt in, and so counts whole; one with no front matter opts
-  in with the comment form.
+  in with the comment form. The composed front matter is read without its record keys (instruction-model K11, skill-design#R237), so a reference
+  whose composed front matter holds only record keys opts in with the comment form, as the file read by itself does
+  (instruction-model#R33), and a lower comment-form layer under an upper layer that adds another key is not opted in
+  (instruction-model#R34).
 - E19 (induced, skill-design#R236): an opted-in named reference adds its composed front matter, but the description,
   as an input named `reference <name> front matter` beside its text, whenever the walk reads the reference, whole, at
   its root, or by one section. The input does not depend on the order of the keys. A reference that does not opt in

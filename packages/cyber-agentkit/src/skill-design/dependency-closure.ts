@@ -3,6 +3,7 @@ import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse } from 'yaml'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { withoutRecordKeys } from '../instruction-language/record-keys.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
@@ -216,10 +217,13 @@ export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Se
 /** The file read as an instruction model, with its edges resolved against the skill's files; undefined when it did not opt in. */
 /**
  * The front matter a named reference is read with: its composed front matter (reference K49) when it has any, as the
- * resolved text has none (K28). A reference with none opts in with the comment form (instruction-model R33).
+ * resolved text has none (K28), without its record keys (instruction-model K11). A reference with none opts in with
+ * the comment form (instruction-model R33, skill-design/test R237).
  */
 export function givenFront(front: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
-	return front !== undefined && Object.keys(front).length > 0 ? front : undefined
+	if (front === undefined) return undefined
+	const kept = withoutRecordKeys(front)
+	return Object.keys(kept).length > 0 ? kept : undefined
 }
 
 /** The text of an object as JSON with its keys in order, so the same front matter always hashes the same (R236). */

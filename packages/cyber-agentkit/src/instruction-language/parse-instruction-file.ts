@@ -9,6 +9,7 @@ import type {
 	InstructionRange,
 	InstructionSection,
 } from './instruction-model.js'
+import { isRecordOnly } from './record-keys.js'
 import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
 import { addressPattern, idGrammar, namespacePattern } from './section-address.js'
 
@@ -213,6 +214,9 @@ export function parseInstructionFile(
 	const own = frontmatterOf(source)
 	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
 	const { headings, comments } = scan(lines, front ? front.lines : 0)
+	// Front matter holding only record keys counts as none for the opt-in (instruction-model R33, K11). A given front
+	// matter is already the composed one, so it counts as it is.
+	const framed = front !== undefined && (given !== undefined || !isRecordOnly(own?.value))
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
@@ -278,7 +282,7 @@ export function parseInstructionFile(
 		const at = section === undefined ? {} : { section }
 		if (annotation.key === 'depends') addEdges(annotation.items, section, line)
 		else if (annotation.key === 'id' && section !== undefined) declareId(annotation.items, section, line)
-		else if (annotation.key === 'instruction-lang' && section === undefined && !front) {
+		else if (annotation.key === 'instruction-lang' && section === undefined && !framed) {
 			version ??= annotation.items[0]
 		} else entries.push({ key: annotation.key, values: annotation.items, ...at, line })
 	}
@@ -362,7 +366,7 @@ export function parseInstructionFile(
 	}
 
 	const firstHeading = headings[0]?.line ?? lines.length
-	if (front) {
+	if (front && framed) {
 		const metadata = (front.value as { metadata?: unknown } | undefined)?.metadata
 		const meta = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : {}
 		version = declaredVersion(meta['instruction-lang'])

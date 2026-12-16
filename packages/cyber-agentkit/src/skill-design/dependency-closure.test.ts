@@ -2,7 +2,16 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { closureOf, edgesIn, outsideText, rootRangesOf, skillModels, stripComments } from './dependency-closure.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import {
+	closureOf,
+	edgesIn,
+	givenFront,
+	outsideText,
+	rootRangesOf,
+	skillModels,
+	stripComments,
+} from './dependency-closure.js'
 import { inputHashes, reachOf } from './input-hashes.js'
 import { optedInSkill, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
@@ -332,6 +341,65 @@ describe('a named reference reads its opt-in from its composed front matter (R23
 		const models = skillModels(skill, () => comment, { metadataOf: () => ({}) })
 		expect(models.model('ref:voice.guide')?.optIn).toBe('comment')
 		expect(inputsOf(hashed(skill, comment, {})).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+	})
+
+	it('E18: a reference whose composed front matter holds only record keys opts in with the comment form (R237)', () => {
+		const skill = voiceSkill('', true)
+		for (const front of [{ notice: 'x' }, { sources: ['a'], request: 'r' }, { aliases: ['a'] }, { declined: true }]) {
+			const models = skillModels(skill, () => comment, { metadataOf: () => front })
+			expect(models.model('ref:voice.guide')?.optIn).toBe('comment')
+			expect(inputsOf(hashed(skill, comment, front)).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+		}
+	})
+
+	it('E18: a lower comment-form layer under an upper layer with a description is not opted in, unless composed metadata sets it (instruction-model R34)', () => {
+		const skill = voiceSkill('', true)
+		const upper = { description: 'How it reads.', notice: 'x' }
+		expect(skillModels(skill, () => comment, { metadataOf: () => upper }).model('ref:voice.guide')).toBeUndefined()
+		const declared = { ...upper, metadata: { 'instruction-lang': '1.0' } }
+		expect(skillModels(skill, () => comment, { metadataOf: () => declared }).model('ref:voice.guide')?.optIn).toBe(
+			'frontmatter',
+		)
+	})
+
+	it('E18: the file read by itself and the run read each front matter case alike (instruction-model R33, K11)', () => {
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const cases: {
+			name: string
+			own: string
+			composed: Record<string, unknown>
+			opted: 'comment' | 'frontmatter' | undefined
+		}[] = [
+			{ name: 'none', own: '', composed: {}, opted: 'comment' },
+			{
+				name: 'record keys only',
+				own: 'notice: x\nmerge: replace',
+				composed: { notice: 'x', merge: 'replace' },
+				opted: 'comment',
+			},
+			{ name: 'description', own: 'description: d', composed: { description: 'd' }, opted: undefined },
+			{
+				name: 'metadata.instruction-lang',
+				own: 'metadata:\n  instruction-lang: "1.0"',
+				composed: { metadata: { 'instruction-lang': '1.0' } },
+				opted: 'frontmatter',
+			},
+		]
+		for (const item of cases) {
+			const text = `${item.own === '' ? '' : `---\n${item.own}\n---\n`}${item.name === 'metadata.instruction-lang' ? '' : '<!-- instruction-lang: 1.0 -->\n'}${body}`
+			const file = parseInstructionFile(text, 'ref:voice.guide')
+			const run = parseInstructionFile(
+				item.name === 'metadata.instruction-lang' ? body : `<!-- instruction-lang: 1.0 -->\n${body}`,
+				'ref:voice.guide',
+				givenFront(item.composed),
+			)
+			expect(file?.optIn, item.name).toBe(item.opted)
+			expect(run?.optIn, item.name).toBe(item.opted)
+			expect(
+				run?.sections.map((section) => section.id),
+				item.name,
+			).toEqual(file?.sections.map((section) => section.id))
+		}
 	})
 
 	it('E19: the composed front matter but the description is an input of an opted-in reference, whatever its key order', () => {

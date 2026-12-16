@@ -832,6 +832,24 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 		expect(printed()).toContain('references/optin.md#one')
 	})
 
+	it('E33: a reference file whose front matter holds only record keys opts in with the comment form (R38, instruction-model K11)', async () => {
+		const skill = makeSkill(
+			{
+				...referenceSkillFiles(true),
+				'references/noted.md':
+					'---\nnotice: "Generated."\n---\n<!-- instruction-lang: 1.0 -->\n# Guide\n\n## Tone\n<!-- id: tone -->\n\nText.\n',
+				'references/described.md':
+					'---\nnotice: "Generated."\ndescription: d\n---\n<!-- instruction-lang: 1.0 -->\n# Guide\n\n## Tone\n<!-- id: tone -->\n\nText.\n',
+			},
+			'reference-demo',
+		)
+		expect(await run(join(skill.folder, 'references', 'noted.md'))).toBe(0)
+		expect(printed()).toContain('references/noted.md#tone')
+		clear()
+		expect(await run(join(skill.folder, 'references', 'described.md'))).toBe(1)
+		expect(errors()).toMatch(/not-opted-in: .*described\.md does not opt in/)
+	})
+
 	it('E29: lists the cases of a skill that holds the file in a case of its own, and answers --case for such a case', async () => {
 		const { outer, inner } = nestedSkills()
 		const file = join(inner.folder, 'SKILL.md')

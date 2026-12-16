@@ -90,6 +90,12 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   through `metadata.instruction-lang` and takes its file-wide `metadata.depends` from the given front matter, the
   comment form does not count, and every range still matches the text. Given none, the file is read from its own text
   as before.
+- E35 (induced, instruction-model#R33, R34, K11): front matter in the file's own text that holds only record keys
+  (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`, listed once in `record-keys.ts`) counts as
+  no front matter for the opt-in: the file opts in with the comment form, takes its version from the comment, and its
+  ranges still start after the front matter. Front matter holding any other key, `description` for one, opts in only
+  through `metadata.instruction-lang`, as E34 says. A given front matter counts as it is: the caller removes its record
+  keys (`givenFront`), and an empty one is none.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

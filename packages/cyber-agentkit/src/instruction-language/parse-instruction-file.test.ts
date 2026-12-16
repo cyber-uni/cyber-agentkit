@@ -621,3 +621,27 @@ describe('front matter given from outside the text (R32, R33, UC2.2)', () => {
 		expect(parseInstructionFile(comment, ref)?.optIn).toBe('comment')
 	})
 })
+
+describe('front matter that holds only record keys (R33, R34, K11)', () => {
+	const body = '# Guide\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
+	const comment = '<!-- instruction-lang: 1.0 -->\n'
+
+	it('E35: a file whose own front matter holds only record keys opts in with the comment form, and reads its sections', () => {
+		for (const front of [
+			'notice: "Do not edit."',
+			'merge: replace\nextends: [default]',
+			'sources: [a]\nrequest: x\naliases: [y]\ndeclined: true',
+		]) {
+			const model = parseInstructionFile(`---\n${front}\n---\n${comment}${body}`, 'guide.md')
+			expect(model?.optIn).toBe('comment')
+			expect(model?.version).toBe('1.0')
+			expect(model?.sections.map((item) => item.id)).toEqual([undefined, 'tone'])
+		}
+	})
+
+	it('E35: a key that is not a record key makes front matter count, so the comment form does not opt in', () => {
+		expect(parseInstructionFile(`---\nnotice: x\ndescription: d\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+		const declared = '---\nnotice: x\nmetadata:\n  instruction-lang: "1.0"\n---\n'
+		expect(parseInstructionFile(`${declared}${body}`, 'guide.md')?.optIn).toBe('frontmatter')
+	})
+})

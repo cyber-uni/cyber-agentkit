@@ -152,7 +152,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   matter` where a scope reads it, and the reason says that any such key stales it, while for a reference that does not
   opt in only a key that changes what it resolves to does.
 - E33 (induced, instruction-explain#R38, R39, UC1.15, N9): the command reads the file it is given by its own front matter:
-  a file with front matter opts in only through `metadata.instruction-lang` there, so a reference file with front matter
-  and only the comment form ends in the failure of a file that does not opt in, and a file with none opts in with the
-  comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
+  a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
+  `metadata.instruction-lang` there, so a reference file with such front matter and only the comment form ends in the
+  failure of a file that does not opt in, and a file with none, or with record keys only, opts in with the comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
   and adds that front matter to the case's inputs. A file that is one layer of a named reference is not composed.
