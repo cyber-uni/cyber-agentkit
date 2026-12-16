@@ -422,7 +422,10 @@ function applyChildren(
 		const { notes: own, text } = takeNotes(section)
 		// The upper layer's annotation comments replace the lower layer's, but its id (R173).
 		const notes = mergeNotes(target.notes, own)
-		if (operation === 'replace') {
+		// A section with no text of its own that only repeats its heading to reach a deeper one passes through, as a top
+		// section does under `patch`: it keeps its text and the subsections it does not name, at any depth (R6).
+		const passesThrough = !section.marker && !text.length && section.children.length > 0
+		if (operation === 'replace' && !passesThrough) {
 			// Only an explicit `replace` marker drops what is below (R178); a section the parent's patch replaces is a
 			// patch of its text, so its annotation comments follow R173.
 			slots[index] = {
