@@ -173,3 +173,10 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.
+- E57 (induced, instruction-model#R58, UC9.8; second-round finding F33): a list item takes its own indented last line as
+  its annotation after a blank line when the item is loose; a paragraph's annotation is still the line right after it, and
+  a comment at the margin after a list, or after a blank line that follows a paragraph, describes nothing.
+- E58 (induced, instruction-model#R43, R33, UC9.4; instruction-check#R21; second-round finding F31): in a file that opts in
+  through front matter, a tagged comment before the first heading describes nothing: it adds no edge, key, or entry, and
+  it is reported as `unplaced-annotation` with its line. A comment that describes a paragraph or list item before the
+  first heading is placed, and an untagged one is another tool's.

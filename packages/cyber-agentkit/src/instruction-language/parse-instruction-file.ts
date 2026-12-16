@@ -61,7 +61,8 @@ function fenceOpen(line: string): string | undefined {
  * this code in a bundle trips no HTML-filter scanner.
  *
  * Each comment also says what it directly follows (instruction-model R42): a heading, a paragraph, or, when it is indented
- * as the item's own line, a list item; a comment after a blank line, or after anything else, follows nothing.
+ * as the item's own line, a list item (after a blank line too, when the item is loose); a comment after a blank line
+ * that follows no list, or after anything else, follows nothing.
  */
 function scan(
 	lines: string[],
@@ -81,6 +82,8 @@ function scan(
 	let follows: { kind: 'heading'; index: number } | { kind: 'paragraph' } | { kind: 'list' } | undefined
 	// The open list items, outermost first: where each one's text starts (its content column) and its first line.
 	let items: { content: number; line: number }[] = []
+	// Whether the blank lines just read came right after a list: the item of a loose list may take its annotation after them.
+	let blankAfterList = false
 	for (let i = from; i < lines.length; i++) {
 		const line = lines[i] as string
 		if (fence) {
@@ -95,6 +98,7 @@ function scan(
 		if (open) {
 			fence = open
 			follows = undefined
+			blankAfterList = false
 			continue
 		}
 		const heading = headingPattern.exec(line)
@@ -103,13 +107,17 @@ function scan(
 			block = 'none'
 			follows = { kind: 'heading', index: headings.length - 1 }
 			items = []
+			blankAfterList = false
 			continue
 		}
 		if (line.trim() === '') {
 			block = 'none'
+			if (follows?.kind === 'list') blankAfterList = true
 			follows = undefined
 			continue
 		}
+		const loose = blankAfterList
+		blankAfterList = false
 		const underline = setextPattern.exec(line)?.[1]
 		if (underline && block === 'paragraph') {
 			const text = lines
@@ -131,6 +139,8 @@ function scan(
 				if (follows?.kind === 'heading' && indent <= 3) anchor = follows
 				else if (follows?.kind === 'list' && owner) anchor = { kind: 'list-item', line: owner.line }
 				else if (follows?.kind === 'paragraph' && indent <= 3) anchor = { kind: 'paragraph', line: paragraph }
+				// the item's own indented line may come after a blank line when the item is loose (instruction-model R58)
+				else if (follows === undefined && loose && owner) anchor = { kind: 'list-item', line: owner.line }
 				comments.push({ ...comment, ...(anchor ? { anchor } : {}) })
 				if (owner)
 					extend(
@@ -588,6 +598,14 @@ export function parseInstructionFile(
 		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
 		version = declaredVersion(meta.ail)
 		optIn = 'frontmatter'
+		// The file opted in through front matter, so a tagged comment before the first heading follows no heading and
+		// describes nothing: it is skipped and the check warns of it (instruction-model R43, instruction-check R21).
+		for (const { comment } of read.filter((item) => item.file))
+			problems.push({
+				code: 'unplaced-annotation',
+				message: `the annotation on line ${comment.start + 1} comes before the first heading of a file that opts in through its front matter, so it describes nothing and is not read: the file's version and edges go in \`metadata.ail\` and \`metadata.ail.depends\``,
+				line: comment.start + 1,
+			})
 		const depends = meta['ail.depends']
 		const at = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\.depends\s*:/.test(line)) + 2)
 		if (typeof depends === 'string') addEdges(splitItems(depends), undefined, at)

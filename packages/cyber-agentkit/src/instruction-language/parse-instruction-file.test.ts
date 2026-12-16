@@ -842,8 +842,6 @@ describe('the ail tag, entries, and prefixed keys', () => {
 				'<!-- ail id: unindented -->',
 				'- another',
 				'',
-				'  <!-- ail id: after-blank-in-list -->',
-				'',
 				'> quoted',
 				'<!-- ail id: after-quote -->',
 				'',
@@ -862,9 +860,8 @@ describe('the ail tag, entries, and prefixed keys', () => {
 		expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([
 			['unplaced-annotation', 9],
 			['unplaced-annotation', 12],
-			['unplaced-annotation', 15],
-			['unplaced-annotation', 18],
-			['unplaced-annotation', 24],
+			['unplaced-annotation', 16],
+			['unplaced-annotation', 22],
 		])
 	})
 
@@ -1137,5 +1134,35 @@ describe('where an annotation describes, and what an entry id may be', () => {
 		const keyed = read('## B\n<!-- ail owner: me -->\n')
 		expect(keyed?.keys).toMatchObject([{ key: 'owner', values: ['me'] }])
 		expect(model?.entries?.[0]).not.toHaveProperty('key')
+	})
+
+	it('E57: a loose list item takes its own indented last line after a blank line, and a paragraph takes none (R58, UC9.8)', () => {
+		const loose = read('- one\n\n  more of one\n\n  <!-- ail id: one -->\n\n- two\n\n  <!-- ail id: two -->\n')
+		expect(loose?.entries?.map((entry) => [entry.kind, entry.id])).toEqual([
+			['list-item', 'one'],
+			['list-item', 'two'],
+		])
+		expect(unplaced(loose)).toEqual([])
+		// a blank line and then a comment at the margin is no item's own line, and neither is one after a paragraph
+		const margin = read('- one\n\n<!-- ail id: lost -->\n')
+		expect(margin?.entries).toBeUndefined()
+		expect(unplaced(margin)).toHaveLength(1)
+		const paragraph = read('Text.\n\n<!-- ail id: lost -->\n')
+		expect(paragraph?.entries).toBeUndefined()
+		expect(unplaced(paragraph)).toHaveLength(1)
+	})
+
+	it('E58: a tagged comment before the first heading of a file that opts in through front matter warns (R43, R21)', () => {
+		const text = (lead: string) =>
+			`---\nname: s\nmetadata:\n  ail: "1.0"\n---\n${lead}# T\n\n## A\n<!-- ail id: a -->\n`
+		const lost = parseInstructionFile(text('<!-- ail depends: missing.md; id: q -->\n'), 'AGENTS.md')
+		expect(lost?.edges).toEqual([])
+		expect(lost?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 6]])
+		const version = parseInstructionFile(text('<!-- ail 1.0 -->\n'), 'AGENTS.md')
+		expect(version?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 6]])
+		// an untagged comment is another tool's, and an annotated paragraph before the heading is placed
+		const other = parseInstructionFile(text('<!-- toc: false -->\nText.\n<!-- ail id: x -->\n\n'), 'AGENTS.md')
+		expect(other?.problems).toEqual([])
+		expect(other?.entries).toMatchObject([{ id: 'x' }])
 	})
 })

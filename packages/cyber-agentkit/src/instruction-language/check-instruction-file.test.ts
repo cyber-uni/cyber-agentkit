@@ -225,3 +225,11 @@ it('E20: two entries that would get the same address fail the check, however the
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing.map((p) => [p.code, p.line])).toEqual([['duplicate-id', 12]])
 })
+
+it('E20: a tagged comment before the first heading of a file that opts in through front matter is a warning with its line (R21)', () => {
+	const text = '---\nname: s\nmetadata:\n  ail: "1.0"\n---\n<!-- ail depends: missing.md; id: q -->\n# T\n'
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing).toEqual([])
+	expect(result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([['unplaced-annotation', 'warning', 6]])
+})
