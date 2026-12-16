@@ -240,7 +240,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   run. The result is marked incomplete, and no case with a run at the limit gets an entry, saved or accepted. The
   report and the progress say the limit was reached, when it resets when the message says, and which runs are left.
   The messages recognized are kept in one list that more can be added to.
-- R166 (UC1, UC6.23; E2): Before any run, `test` estimates the runs and their cost against the test budget, whichever
+- R166 (UC6.23; E2): Before any run, `test` estimates the runs and their cost against the test budget, whichever
   command starts it. The test is within the budget only when both its cost and its run count are; a test that is over
   either one is over the budget. Over the budget, no run starts, and the run stops with the Stop outcome R167 states; the decision
   gives the run count and the estimate, and offers to run every case, to run some cases, or not to run.
@@ -378,3 +378,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   share of the runs, rounded up. The cost estimate counts the chosen runs. The result and each expected entry it writes
   say which count they rest on, and the expected file's own settings stay the skill's. An entry recorded at another
   count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
+
+## Open questions
+
+None.

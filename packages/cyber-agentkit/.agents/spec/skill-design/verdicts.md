@@ -23,3 +23,4 @@
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
 | skill-design/README.md | all | 2026-12-16 | 3d7b9035d | skill-design/README.md@6c0ddef222d5 |
+| skill-design/test/README.md | all | 2026-12-16 | 4a5f7ab25 | skill-design/test/README.md@59d10edb76a5 |
