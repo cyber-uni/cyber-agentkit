@@ -1,3 +1,4 @@
+import { parse } from 'yaml'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { parseHistory } from '../prose-update/history.js'
@@ -16,7 +17,7 @@ export type RecognisedSection = {
 	key: string
 	/** The file's heading of the section. */
 	heading: string
-	/** The line of the heading in the file (from 1). */
+	/** The line of the heading in the file as it reads once opted in (`sourceOf`), from 1. */
 	line: number
 	/** `text`: equal to the current wording or a wording in its history; `heading`: only the heading matches (R67). */
 	match: 'text' | 'heading'
@@ -27,8 +28,8 @@ export type RecognisedSection = {
 export type Recognition = {
 	/** Whether the file already opts in. */
 	optedIn: boolean
-	/** The file opens with front matter and does not opt in: the comment marker cannot be added to it. */
-	frontMatter: boolean
+	/** Why the opt-in cannot be written to a file that does not opt in, such as front matter whose `metadata` is not a block map. */
+	blocked?: string
 	/** Untagged sections recognised by their text (R72). */
 	recognised: RecognisedSection[]
 	/** Untagged sections that match a plugin section by heading only: each needs the owner's confirmation (R67). */
@@ -47,13 +48,44 @@ function headingOf(wording: string): string | undefined {
 	return /^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '') ? (lines[at] as string).trim() : undefined
 }
 
-/** The file's text as the model reads it, with the opt-in marker in front when the file lacks one. */
-export function sourceOf(text: string): { source: string; optedIn: boolean; frontMatter: boolean } {
+const frontMatterPattern = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/
+
+/**
+ * The file's text as the model reads it once opted in: the text itself when it opts in; with the key added to its
+ * front matter, every other byte kept, when it opens with front matter (R81); else with the comment marker in front
+ * (R70). `blocked` says why a file that does not opt in cannot take the key.
+ */
+export function sourceOf(text: string): { source: string; optedIn: boolean; blocked?: string } {
 	const plain = normalizeText(text)
-	const model = parseInstructionFile(plain, 'AGENTS.md')
-	if (model) return { source: plain, optedIn: true, frontMatter: false }
-	if (/^---[ \t]*\n/.test(plain)) return { source: plain, optedIn: false, frontMatter: true }
-	return { source: `${optInMarker}\n\n${plain}`, optedIn: false, frontMatter: false }
+	if (parseInstructionFile(plain, 'AGENTS.md')) return { source: plain, optedIn: true }
+	const front = frontMatterPattern.exec(plain)
+	if (!front) return { source: `${optInMarker}\n\n${plain}`, optedIn: false }
+	const raw = front[1] as string
+	const blocked = (why: string) => ({ source: plain, optedIn: false, blocked: `the front matter ${why}` })
+	let value: unknown
+	try {
+		value = parse(raw)
+	} catch {
+		return blocked('does not parse, so the key cannot be added to it')
+	}
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return blocked('is not a map, so the key cannot be added to it')
+	if (/instruction-lang/.test(raw)) return blocked('already names the key, with a value the language does not read')
+	const key = 'instruction-lang: "1.0"'
+	const lines = raw.split('\n')
+	const metadata = (value as { metadata?: unknown }).metadata
+	let next: string[]
+	if (metadata === undefined) next = [...lines, 'metadata:', `  ${key}`]
+	else {
+		const at = lines.findIndex((line) => /^metadata[ \t]*:[ \t]*(#.*)?$/.test(line))
+		const indent =
+			at < 0 ? undefined : /^([ \t]+)\S/.exec(lines.slice(at + 1).find((line) => line.trim() !== '') ?? '')?.[1]
+		if (at < 0 || metadata === null || typeof metadata !== 'object' || Array.isArray(metadata) || indent === undefined)
+			return blocked('holds a `metadata` that is not a block map, so the key cannot be added to it')
+		next = [...lines.slice(0, at + 1), `${indent}${key}`, ...lines.slice(at + 1)]
+	}
+	const open = front[0].indexOf('\n') + 1
+	return { source: `${plain.slice(0, open)}${next.join('\n')}${plain.slice(open + raw.length)}`, optedIn: false }
 }
 
 /**
@@ -68,9 +100,9 @@ export function recogniseSections(input: {
 	path: string
 	plugins: readonly DeclaredSections[]
 }): Recognition {
-	const { source, optedIn, frontMatter } = sourceOf(input.text)
-	const empty: Recognition = { optedIn, frontMatter, recognised: [], headingOnly: [] }
-	if (frontMatter) return empty
+	const { source, optedIn, blocked } = sourceOf(input.text)
+	const empty: Recognition = { optedIn, ...(blocked === undefined ? {} : { blocked }), recognised: [], headingOnly: [] }
+	if (blocked !== undefined) return empty
 	const model = parseInstructionFile(source, input.path)
 	if (!model) return empty
 	const { sections } = model
@@ -133,13 +165,13 @@ export function recogniseSections(input: {
 			id: entry.id,
 			key: entry.key,
 			heading: section.heading,
-			// the marker and the blank line added in front of a file that lacks one shift the lines by two
-			line: section.range.startLine - (optedIn ? 0 : 2),
+			// a line of `source`, the file as it reads once opted in
+			line: section.range.startLine,
 			match: equal ? 'text' : 'heading',
 			...(parentKey === undefined ? {} : { parent: parentKey }),
 		}
 		;(equal ? recognised : headingOnly).push(one)
 	}
 	const byLine = (a: RecognisedSection, b: RecognisedSection) => a.line - b.line
-	return { optedIn, frontMatter, recognised: recognised.sort(byLine), headingOnly: headingOnly.sort(byLine) }
+	return { optedIn, recognised: recognised.sort(byLine), headingOnly: headingOnly.sort(byLine) }
 }

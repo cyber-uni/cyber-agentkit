@@ -2,9 +2,9 @@ import { parseInstructionFile } from '../instruction-language/parse-instruction-
 import { matchSection } from '../instruction-language/section-address.js'
 import type { DeclaredSections } from '../section-history/declared-sections.js'
 import { normalizeText } from '../section-history/declared-sections.js'
-import { optInMarker, recogniseSections } from './recognise-sections.js'
+import { recogniseSections, sourceOf } from './recognise-sections.js'
 
-export type AdoptRefusalCode = 'front-matter' | 'unknown-confirmation' | 'not-accepted'
+export type AdoptRefusalCode = 'blocked' | 'unknown-confirmation' | 'not-accepted'
 
 export type AdoptResult =
 	| {
@@ -39,14 +39,11 @@ export function adoptSections(input: {
 	confirm?: readonly string[]
 }): AdoptResult {
 	const refuse = (code: AdoptRefusalCode, message: string): AdoptResult => ({ status: 'refused', code, message })
-	const bom = input.text.startsWith('﻿') ? '﻿' : ''
+	const bom = input.text.startsWith('\uFEFF') ? '\uFEFF' : ''
 	const eol = input.text.includes('\r\n') ? '\r\n' : '\n'
 	const recognition = recogniseSections(input)
-	if (recognition.frontMatter)
-		return refuse(
-			'front-matter',
-			`${input.path} opens with front matter and does not opt in, so the comment form of the opt-in marker cannot be added to it`,
-		)
+	if (recognition.blocked !== undefined)
+		return refuse('blocked', `${input.path} does not opt in and cannot be opted in: ${recognition.blocked}`)
 	const confirm = input.confirm ?? []
 	const offered = new Set(recognition.headingOnly.map((one) => one.key))
 	for (const key of confirm)
@@ -65,13 +62,10 @@ export function adoptSections(input: {
 			tagging.has(one.parent) ||
 			(model && matchSection(model.sections, one.parent).status === 'found'),
 	)
-	const base = normalizeText(input.text)
-	const lines = (recognition.optedIn ? base : `${optInMarker}\n\n${base}`).split('\n')
-	const shift = recognition.optedIn ? 0 : 2
+	const lines = sourceOf(input.text).source.split('\n')
 	for (const one of [...tagged].sort((a, b) => b.line - a.line)) {
-		const at = one.line - 1 + shift
 		const bare = one.id.includes('/') ? one.id.slice(one.id.lastIndexOf('/') + 1) : one.key
-		lines.splice(afterHeading(lines, at), 0, `<!-- id: ${bare} -->`)
+		lines.splice(afterHeading(lines, one.line - 1), 0, `<!-- id: ${bare} -->`)
 	}
 	const next = lines.join('\n')
 	const check = parseInstructionFile(next, input.path)

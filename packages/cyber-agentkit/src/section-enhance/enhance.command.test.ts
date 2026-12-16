@@ -390,11 +390,11 @@ describe('enhance command', () => {
 			{ key: 'adopt:repository', code: 'nothing-to-adopt' },
 			{ key: 'adopt:global', code: 'nothing-to-adopt' },
 		])
-		const front = `---\nname: x\n---\n## Whatever\n${NEW}\n`
+		const front = `---\nmetadata: { a: 1 }\n---\n## Whatever\n${NEW}\n`
 		writeFileSync(f.repository, front)
 		const blocked = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
 		expect(blocked.plan.adopt).toMatchObject([{ blocked: expect.stringContaining('front matter') }])
-		expect(blocked.refused).toMatchObject([{ code: 'front-matter' }])
+		expect(blocked.refused).toMatchObject([{ code: 'blocked' }])
 		expect(read(f.repository)).toBe(front)
 	})
 
@@ -436,5 +436,16 @@ describe('enhance command', () => {
 		expect(done.written).toMatchObject([{ key: 'plug:s', file: 'global' }])
 		expect(read(f.global as string)).toContain(NEW)
 		expect(read(f.repository)).toBe(head)
+	})
+
+	it('E20: an AGENTS.md with front matter is opted in through its key and tagged, and the key is part of the front matter only', () => {
+		const original = `---\nname: mine\n---\n# Project\n\n## Whatever\n${OLD}\n`
+		const f = fixture(shipped, original)
+		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
+		expect(done.adopted).toMatchObject([{ optedIn: true, tagged: ['plug:s'] }])
+		expect(read(f.repository)).toBe(
+			`---\nname: mine\nmetadata:\n  instruction-lang: "1.0"\n---\n# Project\n\n## Whatever\n<!-- id: plug:s -->\n${OLD}\n`,
+		)
+		expect(done.plan.repository.status).toBe('judged')
 	})
 })

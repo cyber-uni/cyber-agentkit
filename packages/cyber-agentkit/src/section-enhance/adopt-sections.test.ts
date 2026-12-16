@@ -83,8 +83,23 @@ describe('adopt sections', () => {
 		)
 	})
 
-	it('E7: a file that opens with front matter and does not opt in is refused, and nothing is returned', () => {
-		expect(adopt(`---\nname: x\n---\n## Commits\n${NEW}\n`)).toMatchObject({ status: 'refused', code: 'front-matter' })
+	it('E7: a file that opens with front matter gets the key under its metadata, every other byte kept, and one that cannot take it is refused', () => {
+		const plain = `---\nname: x\ndescription: >-\n  Folded   text.\n---\n## Commits\n${NEW}\n`
+		const done = adopt(plain)
+		expect((done as { text: string }).text).toBe(
+			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  instruction-lang: "1.0"\n---\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`,
+		)
+		expect(done).toMatchObject({ optedIn: true, tagged: ['plug:s'] })
+		const written = (done as { text: string }).text
+		expect(parseInstructionFile(written, 'AGENTS.md')?.sections[0]?.idPath).toBe('plug:s')
+		const meta = adopt(`---\nname: x\nmetadata:\n    other: 1\n---\n## Commits\n${NEW}\n`)
+		expect((meta as { text: string }).text).toContain('metadata:\n    instruction-lang: "1.0"\n    other: 1\n---')
+		expect(adopt(`---\nmetadata: { a: 1 }\n---\n## Commits\n${NEW}\n`)).toMatchObject({
+			status: 'refused',
+			code: 'blocked',
+		})
+		const rule = adopt(`---\n\n## Commits\n${NEW}\n`)
+		expect((rule as { text: string }).text.startsWith('<!-- instruction-lang: 1.0 -->\n\n---')).toBe(true)
 	})
 
 	it('E8: a nested section takes its last id under a tagged parent, and is left alone when the parent is not tagged', () => {

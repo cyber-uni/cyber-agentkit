@@ -11,13 +11,13 @@ tests:
 ## Intent
 
 Applies the owner's approval of the opt-in to an `AGENTS.md`'s text: adds the opt-in marker when the file lacks it,
-and an id comment below the heading of each section the file holds that is a plugin's (K8), recognised by its text, or
+(a comment, or the key in its front matter) and an id comment below the heading of each section the file holds that is a plugin's (K8), recognised by its text, or
 by its heading when the owner confirmed it. It is the library function `adoptSections`, pure over the text and the
 plugins' declared sections, answering the new text with the keys it tagged, or a refusal with its code. It rests on
 `recogniseSections` and decides nothing about what to offer.
 
-- E1 (induced, amend#R64, R70, R72, UC4.13): a file that does not opt in is returned with the comment form of the
-  opt-in marker in front, and each section recognised by its text with an id comment right below its heading: the
+- E1 (induced, amend#R64, R70, R72, UC4.13): a file that does not opt in and has no front matter is returned with the
+  comment form of the opt-in marker in front, and each section recognised by its text with an id comment right below its heading: the
   plugin's namespace and the id on a top-level section. The file parses afterwards and each tagged section is found
   by its key.
 - E2 (induced, amend#R67, UC4.15): a section that matches by heading only is tagged only when its key is in
@@ -29,8 +29,10 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
 - E5 (induced, amend#R68, UC4.17): a file that already opts in gets no marker, only the ids; one with nothing to tag
   comes back as it was.
 - E6 (induced, instruction-enhance#R26): a leading BOM and CRLF line endings are kept.
-- E7 (induced, amend#R64, R70): a file that opens with front matter and does not opt in is refused as `front-matter`,
-  since the comment form of the marker cannot be added to it, and nothing is returned.
+- E7 (induced, amend#R81, R70, UC4.20): a file that opens with front matter gets the key `instruction-lang: "1.0"`
+  under its `metadata` (added, in the indentation of the map it joins), every other byte of the front matter kept,
+  and no comment marker; one whose front matter cannot take the key is refused as `blocked` and nothing is returned. A
+  file that opens with a horizontal rule is no front matter and takes the comment marker.
 - E8 (induced, amend#R70, instruction-model#R1): a section of a nested id path takes its last id, and only under a
   parent that is tagged in the same approval or already holds its id; a file that would not be read as a tagged,
   opted-in file after the write is refused as `not-accepted`.

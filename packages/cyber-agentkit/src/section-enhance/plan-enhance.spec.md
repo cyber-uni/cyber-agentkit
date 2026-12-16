@@ -59,12 +59,15 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   repository's `AGENTS.md`. Planning only reads the file; it is written only through the opt-in the owner approves
   (R21, R64); a section it holds without an id is for the skill's agent to find by the coverage test, or is
   recognised by its text and offered the tagging (E16).
-- E16 (induced, amend#R64, R71, R72, R67, UC4.13, UC4.15, UC4.18): a file that was given and does not opt in carries an
-  `adopt` offer, even when it holds no recognised section: the opt-in, the sections recognised by their text to tag
-  under one approval, and the heading-only matches to confirm one by one. A file that opens with front matter carries
-  it as `blocked`.
+- E16 (induced, amend#R64, R71, R72, R67, R81, UC4.13, UC4.15, UC4.18, UC4.20): a file that was given and does not opt
+  in carries an `adopt` offer, even when it holds no recognised section: the opt-in, the sections recognised by their
+  text to tag under one approval, and the heading-only matches to confirm one by one. A file with front matter is
+  offered the same; one whose front matter cannot take the key carries `blocked`.
 - E17 (induced, amend#R68, UC4.17): a file that opts in and holds a section recognised by its text without an id gets
   the action `tag` for it, not an `add`, and an `adopt` offer to tag it; a section that matches by heading only stays
   an `add` and is offered for confirmation.
+- E19 (induced, amend#R73, R68, UC4.17, UC4.5): a section recognised by its text and held without an id in either given
+  file, opted in or not, is `tag` in the file that holds it (the repository's when both do), whichever file its
+  destination names, and is never an `add` or a `tell-where`.
 - E18 (induced, amend#R68, R71): a file that opts in and holds no recognised section without an id carries no `adopt`
   offer.

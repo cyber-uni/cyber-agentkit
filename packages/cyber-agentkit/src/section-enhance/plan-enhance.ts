@@ -160,12 +160,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 			optIn,
 			tag: found.recognised,
 			confirm: found.headingOnly,
-			...(found.frontMatter
-				? {
-						blocked:
-							'the file opens with front matter and does not opt in, so the comment form of the marker cannot be added to it',
-					}
-				: {}),
+			...(found.blocked === undefined ? {} : { blocked: found.blocked }),
 		})
 	}
 	const items: EnhanceItem[] = []
@@ -205,9 +200,10 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 			})
 			continue
 		}
-		// The file holds it without an id, recognised by its text: tag it, never add it a second time (R68)
-		const tagIn: EnhanceFile = destination === 'global' ? 'global' : 'repository'
-		if ((tagIn === 'repository' ? repo : global)?.status === 'judged' && untagged.get(tagIn)?.has(key)) {
+		// A file holds it without an id, recognised by its text, whichever file it belongs in and whether or not that
+		// file opts in: tag it where it is held, never add it a second time or tell where it belongs (R68, R73)
+		const tagIn = (['repository', 'global'] as const).find((file) => untagged.get(file)?.has(key))
+		if (tagIn !== undefined) {
 			items.push({
 				...base,
 				action: 'tag',

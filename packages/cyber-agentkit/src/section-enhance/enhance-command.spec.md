@@ -67,8 +67,9 @@ a file named by `adopt`, through `adoptSections`. The subcommand prints the same
 - E17 (induced, amend#R68, UC4.17): a section the opted-in file holds without an id, recognised by its text, is `tag`
   in the plan, an `approve` of it writes nothing (`nothing-to-write`), and `adopt` tags it, so it is afterwards judged
   by its history and the file holds it once.
-- E18 (induced, amend#R64, UC4.13): an `adopt` of a file that offers none, or that is not given, is refused as
-  `nothing-to-adopt`, and one of a file that opens with front matter without opting in as `front-matter`; nothing is
-  written for it.
+- E18 (induced, amend#R64, R81, UC4.13): an `adopt` of a file that offers none, or that is not given, is refused as
+  `nothing-to-adopt`, and one of a file whose front matter cannot take the key as `blocked`; nothing is written for it.
+- E20 (induced, amend#R81, R70, UC4.20): an `adopt` of a file that opens with front matter writes the key into its front
+  matter and tags as usual, and the file is read as opted in afterwards.
 - E19 (induced, amend#R64, R67): the subcommand takes `--adopt <repository|global>` and `--confirm <file>=<key>`, prints
   the `adopt` offers and what was `adopted`, and exits non-zero for a value that names neither file.

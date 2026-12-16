@@ -27,8 +27,12 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
   is not recognised.
 - E4 (induced, amend#R66): a heading that more than one section of the file shares is recognised as none of them, and
   a section is recognised as one plugin section only.
-- E5 (induced, amend#R64, R70): a file that opens with front matter and does not opt in is flagged `frontMatter`,
-  since the comment form of the marker cannot be added to it, and recognises nothing.
+- E5 (induced, amend#R81, R70, UC4.20): a file that opens with front matter (a closing `---` line, not a horizontal
+  rule) is read as it would be with the key added to its `metadata`, and its `line`s are those of that text; one whose
+  front matter is no map, does not parse, names the key already, or holds a `metadata` that is no block map is
+  `blocked` with why, and recognises nothing. A file that opens with a horizontal rule takes the comment marker.
 - E6 (induced, amend#R70, K1): a section of a nested id path is recognised only inside the section its parent id
   names, and records that parent.
+- E8 (induced, instruction-model#R33, amend#R68): a section held before a managed region at the end of the file is
+  recognised by its text as it would be without the region.
 - E7 (induced, instruction-enhance#R2): the same input gives the same answer, and nothing in the input is changed.

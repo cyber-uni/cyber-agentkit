@@ -32,7 +32,7 @@ describe('recognise sections', () => {
 	it('E2: a section whose heading matches but whose text equals no wording is a heading-only match, and one that matches nothing is not recognised', () => {
 		const found = find('# Project\n\n## Commits\nCommit as you like.\n\n## Other\nNothing to do with it.\n')
 		expect(found.recognised).toEqual([])
-		expect(found.headingOnly).toMatchObject([{ key: 'plug:s', heading: 'Commits', match: 'heading', line: 3 }])
+		expect(found.headingOnly).toMatchObject([{ key: 'plug:s', heading: 'Commits', match: 'heading', line: 5 }])
 		const none = find('# Project\n\n## Unrelated\n' + NEW + '\n')
 		expect(none).toMatchObject({ recognised: [], headingOnly: [] })
 	})
@@ -49,9 +49,19 @@ describe('recognise sections', () => {
 		expect(found).toMatchObject({ recognised: [], headingOnly: [] })
 	})
 
-	it('E5: a file that opens with front matter and does not opt in is flagged and recognises nothing', () => {
-		const found = find(`---\nname: x\n---\n## Commits\n${NEW}\n`)
-		expect(found).toMatchObject({ optedIn: false, frontMatter: true, recognised: [], headingOnly: [] })
+	it('E5: a file that opens with front matter is read as it would be opted in, and one whose front matter cannot take the key is blocked', () => {
+		const found = find(`---\nname: x\n---\n\n## Commits\n${NEW}\n`)
+		expect(found).toMatchObject({ optedIn: false, recognised: [{ key: 'plug:s', line: 7 }] })
+		expect(found.blocked).toBeUndefined()
+		expect(find(`---\nname: x\nmetadata: { a: 1 }\n---\n## Commits\n${NEW}\n`)).toMatchObject({
+			recognised: [],
+			blocked: expect.stringContaining('block map'),
+		})
+		expect(find(`---\njust text\n---\n## Commits\n${NEW}\n`).blocked).toContain('not a map')
+		// a horizontal rule is no front matter, and the file takes the comment marker
+		const rule = find(`---\n\n## Commits\n${NEW}\n`)
+		expect(rule.blocked).toBeUndefined()
+		expect(rule.recognised).toMatchObject([{ key: 'plug:s', line: 5 }])
 	})
 
 	it('E6: a nested id path is recognised only inside the section its parent is recognised as', () => {
@@ -63,6 +73,13 @@ describe('recognise sections', () => {
 		])
 		const outside = find('# Project\n\n## Child\nChild text.\n\n## Parent\nParent text.\n', plugins)
 		expect(outside.recognised.map((one) => one.key)).toEqual(['plug:a'])
+	})
+
+	it('E8: a section held untagged before a managed region at the end of the file is recognised by its text', () => {
+		const region = '\n<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+		const found = find(`# Project\n\n## Commits\n${NEW}\n${region}`)
+		expect(found.recognised).toMatchObject([{ key: 'plug:s', match: 'text' }])
+		expect(found.headingOnly).toEqual([])
 	})
 
 	it('E7: reading changes nothing, and the same input gives the same answer', () => {
