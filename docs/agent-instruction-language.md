@@ -250,7 +250,7 @@ The operations this needs:
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
 - **Opt in:** add the declaration to an existing file, suggest ids, and suggest `depends` from the links each section already has.
 
-Which operations ship first, and the commands that run them, are still open.
+The commands and the order they ship in are recorded in [D11](#d11-the-instruction-commands-and-the-order-they-ship-in). `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)).
 
 ## Design decisions
 
@@ -391,6 +391,24 @@ Which operations ship first, and the commands that run them, are still open.
 - **Q1 O3, an exact match wins.** An address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. This holds among sections that differ only by namespace. The D9 nesting case stays ambiguous: `b` is still ambiguous between a top-level `b` and a nested `a/b`.
 - **Q2 O6, an `@plugin/` folder in compare.** `instruction compare` puts a namespaced section's cases and results under a top folder `@<plugin>`, with the bare id path beneath it, such as `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`. No folder name holds a `:`, and `@` cannot appear in an id, so the folder never collides with an owner's section named after the plugin.
 
+### D11. The instruction commands and the order they ship in
+
+**Decision.** The commands live under `instruction`: `instruction explain`, `instruction format`, and later `instruction init` and `instruction rename`. The language is not tied to one kind of file, so one command serves every profile and a new profile adds no commands. Opting in and assigning ids are one operation, `instruction init`. Format takes a `--check` flag instead of having a separate check command. `skill check` warns, without failing, when an opted-in file is not in canonical form (planned).
+
+The order is explain, then format, then init, then rename. `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)). These stay deferred, each with its own issue:
+
+- Format: [cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)
+- Opt in and assign ids (`instruction init`): [cyber-agentkit#703](https://github.com/cyber-uni/cyber-agentkit/issues/703)
+- Rename an id (`instruction rename`): [cyber-agentkit#704](https://github.com/cyber-uni/cyber-agentkit/issues/704)
+- Move, split, or merge sections: [cyber-agentkit#705](https://github.com/cyber-uni/cyber-agentkit/issues/705)
+- A strict check mode: [cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)
+- Explain for the AGENTS.md profile: [cyber-agentkit#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)
+- Criteria in explain: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
+
+**Amendment.** The plan of no separate check command changed for the structural check: a separate `instruction check <file>` command reports an opted-in file's structural problems and fails on a duplicate id, an invalid id, or an edge to nothing. It shipped in [cyber-agentkit#678](https://github.com/cyber-uni/cyber-agentkit/pull/678). `format --check` is still planned for canonical form.
+
+(User said, [cyber-agentkit#658](https://github.com/cyber-uni/cyber-agentkit/issues/658).)
+
 | Decision | Status |
 | --- | --- |
 | D1 comment after the heading | Decided |
@@ -403,6 +421,7 @@ Which operations ship first, and the commands that run them, are still open.
 | D8 an edge can name a reference | Decided |
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
 | D10 a plugin namespace on an always-loaded section id | Decided |
+| D11 the instruction commands and their order | Decided |
 | Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
