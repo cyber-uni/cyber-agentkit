@@ -98,7 +98,8 @@ effect, the name is `missing` with the code `reference-removed`, and the trace n
 A marker on the line after a heading applies one operation to that section alone. In a file that opts in to the agent
 instruction language, the section's one-line `id` and `depends` comments sit on the lines right after the heading, and
 the marker may stand before or after them. Composition keeps those comments on the lines right after the heading, and
-a layer that changes the section's text keeps the ones below it unless it writes its own. A comment after a blank line
+a layer that changes the section's text and writes none keeps the ones below it. A layer that writes any replaces
+them, except the section's `id`, which stays unless the layer writes its own. A comment after a blank line
 is body text. A section with no marker takes its document's operation:
 
 ```md
