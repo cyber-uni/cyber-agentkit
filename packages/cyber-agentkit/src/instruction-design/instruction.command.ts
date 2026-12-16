@@ -348,7 +348,7 @@ function findCommand(): cli.Command {
 	return command({
 		name: 'find',
 		description:
-			"Print the section of an opted-in agent instruction file that an address names, as the file's own text: the section and the subsections under it. The address is a section id, or an id path (`parent/child`) or its trailing part. In an always-loaded file an id may carry a plugin namespace (`plugin:id`), which the address may leave out when only one section matches. An address that equals a section's full id path names that section, even when other sections match it with the namespace left out (`delegation` names the owner's own section, not `plugin:delegation`). Fails when the file does not opt in, no section matches the address, or it matches more than one section and the address does not equal one section's full id path with every other match differing from it by namespace alone (for example the same id under different parents, or a top-level `b` beside `a/b` and the address `b`), in which case it lists each full id path.",
+			"Print the section of an opted-in agent instruction file that an address names: first its full id path (`id path:`, the namespace on the first id, as `plugin:parent/child`) and, when its id carries one, its `namespace:`, then a blank line, then the file's own text of the section and the subsections under it. `--format json` gives `idPath`, `sectionId` (the bare id), and `namespace` (null for the owner's own section) beside `text`. The address is a section id, or an id path (`parent/child`) or its trailing part. In an always-loaded file an id may carry a plugin namespace (`plugin:id`), which the address may leave out when only one section matches. An address that equals a section's full id path names that section, even when other sections match it with the namespace left out (`delegation` names the owner's own section, not `plugin:delegation`). Fails when the file does not opt in, no section matches the address, or it matches more than one section and the address does not equal one section's full id path with every other match differing from it by namespace alone (for example the same id under different parents, or a top-level `b` beside `a/b` and the address `b`), in which case it lists each full id path.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -383,9 +383,20 @@ function findCommand(): cli.Command {
 					'section-ambiguous',
 					`the address ${args.id} matches more than one section of ${args.file}: ${found.paths.join(', ')}; use a longer id path${namespaceHint(found.paths)}`,
 				)
+			// The text starts with the section's full id path, and its namespace when it has one, then a blank line.
+			const header = `id path: ${found.idPath}\n${found.namespace === undefined ? '' : `namespace: ${found.namespace}\n`}\n`
 			return result(
-				{ file: args.file, id: args.id, heading: found.heading, range: found.range, text: found.text },
-				{ render: { text: () => found.text } },
+				{
+					file: args.file,
+					id: args.id,
+					idPath: found.idPath,
+					sectionId: found.id,
+					namespace: found.namespace ?? null,
+					heading: found.heading,
+					range: found.range,
+					text: found.text,
+				},
+				{ render: { text: () => `${header}${found.text}` } },
 			)
 		},
 	})

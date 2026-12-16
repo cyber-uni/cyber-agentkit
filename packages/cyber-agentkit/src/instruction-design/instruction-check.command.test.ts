@@ -153,13 +153,15 @@ describe('instruction find', () => {
 	it("E13: find prints the file's own text, with its line ends and a BOM kept out of the section", async () => {
 		const file = write('AGENTS.md', `\uFEFF${agents.replace(/\n/g, '\r\n')}`)
 		expect(await run('find', file, 'commits')).toBe(0)
-		expect(printed()).toBe('## Commit Discipline\r\n<!-- id: commits -->\r\n\r\nCommit each unit.\r\n\r\n')
+		expect(printed()).toBe(
+			'id path: commits\n\n## Commit Discipline\r\n<!-- id: commits -->\r\n\r\nCommit each unit.\r\n\r\n',
+		)
 	})
 
 	it('E7: find prints the section text of the id, after its heading is reworded', async () => {
 		const file = write('AGENTS.md', agents.replace('Commit Discipline', 'How we commit'))
 		expect(await run('find', file, 'commits')).toBe(0)
-		expect(printed()).toBe('## How we commit\n<!-- id: commits -->\n\nCommit each unit.\n\n')
+		expect(printed()).toBe('id path: commits\n\n## How we commit\n<!-- id: commits -->\n\nCommit each unit.\n\n')
 	})
 
 	it('E8: find returns the first section of a duplicated id', async () => {
@@ -235,6 +237,29 @@ describe('instruction find', () => {
 			"the address does not equal one section's full id path with every other match differing from it by namespace alone",
 		)
 		expect(help).toContain('a top-level `b` beside `a/b` and the address `b`')
+	})
+
+	it("E20: find prints the full id path and the namespace of a section found by its short address, and no namespace for the owner's own", async () => {
+		const file = write(
+			'AGENTS.md',
+			`${head}## Delegation\n<!-- id: buddy:delegation -->\n\n### Rules\n<!-- id: rules -->\n\nPlugin.\n\n## Own\n<!-- id: own -->\n\nOwner's.\n`,
+		)
+		expect(await run('find', file, 'delegation')).toBe(0)
+		expect(printed().startsWith('id path: buddy:delegation\nnamespace: buddy\n\n## Delegation')).toBe(true)
+		stdout.mockClear()
+		expect(await run('find', file, 'delegation/rules', '--format', 'json')).toBe(0)
+		const plugin = JSON.parse(printed().slice(printed().indexOf('{')))
+		const data = plugin.data ?? plugin
+		expect(data).toMatchObject({ idPath: 'buddy:delegation/rules', sectionId: 'rules', namespace: null })
+		stdout.mockClear()
+		expect(await run('find', file, 'delegation', '--format', 'json')).toBe(0)
+		const named = JSON.parse(printed().slice(printed().indexOf('{')))
+		expect((named.data ?? named).namespace).toBe('buddy')
+		expect((named.data ?? named).idPath).toBe('buddy:delegation')
+		stdout.mockClear()
+		expect(await run('find', file, 'own')).toBe(0)
+		expect(printed().startsWith('id path: own\n\n## Own')).toBe(true)
+		expect(printed()).not.toContain('namespace:')
 	})
 
 	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
