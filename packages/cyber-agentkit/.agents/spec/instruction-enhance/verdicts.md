@@ -65,6 +65,12 @@
 | R85 | holds | apply E10; command E21; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R85@7b327bd6ef13; instruction-enhance/realization.md#R85@ee706e3f1eda |
 | R86 | holds | recognise E1, E2, E5; plan E16, E17; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R86@9cf12ca65308; instruction-enhance/realization.md#R86@39beeac0a9df |
 
+## Coverage marks
+
+| Criterion | Mark | Found | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| R77 | thin | the subsection-inclusive branch has no test; it fails when the file ends in a trailing managed region (recognise-sections.ts subtreeEnd falls back to the end of the file), and it only matches at the file's own heading levels | 2026-12-15 | bd8bb40c8 | instruction-enhance/amend/README.md#R77@4c4a662ea2f1; instruction-enhance/realization.md#R77@de060beb2c09 |
+
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
