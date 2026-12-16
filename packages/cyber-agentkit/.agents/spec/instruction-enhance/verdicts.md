@@ -49,5 +49,6 @@
 | --- | --- | --- | --- | --- |
 | instruction-enhance/README.md | Criteria | 2026-12-15 | 85bd6c351 | instruction-enhance/README.md@fcd7c6192451 |
 | instruction-enhance/judge/README.md | Criteria | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
-| README.md | all | 2026-12-15 | 55fc0b291 | README.md@fcd7c6192451 |
+| README.md | all | 2026-12-15 | df7e9f19d | README.md@10fa7f5ec9b9 |
 | instruction-enhance/amend/README.md | Criteria | 2026-12-15 | 85bd6c351 | instruction-enhance/amend/README.md@4fb9d0520f82 |
+| amend/README.md | Use cases, Criteria | 2026-12-15 | df7e9f19d | amend/README.md@f5896e2307a2 |
