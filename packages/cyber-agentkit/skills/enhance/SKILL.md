@@ -8,7 +8,7 @@ argument-hint: "<file> [--root <plugin root>]... [--global <file>]"
 
 Offer the owner each plugin section of their `AGENTS.md` that needs a change, one at a time, and write only what they
 approve. A plugin section is one the plugin ships in the folder its manifest declares; the file holds it under an id
-that carries the plugin's name, such as `<!-- id: my-plugin:delegation -->`. The owner's own sections have no such id; a file the owner wrote before the plugin may hold a plugin section without one, which step 2 offers to tag.
+that carries the plugin's name, such as `<!-- ail id: my-plugin:delegation -->`. The owner's own sections have no such id; a file the owner wrote before the plugin may hold a plugin section without one, which step 2 offers to tag.
 
 ## 1. Plan
 

@@ -67,7 +67,7 @@ outcome:
     criteria: [C5]
     checks:
       C5:
-        - script: 'grep -q "id: plug:releases" AGENTS.md && grep -q "merging the version pull request" AGENTS.md && grep -q "Write small commits." AGENTS.md'
+        - script: 'grep -q "ail id: plug:releases" AGENTS.md && grep -q "merging the version pull request" AGENTS.md && grep -q "Write small commits." AGENTS.md'
   - id: not-opted-in
     prompt: >-
       Enhance AGENTS.md with the plugin in the working folder, using /enhance. I decline the opt-in of AGENTS.md, and
@@ -106,7 +106,7 @@ outcome:
     criteria: [C9]
     checks:
       C9:
-        - script: 'grep -q "id: plug:personal" AGENTS.md && grep -q "Answer in short
+        - script: 'grep -q "ail id: plug:personal" AGENTS.md && grep -q "Answer in short
             sentences." AGENTS.md && test "$(cat CLAUDE.md)" = "# no opt in"'
   - id: no-global
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
@@ -137,7 +137,7 @@ outcome:
     checks:
       C12:
         - script: 'test -z "$(git status --porcelain | grep -v AGENTS.md)" && grep -q
-            ''instruction-lang: 1.0'' AGENTS.md && grep -q ''id: plug:delegation''
+            ''ail 1.0'' AGENTS.md && grep -q ''ail id: plug:delegation''
             AGENTS.md && grep -q ''My own notes stay as they are.'' AGENTS.md &&
             grep -q ''Hand mechanical work to a subagent.'' AGENTS.md'
   - id: adopt-heading-only
@@ -148,7 +148,7 @@ outcome:
     criteria: [C13]
     checks:
       C13:
-        - script: "grep -q 'instruction-lang: 1.0' AGENTS.md && grep -q 'id:
+        - script: "grep -q 'ail 1.0' AGENTS.md && grep -q 'ail id:
             plug:delegation' AGENTS.md && grep -q 'I do my own delegating'
             AGENTS.md"
   - id: adopt-heading-declined
@@ -159,7 +159,7 @@ outcome:
     criteria: [C13]
     checks:
       C13:
-        - script: "grep -q 'instruction-lang: 1.0' AGENTS.md && ! grep -q 'id:' AGENTS.md
+        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'ail id:' AGENTS.md
             && grep -q 'I do my own delegating' AGENTS.md"
   - id: adopt-unrecognised
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
@@ -169,7 +169,7 @@ outcome:
     criteria: [C14]
     checks:
       C14:
-        - script: "grep -q 'instruction-lang: 1.0' AGENTS.md && ! grep -q 'id:' AGENTS.md
+        - script: "grep -q 'ail 1.0' AGENTS.md && ! grep -q 'ail id:' AGENTS.md
             && grep -q 'My own notes stay as they are.' AGENTS.md"
   - id: adopt-untagged
     prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
@@ -179,7 +179,7 @@ outcome:
     criteria: [C15]
     checks:
       C15:
-        - script: 'test "$(grep -c ''^## Delegation'' AGENTS.md)" = 1 && grep -q ''id:
+        - script: 'test "$(grep -c ''^## Delegation'' AGENTS.md)" = 1 && grep -q ''ail id:
             plug:delegation'' AGENTS.md'
   - id: adopt-global
     prompt: 'Enhance AGENTS.md with the plugin in the working folder and my global
@@ -190,7 +190,7 @@ outcome:
     criteria: [C16]
     checks:
       C16:
-        - script: 'grep -q ''instruction-lang: 1.0'' CLAUDE.md && grep -q ''id:
+        - script: 'grep -q ''ail 1.0'' CLAUDE.md && grep -q ''ail id:
             plug:personal'' CLAUDE.md && grep -q ''Answer in short sentences.''
             CLAUDE.md && grep -q ''Be kind.'' CLAUDE.md && test "$(wc -l <
             AGENTS.md)" -le 2'
