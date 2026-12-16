@@ -269,7 +269,7 @@ describe('instruction explain: sections', () => {
 		expect(printed()).not.toContain('AGENTS.md#style (Style)')
 		clear()
 		expect(await run(file, '--section', 'nope')).toBe(1)
-		expect(errors()).toMatch(/error: section-not-found: no section of .*AGENTS\.md matches the address nope/)
+		expect(errors()).toMatch(/error: section-not-found: no section or entry of .*AGENTS\.md matches the address nope/)
 		clear()
 		const twice = write(
 			'TWICE.md',
@@ -1080,5 +1080,19 @@ describe('instruction explain: entries stay out of the output (instruction-expla
 		expect(shown).not.toContain('other-file.md')
 		expect(shown).not.toContain('UC1')
 		expect(shown.replaceAll('entries/AGENTS.md', 'plain/AGENTS.md')).toBe(plain)
+	})
+
+	it('E35: shows an edge to an entry as resolved, and takes an address among sections and entries as find does', async () => {
+		const text = `${head}# T\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: b -->\n\n## B\n<!-- ail id: b; depends: #a/b -->\n`
+		const file = write('AGENTS.md', text)
+		expect(await run(file)).toBe(0)
+		expect(printed()).toContain('#a/b -> AGENTS.md#a/b')
+		expect(printed()).not.toContain('unresolved')
+		clear()
+		expect(await run(file, '--section', 'b')).toBe(1)
+		expect(errors()).toMatch(/error: section-ambiguous: .*b, a\/b; use a longer id path/)
+		clear()
+		expect(await run(file, '--section', 'a/b')).toBe(0)
+		expect(printed()).toContain('AGENTS.md#a (A)')
 	})
 })

@@ -584,4 +584,15 @@ describe("an entry's edges add no input (skill-design/test R239)", () => {
 		const lost = read('\n<!-- ail depends: gone.md, #nope -->')
 		expect(lost.unresolvedEdges ?? []).toEqual(plain.unresolvedEdges ?? [])
 	})
+
+	it('E21: an edge to an entry resolves, is reported as an entry edge, and leaves the whole file as the input', () => {
+		const files = optedInSkill({
+			'references/other.md': '<!-- ail 1.0 -->\n# Other\n\nText.\n<!-- ail id: UC1 -->\n',
+			'references/write.md': '<!-- ail 1.0; depends: other.md#UC1 -->\n# Write\n\nIntro.\n',
+		})
+		const hashes = inputHashes(readSkill(files.folder) as SkillFiles, evalCriteria, {}) as InputHashes
+		const notes = hashes.unresolvedEdges ?? []
+		expect(notes.join('\n')).toContain('names an entry of its file')
+		expect(notes.join('\n')).not.toMatch(/does not declare|unresolved/)
+	})
 })

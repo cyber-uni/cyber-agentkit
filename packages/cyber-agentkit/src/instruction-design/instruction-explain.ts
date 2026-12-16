@@ -4,7 +4,7 @@ import type { InstructionModel } from '../instruction-language/instruction-model
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { instructionRecordKeys } from '../instruction-language/record-keys.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
-import { matchSection } from '../instruction-language/section-address.js'
+import { matchAddress } from '../instruction-language/section-address.js'
 import {
 	type SectionFacts,
 	type SectionRead,
@@ -539,15 +539,24 @@ function enclosingReaders(request: ExplainRequest, text: string): Reader[] {
 
 /** Finds the section an address names in a model, or why it cannot, as `instruction find` does. */
 function sectionOf(request: ExplainRequest, model: InstructionModel, address: string): number | ExplainFailure {
-	const match = matchSection(model.sections, address)
-	if (match.status === 'found') return match.index
+	const match = matchAddress(model, address)
+	if (match.status === 'found') {
+		if (match.kind === 'section') return match.index
+		// An entry sits in a section: its facts are the section's (instruction-explain R5, R40).
+		const section = model.entries?.[match.index]?.section
+		if (section !== undefined) return section
+		return {
+			code: 'section-not-found',
+			problem: `the address ${address} names an entry of ${request.file} before its first heading, which has no section to explain`,
+		}
+	}
 	if (match.status === 'ambiguous')
 		return {
 			code: 'section-ambiguous',
-			problem: `the address ${address} matches more than one section of ${request.file}`,
+			problem: `the address ${address} matches more than one section or entry of ${request.file}`,
 			paths: match.paths,
 		}
-	return { code: 'section-not-found', problem: `no section of ${request.file} matches the address ${address}` }
+	return { code: 'section-not-found', problem: `no section or entry of ${request.file} matches the address ${address}` }
 }
 
 const notOptedIn = (request: ExplainRequest): ExplainFailure => ({

@@ -177,4 +177,20 @@ describe('section dependencies', () => {
 		expect(of('guide.default.md#tone/inner')?.stale).toEqual(['main.md#uses'])
 		expect(of('guide.default.md#other')?.stale).toEqual([])
 	})
+
+	it('E9: lists an edge to an entry as resolved and named, and adds no reach, dependent, or stale', () => {
+		const set = models({
+			'main.md': `${head}# Main\n\n## Uses\n<!-- ail id: uses; depends: other.md#a/UC1, #a/UC1 -->\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: UC1 -->\n`,
+			'other.md': `${head}# Other\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: UC1 -->\n`,
+		})
+		const facts = sectionDependencies(set.model('main.md'), [set.model('other.md')], set.lookup)
+		const uses = facts.find((item) => item.name === 'main.md#uses')
+		expect(uses?.reads.map((read) => [read.target, read.status, read.leadsTo])).toEqual([
+			['other.md#a/UC1', 'resolved', 'other.md#a/UC1'],
+			['#a/UC1', 'resolved', 'main.md#a/UC1'],
+		])
+		expect(uses?.reaches).toEqual([])
+		expect(facts.find((item) => item.name === 'main.md#a')?.dependedOnBy).toEqual([])
+		expect(facts.find((item) => item.name === 'main.md#a')?.stale).toEqual([])
+	})
 })
