@@ -8,8 +8,13 @@ found even after its heading was reworded. It reads the file and changes none.
 
 1. Take the file and the address the author names. When the author names the section by its heading only, say that `find`
    needs an address, and ask for it.
-2. Run `find <file> <address>`. It prints the section's text, with the subsections under it.
-3. Show the text. When the id is declared twice under one parent, the section of the first declaration is printed.
+2. Run `find <file> <address>`. It prints the section's full id path as `id path: <path>`, which carries the plugin
+   namespace as its prefix, then a blank line and the section's text, with the subsections
+   under it. In JSON, `idPath`, `sectionId` (the bare id), and `namespace` (null for the owner's own section) sit
+   beside `text`.
+3. Show the text, and say which plugin claims the section when the id path starts with `<plugin>:`; no such prefix means the
+   owner's own section. Name the section by its `id path` in a later call.
+    When the id is declared twice under one parent, the section of the first declaration is printed.
 4. When the command fails, tell the three failures apart: the file does not opt in, so it has no sections with ids; no
    section of the file matches the address; or `section-ambiguous`, where the address matches more than one section.
    An address equal to a section's full id path wins over sections that differ from it only by namespace, so

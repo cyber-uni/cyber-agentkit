@@ -49,6 +49,10 @@ its edges name, resolved relative to the file's own folder.
   namespace and, when the matches differ by namespace, telling the author to add it. The `find` help states that an
   address equal to a full id path wins over matches that differ only by namespace, and that a match under different
   parents, or beyond the namespace, stays ambiguous.
+- E20 (induced, instruction-model#R27, instruction-check#R7, #693): `find` prints, before the section's text, a line
+  `id path: <full id path>` (the namespace on the first id, as `plugin:parent/child`, the form `check` and `explain`
+  print), then a blank line; the text has no separate namespace line. In JSON, `idPath`, `sectionId` (the bare id), and `namespace`
+  (`null` when none) sit beside the section's text.
 - E19 (induced, instruction-check#R16, instruction-model#R40): `check` of an always-loaded file that ends in a managed
   region prints a line with severity `info` and the code `excluded-region`, lists it among the JSON `warnings` with
   `severity: "info"`, and exits 0.
