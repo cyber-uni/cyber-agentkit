@@ -53,6 +53,15 @@ export function hasBody(body: string): boolean {
 
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 /**
+ * Whether a line is another tool's comment, one comment on one line that is neither an annotation nor a merge marker, such
+ * as `<!-- toc: false -->` (R182). The instruction parser passes over it between a heading and the annotation (instruction-model R41).
+ */
+function isForeignComment(line: string): boolean {
+	const text = line.trim()
+	if (!text.startsWith('<!--') || !text.endsWith('-->') || text.slice(0, -3).includes('-->')) return false
+	return !markerPattern.test(line) && parseAnnotation(text) === undefined
+}
+/**
  * Whether a line is an annotation comment (R171, R179): one comment on one line that the instruction parser reads as
  * an annotation, the tag `ail` and `key: value` entries with any key, such as `<!-- ail id: a -->`,
  * `<!-- ail depends: #b -->`, or `<!-- ail owner: me; id: a -->`. A merge marker, and a comment without the tag, are not.
@@ -197,10 +206,18 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const inFence = fenceTracker()
 	let awaitingMarker: Section | undefined
 	let noteSection: Section | undefined
+	// Another tool's comments between the heading and the annotation: they go after the annotation lines, in the text (R182).
+	let held: string[] = []
+	const endNotes = () => {
+		if (noteSection) noteSection.text.push(...held)
+		held = []
+		noteSection = undefined
+	}
 	for (const line of body.split('\n')) {
 		const fenced = inFence(line)
 		const heading = fenced ? undefined : readHeading(line)
 		if (heading) {
+			endNotes()
 			const level = heading.level
 			const section: Section = {
 				depth: level - (top ?? level),
@@ -228,7 +245,11 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				noteSection.notes++
 				continue
 			}
-			if (!markerPattern.test(line)) noteSection = undefined
+			if (isForeignComment(line)) {
+				held.push(line)
+				continue
+			}
+			if (!markerPattern.test(line)) endNotes()
 		}
 		if (awaitingMarker && !fenced) {
 			if (!line.trim()) continue
@@ -244,10 +265,11 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				continue
 			}
 		}
-		noteSection = undefined
+		endNotes()
 		awaitingMarker = undefined
 		;(stack.at(-1)?.text ?? tree.preamble).push(line)
 	}
+	endNotes()
 	return tree
 }
 

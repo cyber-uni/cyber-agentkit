@@ -21,6 +21,7 @@ const name = 'guide'
 const doc = (front: string, body: string) => `---\n${front}\n---\n\n${body}`
 const resolve = (...layers: ReferenceLayer[]) => resolveReference(name, layers)
 const base = '## Create\n<!-- ail id: create -->\n\nbase create\n\n## Close\n\nbase close\n'
+const optInComment = '<!-- ail 1.0 -->'
 const optIn = 'metadata:\n  ail: "1.0"\n  owner: base'
 
 describe('section ids through composition (resolve R170 to R173)', () => {
@@ -396,6 +397,27 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 		const model = parseInstructionFile(resolved.content ?? '', `ref:${name}`)
 		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
 		expect(model?.keys).toMatchObject([{ key: 'owner', values: ['me'], section: 0 }])
+	})
+
+	it("R182: another tool's comment between the heading and the tagged annotation does not stop it being the section's own", () => {
+		const lowerLayer = layer(
+			'plugin',
+			{ [`${name}.md`]: '## Tone\n<!-- toc: false -->\n<!-- ail id: tone -->\n\nbase\n' },
+			'a',
+		)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\nmine\n' }), lowerLayer)
+
+		expect(resolved.content).toContain('<!-- ail id: tone -->')
+		expect(resolved.content).toBe('## Tone\n<!-- ail id: tone -->\n\nmine\n')
+		const model = parseInstructionFile(`${optInComment}\n${resolved.content ?? ''}`, `ref:${name}`)
+		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
+	})
+
+	it('R181: a comment without the tag, such as a note, is plain section text and stays where it is', () => {
+		const lowerLayer = layer('plugin', { [`${name}.md`]: tone('<!-- ail id: tone -->') }, 'a')
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\n<!-- note: x -->\n\nmine\n' }), lowerLayer)
+
+		expect(resolved.content).toContain('<!-- note: x -->')
 	})
 
 	it('R173: combine sets the annotations as patch does, and keeps one comment per key', () => {
