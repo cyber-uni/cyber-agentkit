@@ -129,3 +129,10 @@ it('E12: a managed region at the end of the file is reported as an info that fai
 	)
 	expect(done).toMatchObject({ optedIn: true, failing: [], warnings: [{ code: 'excluded-region', severity: 'info' }] })
 })
+
+it('E13: a failing unresolved edge carries its reason, ambiguous or missing-section', () => {
+	const text = `${head}## A\n<!-- id: a -->\n### R\n<!-- id: r; depends: #r, #nothing -->\n## B\n<!-- id: b -->\n### R\n<!-- id: r -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing.map((p) => p.reason).sort()).toEqual(['ambiguous', 'missing-section'])
+})

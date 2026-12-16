@@ -1,4 +1,4 @@
-import type { InstructionProblemCode } from './instruction-model.js'
+import type { InstructionEdge, InstructionEdgeReason, InstructionProblemCode } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
@@ -16,6 +16,8 @@ export type InstructionCheckProblem = {
 	message: string
 	/** The index in the model's `sections` of the section it sits in; absent for one of the whole file. */
 	section?: number
+	/** For an `unresolved-edge`: why the edge names nothing, such as `ambiguous` when it names more than one section. */
+	reason?: InstructionEdgeReason
 	/** The 1-based line of the file. */
 	line: number
 }
@@ -25,6 +27,21 @@ export type InstructionCheck =
 	| { optedIn: false }
 	| { optedIn: true; failing: InstructionCheckProblem[]; warnings: InstructionCheckProblem[] }
 
+/** Why the edge a problem reports names nothing: the unresolved edge on its line that its message names. */
+function edgeReasonOf(
+	problem: { message: string; line: number },
+	edges: InstructionEdge[],
+): { reason: InstructionEdgeReason } | undefined {
+	const edge = edges.find(
+		(item) =>
+			item.status === 'unresolved' &&
+			item.reason !== undefined &&
+			item.line === problem.line &&
+			problem.message.startsWith(`the edge \`${item.target}\``),
+	)
+	return edge?.reason === undefined ? undefined : { reason: edge.reason }
+}
+
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
  * not a name, an edge to nothing) and warnings. `lookup` finds the other files its edges name; without it an edge to
@@ -33,9 +50,10 @@ export type InstructionCheck =
 export function checkInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
 	if (!parsed) return { optedIn: false }
-	const { problems, entries } = resolveInstructionEdges(parsed, lookup)
+	const { problems, entries, edges } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({
+			...(p.code === 'unresolved-edge' ? edgeReasonOf(p, edges) : {}),
 			severity: failingCodes.includes(p.code)
 				? ('error' as const)
 				: p.code === 'excluded-region'
