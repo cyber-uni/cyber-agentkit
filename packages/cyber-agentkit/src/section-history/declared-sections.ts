@@ -132,7 +132,7 @@ export function sectionMetadata(meta: Record<string, unknown>): SectionMetadata 
 /** A section file split into its body and its metadata, or `undefined` when the file is no section (E9). */
 export function parseSectionFile(file: string): { body: string; meta: SectionMetadata } | undefined {
 	const match = /^---[ \t]*\r?\n([\s\S]*?)(?:\r?\n)?^---[ \t]*(?:\r?\n|$)/m.exec(file)
-	if (!match || match.index !== 0) return undefined
+	if (match?.index !== 0) return undefined
 	let meta: unknown
 	try {
 		meta = parse(match[1] ?? '')
