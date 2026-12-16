@@ -994,6 +994,22 @@ export function runSources(layers: ReferenceLayers, skillFolder: string): (name:
 	}
 }
 
+/**
+ * How a run resolves a named reference, as the three options `inputHashes` reads it through: its content, its composed
+ * front matter, and the folder its links resolve against (#715). `skill test`, `skill check`, and `skill migrate` all
+ * take them from here, so they hash a case's inputs the same way.
+ */
+export function runReferenceOptions(
+	layers: ReferenceLayers,
+	skillFolder: string,
+): Required<Pick<InputOptions, 'resolve' | 'metadataOf' | 'folderOf'>> {
+	return {
+		resolve: runResolver(layers, skillFolder),
+		metadataOf: runMetadata(layers, skillFolder),
+		folderOf: runFolder(layers, skillFolder),
+	}
+}
+
 /** How a run of `skill test` is set up, as far as the inputs it hashes go. */
 export type RunSetup = {
 	/** The harness the run drives. */
@@ -1016,9 +1032,7 @@ export async function runInputOptions(
 	setup: RunSetup,
 ): Promise<InputOptions> {
 	return {
-		resolve: runResolver(layers, skillFolder),
-		metadataOf: runMetadata(layers, skillFolder),
-		folderOf: runFolder(layers, skillFolder),
+		...runReferenceOptions(layers, skillFolder),
 		otherSkills:
 			setup.harness === 'claude-code'
 				? await dependencySkillFolders(skillFolder, {

@@ -3,7 +3,14 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { referenceSkillFiles } from '../instruction-design/instruction-explain.fixtures.js'
 import { modelText } from './dependency-closure.js'
-import { inputHashes, runInputOptions, runMetadata, type ScopeClosures, scopeClosures } from './input-hashes.js'
+import {
+	inputHashes,
+	runInputOptions,
+	runMetadata,
+	runReferenceOptions,
+	type ScopeClosures,
+	scopeClosures,
+} from './input-hashes.js'
 import {
 	goodEvals,
 	goodSkill,
@@ -506,6 +513,18 @@ describe('runInputOptions (instruction-explain R22)', () => {
 		expect(options.resolve?.('demo.front')).not.toContain('instruction-lang')
 		expect(options.metadataOf?.('demo.front')).toMatchObject({ metadata: { 'instruction-lang': '1.0' } })
 		expect(runMetadata(layers, skill.folder)('no.such')).toBeUndefined()
+	})
+
+	it('E13: gives skill check and skill migrate the same options as a run, folder of each reference included (#715)', async () => {
+		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
+		const shared = runReferenceOptions(layers, skill.folder)
+		const run = await runInputOptions(layers, skill.folder, { harness: 'codex', installed: async () => [] })
+		expect(Object.keys(shared).sort()).toEqual(['folderOf', 'metadataOf', 'resolve'])
+		expect(shared.folderOf('demo.links')).toBe(run.folderOf?.('demo.links'))
+		expect(shared.folderOf('demo.links')).toBeTypeOf('string')
+		expect(shared.folderOf('no.such')).toBeUndefined()
+		const read = readSkill(skill.folder) as SkillFiles
+		expect(inputHashes(read, ['C1'], shared)).toEqual(inputHashes(read, ['C1'], run))
 	})
 })
 

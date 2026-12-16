@@ -46,7 +46,7 @@ import {
 	recordedCosts,
 	sandboxFailedCases,
 } from './expected-result.js'
-import { builtScriptsHash, inputHashes, runFolder, runInputOptions, runMetadata, runResolver } from './input-hashes.js'
+import { builtScriptsHash, inputHashes, runInputOptions, runReferenceOptions, runResolver } from './input-hashes.js'
 import { agreementLines, withMovement } from './judge-agreement.js'
 import {
 	clearKnownFailure,
@@ -2130,9 +2130,7 @@ function carryCommand({
 			})
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
 			const inputs = inputHashes(skill, criteria, {
-				resolve: runResolver(layers, skill.folder),
-				metadataOf: runMetadata(layers, skill.folder),
-				folderOf: runFolder(layers, skill.folder),
+				...runReferenceOptions(layers, skill.folder),
 				otherSkills,
 			})
 			if (inputs && args.scope !== undefined && !(args.scope in inputs.scopes)) {
@@ -2228,9 +2226,7 @@ function structureCommand({
 			})
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
 			const inputs = inputHashes(skill, criteria, {
-				resolve: runResolver(layers, skill.folder),
-				metadataOf: runMetadata(layers, skill.folder),
-				folderOf: runFolder(layers, skill.folder),
+				...runReferenceOptions(layers, skill.folder),
 				otherSkills,
 			})
 			if (!inputs) {
@@ -2353,13 +2349,9 @@ function migrateCommand({
 				env: process.env,
 				plugin,
 			})
-			const resolve = runResolver(layers, skill.folder)
-			const metadataOf = runMetadata(layers, skill.folder)
 			const otherSkills = await dependencySkillFolders(skill.folder, { installed: await installed().catch(() => []) })
 			const before = inputHashes(skill, criteria, {
-				resolve,
-				metadataOf,
-				folderOf: runFolder(layers, skill.folder),
+				...runReferenceOptions(layers, skill.folder),
 				otherSkills,
 			})
 			const plan = planMigration(skill, criteria, { ids, before })
@@ -2375,7 +2367,9 @@ function migrateCommand({
 					plan,
 					() => {
 						const now = readSkill(skill.folder)
-						return now ? inputHashes(now, criteria, { resolve, metadataOf, otherSkills }) : undefined
+						return now
+							? inputHashes(now, criteria, { ...runReferenceOptions(layers, skill.folder), otherSkills })
+							: undefined
 					},
 					new Date().toISOString(),
 					before,
