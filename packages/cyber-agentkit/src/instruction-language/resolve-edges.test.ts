@@ -128,7 +128,7 @@ it('E8: an address names the section whose id path ends with it, and one that ma
 	const problems = model.problems.filter((problem) => problem.code === 'unresolved-edge')
 	expect(problems).toHaveLength(2)
 	expect(problems[0]?.message).toBe(
-		'the edge `#references` does not resolve: it names more than one section: `commit-discipline/references`, `skills/references`; name one by a longer id path',
+		'the edge `#references` does not resolve: it names more than one section or entry: `commit-discipline/references`, `skills/references`; name one by a longer id path',
 	)
 })
 

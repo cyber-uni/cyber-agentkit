@@ -242,7 +242,7 @@ describe('instruction explain: sections', () => {
 		)
 		expect(await run(join(root, 'AGENTS.md'), '--section', 'uses')).toBe(0)
 		expect(printed()).toContain(
-			'    line 17: #inner: unresolved, the edge `#inner` does not resolve: it names more than one section: `p/inner`, `q/inner`',
+			'    line 17: #inner: unresolved, the edge `#inner` does not resolve: it names more than one section or entry: `p/inner`, `q/inner`',
 		)
 		expect(printed()).toContain(
 			'    line 17: gone.md: unresolved, the edge `gone.md` does not resolve: it names a file',

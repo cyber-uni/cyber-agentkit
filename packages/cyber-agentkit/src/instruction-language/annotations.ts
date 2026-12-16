@@ -24,7 +24,7 @@ export function annotationBody(comment: string): string | undefined {
  * Reads an HTML comment as an annotation: the tag `ail`, then `key: value` keys separated by `;`, each value a list
  * of items separated by `,`. The first part may be a bare version, such as `<!-- ail 1.0; depends: a.md -->`; the reader
  * of the file says where one counts. A comment without the tag, such as `<!-- toc: false -->`, or one that is not
- * `key: value` entries, answers `undefined`: it is skipped.
+ * `key: value` keys, answers `undefined`: it is skipped.
  */
 export function parseAnnotation(comment: string): Annotation | undefined {
 	const body = annotationBody(comment)

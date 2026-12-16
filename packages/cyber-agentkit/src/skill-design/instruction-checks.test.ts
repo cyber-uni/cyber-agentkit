@@ -50,6 +50,14 @@ describe('checkInstructionLanguage', () => {
 		})
 	})
 
+	it('INL-2: fails an entry id that equals the id of a nested section of its address', () => {
+		const md = `${optedMd}\n## One\n<!-- ail id: one -->\n\nText.\n<!-- ail id: dup -->\n\n### Inner\n<!-- ail id: dup -->\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('`dup`'),
+		})
+	})
+
 	it('INL-2: fails a criterion id used twice in the file', () => {
 		const md = optedMd.replace('- **C2.**', '- **C1.**')
 		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({

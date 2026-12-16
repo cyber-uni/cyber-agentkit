@@ -17,7 +17,7 @@ export const instructionChecks = [
 	{
 		id: 'INL-2',
 		statement:
-			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, and no criterion id twice in the file.',
+			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, an entry id that equals the id of a nested section of its address is also a duplicate, and no criterion id twice in the file.',
 	},
 	{
 		id: 'INL-3',

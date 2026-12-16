@@ -71,7 +71,7 @@ export type InstructionEdge = {
 export type InstructionKey = {
 	key: string
 	values: string[]
-	/** The index in `sections` of the section it sits in; absent for an entry of the whole file. */
+	/** The index in `sections` of the section it sits in; absent for a key of the whole file. */
 	section?: number
 	/** The index in `entries` of the paragraph or list item it annotates; absent for one of a section or of the whole file. */
 	entry?: number

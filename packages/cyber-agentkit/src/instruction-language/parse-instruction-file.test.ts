@@ -321,7 +321,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		problems: [
 			{
 				code: 'unresolved-edge',
-				message: 'the edge `#setup` does not resolve: it names a section its file does not declare',
+				message: 'the edge `#setup` does not resolve: it names a section or an entry its file does not declare',
 				section: 0,
 				line: 3,
 			},

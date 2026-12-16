@@ -90,7 +90,7 @@ An annotation that follows none of these places describes nothing, and the parse
 
 - quoting an item, for a path that contains `,` or `;`.
 
-**Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above is an ordinary comment, and the parser skips it. A check warns only when a tagged comment uses a known key in a place that describes nothing, since that looks like a mistake.
+**Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above describes nothing, and the parser skips it. A check warns of every such comment, with its line, whatever keys it holds, since it looks like a mistake and is otherwise lost without a trace.
 
 ### Opt-in
 
