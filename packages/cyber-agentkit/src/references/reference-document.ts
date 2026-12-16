@@ -77,50 +77,19 @@ function noteParts(line: string): { key: string; value: string }[] {
 		})
 }
 
-const noteLine = (parts: readonly { key: string; value: string }[]) =>
-	`<!-- ${parts.map(({ key, value }) => `${key}: ${value}`).join('; ')} -->`
-
 /**
- * The annotation comments of a section a layer changes, merged key by key over the ones below (R173), as `metadata`
- * merges: each key the upper layer writes replaces the lower value in the lower comment line that holds it, a key the
- * upper does not write keeps the lower value, and the upper keys the lower does not hold follow, in the upper's own
- * comment lines. A line no key of the upper touches stays as written.
+ * The annotation comments of a section a layer changes, over the ones below (R173, R180): an upper layer that writes
+ * any annotation replaces the lower set, except the lower `id`, which stays unless the upper layer writes its own; it
+ * is carried alone, as a line of its own, ahead of the upper lines. An upper layer that writes none keeps the lower set.
  */
 function mergeNotes(below: readonly string[], own: readonly string[]): string[] {
-	if (!below.length) return [...own]
 	if (!own.length) return [...below]
-	const upper = own.map(noteParts)
-	const take = (key: string): string | undefined => {
-		for (const parts of upper) {
-			const at = parts.findIndex((part) => part.key === key)
-			if (at === -1) continue
-			const [part] = parts.splice(at, 1)
-			return part?.value
-		}
-		return undefined
-	}
-	const written = new Set(upper.flat().map(({ key }) => key))
-	const replaced = new Set<string>()
-	const lines: string[] = []
+	if (own.some((line) => noteParts(line).some(({ key }) => key === 'id'))) return [...own]
 	for (const line of below) {
-		const parts = noteParts(line)
-		if (!parts.some(({ key }) => written.has(key))) {
-			lines.push(line)
-			continue
-		}
-		const kept = parts.flatMap(({ key, value }) => {
-			if (!written.has(key)) return [{ key, value }]
-			if (replaced.has(key)) return []
-			replaced.add(key)
-			return [{ key, value: take(key) as string }]
-		})
-		if (kept.length) lines.push(noteLine(kept))
+		const id = noteParts(line).find(({ key }) => key === 'id')
+		if (id) return [`<!-- id: ${id.value} -->`, ...own]
 	}
-	upper.forEach((parts, index) => {
-		if (!parts.length) return
-		lines.push(parts.length === noteParts(own[index] as string).length ? (own[index] as string) : noteLine(parts))
-	})
-	return lines
+	return [...own]
 }
 
 const isBlank = (char: string | undefined) => char === ' ' || char === '\t'
@@ -383,7 +352,7 @@ function warnUnmatched(section: Section, parent: string, { warn }: Apply) {
 /**
  * A section placed whole has nothing below its subsections, so an explicit marker on one matches nothing. With
  * `below`, the section the parent's patch replaces, it is a patch of that section's text: a section that carries no
- * annotation comment keeps the ones below, and one that carries some merges them key by key, down the subsections that
+ * annotation comment keeps the ones below, and one that carries some replaces them but its id, down the subsections that
  * match, except under a `replace` marker (R173, R178).
  */
 function place(
@@ -451,7 +420,7 @@ function applyChildren(
 			continue
 		}
 		const { notes: own, text } = takeNotes(section)
-		// The annotation comments merge key by key over the lower layer's (R173).
+		// The upper layer's annotation comments replace the lower layer's, but its id (R173).
 		const notes = mergeNotes(target.notes, own)
 		if (operation === 'replace') {
 			// Only an explicit `replace` marker drops what is below (R178); a section the parent's patch replaces is a

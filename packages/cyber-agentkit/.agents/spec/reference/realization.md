@@ -38,9 +38,15 @@ parser's own annotation reader (`src/instruction-language/annotations.ts`), so c
 - R173-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends-only comment is kept through a patch, and an own depends replaces it`.
 - R173-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section whose override carries its own id takes it, and a replace marker drops the lower id (R178)`.
 - R173-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an override that writes only depends keeps the lower id, and the instruction parser reads both`.
-- R173-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an upper key replaces the same lower key, and every key the upper does not write keeps the lower value`.
-- R173-E9 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: combine merges the keys as patch does, and keeps one comment per key`.
-- R173-E10 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section an override patches merges its keys with the lower ones`.
+- R173-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173, R180: an upper layer that writes any annotation replaces the lower set, and the lower id stays`.
+- R173-E9 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: combine sets the annotations as patch does, and keeps one comment per key`.
+- R173-E10 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section an override patches keeps the lower id beside its own annotations`.
+- R173-E11 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an upper layer that writes no annotation keeps the lower set as written`.
+
+## reference#R180
+
+- R180-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173, R180: an upper layer that writes any annotation replaces the lower set, and the lower id stays`.
+- R180-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R180: where the lower id shares a line with other keys, only the id is carried`.
 
 ## reference#R174
 

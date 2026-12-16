@@ -290,7 +290,7 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 	})
 })
 
-describe('annotations merge key by key across layers (resolve R171, R173, R178)', () => {
+describe('an upper annotation set replaces the lower one across layers (resolve R171, R173, R178)', () => {
 	const head = '<!-- instruction-lang: 1.0 -->\n'
 	const tone = (annotations: string, text = 'base') => `## Tone\n${annotations}\n\n${text}\n`
 	const ids = (content: string | undefined) =>
@@ -317,19 +317,34 @@ describe('annotations merge key by key across layers (resolve R171, R173, R178)'
 		expect(model?.edges).toMatchObject([{ section: 1, target: '#style', status: 'resolved' }])
 	})
 
-	it('R173: an upper key replaces the same lower key, and every key the upper does not write keeps the lower value', () => {
+	it('R173, R180: an upper layer that writes any annotation replaces the lower set, and the lower id stays', () => {
 		const lower = layer(
 			'plugin',
-			{ [`${name}.md`]: tone('<!-- id: tone; depends: #style -->\n<!-- owner: me -->') },
+			{ [`${name}.md`]: tone('<!-- TODO: rewrite this -->\n<!-- id: a -->\n<!-- depends: #b -->') },
 			'a',
 		)
-		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- id: mood -->', 'mine') }), lower)
-		const owner = resolve(layer('repo', { [`${name}.md`]: tone('<!-- owner: you; audience: all -->', 'mine') }), lower)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- owner: me -->', 'mine') }), lower)
+		const own = resolve(layer('repo', { [`${name}.md`]: tone('<!-- id: mood -->', 'mine') }), lower)
 
-		expect(resolved.content).toBe(tone('<!-- id: mood; depends: #style -->\n<!-- owner: me -->', 'mine'))
-		expect(owner.content).toBe(
-			tone('<!-- id: tone; depends: #style -->\n<!-- owner: you -->\n<!-- audience: all -->', 'mine'),
+		expect(resolved.content).toBe(tone('<!-- id: a -->\n<!-- owner: me -->', 'mine'))
+		expect(own.content).toBe(tone('<!-- id: mood -->', 'mine'))
+	})
+
+	it('R180: where the lower id shares a line with other keys, only the id is carried', () => {
+		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- id: a; depends: #b -->') }, 'a')
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: tone('<!-- owner: me; audience: all -->', 'mine') }),
+			lower,
 		)
+
+		expect(resolved.content).toBe(tone('<!-- id: a -->\n<!-- owner: me; audience: all -->', 'mine'))
+	})
+
+	it('R173: an upper layer that writes no annotation keeps the lower set as written', () => {
+		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- TODO: x -->\n<!-- id: a; depends: #b -->') }, 'a')
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\nmine\n' }), lower)
+
+		expect(resolved.content).toBe(tone('<!-- TODO: x -->\n<!-- id: a; depends: #b -->', 'mine'))
 	})
 
 	it('R171: an open annotation key directly after the heading is kept through a patch, in the order written', () => {
@@ -342,7 +357,7 @@ describe('annotations merge key by key across layers (resolve R171, R173, R178)'
 		expect(model?.entries).toMatchObject([{ key: 'owner', values: ['me'], section: 0 }])
 	})
 
-	it('R173: combine merges the keys as patch does, and keeps one comment per key', () => {
+	it('R173: combine sets the annotations as patch does, and keeps one comment per key', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: combine -->\n<!-- owner: me -->\n\nmore\n' }),
 			layer('plugin', { [`${name}.md`]: tone('<!-- id: tone -->') }, 'a'),
@@ -352,7 +367,7 @@ describe('annotations merge key by key across layers (resolve R171, R173, R178)'
 		expect(resolved.content).not.toContain('merge:')
 	})
 
-	it('R173: a nested section an override patches merges its keys with the lower ones', () => {
+	it('R173: a nested section an override patches keeps the lower id beside its own annotations', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '# G\n\n## Tone\n\n### Voice\n<!-- depends: #tone -->\n\nVoice override.\n' }),
 			layer(

@@ -785,7 +785,7 @@ const mayListMoreWords: Record<MayListMore, string> = {
 	'reference-front-matter':
 		'the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` and the record keys (' +
 		instructionRecordKeys.map((key) => `\`${key}\``).join(', ') +
-		') is an input of its own, and otherwise only a key that changes what it resolves to stales them',
+		') is an input of its own, and a record key, or any key of one that did not opt in, stales them only through what the reference resolves to',
 }
 
 const reasons = (items: MayListMore[]) => items.map((item) => mayListMoreWords[item]).join('; ')
