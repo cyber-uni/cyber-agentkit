@@ -133,7 +133,7 @@ function withoutOwnerSubsections(found: string, wordings: readonly string[]): { 
 	}
 }
 
-function verdictOf(
+export function verdictOf(
 	found: string,
 	current: string,
 	history: string,

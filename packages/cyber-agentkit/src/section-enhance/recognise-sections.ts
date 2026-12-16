@@ -4,7 +4,7 @@ import { matchSection } from '../instruction-language/section-address.js'
 import { parseHistory } from '../prose-update/history.js'
 import type { DeclaredSections } from '../section-history/declared-sections.js'
 import { normalizeText } from '../section-history/declared-sections.js'
-import { comparable, sameText } from '../section-judge/judge-sections.js'
+import { comparable, verdictOf } from '../section-judge/judge-sections.js'
 
 /** The opt-in marker written to a file that does not opt in: the comment form, the default of an `AGENTS.md` (R70). */
 export const optInMarker = '<!-- instruction-lang: 1.0 -->'
@@ -126,14 +126,30 @@ export function recogniseSections(input: {
 		const next = sections.slice(index + 1).find((one) => one.level <= level)
 		return next ? next.range.start : (model.trailingRegion?.start ?? source.length)
 	}
-	const entries: { plugin: string; id: string; key: string; headings: Set<string>; wordings: string[] }[] = []
+	const entries: {
+		plugin: string
+		id: string
+		key: string
+		headings: Set<string>
+		wordings: string[]
+		current: string
+		history: string
+	}[] = []
 	for (const plugin of input.plugins)
 		for (const [id, section] of plugin.sections) {
 			const wordings = [section.text, ...parseHistory(section.history).entries.map((one) => one.wording)]
 			const headings = new Set(
 				wordings.map(headingOf).flatMap((one) => (one === undefined ? [] : [normalizeHeading(one)])),
 			)
-			entries.push({ plugin: plugin.plugin, id, key: `${plugin.plugin}:${id}`, headings, wordings })
+			entries.push({
+				plugin: plugin.plugin,
+				id,
+				key: `${plugin.plugin}:${id}`,
+				headings,
+				wordings,
+				current: section.text,
+				history: section.history,
+			})
 		}
 	// outermost ids first, so a nested id path finds the section it sits in
 	entries.sort((a, b) => a.id.split('/').length - b.id.split('/').length)
@@ -171,10 +187,12 @@ export function recogniseSections(input: {
 		taken.set(index, entry.key)
 		indexOfKey.set(entry.key, index)
 		// the section's own text, or with every subsection under it (a nested plugin section sits under its parent)
-		const founds = [section.range.end, subtreeEnd(index)].map((end) =>
-			comparable(source.slice(section.range.start, end)),
-		)
-		const equal = entry.wordings.some((wording) => founds.some((found) => sameText(comparable(wording), found)))
+		// the judge's own comparison (K8): the section judged `current`, or `outdated` (equal to a wording in its history)
+		const equal = [section.range.end, subtreeEnd(index)].some((end) => {
+			const found = comparable(source.slice(section.range.start, end))
+			const { verdict } = verdictOf(found, entry.current, entry.history)
+			return verdict === 'current' || verdict === 'outdated'
+		})
 		const one: RecognisedSection = {
 			plugin: entry.plugin,
 			id: entry.id,

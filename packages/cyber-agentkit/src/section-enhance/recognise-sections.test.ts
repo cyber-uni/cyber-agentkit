@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DeclaredSection, DeclaredSections } from '../section-history/declared-sections.js'
 import { entry } from '../section-history/section-fixture.js'
+import { judgeSections } from '../section-judge/judge-sections.js'
 import { recogniseSections } from './recognise-sections.js'
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
@@ -94,8 +95,22 @@ describe('recognise sections', () => {
 		const region = '\n<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
 		for (const text of [`# Project\n\n${section}`, `# Project\n\n${section}${region}`])
 			expect(find(text, plugins).recognised).toMatchObject([{ key: 'plug:s', match: 'text' }])
-		// a different subsection is only a heading match
-		expect(find(`# Project\n\n## Commits\n${NEW}\n\n### Detail\nMine.\n${region}`, plugins).headingOnly).toHaveLength(1)
+		// the same section one level deeper, as the judge reads it: recognised too
+		const deeper = `# Project\n\n### Commits\n${NEW}\n\n#### Detail\nSmall ones.\n`
+		expect(find(deeper, plugins).recognised).toMatchObject([{ key: 'plug:s', match: 'text' }])
+		expect(find(`${deeper}${region}`, plugins).recognised).toMatchObject([{ key: 'plug:s', match: 'text' }])
+		// the judge and recognition agree: what is recognised by its text is judged current once tagged, and an owner's own text is not
+		for (const [text, recognisedByText] of [
+			[deeper, true],
+			['# Project\n\n## Commits\nMine entirely.\n\n### Detail\nSmall ones.\n', false],
+		] as const) {
+			const found = find(text, plugins)
+			expect(found.recognised.length > 0).toBe(recognisedByText)
+			const tagged = text.replace(/^(#+ Commits\n)/m, '$1<!-- id: plug:s -->\n')
+			const verdict = judgeSections({ text: `<!-- instruction-lang: 1.0 -->\n${tagged}`, path: 'AGENTS.md', plugins })
+				.verdicts[0]
+			expect(verdict?.verdict === 'current' || verdict?.verdict === 'outdated').toBe(recognisedByText)
+		}
 	})
 
 	it('E7: reading changes nothing, and the same input gives the same answer', () => {
