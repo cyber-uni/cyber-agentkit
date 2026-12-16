@@ -1,4 +1,5 @@
 import { parse } from 'yaml'
+import { parseAnnotation } from '../instruction-language/annotations.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
 
@@ -52,10 +53,75 @@ export function hasBody(body: string): boolean {
 
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 /**
- * A one-line annotation comment that holds an `id` and/or a `depends` entry: `<!-- id: a -->`, `<!-- depends: #b -->`,
- * `<!-- id: a; depends: #b -->` (R171, R179).
+ * Whether a line is an annotation comment (R171, R179): one comment on one line that the instruction parser reads as
+ * an annotation, `key: value` entries with any key, such as `<!-- id: a -->`, `<!-- depends: #b -->`, or
+ * `<!-- owner: me; id: a -->`. A merge marker is not one.
  */
-const annotationPattern = /^\s*<!--(?:[^>]*;)?\s*(?:id|depends)\s*:[^>]*-->\s*$/
+function isAnnotationComment(line: string): boolean {
+	if (markerPattern.test(line)) return false
+	const text = line.trim()
+	if (!text.startsWith('<!--') || text.indexOf('-->') !== text.length - 3) return false
+	return parseAnnotation(text) !== undefined
+}
+
+/** The `key: value` parts of an annotation comment, each value as written. */
+function noteParts(line: string): { key: string; value: string }[] {
+	return line
+		.trim()
+		.slice(4, -3)
+		.split(';')
+		.filter((part) => part.trim() !== '')
+		.map((part) => {
+			const colon = part.indexOf(':')
+			return { key: part.slice(0, colon).trim(), value: part.slice(colon + 1).trim() }
+		})
+}
+
+const noteLine = (parts: readonly { key: string; value: string }[]) =>
+	`<!-- ${parts.map(({ key, value }) => `${key}: ${value}`).join('; ')} -->`
+
+/**
+ * The annotation comments of a section a layer changes, merged key by key over the ones below (R173), as `metadata`
+ * merges: each key the upper layer writes replaces the lower value in the lower comment line that holds it, a key the
+ * upper does not write keeps the lower value, and the upper keys the lower does not hold follow, in the upper's own
+ * comment lines. A line no key of the upper touches stays as written.
+ */
+function mergeNotes(below: readonly string[], own: readonly string[]): string[] {
+	if (!below.length) return [...own]
+	if (!own.length) return [...below]
+	const upper = own.map(noteParts)
+	const take = (key: string): string | undefined => {
+		for (const parts of upper) {
+			const at = parts.findIndex((part) => part.key === key)
+			if (at === -1) continue
+			const [part] = parts.splice(at, 1)
+			return part?.value
+		}
+		return undefined
+	}
+	const written = new Set(upper.flat().map(({ key }) => key))
+	const replaced = new Set<string>()
+	const lines: string[] = []
+	for (const line of below) {
+		const parts = noteParts(line)
+		if (!parts.some(({ key }) => written.has(key))) {
+			lines.push(line)
+			continue
+		}
+		const kept = parts.flatMap(({ key, value }) => {
+			if (!written.has(key)) return [{ key, value }]
+			if (replaced.has(key)) return []
+			replaced.add(key)
+			return [{ key, value: take(key) as string }]
+		})
+		if (kept.length) lines.push(noteLine(kept))
+	}
+	upper.forEach((parts, index) => {
+		if (!parts.length) return
+		lines.push(parts.length === noteParts(own[index] as string).length ? (own[index] as string) : noteLine(parts))
+	})
+	return lines
+}
 
 const isBlank = (char: string | undefined) => char === ' ' || char === '\t'
 
@@ -190,7 +256,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			// Annotation comments stand directly after the heading, before or after the marker (R171, R172); they stay at
 			// the start of the section's text, where `takeNotes` reads them. A blank line, or any other line, ends them, so
 			// a comment after a blank line is body text, not an annotation (R179).
-			if (annotationPattern.test(line)) {
+			if (isAnnotationComment(line)) {
 				noteSection.text.push(line)
 				noteSection.notes++
 				continue
@@ -317,8 +383,8 @@ function warnUnmatched(section: Section, parent: string, { warn }: Apply) {
 /**
  * A section placed whole has nothing below its subsections, so an explicit marker on one matches nothing. With
  * `below`, the section the parent's patch replaces, it is a patch of that section's text: a section that carries no
- * annotation comment of its own keeps the ones below, down the subsections that match, except under a `replace` marker
- * (R173, R178).
+ * annotation comment keeps the ones below, and one that carries some merges them key by key, down the subsections that
+ * match, except under a `replace` marker (R173, R178).
  */
 function place(
 	section: Section,
@@ -338,7 +404,7 @@ function place(
 	})
 	const taken = takeNotes(section)
 	const text = taken.text
-	const notes = taken.notes.length || !inherit ? taken.notes : below.notes
+	const notes = inherit ? mergeNotes(below.notes, taken.notes) : taken.notes
 	return {
 		depth: section.depth,
 		title: section.title,
@@ -385,8 +451,8 @@ function applyChildren(
 			continue
 		}
 		const { notes: own, text } = takeNotes(section)
-		// The lower layer's annotation comments stay unless this layer's own text carries one (R173).
-		const notes = own.length ? own : target.notes
+		// The annotation comments merge key by key over the lower layer's (R173).
+		const notes = mergeNotes(target.notes, own)
 		if (operation === 'replace') {
 			// Only an explicit `replace` marker drops what is below (R178); a section the parent's patch replaces is a
 			// patch of its text, so its annotation comments follow R173.
@@ -550,7 +616,7 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		}
 		// The annotation comments stay on the lines right after the heading, and the marker follows them (R172).
 		let noteEnd = 0
-		while (noteEnd < rest.length && annotationPattern.test(rest[noteEnd] as string)) noteEnd++
+		while (noteEnd < rest.length && isAnnotationComment(rest[noteEnd] as string)) noteEnd++
 		const after = rest.slice(noteEnd)
 		const first = after.findIndex((line) => line.trim())
 		const own =

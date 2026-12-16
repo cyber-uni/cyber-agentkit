@@ -68,7 +68,8 @@ through the instruction model and leaves hashing and the report to its callers. 
   whose composed front matter holds only record keys opts in with the comment form, as the file read by itself does
   (instruction-model#R33), and a lower comment-form layer under an upper layer that adds another key is not opted in
   (instruction-model#R34). A file whose own front matter is an empty block opts in with the comment form too, as a
-  composed front matter with no key does (instruction-model#R33).
+  composed front matter with no key does (instruction-model#R33). The composed front matter is read by the same rule as
+  a file's own (`effectiveFrontMatter`, instruction-model#R36): a `metadata` that is not a map adds nothing.
 - E19 (induced, skill-design#R236): an opted-in named reference adds its composed front matter, but the description,
   as an input named `reference <name> front matter` beside its text, whenever the walk reads the reference, whole, at
   its root, or by one section. The input does not depend on the order of the keys. A reference that does not opt in

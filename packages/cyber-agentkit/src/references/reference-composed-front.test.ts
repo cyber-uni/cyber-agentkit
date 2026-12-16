@@ -2,6 +2,8 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { givenFront } from '../skill-design/dependency-closure.js'
 import type { ReferenceLayer } from './reference-layers.js'
 import { resolveReference } from './resolve-reference.js'
 
@@ -172,7 +174,7 @@ describe('annotation comments of nested sections through composition (resolve R1
 		)
 	})
 
-	it('R171, R173: a depends-only comment is kept through a patch, and an own annotation set wins', () => {
+	it('R171, R173: a depends-only comment is kept through a patch, and an own depends replaces it', () => {
 		const lowerLayer = layer('plugin', { [`${name}.md`]: '## A\n<!-- depends: #b -->\n\nbase a\n' }, 'a')
 		const kept = resolve(layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }), lowerLayer)
 		const own = resolve(layer('repo', { [`${name}.md`]: '## A\n<!-- depends: #c -->\n\nmine\n' }), lowerLayer)
@@ -188,7 +190,8 @@ describe('annotation comments of nested sections through composition (resolve R1
 		)
 
 		expect(resolved.warnings).toEqual([])
-		expect(resolved.content).toContain('## A\n<!-- depends: #b -->\n\nbase a\n\nmore\n')
+		// combine merges the annotations key by key (R173), so the lower id stays beside the upper depends
+		expect(resolved.content).toContain('## A\n<!-- id: a -->\n<!-- depends: #b -->\n\nbase a\n\nmore\n')
 		expect(resolved.content).not.toContain('merge:')
 	})
 
@@ -255,6 +258,27 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 		expect(resolved.metadata ?? {}).toEqual({})
 	})
 
+	it('R237: a layer whose front matter holds only notice, aliases, or declined adds no key to the front matter a run reads', () => {
+		for (const [front, load] of [
+			['notice: "Generated."', {}],
+			['aliases: [old.guide]', { aliases: ['old.guide'] }],
+			['declined: [other]', { declined: ['other'] }],
+			[
+				'notice: "Generated."\naliases: [old.guide]\ndeclined: [other]',
+				{ aliases: ['old.guide'], declined: ['other'] },
+			],
+		] as const) {
+			const resolved = resolve(layer('plugin', { [`${name}.md`]: doc(front, '## Create\n\nmine\n') }, 'b'), {
+				...layer('default', { [`${name}.default.md`]: `<!-- instruction-lang: 1.0 -->\n${base}` }),
+				skill: 'demo',
+			})
+			// `reference load --metadata` prints the composed front matter as before: `notice` is left out there, while
+			// `aliases` and `declined` stay; the run reads it without any record key (instruction-model K11).
+			expect(resolved.metadata ?? {}, front).toEqual(load)
+			expect(givenFront(resolved.metadata), front).toBeUndefined()
+		}
+	})
+
 	it('R176: a layer with merge: remove drops the metadata below it, and a layer above it still adds its own', () => {
 		const resolved = resolve(
 			layer('user', { [`${name}.md`]: doc('metadata:\n  owner: top', '## Create\n\ntop\n') }),
@@ -263,5 +287,100 @@ describe('composed front matter (resolve R174 to R176, reference K49)', () => {
 		)
 
 		expect(resolved.metadata).toEqual({ metadata: { owner: 'top' } })
+	})
+})
+
+describe('annotations merge key by key across layers (resolve R171, R173, R178)', () => {
+	const head = '<!-- instruction-lang: 1.0 -->\n'
+	const tone = (annotations: string, text = 'base') => `## Tone\n${annotations}\n\n${text}\n`
+	const ids = (content: string | undefined) =>
+		parseInstructionFile(content ?? '', `ref:${name}`)?.sections.map(({ id }) => id)
+
+	it('R173: an override that writes only depends keeps the lower id, and the instruction parser reads both', () => {
+		const resolved = resolve(
+			layer(
+				'plugin',
+				{ [`${name}.md`]: '---\nmerge: patch\n---\n# Guide\n\n## Tone\n<!-- depends: #style -->\n\nNew tone.\n' },
+				'b',
+			),
+			{
+				...layer('default', {
+					[`${name}.default.md`]: `${head}# Guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n## Style\n<!-- id: style -->\n\nPlain.\n`,
+				}),
+				skill: 'demo',
+			},
+		)
+
+		expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n<!-- depends: #style -->\n\nNew tone.\n')
+		const model = parseInstructionFile(resolved.content ?? '', `ref:${name}`)
+		expect(model?.sections.map(({ id }) => id)).toEqual([undefined, 'tone', 'style'])
+		expect(model?.edges).toMatchObject([{ section: 1, target: '#style', status: 'resolved' }])
+	})
+
+	it('R173: an upper key replaces the same lower key, and every key the upper does not write keeps the lower value', () => {
+		const lower = layer(
+			'plugin',
+			{ [`${name}.md`]: tone('<!-- id: tone; depends: #style -->\n<!-- owner: me -->') },
+			'a',
+		)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- id: mood -->', 'mine') }), lower)
+		const owner = resolve(layer('repo', { [`${name}.md`]: tone('<!-- owner: you; audience: all -->', 'mine') }), lower)
+
+		expect(resolved.content).toBe(tone('<!-- id: mood; depends: #style -->\n<!-- owner: me -->', 'mine'))
+		expect(owner.content).toBe(
+			tone('<!-- id: tone; depends: #style -->\n<!-- owner: you -->\n<!-- audience: all -->', 'mine'),
+		)
+	})
+
+	it('R171: an open annotation key directly after the heading is kept through a patch, in the order written', () => {
+		const lower = layer('plugin', { [`${name}.md`]: `${head}${tone('<!-- owner: me -->\n<!-- id: tone -->')}` }, 'a')
+		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('', 'mine').replace('\n\n\n', '\n\n') }), lower)
+
+		expect(resolved.content).toBe(`${head}\n${tone('<!-- owner: me -->\n<!-- id: tone -->', 'mine')}`)
+		const model = parseInstructionFile(resolved.content ?? '', `ref:${name}`)
+		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
+		expect(model?.entries).toMatchObject([{ key: 'owner', values: ['me'], section: 0 }])
+	})
+
+	it('R173: combine merges the keys as patch does, and keeps one comment per key', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: combine -->\n<!-- owner: me -->\n\nmore\n' }),
+			layer('plugin', { [`${name}.md`]: tone('<!-- id: tone -->') }, 'a'),
+		)
+
+		expect(resolved.content).toContain('## Tone\n<!-- id: tone -->\n<!-- owner: me -->\n\nbase\n\nmore\n')
+		expect(resolved.content).not.toContain('merge:')
+	})
+
+	it('R173: a nested section an override patches merges its keys with the lower ones', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '# G\n\n## Tone\n\n### Voice\n<!-- depends: #tone -->\n\nVoice override.\n' }),
+			layer(
+				'plugin',
+				{ [`${name}.md`]: `# G\n\n${tone('<!-- id: tone -->')}\n### Voice\n<!-- id: voice -->\n\nbase voice\n` },
+				'a',
+			),
+		)
+
+		expect(resolved.content).toContain('### Voice\n<!-- id: voice -->\n<!-- depends: #tone -->\n\nVoice override.\n')
+		expect(ids(`${head}${resolved.content}`)).toEqual([undefined, 'tone', 'voice'])
+	})
+
+	it('R178: a replace marker drops every lower annotation, open keys included, and keeps its own', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: replace -->\n<!-- depends: #x -->\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: tone('<!-- owner: me -->\n<!-- id: tone -->') }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## Tone\n<!-- depends: #x -->\n\nmine\n')
+	})
+
+	it('R171: a one-line comment the parser does not read as an annotation, and a merge marker, are not annotation comments', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## Tone\n<!-- merge: patch -->\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: tone('<!-- note to self -->') }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## Tone\n\nmine\n')
 	})
 })

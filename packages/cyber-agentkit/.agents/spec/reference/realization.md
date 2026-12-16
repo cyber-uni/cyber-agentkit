@@ -4,7 +4,8 @@ The realization of the [reference](README.md) design criteria the Council decide
 front matter of a name and the section ids that survive composition. The pieces are in `src/references/`: the section
 composer (`reference-document.ts`) and the front matter composer (`reference-compose.ts`), which `resolve-reference.ts`
 drives. They have no piece spec yet, so each edge ends in an integration test of the resolver, in
-`src/references/reference-composed-front.test.ts`. R177 has no edge: the waiver is not built, and R173 no longer names it.
+`src/references/reference-composed-front.test.ts`. The section composer tells an annotation comment by the instruction
+parser's own annotation reader (`src/instruction-language/annotations.ts`), so composition and the parser agree (R171). R177 has no edge: the waiver is not built, and R173 no longer names it.
 
 ## reference#R170
 
@@ -12,12 +13,15 @@ drives. They have no piece spec yet, so each edge ends in an integration test of
 - R170-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170: a section only a higher layer holds, and a replaced one, carry their own id`.
 - R170-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R173: a section nested under a matched parent keeps its id when an override patches its text`.
 - R170-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R173: a section two levels under a matched parent keeps its id, through a plugin-tier override too`.
+- R170-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an override that writes only depends keeps the lower id, and the instruction parser reads both`.
 
 ## reference#R171
 
 - R171-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R171: a layered reference keeps a section id on the line right after its heading`.
 - R171-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: a section with an id and no text renders its id directly after the heading`.
 - R171-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends-only comment and an id comment stay on the lines after the heading`.
+- R171-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: an open annotation key directly after the heading is kept through a patch, in the order written`.
+- R171-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: a one-line comment the parser does not read as an annotation, and a merge marker, are not annotation comments`.
 
 ## reference#R172
 
@@ -31,8 +35,12 @@ drives. They have no piece spec yet, so each edge ends in an integration test of
 - R173-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R172, R173: an id comment then a merge marker reads both, and combine yields exactly one id comment`.
 - R173-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: the joined-text notice stands before the section, never between a heading and its id`.
 - R173-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R173: a section nested under a matched parent keeps its id when an override patches its text`.
-- R173-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends-only comment is kept through a patch, and an own annotation set wins`.
+- R173-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends-only comment is kept through a patch, and an own depends replaces it`.
 - R173-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section whose override carries its own id takes it, and a replace marker drops the lower id (R178)`.
+- R173-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an override that writes only depends keeps the lower id, and the instruction parser reads both`.
+- R173-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an upper key replaces the same lower key, and every key the upper does not write keeps the lower value`.
+- R173-E9 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: combine merges the keys as patch does, and keeps one comment per key`.
+- R173-E10 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section an override patches merges its keys with the lower ones`.
 
 ## reference#R174
 
@@ -53,6 +61,7 @@ drives. They have no piece spec yet, so each edge ends in an integration test of
 - R178-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R178: a replace marker takes only the id of its own layer, none from the layer below`.
 - R178-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170: a section only a higher layer holds, and a replaced one, carry their own id`.
 - R178-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section whose override carries its own id takes it, and a replace marker drops the lower id (R178)`.
+- R178-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R178: a replace marker drops every lower annotation, open keys included, and keeps its own`.
 
 ## reference#R179
 

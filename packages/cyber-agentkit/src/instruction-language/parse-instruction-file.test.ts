@@ -616,7 +616,9 @@ describe('front matter given from outside the text (R32, R33, UC2.2)', () => {
 		const comment = `<!-- instruction-lang: 1.0 -->\n${body}`
 		expect(parseInstructionFile(comment, ref, { description: 'x' })).toBeUndefined()
 		expect(parseInstructionFile(comment, ref, { metadata: { other: 1 } })).toBeUndefined()
-		expect(parseInstructionFile(comment, ref, { metadata: 'plain' })).toBeUndefined()
+		// a given `metadata` that is not a map contributes nothing, so it makes no front matter (E37)
+		expect(parseInstructionFile(comment, ref, { metadata: 'plain' })?.optIn).toBe('comment')
+		expect(parseInstructionFile(comment, ref, { metadata: 'plain', description: 'x' })).toBeUndefined()
 		// with no front matter given, the comment form opts in as it always did
 		expect(parseInstructionFile(comment, ref)?.optIn).toBe('comment')
 	})
@@ -657,7 +659,31 @@ describe('front matter that holds only record keys (R33, R34, K11)', () => {
 		}
 	})
 
-	it('E36: front matter that is not valid YAML keeps counting as front matter, so the comment form does not opt in', () => {
-		expect(parseInstructionFile(`---\nkey: [unclosed\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+	it('E37: front matter that is not a YAML mapping, or a metadata that is not a map, counts as none, so the comment form opts in', () => {
+		for (const front of ['key: [unclosed', '- a', 'hello', 'metadata:', 'metadata: x', 'metadata: x\nnotice: n']) {
+			const text = `---\n${front}\n---\n${comment}${body}`
+			const model = parseInstructionFile(text, 'guide.md')
+			expect(model?.optIn, JSON.stringify(front)).toBe('comment')
+			expect(model?.version, JSON.stringify(front)).toBe('1.0')
+			expect(
+				model?.sections.map((item) => item.id),
+				JSON.stringify(front),
+			).toEqual([undefined, 'tone'])
+			expect(model?.owned.root[0]?.start, JSON.stringify(front)).toBe(`---\n${front}\n---\n`.length)
+		}
+		// a `metadata` that is not a map beside another key: the other key still makes the front matter count
+		expect(parseInstructionFile(`---\nmetadata: x\ndescription: d\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+		// an empty map is a map, so it makes the front matter count (reference R175 drops only one that is not a map)
+		expect(parseInstructionFile(`---\nmetadata: {}\n---\n${comment}${body}`, 'guide.md')).toBeUndefined()
+	})
+
+	it('E38: a front matter block closed by `...` is front matter, as the reference parser reads it', () => {
+		expect(parseInstructionFile(`---\ndescription: d\n...\n${comment}${body}`, 'guide.md')).toBeUndefined()
+		const declared = parseInstructionFile(`---\nmetadata:\n  instruction-lang: "1.0"\n...\n${body}`, 'guide.md')
+		expect(declared?.optIn).toBe('frontmatter')
+		expect(declared?.sections.map((item) => item.id)).toEqual([undefined, 'tone'])
+		const noted = parseInstructionFile(`---\nnotice: n\n...\n${comment}${body}`, 'guide.md')
+		expect(noted?.optIn).toBe('comment')
+		expect(noted?.owned.root[0]?.start).toBe('---\nnotice: n\n...\n'.length)
 	})
 })

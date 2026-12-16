@@ -1,9 +1,9 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse } from 'yaml'
+import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import { withoutRecordKeys } from '../instruction-language/record-keys.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
@@ -214,16 +214,14 @@ export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Se
 		.map((edge) => ({ from: model.path, edge }))
 }
 
-/** The file read as an instruction model, with its edges resolved against the skill's files; undefined when it did not opt in. */
 /**
  * The front matter a named reference is read with: its composed front matter (reference K49) when it has any, as the
- * resolved text has none (K28), without its record keys (instruction-model K11). A reference with none opts in with
- * the comment form (instruction-model R33, skill-design/test R237).
+ * resolved text has none (K28), read as `parseInstructionFile` reads a file's own (instruction-model R36): without its
+ * record keys (K11) or a `metadata` that is not a map. A reference with none opts in with the comment form
+ * (instruction-model R33, skill-design/test R237).
  */
 export function givenFront(front: Record<string, unknown> | undefined): Record<string, unknown> | undefined {
-	if (front === undefined) return undefined
-	const kept = withoutRecordKeys(front)
-	return Object.keys(kept).length > 0 ? kept : undefined
+	return effectiveFrontMatter(front)
 }
 
 /** The text of an object as JSON with its keys in order, so the same front matter always hashes the same (R236). */

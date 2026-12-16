@@ -191,6 +191,8 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 ## instruction-explain#R38
 
 - R38-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E33`.
+- R38-E2 (induced, from instruction.command.ts) caller -> commands: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
+- R38-E3 (induced, from instruction.command.ts) caller -> commands: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
 
 ## instruction-explain#R39
 

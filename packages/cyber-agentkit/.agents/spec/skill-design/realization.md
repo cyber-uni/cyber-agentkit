@@ -74,6 +74,7 @@ closure reads files through the instruction model of `src/instruction-language/`
 ## skill-design#R236
 
 - R236-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
+- R236-E2 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: with metadata.instruction-lang in the composed front matter, the run reads the reference by its sections`.
 
 ## skill-design#R237
 
@@ -81,6 +82,8 @@ closure reads files through the instruction model of `src/instruction-language/`
 - R237-E2 (induced, from reference-compose.ts) hasher -> closure: integration test `src/references/reference-composed-front.test.ts` `R237: a layer whose front matter holds only merge and extends adds no key to the composed front matter`.
 - R237-E3 (induced, from parse-instruction-file.ts) closure -> parser: [parser intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34`.
 - R237-E4 (induced, from record-keys.ts) closure -> parser: [parser intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E35`.
+- R237-E5 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/references/reference-composed-front.test.ts` `R237: a layer whose front matter holds only notice, aliases, or declined adds no key to the front matter a run reads`.
+- R237-E6 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
 
 ## skill-design#R238
 

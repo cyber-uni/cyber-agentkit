@@ -1004,7 +1004,7 @@ describe('instruction explain: what the output claims', () => {
 		clear()
 		expect(await run(join(skill.folder, 'references', 'demo.front.default.md'))).toBe(0)
 		expect(printed()).toContain(
-			'references/demo.front.default.md (file root)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n    scopes: root\n    cases: overview\n    may list more: the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` is an input of its own, and otherwise only a key that changes what it resolves to stales them\n',
+			'references/demo.front.default.md (file root)\n  reads directly: none\n  reaches: none\n  depended on by: none\n  a change would make stale:\n    scopes: root\n    cases: overview\n    may list more: the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` and the record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) is an input of its own, and otherwise only a key that changes what it resolves to stales them\n',
 		)
 		// The front matter is an input of its own where a scope reads it (skill-design/test R238), so the list names it.
 		expect(printed()).toContain(

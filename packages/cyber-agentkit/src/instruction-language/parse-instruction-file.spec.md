@@ -94,12 +94,19 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`, listed once in `record-keys.ts`) counts as
   no front matter for the opt-in: the file opts in with the comment form, takes its version from the comment, and its
   ranges still start after the front matter. Front matter holding any other key, `description` for one, opts in only
-  through `metadata.instruction-lang`, as E34 says. A given front matter counts as it is: the caller removes its record
-  keys (`givenFront`), and an empty one is none.
+  through `metadata.instruction-lang`, as E34 says. A given front matter is read by the same rule as the file's own
+  (E37), so the run's `givenFront` and this reader leave out the same keys, and an empty one is none.
 - E36 (induced, instruction-model#R33, K11): front matter in the file's own text that holds no key at all, an empty
   block (`---` then `---`, with nothing or only blank lines or comments between), holds no key but a record key, so it
   counts as no front matter, as E35 says of one with only record keys: the file opts in with the comment form, and its
-  ranges still start after the block. Front matter that is not valid YAML keeps counting as front matter.
+  ranges still start after the block.
+- E37 (induced, instruction-model#R36): the opt-in is read from the effective front matter, the one the run reads too
+  (`effectiveFrontMatter` in `front-matter.ts`): front matter that is not a YAML mapping (invalid YAML, a list, a bare
+  value) counts as none, a `metadata` that is not a map (`metadata:` with no value, `metadata: x`) contributes nothing
+  and does not by itself make the front matter count, and then the record keys are left out (E35). Such a file opts in
+  with the comment form, and its ranges still start after the block.
+- E38 (induced, instruction-model#R37): a front matter block closes with `---` or with `...`, as the reference parser
+  closes one, so a block closed by `...` that holds `description` makes the comment form not count.
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.

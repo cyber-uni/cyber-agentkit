@@ -148,11 +148,16 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   as read by every scope that reads an input of the reference, as a key there, such as `merge`, can change what the
   reference resolves to; the root lists those scopes and their cases, says it may list more, as most keys change
   nothing, and calls no key of it read by no scope. A reference that opts in has its composed front matter, but
-  `description`, as an input of its own (skill-design/test R238): the by-part list names `reference <name> front
-  matter` where a scope reads it, and the reason says that any such key stales it, while for a reference that does not
-  opt in only a key that changes what it resolves to does.
+  `description` and the record keys (instruction-model K11), as an input of its own (skill-design/test R236, R238): the
+  by-part list names `reference <name> front matter` where a scope reads it, and the reason says that any key but
+  `description` and the record keys, which it names, stales it, so it never says that editing `notice` does, while for a
+  reference that does not opt in only a key that changes what it resolves to does.
 - E33 (induced, instruction-explain#R38, R39, UC1.15, N9): the command reads the file it is given by its own front matter:
   a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
   `metadata.instruction-lang` there, so a reference file with such front matter and only the comment form ends in the
   failure of a file that does not opt in, and a file with none, or with record keys only, opts in with the comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
   and adds that front matter to the case's inputs. A file that is one layer of a named reference is not composed.
+  Whether the file opts in agrees with whether a run reads the reference by sections when the file is the reference's
+  only layer, or its top layer over a default with no front matter, whatever its front matter: none, an empty block,
+  record keys only, `description`, `metadata.instruction-lang`, front matter that is not a YAML mapping, a `metadata`
+  that is not a map, a block closed by `...`, CRLF line ends, or a byte-order mark (instruction-model R33 to R37).

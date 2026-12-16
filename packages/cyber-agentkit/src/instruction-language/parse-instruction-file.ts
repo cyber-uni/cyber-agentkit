@@ -1,5 +1,5 @@
-import { parse } from 'yaml'
 import { type AnnotationEntry, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
+import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
@@ -9,7 +9,6 @@ import type {
 	InstructionRange,
 	InstructionSection,
 } from './instruction-model.js'
-import { isRecordOnly } from './record-keys.js'
 import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
 import { addressPattern, idGrammar, namespacePattern } from './section-address.js'
 
@@ -123,19 +122,6 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 	return undefined
 }
 
-function frontmatterOf(text: string) {
-	const match = /^---[ \t]*\n(?:([\s\S]*?)\n)?---[ \t]*(?:\n|$)/.exec(text)
-	if (!match) return undefined
-	let value: unknown
-	try {
-		value = parse(match[1] ?? '')
-	} catch {
-		value = undefined
-	}
-	const lines = match[0].split('\n').length - (match[0].endsWith('\n') ? 1 : 0)
-	return { raw: match[1] ?? '', value, lines }
-}
-
 function declaredVersion(value: unknown): string | undefined {
 	if (typeof value === 'string') return value.trim() === '' ? undefined : value.trim()
 	if (typeof value === 'number') return Number.isInteger(value) ? value.toFixed(1) : String(value)
@@ -211,12 +197,13 @@ export function parseInstructionFile(
 		offsets.push(at)
 		at += line.length + 1
 	}
-	const own = frontmatterOf(source)
+	const own = frontMatterBlock(source)
 	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
 	const { headings, comments } = scan(lines, front ? front.lines : 0)
-	// Front matter holding only record keys, or no key at all, counts as none for the opt-in (instruction-model R33, K11). A given front
-	// matter is already the composed one, so it counts as it is.
-	const framed = front !== undefined && (given !== undefined || !isRecordOnly(own?.value))
+	// The opt-in is read from the effective front matter, the same one the run reads (instruction-model R36): front matter
+	// that is not a mapping, a `metadata` that is not a map, record keys (K11, R33), and no key at all (R35) count as none.
+	const effective = effectiveFrontMatter(front?.value)
+	const framed = effective !== undefined
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
@@ -366,9 +353,8 @@ export function parseInstructionFile(
 	}
 
 	const firstHeading = headings[0]?.line ?? lines.length
-	if (front && framed) {
-		const metadata = (front.value as { metadata?: unknown } | undefined)?.metadata
-		const meta = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : {}
+	if (front && effective) {
+		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
 		version = declaredVersion(meta['instruction-lang'])
 		optIn = 'frontmatter'
 		const depends = meta.depends

@@ -2,6 +2,7 @@ import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import type { InstructionModel } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { instructionRecordKeys } from '../instruction-language/record-keys.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import {
@@ -782,7 +783,9 @@ const mayListMoreWords: Record<MayListMore, string> = {
 	'criteria-ids': 'a change that keeps every criterion id stales none of the cases that follow the criteria list',
 	unplaced: "a named reference's text could not be placed in the file, so it counts as read anywhere in it",
 	'reference-front-matter':
-		'the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` is an input of its own, and otherwise only a key that changes what it resolves to stales them',
+		'the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` and the record keys (' +
+		instructionRecordKeys.map((key) => `\`${key}\``).join(', ') +
+		') is an input of its own, and otherwise only a key that changes what it resolves to stales them',
 }
 
 const reasons = (items: MayListMore[]) => items.map((item) => mayListMoreWords[item]).join('; ')
