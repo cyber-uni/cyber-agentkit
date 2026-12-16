@@ -150,13 +150,9 @@ describe('judge plugin sections', () => {
 		const root = plugin(withHistory)
 		const twice = agents(head + block('plug:s', 'A', OLD) + block('plug:s', 'B', NEW))
 		const nested = agents(`${head}${block('owner', 'Mine', 'x')}### Plug\n<!-- id: plug:s -->\n\n${OLD}\n`)
-		const profile = agents(
-			`---\nmetadata:\n  instruction-lang: "1.0"\n---\n# P\n\n## A\n<!-- id: plug:s -->\n\n${OLD}\n`,
-		)
 		const cases: [string, string][] = [
 			[twice, 'held-twice'],
 			[nested, 'not-accepted'],
-			[profile, 'not-accepted'],
 		]
 		for (const [file, kind] of cases) {
 			const judged = await both(file, root)
@@ -166,6 +162,16 @@ describe('judge plugin sections', () => {
 				kind,
 			).toEqual([['plug:s', kind]])
 		}
+	})
+
+	it('E7a: an AGENTS.md that opts in through frontmatter is judged, and a section before a managed region at the end is judged as without it', async () => {
+		const root = plugin(withHistory)
+		const front = `---\nmetadata:\n  instruction-lang: "1.0"\n---\n# P\n\n${block('plug:s', 'A', OLD)}`
+		expect(verdict(await both(agents(front), root))).toBe('outdated')
+		const region = '<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+		const judged = await both(agents(head + block('plug:s', 'A', OLD) + region), root)
+		expect(verdict(judged)).toBe('outdated')
+		expect(judged.verdicts[0]?.found).toBe(OLD)
 	})
 
 	it('E8: a section file that is no well-formed section is reported apart, never judged', () => {

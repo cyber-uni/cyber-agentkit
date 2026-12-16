@@ -122,6 +122,24 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 	return undefined
 }
 
+const beginPattern = /^<!--\s*(\S+):begin\s*-->$/
+
+/**
+ * The comment-delimited region that ends the file: a begin comment `<!-- name:begin -->`, a later end comment
+ * `<!-- name:end -->` of the same name, and no heading after the end comment. Its `start` is the begin comment's line.
+ */
+function trailingRegion(headings: Heading[], comments: Comment[], lines: string[]): { start: number } | undefined {
+	for (const begin of comments) {
+		const name = beginPattern.exec(begin.text)?.[1]
+		if (name === undefined || begin.trailing !== undefined) continue
+		const end = comments.find((c) => c.start > begin.end && c.text.replace(/\s+/g, ' ') === `<!-- ${name}:end -->`)
+		if (!end || headings.some((heading) => heading.line > end.end)) continue
+		if (lines.slice(end.end + 1).some((line) => line.trim() !== '' && !/^\s*<!--/.test(line))) continue
+		return { start: begin.start }
+	}
+	return undefined
+}
+
 function frontmatterOf(text: string) {
 	const match = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text)
 	if (!match) return undefined
@@ -202,7 +220,12 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		at += line.length + 1
 	}
 	const front = frontmatterOf(source)
-	const { headings, comments } = scan(lines, front ? front.lines : 0)
+	const scanned = scan(lines, front ? front.lines : 0)
+	const { comments } = scanned
+	// A managed region at the end of the file (a begin comment, an end comment, nothing but blank lines or comments
+	// after it) belongs to no section: the last section ends before it (instruction-model R33).
+	const region = trailingRegion(scanned.headings, comments, lines)
+	const headings = region ? scanned.headings.filter((heading) => heading.line < region.start) : scanned.headings
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
@@ -251,11 +274,10 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 
 	let version: string | undefined
 	let optIn: InstructionModel['optIn'] = 'comment'
-	// The always-loaded profile (instruction-model R15): an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form.
-	// Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
+	// The always-loaded profile (instruction-model R15, R32): an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment
+	// form or with the key in its frontmatter. Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
 	// E-CUR-I1 for `AGENTS.md`).
-	const alwaysLoaded = () =>
-		optIn === 'comment' && /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
+	const alwaysLoaded = () => /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
 	const entry = (annotation: AnnotationEntry, section: number | undefined, line: number) => {
 		for (const reserved of reservedSyntax(annotation)) {
 			problems.push({
@@ -313,7 +335,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 				named === null || named === undefined
 					? 'is not a name'
 					: !alwaysLoaded()
-						? 'has a namespace, which only an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form takes'
+						? 'has a namespace, which only an `AGENTS.md` or `CLAUDE.md` that opts in takes'
 						: 'has a namespace, which only an id with no ancestor id has'
 			problems.push({ code: 'invalid-id', message: `the id \`${id}\` ${why}`, section, line })
 			return
@@ -376,7 +398,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 
 	headings.forEach((heading, index) => {
 		const total = source.endsWith('\n') ? lines.length - 1 : lines.length
-		const next = headings[index + 1]?.line ?? total
+		const next = headings[index + 1]?.line ?? region?.start ?? total
 		sections.push({
 			heading: heading.text,
 			level: heading.level,

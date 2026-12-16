@@ -32,7 +32,7 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   of a subsection with an id.
 - E6 (induced, judge#R14, UC3.1): a file that does not opt in answers status `not-opted-in` with no verdicts.
 - E7 (induced, judge#R14, UC3.2): a plugin section the file holds twice (`held-twice`), or holds under the owner's own
-  section or in a file the profile does not select (`not-accepted`), as the model reports `duplicate-id` and
+  section (`not-accepted`), as the model reports `duplicate-id` and
   `invalid-id`, is listed under `misplaced` with its case and line, has no verdict, and is never `missing`.
 - E8 (induced, instruction-enhance#R34, R35, R39): a plugin's section file that lost its marker, is malformed, or has an
   id `retire` refuses is listed under `unjudged` with its code, and never judged.
@@ -60,3 +60,6 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   collisions answers no `merged`.
 - E19 (induced, judge#R50): the text of the global agent instructions file is judged as any instruction file is, with
   the same six verdicts.
+- E7a (induced, instruction-model#R32, R33, instruction-enhance#R68): an `AGENTS.md` that opts in through frontmatter is
+  judged as one that opts in with the comment form, and the last section before a managed region at the end of the
+  file is judged on the text it has without the region.

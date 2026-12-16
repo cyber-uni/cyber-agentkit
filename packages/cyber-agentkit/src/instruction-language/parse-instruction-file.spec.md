@@ -72,11 +72,11 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E30 (induced, instruction-model#R27, R5): an id is unique with its namespace under one parent: the same bare id under
   different namespaces, or with and without one, is no problem; the same namespace and bare id twice under one parent is
   a `duplicate-id` problem and the second is not taken.
-- E31 (induced, instruction-model#R29, R15, K10): an id with a namespace in a file that opts in through frontmatter, in a
-  comment-opted-in file that is not an `AGENTS.md` or `CLAUDE.md` (a reference file, for one), or on a
-  section that sits under a section with an id, is an `invalid-id` problem and the section takes no id (an
-  `AGENTS.md` that opts in through frontmatter is such a file). The message names the cause: the profile, for a file that
-  is not an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form, else the ancestor id.
+- E31 (induced, instruction-model#R29, R15, R32, K10): an id with a namespace in a file that is not an `AGENTS.md` or
+  `CLAUDE.md` (a reference file or a `SKILL.md`, opted in by either form), or on a section that sits under a section
+  with an id, is an `invalid-id` problem and the section takes no id. An `AGENTS.md` or `CLAUDE.md` takes a namespace
+  whether it opts in with the comment form or with the key in its frontmatter. The message names the cause: the
+  profile, for a file that is not an `AGENTS.md` or `CLAUDE.md`, else the ancestor id.
 - E32 (induced, instruction-model#R30): a file with no namespace is read as before: no section has a `namespace`, and
   every id path is as it was.
 - E33 (induced, instruction-model#R27, K10): a namespace is a plugin's name, as Codex allows one: ASCII letters, digits,
@@ -87,3 +87,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.
+- E34 (induced, instruction-model#R33, R16): a section's range ends before a managed region at the end of the file, a
+  begin comment `<!-- name:begin -->` and a later end comment `<!-- name:end -->` of the same name with no heading
+  after it, so the last section has the range and text it has without the region, and a heading inside the region is
+  no section. A begin comment with no end comment, or a region followed by a heading, ends nothing.
