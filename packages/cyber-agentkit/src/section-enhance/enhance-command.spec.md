@@ -11,9 +11,11 @@ tests:
 ## Intent
 
 The library function `enhanceInstructionFiles` and the subcommand `instruction enhance <file> [--global <file>]
-[--root <plugin root>]... [--approve <key>]... [--resolve <key>=<file>]...`, which read the files and each plugin
+[--root <plugin root>]... [--approve <key>]... [--resolve <key>=<file>]... [--adopt <repository|global>]...
+[--confirm <file>=<key>]...`, which read the files and each plugin
 root's declared sections, plan (`planEnhance`), and write only the sections named by `approve`, or given a resolved
-text by `resolve`, through `applyEnhancement`. The subcommand prints the same result as data.
+text by `resolve`, through `applyEnhancement`, and write a file's opt-in and the ids of its recognised sections only for
+a file named by `adopt`, through `adoptSections`. The subcommand prints the same result as data.
 
 - E1 (induced, amend#R19, UC4): with nothing approved or resolved, no file changes, and the plan comes back; the
   library function and the subcommand answer the same result, and the exit code is 0 whenever planning ran.
@@ -22,9 +24,10 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
 - E3 (induced, amend#R20, UC4.2): an `ask` section is written only with the text the owner resolved to, and is refused
   as `needs-choice` without it. The resolved text is the whole chosen body of the section: one that opens with a
   heading line is refused as `heading-in-body`, and nothing is written.
-- E4 (induced, amend#R21, R56, UC4.3, UC4.9): a global file that does not opt in is not written, whatever is approved:
-  the plan says `tell-where` for a section that belongs there, and an approval of it, an addition or an offer, is
-  refused as `nothing-to-write`, unless the owner picks the repository's `AGENTS.md` (E9).
+- E4 (induced, amend#R21, R56, R64, UC4.3, UC4.9): a global file that does not opt in is not written, whatever is
+  approved, unless the owner approves its opt-in with `adopt` (E14, E16): the plan says `tell-where` for a section that
+  belongs there, and an approval of it, an addition or an offer, is refused as `nothing-to-write`, unless the owner
+  picks the repository's `AGENTS.md` (E9).
 - E5 (induced, amend#R17, R19): approving a section that has nothing to write (`leave`, `nothing`, `already-global`), or
   that is no plugin section, writes nothing and is refused with its code.
 - E6 (induced, amend#R45, R44, R48): an approved addition for the global file is written there when it opts in, and the
@@ -39,8 +42,8 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
   repository's `AGENTS.md` only when the owner picks it with `to` (`--to <key>=repository`); the owner's choice is the
   approval, the section is added there by its id with its wording (or the `resolve`d text), and the global file is
   left as it was.
-- E10 (induced, amend#R48, R21, UC4.3, UC4.8): an approved offer for a section a global file that does not opt in
-  holds is refused as `nothing-to-write`, and neither file is written.
+- E10 (induced, amend#R48, R21, R64, UC4.3, UC4.8): an approved offer for a section a global file that does not opt in
+  holds is refused as `nothing-to-write`, and neither file is written, unless the owner approves its opt-in (E16).
 - E11 (induced, amend#R56): a `to` for a section the plan offers no write to that file for (an addition for the
   repository, or `global`) is refused as `not-offered`, and an unknown section as `unknown-section`; nothing is written.
 - E12 (induced, amend#R57, UC4.10): a section the plan leaves as it is (`nothing`, `already-global`) is written
@@ -49,3 +52,26 @@ text by `resolve`, through `applyEnhancement`. The subcommand prints the same re
   approval alone writes nothing.
 - E13 (induced, amend#R44, UC4.6): when the repository file and the global file are one file, as a symlink is, the two
   are one text: every write lands in it and none overwrites another, and each is still reported `written`.
+- E14 (induced, amend#R64, R65, R69, R70, R72, UC4.13, UC4.14): a file named by `adopt` is written with the opt-in
+  marker and an id for each section recognised by its text, and the sections after it are planned over the opted-in
+  file, so the plan the result carries is that of the file as written, and its `adopted` lists the file, whether the
+  marker was added, and the keys tagged. A file not named by `adopt` is not written: an owner who declines keeps it
+  byte for byte.
+- E15 (induced, amend#R67, UC4.15): a section that matches by heading only is given its id only when `confirm` names it
+  for that file, and is left as it was otherwise; a `confirm` for a key the plan does not offer for that file is
+  refused as `unknown-confirmation`, and one for a file not named by `adopt` as `needs-adopt`; nothing is written for
+  a refused one.
+- E16 (induced, amend#R56, R64, R21, UC4.9, UC4.13): an `adopt` of a global file that does not opt in, with `approve`
+  of a section that belongs there, writes the file opted in with the section added; the repository file is not
+  touched.
+- E17 (induced, amend#R68, UC4.17): a section the opted-in file holds without an id, recognised by its text, is `tag`
+  in the plan, an `approve` of it writes nothing (`nothing-to-write`), and `adopt` tags it, so it is afterwards judged
+  by its history and the file holds it once.
+- E18 (induced, amend#R64, R81, UC4.13): an `adopt` of a file that offers none, or that is not given, is refused as
+  `nothing-to-adopt`, and one of a file whose front matter cannot take the key as `blocked`; nothing is written for it.
+- E20 (induced, amend#R81, R70, UC4.20): an `adopt` of a file that opens with front matter writes the key into its front
+  matter and tags as usual, and the file is read as opted in afterwards.
+- E19 (induced, amend#R64, R67): the subcommand takes `--adopt <repository|global>` and `--confirm <file>=<key>`, prints
+  the `adopt` offers and what was `adopted`, and exits non-zero for a value that names neither file.
+- E21 (induced, instruction-model#R40, amend#R82, R64): after an opt-in of a file that ends in a managed region, an approved
+  addition is written before the region, and the section before it is still judged on its own text.

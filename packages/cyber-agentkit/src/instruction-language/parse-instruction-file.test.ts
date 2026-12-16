@@ -575,16 +575,44 @@ it('E31: a namespace is an invalid id in a frontmatter file and under a section 
 	expect(parseInstructionFile(namespaced, 'docs/CLAUDE.md')?.problems).toEqual([])
 })
 
-it('E31: an AGENTS.md that opts in through frontmatter rejects a namespace as an invalid id, and the message names the profile', () => {
+it('E31: an AGENTS.md or CLAUDE.md that opts in through frontmatter takes a namespace, and a SKILL.md that does is an invalid id with the profile named', () => {
 	const agents = `---\nname: s\ndescription: d\nmetadata:\n  instruction-lang: "1.0"\n---\n# S\n\n## A\n<!-- id: plug:a -->\n`
-	const model = parseInstructionFile(agents, 'AGENTS.md')
-	expect(model?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
-	expect(model?.sections[1]?.id).toBeUndefined()
+	for (const path of ['AGENTS.md', 'docs/CLAUDE.md']) {
+		const model = parseInstructionFile(agents, path)
+		expect(model?.problems).toEqual([])
+		expect(model?.sections[1]).toMatchObject({ id: 'a', namespace: 'plug', idPath: 'plug:a' })
+	}
 	const top = parseInstructionFile(agents, 'skills/s/SKILL.md')
-	expect(top?.problems[0]?.message).toContain('only an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form')
+	expect(top?.problems[0]?.message).toContain('only an `AGENTS.md` or `CLAUDE.md` that opts in takes')
 	expect(top?.problems[0]?.message).not.toContain('ancestor')
-	const nested = parseInstructionFile(namespaced.replace('id: rules', 'id: plug:rules'), 'AGENTS.md')
+	const nested = parseInstructionFile(
+		agents.replace('<!-- id: plug:a -->', '<!-- id: a -->\n\n### B\n<!-- id: plug:b -->'),
+		'AGENTS.md',
+	)
 	expect(nested?.problems[0]?.message).toContain('only an id with no ancestor id has')
+})
+
+it('E39: a section ends before a managed region at the end of the file, so the last section is the text it would be without it', () => {
+	const body = '<!-- instruction-lang: 1.0 -->\n# T\n\n## Last\n<!-- id: plug:last -->\n\nOne. Two.\n'
+	const region = '\n<!-- buddy-agent-harness:begin -->\n\nSkills are canonical.\n\n<!-- buddy-agent-harness:end -->\n'
+	const without = parseInstructionFile(body, 'AGENTS.md')
+	const withRegion = parseInstructionFile(body + region, 'AGENTS.md')
+	const text = (source: string, model: typeof without) => {
+		const range = model?.sections[1]?.range as { start: number; end: number }
+		return source.slice(range.start, range.end).trimEnd()
+	}
+	expect(text(body + region, withRegion)).toBe(text(body, without))
+	expect(withRegion?.sections).toHaveLength(2)
+	// (ii) a region that begins before the last heading is never excluded, and no heading is dropped
+	const inside = parseInstructionFile(`${body}\n<!-- x:begin -->\n## Inside\n<!-- x:end -->\n`, 'AGENTS.md')
+	expect(inside?.sections).toHaveLength(3)
+	expect(inside?.problems.map((problem) => problem.code)).toEqual([])
+	const middle = parseInstructionFile(`${body}\n<!-- x:begin -->\nText.\n<!-- x:end -->\n\n## After\n`, 'AGENTS.md')
+	expect(middle?.sections).toHaveLength(3)
+	expect(text(`${body}\n<!-- x:begin -->\nText.\n<!-- x:end -->\n\n## After\n`, middle)).toContain('Text.')
+	// a begin comment with no end comment ends nothing
+	const open = parseInstructionFile(`${body}\n<!-- x:begin -->\nText.\n`, 'AGENTS.md')
+	expect(text(`${body}\n<!-- x:begin -->\nText.\n`, open)).toContain('Text.')
 })
 
 it('E33: the extra-id message names the namespaced id', () => {
@@ -597,6 +625,46 @@ it('E32: a file with no namespace is read as before', () => {
 	const model = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
 	expect(model?.sections.some((item) => item.namespace !== undefined)).toBe(false)
 	expect(model?.sections.map((item) => item.idPath)).toEqual([undefined, 'impl-notes', 'setup'])
+})
+
+describe('managed regions at the end of an always-loaded file', () => {
+	const body = '<!-- instruction-lang: 1.0 -->\n# T\n\n## Last\n<!-- id: plug:last -->\n\nOne. Two.\n'
+	const lastText = (source: string) => {
+		const model = parseInstructionFile(source, 'AGENTS.md')
+		const range = model?.sections[1]?.range as { start: number; end: number }
+		return { model, text: source.slice(range.start, range.end).trimEnd() }
+	}
+
+	it('E39a: every consecutive trailing region is excluded, whitespace inside either comment is free, and each is named by an info problem', () => {
+		const regions = '\n<!--x:begin-->\nA.\n<!--  x:end  -->\n\n<!-- y:begin -->\nB.\n<!-- y:end -->\n'
+		const { model, text } = lastText(body + regions)
+		expect(text).toBe(lastText(body).text)
+		expect(model?.problems.map((problem) => problem.code)).toEqual(['excluded-region', 'excluded-region'])
+		expect(model?.trailingRegion).toMatchObject({ startLine: 9 })
+		// text between the two regions makes only the later one trailing
+		const apart = lastText(
+			`${body}\n<!-- x:begin -->\nA.\n<!-- x:end -->\n\nBetween.\n\n<!-- y:begin -->\n<!-- y:end -->\n`,
+		)
+		expect(apart.text).toContain('Between.')
+		expect(apart.text).not.toContain('y:begin')
+		expect(apart.model?.problems).toHaveLength(1)
+	})
+
+	it('E39b: a last section whose own body is a comment pair is cut, and the info problem says so', () => {
+		const { text, model } = lastText(`${body}\n<!-- list:begin -->\n- a\n- b\n<!-- list:end -->\n`)
+		expect(text).not.toContain('- a')
+		expect(model?.problems[0]).toMatchObject({ code: 'excluded-region' })
+		expect(model?.problems[0]?.message).toContain('list:begin')
+	})
+
+	it('E39c: a file that is not in the always-loaded profile keeps the region in its section', () => {
+		const source = `${body.replace('plug:last', 'last')}\n<!-- x:begin -->\nA.\n<!-- x:end -->\n`
+		const reference = parseInstructionFile(source, 'references/notes.md')
+		const range = reference?.sections[1]?.range as { start: number; end: number }
+		expect(source.slice(range.start, range.end)).toContain('x:end')
+		expect(reference?.trailingRegion).toBeUndefined()
+		expect(reference?.problems).toEqual([])
+	})
 })
 
 describe('front matter given from outside the text (R32, R33, UC2.2)', () => {

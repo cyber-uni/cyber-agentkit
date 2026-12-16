@@ -10,7 +10,9 @@ reads the file and changes none.
      file or section that does not exist, or whose address matches several sections (the message lists each full id
      path).
    - Each `warning` line is a problem that does not fail the check.
-   - The last line gives `passed` or `failed` with the counts. A failed check ends with a non-zero exit.
+   - Each `info` line reports what the tool did, such as a managed region it left out of the section before it. It is not a
+     problem to fix, and it fails nothing.
+   - The last line gives `passed` or `failed` with the counts. The warnings count includes the `info` lines. A failed check ends with a non-zero exit.
    - A file that does not opt in to the instruction language prints that nothing was checked, and passes. Say so; it
      is not a finding.
    - When the file cannot be read, say why, apart from any problem of the file.

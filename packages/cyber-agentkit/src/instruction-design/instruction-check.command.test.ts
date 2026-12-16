@@ -236,4 +236,19 @@ describe('instruction find', () => {
 		)
 		expect(help).toContain('a top-level `b` beside `a/b` and the address `b`')
 	})
+
+	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
+		const file = write(
+			'AGENTS.md',
+			`${head}## A\n<!-- id: a -->\n\nText.\n\n<!-- x:begin -->\nGenerated.\n<!-- x:end -->\n`,
+		)
+		expect(await run('check', file)).toBe(0)
+		expect(printed()).toMatch(/info excluded-region/)
+		stdout.mockClear()
+		expect(await run('check', file, '--format', 'json')).toBe(0)
+		const parsed = JSON.parse(printed().slice(printed().indexOf('{')))
+		const data = parsed.data ?? parsed
+		expect(data.warnings).toMatchObject([{ severity: 'info', code: 'excluded-region' }])
+		expect(data.failing).toEqual([])
+	})
 })

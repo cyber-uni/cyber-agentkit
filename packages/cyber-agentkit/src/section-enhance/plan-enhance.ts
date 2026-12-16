@@ -9,6 +9,7 @@ import {
 	type UnjudgedSection,
 	type VerdictCollision,
 } from '../section-judge/judge-sections.js'
+import { type RecognisedSection, recogniseSections } from './recognise-sections.js'
 
 /** The file an offer is written to: the repository's `AGENTS.md`, or the global agent instructions file. */
 export type EnhanceFile = 'repository' | 'global'
@@ -24,6 +25,8 @@ export type EnhanceFile = 'repository' | 'global'
  * - `nothing`: current, or the merged text equals what the file holds (R47);
  * - `tell-where`: the file it belongs in does not opt in, or was not given; the owner is told where it belongs (R21),
  *   with the destination's reason, and for the global file is offered the repository's `AGENTS.md` instead (R56);
+ * - `tag`: the file, which opts in, holds the section without an id, recognised by its text; it is not added a second
+ *   time, and the owner is offered the tagging in the plan's `adopt` (R68);
  * - `unresolved`: the file holds it twice or where the model accepts none; nothing is offered.
  */
 export type EnhanceAction =
@@ -34,6 +37,7 @@ export type EnhanceAction =
 	| 'already-global'
 	| 'nothing'
 	| 'tell-where'
+	| 'tag'
 	| 'unresolved'
 
 export type EnhanceItem = {
@@ -76,12 +80,33 @@ export type EnhanceItem = {
 	reason?: string
 }
 
+/**
+ * What the owner may approve for one file that does not opt in, or that holds recognised sections without an id
+ * (instruction-enhance#R64, R68): the opt-in marker, and an id for each section recognised by its text (one approval,
+ * R72), and for each section matching by heading only a confirmation of its own (R67). It is offered even when no
+ * section is recognised (R71).
+ */
+export type AdoptOffer = {
+	file: EnhanceFile
+	path?: string
+	/** Whether the file lacks the opt-in marker. */
+	optIn: boolean
+	/** The sections recognised by their text, given an id by the one approval. */
+	tag: RecognisedSection[]
+	/** The sections matching by heading only, each given an id only when the owner confirms it. */
+	confirm: RecognisedSection[]
+	/** Set when the offer cannot be written, and why. */
+	blocked?: string
+}
+
 export type EnhanceFileState = { status: 'judged' | 'not-opted-in' | 'not-given'; path?: string }
 
 export type EnhancePlan = {
 	repository: EnhanceFileState
 	global: EnhanceFileState
 	items: EnhanceItem[]
+	/** The opt-in and tagging each file offers the owner (R64, R68); empty when none is needed. */
+	adopt: AdoptOffer[]
 	invalidHistory: InvalidHistory[]
 	unjudged: UnjudgedSection[]
 }
@@ -118,6 +143,26 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 			metaOf.set(`${plugin.plugin}:${id}`, { meta: section.meta ?? {}, text: normalizeText(section.text) })
 	const state = (judged: typeof repo | undefined, path: string | undefined): EnhanceFileState =>
 		judged === undefined ? { status: 'not-given' } : { status: judged.status, ...(path ? { path } : {}) }
+	const adopt: AdoptOffer[] = []
+	const untagged = new Map<EnhanceFile, Set<string>>()
+	for (const [file, given, judged] of [
+		['repository', input.repository, repo],
+		['global', input.global, global],
+	] as const) {
+		if (!given || !judged) continue
+		const found = recogniseSections({ text: given.text, path: given.path, plugins: input.plugins })
+		untagged.set(file, new Set(found.recognised.map((one) => one.key)))
+		const optIn = !found.optedIn
+		if (!optIn && found.recognised.length === 0 && found.headingOnly.length === 0) continue
+		adopt.push({
+			file,
+			path: given.path,
+			optIn,
+			tag: found.recognised,
+			confirm: found.headingOnly,
+			...(found.blocked === undefined ? {} : { blocked: found.blocked }),
+		})
+	}
 	const items: EnhanceItem[] = []
 	const keys = new Map<string, { plugin: string; id: string }>()
 	for (const judged of [probe, repo, global])
@@ -155,6 +200,18 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 			})
 			continue
 		}
+		// A file holds it without an id, recognised by its text, whichever file it belongs in and whether or not that
+		// file opts in: tag it where it is held, never add it a second time or tell where it belongs (R68, R73)
+		const tagIn = (['repository', 'global'] as const).find((file) => untagged.get(file)?.has(key))
+		if (tagIn !== undefined) {
+			items.push({
+				...base,
+				action: 'tag',
+				file: tagIn,
+				reason: `the ${tagIn} file holds this section without an id, recognised by its text; it is given its id by the owner's approval of the tagging, and is not added a second time`,
+			})
+			continue
+		}
 		// The file lacks the section: it is an addition for its destination.
 		const wording = declared?.text ?? ''
 		const invalid = declared?.meta.invalidDestination
@@ -174,7 +231,8 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 							...base,
 							action: 'tell-where',
 							file: 'repository',
-							reason: 'the repository file does not opt in to the instruction language, so nothing is written to it',
+							reason:
+								'the repository file does not opt in to the instruction language, so nothing is written to it unless the owner approves its opt-in',
 						},
 			)
 		} else if (global?.status === 'judged') {
@@ -187,7 +245,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 				action: 'already-global',
 				file: 'global',
 				reason:
-					'the global agent instructions file holds this section by its id; it does not opt in to the instruction language, so its wording is not judged and nothing is written to it',
+					'the global agent instructions file holds this section by its id; it does not opt in to the instruction language, so its wording is not judged and nothing is written to it unless the owner approves its opt-in',
 			})
 		} else {
 			const because = declared?.meta.destinationReason === undefined ? '' : ` (${declared.meta.destinationReason})`
@@ -195,10 +253,11 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 				...base,
 				action: 'tell-where',
 				file: 'global',
-				...(repo.status === 'judged' ? { alternative: 'repository' as const, text: wording } : {}),
+				text: wording,
+				...(repo.status === 'judged' ? { alternative: 'repository' as const } : {}),
 				reason: `${
 					global
-						? 'the section belongs in the global agent instructions file, which does not opt in to the instruction language, so nothing is written to it'
+						? 'the section belongs in the global agent instructions file, which does not opt in to the instruction language, so nothing is written to it unless the owner approves its opt-in'
 						: 'the section belongs in the global agent instructions file, which was not given'
 				}${because}${repo.status === 'judged' ? "; the repository's AGENTS.md is the alternative, written only if the owner picks it" : ''}`,
 			})
@@ -209,6 +268,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 		repository: state(repo, input.repository.path),
 		global: state(global, input.global?.path),
 		items,
+		adopt,
 		invalidHistory: probe.invalidHistory,
 		unjudged: probe.unjudged,
 	}

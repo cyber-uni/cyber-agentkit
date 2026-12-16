@@ -122,6 +122,49 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 	return undefined
 }
 
+const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const blankOrComment = (lines: string[], from: number, to: number) =>
+	lines.slice(from, to).every((line) => line.trim() === '' || /^\s*<!--/.test(line))
+
+/**
+ * The managed regions that end the file (instruction-model R40): each a begin comment `<!-- name:begin -->` and a later
+ * end comment `<!-- name:end -->` of the same name (whitespace inside either comment is free), after the last
+ * heading, with nothing but blank lines and comments after the first of them. Several regions in a row are all
+ * excluded. `start` is the first region's begin line (0-based); each region carries its name and begin line.
+ */
+function trailingRegions(
+	headings: Heading[],
+	comments: Comment[],
+	lines: string[],
+): { start: number; regions: { name: string; line: number }[] } | undefined {
+	const lastHeading = headings.at(-1)?.last ?? -1
+	const pairs: { name: string; begin: number; end: number }[] = []
+	for (const begin of comments) {
+		if (begin.start <= lastHeading || begin.trailing !== undefined) continue
+		if (pairs.length > 0 && begin.start <= (pairs.at(-1) as { end: number }).end) continue
+		const name = beginPattern.exec(begin.text)?.[1]
+		if (name === undefined) continue
+		const closing = new RegExp(`^<!--\\s*${escapeRegExp(name)}:end\\s*-->$`)
+		const end = comments.find((c) => c.start > begin.end && c.trailing === undefined && closing.test(c.text))
+		if (end) pairs.push({ name, begin: begin.start, end: end.end })
+	}
+	// from the last pair back: each must be followed by nothing but blank lines and comments, up to the next pair
+	let first = pairs.length
+	for (let i = pairs.length - 1; i >= 0; i--) {
+		const pair = pairs[i] as (typeof pairs)[number]
+		const next = pairs[i + 1]
+		if (!blankOrComment(lines, pair.end + 1, next ? next.begin : lines.length)) break
+		first = i
+	}
+	if (first === pairs.length) return undefined
+	const chain = pairs.slice(first)
+	return {
+		start: (chain[0] as (typeof pairs)[number]).begin,
+		regions: chain.map((p) => ({ name: p.name, line: p.begin })),
+	}
+}
+
 function declaredVersion(value: unknown): string | undefined {
 	if (typeof value === 'string') return value.trim() === '' ? undefined : value.trim()
 	if (typeof value === 'number') return Number.isInteger(value) ? value.toFixed(1) : String(value)
@@ -252,11 +295,10 @@ export function parseInstructionFile(
 
 	let version: string | undefined
 	let optIn: InstructionModel['optIn'] = 'comment'
-	// The always-loaded profile (instruction-model R15): an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form.
-	// Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
+	// The always-loaded profile (instruction-model R15, R39): an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment
+	// form or with the key in its frontmatter. Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
 	// E-CUR-I1 for `AGENTS.md`).
-	const alwaysLoaded = () =>
-		optIn === 'comment' && /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
+	const alwaysLoaded = () => /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
 	const entry = (annotation: AnnotationEntry, section: number | undefined, line: number) => {
 		for (const reserved of reservedSyntax(annotation)) {
 			problems.push({
@@ -314,7 +356,7 @@ export function parseInstructionFile(
 				named === null || named === undefined
 					? 'is not a name'
 					: !alwaysLoaded()
-						? 'has a namespace, which only an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form takes'
+						? 'has a namespace, which only an `AGENTS.md` or `CLAUDE.md` that opts in takes'
 						: 'has a namespace, which only an id with no ancestor id has'
 			problems.push({ code: 'invalid-id', message: `the id \`${id}\` ${why}`, section, line })
 			return
@@ -374,9 +416,19 @@ export function parseInstructionFile(
 	}
 	if (version === undefined) return undefined
 
+	// A managed region at the end of the file belongs to no section in the always-loaded profile: the last section
+	// ends before it, and an `info` problem names it so nothing is dropped silently (instruction-model R40).
+	const region = alwaysLoaded() ? trailingRegions(headings, comments, lines) : undefined
+	for (const one of region?.regions ?? [])
+		problems.push({
+			code: 'excluded-region',
+			message: `the region \`${one.name}:begin\` to \`${one.name}:end\` at the end of the file is part of no section, so a section before it ends where it begins`,
+			line: one.line + 1,
+		})
+
 	headings.forEach((heading, index) => {
 		const total = source.endsWith('\n') ? lines.length - 1 : lines.length
-		const next = headings[index + 1]?.line ?? total
+		const next = headings[index + 1]?.line ?? region?.start ?? total
 		sections.push({
 			heading: heading.text,
 			level: heading.level,
@@ -408,5 +460,15 @@ export function parseInstructionFile(
 			? { start: bodyStart, end: preambleEnd, startLine: bodyLine + 1, endLine: headings[0] ? headings[0].line : total }
 			: undefined
 	const owned = ownedRanges(sections, preamble)
-	return resolveInstructionEdges({ path: filePath, version, optIn, sections, edges, entries, problems, owned })
+	return resolveInstructionEdges({
+		path: filePath,
+		version,
+		optIn,
+		sections,
+		edges,
+		entries,
+		problems,
+		owned,
+		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),
+	})
 }

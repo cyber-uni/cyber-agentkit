@@ -22,7 +22,7 @@ export const promptfooProviderVersion = 6
  * How a run of a harness is held apart from the user's setup: `isolatedEnv(isolation, home)`, the provider's, which
  * the model probe (#567) shares so it asks the harness under the same login and empty config as a run.
  */
-export const isolatedEnvSource = String.raw`// Each run sees an empty home and, where the harness allows, an empty config folder, so a skill's own CLI finds no
+export const isolatedEnvSource = `// Each run sees an empty home and, where the harness allows, an empty config folder, so a skill's own CLI finds no
 // user references or plugins, and the shell sources no user snapshot. Where things live comes from the harness's
 // isolation declaration (headlessInvocation(harness).isolation). The login stays the real one and nothing is
 // copied or linked: with a 'separate' login, a variable names the folder the credentials are read and written in

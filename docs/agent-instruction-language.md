@@ -309,7 +309,7 @@ Which operations ship first, and the commands that run them, are still open.
 
 ### D6. The opt-in key and its form
 
-**Decision.** The opt-in key is `instruction-lang`, and it never changes, even if the language is given another name later. A file without frontmatter opts in with the comment, and opting in never adds frontmatter to it.
+**Decision.** The opt-in key is `instruction-lang`, and it never changes, even if the language is given another name later. A file without frontmatter opts in with the comment, and opting in never adds frontmatter to it. `enhance` adds the key to a file that already has frontmatter, as the owner approves ([cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696), Q33 O32), while a file without frontmatter still never gains any.
 
 **Why.**
 
@@ -387,7 +387,7 @@ Which operations ship first, and the commands that run them, are still open.
 
 **Amendment, 2026-12-14 (the Council).**
 
-- **Scope of the profile.** The always-loaded profile is an `AGENTS.md` or `CLAUDE.md`, by base name, that opts in with the comment form. Only such a file takes a namespace. A namespaced id in any other file, a skill, a file that opts in through frontmatter, or a reference file however it opts in, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share.
+- **Scope of the profile.** An `AGENTS.md` or `CLAUDE.md`, by base name, belongs to the always-loaded profile when it opts in, by the comment form (a file without frontmatter) or by the `instruction-lang` key in its frontmatter ([D6](#d6-the-opt-in-key-and-its-form)). Either form lets a plugin's sections carry the plugin's namespace on their ids. The core and the skill profile keep D9 and have no namespaces: a namespaced id in any other file, such as a skill or a reference file however it opts in, is an invalid id. This narrows "AGENTS.md and the other always-loaded instructions" above to the two base names harnesses share. (The Council, Q33 O32 on [cyber-agentkit#696](https://github.com/cyber-uni/cyber-agentkit/issues/696): "Widen D10 in #696", widening the amendment of 2026-12-14 that took only the comment form.)
 - **Q1 O3, an exact match wins.** An address that equals a section's full id path names that section, even when other sections match it with the namespace left out, so `delegation` names the owner's own section and not `buddy-agent-harness:delegation`. This holds among sections that differ only by namespace. The D9 nesting case stays ambiguous: `b` is still ambiguous between a top-level `b` and a nested `a/b`.
 - **Q2 O6, an `@plugin/` folder in compare.** `instruction compare` puts a namespaced section's cases and results under a top folder `@<plugin>`, with the bare id path beneath it, such as `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`. No folder name holds a `:`, and `@` cannot appear in an id, so the folder never collides with an owner's section named after the plugin.
 

@@ -40,9 +40,11 @@
 | R36 | holds | edges R36-E1 to E5; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R36@3cb3ba224db2; instruction-model/realization.md#R36@0d722c68c3f4 |
 | R37 | holds | edges R37-E1 to E4; tests passed | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R37@5350de0d8e54; instruction-model/realization.md#R37@c4f53ccdb0ba |
 | R38 | holds | edges R38-E1 to E4; tests passed: R38-E1 front-matter.test.ts#E3; R38-E2 parse-instruction-file.test.ts#E37; R38-E3, E4 instruction-explain.layers.test.ts only-layer and top-layer groups | 2026-12-15 | 81132d162 |  | instruction-model/README.md#R38@ba668ca9eeae; instruction-model/realization.md#R38@4204711afdd4 |
+| R39 | holds | R39-E1, E2; parse-instruction-file E31 and judge-sections E7a passed | 2026-12-16 | baf976fc1 |  | instruction-model/README.md#R39@ed29b1f4c1cb; instruction-model/realization.md#R39@a5226e036c03 |
+| R40 | holds | R40-E1 to E8; parse-instruction-file E39, E39a, E39c; check-instruction-file E12; apply-enhancement E10, E11; enhance.command E21; recognise-sections E9; judge-sections E7a passed | 2026-12-16 | baf976fc1 |  | instruction-model/README.md#R40@736f5d36ecbc; instruction-model/realization.md#R40@24fdfe1932ac |
 
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-model/README.md | Criteria | 2026-12-15 | 81f55018f | instruction-model/README.md@4f73535bd4b4 |
+| instruction-model/README.md | all | 2026-12-16 | 999e67a99 | instruction-model/README.md@51f37a56e5de |

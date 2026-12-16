@@ -10,7 +10,7 @@ const coreKeys = ['id', 'depends', 'instruction-lang']
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {
-	severity: 'error' | 'warning'
+	severity: 'error' | 'warning' | 'info'
 	/** A problem the model holds, `unknown-key` for an annotation key the reader does not know, or `unplaced-key` for a core key where it has no effect. */
 	code: InstructionProblemCode | 'unknown-key' | 'unplaced-key'
 	message: string
@@ -36,7 +36,11 @@ export function checkInstructionFile(text: string, path: string, lookup?: Instru
 	const { problems, entries } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({
-			severity: failingCodes.includes(p.code) ? ('error' as const) : ('warning' as const),
+			severity: failingCodes.includes(p.code)
+				? ('error' as const)
+				: p.code === 'excluded-region'
+					? ('info' as const)
+					: ('warning' as const),
 			...p,
 		})),
 		// A key the reader does not know is kept in `entries`; reserved keys already carry a `reserved-syntax` problem. A core
@@ -62,6 +66,6 @@ export function checkInstructionFile(text: string, path: string, lookup?: Instru
 	return {
 		optedIn: true,
 		failing: all.filter((p) => p.severity === 'error').sort(byLine),
-		warnings: all.filter((p) => p.severity === 'warning').sort(byLine),
+		warnings: all.filter((p) => p.severity !== 'error').sort(byLine),
 	}
 }

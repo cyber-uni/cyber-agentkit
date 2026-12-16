@@ -124,12 +124,19 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 		.replace(/\n{3,}/g, '\n\n')
 		.trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined
-	if (parentKey === undefined) return done(`${text.trimEnd()}\n\n${withId}\n`)
+	if (parentKey === undefined) {
+		// before a managed region at the end of the file, so the region stays last and no section absorbs it (instruction-model R40)
+		const region = model.trailingRegion?.start
+		if (region !== undefined) return done(`${text.slice(0, region).trimEnd()}\n\n${withId}\n\n${text.slice(region)}`)
+		return done(`${text.trimEnd()}\n\n${withId}\n`)
+	}
 	const parent = matchSection(model.sections, parentKey)
 	if (parent.status !== 'found')
 		return refuse('parent-missing', `${input.path} holds no section ${parentKey} to put ${key} in`)
 	const reach = model.owned.sections.find((one) => one.section === parent.index)?.reach
 	if (!reach) return refuse('parent-missing', `${input.path} holds no section ${parentKey} to put ${key} in`)
 	const before = text.slice(0, reach.end).trimEnd()
-	return done(`${before}\n\n${withId}\n${text.slice(reach.end).replace(/^\s*/, (blank) => (blank === '' ? '' : '\n'))}`)
+	const after = text.slice(reach.end).replace(/^\s+/, '')
+	// one blank line keeps whatever follows, such as a managed region, apart from the new section
+	return done(`${before}\n\n${withId}\n${after === '' ? '' : `\n${after}`}`)
 }

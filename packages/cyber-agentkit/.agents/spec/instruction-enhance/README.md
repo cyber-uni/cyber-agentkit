@@ -27,7 +27,7 @@ text and history.
 ## Non-goals
 
 - N1 (approved, epic #656 non-goals "Moving `enhance` into cyber-agentkit beyond what #505 decides.") Moving `enhance` beyond what #505 decides.
-- N2 (approved, epic #656 non-goals "Opting in any repository's AGENTS.md as part of this epic.") Opting in any repository's `AGENTS.md`.
+- N2 (approved, epic #656 non-goals "Opting in any repository's AGENTS.md as part of this epic."; changed by the Council 2026-12-15, #696 and the #656 decision Q15: "When an AGENTS.md has not opted in, `enhance` offers to opt it in. With the owner's approval it adds the opt-in marker ... It changes nothing without approval.") Opting in an `AGENTS.md` the owner did not approve. `enhance` may offer the opt-in and writes it only with the owner's approval (R64).
 - N3 (approved, the Council 2026-12-14, #505 answer 5: "Renaming an id is not supported: it starts a new history.") Following a section across a renamed id.
 - N4 (approved, the Council 2026-12-14, #505 answer 1: "builds on prose-update ... and leaves both unchanged"; narrowed by the Council 2026-12-14, instruction-model Q2) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
 - N5 (induced, prose-update N1; revised 2026-12-15, overridden in part by the Council 2026-12-15, #691 Q17: "This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered.") Judging by meaning, in the verdicts, whether a section is already covered. The verdicts come from the sentences compared; the coverage decision before a `missing` section is offered is the skill's agent's (R46), not a verdict; so is the "Stale when" test on a present section (R57; the Council 2026-12-15, #691 Q28: "The verdicts still judge structure only.").
@@ -51,6 +51,7 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 - K5 (approved, the Council 2026-12-14, #505 answer 7: "buddy-agent-harness keeps shipping its section text and history, and cyber-agentkit's enhance reads them from a declared location"; the Council 2026-12-14, Q2: "The plugin declares the location in its own manifest, because it ships the text and history.") **declared location**: where a plugin says, in its own manifest, that its section text and history are, which `enhance` reads.
 - K6 (approved, the Council 2026-12-15, #691 Q16: "A section file's front matter names where the section should go: the global agent instructions file or the repository's AGENTS.md."; Q23: "The destination a section file names and buddy-agent-harness's \"Where it belongs\" guidance are one front matter key."; extended by the Council 2026-12-15, #691 Q27: "The destination stays one key (Q23): `global` or `repository`, optionally followed by the reason in prose, which the skill shows the owner.") **destination**: where a plugin section belongs, the global agent instructions file or the repository's `AGENTS.md`, named by the section file's front matter. It is one piece of metadata, the same that carries the plugin's "where it belongs" guidance, and its value may carry the reason in prose after the destination, which the skill shows the owner.
 - K7 (approved, the Council 2026-12-15, #691 Q17: "Before offering a section, the skill's agent applies the plugin's coverage test to the owner's file.") **coverage test**: the plugin's own test, kept in the section file's front matter (R43), for whether an owner's file already covers a section in the owner's own words.
+- K8 (induced, the Council 2026-12-15, #696 and the #656 decision Q15: "It recognises a section by its heading, and confirms the match by comparing the text with the section's current wording and the wordings in its history."; #696 agent decision P6) **recognised section**: a section of an `AGENTS.md` whose heading matches a plugin section and whose text the judge's own comparison ([judge](./judge/README.md) R36) calls `current` or `outdated`, taken on the section's own text or on its text with its subsections; so a section with subsections the owner added that the judge calls `current` is recognised by text, not by heading only. Revised 2026-12-16 by code-controller's commit 383d04f01 (induced). A section whose heading matches but whose text equals no wording is a heading-only match (R67).
 
 ## Actors and goals
 
@@ -60,9 +61,10 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 | A1.2 | A1, or a CI job acting for them | Learn that a section's wording changed with no history entry added |
 | A2.1 | A2 owner who runs `enhance` | Be offered, one at a time, the newer wording of each plugin section they adopted, with their own sentences kept, and approve each |
 | A2.2 | A2 owner (never invokes) | Have the sentences and sections they wrote left alone |
+| A2.3 | A2 owner whose file has not opted in, or whose adopted sections carry no id | Opt the file in and have the plugin sections they adopted recognised and tagged, with their approval, so they are judged and not offered again as duplicates |
 | A3.1 | A3 check or `doctor` author (a program) | Get each plugin section's verdict without judgment |
 
-Actors are assumed: the Council named the capabilities, not the actors.
+Actors are assumed: the Council named the capabilities, not the actors. A2.3 is induced from #696 ("Use Cases": an existing buddy-agent-harness user, an owner who declines).
 
 ## Use cases
 
@@ -98,5 +100,6 @@ None.
 - [prose-update](../prose-update/README.md): `parseHistory`, `retire`, and the classification used here.
 - [instruction-model](../instruction-model/README.md): finding a section by id and address.
 - Issue [#505](https://github.com/cyber-uni/cyber-agentkit/issues/505) and the Council's words of 2026-12-14.
+- Issue [#696](https://github.com/cyber-uni/cyber-agentkit/issues/696) and the [decision Q15 on #656](https://github.com/cyber-uni/cyber-agentkit/issues/656#issuecomment-7729263605): `enhance` offers to opt a file in and tag the plugin sections it recognises.
 - buddy-agent-harness `enhance` and `doctor-buddy-agent-harness`: the behavior this generalises.
 - Research: skipped, the Council decided the design in the #505 session and [prose-update](../../../../../.research/prose-update/conclusion.md) holds the prior art.

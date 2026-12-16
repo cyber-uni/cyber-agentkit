@@ -1,7 +1,7 @@
 # Find a section by address
 
 Print the section of an opted-in instruction file that an address names. An address is an id, an id path such as
-`skills/references`, or a trailing part of one. In an `AGENTS.md` or `CLAUDE.md` that opts in with the comment form, a
+`skills/references`, or a trailing part of one. In an `AGENTS.md` or `CLAUDE.md` that opts in (by the comment form or by the frontmatter key), a
 plugin's section id carries the plugin's name, as `buddy-agent-harness:delegation`, and the address may leave the
 namespace out. The section is found by its id, so it is
 found even after its heading was reworded. It reads the file and changes none.

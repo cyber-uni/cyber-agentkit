@@ -2,18 +2,36 @@ import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { folderSource, readDeclaredSections } from '../section-history/declared-sections.js'
 import { JudgeInputError } from '../section-judge/judge-sections.js'
+import { type AdoptRefusalCode, adoptSections } from './adopt-sections.js'
 import { applyEnhancement, type EnhanceRefusalCode } from './apply-enhancement.js'
 import { type EnhanceFile, type EnhancePlan, planEnhance } from './plan-enhance.js'
 
 export type EnhanceWritten = { key: string; file: EnhanceFile; path: string }
 export type EnhanceRefused = {
 	key: string
-	code: EnhanceRefusalCode | 'unknown-section' | 'nothing-to-write' | 'not-offered' | 'needs-choice'
+	code:
+		| EnhanceRefusalCode
+		| AdoptRefusalCode
+		| 'unknown-section'
+		| 'nothing-to-write'
+		| 'not-offered'
+		| 'needs-choice'
+		| 'nothing-to-adopt'
+		| 'needs-adopt'
 	message: string
 }
 
+/** One file the owner approved opting in or tagging: whether the marker was added, and the keys given an id (R64, R68). */
+export type EnhanceAdopted = { file: EnhanceFile; path: string; optedIn: boolean; tagged: string[] }
+
 export type EnhanceResult = {
+	/**
+	 * The plan. When the owner approved an opt-in or a tagging, it is the plan made over the files as they are after it,
+	 * so each approval after it is taken against the opted-in file.
+	 */
 	plan: EnhancePlan
+	/** The opt-in and tagging written for each file the owner approved (R64, R68); empty when none was. */
+	adopted: EnhanceAdopted[]
 	/** What was written, for each key the owner approved; empty when nothing was approved. */
 	written: EnhanceWritten[]
 	refused: EnhanceRefused[]
@@ -35,6 +53,10 @@ export function enhanceInstructionFiles(input: {
 	approve?: readonly string[]
 	resolve?: Readonly<Record<string, string>>
 	to?: Readonly<Record<string, EnhanceFile>>
+	/** The files whose opt-in, or whose tagging of recognised sections, the owner approved (R64, R68, R72). */
+	adopt?: readonly EnhanceFile[]
+	/** The sections that match a plugin section by heading only, which the owner confirmed are the plugin's (R67). */
+	confirm?: readonly { file: EnhanceFile; key: string }[]
 }): EnhanceResult {
 	const read = (file: string) => {
 		const path = resolve(file)
@@ -51,7 +73,8 @@ export function enhanceInstructionFiles(input: {
 		if ('code' in declared) throw new JudgeInputError(declared.code, `${root}: ${declared.problem}`)
 		return declared
 	})
-	const plan = planEnhance({ repository, global, plugins })
+	let plan = planEnhance({ repository, global, plugins })
+	const adopted: EnhanceAdopted[] = []
 	const written: EnhanceWritten[] = []
 	const refused: EnhanceRefused[] = []
 	const texts = { repository: repository.text, global: global?.text ?? '' }
@@ -66,6 +89,43 @@ export function enhanceInstructionFiles(input: {
 	}
 	const sameFile = global !== undefined && real(global.path) === real(repository.path)
 	const dirty = new Set<EnhanceFile>()
+	const adoptions = [...new Set(input.adopt ?? [])]
+	for (const { file } of input.confirm ?? [])
+		if (!adoptions.includes(file))
+			refused.push({
+				key: `adopt:${file}`,
+				code: 'needs-adopt',
+				message: `a confirmation for the ${file} file needs the owner's approval of its opt-in or tagging`,
+			})
+	for (const file of adoptions) {
+		const offer = plan.adopt.find((one) => one.file === file)
+		const slot = sameFile ? 'repository' : file
+		if (!offer || (file === 'global' && global === undefined)) {
+			refused.push({
+				key: `adopt:${file}`,
+				code: 'nothing-to-adopt',
+				message: `the ${file} file offers no opt-in or tagging`,
+			})
+			continue
+		}
+		const confirm = (input.confirm ?? []).filter((one) => one.file === file).map((one) => one.key)
+		const done = adoptSections({ text: texts[slot], path: paths[slot], plugins, confirm })
+		if (done.status === 'refused') {
+			refused.push({ key: `adopt:${file}`, code: done.code, message: done.message })
+			continue
+		}
+		if (done.text !== texts[slot]) dirty.add(slot)
+		texts[slot] = done.text
+		adopted.push({ file, path: paths[slot], optedIn: done.optedIn, tagged: done.tagged })
+	}
+	// plan again over the files as the approval left them, so what follows is judged in the opted-in file
+	if (adopted.length > 0)
+		plan = planEnhance({
+			repository: { text: texts.repository, path: paths.repository },
+			global:
+				global === undefined ? undefined : { text: texts[sameFile ? 'repository' : 'global'], path: paths.global },
+			plugins,
+		})
 	const keys = [
 		...new Set([...(input.approve ?? []), ...Object.keys(input.resolve ?? {}), ...Object.keys(input.to ?? {})]),
 	]
@@ -125,5 +185,5 @@ export function enhanceInstructionFiles(input: {
 		written.push({ key, file, path: paths[slot] })
 	}
 	for (const file of dirty) writeFileSync(paths[file], texts[file])
-	return { plan, written, refused }
+	return { plan, adopted, written, refused }
 }

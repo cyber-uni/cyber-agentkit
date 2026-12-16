@@ -17,9 +17,10 @@
 | R13 | holds | edges R13-E1, E2; tests checker E7; command E12 | 2026-12-14 | 97c9e329a |  | instruction-check/README.md#R13@9b01fed8604e; instruction-check/realization.md#R13@cd7a251ea361 |
 | R14 | holds | edges R14-E1, E2, E3; tests check-instruction-file, instruction-check.command E17 | 2026-12-14 | e02ca4086 |  | instruction-check/README.md#R14@556627be320b; instruction-check/realization.md#R14@587bdb96d63f |
 | R15 | holds | edges R15-E1..E3; tests check-instruction-file E10, E11; parse-instruction-file E29, E30, E31; instruction-check.command E18 | 2026-12-14 | 26fa321b7 |  | instruction-check/README.md#R15@fa5a35214cda; instruction-check/realization.md#R15@d3f0f2043e9e |
+| R16 | holds | R16-E1 check-instruction-file E5, E12 (2 passed); R16-E2 instruction-check.command E19 (1 passed) | 2026-12-16 | b4b4364f1 |  | instruction-check/README.md#R16@14b3926660a2; instruction-check/realization.md#R16@03151e186626 |
 
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-check/README.md | Use cases | 2026-12-14 | 26fa321b7 | instruction-check/README.md@73f58c57e252 |
+| instruction-check/README.md | all | 2026-12-16 | 999e67a99 | instruction-check/README.md@c2ae402cfeae |

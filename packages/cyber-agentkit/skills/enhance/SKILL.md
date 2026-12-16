@@ -1,6 +1,6 @@
 ---
 name: enhance
-description: Offer a plugin's newer AGENTS.md section wordings one at a time, writing only what is approved. Brings a section the owner adopted from a plugin up to the plugin's newer wording with the owner's own sentences kept, offers a section the file lacks, and leaves the owner's own sections alone, as in "enhance my AGENTS.md from this plugin", "update my AGENTS.md sections from the plugin", "does my AGENTS.md miss anything the plugin offers", or "offer me the new Delegation section".
+description: Offer a plugin's newer AGENTS.md section wordings one at a time, writing only what is approved. Brings a section the owner adopted from a plugin up to the plugin's newer wording with the owner's own sentences kept, offers a section the file lacks, offers to opt a file in to the instruction language and tag the plugin sections it already holds, and leaves the owner's own sections alone, as in "enhance my AGENTS.md from this plugin", "update my AGENTS.md sections from the plugin", "does my AGENTS.md miss anything the plugin offers", or "offer me the new Delegation section".
 argument-hint: "<file> [--root <plugin root>]... [--global <file>]"
 ---
 
@@ -8,7 +8,7 @@ argument-hint: "<file> [--root <plugin root>]... [--global <file>]"
 
 Offer the owner each plugin section of their `AGENTS.md` that needs a change, one at a time, and write only what they
 approve. A plugin section is one the plugin ships in the folder its manifest declares; the file holds it under an id
-that carries the plugin's name, such as `<!-- id: my-plugin:delegation -->`. The owner's own sections have no such id.
+that carries the plugin's name, such as `<!-- id: my-plugin:delegation -->`. The owner's own sections have no such id; a file the owner wrote before the plugin may hold a plugin section without one, which step 2 offers to tag.
 
 ## 1. Plan
 
@@ -24,11 +24,15 @@ When the global file cannot be read or the harness loaded none, run without `--g
 
 This changes no file. The result's `plan.items` holds one entry per plugin section, each with an `action`. A file
 that does not opt in to the instruction language has `plan.repository.status` `not-opted-in`; the same holds for the
-global file under `plan.global`. When the command fails, report its `error:` code and stop.
+global file under `plan.global`. `plan.adopt` holds one offer for each file that does not opt in, or that opts in and holds sections recognised as a plugin's without an id. When the command fails, report its `error:` code and stop.
 
 ## 2. Walk the items
 
-Take the items in order, one at a time. Finish an item, with the owner's answer, before showing the next.
+Start with `plan.adopt`, before the items: the opt-in and tagging change how each item is judged.
+
+For each entry of `plan.adopt`, in the order given, tell the owner which file it is (`file`, with its `path`), and, when `optIn` is true, that the file does not opt in to the instruction language, so nothing is written to it unless they approve. Offer it as one approval: add the opt-in (when `optIn`: the key in the file's front matter when it has front matter, a comment otherwise), and give an id to each section in `tag`, naming each by its heading and key, which the plugin's current or earlier wording matches word for word. An entry with `blocked` cannot be written: say why and offer nothing. When both `tag` and `confirm` are empty, say the opt-in adds only the marker and no section is recognised; the opt-in is still offered. Then, one at a time, ask about each section in `confirm`: its heading matches a plugin section, but its text matches no wording the plugin ever shipped, so show the owner's text beside the plugin's `key` and ask whether it is the plugin's section. On approval run the command again with `--adopt <file>` and, for each confirmed section, `--confirm <file>=<key>`; a section the owner does not confirm is left as it is. On a decline write nothing: the file stays exactly as it was. The command prints `adopted` and a new `plan` over the files as written, so take the items from that plan after an approved adoption; a decline leaves the items as planned. Edit no file by hand to opt it in or tag it.
+
+Then take the items in order, one at a time. Finish an item, with the owner's answer, before showing the next.
 
 | `action` | Do |
 | --- | --- |
@@ -38,12 +42,13 @@ Take the items in order, one at a time. Finish an item, with the owner's answer,
 | `leave` | Say the section is the owner's own and is left alone. Offer nothing. |
 | `nothing` | Say the section is current, or already holds the newer wording. Offer nothing. |
 | `already-global` | Say the global file already holds it. Offer nothing. |
-| `tell-where` | Say the section belongs in `file`, which does not opt in to the instruction language or was not given, with the item's `destinationReason` when it has one; write nothing there. When the item has an `alternative`, offer the repository's `AGENTS.md` instead, showing its `text`, and add it there only if the owner picks it (step 4). An owner who already said, in their request or earlier, that such a section goes to the repository's `AGENTS.md` has picked: after step 3 finds the section covered in neither file, write it there with `--to <key>=repository` in the same turn, show what you wrote, and do not ask first. |
+| `tag` | The item's `file` holds the section without an id, recognised by its text, whichever file the section belongs in, and the plan's `adopt` for that file offers to tag it. Say so and do not offer it as an addition; once the owner approves the tagging, the command's new plan judges it. |
+| `tell-where` | Say the section belongs in `file`, which does not opt in to the instruction language or was not given, with the item's `destinationReason` when it has one; write nothing there unless the owner approves its opt-in. When `file` is the global file and it was given, offer opting it in with the section added (`--adopt global` and `--approve <key>`, the one approval) and, when the item has an `alternative`, the repository's `AGENTS.md` as the other choice; the owner picks one. When the item has an `alternative`, offer the repository's `AGENTS.md` instead, showing its `text`, and add it there only if the owner picks it (step 4). An owner who already said, in their request or earlier, that such a section goes to the repository's `AGENTS.md` has picked: after step 3 finds the section covered in neither file, write it there with `--to <key>=repository` in the same turn, show what you wrote, and do not ask first. |
 | `unresolved` | Say the file holds the section twice or where no plugin section is accepted, with the item's `reason`. Offer nothing. |
 
 ## 3. Cover before adding
 
-For an `add`, and for a `tell-where` that has an `alternative`, read the repository file and the global file, whether or
+For an `add`, for a `tell-where` that has an `alternative`, and for a `tell-where` of the global file before you offer opting it in with the section added (also when the repository file does not opt in and the item has no `alternative`), read the repository file and the global file, whether or
 not the global file opts in to the instruction language (reading it changes nothing), against the item's `coveredWhen`,
 the plugin's own test for whether a file already covers the section in other words. Do this before you offer the
 section, and before you act on an owner's earlier pick of the repository. When either file covers it, name the text that
@@ -72,9 +77,14 @@ declined offer. Edit no file by hand.
 - **C3.** An offered section showed the text to be written with the owner's own sentences kept, and what was written was that text.
 - **C4.** A missing section the owner's file already covers in the owner's own words, by the plugin's `coveredWhen`, was not offered or added.
 - **C5.** A missing section the file does not cover was offered for the file it belongs in, and added there only after approval.
-- **C6.** A file that does not opt in was not changed, and the owner was told where the section belongs.
+- **C6.** A file that does not opt in was not changed unless the owner approved its opt-in; the owner was offered the opt-in, and a declined opt-in left the file exactly as it was.
 - **C7.** A section already in the global file, which the agent passed with `--global`, was not offered again as an addition.
 - **C8.** A present section whose `staleWhen` test holds was offered the plugin's newer wording, and written only after approval.
-- **C9.** A missing section that belongs in a global file that does not opt in was reported as belonging there, with its reason, the repository's `AGENTS.md` was offered as the alternative, and it was written there only when the owner picked it.
+- **C9.** A missing section that belongs in a global file that does not opt in was reported as belonging there, with its reason, the repository's `AGENTS.md` was offered as the alternative, and it was written there only when the owner picked it (the global file only through its approved opt-in, C16).
 - **C10.** When no global agent instructions file was loaded or it could not be read, the skill ran without one and told the owner that a section already in their global file may be offered again.
 - **C11.** A section that a global file without the opt-in marker already holds or covers was not offered or written to the repository's `AGENTS.md`, also when the owner had picked the repository beforehand.
+- **C12.** On the owner's approval of the opt-in, the file got the opt-in marker and an id on each section the plugin's wording matched word for word, and no other part of it changed.
+- **C13.** A section whose heading matched but whose text matched no wording was tagged only after the owner confirmed it, and was left as it was otherwise.
+- **C14.** The opt-in was offered when no section of the file was recognised, and a section that was not recognised was not changed.
+- **C15.** A recognised section without an id in a file that opts in was offered the tagging and was not added a second time.
+- **C16.** A section that belongs in a global file that does not opt in was offered with the opt-in of that file, only after neither file covered it, and the global file was written only when the owner picked that.

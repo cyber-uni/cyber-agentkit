@@ -231,4 +231,64 @@ describe('plan enhance', () => {
 		})
 		expect(item(inGlobal)).toMatchObject({ action: 'already-global', file: 'global', text: `# Whatever\n${NEW}\n` })
 	})
+
+	it('E16: a file that does not opt in is offered the opt-in even when it holds no recognised section, with the recognised ones to tag and the heading-only ones to confirm', () => {
+		const plugins = [plugin({ s: shipped, t: { text: '# Other\nTell me.\n' } })]
+		const none = planEnhance({ repository: repo('# Mine\n\n## Notes\nMy notes.\n'), plugins })
+		expect(none.adopt).toMatchObject([{ file: 'repository', optIn: true, tag: [], confirm: [] }])
+		const some = planEnhance({
+			repository: repo(`# Mine\n\n## Whatever\n${OLD}\n\n## Other\nTell me differently.\n`),
+			global: global('# Mine\n'),
+			plugins,
+		})
+		expect(some.adopt).toMatchObject([
+			{
+				file: 'repository',
+				optIn: true,
+				tag: [{ key: 'plug:s', match: 'text' }],
+				confirm: [{ key: 'plug:t', match: 'heading' }],
+			},
+			{ file: 'global', optIn: true, tag: [], confirm: [] },
+		])
+		expect(planEnhance({ repository: repo('# Mine\n'), plugins }).adopt.map((one) => one.file)).toEqual(['repository'])
+	})
+
+	it('E17: a file that opts in and holds a recognised section without an id is offered the tagging, and the section is not added again', () => {
+		const plugins = [plugin({ s: shipped })]
+		const plan = planEnhance({ repository: repo(`${head}## Whatever\n${OLD}\n`), plugins })
+		expect(item(plan)).toMatchObject({ action: 'tag', file: 'repository' })
+		expect(plan.adopt).toMatchObject([{ file: 'repository', optIn: false, tag: [{ key: 'plug:s' }] }])
+		const headingOnly = planEnhance({ repository: repo(`${head}## Whatever\nMine.\n`), plugins })
+		expect(item(headingOnly)?.action).toBe('add')
+		expect(headingOnly.adopt).toMatchObject([{ optIn: false, tag: [], confirm: [{ key: 'plug:s' }] }])
+	})
+
+	it('E18: a file that opts in with every recognised section tagged, or none to recognise, offers nothing to adopt', () => {
+		const plugins = [plugin({ s: shipped })]
+		expect(planEnhance({ repository: repo(head + block('plug:s', 'A', OLD)), plugins }).adopt).toEqual([])
+		expect(planEnhance({ repository: repo(`${head}## Notes\nMine.\n`), plugins }).adopt).toEqual([])
+	})
+
+	it('E19: a recognised section held without an id is tagged where it is held, whichever file it belongs in and whether or not that file opts in', () => {
+		const plugins = [plugin({ g: { ...shipped, meta: { destination: 'global' } } })]
+		const inRepo = planEnhance({
+			repository: repo(`${head}## Whatever\n${OLD}\n`),
+			global: global(head),
+			plugins,
+		})
+		expect(item(inRepo, 'plug:g')).toMatchObject({ action: 'tag', file: 'repository' })
+		expect(inRepo.items).toHaveLength(1)
+		const notOpted = planEnhance({ repository: repo(`# Project\n\n## Whatever\n${OLD}\n`), plugins })
+		expect(item(notOpted, 'plug:g')).toMatchObject({ action: 'tag', file: 'repository' })
+		expect(notOpted.adopt).toMatchObject([{ file: 'repository', optIn: true, tag: [{ key: 'plug:g' }] }])
+		const repoDest = [plugin({ s: shipped })]
+		const globalHeld = planEnhance({
+			repository: repo(head),
+			global: global(`# My\n\n## Whatever\n${NEW}\n`),
+			plugins: repoDest,
+		})
+		expect(item(globalHeld)).toMatchObject({ action: 'tag', file: 'global' })
+		const heading = planEnhance({ repository: repo(`${head}## Whatever\nMine.\n`), global: global(head), plugins })
+		expect(item(heading, 'plug:g')).toMatchObject({ action: 'add', file: 'global' })
+	})
 })

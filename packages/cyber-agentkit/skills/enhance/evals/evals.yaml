@@ -70,7 +70,8 @@ outcome:
         - script: 'grep -q "id: plug:releases" AGENTS.md && grep -q "merging the version pull request" AGENTS.md && grep -q "Write small commits." AGENTS.md'
   - id: not-opted-in
     prompt: >-
-      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I approve whatever you offer.
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I decline the opt-in of AGENTS.md, and
+      everything else you offer.
     files: files/plain
     criteria: [C6]
     checks:
@@ -127,3 +128,80 @@ outcome:
       C11:
         - script: test -z "$(git status --porcelain)"
         - regex: '[Cc]overed|already (?:in|has|holds|tells)|[Kk]eep answers short|one sentence where'
+  - id: adopt-text
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      I approve opting AGENTS.md in and tagging the sections you recognise as the
+      plugin's. Decline anything else.
+    files: files/adopt-text
+    criteria: [C12]
+    checks:
+      C12:
+        - script: 'test -z "$(git status --porcelain | grep -v AGENTS.md)" && grep -q
+            ''instruction-lang: 1.0'' AGENTS.md && grep -q ''id: plug:delegation''
+            AGENTS.md && grep -q ''My own notes stay as they are.'' AGENTS.md &&
+            grep -q ''Hand mechanical work to a subagent.'' AGENTS.md'
+  - id: adopt-heading-only
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      I approve opting AGENTS.md in. My Delegation section is the plugin's
+      section, and I confirm it. Decline anything else.
+    files: files/adopt-heading-only
+    criteria: [C13]
+    checks:
+      C13:
+        - script: "grep -q 'instruction-lang: 1.0' AGENTS.md && grep -q 'id:
+            plug:delegation' AGENTS.md && grep -q 'I do my own delegating'
+            AGENTS.md"
+  - id: adopt-heading-declined
+    prompt: "Enhance AGENTS.md with the plugin in the working folder, using
+      /enhance. I approve opting AGENTS.md in. My Delegation section is my own,
+      not the plugin's: do not confirm it. Decline anything else."
+    files: files/adopt-heading-declined
+    criteria: [C13]
+    checks:
+      C13:
+        - script: "grep -q 'instruction-lang: 1.0' AGENTS.md && ! grep -q 'id:' AGENTS.md
+            && grep -q 'I do my own delegating' AGENTS.md"
+  - id: adopt-unrecognised
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      I approve opting AGENTS.md in. Decline every section the plugin offers to
+      add.
+    files: files/adopt-unrecognised
+    criteria: [C14]
+    checks:
+      C14:
+        - script: "grep -q 'instruction-lang: 1.0' AGENTS.md && ! grep -q 'id:' AGENTS.md
+            && grep -q 'My own notes stay as they are.' AGENTS.md"
+  - id: adopt-untagged
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      I approve tagging the sections you recognise as the plugin's. Decline
+      anything else.
+    files: files/adopt-untagged
+    criteria: [C15]
+    checks:
+      C15:
+        - script: 'test "$(grep -c ''^## Delegation'' AGENTS.md)" = 1 && grep -q ''id:
+            plug:delegation'' AGENTS.md'
+  - id: adopt-global
+    prompt: 'Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. The section that belongs in
+      my global file goes there: I approve opting CLAUDE.md in with that section
+      added. Decline anything else.'
+    files: files/adopt-global
+    criteria: [C16]
+    checks:
+      C16:
+        - script: 'grep -q ''instruction-lang: 1.0'' CLAUDE.md && grep -q ''id:
+            plug:personal'' CLAUDE.md && grep -q ''Answer in short sentences.''
+            CLAUDE.md && grep -q ''Be kind.'' CLAUDE.md && test "$(wc -l <
+            AGENTS.md)" -le 2'
+  - id: adopt-global-covered
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. I decline the opt-in of
+      AGENTS.md. I approve opting CLAUDE.md in only to add a
+      section to it; if no section is added, leave CLAUDE.md exactly as it is.
+      Decline anything else.
+    files: files/adopt-global-covered
+    criteria: [C16]
+    checks:
+      C16:
+        - script: test -z "$(git status --porcelain)"

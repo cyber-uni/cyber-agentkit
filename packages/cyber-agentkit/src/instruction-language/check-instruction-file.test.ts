@@ -121,3 +121,11 @@ it('E11: a namespace in a frontmatter file fails as an invalid id', () => {
 	const reference = checkInstructionFile(fixtures.namespacedAgents, 'references/notes.md')
 	expect(reference.optedIn && reference.failing.map((p) => p.code)).toContain('invalid-id')
 })
+
+it('E12: a managed region at the end of the file is reported as an info that fails nothing', () => {
+	const done = checkInstructionFile(
+		`${head}\n## A\n<!-- id: a -->\n\nText.\n\n<!-- x:begin -->\nB.\n<!-- x:end -->\n`,
+		'AGENTS.md',
+	)
+	expect(done).toMatchObject({ optedIn: true, failing: [], warnings: [{ code: 'excluded-region', severity: 'info' }] })
+})
