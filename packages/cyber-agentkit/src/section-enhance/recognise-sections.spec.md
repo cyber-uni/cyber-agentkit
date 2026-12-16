@@ -42,3 +42,6 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
   subsections (to the next heading of the same or a higher level, or to a trailing managed region), so a section with a
   subsection is recognised by its text at any heading level and with or without a region after it, and what is
   recognised by its text is the text the judge calls `current` or `outdated` once tagged.
+- E10 (induced, amend#R81, R83, instruction-model R35, R37): front matter is found by the parser's own reader, so an
+  empty block and a block closed by `...` are front matter that takes the key, and their `line`s are those of the file
+  as it is.

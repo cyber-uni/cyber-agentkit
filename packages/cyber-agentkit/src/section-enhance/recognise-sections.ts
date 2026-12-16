@@ -1,4 +1,4 @@
-import { parse } from 'yaml'
+import { frontMatterBlock } from '../instruction-language/front-matter.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { parseHistory } from '../prose-update/history.js'
@@ -50,8 +50,6 @@ function headingOf(wording: string): string | undefined {
 	return /^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '') ? (lines[at] as string).trim() : undefined
 }
 
-const frontMatterPattern = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/
-
 /**
  * The file's text as the model reads it once opted in: the text itself when it opts in; with the key added to its
  * front matter, every other byte kept, when it opens with front matter (R81); else with the comment marker in front
@@ -60,16 +58,14 @@ const frontMatterPattern = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/
 export function sourceOf(text: string): { source: string; optedIn: boolean; shift: number; blocked?: string } {
 	const plain = normalizeText(text)
 	if (parseInstructionFile(plain, 'AGENTS.md')) return { source: plain, optedIn: true, shift: 0 }
-	const front = frontMatterPattern.exec(plain)
+	// the front matter is found and read by the parser's own functions, so enhance and the parser always agree (R81)
+	const front = frontMatterBlock(plain)
 	if (!front) return { source: `${optInMarker}\n\n${plain}`, optedIn: false, shift: 2 }
-	const raw = front[1] as string
+	const raw = front.raw
 	const blocked = (why: string) => ({ source: plain, optedIn: false, shift: 0, blocked: `the front matter ${why}` })
-	let value: unknown
-	try {
-		value = parse(raw)
-	} catch {
-		return blocked('does not parse, so the key cannot be added to it')
-	}
+	// an empty block parses to nothing: it takes the key inside it
+	const value: unknown = front.value === null && raw.trim() === '' ? {} : front.value
+	if (value === undefined && raw.trim() !== '') return blocked('does not parse, so the key cannot be added to it')
 	if (value === null || typeof value !== 'object' || Array.isArray(value))
 		return blocked('is not a map, so the key cannot be added to it')
 	const top = value as Record<string, unknown>
@@ -78,7 +74,7 @@ export function sourceOf(text: string): { source: string; optedIn: boolean; shif
 	if ('instruction-lang' in top || (inMetadata && 'instruction-lang' in (metadata as object)))
 		return blocked('already names the key, with a value the language does not read')
 	const key = 'instruction-lang: "1.0"'
-	const lines = raw.split('\n')
+	const lines = raw === '' ? [] : raw.split('\n')
 	let next: string[]
 	if (!('metadata' in top)) next = [...lines, 'metadata:', `  ${key}`]
 	else {
@@ -92,8 +88,8 @@ export function sourceOf(text: string): { source: string; optedIn: boolean; shif
 			)
 		next = [...lines.slice(0, at + 1), `${indent}${key}`, ...lines.slice(at + 1)]
 	}
-	const open = front[0].indexOf('\n') + 1
-	const source = `${plain.slice(0, open)}${next.join('\n')}${plain.slice(open + raw.length)}`
+	const open = plain.indexOf('\n') + 1
+	const source = `${plain.slice(0, open)}${next.join('\n')}${raw === '' ? '\n' : ''}${plain.slice(open + raw.length)}`
 	return { source, optedIn: false, shift: next.length - lines.length }
 }
 

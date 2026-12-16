@@ -113,6 +113,15 @@ describe('recognise sections', () => {
 		}
 	})
 
+	it('E10: an empty front matter block, and one closed by dots, are front matter that takes the key, and the lines are those of the file as it is', () => {
+		const empty = find(`---\n---\n## Commits\n${NEW}\n`)
+		expect(empty.blocked).toBeUndefined()
+		expect(empty).toMatchObject({ optedIn: false, recognised: [{ key: 'plug:s', line: 3 }] })
+		const dots = find(`---\nname: x\n...\n## Commits\n${NEW}\n`)
+		expect(dots.blocked).toBeUndefined()
+		expect(dots.recognised).toMatchObject([{ key: 'plug:s', line: 4 }])
+	})
+
 	it('E7: reading changes nothing, and the same input gives the same answer', () => {
 		const text = `# Project\n\n## Commits\n${NEW}\n`
 		const plugins = [plugin({ s: shipped })]

@@ -127,4 +127,31 @@ describe('adopt sections', () => {
 		)
 		expect(adopt(text)).toEqual(first)
 	})
+
+	it('E10: an empty front matter block takes the key inside it, one closed by dots takes it before the dots, and none is turned into body text, also with CRLF', () => {
+		const body = `## Commits\n${NEW}\n`
+		const cases: [string, string][] = [
+			[
+				`---\n---\n${body}`,
+				`---\nmetadata:\n  instruction-lang: "1.0"\n---\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`,
+			],
+			[
+				`---\nname: x\n...\n${body}`,
+				`---\nname: x\nmetadata:\n  instruction-lang: "1.0"\n...\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`,
+			],
+		]
+		for (const [text, expected] of cases) {
+			const done = adopt(text)
+			expect((done as { text: string }).text).toBe(expected)
+			expect(done).toMatchObject({ optedIn: true, tagged: ['plug:s'] })
+			const model = parseInstructionFile((done as { text: string }).text, 'AGENTS.md')
+			expect(model?.optIn).toBe('frontmatter')
+			expect(matchSection(model?.sections ?? [], 'plug:s').status).toBe('found')
+			const crlf = adopt(text.replaceAll('\n', '\r\n'))
+			expect((crlf as { text: string }).text).toBe(expected.replaceAll('\n', '\r\n'))
+		}
+		// front matter that is no map or does not parse is blocked, never read as body text
+		expect(adopt(`---\n- a\n---\n${body}`)).toMatchObject({ status: 'refused', code: 'blocked' })
+		expect(adopt(`---\na: [\n...\n${body}`)).toMatchObject({ status: 'refused', code: 'blocked' })
+	})
 })

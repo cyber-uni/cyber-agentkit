@@ -39,3 +39,8 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
   opted-in file after the write is refused as `not-accepted`.
 - E9 (induced, instruction-enhance#R2): a setext heading takes its id after its underline, and the same input gives
   the same result.
+- E10 (induced, amend#R81, R83, R70, UC4.20; instruction-model R35, R37): the front matter is found and read by the
+  parser's own functions, so an empty block (`---` then `---`) takes the key inside it as `metadata` with
+  `instruction-lang: "1.0"`, a block closed by `...` takes it before its closer, and the closer and the line endings
+  (CRLF too) are kept; the file is then read as opted in through front matter, with its sections and ids. Front matter
+  that is no map or does not parse is refused as `blocked`, and is never turned into body text under a comment marker.
