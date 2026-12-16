@@ -6,7 +6,7 @@
 
 | Surface | What it is | Where |
 | --- | --- | --- |
-| Agent plugin | The `cyber-agentkit` plugin, which ships the `asset`, `dependency`, `instruction`, `prose-update`, `reference`, `skill`, and `skillify` skills. | [Skills](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/) |
+| Agent plugin | The `cyber-agentkit` plugin, which ships the `asset`, `dependency`, `enhance`, `instruction`, `prose-update`, `reference`, `skill`, and `skillify` skills. | [Skills](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/) |
 | Command line | The `cyber-agentkit` command, which runs the `reference`, `asset`, `prose-update`, `skill`, `instruction`, `harness`, and `dependency` commands. | [CLI](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/) |
 | Library | Functions that detect the running harness, query what it holds, check a plugin's dependencies, resolve reference documents, and lease git worktrees. | [Library API](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/library/) |
 
