@@ -63,8 +63,8 @@
 			"at": "2026-12-16T09:26:44.356Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:3ab508e95d271d5b6138ae0149a60109bf52942114cc0a05b7110dde26d3308e",
-				"scope": "sha256:ad663c93321cf11dacd96900a43293d9e9a9e9d52af84482c501936a614b8254",
+				"case": "sha256:b8fdc11c7b02d8ae993a7dc34f98723fcd4ced19bd44d88712b20b651e7a78af",
+				"scope": "sha256:695bcae625be99130ea3da960ff45dd573226b9f13de7e101ae75f7d8b67a395",
 				"baseline": "sha256:77947301b22ea30b92958608c56c147ec54e6dd67b655e3dfa9a94cd97388f5e",
 				"baselineParts": {
 					"case": "e66fe4306feb0dc2",
@@ -81,11 +81,15 @@
 				"baselineGrading": {
 					"C10": "5021a2177d250817"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726); the case holds the same instruction in the new syntax, no behavior change",
+				"at": "2026-12-16T21:32:25.327Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:ad663c93321cf11dacd96900a43293d9e9a9e9d52af84482c501936a614b8254": {
+		"sha256:695bcae625be99130ea3da960ff45dd573226b9f13de7e101ae75f7d8b67a395": {
 			"SKILL.md front matter": "sha256:e14bcd28632348f5d2e925bc6801837342d7c95cda8b18da61222b1c90daaea8",
 			"SKILL.md shared text": "sha256:f844a84fe42f40bfdf5e4afaf8ad5de00b7b9f0682370e1af95b95ad85244258",
 			"SKILL.md ## Commands": "sha256:c23932c133c7474cf013d11fac833c4005ab3bb37146802e7b7e6399f10f42ed",
@@ -93,7 +97,7 @@
 			"SKILL.md ## Rules": "sha256:7cd4a192087744a0734403c0b4a07100200a2a9725f8b90c03960361d6f2a854",
 			"SKILL.md ## Done when": "sha256:44f5dc97085b20f5985aeea33aeeaf1d1221de26f1b2c21aeef510bd40818081",
 			"SKILL.md router row for references/judge.md": "sha256:ba07fa3c3d97a60919624ba265820e4761d7aefbe0a2004c49abacc886f31b26",
-			"references/history.md": "sha256:ce8601e7731153f88932a53d6dd83972c138fd1cb4ba2b2860114c892fae321b",
+			"references/history.md": "sha256:6477e92e4d692e4b9af4534e9b103187b1b7dcc3867fe8a78360cd603b23ad8e",
 			"references/judge.md": "sha256:3411d8a493902c62d9bd3255496422ce404c95147ccd66d897db2d2830068f96",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}

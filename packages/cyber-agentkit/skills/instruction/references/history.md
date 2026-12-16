@@ -13,7 +13,7 @@ plugin root. The folder holds, for each section, `<id>.md` and its history `<id>
 
 A section file is a section only when its front matter holds the marker `instruction-section: 1`, beside any metadata.
 Its wording is its body. The body opens with one heading line, has no later heading at the same or a higher level
-(deeper subsections are fine), and holds no `<!-- id: ... -->` comment. Front matter, a leading BOM, leading blank
+(deeper subsections are fine), and holds no `<!-- ail id: ... -->` comment. Front matter, a leading BOM, leading blank
 lines, trailing whitespace, and the line-ending style are not part of the wording.
 
 ## 1. Retire before rewording

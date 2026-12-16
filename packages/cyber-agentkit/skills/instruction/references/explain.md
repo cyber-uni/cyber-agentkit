@@ -32,7 +32,7 @@ file and changes none. It compares nothing with recorded results and shows no cr
      skill has no such case, the answer is for the holding skill, named in "the skill <outer>, which holds it"; when
      both have a case of that name, the output says which skill it answers for.
    - The command reads the file it is given, not a reference composed from several tiers. For a reference file with
-     front matter, the instruction language is opted in under `metadata` (`instruction-lang`), and the HTML comment
+     front matter, the instruction language is opted in under `metadata` (`ail`), and the HTML comment
      no longer counts; front matter that holds only reference record keys (`notice`, `merge`, `extends`, and the like)
      counts as none, so the comment still opts in. A line "read by no scope: <keys> in the front matter" names front
      matter keys no scope reads.

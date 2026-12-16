@@ -1,7 +1,7 @@
-<!-- instruction-lang: 1.0 -->
+<!-- ail 1.0 -->
 # Project
 
 ## Delegation
-<!-- id: demo:delegation -->
+<!-- ail id: demo:delegation -->
 
 Hand work to a subagent.

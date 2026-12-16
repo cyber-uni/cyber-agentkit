@@ -2,8 +2,8 @@
 name: explain-demo
 description: Route a demo request to one command. Not for anything else.
 metadata:
-  instruction-lang: "1.0"
-  depends: "#commands/route"
+  ail: "1.0"
+  ail.depends: "#commands/route"
 ---
 
 # Explain demo
@@ -11,22 +11,22 @@ metadata:
 Route the request to one command.
 
 ## Commands
-<!-- id: commands -->
+<!-- ail id: commands -->
 
 The commands this skill runs.
 
 ### Route
-<!-- id: route; depends: #style, references/gone.md -->
+<!-- ail id: route; depends: #style, references/gone.md -->
 
 Route by the command name.
 
 ## Style
-<!-- id: style -->
+<!-- ail id: style -->
 
 Keep it short.
 
 ## Unused
-<!-- id: unused -->
+<!-- ail id: unused -->
 
 Nothing reaches this.
 
