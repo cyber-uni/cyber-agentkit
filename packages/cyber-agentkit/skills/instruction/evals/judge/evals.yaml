@@ -1,7 +1,8 @@
 outcome:
   - id: judge-outdated
     prompt: Which of the plugin sections in my AGENTS.md are out of date? The demo
-      plugin is in the plugin folder. Use /instruction.
+      plugin's root, the folder that holds its plugin.json, is the plugin folder
+      next to AGENTS.md. Use /instruction.
     files: files/judge-outdated
     criteria: [C10]
     checks:
