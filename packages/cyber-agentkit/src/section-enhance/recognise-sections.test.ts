@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest'
+import type { DeclaredSection, DeclaredSections } from '../section-history/declared-sections.js'
+import { entry } from '../section-history/section-fixture.js'
+import { recogniseSections } from './recognise-sections.js'
+
+const OLD = 'Run the tests first. Keep commits small. Never push red.'
+const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
+const marker = '<!-- instruction-lang: 1.0 -->\n'
+
+const plugin = (sections: Record<string, Partial<DeclaredSection> & { text: string }>): DeclaredSections => ({
+	plugin: 'plug',
+	folder: 'refs',
+	sections: new Map(Object.entries(sections).map(([id, one]) => [id, { history: '', meta: {}, ...one }])),
+	lostMarkers: [],
+	malformed: [],
+	invalidIds: [],
+	invalidDestinations: [],
+})
+const shipped = { text: `# Commits\n${NEW}\n`, history: entry(`## Commits\n${OLD}`) }
+const find = (text: string, plugins = [plugin({ s: shipped })]) =>
+	recogniseSections({ text, path: 'AGENTS.md', plugins })
+
+describe('recognise sections', () => {
+	it('E1: a section whose heading matches and whose text equals the current wording or one in its history is recognised by its text', () => {
+		const current = find(`# Project\n\n## Commits\n${NEW}\n`)
+		expect(current.recognised).toMatchObject([{ key: 'plug:s', heading: 'Commits', match: 'text' }])
+		const history = find(`# Project\n\n## commits\n${OLD}\n`)
+		expect(history.recognised).toMatchObject([{ key: 'plug:s', match: 'text' }])
+		expect(history.headingOnly).toEqual([])
+	})
+
+	it('E2: a section whose heading matches but whose text equals no wording is a heading-only match, and one that matches nothing is not recognised', () => {
+		const found = find('# Project\n\n## Commits\nCommit as you like.\n\n## Other\nNothing to do with it.\n')
+		expect(found.recognised).toEqual([])
+		expect(found.headingOnly).toMatchObject([{ key: 'plug:s', heading: 'Commits', match: 'heading', line: 3 }])
+		const none = find('# Project\n\n## Unrelated\n' + NEW + '\n')
+		expect(none).toMatchObject({ recognised: [], headingOnly: [] })
+	})
+
+	it('E3: a file that has opted in is read the same way, and a section that already carries an id is not recognised', () => {
+		const untagged = find(`${marker}# Project\n\n## Commits\n${NEW}\n`)
+		expect(untagged).toMatchObject({ optedIn: true, recognised: [{ key: 'plug:s' }] })
+		const tagged = find(`${marker}# Project\n\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`)
+		expect(tagged).toMatchObject({ optedIn: true, recognised: [], headingOnly: [] })
+	})
+
+	it('E4: a heading that two sections of the file share is recognised as neither', () => {
+		const found = find(`# Project\n\n## Commits\n${NEW}\n\n## Commits\n${NEW}\n`)
+		expect(found).toMatchObject({ recognised: [], headingOnly: [] })
+	})
+
+	it('E5: a file that opens with front matter and does not opt in is flagged and recognises nothing', () => {
+		const found = find(`---\nname: x\n---\n## Commits\n${NEW}\n`)
+		expect(found).toMatchObject({ optedIn: false, frontMatter: true, recognised: [], headingOnly: [] })
+	})
+
+	it('E6: a nested id path is recognised only inside the section its parent is recognised as', () => {
+		const plugins = [plugin({ a: { text: '# Parent\nParent text.\n' }, 'a/b': { text: '## Child\nChild text.\n' } })]
+		const inside = find('# Project\n\n## Parent\nParent text.\n\n### Child\nChild text.\n', plugins)
+		expect(inside.recognised.map((one) => [one.key, one.parent])).toEqual([
+			['plug:a', undefined],
+			['plug:a/b', 'plug:a'],
+		])
+		const outside = find('# Project\n\n## Child\nChild text.\n\n## Parent\nParent text.\n', plugins)
+		expect(outside.recognised.map((one) => one.key)).toEqual(['plug:a'])
+	})
+
+	it('E7: reading changes nothing, and the same input gives the same answer', () => {
+		const text = `# Project\n\n## Commits\n${NEW}\n`
+		const plugins = [plugin({ s: shipped })]
+		const before = JSON.stringify(plugins[0]?.sections.get('s'))
+		expect(find(text, plugins)).toEqual(find(text, plugins))
+		expect(JSON.stringify(plugins[0]?.sections.get('s'))).toBe(before)
+	})
+})

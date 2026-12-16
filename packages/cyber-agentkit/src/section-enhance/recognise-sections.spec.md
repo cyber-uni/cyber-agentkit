@@ -1,0 +1,34 @@
+---
+implements:
+  - ../../.agents/spec/instruction-enhance/README.md
+  - ../../.agents/spec/instruction-enhance/amend/README.md
+tests:
+  - recognise-sections.test.ts
+---
+
+# Recognise the sections of an AGENTS.md that are a plugin's
+
+## Intent
+
+Finds, in the text of an `AGENTS.md` (the repository's or the global agent instructions file), the sections that carry
+no id and that `enhance` recognises as a plugin's (K8): the heading matches a plugin section's heading, and the text
+equals its current wording or a wording in its history under the judge's own comparison. A section whose heading
+matches but whose text equals no wording is reported apart, as a heading-only match that needs the owner's
+confirmation. It is the library function `recogniseSections` over the file's text and each plugin's declared sections,
+for a file that opts in and for one that does not. It reads and writes nothing, and rests on `comparable` and
+`sameText` of the judge.
+
+- E1 (induced, amend#R64, K8, UC4.13): a section whose heading matches a plugin section (by its current heading or one
+  in its history, ignoring case and spacing) and whose text equals the current wording or a wording in its history is
+  recognised by its `text`, with its key, its heading, and its line.
+- E2 (induced, amend#R67, R66, UC4.15, UC4.16): a section whose heading matches but whose text equals no wording is a
+  `heading` match, reported apart; a section whose heading matches no plugin section is in neither list.
+- E3 (induced, amend#R68, UC4.17): a file that has opted in is read the same way; a section that already carries an id
+  is not recognised.
+- E4 (induced, amend#R66): a heading that more than one section of the file shares is recognised as none of them, and
+  a section is recognised as one plugin section only.
+- E5 (induced, amend#R64, R70): a file that opens with front matter and does not opt in is flagged `frontMatter`,
+  since the comment form of the marker cannot be added to it, and recognises nothing.
+- E6 (induced, amend#R70, K1): a section of a nested id path is recognised only inside the section its parent id
+  names, and records that parent.
+- E7 (induced, instruction-enhance#R2): the same input gives the same answer, and nothing in the input is changed.

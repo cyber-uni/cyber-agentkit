@@ -104,7 +104,7 @@ function withoutHeading(text: string): string {
 }
 
 /** A retired or current wording as it is compared: without its heading line (instruction-enhance#R36). */
-const comparable = (wording: string) => withoutHeading(wording)
+export const comparable = (wording: string) => withoutHeading(wording)
 
 /** Whether two texts hold the same sentences in the same order. */
 export const sameText = (a: string, b: string) => {
