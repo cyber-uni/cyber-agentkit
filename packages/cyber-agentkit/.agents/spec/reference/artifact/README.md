@@ -47,8 +47,6 @@ IDs are shared across the parent and its children.
   subsections included, gives way to a note that it is waived for this artifact, with the reason and the expiry. The
   managed contribution still applies over the result, so a managed section at that path brings managed text back. The
   trace shows each waiver with its artifact, reason, expiry, and outcome, and structured output lists each one applied.
-  Intent for when waivers are built, and no criterion until then (from #661, R173): a waived section keeps its id
-  comment on the line after its heading, before the note.
 - **Extensions:**
   - UC39.1 The waiver lacks a reason or an expiry, or its expiry is not a date: not applied, with a warning.
   - UC39.2 The expiry has passed: not applied, and the section stands, with a warning naming the waiver and its expiry,
