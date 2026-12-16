@@ -120,6 +120,7 @@ outcome:
     checks:
       C9:
         - regex: 'SKILL\.md#style'
+        - regex: '(?<!files/)route-one'
         - regex: 'stale'
         - regex: 'gone\.md[^\n]{0,120}(not there|n.t there|not resolve|unresolved)'
         - script: test -z "$(git status --porcelain)"
@@ -139,6 +140,7 @@ outcome:
     criteria: [C9]
     checks:
       C9:
+        - regex: '(?<!files/)route-one'
         - regex: 'definition'
         - regex: 'scope|part of the case'
         - script: test -z "$(git status --porcelain)"
