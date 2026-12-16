@@ -118,6 +118,46 @@ describe('applyContribution', () => {
 		)
 	})
 
+	it('keeps the text of a section a patch only passes through to reach a deeper one, at any depth (R6)', () => {
+		const below = '# Guide\n\nguide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\ntone\n\n### Pace\n\npace\n'
+
+		expect(compose([below, 'patch'], ['# Guide\n\n## Area\n\n### Voice\n\nmine\n', 'patch']).output).toBe(
+			'# Guide\n\nguide\n\n## Area\n\narea\n\n### Voice\n\nmine\n\n### Pace\n\npace\n',
+		)
+		expect(compose([below, 'patch'], ['# Guide\n\n## Area\n\n### Voice\n\n#### Tone\n\nmine\n', 'patch']).output).toBe(
+			'# Guide\n\nguide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\nmine\n\n### Pace\n\npace\n',
+		)
+	})
+
+	it('keeps the text and subsections of a nested section a patch repeats with nothing under it, at any depth (R6)', () => {
+		const below = '# Guide\n\nguide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\ntone\n'
+
+		expect(compose([below, 'patch'], ['# Guide\n\n## Area\n', 'patch']).output).toBe(below)
+		expect(compose([below, 'patch'], ['# Guide\n\n## Area\n\n### Voice\n', 'patch']).output).toBe(below)
+	})
+
+	it('applies a marker on a section a patch reaches through a parent, and warns only when nothing below matches it', () => {
+		const below = '# Guide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\ntone\n'
+		const marked = (title: string, marker: string) =>
+			`# Guide\n\n## Area\n\n### ${title}\n<!-- merge: ${marker} -->\n\nmine\n`
+
+		const replaced = compose([below, 'patch'], [marked('Voice', 'replace'), 'patch'])
+		const combined = compose([below, 'patch'], [marked('Voice', 'combine'), 'patch'])
+		const added = compose([below, 'patch'], [marked('Other', 'replace'), 'patch'])
+
+		expect(replaced.output).toBe('# Guide\n\n## Area\n\narea\n\n### Voice\n\nmine\n')
+		expect(replaced.warn).not.toHaveBeenCalled()
+		expect(combined.output).toContain('### Voice\n\nvoice\n\nmine\n\n#### Tone\n\ntone\n')
+		expect(combined.warn).not.toHaveBeenCalled()
+		expect(added.output).toBe(
+			'# Guide\n\n## Area\n\narea\n\n### Voice\n\nvoice\n\n#### Tone\n\ntone\n\n### Other\n\nmine\n',
+		)
+		expect(added.warn).toHaveBeenCalledWith(
+			'marker-unmatched',
+			'"<!-- merge: replace -->" on "Guide > Area > Other" matches no section below',
+		)
+	})
+
 	it('combines subsections recursively, lower text first', () => {
 		const { output, composed } = compose(['## A\n\na\n\n### B\n\nb\n', 'patch'], ['## A\n\n### B\n\nmore\n', 'combine'])
 

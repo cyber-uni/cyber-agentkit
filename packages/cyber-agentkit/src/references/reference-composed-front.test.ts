@@ -145,6 +145,28 @@ describe('annotation comments of nested sections through composition (resolve R1
 		}
 	})
 
+	it('R6: an override that only passes through a section to reach a deeper one keeps that section text and id', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n\n### Voice\n\nVoice override.\n' }),
+			lower(),
+		)
+
+		expect(resolved.content).toBe(
+			'# Front guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n### Voice\n<!-- id: voice -->\n\nVoice override.\n',
+		)
+	})
+
+	it('R7, R178: a replace marker two levels down matches the lower section, without a warning, as one level down does', () => {
+		const marker = '<!-- merge: replace -->'
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: `# Front guide\n\n## Tone\n\n### Voice\n${marker}\n\nmine\n` }),
+			lower(),
+		)
+
+		expect(resolved.content).toBe('# Front guide\n\n## Tone\n<!-- id: tone -->\n\nbase\n\n### Voice\n\nmine\n')
+		expect(resolved.warnings).toEqual([])
+	})
+
 	it('R173: a nested section whose override carries its own id takes it, and a replace marker drops the lower id (R178)', () => {
 		const own = resolve(
 			layer('repo', { [`${name}.md`]: '# Front guide\n\n## Tone\n<!-- id: mood -->\n\nmine\n' }),
