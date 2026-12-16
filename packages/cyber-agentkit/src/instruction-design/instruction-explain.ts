@@ -542,12 +542,18 @@ function sectionOf(request: ExplainRequest, model: InstructionModel, address: st
 	const match = matchAddress(model, address)
 	if (match.status === 'found') {
 		if (match.kind === 'section') return match.index
-		// An entry sits in a section: its facts are the section's (instruction-explain R5, R40).
-		const section = model.entries?.[match.index]?.section
-		if (section !== undefined) return section
+		// An entry's facts are those of the section with an id that holds it: the one its address borrows (instruction-explain
+		// R5, R40; instruction-model R49), not a subsection with no id it may sit in.
+		const entry = model.entries?.[match.index]
+		const prefix =
+			entry?.idPath === undefined || entry.id === undefined
+				? ''
+				: entry.idPath.slice(0, entry.idPath.length - entry.id.length - 1)
+		const owner = prefix === '' ? -1 : model.sections.findIndex((section) => section.idPath === prefix)
+		if (owner >= 0) return owner
 		return {
 			code: 'section-not-found',
-			problem: `the address ${address} names an entry of ${request.file} before its first heading, which has no section to explain`,
+			problem: `the address ${address} names an entry of ${request.file} that no section with an id holds, so it has no section to explain`,
 		}
 	}
 	if (match.status === 'ambiguous')

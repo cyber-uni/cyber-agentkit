@@ -1095,4 +1095,15 @@ describe('instruction explain: entries stay out of the output (instruction-expla
 		expect(await run(file, '--section', 'a/b')).toBe(0)
 		expect(printed()).toContain('AGENTS.md#a (A)')
 	})
+
+	it('E35: an entry in a subsection with no id shows the section with an id that holds it, and one in no such section is not found', async () => {
+		const text = `${head}# T\n\n## A\n<!-- ail id: a -->\n\n### Plain\n\nText.\n<!-- ail id: UC1 -->\n`
+		const file = write('n.md', text)
+		expect(await run(file, '--section', 'a/UC1')).toBe(0)
+		expect(printed()).toContain('n.md#a (A)')
+		clear()
+		const root = write('r.md', `${head}# T\n\nText.\n<!-- ail id: UC2 -->\n\n## B\n<!-- ail id: b -->\n`)
+		expect(await run(root, '--section', 'UC2')).toBe(1)
+		expect(errors()).toMatch(/section-not-found: .*UC2.*no section with an id/)
+	})
 })

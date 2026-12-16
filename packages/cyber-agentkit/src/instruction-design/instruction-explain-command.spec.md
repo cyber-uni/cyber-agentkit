@@ -166,4 +166,4 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - E35 (induced, instruction-explain#R3, R5, R40; instruction-model#K6, R57): an edge whose address names an entry is shown
   as resolved and names the entry (`-> <file>#<entry address>`), and the sections' reaches and what would go stale are
   as without the edge; `--section` matches an address among sections and entries as `instruction find` does, so an
-  address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section it sits in.
+  address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section with an id that holds it (the one its address borrows, instruction-model#R49), or is not found when the entry sits in no such section.
