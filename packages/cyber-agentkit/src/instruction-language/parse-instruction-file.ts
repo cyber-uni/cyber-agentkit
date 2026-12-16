@@ -123,7 +123,7 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 }
 
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
-const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 const blankOrComment = (lines: string[], from: number, to: number) =>
 	lines.slice(from, to).every((line) => line.trim() === '' || /^\s*<!--/.test(line))
 
@@ -145,7 +145,7 @@ function trailingRegions(
 		if (pairs.length > 0 && begin.start <= (pairs.at(-1) as { end: number }).end) continue
 		const name = beginPattern.exec(begin.text)?.[1]
 		if (name === undefined) continue
-		const closing = new RegExp(`^<!--\\s*${escape(name)}:end\\s*-->$`)
+		const closing = new RegExp(`^<!--\\s*${escapeRegExp(name)}:end\\s*-->$`)
 		const end = comments.find((c) => c.start > begin.end && c.trailing === undefined && closing.test(c.text))
 		if (end) pairs.push({ name, begin: begin.start, end: end.end })
 	}
