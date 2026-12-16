@@ -297,4 +297,144 @@ describe('enhance command', () => {
 		expect(text).toContain(NEW)
 		expect(text).toContain('Tell me twice.')
 	})
+
+	it('E14: the owner approves the opt-in: the marker and the ids are written, a section recognised by its text is judged, and a decline leaves the file byte for byte', () => {
+		const original = `# Project\n\n## Whatever\n${OLD}\n\n## Mine\nMy words.\n`
+		const f = fixture(shipped, original)
+		const declined = enhanceInstructionFiles({ file: f.repository, roots: [f.root], approve: [] })
+		expect(declined.plan.adopt).toMatchObject([{ file: 'repository', optIn: true, tag: [{ key: 'plug:s' }] }])
+		expect(declined.adopted).toEqual([])
+		expect(read(f.repository)).toBe(original)
+		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
+		expect(done.adopted).toEqual([{ file: 'repository', path: f.repository, optedIn: true, tagged: ['plug:s'] }])
+		expect(read(f.repository)).toBe(
+			`${head.replace('# Project\n\n', '')}\n# Project\n\n## Whatever\n<!-- id: plug:s -->\n${OLD}\n\n## Mine\nMy words.\n`,
+		)
+		expect(done.plan.repository.status).toBe('judged')
+		expect(done.plan.items.find((one) => one.key === 'plug:s')).toMatchObject({
+			action: 'offer',
+			verdict: 'outdated',
+			merged: NEW,
+		})
+	})
+
+	it('E15: a section that matches by heading only is tagged only after its own confirmation, and one not offered is refused', () => {
+		const original = '# Project\n\n## Whatever\nMine entirely.\n'
+		const f = fixture(shipped, original)
+		const without = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
+		expect(without.adopted).toMatchObject([{ optedIn: true, tagged: [] }])
+		expect(read(f.repository)).not.toContain('id:')
+		writeFileSync(f.repository, original)
+		const confirmed = enhanceInstructionFiles({
+			file: f.repository,
+			roots: [f.root],
+			adopt: ['repository'],
+			confirm: [{ file: 'repository', key: 'plug:s' }],
+		})
+		expect(confirmed.adopted).toMatchObject([{ tagged: ['plug:s'] }])
+		expect(read(f.repository)).toContain('## Whatever\n<!-- id: plug:s -->\nMine entirely.')
+		writeFileSync(f.repository, original)
+		const wrong = enhanceInstructionFiles({
+			file: f.repository,
+			roots: [f.root],
+			adopt: ['repository'],
+			confirm: [{ file: 'repository', key: 'plug:t' }],
+		})
+		expect(wrong.refused).toMatchObject([{ key: 'adopt:repository', code: 'unknown-confirmation' }])
+		expect(read(f.repository)).toBe(original)
+		const stray = enhanceInstructionFiles({
+			file: f.repository,
+			roots: [f.root],
+			confirm: [{ file: 'repository', key: 'plug:s' }],
+		})
+		expect(stray.refused).toMatchObject([{ code: 'needs-adopt' }])
+		expect(read(f.repository)).toBe(original)
+	})
+
+	it('E16: the owner opts the global file in with the section added, and nothing is written to it before', () => {
+		const global = { 'refs/g.md': sectionFile('# G\nBe brief.\n', 'destination: global') }
+		const f = fixture(global, head, '# my global\n')
+		const plan = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root] }).plan
+		expect(plan.adopt).toMatchObject([{ file: 'global', optIn: true }])
+		const done = enhanceInstructionFiles({
+			file: f.repository,
+			global: f.global,
+			roots: [f.root],
+			adopt: ['global'],
+			approve: ['plug:g'],
+		})
+		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
+		expect(read(f.global as string)).toBe(
+			'<!-- instruction-lang: 1.0 -->\n\n# my global\n\n# G\n<!-- id: plug:g -->\n\nBe brief.\n',
+		)
+		expect(read(f.repository)).toBe(head)
+	})
+
+	it('E17: tagging a file that opts in keeps the section from being added a second time', () => {
+		const original = `${head}## Whatever\n${NEW}\n`
+		const f = fixture(shipped, original)
+		const plan = enhanceInstructionFiles({ file: f.repository, roots: [f.root], approve: ['plug:s'] })
+		expect(plan.plan.items.find((one) => one.key === 'plug:s')).toMatchObject({ action: 'tag' })
+		expect(plan.refused).toMatchObject([{ key: 'plug:s', code: 'nothing-to-write' }])
+		expect(read(f.repository)).toBe(original)
+		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
+		expect(done.adopted).toMatchObject([{ optedIn: false, tagged: ['plug:s'] }])
+		expect(done.plan.items.find((one) => one.key === 'plug:s')).toMatchObject({ action: 'nothing', verdict: 'current' })
+		expect(read(f.repository).match(/## Whatever/g)).toHaveLength(1)
+	})
+
+	it('E18: an opt-in that nothing offers, or that the file cannot take, is refused and writes nothing', () => {
+		const f = fixture(shipped, head + block('plug:s', 'A', NEW))
+		const none = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository', 'global'] })
+		expect(none.refused).toMatchObject([
+			{ key: 'adopt:repository', code: 'nothing-to-adopt' },
+			{ key: 'adopt:global', code: 'nothing-to-adopt' },
+		])
+		const front = `---\nname: x\n---\n## Whatever\n${NEW}\n`
+		writeFileSync(f.repository, front)
+		const blocked = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
+		expect(blocked.plan.adopt).toMatchObject([{ blocked: expect.stringContaining('front matter') }])
+		expect(blocked.refused).toMatchObject([{ code: 'front-matter' }])
+		expect(read(f.repository)).toBe(front)
+	})
+
+	it('E19: the subcommand takes --adopt and --confirm, and refuses a value that names neither file', async () => {
+		const f = fixture(shipped, '# Project\n\n## Whatever\nMine entirely.\n')
+		const { code, result } = await viaCommand([
+			f.repository,
+			'--root',
+			f.root,
+			'--adopt',
+			'repository',
+			'--confirm',
+			'repository=plug:s',
+		])
+		expect(code).toBe(0)
+		expect(result.adopted).toMatchObject([{ file: 'repository', optedIn: true, tagged: ['plug:s'] }])
+		expect(read(f.repository)).toContain('<!-- id: plug:s -->')
+		const bad = await viaCommand([f.repository, '--root', f.root, '--adopt', 'elsewhere']).catch(() => undefined)
+		expect(bad?.code ?? 2).not.toBe(0)
+	})
+
+	it('E16: an outdated section a global file holds by its id is offered the newer wording once the owner approves the opt-in of that file', () => {
+		const files = { ...shipped, 'refs/s.md': sectionFile(`# Whatever\n${NEW}\n`, 'destination: global') }
+		const f = fixture(files, head, `# my global\n\n${block('plug:s', 'A', OLD)}`)
+		const plain = enhanceInstructionFiles({
+			file: f.repository,
+			global: f.global,
+			roots: [f.root],
+			approve: ['plug:s'],
+		})
+		expect(plain.written).toEqual([])
+		const done = enhanceInstructionFiles({
+			file: f.repository,
+			global: f.global,
+			roots: [f.root],
+			adopt: ['global'],
+			approve: ['plug:s'],
+		})
+		expect(done.written).toMatchObject([{ key: 'plug:s', file: 'global' }])
+		expect(read(f.global as string)).toContain(NEW)
+		expect(read(f.repository)).toBe(head)
+	})
 })

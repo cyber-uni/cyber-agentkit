@@ -30,8 +30,9 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   not added anywhere.
 - E7 (induced, amend#R48, UC4.8, judge#R50): a section the global file holds with verdict `outdated` or `edited` is
   offered the newer wording for the global file, as any section is (E1).
-- E8 (induced, amend#R21, R56, UC4.3, UC4.9): a section that belongs in a file that does not opt in, or that was not
-  given, is `tell-where` with that file and why, and is never an `add` or an `offer` for it. A repository file that
+- E8 (induced, amend#R21, R56, R64, UC4.3, UC4.9): a section that belongs in a file that does not opt in, or that was
+  not given, is `tell-where` with that file and why (nothing is written to it unless the owner approves its opt-in,
+  E16), and is never an `add` or an `offer` for it. A repository file that
   does not opt in still lets a section for the global file be added. For a section that belongs in the global file the
   item also names the repository's `AGENTS.md` as the `alternative` and carries the section's wording as `text`, when
   the repository's file opts in (E12).
@@ -42,17 +43,28 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
   item, handled in the repository's file: its verdict, merged text, and `file` are the repository's, and the global
   copy is neither offered nor reported. When the repository's copy holds the section, a global copy held twice or
   where the model accepts none does not make it `unresolved`.
-- E12 (induced, amend#R56, UC4.9, K6, Q27): the `tell-where` of a section that belongs in a global file that does not
-  opt in (or was not given) carries the destination's reason as `destinationReason` and in its `reason` when the front
-  matter gives one, and the repository's `AGENTS.md` as the `alternative` for the owner to pick; planning writes
-  nothing, and the global file is never the file of a write.
+- E12 (induced, amend#R56, R64, UC4.9, K6, Q27): the `tell-where` of a section that belongs in a global file that does
+  not opt in (or was not given) carries the destination's reason as `destinationReason` and in its `reason` when the
+  front matter gives one, the section's wording as `text`, and the repository's `AGENTS.md` as the `alternative` for the
+  owner to pick when it opts in; planning
+  writes nothing, and the global file is the file of a write only through the opt-in the owner approves (E16).
 - E13 (induced, instruction-enhance#R42, K6): a missing section whose destination is neither `global` nor `repository`
   is `unresolved`, saying so, and is not offered for the repository as if it had named none; a section that names no
   destination still belongs in the repository (amend#R51).
 - E14 (induced, amend#R57, UC4.10, R43): an item for a section the file holds carries the plugin's current wording as
   `text` and its `staleWhen`, and a `nothing`, `already-global`, or `leave` item names the `file` that holds it, so the skill's
   agent can offer the newer wording when the staleness test is met; the verdicts and actions are unchanged by it.
-- E15 (induced, amend#R44, R46, UC4.6, R21): a section that a global file which does not opt in carries under the
+- E15 (induced, amend#R44, R46, R63, UC4.6, R21): a section that a global file which does not opt in carries under the
   plugin's id is `already-global` with a reason saying the file is not judged, and is not offered as an addition to the
-  repository's `AGENTS.md`. The file is only read, never written (R21); a section it holds without an id is for the
-  skill's agent to find by the coverage test.
+  repository's `AGENTS.md`. Planning only reads the file; it is written only through the opt-in the owner approves
+  (R21, R64); a section it holds without an id is for the skill's agent to find by the coverage test, or is
+  recognised by its text and offered the tagging (E16).
+- E16 (induced, amend#R64, R71, R72, R67, UC4.13, UC4.15, UC4.18): a file that was given and does not opt in carries an
+  `adopt` offer, even when it holds no recognised section: the opt-in, the sections recognised by their text to tag
+  under one approval, and the heading-only matches to confirm one by one. A file that opens with front matter carries
+  it as `blocked`.
+- E17 (induced, amend#R68, UC4.17): a file that opts in and holds a section recognised by its text without an id gets
+  the action `tag` for it, not an `add`, and an `adopt` offer to tag it; a section that matches by heading only stays
+  an `add` and is offered for confirmation.
+- E18 (induced, amend#R68, R71): a file that opts in and holds no recognised section without an id carries no `adopt`
+  offer.
