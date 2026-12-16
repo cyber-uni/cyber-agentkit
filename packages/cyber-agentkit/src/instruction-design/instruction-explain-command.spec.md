@@ -154,10 +154,12 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   reference that does not opt in only a key that changes what it resolves to does.
 - E33 (induced, instruction-explain#R38, R39, UC1.15, N9): the command reads the file it is given by its own front matter:
   a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
-  `metadata.instruction-lang` there, so a reference file with such front matter and only the comment form ends in the
+  `metadata.ail` there, so a reference file with such front matter and only the comment form ends in the
   failure of a file that does not opt in, and a file with none, or with record keys only, opts in with the comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
   and adds that front matter to the case's inputs. A file that is one layer of a named reference is not composed.
   Whether the file opts in agrees with whether a run reads the reference by sections when the file is the reference's
   only layer, or its top layer over a default with no front matter, whatever its front matter: none, an empty block,
-  record keys only, `description`, `metadata.instruction-lang`, front matter that is not a YAML mapping, a `metadata`
+  record keys only, `description`, `metadata.ail`, front matter that is not a YAML mapping, a `metadata`
   that is not a map, a block closed by `...`, CRLF line ends, or a byte-order mark (instruction-model R33 to R37).
+- E34 (induced, instruction-explain#N10; instruction-model#N5): an entry, its id, and its edges are in no read, reach, or
+  stale output of the command: a file with entries explains as the same file without them.

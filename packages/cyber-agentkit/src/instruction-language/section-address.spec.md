@@ -37,3 +37,6 @@ same answer for the same address.
 - E9 (induced, instruction-model#R27, R28, K10): the namespace of an address is a plugin's name: ASCII letters, digits,
   `_`, and `-`, and `.` between non-empty parts, so `my_plugin:a`, `acme.tools:a`, and `2fa:a` are addresses and `.a:b`,
   `a..b:c`, `a.:b`, and `a b:c` are not (E-CODEX-P8). Such a namespace matches as any other does.
+- E10 (induced, instruction-model#K13, R45): the address's last name may be an entry's id, which may hold `.` (`a/UC7.1`,
+  `UC7.1`), and the section names before it keep the id grammar; items that are sections and entries together match by
+  id path as sections alone do.

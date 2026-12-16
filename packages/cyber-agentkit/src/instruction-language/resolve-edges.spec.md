@@ -46,3 +46,6 @@ It answers a new model and leaves the given one as it was.
   in a skill or core file, or after `ref:<name>#`, it is not an `invalid-target`, and it is `missing-section` when the
   file or reference it names has no such section, since only an always-loaded file declares a namespaced id. An edge
   `AGENTS.md#plugin:id` from such a file resolves against the namespaced ids of that `AGENTS.md`.
+- E14 (induced, instruction-model#R48, UC9.3): an edge, from a section or from an entry, names a section or an entry of its
+  target by the same address (`#a/UC7.1`, a trailing part of it, or `path#address`): none is `missing-section`, more than
+  one is `ambiguous`, and an entry's edge keeps its `block`. A resolved edge to an entry is `resolved`.

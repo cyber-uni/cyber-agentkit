@@ -27,3 +27,6 @@ each object stays open to added properties.
   and address, and still validates a model with no `idPath`.
 - E8 (induced, instruction-model#R30): the schema describes a section's `namespace` as an additional property and
   validates a model with namespaces and a model with none.
+- E9 (induced, instruction-model#R55): the schema describes an entry (`blocks`: its kind, id, address, section, and line), an
+  edge's and an entry's `block`, and the `unplaced-version` problem as additions: no new property is required, and a
+  model valid before, with no `blocks`, stays valid; a model with entries validates.

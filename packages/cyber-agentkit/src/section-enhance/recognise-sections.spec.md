@@ -30,7 +30,7 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
 - E5 (induced, amend#R81, R83, R70, UC4.20): a file that opens with front matter (a closing `---` line, not a
   horizontal rule) is read as it would be with the key added to a block-map `metadata`, an empty `metadata:` included,
   and its `line`s are those of the file as it is. It is `blocked` with why when its front matter is no map or does not
-  parse, when a parsed key (not a mention in prose) names `instruction-lang`, or when `metadata` is flow-style, has a
+  parse, when a parsed key (not a mention in prose) names `ail`, or when `metadata` is flow-style, has a
   quoted key, is an alias or is no map. A file that opens with a horizontal rule takes the comment marker.
 - E6 (induced, amend#R70, K1): a section of a nested id path is recognised only inside the section its parent id
   names, and records that parent.

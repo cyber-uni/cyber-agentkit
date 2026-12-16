@@ -29,3 +29,5 @@ no `instruction-language` aspect. The coupling warning is not here.
   is skipped when the skill does not need it, or when only a reference opts in.
 - E6 (induced, agent-instruction-language#skill-check): `skill check` on a skill that declares a section id twice
   exits 1 and names `INL-2` and the id.
+- E7 (induced, skill-design#K19; instruction-model#R53): a skill opts in with `metadata.ail` in `SKILL.md` or with the
+  tagged opt-in in a reference; the untagged `metadata.instruction-lang` and the untagged comment do not opt it in.
