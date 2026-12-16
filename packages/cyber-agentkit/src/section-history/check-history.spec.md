@@ -43,3 +43,6 @@ whitespace removed (history#R26); the front matter is not part of it. It is pure
   `section-id-invalid`, naming its history key, told apart from a history failure.
 - E16 (induced, history#R25, R26): the newest entry's wording, trimmed as a section's is, is compared with the wording
   at the baseline; when the newest entry differs but a lower entry equals the baseline wording, the message says so.
+- E17 (induced, instruction-enhance#R42, K6): each section of the current tree whose `destination` is neither
+  `global` nor `repository` fails `section-destination-invalid`, naming the value, apart from a missing entry; a
+  baseline's invalid destination does not fail.

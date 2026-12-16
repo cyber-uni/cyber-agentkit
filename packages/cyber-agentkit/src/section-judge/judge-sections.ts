@@ -30,6 +30,13 @@ export type JudgedSection = {
 	verdict: SectionVerdict
 	/** Set with `edited` when the owner's change collides with the plugin's, else absent. */
 	collisions?: VerdictCollision[]
+	/** The section's own text as found in the file, without its heading line; set for a section the file holds. */
+	found?: string
+	/**
+	 * Set with `outdated`, and with `edited` when the edits merge: the found text with the plugin's newer wording merged
+	 * in and the owner's sentences kept, without the heading line (instruction-enhance#R47).
+	 */
+	merged?: string
 }
 
 /**
@@ -99,7 +106,8 @@ function withoutHeading(text: string): string {
 /** A retired or current wording as it is compared: without its heading line (instruction-enhance#R36). */
 const comparable = (wording: string) => withoutHeading(wording)
 
-const sameText = (a: string, b: string) => {
+/** Whether two texts hold the same sentences in the same order. */
+export const sameText = (a: string, b: string) => {
 	const x = splitSentences(a)
 	const y = splitSentences(b)
 	return (
@@ -113,15 +121,23 @@ const sameText = (a: string, b: string) => {
  * retired one holds counts as owner-added sentences, as a plain added paragraph does (K3 `current`, R36). Kept only when
  * some other part stays, so a text that is all owner's own is still the owner's own.
  */
-function withoutOwnerSubsections(found: string, wordings: readonly string[]): string {
+function withoutOwnerSubsections(found: string, wordings: readonly string[]): { text: string; setAside: string[] } {
 	const known = new Set(wordings.flatMap((wording) => parseParts(wording).map((part) => part.key)))
 	const parts = parseParts(found)
 	const kept = parts.filter((part) => part.heading === undefined || known.has(part.key))
-	if (kept.length === parts.length || !kept.some((part) => part.sentences.length > 0)) return found
-	return kept.map((part) => part.raw).join('\n\n')
+	if (kept.length === parts.length || !kept.some((part) => part.sentences.length > 0))
+		return { text: found, setAside: [] }
+	return {
+		text: kept.map((part) => part.raw).join('\n\n'),
+		setAside: parts.filter((part) => !kept.includes(part)).map((part) => part.raw),
+	}
 }
 
-function verdictOf(found: string, current: string, history: string): Pick<JudgedSection, 'verdict' | 'collisions'> {
+function verdictOf(
+	found: string,
+	current: string,
+	history: string,
+): Pick<JudgedSection, 'verdict' | 'collisions' | 'merged'> {
 	const offered = comparable(current)
 	const retired = parseHistory(history).entries.map((entry) => comparable(entry.wording))
 	// With no retired wording, the current wording alone stands as the history (K3).
@@ -133,8 +149,9 @@ function verdictOf(found: string, current: string, history: string): Pick<Judged
 	const own = splitSentences(found).filter((sentence) => sentence.kind !== 'heading')
 	if (own.length > 0 && !own.some((one) => shipped.some((two) => sameSentence(one.text, two.text))))
 		return { verdict: "owner's own" }
+	const classified = withoutOwnerSubsections(found, [offered, ...wordings])
 	const outcome = classify({
-		found: withoutOwnerSubsections(found, [offered, ...wordings]),
+		found: classified.text,
 		offered,
 		history: wordings,
 	})
@@ -145,8 +162,11 @@ function verdictOf(found: string, current: string, history: string): Pick<Judged
 			return { verdict: "owner's own" }
 		case 'undetermined':
 			return { verdict: "can't tell" }
-		case 'update':
-			return { verdict: wordings.some((wording) => sameText(wording, found)) ? 'outdated' : 'edited' }
+		case 'update': {
+			// the owner's own subsections were set aside to classify; they stay in the merged text, after the rest
+			const merged = [outcome.text.trimEnd(), ...classified.setAside].join('\n\n')
+			return { verdict: wordings.some((wording) => sameText(wording, found)) ? 'outdated' : 'edited', merged }
+		}
 		default: {
 			const collisions = outcome.parts.flatMap((part) =>
 				(part.collisions ?? []).map((collision) => ({
@@ -161,7 +181,7 @@ function verdictOf(found: string, current: string, history: string): Pick<Judged
 }
 
 /** The case the model reports for the plugin section at `key` (`plugin:id path`), when it did not take it. */
-function placementProblem(
+export function placementProblem(
 	model: NonNullable<ReturnType<typeof parseInstructionFile>>,
 	key: string,
 ): { case: MisplacedSection['case']; line: number; message: string } | undefined {
@@ -270,12 +290,8 @@ export function judgeSections(input: {
 			// The section's own text: its own range and its descendants' that declare no id, never a subsection with one (R36).
 			const owned = model.owned.sections.find((one) => one.section === match.index)
 			const own = (owned?.ranges ?? []).map((range) => text.slice(range.start, range.end)).join('')
-			verdicts.push({
-				plugin: plugin.plugin,
-				key,
-				id,
-				...verdictOf(withoutHeading(own), section.text, section.history),
-			})
+			const found = withoutHeading(own)
+			verdicts.push({ plugin: plugin.plugin, key, id, found, ...verdictOf(found, section.text, section.history) })
 		}
 	}
 	return { status: 'judged', file: input.path, verdicts, misplaced, invalidHistory, unjudged }

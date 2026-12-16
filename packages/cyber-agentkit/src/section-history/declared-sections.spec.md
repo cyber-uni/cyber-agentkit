@@ -52,3 +52,12 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
   with whitespace, `\` or `:`, the rule `retire` uses) is listed in `invalidIds` and is no section.
 - E13 (induced, instruction-enhance#R38): a git ref is read at its merge base with HEAD, or at the ref itself when
   there is no merge base.
+- E14 (induced, instruction-enhance#R42, R43, K6, K7): a section also answers the metadata its front matter holds beside
+  the marker, as `meta`: `destination` (`global` or `repository`, the one key that is also the plugin's "where it
+  belongs" guidance), `covered-when` (the coverage test), and `stale-when`, each absent when the front matter has none.
+  The metadata is no part of the section's text, so editing it changes no wording (instruction-enhance#R31).
+- E15 (induced, instruction-enhance#R42, K6, Q27): the value of `destination` is `global` or `repository`, optionally
+  followed by the reason in prose (after whitespace, `:`, `,`, `;`, or a dash), which the section answers as
+  `destinationReason`. A value that is neither (`elsewhere`, `globally`, a non-string) is answered as
+  `invalidDestination` with the value as written and listed in `invalidDestinations` under its id; it is no
+  `destination`, and the section is still read.

@@ -183,6 +183,36 @@ section file that is no well-formed section are listed apart from the verdicts. 
 throws `JudgeInputError`, which carries a stable `code`. `cyber-agentkit instruction judge <file> --root <plugin root>`
 prints the same result as data; it exits 0 whenever judging ran, so a `doctor` or a CI job reads the verdicts itself.
 
+### Enhancing a plugin's sections
+
+`planEnhance({ repository, global, plugins })` decides, for each plugin section of an `AGENTS.md` and, when given, the
+global agent instructions file, one action: `offer` (the plugin's newer wording merged with the owner's own sentences),
+`add` (a section the file lacks, for the file its front matter says it belongs in, with the plugin's coverage test beside
+it), `ask` (the owner chooses what to keep when the edits collide), `leave` (the owner's own section), `already-global`,
+`nothing`, `tell-where` (the file it belongs in does not opt in, or was not given), or `unresolved`. It reads and writes
+nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
+matter, optionally followed by the reason in prose (`destination: global, it is personal`), which the item carries as
+`destinationReason` for the skill to show the owner; any other value is `unresolved` for a missing section and fails
+`history check` as `section-destination-invalid`, so a misspelt destination is never read as the repository. When a
+section belongs in a global file that does not opt in, the `tell-where` item names the repository's `AGENTS.md` as its
+`alternative`, and nothing is written there unless the owner picks it (`to`, or `--to <key>=repository`). The section
+file also keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
+part of the wording. `applyEnhancement({ text, path, change })` writes one approved change to a file's text, found by
+the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in.
+`enhanceInstructionFiles({ file, global, roots, approve, resolve, to })` reads the files and plugins, plans, and writes only
+the sections named in `approve`, or given the owner's chosen text in `resolve`, or whose alternative file the owner
+picked in `to`. A section the file holds carries the plugin's current wording as `text`, and `resolve` also writes a
+chosen text for a plugin-written section left as it is (`nothing`, `already-global`), so the skill's agent can offer the newer
+wording when the plugin's `stale-when` test is met; the owner's own section (`leave`) never takes one, and an approval alone
+writes nothing there. A global file that does not opt in gives no verdicts, so the plan reads it only for the section's id: a
+section it carries under that id is `already-global`, and one it holds without an id is for the skill's agent to find with the
+coverage test, which it applies to the repository file and the global file, opted in or not. A repository file and a global file that are
+the same file (a symlink) are written once. `cyber-agentkit instruction enhance
+<file> --root <plugin root>` prints the plan as data and changes no file until `--approve <key>` or
+`--resolve <key>=<file>` or `--to <key>=repository` names what the owner approved. The `enhance` skill runs it as a
+dialogue, one section at a time. It always passes the global agent instructions file it has loaded, applies the plugin's
+coverage test before it offers a section the owner may already cover, and applies a present section's staleness test.
+
 ## Full signatures
 
 The [package readme](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit#readme)

@@ -11,6 +11,7 @@ export type HistoryFailure = {
 		| 'section-marker-lost'
 		| 'section-body-malformed'
 		| 'section-id-invalid'
+		| 'section-destination-invalid'
 	message: string
 }
 
@@ -52,6 +53,13 @@ export function checkHistory(now: DeclaredSections, base: DeclaredSections): His
 			id,
 			code: 'section-id-invalid',
 			message: `${id}.md is marked as a section but its id path is not one \`retire\` accepts (a segment holds whitespace, \`\\\` or \`:\`); rename the file (instruction-enhance#R39)`,
+		})
+	for (const { id, value } of now.invalidDestinations)
+		failing.push({
+			key: historyKey(now.plugin, id),
+			id,
+			code: 'section-destination-invalid',
+			message: `${id}.md names the destination "${value}", which is neither \`global\` nor \`repository\`; name one of them, optionally followed by the reason in prose (instruction-enhance#R42)`,
 		})
 	for (const { id, rule } of now.malformed)
 		failing.push({

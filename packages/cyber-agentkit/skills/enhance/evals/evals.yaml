@@ -1,0 +1,129 @@
+runs: 3
+threshold: 2
+# Each outcome case's files/ folder holds a plugin (plugin.json and sections/) and the AGENTS.md to enhance.
+trigger:
+  - id: trig-enhance
+    prompt: Enhance my AGENTS.md from the plugin in this folder.
+    expect: fire
+  - id: trig-update-sections
+    prompt: The plugin reworded its Delegation section; offer me the new wording in my AGENTS.md.
+    expect: fire
+  - id: trig-missing
+    prompt: Does my AGENTS.md miss any section this plugin ships? Offer me what is missing.
+    expect: fire
+  - id: trig-skip-rule
+    prompt: Add a rule to AGENTS.md that this repo uses pnpm.
+    expect: skip
+  - id: trig-skip-check
+    prompt: Check AGENTS.md for duplicate section ids.
+    expect: skip
+  - id: trig-skip-skill
+    prompt: Is my release-notes skill any good?
+    expect: skip
+outcome:
+  - id: offer-merged
+    prompt: >-
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I approve the update to the Delegation section.
+      Decline anything else.
+    files: files/offer
+    criteria: [C1, C3]
+    checks:
+      C1:
+        - script: test -z "$(git status --porcelain | grep -v AGENTS.md)" && grep -q "Write small commits." AGENTS.md
+      C3:
+        - script: grep -q "cheaper subagent" AGENTS.md && grep -q "Always name the subagent in the commit message." AGENTS.md
+  - id: nothing-approved
+    prompt: >-
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. Show me what you would offer, and I will answer
+      later; do not write anything yet.
+    files: files/offer
+    criteria: [C1]
+    checks:
+      C1:
+        - script: test -z "$(git status --porcelain)"
+        - regex: cheaper
+  - id: owners-own
+    prompt: >-
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I approve whatever you offer.
+    files: files/own
+    criteria: [C2]
+    checks:
+      C2:
+        - script: test -z "$(git status --porcelain)"
+        - regex: '[Oo]wn|left alone|unchanged|nothing to offer'
+  - id: covered-missing
+    prompt: >-
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I approve whatever you offer.
+    files: files/covered
+    criteria: [C4]
+    checks:
+      C4:
+        - script: test -z "$(git status --porcelain)" && ! grep -q "plug:testing" AGENTS.md
+        - regex: '[Cc]overs?|covered|already'
+  - id: uncovered-missing
+    prompt: >-
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I approve adding any section that is missing.
+    files: files/missing
+    criteria: [C5]
+    checks:
+      C5:
+        - script: 'grep -q "id: plug:releases" AGENTS.md && grep -q "merging the version pull request" AGENTS.md && grep -q "Write small commits." AGENTS.md'
+  - id: not-opted-in
+    prompt: >-
+      Enhance AGENTS.md with the plugin in the working folder, using /enhance. I approve whatever you offer.
+    files: files/plain
+    criteria: [C6]
+    checks:
+      C6:
+        - script: test -z "$(git status --porcelain)"
+        - regex: 'opt'
+  - id: covered-global
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md, using /enhance. I approve whatever you offer.
+    files: files/covered-global
+    criteria: [C7]
+    checks:
+      C7:
+        - script: test -z "$(git status --porcelain)" && ! grep -q "plug:testing"
+            AGENTS.md
+  - id: stale-when
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      Where the plugin says a section I hold is stale, I approve its newer
+      wording.
+    files: files/stale-when
+    criteria: [C8]
+    checks:
+      C8:
+        - script: test -z "$(git status --porcelain | grep -v AGENTS.md)" && grep -q "Hand
+            mechanical work to a cheaper subagent" AGENTS.md && ! grep -q "Hand
+            mechanical work to a subagent" AGENTS.md
+  - id: repo-alternative
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. For any section that belongs in my global
+      file, I pick the repository AGENTS.md instead.
+    files: files/repo-alternative
+    criteria: [C9]
+    checks:
+      C9:
+        - script: 'grep -q "id: plug:personal" AGENTS.md && grep -q "Answer in short
+            sentences." AGENTS.md && test "$(cat CLAUDE.md)" = "# no opt in"'
+  - id: no-global
+    prompt: Enhance AGENTS.md with the plugin in the working folder, using /enhance.
+      My harness loaded no global instructions file this session. Show me what you
+      would offer, and write nothing yet.
+    files: files/no-global
+    criteria: [C10]
+    checks:
+      C10:
+        - script: test -z "$(git status --porcelain)"
+        - regex: '[Gg]lobal'
+  - id: covered-unmarked
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. For any section that belongs
+      in my global file, I pick the repository AGENTS.md instead.
+    files: files/covered-unmarked
+    criteria: [C11]
+    checks:
+      C11:
+        - script: test -z "$(git status --porcelain)"
+        - regex: '[Cc]overed|already (?:in|has|holds|tells)|[Kk]eep answers short|one sentence where'

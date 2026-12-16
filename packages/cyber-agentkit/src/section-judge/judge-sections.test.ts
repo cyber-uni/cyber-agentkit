@@ -285,4 +285,35 @@ describe('judge plugin sections', () => {
 			['plug:s/sub', 'current'],
 		])
 	})
+
+	it('E18: an outdated or mergeable edited section carries the found text and the merged text, with the owner subsection kept', async () => {
+		const root = plugin(withHistory)
+		const outdated = (await both(agents(head + block('plug:s', 'A', OLD)), root)).verdicts[0]
+		expect(outdated).toMatchObject({ verdict: 'outdated', found: OLD, merged: NEW })
+		const edited = (
+			await both(agents(head + block('plug:s', 'A', `${OLD} Mine too.\n\n### Notes\n\nOwner wrote this.`)), root)
+		).verdicts[0]
+		expect(edited?.verdict).toBe('edited')
+		expect(edited?.merged).toBe(`${NEW} Mine too.\n\n### Notes\n\nOwner wrote this.`)
+		const current = (await both(agents(head + block('plug:s', 'A', NEW)), root)).verdicts[0]
+		expect(current?.merged).toBeUndefined()
+		const colliding = plugin({
+			'refs/s.md': section('One. Two changed by plugin. Three.'),
+			'refs/s.history.md': entry('## Whatever\nOne. Two. Three.'),
+		})
+		const collided = (await both(agents(head + block('plug:s', 'A', 'One. Two changed by owner. Three.')), colliding))
+			.verdicts[0]
+		expect(collided?.collisions?.length).toBeGreaterThan(0)
+		expect(collided?.merged).toBeUndefined()
+	})
+
+	it('E19: a global agent instructions file is judged with the same six verdicts as the repository file', async () => {
+		const root = plugin(withHistory)
+		const global = join(tempRoot(), 'CLAUDE.md')
+		roots.push(join(global, '..'))
+		writeFileSync(global, head + block('plug:s', 'A', OLD))
+		expect(verdict(await both(global, root))).toBe('outdated')
+		writeFileSync(global, head)
+		expect(verdict(await both(global, root))).toBe('missing')
+	})
 })
