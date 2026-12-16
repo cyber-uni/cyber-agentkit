@@ -1,5 +1,5 @@
-import { parse } from 'yaml'
 import { type AnnotationEntry, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
+import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
@@ -122,19 +122,6 @@ function commentAt(lines: string[], start: number): Comment | undefined {
 	return undefined
 }
 
-function frontmatterOf(text: string) {
-	const match = /^---[ \t]*\n([\s\S]*?)\n---[ \t]*(?:\n|$)/.exec(text)
-	if (!match) return undefined
-	let value: unknown
-	try {
-		value = parse(match[1] as string)
-	} catch {
-		value = undefined
-	}
-	const lines = match[0].split('\n').length - (match[0].endsWith('\n') ? 1 : 0)
-	return { raw: match[1] as string, value, lines }
-}
-
 function declaredVersion(value: unknown): string | undefined {
 	if (typeof value === 'string') return value.trim() === '' ? undefined : value.trim()
 	if (typeof value === 'number') return Number.isInteger(value) ? value.toFixed(1) : String(value)
@@ -191,7 +178,16 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
  * id or an unresolved edge is reported in the model. Edges to other files stay `unchecked`; see
  * `resolveInstructionEdges`.
  */
-export function parseInstructionFile(text: string, path: string): InstructionModel | undefined {
+export function parseInstructionFile(
+	text: string,
+	path: string,
+	/**
+	 * The front matter of the file when it is given from outside the text, such as a named reference's composed front
+	 * matter (instruction-model R33), whose resolved text has none. It is read in place of the text's own, and the spans
+	 * still match the text.
+	 */
+	given?: Record<string, unknown>,
+): InstructionModel | undefined {
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const filePath = normalizePath(path)
 	const lines = source.split('\n')
@@ -201,8 +197,13 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		offsets.push(at)
 		at += line.length + 1
 	}
-	const front = frontmatterOf(source)
+	const own = frontMatterBlock(source)
+	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
 	const { headings, comments } = scan(lines, front ? front.lines : 0)
+	// The opt-in is read from the effective front matter, the same one the run reads (instruction-model R36): front matter
+	// that is not a mapping, a `metadata` that is not a map, record keys (K11, R33), and no key at all (R35) count as none.
+	const effective = effectiveFrontMatter(front?.value)
+	const framed = effective !== undefined
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
@@ -268,7 +269,7 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 		const at = section === undefined ? {} : { section }
 		if (annotation.key === 'depends') addEdges(annotation.items, section, line)
 		else if (annotation.key === 'id' && section !== undefined) declareId(annotation.items, section, line)
-		else if (annotation.key === 'instruction-lang' && section === undefined && !front) {
+		else if (annotation.key === 'instruction-lang' && section === undefined && !framed) {
 			version ??= annotation.items[0]
 		} else entries.push({ key: annotation.key, values: annotation.items, ...at, line })
 	}
@@ -352,9 +353,8 @@ export function parseInstructionFile(text: string, path: string): InstructionMod
 	}
 
 	const firstHeading = headings[0]?.line ?? lines.length
-	if (front) {
-		const metadata = (front.value as { metadata?: unknown } | undefined)?.metadata
-		const meta = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : {}
+	if (front && effective) {
+		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
 		version = declaredVersion(meta['instruction-lang'])
 		optIn = 'frontmatter'
 		const depends = meta.depends

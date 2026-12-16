@@ -157,9 +157,36 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 /** Keys that say how a contribution applies, how it was generated, or what a reader of the file should do (`notice`), not what it holds: `metadata` leaves them out (UC8). */
 export const recordKeys = ['merge', 'extends', 'sources', 'request', 'notice'] as const
 
-/** Lower first, so a higher contribution wins a key both set; the keys `recordKeys` names stay out, and the trace carries each as written. */
-export function composedMetadata(contributions: readonly Contribution[]): Record<string, unknown> {
+const isMap = (value: unknown): value is Record<string, unknown> =>
+	typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/**
+ * Lower first, so a higher contribution wins a key both set; the keys `recordKeys` names stay out, and the trace carries
+ * each as written. `metadata` merges one level deep (R174): an override's keys add or replace single keys. A `metadata`
+ * that is not a map contributes no keys, and warns (R175).
+ */
+export function composedMetadata(
+	contributions: readonly Contribution[],
+	warnAt?: (where: string) => WarnFn,
+): Record<string, unknown> {
 	const metadata: Record<string, unknown> = Object.assign({}, ...contributions.map(({ metadata }) => metadata))
+	const inner: Record<string, unknown> = {}
+	let held = false
+	for (const contribution of contributions) {
+		if (!('metadata' in contribution.metadata)) continue
+		const value = contribution.metadata['metadata']
+		if (isMap(value)) {
+			Object.assign(inner, value)
+			held = true
+		} else {
+			warnAt?.(contribution.label)(
+				'frontmatter-invalid',
+				'its `metadata` is not a map, so it contributes no `metadata` keys',
+			)
+		}
+	}
+	if (held) metadata['metadata'] = inner
+	else delete metadata['metadata']
 	for (const key of recordKeys) delete metadata[key]
 	return metadata
 }

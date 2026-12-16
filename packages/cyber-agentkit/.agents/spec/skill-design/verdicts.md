@@ -13,9 +13,13 @@
 | R232 | holds | edges R232-E1..E5; tests dependency-closure, stale-cases | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R232@d7fc78d70704; skill-design/realization.md#R232@83d3037a502e |
 | R233 | holds | edges R233-E1, E2; tests closure E9, input-hashes E7 | 2026-12-13 | 9b3be226d |  | skill-design/test/README.md#R233@bfe8da8641e7; skill-design/realization.md#R233@668f39f5e74c |
 | R234 | holds | edges R234-E1, E2; tests dependency-closure E13, E16; section-address E1; stale-cases E3 | 2026-12-14 | e02ca4086 |  | skill-design/test/README.md#R234@fb92cffcf248; skill-design/realization.md#R234@719f97beed6a |
+| R235 | holds | edges R235-E1 to E2; tests passed | 2026-12-15 | 81132d162 |  | skill-design/README.md#R235@missing; skill-design/realization.md#R235@3998ac8b8914 |
+| R236 | holds | edges R236-E1 to E2; tests passed | 2026-12-15 | 81132d162 |  | skill-design/README.md#R236@missing; skill-design/realization.md#R236@34fd3b91a92e |
+| R237 | holds | edges R237-E1 to E6; tests passed | 2026-12-15 | 81132d162 |  | skill-design/README.md#R237@missing; skill-design/realization.md#R237@30260f16e0aa |
+| R238 | holds | edges R238-E1 to E2; tests passed | 2026-12-15 | 81132d162 |  | skill-design/README.md#R238@missing; skill-design/realization.md#R238@3b139f8d6cfb |
 
 ## Readiness
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| skill-design/README.md | Criteria | 2026-12-13 | b0220262c | skill-design/README.md@11f0d9a73e11 |
+| skill-design/README.md | all | 2026-12-15 | caa9cb4cb | skill-design/README.md@11f0d9a73e11 |

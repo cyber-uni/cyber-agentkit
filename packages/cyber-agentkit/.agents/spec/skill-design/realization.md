@@ -1,7 +1,7 @@
 # Realization: skill-design
 
 The realization of the [skill-design](README.md) design criteria for dependency-scoped hashing of a skill that opts in
-(R178, R181, R224 to R229, R232 to R234). The pieces are in `src/skill-design/`: the hasher (`input-hashes.ts`), the closure
+(R178, R181, R224 to R229, R232 to R238). The pieces are in `src/skill-design/`: the hasher (`input-hashes.ts`), the closure
 (`dependency-closure.ts`, new), the stale report (`stale-cases.ts`), and the entry writer (`expected-result.ts`); the
 closure reads files through the instruction model of `src/instruction-language/`.
 
@@ -65,3 +65,27 @@ closure reads files through the instruction model of `src/instruction-language/`
 
 - R234-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E13`, `src/skill-design/dependency-closure.test.ts#E16`.
 - R234-E2 (induced, from dependency-closure.ts) closure -> address: [address intent](../../../src/instruction-language/section-address.spec.md#intent). Tests: vitest tests `src/instruction-language/section-address.test.ts#E1`.
+
+## skill-design#R235
+
+- R235-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
+- R235-E2 (induced, from input-hashes.ts) hasher -> hasher: [hasher intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.
+
+## skill-design#R236
+
+- R236-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
+- R236-E2 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: with metadata.instruction-lang in the composed front matter, the run reads the reference by its sections`.
+
+## skill-design#R237
+
+- R237-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E18`.
+- R237-E2 (induced, from reference-compose.ts) hasher -> closure: integration test `src/references/reference-composed-front.test.ts` `R237: a layer whose front matter holds only merge and extends adds no key to the composed front matter`.
+- R237-E3 (induced, from parse-instruction-file.ts) closure -> parser: [parser intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E34`.
+- R237-E4 (induced, from record-keys.ts) closure -> parser: [parser intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E35`.
+- R237-E5 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/references/reference-composed-front.test.ts` `R237: a layer whose front matter holds only notice, aliases, or declined adds no key to the front matter a run reads`.
+- R237-E6 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+
+## skill-design#R238
+
+- R238-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
+- R238-E2 (induced, from input-hashes.ts) hasher -> hasher: [hasher intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.

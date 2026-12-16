@@ -11,6 +11,7 @@ that.
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
 | `check` | reports an instruction file's structural problems: a duplicate or invalid section id or an edge to nothing fails, other problems warn, and a file that does not opt in passes |
 | `find` | prints the section of an opted-in file that an address (an id, an id path, or its trailing part) names, found even after its heading was reworded |
+| `explain` | shows what each section of an opted-in file reads, reaches, and is read by, and what a change to it would make stale; `--section` narrows it to one section, and `--case` lists everything an eval case's scope reads and the case's own definition, the same inputs `skill test` hashes, and each edge that did not resolve |
 | `history` | `retire` records a plugin section's current wording in its history before the author rewords it; `check --base <ref>` fails in CI a section whose wording changed without that entry |
 
 ```text

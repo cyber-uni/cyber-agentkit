@@ -2,9 +2,18 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { outsideText, stripComments } from './dependency-closure.js'
-import { inputHashes } from './input-hashes.js'
-import { optedInSkill, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import {
+	closureOf,
+	edgesIn,
+	givenFront,
+	outsideText,
+	rootRangesOf,
+	skillModels,
+	stripComments,
+} from './dependency-closure.js'
+import { inputHashes, reachOf } from './input-hashes.js'
+import { optedInSkill, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
@@ -110,7 +119,7 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 	const reference = { text: voiceGuide }
 	const read = (skill: { folder: string }): InputHashes =>
 		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
-			resolve: (name) => (name === 'voice.guide' ? reference.text : undefined),
+			...runReference('voice.guide', () => reference.text),
 		}) as InputHashes
 	const names = (inputs: InputHashes, scope: string) => Object.keys(inputs.inputs?.[scope] ?? {})
 	const stale = (before: InputHashes, after: InputHashes) =>
@@ -183,8 +192,13 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 			put('extra.md', 'Extra one.')
 			edit(() => '# Voice\n\nRead [the notes](notes.md).\n')
 			const options = () => ({
+				...runReference('voice.guide', () => reference.text),
 				resolve: (name: string) =>
-					name === 'voice.guide' ? reference.text : name === 'voice.extra' ? 'Extra text one.' : undefined,
+					name === 'voice.guide'
+						? runReference('voice.guide', () => reference.text).resolve?.(name)
+						: name === 'voice.extra'
+							? 'Extra text one.'
+							: undefined,
 				folderOf: () => folder,
 			})
 			const hashed = () => inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, options()) as InputHashes
@@ -266,10 +280,15 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 	it('E9: keeps the description of a reference that does not opt in, which may be YAML (R233)', () => {
 		reset()
 		const skill = voiceSkill('', true)
+		// A data file answers whole, with its front matter in its content (reference K28).
 		edit(() => '---\ndescription: keep this terse\nrules: a\n---\nmore: b\n')
-		const before = read(skill)
+		const whole = () =>
+			inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
+				resolve: (name) => (name === 'voice.guide' ? reference.text : undefined),
+			}) as InputHashes
+		const before = whole()
 		edit((text) => text.replace('keep this terse', 'say more'))
-		expect(stale(before, read(skill))).toEqual(['root', 'audit', 'write'])
+		expect(stale(before, whole())).toEqual(['root', 'audit', 'write'])
 	})
 
 	it('E12: does not report a ref: edge when no resolver ran, and reports it when one did (R232)', () => {
@@ -279,6 +298,134 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 		expect(none.unresolvedEdges?.some((line) => line.includes('ref:'))).toBe(false)
 		expect(names(none, 'root').filter((name) => name.startsWith('reference '))).toEqual([])
 		expect(mine(read(skill))).toHaveLength(1)
+	})
+})
+
+describe('a named reference reads its opt-in from its composed front matter (R235, R236)', () => {
+	const evalCriteria = ['C1', 'C2', 'C3']
+	const comment = '<!-- instruction-lang: 1.0 -->\n# Voice\n\nRoot text.\n\n## Tone\n<!-- id: tone -->\n\nTone text.\n'
+	const hashed = (skill: { folder: string }, content: string, metadata: Record<string, unknown>) =>
+		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
+			resolve: (name) => (name === 'voice.guide' ? content : undefined),
+			metadataOf: (name) => (name === 'voice.guide' ? metadata : undefined),
+		}) as InputHashes
+	const inputsOf = (inputs: InputHashes) => Object.keys(inputs.inputs?.['root'] ?? {})
+	const stale = (before: InputHashes, after: InputHashes) =>
+		Object.keys(after.scopes).filter((scope) => before.scopes[scope] !== after.scopes[scope])
+
+	it('E18: opts in through `metadata.instruction-lang` of the composed front matter, which the resolved text does not hold', () => {
+		const skill = voiceSkill('', true)
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const models = skillModels(skill, (name) => (name === 'voice.guide' ? body : undefined), {
+			metadataOf: () => ({ metadata: { 'instruction-lang': '1.0' } }),
+		})
+		expect(models.model('ref:voice.guide')?.optIn).toBe('frontmatter')
+		const before = hashed(skill, body, { metadata: { 'instruction-lang': '1.0' } })
+		expect(inputsOf(before)).toContain('reference voice.guide')
+		expect(inputsOf(before)).toContain('reference voice.guide front matter')
+	})
+
+	it('E18: the comment form does not opt in a reference that has front matter, so it counts whole with no front matter input', () => {
+		const skill = voiceSkill('', true)
+		const models = skillModels(skill, () => comment, { metadataOf: () => ({ description: 'How it reads.' }) })
+		expect(models.model('ref:voice.guide')).toBeUndefined()
+		const before = hashed(skill, comment, { description: 'How it reads.' })
+		expect(inputsOf(before).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+		expect(
+			stale(before, hashed(skill, comment.replace('Tone text.', 'Tone words.'), { description: 'How it reads.' })),
+		).toEqual(['root', 'audit', 'write'])
+	})
+
+	it('E18: a reference with no front matter opts in with the comment form, as before', () => {
+		const skill = voiceSkill('', true)
+		const models = skillModels(skill, () => comment, { metadataOf: () => ({}) })
+		expect(models.model('ref:voice.guide')?.optIn).toBe('comment')
+		expect(inputsOf(hashed(skill, comment, {})).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+	})
+
+	it('E18: a reference whose composed front matter holds only record keys opts in with the comment form (R237)', () => {
+		const skill = voiceSkill('', true)
+		for (const front of [{ notice: 'x' }, { sources: ['a'], request: 'r' }, { aliases: ['a'] }, { declined: true }]) {
+			const models = skillModels(skill, () => comment, { metadataOf: () => front })
+			expect(models.model('ref:voice.guide')?.optIn).toBe('comment')
+			expect(inputsOf(hashed(skill, comment, front)).filter((name) => name.endsWith('guide front matter'))).toEqual([])
+		}
+	})
+
+	it('E18: a lower comment-form layer under an upper layer with a description is not opted in, unless composed metadata sets it (instruction-model R34)', () => {
+		const skill = voiceSkill('', true)
+		const upper = { description: 'How it reads.', notice: 'x' }
+		expect(skillModels(skill, () => comment, { metadataOf: () => upper }).model('ref:voice.guide')).toBeUndefined()
+		const declared = { ...upper, metadata: { 'instruction-lang': '1.0' } }
+		expect(skillModels(skill, () => comment, { metadataOf: () => declared }).model('ref:voice.guide')?.optIn).toBe(
+			'frontmatter',
+		)
+	})
+
+	it('E18: the file read by itself and the run read each front matter case alike (instruction-model R33, K11)', () => {
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const cases: {
+			name: string
+			own: string
+			composed: Record<string, unknown>
+			opted: 'comment' | 'frontmatter' | undefined
+		}[] = [
+			{ name: 'none', own: '', composed: {}, opted: 'comment' },
+			{ name: 'empty block', own: '\u0000', composed: {}, opted: 'comment' },
+			{
+				name: 'record keys only',
+				own: 'notice: x\nmerge: replace',
+				composed: { notice: 'x', merge: 'replace' },
+				opted: 'comment',
+			},
+			{ name: 'description', own: 'description: d', composed: { description: 'd' }, opted: undefined },
+			{
+				name: 'metadata.instruction-lang',
+				own: 'metadata:\n  instruction-lang: "1.0"',
+				composed: { metadata: { 'instruction-lang': '1.0' } },
+				opted: 'frontmatter',
+			},
+		]
+		for (const item of cases) {
+			const text = `${item.own === '' ? '' : item.own === '\u0000' ? '---\n---\n' : `---\n${item.own}\n---\n`}${item.name === 'metadata.instruction-lang' ? '' : '<!-- instruction-lang: 1.0 -->\n'}${body}`
+			const file = parseInstructionFile(text, 'ref:voice.guide')
+			const run = parseInstructionFile(
+				item.name === 'metadata.instruction-lang' ? body : `<!-- instruction-lang: 1.0 -->\n${body}`,
+				'ref:voice.guide',
+				givenFront(item.composed),
+			)
+			expect(file?.optIn, item.name).toBe(item.opted)
+			expect(run?.optIn, item.name).toBe(item.opted)
+			expect(
+				run?.sections.map((section) => section.id),
+				item.name,
+			).toEqual(file?.sections.map((section) => section.id))
+		}
+	})
+
+	it('E19: the composed front matter but the description is an input of an opted-in reference, whatever its key order', () => {
+		const skill = voiceSkill('', true)
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const front = { description: 'One.', metadata: { 'instruction-lang': '1.0', owner: 'a' } }
+		const before = hashed(skill, body, front)
+		expect(stale(before, hashed(skill, body, { ...front, description: 'Two.' }))).toEqual([])
+		expect(
+			stale(before, hashed(skill, body, { metadata: { owner: 'a', 'instruction-lang': '1.0' }, description: 'One.' })),
+		).toEqual([])
+		expect(stale(before, hashed(skill, body, { ...front, metadata: { ...front.metadata, owner: 'b' } }))).toEqual([
+			'root',
+			'audit',
+			'write',
+		])
+	})
+
+	it('E19: an edge to one section of an opted-in reference adds the front matter too', () => {
+		const skill = voiceSkill(', ref:voice.guide#tone')
+		const body = comment.replace('<!-- instruction-lang: 1.0 -->\n', '')
+		const out = hashed(skill, body, { metadata: { 'instruction-lang': '1.0' } })
+		expect(inputsOf(out)).toEqual(
+			expect.arrayContaining(['reference voice.guide#tone', 'reference voice.guide front matter']),
+		)
 	})
 })
 
@@ -379,5 +526,42 @@ Skill refs.
 		)
 		expect(names(out, 'write')).toContain('SKILL.md#style/tone')
 		expect(names(out, 'write')).not.toContain('SKILL.md#tone')
+	})
+})
+
+describe('the text each reached item covers (instruction-explain R28)', () => {
+	it('E17: gives each slice, whole file, and missing file the text of its file it covers', () => {
+		const skill = readSkill(optedInSkill().folder) as SkillFiles
+		const models = skillModels(skill)
+		const model = models.model('SKILL.md') as NonNullable<ReturnType<typeof models.model>>
+		const text = models.text('SKILL.md') as string
+		const ranges = rootRangesOf(model, text)
+		const reach = (texts: { text: string; from: string }[]) => reachOf(skill, texts, new Set(), true)
+		const root = closureOf(
+			models,
+			[{ text: ranges.map((range) => text.slice(range.start, range.end)).join('\n'), from: '.' }],
+			edgesIn(model, ranges),
+			reach,
+		)
+		const covers = (closure: typeof root, name: string) =>
+			[...closure.wholes, ...closure.slices, ...closure.linked, ...closure.missing].find((item) => item.name === name)
+				?.covers
+		expect(covers(root, 'SKILL.md#style')).toEqual([
+			{ file: 'SKILL.md', spans: [{ start: text.indexOf('## Style'), end: text.indexOf('## Voice') }] },
+		])
+		const guide = models.text('references/guide.md') as string
+		const guideSpans = covers(root, 'references/guide.md')?.[0]?.spans ?? []
+		expect(guideSpans.length).toBeGreaterThan(0)
+		expect(guideSpans.every((span) => span.end <= guide.indexOf('## One'))).toBe(true)
+		const write = closureOf(models, [{ text: '[write](references/write.md)', from: '.' }], [], reach, {
+			whole: ['references/write.md'],
+		})
+		const shared = models.text('references/shared.md') as string
+		expect(covers(write, 'references/write.md')).toEqual([{ file: 'references/write.md' }])
+		expect(covers(write, 'references/notes.md')).toEqual([{ file: 'references/notes.md' }])
+		expect(covers(write, 'references/shared.md#a')).toEqual([
+			{ file: 'references/shared.md', spans: [{ start: shared.indexOf('## A'), end: shared.indexOf('## B') }] },
+		])
+		expect(covers(write, 'references/missing.md (unresolved edge)')).toEqual([])
 	})
 })

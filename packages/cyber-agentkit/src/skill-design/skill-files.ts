@@ -71,14 +71,31 @@ export function inSkill(skill: SkillFiles, path: string): string {
 	return relative(skill.folder, path).split('\\').join('/')
 }
 
+/** The lines of the body's `## <heading>` section: its heading line, and the line after its last, or none. */
+function sectionLines(lines: string[], heading: string): { start: number; end: number } | undefined {
+	const start = lines.findIndex((line) => line.trim().toLowerCase() === `## ${heading}`.toLowerCase())
+	if (start < 0) return undefined
+	const end = lines.slice(start + 1).findIndex((line) => /^#{1,2} /.test(line))
+	return { start, end: end < 0 ? lines.length : start + 1 + end }
+}
+
 /** The body's `## <heading>` section, without its heading line, or `undefined` when there is none. */
 export function section(markdown: string, heading: string): string | undefined {
 	const lines = markdown.split('\n')
-	const start = lines.findIndex((line) => line.trim().toLowerCase() === `## ${heading}`.toLowerCase())
-	if (start < 0) return undefined
-	const rest = lines.slice(start + 1)
-	const end = rest.findIndex((line) => /^#{1,2} /.test(line))
-	return (end < 0 ? rest : rest.slice(0, end)).join('\n')
+	const found = sectionLines(lines, heading)
+	return found && lines.slice(found.start + 1, found.end).join('\n')
+}
+
+/**
+ * Where the body's `## <heading>` section lies in `markdown`, its heading line included, as character offsets with the
+ * end excluded; `undefined` when there is none. The same lines `section` reads.
+ */
+export function sectionSpan(markdown: string, heading: string): { start: number; end: number } | undefined {
+	const lines = markdown.split('\n')
+	const found = sectionLines(lines, heading)
+	if (!found) return undefined
+	const offset = (line: number) => lines.slice(0, line).reduce((at, text) => at + text.length + 1, 0)
+	return { start: offset(found.start), end: Math.min(offset(found.end), markdown.length) }
 }
 
 /**

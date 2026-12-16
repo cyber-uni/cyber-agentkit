@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { installedPlugins } from '../../plugins/installed-plugins.js'
 import { referenceLayers } from '../../references/reference-layers.js'
 import { checkScriptMain } from '../check-script-main.js'
-import { runResolver } from '../input-hashes.js'
+import { runMetadata, runResolver } from '../input-hashes.js'
 import { dependencySkillFolders } from '../plugin-load.js'
 import { findSkillPlugin } from '../skill-plugin.js'
 import { checkStaleCases } from '../stale-checks.js'
@@ -42,7 +42,9 @@ process.exitCode = checkScriptMain((skill) => {
 		...(readable
 			? checkStaleCases(skill, {
 					otherSkills: dependencySkills,
-					...(layers ? { resolve: runResolver(layers, skill.folder) } : {}),
+					...(layers
+						? { resolve: runResolver(layers, skill.folder), metadataOf: runMetadata(layers, skill.folder) }
+						: {}),
 				})
 			: ['VER-18', 'VER-19'].map((id): (typeof outcomes)[number] => ({
 					id,

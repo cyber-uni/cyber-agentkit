@@ -1,6 +1,7 @@
 ---
 implements:
   - ../../.agents/spec/skill-design/test/README.md
+  - ../../.agents/spec/instruction-explain/README.md
 tests:
   - dependency-closure.test.ts
 ---
@@ -55,3 +56,21 @@ through the instruction model and leaves hashing and the report to its callers. 
   does.
 - E16 (induced, skill-design#R234): a section nested under a parent with an id is named by the path, so its input name
   gains the parent's id; a skill whose ids are unique keeps its input names for top-level sections.
+- E17 (induced, instruction-explain#R28, R33): each item the walk returns, whole, slice, linked, or missing, carries the text
+  of its file that it covers, as the pass that names it reads it: a section slice its subtree, the root of an opted-in
+  file its front matter but the keys left out and its root ranges, a file read whole all of it but the front matter keys
+  left out, a file a reference that does not opt in links all of it by its absolute path, and a file that is not there
+  nothing. A named reference's text is given by `ref:<name>`, as the resolver gives it.
+- E18 (induced, skill-design#R235; instruction-model#R33): a named reference opts in from the composed front matter the
+  caller gives for its name, as `metadata.instruction-lang`, as the resolved text holds no front matter. A reference
+  that has front matter and only the comment form does not opt in, and so counts whole; one with no front matter opts
+  in with the comment form. The composed front matter is read without its record keys (instruction-model K11, skill-design#R237), so a reference
+  whose composed front matter holds only record keys opts in with the comment form, as the file read by itself does
+  (instruction-model#R33), and a lower comment-form layer under an upper layer that adds another key is not opted in
+  (instruction-model#R34). A file whose own front matter is an empty block opts in with the comment form too, as a
+  composed front matter with no key does (instruction-model#R33). The composed front matter is read by the same rule as
+  a file's own (`effectiveFrontMatter`, instruction-model#R36): a `metadata` that is not a map adds nothing.
+- E19 (induced, skill-design#R236): an opted-in named reference adds its composed front matter, but the description,
+  as an input named `reference <name> front matter` beside its text, whenever the walk reads the reference, whole, at
+  its root, or by one section. The input does not depend on the order of the keys. A reference that does not opt in
+  adds none.

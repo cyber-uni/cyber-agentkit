@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import type { ReferenceLayers } from '../references/reference-layers.js'
-import { inputHashes, runResolver, splitBody, splitSections } from './input-hashes.js'
+import { inputHashes, runFolder, runMetadata, runResolver, splitBody, splitSections } from './input-hashes.js'
 import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
 import {
 	type CoChange,
@@ -122,8 +122,11 @@ function readRevision(repo: string, rev: string, options: BacktestOptions): Revi
 	const skill = readSkill(folder)
 	if (!skill) return { why: 'no skill at this revision' }
 	const criteria = (criteriaItems(skill)?.ids ?? []).filter((id): id is string => id !== undefined)
-	const resolve = runResolver({ layers: [] } as unknown as ReferenceLayers, skill.folder)
-	const hashes = inputHashes(skill, criteria, { resolve })
+	const layers = { layers: [] } as unknown as ReferenceLayers
+	const resolve = runResolver(layers, skill.folder)
+	const metadataOf = runMetadata(layers, skill.folder)
+	const folderOf = runFolder(layers, skill.folder)
+	const hashes = inputHashes(skill, criteria, { resolve, metadataOf, folderOf })
 	if (!hashes) return { why: 'the evals cannot be read' }
 	return { root, skill, hashes, plugin: join(root, options.plugin) }
 }

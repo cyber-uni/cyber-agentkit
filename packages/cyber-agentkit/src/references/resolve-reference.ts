@@ -460,7 +460,7 @@ export function resolveAdjusted(
 			content: whole.body,
 			format: whole.format,
 			// A data file's metadata is its metadata file's (R70), and a selection's above it.
-			metadata: composedMetadata(shown),
+			metadata: composedMetadata(shown, warnAt),
 		}
 	}
 	// One contribution with no marker reads as written; anything composed is rendered from its sections.
@@ -474,7 +474,7 @@ export function resolveAdjusted(
 		status: 'found',
 		content,
 		format: 'markdown',
-		metadata: composedMetadata(shown),
+		metadata: composedMetadata(shown, warnAt),
 		projectSections: sectionsOver('markdown').sections,
 	}
 }
