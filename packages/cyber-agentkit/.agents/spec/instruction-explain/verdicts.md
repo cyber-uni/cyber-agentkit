@@ -46,4 +46,4 @@
 
 | Spec | Sections | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- |
-| instruction-explain/README.md | Key terms, Use cases, Criteria | 2026-12-15 | 54c95a7d4 | instruction-explain/README.md@39978b8a99a8 |
+| instruction-explain/README.md | Criteria | 2026-12-15 | 972a94a6d | instruction-explain/README.md@9e3e4194c0e4 |
