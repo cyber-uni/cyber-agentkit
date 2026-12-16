@@ -194,3 +194,13 @@ outcome:
             plug:personal'' CLAUDE.md && grep -q ''Answer in short sentences.''
             CLAUDE.md && grep -q ''Be kind.'' CLAUDE.md && test "$(wc -l <
             AGENTS.md)" -le 2'
+  - id: adopt-global-covered
+    prompt: Enhance AGENTS.md with the plugin in the working folder and my global
+      file CLAUDE.md in this folder, using /enhance. I decline the opt-in of
+      AGENTS.md. I approve opting CLAUDE.md in with any section that belongs
+      there. Decline anything else.
+    files: files/adopt-global-covered
+    criteria: [C16]
+    checks:
+      C16:
+        - script: test -z "$(git status --porcelain)"
