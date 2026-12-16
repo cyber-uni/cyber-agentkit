@@ -41,8 +41,9 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
   Any other `.md` file in the folder is not a section. A history file beside an `<id>.md` that lacks the marker is
   answered as a lost marker of that id (`lostMarkers`), so the check can report it.
 - E10 (induced, instruction-enhance#R34): a section whose body, after leading blank lines, does not begin with an ATX
-  heading line (`#` to `######` and a space), or whose body holds an id comment (the tagged `<!-- ail id: ... -->`, never an untagged one, outside a fenced
-  block), is malformed: it is listed in `malformed` with the rule it broke (`no-heading` or `id-comment`) and is still
+  heading line (`#` to `######` and a space), or whose body holds the section's own id comment (the tagged `<!-- ail id: ... -->` in the lead right after the heading,
+  never an untagged one, outside a fenced block; an id annotation on a paragraph or list item further down is an entry's
+  and is allowed), is malformed: it is listed in `malformed` with the rule it broke (`no-heading` or `id-comment`) and is still
   read as a section, so a baseline's malformed section is read like any other. Later headings deeper than the first are
   allowed; one at the same or a higher level is `sibling-heading`. Inline code spans are ignored as well as fenced
   blocks when looking for an id comment (instruction-enhance#R34).

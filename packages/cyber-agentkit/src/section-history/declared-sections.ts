@@ -62,7 +62,7 @@ export const malformedReason: Record<MalformedSection['rule'], string> = {
 	'sibling-heading':
 		'it holds a later heading at the same or a higher level than its first heading, so it is more than one section',
 	'id-comment':
-		"its body holds an id comment (`<!-- ail id: ... -->`), which `enhance` writes in the user's file, not in the section",
+		"its body holds the section's own id comment (`<!-- ail id: ... -->` right after its heading), which `enhance` writes in the user's file, not in the section",
 }
 
 /** The text with fenced code blocks removed (instruction-enhance#R34). */
@@ -83,8 +83,12 @@ export function bodyRuleBroken(body: string): MalformedSection['rule'] | undefin
 		const depth = /^ {0,3}(#{1,6})[ \t]/.exec(line)?.[1]?.length
 		if (depth !== undefined && depth <= level) return 'sibling-heading'
 	}
-	for (const [comment] of outsideCode(body).matchAll(/<!--[\s\S]*?-->/g))
-		if (parseAnnotation(comment)?.entries.some((entry) => entry.key === 'id')) return 'id-comment'
+	// Only the section's own id comment is refused: a comment in the lead right after the heading (blank lines and comments
+	// only), which would give the heading its id. An id annotation on a paragraph or list item further down is an entry's.
+	const code = outsideCode(body)
+	const afterHeading = code.slice(code.indexOf('\n', code.search(/\S/)) + 1 || code.length)
+	for (const [comment] of afterHeading.match(/^(?:\s|<!--[\s\S]*?-->)*/)?.[0].matchAll(/<!--[\s\S]*?-->/g) ?? [])
+		if (parseAnnotation(comment)?.keys.some((part) => part.key === 'id')) return 'id-comment'
 	return undefined
 }
 
