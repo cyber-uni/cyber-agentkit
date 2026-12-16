@@ -171,7 +171,7 @@ does not apply as skipped.
 ### Instruction language
 
 Applies only to a skill whose `SKILL.md`, or a file under its `references/`, opts in to the instruction language
-(`metadata.instruction-lang`): a skill that does not opt in is checked against no INL check. The checks are the
+(`metadata.ail`): a skill that does not opt in is checked against no INL check. The checks are the
 structural ones `instruction check` makes, under IDs of their own; the profile's coupling warning is not among them.
 
 - **INL-1** [script] Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and every id it declares is a name.
