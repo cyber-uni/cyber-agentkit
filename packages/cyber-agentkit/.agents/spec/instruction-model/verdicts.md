@@ -40,8 +40,6 @@
 
 | Criterion | Mark | Found | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| R33 | thin | the agreement of the two readers (dependency-closure E18) is tested with a composed front matter written by hand; no integration test composes real reference files through the run (runInputOptions / skill test hashing) and compares with `instruction explain <file>`: K1 and K2 got through that way | 2026-12-15 | caa9cb4cb | instruction-model/README.md#R33@470ed723c9dd; instruction-model/realization.md#R33@1765f1e8938f |
-| R34 | thin | a black-box outcome with no integration test through real layers | 2026-12-15 | caa9cb4cb | instruction-model/README.md#R34@e19b3dce3cf6; instruction-model/realization.md#R34@973857a5e81b |
 
 ## Readiness
 
