@@ -33,6 +33,8 @@
 | R30 | holds | edges R30-E1..E5; tests parse-instruction-file E28, E32; instruction-model-schema E8; resolve-edges E11, E12; find-section E8, E14; section-address E1, E2, E3, E4 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R30@a09ba57dbc5f; instruction-model/realization.md#R30@7f137e7cdb5d |
 | R26 | unevaluated | untraced: no collaboration graph | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R26@42db0fdca7c6; instruction-model/realization.md#R26@missing |
 | R31 | holds | edges R31-E1, E2; tests parse-instruction-file E29, E32; find-section E13 | 2026-12-14 | 26fa321b7 |  | instruction-model/README.md#R31@752c0a70064c; instruction-model/realization.md#R31@0acbe9140d1f |
+| R32 | holds | parse-instruction-file E31, E34, E34a, E34b, E34c; all passed | 2026-12-15 | 79f5435d9 |  | instruction-model/README.md#R32@6c6ffb7c3920; instruction-model/realization.md#R32@2ccd05aeeac0 |
+| R33 | holds | parse-instruction-file E31, E34, E34a, E34b, E34c; judge-sections E7a; recognise-sections E8; all passed | 2026-12-15 | 79f5435d9 |  | instruction-model/README.md#R33@efcac240d108; instruction-model/realization.md#R33@95d0c5bb723e |
 
 ## Readiness
 
