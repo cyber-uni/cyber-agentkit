@@ -491,6 +491,16 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 		expect(resolved.content).toBe(tone('<!-- ail id: a; owner: me; audience: all -->', 'mine'))
 	})
 
+	it("R180: an upper layer's annotation with text after it is kept as written, the lower id carried alone in canonical form", () => {
+		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- ail id: a; depends: #b -->') }, 'a')
+		const upper = '<!-- ail owner: me --> note\n<!-- ail audience:\n  all -->'
+		const resolved = resolve(layer('repo', { [`${name}.md`]: tone(upper, 'mine') }), lower)
+
+		expect(resolved.content).toBe(tone(`<!-- ail id: a -->\n${upper}`, 'mine'))
+		expect(formatInstructionFile(`${head}\n${resolved.content}`, 'AGENTS.md')).toMatchObject({ status: 'canonical' })
+		expect(idOf(resolved.content as string)).toBe('a')
+	})
+
 	it('R171: a comment without the tag is no annotation, so an upper layer that writes only one keeps the lower set', () => {
 		const lower = layer('plugin', { [`${name}.md`]: tone('<!-- ail id: a; depends: #b -->') }, 'a')
 		const resolved = resolve(layer('repo', { [`${name}.md`]: tone('<!-- id: mood; owner: me -->', 'mine') }), lower)
