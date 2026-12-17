@@ -38,3 +38,23 @@ answering the new text or a refusal with its code. It decides nothing about what
   end of the file.
 - E11 (induced, instruction-model#R40): a child added under the last section before a managed region keeps one blank line
   between the new section and the region.
+- E12 (induced, amend#R88, instruction-format#R5, instruction-model#R42): a rewrite reaches a section whose id comment is
+  on the first non-blank line after its heading, as format writes it, and keeps the blank line and the id comment; an
+  addition writes the canonical form of instruction-format R5, one blank line between the heading and the id comment
+  and one after it, so a file that was canonical before either write is canonical after it.
+- E13 (induced, amend#R88, instruction-model#R42, R61): a rewrite keeps under the heading the run of comments the parser
+  reads as the heading's (`heading-annotation-run.spec.md`), another tool's comment and a comment over several lines in it
+  too, and replaces everything after it: a comment after a blank line below the run, or one indented as code, is the
+  section's text. CRLF line ends are read the same.
+- E14 (induced, amend#R88, R90, instruction-format#R1, R5, R27): an addition writes the id into the run of comments the
+  section holds under its heading (`heading-annotation-run.spec.md` E4): into the annotation there, as one `ail` comment
+  with `id` first, or as the run's first line when the run holds none, so each annotation is still read and a file
+  canonical before is canonical after; it changes only the run and the blank lines around it, and the blank lines in the
+  rest of the section, a code block's included, stay as written.
+- E15 (induced, amend#R91, instruction-format#R5, R22): a rewrite writes one blank line between the run under the heading
+  and the new text, and, for the last section of the file, one line break after the new text and none more, whatever
+  blank lines the offered text opens or closes with and whether the run ends the file with a line break or not; before
+  a later section the blank lines after the old text stay as they were.
+- E16 (induced, instruction-enhance#R93, R92): an addition of a section whose own annotation under its heading already
+  carries an `id` is refused as `not-accepted`, and nothing is written, so the file never holds a second id for a
+  section.

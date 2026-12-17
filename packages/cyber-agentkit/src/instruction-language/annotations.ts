@@ -52,6 +52,28 @@ export function parseAnnotation(comment: string): Annotation | undefined {
 	return { ...(version === undefined ? {} : { version }), keys }
 }
 
+/**
+ * Writes annotations as the one comment format writes for their element (instruction-format R1, R10, R20, R27): the
+ * version, then the keys in canonical order, `id`, `depends`, then the rest as written. Used wherever a comment is
+ * written: format, enhance, and composition.
+ */
+export function renderAnnotation(annotations: readonly Annotation[]): string {
+	const version = annotations.find((one) => one.version !== undefined)?.version
+	const keys = annotations.flatMap((one) => one.keys)
+	const rank = (key: string) => {
+		const canonical = ['id', 'depends'].indexOf(key)
+		return canonical === -1 ? 2 : canonical
+	}
+	const ordered = keys
+		.map((key, index) => ({ key, index }))
+		.sort((a, b) => rank(a.key.key) - rank(b.key.key) || a.index - b.index)
+	const parts = [
+		...(version === undefined ? [] : [version]),
+		...ordered.map(({ key }) => `${key.key}: ${key.items.join(', ')}`),
+	]
+	return `<!-- ail ${parts.join('; ')} -->`
+}
+
 /** Splits a value into its trimmed, non-empty items. */
 export function splitItems(value: string): string[] {
 	return value

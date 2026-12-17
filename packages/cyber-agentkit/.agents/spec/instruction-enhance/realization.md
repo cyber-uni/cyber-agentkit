@@ -172,6 +172,8 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 ## instruction-enhance#R36
 
 - R36-E1 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E5`, `src/section-judge/judge-sections.test.ts#E11`.
+- R36-E2 (induced, from judge-sections.ts) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E20`, `src/section-judge/judge-sections.test.ts#E21`.
+- R36-E3 (induced, from judge-sections.ts) judge -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E3`.
 
 ## instruction-enhance#R42
 
@@ -463,3 +465,39 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
 
 - R87-E1 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E11`.
 - R87-E2 (induced, from recognise-sections.ts) adopt -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E5`.
+
+## instruction-enhance#R88
+
+- R88-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E12`, `src/section-enhance/apply-enhancement.test.ts#E13`, `src/section-enhance/apply-enhancement.test.ts#E14`.
+- R88-E2 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E12`, `src/section-enhance/adopt-sections.test.ts#E13`, `src/section-enhance/adopt-sections.unread.test.ts#E13`.
+- R88-E3 (induced, from judge-sections.ts) plan -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E20`, `src/section-judge/judge-sections.test.ts#E21`.
+- R88-E4 (induced, from enhance-files.ts) caller -> command: [command intent](../../../src/section-enhance/enhance-command.spec.md#intent). Tests: vitest tests `src/section-enhance/enhance.command.test.ts#E14`.
+- R88-E5 (induced, from apply-enhancement.ts) apply -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E3`, `src/instruction-language/heading-annotation-run.test.ts#E4`.
+- R88-E6 (induced, from adopt-sections.ts) adopt -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E4`.
+- R88-E7 (induced, from heading-annotation-run.ts) run -> annotations: [annotations intent](../../../src/instruction-language/annotations.spec.md#intent). Tests: vitest tests `src/instruction-language/annotations.test.ts#E7`.
+
+## instruction-enhance#R89
+
+- R89-E1 (induced, from adopt-sections.ts) command -> adopt: [adopt intent](../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E13`, `src/section-enhance/adopt-sections.unread.test.ts#E13`.
+- R89-E2 (induced, from adopt-sections.ts) adopt -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E4`.
+- R89-E3 (induced, from heading-annotation-run.ts) run -> annotations: [annotations intent](../../../src/instruction-language/annotations.spec.md#intent). Tests: vitest tests `src/instruction-language/annotations.test.ts#E7`.
+
+## instruction-enhance#R90
+
+- R90-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E14`.
+- R90-E2 (induced, from apply-enhancement.ts) apply -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E4`.
+- R90-E3 (induced, from heading-annotation-run.ts) run -> annotations: [annotations intent](../../../src/instruction-language/annotations.spec.md#intent). Tests: vitest tests `src/instruction-language/annotations.test.ts#E7`.
+
+## instruction-enhance#R91
+
+- R91-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E15`, `src/section-enhance/apply-enhancement.test.ts#E12`.
+- R91-E2 (induced, from apply-enhancement.ts) apply -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E3`.
+
+## instruction-enhance#R92
+
+- R92-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E14`.
+- R92-E2 (induced, from apply-enhancement.ts) apply -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E4`.
+
+## instruction-enhance#R93
+
+- R93-E1 (induced, from apply-enhancement.ts) command -> apply: [apply intent](../../../src/section-enhance/apply-enhancement.spec.md#intent). Tests: vitest tests `src/section-enhance/apply-enhancement.test.ts#E16`.

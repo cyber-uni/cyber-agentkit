@@ -43,7 +43,7 @@
 | R39 | holds | R39-E1, E2; parse-instruction-file E31 and judge-sections E7a passed | 2026-12-16 | baf976fc1 |  | instruction-model/README.md#R39@ed29b1f4c1cb; instruction-model/realization.md#R39@a5226e036c03 |
 | R40 | holds | R40-E1 to E8; parse-instruction-file E39, E39a, E39c; check-instruction-file E12; apply-enhancement E10, E11; enhance.command E21; recognise-sections E9; judge-sections E7a passed | 2026-12-16 | baf976fc1 |  | instruction-model/README.md#R40@736f5d36ecbc; instruction-model/realization.md#R40@24fdfe1932ac |
 | R41 | holds | edges and tests pass: R41-E1 annotations E4 \| R41-E2 parse-instruction-file E40 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R41@3f7d8f5407f8; instruction-model/realization.md#R41@9daa68e98f9a |
-| R42 | holds | edges and tests pass: R42-E1 parse-instruction-file E41, E42 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R42@cb78e3c2d3b0; instruction-model/realization.md#R42@99ac41dad420 |
+| R42 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-model/README.md#R42@860a9859540a; instruction-model/realization.md#R42@cc55fffda8ff |
 | R43 | holds | edges and tests pass: R43-E1 parse-instruction-file E42, E58 \| R43-E2 check-instruction-file E19, E20 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R43@5c05db7fb3a4; instruction-model/realization.md#R43@0bdce131f33a |
 | R44 | holds | edges and tests pass: R44-E1 parse-instruction-file E41 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R44@ce611a02e6ef; instruction-model/realization.md#R44@d0ab50f44bc8 |
 | R46 | holds | edges and tests pass: R46-E1 parse-instruction-file E44 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R46@ee6e41c5358c; instruction-model/realization.md#R46@f91659dfb773 |
@@ -58,12 +58,14 @@
 | R55 | holds | edges and tests pass: R55-E1 instruction-model-schema E9 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R55@435eeeaa8f3d; instruction-model/realization.md#R55@a382a1c713a7 |
 | R56 | holds | edges and tests pass: R56-E1 parse-instruction-file E41, E43, E55 \| R56-E2 section-address E10 \| R56-E3 check-instruction-file E20 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R56@ea8ebe5059c9; instruction-model/realization.md#R56@827d5e8f3279 |
 | R57 | holds | edges and tests pass: R57-E1 parse-instruction-file E41 \| R57-E2 find-section E15, E16 \| R57-E3 section-address E11 \| R57-E4 resolve-edges E14 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R57@421c9bd93af7; instruction-model/realization.md#R57@5a84746966ac |
-| R58 | holds | edges and tests pass: R58-E1 parse-instruction-file E53, E57 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R58@cde56b1c9e42; instruction-model/realization.md#R58@bee1910049f6 |
+| R58 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-model/README.md#R58@cef6e2b0ba66; instruction-model/realization.md#R58@f9435962df82 |
 | R59 | holds | edges and tests pass: R59-E1 parse-instruction-file E45, E54 \| R59-E2 section-address E10 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R59@7b424e00a329; instruction-model/realization.md#R59@0a8b2d734707 |
 | R60 | holds | edges and tests pass: R60-E1 parse-instruction-file E56 \| R60-E2 instruction-model-schema E9 \| R60-E3 annotations E1 | 2026-12-16 | 885aeb852 |  | instruction-model/README.md#R60@ef245a4fc825; instruction-model/realization.md#R60@aec4f4f8dd1f |
+| R61 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-model/README.md#R61@98b557afd2b1; instruction-model/realization.md#R61@360baa34d2d4 |
 
 ## Readiness
 
-| Spec | Sections | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- |
-| instruction-model/README.md | all | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| instruction-model/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
+| README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | 154987e60 | README.md@1f4507bdf566 |

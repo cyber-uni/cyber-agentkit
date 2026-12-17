@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
-import { parseInstructionFile } from './parse-instruction-file.js'
+import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { matchSection } from './section-address.js'
 
 const skill = 'skills/example/SKILL.md'
@@ -101,6 +101,81 @@ it('E5: an annotation right after a heading describes it; one in fenced code or 
 	const model = parseInstructionFile(text, skill)
 	expect(model?.sections.map((section) => section.id)).toEqual([undefined, undefined, 'b'])
 	expect(model?.edges).toMatchObject([{ section: 2, id: 'b', status: 'resolved' }])
+})
+
+it("E5: a heading's annotation is on the first non-blank line after it, so the form with no blank line and Prettier's read the same", () => {
+	const positions = ['range', 'reach', 'ranges', 'root', 'line', 'startLine', 'endLine', 'start', 'end', 'message']
+	const shape = (text: string) =>
+		JSON.parse(
+			JSON.stringify(parseInstructionFile(text, skill), (key, value) => (positions.includes(key) ? undefined : value)),
+		)
+	const tight =
+		'<!-- ail 1.0 -->\n# T\n## A\n<!-- ail id: a -->\n<!-- toc -->\n<!-- ail depends: #b -->\nBody.\n## B\n<!-- ail id: b -->\n'
+	const prettier =
+		'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n<!-- toc -->\n<!-- ail depends: #b -->\n\nBody.\n\n## B\n\n\n<!-- ail id: b -->\n'
+	const model = parseInstructionFile(prettier, skill)
+	expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'a', 'b'])
+	// the tagged comments that run on from the first one all annotate the heading, and an untagged one among them is skipped
+	expect(model?.edges).toMatchObject([{ section: 1, id: 'b', status: 'resolved' }])
+	expect(model?.problems).toEqual([])
+	expect(shape(prettier)).toEqual(shape(tight))
+	// a blank line ends the run: a tagged comment after it describes nothing
+	const after = parseInstructionFile(
+		'<!-- ail 1.0 -->\n# T\n\n## A\n\n<!-- ail id: a -->\n\n<!-- ail depends: #a -->\n',
+		skill,
+	)
+	expect(after?.sections[1]?.id).toBe('a')
+	expect(after?.edges).toEqual([])
+	expect(after?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 8]])
+	// so does a line that is not a comment, and a comment indented as code after a blank line is no comment
+	const text = parseInstructionFile(
+		'<!-- ail 1.0 -->\n# T\n\n## A\n\nText.\n\n<!-- ail id: a -->\n## B\n\n    <!-- ail id: b -->\n',
+		skill,
+	)
+	expect(text?.sections.map((section) => section.id)).toEqual([undefined, undefined, undefined])
+	// a setext heading takes its annotation after blank lines too
+	expect(parseInstructionFile('<!-- ail 1.0 -->\n# T\n\nA\n---\n\n<!-- ail id: a -->\n', skill)?.sections[1]?.id).toBe(
+		'a',
+	)
+})
+
+it('E60: tagged comments on consecutive lines all annotate one heading, paragraph, or list item, an untagged one among them skipped (R61)', () => {
+	const text = [
+		'<!-- ail 1.0 -->',
+		'',
+		'## A',
+		'',
+		'<!-- ail id: a -->',
+		'<!-- toc: false -->',
+		'<!-- ail owner: team -->',
+		'',
+		'Para.',
+		'<!-- ail id: p -->',
+		'<!-- note -->',
+		'<!-- ail owner: me -->',
+		'',
+		'- item',
+		'  <!-- ail id: i -->',
+		'  <!-- note -->',
+		'  <!-- ail depends: #a -->',
+		'',
+		'<!-- ail owner: late -->',
+		'',
+	].join('\n')
+	const model = parseInstructionFile(text, skill)
+	expect(model?.sections.map((section) => section.id)).toEqual(['a'])
+	expect(model?.entries?.map((entry) => [entry.kind, entry.id])).toEqual([
+		['paragraph', 'p'],
+		['list-item', 'i'],
+	])
+	expect(model?.keys).toMatchObject([
+		{ key: 'owner', values: ['team'], section: 0 },
+		{ key: 'owner', values: ['me'], section: 0, entry: 0 },
+	])
+	expect(model?.keys?.[0]).not.toHaveProperty('entry')
+	expect(model?.edges).toMatchObject([{ section: 0, entry: 1, id: 'a', status: 'resolved' }])
+	// a blank line ends the run, so the tagged comment after it annotates nothing
+	expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 19]])
 })
 
 it('E6: keeps an entry with an unknown key, where it sits', () => {
@@ -291,44 +366,39 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	])
 	const entryItems = [...(withEntry?.sections ?? []), ...(withEntry?.entries ?? [])]
 	expect(matchSection(entryItems, 'impl-notes/UC7.1').status).toBe('found')
-	// the sixth example names `#setup`, which the example does not declare, so that edge is unresolved
-	const withEdges = { ...impl, end: 120 }
+	// the sixth example is a whole file in Prettier's form, a blank line between each heading and its annotation, and it
+	// declares `#setup`, so that edge resolves; its two file edges stay unchecked until a lookup reads them
+	const notes = { start: 18, end: 27, startLine: 3, endLine: 4 }
+	const implementation = { start: 27, end: 132, startLine: 5, endLine: 8 }
+	const setup = { start: 132, end: 165, startLine: 9, endLine: 11 }
 	expect(read(5)).toEqual({
 		path: skill,
 		version: '1.0',
 		optIn: 'comment',
-		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: withEdges }],
+		sections: [
+			{ heading: 'Notes', level: 1, range: notes },
+			{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: implementation },
+			{ heading: 'Setup', level: 2, id: 'setup', idPath: 'setup', range: setup },
+		],
 		edges: [
 			{
-				section: 0,
+				section: 1,
 				target: 'references/api.md',
 				path: 'skills/example/references/api.md',
 				status: 'unchecked',
-				line: 3,
+				line: 7,
 			},
-			{
-				section: 0,
-				target: '#setup',
-				path: skill,
-				id: 'setup',
-				status: 'unresolved',
-				reason: 'missing-section',
-				line: 3,
-			},
-			{ section: 0, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 3 },
+			{ section: 1, target: '#setup', path: skill, id: 'setup', status: 'resolved', line: 7 },
+			{ section: 1, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 7 },
 		],
 		keys: [],
-		problems: [
-			{
-				code: 'unresolved-edge',
-				message: 'the edge `#setup` does not resolve: it names a section or an entry its file does not declare',
-				section: 0,
-				line: 3,
-			},
-		],
+		problems: [],
 		owned: {
-			root: [{ start: 0, end: 17, startLine: 1, endLine: 1 }],
-			sections: [{ section: 0, ranges: [withEdges], reach: withEdges }],
+			root: [{ start: 0, end: 27, startLine: 1, endLine: 4 }],
+			sections: [
+				{ section: 1, ranges: [implementation], reach: implementation },
+				{ section: 2, ranges: [setup], reach: setup },
+			],
 		},
 	})
 })
@@ -1164,5 +1234,93 @@ describe('where an annotation describes, and what an entry id may be', () => {
 		const other = parseInstructionFile(text('<!-- toc: false -->\nText.\n<!-- ail id: x -->\n\n'), 'AGENTS.md')
 		expect(other?.problems).toEqual([])
 		expect(other?.entries).toMatchObject([{ id: 'x' }])
+	})
+})
+
+it('E59: the layout gives each comment its lines, its annotation, and what it annotates, beside the model', () => {
+	const text =
+		'\uFEFF<!-- ail 1.0 -->\r\n# T\r\n\r\nTitle\r\n---\r\n<!-- toc -->\r\n<!-- ail id: a;\r\n depends: #a -->\r\n\r\nText.\r\n<!-- ail id: p --> after\r\n\r\n- one\r\n  <!-- ail id: one -->\r\n\r\n<!-- ail id: lost -->\r\n'
+	const read = readInstructionLayout(text, 'AGENTS.md')
+	expect(read?.model).toEqual(parseInstructionFile(text, 'AGENTS.md'))
+	const layout = read?.layout
+	expect(layout?.lines[0]).toBe('<!-- ail 1.0 -->')
+	expect(layout?.body).toBe(0)
+	// a setext heading takes two lines
+	expect(layout?.headings).toEqual([
+		{ line: 1, last: 1 },
+		{ line: 3, last: 4 },
+	])
+	expect(layout?.comments).toEqual([
+		{ start: 0, end: 0, text: '<!-- ail 1.0 -->', annotation: { version: '1.0', keys: [] }, target: { kind: 'file' } },
+		{ start: 5, end: 5, text: '<!-- toc -->', anchor: { kind: 'heading', line: 3, last: 4 } },
+		{
+			start: 6,
+			end: 7,
+			text: '<!-- ail id: a;\n depends: #a -->',
+			annotation: {
+				keys: [
+					{ key: 'id', items: ['a'] },
+					{ key: 'depends', items: ['#a'] },
+				],
+			},
+			anchor: { kind: 'heading', line: 3, last: 4 },
+			target: { kind: 'section', section: 1 },
+		},
+		{
+			start: 10,
+			end: 10,
+			text: '<!-- ail id: p -->',
+			trailing: 'after',
+			annotation: { keys: [{ key: 'id', items: ['p'] }] },
+			anchor: { kind: 'paragraph', line: 9 },
+			target: { kind: 'entry', entry: 0 },
+		},
+		{
+			start: 13,
+			end: 13,
+			text: '<!-- ail id: one -->',
+			annotation: { keys: [{ key: 'id', items: ['one'] }] },
+			anchor: { kind: 'list-item', line: 12 },
+			target: { kind: 'entry', entry: 1 },
+		},
+		// a tagged comment the model skips annotates nothing
+		{ start: 15, end: 15, text: '<!-- ail id: lost -->', annotation: { keys: [{ key: 'id', items: ['lost'] }] } },
+	])
+	expect(readInstructionLayout('# Plain\n', 'AGENTS.md')).toBeUndefined()
+})
+
+it('E59: with front matter, every line of the file is given and the body index points past it', () => {
+	const text = '---\r\nmetadata:\r\n  ail: "1.0"\r\n---\r\n# S\r\n\r\nText.\r\n<!-- ail id: p -->\r\n'
+	const layout = readInstructionLayout(text, 'skills/s/SKILL.md')?.layout
+	expect(layout?.lines).toEqual([
+		'---',
+		'metadata:',
+		'  ail: "1.0"',
+		'---',
+		'# S',
+		'',
+		'Text.',
+		'<!-- ail id: p -->',
+		'',
+	])
+	expect(layout?.body).toBe(4)
+	expect(layout?.headings).toEqual([{ line: 4, last: 4 }])
+	expect(layout?.comments).toMatchObject([{ start: 7, end: 7, text: '<!-- ail id: p -->' }])
+})
+
+it('E59: a lone carriage return ends a line as a line feed does, so the layout lines are split as the model reads them', () => {
+	const text = '<!-- ail 1.0 -->\r# T\r\r## A\r<!-- ail id: a -->\rBody.\r'
+	const read = readInstructionLayout(text, 'AGENTS.md')
+	expect(read?.model).toEqual(parseInstructionFile(text, 'AGENTS.md'))
+	expect(read?.layout.lines.slice(0, 5)).toEqual(['<!-- ail 1.0 -->', '# T', '', '## A', '<!-- ail id: a -->'])
+	expect(read?.layout.headings).toEqual([
+		{ line: 1, last: 1 },
+		{ line: 3, last: 3 },
+	])
+	expect(read?.layout.comments[1]).toMatchObject({
+		start: 4,
+		end: 4,
+		anchor: { kind: 'heading', line: 3, last: 3 },
+		target: { kind: 'section' },
 	})
 })

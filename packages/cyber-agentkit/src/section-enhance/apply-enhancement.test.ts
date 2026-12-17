@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
+import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { applyEnhancement } from './apply-enhancement.js'
 
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
 const path = 'AGENTS.md'
+/** The opening of a file in format's canonical form. */
+const canon = '<!-- ail 1.0 -->\n\n# Project\n\n'
 const written = (result: ReturnType<typeof applyEnhancement>) => {
 	if (result.status !== 'written') throw new Error(`${result.code}: ${result.message}`)
 	return result.text
@@ -34,7 +37,7 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s', section: '## Tests\n\nRun them.\n' } }),
 		)
-		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n<!-- ail id: plug:s -->\n\nRun them.\n`)
+		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n\n<!-- ail id: plug:s -->\n\nRun them.\n`)
 		expect(
 			applyEnhancement({ text: next, path, change: { kind: 'replace', key: 'plug:s', body: 'Run all.' } }).status,
 		).toBe('written')
@@ -46,7 +49,7 @@ describe('apply enhancement', () => {
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:p/c', section: '### Child\n\nChild body.\n' } }),
 		)
 		expect(next.indexOf('### Child')).toBeLessThan(next.indexOf('## Other'))
-		expect(next).toContain('### Child\n<!-- ail id: c -->\n\nChild body.')
+		expect(next).toContain('### Child\n\n<!-- ail id: c -->\n\nChild body.')
 		expect(
 			applyEnhancement({
 				text: `${head}`,
@@ -133,7 +136,7 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:b', section: '## B\n\nTwo.\n' } }),
 		)
-		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n<!-- ail id: plug:b -->\n\nTwo.\n\n${region}`)
+		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n\n<!-- ail id: plug:b -->\n\nTwo.\n\n${region}`)
 		const again = written(
 			applyEnhancement({ text: next, path, change: { kind: 'add', key: 'plug:c', section: '## C\n\nThree.\n' } }),
 		)
@@ -153,6 +156,101 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:a/b', section: '### B\n\nTwo.\n' } }),
 		)
-		expect(next).toBe(`${head}## A\n<!-- ail id: plug:a -->\n\nOne.\n\n### B\n<!-- ail id: b -->\n\nTwo.\n\n${region}`)
+		expect(next).toBe(
+			`${head}## A\n<!-- ail id: plug:a -->\n\nOne.\n\n### B\n\n<!-- ail id: b -->\n\nTwo.\n\n${region}`,
+		)
+	})
+
+	it('E12: after format, a rewrite and an addition succeed and the file stays canonical', () => {
+		const formatted = formatInstructionFile(`${head}## A\n<!-- ail id: plug:s -->\nOld.\n`, path)
+		expect(formatted).toMatchObject({ status: 'formatted' })
+		const text = (formatted as { text: string }).text
+		expect(text).toContain('## A\n\n<!-- ail id: plug:s -->\n\nOld.')
+		const replaced = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(replaced).toContain('## A\n\n<!-- ail id: plug:s -->\n\nNew.')
+		expect(formatInstructionFile(replaced, path).status).toBe('canonical')
+		const added = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:b', section: '## B\n\nTwo.\n' } }),
+		)
+		expect(formatInstructionFile(added, path).status).toBe('canonical')
+		const nested = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s/c', section: '### C\nThree.\n' } }),
+		)
+		expect(formatInstructionFile(nested, path).status).toBe('canonical')
+	})
+
+	it("E13: a rewrite keeps the run that holds the id under the heading, another tool's comment in it too, CRLF and a comment over several lines included", () => {
+		const text = `${head}## A\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: plug:s -->\r\n\r\nOld.\r\n`.replaceAll(
+			/(?<!\r)\n/g,
+			'\r\n',
+		)
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(next).toContain('## A\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: plug:s -->\r\n\r\nNew.\r\n')
+		expect(next).not.toContain('Old.')
+	})
+
+	it("E13: a rewrite replaces what the parser reads as text after the run: another tool's comment after a blank line, a comment indented as code", () => {
+		for (const old of ['<!-- toc: false -->\n\nOld.', '<!-- toc:\nfalse -->\n\nOld.']) {
+			const text = `${head}## A\n\n<!-- ail id: plug:s -->\n\n${old}\n`
+			const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+			expect(next, old).toBe(`${head}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n`)
+		}
+		const indented = `${head}## A\n<!-- ail id: plug:s -->\n    <!-- x -->\nOld.\n`
+		const next = written(
+			applyEnhancement({ text: indented, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }),
+		)
+		expect(next).toBe(`${head}## A\n<!-- ail id: plug:s -->\n\nNew.\n`)
+	})
+
+	it('E15: a rewrite of the last section, holding only its run, writes one blank line after the run and one line break at the end', () => {
+		for (const text of [
+			`${canon}## A\n\n<!-- ail id: plug:s -->`,
+			`${canon}## A\n\n<!-- ail id: plug:s -->\n`,
+			`${canon}## A\n\n<!-- ail id: plug:s -->\n\n\n`,
+		]) {
+			for (const body of ['New.', '\n\nNew.\n\n']) {
+				const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body } }))
+				expect(next, JSON.stringify([text, body])).toBe(`${canon}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n`)
+				expect(formatInstructionFile(next, path).status).toBe('canonical')
+			}
+		}
+	})
+
+	it('E15: a rewrite of a canonical section with text after it stays canonical, one blank line after the run', () => {
+		const text = `${canon}## A\n\n<!-- ail id: plug:s -->\n\n\nOld.\n\n## B\n\n<!-- ail id: plug:t -->\n\nKeep.\n`
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: '\nNew.\n' } }))
+		expect(next).toBe(`${canon}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n\n## B\n\n<!-- ail id: plug:t -->\n\nKeep.\n`)
+		expect(formatInstructionFile(next, path).status).toBe('canonical')
+	})
+
+	it('E14: an addition writes the id first in the run of comments the section holds, so each of them is still read', () => {
+		const next = written(
+			applyEnhancement({
+				text: canon,
+				path,
+				change: { kind: 'add', key: 'plug:b', section: '## B\n<!-- ail owner: me -->\n\nTwo.\n' },
+			}),
+		)
+		expect(next).toContain('## B\n\n<!-- ail id: plug:b; owner: me -->\n\nTwo.\n')
+		expect(formatInstructionFile(next, path).status).toBe('canonical')
+	})
+
+	it('E14: an addition merges the id into the annotation the section holds, id first, around another tool comment, so the file stays canonical', () => {
+		const section = '## B\n\n<!-- toc -->\n<!-- ail owner: me -->\n<!-- ail x.tool: y -->\n\nTwo.\n'
+		const next = written(applyEnhancement({ text: canon, path, change: { kind: 'add', key: 'plug:b', section } }))
+		expect(next).toContain('## B\n\n<!-- toc -->\n<!-- ail id: plug:b; owner: me; x.tool: y -->\n\nTwo.\n')
+		expect(formatInstructionFile(next, path).status).toBe('canonical')
+	})
+
+	it('E14: an addition leaves the blank lines inside the section as they are, a code block too', () => {
+		const section = '## B\n\n\n\nTwo.\n\n```\na\n\n\n\nb\n```\n'
+		const next = written(applyEnhancement({ text: head, path, change: { kind: 'add', key: 'plug:b', section } }))
+		expect(next).toContain('## B\n\n<!-- ail id: plug:b -->\n\nTwo.\n\n```\na\n\n\n\nb\n```\n')
+	})
+
+	it('E16: an addition of a section whose annotation already carries an id is refused as not-accepted', () => {
+		const section = '## B\n\n<!-- ail id: other; owner: me -->\n\nTwo.\n'
+		const result = applyEnhancement({ text: canon, path, change: { kind: 'add', key: 'plug:b', section } })
+		expect(result).toMatchObject({ status: 'refused', code: 'not-accepted' })
 	})
 })

@@ -1,5 +1,10 @@
 import { isPrefixedKey } from './annotations.js'
-import type { InstructionEdge, InstructionEdgeReason, InstructionProblemCode } from './instruction-model.js'
+import type {
+	InstructionEdge,
+	InstructionEdgeReason,
+	InstructionModel,
+	InstructionProblemCode,
+} from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
@@ -50,7 +55,17 @@ function edgeReasonOf(
  */
 export function checkInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
-	if (!parsed) return { optedIn: false }
+	return parsed ? checkInstructionModel(parsed, lookup) : { optedIn: false }
+}
+
+/**
+ * Checks the model of an opted-in file as `checkInstructionFile` checks its text, for a caller that has read the text
+ * already and so does not read it twice.
+ */
+export function checkInstructionModel(
+	parsed: InstructionModel,
+	lookup?: InstructionFileLookup,
+): Extract<InstructionCheck, { optedIn: true }> {
 	const { problems, keys, edges } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({

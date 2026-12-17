@@ -1,6 +1,7 @@
 ---
 implements:
   - ../../.agents/spec/instruction-model/README.md
+  - ../../.agents/spec/instruction-format/README.md
 tests:
   - parse-instruction-file.test.ts
 ---
@@ -20,8 +21,12 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   its first heading, `<!-- ail 1.0 -->`, which may also carry file edges and other entries.
 - E4 (induced, instruction-model#R3, R32): a reference file with no front matter, opted in with the comment form, gets its
   own model, with its own path and the edges resolved against it.
-- E5 (induced, instruction-model#R2, R42): a tagged `id` and `depends` annotation on the lines right after a heading describes that
-  section; a heading or comment inside fenced code, or any comment not right after a heading, paragraph, or list item, describes nothing.
+- E5 (induced, instruction-model#R2, R42, R58): a tagged `id` and `depends` annotation on the first non-blank line after a
+  heading, with only blank lines between, describes that section, and so does each tagged comment on the comment lines that
+  run on from it, an untagged comment among them skipped; a blank line or any other line ends the run. A heading with its
+  annotation on the line right after it and one with blank lines between read the same, Prettier's form included. A heading
+  or comment inside fenced code, a comment indented as code, or any comment not so placed after a heading, right after a
+  paragraph, or on a list item's own line, describes nothing.
 - E6 (induced, instruction-model#R7): an entry with a key the reader does not know is kept, with its values, the section
   it sits in, and its line.
 - E7 (induced, instruction-model#R8): a comment that is not an annotation is skipped, and the annotation after it is read.
@@ -48,6 +53,9 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E16 (induced, instruction-model#R13): every slice-1 example of the design document (the fenced examples of its Opt-in,
   Section identifiers, and Dependency edges sections) is read from the document itself, parsed (a fragment with no opt-in
   of its own after an opt-in comment), and gives the model the test records for it.
+  Accepted departure (E16, Council: instruction-format#R13, from the Oracle's F2; commit e0b56e647): the design document's
+  Dependency-edges example now declares `## Setup` (id `setup`), so it is a whole valid file; the test's expectations
+  for it changed, the `#setup` edge from unresolved to resolved and the problems from 1 to 0.
 - E17 (induced, instruction-model#R12, design D7): each section with an id has a `reach`: its own text and every
   subsection under it, up to the next heading of the same or a higher level, including subsections with an id of their
   own. `owned` is unchanged: each piece of text belongs to exactly one id, or the root.
@@ -180,3 +188,14 @@ a heading-like line or comment inside it is read as one.
   through front matter, a tagged comment before the first heading describes nothing: it adds no edge, key, or entry, and
   it is reported as `unplaced-annotation` with its line. A comment that describes a paragraph or list item before the
   first heading is placed, and an untagged one is another tool's.
+- E59 (induced, instruction-format#R1, R2, R7, R11, R20): `readInstructionLayout` gives, beside the model, every
+  line of the file (with `\r\n` and a lone `\r` each read as a line break and the byte order mark dropped), the index of the line the body starts
+  on (after front matter), each heading's first and
+  last line (a setext heading takes two), and each comment of the body with its first and last line, its text, the text
+  after its `-->`, the annotation it reads to, and what it annotates: the file, a section, or an entry, by index into the
+  model, with the element it follows as its anchor (a heading with its first and last line, a paragraph, or a list item); a tagged comment the model skips annotates nothing, and a comment
+  that is not an annotation reads to none. It answers `undefined` for a file that does not opt in.
+- E60 (induced, instruction-model#R61, R42, R58): the tagged comments on consecutive lines from where an element's
+  annotation begins (a heading's first non-blank line, the line right after a paragraph, a list item's own indented
+  line at its end) all annotate that element, keys and edges alike, and an untagged comment among them is skipped, not
+  a stop; a tagged comment after a blank line that ends the run annotates nothing.

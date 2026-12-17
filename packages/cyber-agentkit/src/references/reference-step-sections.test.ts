@@ -92,6 +92,41 @@ describe('step sections (R52, UC9)', () => {
 		})
 		expect(pickSections(body, [{ heading: 'Z' }]).missing).toEqual(['Z'])
 	})
+
+	it('R171, R172, R184: writes an annotation that follows blank lines under the heading in canonical form, the marker after it', () => {
+		expect(pickSections('## A\n\n\n<!-- ail id: a -->\na\n', [{ heading: 'A', merge: 'combine' }]).body).toBe(
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+		)
+		const body = '## A\n\n<!-- ail id: a -->\n\na\n'
+
+		expect(pickSections(body, [{ heading: 'A', merge: 'combine' }]).body).toBe(
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+		)
+	})
+
+	it("R184, R182: moves another tool's comment before the annotation up with it, after a blank line too", () => {
+		const body = '## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n\na\n'
+
+		expect(pickSections(body, [{ heading: 'A', merge: 'patch' }]).body).toBe(
+			'## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n<!-- merge: patch -->\n\na\n',
+		)
+		expect(pickSections(body.replace('\n\n<!-- toc', '\n<!-- toc'), [{ heading: 'A', merge: 'patch' }]).body).toBe(
+			'## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n<!-- merge: patch -->\n\na\n',
+		)
+	})
+
+	it("R184, R183: leaves another tool's comment after a blank line, with no annotation after it, as text after the marker", () => {
+		expect(pickSections('## A\n\n<!-- toc: false -->\n\na\n', [{ heading: 'A', merge: 'patch' }]).body).toBe(
+			'## A\n<!-- merge: patch -->\n\n<!-- toc: false -->\n\na\n',
+		)
+	})
+
+	it("R184: the step's marker takes the place of a marker the section holds among its annotation comments", () => {
+		expect(
+			pickSections('## A\n\n<!-- merge: replace -->\n<!-- ail id: a -->\n\na\n', [{ heading: 'A', merge: 'combine' }])
+				.body,
+		).toBe('## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n')
+	})
 })
 
 describe('R6 fixture (patch example)', () => {

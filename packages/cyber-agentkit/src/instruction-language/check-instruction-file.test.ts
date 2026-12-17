@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { checkInstructionFile } from './check-instruction-file.js'
+import { checkInstructionFile, checkInstructionModel } from './check-instruction-file.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
@@ -232,4 +232,18 @@ it('E20: a tagged comment before the first heading of a file that opts in throug
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toEqual([])
 	expect(result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([['unplaced-annotation', 'warning', 6]])
+})
+
+it('E21: checking a model read already answers what checking its text answers (instruction-format R17)', () => {
+	const lookup = (path: string) =>
+		path === 'docs/x.md' ? { model: parseInstructionFile(`${head}## Y\n<!-- ail id: z -->\n`, path) } : undefined
+	for (const text of [
+		`${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a; depends: #nope; x-k: v -->\n`,
+		`${head}## A\n<!-- ail id: a; depends: docs/x.md#y, docs/missing.md -->\n`,
+		`${head}## A\n<!-- ail id: a -->\n`,
+	]) {
+		const model = parseInstructionFile(text, 'AGENTS.md')
+		if (!model) throw new Error('not opted in')
+		expect(checkInstructionModel(model, lookup)).toEqual(checkInstructionFile(text, 'AGENTS.md', lookup))
+	}
 })

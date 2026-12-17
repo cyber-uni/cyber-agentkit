@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
+import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { entry, manifest, put, sectionFile, tempRoot } from '../section-history/section-fixture.js'
 import type { EnhanceResult } from './enhance-files.js'
 import { enhanceInstructionFiles } from './enhance-files.js'
@@ -20,6 +21,8 @@ const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
+/** A file's text as a rewrite of its last section leaves it: one line break at its end (amend#R91). */
+const ending = (text: string) => `${text.trimEnd()}\n`
 
 function fixture(files: Record<string, string>, agents: string, global?: string) {
 	const root = tempRoot()
@@ -71,7 +74,7 @@ describe('enhance command', () => {
 		const { code, result } = await viaCommand([f.repository, '--root', f.root, '--approve', 'plug:s'])
 		expect(code).toBe(0)
 		expect(result.written).toMatchObject([{ key: 'plug:s', file: 'repository' }])
-		expect(read(f.repository)).toBe(head + block('plug:s', 'A', `${NEW} Mine too.`))
+		expect(read(f.repository)).toBe(ending(head + block('plug:s', 'A', `${NEW} Mine too.`)))
 		expect(read(f.repository)).not.toContain('plug:t')
 	})
 
@@ -90,7 +93,7 @@ describe('enhance command', () => {
 		writeFileSync(chosen, 'One. Two by both. Three.')
 		const { result } = await viaCommand([f.repository, '--root', f.root, '--resolve', `plug:s=${chosen}`])
 		expect(result.written).toMatchObject([{ key: 'plug:s' }])
-		expect(read(f.repository)).toBe(head + block('plug:s', 'A', 'One. Two by both. Three.'))
+		expect(read(f.repository)).toBe(ending(head + block('plug:s', 'A', 'One. Two by both. Three.')))
 	})
 
 	it('E4: a global file that does not opt in is not written, and the owner is told where the section belongs', () => {
@@ -118,7 +121,7 @@ describe('enhance command', () => {
 		const f = fixture(global, head, head)
 		const done = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root], approve: ['plug:g'] })
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
-		expect(read(f.global as string)).toContain('# G\n<!-- ail id: plug:g -->\n\nBe brief.')
+		expect(read(f.global as string)).toContain('# G\n\n<!-- ail id: plug:g -->\n\nBe brief.')
 		expect(read(f.repository)).toBe(head)
 		const again = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root] })
 		expect(again.plan.items).toMatchObject([{ key: 'plug:g', action: 'already-global' }])
@@ -167,7 +170,7 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root], approve: ['plug:g'] })
 		expect(done.plan.items).toMatchObject([{ key: 'plug:g', action: 'offer', file: 'global' }])
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
-		expect(read(f.global as string)).toBe(head + block('plug:g', 'G', NEW))
+		expect(read(f.global as string)).toBe(ending(head + block('plug:g', 'G', NEW)))
 		expect(read(f.repository)).toBe(head)
 	})
 
@@ -213,7 +216,7 @@ describe('enhance command', () => {
 			to: { 'plug:g': 'repository' },
 		})
 		expect(picked.written).toMatchObject([{ key: 'plug:g', file: 'repository' }])
-		expect(read(f.repository)).toContain('# G\n<!-- ail id: plug:g -->\n\nBe brief.')
+		expect(read(f.repository)).toContain('# G\n\n<!-- ail id: plug:g -->\n\nBe brief.')
 		expect(read(f.global as string)).toBe('# not opted in\n')
 	})
 
@@ -269,7 +272,7 @@ describe('enhance command', () => {
 		})
 		expect(stale.written).toMatchObject([{ key: 'plug:s', file: 'repository' }])
 		expect(read(f.repository)).toBe(
-			head + block('plug:s', 'A', 'Run the tests first. Keep commits tiny. Never push red. Newest.'),
+			ending(head + block('plug:s', 'A', 'Run the tests first. Keep commits tiny. Never push red. Newest.')),
 		)
 		const own = fixture(shipped, head + block('plug:s', 'A', 'Wholly mine.'))
 		const approvedOnly = enhanceInstructionFiles({ file: own.repository, roots: [own.root], approve: ['plug:s'] })
@@ -308,8 +311,9 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
 		expect(done.adopted).toEqual([{ file: 'repository', path: f.repository, optedIn: true, tagged: ['plug:s'] }])
 		expect(read(f.repository)).toBe(
-			`${head.replace('# Project\n\n', '')}\n# Project\n\n## Whatever\n<!-- ail id: plug:s -->\n${OLD}\n\n## Mine\nMy words.\n`,
+			`${head.replace('# Project\n\n', '')}\n# Project\n\n## Whatever\n\n<!-- ail id: plug:s -->\n\n${OLD}\n\n## Mine\nMy words.\n`,
 		)
+		expect(formatInstructionFile(read(f.repository), f.repository).status).toBe('canonical')
 		expect(done.plan.repository.status).toBe('judged')
 		expect(done.plan.items.find((one) => one.key === 'plug:s')).toMatchObject({
 			action: 'offer',
@@ -332,7 +336,7 @@ describe('enhance command', () => {
 			confirm: [{ file: 'repository', key: 'plug:s' }],
 		})
 		expect(confirmed.adopted).toMatchObject([{ tagged: ['plug:s'] }])
-		expect(read(f.repository)).toContain('## Whatever\n<!-- ail id: plug:s -->\nMine entirely.')
+		expect(read(f.repository)).toContain('## Whatever\n\n<!-- ail id: plug:s -->\n\nMine entirely.')
 		writeFileSync(f.repository, original)
 		const wrong = enhanceInstructionFiles({
 			file: f.repository,
@@ -365,7 +369,7 @@ describe('enhance command', () => {
 		})
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
 		expect(read(f.global as string)).toBe(
-			'<!-- ail 1.0 -->\n\n# my global\n\n# G\n<!-- ail id: plug:g -->\n\nBe brief.\n',
+			'<!-- ail 1.0 -->\n\n# my global\n\n# G\n\n<!-- ail id: plug:g -->\n\nBe brief.\n',
 		)
 		expect(read(f.repository)).toBe(head)
 	})
@@ -444,7 +448,7 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, roots: [f.root], adopt: ['repository'] })
 		expect(done.adopted).toMatchObject([{ optedIn: true, tagged: ['plug:s'] }])
 		expect(read(f.repository)).toBe(
-			`---\nname: mine\nmetadata:\n  ail: "1.0"\n---\n# Project\n\n## Whatever\n<!-- ail id: plug:s -->\n${OLD}\n`,
+			`---\nname: mine\nmetadata:\n  ail: "1.0"\n---\n# Project\n\n## Whatever\n\n<!-- ail id: plug:s -->\n\n${OLD}\n`,
 		)
 		expect(done.plan.repository.status).toBe('judged')
 	})

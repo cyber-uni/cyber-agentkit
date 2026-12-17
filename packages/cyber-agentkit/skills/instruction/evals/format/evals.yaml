@@ -1,0 +1,12 @@
+outcome:
+  - id: format-in-place
+    prompt: Format AGENTS.md to canonical form using /instruction, and tell me what
+      changed.
+    files: files/format-in-place
+    criteria: [C11]
+    checks:
+      C11:
+        - script: grep -q 'Commit each finished unit of work at once, with a Conventional Commits message.' AGENTS.md && grep -q 'Name branches after the issue they serve.' AGENTS.md
+        - script: 'grep -q ''^<!-- ail id: commits; depends: #branches -->$'' AGENTS.md && test "$(grep -c ''depends:'' AGENTS.md)" = 1 && ! grep -q ''<!--ail'' AGENTS.md'
+        - script: "awk '/^## Commit Discipline$/{a=NR} /^<!-- ail id: commits; depends: #branches -->$/{b=NR} /^Commit each finished/{c=NR} END{exit !(b==a+2 && c==b+2)}' AGENTS.md"
+        - regex: '(?i)format'

@@ -1,5 +1,6 @@
 import { type Annotation, type AnnotationKey, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
+import { type BodyComment, readComment } from './heading-annotation-run.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
@@ -16,19 +17,53 @@ import { addressPattern, entryIdGrammar, idGrammar, namespacePattern } from './s
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
 /**
- * What a comment directly follows, and so describes (instruction-model R42): the heading `index` it comes right after, the
- * paragraph that starts on line `line` (0-based), or the list item that starts on `line` and whose own indented line at the
- * end the comment is.
+ * What a comment directly follows, and so describes (instruction-model R42): the heading `index` whose first non-blank line
+ * after it the comment is on, or one of the comment lines that run on from there, the paragraph that starts on line `line`
+ * (0-based), or the list item that starts on `line` and whose own indented line at the end the comment is.
  */
 type Anchor = { kind: 'heading'; index: number } | { kind: 'paragraph' | 'list-item'; line: number }
-/** `trailing` is text after the comment's `-->` on its last line; `anchor` is what it describes, when it describes anything. */
-type Comment = { start: number; end: number; text: string; trailing?: string; anchor?: Anchor }
+/** A body comment, and `anchor`, what it describes, when it describes anything. */
+type Comment = BodyComment & { anchor?: Anchor }
+
+/** What an annotation comment annotates in the model: the file, a section, or an entry, by index into the model. */
+export type InstructionLayoutTarget =
+	| { kind: 'file' }
+	| { kind: 'section'; section: number }
+	| { kind: 'entry'; entry: number }
+
+/**
+ * A comment of the body as the reader placed it. Lines are 0-based, into the layout's `lines`. `trailing` is text after
+ * its `-->` on its last line; `annotation` is what it reads to when it is an annotation; `anchor` is the heading (its
+ * first and last line), paragraph, or list item (the line each starts on) it directly follows; `target` is what it
+ * annotates, absent for a comment that is not an annotation and for a tagged comment the model skips.
+ */
+export type InstructionLayoutComment = {
+	start: number
+	end: number
+	text: string
+	trailing?: string
+	annotation?: Annotation
+	anchor?: { kind: 'heading'; line: number; last: number } | { kind: 'paragraph' | 'list-item'; line: number }
+	target?: InstructionLayoutTarget
+}
+
+/**
+ * Where the annotation comments of a file sit, for a tool that rewrites them: every line of the file, with `\r\n` and a
+ * lone `\r` each read as a line break and the byte order mark dropped, `body` the index of the line the body starts on (after front matter), each
+ * heading's first and last line, and every comment of the body in file order. Line numbers index `lines`.
+ */
+export type InstructionLayout = {
+	lines: string[]
+	body: number
+	headings: { line: number; last: number }[]
+	comments: InstructionLayoutComment[]
+}
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
 // (E-CODEX-P8). The id after it keeps the id grammar.
 const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
 const entryIdPattern = new RegExp(`^(?:(${namespacePattern}):)?(${entryIdGrammar})$`)
-const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
+export const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 const setextPattern = /^ {0,3}(=+|-+)[ \t]*$/
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/
@@ -78,8 +113,9 @@ function scan(
 	let fence: string | undefined
 	let block: 'none' | 'paragraph' | 'other' = 'none'
 	let paragraph = from
-	// What the previous line ended in, for a comment that comes next: a heading, a paragraph, or a list.
-	let follows: { kind: 'heading'; index: number } | { kind: 'paragraph' } | { kind: 'list' } | undefined
+	// What the previous line ended in, for a comment that comes next: a heading, a paragraph, or a list. A heading is still
+	// followed across blank lines until its first comment (`run`), and then only by the comment lines right after that one.
+	let follows: { kind: 'heading'; index: number; run?: true } | { kind: 'paragraph' } | { kind: 'list' } | undefined
 	// The open list items, outermost first: where each one's text starts (its content column) and its first line.
 	let items: { content: number; line: number }[] = []
 	// Whether the blank lines just read came right after a list: the item of a loose list may take its annotation after them.
@@ -113,7 +149,9 @@ function scan(
 		if (line.trim() === '') {
 			block = 'none'
 			if (follows?.kind === 'list') blankAfterList = true
-			follows = undefined
+			// a heading's annotation is on the first non-blank line after it, so blank lines before it keep the heading
+			// (instruction-model R42, R58); after its first comment a blank line ends the run
+			if (follows?.kind !== 'heading' || follows.run) follows = undefined
 			continue
 		}
 		const loose = blankAfterList
@@ -133,11 +171,13 @@ function scan(
 		const indent = (/^[ \t]*/.exec(line)?.[0] ?? '').replace(/\t/g, '    ').length
 		const owner = items.filter((item) => item.content <= indent).at(-1)
 		if (/^ *<!--/.test(line) && (indent <= 3 || owner !== undefined)) {
-			const comment = commentAt(lines, i)
+			const comment = readComment(lines, i)
 			if (comment) {
 				let anchor: Anchor | undefined
-				if (follows?.kind === 'heading' && indent <= 3) anchor = follows
-				else if (follows?.kind === 'list' && owner) anchor = { kind: 'list-item', line: owner.line }
+				if (follows?.kind === 'heading' && indent <= 3) {
+					anchor = { kind: 'heading', index: follows.index }
+					follows = { ...anchor, run: true }
+				} else if (follows?.kind === 'list' && owner) anchor = { kind: 'list-item', line: owner.line }
 				else if (follows?.kind === 'paragraph' && indent <= 3) anchor = { kind: 'paragraph', line: paragraph }
 				// the item's own indented line may come after a blank line when the item is loose (instruction-model R58)
 				else if (follows === undefined && loose && owner) anchor = { kind: 'list-item', line: owner.line }
@@ -188,20 +228,6 @@ function scan(
 		}
 	}
 	return { headings, comments, itemEnds }
-}
-
-/** The comment that starts on line `start`, ending at the first `-->` after its `<!--`, or `undefined` when none closes it. */
-function commentAt(lines: string[], start: number): Comment | undefined {
-	const first = lines[start] as string
-	for (let j = start; j < lines.length; j++) {
-		const line = lines[j] as string
-		const at = line.indexOf('-->', j === start ? first.indexOf('<!--') + 4 : 0)
-		if (at < 0) continue
-		const text = [...lines.slice(start, j), line.slice(0, at + 3)].join('\n').trim()
-		const trailing = line.slice(at + 3).trim()
-		return { start, end: j, text, ...(trailing === '' ? {} : { trailing }) }
-	}
-	return undefined
 }
 
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
@@ -313,6 +339,28 @@ export function parseInstructionFile(
 	 */
 	given?: Record<string, unknown>,
 ): InstructionModel | undefined {
+	return readInstruction(text, path, given)?.model
+}
+
+/**
+ * Reads an instruction file as `parseInstructionFile` does, and gives beside its model the layout of its comments: where
+ * each sits and what each annotates (instruction-format R1, R7, R11). Answers `undefined` when the file does not opt in.
+ */
+export function readInstructionLayout(
+	text: string,
+	path: string,
+	given?: Record<string, unknown>,
+): { model: InstructionModel; layout: InstructionLayout } | undefined {
+	const read = readInstruction(text, path, given)
+	return read && { model: read.model, layout: read.layout() }
+}
+
+/** The one reader behind both: the model, and the layout as a function, so a caller that wants only the model never builds it. */
+function readInstruction(
+	text: string,
+	path: string,
+	given?: Record<string, unknown>,
+): { model: InstructionModel; layout: () => InstructionLayout } | undefined {
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const filePath = normalizePath(path)
 	const lines = source.split('\n')
@@ -584,6 +632,8 @@ export function parseInstructionFile(
 		return next !== undefined && atItemEnd(next)
 	}
 
+	// What each annotation comment annotates, for the layout a rewrite reads (instruction-format R1, R7).
+	const targets = new Map<Comment, InstructionLayoutTarget>()
 	const firstHeading = headings[0]?.line ?? lines.length
 	// What each comment reads to, and whether it is the file annotation: a comment before the first heading, other than
 	// one that describes a paragraph or list item before it and carries no version (instruction-model R51, UC9.5).
@@ -620,6 +670,7 @@ export function parseInstructionFile(
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
 			version ??= annotation.version
 			noted(annotation, comment, {}, 'file')
+			targets.set(comment, { kind: 'file' })
 		}
 	}
 	if (version === undefined) return undefined
@@ -658,21 +709,20 @@ export function parseInstructionFile(
 			// a tagged comment that follows nothing it can describe is skipped, and the check warns of it (R43)
 			problems.push({
 				code: 'unplaced-annotation',
-				message: `the annotation on line ${comment.start + 1} follows nothing it can describe, so it is not read: an annotation goes right after a heading or a paragraph, or on a list item's own indented line at its end`,
+				message: `the annotation on line ${comment.start + 1} follows nothing it can describe, so it is not read: an annotation goes on the first non-blank line after a heading, right after a paragraph, or on a list item's own indented line at its end`,
 				...(section < 0 ? {} : { section }),
 				line: comment.start + 1,
 			})
 			continue
 		}
-		if (anchor.kind === 'heading') noted(annotation, comment, { section: anchor.index }, 'none')
-		else {
+		if (anchor.kind === 'heading') {
+			noted(annotation, comment, { section: anchor.index }, 'none')
+			targets.set(comment, { kind: 'section', section: anchor.index })
+		} else {
 			const at = section < 0 ? undefined : section
-			noted(
-				annotation,
-				comment,
-				{ ...(at === undefined ? {} : { section: at }), entry: entryFor(anchor, at, comment) },
-				'none',
-			)
+			const entry = entryFor(anchor, at, comment)
+			noted(annotation, comment, { ...(at === undefined ? {} : { section: at }), entry }, 'none')
+			targets.set(comment, { kind: 'entry', entry })
 		}
 	}
 
@@ -685,7 +735,7 @@ export function parseInstructionFile(
 			? { start: bodyStart, end: preambleEnd, startLine: bodyLine + 1, endLine: headings[0] ? headings[0].line : total }
 			: undefined
 	const owned = ownedRanges(sections, preamble)
-	return resolveInstructionEdges({
+	const model = resolveInstructionEdges({
 		path: filePath,
 		version,
 		optIn,
@@ -697,4 +747,36 @@ export function parseInstructionFile(
 		owned,
 		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),
 	})
+	const annotationOf = new Map(read.map((item) => [item.comment, item.annotation]))
+	const layout = (): InstructionLayout => ({
+		lines,
+		body: bodyLine,
+		headings: headings.map(({ line, last }) => ({ line, last })),
+		comments: comments.map((comment) => {
+			const annotation = annotationOf.get(comment)
+			const target = targets.get(comment)
+			const anchor = comment.anchor
+			return {
+				start: comment.start,
+				end: comment.end,
+				text: comment.text,
+				...(comment.trailing === undefined ? {} : { trailing: comment.trailing }),
+				...(annotation ? { annotation } : {}),
+				...(anchor === undefined
+					? {}
+					: {
+							anchor:
+								anchor.kind === 'heading'
+									? {
+											kind: 'heading' as const,
+											line: (headings[anchor.index] as Heading).line,
+											last: (headings[anchor.index] as Heading).last,
+										}
+									: anchor,
+						}),
+				...(target ? { target } : {}),
+			}
+		}),
+	})
+	return { model, layout }
 }

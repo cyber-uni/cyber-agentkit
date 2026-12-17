@@ -1,0 +1,72 @@
+---
+implements:
+  - ../../.agents/spec/instruction-format/README.md
+tests:
+  - format-instruction-file.test.ts
+---
+
+# Format an instruction file: text in, canonical text out
+
+## Intent
+
+Renders the text of an opted-in instruction file in canonical form (instruction-format#K1), through the model and the
+file reader's layout of its annotation comments, or says why it does not: the file does not opt in, or it is refused
+(instruction-format#K2). It is pure: it reads no file and writes none, so a caller passes the text, and `lookup` finds
+the other files the edges name, as `checkInstructionModel` takes it (instruction-check E21). Only annotation comments and the blank lines around
+them change; every other line comes out as it went in.
+
+- E1 (induced, instruction-format#R1, R10, R27): a section's annotations become one `ail` comment on the first non-blank
+  line after its heading, `id` first, then `depends`, then the other keys in the order written, a prefixed key
+  (`sdd.state`) as any other. An element's annotations sit in a run of comment lines, as the reader reads them: from the
+  first comment the element takes to the last comment line right after its last annotation. The merged annotation takes
+  the place of the element's first annotation, the others go, and a comment that is not an annotation in the run stays
+  where it is, byte for byte.
+- E2 (induced, instruction-format#R2, R20, R23): in a file that opts in with the comment form, the file annotation is
+  one comment, the version first, then `id`, then `depends`, then the other keys. With no text before the first heading,
+  it is the first line of the body; with text before the heading, it is the line right before the heading; in a file
+  with no heading, it is the first line of the body. Either way one blank line follows it. The blank lines after the
+  comment's old place go with it when it stood after a blank line, at the start of the body, or before the heading; a
+  comment between two lines of text leaves a blank line between them.
+- E3 (induced, instruction-format#R3): an annotation is written with one space after `<!--`, after the tag, after `:`,
+  after `;` and `,`, and before `-->`, on one line.
+- E4 (induced, instruction-format#R4): the items of `depends` keep the author's order, and a repeated item stays.
+- E5 (induced, instruction-format#R5, R22, R27, R32, R42): one blank line goes between a heading (a setext heading's
+  underline) and the run of comment lines that holds its annotation, and one after that run, whatever follows it: a
+  paragraph, a list, a code block, a comment after a blank line, or the next heading. When the run ends in a comment that
+  is not an annotation, or one follows the annotation directly, no line is added or removed after it, so a managed region
+  opened right after an annotation is left as written. No blank line is left between a paragraph or a list item and its
+  annotation, except one right after a comment that is not an annotation. The text ends with one line ending,
+  whitespace-only lines before it removed. A blank line anywhere else is not touched.
+- E6 (induced, instruction-format#R6, R9): every line that is not an annotation or a blank line E5 names comes out as it
+  went in, a criterion marker such as `* **C1** x` included.
+- E7 (induced, instruction-format#R7, R20): a paragraph's annotation stays on the line right after it, and a list item's
+  on its own line at the end of the item, indented to the item's text; an entry's keys take the order E1 gives.
+- E8 (induced, instruction-format#R11): a comment that is not an `ail` annotation, a malformed tagged one included, is
+  left byte for byte. When an annotation of an element has text after its `-->`, every annotation of that element is
+  left as written.
+- E9 (induced, instruction-format#R12): a byte order mark and the line endings of the lines it does not write are kept;
+  each line it writes ends with the file's first line ending (`\n` when the file has none).
+- E10 (induced, instruction-format#R13, R19): formatting twice gives the bytes formatting once gives, and the model of
+  the formatted text equals the model of the input, its positions aside; this holds for each example of the design
+  document, a fragment with no opt-in of its own read after the opt-in comment.
+- E16 (induced, instruction-format#R41): formatting each example of the design document gives a text that Prettier's
+  Markdown formatting (Prettier 3.10.3, recorded once as fixtures) leaves unchanged.
+- E17 (induced, instruction-format#R41, R22, R23, R42): for each design example and for one file per case (an annotation
+  directly before the next heading, text before the file's comment, an annotation directly followed by a comment that is
+  not an annotation, and a managed region opened right after an annotation), Prettier's output of the formatted text
+  formats as `canonical`, and formatting Prettier's output of the input gives a text Prettier leaves unchanged; Prettier's
+  outputs are recorded once as fixtures. A blank line Prettier adds inside a managed region is left as Prettier wrote it.
+- E11 (induced, instruction-format#R8, UC1.5): a file that does not opt in, one that declares only the untagged form
+  included, answers `not-opted-in` and no text.
+- E12 (induced, instruction-format#R17, K2): a file whose model reports an error the check fails on (a duplicate id, an invalid id, an unresolved edge), that holds
+  a tagged comment the model skips, or that holds the same key (the version included) in two annotations of one element
+  answers `refused` with those problems, as `checkInstructionFile` reports them (a repeated key as `repeated-key`), and
+  no text. Any error `checkInstructionFile` fails on refuses the file, an invalid id included; a malformed tagged comment such as `<!-- ail id -->` is not a skipped one and does not refuse it (R30).
+- E13 (induced, instruction-format#R18): a file already in canonical form answers `canonical` with its own text; one
+  that changes answers `formatted` with the new text; the same text gives the same answer each time.
+- E14 (assumed, instruction-format#R19, R17): when the rendered text, parsed again, would read to a model other than the one read from the input (the order of the keys aside, which E1 and E2 change), the
+  file is refused with an `unsafe-format` problem and no text, so format never changes what the file means. The problem
+  is of the whole file, not of one annotation, so it sits on line 1.
+- E15 (induced, instruction-format#R17, R11): when a line that is neither blank nor a comment sits between an element and
+  its last annotation, the file is refused with an `unplaced-annotation` problem (E12), so none of that element's
+  annotations is rewritten.

@@ -1,0 +1,5 @@
+# Verdicts: instruction-format-command
+
+| Criterion | Case | Verdict | Commit | Date | Judge | Unsettled | Reason | Inputs |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| instruction-design/instruction-format-command.spec.md | judge: (1) instruction-format.ts:77 GitKept is declared after markdownFiles (line 47) uses it; (2) git-listing/ls-files.ts:1 the new module has no spec or test of its own; (3) instruction.command.ts:349-360 formatStatusOrder and formatStatuses restate the FormatFileStatus union; (4) instruction.command.ts:378 the format description string is long compared with its siblings; (5) instruction-format.command.test.ts:86-171 git tests run the real git binary, a core.excludesFile set another way is not stubbed, the chmod test depends on the OS | known-issue | 5aab36cba | 2026-12-17 |  |  | low severity, raised only by a fresh judge after five rounds | instruction-design/instruction-format-command.spec.md@973d032eb0b1; instruction-design/instruction-format.ts@eeceb8353178; git-listing/ls-files.ts@8938b1c83d8c; instruction-design/instruction.command.ts@a0afbc0e8435; instruction-design/instruction-format.command.test.ts@6170465126dd |

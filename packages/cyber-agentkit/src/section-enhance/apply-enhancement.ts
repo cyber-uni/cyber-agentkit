@@ -1,3 +1,4 @@
+import { readHeadingRun, withHeadingComment } from '../instruction-language/heading-annotation-run.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { normalizeText } from '../section-history/declared-sections.js'
@@ -45,7 +46,19 @@ function opensWithHeading(text: string): boolean {
 	return /^ {0,3}#{1,6}([ \t]|$)/.test(lines[at] as string) || /^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '')
 }
 
-const commentsBelow = /^(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/
+/**
+ * The length of the start of `rest`, the text after a heading, that stays with the heading: the run of comments under it
+ * when the run holds its annotation or stands right under it (instruction-model R42, R61, amend#R88). A comment without the
+ * tag after a blank line, with no annotation in its run, is the section's text.
+ */
+function headLength(rest: string): number {
+	const lines = rest.split('\n')
+	const run = readHeadingRun(lines, 0)
+	if (!run.belongs) return 0
+	const head = lines.slice(0, run.end).join('\n')
+	// the line break after the run's last line belongs to it, unless that line is the last of `rest` and has none
+	return run.end < lines.length ? head.length + 1 : head.length
+}
 
 /**
  * Applies one approved change to an instruction file's text (instruction-enhance#R18, R21). Pure: it returns the new
@@ -91,11 +104,16 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 		if (!first) return refuse('section-not-found', `${input.path} holds no text for ${key}`)
 		const lead = headingEnd(text.slice(first.start, first.end))
 		const rest = text.slice(first.start + lead, first.end)
-		const afterComments = rest.slice(commentsBelow.exec(rest)?.[0].length ?? 0)
-		const start = first.start + lead + (rest.length - afterComments.length)
+		const kept = headLength(rest)
+		const start = first.start + lead + kept
 		const old = text.slice(start, first.end)
-		const gap = /^\s*/.exec(old)?.[0] ?? ''
-		const tail = /\s*$/.exec(old)?.[0] ?? ''
+		// one blank line after the run under the heading, as format writes it (instruction-format R5, R91): one line break
+		// when the run's own ends it, two when it ends the file without one
+		const oldLead = /^\s*/.exec(old)?.[0] ?? ''
+		const oldTrail = /\s*$/.exec(old)?.[0] ?? ''
+		const gap = kept > 0 ? (text[start - 1] === '\n' ? '\n' : '\n\n') : oldLead
+		// one line break at the end of the file (R5, R22, R91); before more text, the blank lines as they were
+		const tail = first.end >= text.length ? '\n' : oldTrail
 		let body = change.body.trim()
 		// an owner's text that sat after a subsection with an id stays after it, so it is not written ahead of it (R54)
 		const keep = new Set<number>()
@@ -119,10 +137,21 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	if (match.status === 'found') return refuse('section-exists', `${input.path} already holds the section ${key}`)
 	const section = normalizeText(change.section).trim()
 	const bare = key.includes('/') ? key.slice(key.lastIndexOf('/') + 1) : key
-	const at = headingEnd(section)
-	const withId = `${section.slice(0, at)}<!-- ail id: ${bare} -->\n\n${section.slice(at)}`
-		.replace(/\n{3,}/g, '\n\n')
-		.trimEnd()
+	const head = section.slice(0, headingEnd(section))
+	// the canonical form of instruction-format R5, with the id first in the run of comments the section holds under its
+	// heading, so each of them is still read (R88); only the blank lines around the id are written, none in the text
+	const lines = section.split('\n')
+	const headLines = head.endsWith('\n') ? head.slice(0, -1).split('\n').length : head.split('\n').length
+	// a section that already carries an id is not given a second one: it is refused, not merged (instruction-enhance#R93)
+	const held = readHeadingRun(lines, headLines).comments.some((one) =>
+		one.annotation?.keys.some((annotated) => annotated.key === 'id'),
+	)
+	if (held)
+		return refuse(
+			'not-accepted',
+			`the section for ${key} already carries an id in its annotation; give it without one, so nothing is written`,
+		)
+	const withId = withHeadingComment(lines, headLines, `<!-- ail id: ${bare} -->`).join('\n').trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined
 	if (parentKey === undefined) {
 		// before a managed region at the end of the file, so the region stays last and no section absorbs it (instruction-model R40)

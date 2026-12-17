@@ -16,7 +16,7 @@
 | R13 | holds | R13-E1 judge E4 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R13@c86c43c5c526; instruction-enhance/realization.md#R13@b05c9d83170b |
 | R14 | holds | R14-E1 judge E6, E7, E17 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R14@9e6bde5e6ab7; instruction-enhance/realization.md#R14@c240c3815a40 |
 | R15 | holds | R15-E1 judge E9 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R15@3a28b983b804; instruction-enhance/realization.md#R15@c89acd8a1c13 |
-| R36 | holds | R36-E1 judge E5, E11 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R36@39e8b602332d; instruction-enhance/realization.md#R36@5afafc027b25 |
+| R36 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/judge/README.md#R36@ea93910eef9f; instruction-enhance/realization.md#R36@708091c87773 |
 | R42 | holds | R42: declared-sections E14, E15; check-history E17; section-history.command E24; plan-enhance E13 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/README.md#R42@01e91d4e863b; instruction-enhance/realization.md#R42@079abd05d97b |
 | R43 | holds | R43: declared-sections E14; plan-enhance E14; eval stale-when 3/3 | 2026-12-15 | 913abf771 |  | instruction-enhance/README.md#R43@f1c852581844; instruction-enhance/realization.md#R43@e8f59c100c99 |
 | R50 | holds | R50: judge-sections E19 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/judge/README.md#R50@672eab173c4e; instruction-enhance/realization.md#R50@326cbb9cf390 |
@@ -65,11 +65,19 @@
 | R85 | holds | R85-E1, E2; apply-enhancement E10 and enhance.command E21 passed | 2026-12-16 | baf976fc1 |  | instruction-enhance/amend/README.md#R85@b840e24e1b6e; instruction-enhance/realization.md#R85@ee706e3f1eda |
 | R86 | holds | recognise E1, E2, E5; plan E16, E17; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R86@9cf12ca65308; instruction-enhance/realization.md#R86@39beeac0a9df |
 | R87 | holds | edges and tests pass: R87-E1 adopt-sections E11 \| R87-E2 recognise-sections E5 | 2026-12-16 | 885aeb852 |  | instruction-enhance/amend/README.md#R87@60e85b9ac6ef; instruction-enhance/realization.md#R87@840eb02ad49b |
+| R88 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | instruction-enhance/amend/README.md#R88@b9d9f6a890fa; instruction-enhance/realization.md#R88@f4acca1ca21a |
+| R89 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | instruction-enhance/amend/README.md#R89@3028431bc370; instruction-enhance/realization.md#R89@e7d6a34444d4 |
+| R90 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | instruction-enhance/amend/README.md#R90@80ce2fa88239; instruction-enhance/realization.md#R90@616189127ac0 |
+| R91 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | instruction-enhance/amend/README.md#R91@03be27d773da; instruction-enhance/realization.md#R91@652a52f4a04a |
+| R92 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | instruction-enhance/amend/README.md#R92@87d160208e9e; instruction-enhance/realization.md#R92@ffdaf26082ae |
+| R93 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | instruction-enhance/amend/README.md#R93@7fcca81bf344; instruction-enhance/realization.md#R93@bf50227c7b03 |
 
 ## Readiness
 
-| Spec | Sections | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- |
-| instruction-enhance/README.md | all | 2026-12-16 | fe3ce4fc0 | instruction-enhance/README.md@ee087d1b6563 |
-| instruction-enhance/judge/README.md | Criteria | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
-| instruction-enhance/amend/README.md | all | 2026-12-16 | e1cd7f800 | instruction-enhance/amend/README.md@6bbf184c882a |
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| instruction-enhance/README.md | all |  | 2026-12-16 | fe3ce4fc0 | instruction-enhance/README.md@ee087d1b6563 |
+| instruction-enhance/judge/README.md | Criteria |  | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
+| instruction-enhance/amend/README.md | all |  | 2026-12-16 | e1cd7f800 | instruction-enhance/amend/README.md@6bbf184c882a |
+| judge/README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | 20488b562 | judge/README.md@4ae3a8d2bc47 |
+| amend/README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | d35954651 | amend/README.md@6be53d4ae8d6 |
