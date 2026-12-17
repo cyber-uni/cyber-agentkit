@@ -47,4 +47,4 @@
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| README.md | Non-goals, Key terms, Criteria, Open questions, References | claude-sonnet-5-5 | 2026-12-17 | bea53bb10 | README.md@dcb7b45f2100 |
+| README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | da8d8d525 | README.md@3ab07abfb401 |
