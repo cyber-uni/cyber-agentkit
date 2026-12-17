@@ -232,6 +232,7 @@ compose real reference files on disk and compare with `instruction explain <file
 ## instruction-model#R42
 
 - R42-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`, `src/instruction-language/parse-instruction-file.test.ts#E41`, `src/instruction-language/parse-instruction-file.test.ts#E42`.
+- R42-E2 (induced, from heading-annotation-run.ts) tool -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`, `src/instruction-language/heading-annotation-run.test.ts#E5`.
 
 ## instruction-model#R43
 
@@ -302,6 +303,7 @@ compose real reference files on disk and compare with `instruction explain <file
 ## instruction-model#R58
 
 - R58-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`, `src/instruction-language/parse-instruction-file.test.ts#E53`, `src/instruction-language/parse-instruction-file.test.ts#E57`.
+- R58-E2 (induced, from heading-annotation-run.ts) tool -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
 
 ## instruction-model#R59
 
@@ -317,6 +319,7 @@ compose real reference files on disk and compare with `instruction explain <file
 ## instruction-model#R61
 
 - R61-E1 (induced, from parse-instruction-file.ts) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`, `src/instruction-language/parse-instruction-file.test.ts#E60`.
+- R61-E2 (induced, from heading-annotation-run.ts) tool -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`, `src/instruction-language/heading-annotation-run.test.ts#E2`.
 
 ## Untraced
 

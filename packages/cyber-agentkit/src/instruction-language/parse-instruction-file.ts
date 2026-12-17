@@ -1,5 +1,6 @@
 import { type Annotation, type AnnotationKey, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
+import { readComment } from './heading-annotation-run.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
@@ -170,7 +171,7 @@ function scan(
 		const indent = (/^[ \t]*/.exec(line)?.[0] ?? '').replace(/\t/g, '    ').length
 		const owner = items.filter((item) => item.content <= indent).at(-1)
 		if (/^ *<!--/.test(line) && (indent <= 3 || owner !== undefined)) {
-			const comment = commentAt(lines, i)
+			const comment = readComment(lines, i)
 			if (comment) {
 				let anchor: Anchor | undefined
 				if (follows?.kind === 'heading' && indent <= 3) {
@@ -227,20 +228,6 @@ function scan(
 		}
 	}
 	return { headings, comments, itemEnds }
-}
-
-/** The comment that starts on line `start`, ending at the first `-->` after its `<!--`, or `undefined` when none closes it. */
-function commentAt(lines: string[], start: number): Comment | undefined {
-	const first = lines[start] as string
-	for (let j = start; j < lines.length; j++) {
-		const line = lines[j] as string
-		const at = line.indexOf('-->', j === start ? first.indexOf('<!--') + 4 : 0)
-		if (at < 0) continue
-		const text = [...lines.slice(start, j), line.slice(0, at + 3)].join('\n').trim()
-		const trailing = line.slice(at + 3).trim()
-		return { start, end: j, text, ...(trailing === '' ? {} : { trailing }) }
-	}
-	return undefined
 }
 
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/

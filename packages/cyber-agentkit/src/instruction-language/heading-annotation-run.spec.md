@@ -1,0 +1,34 @@
+---
+implements:
+  - ../../.agents/spec/instruction-model/README.md
+  - ../../.agents/spec/instruction-format/README.md
+  - ../../.agents/spec/reference/resolve/README.md
+  - ../../.agents/spec/instruction-enhance/amend/README.md
+  - ../../.agents/spec/instruction-enhance/judge/README.md
+tests:
+  - heading-annotation-run.test.ts
+---
+
+# Read and write the run of comments under a heading
+
+## Intent
+
+Reads the comments under a heading as the instruction parser reads them, the one rule for every tool that keeps a
+section's annotation with its heading or leaves it out of the section's text: reference composition, `enhance`'s
+rewrite and adoption, and the judge's found text. It also writes a new tagged comment into that run so each annotation
+of it is still read. It is pure over the lines it is given, with `\r` line ends read as the parser reads them.
+
+- E1 (induced, instruction-model#R42, R58, R61): after the heading, blank lines are passed over; the comments on
+  consecutive lines from the first non-blank line, one over several lines too, form the run, and a blank line, any other
+  line, a comment indented by four spaces or more, or a comment that does not close ends it. The parser reads the same
+  comments as the heading's: each comment of the run is one the parser anchors to that heading.
+- E2 (induced, instruction-model#R41, R61): the run is the heading's annotation when any comment of it is a tagged comment
+  that parses; a comment without the tag among them is part of the run, not a stop.
+- E3 (induced, resolve#R181, R182, R183, judge#R36): a run stays with the heading when it
+  holds an annotation, or when it stands on the line right after the heading. A run of comments without the tag after a
+  blank line is the section's text, as it was written.
+- E4 (induced, amend#R88, instruction-format#R5, R27): a new tagged comment is written as the run's
+  first line: one blank line between the heading and it, the run's own comments right after it, and one blank line
+  before the text, so every annotation of the run is still read. A run that does not stay with the heading stays text
+  after the new comment. Blank lines that end the lines given are kept.
+- E5 (induced, instruction-model#R42): a line ending in `\r` reads as the same line without it.
