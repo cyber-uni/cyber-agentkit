@@ -17,13 +17,16 @@ export const instructionChecks = [
 	{
 		id: 'INL-2',
 		statement:
-			'In a file that opts in, no section id is used twice under one parent, and no criterion id twice in the file.',
+			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, an entry id that equals the id of a nested section of its address is also a duplicate, and no criterion id twice in the file.',
 	},
 	{
 		id: 'INL-3',
-		statement: 'In a file that opts in, no edge names an address that matches more than one section.',
+		statement: 'In a file that opts in, no edge names an address that matches more than one section or entry.',
 	},
-	{ id: 'INL-4', statement: 'In a file that opts in, every edge resolves to a file, a section, or a reference.' },
+	{
+		id: 'INL-4',
+		statement: 'In a file that opts in, every edge resolves to a file, a section, an entry, or a reference.',
+	},
 	{
 		id: 'INL-5',
 		statement: 'A `SKILL.md` that opts in and routes to command files declares a section with the id `commands`.',
@@ -50,7 +53,7 @@ function textOf(skill: SkillFiles, file: string): string | undefined {
 /** Whether `SKILL.md` names the key, so a file that declares it and still does not parse is a failure, not a skipped file. */
 function declaresOptIn(skill: SkillFiles): boolean {
 	const metadata = skill.frontmatter?.['metadata']
-	return typeof metadata === 'object' && metadata !== null && 'instruction-lang' in metadata
+	return typeof metadata === 'object' && metadata !== null && 'ail' in metadata
 }
 
 /** The files that opt in, and, for `SKILL.md`, whether it declares the opt-in. Read once per check. */
@@ -167,7 +170,7 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 					id,
 					status: 'fail',
 					file: 'SKILL.md',
-					message: `\`SKILL.md\` has no section with the id \`${section}\`; add \`<!-- id: ${section} -->\` under its heading`,
+					message: `\`SKILL.md\` has no section with the id \`${section}\`; add \`<!-- ail id: ${section} -->\` under its heading`,
 				}
 	}
 	outcomes.push(

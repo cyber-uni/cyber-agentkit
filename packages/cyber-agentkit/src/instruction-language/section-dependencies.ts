@@ -6,7 +6,7 @@ import type {
 	InstructionRange,
 } from './instruction-model.js'
 import { isUrl } from './resolve-edges.js'
-import { matchSection } from './section-address.js'
+import { matchAddress } from './section-address.js'
 
 /**
  * What the sections of opted-in files depend on, and what depends on them, from their models alone. A file is named by
@@ -58,7 +58,7 @@ export function covers(node: string, name: string): boolean {
 	return node === name || (node.includes('#') && name.startsWith(`${node}/`))
 }
 
-type Node = { name: string; key?: string; index?: number }
+type Node = { name: string; key?: string; index?: number; entry?: true }
 type Entry = { model: InstructionModel; name: string; section?: number; edges: InstructionEdge[] }
 
 /** The section with an id that owns the text an edge sits in; undefined for the file's root. */
@@ -76,7 +76,8 @@ function entriesOf(model: InstructionModel): Entry[] {
 		if (section.idPath !== undefined)
 			sections.set(index, { model, name: `${file}#${section.idPath}`, section: index, edges: [] })
 	})
-	for (const edge of model.edges) {
+	// An entry's edges are in the model and the check, and not here (instruction-model N5).
+	for (const edge of model.edges.filter((item) => item.entry === undefined)) {
 		const owner = ownerOf(model, edge)
 		;(owner === undefined ? root : (sections.get(owner) ?? root)).edges.push(edge)
 	}
@@ -104,8 +105,10 @@ export function sectionDependencies(
 		const key = edge.reference === undefined ? edge.path : `${referencePrefix}${edge.reference}`
 		if (edge.id === undefined) return { name: labelOf(key), key }
 		const target = modelOf(from, key)
-		const match = target ? matchSection(target.sections, edge.id) : undefined
+		const match = target ? matchAddress(target, edge.id) : undefined
 		if (!target || match?.status !== 'found') return undefined
+		// An edge to an entry is resolved and named, and adds no reach of its own (instruction-explain R40).
+		if (match.kind === 'entry') return { name: `${labelOf(key)}#${target.entries?.[match.index]?.idPath}`, entry: true }
 		return { name: `${labelOf(key)}#${target.sections[match.index]?.idPath}`, key, index: match.index }
 	}
 	// The edges a reached node leads on through: a section's whole subtree, or a file's root.
@@ -119,7 +122,10 @@ export function sectionDependencies(
 		return {
 			from,
 			edges: from.edges.filter(
-				(edge) => edge.section !== undefined && within(reach, from.sections[edge.section]?.range.start ?? -1),
+				(edge) =>
+					edge.entry === undefined &&
+					edge.section !== undefined &&
+					within(reach, from.sections[edge.section]?.range.start ?? -1),
 			),
 		}
 	}
@@ -129,7 +135,7 @@ export function sectionDependencies(
 		while (queue.length) {
 			const { from, edge } = queue.shift() as { from: InstructionModel; edge: InstructionEdge }
 			const node = nodeOf(from, edge)
-			if (!node || seen.has(node.name)) continue
+			if (!node || node.entry || seen.has(node.name)) continue
 			seen.add(node.name)
 			const next = onward(node)
 			if (next) queue.push(...next.edges.map((item) => ({ from: next.from, edge: item })))
@@ -140,7 +146,10 @@ export function sectionDependencies(
 	const all = [model, ...files.filter((file) => file.path !== model.path)].flatMap(entriesOf)
 	const facts = all.map((entry) => ({
 		entry,
-		direct: entry.edges.flatMap((edge) => nodeOf(entry.model, edge)?.name ?? []),
+		direct: entry.edges.flatMap((edge) => {
+			const node = nodeOf(entry.model, edge)
+			return node && !node.entry ? node.name : []
+		}),
 		reaches: reachOf(entry),
 	}))
 	const sorted = (names: string[]) => [...new Set(names)].sort()

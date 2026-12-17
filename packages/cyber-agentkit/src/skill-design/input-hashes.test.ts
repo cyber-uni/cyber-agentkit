@@ -308,8 +308,7 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 
 	it('E7: leaves the scope fresh for an edit to the description in a linked opted-in file (R233)', () => {
 		const skill = optedInSkill()
-		const front = (description: string) =>
-			`---\ndescription: ${description}\nmetadata:\n  instruction-lang: "1.0"\n---\n\n# Guide\n`
+		const front = (description: string) => `---\ndescription: ${description}\nmetadata:\n  ail: "1.0"\n---\n\n# Guide\n`
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('One.'))
 		const before = read(skill)
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('Two.'))
@@ -350,8 +349,8 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 		const plain = read(
 			optedInSkill({
 				'SKILL.md': (optedInSkillFiles['SKILL.md'] as string)
-					.replace('  instruction-lang: "1.0"\n', '')
-					.replace(/<!-- id: \w+ -->\n/g, ''),
+					.replace('  ail: "1.0"\n', '')
+					.replace(/<!-- ail id: \w+ -->\n/g, ''),
 			}),
 		)
 		expect(opted.scopes['trigger']).toBe(plain.scopes['trigger'])
@@ -382,8 +381,8 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 		expect(changed(before, read(skill))).toEqual(['root', 'audit', 'write'])
 		const annotated = optedInSkill({
 			'SKILL.md': (optedInSkillFiles['SKILL.md'] as string)
-				.replace('  depends: "#style"\n', '')
-				.replace('# Release notes\n', '# Release notes\n<!-- depends: #unused -->\n'),
+				.replace('  ail.depends: "#style"\n', '')
+				.replace('# Release notes\n', '# Release notes\n<!-- ail depends: #unused -->\n'),
 		})
 		expect(names(read(annotated), 'audit')).toContain('SKILL.md#unused')
 		expect(names(read(annotated), 'audit')).not.toContain('SKILL.md#style')
@@ -405,13 +404,13 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 	it('E1: keeps an id-less section root text when the title carries an id, and still reaches the title subtree by an edge (R224, R227)', () => {
 		const files = (depends: string) =>
 			(optedInSkillFiles['SKILL.md'] as string)
-				.replace('# Release notes\n', '# Release notes\n<!-- id: top -->\n')
-				.replace('  depends: "#style"\n', depends)
+				.replace('# Release notes\n', '# Release notes\n<!-- ail id: top -->\n')
+				.replace('  ail.depends: "#style"\n', depends)
 		const skill = optedInSkill({ 'SKILL.md': files('') })
 		const before = read(skill)
 		edit(skill, 'SKILL.md', (text) => text.replace('**C2.** No merge', '**C2.** No merged'))
 		expect(changed(before, read(skill))).toEqual(['root'])
-		const reached = optedInSkill({ 'SKILL.md': files('  depends: "#top"\n') })
+		const reached = optedInSkill({ 'SKILL.md': files('  ail.depends: "#top"\n') })
 		expect(names(read(reached), 'root')).toContain('SKILL.md#top')
 	})
 })
@@ -510,8 +509,8 @@ describe('runInputOptions (instruction-explain R22)', () => {
 	it('E11: gives the composed front matter of a named reference, which the content a run resolves does not hold (reference K49)', async () => {
 		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
 		const options = await runInputOptions(layers, skill.folder, { harness: 'codex', installed: async () => [] })
-		expect(options.resolve?.('demo.front')).not.toContain('instruction-lang')
-		expect(options.metadataOf?.('demo.front')).toMatchObject({ metadata: { 'instruction-lang': '1.0' } })
+		expect(options.resolve?.('demo.front')).not.toMatch(/^\s*ail:/m)
+		expect(options.metadataOf?.('demo.front')).toMatchObject({ metadata: { ail: '1.0' } })
 		expect(runMetadata(layers, skill.folder)('no.such')).toBeUndefined()
 	})
 

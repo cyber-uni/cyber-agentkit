@@ -129,10 +129,10 @@ The agent instruction language and the `instruction` commands are experimental. 
 `parseInstructionFile(text, path)` reads an agent instruction file that opted in to the
 [agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
-with `metadata.instruction-lang` in its frontmatter, or with an `<!-- instruction-lang: 1.0 -->` comment before its
-first heading. The model holds each section (heading, level, source range, and the id it declares in a comment on the
-line after the heading), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation entries whose keys the reader
-does not know, and the problems found. The reader is lenient: it never throws on content, and a duplicate id, an
+with `metadata.ail: "1.0"` in its frontmatter, or with an `<!-- ail 1.0 -->` comment before its
+first heading. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, and the id it declares in a tagged comment on the
+line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
+does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). The reader is lenient: it never throws on content, and a duplicate id, an
 extra id, an edge that names nothing, or reserved syntax is a problem in the model.
 
 ```ts
@@ -147,14 +147,16 @@ until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)`
 there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
 `instructionModelSchema` is the JSON Schema of the model.
 
-Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `instruction-lang` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
-on a section with no ancestor that has an id, as `<!-- id: buddy-agent-harness:delegation -->`. A namespaced id in any other
+Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
+on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
 file, such as a skill or a reference file, is an
 invalid id. In such a file a section ends before a managed region at the end of the file, a `<!-- name:begin -->` comment and a later `<!-- name:end -->` comment of the same name after the last heading, so the last section keeps the text it has without the region; the model reports each such region as an `excluded-region` problem, which `checkInstructionFile` gives as an `info` that fails nothing. The id is unique with its namespace, so two plugins can each keep a `delegation` section. The section keeps the
 bare id as `id`, gains a `namespace`, and its id path begins with `plugin:id`. An address may leave the namespace out, and then
 it names a section when only one matches. An address that equals a section's full id path names that section even when others
 match with the namespace left out, so `delegation` is the owner's own section. Otherwise it is ambiguous, with each full id
 path, when more than one matches. Namespaces are part of the experimental language.
+
+`findInstructionSection(text, path, address)` and `instruction find` name an entry as they name a section, and answer its source range (the paragraph's lines, or the whole list item) and its text. An edge and a lookup match an address the same way, so an address that is ambiguous for one is ambiguous for the other. The model names an annotated paragraph or list item an entry (`entries`, type `InstructionEntry`) and one `key: value` part of an annotation a key (`keys`, type `InstructionKey`); the published `entries` field of earlier versions, which held the keys, is now `keys`.
 
 ### Section wording history in CI
 

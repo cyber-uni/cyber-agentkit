@@ -11,7 +11,8 @@ export const slice1Sections = ['Opt-in', 'Section identifiers', 'Dependency edge
 
 /**
  * Reads the fenced examples of the given sections from the design document itself, so a change to the document
- * changes what the tests parse. A section is found by its `###` heading, the first one with that title.
+ * changes what the tests parse, as the document writes them, tagged (instruction-model R54). A section is found by its `###` heading, the first
+ * one with that title.
  */
 export function designExamples(sections: readonly string[] = slice1Sections): DesignExample[] {
 	const lines = readFileSync(designDocument, 'utf8').replace(/\r\n/g, '\n').split('\n')
@@ -27,7 +28,11 @@ export function designExamples(sections: readonly string[] = slice1Sections): De
 				fence = { indent: open[1] as string, marker: open[2] as string, language: open[3] as string, body: [] }
 			} else if (fence && line.trim() === fence.marker) {
 				const { indent, language, body } = fence
-				examples.push({ section, language, text: `${body.map((text) => text.slice(indent.length)).join('\n')}\n` })
+				examples.push({
+					section,
+					language,
+					text: `${body.map((text) => text.slice(indent.length)).join('\n')}\n`,
+				})
 				fence = undefined
 			} else if (fence) fence.body.push(line)
 		}

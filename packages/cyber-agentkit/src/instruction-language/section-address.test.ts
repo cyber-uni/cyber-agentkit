@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
-import { addressPattern, differByNamespace, matchSection } from './section-address.js'
+import type { InstructionModel } from './instruction-model.js'
+import { addressPattern, differByNamespace, matchAddress, matchSection } from './section-address.js'
 
 const sections = [
 	{ idPath: 'a' },
@@ -86,4 +87,30 @@ it('E8: paths that differ only by namespace are told apart from paths that diffe
 	expect(differByNamespace(['a:d', 'd'])).toBe(true)
 	expect(differByNamespace(['a/refs', 'b/refs'])).toBe(false)
 	expect(differByNamespace(['one', 'two'])).toBe(false)
+})
+
+it('E10: the last name of an address may be an entry id, which holds `.`, and entries match with sections by id path', () => {
+	expect(addressPattern.test('a/UC7.1')).toBe(true)
+	expect(addressPattern.test('UC7.1')).toBe(true)
+	expect(addressPattern.test('plug:a/UC7.1')).toBe(true)
+	expect(addressPattern.test('a.b/UC7.1')).toBe(false)
+	expect(addressPattern.test('a/UC7.1/b')).toBe(false)
+	expect(addressPattern.test('a/.x')).toBe(false)
+	const items = [{ idPath: 'a' }, { idPath: 'a/UC7.1' }, { idPath: 'b' }, { idPath: 'b/UC7.1' }, { idPath: 'UC1' }]
+	expect(matchSection(items, 'a/UC7.1')).toEqual({ status: 'found', index: 1 })
+	expect(matchSection(items, 'UC1')).toEqual({ status: 'found', index: 4 })
+	expect(matchSection(items, 'UC7.1')).toEqual({ status: 'ambiguous', paths: ['a/UC7.1', 'b/UC7.1'] })
+})
+
+it('E11: one matcher names a section or an entry, and is ambiguous when both match (R57, UC9.7)', () => {
+	const model = {
+		sections: [{ idPath: 'x' }, { idPath: 'a' }],
+		entries: [{ idPath: 'a/x' }, { idPath: 'a/UC7.1' }],
+	} as unknown as Pick<InstructionModel, 'sections' | 'entries'>
+	expect(matchAddress(model, 'a')).toEqual({ status: 'found', kind: 'section', index: 1 })
+	expect(matchAddress(model, 'UC7.1')).toEqual({ status: 'found', kind: 'entry', index: 1 })
+	expect(matchAddress(model, 'x')).toEqual({ status: 'ambiguous', paths: ['x', 'a/x'] })
+	expect(matchAddress(model, 'a/x')).toEqual({ status: 'found', kind: 'entry', index: 0 })
+	expect(matchAddress(model, 'nope')).toEqual({ status: 'none' })
+	expect(matchAddress({ sections: model.sections }, 'x')).toEqual({ status: 'found', kind: 'section', index: 0 })
 })

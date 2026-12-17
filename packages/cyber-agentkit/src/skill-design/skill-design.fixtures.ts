@@ -216,8 +216,8 @@ export const optedInSkillFiles: Record<string, string> = {
 name: release-notes
 description: Write or audit release notes for a release. Not for summarizing one pull request.
 metadata:
-  instruction-lang: "1.0"
-  depends: "#style"
+  ail: "1.0"
+  ail.depends: "#style"
 ---
 
 # Release notes
@@ -230,22 +230,22 @@ Route the request to one command, and follow its file. See [the guide](reference
 | \`audit\` | [audit.md](references/audit.md) |
 
 ## Style
-<!-- id: style -->
+<!-- ail id: style -->
 
 Keep lines short.
 
 ### Tone
-<!-- id: tone -->
+<!-- ail id: tone -->
 
 Use plain words.
 
 ## Voice
-<!-- id: voice -->
+<!-- ail id: voice -->
 
 Speak in the active voice.
 
 ## Unused
-<!-- id: unused -->
+<!-- ail id: unused -->
 
 Nothing reaches this.
 
@@ -255,37 +255,37 @@ Nothing reaches this.
 - **C2.** No merge commit appears.
 - **C3.** Each problem names the line it is on.
 `,
-	'references/write.md': `<!-- instruction-lang: 1.0; depends: ../SKILL.md#voice, notes.md, shared.md#a, missing.md, extra.md#nope -->
+	'references/write.md': `<!-- ail 1.0; depends: ../SKILL.md#voice, notes.md, shared.md#a, missing.md, extra.md#nope -->
 # Write
 
 1. Read the merged pull requests.
 2. Follow [the style guide](style.md).
 `,
 	'references/notes.md': '# Notes\n\nA file that did not opt in.\n',
-	'references/shared.md': `<!-- instruction-lang: 1.0 -->
+	'references/shared.md': `<!-- ail 1.0 -->
 # Shared
 
 ## A
-<!-- id: a; depends: #b -->
+<!-- ail id: a; depends: #b -->
 
 Text of a.
 
 ## B
-<!-- id: b; depends: #a -->
+<!-- ail id: b; depends: #a -->
 
 Text of b.
 `,
-	'references/extra.md': '<!-- instruction-lang: 1.0 -->\n# Extra\n\n## X\n<!-- id: x -->\n\nText of x.\n',
-	'references/guide.md': `<!-- instruction-lang: 1.0 -->
+	'references/extra.md': '<!-- ail 1.0 -->\n# Extra\n\n## X\n<!-- ail id: x -->\n\nText of x.\n',
+	'references/guide.md': `<!-- ail 1.0 -->
 # Guide
 
 ## One
-<!-- id: one -->
+<!-- ail id: one -->
 
 First.
 
 ## Two
-<!-- id: two -->
+<!-- ail id: two -->
 
 Second.
 `,
@@ -300,7 +300,7 @@ export const voiceGuide = `---
 name: voice.guide
 description: How the voice reads.
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Voice guide
@@ -308,12 +308,12 @@ metadata:
 Root text of the guide.
 
 ## Tone
-<!-- id: tone -->
+<!-- ail id: tone -->
 
 Tone text.
 
 ## Other
-<!-- id: other -->
+<!-- ail id: other -->
 
 Other text.
 `
@@ -346,7 +346,7 @@ export function runReference(name: string, get: () => string): Pick<InputOptions
 export const voiceSkill = (depends: string, named = false): SkillFiles =>
 	optedInSkill({
 		'SKILL.md': optedInSkillFiles['SKILL.md']
-			?.replace('  depends: "#style"', `  references: voice.guide\n  depends: "#style${depends}"`)
+			?.replace('  ail.depends: "#style"', `  references: voice.guide\n  ail.depends: "#style${depends}"`)
 			.replace(
 				'See [the guide]',
 				named ? 'Follow the `voice.guide` reference. See [the guide]' : 'See [the guide]',

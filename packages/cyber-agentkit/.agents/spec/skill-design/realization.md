@@ -74,7 +74,7 @@ closure reads files through the instruction model of `src/instruction-language/`
 ## skill-design#R236
 
 - R236-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
-- R236-E2 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: with metadata.instruction-lang in the composed front matter, the run reads the reference by its sections`.
+- R236-E2 (induced, from dependency-closure.ts) hasher -> closure: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R34: with metadata.ail in the composed front matter, the run reads the reference by its sections`.
 
 ## skill-design#R237
 
@@ -89,3 +89,7 @@ closure reads files through the instruction model of `src/instruction-language/`
 
 - R238-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E19`.
 - R238-E2 (induced, from input-hashes.ts) hasher -> hasher: [hasher intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/input-hashes.test.ts#E11`.
+
+## skill-design#R239
+
+- R239-E1 (induced, from dependency-closure.ts) hasher -> closure: [closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E20`.

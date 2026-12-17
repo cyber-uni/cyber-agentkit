@@ -19,7 +19,7 @@ export const instructionModelSchema = {
 	$schema: 'https://json-schema.org/draft/2020-12/schema',
 	title: 'Agent instruction model',
 	type: 'object',
-	required: ['path', 'version', 'optIn', 'sections', 'edges', 'entries', 'problems', 'owned'],
+	required: ['path', 'version', 'optIn', 'sections', 'edges', 'keys', 'problems', 'owned'],
 	properties: {
 		path: { type: 'string' },
 		version: { type: 'string', minLength: 1 },
@@ -55,6 +55,12 @@ export const instructionModelSchema = {
 				required: ['target', 'path', 'status', 'line'],
 				properties: {
 					section: { type: 'integer', minimum: 0 },
+					entry: {
+						type: 'integer',
+						minimum: 0,
+						description:
+							'The index in `entries` of the paragraph or list item that declares the edge; absent for a section or the file.',
+					},
 					target: { type: 'string' },
 					path: { type: 'string' },
 					reference: {
@@ -76,8 +82,9 @@ export const instructionModelSchema = {
 				additionalProperties: true,
 			},
 		},
-		entries: {
+		keys: {
 			type: 'array',
+			description: 'The annotation keys (`key: value` parts) the reader does not act on, such as `toc` or `sdd.state`.',
 			items: {
 				type: 'object',
 				required: ['key', 'values', 'line'],
@@ -85,7 +92,39 @@ export const instructionModelSchema = {
 					key: { type: 'string' },
 					values: { type: 'array', items: { type: 'string' } },
 					section: { type: 'integer', minimum: 0 },
+					entry: {
+						type: 'integer',
+						minimum: 0,
+						description:
+							'The index in `entries` of the paragraph or list item the annotation describes; absent for a section or the file.',
+					},
 					line: { type: 'integer', minimum: 1 },
+				},
+				additionalProperties: true,
+			},
+		},
+		entries: {
+			type: 'array',
+			description:
+				'The paragraphs and list items (entries) that carry an annotation. Absent when there are none, so a model without entries is valid.',
+			items: {
+				type: 'object',
+				required: ['kind', 'line', 'range'],
+				properties: {
+					kind: { type: 'string', description: 'Known values: paragraph, list-item.' },
+					id: {
+						type: 'string',
+						description:
+							'The id the entry declares; it may hold `.`, takes no namespace, and is unique among the entries that share its address prefix.',
+					},
+					idPath: {
+						type: 'string',
+						description:
+							"The entry's address: the id path of the nearest section with an id at or above it, then `/` and the id; the id alone for an entry of the file root. Absent when it has no id.",
+					},
+					section: { type: 'integer', minimum: 0 },
+					line: { type: 'integer', minimum: 1 },
+					range,
 				},
 				additionalProperties: true,
 			},
@@ -120,7 +159,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text, excluded-region.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text, unplaced-version, unplaced-annotation, excluded-region.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

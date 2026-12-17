@@ -62,7 +62,7 @@ through the instruction model and leaves hashing and the report to its callers. 
   left out, a file a reference that does not opt in links all of it by its absolute path, and a file that is not there
   nothing. A named reference's text is given by `ref:<name>`, as the resolver gives it.
 - E18 (induced, skill-design#R235; instruction-model#R33): a named reference opts in from the composed front matter the
-  caller gives for its name, as `metadata.instruction-lang`, as the resolved text holds no front matter. A reference
+  caller gives for its name, as `metadata.ail`, as the resolved text holds no front matter. A reference
   that has front matter and only the comment form does not opt in, and so counts whole; one with no front matter opts
   in with the comment form. The composed front matter is read without its record keys (instruction-model K11, skill-design#R237), so a reference
   whose composed front matter holds only record keys opts in with the comment form, as the file read by itself does
@@ -74,3 +74,9 @@ through the instruction model and leaves hashing and the report to its callers. 
   as an input named `reference <name> front matter` beside its text, whenever the walk reads the reference, whole, at
   its root, or by one section. The input does not depend on the order of the keys. A reference that does not opt in
   adds none.
+- E20 (induced, skill-design/test#R239, R224, R226; instruction-model#N5): an entry's `depends` (a paragraph or list item)
+  adds no input to any scope: the walk follows the edges of sections and of the file only, so the inputs, and what an
+  unresolved edge reports, are as without the entry's annotation.
+- E21 (induced, skill-design/test#R239; instruction-explain#R40; instruction-model#K6): an edge whose address names an
+  entry of an opted-in file or reference resolves, and is reported as no unresolved edge, which `skill test` prints: the
+  whole file stays the input, as an unresolved address would leave it.

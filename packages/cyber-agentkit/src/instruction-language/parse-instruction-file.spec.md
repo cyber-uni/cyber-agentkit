@@ -14,19 +14,20 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 
 - E1 (induced, instruction-model#R1): a file that does not opt in, in either form, yields no model, however many
   annotations it holds.
-- E2 (induced, instruction-model#R2): a file with frontmatter opts in with `metadata.instruction-lang`; the model holds
-  its version, each heading as a section, each declared id, and each edge, including `metadata.depends` as file edges.
-- E3 (induced, instruction-model#R2): a file without frontmatter opts in with the comment before its first heading,
-  which may also carry file edges.
+- E2 (induced, instruction-model#R2, R52): a file with frontmatter opts in with `metadata.ail`; the model holds its
+  version, each heading as a section, each declared id, and each edge, including `metadata.ail.depends` as file edges.
+- E3 (induced, instruction-model#R2, R51): a file without frontmatter opts in with the version in the annotation before
+  its first heading, `<!-- ail 1.0 -->`, which may also carry file edges and other entries.
 - E4 (induced, instruction-model#R3, R32): a reference file with no front matter, opted in with the comment form, gets its
   own model, with its own path and the edges resolved against it.
-- E5 (induced, instruction-model#R2): an `id` and `depends` annotation on the lines right after a heading describes that
-  section; a heading or comment inside fenced code, or any comment not right after a heading, describes nothing.
+- E5 (induced, instruction-model#R2, R42): a tagged `id` and `depends` annotation on the lines right after a heading describes that
+  section; a heading or comment inside fenced code, or any comment not right after a heading, paragraph, or list item, describes nothing.
 - E6 (induced, instruction-model#R7): an entry with a key the reader does not know is kept, with its values, the section
   it sits in, and its line.
 - E7 (induced, instruction-model#R8): a comment that is not an annotation is skipped, and the annotation after it is read.
-- E8 (induced, instruction-model#R9): reserved syntax is kept as plain text, an item as written and a dotted or `x-` key
-  as an unknown entry, and a `reserved-syntax` problem is reported.
+- E8 (induced, instruction-model#R9, UC4.2): reserved syntax is kept as plain text, a quoted item as written, and a
+  `reserved-syntax` problem is reported. A dotted key (a prefixed key) and an `x-` key are no longer reserved: each is
+  kept as an entry, and no problem is reported.
 - E9 (induced, instruction-model#R5): an id declared by more than one section under the same parent (the nearest
   ancestor that has an id, or the file root) is reported as a `duplicate-id` problem, naming the line of the first; the first section keeps the id and the later one does not carry it, so an edge `#id`
   resolves to exactly one section, and the file still reads.
@@ -87,14 +88,14 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 
 - E34 (induced, instruction-model#R32, R33, UC2.2): a caller may give the front matter of a file from outside its text,
   such as the composed front matter of a named reference, whose resolved text has none. The file then opts in only
-  through `metadata.instruction-lang` and takes its file-wide `metadata.depends` from the given front matter, the
+  through `metadata.ail` and takes its file-wide `metadata.ail.depends` from the given front matter, the
   comment form does not count, and every range still matches the text. Given none, the file is read from its own text
   as before.
 - E35 (induced, instruction-model#R33, R34, K11): front matter in the file's own text that holds only record keys
   (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`, listed once in `record-keys.ts`) counts as
   no front matter for the opt-in: the file opts in with the comment form, takes its version from the comment, and its
   ranges still start after the front matter. Front matter holding any other key, `description` for one, opts in only
-  through `metadata.instruction-lang`, as E34 says. A given front matter is read by the same rule as the file's own
+  through `metadata.ail`, as E34 says. A given front matter is read by the same rule as the file's own
   (E37), so the run's `givenFront` and this reader leave out the same keys, and an empty one is none.
 - E36 (induced, instruction-model#R33, K11): front matter in the file's own text that holds no key at all, an empty
   block (`---` then `---`, with nothing or only blank lines or comments between), holds no key but a record key, so it
@@ -120,5 +121,62 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E39c (induced, instruction-model#R40): a file outside the always-loaded profile, a reference file or a `SKILL.md`,
   keeps a region in its section and has no such problem.
 
+- E40 (induced, instruction-model#R41, UC4.3): a comment without the tag is never an annotation, whatever keys it holds:
+  the model is as if it were absent, with no entry, edge, id, or problem from it.
+- E41 (induced, instruction-model#R42, R44, R57, K12, K13): a paragraph, and a list item (a nested or numbered one too),
+  takes `id` and `depends` from the annotation on the line right after the paragraph, or on its own indented line at the
+  end of the item. The model holds the entry in `entries` with its kind, its section, its line, its source range (the
+  paragraph's lines to its annotation, or the whole list item with what is nested in it), its id, and its address, the
+  id path of its section and `/` and the id (the id alone at the file root); the address finds it, as a section's finds
+  the section. An entry changes no section and no owned text.
+- E42 (assumed, instruction-model#R43, UC9.4): a tagged comment after a blank line, after text that is no paragraph or
+  list item, unindented under a list item, or inside fenced code describes nothing; it is skipped from the model and
+  reported as an `unplaced-annotation` problem with its line.
+- E43 (induced, instruction-model#R56, UC9.1): two entries of one section with one id are reported as a `duplicate-id`
+  problem naming the line of the first; the first keeps the id, the later does not, and the file still reads. A second
+  id on an entry is an `extra-id` problem. The same id in two sections is no problem.
+- E44 (induced, instruction-model#R46, UC9.2): an entry id equal to the id of a section nested under the same parent
+  (an entry of a section with no id counts under the nearest ancestor with an id) is a `duplicate-id` problem, and the
+  one declared later does not take the id.
+- E45 (induced, instruction-model#R47, R59): an entry id takes no namespace, and starts with a letter and holds letters,
+  digits, hyphens, and `.` between parts that are not empty (`UC7.1` is valid; `UC.`, `.UC`, `a..b`, and `7.1` are not):
+  any other is an `invalid-id` problem and the entry takes no id. A section id still holds no `.`.
+- E46 (induced, instruction-model#R48, UC9.3): each item of an entry's `depends` is an edge with the entry's `entry` and
+  its section, resolved against the sections and entries as a section's edge is: missing, ambiguous, or resolved; an
+  unresolved one is an `unresolved-edge` problem. An edge of a section carries no `entry`.
+- E47 (assumed, instruction-model#R49, R56, UC9.5): an entry before the first heading is of the file root; one in a
+  section with no id takes its address from the nearest ancestor with an id, and its id is unique among the entries that
+  share that address prefix, so two that would get the same address are a `duplicate-id`.
+- E48 (induced, instruction-model#R50, K14): a prefixed key is kept as a key, on a section or an entry, with the
+  entry's `entry`, and reports no problem; an `x-` key is an ordinary unknown bare key.
+- E49 (induced, instruction-model#R51, K15): the annotation before the first heading may start with a bare version and
+  carry keys; the version opts the file in, and keys alone do not. A bare version after a heading or an entry is
+  not read and is reported as an `unplaced-version` problem; the keys of that comment are read.
+- E50 (induced, instruction-model#R52): in front matter the opt-in is `metadata.ail` and the file's edges are the flat
+  key `metadata.ail.depends`, a string or a list; the old `metadata.depends` and a nested `ail` map are not read.
+- E51 (induced, instruction-model#R53, UC4.5): the untagged comment and `metadata.instruction-lang` are not read: a file
+  that declares only those yields no model, and in a tagged file the untagged annotations add nothing.
+- E52 (induced, instruction-model#R54): each design example is read in its tagged form, as `design-examples.fixture.ts`
+  reads it from the design document as written, and an entry's id is found by its address.
+- E53 (induced, instruction-model#R58, UC9.8): an annotation describes a paragraph only when it follows a paragraph: one
+  that follows a table, a code block, an HTML block, or a quote describes nothing. It describes a list item only when it
+  is the item's own indented line at the item's end, or one of several such lines there, not amid the item's content.
+  Each one that describes nothing is skipped and reported as `unplaced-annotation` (E42).
+- E54 (induced, instruction-model#R59): an entry id is valid when it starts with a letter and each `.`-separated part is
+  not empty (E45); the rule is one grammar the address pattern shares, so `a/UC7.1` is an address and `a/UC.` is not.
+- E55 (induced, instruction-model#R56, R49, UC9.5): entries that would get the same address are a duplicate (E43, E47),
+  whether the section has an id, borrows the nearest ancestor's, or is the file root; an entry under a subsection with an
+  id of its own has that id's prefix, so the same id there is no duplicate.
+- E56 (induced, instruction-model#R60, K12, K16): the model names an annotated paragraph or list item an entry (`entries`,
+  each with its `range`), and one `key: value` part of an annotation a key (`keys`); an edge or a key points back to the
+  entry it sits in by `entry`.
+
 Known limitation: a fence inside a deeply indented list item (indented four or more spaces) is not seen as a fence, so
 a heading-like line or comment inside it is read as one.
+- E57 (induced, instruction-model#R58, UC9.8; second-round finding F33): a list item takes its own indented last line as
+  its annotation after a blank line when the item is loose; a paragraph's annotation is still the line right after it, and
+  a comment at the margin after a list, or after a blank line that follows a paragraph, describes nothing.
+- E58 (induced, instruction-model#R43, R33, UC9.4; instruction-check#R21; second-round finding F31): in a file that opts in
+  through front matter, a tagged comment before the first heading describes nothing: it adds no edge, key, or entry, and
+  it is reported as `unplaced-annotation` with its line. A comment that describes a paragraph or list item before the
+  first heading is placed, and an untagged one is another tool's.

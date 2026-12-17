@@ -43,3 +43,9 @@ why there is none. It is pure: it reads no file.
 - E14 (induced, instruction-model#R30, R25): a file with no namespaces is found exactly as before namespaces: each
   address finds the same section, with the same id path and no namespace, and an address under different parents stays
   ambiguous.
+- E15 (induced, instruction-model#R57, UC9.6): an address that names an entry finds it like a section: its range (the
+  paragraph's lines to its annotation, or the whole list item) and its text, as the file holds them, with `kind`
+  `entry`, the heading of the section it sits in, and its id and full address.
+- E16 (induced, instruction-model#R57, UC9.7): the address matches among the sections and the entries together, by the
+  matcher an edge uses, so an address ambiguous for an edge answers `ambiguous` with each full address, and one nothing
+  matches answers `not-found`.

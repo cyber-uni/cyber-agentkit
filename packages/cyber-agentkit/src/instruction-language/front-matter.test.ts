@@ -26,8 +26,8 @@ describe('effectiveFrontMatter', () => {
 		expect(effectiveFrontMatter({ metadata: 'x' })).toBeUndefined()
 		expect(effectiveFrontMatter({ metadata: 'x', description: 'd' })).toEqual({ description: 'd' })
 		expect(effectiveFrontMatter({ metadata: {} })).toEqual({ metadata: {} })
-		expect(effectiveFrontMatter({ metadata: { 'instruction-lang': '1.0' } })).toEqual({
-			metadata: { 'instruction-lang': '1.0' },
+		expect(effectiveFrontMatter({ metadata: { ail: '1.0' } })).toEqual({
+			metadata: { ail: '1.0' },
 		})
 	})
 

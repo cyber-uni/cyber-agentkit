@@ -66,8 +66,8 @@ describe('skill check', () => {
 
 	it('exits 1 and names the id when an opted-in SKILL.md declares a section id twice', async () => {
 		const md = goodSkillMd
-			.replace('description:', 'metadata:\n  instruction-lang: "1.0"\ndescription:')
-			.concat('\n## One\n<!-- id: dup -->\n\n## Two\n<!-- id: dup -->\n')
+			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+			.concat('\n## One\n<!-- ail id: dup -->\n\n## Two\n<!-- ail id: dup -->\n')
 		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
 		const report = JSON.parse(printed())
 		expect(code).toBe(1)

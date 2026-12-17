@@ -1,3 +1,4 @@
+import { isPrefixedKey } from './annotations.js'
 import type { InstructionEdge, InstructionEdgeReason, InstructionProblemCode } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
@@ -5,8 +6,8 @@ import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-e
 /** The problems that break an id or an edge; every other problem is a warning. */
 const failingCodes: readonly InstructionProblemCode[] = ['duplicate-id', 'invalid-id', 'unresolved-edge']
 
-/** The keys the reader acts on; one of them kept as an entry is not unknown, it is misplaced. */
-const coreKeys = ['id', 'depends', 'instruction-lang']
+/** The keys the reader acts on; one of them kept as a key is not unknown, it is misplaced. */
+const coreKeys = ['id', 'depends']
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {
@@ -50,7 +51,7 @@ function edgeReasonOf(
 export function checkInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
 	if (!parsed) return { optedIn: false }
-	const { problems, entries, edges } = resolveInstructionEdges(parsed, lookup)
+	const { problems, keys, edges } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({
 			...(p.code === 'unresolved-edge' ? edgeReasonOf(p, edges) : {}),
@@ -61,23 +62,24 @@ export function checkInstructionFile(text: string, path: string, lookup?: Instru
 					: ('warning' as const),
 			...p,
 		})),
-		// A key the reader does not know is kept in `entries`; reserved keys already carry a `reserved-syntax` problem. A core
-		// key that is kept sits where it has no effect: an `id` outside a section, or `instruction-lang` inside one.
-		...entries
-			.filter((entry) => !/^x-|\./.test(entry.key))
-			.map((entry) => ({
+		// A bare key the reader does not know is kept in `keys`; a prefixed key is another tool's and never warns (instruction-
+		// model K14), and reserved syntax already carries a `reserved-syntax` problem. A core key that is kept sits where it has
+		// no effect: an `id` outside a section or an entry.
+		...keys
+			.filter((one) => !isPrefixedKey(one.key))
+			.map((one) => ({
 				severity: 'warning' as const,
-				...(coreKeys.includes(entry.key)
+				...(coreKeys.includes(one.key)
 					? {
 							code: 'unplaced-key' as const,
-							message: `the annotation \`${entry.key}\` sits ${entry.section === undefined ? 'outside a section' : 'inside a section'}, where it has no effect, so it is not read`,
+							message: `the annotation \`${one.key}\` sits ${one.section === undefined ? 'outside a section' : 'inside a section'}, where it has no effect, so it is not read`,
 						}
 					: {
 							code: 'unknown-key' as const,
-							message: `the annotation key \`${entry.key}\` is not known, so it is kept and not acted on`,
+							message: `the annotation key \`${one.key}\` is not known, so it is kept and not acted on`,
 						}),
-				...(entry.section === undefined ? {} : { section: entry.section }),
-				line: entry.line,
+				...(one.section === undefined ? {} : { section: one.section }),
+				line: one.line,
 			})),
 	]
 	const byLine = (a: InstructionCheckProblem, b: InstructionCheckProblem) => a.line - b.line

@@ -118,7 +118,7 @@ async function compare(root: string, run: PromptfooRun, ...extra: string[]) {
 
 describe('instruction compare, naming a wording by section address', () => {
 	const opted = (heading: string) =>
-		`<!-- instruction-lang: 1.0 -->\n# AGENTS.md\n\n## ${heading}\n<!-- id: commits -->\n\nCommit each unit.\n\n## Refs A\n<!-- id: refs -->\n\nx\n\n## Other\n<!-- id: other -->\n\n### Refs B\n<!-- id: refs -->\n\ny\n`
+		`<!-- ail 1.0 -->\n# AGENTS.md\n\n## ${heading}\n<!-- ail id: commits -->\n\nCommit each unit.\n\n## Refs A\n<!-- ail id: refs -->\n\nx\n\n## Other\n<!-- ail id: other -->\n\n### Refs B\n<!-- ail id: refs -->\n\ny\n`
 	const forRoot = (heading: string) => {
 		const root = repo(null)
 		writeFileSync(join(root, 'AGENTS.md'), opted(heading))
@@ -143,7 +143,7 @@ describe('instruction compare, naming a wording by section address', () => {
 		const root = repo(null)
 		writeFileSync(
 			join(root, 'AGENTS.md'),
-			'<!-- instruction-lang: 1.0 -->\n# AGENTS.md\n\n## D\n<!-- id: plug:delegation -->\n\nOne.\n',
+			'<!-- ail 1.0 -->\n# AGENTS.md\n\n## D\n<!-- ail id: plug:delegation -->\n\nOne.\n',
 		)
 		const dir = join(root, '.agents', 'instruction-design', 'cases')
 		mkdirSync(join(dir, '@plug', 'files', 'repo'), { recursive: true })

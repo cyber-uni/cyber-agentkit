@@ -5,7 +5,7 @@ import type {
 	InstructionModel,
 	InstructionProblem,
 } from './instruction-model.js'
-import { matchSection, namespaceHint } from './section-address.js'
+import { matchAddress, namespaceHint } from './section-address.js'
 
 /** What a lookup knows of another file: the model when the file opted in, nothing when it did not. */
 export type InstructionFileLookup = (path: string) => { model: InstructionModel | undefined } | undefined
@@ -76,7 +76,8 @@ function checked(
 		target = found.model
 	}
 	if (edge.id === undefined) return settle('resolved')
-	const match = matchSection(target.sections, edge.id)
+	// an address names a section or an entry (instruction-model R48)
+	const match = matchAddress(target, edge.id)
 	if (match.status === 'found') return settle('resolved')
 	if (match.status === 'ambiguous') return { edge: settled(edge, 'unresolved', 'ambiguous'), paths: match.paths }
 	return settle('unresolved', 'missing-section')
@@ -84,8 +85,8 @@ function checked(
 
 function describe(edge: InstructionEdge, paths: string[] = []): string {
 	const why = {
-		'missing-section': 'it names a section its file does not declare',
-		ambiguous: `it names more than one section: ${paths.map((path) => `\`${path}\``).join(', ')}; name one by a longer id path${namespaceHint(paths)}`,
+		'missing-section': 'it names a section or an entry its file does not declare',
+		ambiguous: `it names more than one section or entry: ${paths.map((path) => `\`${path}\``).join(', ')}; name one by a longer id path${namespaceHint(paths)}`,
 		'missing-file': 'it names a file that is not there',
 		'missing-reference': 'it names a reference that does not resolve',
 		'not-opted-in': 'it names a section of a file that did not opt in',

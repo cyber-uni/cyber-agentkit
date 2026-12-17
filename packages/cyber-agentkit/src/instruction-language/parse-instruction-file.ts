@@ -1,8 +1,9 @@
-import { type AnnotationEntry, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
+import { type Annotation, type AnnotationKey, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
+	InstructionKey,
 	InstructionModel,
 	InstructionOwnedRanges,
 	InstructionProblem,
@@ -10,19 +11,34 @@ import type {
 	InstructionSection,
 } from './instruction-model.js'
 import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
-import { addressPattern, idGrammar, namespacePattern } from './section-address.js'
+import { addressPattern, entryIdGrammar, idGrammar, namespacePattern } from './section-address.js'
 
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
-/** `trailing` is text after the comment's `-->` on its last line. */
-type Comment = { start: number; end: number; text: string; trailing?: string }
+/**
+ * What a comment directly follows, and so describes (instruction-model R42): the heading `index` it comes right after, the
+ * paragraph that starts on line `line` (0-based), or the list item that starts on `line` and whose own indented line at the
+ * end the comment is.
+ */
+type Anchor = { kind: 'heading'; index: number } | { kind: 'paragraph' | 'list-item'; line: number }
+/** `trailing` is text after the comment's `-->` on its last line; `anchor` is what it describes, when it describes anything. */
+type Comment = { start: number; end: number; text: string; trailing?: string; anchor?: Anchor }
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
 // (E-CODEX-P8). The id after it keeps the id grammar.
 const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
+const entryIdPattern = new RegExp(`^(?:(${namespacePattern}):)?(${entryIdGrammar})$`)
+const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 const setextPattern = /^ {0,3}(=+|-+)[ \t]*$/
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/
+const htmlBlockStart = /^ {0,3}<\/?[A-Za-z][\w-]*(?:[ \t/>]|$)/
+const tableDelimiter = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/
+
+/** Whether `line` is the delimiter row of a GFM table whose header row is `above`: both hold a `|`. */
+function tableRow(above: string, line: string): boolean {
+	return above.includes('|') && line.includes('|') && tableDelimiter.test(line)
+}
 
 /** Whether a line can be the text of a setext heading: not blank, and not a comment, quote, list item, or rule. */
 function isParagraphText(line: string): boolean {
@@ -43,13 +59,31 @@ function fenceOpen(line: string): string | undefined {
  * continues a list item or a quote is not. A comment ends at the first line holding `-->`, as CommonMark's HTML block
  * does; text after it on that line is kept as `trailing`. The end is found with string checks, not a regex, so a copy of
  * this code in a bundle trips no HTML-filter scanner.
+ *
+ * Each comment also says what it directly follows (instruction-model R42): a heading, a paragraph, or, when it is indented
+ * as the item's own line, a list item (after a blank line too, when the item is loose); a comment after a blank line
+ * that follows no list, or after anything else, follows nothing.
  */
-function scan(lines: string[], from: number): { headings: Heading[]; comments: Comment[] } {
+function scan(
+	lines: string[],
+	from: number,
+): { headings: Heading[]; comments: Comment[]; itemEnds: Map<number, number> } {
 	const headings: Heading[] = []
 	const comments: Comment[] = []
+	// The last line (0-based) of each list item, by the line it starts on: the item's own text and what is nested in it.
+	const itemEnds = new Map<number, number>()
+	const extend = (open: { content: number; line: number }[], last: number) => {
+		for (const item of open) itemEnds.set(item.line, last)
+	}
 	let fence: string | undefined
 	let block: 'none' | 'paragraph' | 'other' = 'none'
 	let paragraph = from
+	// What the previous line ended in, for a comment that comes next: a heading, a paragraph, or a list.
+	let follows: { kind: 'heading'; index: number } | { kind: 'paragraph' } | { kind: 'list' } | undefined
+	// The open list items, outermost first: where each one's text starts (its content column) and its first line.
+	let items: { content: number; line: number }[] = []
+	// Whether the blank lines just read came right after a list: the item of a loose list may take its annotation after them.
+	let blankAfterList = false
 	for (let i = from; i < lines.length; i++) {
 		const line = lines[i] as string
 		if (fence) {
@@ -63,18 +97,27 @@ function scan(lines: string[], from: number): { headings: Heading[]; comments: C
 		const open = fenceOpen(line)
 		if (open) {
 			fence = open
+			follows = undefined
+			blankAfterList = false
 			continue
 		}
 		const heading = headingPattern.exec(line)
 		if (heading) {
 			headings.push({ line: i, last: i, level: (heading[1] as string).length, text: (heading[2] as string).trim() })
 			block = 'none'
+			follows = { kind: 'heading', index: headings.length - 1 }
+			items = []
+			blankAfterList = false
 			continue
 		}
 		if (line.trim() === '') {
 			block = 'none'
+			if (follows?.kind === 'list') blankAfterList = true
+			follows = undefined
 			continue
 		}
+		const loose = blankAfterList
+		blankAfterList = false
 		const underline = setextPattern.exec(line)?.[1]
 		if (underline && block === 'paragraph') {
 			const text = lines
@@ -83,21 +126,60 @@ function scan(lines: string[], from: number): { headings: Heading[]; comments: C
 				.join(' ')
 			headings.push({ line: paragraph, last: i, level: underline[0] === '=' ? 1 : 2, text })
 			block = 'none'
+			follows = { kind: 'heading', index: headings.length - 1 }
+			items = []
 			continue
 		}
-		if (/^ {0,3}<!--/.test(line)) {
+		const indent = (/^[ \t]*/.exec(line)?.[0] ?? '').replace(/\t/g, '    ').length
+		const owner = items.filter((item) => item.content <= indent).at(-1)
+		if (/^ *<!--/.test(line) && (indent <= 3 || owner !== undefined)) {
 			const comment = commentAt(lines, i)
 			if (comment) {
-				comments.push(comment)
+				let anchor: Anchor | undefined
+				if (follows?.kind === 'heading' && indent <= 3) anchor = follows
+				else if (follows?.kind === 'list' && owner) anchor = { kind: 'list-item', line: owner.line }
+				else if (follows?.kind === 'paragraph' && indent <= 3) anchor = { kind: 'paragraph', line: paragraph }
+				// the item's own indented line may come after a blank line when the item is loose (instruction-model R58)
+				else if (follows === undefined && loose && owner) anchor = { kind: 'list-item', line: owner.line }
+				comments.push({ ...comment, ...(anchor ? { anchor } : {}) })
+				if (owner)
+					extend(
+						items.filter((item) => item.content <= indent),
+						comment.end,
+					)
 				i = comment.end
 				block = 'none'
+				if (!anchor) follows = undefined
 				continue
 			}
 		}
 		if (block === 'paragraph' && /^ {4}/.test(line)) continue
 		if (/^ {0,3}([-*_])([ \t]*\1){2,}[ \t]*$/.test(line)) {
 			block = 'none'
+			follows = undefined
+			items = []
 			continue
+		}
+		const marker = listMarkerPattern.exec(line)
+		if (marker && (indent <= 3 || items.some((item) => item.content <= indent))) {
+			while (items.length > 0 && (items[items.length - 1] as { content: number }).content > indent) items.pop()
+			const gap = (marker[3] as string).length
+			items.push({ content: indent + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1), line: i })
+			extend(items, i)
+			follows = { kind: 'list' }
+		} else if (items.length > 0 && (owner !== undefined || follows?.kind === 'list')) {
+			// the rest of an open item: a line indented to its text, or a lazy continuation of its paragraph
+			if (owner !== undefined) {
+				while ((items[items.length - 1] as { content: number }).content > indent) items.pop()
+			}
+			extend(items, i)
+			follows = { kind: 'list' }
+		} else {
+			items = []
+			// A table's delimiter row, or the start of an HTML block, makes what follows no paragraph (instruction-model R58).
+			if (block === 'paragraph' && tableRow(lines[i - 1] as string, line)) block = 'other'
+			else if (block === 'none' && htmlBlockStart.test(line)) block = 'other'
+			follows = isParagraphText(line) && block !== 'other' ? { kind: 'paragraph' } : undefined
 		}
 		if (!isParagraphText(line)) block = 'other'
 		else if (block === 'none') {
@@ -105,7 +187,7 @@ function scan(lines: string[], from: number): { headings: Heading[]; comments: C
 			paragraph = i
 		}
 	}
-	return { headings, comments }
+	return { headings, comments, itemEnds }
 }
 
 /** The comment that starts on line `start`, ending at the first `-->` after its `<!--`, or `undefined` when none closes it. */
@@ -242,21 +324,22 @@ export function parseInstructionFile(
 	}
 	const own = frontMatterBlock(source)
 	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
-	const { headings, comments } = scan(lines, front ? front.lines : 0)
+	const { headings, comments, itemEnds } = scan(lines, front ? front.lines : 0)
 	// The opt-in is read from the effective front matter, the same one the run reads (instruction-model R36): front matter
 	// that is not a mapping, a `metadata` that is not a map, record keys (K11, R33), and no key at all (R35) count as none.
 	const effective = effectiveFrontMatter(front?.value)
-	const framed = effective !== undefined
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
+	const keys: InstructionKey[] = []
 	const entries: InstructionEntry[] = []
 	const problems: InstructionProblem[] = []
 
-	const addEdges = (items: string[], section: number | undefined, line: number) => {
+	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
+		const source = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
 		for (const target of items) {
 			if (isUrl(target)) {
-				edges.push({ ...(section === undefined ? {} : { section }), target, path: target, status: 'unchecked', line })
+				edges.push({ ...source, target, path: target, status: 'unchecked', line })
 				continue
 			}
 			if (target.startsWith('ref:')) {
@@ -266,7 +349,7 @@ export function parseInstructionFile(
 				const id = at < 0 ? undefined : rest.slice(at + 1)
 				const invalid = name === '' || (id !== undefined && !addressPattern.test(id))
 				edges.push({
-					...(section === undefined ? {} : { section }),
+					...source,
 					target,
 					path: target,
 					...(name === '' ? {} : { reference: name }),
@@ -282,7 +365,7 @@ export function parseInstructionFile(
 			const id = hash < 0 ? undefined : target.slice(hash + 1)
 			const invalid = target === '' || (id !== undefined && !addressPattern.test(id))
 			edges.push({
-				...(section === undefined ? {} : { section }),
+				...source,
 				target,
 				path: file === '' ? filePath : pathFrom(filePath, file),
 				...(id === undefined || invalid ? {} : { id }),
@@ -299,7 +382,11 @@ export function parseInstructionFile(
 	// form or with the key in its frontmatter. Those base names are the files harnesses load into every session (research: E-CC-I1 for `CLAUDE.md`, E-CODEX-I1 and
 	// E-CUR-I1 for `AGENTS.md`).
 	const alwaysLoaded = () => /^(AGENTS|CLAUDE)\.md$/.test(normalizePath(filePath).split('/').pop() ?? '')
-	const entry = (annotation: AnnotationEntry, section: number | undefined, line: number) => {
+	/** Where an annotation sits: a section's heading, an entry (a paragraph or list item), or the whole file. */
+	type Target = { section?: number; entry?: number }
+	const keyOf = (annotation: AnnotationKey, target: Target, line: number) => {
+		const { section, entry } = target
+		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
 		for (const reserved of reservedSyntax(annotation)) {
 			problems.push({
 				code: 'reserved-syntax',
@@ -308,12 +395,10 @@ export function parseInstructionFile(
 				line,
 			})
 		}
-		const at = section === undefined ? {} : { section }
-		if (annotation.key === 'depends') addEdges(annotation.items, section, line)
+		if (annotation.key === 'depends') addEdges(annotation.items, section, line, entry)
+		else if (annotation.key === 'id' && entry !== undefined) declareEntryId(annotation.items, entry, line)
 		else if (annotation.key === 'id' && section !== undefined) declareId(annotation.items, section, line)
-		else if (annotation.key === 'instruction-lang' && section === undefined && !framed) {
-			version ??= annotation.items[0]
-		} else entries.push({ key: annotation.key, values: annotation.items, ...at, line })
+		else keys.push({ key: annotation.key, values: annotation.items, ...at, line })
 	}
 	// The line of each id declared, by the nearest ancestor with an id ('' for the file root) and the id.
 	const seen = new Map<string, number>()
@@ -379,28 +464,150 @@ export function parseInstructionFile(
 		own.idPath = above === undefined ? id : `${above}/${named[2]}`
 	}
 
-	const readComment = (comment: Comment, section: number | undefined) => {
-		const annotations = parseAnnotation(comment.text)
-		if (!annotations) return
+	/** The nearest section with an id at or above `section` (instruction-model R49), or `undefined` for the file root. */
+	const ownerOf = (section: number | undefined): number | undefined => {
+		if (section === undefined) return undefined
+		return (sections[section] as InstructionSection).id === undefined ? parentOf(section) : section
+	}
+	const declareEntryId = (items: string[], entry: number, line: number) => {
+		const own = entries[entry] as InstructionEntry
+		const at = own.section === undefined ? {} : { section: own.section }
+		if (own.id !== undefined) {
+			problems.push({
+				code: 'extra-id',
+				message: `the entry already has the id \`${own.id}\`, so \`${items.join(', ')}\` is not taken`,
+				...at,
+				line,
+			})
+			return
+		}
+		const id = items[0] as string
+		if (items.length > 1) {
+			problems.push({
+				code: 'extra-id',
+				message: `an entry has one id, so \`${items.slice(1).join(', ')}\` is not taken`,
+				...at,
+				line,
+			})
+		}
+		const named = entryIdPattern.exec(id)
+		if (!named || named[1] !== undefined) {
+			const why = named ? 'has a namespace, which an entry id does not take' : 'is not a name'
+			problems.push({ code: 'invalid-id', message: `the entry id \`${id}\` ${why}`, ...at, line })
+			return
+		}
+		const owner = ownerOf(own.section)
+		const key = `${owner ?? ''}:${id}`
+		const first = seen.get(key)
+		if (first !== undefined) {
+			problems.push({
+				code: 'duplicate-id',
+				message: `the id \`${id}\` is already declared on line ${first} in the same place, so this entry does not take it`,
+				...at,
+				line,
+			})
+			return
+		}
+		seen.set(key, line)
+		own.id = id
+		const above = owner === undefined ? undefined : (sections[owner] as InstructionSection).idPath
+		own.idPath = above === undefined ? id : `${above}/${id}`
+	}
+
+	const noted = (annotation: Annotation, comment: Comment, target: Target, where: 'file' | 'none') => {
 		const line = comment.end + 1
 		if (comment.trailing !== undefined) {
 			problems.push({
 				code: 'trailing-text',
 				message: `\`${comment.trailing}\` after the annotation's end on line ${line} is not read`,
-				...(section === undefined ? {} : { section }),
+				...(target.section === undefined ? {} : { section: target.section }),
 				line,
 			})
 		}
-		for (const annotation of annotations) entry(annotation, section, comment.start + 1)
+		if (annotation.version !== undefined && where === 'none') {
+			problems.push({
+				code: 'unplaced-version',
+				message: `the version \`${annotation.version}\` after a heading or an entry has no effect: only the annotation before the first heading carries one`,
+				...(target.section === undefined ? {} : { section: target.section }),
+				line: comment.start + 1,
+			})
+		}
+		for (const one of annotation.keys) keyOf(one, target, comment.start + 1)
+	}
+
+	const entryOf = new Map<string, number>()
+	/** The range of the lines `first` to `last` (0-based, inclusive): the text of an entry, as a section's range is. */
+	const linesRange = (first: number, last: number): InstructionRange => ({
+		start: offsets[first] as number,
+		end: offsets[last + 1] ?? source.length,
+		startLine: first + 1,
+		endLine: last + 1,
+	})
+	/**
+	 * The entry a comment describes, made the first time one of its comments is read. Its range is the paragraph's lines up
+	 * to its last annotation, or the whole list item (instruction-model R57).
+	 */
+	const entryFor = (
+		anchor: Extract<Anchor, { kind: 'paragraph' | 'list-item' }>,
+		section: number | undefined,
+		comment: Comment,
+	) => {
+		const key = `${anchor.kind}:${anchor.line}`
+		const last = anchor.kind === 'list-item' ? (itemEnds.get(anchor.line) ?? comment.end) : comment.end
+		const known = entryOf.get(key)
+		if (known !== undefined) {
+			const own = entries[known] as InstructionEntry
+			if (last + 1 > own.range.endLine) own.range = linesRange(anchor.line, last)
+			return known
+		}
+		entries.push({
+			kind: anchor.kind,
+			...(section === undefined ? {} : { section }),
+			line: anchor.line + 1,
+			range: linesRange(anchor.line, last),
+		})
+		entryOf.set(key, entries.length - 1)
+		return entries.length - 1
+	}
+	/**
+	 * Whether a comment that describes a list item is at its end: the item's last line, or only comments that describe it
+	 * come after (instruction-model R58). A comment amid the item's content describes nothing.
+	 */
+	const atItemEnd = (comment: Comment): boolean => {
+		const anchor = comment.anchor
+		if (anchor?.kind !== 'list-item') return true
+		if (itemEnds.get(anchor.line) === comment.end) return true
+		const next = comments.find(
+			(other) =>
+				other.start === comment.end + 1 && other.anchor?.kind === 'list-item' && other.anchor.line === anchor.line,
+		)
+		return next !== undefined && atItemEnd(next)
 	}
 
 	const firstHeading = headings[0]?.line ?? lines.length
+	// What each comment reads to, and whether it is the file annotation: a comment before the first heading, other than
+	// one that describes a paragraph or list item before it and carries no version (instruction-model R51, UC9.5).
+	const read = comments.flatMap((comment) => {
+		const annotation = parseAnnotation(comment.text)
+		if (!annotation) return []
+		const describesEntry = comment.anchor !== undefined && comment.anchor.kind !== 'heading'
+		const file = comment.end < firstHeading && (!describesEntry || annotation.version !== undefined)
+		return [{ comment, annotation, file }]
+	})
 	if (front && effective) {
 		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
-		version = declaredVersion(meta['instruction-lang'])
+		version = declaredVersion(meta.ail)
 		optIn = 'frontmatter'
-		const depends = meta.depends
-		const at = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+depends\s*:/.test(line)) + 2)
+		// The file opted in through front matter, so a tagged comment before the first heading follows no heading and
+		// describes nothing: it is skipped and the check warns of it (instruction-model R43, instruction-check R21).
+		for (const { comment } of read.filter((item) => item.file))
+			problems.push({
+				code: 'unplaced-annotation',
+				message: `the annotation on line ${comment.start + 1} comes before the first heading of a file that opts in through its front matter, so it describes nothing and is not read: the file's version and edges go in \`metadata.ail\` and \`metadata.ail.depends\``,
+				line: comment.start + 1,
+			})
+		const depends = meta['ail.depends']
+		const at = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\.depends\s*:/.test(line)) + 2)
 		if (typeof depends === 'string') addEdges(splitItems(depends), undefined, at)
 		else if (Array.isArray(depends)) {
 			addEdges(
@@ -410,8 +617,9 @@ export function parseInstructionFile(
 			)
 		}
 	} else {
-		for (const comment of comments.filter((c) => c.end < firstHeading)) {
-			readComment(comment, undefined)
+		for (const { comment, annotation } of read.filter((item) => item.file)) {
+			version ??= annotation.version
+			noted(annotation, comment, {}, 'file')
 		}
 	}
 	if (version === undefined) return undefined
@@ -440,16 +648,33 @@ export function parseInstructionFile(
 			},
 		})
 	})
-	headings.forEach((heading, index) => {
-		let expected = heading.last + 1
-		for (const comment of comments.filter(
-			(c) => c.start >= expected && c.start < (headings[index + 1]?.line ?? Number.POSITIVE_INFINITY),
-		)) {
-			if (comment.start !== expected) break
-			readComment(comment, index)
-			expected = comment.end + 1
+	// The annotations of the headings and of the entries, in the order of the file, so that an id declared first is the
+	// one a later one of the same parent repeats (instruction-model R5, R56, R46).
+	for (const { comment, annotation, file } of read) {
+		if (file) continue
+		const anchor = comment.anchor
+		const section = headings.filter((heading) => heading.line < comment.start).length - 1
+		if (!anchor || !atItemEnd(comment)) {
+			// a tagged comment that follows nothing it can describe is skipped, and the check warns of it (R43)
+			problems.push({
+				code: 'unplaced-annotation',
+				message: `the annotation on line ${comment.start + 1} follows nothing it can describe, so it is not read: an annotation goes right after a heading or a paragraph, or on a list item's own indented line at its end`,
+				...(section < 0 ? {} : { section }),
+				line: comment.start + 1,
+			})
+			continue
 		}
-	})
+		if (anchor.kind === 'heading') noted(annotation, comment, { section: anchor.index }, 'none')
+		else {
+			const at = section < 0 ? undefined : section
+			noted(
+				annotation,
+				comment,
+				{ ...(at === undefined ? {} : { section: at }), entry: entryFor(anchor, at, comment) },
+				'none',
+			)
+		}
+	}
 
 	const total = source.endsWith('\n') ? lines.length - 1 : lines.length
 	const bodyLine = front ? front.lines : 0
@@ -466,7 +691,8 @@ export function parseInstructionFile(
 		optIn,
 		sections,
 		edges,
-		entries,
+		keys,
+		...(entries.length > 0 ? { entries } : {}),
 		problems,
 		owned,
 		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),

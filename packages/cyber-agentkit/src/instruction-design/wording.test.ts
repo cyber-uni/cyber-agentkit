@@ -95,24 +95,24 @@ describe('comparisonName', () => {
 })
 
 const scoped = [
-	'<!-- instruction-lang: 1.0 -->',
+	'<!-- ail 1.0 -->',
 	'# AGENTS.md',
 	'',
 	'## Commit Discipline',
-	'<!-- id: commits -->',
+	'<!-- ail id: commits -->',
 	'',
 	'Commit each unit.',
 	'',
 	'### Refs',
-	'<!-- id: refs -->',
+	'<!-- ail id: refs -->',
 	'',
 	'Commit refs.',
 	'',
 	'## Skills',
-	'<!-- id: skills -->',
+	'<!-- ail id: skills -->',
 	'',
 	'### Refs',
-	'<!-- id: refs -->',
+	'<!-- ail id: refs -->',
 	'',
 	'Skill refs.',
 	'',
@@ -208,7 +208,7 @@ describe('naming a wording by section address', () => {
 
 	it('E8: a namespaced section is named under a top folder @<plugin>, with no segment holding a colon', () => {
 		const text =
-			'<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- id: rules -->\n\nTwo.\n\n## D\n<!-- id: delegation -->\n\nOwn.\n'
+			'<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- ail id: rules -->\n\nTwo.\n\n## D\n<!-- ail id: delegation -->\n\nOwn.\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		expect(comparisonName(read('AGENTS.md#plug:delegation', dir))).toBe('@plug/delegation')
@@ -219,7 +219,7 @@ describe('naming a wording by section address', () => {
 
 	it('E8: the results folder of a namespaced section is results/@<plugin>/<bare path>/', () => {
 		const text =
-			'<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- id: rules -->\n\nTwo.\n'
+			'<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: plug:delegation -->\n\nOne.\n\n### Rules\n<!-- ail id: rules -->\n\nTwo.\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		const name = comparisonName(read('AGENTS.md#plug:delegation/rules', dir))
@@ -233,7 +233,7 @@ describe('naming a wording by section address', () => {
 		for (const space of ['acme.tools', 'my_plugin', '2fa']) {
 			writeFileSync(
 				join(dir, 'AGENTS.md'),
-				`<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: ${space}:delegation -->\n\nOne.\n`,
+				`<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: ${space}:delegation -->\n\nOne.\n`,
 			)
 			const name = comparisonName(read(`AGENTS.md#${space}:delegation`, dir))
 			expect(name).toBe(`@${space}/delegation`)
@@ -242,7 +242,7 @@ describe('naming a wording by section address', () => {
 	})
 
 	it('E3: an address that differs only by namespace is told to add the namespace', () => {
-		const text = '<!-- instruction-lang: 1.0 -->\n# A\n\n## D\n<!-- id: a:d -->\n\n## D\n<!-- id: b:d -->\n'
+		const text = '<!-- ail 1.0 -->\n# A\n\n## D\n<!-- ail id: a:d -->\n\n## D\n<!-- ail id: b:d -->\n'
 		const dir = folder()
 		writeFileSync(join(dir, 'AGENTS.md'), text)
 		expect(readWording('AGENTS.md#d', dir)).toMatchObject({

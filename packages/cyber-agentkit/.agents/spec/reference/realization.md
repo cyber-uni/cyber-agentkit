@@ -78,3 +78,9 @@ parser's own annotation reader (`src/instruction-language/annotations.ts`), so c
 
 - R181-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an upper layer that writes no annotation keeps the lower set as written`.
 - R181-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173, R180: an upper layer that writes any annotation replaces the lower set, and the lower id stays`.
+- R181-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R181: a comment without the tag, such as a note, is plain section text and stays where it is`.
+
+## reference#R182
+
+- R182-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R182: another tool's comment between the heading and the tagged annotation does not stop it being the section's own`.
+- R182-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R182: another tool's comment stays between the heading and the annotation, in a section a layer never touched`.

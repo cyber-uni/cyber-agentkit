@@ -120,7 +120,7 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	const section = normalizeText(change.section).trim()
 	const bare = key.includes('/') ? key.slice(key.lastIndexOf('/') + 1) : key
 	const at = headingEnd(section)
-	const withId = `${section.slice(0, at)}<!-- id: ${bare} -->\n\n${section.slice(at)}`
+	const withId = `${section.slice(0, at)}<!-- ail id: ${bare} -->\n\n${section.slice(at)}`
 		.replace(/\n{3,}/g, '\n\n')
 		.trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined

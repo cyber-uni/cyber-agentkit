@@ -2,7 +2,7 @@ import { join } from 'node:path'
 import { makeSkill } from '../skill-design/skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from '../skill-design/skill-files.js'
 
-const head = '<!-- instruction-lang: 1.0 -->\n'
+const head = '<!-- ail 1.0 -->\n'
 
 /**
  * A skill that opts in, for `instruction explain`: the front matter depends on `#commands`, so the root scope reads it,
@@ -19,9 +19,9 @@ name: explain-demo
 description: Route a demo request to one command. Not for anything else.
 argument-hint: "[command]"
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
   references: demo.guide
-  depends: "#commands"
+  ail.depends: "#commands"
 ---
 
 # Explain demo
@@ -29,7 +29,7 @@ metadata:
 Route the request to one command.
 
 ## Commands
-<!-- id: commands -->
+<!-- ail id: commands -->
 
 The commands this skill runs.
 
@@ -38,17 +38,17 @@ The commands this skill runs.
 | \`route\` | [route.md](references/route.md) |
 
 ### Route
-<!-- id: route; depends: #style, ref:demo.guide#tone -->
+<!-- ail id: route; depends: #style, ref:demo.guide#tone -->
 
 Route by the command name.
 
 ## Style
-<!-- id: style; depends: references/notes.md, references/gone.md -->
+<!-- ail id: style; depends: references/notes.md, references/gone.md -->
 
 Keep it short.
 
 ## Unused
-<!-- id: unused -->
+<!-- ail id: unused -->
 
 Nothing reaches this.
 
@@ -59,7 +59,7 @@ Nothing reaches this.
 	'references/route.md': `${head}# Route
 
 ## Steps
-<!-- id: steps; depends: ../SKILL.md#style -->
+<!-- ail id: steps; depends: ../SKILL.md#style -->
 
 Pick the command.
 `,
@@ -69,12 +69,12 @@ Pick the command.
 Root text of the guide.
 
 ## Tone
-<!-- id: tone -->
+<!-- ail id: tone -->
 
 Plain tone.
 
 ## Other
-<!-- id: other -->
+<!-- ail id: other -->
 
 Other text.
 `,
@@ -95,12 +95,12 @@ rubrics:
 	'evals/files/overview/AGENTS.md': `${head}# Fixture agents
 
 ## Rules
-<!-- id: rules -->
+<!-- ail id: rules -->
 
 Follow the rules.
 `,
 	'evals/setup.sh': '#!/bin/sh\necho ready\n',
-	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- id: reply -->\n\nThe reply.\n`,
+	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- ail id: reply -->\n\nThe reply.\n`,
 	'evals/route/evals.yaml': `outcome:
   - { id: route-one, prompt: route the request, criteria: [C1] }
   - { id: route-two, prompt: route the request again }
@@ -123,16 +123,16 @@ export const titledSkillFiles: Record<string, string> = {
 name: titled-demo
 description: Route a titled demo request to one command. Not for anything else.
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Titled demo
-<!-- id: top -->
+<!-- ail id: top -->
 
 Route the request to one command. See [the guide](references/guide.md).
 
 ## Commands
-<!-- id: commands -->
+<!-- ail id: commands -->
 
 The commands this skill runs.
 
@@ -141,7 +141,7 @@ The commands this skill runs.
 | \`route\` | [route.md](references/route.md) |
 
 ### Route
-<!-- id: route -->
+<!-- ail id: route -->
 
 Route by the command name.
 
@@ -150,12 +150,12 @@ Route by the command name.
 Loose text with no id. Keep [the rules](references/rules.md).
 
 ### Nested
-<!-- id: nested -->
+<!-- ail id: nested -->
 
 Nested under a section with no id.
 
 ## Done when
-<!-- id: done -->
+<!-- ail id: done -->
 
 - **C1.** The request reaches one command.
 - **C2.** The answer is short.
@@ -163,11 +163,11 @@ Nested under a section with no id.
 	'references/guide.md': `---
 description: The guide of the titled demo.
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Guide
-<!-- id: gtop -->
+<!-- ail id: gtop -->
 
 Guide title text.
 
@@ -176,29 +176,29 @@ Guide title text.
 Loose guide text.
 
 ### Deep
-<!-- id: deep -->
+<!-- ail id: deep -->
 
 Deep text under a section with no id.
 
 ## Tone
-<!-- id: tone -->
+<!-- ail id: tone -->
 
 Plain tone.
 `,
 	'references/rules.md': `${head}# Rules
-<!-- id: rules -->
+<!-- ail id: rules -->
 
 Rule text.
 
 # Manner
-<!-- id: manner -->
+<!-- ail id: manner -->
 
 Manner text.
 `,
 	'references/route.md': `${head}# Route
 
 ## Steps
-<!-- id: steps -->
+<!-- ail id: steps -->
 
 Pick the command.
 `,
@@ -230,7 +230,7 @@ export function referenceSkillFiles(optIn: boolean): Record<string, string> {
 name: reference-demo
 description: Route a reference demo request. Not for anything else.
 metadata:
-${optIn ? '  instruction-lang: "1.0"\n' : ''}  references: demo.guide demo.flat demo.links demo.front
+${optIn ? '  ail: "1.0"\n' : ''}  references: demo.guide demo.flat demo.links demo.front
 ---
 
 # Reference demo
@@ -246,22 +246,22 @@ Load \`demo.guide\` with the \`reference\` skill. Load \`demo.flat\` with the \`
 Root text of the guide.
 
 ## Tone
-<!-- id: tone -->
+<!-- ail id: tone -->
 
 Plain tone.
 
 ## Other
-<!-- id: other -->
+<!-- ail id: other -->
 
 Other text.
 `,
 		'references/demo.flat.default.md': `${head}# Flat guide
-<!-- id: flat -->
+<!-- ail id: flat -->
 
 A reference with one section, on its title.
 
 ### Detail
-<!-- id: detail -->
+<!-- ail id: detail -->
 
 Detail text.
 `,
@@ -269,7 +269,7 @@ Detail text.
 description: A guide with front matter.
 merge: patch
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Front guide
@@ -277,12 +277,12 @@ metadata:
 Front root text.
 
 ## Front part
-<!-- id: fpart -->
+<!-- ail id: fpart -->
 
 Front part text.
 `,
 		'references/demo.links.default.md': '# Links\n\nA reference that does not opt in. See [extra](extra.md).\n',
-		'references/extra.md': `${head}# Extra\n\nExtra root text.\n\n## Part\n<!-- id: part -->\n\nPart text.\n`,
+		'references/extra.md': `${head}# Extra\n\nExtra root text.\n\n## Part\n<!-- ail id: part -->\n\nPart text.\n`,
 		'evals/evals.yaml': `trigger:
   - { id: fire-route, prompt: route a reference demo request, expect: fire }
 outcome:
@@ -304,7 +304,7 @@ export const definitionSkillFiles: Record<string, string> = {
 name: definition-demo
 description: Route a definition demo request to one command. Not for anything else.
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Definition demo
@@ -316,12 +316,12 @@ Route the request to one command.
 | \`route\` | [route.md](references/route.md) |
 
 ## Commands
-<!-- id: commands -->
+<!-- ail id: commands -->
 
 The commands this skill runs.
 
 ## Done when
-<!-- id: done -->
+<!-- ail id: done -->
 
 - **C1.** The request reaches one command.
 - **C2.** It is short.
@@ -344,19 +344,19 @@ rubrics:
   C2:
     - contains: "short"
 `,
-	'evals/files/overview/AGENTS.md': `${head}# Fixture\n\n## Rules\n<!-- id: rules -->\n\nRules.\n`,
+	'evals/files/overview/AGENTS.md': `${head}# Fixture\n\n## Rules\n<!-- ail id: rules -->\n\nRules.\n`,
 	'evals/route/evals.yaml': `outcome:
   - { id: route-one, prompt: route the request, criteria: [C1], files: files/shared }
   - { id: route-two, prompt: route the request again, files: files/shared/sub }
 `,
-	'evals/route/files/shared/sub/deep.md': `${head}# Deep\n\n## B\n<!-- id: b -->\n\nB.\n`,
-	'evals/route/files/shared/top.md': `${head}# Top\n\n## A\n<!-- id: a -->\n\nA.\n`,
-	'evals/route/notes.md': `${head}# Notes of the eval folder\n\n## N\n<!-- id: n -->\n\nN.\n`,
+	'evals/route/files/shared/sub/deep.md': `${head}# Deep\n\n## B\n<!-- ail id: b -->\n\nB.\n`,
+	'evals/route/files/shared/top.md': `${head}# Top\n\n## A\n<!-- ail id: a -->\n\nA.\n`,
+	'evals/route/notes.md': `${head}# Notes of the eval folder\n\n## N\n<!-- ail id: n -->\n\nN.\n`,
 	'evals/setup.sh': '#!/bin/sh\necho hi\n',
-	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- id: reply -->\n\nReply text.\n`,
-	'evals/stubs/tree-reply.md': `${head}# Tree reply\n\n## Body\n<!-- id: body -->\n\nBody.\n`,
-	'evals/stubs/tree/AGENTS.md': `${head}# Written by the stub\n\n## Rules\n<!-- id: rules -->\n\nRules.\n`,
-	'references/route.md': `${head}# Route\n\n## Steps\n<!-- id: steps -->\n\nPick the command.\n`,
+	'evals/stubs/helper.md': `${head}# Helper stub\n\n## Reply\n<!-- ail id: reply -->\n\nReply text.\n`,
+	'evals/stubs/tree-reply.md': `${head}# Tree reply\n\n## Body\n<!-- ail id: body -->\n\nBody.\n`,
+	'evals/stubs/tree/AGENTS.md': `${head}# Written by the stub\n\n## Rules\n<!-- ail id: rules -->\n\nRules.\n`,
+	'references/route.md': `${head}# Route\n\n## Steps\n<!-- ail id: steps -->\n\nPick the command.\n`,
 }
 
 /** Where the inner skill sits in `nestedSkillFiles`: inside the files folder of the outer skill's case `explain-case`. */
@@ -371,7 +371,7 @@ export const nestedSkillFiles: Record<string, string> = {
 name: outer
 description: Explain a skill's files. Not for anything else.
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Outer
@@ -393,7 +393,7 @@ rubrics:
 name: inner
 description: Route an inner request. Not for anything else.
 metadata:
-  instruction-lang: "1.0"
+  ail: "1.0"
 ---
 
 # Inner
@@ -401,7 +401,7 @@ metadata:
 Route the request.
 
 ## Steps
-<!-- id: steps -->
+<!-- ail id: steps -->
 
 Pick one.
 

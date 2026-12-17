@@ -36,11 +36,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:83ad3122edfb33fcffca2451294270499d9b2194ea8c6941712591cc2a0b436f",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-2": {
@@ -62,11 +62,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:ebcbd8d53752907b7307223bf23cd69f61ebf20999a0c2df790d0d088e9eea1e",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-3": {
@@ -88,11 +88,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:c0903786e08dbd4ed5844db365b14117f00dbf517c2ea1efc476015eaada07d9",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-4": {
@@ -114,11 +114,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:f0efa5e66d7eba918cb7575a2e2172d97902dbf59b3cf828a541030010424f68",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-5": {
@@ -133,11 +133,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:4ff17420f28bf0132fe8a3fb9f5bbc85709b908bb43647047e7764e0c58cf036",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-6": {
@@ -159,11 +159,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:3c1718c3eba51d2c171f479ceac3513b959e9d97c2afcdece7e66289a19340bc",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-7": {
@@ -185,11 +185,11 @@
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
 				"case": "sha256:d72ff14b53f67a4e5e0bf86c71cd7946d507f86512724b56ff62ca43edc12073",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"trigger-8": {
@@ -219,12 +219,12 @@
 			},
 			"at": "2026-12-04T23:40:01.194Z",
 			"hashes": {
-				"case": "sha256:5291adcec85bc228d1ee7ee29e13e61c0883367e58da7cf2fb520f506438aad8",
-				"scope": "sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f"
+				"case": "sha256:962eb20fefd621843524b087a6c77895251e41091a3c04f51292df82ab241129",
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.018Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"missing": {
@@ -289,8 +289,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.573Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"none": {
@@ -337,8 +337,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.573Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"fix-request": {
@@ -394,8 +394,8 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.573Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		},
 		"other-harness": {
@@ -442,21 +442,22 @@
 				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
 			},
 			"carried": {
-				"reason": "stale-detection input names changed (#526); no behavior change",
-				"at": "2026-12-05T03:46:00.573Z"
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:1c2a0a22b7fdd6ca2bd296993e31242755714890505930e76d08b0859c938d3f": {
+		"sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f": {
 			"description": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
 			"argument-hint": "sha256:483f4208af8778dd6f0eabbf48d51eaf8f5b893af59b9294880f56d6545735b1",
 			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
 			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
-			"description of instruction": "sha256:fc877c92ef91713c2af2e46f055b84b141975e467b5a49e43e12276cfa3547d6",
+			"description of enhance": "sha256:73bdb8796be49741f8c552631149094ef135d879ff2e41e3d31b11514ea7d817",
+			"description of instruction": "sha256:c76818576c3eb7cc9b1ddaf99a64c114d1b632949cb38f388e62531d1148f4ce",
 			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
-			"description of reference": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
-			"description of skill": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
+			"description of reference": "sha256:94155048f1acff3347d581ecdddde20743bd9dbb5e98e36d5d8ed35f813aa39c",
+			"description of skill": "sha256:c5a3235a6c4dbd10558614c02732707020088533da56bdf2dfab2cf653cf9873",
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},

@@ -25,10 +25,31 @@ export type InstructionEdgeReason =
 	| 'not-opted-in'
 	| 'invalid-target'
 
+/** A paragraph or a list item (an entry, instruction-model K12) that carries an annotation. */
+export type InstructionEntry = {
+	/** `paragraph`, or `list-item` for an item of a list (a nested one too). */
+	kind: 'paragraph' | 'list-item'
+	/** The declared id, when the entry declares a valid one; it may hold `.` and takes no namespace. */
+	id?: string
+	/**
+	 * Its address (K13): the id path of the nearest section with an id at or above it, then `/` and the id; the id alone
+	 * for an entry of the file root. Absent when it has no id.
+	 */
+	idPath?: string
+	/** The index in `sections` of the section it sits in; absent for an entry before the first heading. */
+	section?: number
+	/** The 1-based line its text starts on. */
+	line: number
+	/** Its source range (R57): the paragraph's lines, or the whole list item with what is nested in it. */
+	range: InstructionRange
+}
+
 /** A `depends` item: the file or the section of a file that the source depends on. */
 export type InstructionEdge = {
-	/** The index in `sections` of the section that declares it; absent for an edge of the whole file. */
+	/** The index in `sections` of the section that declares it, or that holds the entry that does; absent for an edge of the whole file. */
 	section?: number
+	/** The index in `entries` of the entry that declares it; absent for an edge of a section or of the whole file. */
+	entry?: number
 	/** The item as written. */
 	target: string
 	/**
@@ -46,12 +67,14 @@ export type InstructionEdge = {
 	line: number
 }
 
-/** An annotation entry whose key the reader does not know, kept with where it sits. */
-export type InstructionEntry = {
+/** An annotation key (one `key: value` part, instruction-model K16) the reader does not act on, kept with where it sits. */
+export type InstructionKey = {
 	key: string
 	values: string[]
-	/** The index in `sections` of the section it sits in; absent for an entry of the whole file. */
+	/** The index in `sections` of the section it sits in; absent for a key of the whole file. */
 	section?: number
+	/** The index in `entries` of the paragraph or list item it annotates; absent for one of a section or of the whole file. */
+	entry?: number
 	line: number
 }
 
@@ -62,6 +85,10 @@ export type InstructionProblemCode =
 	| 'unresolved-edge'
 	| 'reserved-syntax'
 	| 'trailing-text'
+	/** A warning: a bare version after a heading or an entry, where the language reads none (instruction-model R51). */
+	| 'unplaced-version'
+	/** A warning: a tagged comment that follows nothing it can describe, so it is skipped (instruction-model R43). */
+	| 'unplaced-annotation'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */
 	| 'excluded-region'
 
@@ -93,11 +120,14 @@ export type InstructionModel = {
 	path: string
 	/** The declared language version, such as `1.0`. */
 	version: string
-	/** Where the file declared it: the `metadata` of its frontmatter, or a comment before its first heading. */
+	/** Where the file declared it: the `metadata.ail` of its frontmatter, or the version of the annotation before its first heading. */
 	optIn: 'frontmatter' | 'comment'
 	sections: InstructionSection[]
 	edges: InstructionEdge[]
-	entries: InstructionEntry[]
+	/** The annotation keys the reader does not act on (instruction-model K16), such as `toc` or another tool's `sdd.state`. */
+	keys: InstructionKey[]
+	/** The paragraphs and list items that carry an annotation (instruction-model K12); absent when there are none. */
+	entries?: InstructionEntry[]
 	problems: InstructionProblem[]
 	owned: InstructionOwnedRanges
 	/** Where the managed regions that end the file begin (character offset and 1-based line), when the file holds any. */

@@ -5,7 +5,7 @@ import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
-import { matchSection } from '../instruction-language/section-address.js'
+import { matchAddress } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
 import type { SkillFiles } from './skill-files.js'
 import { leavesFolder } from './skill-text.js'
@@ -205,8 +205,10 @@ export type Seed = { from: string; edge: InstructionEdge }
 
 /** The edges of a model that sit in the text of the given ranges, or declare nothing section-bound (file-wide). */
 export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Seed[] {
+	// An entry's edges add no input (skill-design/test R239).
 	return model.edges
 		.filter((edge) => {
+			if (edge.entry !== undefined) return false
 			if (edge.section === undefined) return true
 			const at = model.sections[edge.section]?.range.start ?? -1
 			return ranges.some((range) => within(range, at))
@@ -444,7 +446,12 @@ export function closureOf(
 		}
 		if (edge.id === undefined) return root(key)
 		const model = models.model(key)
-		const match = model ? matchSection(model.sections, edge.id) : undefined
+		const match = model ? matchAddress(model, edge.id) : undefined
+		if (match?.status === 'found' && match.kind === 'entry') {
+			// An entry edge resolves, so it is no unresolved edge; entries are not inputs of their own yet, so the whole file
+			// stays the input (R239).
+			return whole(key)
+		}
 		if (!model || match?.status !== 'found') {
 			const place = named ? 'reference' : 'file'
 			note(
@@ -470,7 +477,12 @@ export function closureOf(
 		if (!isReferenceKey(key)) read.push({ text: stripComments(slice), from: dirname(key) })
 		queue.push(
 			...model.edges
-				.filter((item) => item.section !== undefined && within(range, model.sections[item.section]?.range.start ?? -1))
+				.filter(
+					(item) =>
+						item.entry === undefined &&
+						item.section !== undefined &&
+						within(range, model.sections[item.section]?.range.start ?? -1),
+				)
 				.map((item) => ({ from: key, edge: item })),
 		)
 	}

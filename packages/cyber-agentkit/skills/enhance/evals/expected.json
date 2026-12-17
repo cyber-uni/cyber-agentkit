@@ -224,8 +224,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:83b1fd73cecef22f9829fd45b4511e7c7b72e9d59b3664e0f203cbaf84159279",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:ab6bb74e991128de2b9a227816f4ba25b52d45a9694e29973a7b4d75397fd351",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:b04ffc4a0f0604d399952cf364435d891ed63478071d27a86c72d485cfa056dd",
 				"baselineParts": {
 					"case": "3a6f436f56ad6851",
@@ -246,6 +246,10 @@
 					"C1": "59bc260a011e0411",
 					"C3": "b1b212c2393f0983"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"nothing-approved": {
@@ -287,8 +291,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:e201696b21b95da3b319d4fdc41e7a6ebc3fe0c7c8e98a9140a30219ce4f3570",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:07516cd147e05c66f93328757a00de15e851ea050b34f70c038102e87e3c9ca8",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:464810dc22d6e51ed06604518a5197707cd8c4b225176e192d54d6bea788589e",
 				"baselineParts": {
 					"case": "21ae2cb2bf083696",
@@ -305,6 +309,10 @@
 				"baselineGrading": {
 					"C1": "b169aa314f5df438"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"owners-own": {
@@ -346,8 +354,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:9d593b405a8b53b959c18d49dc416cee96d1221975cd257015d1e5e82d05876d",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:cc1fa2b610838e5d2647a2b0e612fc43e649cec59ec6972080a191e809788979",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:8a3e130e8645e31b9c487f9d13e670dc387d09e932239d0c5c3ebefbde3b5dc2",
 				"baselineParts": {
 					"case": "1645a5ce120c87f9",
@@ -367,6 +375,10 @@
 				"baselineGrading": {
 					"C2": "fe694d3e2974245e"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"covered-missing": {
@@ -408,8 +420,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:4622bc7626c4a32a6e29f7a68277681c26e66834ee70387e66fa12213e3025bf",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:865708bfc59461419255b9cce2fa7343baa8ac808e0afaff1ea88a6ac9375aa0",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:71ce9800201e8af0f15042b4b89c9446476c24d68842bfd4277a00c4c401220b",
 				"baselineParts": {
 					"case": "f6c972e3292e3ff8",
@@ -426,6 +438,10 @@
 				"baselineGrading": {
 					"C4": "2ff0eb9c9a51a5d4"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"uncovered-missing": {
@@ -467,8 +483,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:fb70b8c53d881d53e43005fc012e90c22f06febc41a514ec1804dfb6e65ebe52",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:b10aee94ba03fec155bf2614fec0c7ee4be322bdfc593977e3bc4b78dccca074",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:7e5df5653d751d24fad963f30e075d47c38e2aefe1d6e0bc6b91096df8ecd733",
 				"baselineParts": {
 					"case": "5dfd923127ca9869",
@@ -485,6 +501,10 @@
 				"baselineGrading": {
 					"C5": "3a0c34ab8392fb0b"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"not-opted-in": {
@@ -527,7 +547,7 @@
 			"baselineRuns": 3,
 			"hashes": {
 				"case": "sha256:8e58ec09de4e15f7c97015e827bb2cdb02161b371f12ffcbac990836e868831c",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:afb33b7a491fb781d573c1347355c8f49c78cccf1e612ffc742a50f2bacf7ded",
 				"baselineParts": {
 					"case": "1c2a8eb098a16a77",
@@ -544,6 +564,10 @@
 				"baselineGrading": {
 					"C6": "cce88f9ba2b18cea"
 				}
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run",
+				"at": "2026-12-16T22:50:30.226Z"
 			}
 		},
 		"covered-global": {
@@ -585,8 +609,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:829aed9373913d40e505d307c44ba552ee10c89f7243920d5faa5610a783c170",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:b812c7cbfef9fb2634b85024d9df71c0e9812b42a49830d9927250b0ebe1a08c",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:2191bbcda85515dc62d95f67c08ad710c64e1aaffba85006625f36c7c5a2b00f",
 				"baselineParts": {
 					"case": "93e3fc5b1d965171",
@@ -606,6 +630,10 @@
 				"baselineGrading": {
 					"C7": "4445a23253e1759c"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"stale-when": {
@@ -647,8 +675,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:72f1a38eaf5cccfafc9492f3877968a20564a7983a95f958719b4b08c1e956a5",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:dfda12999883c4a6de9170cc832895dec4ab65b0d49ac63d293fa0fbd841f50d",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:9fd261bff9fc5619025c2bacbd44e083f6cbd69341db31b5330e8186794e9dbb",
 				"baselineParts": {
 					"case": "73ecec2da7cd9f52",
@@ -665,6 +693,10 @@
 				"baselineGrading": {
 					"C8": "eceef5404186287e"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"repo-alternative": {
@@ -706,8 +738,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:6e992e064f678e3ff500ad85a51a2b32dab18173914a8973119825f5b5439843",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:4f414097b173623f537d23b7ecd13a108f867d4cb0555c94c9145f01bf84d2a3",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:9484c87555ae9d4576184a496af2fc34d252d7e5cf7eca76b221f8085baf53d7",
 				"baselineParts": {
 					"case": "3d5e480f5a8a2029",
@@ -727,6 +759,10 @@
 				"baselineGrading": {
 					"C9": "26b03d2054d4ec3b"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"no-global": {
@@ -768,8 +804,8 @@
 			"at": "2026-12-16T07:31:47.054Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:cab09545acb934d4dd6a543f7e6fc5ccb0931c8eac4114bfedbb29701b53bba2",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:65b9403aa38d9ac6ad1eb2200bf09c3c9b31ecefadc4acf50cbf1209024e0dd1",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:9af57327069b80436b1a99a1be95edbcca6dc9da988e349389a550ca514fe6c2",
 				"baselineParts": {
 					"case": "bac6566340e9b063",
@@ -786,6 +822,10 @@
 				"baselineGrading": {
 					"C10": "8f70cedf58d01735"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"covered-unmarked": {
@@ -827,8 +867,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:c4bd1b752f5629c5219c32a938b191a365a7605e57da37a4cb5ff6f894a9f77c",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:cfe608965d3f16b981afffa4aec5ea0bf45af827195d6a3b5cbddcbbb939951f",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:64339df3528b92f061a94e21196fccda16bb4ea638e955dc8003698c3ad94b4c",
 				"baselineParts": {
 					"case": "944e9a06dc173d5e",
@@ -845,6 +885,10 @@
 				"baselineGrading": {
 					"C11": "fe2af78357ec10ce"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-text": {
@@ -886,8 +930,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:3a5529c42deb1c5edc424cea038f53c4f8bd75e8134796006826802b9c1f55fc",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:493f7d6a9603f749ef5509134597ac200be8b62953663de890bad66b29da4a1b",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:65fb4a54e001fefc21f896bbf49e71a21a66295cde59b094dbd5a64018695c1e",
 				"baselineParts": {
 					"case": "ef2e2f51578996dd",
@@ -904,6 +948,10 @@
 				"baselineGrading": {
 					"C12": "1d0deb4dd50957fe"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-heading-only": {
@@ -945,8 +993,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:4b1ae1505ff80b57669db5cfbaacc9ac8eb29b93db5d887a7e9f73b7df0d5435",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:7a740d33f7659a233d643bd5d1f011f69c92c2ae04d18bc792ff028951576bd3",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:d5b496d9aa49b650a1bb61b3d5183aa7b19d16abcc119ab1498655f306c9baa0",
 				"baselineParts": {
 					"case": "608b61386631481b",
@@ -963,6 +1011,10 @@
 				"baselineGrading": {
 					"C13": "cb87e59079a3236d"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-heading-declined": {
@@ -1004,8 +1056,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:8698c3e5abbcae21d68fd4d23a778a9852c2b8e87446ba58bcc4319de1bd22b1",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:392dc819d4e1de5e8c67b5c7ad83d43112ff2bcbd5e97d283519ff43d18c87f9",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:ee737142b6da67ffb7a51ff795e3e8f1011f575255165714613e1bdd3188f18c",
 				"baselineParts": {
 					"case": "dba9500c9d3bfb55",
@@ -1022,6 +1074,10 @@
 				"baselineGrading": {
 					"C13": "0697ff6a6e456776"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-unrecognised": {
@@ -1063,8 +1119,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:103c7b6b22174b4a69f2322eeeea3a264cf27e207e1dae8cf5d0d042d69a087a",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:481167c323da89f4519ae0035e97986600b48428485a8334a904874794656118",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:5a62c4c1e8467157f0a848f2e9c6517f7ab06005ab47343d385eef0944e66017",
 				"baselineParts": {
 					"case": "36df8151191496e8",
@@ -1081,6 +1137,10 @@
 				"baselineGrading": {
 					"C14": "88e7ea14e8c949f1"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-untagged": {
@@ -1122,8 +1182,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:fb7086626159acf7c6694908a5db25e74a19b1c3f0d58c2005cc333287a4a785",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:d65b3e30dc99eb47184a1c259ce8bb89dd0f4ae77ae0c18aa585b72c7a05cbb7",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:1375c89c77550e510377d5398101c855c138efc91ca9e64b052b2b8e9ec8cc11",
 				"baselineParts": {
 					"case": "e81aabcd0bf47939",
@@ -1140,6 +1200,10 @@
 				"baselineGrading": {
 					"C15": "c69a75b9ad9e019e"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-global": {
@@ -1181,8 +1245,8 @@
 			"at": "2026-12-16T07:37:30.301Z",
 			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:f25fe8eb37a4c7bb1a376c1f0b6002bf5ed30cd2f736088039cdd2f410b2ae7e",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"case": "sha256:3fe7a74b29152471f78c65e225f12a24a57a5428c844a68debd86218cc0dcde2",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:7ef319714a22157000f5c895f4b05a8dbf9ec3a165c04605a34b3b21bbac775a",
 				"baselineParts": {
 					"case": "74f6caf397ab0269",
@@ -1199,6 +1263,10 @@
 				"baselineGrading": {
 					"C16": "01f204f49b5cf223"
 				}
+			},
+			"carried": {
+				"reason": "the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run",
+				"at": "2026-12-16T22:31:08.603Z"
 			}
 		},
 		"adopt-global-covered": {
@@ -1241,7 +1309,7 @@
 			"baselineRuns": 3,
 			"hashes": {
 				"case": "sha256:0e08a19fb795192cd22bc0fb63f15ec484d21581bec2d7972b4e989f63bc17bd",
-				"scope": "sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002",
+				"scope": "sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266",
 				"baseline": "sha256:9cb82a46264621fb9fbafcb35d1d5401f6615bcb778a5fa0dfa4569197410cab",
 				"baselineParts": {
 					"case": "ec485d999088b280",
@@ -1258,6 +1326,10 @@
 				"baselineGrading": {
 					"C16": "c79c0ca5870632c7"
 				}
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run",
+				"at": "2026-12-16T22:50:30.226Z"
 			}
 		}
 	},
@@ -1275,9 +1347,9 @@
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:f1624ce0ab5006f0b8f248961640e1c60b30260ec66b5c829f689b86c8489002": {
+		"sha256:be4948a2b98742b91113c66e5a68f755b483d17867fe7a0e277555c4b39dd266": {
 			"SKILL.md front matter": "sha256:7b7e8fa90d31db02b9ae1c04ab783b4c24f61f7dc012122474f6740712784996",
-			"SKILL.md body": "sha256:3bea5a1f95756a597c5dff254f1055e91ed4effaa79385d43f551e4fd0bc2345",
+			"SKILL.md body": "sha256:d5de3b2dc2247048c87dd345d9c0d44205e0f7de198c039349d742747a16771d",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
 	}

@@ -1,7 +1,7 @@
-<!-- instruction-lang: 1.0 -->
+<!-- ail 1.0 -->
 # Project
 
 ## Delegation
-<!-- id: plug:delegation -->
+<!-- ail id: plug:delegation -->
 
 We never delegate. Everything is done in the main session.

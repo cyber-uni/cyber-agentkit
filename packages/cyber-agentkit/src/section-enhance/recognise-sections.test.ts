@@ -6,7 +6,7 @@ import { recogniseSections } from './recognise-sections.js'
 
 const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
-const marker = '<!-- instruction-lang: 1.0 -->\n'
+const marker = '<!-- ail 1.0 -->\n'
 
 const plugin = (sections: Record<string, Partial<DeclaredSection> & { text: string }>): DeclaredSections => ({
 	plugin: 'plug',
@@ -41,7 +41,7 @@ describe('recognise sections', () => {
 	it('E3: a file that has opted in is read the same way, and a section that already carries an id is not recognised', () => {
 		const untagged = find(`${marker}# Project\n\n## Commits\n${NEW}\n`)
 		expect(untagged).toMatchObject({ optedIn: true, recognised: [{ key: 'plug:s' }] })
-		const tagged = find(`${marker}# Project\n\n## Commits\n<!-- id: plug:s -->\n${NEW}\n`)
+		const tagged = find(`${marker}# Project\n\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`)
 		expect(tagged).toMatchObject({ optedIn: true, recognised: [], headingOnly: [] })
 	})
 
@@ -60,10 +60,10 @@ describe('recognise sections', () => {
 		})
 		// an empty metadata takes the key; a mention of the key in prose is no key; flow, quoted and alias forms stay blocked
 		expect(find(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)).toMatchObject({ recognised: [{ line: 4 }] })
-		expect(find(`---\ndescription: Say instruction-lang is on.\n---\n## Commits\n${NEW}\n`).blocked).toBeUndefined()
+		expect(find(`---\ndescription: Say ail is on.\n---\n## Commits\n${NEW}\n`).blocked).toBeUndefined()
 		for (const meta of ['"metadata": { a: 1 }', 'metadata: *x', 'metadata: ~', "'metadata':\n  a: 1"])
 			expect(find(`---\nx: &x { a: 1 }\n${meta}\n---\n## Commits\n${NEW}\n`).blocked, meta).toContain('block map')
-		expect(find(`---\nmetadata:\n  instruction-lang: ~\n---\n## Commits\n${NEW}\n`).blocked).toContain('already')
+		expect(find(`---\nmetadata:\n  ail: ~\n---\n## Commits\n${NEW}\n`).blocked).toContain('already')
 		expect(find(`---\njust text\n---\n## Commits\n${NEW}\n`).blocked).toContain('not a map')
 		// a horizontal rule is no front matter, and the file takes the comment marker
 		const rule = find(`---\n\n## Commits\n${NEW}\n`)
@@ -106,9 +106,8 @@ describe('recognise sections', () => {
 		] as const) {
 			const found = find(text, plugins)
 			expect(found.recognised.length > 0).toBe(recognisedByText)
-			const tagged = text.replace(/^(#+ Commits\n)/m, '$1<!-- id: plug:s -->\n')
-			const verdict = judgeSections({ text: `<!-- instruction-lang: 1.0 -->\n${tagged}`, path: 'AGENTS.md', plugins })
-				.verdicts[0]
+			const tagged = text.replace(/^(#+ Commits\n)/m, '$1<!-- ail id: plug:s -->\n')
+			const verdict = judgeSections({ text: `<!-- ail 1.0 -->\n${tagged}`, path: 'AGENTS.md', plugins }).verdicts[0]
 			expect(verdict?.verdict === 'current' || verdict?.verdict === 'outdated').toBe(recognisedByText)
 		}
 	})

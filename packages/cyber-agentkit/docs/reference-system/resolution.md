@@ -358,7 +358,7 @@ Frontmatter is read as YAML. Frontmatter that is not a YAML mapping is ignored w
 
 Any other key passes into the composed metadata that `load --metadata` prints, and a higher contribution wins each key.
 `metadata` is merged one level deeper: a higher contribution's `metadata` adds or replaces single keys under it and
-keeps the rest, so an override that sets only `metadata.owner` keeps a lower tier's `metadata.instruction-lang`. A
+keeps the rest, so an override that sets only `metadata.owner` keeps a lower tier's `metadata.ail`. A
 `metadata` that is not a mapping adds nothing and warns with `frontmatter-invalid`. A contribution that merges with
 `replace` or `remove` sets aside the tiers below it, their frontmatter included.
 The resolver does nothing with such a key. Code that loads the name reads it, or an interface lists it under

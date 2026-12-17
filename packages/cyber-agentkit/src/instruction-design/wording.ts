@@ -89,7 +89,7 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 		return {
 			source,
 			path,
-			section: addressed.heading,
+			...(addressed.heading === '' ? {} : { section: addressed.heading }),
 			id: addressed.id,
 			idPath: addressed.idPath,
 			// the same trailing-newline form a heading read gives, so one section hashes the same under either name

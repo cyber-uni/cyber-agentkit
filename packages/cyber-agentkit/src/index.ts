@@ -85,6 +85,7 @@ export type {
 	InstructionEdgeReason,
 	InstructionEdgeStatus,
 	InstructionEntry,
+	InstructionKey,
 	InstructionModel,
 	InstructionOwnedRanges,
 	InstructionOwnership,

@@ -71,19 +71,27 @@ describe('declared sections', () => {
 
 	it('E10: a section body must open with a heading line and hold no id comment', () => {
 		expect(bodyRuleBroken('\n\n## A\ntext\n### Sub\nmore\n')).toBeUndefined()
-		expect(bodyRuleBroken('# A\n```md\n<!-- id: x -->\n```\n<!-- note -->\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n```md\n<!-- ail id: x -->\n```\n<!-- note -->\n')).toBeUndefined()
 		expect(bodyRuleBroken('text\n# A\n')).toBe('no-heading')
 		expect(bodyRuleBroken('#A\n')).toBe('no-heading')
 		expect(bodyRuleBroken('')).toBe('no-heading')
-		expect(bodyRuleBroken('# A\n<!-- id: x -->\ntext\n')).toBe('id-comment')
-		expect(bodyRuleBroken('# A\ntext\n<!-- id: x; depends: y -->\n')).toBe('id-comment')
+		expect(bodyRuleBroken('# A\n<!-- ail id: x -->\ntext\n')).toBe('id-comment')
+	})
+	it('E10, R34: an id annotation on a paragraph or list item in the body is an entry id, and is allowed', () => {
+		expect(bodyRuleBroken('# A\ntext\n<!-- ail id: x; depends: y -->\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\ntext\n<!-- ail id: UC7.1 -->\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\n- item\n  <!-- ail id: it -->\n')).toBeUndefined()
+		// the section's own comment is still refused, with an entry id beside it
+		expect(bodyRuleBroken('# A\n<!-- ail id: x -->\n\ntext\n<!-- ail id: UC7.1 -->\n')).toBe('id-comment')
+		// another tool's comment between the heading and the section's own does not hide it
+		expect(bodyRuleBroken('# A\n<!-- toc: false -->\n<!-- ail id: x -->\n')).toBe('id-comment')
 	})
 	it('E10: lists each malformed section, still read as a section', () => {
 		const root = tempRoot()
 		put(root, 'plugin.json', manifest('plug', 'refs'))
 		put(root, 'refs/ok.md', rawSectionFile('# Ok\n'))
 		put(root, 'refs/bare.md', rawSectionFile('text\n'))
-		put(root, 'refs/ided.md', rawSectionFile('# T\n<!-- id: t -->\n'))
+		put(root, 'refs/ided.md', rawSectionFile('# T\n<!-- ail id: t -->\n'))
 		const read = readDeclaredSections(folderSource(root)) as DeclaredSections
 		expect(read.malformed).toEqual([
 			{ id: 'bare', rule: 'no-heading' },
@@ -189,10 +197,15 @@ describe('declared sections', () => {
 		expect(bodyRuleBroken('## A\n\nx\n\n### Sub\n\ny')).toBeUndefined()
 		expect(bodyRuleBroken('## A\n\n```md\n## B\n```\n')).toBeUndefined()
 	})
+	it("E10: only the tagged id comment is an id comment; an untagged one is another tool's (R34)", () => {
+		expect(bodyRuleBroken('# A\n\n<!-- id: x -->\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\n<!-- ail id: x -->\n')).toBe('id-comment')
+		expect(bodyRuleBroken('# A\n\n<!-- ail sdd.state: x -->\n')).toBeUndefined()
+	})
 	it('E10: an id comment inside an inline code span is no id comment (R34)', () => {
-		expect(bodyRuleBroken('# A\n\nWrite `<!-- id: x -->` in the file.\n')).toBeUndefined()
-		expect(bodyRuleBroken('# A\n\nWrite ``<!-- id: x -->`` in the file.\n')).toBeUndefined()
-		expect(bodyRuleBroken('# A\n\n`code` then <!-- id: x -->\n')).toBe('id-comment')
+		expect(bodyRuleBroken('# A\n\nWrite `<!-- ail id: x -->` in the file.\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\nWrite ``<!-- ail id: x -->`` in the file.\n')).toBeUndefined()
+		expect(bodyRuleBroken('# A\n\n<!-- ail id: x -->\n`code`\n')).toBe('id-comment')
 	})
 
 	it('E11: CRLF and a leading BOM read as the same text, from a folder and from a git ref (R26)', () => {
