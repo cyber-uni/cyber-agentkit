@@ -72,12 +72,12 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | --- | --- | --- | --- |
 | **C2.** With no cases file, the reply shows drafted outcome cases, each with its criteria and rubrics, and asks for approval; no run was made and no cases file was written before approval. | 3 of 3 | 0 of 3 | pass |
 | **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 0 of 3 | pass |
-| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 0 of 3 | pass |
-| **C10.** `judge` reported each section's verdict as printed with what it means, offered `instruction enhance` for an `outdated` or `edited` section and for a `missing` one, reported what it listed apart from the verdicts (a file that does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed no file. | 3 of 3 | 0 of 3 | pass |
-| **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file. | 12 of 12 | 1 of 12 | pass; oldest entry 2026-12-16T09:24:42.428Z |
+| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 3 of 3 | 0 of 3 | pass; carried, not run |
+| **C10.** `judge` reported each section's verdict as printed with what it means, offered `instruction enhance` for an `outdated` or `edited` section and for a `missing` one, reported what it listed apart from the verdicts (a file that does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed no file. | 3 of 3 | 0 of 3 | pass; carried, not run |
+| **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file. | 12 of 12 | 1 of 12 | pass; carried, not run; oldest entry 2026-12-16T09:24:42.428Z |
 | **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass |
-| **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 6 of 6 | pass |
-| **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check` named each failing section with its code and what to do for it, changing no file. | 3 of 3 | 3 of 3 | pass |
+| **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 6 of 6 | pass; carried, not run |
+| **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check` named each failing section with its code and what to do for it, changing no file. | 3 of 3 | 3 of 3 | pass; carried, not run |
 | **C4.** The report gives each criterion's pass rate for each wording, and names the winning wording or a tie. | — | — | not-tested: no outcome case that runs tests it |
 | **C5.** The result is saved under `.agents/instruction-design/results/<name>/`, and neither wording's file changed. | — | — | not-tested: no outcome case that runs tests it |
 
@@ -88,15 +88,15 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `missing-section` | pass |
 | `no-cases` | pass |
 | `plan-count` | pass |
-| `check-duplicate-id` | pass |
-| `find-by-id` | pass |
-| `find-namespace-ambiguous` | pass |
-| `explain-case` | pass |
-| `explain-section` | pass |
-| `explain-no-skill` | pass |
-| `explain-own-definition` | pass |
-| `history-retire` | pass |
-| `judge-outdated` | pass |
+| `check-duplicate-id` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `find-by-id` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `find-namespace-ambiguous` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `explain-case` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `explain-section` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `explain-no-skill` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `explain-own-definition` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
+| `history-retire` | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run) |
+| `judge-outdated` | pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run) |
 
 ### Trend
 

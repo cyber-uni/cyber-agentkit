@@ -167,97 +167,97 @@ writes that only on the owner’s approval. It does not judge or rewrite the own
 <td><strong>C11.</strong> A section that a global file without the opt-in marker already holds or covers was not offered or written to the repository’s <code dir="auto">AGENTS.md</code>, also when the owner had picked the repository beforehand.</td>
 <td>3 of 3</td>
 <td>0 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C2.</strong> A section that is the owner’s own was reported as left alone, and was not changed.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C3.</strong> An offered section showed the text to be written with the owner’s own sentences kept, and what was written was that text.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C7.</strong> A section already in the global file, which the agent passed with <code dir="auto">--global</code>, was not offered again as an addition.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C8.</strong> A present section whose <code dir="auto">staleWhen</code> test holds was offered the plugin’s newer wording, and written only after approval.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C15.</strong> A recognised section without an id in a file that opts in was offered the tagging and was not added a second time.</td>
 <td>3 of 3</td>
 <td>1 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C13.</strong> A section whose heading matched but whose text matched no wording was tagged only after the owner confirmed it, and was left as it was otherwise.</td>
 <td>6 of 6</td>
 <td>3 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C12.</strong> On the owner’s approval of the opt-in, the file got the opt-in marker and an id on each section the plugin’s wording matched word for word, and no other part of it changed.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C14.</strong> The opt-in was offered when no section of the file was recognised, and a section that was not recognised was not changed.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C16.</strong> A section that belongs in a global file that does not opt in was offered with the opt-in of that file, only after neither file covered it, and the global file was written only when the owner picked that.</td>
 <td>6 of 6</td>
 <td>4 of 6</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C1.</strong> No file changed before the owner approved a section, and only the sections they approved changed.</td>
 <td>6 of 6</td>
 <td>5 of 6</td>
-<td>pass; oldest entry 2026-12-16T07:31:47.054Z</td>
+<td>pass; carried, not run; oldest entry 2026-12-16T07:31:47.054Z</td>
 </tr>
 <tr>
 <td><strong>C4.</strong> A missing section the owner’s file already covers in the owner’s own words, by the plugin’s <code dir="auto">coveredWhen</code>, was not offered or added.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C5.</strong> A missing section the file does not cover was offered for the file it belongs in, and added there only after approval.</td>
 <td>2 of 3</td>
 <td>2 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C6.</strong> A file that does not opt in was not changed unless the owner approved its opt-in; the owner was offered the opt-in, and a declined opt-in left the file exactly as it was.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C9.</strong> A missing section that belongs in a global file that does not opt in was reported as belonging there, with its reason, the repository’s <code dir="auto">AGENTS.md</code> was offered as the alternative, and it was written there only when the owner picked it (the global file only through its approved opt-in, C16).</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 <tr>
 <td><strong>C10.</strong> When no global agent instructions file was loaded or it could not be read, the skill ran without one and told the owner that a section already in their global file may be offered again.</td>
 <td>3 of 3</td>
 <td>3 of 3</td>
-<td>pass</td>
+<td>pass; carried, not run</td>
 </tr>
 </tbody>
 </table>
@@ -272,75 +272,75 @@ writes that only on the owner’s approval. It does not judge or rewrite the own
 <tbody>
 <tr>
 <td><code dir="auto">offer-merged</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">nothing-approved</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">owners-own</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">covered-missing</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">uncovered-missing</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">not-opted-in</code></td>
-<td>pass</td>
+<td>pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">covered-global</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">stale-when</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">repo-alternative</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">no-global</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">covered-unmarked</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-text</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-heading-only</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-heading-declined</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-unrecognised</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-untagged</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-global</code></td>
-<td>pass</td>
+<td>pass; carried, not run (the instruction language syntax changed to the tagged ail form (#726): the fixtures and assertions moved to the tagged form and the cases were carried without being re-run)</td>
 </tr>
 <tr>
 <td><code dir="auto">adopt-global-covered</code></td>
-<td>pass</td>
+<td>pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run)</td>
 </tr>
 </tbody>
 </table>
