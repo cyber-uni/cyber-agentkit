@@ -2,8 +2,8 @@
 # Project
 
 ## Commit Discipline
-<!-- depends: #branches -->
-<!-- id:commits -->
+<!--ail depends:#branches-->
+<!-- ail id:commits -->
 Commit each finished unit of work at once, with a Conventional Commits message.
 
 ## Branches
