@@ -55,8 +55,8 @@ function markdownFiles(folder: string, shown: string): { path: string; file: str
 	})
 }
 
-/** The other files an edge names, read as `instruction check` reads them. */
-function lookup(target: string) {
+/** The other files an edge names, read as `instruction check` reads them; `instruction check` shares it. */
+export function lookupInstructionFile(target: string) {
 	try {
 		if (!statSync(target).isFile()) return undefined
 		return { model: parseInstructionFile(readFileSync(target, 'utf8'), target) }
@@ -73,7 +73,7 @@ function formatFile(path: string, file: string, options: FormatPathsOptions): Fo
 	} catch (error) {
 		return { file, status: 'unreadable', reason: (error as Error).message }
 	}
-	const formatted = formatInstructionFile(text, path, lookup)
+	const formatted = formatInstructionFile(text, path, lookupInstructionFile)
 	if (formatted.status === 'not-opted-in') return { file, status: 'skipped' }
 	if (formatted.status === 'refused') return { file, status: 'refused', problems: formatted.problems }
 	if (formatted.status === 'canonical') return { file, status: 'canonical' }

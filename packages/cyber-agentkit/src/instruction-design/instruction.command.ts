@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
@@ -8,7 +8,6 @@ import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
-import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -31,7 +30,12 @@ import {
 	saveCompare,
 } from './instruction-compare.js'
 import { explainInstruction, explainText, skillContexts } from './instruction-explain.js'
-import { type FormatFileResult, failingStatuses, formatInstructionPaths } from './instruction-format.js'
+import {
+	type FormatFileResult,
+	failingStatuses,
+	formatInstructionPaths,
+	lookupInstructionFile,
+} from './instruction-format.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
 
 export type InstructionCommandOptions = {
@@ -290,15 +294,7 @@ function checkCommand(): cli.Command {
 		examples: [{ command: 'cyber-agentkit instruction check AGENTS.md', description: 'Check an AGENTS.md' }],
 		async run(this: { format: Format }, args: { file: string }) {
 			const { text, path } = readInstructionFile(args.file)
-			const lookup = (target: string) => {
-				try {
-					if (!statSync(target).isFile()) return undefined
-					return { model: parseInstructionFile(readFileSync(target, 'utf8'), target) }
-				} catch {
-					return undefined
-				}
-			}
-			const checked = checkInstructionFile(text, path, lookup)
+			const checked = checkInstructionFile(text, path, lookupInstructionFile)
 			if (!checked.optedIn)
 				return result(
 					{ file: args.file, optedIn: false, status: 'not-opted-in', failing: [], warnings: [] },

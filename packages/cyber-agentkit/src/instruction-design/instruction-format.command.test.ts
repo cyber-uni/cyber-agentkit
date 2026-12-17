@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { cli } from 'clibuilder'
@@ -121,6 +121,26 @@ describe('instruction format', () => {
 		expect(printed()).toContain(`${two}: not canonical\n`)
 	})
 
+	it('E6: a path that cannot be read is reported unreadable with the reason, and every other path is still handled', async () => {
+		const one = write('one.md', loose)
+		const file = write('plain.md', '# Plain\n')
+		const beneath = join(file, 'child.md')
+		expect(await run(['format', one, beneath], {}, 'json')).toBe(1)
+		const report = JSON.parse(printed())
+		expect(report.files.map((f: { status: string }) => f.status)).toEqual(['formatted', 'unreadable'])
+		expect(report.files[1].reason).toMatch(/ENOTDIR/)
+		expect(read(one)).toBe(canonical)
+		if (process.getuid?.() !== 0) {
+			const locked = write('locked.md', loose)
+			chmodSync(locked, 0o000)
+			stdout.mockClear()
+			expect(await run(['format', locked, one])).toBe(1)
+			chmodSync(locked, 0o644)
+			expect(printed()).toMatch(new RegExp(`${locked}: unreadable: EACCES`))
+			expect(read(locked)).toBe(loose)
+		}
+	})
+
 	it('E7: a file that cannot be written stays as it was, is reported with the reason, and fails the run', async () => {
 		const file = write('locked.md', loose)
 		const other = write('other.md', loose)
@@ -173,7 +193,8 @@ describe('instruction format', () => {
 	})
 
 	it('E9: a run given no path fails, and says a path is needed, with or without --check', async () => {
-		expect(await run(['format'])).not.toBe(0)
-		expect(await run(['format', '--check'])).not.toBe(0)
+		expect(await run(['format'])).toBe(2)
+		expect(printed() + stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toMatch(/path/i)
+		expect(await run(['format', '--check'])).toBe(2)
 	})
 })
