@@ -5,6 +5,8 @@ import { applyEnhancement } from './apply-enhancement.js'
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
 const path = 'AGENTS.md'
+/** The opening of a file in format's canonical form. */
+const canon = '<!-- ail 1.0 -->\n\n# Project\n\n'
 const written = (result: ReturnType<typeof applyEnhancement>) => {
 	if (result.status !== 'written') throw new Error(`${result.code}: ${result.message}`)
 	return result.text
@@ -200,21 +202,44 @@ describe('apply enhancement', () => {
 		expect(next).toBe(`${head}## A\n<!-- ail id: plug:s -->\n\nNew.\n`)
 	})
 
-	it('E13: a rewrite of a section that holds only its run, with no line break after it, writes the body after the run', () => {
-		const text = `${head}## A\n\n<!-- ail id: plug:s -->`
-		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
-		expect(next).toBe(`${head}## A\n\n<!-- ail id: plug:s -->\nNew.\n\n`)
+	it('E15: a rewrite of the last section, holding only its run, writes one blank line after the run and one line break at the end', () => {
+		for (const text of [
+			`${canon}## A\n\n<!-- ail id: plug:s -->`,
+			`${canon}## A\n\n<!-- ail id: plug:s -->\n`,
+			`${canon}## A\n\n<!-- ail id: plug:s -->\n\n\n`,
+		]) {
+			for (const body of ['New.', '\n\nNew.\n\n']) {
+				const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body } }))
+				expect(next, JSON.stringify([text, body])).toBe(`${canon}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n`)
+				expect(formatInstructionFile(next, path).status).toBe('canonical')
+			}
+		}
+	})
+
+	it('E15: a rewrite of a canonical section with text after it stays canonical, one blank line after the run', () => {
+		const text = `${canon}## A\n\n<!-- ail id: plug:s -->\n\n\nOld.\n\n## B\n\n<!-- ail id: plug:t -->\n\nKeep.\n`
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: '\nNew.\n' } }))
+		expect(next).toBe(`${canon}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n\n## B\n\n<!-- ail id: plug:t -->\n\nKeep.\n`)
+		expect(formatInstructionFile(next, path).status).toBe('canonical')
 	})
 
 	it('E14: an addition writes the id first in the run of comments the section holds, so each of them is still read', () => {
 		const next = written(
 			applyEnhancement({
-				text: head,
+				text: canon,
 				path,
 				change: { kind: 'add', key: 'plug:b', section: '## B\n<!-- ail owner: me -->\n\nTwo.\n' },
 			}),
 		)
-		expect(next).toContain('## B\n\n<!-- ail id: plug:b -->\n<!-- ail owner: me -->\n\nTwo.\n')
+		expect(next).toContain('## B\n\n<!-- ail id: plug:b; owner: me -->\n\nTwo.\n')
+		expect(formatInstructionFile(next, path).status).toBe('canonical')
+	})
+
+	it('E14: an addition merges the id into the annotation the section holds, id first, around another tool comment, so the file stays canonical', () => {
+		const section = '## B\n\n<!-- toc -->\n<!-- ail owner: me -->\n<!-- ail x.tool: y -->\n\nTwo.\n'
+		const next = written(applyEnhancement({ text: canon, path, change: { kind: 'add', key: 'plug:b', section } }))
+		expect(next).toContain('## B\n\n<!-- toc -->\n<!-- ail id: plug:b; owner: me; x.tool: y -->\n\nTwo.\n')
+		expect(formatInstructionFile(next, path).status).toBe('canonical')
 	})
 
 	it('E14: an addition leaves the blank lines inside the section as they are, a code block too', () => {

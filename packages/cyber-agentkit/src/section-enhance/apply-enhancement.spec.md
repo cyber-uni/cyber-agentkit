@@ -46,6 +46,12 @@ answering the new text or a refusal with its code. It decides nothing about what
   reads as the heading's (`heading-annotation-run.spec.md`), another tool's comment and a comment over several lines in it
   too, and replaces everything after it: a comment after a blank line below the run, or one indented as code, is the
   section's text. CRLF line ends are read the same.
-- E14 (induced, amend#R88, instruction-format#R5, R27): an addition writes the id comment first in the run of comments the
-  section holds under its heading, so each of them is still read, and changes only the blank lines around that run; the
-  blank lines in the rest of the section, a code block's included, stay as written.
+- E14 (induced, amend#R88, R90, instruction-format#R1, R5, R27): an addition writes the id into the run of comments the
+  section holds under its heading (`heading-annotation-run.spec.md` E4): into the annotation there, as one `ail` comment
+  with `id` first, or as the run's first line when the run holds none, so each annotation is still read and a file
+  canonical before is canonical after; it changes only the run and the blank lines around it, and the blank lines in the
+  rest of the section, a code block's included, stay as written.
+- E15 (induced, amend#R91, instruction-format#R5, R22): a rewrite writes one blank line between the run under the heading
+  and the new text, and, for the last section of the file, one line break after the new text and none more, whatever
+  blank lines the offered text opens or closes with and whether the run ends the file with a line break or not; before
+  a later section the blank lines after the old text stay as they were.

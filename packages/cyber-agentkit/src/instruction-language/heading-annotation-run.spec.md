@@ -27,8 +27,12 @@ of it is still read. It is pure over the lines it is given, with `\r` line ends 
 - E3 (induced, resolve#R181, R182, R183, judge#R36): a run stays with the heading when it
   holds an annotation, or when it stands on the line right after the heading. A run of comments without the tag after a
   blank line is the section's text, as it was written.
-- E4 (induced, amend#R88, instruction-format#R5, R27): a new tagged comment is written as the run's
-  first line: one blank line between the heading and it, the run's own comments right after it, and one blank line
-  before the text, so every annotation of the run is still read. A run that does not stay with the heading stays text
-  after the new comment. Blank lines that end the lines given are kept.
+- E4 (induced, amend#R88, R89, R90, instruction-format#R1, R5, R26, R27): a new tagged comment is written into the run in
+  the canonical form format writes: one blank line between the heading and the run, and one blank line before the text.
+  When the run holds an annotation, the new comment's keys go into it: one `ail` comment, rendered as format renders it
+  (`annotations.spec.md` E7), `id` first, in the place of the run's first annotation, the run's other annotations gone
+  into it and each comment without the tag where it stood. When the run holds no annotation, or one with text after its
+  `-->` (which format keeps as written), the new comment is the run's first line and the run's comments follow it. Every
+  annotation of the run is still read. A run that does not stay with the heading stays text after the new comment. Blank
+  lines that end the lines given are kept.
 - E5 (induced, instruction-model#R42): a line ending in `\r` reads as the same line without it.

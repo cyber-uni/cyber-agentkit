@@ -1,4 +1,4 @@
-import { type Annotation, parseAnnotation } from './annotations.js'
+import { type Annotation, parseAnnotation, renderAnnotation } from './annotations.js'
 
 /**
  * A comment of the body: its first and last line (indexes into the lines given), its text up to and with its `-->`, and
@@ -73,17 +73,36 @@ export function readHeadingRun(lines: readonly string[], from: number): HeadingR
 }
 
 /**
- * Writes `comment`, one tagged comment line, as the first line of the run under the heading whose next line is `from`,
- * in the canonical form of instruction-format R5 and R27: one blank line between the heading and the run, the run's own
- * comments on the lines right after the new one, so each annotation of it is still read, and one blank line before the
- * text after it. A run that does not stay with the heading (`belongs`) is left as the text it is, after the new comment.
- * Blank lines that end the lines given are kept as they are.
+ * The run's comments with `added` merged into its annotation as format writes it (instruction-format R1, R27): one `ail`
+ * comment, in the place of the run's first annotation, holding the keys of `added` and of every annotation of the run in
+ * canonical order, and each comment without the tag where it stood. `undefined` when the run holds no annotation, or one
+ * with text after its `-->`, which format keeps as written (R26).
+ */
+function mergedRun(lines: readonly string[], run: HeadingRun, added: Annotation): string[] | undefined {
+	const annotations = run.comments.filter((comment) => comment.annotation !== undefined)
+	if (annotations.length === 0 || annotations.some((comment) => comment.trailing !== undefined)) return undefined
+	const merged = renderAnnotation([added, ...annotations.map((comment) => comment.annotation as Annotation)])
+	return run.comments.flatMap((comment) =>
+		comment === annotations[0] ? [merged] : comment.annotation ? [] : lines.slice(comment.start, comment.end + 1),
+	)
+}
+
+/**
+ * Writes `comment`, one tagged comment line, into the run under the heading whose next line is `from`, in the canonical
+ * form of instruction-format R1, R5 and R27, as `formatInstructionFile` would leave it: one blank line between the heading
+ * and the run, and one blank line before the text after it. When the run holds an annotation, the keys of `comment` go
+ * into it, one `ail` comment in the place of its first annotation, `id` first (`renderAnnotation`); otherwise `comment` is
+ * the run's first line, the run's own comments right after it. Each annotation of the run is still read. A run that does
+ * not stay with the heading (`belongs`) is left as the text it is, after the new comment. Blank lines that end the lines
+ * given are kept as they are.
  */
 export function withHeadingComment(lines: readonly string[], from: number, comment: string): string[] {
 	const run = readHeadingRun(lines, from)
-	const kept = run.belongs ? lines.slice(run.start, run.end) : []
+	const added = parseAnnotation(comment)
+	const merged = run.belongs && added ? mergedRun(lines, run, added) : undefined
+	const head = merged ?? [comment, ...(run.belongs ? lines.slice(run.start, run.end) : [])]
 	const rest = lines.slice(run.belongs ? run.end : from)
 	const text = rest.findIndex((line) => line.trim() !== '')
 	const after = text === -1 ? rest : ['', ...rest.slice(text)]
-	return [...lines.slice(0, from), '', comment, ...kept, ...after]
+	return [...lines.slice(0, from), '', ...head, ...after]
 }

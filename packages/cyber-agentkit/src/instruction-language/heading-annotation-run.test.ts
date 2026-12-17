@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatInstructionFile } from './format-instruction-file.js'
 import { readHeadingRun, withHeadingComment } from './heading-annotation-run.js'
 import { readInstructionLayout } from './parse-instruction-file.js'
 
@@ -72,17 +73,29 @@ describe('readHeadingRun', () => {
 describe('withHeadingComment', () => {
 	const write = (body: string) => withHeadingComment(body.split('\n'), 1, '<!-- ail id: a -->').join('\n')
 
-	it('E4: writes the comment as the first line of the run, so a following annotation is still read', () => {
+	it('E4: merges the comment into the annotation of the run, id first, as format writes it, so it is still read', () => {
 		const next = write('## A\n<!-- ail depends: #b -->\n\nbody\n')
-		expect(next).toBe('## A\n\n<!-- ail id: a -->\n<!-- ail depends: #b -->\n\nbody\n')
+		expect(next).toBe('## A\n\n<!-- ail id: a; depends: #b -->\n\nbody\n')
 		const read = readInstructionLayout(`${optIn}${next}`, 'AGENTS.md')
 		expect(read?.layout.comments.filter((comment) => comment.annotation && !comment.target)).toEqual([])
+		const file = `${optIn}${next}\n## B\n\n<!-- ail id: b -->\n\nmore\n`
+		expect(formatInstructionFile(file, 'AGENTS.md').status).toBe('canonical')
 	})
 
-	it('E4: keeps a run after a blank line and a comment without the tag in it, with one blank line around the run', () => {
-		expect(write('## A\n\n\n<!-- toc -->\n<!-- ail owner: me -->\n\n\nbody\n')).toBe(
-			'## A\n\n<!-- ail id: a -->\n<!-- toc -->\n<!-- ail owner: me -->\n\nbody\n',
+	it('E4: keeps a run after a blank line, the merged annotation in the place of its first one and a comment without the tag where it stood', () => {
+		expect(write('## A\n\n\n<!-- toc -->\n<!-- ail owner: me -->\n<!-- ail x.y:\n z -->\n\n\nbody\n')).toBe(
+			'## A\n\n<!-- toc -->\n<!-- ail id: a; owner: me; x.y: z -->\n\nbody\n',
 		)
+	})
+
+	it('E4: an annotation with text after its `-->`, which format keeps as written, gets the comment as its own first line', () => {
+		expect(write('## A\n<!-- ail owner: me --> note\n\nbody\n')).toBe(
+			'## A\n\n<!-- ail id: a -->\n<!-- ail owner: me --> note\n\nbody\n',
+		)
+	})
+
+	it('E4: a run with no annotation gets the comment as its first line', () => {
+		expect(write('## A\n<!-- toc -->\n\nbody\n')).toBe('## A\n\n<!-- ail id: a -->\n<!-- toc -->\n\nbody\n')
 	})
 
 	it('E4: a comment without the tag after a blank line stays text after the new comment', () => {

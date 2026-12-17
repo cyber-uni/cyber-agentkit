@@ -20,6 +20,8 @@ const OLD = 'Run the tests first. Keep commits small. Never push red.'
 const NEW = 'Run the tests first. Keep commits tiny. Never push red.'
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
 const block = (id: string, heading: string, body: string) => `## ${heading}\n<!-- ail id: ${id} -->\n\n${body}\n\n`
+/** A file's text as a rewrite of its last section leaves it: one line break at its end (amend#R91). */
+const ending = (text: string) => `${text.trimEnd()}\n`
 
 function fixture(files: Record<string, string>, agents: string, global?: string) {
 	const root = tempRoot()
@@ -71,7 +73,7 @@ describe('enhance command', () => {
 		const { code, result } = await viaCommand([f.repository, '--root', f.root, '--approve', 'plug:s'])
 		expect(code).toBe(0)
 		expect(result.written).toMatchObject([{ key: 'plug:s', file: 'repository' }])
-		expect(read(f.repository)).toBe(head + block('plug:s', 'A', `${NEW} Mine too.`))
+		expect(read(f.repository)).toBe(ending(head + block('plug:s', 'A', `${NEW} Mine too.`)))
 		expect(read(f.repository)).not.toContain('plug:t')
 	})
 
@@ -90,7 +92,7 @@ describe('enhance command', () => {
 		writeFileSync(chosen, 'One. Two by both. Three.')
 		const { result } = await viaCommand([f.repository, '--root', f.root, '--resolve', `plug:s=${chosen}`])
 		expect(result.written).toMatchObject([{ key: 'plug:s' }])
-		expect(read(f.repository)).toBe(head + block('plug:s', 'A', 'One. Two by both. Three.'))
+		expect(read(f.repository)).toBe(ending(head + block('plug:s', 'A', 'One. Two by both. Three.')))
 	})
 
 	it('E4: a global file that does not opt in is not written, and the owner is told where the section belongs', () => {
@@ -167,7 +169,7 @@ describe('enhance command', () => {
 		const done = enhanceInstructionFiles({ file: f.repository, global: f.global, roots: [f.root], approve: ['plug:g'] })
 		expect(done.plan.items).toMatchObject([{ key: 'plug:g', action: 'offer', file: 'global' }])
 		expect(done.written).toMatchObject([{ key: 'plug:g', file: 'global' }])
-		expect(read(f.global as string)).toBe(head + block('plug:g', 'G', NEW))
+		expect(read(f.global as string)).toBe(ending(head + block('plug:g', 'G', NEW)))
 		expect(read(f.repository)).toBe(head)
 	})
 
@@ -269,7 +271,7 @@ describe('enhance command', () => {
 		})
 		expect(stale.written).toMatchObject([{ key: 'plug:s', file: 'repository' }])
 		expect(read(f.repository)).toBe(
-			head + block('plug:s', 'A', 'Run the tests first. Keep commits tiny. Never push red. Newest.'),
+			ending(head + block('plug:s', 'A', 'Run the tests first. Keep commits tiny. Never push red. Newest.')),
 		)
 		const own = fixture(shipped, head + block('plug:s', 'A', 'Wholly mine.'))
 		const approvedOnly = enhanceInstructionFiles({ file: own.repository, roots: [own.root], approve: ['plug:s'] })

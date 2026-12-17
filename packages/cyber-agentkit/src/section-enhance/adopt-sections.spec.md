@@ -50,8 +50,10 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
 - E12 (induced, amend#R88, instruction-format#R5): each id comment it writes stands in the canonical form of
   instruction-format R5, one blank line between the heading and the id comment and one after it, so a file whose other
   text format leaves as it is comes back canonical.
-- E13 (induced, amend#R88, instruction-model#R42, R61): the id comment is written first in the run of comments under the
-  heading (`heading-annotation-run.spec.md`), so an annotation already there, after a blank line or a comment without the
-  tag, or over several lines, with CRLF line ends too, is still read; a comment without the tag after a blank line, with no
-  annotation in its run, stays the section's text after the id. A write that would leave more tagged comments of the file
-  annotating nothing than it held is refused as `not-accepted`, and nothing is returned.
+- E13 (induced, amend#R88, R89, instruction-model#R42, R61): the id is written into the run of comments under the
+  heading (`heading-annotation-run.spec.md` E4): into the annotation already there, as one `ail` comment with `id` first,
+  in format's canonical form, or as the run's first line when the run holds none, so an annotation after a blank line or
+  a comment without the tag, or over several lines, with CRLF line ends too, is still read and the file passes `format
+  --check`; a comment without the tag after a blank line, with no annotation in its run, stays the section's text after
+  the id. A write that would leave more tagged comments of the file annotating nothing than it held is refused as
+  `not-accepted`, and nothing is returned.

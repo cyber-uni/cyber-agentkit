@@ -104,10 +104,14 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 		if (!first) return refuse('section-not-found', `${input.path} holds no text for ${key}`)
 		const lead = headingEnd(text.slice(first.start, first.end))
 		const rest = text.slice(first.start + lead, first.end)
-		const start = first.start + lead + headLength(rest)
+		const kept = headLength(rest)
+		const start = first.start + lead + kept
 		const old = text.slice(start, first.end)
-		const gap = /^\s*/.exec(old)?.[0] ?? ''
-		const tail = /\s*$/.exec(old)?.[0] ?? ''
+		// one blank line after the run under the heading, as format writes it (instruction-format R5, R91): one line break
+		// when the run's own ends it, two when it ends the file without one
+		const gap = kept > 0 ? (text[start - 1] === '\n' ? '\n' : '\n\n') : (/^\s*/.exec(old)?.[0] ?? '')
+		// one line break at the end of the file (R5, R22, R91); before more text, the blank lines as they were
+		const tail = first.end >= text.length ? '\n' : (/\s*$/.exec(old)?.[0] ?? '')
 		let body = change.body.trim()
 		// an owner's text that sat after a subsection with an id stays after it, so it is not written ahead of it (R54)
 		const keep = new Set<number>()

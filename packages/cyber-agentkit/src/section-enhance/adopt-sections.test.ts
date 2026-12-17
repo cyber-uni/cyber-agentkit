@@ -179,18 +179,24 @@ describe('adopt sections', () => {
 		}
 	})
 
-	it('E13: the id joins the annotation run under the heading, so an annotation already there is still read', () => {
+	it('E13: the id joins the annotation under the heading as one comment, id first, so the annotation is still read and the file canonical', () => {
 		const run = '<!-- ail owner: me -->'
+		const merged = '<!-- ail id: plug:s; owner: me -->'
 		for (const [text, lead] of [
-			[`# Project\n\n## Commits\n${run}\n${OLD}\n`, run],
-			[`# Project\n\n## Commits\n${run}\n\n${OLD}\n`, run],
-			[`# Project\n\n## Commits\n\n<!-- toc: false -->\n${run}\n\n${OLD}\n`, `<!-- toc: false -->\n${run}`],
-			[`# Project\n\n## Commits\n\n<!-- note\nmore -->\n${run}\n\n${OLD}\n`, `<!-- note\nmore -->\n${run}`],
+			[`# Project\n\n## Commits\n${run}\n${OLD}\n`, merged],
+			[`# Project\n\n## Commits\n${run}\n\n${OLD}\n`, merged],
+			[`# Project\n\n## Commits\n\n<!-- toc: false -->\n${run}\n\n${OLD}\n`, `<!-- toc: false -->\n${merged}`],
+			[`# Project\n\n## Commits\n\n<!-- note\nmore -->\n${run}\n\n${OLD}\n`, `<!-- note\nmore -->\n${merged}`],
+			[
+				`# Project\n\n## Commits\n\n<!-- ail owner:\n me -->\n<!-- ail x.tool: y -->\n\n${OLD}\n`,
+				'<!-- ail id: plug:s; owner: me; x.tool: y -->',
+			],
 		] as const) {
 			const done = adopt(text)
 			expect(done, text).toMatchObject({ status: 'written', tagged: ['plug:s'] })
 			const written = (done as { text: string }).text
-			expect(written, text).toContain(`## Commits\n\n<!-- ail id: plug:s -->\n${lead}\n\n${OLD}\n`)
+			expect(written, text).toContain(`## Commits\n\n${lead}\n\n${OLD}\n`)
+			expect(formatInstructionFile(written, 'AGENTS.md').status, text).toBe('canonical')
 			const model = parseInstructionFile(written, 'AGENTS.md')
 			const section = model?.sections.find((one) => one.id === 'plug:s' || one.idPath === 'plug:s')
 			expect(section, text).toBeDefined()
@@ -205,8 +211,9 @@ describe('adopt sections', () => {
 		const text = `# Project\r\n\r\n## Commits\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail owner: me -->\r\n\r\n${OLD}\r\n`
 		const written = (adopt(text) as { text: string }).text
 		expect(written).toContain(
-			`## Commits\r\n\r\n<!-- ail id: plug:s -->\r\n<!-- note\r\nmore -->\r\n<!-- ail owner: me -->\r\n\r\n${OLD}\r\n`,
+			`## Commits\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: plug:s; owner: me -->\r\n\r\n${OLD}\r\n`,
 		)
+		expect(formatInstructionFile(written, 'AGENTS.md').status).toBe('canonical')
 	})
 
 	it("E13: another tool's comment after a blank line, with no annotation in its run, stays the section's text after the id", () => {
