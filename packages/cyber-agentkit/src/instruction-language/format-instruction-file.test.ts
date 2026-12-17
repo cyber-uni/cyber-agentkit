@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import { formatInstructionFile, type InstructionFormat } from './format-instruction-file.js'
-import { prettierOfFormattedExamples, prettierVersion } from './format-prettier.fixture.js'
+import { prettierRuns, prettierVersion } from './format-prettier.fixture.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
 const head = '<!-- ail 1.0 -->\n\n# T\n\n'
@@ -44,10 +44,14 @@ describe('canonical form', () => {
 		expect(formatted(`${head}## A\n<!--  toc: false  -->\n<!-- ail id: a -->\nBody\n`)).toBe(
 			`${head}## A\n\n<!--  toc: false  -->\n<!-- ail id: a -->\n\nBody\n`,
 		)
-		// the blank lines go around the run of comment lines, not inside it (R27); a comment after a blank line is the body's
+		// the blank lines go around the run of comment lines, not inside it (R27), and none is added after a comment that is
+		// not an annotation (R42)
 		expect(
 			formatted(`${head}## A\n<!-- ail depends: #a -->\n<!-- toc -->\n<!--ail id: a-->\n<!-- end -->\nBody\n`),
-		).toBe(`${head}## A\n\n<!-- ail id: a; depends: #a -->\n<!-- toc -->\n<!-- end -->\n\nBody\n`)
+		).toBe(`${head}## A\n\n<!-- ail id: a; depends: #a -->\n<!-- toc -->\n<!-- end -->\nBody\n`)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n<!-- toc -->\n\n\nBody\n`)).toBe(
+			`${head}## A\n\n<!-- ail id: a -->\n<!-- toc -->\n\n\nBody\n`,
+		)
 		// so for an entry: a paragraph's and a list item's
 		expect(formatted(`${head}Text.\n<!-- x -->\n<!--ail id: t-->\n\n- one\n  <!-- y -->\n  <!--ail id: one-->\n`)).toBe(
 			`${head}Text.\n<!-- x -->\n<!-- ail id: t -->\n\n- one\n  <!-- y -->\n  <!-- ail id: one -->\n`,
@@ -63,8 +67,14 @@ describe('canonical form', () => {
 		expect(formatted('<!-- ail 1.0; sdd.state: draft; depends: a.md; id: f; sdd.owner: me -->\n# T\n')).toBe(
 			'<!-- ail 1.0; id: f; depends: a.md; sdd.state: draft; sdd.owner: me -->\n\n# T\n',
 		)
-		expect(formatted('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n# T\n')
-		expect(formatted('<!-- ail 1.0 -->\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n# T\n')
+		// with text before the heading, the comment goes right before it, followed by one blank line (R23)
+		expect(formatted('Intro.\n\n<!-- ail 1.0 -->\n\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
+		expect(formatted('Intro.\n\n<!-- ail 1.0 -->\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
+		expect(formatted('Intro.\n<!-- ail 1.0 -->\n\n# T\n')).toBe('Intro.\n<!-- ail 1.0 -->\n\n# T\n')
+		expect(formatted('<!-- ail 1.0 -->\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
+		expect(formatted('<!-- ail 1.0 -->\n\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')
+		// a comment between two lines of text leaves them apart
+		expect(formatted('A.\n<!-- ail 1.0 -->\n\nB.\n# T\n')).toBe('A.\n\nB.\n<!-- ail 1.0 -->\n\n# T\n')
 		expect(formatted('Just text.\n<!-- ail 1.0 -->\n')).toBe('<!-- ail 1.0 -->\n\nJust text.\n')
 		// a file that opts in through front matter keeps its front matter as written
 		const skill = '---\nname: s\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n<!-- ail   id: a -->\n'
@@ -99,19 +109,22 @@ describe('canonical form', () => {
 				`${head}## A\n\n<!-- ail id: a -->\n\n${body}`,
 			)
 		}
-		// a comment right after the annotation is in its run of comment lines, so the blank line comes after it, and one after
-		// a blank line is the body's
+		// a comment right after the annotation follows it with no blank line, and format adds or removes no line after it, so
+		// a managed region is left as written (R42); one after a blank line is the body's
 		const region = '<!-- region:begin -->\nx\n<!-- region:end -->\n'
-		expect(formatted(`${head}## A\n<!-- ail id: a -->\n${region}`)).toBe(
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n${region}`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n${region}`)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n<!-- region:begin -->\n\nx\n<!-- region:end -->\n`)).toBe(
 			`${head}## A\n\n<!-- ail id: a -->\n<!-- region:begin -->\n\nx\n<!-- region:end -->\n`,
 		)
 		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n${region}`)).toBe(
 			`${head}## A\n\n<!-- ail id: a -->\n\n${region}`,
 		)
-		// a section with no body: the blank lines before the next heading are the Markdown formatter's
-		expect(formatted(`${head}## A\n<!-- ail id: a -->\n## B\n`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n## B\n`)
-		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n## B\n`)).toBe(
-			`${head}## A\n\n<!-- ail id: a -->\n\n\n## B\n`,
+		// a section with no body: one blank line before the next heading too, as Prettier writes it (R22)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n## B\n`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n\n## B\n`)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n## B\n`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n\n## B\n`)
+		// a loose list item's annotation after a comment keeps the blank line after that comment (R42)
+		expect(formatted(`${head}## A\n\n- one\n  <!-- y -->\n\n  <!-- ail id: one -->\n`)).toBe(
+			`${head}## A\n\n- one\n  <!-- y -->\n\n  <!-- ail id: one -->\n`,
 		)
 		// a setext heading takes its blank line after its underline
 		expect(formatted(`${head}A\n---\n<!-- ail id: a -->\n`)).toBe(`${head}A\n---\n\n<!-- ail id: a -->\n`)
@@ -193,12 +206,42 @@ describe('canonical form', () => {
 
 	it(`E16: each design example, formatted, is what Prettier ${prettierVersion} writes for it, so Prettier leaves it unchanged`, () => {
 		const examples = designExamples()
-		expect(prettierOfFormattedExamples.map(({ section }) => section)).toEqual(examples.map(({ section }) => section))
+		const runs = prettierRuns.filter(({ name }) => name.startsWith('design: '))
+		expect(runs.map(({ name }) => name)).toEqual(examples.map(({ section }) => `design: ${section}`))
 		examples.forEach(({ text }, index) => {
 			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
+			expect(runs[index]?.input, 'the recorded run is of this example').toBe(input)
 			const once = format(input, input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md')
-			expect(textOf(once), input).toBe(prettierOfFormattedExamples[index]?.text)
+			expect(textOf(once), input).toBe(runs[index]?.prettierOfFormatted)
 		})
+	})
+
+	it(`E17: Prettier ${prettierVersion} keeps a canonical file canonical, and leaves format's output of its own output unchanged`, () => {
+		expect(prettierRuns.map(({ name }) => name)).toEqual(
+			expect.arrayContaining([
+				'an annotation directly before the next heading (R22)',
+				"text before the file's comment (R23)",
+				'an annotation directly followed by a comment that is not an annotation (R42)',
+				'a managed region opened right after an annotation (R42)',
+			]),
+		)
+		for (const run of prettierRuns) {
+			const path = run.input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md'
+			// the recorded run is still of what format writes
+			expect(textOf(format(run.input, path)), run.name).toBe(run.formatted)
+			expect(format(run.formatted, path), run.name).toEqual({ status: 'canonical', text: run.formatted })
+			// (a) Prettier's output of the canonical file is still canonical, so `--check` passes after Prettier
+			expect(format(run.prettierOfFormatted, path), run.name).toEqual({
+				status: 'canonical',
+				text: run.prettierOfFormatted,
+			})
+			// (b) formatting what Prettier wrote gives a file Prettier leaves unchanged
+			expect(textOf(format(run.prettier, path)), run.name).toBe(run.prettierOfFormattedPrettier)
+		}
+		// Prettier's blank line inside a managed region is the author's content: format leaves it, and (a) holds there
+		const region = prettierRuns.find(({ name }) => name.startsWith('a managed region')) as (typeof prettierRuns)[number]
+		expect(region.prettierOfFormatted).not.toBe(region.formatted)
+		expect(region.prettierOfFormatted).toContain('<!-- BEGIN managed -->\n\nText.')
 	})
 
 	it('E11: a file that does not opt in, or declares only the untagged form, is not opted in', () => {

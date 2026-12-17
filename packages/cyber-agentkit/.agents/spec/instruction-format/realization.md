@@ -104,11 +104,11 @@ out, and renders through the file reader's layout of the annotation comments and
 
 ## instruction-format#R22
 
-- R22-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E5`.
+- R22-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E5`, `src/instruction-language/format-instruction-file.test.ts#E17`.
 
 ## instruction-format#R23
 
-- R23-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E2`.
+- R23-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E2`, `src/instruction-language/format-instruction-file.test.ts#E17`.
 
 ## instruction-format#R24
 
@@ -124,7 +124,7 @@ out, and renders through the file reader's layout of the annotation comments and
 
 ## instruction-format#R27
 
-- R27-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E1`, `src/instruction-language/format-instruction-file.test.ts#E8`.
+- R27-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E1`, `src/instruction-language/format-instruction-file.test.ts#E5`, `src/instruction-language/format-instruction-file.test.ts#E8`.
 - R27-E2 (induced, from parse-instruction-file.ts) formatter -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`.
 
 ## instruction-format#R28
@@ -177,5 +177,10 @@ out, and renders through the file reader's layout of the annotation comments and
 
 ## instruction-format#R41
 
-- R41-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E16`.
+- R41-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E16`, `src/instruction-language/format-instruction-file.test.ts#E17`.
 - R41-E2 (induced, from parse-instruction-file.ts) formatter -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`.
+
+## instruction-format#R42
+
+- R42-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E1`, `src/instruction-language/format-instruction-file.test.ts#E5`, `src/instruction-language/format-instruction-file.test.ts#E17`.
+- R42-E2 (induced, from parse-instruction-file.ts) formatter -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`.

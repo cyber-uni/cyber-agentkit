@@ -170,7 +170,6 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		replaced.set(from, by)
 		for (let index = from + 1; index <= to; index++) replaced.set(index, [])
 	}
-	const headingLines = new Set(layout.headings.map((heading) => heading.line))
 	const comments = layout.comments
 
 	for (const group of groups) {
@@ -185,10 +184,12 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		// the element takes to the last of the comment lines right after its last annotation.
 		const same = (comment: InstructionLayoutComment) =>
 			!comment.annotation && JSON.stringify(comment.anchor) === JSON.stringify(anchor)
+		// A line that ends a comment that is not an annotation: format adds or removes no line after one (R42).
+		const afterComment = (index: number) => comments.some((comment) => !comment.annotation && comment.end === index)
 		let start = first.start
 		for (;;) {
-			// no blank line before a list item's annotation (R5), as after a loose list item
-			if (anchor?.kind === 'list-item' && start - 1 >= layout.body && blank(start - 1)) {
+			// no blank line before a list item's annotation (R5), as after a loose list item, unless a comment precedes it (R42)
+			if (anchor?.kind === 'list-item' && start - 1 >= layout.body && blank(start - 1) && !afterComment(start - 2)) {
 				replaced.set(start - 1, [])
 				start--
 				continue
@@ -215,11 +216,13 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		const gap = anchor.last + 1
 		if (gap === start) inserts.set(start, [{ text: '' }])
 		else replace(gap, start - 1, [{ text: '' }])
-		// One blank line after the run before the body (R5); blank lines before a heading that comes next are the Markdown
-		// formatter's (N1), and the end of the file is handled below.
+		// One blank line after the run, whatever follows it, the next heading included (R5, R22), as Prettier writes it; none
+		// when the run ends in a comment that is not an annotation, or one follows it directly, so a managed region is left as
+		// written (R42). The end of the file is handled below.
+		if (afterComment(end) || comments.some((comment) => !comment.annotation && comment.start === end + 1)) continue
 		let next = end + 1
 		while (next < rows.length && blank(next)) next++
-		if (next >= rows.length || headingLines.has(next)) continue
+		if (next >= rows.length) continue
 		if (next === end + 1) inserts.set(next, [{ text: '' }])
 		else replace(end + 1, next - 1, [{ text: '' }])
 	}
@@ -232,14 +235,17 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		fileRow = { text: render(fileComments.map((comment) => comment.annotation as Annotation)) }
 		for (const comment of fileComments) {
 			for (let index = comment.start; index <= comment.end; index++) removed.add(index)
-			// a comment between two blank lines leaves one of them
+			// The blank lines after the comment go with it when they would otherwise stand where it was: after a blank line, at
+			// the start of the body, or before the heading, where the comment goes back with its own blank line (R23). A comment
+			// between two lines of text keeps them apart.
+			let next = comment.end + 1
+			while (next < rows.length && blank(next)) next++
 			if (
-				blank(comment.start - 1) &&
-				comment.start - 1 >= layout.body &&
-				blank(comment.end + 1) &&
-				comment.end + 1 < rows.length
+				comment.start === layout.body ||
+				(comment.start - 1 >= layout.body && blank(comment.start - 1)) ||
+				next === layout.headings[0]?.line
 			)
-				removed.add(comment.end + 1)
+				for (let index = comment.end + 1; index < next; index++) removed.add(index)
 		}
 	}
 
@@ -258,7 +264,8 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 			while (index < preambleEnd && (removed.has(index) || blank(index))) index++
 			if (index >= rows.length) break
 		}
-		if (fileRow && textBefore && heading !== undefined && index === heading) out.push(fileRow)
+		// with text before the heading, the comment goes right before it, with the one blank line Prettier writes (R23)
+		if (fileRow && textBefore && heading !== undefined && index === heading) out.push(fileRow, { text: '' })
 		if (removed.has(index)) continue
 		out.push(...(inserts.get(index) ?? []), ...(replaced.get(index) ?? [rows[index] as Row]))
 	}
