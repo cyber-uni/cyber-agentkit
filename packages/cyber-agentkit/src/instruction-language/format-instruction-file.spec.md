@@ -51,3 +51,6 @@ them change; every other line comes out as it went in.
   that changes answers `formatted` with the new text; the same text gives the same answer each time.
 - E14 (assumed, instruction-format#R19, R17): when the rendered text would read to a model other than the input's, the
   file is refused with an `unsafe-format` problem and no text, so format never changes what the file means.
+- E15 (induced, instruction-format#R17, R11): when a line that is neither blank nor a comment sits between an element and
+  its last annotation, the file is refused with an `unplaced-annotation` problem (E12), so none of that element's
+  annotations is rewritten; the formatter also leaves them as written should such a layout ever reach it.

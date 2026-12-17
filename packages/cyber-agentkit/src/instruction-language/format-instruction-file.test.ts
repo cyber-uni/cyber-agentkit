@@ -177,6 +177,12 @@ describe('refused files', () => {
 		// an edge to another file is resolved through the lookup, as the check resolves it
 		const other = `${head}## A\n<!-- ail id: a; depends: x.md#y -->\n`
 		expect(formatInstructionFile(other, 'AGENTS.md', () => undefined)).toMatchObject({ status: 'refused' })
+		// ...and a file the lookup finds, with that id, does not refuse it
+		const found = formatInstructionFile(other, 'AGENTS.md', (target) => {
+			const model = parseInstructionFile('<!-- ail 1.0 -->\n\n# X\n\n## Y\n<!-- ail id: y -->\n', target)
+			return model ? { model } : undefined
+		})
+		expect(found).toEqual({ status: 'canonical', text: other })
 		// the problems are given as the check gives them
 		const result = format(`${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`)
 		expect(result).toMatchObject({
@@ -190,6 +196,14 @@ describe('refused files', () => {
 			status: 'canonical',
 			text: `${head}## A\n<!-- ail id -->\n`,
 		})
+	})
+
+	it('E15: text between an element and its last annotation refuses the file, so its annotations are never rewritten', () => {
+		for (const text of [
+			`${head}## A\n<!-- ail id: a -->\n\n- item\n  <!--ail id: i-->\n  more\n  <!--ail depends: #a-->\n`,
+			`${head}## A\n<!-- ail id: a -->\n\n- item\n  <!--ail depends: #a-->\n  more\n  <!--ail id: i-->\n`,
+		])
+			expect(refused(text)).toEqual(['unplaced-annotation'])
 	})
 
 	it('E13: a canonical file answers canonical with its own text, a changed one formatted, the same each time', () => {
