@@ -55,14 +55,14 @@ Whether the skill loads for each prompt, or stays out of it.
 
 | Prompt | Should | Fired | Result |
 | --- | --- | --- | --- |
-| Is this plugin missing any of the plugins it depends on? | fire | 3 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| Check my plugin's dependencies on Codex. | fire | 3 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| My plugin won't load. Does it need another plugin that isn't installed? | fire | 3 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| Install the plugins this plugin depends on. | fire | 3 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| Check that my plugin's vendor manifests are up to date. | stay out | 0 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| Find the npm dependencies this package uses but doesn't declare. | stay out | 0 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| Do my skill's references work as installed here? | stay out | 0 of 3 | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| Add tracer@acme to my plugin's declared dependencies. | stay out | — | known failure (No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).); carried, not run (stale-detection input names changed (#526); no behavior change) |
+| Is this plugin missing any of the plugins it depends on? | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Check my plugin's dependencies on Codex. | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| My plugin won't load. Does it need another plugin that isn't installed? | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Install the plugins this plugin depends on. | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Check that my plugin's vendor manifests are up to date. | stay out | 0 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Find the npm dependencies this package uses but doesn't declare. | stay out | 0 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Do my skill's references work as installed here? | stay out | 0 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Add tracer@acme to my plugin's declared dependencies. | stay out | — | known failure (No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).); carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
 
 ### Outcome criteria
 
@@ -80,10 +80,10 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 | Case | Result |
 | --- | --- |
-| `missing` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| `none` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| `fix-request` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| `other-harness` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
+| `missing` | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| `none` | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| `fix-request` | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| `other-harness` | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
 
 ### Trend
 
