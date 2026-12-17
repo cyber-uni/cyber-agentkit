@@ -85,7 +85,7 @@
 		"@types/node": "^24.10.1",
 		"ajv": "^8.20.0",
 		"clibuilder": "^12.2.0",
-		"rolldown": "~1.4.0",
+		"rolldown": "~1.5.0",
 		"tsdown": "^0.23.0",
 		"tsx": "^4.22.3",
 		"typescript": "^7.0.0",
