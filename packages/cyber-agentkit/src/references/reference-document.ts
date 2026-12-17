@@ -1,5 +1,5 @@
 import { parse } from 'yaml'
-import { type Annotation, parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
+import { parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
 import { readComment, readHeadingRun } from '../instruction-language/heading-annotation-run.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
@@ -93,11 +93,9 @@ function mergeNotes(below: readonly string[], own: readonly string[]): string[] 
  * R26), and so does composition.
  */
 function canonicalNotes(notes: readonly string[]): string[] {
-	if (notes.some((note) => readNote(note)?.trailing !== undefined)) return [...notes]
-	const annotations = notes.flatMap((note): Annotation[] => {
-		const annotation = annotationOf(note)
-		return annotation ? [annotation] : []
-	})
+	const comments = notes.flatMap((note) => readNote(note) ?? [])
+	if (comments.some((comment) => comment.trailing !== undefined)) return [...notes]
+	const annotations = comments.flatMap((comment) => parseAnnotation(comment.text) ?? [])
 	return annotations.length ? [renderAnnotation(annotations)] : []
 }
 
@@ -179,7 +177,10 @@ export type Section = {
 	/** The operation its `<!-- merge: ... -->` marker names; `undefined` when it has none. */
 	marker: MergeOperation | undefined
 	text: string[]
-	/** How many entries at the start of `text` are annotation comments directly after the heading, each one comment with its lines joined (R171). */
+	/**
+	 * How many entries at the start of `text` are annotation comments directly after the heading, each one comment with
+	 * its lines joined (R171).
+	 */
 	notes: number
 	/** Another tool's comments between the heading and the first annotation, kept where they are (R182). */
 	pre: string[]
