@@ -18,4 +18,6 @@ it('E1: gives the model of a file an edge names, and nothing for a folder or a p
 	mkdirSync(join(root, 'dir'))
 	expect(lookupInstructionFile(join(root, 'dir'))).toBeUndefined()
 	expect(lookupInstructionFile(join(root, 'missing.md'))).toBeUndefined()
+	const beneath = join(file, 'child.md')
+	expect(lookupInstructionFile(beneath)).toBeUndefined()
 })
