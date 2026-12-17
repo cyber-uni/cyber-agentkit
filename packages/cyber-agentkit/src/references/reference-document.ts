@@ -210,7 +210,15 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const inFence = fenceTracker()
 	let awaitingMarker: Section | undefined
 	let noteSection: Section | undefined
+	// Whether blank lines stood between the current section's heading and the first line under it.
+	let gap = false
 	const endNotes = () => {
+		// Another tool's comment after a blank line, with no annotation after it, is body text as it was written (R181).
+		if (noteSection && gap && noteSection.notes === 0 && noteSection.pre.length > 0) {
+			noteSection.text.push(...noteSection.pre)
+			noteSection.pre = []
+			awaitingMarker = undefined
+		}
 		noteSection = undefined
 	}
 	for (const line of body.split('\n')) {
@@ -236,12 +244,15 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			stack.push(section)
 			awaitingMarker = section
 			noteSection = section
+			gap = false
 			continue
 		}
 		if (noteSection && !fenced) {
-			// Annotation comments stand directly after the heading, before or after the marker (R171, R172); they stay at
-			// the start of the section's text, where `takeNotes` reads them. A blank line, or any other line, ends them, so
-			// a comment after a blank line is body text, not an annotation (R179).
+			// Annotation comments stand on the first non-blank line after the heading and the lines right after it, before
+			// or after the marker (R171, R172); they stay at the start of the section's text, where `takeNotes` reads them.
+			// Blank lines may come before the first of them, as the instruction parser reads (instruction-model R42); once
+			// an annotation, a marker, or another tool's comment is read, a blank line, or any other line, ends them, so a
+			// comment after body text, or after a blank line below an annotation, is body text (R179).
 			if (isAnnotationComment(line)) {
 				noteSection.text.push(line)
 				noteSection.notes++
@@ -251,6 +262,13 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			// annotation line they are the section's `pre`, after it its `post`.
 			if (isForeignComment(line)) {
 				;(noteSection.notes === 0 ? noteSection.pre : noteSection.post).push(line)
+				continue
+			}
+			// A blank line before anything under the heading is passed over, so it never stands between the heading and
+			// its annotation in the composed section (R171).
+			const opened = noteSection.notes > 0 || noteSection.pre.length > 0 || noteSection.marker !== undefined
+			if (!line.trim() && !opened) {
+				gap = true
 				continue
 			}
 			if (!markerPattern.test(line)) endNotes()
@@ -625,14 +643,18 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 			kept.push(heading, ...rest)
 			continue
 		}
-		// The annotation comments stay on the lines right after the heading, and the marker follows them (R172).
-		let noteEnd = 0
+		// The annotation comments, on the first non-blank line after the heading and the lines right after it, move up to
+		// the heading, and the marker follows them (R171, R172).
+		let noteStart = 0
+		while (noteStart < rest.length && !(rest[noteStart] as string).trim()) noteStart++
+		let noteEnd = noteStart
 		while (noteEnd < rest.length && isAnnotationComment(rest[noteEnd] as string)) noteEnd++
+		if (noteEnd === noteStart) noteStart = noteEnd = 0
 		const after = rest.slice(noteEnd)
 		const first = after.findIndex((line) => line.trim())
 		const own =
 			first !== -1 && markerPattern.test(after[first] as string) ? after.filter((_, at) => at !== first) : after
-		kept.push(heading, ...rest.slice(0, noteEnd), `<!-- merge: ${pick.merge} -->`, ...own)
+		kept.push(heading, ...rest.slice(noteStart, noteEnd), `<!-- merge: ${pick.merge} -->`, ...own)
 	}
 	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
 	return { body: kept.join('\n'), missing }

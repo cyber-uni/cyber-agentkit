@@ -92,6 +92,14 @@ describe('step sections (R52, UC9)', () => {
 		})
 		expect(pickSections(body, [{ heading: 'Z' }]).missing).toEqual(['Z'])
 	})
+
+	it('R171, R172: puts the marker after an annotation that follows a blank line under the heading', () => {
+		const body = '## A\n\n<!-- ail id: a -->\n\na\n'
+
+		expect(pickSections(body, [{ heading: 'A', merge: 'combine' }]).body).toBe(
+			'## A\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+		)
+	})
 })
 
 describe('R6 fixture (patch example)', () => {

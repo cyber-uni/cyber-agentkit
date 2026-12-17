@@ -222,19 +222,64 @@ describe('annotation comments of nested sections through composition (resolve R1
 		expect(resolved.content).not.toContain('merge:')
 	})
 
-	it('R179: a comment after a blank line is body text: composition gives no section an id or an edge', () => {
-		const text = '## A\n\n<!-- ail id: a -->\n\n## B\n<!-- ail id: b -->\n\nbase b\n'
+	it('R179: a comment after body text is body text: composition gives no section an id or an edge', () => {
+		const text = '## A\n\nintro\n\n<!-- ail id: a -->\n\n## B\n<!-- ail id: b -->\n\nbase b\n'
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: text }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## A\n\n<!-- ail id: a -->\n\n## B\n<!-- ail id: b -->\n\nmine\n')
+		expect(resolved.content).toBe('## A\n\nintro\n\n<!-- ail id: a -->\n\n## B\n<!-- ail id: b -->\n\nmine\n')
 		const patched = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: text }, 'a'),
 		)
 		expect(patched.content).toContain('## A\n\nmine\n')
+		expect(patched.content).not.toContain('id: a')
+	})
+
+	it('R179: a comment after a blank line below an annotation is body text, as the parser reads it', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n<!-- ail id: a -->\n\n<!-- ail depends: #b -->\n\nbase a\n' }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## A\n<!-- ail id: a -->\n\nmine\n')
+	})
+
+	it("R171, R173: an annotation after a blank line under its heading is the section's own, and its id stays through a patch", () => {
+		const lower = layer('plugin', { [`${name}.md`]: '## Tone\n\n<!-- ail id: tone -->\n\nbe brief\n' }, 'a')
+		const patched = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\nbe kind\n' }), lower)
+		const untouched = resolve(layer('repo', { [`${name}.md`]: '## Other\n\nmine\n' }), lower)
+
+		expect(patched.content).toBe('## Tone\n<!-- ail id: tone -->\n\nbe kind\n')
+		expect(untouched.content).toBe('## Tone\n<!-- ail id: tone -->\n\nbe brief\n\n## Other\n\nmine\n')
+		const model = parseInstructionFile(`${optInComment}\n\n${patched.content}`, `ref:${name}`)
+		expect(model?.sections.map(({ id }) => id)).toEqual(['tone'])
+	})
+
+	it("R172, R182: blank lines before a marker or another tool's comment still let the annotation after them be read", () => {
+		const lower = layer(
+			'plugin',
+			{ [`${name}.md`]: '## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n\nbase a\n' },
+			'a',
+		)
+		const upper = layer('repo', { [`${name}.md`]: '## A\n\n<!-- merge: combine -->\n<!-- ail owner: me -->\n\nmore\n' })
+		const resolved = resolve(upper, lower)
+
+		expect(resolved.warnings).toEqual([])
+		expect(resolved.content).toContain(
+			'## A\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n\nbase a\n\nmore\n',
+		)
+	})
+
+	it("R181: another tool's comment after a blank line, with no annotation after it, stays body text as written", () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n\n<!-- toc: false -->\n\nbase a\n\n## B\n\nbase b\n' }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## A\n\n<!-- toc: false -->\n\nbase a\n\n## B\n\nmine\n')
 	})
 })
 
