@@ -80,10 +80,6 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 - R15-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E14`.
 - R15-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E7`.
 
-## instruction-explain#R16
-
-- R16-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E15`.
-
 ## instruction-explain#R17
 
 - R17-E1 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E16`.

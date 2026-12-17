@@ -1,0 +1,135 @@
+{
+	"version": 2,
+	"skill": "skill",
+	"at": "2026-12-17T20:02:46.476Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"baseline": "without the skill",
+	"model": "mid",
+	"judge": "mid",
+	"cost": 32.7526,
+	"totalRuns": 291,
+	"totalsFrom": {
+		"runs": [
+			"2026-12-04T09:55:01.647Z",
+			"2026-12-04T11:21:36.568Z",
+			"2026-12-05T01:39:33.955Z",
+			"2026-12-05T02:20:29.906Z",
+			"2026-12-05T02:24:35.488Z",
+			"2026-12-05T04:19:03.642Z",
+			"2026-12-05T08:11:07.424Z",
+			"2026-12-05T08:22:44.155Z",
+			"2026-12-10T11:02:40.860Z",
+			"2026-12-17T19:53:33.533Z",
+			"2026-12-17T19:56:58.360Z",
+			"2026-12-17T20:00:37.661Z",
+			"2026-12-17T20:02:46.476Z"
+		],
+		"entries": 61
+	},
+	"criteria": [
+		"C1",
+		"C2",
+		"C3",
+		"C4",
+		"C5",
+		"C6",
+		"C7",
+		"C8",
+		"C9",
+		"C10",
+		"C11",
+		"C12",
+		"C13",
+		"C14",
+		"C15",
+		"C16",
+		"C17",
+		"C18",
+		"C19",
+		"C20",
+		"C21",
+		"C23",
+		"C24",
+		"C25",
+		"C26",
+		"C27",
+		"C28",
+		"C29",
+		"C30",
+		"C31",
+		"C32",
+		"C33",
+		"C34",
+		"C39",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
+	],
+	"reported": {
+		"scripts": "sha256:bb45184b58238ee875169e98f5c3dec969888dc28c8a3ef56c098e2caa7f6cb1",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"vet-public": {
+			"scope": "vet",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C10": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.4383,
+					"max": 0.1566,
+					"input": 646298,
+					"output": 7488,
+					"durationMs": 110047
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.185,
+					"max": 0.0623,
+					"input": 189728,
+					"output": 3347,
+					"durationMs": 63861
+				}
+			},
+			"at": "2026-12-05T02:24:35.488Z",
+			"hashes": {
+				"case": "sha256:1b18d03e61b04a2abff88dc103a09992b1f74b53672000ae46f44887488b41e8",
+				"scope": "sha256:0259439b65672c1d751f86b3a2a4bccfdd9ddedf42909a66211ac15ef673277f"
+			},
+			"carried": {
+				"reason": "stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-05T03:45:40.660Z"
+			}
+		}
+	},
+	"inputs": {
+		"sha256:0259439b65672c1d751f86b3a2a4bccfdd9ddedf42909a66211ac15ef673277f": {
+			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
+			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
+			"SKILL.md ## Run the command": "sha256:fada2dba17663052b8e247d6e38834d2dcc451a02231a70afcd01ba0bd053289",
+			"SKILL.md router row for references/vet.md": "sha256:d2c6c21a447e096743f5f38a4768b5d115da816ec813172311b561b0986253e5",
+			"references/vet.md": "sha256:237687aef38933c1cd535b8a1a4344f140a84524cc98755820c0cf58c524e3f4",
+			"reference skill-design.vet.trusted-sources": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+			"reference skill-design.vet.trusted-sources ## Trusted sources": "sha256:81125aa090d3cdb791317048ffce58e82ddd508c1712b67baf19551c109242ea",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		}
+	}
+}

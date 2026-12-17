@@ -4,7 +4,7 @@ import { checkInstructionFile, type InstructionCheckProblem } from '../instructi
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import type { InstructionFileLookup } from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
-import { readText, type SkillFiles, section } from './skill-files.js'
+import { readText, type SkillFiles } from './skill-files.js'
 import { linkTargets } from './skill-text.js'
 
 /** The checks of the instruction-language aspect, which a skill is checked against only when it opts in. */
@@ -17,7 +17,7 @@ export const instructionChecks = [
 	{
 		id: 'INL-2',
 		statement:
-			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, an entry id that equals the id of a nested section of its address is also a duplicate, and no criterion id twice in the file.',
+			'In a file that opts in, no section id is used twice under one parent, no two entries get the same address, and an entry id that equals the id of a nested section of its address is also a duplicate.',
 	},
 	{
 		id: 'INL-3',
@@ -89,21 +89,6 @@ function hasEvalSuite(skill: SkillFiles): boolean {
 	return skill.files.some((file) => /^evals\/(?:[^/]+\/)?evals\.ya?ml$/.test(file))
 }
 
-/** The `C<n>` ids repeated under a file's `## Done when`. */
-function repeatedCriteria(text: string): string[] {
-	const body = section(text.replace(/^---\n[\s\S]*?\n---\n?/, ''), 'Done when')
-	if (body === undefined) return []
-	const seen = new Set<string>()
-	const repeated = new Set<string>()
-	for (const line of body.split('\n')) {
-		const id = /^[-*] \*\*(C\d+)\.?\*\*/.exec(line)?.[1]
-		if (id === undefined) continue
-		if (seen.has(id)) repeated.add(id)
-		seen.add(id)
-	}
-	return [...repeated]
-}
-
 function result(id: string, problems: Problem[]): CheckOutcome {
 	if (problems.length === 0) return { id, status: 'pass' }
 	return {
@@ -149,8 +134,6 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 			else if (problem.reason === 'ambiguous') ambiguous.push(at(file, problem))
 			else unresolved.push(at(file, problem))
 		}
-		for (const id of repeatedCriteria(text))
-			duplicates.push({ file, message: `${file}: the criterion id \`${id}\` is used more than once` })
 	}
 	const outcomes = [
 		result('INL-1', parse),

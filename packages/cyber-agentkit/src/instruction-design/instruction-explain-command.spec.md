@@ -57,7 +57,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   validates, beside the same facts the text shows: per section what it reads directly, what it reaches, what depends on
   it, and what a change to it makes stale; with `--case`, the closure and the model when the file opts in.
 - E14 (induced, instruction-explain#R15): the command changes no file.
-- E15 (induced, instruction-explain#R16): the command shows no criteria of a section.
+- E15 (induced, instruction-model#N1): the command shows no criteria of a section.
 - E16 (induced, instruction-explain#R17): an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.

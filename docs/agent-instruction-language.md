@@ -4,7 +4,7 @@ Status: experimental. The syntax, the model, and the `instruction` commands may 
 
 ## Goal
 
-Give tools a precise, machine-readable view of the structure of an agent instruction file: its sections, what each section depends on, and the criteria it is judged by. Two payoffs drive the design:
+Give tools a precise, machine-readable view of the structure of an agent instruction file: its sections, its entries, and what each depends on. Two payoffs drive the design:
 
 - Fewer eval results go stale because of unrelated edits. A case is re-run only when something it depends on changes.
 - Checks can validate structure (ids, edges, required sections) instead of guessing from heading text.
@@ -15,7 +15,7 @@ The language, AIL, is an **optional overlay** on Markdown. A file that does not 
 
 The language has two layers:
 
-- **Core.** It does not depend on the kind of file. It defines how a file opts in, declared identifiers for sections and criteria, dependency edges, and the intermediate model. Nothing in the core knows what a skill is.
+- **Core.** It does not depend on the kind of file. It defines how a file opts in, declared identifiers for sections and entries, dependency edges, and the intermediate model. Nothing in the core knows what a skill is.
 - **Profiles.** There is one profile per kind of instruction file. A profile says where the opt-in goes, which sections are required, and which checks apply.
 
 | Profile | File | Status |
@@ -31,8 +31,8 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 - **Keep the host format.** A file stays valid under the specification of its kind: the Agent Skills specification for a skill, the harness's documented format for an agent definition. Opting in adds syntax, never removes compatibility.
 - **One definition.** The JSON Schema of the intermediate model, the parser, and the examples in this document are one definition and change together. A construct that the parser does not read is not part of the language.
-- **Declared identifiers.** A section id, an entry id, and a criterion id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
-- **Dependencies are resolved identifier uses.** An edge names a declared section, an entry, a criterion, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
+- **Declared identifiers.** A section id and an entry id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
+- **Dependencies are resolved identifier uses.** An edge names a declared section, an entry, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
 - **Check structure, not prose.** Checks cover parsing, duplicate ids, unresolved names, and required sections. Paragraph wording stays unchecked.
 - **Explicit opt-in.** Only a file that declares a language version is in the dialect, and only in the tagged form. No heuristic counts a file as opted in, so the checks and the hashes always know which rules apply.
 - **Never ours by accident.** Every annotation carries the tag `ail`, so a comment another tool writes, such as `<!-- toc: false -->`, never changes a file's model.
@@ -45,7 +45,7 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. The criterion marker described below is SDD's, not the language's (decided 2026-12-17); moving it out of the language is [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731).
+Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. The language defines no criteria: a criterion marker, a list item that opens with a bold id such as `- **C1.**`, is SDD's, and the language reads it as ordinary text. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
@@ -61,8 +61,6 @@ target     = path | "#" , address | path , "#" , address | reference ;   (* an i
 reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
 address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9), then an entry id *)
 path       = ? an item with no "#", relative to the file ? ;
-
-criterion  = "- **" , name , ".**" , ws , ? rest of the list item ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
 ```
@@ -165,7 +163,7 @@ A paragraph or a list item, an **entry**, takes an id the same way, from an anno
   <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->
 ```
 
-An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. The criterion marker `- **C1.**` is unchanged and is not an entry id.
+An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A criterion marker such as `- **C1.**` is not an entry id: an entry that needs an id takes one from its trailing `ail` comment.
 
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
 
@@ -198,17 +196,6 @@ An address is the section's id, or its id path, or a trailing part of it (see [S
 
 A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 1.0; depends: references/api.md -->`.
 
-### Criteria
-
-A criterion is a list item that starts with a declared id in bold:
-
-```markdown
-- **C1.** The response restates the scope and asks for confirmation.
-- **C2.** `topic.md` contains a `Status: assumed` marker when running headless.
-```
-
-Criterion ids are unique within the file, whatever section holds them, until slice 3 designs criteria. An eval case may name the criteria it grades, and those criteria's sections become its dependencies.
-
 ### Intermediate model
 
 The parser produces one model per file, validated by a published JSON Schema:
@@ -216,8 +203,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 - the language version and the profile;
 - the sections, with id, id path, heading text, level, and source range;
 - the entries, with id, owning section, and source range;
-- the edges, each with its source (file, section, entry, or criterion) and its resolved target;
-- the criteria, with id and owning section;
+- the edges, each with its source (file, section, or entry) and its resolved target;
 - the annotation keys it does not know, and the prefixed keys of other tools, with where they sit, so later tools and checks can read them.
 
 The model can be dumped, so a person or an agent can see exactly what a section or an eval case depends on.
@@ -245,7 +231,7 @@ The heading text of these sections is free.
 When a skill opts in, structural failures get check ids of their own:
 
 - the file fails to parse, or an id it declares is not a name (the model is not validated against its schema at run time: it comes from the reader, whose tests cover the schema);
-- a section id is used twice under one parent, or a criterion id twice in the file;
+- a section id is used twice under one parent;
 - an edge's address matches more than one section;
 - an edge resolves to nothing;
 - a required section is missing.
@@ -256,7 +242,7 @@ A skill that does not opt in keeps today's checks. It may also get a warning tha
 
 ### `skill test`
 
-When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections and criteria, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
+When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
 
 - A command file's scope counts that whole file, plus the parts of `SKILL.md` every run loads (the front matter and the text before the first `##`) and what the file's edges reach.
 - The root scope counts the front matter, the text before the first `##`, the text no section with an id owns, and what `metadata.ail.depends` and the edges in that text reach. A section with an id that nothing reaches is outside the root scope.
@@ -280,7 +266,7 @@ People and agents both edit instruction files, so the language needs tools that 
 
 The operations this needs:
 
-- **Format:** render a file in canonical form: where the tagged `id` and `depends` comments go, and the whitespace around them. A criterion item is left as written, since its marker is SDD's. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
+- **Format:** render a file in canonical form: where the tagged `id` and `depends` comments go, and the whitespace around them. A criterion item is left as written, since the language does not define criteria. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
 - **Assign ids:** give an id to each section or entry that an edge, an eval scope, or a history entry needs to name.
 - **Rename an id:** change it and update every edge that targets it, in this file and in others.
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
@@ -322,7 +308,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Decision.** The language adds one syntactic form, the `key: value` annotation, and grows only by adding keys and placement rules. This keeps it open for extension but closed for modification. A profile adds keys and placement rules on top of the core and changes none of its rules. So any file that follows a profile is also a valid core file, and its model is a valid core model. Every annotation starts with the tag `ail`, the lowercase word and a space, with no symbol in front, so a comment without it is never ours. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)).
 
-**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker was once the one exception, because a criterion is a list item that readers see; it is SDD's, not the language's, and leaves the language with [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731).
+**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker was once the one exception, because a criterion is a list item that readers see; it is SDD's, not the language's, and the language dropped it ([cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
 
 **Why a tag.** Before the tag, any comment that read as `key: value` right after a heading counted as ours, so another tool's `<!-- toc: false -->` landed in the model with an unknown-key warning. The tag makes the claim explicit. The options for the tag:
 
@@ -456,7 +442,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 - Move, split, or merge sections: [cyber-agentkit#705](https://github.com/cyber-uni/cyber-agentkit/issues/705)
 - A strict check mode: [cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)
 - Explain for the AGENTS.md profile: [cyber-agentkit#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)
-- Criteria in explain: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
+- A skill's criteria in explain, read by the skill tools: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
 
 **Amendment.** The plan of no separate check command changed for the structural check: a separate `instruction check <file>` command reports an opted-in file's structural problems and fails on a duplicate id, an invalid id, or an edge to nothing. It shipped in [cyber-agentkit#678](https://github.com/cyber-uni/cyber-agentkit/pull/678). `format --check` is still planned for canonical form.
 
@@ -475,7 +461,6 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
-| Criterion id form (`C1` or any `name`) | Open until slice 3 |
 
 ## Compatibility and migration
 
@@ -492,7 +477,8 @@ The language is built in slices. Each slice is driven by one consumer and ships 
 | --- | --- | --- | --- |
 | 1 | Annotation grammar with the tag, opt-in, `id`, `depends` on sections and entries, resolving edges; skill profile | `skill test` dependency-scoped hashing ([cyber-agentkit#662](https://github.com/cyber-uni/cyber-agentkit/issues/662)) | Fewer eval results go stale |
 | 2 | Always-loaded profile (the comment-form opt-in, ids on AGENTS.md sections, plugin namespaces per D10) | Section wording history ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) | Sections keep their identity through rewording |
-| 3 | Criteria | Eval cases that name the criteria they grade | Hashes scoped to a criterion's section |
+
+A third slice, criteria in the model, was planned and dropped: criteria are SDD's, not the language's ([cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
 
 Processing operations, starting with format, follow a slice once the files they rewrite exist. Each syntax choice is tracked as a decision with a status (decided, reserved, open) and the slices that depend on it. A slice needs only its own decisions settled.
 

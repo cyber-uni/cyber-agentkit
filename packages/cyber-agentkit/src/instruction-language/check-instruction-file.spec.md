@@ -12,7 +12,7 @@ tests:
 Reports the problems of an instruction file of any profile, split into failing problems and warnings. It is pure: other
 files are seen only through a lookup the caller passes.
 
-- E1 (induced, instruction-check#R1, R4): a file that does not opt in is answered as not opted in, with no problems.
+- E1 (induced, instruction-check#R1, R23): a file that does not opt in is answered as not opted in, with no problems.
 - E2 (induced, instruction-check#R1, R2): the problems the model holds are reported, and a duplicate id, an invalid id,
   and an unresolved edge, to the file itself or through the lookup to another, are failing.
 - E3 (induced, instruction-check#R3): an extra id, reserved syntax, and text after an annotation are warnings, and a file
@@ -25,9 +25,9 @@ files are seen only through a lookup the caller passes.
 - E7 (induced, instruction-check#R11): a core key (`id`, `depends`) is never reported as an unknown key: one that sits
   where it has no effect, such as an `id` in the file annotation or the preamble, is a warning `unplaced-key` with its
   own message, and does not fail the check.
-- E8 (induced, instruction-check#R4, instruction-model#R20): the same id under different parents is no problem; under one
+- E8 (induced, instruction-check#R24, instruction-model#R20): the same id under different parents is no problem; under one
   parent it is a failing `duplicate-id`.
-- E9 (induced, instruction-check#R4, R14): an edge whose address matches sections under different parents is a failing
+- E9 (induced, instruction-check#R14): an edge whose address matches sections under different parents is a failing
   `unresolved-edge` whose message lists each full id path.
 - E10 (induced, instruction-check#R15, instruction-model#R27): in the always-loaded profile (`AGENTS.md` or `CLAUDE.md`), an id with a namespace is no
   problem, two sections are a failing `duplicate-id` only when they share the namespace and the bare id under one

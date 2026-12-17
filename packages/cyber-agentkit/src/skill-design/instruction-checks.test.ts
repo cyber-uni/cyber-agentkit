@@ -58,12 +58,10 @@ describe('checkInstructionLanguage', () => {
 		})
 	})
 
-	it('INL-2: fails a criterion id used twice in the file', () => {
+	it("INL-2: passes a criterion id used twice, since a criterion marker is not the language's (#731)", () => {
 		const md = optedMd.replace('- **C2.**', '- **C1.**')
-		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({
-			status: 'fail',
-			message: expect.stringContaining('`C1`'),
-		})
+		expect(md).not.toBe(optedMd)
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-2']).toMatchObject({ status: 'pass' })
 	})
 
 	it('INL-2 and INL-3 apply to a reference that opts in, and pass the same id under different parents', () => {

@@ -17,7 +17,6 @@
 | R13 | holds | edges R13-E1, E2; tests passed: command E12; input-hashes E9 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R13@7a2fded8a85f; instruction-explain/realization.md#R13@6b4608d58235 |
 | R14 | holds | edges R14-E1; tests passed: command E13 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R14@697b827861ec; instruction-explain/realization.md#R14@d00b9b710619 |
 | R15 | holds | edges R15-E1, E2; tests passed: command E14; deps E7 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R15@352fb7f4c802; instruction-explain/realization.md#R15@5a41d81e71b5 |
-| R16 | holds | edges R16-E1; tests passed: command E15 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R16@fb69b1eafe41; instruction-explain/realization.md#R16@b7ebc6a83fb7 |
 | R17 | holds | edges R17-E1, E2; tests passed: command E16; deps E7 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R17@1dbf3344db47; instruction-explain/realization.md#R17@1b053ca1dd2a |
 | R18 | holds | edges R18-E1 to E3; tests passed: command E18, E27, E31; deps E1; input-hashes E12 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R18@74a24d5586a5; instruction-explain/realization.md#R18@b51a0a34e71b |
 | R19 | holds | edges R19-E1, E2; tests passed: command E1; deps E2, E3 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R19@62e40c1d1e05; instruction-explain/realization.md#R19@811fbfbfe65b |
@@ -45,6 +44,7 @@
 
 ## Readiness
 
-| Spec | Sections | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- |
-| instruction-explain/README.md | all | 2026-12-16 | bc42c7ed0 | instruction-explain/README.md@62b5a8ac6b61 |
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| instruction-explain/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-explain/README.md@62b5a8ac6b61 |
+| README.md | all | claude-opus-5-5 (differs from writer's model) | 2026-12-17 | 8d8e1607d | README.md@583f79aa390f |
