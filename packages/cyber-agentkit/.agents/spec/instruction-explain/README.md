@@ -20,7 +20,7 @@ This capability prints those dependencies from the model. For a skill, it also p
 
 ## Non-goals
 
-- N1 (directed, #658 decision "Moving, splitting, and merging sections stay deferred, along with a strict check mode, explain for the AGENTS.md profile (slice 2), and criteria in explain (slice 3)."; the Council 2026-12-14, Q2 O4 gives the AGENTS.md profile sections only) Moving, splitting, and merging sections; a strict check mode; criteria in explain (slice 3); and, for the always-loaded profile, anything beyond the sections-only view of UC1.4.
+- N1 (directed, #658 decision "Moving, splitting, and merging sections stay deferred, along with a strict check mode, explain for the AGENTS.md profile (slice 2)."; the Council 2026-12-14, Q2 O4 gives the AGENTS.md profile sections only; revised by the Council 2026-12-17, #731, "reword to stop mentioning criteria", which drops the criteria item) Moving, splitting, and merging sections; a strict check mode; and, for the always-loaded profile, anything beyond the sections-only view of UC1.4.
 - N2 (directed, the Council 2026-12-14, Q4 O9: "Separate issue: this pull request adds only the command. The hint changes the skill-testing spec and its output, so it gets its own issue under cyber-agentkit#654.") The hint in `skill test` that suggests `instruction explain <file> --case <name>` for a stale case.
 - N3 (directed, the Council 2026-12-14, Q1 O1: "No new flag. A scope with no case has no result that can go stale, so nothing is lost.") A way to print a scope's closure other than through a case: no `--scope` flag, and the bare command does not print scope closures.
 - N4 (directed, the Council 2026-12-14, Q2 O4: "Nothing is built for `instruction compare` cases.") Explaining the cases of `instruction compare`.
@@ -181,7 +181,7 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 
 ## Open questions
 
-- Q1: N1 (directed, #658) still lists "criteria in explain (slice 3)" as deferred, yet the Council 2026-12-17, #731 decided the language defines no criteria (instruction-model N1), so there is no slice 3 for criteria. N1 is settled, so only the Council may change it. Options: O1 reword that item to "criteria in explain (the language defines none, instruction-model N1)"; O2 leave it, since N1 still excludes criteria from the command. Recommendation: O1.
+None.
 
 ## References
 
