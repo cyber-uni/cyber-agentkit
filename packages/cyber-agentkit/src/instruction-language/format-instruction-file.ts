@@ -1,4 +1,4 @@
-import type { Annotation } from './annotations.js'
+import { type Annotation, renderAnnotation } from './annotations.js'
 import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
 import type { InstructionModel } from './instruction-model.js'
 import {
@@ -32,21 +32,6 @@ type Row = { text: string; eol?: string }
 
 /** The annotations of one element (the file, a section, or an entry), in file order. */
 type Group = { key: string; comments: InstructionLayoutComment[] }
-
-/** The keys of an annotation in canonical order: the version, `id`, `depends`, then the rest as written (R1, R10, R20). */
-function render(annotations: Annotation[]): string {
-	const version = annotations.find((one) => one.version !== undefined)?.version
-	const keys = annotations.flatMap((one) => one.keys)
-	const rank = (key: string) => (key === 'id' ? 0 : key === 'depends' ? 1 : 2)
-	const ordered = keys
-		.map((key, index) => ({ key, index }))
-		.sort((a, b) => rank(a.key.key) - rank(b.key.key) || a.index - b.index)
-	const parts = [
-		...(version === undefined ? [] : [version]),
-		...ordered.map(({ key }) => `${key.key}: ${key.items.join(', ')}`),
-	]
-	return `<!-- ail ${parts.join('; ')} -->`
-}
 
 /** The column the text of the list item starting with `line` begins at, where its own annotation line is indented to. */
 function itemColumn(line: string): number {
@@ -207,7 +192,7 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		const indent = anchor?.kind === 'list-item' ? ' '.repeat(itemColumn(layout.lines[anchor.line] as string)) : ''
 		// The merged annotation takes the place of the element's first annotation, and the others go (R1, R27).
 		replace(first.start, first.end, [
-			{ text: `${indent}${render(group.comments.map((comment) => comment.annotation as Annotation))}` },
+			{ text: `${indent}${renderAnnotation(group.comments.map((comment) => comment.annotation as Annotation))}` },
 		])
 		for (const comment of group.comments.slice(1)) replace(comment.start, comment.end, [])
 		if (anchor?.kind !== 'heading') continue
@@ -231,7 +216,7 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 	let fileRow: Row | undefined
 	const removed = new Set<number>()
 	if (fileComments.length > 0 && !fileComments.some((comment) => comment.trailing !== undefined)) {
-		fileRow = { text: render(fileComments.map((comment) => comment.annotation as Annotation)) }
+		fileRow = { text: renderAnnotation(fileComments.map((comment) => comment.annotation as Annotation)) }
 		for (const comment of fileComments) {
 			for (let index = comment.start; index <= comment.end; index++) removed.add(index)
 			// The blank lines after the comment go with it when they would otherwise stand where it was: after a blank line, at

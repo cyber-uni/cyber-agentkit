@@ -1,6 +1,7 @@
 ---
 implements:
   - ../../.agents/spec/instruction-model/README.md
+  - ../../.agents/spec/instruction-format/README.md
 tests:
   - annotations.test.ts
 ---
@@ -10,7 +11,9 @@ tests:
 ## Intent
 
 Reads one HTML comment as an annotation of the agent instruction language, or says it is not one. It is pure text in,
-keys out (instruction-model#K16), and knows no placement: where the comment sits is for the file reader to decide.
+keys out (instruction-model#K16), and knows no placement: where the comment sits is for the file reader to decide. It
+also writes annotations back as the one comment format writes, the single rendering format and every writer of an
+annotation share.
 
 - E1 (induced, instruction-model#R2, K3): a tagged comment of `key: value` keys separated by `;`, each value a list of
   items separated by `,`, reads to its keys, with each item trimmed.
@@ -26,3 +29,6 @@ keys out (instruction-model#K16), and knows no placement: where the comment sits
   is for the file reader to decide.
 - E6 (induced, instruction-model#R50, K14): a key with a `.` is a prefixed key, another tool's, read like any other key;
   a bare key belongs to the language.
+- E7 (induced, instruction-format#R1, R10, R20, amend#R89, R90): annotations are written as one `ail` comment: the
+  version first when one has it, then `id`, then `depends`, then every other key in the order written, each value's
+  items joined by `, ` and the keys by `; `.

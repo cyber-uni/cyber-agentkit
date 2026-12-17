@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { isPrefixedKey, parseAnnotation, reservedSyntax } from './annotations.js'
+import { isPrefixedKey, parseAnnotation, renderAnnotation, reservedSyntax } from './annotations.js'
 
 it('E1: reads keys split on ; and items split on , with each trimmed', () => {
 	expect(parseAnnotation('<!-- ail id: impl-notes; depends: references/api.md, #setup ,src/client.ts -->')).toEqual({
@@ -71,4 +71,14 @@ it("E6: a dotted key is a prefixed key, another tool's, and a bare key belongs t
 	expect(isPrefixedKey('sdd.state')).toBe(true)
 	expect(isPrefixedKey('x-tool')).toBe(false)
 	expect(isPrefixedKey('id')).toBe(false)
+})
+
+it('E7: writes annotations as one comment, the version, id, and depends first, then the rest as written', () => {
+	const read = (comment: string) => parseAnnotation(comment) as NonNullable<ReturnType<typeof parseAnnotation>>
+	expect(
+		renderAnnotation([read('<!-- ail owner: me; depends: #b, #c -->'), read('<!-- ail x.tool: y; id: a -->')]),
+	).toBe('<!-- ail id: a; depends: #b, #c; owner: me; x.tool: y -->')
+	expect(renderAnnotation([read('<!-- ail depends: a.md -->'), read('<!-- ail 1.0 -->')])).toBe(
+		'<!-- ail 1.0; depends: a.md -->',
+	)
 })
