@@ -63,3 +63,6 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
 - E7a (induced, instruction-model#R39, R40, instruction-enhance#R68): an `AGENTS.md` that opts in through frontmatter is
   judged as one that opts in with the comment form, and the last section before a managed region at the end of the
   file is judged on the text it has without the region.
+- E20 (induced, amend#R88, instruction-model#R42): a section's found text leaves out the comments on the first non-blank
+  line after its heading and the lines right after it, so a section in the canonical form of instruction-format R5, a
+  blank line between the heading and its id comment, is judged as the same section without that blank line.

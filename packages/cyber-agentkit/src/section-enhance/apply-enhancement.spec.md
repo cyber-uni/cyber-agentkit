@@ -38,3 +38,7 @@ answering the new text or a refusal with its code. It decides nothing about what
   end of the file.
 - E11 (induced, instruction-model#R40): a child added under the last section before a managed region keeps one blank line
   between the new section and the region.
+- E12 (induced, amend#R88, instruction-format#R5, instruction-model#R42): a rewrite reaches a section whose id comment is
+  on the first non-blank line after its heading, as format writes it, and keeps the blank line and the id comment; an
+  addition writes the canonical form of instruction-format R5, one blank line between the heading and the id comment
+  and one after it, so a file that was canonical before either write is canonical after it.

@@ -17,7 +17,7 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
 `recogniseSections` and decides nothing about what to offer.
 
 - E1 (induced, amend#R64, R70, R72, UC4.13): a file that does not opt in and has no front matter is returned with the
-  tagged comment form `<!-- ail 1.0 -->` of the opt-in marker in front, and each section recognised by its text with a tagged id comment, `<!-- ail id: ... -->`, right below its heading: the
+  tagged comment form `<!-- ail 1.0 -->` of the opt-in marker in front, and each section recognised by its text with a tagged id comment, `<!-- ail id: ... -->`, below its heading (E12): the
   plugin's namespace and the id on a top-level section. The file parses afterwards and each tagged section is found
   by its key.
 - E2 (induced, amend#R67, UC4.15): a section that matches by heading only is tagged only when its key is in
@@ -47,3 +47,6 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
 - E11 (induced, amend#R87, R70): the text it writes holds only the tagged forms: `<!-- ail 1.0 -->` before the first
   heading, `metadata.ail` in front matter, and `<!-- ail id: ... -->` under a heading; never the untagged comment, a
   `metadata.instruction-lang` key, or an untagged id comment.
+- E12 (induced, amend#R88, instruction-format#R5): each id comment it writes stands in the canonical form of
+  instruction-format R5, one blank line between the heading and the id comment and one after it, so a file whose other
+  text format leaves as it is comes back canonical.

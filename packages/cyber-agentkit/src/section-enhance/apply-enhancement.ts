@@ -45,7 +45,8 @@ function opensWithHeading(text: string): boolean {
 	return /^ {0,3}#{1,6}([ \t]|$)/.test(lines[at] as string) || /^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '')
 }
 
-const commentsBelow = /^(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/
+/** The comments under a heading, on its first non-blank line and the lines right after it (instruction-model R42, R88). */
+const commentsBelow = /^(?:[ \t]*\n)*(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/
 
 /**
  * Applies one approved change to an instruction file's text (instruction-enhance#R18, R21). Pure: it returns the new
@@ -120,7 +121,8 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	const section = normalizeText(change.section).trim()
 	const bare = key.includes('/') ? key.slice(key.lastIndexOf('/') + 1) : key
 	const at = headingEnd(section)
-	const withId = `${section.slice(0, at)}<!-- ail id: ${bare} -->\n\n${section.slice(at)}`
+	// the canonical form of instruction-format R5: one blank line between the heading and its id, one after it (R88)
+	const withId = `${section.slice(0, at).trimEnd()}\n\n<!-- ail id: ${bare} -->\n\n${section.slice(at)}`
 		.replace(/\n{3,}/g, '\n\n')
 		.trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined

@@ -322,4 +322,11 @@ describe('judge plugin sections', () => {
 		writeFileSync(global, head)
 		expect(verdict(await both(global, root))).toBe('missing')
 	})
+
+	it('E20: a section whose id comment follows a blank line under its heading is judged on its text alone', async () => {
+		const root = plugin(withHistory)
+		const canonical = (body: string) => `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n${body}\n`
+		expect((await both(agents(canonical(OLD)), root)).verdicts[0]).toMatchObject({ verdict: 'outdated', found: OLD })
+		expect(verdict(await both(agents(canonical(NEW)), root))).toBe('current')
+	})
 })

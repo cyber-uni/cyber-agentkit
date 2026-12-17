@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import type { DeclaredSection, DeclaredSections } from '../section-history/declared-sections.js'
@@ -28,7 +29,7 @@ describe('adopt sections', () => {
 		const done = adopt(text)
 		expect(done).toMatchObject({ status: 'written', optedIn: true, tagged: ['plug:s'] })
 		const written = (done as { text: string }).text
-		expect(written).toBe(`<!-- ail 1.0 -->\n\n# Project\n\n## Commits\n<!-- ail id: plug:s -->\n${OLD}\n`)
+		expect(written).toBe(`<!-- ail 1.0 -->\n\n# Project\n\n## Commits\n\n<!-- ail id: plug:s -->\n\n${OLD}\n`)
 		const model = parseInstructionFile(written, 'AGENTS.md')
 		expect(matchSection(model?.sections ?? [], 'plug:s').status).toBe('found')
 	})
@@ -50,7 +51,7 @@ describe('adopt sections', () => {
 		const text = `# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n${NEW}\n\n## Tail\nEnd.`
 		const written = (adopt(text) as { text: string }).text
 		expect(written).toBe(
-			`<!-- ail 1.0 -->\n\n# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n\n## Tail\nEnd.`,
+			`<!-- ail 1.0 -->\n\n# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n\n## Tail\nEnd.`,
 		)
 	})
 
@@ -80,7 +81,7 @@ describe('adopt sections', () => {
 			status: 'written',
 			optedIn: false,
 			tagged: ['plug:s'],
-			text: `<!-- ail 1.0 -->\n# Project\n\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`,
+			text: `<!-- ail 1.0 -->\n# Project\n\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
 		})
 		const plain = '<!-- ail 1.0 -->\n# Project\n\nMine.\n'
 		expect(adopt(plain)).toMatchObject({ status: 'written', optedIn: false, tagged: [], text: plain })
@@ -89,7 +90,7 @@ describe('adopt sections', () => {
 	it('E6: a leading BOM and the CRLF line endings are kept', () => {
 		const done = adopt(`﻿# Project\r\n\r\n## Commits\r\n${NEW}\r\n`)
 		expect((done as { text: string }).text).toBe(
-			`﻿<!-- ail 1.0 -->\r\n\r\n# Project\r\n\r\n## Commits\r\n<!-- ail id: plug:s -->\r\n${NEW}\r\n`,
+			`﻿<!-- ail 1.0 -->\r\n\r\n# Project\r\n\r\n## Commits\r\n\r\n<!-- ail id: plug:s -->\r\n\r\n${NEW}\r\n`,
 		)
 	})
 
@@ -97,7 +98,7 @@ describe('adopt sections', () => {
 		const plain = `---\nname: x\ndescription: >-\n  Folded   text.\n---\n## Commits\n${NEW}\n`
 		const done = adopt(plain)
 		expect((done as { text: string }).text).toBe(
-			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  ail: "1.0"\n---\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`,
+			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
 		)
 		expect(done).toMatchObject({ optedIn: true, tagged: ['plug:s'] })
 		const written = (done as { text: string }).text
@@ -112,7 +113,7 @@ describe('adopt sections', () => {
 		expect((note as { text: string }).text).toContain('metadata:\n  ail: "1.0"\n    # note\n  a: 1\n---')
 		const empty = adopt(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)
 		expect((empty as { text: string }).text).toBe(
-			`---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`,
+			`---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
 		)
 		const prose = adopt(`---\ndescription: Say ail is on.\n---\n## Commits\n${NEW}\n`)
 		expect(prose).toMatchObject({ status: 'written', optedIn: true })
@@ -123,7 +124,7 @@ describe('adopt sections', () => {
 	it('E8: a nested section takes its last id under a tagged parent, and is left alone when the parent is not tagged', () => {
 		const nested = [plugin({ a: { text: '# Parent\nParent text.\n' }, 'a/b': { text: '## Child\nChild text.\n' } })]
 		const done = adopt('# Project\n\n## Parent\nParent text.\n\n### Child\nChild text.\n', [], nested)
-		expect((done as { text: string }).text).toContain('### Child\n<!-- ail id: b -->\nChild text.')
+		expect((done as { text: string }).text).toContain('### Child\n\n<!-- ail id: b -->\n\nChild text.')
 		expect(done).toMatchObject({ tagged: ['plug:a', 'plug:a/b'] })
 		const left = adopt('# Project\n\n## Parent\nMy parent.\n\n### Child\nChild text.\n', [], nested)
 		expect(left).toMatchObject({ status: 'written', tagged: [] })
@@ -133,7 +134,7 @@ describe('adopt sections', () => {
 		const text = `Commits\n-------\n${NEW}\n`
 		const first = adopt(text)
 		expect((first as { text: string }).text).toBe(
-			`<!-- ail 1.0 -->\n\nCommits\n-------\n<!-- ail id: plug:s -->\n${NEW}\n`,
+			`<!-- ail 1.0 -->\n\nCommits\n-------\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
 		)
 		expect(adopt(text)).toEqual(first)
 	})
@@ -141,10 +142,10 @@ describe('adopt sections', () => {
 	it('E10: an empty front matter block takes the key inside it, one closed by dots takes it before the dots, and none is turned into body text, also with CRLF', () => {
 		const body = `## Commits\n${NEW}\n`
 		const cases: [string, string][] = [
-			[`---\n---\n${body}`, `---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`],
+			[`---\n---\n${body}`, `---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`],
 			[
 				`---\nname: x\n...\n${body}`,
-				`---\nname: x\nmetadata:\n  ail: "1.0"\n...\n## Commits\n<!-- ail id: plug:s -->\n${NEW}\n`,
+				`---\nname: x\nmetadata:\n  ail: "1.0"\n...\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
 			],
 		]
 		for (const [text, expected] of cases) {
@@ -160,5 +161,21 @@ describe('adopt sections', () => {
 		// front matter that is no map or does not parse is blocked, never read as body text
 		expect(adopt(`---\n- a\n---\n${body}`)).toMatchObject({ status: 'refused', code: 'blocked' })
 		expect(adopt(`---\na: [\n...\n${body}`)).toMatchObject({ status: 'refused', code: 'blocked' })
+	})
+
+	it('E12: each id comment is written in the canonical form, so format finds nothing to change', () => {
+		const nested = [plugin({ a: { text: '# Parent\nParent text.\n' }, 'a/b': { text: '## Child\nChild text.\n' } })]
+		for (const [text, list] of [
+			[`# Project\n\n## Commits\n${OLD}\n`, plugins],
+			[`# Project\n\n## Commits\n\n${OLD}\n`, plugins],
+			['# Project\n\n## Parent\nParent text.\n\n### Child\nChild text.\n', nested],
+			[`Commits\n-------\n${NEW}\n`, plugins],
+		] as const) {
+			const done = adopt(text, [], list)
+			expect(done).toMatchObject({ status: 'written' })
+			const written = (done as { text: string }).text
+			expect(written, text).toMatch(/\n\n<!-- ail id: [^>]+ -->\n\n/)
+			expect(formatInstructionFile(written, 'AGENTS.md').status, text).toBe('canonical')
+		}
 	})
 })

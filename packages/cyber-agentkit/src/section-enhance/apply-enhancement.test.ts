@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { applyEnhancement } from './apply-enhancement.js'
 
 const head = '<!-- ail 1.0 -->\n# Project\n\n'
@@ -34,7 +35,7 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s', section: '## Tests\n\nRun them.\n' } }),
 		)
-		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n<!-- ail id: plug:s -->\n\nRun them.\n`)
+		expect(next).toBe(`${head}${block('mine', 'Mine', 'Keep me.')}## Tests\n\n<!-- ail id: plug:s -->\n\nRun them.\n`)
 		expect(
 			applyEnhancement({ text: next, path, change: { kind: 'replace', key: 'plug:s', body: 'Run all.' } }).status,
 		).toBe('written')
@@ -46,7 +47,7 @@ describe('apply enhancement', () => {
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:p/c', section: '### Child\n\nChild body.\n' } }),
 		)
 		expect(next.indexOf('### Child')).toBeLessThan(next.indexOf('## Other'))
-		expect(next).toContain('### Child\n<!-- ail id: c -->\n\nChild body.')
+		expect(next).toContain('### Child\n\n<!-- ail id: c -->\n\nChild body.')
 		expect(
 			applyEnhancement({
 				text: `${head}`,
@@ -133,7 +134,7 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:b', section: '## B\n\nTwo.\n' } }),
 		)
-		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n<!-- ail id: plug:b -->\n\nTwo.\n\n${region}`)
+		expect(next).toBe(`${head}${block('plug:a', 'A', 'One.')}## B\n\n<!-- ail id: plug:b -->\n\nTwo.\n\n${region}`)
 		const again = written(
 			applyEnhancement({ text: next, path, change: { kind: 'add', key: 'plug:c', section: '## C\n\nThree.\n' } }),
 		)
@@ -153,6 +154,26 @@ describe('apply enhancement', () => {
 		const next = written(
 			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:a/b', section: '### B\n\nTwo.\n' } }),
 		)
-		expect(next).toBe(`${head}## A\n<!-- ail id: plug:a -->\n\nOne.\n\n### B\n<!-- ail id: b -->\n\nTwo.\n\n${region}`)
+		expect(next).toBe(
+			`${head}## A\n<!-- ail id: plug:a -->\n\nOne.\n\n### B\n\n<!-- ail id: b -->\n\nTwo.\n\n${region}`,
+		)
+	})
+
+	it('E12: after format, a rewrite and an addition succeed and the file stays canonical', () => {
+		const formatted = formatInstructionFile(`${head}## A\n<!-- ail id: plug:s -->\nOld.\n`, path)
+		expect(formatted).toMatchObject({ status: 'formatted' })
+		const text = (formatted as { text: string }).text
+		expect(text).toContain('## A\n\n<!-- ail id: plug:s -->\n\nOld.')
+		const replaced = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(replaced).toContain('## A\n\n<!-- ail id: plug:s -->\n\nNew.')
+		expect(formatInstructionFile(replaced, path).status).toBe('canonical')
+		const added = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:b', section: '## B\n\nTwo.\n' } }),
+		)
+		expect(formatInstructionFile(added, path).status).toBe('canonical')
+		const nested = written(
+			applyEnhancement({ text, path, change: { kind: 'add', key: 'plug:s/c', section: '### C\nThree.\n' } }),
+		)
+		expect(formatInstructionFile(nested, path).status).toBe('canonical')
 	})
 })

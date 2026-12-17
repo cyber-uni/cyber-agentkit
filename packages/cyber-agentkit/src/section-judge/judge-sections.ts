@@ -87,7 +87,10 @@ export class JudgeInputError extends Error {
 
 const headingLine = /^ {0,3}#{1,6}[ \t].*$/
 
-/** The text without its first heading line (ATX, or setext with its underline) and the comments right below it. */
+/**
+ * The text without its first heading line (ATX, or setext with its underline) and the comments below it, on its first
+ * non-blank line and the lines right after it (instruction-model R42, instruction-enhance/amend#R88).
+ */
 function withoutHeading(text: string): string {
 	const lines = normalizeText(text).split('\n')
 	let at = lines.findIndex((line) => line.trim() !== '')
@@ -99,7 +102,7 @@ function withoutHeading(text: string): string {
 		lines
 			.slice(at)
 			.join('\n')
-			.replace(/^(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/, ''),
+			.replace(/^(?:[ \t]*\n)*(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/, ''),
 	)
 }
 

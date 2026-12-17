@@ -65,7 +65,11 @@ export function adoptSections(input: {
 	const lines = sourceOf(input.text).source.split('\n')
 	for (const one of [...tagged].sort((a, b) => b.line - a.line)) {
 		const bare = one.id.includes('/') ? one.id.slice(one.id.lastIndexOf('/') + 1) : one.key
-		lines.splice(afterHeading(lines, one.line - 1 + recognition.shift), 0, `<!-- ail id: ${bare} -->`)
+		// the canonical form of instruction-format R5: one blank line between the heading and its id, one after it (R88)
+		const at = afterHeading(lines, one.line - 1 + recognition.shift)
+		const next = lines[at]
+		const after = next === undefined || next.trim() === '' ? [] : ['']
+		lines.splice(at, 0, '', `<!-- ail id: ${bare} -->`, ...after)
 	}
 	const next = lines.join('\n')
 	const check = parseInstructionFile(next, input.path)
