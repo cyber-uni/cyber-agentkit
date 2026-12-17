@@ -139,6 +139,45 @@ it("E5: a heading's annotation is on the first non-blank line after it, so the f
 	)
 })
 
+it('E60: tagged comments on consecutive lines all annotate one heading, paragraph, or list item, an untagged one among them skipped (R61)', () => {
+	const text = [
+		'<!-- ail 1.0 -->',
+		'',
+		'## A',
+		'',
+		'<!-- ail id: a -->',
+		'<!-- toc: false -->',
+		'<!-- ail owner: team -->',
+		'',
+		'Para.',
+		'<!-- ail id: p -->',
+		'<!-- note -->',
+		'<!-- ail owner: me -->',
+		'',
+		'- item',
+		'  <!-- ail id: i -->',
+		'  <!-- note -->',
+		'  <!-- ail depends: #a -->',
+		'',
+		'<!-- ail owner: late -->',
+		'',
+	].join('\n')
+	const model = parseInstructionFile(text, skill)
+	expect(model?.sections.map((section) => section.id)).toEqual(['a'])
+	expect(model?.entries?.map((entry) => [entry.kind, entry.id])).toEqual([
+		['paragraph', 'p'],
+		['list-item', 'i'],
+	])
+	expect(model?.keys).toMatchObject([
+		{ key: 'owner', values: ['team'], section: 0 },
+		{ key: 'owner', values: ['me'], section: 0, entry: 0 },
+	])
+	expect(model?.keys?.[0]).not.toHaveProperty('entry')
+	expect(model?.edges).toMatchObject([{ section: 0, entry: 1, id: 'a', status: 'resolved' }])
+	// a blank line ends the run, so the tagged comment after it annotates nothing
+	expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 19]])
+})
+
 it('E6: keeps an entry with an unknown key, where it sits', () => {
 	const model = parseInstructionFile(fixtures.unknownKey, skill)
 	expect(model?.keys).toEqual([{ key: 'owner', values: ['team-a', 'team-b'], section: 1, line: 5 }])

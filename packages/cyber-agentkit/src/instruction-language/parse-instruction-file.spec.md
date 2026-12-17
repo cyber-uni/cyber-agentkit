@@ -195,3 +195,7 @@ a heading-like line or comment inside it is read as one.
   after its `-->`, the annotation it reads to, and what it annotates: the file, a section, or an entry, by index into the
   model, with the element it follows as its anchor (a heading with its first and last line, a paragraph, or a list item); a tagged comment the model skips annotates nothing, and a comment
   that is not an annotation reads to none. It answers `undefined` for a file that does not opt in.
+- E60 (induced, instruction-model#R61, R42, R58): the tagged comments on consecutive lines from where an element's
+  annotation begins (a heading's first non-blank line, the line right after a paragraph, a list item's own indented
+  line at its end) all annotate that element, keys and edges alike, and an untagged comment among them is skipped, not
+  a stop; a tagged comment after a blank line that ends the run annotates nothing.
