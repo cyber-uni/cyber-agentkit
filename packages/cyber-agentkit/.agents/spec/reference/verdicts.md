@@ -17,3 +17,9 @@
 | R183 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | reference/resolve/README.md#R183@96559d306933; reference/realization.md#R183@e9964dd15e0a |
 | R184 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | reference/resolve/README.md#R184@ac7c45cae2e1; reference/realization.md#R184@579bcb81947d |
 | R185 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | reference/resolve/README.md#R185@7cbe556e5745; reference/realization.md#R185@a47c6c88fd2e |
+
+## Readiness
+
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| resolve/README.md | all | claude-sonnet-5-5 (same-model) | 2026-12-17 | 5f4b6e912 | resolve/README.md@fba8525eaf82 |
