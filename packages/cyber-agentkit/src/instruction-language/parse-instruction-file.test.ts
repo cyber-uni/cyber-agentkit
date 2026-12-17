@@ -1218,3 +1218,22 @@ it('E59: the layout gives each comment its lines, its annotation, and what it an
 	])
 	expect(readInstructionLayout('# Plain\n', 'AGENTS.md')).toBeUndefined()
 })
+
+it('E59: with front matter, every line of the file is given and the body index points past it', () => {
+	const text = '---\r\nmetadata:\r\n  ail: "1.0"\r\n---\r\n# S\r\n\r\nText.\r\n<!-- ail id: p -->\r\n'
+	const layout = readInstructionLayout(text, 'skills/s/SKILL.md')?.layout
+	expect(layout?.lines).toEqual([
+		'---',
+		'metadata:',
+		'  ail: "1.0"',
+		'---',
+		'# S',
+		'',
+		'Text.',
+		'<!-- ail id: p -->',
+		'',
+	])
+	expect(layout?.body).toBe(4)
+	expect(layout?.headings).toEqual([{ line: 4, last: 4 }])
+	expect(layout?.comments).toMatchObject([{ start: 7, end: 7, text: '<!-- ail id: p -->' }])
+})
