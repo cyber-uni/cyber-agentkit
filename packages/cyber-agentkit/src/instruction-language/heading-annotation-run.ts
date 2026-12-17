@@ -82,9 +82,11 @@ function mergedRun(lines: readonly string[], run: HeadingRun, added: Annotation)
 	const annotations = run.comments.filter((comment) => comment.annotation !== undefined)
 	if (annotations.length === 0 || annotations.some((comment) => comment.trailing !== undefined)) return undefined
 	const merged = renderAnnotation([added, ...annotations.map((comment) => comment.annotation as Annotation)])
-	return run.comments.flatMap((comment) =>
-		comment === annotations[0] ? [merged] : comment.annotation ? [] : lines.slice(comment.start, comment.end + 1),
-	)
+	return run.comments.flatMap((comment) => {
+		if (comment === annotations[0]) return [merged]
+		if (comment.annotation) return []
+		return lines.slice(comment.start, comment.end + 1)
+	})
 }
 
 /**
@@ -100,7 +102,9 @@ export function withHeadingComment(lines: readonly string[], from: number, comme
 	const run = readHeadingRun(lines, from)
 	const added = parseAnnotation(comment)
 	const merged = run.belongs && added ? mergedRun(lines, run, added) : undefined
-	const head = merged ?? [comment, ...(run.belongs ? lines.slice(run.start, run.end) : [])]
+	// without an annotation to merge into (or one that cannot be read), `comment` is the run's first line
+	const prepended = [comment, ...(run.belongs ? lines.slice(run.start, run.end) : [])]
+	const head = merged ?? prepended
 	const rest = lines.slice(run.belongs ? run.end : from)
 	const text = rest.findIndex((line) => line.trim() !== '')
 	const after = text === -1 ? rest : ['', ...rest.slice(text)]
