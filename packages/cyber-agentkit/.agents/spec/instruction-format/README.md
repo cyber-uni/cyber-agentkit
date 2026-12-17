@@ -22,7 +22,7 @@ The capability renders an opted-in file in one canonical form, through the model
 ## Non-goals
 
 - N1 (approved, the Council 2026-12-16, #660 Q38: "Everything else (blank lines around headings, trailing spaces, line wrapping) is left to the repository's Markdown formatter.") Blank lines around headings, trailing spaces, line wrapping, and every other Markdown style rule. The repository's Markdown formatter owns them.
-- N2 (approved, the Council 2026-12-16, #660 Q63: "Criterion-marker comes from SDD, not part of ail"; replaces Q37, which had format rewrite `* **C1** x` to `- **C1.** x`) Rewriting a criterion marker. A criterion marker is SDD's, not the language's, so format reads it as ordinary text and leaves it as written.
+- N2 (approved, the Council 2026-12-17, #660 Q63: "Criterion-marker comes from SDD, not part of ail"; replaces Q37, which had format rewrite `* **C1** x` to `- **C1.** x`) Rewriting a criterion marker. A criterion marker is SDD's, not the language's, so format reads it as ordinary text and leaves it as written.
 - N3 (approved, the Council 2026-12-16, #660 Q53: "no backward compatibility") Reading or rewriting the untagged form (`<!-- instruction-lang: 1.0 -->`, `metadata.instruction-lang`, an untagged `id` or `depends` comment).
 - N4 (assumed) Choosing the files of a change, such as picking them from a git diff, and reading from standard input or writing to standard output. The command takes paths and rewrites them in place. Honouring git's ignore rules in a folder walk is not excluded (R34).
 - N5 (assumed) Reading or rewriting front matter, including `metadata.ail`. Format changes only annotation comments in the body.
@@ -79,12 +79,12 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 
 **Canonical form** (UC1)
 
-- R1 (approved, #660 Q35: "a section's annotations become one `ail` comment on the line right after its heading: `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`.") A section's annotations are written as one `ail` comment on the line right after its heading: `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`. (UC1)
+- R1 (approved, #660 Q35: "a section's annotations become one `ail` comment on the line right after its heading: `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`.") A section's annotations are written as one `ail` comment on the first non-blank line after its heading (R5 gives the blank line): `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`. (UC1) Heading placement amended 2026-12-17, the Council #660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping."; override: "on the line right after its heading" (Q35) no longer holds for a heading; evidence: Prettier 3.10.3 spike.
 - R2 (approved, #660 Q35: "The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter.") The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter. (UC1)
 - R3 (approved, #660 Q36: "one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`") An annotation has one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`. (UC1)
 - R4 (approved, #660 Q36: "`depends` items keep the author's order and are not deduplicated, since order may carry meaning.") `depends` items keep the author's order and are not deduplicated. (UC1)
-- R5 (approved, #660 Q38: "format owns only the whitespace around annotations: no blank line between an element and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file.") Format owns only the whitespace around annotations: no blank line between an element and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file. (UC1)
-- R6 (approved, #660 Q38: "Format never touches a line inside a section except an annotation.") Format never touches a line inside a section except an annotation (and the whitespace-only lines at the end of the file, R32), so wording inside a section is never changed. (UC1)
+- R5 (approved, #660 Q38: "format owns only the whitespace around annotations: no blank line between an element and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file.") Format owns only the whitespace around annotations: no blank line between a paragraph or a list item and its annotation, one blank line between a heading and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file. (UC1) Heading rule amended 2026-12-17, the Council #660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping."; override: the words "no blank line between an element and its annotation" (Q38) no longer hold for a heading; evidence: Prettier 3.10.3 writes `## A`, a blank line, the annotation, a blank line, the body, and leaves a paragraph's and a list item's annotation as written.
+- R6 (approved, #660 Q38: "Format never touches a line inside a section except an annotation.") Format never touches a line inside a section except an annotation, so wording inside a section is never changed. (UC1)
 - R7 (approved, #660 Q39: an annotation stays after the element it describes, "the entries #726 shipped") An annotation stays after the element it describes: after a heading, after a paragraph, and for a list item on its own indented line at the end of the item. (UC1)
 - R8 (approved, #660 Q53: "no backward compatibility. The untagged form is not read, and there is no rewrite of it.") The untagged form is not read, and there is no rewrite of it. (UC1.5)
 - R9 (approved, #660 Q63: "Criterion-marker comes from SDD, not part of ail"; N2) Format does not rewrite a criterion marker: a line such as `* **C1** x` comes out as it went in. (UC1)
@@ -98,15 +98,16 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - R22 (assumed, R5, R6) The blank-line rules of R5 apply only at an annotation: a blank line elsewhere in a body is not touched. The one newline at the end of the file reaches every opted-in file that format writes. (UC1)
 - R23 (assumed, R2) In a file without front matter, the file's own comment is the first line of the file when no text precedes the first heading, followed by one blank line; when text precedes the heading, the comment goes right before the heading. (UC1)
 
+- R41 (induced, #660 Q70 O143 and the Oracle's spike of Prettier 3.10.3: it leaves format's output as written; answers Q1) Formatting an opted-in file that is not refused, and then running Prettier's Markdown formatting over the result, leaves the file unchanged: canonical form is a fixed point of Prettier's formatting, on every one of the design's examples; it is not claimed for other files. (UC1, UC1.2)
 - R25 (induced, R19, K2; evidence: the build's tests, [realization](realization.md)) A rendering whose model would differ from the input's is not written: the file is refused (K2) and left unchanged. (UC1.3)
 - R26 (induced, R1, R11; evidence: the build's tests) When any annotation of an element has text after its `-->`, format leaves all that element's annotations as written: it does not merge them and applies no blank-line rule there. (UC1)
-- R27 (induced, R11, R1; evidence: the build's tests) A comment that is not an `ail` annotation, found among an element's annotations, moves after the merged annotation; for a section a blank line separates the two. (UC1)
+- R27 (induced, R11, R1, R6; evidence: approved R6, Q38 "format never touches a line inside a section except an annotation"; revised 2026-12-17, the earlier text moved the comment and added a blank line before it, which R6 forbids; the Oracle's reconcile finding F4) A comment that is not an `ail` annotation, found among an element's annotations, stays where it is, byte for byte; the merged annotation is written at the place of the element's first annotation, and the blank lines R5 gives a heading go around the run of comment lines, not inside it. (UC1)
 - R28 (induced, R2, R23; evidence: the build's tests) In a file with no heading, the file annotation goes on the first body line, followed by one blank line. (UC1)
 - R29 (induced, R7; evidence: the build's tests) A list item's annotation is indented to the column where the item's text starts. (UC1)
 - R30 (induced, R11; evidence: the build's tests) A malformed tagged comment, such as `<!-- ail id -->`, is not an annotation: format keeps it byte for byte and does not refuse the file for it. (UC1)
 - R31 (induced, R1, R20; evidence: the build's tests) A version written on a section's annotation is kept and written first. (UC1)
-- R32 (induced, R5; evidence: the build's tests) Whitespace-only lines at the end of the file are removed, leaving one newline. (UC1)
-- R33 (induced, R13, R19, the build's tests) R13 is read on the design's examples completed with the sections their edges name. (UC1.2)
+- R32 (induced, R5; evidence: the build's tests) Whitespace-only lines at the end of the file are removed, leaving one newline. This is the one line outside an annotation that format changes, so R6 admits it. (UC1)
+- R33 (retired, 2026-12-17, the Oracle's reconcile finding F2: it settled the clash of approved R13 and R17 by completing the design's examples, and the test then ran without the command's lookup; the design doc's examples are now each a valid opted-in file, so R13 holds as approved) R13 is read on the design's examples completed with the sections their edges name. (UC1.2)
 
 **Files and CI** (UC1, UC2)
 
@@ -126,12 +127,12 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 
 ## Open questions
 
-- Q1: Should format's output be left unchanged by the repository's Markdown formatter, so the two never disagree on a blank line or the final newline? It is assumed.
+None open. (Q1, whether the Markdown formatter leaves format's output unchanged, is answered by R41.)
 
 ## References
 
 - [instruction-model](../instruction-model/README.md): the model format renders through (K2, K3, K12, K15, K16, R33, R41, R42, R44, R50, R51, R58, R60).
 - [instruction-check](../instruction-check/README.md): the errors format reports for a refused file.
 - [Agent instruction language](../../../../../docs/agent-instruction-language.md): D1 and D11, and "Processing operations".
-- Issue [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660), and the Council's words 2026-12-16 (Q35, Q36, Q38, Q39, Q53, Q61 O119, Q62 O122, Q63).
+- Issue [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660), and the Council's words 2026-12-16 (Q35, Q36, Q38, Q39, Q53, Q61 O119, Q62 O122) and 2026-12-17 (Q63, Q69 O140, Q70 O143).
 - Research: skipped, the design document the Council approved (epic #654) holds prior art; this adds a command over it.

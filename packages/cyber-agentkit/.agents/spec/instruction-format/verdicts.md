@@ -37,8 +37,14 @@
 | R33 | holds | holds: every edge holds on its cited vitest tests, all passing (R33-E1 on format-instruction-file.test.ts#E10) | 2026-12-16 | f8635a8b1 |  | README.md#R33@82c851eb530a; realization.md#R33@2286f85be3a2 |
 | R34 | holds | holds: every edge holds on its cited vitest tests, all passing (R34-E1 on instruction-format.command.test.ts#E3) | 2026-12-16 | f8635a8b1 |  | README.md#R34@a039fbafd906; realization.md#R34@3b378aab1f7e |
 
+## Coverage marks
+
+| Criterion | Mark | Found | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| R13 | thin | the R13 collaboration (R13-E1) runs the formatter on the design's examples without the command's lookup; the design examples changed 2026-12-17 (each now a valid opted-in file), so code-controller redraws it through the command | 2026-12-17 | bea53bb10 | instruction-format/README.md#R13@e5c4fae6fa43; instruction-format/realization.md#R13@29b640a90186 |
+
 ## Readiness
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| README.md | Non-goals, Criteria | claude-sonnet-5-5 | 2026-12-16 | f8635a8b1 | README.md@9df7cc76a540 |
+| README.md | Non-goals, Key terms, Criteria, Open questions, References | claude-sonnet-5-5 | 2026-12-17 | bea53bb10 | README.md@dcb7b45f2100 |
