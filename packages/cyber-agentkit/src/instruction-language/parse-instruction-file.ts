@@ -1,6 +1,6 @@
 import { type Annotation, type AnnotationKey, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
-import { readComment } from './heading-annotation-run.js'
+import { type BodyComment, readComment } from './heading-annotation-run.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
@@ -22,8 +22,8 @@ type Heading = { line: number; last: number; level: number; text: string }
  * (0-based), or the list item that starts on `line` and whose own indented line at the end the comment is.
  */
 type Anchor = { kind: 'heading'; index: number } | { kind: 'paragraph' | 'list-item'; line: number }
-/** `trailing` is text after the comment's `-->` on its last line; `anchor` is what it describes, when it describes anything. */
-type Comment = { start: number; end: number; text: string; trailing?: string; anchor?: Anchor }
+/** A body comment, and `anchor`, what it describes, when it describes anything. */
+type Comment = BodyComment & { anchor?: Anchor }
 
 /** What an annotation comment annotates in the model: the file, a section, or an entry, by index into the model. */
 export type InstructionLayoutTarget =
