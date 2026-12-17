@@ -61,3 +61,5 @@ its edges name, resolved relative to the file's own folder.
   `text` as for a section.
 - E22 (induced, instruction-check#R22, UC2.6): an address that matches more than one section or entry fails
   `section-ambiguous`, as an edge to it is ambiguous, listing each full address, and prints nothing.
+- E23 (induced, instruction-check#R8, UC2.7): `find` of a file that cannot be read fails with the code
+  `file-unreadable`, a code apart from `not-opted-in`, `section-not-found`, and `section-ambiguous`, and prints no section.

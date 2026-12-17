@@ -47,6 +47,7 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 - R8-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E9`.
 - R8-E3 (induced, from instruction.command.ts) command -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E9`.
 - R8-E4 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E16`.
+- R8-E5 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E23`.
 
 ## instruction-check#R9
 

@@ -181,6 +181,13 @@ describe('instruction find', () => {
 		expect(printed()).toBe('')
 	})
 
+	it('E23: find tells a file that cannot be read apart from the other three outcomes (R8, UC2.7)', async () => {
+		expect(await run('find', join(root, 'missing.md'), 'a')).toBe(1)
+		expect(errors()).toMatch(/file-unreadable/)
+		expect(errors()).not.toMatch(/not-opted-in|section-not-found|section-ambiguous/)
+		expect(printed()).toBe('')
+	})
+
 	it('E16: find takes an id path, and an address under two parents fails listing each full id path', async () => {
 		const scoped = `${head}## A\n<!-- ail id: a -->\n\n### References\n<!-- ail id: references -->\n\nOne.\n\n## B\n<!-- ail id: b -->\n\n### References\n<!-- ail id: references -->\n\nTwo.\n`
 		const file = write('AGENTS.md', scoped)
