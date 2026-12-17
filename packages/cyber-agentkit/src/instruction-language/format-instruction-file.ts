@@ -1,5 +1,5 @@
 import type { Annotation } from './annotations.js'
-import { checkInstructionFile, type InstructionCheckProblem } from './check-instruction-file.js'
+import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
 import type { InstructionModel } from './instruction-model.js'
 import {
 	type InstructionLayout,
@@ -132,15 +132,15 @@ function groupsOf(layout: InstructionLayout): Group[] {
 /**
  * Renders the text of an opted-in instruction file in canonical form (instruction-format K1), or says why it does not: it
  * does not opt in, or it is refused (K2) with its problems. Only annotation comments and the blank lines around them
- * change (R5, R6). `lookup` finds the other files its edges name, as `checkInstructionFile` takes it. It is pure.
+ * change (R5, R6). `lookup` finds the other files its edges name, as `checkInstructionModel` takes it. It is pure.
  */
 export function formatInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionFormat {
 	const read = readInstructionLayout(text, path)
 	if (!read) return { status: 'not-opted-in' }
 	const { model, layout } = read
-	const checked = checkInstructionFile(text, path, lookup)
+	const checked = checkInstructionModel(model, lookup)
 	const groups = groupsOf(layout)
-	const all = checked.optedIn ? [...checked.failing, ...checked.warnings] : []
+	const all = [...checked.failing, ...checked.warnings]
 	const repeated = repeatedKeys(groups, model)
 	const refuses = (problem: InstructionFormatProblem) =>
 		problem.severity === 'error' || refusingWarnings.includes(problem.code)
@@ -264,7 +264,7 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 	if (end && !end.eol) out[out.length - 1] = { text: end.text }
 	const rendered = `${bom ? '\uFEFF' : ''}${out.map((row) => `${row.text}${row.eol ?? eol}`).join('')}`
 	if (rendered === text) return { status: 'canonical', text }
-	// Format never changes what the file means: the rendered text is parsed again, the one re-parse here, and a
+	// Format never changes what the file means: the rendered text is parsed again, the only parse besides the input's own, and a
 	// rendering whose model differs from the input's `model` is refused (R19, R25).
 	if (shape(parseInstructionFile(rendered, path)) !== shape(model))
 		return {
