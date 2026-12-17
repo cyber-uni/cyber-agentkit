@@ -343,25 +343,28 @@ function checkCommand(): cli.Command {
 	})
 }
 
-/** The order the statuses of `instruction format` are counted in, and how a line of the text report names each. */
-const formatStatusText: Record<FormatFileResult['status'], string> = {
-	formatted: 'formatted',
-	canonical: 'canonical',
-	'not-canonical': 'not-canonical',
-	skipped: 'skipped, does not opt in',
-	refused: 'refused',
-	'not-found': 'not found',
-	unreadable: 'unreadable',
-	unwritable: 'unwritable',
+/** The statuses of `instruction format` in the order they are counted; a line of the text report and the count line name each by the same word. */
+const formatStatusOrder: Record<FormatFileResult['status'], number> = {
+	formatted: 0,
+	canonical: 1,
+	'not-canonical': 2,
+	skipped: 3,
+	refused: 4,
+	'not-found': 5,
+	unreadable: 6,
+	unwritable: 7,
 }
+const formatStatuses = (Object.keys(formatStatusOrder) as FormatFileResult['status'][]).sort(
+	(a, b) => formatStatusOrder[a] - formatStatusOrder[b],
+)
 
 /** The text report of `instruction format`: a line per file, each problem of a refused file, then the counts. */
 export function formatText(files: readonly FormatFileResult[], status: 'passed' | 'failed'): string {
 	const lines = files.flatMap((one) => [
-		`${one.file}: ${formatStatusText[one.status]}${one.reason === undefined ? '' : `: ${one.reason}`}`,
+		`${one.file}: ${one.status}${one.reason === undefined ? '' : `: ${one.reason}`}`,
 		...(one.problems ?? []).map((p) => problemLine(one.file, p)),
 	])
-	const counts = (Object.keys(formatStatusText) as FormatFileResult['status'][])
+	const counts = formatStatuses
 		.map((key) => [key, files.filter((one) => one.status === key).length] as const)
 		.filter(([, count]) => count > 0)
 		.map(([key, count]) => `${count} ${key}`)

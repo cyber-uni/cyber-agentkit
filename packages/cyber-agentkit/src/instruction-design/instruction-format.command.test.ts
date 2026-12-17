@@ -56,7 +56,7 @@ describe('instruction format', () => {
 		expect(await run(['format', plain, untagged])).toBe(0)
 		expect(read(plain)).toBe('# Plain\n<!--ail id: a-->\n\n\n')
 		expect(read(untagged)).toBe('<!-- instruction-lang: 1.0 -->\n# T\n## A\n<!--  id: a -->\n')
-		expect(printed()).toContain(`${plain}: skipped, does not opt in\n${untagged}: skipped, does not opt in\n`)
+		expect(printed()).toContain(`${plain}: skipped\n${untagged}: skipped\n`)
 	})
 
 	it('E3: walks a folder for .md files in name order, skipping hidden folders and node_modules', async () => {
@@ -112,12 +112,12 @@ describe('instruction format', () => {
 		expect(await run(['format', one, missing, two])).toBe(1)
 		expect(read(one)).toBe(canonical)
 		expect(read(two)).toBe(canonical)
-		expect(printed()).toContain(`${missing}: not found: ${missing} does not exist\n`)
+		expect(printed()).toContain(`${missing}: not-found: ${missing} does not exist\n`)
 		stdout.mockClear()
 		write('one.md', loose)
 		write('two.md', loose)
 		expect(await run(['format', '--check', one, missing, two])).toBe(1)
-		expect(printed()).toContain(`${one}: not-canonical\n${missing}: not found`)
+		expect(printed()).toContain(`${one}: not-canonical\n${missing}: not-found`)
 		expect(printed()).toContain(`${two}: not-canonical\n`)
 	})
 
@@ -202,6 +202,21 @@ describe('instruction format', () => {
 		stdout.mockClear()
 		expect(await run(['format', '--check', ...files], {}, 'json')).toBe(1)
 		expect(printed()).toBe(first)
+		restore()
+		// every status is named in the text report as the count line names it
+		const unreadable = join(files[2] as string, 'child.md')
+		stdout.mockClear()
+		await run(['format', '--check', ...files, unreadable])
+		const report2 = printed()
+		for (const status of ['canonical', 'not-canonical', 'skipped', 'refused', 'not-found', 'unreadable'])
+			expect(report2).toMatch(new RegExp(`: ${status}(:|\\n)`))
+		expect(report2).toContain(
+			'failed (6 files: 1 canonical, 1 not-canonical, 1 skipped, 1 refused, 1 not-found, 1 unreadable)',
+		)
+		stdout.mockClear()
+		await run(['format', files[1] as string])
+		expect(printed()).toContain(`${files[1]}: formatted\n`)
+		expect(printed()).toContain('passed (1 files: 1 formatted)')
 		stdout.mockClear()
 		restore()
 		expect(await run(['format', files[0] as string, files[1] as string], {}, 'json')).toBe(0)
