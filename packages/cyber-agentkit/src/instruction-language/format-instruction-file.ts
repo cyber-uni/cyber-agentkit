@@ -57,10 +57,21 @@ function itemColumn(line: string): number {
 	return (marker[1] as string).length + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1)
 }
 
-/** The model without its positions or messages, so two renderings of one file compare equal (R19). */
+/**
+ * The model without its positions or messages, with `id` and `depends` keys ahead of the rest as format writes them
+ * and its problems unordered, so two renderings of one file compare equal (R19).
+ */
 function shape(model: InstructionModel | undefined): string {
 	const drop = new Set(['range', 'reach', 'ranges', 'root', 'line', 'startLine', 'endLine', 'start', 'end', 'message'])
 	const plain = JSON.parse(JSON.stringify(model ?? null, (key, value) => (drop.has(key) ? undefined : value)))
+	// format moves `id` and `depends` ahead of the other keys (R1), which the other keys' order must not hide (R19)
+	if (plain?.keys) {
+		const rank = (one: { key: string }) => (one.key === 'id' ? 0 : one.key === 'depends' ? 1 : 2)
+		plain.keys = (plain.keys as { key: string }[])
+			.map((one, index) => ({ one, index }))
+			.sort((a, b) => rank(a.one) - rank(b.one) || a.index - b.index)
+			.map(({ one }) => one)
+	}
 	if (plain?.problems) plain.problems = (plain.problems as unknown[]).map((one) => JSON.stringify(one)).sort()
 	return JSON.stringify(plain)
 }
@@ -181,13 +192,8 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 			}
 		}
 		const others = comments.filter((comment) => !comment.annotation && inside(comment, from, last.end))
-		// Only blank lines and comments may sit between the element and its last annotation; anything else stays as written.
-		const covered = (index: number) =>
-			blank(index) ||
-			comments.some((comment) => index >= comment.start && index <= comment.end && inside(comment, from, last.end))
-		let plain = true
-		for (let index = from; index <= last.end; index++) if (!covered(index)) plain = false
-		if (!plain) continue
+		// A line that is neither blank nor a comment between the element and its last annotation never reaches here: the
+		// check refuses the file as `unplaced-annotation` first (E15).
 		const anchor = first.anchor
 		const indent = anchor?.kind === 'list-item' ? ' '.repeat(itemColumn(layout.lines[anchor.line] as string)) : ''
 		const merged: Row = {
@@ -258,8 +264,9 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 	if (end && !end.eol) out[out.length - 1] = { text: end.text }
 	const rendered = `${bom ? '\uFEFF' : ''}${out.map((row) => `${row.text}${row.eol ?? eol}`).join('')}`
 	if (rendered === text) return { status: 'canonical', text }
-	// Format never changes what the file means: a rendering whose model differs is refused (R19).
-	if (shape(parseInstructionFile(rendered, path)) !== shape(parseInstructionFile(text, path)))
+	// Format never changes what the file means: the rendered text is parsed again, the one re-parse here, and a
+	// rendering whose model differs from the input's `model` is refused (R19, R25).
+	if (shape(parseInstructionFile(rendered, path)) !== shape(model))
 		return {
 			status: 'refused',
 			problems: [

@@ -49,8 +49,8 @@ them change; every other line comes out as it went in.
   no text. Any error `checkInstructionFile` fails on refuses the file, an invalid id included; a malformed tagged comment such as `<!-- ail id -->` is not a skipped one and does not refuse it (R30).
 - E13 (induced, instruction-format#R18): a file already in canonical form answers `canonical` with its own text; one
   that changes answers `formatted` with the new text; the same text gives the same answer each time.
-- E14 (assumed, instruction-format#R19, R17): when the rendered text would read to a model other than the input's, the
+- E14 (assumed, instruction-format#R19, R17): when the rendered text, parsed again, would read to a model other than the one read from the input (the order of the keys aside, which E1 and E2 change), the
   file is refused with an `unsafe-format` problem and no text, so format never changes what the file means.
 - E15 (induced, instruction-format#R17, R11): when a line that is neither blank nor a comment sits between an element and
   its last annotation, the file is refused with an `unplaced-annotation` problem (E12), so none of that element's
-  annotations is rewritten; the formatter also leaves them as written should such a layout ever reach it.
+  annotations is rewritten.

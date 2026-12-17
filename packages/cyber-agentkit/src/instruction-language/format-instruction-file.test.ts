@@ -41,6 +41,10 @@ describe('canonical form', () => {
 		expect(formatted('<!-- ail depends: a.md -->\n<!-- ail 1.0; id: f -->\n# T\n')).toBe(
 			'<!-- ail 1.0; id: f; depends: a.md -->\n\n# T\n',
 		)
+		// then the other keys, as written
+		expect(formatted('<!-- ail 1.0; sdd.state: draft; depends: a.md; id: f; sdd.owner: me -->\n# T\n')).toBe(
+			'<!-- ail 1.0; id: f; depends: a.md; sdd.state: draft; sdd.owner: me -->\n\n# T\n',
+		)
 		expect(formatted('Intro.\n\n<!-- ail 1.0 -->\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n# T\n')
 		expect(formatted('<!-- ail 1.0 -->\nIntro.\n\n# T\n')).toBe('Intro.\n\n<!-- ail 1.0 -->\n# T\n')
 		expect(formatted('Just text.\n<!-- ail 1.0 -->\n')).toBe('<!-- ail 1.0 -->\n\nJust text.\n')
