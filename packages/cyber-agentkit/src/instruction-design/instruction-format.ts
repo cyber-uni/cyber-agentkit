@@ -1,10 +1,10 @@
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
+import { type Dirent, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import {
 	formatInstructionFile,
 	type InstructionFormatProblem,
 } from '../instruction-language/format-instruction-file.js'
-import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { lookupInstructionFile } from './lookup-instruction-file.js'
 
 /** What became of one file (instruction-format R18). */
 export type FormatFileStatus =
@@ -41,11 +41,22 @@ export type FormatPathsOptions = {
 	writeFile?: ((path: string, text: string) => void) | undefined
 }
 
-/** The `.md` files under a folder in name order, hidden folders and `node_modules` left out (R21). */
-function markdownFiles(folder: string, shown: string): { path: string; file: string }[] {
-	const entries = readdirSync(folder, { withFileTypes: true }).sort((a, b) =>
-		a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
-	)
+/** A `.md` file found under a folder, or a folder that could not be read, shown as the paths were given. */
+type Found = { path: string; file: string } | { file: string; reason: string }
+
+/**
+ * The `.md` files under a folder in name order, hidden folders and `node_modules` left out (R21). A folder that cannot
+ * be read is one entry of its own, so its siblings are still found (R24).
+ */
+function markdownFiles(folder: string, shown: string): Found[] {
+	let entries: Dirent[]
+	try {
+		entries = readdirSync(folder, { withFileTypes: true }).sort((a, b) =>
+			a.name < b.name ? -1 : a.name > b.name ? 1 : 0,
+		)
+	} catch (error) {
+		return [{ file: shown, reason: (error as Error).message }]
+	}
 	return entries.flatMap((entry) => {
 		const path = join(folder, entry.name)
 		const file = join(shown, entry.name)
@@ -53,16 +64,6 @@ function markdownFiles(folder: string, shown: string): { path: string; file: str
 			return entry.name.startsWith('.') || entry.name === 'node_modules' ? [] : markdownFiles(path, file)
 		return entry.isFile() && entry.name.endsWith('.md') ? [{ path, file }] : []
 	})
-}
-
-/** The other files an edge names, read as `instruction check` reads them; `instruction check` shares it. */
-export function lookupInstructionFile(target: string) {
-	try {
-		if (!statSync(target).isFile()) return undefined
-		return { model: parseInstructionFile(readFileSync(target, 'utf8'), target) }
-	} catch {
-		return undefined
-	}
 }
 
 /** Formats, or with `check` checks, one file. */
@@ -106,10 +107,11 @@ export function formatInstructionPaths(paths: readonly string[], options: Format
 			]
 		}
 		if (!folder) return [formatFile(path, given, options)]
-		try {
-			return markdownFiles(path, given).map((found) => formatFile(found.path, found.file, options))
-		} catch (error) {
-			return [{ file: given, status: 'unreadable' as const, reason: (error as Error).message }]
-		}
+		return markdownFiles(path, given).map(
+			(found): FormatFileResult =>
+				'reason' in found
+					? { file: found.file, status: 'unreadable', reason: found.reason }
+					: formatFile(found.path, found.file, options),
+		)
 	})
 }

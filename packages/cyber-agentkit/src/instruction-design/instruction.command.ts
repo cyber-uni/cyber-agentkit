@@ -8,6 +8,7 @@ import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import type { InstructionFormatProblem } from '../instruction-language/format-instruction-file.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -30,12 +31,8 @@ import {
 	saveCompare,
 } from './instruction-compare.js'
 import { explainInstruction, explainText, skillContexts } from './instruction-explain.js'
-import {
-	type FormatFileResult,
-	failingStatuses,
-	formatInstructionPaths,
-	lookupInstructionFile,
-} from './instruction-format.js'
+import { type FormatFileResult, failingStatuses, formatInstructionPaths } from './instruction-format.js'
+import { lookupInstructionFile } from './lookup-instruction-file.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
 
 export type InstructionCommandOptions = {
@@ -285,6 +282,16 @@ function readInstructionFile(file: string): { text: string; path: string } {
 	}
 }
 
+/** One problem as a line of a report, as `instruction check` and `instruction format` both write it. */
+function problemLine(file: string, p: InstructionFormatProblem): string {
+	return `${file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`
+}
+
+/** One problem as the flat record of a JSON report. */
+function problemRecord({ severity, code, message, line, section }: InstructionFormatProblem) {
+	return { severity, code, message, line, section: section ?? null }
+}
+
 function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
@@ -303,16 +310,9 @@ function checkCommand(): cli.Command {
 					},
 				)
 			const status = checked.failing.length > 0 ? 'failed' : 'passed'
-			const line = (p: InstructionCheckProblem) => `${args.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}\n`
+			const line = (p: InstructionCheckProblem) => `${problemLine(args.file, p)}\n`
 			const report = `${[...checked.failing, ...checked.warnings].map(line).join('')}${args.file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
-			const records = (list: InstructionCheckProblem[]) =>
-				list.map(({ severity, code, message, line, section }) => ({
-					severity,
-					code,
-					message,
-					line,
-					section: section ?? null,
-				}))
+			const records = (list: InstructionCheckProblem[]) => list.map(problemRecord)
 			if (status === 'failed') {
 				// The report is given in the format asked for, and the check still exits 1.
 				if (this.format === 'text') {
@@ -347,7 +347,7 @@ function checkCommand(): cli.Command {
 const formatStatusText: Record<FormatFileResult['status'], string> = {
 	formatted: 'formatted',
 	canonical: 'canonical',
-	'not-canonical': 'not canonical',
+	'not-canonical': 'not-canonical',
 	skipped: 'skipped, does not opt in',
 	refused: 'refused',
 	'not-found': 'not found',
@@ -359,7 +359,7 @@ const formatStatusText: Record<FormatFileResult['status'], string> = {
 export function formatText(files: readonly FormatFileResult[], status: 'passed' | 'failed'): string {
 	const lines = files.flatMap((one) => [
 		`${one.file}: ${formatStatusText[one.status]}${one.reason === undefined ? '' : `: ${one.reason}`}`,
-		...(one.problems ?? []).map((p) => `${one.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`),
+		...(one.problems ?? []).map((p) => problemLine(one.file, p)),
 	])
 	const counts = (Object.keys(formatStatusText) as FormatFileResult['status'][])
 		.map((key) => [key, files.filter((one) => one.status === key).length] as const)
@@ -401,14 +401,7 @@ function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			// Flat records, so a failing run gives the same fields in its error details.
 			const records = files.map((one) => ({ file: one.file, status: one.status, reason: one.reason ?? null }))
 			const problems = files.flatMap((one) =>
-				(one.problems ?? []).map(({ severity, code, message, line, section }) => ({
-					file: one.file,
-					line,
-					severity,
-					code,
-					message,
-					section: section ?? null,
-				})),
+				(one.problems ?? []).map((p) => ({ file: one.file, ...problemRecord(p) })),
 			)
 			const report = formatText(files, status)
 			if (status === 'failed') {

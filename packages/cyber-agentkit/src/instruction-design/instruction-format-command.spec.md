@@ -24,12 +24,12 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
 - E5 (induced, instruction-format#R17, UC1.3, UC2.2): a refused file is reported `refused` with its problems, each with
   its line, severity, and code as `instruction check` prints them, is left unchanged, and the run exits 1.
 - E6 (assumed, instruction-format#R24, UC1.4, UC1.6, UC2.3, UC2.4): a path that does not exist is reported `not-found`,
-  and one that cannot be read `unreadable`, with the reason; every other path is still formatted or checked, every
+  and one that cannot be read `unreadable`, with the reason (a folder that cannot be read is one `unreadable` entry, its siblings still walked); every other path is still formatted or checked, every
   non-canonical file among them is listed, and the run exits 1.
 - E7 (assumed, instruction-format#R24, UC1.7): a file that cannot be written is reported `unwritable` with the reason,
   stays as it was, and the run exits 1.
 - E8 (induced, instruction-format#R18): each file's status is one of `formatted`, `canonical`, `not-canonical`,
-  `skipped`, `refused`, `not-found`, `unreadable`, `unwritable`, given one line per path in text and as `files` in
+  `skipped`, `refused`, `not-found`, `unreadable`, `unwritable`, given one line per path in text, named there as in the counts (`not-canonical`), and as `files` in
   `--format json`, in the order the paths were given; a failing run gives the same report, and the same input gives the
   same answer each time.
 - E9 (assumed, instruction-format#UC1.8, UC2.5): a run given no path fails with a usage error (exit 2, not 0), with or

@@ -85,7 +85,7 @@ describe('instruction format', () => {
 		expect(await run(['format', '--check', one, done, two])).toBe(1)
 		expect(read(one)).toBe(loose)
 		expect(read(two)).toBe(loose)
-		expect(printed()).toContain(`${one}: not canonical\n${done}: canonical\n${two}: not canonical\n`)
+		expect(printed()).toContain(`${one}: not-canonical\n${done}: canonical\n${two}: not-canonical\n`)
 		expect(printed()).toMatch(/failed \(3 files: 1 canonical, 2 not-canonical\)/)
 		stdout.mockClear()
 		expect(await run(['format', '--check', done, write('plain.md', '# Plain\n')])).toBe(0)
@@ -117,8 +117,8 @@ describe('instruction format', () => {
 		write('one.md', loose)
 		write('two.md', loose)
 		expect(await run(['format', '--check', one, missing, two])).toBe(1)
-		expect(printed()).toContain(`${one}: not canonical\n${missing}: not found`)
-		expect(printed()).toContain(`${two}: not canonical\n`)
+		expect(printed()).toContain(`${one}: not-canonical\n${missing}: not found`)
+		expect(printed()).toContain(`${two}: not-canonical\n`)
 	})
 
 	it('E6: a path that cannot be read is reported unreadable with the reason, and every other path is still handled', async () => {
@@ -140,6 +140,30 @@ describe('instruction format', () => {
 			expect(read(locked)).toBe(loose)
 		}
 	})
+
+	it.skipIf(process.getuid?.() === 0)(
+		'E6: a folder that cannot be read is reported unreadable, and its siblings are still formatted',
+		async () => {
+			const one = write('docs/a.md', loose)
+			const two = write('docs/z.md', loose)
+			const locked = join(root, 'docs', 'locked')
+			mkdirSync(locked)
+			chmodSync(locked, 0o000)
+			try {
+				expect(await run(['format', join(root, 'docs')], {}, 'json')).toBe(1)
+			} finally {
+				chmodSync(locked, 0o755)
+			}
+			const report = JSON.parse(printed())
+			expect(report.files.map((f: { file: string; status: string }) => [f.file, f.status])).toEqual([
+				[one, 'formatted'],
+				[locked, 'unreadable'],
+				[two, 'formatted'],
+			])
+			expect(read(one)).toBe(canonical)
+			expect(read(two)).toBe(canonical)
+		},
+	)
 
 	it('E7: a file that cannot be written stays as it was, is reported with the reason, and fails the run', async () => {
 		const file = write('locked.md', loose)
