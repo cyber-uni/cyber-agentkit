@@ -15,9 +15,12 @@ file reader's layout of its annotation comments, or says why it does not: the fi
 the other files the edges name, as `checkInstructionModel` takes it (instruction-check E21). Only annotation comments and the blank lines around
 them change; every other line comes out as it went in.
 
-- E1 (induced, instruction-format#R1, R10): a section's annotations become one `ail` comment on the line right after its
-  heading, `id` first, then `depends`, then the other keys in the order written, a prefixed key (`sdd.state`) as any
-  other; a comment that is not an annotation among them keeps its bytes and comes after the merged one.
+- E1 (induced, instruction-format#R1, R10, R27): a section's annotations become one `ail` comment on the first non-blank
+  line after its heading, `id` first, then `depends`, then the other keys in the order written, a prefixed key
+  (`sdd.state`) as any other. An element's annotations sit in a run of comment lines, as the reader reads them: from the
+  first comment the element takes to the last comment line right after its last annotation. The merged annotation takes
+  the place of the element's first annotation, the others go, and a comment that is not an annotation in the run stays
+  where it is, byte for byte.
 - E2 (induced, instruction-format#R2, R20, R23): in a file that opts in with the comment form, the file annotation is
   one comment, the version first, then `id`, then `depends`, then the other keys. With no text before the first heading,
   it is the first line of the body, followed by one blank line; with text before the heading, it is the line right
@@ -25,10 +28,11 @@ them change; every other line comes out as it went in.
 - E3 (induced, instruction-format#R3): an annotation is written with one space after `<!--`, after the tag, after `:`,
   after `;` and `,`, and before `-->`, on one line.
 - E4 (induced, instruction-format#R4): the items of `depends` keep the author's order, and a repeated item stays.
-- E5 (induced, instruction-format#R5, R22): no blank line is left between an element and its annotation; after a
-  section's annotation there is one blank line before the body (a paragraph, a list, a code block, a comment, or a
-  managed region), and the blank lines before a heading that comes next are left as written; the text ends with one
-  line ending and no blank line. A blank line anywhere else is not touched.
+- E5 (induced, instruction-format#R5, R22, R27, R32): one blank line goes between a heading (a setext heading's
+  underline) and the run of comment lines that holds its annotation, and one after that run before the body (a paragraph,
+  a list, a code block, or a comment after a blank line); the blank lines before a heading that comes next are left as
+  written. No blank line is left between a paragraph or a list item and its annotation. The text ends with one line
+  ending, whitespace-only lines before it removed. A blank line anywhere else is not touched.
 - E6 (induced, instruction-format#R6, R9): every line that is not an annotation or a blank line E5 names comes out as it
   went in, a criterion marker such as `* **C1** x` included.
 - E7 (induced, instruction-format#R7, R20): a paragraph's annotation stays on the line right after it, and a list item's
@@ -40,7 +44,9 @@ them change; every other line comes out as it went in.
   each line it writes ends with the file's first line ending (`\n` when the file has none).
 - E10 (induced, instruction-format#R13, R19): formatting twice gives the bytes formatting once gives, and the model of
   the formatted text equals the model of the input, its positions aside; this holds for each example of the design
-  document.
+  document, a fragment with no opt-in of its own read after the opt-in comment.
+- E16 (induced, instruction-format#R41): formatting each example of the design document gives a text that Prettier's
+  Markdown formatting (Prettier 3.10.3, recorded once as fixtures) leaves unchanged.
 - E11 (induced, instruction-format#R8, UC1.5): a file that does not opt in, one that declares only the untagged form
   included, answers `not-opted-in` and no text.
 - E12 (induced, instruction-format#R17, K2): a file whose model reports an error the check fails on (a duplicate id, an invalid id, an unresolved edge), that holds

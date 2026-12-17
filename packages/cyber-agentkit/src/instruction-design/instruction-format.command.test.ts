@@ -1,9 +1,11 @@
 import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, relative } from 'node:path'
 import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { designExamples } from '../instruction-language/design-examples.fixture.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { createInstructionCommand, type InstructionCommandOptions } from './instruction.command.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
@@ -21,7 +23,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail id: a; depends: #a -->\n\nBody.\n'
+const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a; depends: #a -->\n\nBody.\n'
 const loose = '<!-- ail 1.0 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
 const write = (name: string, text: string) => {
 	const path = join(root, name)
@@ -110,6 +112,34 @@ describe('instruction format', () => {
 			setup()
 			expect(await run(['format', join(root, 'dist')])).toBe(0)
 			expect(read(join(root, 'dist/b.md'))).toBe(loose)
+		})
+
+		it('E3: lists a nested repository as git lists it, a folder of its own, so its files are not walked', async () => {
+			setup()
+			execFileSync('git', ['-C', join(root, 'src'), 'init', '-q', 'nested'], { stdio: 'ignore' })
+			const nested = write('src/nested/n.md', loose)
+			expect(await run(['format', root])).toBe(0)
+			expect(read(join(root, 'src/a.md'))).toBe(canonical)
+			expect(read(nested)).toBe(loose)
+			// named directly, its file is read
+			expect(await run(['format', nested])).toBe(0)
+			expect(read(nested)).toBe(canonical)
+		})
+
+		it('E3: in a repository, hidden folders and node_modules are skipped as outside one', async () => {
+			setup()
+			write('.hidden/h.md', loose)
+			write('node_modules/pkg/n.md', loose)
+			expect(await run(['format', root])).toBe(0)
+			expect(read(join(root, '.hidden/h.md'))).toBe(loose)
+			expect(read(join(root, 'node_modules/pkg/n.md'))).toBe(loose)
+		})
+
+		it('E3: keeps every file when git is not available', async () => {
+			setup()
+			vi.stubEnv('PATH', '')
+			expect(await run(['format', root])).toBe(0)
+			expect(read(join(root, 'dist/b.md'))).toBe(canonical)
 		})
 
 		it('E3: keeps every file outside a git repository', async () => {
@@ -279,6 +309,38 @@ describe('instruction format', () => {
 			],
 			problems: [],
 		})
+	})
+
+	it("E10: each design example, as a file beside the files its edges name, formats through the command's lookup and stays", async () => {
+		const positions = ['range', 'reach', 'ranges', 'root', 'line', 'startLine', 'endLine', 'start', 'end', 'message']
+		const shape = (text: string, path: string) =>
+			JSON.stringify(parseInstructionFile(text, path), (key, value) => (positions.includes(key) ? undefined : value))
+		const examples = designExamples().map(({ text }, index) => {
+			// a fragment of the design, with no opt-in of its own, gets the opt-in comment before it
+			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
+			const name = input.startsWith('---') ? `ex${index}/skills/s/SKILL.md` : `ex${index}/AGENTS.md`
+			return { input, path: write(name, input) }
+		})
+		// the Dependency edges example names two files, which the lookup finds beside it
+		const edges = examples.find(({ input }) => input.includes('references/api.md')) as { path: string; input: string }
+		const folder = relative(root, dirname(edges.path))
+		const api = write(join(folder, 'references/api.md'), '# API\n')
+		write(join(folder, 'src/client.ts'), 'export {}\n')
+		const paths = examples.map(({ path }) => path)
+		expect(await run(['format', ...paths], {}, 'json')).toBe(0)
+		for (const { input, path } of examples) expect(shape(read(path), path), input).toBe(shape(input, path))
+		const formatted = paths.map(read)
+		stdout.mockClear()
+		expect(await run(['format', '--check', ...paths], {}, 'json')).toBe(0)
+		expect(JSON.parse(printed()).files.map((file: { status: string }) => file.status)).toEqual(
+			paths.map(() => 'canonical'),
+		)
+		expect(paths.map(read)).toEqual(formatted)
+		// without a file its edge names, the lookup finds nothing and the example is refused
+		rmSync(api)
+		stdout.mockClear()
+		expect(await run(['format', '--check', edges.path])).toBe(1)
+		expect(printed()).toMatch(/error unresolved-edge: .*references\/api\.md/)
 	})
 
 	it('E9: a run given no path fails, and says a path is needed, with or without --check', async () => {

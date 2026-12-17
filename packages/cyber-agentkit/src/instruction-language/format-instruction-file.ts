@@ -163,54 +163,65 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 	const eol = /\r\n|\r|\n/.exec(raw)?.[0] ?? '\n'
 	const blank = (index: number) => (rows[index]?.text.trim() ?? '') === ''
 
-	// What replaces each range of lines, by its first line; a removed line maps to nothing.
-	const edits = new Map<number, { last: number; rows: Row[] }>()
-	// What goes before a line that stays.
+	// What replaces a line, none when it is removed, and what goes before a line.
+	const replaced = new Map<number, Row[]>()
 	const inserts = new Map<number, Row[]>()
+	const replace = (from: number, to: number, by: Row[]) => {
+		replaced.set(from, by)
+		for (let index = from + 1; index <= to; index++) replaced.set(index, [])
+	}
 	const headingLines = new Set(layout.headings.map((heading) => heading.line))
 	const comments = layout.comments
-	const inside = (comment: InstructionLayoutComment, from: number, to: number) =>
-		comment.start >= from && comment.end <= to
 
 	for (const group of groups) {
 		if (group.key === 'file') continue
-		// An annotation with text after its `-->` keeps its element's annotations as written (R11).
+		// An annotation with text after its `-->` keeps its element's annotations as written (R26).
 		if (group.comments.some((comment) => comment.trailing !== undefined)) continue
 		const first = group.comments[0] as InstructionLayoutComment
 		const last = group.comments.at(-1) as InstructionLayoutComment
-		// The annotation goes right after its element (R1, R7): a comment that is not an annotation and follows the same
-		// element moves after it, and no blank line stays between (R5), as after a loose list item.
+		const anchor = first.anchor
+		// A comment that is not an annotation and follows the same element stays where it is, byte for byte (R6, R27). The
+		// annotations sit in a run of comment lines, as the reader reads them (instruction-model R42): from the first comment
+		// the element takes to the last of the comment lines right after its last annotation.
 		const same = (comment: InstructionLayoutComment) =>
-			!comment.annotation && JSON.stringify(comment.anchor) === JSON.stringify(first.anchor)
-		let from = first.start
+			!comment.annotation && JSON.stringify(comment.anchor) === JSON.stringify(anchor)
+		let start = first.start
 		for (;;) {
-			if (from > layout.body && blank(from - 1) && first.anchor?.kind === 'list-item') from--
-			else {
-				const before = comments.find((comment) => comment.end === from - 1 && same(comment))
-				if (before) from = before.start
-				else break
+			// no blank line before a list item's annotation (R5), as after a loose list item
+			if (anchor?.kind === 'list-item' && start - 1 >= layout.body && blank(start - 1)) {
+				replaced.set(start - 1, [])
+				start--
+				continue
 			}
+			const before = comments.find((comment) => comment.end === start - 1 && same(comment))
+			if (!before) break
+			start = before.start
 		}
-		const others = comments.filter((comment) => !comment.annotation && inside(comment, from, last.end))
+		let end = last.end
+		for (let after = comments.find((comment) => comment.start === end + 1 && same(comment)); after; ) {
+			end = after.end
+			after = comments.find((comment) => comment.start === end + 1 && same(comment))
+		}
 		// A line that is neither blank nor a comment between the element and its last annotation never reaches here: the
 		// check refuses the file as `unplaced-annotation` first (E15).
-		const anchor = first.anchor
 		const indent = anchor?.kind === 'list-item' ? ' '.repeat(itemColumn(layout.lines[anchor.line] as string)) : ''
-		const merged: Row = {
-			text: `${indent}${render(group.comments.map((comment) => comment.annotation as Annotation))}`,
-		}
-		const kept = others.flatMap((comment) => rows.slice(comment.start, comment.end + 1))
-		const section = group.key.startsWith('section')
-		edits.set(from, { last: last.end, rows: [merged, ...(section && kept.length > 0 ? [{ text: '' }] : []), ...kept] })
-		if (!section) continue
-		// One blank line after a section's annotation before its body (R5); blank lines before a heading are the Markdown
+		// The merged annotation takes the place of the element's first annotation, and the others go (R1, R27).
+		replace(first.start, first.end, [
+			{ text: `${indent}${render(group.comments.map((comment) => comment.annotation as Annotation))}` },
+		])
+		for (const comment of group.comments.slice(1)) replace(comment.start, comment.end, [])
+		if (anchor?.kind !== 'heading') continue
+		// One blank line between a heading and its annotation, around the run of comment lines (R5, R27).
+		const gap = anchor.last + 1
+		if (gap === start) inserts.set(start, [{ text: '' }])
+		else replace(gap, start - 1, [{ text: '' }])
+		// One blank line after the run before the body (R5); blank lines before a heading that comes next are the Markdown
 		// formatter's (N1), and the end of the file is handled below.
-		let next = last.end + 1
+		let next = end + 1
 		while (next < rows.length && blank(next)) next++
-		// the comments kept after the merged one sit before the body as written
-		if (next >= rows.length || headingLines.has(next) || kept.length > 0) continue
-		if (next === last.end + 1) inserts.set(next, [{ text: '' }])
-		else edits.set(last.end + 1, { last: next - 1, rows: [{ text: '' }] })
+		if (next >= rows.length || headingLines.has(next)) continue
+		if (next === end + 1) inserts.set(next, [{ text: '' }])
+		else replace(end + 1, next - 1, [{ text: '' }])
 	}
 
 	// The file annotation of a file that opts in with the comment form (R2, R20, R23).
@@ -249,14 +260,7 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		}
 		if (fileRow && textBefore && heading !== undefined && index === heading) out.push(fileRow)
 		if (removed.has(index)) continue
-		out.push(...(inserts.get(index) ?? []))
-		const edit = edits.get(index)
-		if (edit) {
-			out.push(...edit.rows)
-			index = edit.last
-			continue
-		}
-		out.push(rows[index] as Row)
+		out.push(...(inserts.get(index) ?? []), ...(replaced.get(index) ?? [rows[index] as Row]))
 	}
 	// One line ending at the end of the file, and no blank line before it (R5, R22).
 	while (out.length > 0 && (out.at(-1) as Row).text.trim() === '') out.pop()

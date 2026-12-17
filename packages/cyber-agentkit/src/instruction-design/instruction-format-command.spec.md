@@ -22,7 +22,9 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
   Inside a git repository the walk also skips files git ignores, asking git itself (`git ls-files --cached --others
   --exclude-standard`) and never parsing ignore files; a tracked file that matches an ignore pattern is still read, a
   folder named directly that git ignores yields nothing, a file named directly is read whether ignored or not, and a
-  nested repository or submodule is whatever git's listing gives. Outside a repository, or without git, nothing is ignored.
+  nested repository or submodule is whatever git's listing gives (an untracked nested repository is listed as a folder, so
+  its files are not walked). Outside a repository, or without git, nothing is ignored; hidden folders and `node_modules`
+  are skipped in a repository or not.
 - E4 (induced, instruction-format#R15, R16, UC2): `--check` writes nothing, reports each opted-in file that is not
   canonical as `not-canonical`, and exits 1 when it reports one; it exits 0 when every opted-in file is canonical.
 - E5 (induced, instruction-format#R17, UC1.3, UC2.2): a refused file is reported `refused` with its problems, each with
@@ -38,3 +40,8 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
   same answer each time.
 - E9 (assumed, instruction-format#UC1.8, UC2.5): a run given no path fails with a usage error (exit 2, not 0), with or
   without `--check`, and formats nothing.
+- E10 (induced, instruction-format#R13, R19): each example of the design document, written as a file (a fragment with no
+  opt-in of its own after the opt-in comment) beside the files its edges name, formats through the command and the
+  lookup it reads other files with: the run passes, the formatted file's model equals the input's, and a second run with
+  `--check` reports it `canonical` and changes no byte. Without a file an edge names, the lookup finds nothing and the
+  file is refused.

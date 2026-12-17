@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import { formatInstructionFile, type InstructionFormat } from './format-instruction-file.js'
+import { prettierOfFormattedExamples, prettierVersion } from './format-prettier.fixture.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 
 const head = '<!-- ail 1.0 -->\n\n# T\n\n'
@@ -24,21 +25,33 @@ const shape = (text: string, path = 'AGENTS.md') =>
 	)
 
 describe('canonical form', () => {
-	it("E1: a section's annotations become one ail comment right after its heading, id, depends, then the rest as written", () => {
+	it("E1: a section's annotations become one ail comment after its heading, id, depends, then the rest as written", () => {
 		expect(
 			formatted(
 				`${head}## Notes\n<!-- ail depends: #setup -->\n<!-- ail id: impl-notes -->\n\n## Setup\n<!-- ail id: setup -->\n`,
 			),
-		).toBe(`${head}## Notes\n<!-- ail id: impl-notes; depends: #setup -->\n\n## Setup\n<!-- ail id: setup -->\n`)
+		).toBe(`${head}## Notes\n\n<!-- ail id: impl-notes; depends: #setup -->\n\n## Setup\n\n<!-- ail id: setup -->\n`)
 		expect(formatted(`${head}## A\n<!-- ail sdd.state: induced; x-note: n; depends: #a; id: a -->\n`)).toBe(
-			`${head}## A\n<!-- ail id: a; depends: #a; sdd.state: induced; x-note: n -->\n`,
+			`${head}## A\n\n<!-- ail id: a; depends: #a; sdd.state: induced; x-note: n -->\n`,
 		)
-		// a comment that is not an annotation keeps its bytes and comes after the merged one
-		expect(formatted(`${head}## A\n<!--  toc: false  -->\n<!-- ail id: a -->\nBody\n`)).toBe(
-			`${head}## A\n<!-- ail id: a -->\n\n<!--  toc: false  -->\nBody\n`,
-		)
+		// Prettier's form, blank lines between the heading and its annotation, comes out the same
+		expect(formatted(`${head}## A\n\n\n<!-- ail id: a -->\nBody\n`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n\nBody\n`)
 		// a version on a section's annotation is kept and written first (R31)
-		expect(formatted(`${head}## A\n<!--ail 1.0;id:a-->\n`)).toBe(`${head}## A\n<!-- ail 1.0; id: a -->\n`)
+		expect(formatted(`${head}## A\n<!--ail 1.0;id:a-->\n`)).toBe(`${head}## A\n\n<!-- ail 1.0; id: a -->\n`)
+	})
+
+	it('E1: a comment that is not an annotation stays where it is, and the merged annotation takes the place of the first', () => {
+		expect(formatted(`${head}## A\n<!--  toc: false  -->\n<!-- ail id: a -->\nBody\n`)).toBe(
+			`${head}## A\n\n<!--  toc: false  -->\n<!-- ail id: a -->\n\nBody\n`,
+		)
+		// the blank lines go around the run of comment lines, not inside it (R27); a comment after a blank line is the body's
+		expect(
+			formatted(`${head}## A\n<!-- ail depends: #a -->\n<!-- toc -->\n<!--ail id: a-->\n<!-- end -->\nBody\n`),
+		).toBe(`${head}## A\n\n<!-- ail id: a; depends: #a -->\n<!-- toc -->\n<!-- end -->\n\nBody\n`)
+		// so for an entry: a paragraph's and a list item's
+		expect(formatted(`${head}Text.\n<!-- x -->\n<!--ail id: t-->\n\n- one\n  <!-- y -->\n  <!--ail id: one-->\n`)).toBe(
+			`${head}Text.\n<!-- x -->\n<!-- ail id: t -->\n\n- one\n  <!-- y -->\n  <!-- ail id: one -->\n`,
+		)
 	})
 
 	it('E2: the file annotation is one comment, version first, the first line with a blank line after, or right before the heading', () => {
@@ -56,43 +69,57 @@ describe('canonical form', () => {
 		// a file that opts in through front matter keeps its front matter as written
 		const skill = '---\nname: s\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n<!-- ail   id: a -->\n'
 		expect(formatted(skill, 'skills/s/SKILL.md')).toBe(
-			'---\nname: s\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n<!-- ail id: a -->\n',
+			'---\nname: s\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n\n<!-- ail id: a -->\n',
 		)
 	})
 
 	it('E3: one space after <!--, the tag, each colon, semicolon, and comma, and before -->, on one line', () => {
-		const rest = '\n## B\n<!-- ail id: b -->\n\n## C\n<!-- ail id: c -->\n'
+		const rest = '\n## B\n\n<!-- ail id: b -->\n\n## C\n\n<!-- ail id: c -->\n'
 		expect(formatted(`${head}## A\n<!--ail   id :a;depends:#a ,  #b,#c-->\n${rest}`)).toBe(
-			`${head}## A\n<!-- ail id: a; depends: #a, #b, #c -->\n${rest}`,
+			`${head}## A\n\n<!-- ail id: a; depends: #a, #b, #c -->\n${rest}`,
 		)
 		expect(formatted(`${head}## A\n<!-- ail id: a;\n  depends: #a\n-->\n`)).toBe(
-			`${head}## A\n<!-- ail id: a; depends: #a -->\n`,
+			`${head}## A\n\n<!-- ail id: a; depends: #a -->\n`,
 		)
 	})
 
 	it("E4: depends items keep the author's order, and a repeated item stays", () => {
 		expect(formatted(`${head}## A\n<!-- ail depends: #b, #a, #b; id: a -->\n\n## B\n<!-- ail id: b -->\n`)).toBe(
-			`${head}## A\n<!-- ail id: a; depends: #b, #a, #b -->\n\n## B\n<!-- ail id: b -->\n`,
+			`${head}## A\n\n<!-- ail id: a; depends: #b, #a, #b -->\n\n## B\n\n<!-- ail id: b -->\n`,
 		)
 	})
 
-	it("E5: no blank line before an annotation, one after a section's before its body, one newline at the end", () => {
-		// one blank line after the section's annotation before a paragraph, a list, a code block, or a managed region
-		for (const body of ['Body.\n', '- x\n', '```\ncode\n```\n', '<!-- region:begin -->\nx\n<!-- region:end -->\n']) {
+	it("E5: one blank line between a heading and its annotation and one after, none before an entry's, one newline at the end", () => {
+		// one blank line after the section's annotation before a paragraph, a list, or a code block
+		for (const body of ['Body.\n', '- x\n', '```\ncode\n```\n']) {
 			expect(formatted(`${head}## A\n<!-- ail id: a -->\n${body}`), body).toBe(
-				`${head}## A\n<!-- ail id: a -->\n\n${body}`,
+				`${head}## A\n\n<!-- ail id: a -->\n\n${body}`,
 			)
-			expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n${body}`), body).toBe(
-				`${head}## A\n<!-- ail id: a -->\n\n${body}`,
+			expect(formatted(`${head}## A\n\n\n<!-- ail id: a -->\n\n\n${body}`), body).toBe(
+				`${head}## A\n\n<!-- ail id: a -->\n\n${body}`,
 			)
 		}
+		// a comment right after the annotation is in its run of comment lines, so the blank line comes after it, and one after
+		// a blank line is the body's
+		const region = '<!-- region:begin -->\nx\n<!-- region:end -->\n'
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n${region}`)).toBe(
+			`${head}## A\n\n<!-- ail id: a -->\n<!-- region:begin -->\n\nx\n<!-- region:end -->\n`,
+		)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n${region}`)).toBe(
+			`${head}## A\n\n<!-- ail id: a -->\n\n${region}`,
+		)
 		// a section with no body: the blank lines before the next heading are the Markdown formatter's
-		expect(formatted(`${head}## A\n<!-- ail id: a -->\n## B\n`)).toBe(`${head}## A\n<!-- ail id: a -->\n## B\n`)
-		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n## B\n`)).toBe(`${head}## A\n<!-- ail id: a -->\n\n\n## B\n`)
-		// a loose list item's annotation loses the blank line before it
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n## B\n`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n## B\n`)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n\n## B\n`)).toBe(
+			`${head}## A\n\n<!-- ail id: a -->\n\n\n## B\n`,
+		)
+		// a setext heading takes its blank line after its underline
+		expect(formatted(`${head}A\n---\n<!-- ail id: a -->\n`)).toBe(`${head}A\n---\n\n<!-- ail id: a -->\n`)
+		// a loose list item's annotation loses the blank line before it, and a paragraph's keeps none
 		expect(formatted(`${head}## A\n\n- one\n\n  <!-- ail id: one -->\n- two\n`)).toBe(
 			`${head}## A\n\n- one\n  <!-- ail id: one -->\n- two\n`,
 		)
+		expect(formatted(`${head}Step.\n<!-- ail id: s -->\n`)).toBe(`${head}Step.\n<!-- ail id: s -->\n`)
 		// the end of the file: one newline, no blank line
 		expect(formatted(`${head}## A\nBody.\n\n\n`)).toBe(`${head}## A\nBody.\n`)
 		expect(formatted(`${head}## A\nBody.`)).toBe(`${head}## A\nBody.\n`)
@@ -100,15 +127,22 @@ describe('canonical form', () => {
 		expect(formatted(`${head}## A\nOne.\n\n\n\nTwo.\n`)).toBe(`${head}## A\nOne.\n\n\n\nTwo.\n`)
 	})
 
+	it('E5: whitespace-only lines at the end of the file go, leaving one newline (R32)', () => {
+		expect(formatted(`${head}## A\nBody.\n  \n\t\n \n`)).toBe(`${head}## A\nBody.\n`)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n  \n`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n`)
+		// trailing spaces on a line with text are the Markdown formatter's
+		expect(formatted(`${head}## A\nBody.  \n`)).toBe(`${head}## A\nBody.  \n`)
+	})
+
 	it('E6: every other line comes out as it went in, a criterion marker included', () => {
 		const body = '* **C1** x\n-   **C2.**  y\n\nSome   wording,  as  written.  \n| a | b |\n|-|-|\n'
-		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n${body}`)).toBe(`${head}## A\n<!-- ail id: a -->\n\n${body}`)
-		expect(formatted(`${head}## A\n<!--ail id: a-->\n\n${body}`)).toBe(`${head}## A\n<!-- ail id: a -->\n\n${body}`)
+		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\n${body}`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n\n${body}`)
+		expect(formatted(`${head}## A\n<!--ail id: a-->\n\n${body}`)).toBe(`${head}## A\n\n<!-- ail id: a -->\n\n${body}`)
 	})
 
 	it("E7: a paragraph's annotation stays right after it, a list item's on its own line at the item's end, indented to its text", () => {
 		expect(formatted(`${head}## A\n<!-- ail id: a -->\n\nStep one.\n<!--ail depends: #a; id: one-->\n`)).toBe(
-			`${head}## A\n<!-- ail id: a -->\n\nStep one.\n<!-- ail id: one; depends: #a -->\n`,
+			`${head}## A\n\n<!-- ail id: a -->\n\nStep one.\n<!-- ail id: one; depends: #a -->\n`,
 		)
 		expect(
 			formatted(
@@ -120,7 +154,7 @@ describe('canonical form', () => {
 	})
 
 	it('E8: a comment that is not an annotation is left byte for byte, and an annotation with text after it keeps its element as written', () => {
-		const others = `${head}## A\n<!-- ail id: a -->\n\n<!--  toc: false -->\n<!-- id: untagged -->\n<!-- ail not an annotation -->\nText.\n`
+		const others = `${head}## A\n\n<!-- ail id: a -->\n\n<!--  toc: false -->\n<!-- id: untagged -->\n<!-- ail not an annotation -->\nText.\n`
 		expect(formatted(others)).toBe(others)
 		const trailing = `${head}## A\n<!--ail id: a --> after\n<!--ail depends: #a-->\nBody\n`
 		expect(formatted(trailing)).toBe(trailing)
@@ -128,11 +162,11 @@ describe('canonical form', () => {
 
 	it("E9: a byte order mark and the lines' own endings are kept; lines format writes take the file's first ending", () => {
 		expect(formatted('\uFEFF<!-- ail 1.0 -->\r\n# T\r\n## A\r\n<!--ail id: a-->\r\nBody\r\n')).toBe(
-			'\uFEFF<!-- ail 1.0 -->\r\n\r\n# T\r\n## A\r\n<!-- ail id: a -->\r\n\r\nBody\r\n',
+			'\uFEFF<!-- ail 1.0 -->\r\n\r\n# T\r\n## A\r\n\r\n<!-- ail id: a -->\r\n\r\nBody\r\n',
 		)
 		// mixed endings: the untouched lines keep theirs, the written ones take the first found
 		expect(formatted('<!-- ail 1.0 -->\n\n# T\r\n## A\r\n<!--ail id: a-->\r\nBody')).toBe(
-			'<!-- ail 1.0 -->\n\n# T\r\n## A\r\n<!-- ail id: a -->\n\nBody\n',
+			'<!-- ail 1.0 -->\n\n# T\r\n## A\r\n\n<!-- ail id: a -->\n\nBody\n',
 		)
 	})
 
@@ -141,15 +175,11 @@ describe('canonical form', () => {
 	})
 
 	it("E10: formatting twice gives the bytes once gives, the model is unchanged, and so for each of the design's examples", () => {
-		// a fragment is completed into a file: the opt-in comment before it, and the sections its same-file edges name
-		const complete = (text: string) => {
-			const opted = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
-			const named = [...text.matchAll(/(?<=[:,]\s*)#([\w-]+)/g)].map((match) => match[1] as string)
-			return `${opted}${[...new Set(named)].map((id) => `\n## ${id}\n<!-- ail id: ${id} -->\n`).join('')}`
-		}
+		// a fragment of the design, which has no opt-in of its own, is read after the opt-in comment, as the reader's tests read it
+		const opted = (text: string) => (/^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`)
 		const inputs = [
-			...designExamples().map(({ text }) => complete(text)),
-			'Intro.\n<!-- ail 1.0; depends: a.md -->\n# T\n## A\n<!--ail depends: #b-->\n<!-- toc -->\n<!--ail id: a-->\nText.\n<!--ail id: p-->\n\n- one\n\n  <!--ail id: one; sdd.state: induced-->\n## B\n<!-- ail id: b -->\n\n\n',
+			...designExamples().map(({ text }) => opted(text)),
+			'Intro.\n<!-- ail 1.0; depends: a.md -->\n# T\n## A\n<!--ail depends: #b-->\n<!-- toc -->\n<!--ail id: a-->\nText.\n<!--ail id: p-->\n\n- one\n\n  <!--ail id: one; sdd.state: induced-->\n## B\n\n<!-- ail id: b -->\n\n\n',
 		]
 		for (const input of inputs) {
 			const path = input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md'
@@ -159,6 +189,16 @@ describe('canonical form', () => {
 			expect(format(text, path), input).toEqual({ status: 'canonical', text })
 			expect(shape(text, path), input).toEqual(shape(input, path))
 		}
+	})
+
+	it(`E16: each design example, formatted, is what Prettier ${prettierVersion} writes for it, so Prettier leaves it unchanged`, () => {
+		const examples = designExamples()
+		expect(prettierOfFormattedExamples.map(({ section }) => section)).toEqual(examples.map(({ section }) => section))
+		examples.forEach(({ text }, index) => {
+			const input = /^---|<!-- ail \d/.test(text) ? text : `<!-- ail 1.0 -->\n${text}`
+			const once = format(input, input.startsWith('---') ? 'skills/s/SKILL.md' : 'AGENTS.md')
+			expect(textOf(once), input).toBe(prettierOfFormattedExamples[index]?.text)
+		})
 	})
 
 	it('E11: a file that does not opt in, or declares only the untagged form, is not opted in', () => {
@@ -188,7 +228,7 @@ describe('refused files', () => {
 		])
 		expect(refused('<!-- ail 1.0 -->\n<!-- ail 1.0 -->\n# T\n')).toEqual(['repeated-key'])
 		// an edge to another file is resolved through the lookup, as the check resolves it
-		const other = `${head}## A\n<!-- ail id: a; depends: x.md#y -->\n`
+		const other = `${head}## A\n\n<!-- ail id: a; depends: x.md#y -->\n`
 		expect(formatInstructionFile(other, 'AGENTS.md', () => undefined)).toMatchObject({ status: 'refused' })
 		// ...and a file the lookup finds, with that id, does not refuse it
 		const found = formatInstructionFile(other, 'AGENTS.md', (target) => {
@@ -220,7 +260,7 @@ describe('refused files', () => {
 	})
 
 	it('E13: a canonical file answers canonical with its own text, a changed one formatted, the same each time', () => {
-		const canonical = `${head}## A\n<!-- ail id: a -->\n\nBody.\n`
+		const canonical = `${head}## A\n\n<!-- ail id: a -->\n\nBody.\n`
 		expect(format(canonical)).toEqual({ status: 'canonical', text: canonical })
 		const loose = `${head}## A\n<!--ail id: a-->\nBody.\n`
 		expect(format(loose)).toEqual({ status: 'formatted', text: canonical })
