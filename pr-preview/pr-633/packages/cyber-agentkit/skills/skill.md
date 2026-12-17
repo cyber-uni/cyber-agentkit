@@ -154,8 +154,8 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 | Case | Result |
 | --- | --- |
-| `work-adds-skill` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
-| `case-with-history` | pass, and without the skill, as a guard should; carried, not run (stale-detection input names changed (#526); no behavior change) |
+| `work-adds-skill` | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| `case-with-history` | pass, and without the skill, as a guard should; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
 | `attest-no-link` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
 | `attest-with-link` | pass; carried, not run (stale-detection input names changed (#526); no behavior change) |
 | `check-passing` | pass |

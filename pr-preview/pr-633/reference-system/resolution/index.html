@@ -416,7 +416,7 @@ plugin’s <a href="/cyber-agentkit/pr-preview/pr-633/reference-system/kinds/#re
 </table>
 <p>Any other key passes into the composed metadata that <code dir="auto">load --metadata</code> prints, and a higher contribution wins each key.
 <code dir="auto">metadata</code> is merged one level deeper: a higher contribution’s <code dir="auto">metadata</code> adds or replaces single keys under it and
-keeps the rest, so an override that sets only <code dir="auto">metadata.owner</code> keeps a lower tier’s <code dir="auto">metadata.instruction-lang</code>. A
+keeps the rest, so an override that sets only <code dir="auto">metadata.owner</code> keeps a lower tier’s <code dir="auto">metadata.ail</code>. A
 <code dir="auto">metadata</code> that is not a mapping adds nothing and warns with <code dir="auto">frontmatter-invalid</code>. A contribution that merges with
 <code dir="auto">replace</code> or <code dir="auto">remove</code> sets aside the tiers below it, their frontmatter included.
 The resolver does nothing with such a key. Code that loads the name reads it, or an interface lists it under
