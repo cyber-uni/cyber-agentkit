@@ -1,6 +1,6 @@
 # instruction
 
-> Compare wordings, check a file, find a section, explain dependencies, or judge plugin sections. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, keeps a plugin section's retired wordings, and judges each plugin section of an AGENTS.md as current, outdated, edited, the owner's own, or missing. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "which of my AGENTS.md plugin sections are out of date", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
+> Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in "which wording of Commit Discipline works better", "check AGENTS.md for duplicate section ids", "format this opted-in file to canonical form", "make CI fail on non-canonical instruction files", "print the section with id commits", "which plugin sections are out of date", "retire the old wording before I reword it", or "why did my edit make this eval case stale".
 
 The `instruction` skill of the `cyber-agentkit` plugin.
 
@@ -16,7 +16,7 @@ that.
 
 The harness loads the skill when a request matches its description:
 
-> Compare wordings, check a file, find a section, explain dependencies, or judge plugin sections. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, keeps a plugin section's retired wordings, and judges each plugin section of an AGENTS.md as current, outdated, edited, the owner's own, or missing. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "which of my AGENTS.md plugin sections are out of date", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
+> Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in "which wording of Commit Discipline works better", "check AGENTS.md for duplicate section ids", "format this opted-in file to canonical form", "make CI fail on non-canonical instruction files", "print the section with id commits", "which plugin sections are out of date", "retire the old wording before I reword it", or "why did my edit make this eval case stale".
 
 ## Customization
 
@@ -26,12 +26,12 @@ This skill loads no reference, so it has no customization points.
 
 Tested 2026-12-16 to 2026-12-16: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.6154 of 8 weight.
+**Score** 1. Coverage 6.8571 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 12 of 12 | 12 of 13 |
-| trigger | 3 | 18 of 18 | 18 of 18 |
+| acceptance | 5 | 12 of 12 | 12 of 14 |
+| trigger | 3 | 18 of 18 | 18 of 21 |
 
 The cases ran on `mid`.
 

@@ -128,7 +128,7 @@ The agent instruction language and the `instruction` commands are experimental. 
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
 with `metadata.ail: "1.0"` in its frontmatter, or with an `<!-- ail 1.0 -->` comment before its
 first heading. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, and the id it declares in a tagged comment on the
-line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
+first non-blank line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
 does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). The reader is lenient: it never throws on content, and a duplicate id, an
 extra id, an edge that names nothing, or reserved syntax is a problem in the model.
 
@@ -154,6 +154,22 @@ match with the namespace left out, so `delegation` is the owner's own section. O
 path, when more than one matches. Namespaces are part of the experimental language.
 
 `findInstructionSection(text, path, address)` and `instruction find` name an entry as they name a section, and answer its source range (the paragraph's lines, or the whole list item) and its text. An edge and a lookup match an address the same way, so an address that is ambiguous for one is ambiguous for the other. The model names an annotated paragraph or list item an entry (`entries`, type `InstructionEntry`) and one `key: value` part of an annotation a key (`keys`, type `InstructionKey`); the published `entries` field of earlier versions, which held the keys, is now `keys`.
+
+### Canonical form in CI
+
+`cyber-agentkit instruction format <paths...>` rewrites each opted-in file in canonical form, in place, so a diff after
+an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after
+it, `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` goes before the first
+heading; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
+markers, and comments that are not annotations are left as written. A folder is walked for `.md` files, and a file that
+does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
+two annotations of one element is left as it is, with its problems, and fails the run.
+
+In CI, `--check` writes nothing, lists each opted-in file that is not in canonical form, and fails when there is one:
+
+```yaml
+- run: npx cyber-agentkit instruction format --check AGENTS.md skills
+```
 
 ### Section wording history in CI
 
