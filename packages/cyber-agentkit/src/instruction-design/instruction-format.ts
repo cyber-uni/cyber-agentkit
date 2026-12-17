@@ -1,5 +1,6 @@
+import { execFileSync } from 'node:child_process'
 import { type Dirent, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join, posix, resolve } from 'node:path'
 import {
 	formatInstructionFile,
 	type InstructionFormatProblem,
@@ -45,10 +46,10 @@ export type FormatPathsOptions = {
 type Found = { path: string; file: string } | { file: string; reason: string }
 
 /**
- * The `.md` files under a folder in name order, hidden folders and `node_modules` left out (R21). A folder that cannot
+ * The `.md` files under a folder in name order, hidden folders and `node_modules` left out (R21), and inside a git repository the files git ignores (R34). A folder that cannot
  * be read is one entry of its own, so its siblings are still found (R24).
  */
-function markdownFiles(folder: string, shown: string): Found[] {
+function markdownFiles(folder: string, shown: string, kept?: ReadonlySet<string>, rel = ''): Found[] {
 	let entries: Dirent[]
 	try {
 		entries = readdirSync(folder, { withFileTypes: true }).sort((a, b) =>
@@ -61,9 +62,33 @@ function markdownFiles(folder: string, shown: string): Found[] {
 		const path = join(folder, entry.name)
 		const file = join(shown, entry.name)
 		if (entry.isDirectory())
-			return entry.name.startsWith('.') || entry.name === 'node_modules' ? [] : markdownFiles(path, file)
-		return entry.isFile() && entry.name.endsWith('.md') ? [{ path, file }] : []
+			return entry.name.startsWith('.') || entry.name === 'node_modules'
+				? []
+				: markdownFiles(path, file, kept, posix.join(rel, entry.name))
+		return entry.isFile() && entry.name.endsWith('.md') && (!kept || kept.has(posix.join(rel, entry.name)))
+			? [{ path, file }]
+			: []
 	})
+}
+
+/**
+ * The files below `folder` git tracks, or would track because no ignore file git reads ignores them, as paths relative
+ * to the folder (R34): `git ls-files --cached --others --exclude-standard`. A tracked file that matches an ignore
+ * pattern is listed, as git treats it. `undefined` outside a git repository or where git cannot answer, so the walk
+ * keeps every file.
+ */
+function gitKeptFiles(folder: string): Set<string> | undefined {
+	try {
+		const output = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
+			cwd: folder,
+			encoding: 'utf8',
+			stdio: ['ignore', 'pipe', 'ignore'],
+			maxBuffer: 256 * 1024 * 1024,
+		})
+		return new Set(output.split('\0').filter(Boolean))
+	} catch {
+		return undefined
+	}
 }
 
 /** Formats, or with `check` checks, one file. */
@@ -108,7 +133,7 @@ export function formatInstructionPaths(paths: readonly string[], options: Format
 			]
 		}
 		if (!folder) return [formatFile(path, given, options)]
-		return markdownFiles(path, given).map(
+		return markdownFiles(path, given, gitKeptFiles(path)).map(
 			(found): FormatFileResult =>
 				'reason' in found
 					? { file: found.file, status: 'unreadable', reason: found.reason }

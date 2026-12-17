@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -77,6 +78,45 @@ describe('instruction format', () => {
 		expect(printed()).toBe(
 			`${join(folder, '.dot.md')}: formatted\n${join(folder, 'a/x.md')}: formatted\n${join(folder, 'b.md')}: formatted\npassed (3 files: 3 formatted)\n`,
 		)
+	})
+
+	describe('E3 with git (R34)', () => {
+		const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' })
+		const setup = () => {
+			git('init', '-q')
+			write('.gitignore', 'dist/\ntracked-ignored.md\n')
+			write('src/a.md', loose)
+			write('dist/b.md', loose)
+			write('tracked-ignored.md', loose)
+			git('add', '-f', 'tracked-ignored.md')
+		}
+
+		it('skips an ignored file and reads a tracked one that matches an ignore pattern', async () => {
+			setup()
+			expect(await run(['format', root])).toBe(0)
+			expect(read(join(root, 'src/a.md'))).toBe(canonical)
+			expect(read(join(root, 'tracked-ignored.md'))).toBe(canonical)
+			expect(read(join(root, 'dist/b.md'))).toBe(loose)
+		})
+
+		it('reads an ignored file named directly', async () => {
+			setup()
+			expect(await run(['format', join(root, 'dist/b.md')])).toBe(0)
+			expect(read(join(root, 'dist/b.md'))).toBe(canonical)
+		})
+
+		it('skips the files in an ignored folder named directly', async () => {
+			setup()
+			expect(await run(['format', join(root, 'dist')])).toBe(0)
+			expect(read(join(root, 'dist/b.md'))).toBe(loose)
+		})
+
+		it('keeps every file outside a git repository', async () => {
+			write('.gitignore', 'dist/\n')
+			write('dist/b.md', loose)
+			expect(await run(['format', root])).toBe(0)
+			expect(read(join(root, 'dist/b.md'))).toBe(canonical)
+		})
 	})
 
 	it('E4: --check writes nothing, lists each non-canonical file, and fails; it passes when every file is canonical', async () => {

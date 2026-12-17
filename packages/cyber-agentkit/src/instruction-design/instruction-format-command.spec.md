@@ -17,8 +17,12 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
   reports it `formatted`; a file already canonical is reported `canonical` and its bytes stay.
 - E2 (induced, instruction-format#R14, R8, UC1.1, UC1.5): a file that does not opt in, one with only the untagged form
   included, is reported `skipped` and left unchanged.
-- E3 (assumed, instruction-format#R21): a folder is walked for `.md` files in name order, hidden folders and
+- E3 (assumed, instruction-format#R21, R34): a folder is walked for `.md` files in name order, hidden folders and
   `node_modules` skipped, a hidden `.md` file included, a symbolic link not followed; each file found is handled as a file path is.
+  Inside a git repository the walk also skips files git ignores, asking git itself (`git ls-files --cached --others
+  --exclude-standard`) and never parsing ignore files; a tracked file that matches an ignore pattern is still read, a
+  folder named directly that git ignores yields nothing, a file named directly is read whether ignored or not, and a
+  nested repository or submodule is whatever git's listing gives. Outside a repository, or without git, nothing is ignored.
 - E4 (induced, instruction-format#R15, R16, UC2): `--check` writes nothing, reports each opted-in file that is not
   canonical as `not-canonical`, and exits 1 when it reports one; it exits 0 when every opted-in file is canonical.
 - E5 (induced, instruction-format#R17, UC1.3, UC2.2): a refused file is reported `refused` with its problems, each with
