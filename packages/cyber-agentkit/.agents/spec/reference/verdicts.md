@@ -22,4 +22,4 @@
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| resolve/README.md | all | claude-sonnet-5-5 (same-model) | 2026-12-17 | 5f4b6e912 | resolve/README.md@fba8525eaf82 |
+| resolve/README.md | all | claude-sonnet-5-5 (same-model) | 2026-12-17 | 67b177bd4 | resolve/README.md@5ed036db2ce7 |
