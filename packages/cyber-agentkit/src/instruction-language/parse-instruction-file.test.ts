@@ -1237,3 +1237,20 @@ it('E59: with front matter, every line of the file is given and the body index p
 	expect(layout?.headings).toEqual([{ line: 4, last: 4 }])
 	expect(layout?.comments).toMatchObject([{ start: 7, end: 7, text: '<!-- ail id: p -->' }])
 })
+
+it('E59: a lone carriage return ends a line as a line feed does, so the layout lines are split as the model reads them', () => {
+	const text = '<!-- ail 1.0 -->\r# T\r\r## A\r<!-- ail id: a -->\rBody.\r'
+	const read = readInstructionLayout(text, 'AGENTS.md')
+	expect(read?.model).toEqual(parseInstructionFile(text, 'AGENTS.md'))
+	expect(read?.layout.lines.slice(0, 5)).toEqual(['<!-- ail 1.0 -->', '# T', '', '## A', '<!-- ail id: a -->'])
+	expect(read?.layout.headings).toEqual([
+		{ line: 1, last: 1 },
+		{ line: 3, last: 3 },
+	])
+	expect(read?.layout.comments[1]).toMatchObject({
+		start: 4,
+		end: 4,
+		anchor: { kind: 'heading', line: 3, last: 3 },
+		target: { kind: 'section' },
+	})
+})

@@ -47,8 +47,8 @@ export type InstructionLayoutComment = {
 }
 
 /**
- * Where the annotation comments of a file sit, for a tool that rewrites them: every line of the file, with `\r\n` read
- * as `\n` and the byte order mark dropped, `body` the index of the line the body starts on (after front matter), each
+ * Where the annotation comments of a file sit, for a tool that rewrites them: every line of the file, with `\r\n` and a
+ * lone `\r` each read as a line break and the byte order mark dropped, `body` the index of the line the body starts on (after front matter), each
  * heading's first and last line, and every comment of the body in file order. Line numbers index `lines`.
  */
 export type InstructionLayout = {
