@@ -102,6 +102,48 @@ describe('parseSections', () => {
 
 		expect(section).toMatchObject({ notes: 0, pre: [], text: ['', '<!-- toc: false -->', '', 'body', ''] })
 	})
+
+	it('R179: reads a comment over more than one line as text, and all of the run after it', () => {
+		const section = parseSections('## A\n<!-- ail id: a -->\n<!-- one\ntwo -->\n<!-- ail desc: x -->\nbody\n', vi.fn())
+			.children[0]
+
+		expect(section).toMatchObject({
+			notes: 1,
+			pre: [],
+			post: [],
+			text: ['<!-- ail id: a -->', '<!-- one', 'two -->', '<!-- ail desc: x -->', 'body', ''],
+		})
+	})
+
+	it('R179: reads a comment with text after it as text, and all of the run after it', () => {
+		const section = parseSections('## A\n<!-- ail id: a -->\n<!-- one --> tail\n<!-- ail desc: x -->\nbody\n', vi.fn())
+			.children[0]
+
+		expect(section).toMatchObject({
+			notes: 1,
+			post: [],
+			text: ['<!-- ail id: a -->', '<!-- one --> tail', '<!-- ail desc: x -->', 'body', ''],
+		})
+	})
+
+	it('R172: reads the first merge marker as the marker, and a second one as text with the run after it', () => {
+		const section = parseSections(
+			'## A\n<!-- merge: patch -->\n<!-- ail id: a -->\n<!-- merge: remove -->\n<!-- ail desc: x -->\nbody\n',
+			vi.fn(),
+		).children[0]
+
+		expect(section).toMatchObject({
+			marker: 'patch',
+			notes: 1,
+			text: ['<!-- ail id: a -->', '<!-- merge: remove -->', '<!-- ail desc: x -->', 'body', ''],
+		})
+	})
+
+	it('R171: stops reading the run of a heading at its end, so a comment further down is read as text', () => {
+		const section = parseSections('## A\n<!-- ail id: a -->\nbody\n<!-- ail desc: x -->\n', vi.fn()).children[0]
+
+		expect(section).toMatchObject({ notes: 1, text: ['<!-- ail id: a -->', 'body', '<!-- ail desc: x -->', ''] })
+	})
 })
 
 describe('applyContribution', () => {

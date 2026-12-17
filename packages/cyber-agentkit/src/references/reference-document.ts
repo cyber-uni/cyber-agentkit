@@ -53,6 +53,7 @@ export function hasBody(body: string): boolean {
 }
 
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
+
 /** The `key: value` parts of an annotation comment, each value as written. */
 function noteParts(line: string): { key: string; value: string }[] {
 	return (annotationBody(line) ?? '')
@@ -225,7 +226,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const lines = body.split('\n')
 	let awaitingMarker: Section | undefined
 	// The section whose heading the run under it belongs to, and what each line of that run is (R171, R172, R182).
-	let head: { section: Section; roles: Map<number, HeadRole> } | undefined
+	let head: { section: Section; roles: Map<number, HeadRole>; last: number } | undefined
 	const setMarker = (section: Section, op: string) => {
 		if (isMergeOperation(op)) section.marker = op
 		else {
@@ -234,6 +235,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 		}
 	}
 	for (const [index, line] of lines.entries()) {
+		if (head && index > head.last) head = undefined
 		const fenced = inFence(line)
 		const heading = fenced ? undefined : readHeading(line)
 		if (heading) {
@@ -254,7 +256,8 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			;(stack.at(-1)?.children ?? tree.children).push(section)
 			stack.push(section)
 			awaitingMarker = section
-			head = { section, roles: headRoles(lines, index + 1) }
+			const roles = headRoles(lines, index + 1)
+			head = { section, roles, last: Math.max(-1, ...roles.keys()) }
 			continue
 		}
 		// Annotation comments stay at the start of the section's text, where `takeNotes` reads them; another tool's comments
@@ -650,7 +653,7 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		const roles = headRoles(rest, 0)
 		const noted = [...roles.values()].includes('note')
 		const marked = [...roles.values()].includes('marker')
-		const first = Math.min(...roles.keys())
+		const first = noted ? Math.min(...roles.keys()) : 0
 		const lead: string[] = []
 		const own: string[] = []
 		for (const [at, line] of rest.entries()) {
