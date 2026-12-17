@@ -103,6 +103,42 @@ it('E5: an annotation right after a heading describes it; one in fenced code or 
 	expect(model?.edges).toMatchObject([{ section: 2, id: 'b', status: 'resolved' }])
 })
 
+it("E5: a heading's annotation is on the first non-blank line after it, so the form with no blank line and Prettier's read the same", () => {
+	const positions = ['range', 'reach', 'ranges', 'root', 'line', 'startLine', 'endLine', 'start', 'end', 'message']
+	const shape = (text: string) =>
+		JSON.parse(
+			JSON.stringify(parseInstructionFile(text, skill), (key, value) => (positions.includes(key) ? undefined : value)),
+		)
+	const tight =
+		'<!-- ail 1.0 -->\n# T\n## A\n<!-- ail id: a -->\n<!-- toc -->\n<!-- ail depends: #b -->\nBody.\n## B\n<!-- ail id: b -->\n'
+	const prettier =
+		'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n<!-- toc -->\n<!-- ail depends: #b -->\n\nBody.\n\n## B\n\n\n<!-- ail id: b -->\n'
+	const model = parseInstructionFile(prettier, skill)
+	expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'a', 'b'])
+	// the tagged comments that run on from the first one all annotate the heading, and an untagged one among them is skipped
+	expect(model?.edges).toMatchObject([{ section: 1, id: 'b', status: 'resolved' }])
+	expect(model?.problems).toEqual([])
+	expect(shape(prettier)).toEqual(shape(tight))
+	// a blank line ends the run: a tagged comment after it describes nothing
+	const after = parseInstructionFile(
+		'<!-- ail 1.0 -->\n# T\n\n## A\n\n<!-- ail id: a -->\n\n<!-- ail depends: #a -->\n',
+		skill,
+	)
+	expect(after?.sections[1]?.id).toBe('a')
+	expect(after?.edges).toEqual([])
+	expect(after?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 8]])
+	// so does a line that is not a comment, and a comment indented as code after a blank line is no comment
+	const text = parseInstructionFile(
+		'<!-- ail 1.0 -->\n# T\n\n## A\n\nText.\n\n<!-- ail id: a -->\n## B\n\n    <!-- ail id: b -->\n',
+		skill,
+	)
+	expect(text?.sections.map((section) => section.id)).toEqual([undefined, undefined, undefined])
+	// a setext heading takes its annotation after blank lines too
+	expect(parseInstructionFile('<!-- ail 1.0 -->\n# T\n\nA\n---\n\n<!-- ail id: a -->\n', skill)?.sections[1]?.id).toBe(
+		'a',
+	)
+})
+
 it('E6: keeps an entry with an unknown key, where it sits', () => {
 	const model = parseInstructionFile(fixtures.unknownKey, skill)
 	expect(model?.keys).toEqual([{ key: 'owner', values: ['team-a', 'team-b'], section: 1, line: 5 }])
@@ -291,44 +327,39 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	])
 	const entryItems = [...(withEntry?.sections ?? []), ...(withEntry?.entries ?? [])]
 	expect(matchSection(entryItems, 'impl-notes/UC7.1').status).toBe('found')
-	// the sixth example names `#setup`, which the example does not declare, so that edge is unresolved
-	const withEdges = { ...impl, end: 120 }
+	// the sixth example is a whole file in Prettier's form, a blank line between each heading and its annotation, and it
+	// declares `#setup`, so that edge resolves; its two file edges stay unchecked until a lookup reads them
+	const notes = { start: 18, end: 27, startLine: 3, endLine: 4 }
+	const implementation = { start: 27, end: 132, startLine: 5, endLine: 8 }
+	const setup = { start: 132, end: 165, startLine: 9, endLine: 11 }
 	expect(read(5)).toEqual({
 		path: skill,
 		version: '1.0',
 		optIn: 'comment',
-		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: withEdges }],
+		sections: [
+			{ heading: 'Notes', level: 1, range: notes },
+			{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: implementation },
+			{ heading: 'Setup', level: 2, id: 'setup', idPath: 'setup', range: setup },
+		],
 		edges: [
 			{
-				section: 0,
+				section: 1,
 				target: 'references/api.md',
 				path: 'skills/example/references/api.md',
 				status: 'unchecked',
-				line: 3,
+				line: 7,
 			},
-			{
-				section: 0,
-				target: '#setup',
-				path: skill,
-				id: 'setup',
-				status: 'unresolved',
-				reason: 'missing-section',
-				line: 3,
-			},
-			{ section: 0, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 3 },
+			{ section: 1, target: '#setup', path: skill, id: 'setup', status: 'resolved', line: 7 },
+			{ section: 1, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 7 },
 		],
 		keys: [],
-		problems: [
-			{
-				code: 'unresolved-edge',
-				message: 'the edge `#setup` does not resolve: it names a section or an entry its file does not declare',
-				section: 0,
-				line: 3,
-			},
-		],
+		problems: [],
 		owned: {
-			root: [{ start: 0, end: 17, startLine: 1, endLine: 1 }],
-			sections: [{ section: 0, ranges: [withEdges], reach: withEdges }],
+			root: [{ start: 0, end: 27, startLine: 1, endLine: 4 }],
+			sections: [
+				{ section: 1, ranges: [implementation], reach: implementation },
+				{ section: 2, ranges: [setup], reach: setup },
+			],
 		},
 	})
 })

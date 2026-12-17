@@ -16,9 +16,9 @@ import { addressPattern, entryIdGrammar, idGrammar, namespacePattern } from './s
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
 /**
- * What a comment directly follows, and so describes (instruction-model R42): the heading `index` it comes right after, the
- * paragraph that starts on line `line` (0-based), or the list item that starts on `line` and whose own indented line at the
- * end the comment is.
+ * What a comment directly follows, and so describes (instruction-model R42): the heading `index` whose first non-blank line
+ * after it the comment is on, or one of the comment lines that run on from there, the paragraph that starts on line `line`
+ * (0-based), or the list item that starts on `line` and whose own indented line at the end the comment is.
  */
 type Anchor = { kind: 'heading'; index: number } | { kind: 'paragraph' | 'list-item'; line: number }
 /** `trailing` is text after the comment's `-->` on its last line; `anchor` is what it describes, when it describes anything. */
@@ -112,8 +112,9 @@ function scan(
 	let fence: string | undefined
 	let block: 'none' | 'paragraph' | 'other' = 'none'
 	let paragraph = from
-	// What the previous line ended in, for a comment that comes next: a heading, a paragraph, or a list.
-	let follows: { kind: 'heading'; index: number } | { kind: 'paragraph' } | { kind: 'list' } | undefined
+	// What the previous line ended in, for a comment that comes next: a heading, a paragraph, or a list. A heading is still
+	// followed across blank lines until its first comment (`run`), and then only by the comment lines right after that one.
+	let follows: { kind: 'heading'; index: number; run?: true } | { kind: 'paragraph' } | { kind: 'list' } | undefined
 	// The open list items, outermost first: where each one's text starts (its content column) and its first line.
 	let items: { content: number; line: number }[] = []
 	// Whether the blank lines just read came right after a list: the item of a loose list may take its annotation after them.
@@ -147,7 +148,9 @@ function scan(
 		if (line.trim() === '') {
 			block = 'none'
 			if (follows?.kind === 'list') blankAfterList = true
-			follows = undefined
+			// a heading's annotation is on the first non-blank line after it, so blank lines before it keep the heading
+			// (instruction-model R42, R58); after its first comment a blank line ends the run
+			if (follows?.kind !== 'heading' || follows.run) follows = undefined
 			continue
 		}
 		const loose = blankAfterList
@@ -170,8 +173,10 @@ function scan(
 			const comment = commentAt(lines, i)
 			if (comment) {
 				let anchor: Anchor | undefined
-				if (follows?.kind === 'heading' && indent <= 3) anchor = follows
-				else if (follows?.kind === 'list' && owner) anchor = { kind: 'list-item', line: owner.line }
+				if (follows?.kind === 'heading' && indent <= 3) {
+					anchor = { kind: 'heading', index: follows.index }
+					follows = { ...anchor, run: true }
+				} else if (follows?.kind === 'list' && owner) anchor = { kind: 'list-item', line: owner.line }
 				else if (follows?.kind === 'paragraph' && indent <= 3) anchor = { kind: 'paragraph', line: paragraph }
 				// the item's own indented line may come after a blank line when the item is loose (instruction-model R58)
 				else if (follows === undefined && loose && owner) anchor = { kind: 'list-item', line: owner.line }
@@ -717,7 +722,7 @@ function readInstruction(
 			// a tagged comment that follows nothing it can describe is skipped, and the check warns of it (R43)
 			problems.push({
 				code: 'unplaced-annotation',
-				message: `the annotation on line ${comment.start + 1} follows nothing it can describe, so it is not read: an annotation goes right after a heading or a paragraph, or on a list item's own indented line at its end`,
+				message: `the annotation on line ${comment.start + 1} follows nothing it can describe, so it is not read: an annotation goes on the first non-blank line after a heading, right after a paragraph, or on a list item's own indented line at its end`,
 				...(section < 0 ? {} : { section }),
 				line: comment.start + 1,
 			})

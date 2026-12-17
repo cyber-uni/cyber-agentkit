@@ -21,8 +21,12 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   its first heading, `<!-- ail 1.0 -->`, which may also carry file edges and other entries.
 - E4 (induced, instruction-model#R3, R32): a reference file with no front matter, opted in with the comment form, gets its
   own model, with its own path and the edges resolved against it.
-- E5 (induced, instruction-model#R2, R42): a tagged `id` and `depends` annotation on the lines right after a heading describes that
-  section; a heading or comment inside fenced code, or any comment not right after a heading, paragraph, or list item, describes nothing.
+- E5 (induced, instruction-model#R2, R42, R58): a tagged `id` and `depends` annotation on the first non-blank line after a
+  heading, with only blank lines between, describes that section, and so does each tagged comment on the comment lines that
+  run on from it, an untagged comment among them skipped; a blank line or any other line ends the run. A heading with its
+  annotation on the line right after it and one with blank lines between read the same, Prettier's form included. A heading
+  or comment inside fenced code, a comment indented as code, or any comment not so placed after a heading, right after a
+  paragraph, or on a list item's own line, describes nothing.
 - E6 (induced, instruction-model#R7): an entry with a key the reader does not know is kept, with its values, the section
   it sits in, and its line.
 - E7 (induced, instruction-model#R8): a comment that is not an annotation is skipped, and the annotation after it is read.
