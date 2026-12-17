@@ -1,5 +1,6 @@
 import { parse } from 'yaml'
-import { annotationBody, parseAnnotation } from '../instruction-language/annotations.js'
+import { annotationBody } from '../instruction-language/annotations.js'
+import { readHeadingRun } from '../instruction-language/heading-annotation-run.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
 
@@ -52,27 +53,6 @@ export function hasBody(body: string): boolean {
 }
 
 const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
-/**
- * Whether a line is another tool's comment, one comment on one line that is neither an annotation nor a merge marker, such
- * as `<!-- toc: false -->` (R182). The instruction parser passes over it between a heading and the annotation (instruction-model R41).
- */
-function isForeignComment(line: string): boolean {
-	const text = line.trim()
-	if (!text.startsWith('<!--') || !text.endsWith('-->') || text.slice(0, -3).includes('-->')) return false
-	return !markerPattern.test(line) && parseAnnotation(text) === undefined
-}
-/**
- * Whether a line is an annotation comment (R171, R179): one comment on one line that the instruction parser reads as
- * an annotation, the tag `ail` and `key: value` entries with any key, such as `<!-- ail id: a -->`,
- * `<!-- ail depends: #b -->`, or `<!-- ail owner: me; id: a -->`. A merge marker, and a comment without the tag, are not.
- */
-function isAnnotationComment(line: string): boolean {
-	if (markerPattern.test(line)) return false
-	const text = line.trim()
-	if (!text.startsWith('<!--') || !text.endsWith('-->') || text.slice(0, -3).includes('-->')) return false
-	return parseAnnotation(text) !== undefined
-}
-
 /** The `key: value` parts of an annotation comment, each value as written. */
 function noteParts(line: string): { key: string; value: string }[] {
 	return (annotationBody(line) ?? '')
@@ -203,29 +183,60 @@ function topLevel(body: string): number | undefined {
 	return top
 }
 
+/** What a line of the run under a heading is to composition. */
+type HeadRole = 'note' | 'pre' | 'post' | 'marker' | 'text'
+
+/**
+ * What each line of the run of comments under a heading (`readHeadingRun`, the instruction parser's own rule) is to
+ * composition, by line index. A one-line annotation comment is one of the section's annotation comments (R171), and the
+ * first merge marker its marker (R172); another tool's comment before the first annotation line is the section's `pre`,
+ * after it its `post` (R182). A comment over more than one line, one with text after it, or a second marker is body
+ * text, and so is all of the run after it (R179). Another tool's comments after a blank line, with no annotation after
+ * them, are body text as they were written, the blank lines before them too (R181, R183).
+ */
+function headRoles(lines: readonly string[], from: number): Map<number, HeadRole> {
+	const run = readHeadingRun(lines, from)
+	const roles = new Map<number, HeadRole>()
+	let notes = 0
+	let marked = false
+	for (const comment of run.comments) {
+		if (comment.start !== comment.end || comment.trailing !== undefined) break
+		if (markerPattern.test(lines[comment.start] as string)) {
+			if (marked) break
+			marked = true
+			roles.set(comment.start, 'marker')
+		} else if (comment.annotation) {
+			notes++
+			roles.set(comment.start, 'note')
+		} else roles.set(comment.start, notes === 0 ? 'pre' : 'post')
+	}
+	if (notes === 0 && run.gap && [...roles.values()].includes('pre')) {
+		for (let blank = from; blank < run.start; blank++) roles.set(blank, 'text')
+		for (const [line, role] of roles) if (role === 'pre') roles.set(line, 'text')
+	}
+	return roles
+}
+
 export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const top = topLevel(body)
 	const tree: SectionTree = { top, preamble: [], children: [] }
 	const stack: Section[] = []
 	const inFence = fenceTracker()
+	const lines = body.split('\n')
 	let awaitingMarker: Section | undefined
-	let noteSection: Section | undefined
-	// Whether blank lines stood between the current section's heading and the first line under it.
-	let gap = false
-	const endNotes = () => {
-		// Another tool's comment after a blank line, with no annotation after it, is body text as it was written (R181).
-		if (noteSection && gap && noteSection.notes === 0 && noteSection.pre.length > 0) {
-			noteSection.text.push(...noteSection.pre)
-			noteSection.pre = []
-			awaitingMarker = undefined
+	// The section whose heading the run under it belongs to, and what each line of that run is (R171, R172, R182).
+	let head: { section: Section; roles: Map<number, HeadRole> } | undefined
+	const setMarker = (section: Section, op: string) => {
+		if (isMergeOperation(op)) section.marker = op
+		else {
+			warn('marker-unknown', `unknown merge "${op}" on "${section.title}"; read as patch`)
+			section.marker = 'patch'
 		}
-		noteSection = undefined
 	}
-	for (const line of body.split('\n')) {
+	for (const [index, line] of lines.entries()) {
 		const fenced = inFence(line)
 		const heading = fenced ? undefined : readHeading(line)
 		if (heading) {
-			endNotes()
 			const level = heading.level
 			const section: Section = {
 				depth: level - (top ?? level),
@@ -243,55 +254,45 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			;(stack.at(-1)?.children ?? tree.children).push(section)
 			stack.push(section)
 			awaitingMarker = section
-			noteSection = section
-			gap = false
+			head = { section, roles: headRoles(lines, index + 1) }
 			continue
 		}
-		if (noteSection && !fenced) {
-			// Annotation comments stand on the first non-blank line after the heading and the lines right after it, before
-			// or after the marker (R171, R172); they stay at the start of the section's text, where `takeNotes` reads them.
-			// Blank lines may come before the first of them, as the instruction parser reads (instruction-model R42); once
-			// an annotation, a marker, or another tool's comment is read, a blank line, or any other line, ends them, so a
-			// comment after body text, or after a blank line below an annotation, is body text (R179).
-			if (isAnnotationComment(line)) {
-				noteSection.text.push(line)
-				noteSection.notes++
+		// Annotation comments stay at the start of the section's text, where `takeNotes` reads them; another tool's comments
+		// around them stay where they are (R171, R172, R182).
+		const role = fenced ? undefined : head?.roles.get(index)
+		if (head && role) {
+			const { section } = head
+			if (role === 'note') {
+				section.text.push(line)
+				section.notes++
 				continue
 			}
-			// Another tool's comments between the heading and the annotation stay where they are (R182): before the first
-			// annotation line they are the section's `pre`, after it its `post`.
-			if (isForeignComment(line)) {
-				;(noteSection.notes === 0 ? noteSection.pre : noteSection.post).push(line)
+			if (role === 'pre' || role === 'post') {
+				section[role].push(line)
 				continue
 			}
-			// A blank line before anything under the heading is passed over, so it never stands between the heading and
-			// its annotation in the composed section (R171).
-			const opened = noteSection.notes > 0 || noteSection.pre.length > 0 || noteSection.marker !== undefined
-			if (!line.trim() && !opened) {
-				gap = true
+			if (role === 'marker') {
+				setMarker(section, markerPattern.exec(line)?.[1] ?? '')
+				awaitingMarker = undefined
 				continue
 			}
-			if (!markerPattern.test(line)) endNotes()
+			// Another tool's comment after a blank line, with no annotation after it, is body text as written (R181, R183).
+			section.text.push(line)
+			if (line.trim()) awaitingMarker = undefined
+			continue
 		}
 		if (awaitingMarker && !fenced) {
 			if (!line.trim()) continue
 			const marker = markerPattern.exec(line)
 			if (marker) {
-				const op = marker[1] ?? ''
-				if (isMergeOperation(op)) awaitingMarker.marker = op
-				else {
-					warn('marker-unknown', `unknown merge "${op}" on "${awaitingMarker.title}"; read as patch`)
-					awaitingMarker.marker = 'patch'
-				}
+				setMarker(awaitingMarker, marker[1] ?? '')
 				awaitingMarker = undefined
 				continue
 			}
 		}
-		endNotes()
 		awaitingMarker = undefined
 		;(stack.at(-1)?.text ?? tree.preamble).push(line)
 	}
-	endNotes()
 	return tree
 }
 
@@ -643,18 +644,25 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 			kept.push(heading, ...rest)
 			continue
 		}
-		// The annotation comments, on the first non-blank line after the heading and the lines right after it, move up to
-		// the heading, and the marker follows them (R171, R172).
-		let noteStart = 0
-		while (noteStart < rest.length && !(rest[noteStart] as string).trim()) noteStart++
-		let noteEnd = noteStart
-		while (noteEnd < rest.length && isAnnotationComment(rest[noteEnd] as string)) noteEnd++
-		if (noteEnd === noteStart) noteStart = noteEnd = 0
-		const after = rest.slice(noteEnd)
-		const first = after.findIndex((line) => line.trim())
-		const own =
-			first !== -1 && markerPattern.test(after[first] as string) ? after.filter((_, at) => at !== first) : after
-		kept.push(heading, ...rest.slice(noteStart, noteEnd), `<!-- merge: ${pick.merge} -->`, ...own)
+		// The section's annotation comments, read by the rule composition reads them with, move up to the heading with
+		// another tool's comments among them, and the marker follows them; blank lines before them are dropped (R171, R172,
+		// R182, R184). A marker the section already holds there gives way to the step's.
+		const roles = headRoles(rest, 0)
+		const noted = [...roles.values()].includes('note')
+		const marked = [...roles.values()].includes('marker')
+		const first = Math.min(...roles.keys())
+		const lead: string[] = []
+		const own: string[] = []
+		for (const [at, line] of rest.entries()) {
+			const role = roles.get(at)
+			if (role === 'marker') continue
+			if (noted && (role === 'note' || role === 'pre' || role === 'post')) lead.push(line)
+			else if (!(noted && at < first)) own.push(line)
+		}
+		// a marker after a blank line below the annotation is still the section's own, so it gives way too
+		const next = own.findIndex((line) => line.trim())
+		if (!marked && next !== -1 && markerPattern.test(own[next] as string)) own.splice(next, 1)
+		kept.push(heading, ...lead, `<!-- merge: ${pick.merge} -->`, ...own)
 	}
 	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
 	return { body: kept.join('\n'), missing }

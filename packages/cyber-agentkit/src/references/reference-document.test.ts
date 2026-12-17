@@ -97,6 +97,11 @@ describe('parseSections', () => {
 
 		expect(tree.children.map(({ title }) => title)).toEqual(['Real'])
 	})
+	it("R181, R183: keeps another tool's comment after a blank line, with no annotation after it, as text with the lines as written", () => {
+		const section = parseSections('## A\n\n<!-- toc: false -->\n\nbody\n', vi.fn()).children[0]
+
+		expect(section).toMatchObject({ notes: 0, pre: [], text: ['', '<!-- toc: false -->', '', 'body', ''] })
+	})
 })
 
 describe('applyContribution', () => {

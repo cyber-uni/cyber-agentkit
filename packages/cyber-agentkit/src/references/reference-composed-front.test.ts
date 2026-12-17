@@ -281,6 +281,24 @@ describe('annotation comments of nested sections through composition (resolve R1
 
 		expect(resolved.content).toBe('## A\n\n<!-- toc: false -->\n\nbase a\n\n## B\n\nmine\n')
 	})
+
+	it("R183: another tool's comment over more than one line after a blank line, with no annotation after it, stays body text as written", () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## B\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n\n<!-- toc:\nfalse -->\n\nbase a\n\n## B\n\nbase b\n' }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## A\n\n<!-- toc:\nfalse -->\n\nbase a\n\n## B\n\nmine\n')
+	})
+
+	it("R182: another tool's comment over more than one line after a blank line, then an annotation, is body text with it (R179)", () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n\n<!-- toc:\nfalse -->\n<!-- ail id: a -->\n\nbase a\n' }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## A\n\nmine\n')
+	})
 })
 
 describe('composed front matter (resolve R174 to R176, reference K49)', () => {
