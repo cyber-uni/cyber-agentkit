@@ -11,6 +11,8 @@ Record before 2026-12-17: induced, R179, R182, R183, R185, R186, R187; R182 cite
 
 For #732 (the second judge's finding J1): "a comment without the tag with no annotation after it" now reads "a comment without the tag that R183 makes text", since a comment right under the heading stays in the run with no annotation after it.
 
+For #732 (the fourth judge's finding F7): reworded so a comment without the tag is text only when it does not belong to the heading (R183); a comment without the tag is never an annotation (R193).
+
 ## UC1.25
 
 Record before 2026-12-17: induced, R171, R180, R182; 2026-12-17, within the Council's #732 Q1 O1 and Q2 O4, evidence: the cold spec judge's finding F5 on this spec, and the tests `R171, R173: an id comment over two lines is the section id, kept through a patch as the parser reads it (#732)` and `R171, R173: an id comment with text after it is the section id, kept through a patch as written (#732)`
@@ -30,6 +32,8 @@ Third pass for #732 (the third judge's finding F1): says "belong to the heading"
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `annotationPattern` and the section parser, which read annotation comments before or after a merge marker, and the tests that rely on it, commit c4599ca4b; revised from assumed, which gave only the id-comment-then-marker order, reason: it is the only order that keeps D1 in the contribution file itself, and the code reads both; revision 2, 2026-12-17, evidence: the Council's #660 Q70 O143 and Q71 O146, instruction-model R42: blank lines between the heading and the first annotation line are allowed; revision 3, 2026-12-17, within the Council's #732 Q1 O1, evidence: the cold spec judge's finding F1 on this spec: R182, R183, and R186 let a comment without the tag stand between the heading and the first annotation or marker, and the test `R172, R182: blank lines before a marker or another tool's comment still let the annotation after them be read` shows composition reads such a run
 
 For #732 (the third judge's finding F1): comments without the tag among the annotations are those that belong to the heading (R183).
+
+For #732 (the fourth judge's finding F8): the sentence "A marker after text applies nothing (R186)" is removed; R186 states it.
 
 ## R178
 
@@ -60,6 +64,8 @@ For #732 (finding F2): the run rule and the composed layout are left to R171 (R1
 For #732 (the second judge's finding J6): the quote of R173's "the first non-blank line after its heading" is replaced by where R192 starts the run.
 
 For #732 (the third judge's finding F1): names the comment without the tag as one that belongs to the heading (R183).
+
+For #732 (the fourth judge's finding F3): says where R190's one `ail` comment stands when comments without the tag stand between annotation comments: where the run's first annotation comment stood, as the composer and the shared run reader write it.
 
 ## R183
 
