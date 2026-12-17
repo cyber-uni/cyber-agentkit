@@ -69,6 +69,12 @@
 | R89 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/amend/README.md#R89@496f398fd4e6; instruction-enhance/realization.md#R89@2aeb54f43547 |
 | R90 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/amend/README.md#R90@acb1fc453cca; instruction-enhance/realization.md#R90@28b338a4c00c |
 
+## Coverage marks
+
+| Criterion | Mark | Found | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| R88 | thin | thin: the add/adopt collaboration only inserts a comment and cannot merge with an existing annotation, so a section that already carries a tagged comment gets two ail comments and format --check fails; the rewrite collaboration leaves no blank line after an annotation-only last section | 2026-12-17 | 296dcada9 | instruction-enhance/amend/README.md#R88@b9d9f6a890fa; instruction-enhance/realization.md#R88@7a24041f6903 |
+
 ## Readiness
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
