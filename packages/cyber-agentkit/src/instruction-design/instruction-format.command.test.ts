@@ -1,0 +1,179 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { cli } from 'clibuilder'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createInstructionCommand, type InstructionCommandOptions } from './instruction.command.js'
+
+const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+let root = ''
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), 'instruction-format-'))
+})
+afterEach(() => {
+	rmSync(root, { recursive: true, force: true })
+	stdout.mockClear()
+	stderr.mockClear()
+})
+const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+
+const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail id: a; depends: #a -->\n\nBody.\n'
+const loose = '<!-- ail 1.0 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
+const write = (name: string, text: string) => {
+	const path = join(root, name)
+	mkdirSync(dirname(path), { recursive: true })
+	writeFileSync(path, text)
+	return path
+}
+const read = (path: string) => readFileSync(path, 'utf8')
+
+async function run(args: string[], options: InstructionCommandOptions = {}, format = 'text'): Promise<number> {
+	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: format as 'text' }).command(
+		createInstructionCommand(options),
+	)
+	try {
+		const code = await app.parse<number | undefined>(['node', 'cyber-agentkit', 'instruction', ...args])
+		return typeof code === 'number' ? code : 0
+	} catch (error) {
+		return (error as { code?: number }).code ?? 1
+	}
+}
+
+describe('instruction format', () => {
+	it('E1: rewrites an opted-in file in place in canonical form, and leaves a canonical one byte for byte', async () => {
+		const file = write('AGENTS.md', loose)
+		const done = write('docs/DONE.md', canonical)
+		expect(await run(['format', file, done])).toBe(0)
+		expect(read(file)).toBe(canonical)
+		expect(read(done)).toBe(canonical)
+		expect(printed()).toContain(`${file}: formatted\n${done}: canonical\n`)
+	})
+
+	it('E2: skips a file that does not opt in, or declares only the untagged form, and leaves it unchanged', async () => {
+		const plain = write('plain.md', '# Plain\n<!--ail id: a-->\n\n\n')
+		const untagged = write('old.md', '<!-- instruction-lang: 1.0 -->\n# T\n## A\n<!--  id: a -->\n')
+		expect(await run(['format', plain, untagged])).toBe(0)
+		expect(read(plain)).toBe('# Plain\n<!--ail id: a-->\n\n\n')
+		expect(read(untagged)).toBe('<!-- instruction-lang: 1.0 -->\n# T\n## A\n<!--  id: a -->\n')
+		expect(printed()).toContain(`${plain}: skipped, does not opt in\n${untagged}: skipped, does not opt in\n`)
+	})
+
+	it('E3: walks a folder for .md files in name order, skipping hidden folders and node_modules', async () => {
+		write('tree/b.md', loose)
+		write('tree/a/x.md', loose)
+		write('tree/notes.txt', loose)
+		write('tree/.hidden/h.md', loose)
+		write('tree/node_modules/pkg/n.md', loose)
+		write('tree/.dot.md', loose)
+		symlinkSync(join(root, 'tree/b.md'), join(root, 'tree/link.md'))
+		const folder = join(root, 'tree')
+		expect(await run(['format', folder])).toBe(0)
+		expect(read(join(folder, 'b.md'))).toBe(canonical)
+		expect(read(join(folder, 'a/x.md'))).toBe(canonical)
+		for (const untouched of ['notes.txt', '.hidden/h.md', 'node_modules/pkg/n.md'])
+			expect(read(join(folder, untouched))).toBe(loose)
+		expect(printed()).toBe(
+			`${join(folder, '.dot.md')}: formatted\n${join(folder, 'a/x.md')}: formatted\n${join(folder, 'b.md')}: formatted\npassed (3 files: 3 formatted)\n`,
+		)
+	})
+
+	it('E4: --check writes nothing, lists each non-canonical file, and fails; it passes when every file is canonical', async () => {
+		const one = write('one.md', loose)
+		const two = write('two.md', loose)
+		const done = write('done.md', canonical)
+		expect(await run(['format', '--check', one, done, two])).toBe(1)
+		expect(read(one)).toBe(loose)
+		expect(read(two)).toBe(loose)
+		expect(printed()).toContain(`${one}: not canonical\n${done}: canonical\n${two}: not canonical\n`)
+		expect(printed()).toMatch(/failed \(3 files: 1 canonical, 2 not-canonical\)/)
+		stdout.mockClear()
+		expect(await run(['format', '--check', done, write('plain.md', '# Plain\n')])).toBe(0)
+		expect(printed()).toMatch(/passed/)
+	})
+
+	it('E5: a refused file is left unchanged, its problems reported as instruction check reports them, and the run fails', async () => {
+		const text = '<!-- ail 1.0 -->\n# T\n## A\n<!--ail id: a-->\n## B\n<!-- ail id: a -->\n'
+		const file = write('dup.md', text)
+		expect(await run(['format', file])).toBe(1)
+		expect(read(file)).toBe(text)
+		expect(printed()).toContain(`${file}: refused\n${file}:6: error duplicate-id: `)
+		// an edge to another file is resolved relative to the file, as the check resolves it
+		const edge = write('edge.md', '<!-- ail 1.0 -->\n# T\n## A\n<!--ail id: a; depends: gone.md#x-->\n')
+		stdout.mockClear()
+		expect(await run(['format', '--check', edge])).toBe(1)
+		expect(printed()).toMatch(/error unresolved-edge: .*gone\.md#x/)
+	})
+
+	it('E6: a missing path is reported and fails the run, and every other path is still handled', async () => {
+		const one = write('one.md', loose)
+		const missing = join(root, 'missing.md')
+		const two = write('two.md', loose)
+		expect(await run(['format', one, missing, two])).toBe(1)
+		expect(read(one)).toBe(canonical)
+		expect(read(two)).toBe(canonical)
+		expect(printed()).toContain(`${missing}: not found: ${missing} does not exist\n`)
+		stdout.mockClear()
+		write('one.md', loose)
+		write('two.md', loose)
+		expect(await run(['format', '--check', one, missing, two])).toBe(1)
+		expect(printed()).toContain(`${one}: not canonical\n${missing}: not found`)
+		expect(printed()).toContain(`${two}: not canonical\n`)
+	})
+
+	it('E7: a file that cannot be written stays as it was, is reported with the reason, and fails the run', async () => {
+		const file = write('locked.md', loose)
+		const other = write('other.md', loose)
+		const writeFile = (path: string, text: string) => {
+			if (path === file) throw new Error('EACCES: permission denied')
+			writeFileSync(path, text)
+		}
+		expect(await run(['format', file, other], { writeFile })).toBe(1)
+		expect(read(file)).toBe(loose)
+		expect(read(other)).toBe(canonical)
+		expect(printed()).toContain(`${file}: unwritable: EACCES: permission denied\n`)
+	})
+
+	it('E8: each status is told apart, in text and JSON, failing or not, and the same input gives the same answer', async () => {
+		const files = [
+			write('a.md', canonical),
+			write('b.md', loose),
+			write('c.md', '# Plain\n'),
+			write('d.md', '<!-- ail 1.0 -->\n# T\n## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n'),
+			join(root, 'e.md'),
+		]
+		const restore = () => write('b.md', loose)
+		expect(await run(['format', '--check', ...files], {}, 'json')).toBe(1)
+		const first = printed()
+		const report = JSON.parse(first)
+		expect(report).toMatchObject({ code: 'format-check-failed', check: true, status: 'failed' })
+		expect(report.files.map((one: { status: string }) => one.status)).toEqual([
+			'canonical',
+			'not-canonical',
+			'skipped',
+			'refused',
+			'not-found',
+		])
+		expect(report.problems).toMatchObject([{ file: files[3], line: 6, severity: 'error', code: 'duplicate-id' }])
+		stdout.mockClear()
+		expect(await run(['format', '--check', ...files], {}, 'json')).toBe(1)
+		expect(printed()).toBe(first)
+		stdout.mockClear()
+		restore()
+		expect(await run(['format', files[0] as string, files[1] as string], {}, 'json')).toBe(0)
+		expect(JSON.parse(printed())).toEqual({
+			check: false,
+			status: 'passed',
+			files: [
+				{ file: files[0], status: 'canonical', reason: null },
+				{ file: files[1], status: 'formatted', reason: null },
+			],
+			problems: [],
+		})
+	})
+
+	it('E9: a run given no path fails, and says a path is needed, with or without --check', async () => {
+		expect(await run(['format'])).not.toBe(0)
+		expect(await run(['format', '--check'])).not.toBe(0)
+	})
+})

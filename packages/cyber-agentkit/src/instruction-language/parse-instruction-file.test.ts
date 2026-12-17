@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
-import { parseInstructionFile } from './parse-instruction-file.js'
+import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { matchSection } from './section-address.js'
 
 const skill = 'skills/example/SKILL.md'
@@ -1165,4 +1165,56 @@ describe('where an annotation describes, and what an entry id may be', () => {
 		expect(other?.problems).toEqual([])
 		expect(other?.entries).toMatchObject([{ id: 'x' }])
 	})
+})
+
+it('E59: the layout gives each comment its lines, its annotation, and what it annotates, beside the model', () => {
+	const text =
+		'\uFEFF<!-- ail 1.0 -->\r\n# T\r\n\r\nTitle\r\n---\r\n<!-- toc -->\r\n<!-- ail id: a;\r\n depends: #a -->\r\n\r\nText.\r\n<!-- ail id: p --> after\r\n\r\n- one\r\n  <!-- ail id: one -->\r\n\r\n<!-- ail id: lost -->\r\n'
+	const read = readInstructionLayout(text, 'AGENTS.md')
+	expect(read?.model).toEqual(parseInstructionFile(text, 'AGENTS.md'))
+	const layout = read?.layout
+	expect(layout?.lines[0]).toBe('<!-- ail 1.0 -->')
+	expect(layout?.body).toBe(0)
+	// a setext heading takes two lines
+	expect(layout?.headings).toEqual([
+		{ line: 1, last: 1 },
+		{ line: 3, last: 4 },
+	])
+	expect(layout?.comments).toEqual([
+		{ start: 0, end: 0, text: '<!-- ail 1.0 -->', annotation: { version: '1.0', keys: [] }, target: { kind: 'file' } },
+		{ start: 5, end: 5, text: '<!-- toc -->', anchor: { kind: 'heading', line: 3, last: 4 } },
+		{
+			start: 6,
+			end: 7,
+			text: '<!-- ail id: a;\n depends: #a -->',
+			annotation: {
+				keys: [
+					{ key: 'id', items: ['a'] },
+					{ key: 'depends', items: ['#a'] },
+				],
+			},
+			anchor: { kind: 'heading', line: 3, last: 4 },
+			target: { kind: 'section', section: 1 },
+		},
+		{
+			start: 10,
+			end: 10,
+			text: '<!-- ail id: p -->',
+			trailing: 'after',
+			annotation: { keys: [{ key: 'id', items: ['p'] }] },
+			anchor: { kind: 'paragraph', line: 9 },
+			target: { kind: 'entry', entry: 0 },
+		},
+		{
+			start: 13,
+			end: 13,
+			text: '<!-- ail id: one -->',
+			annotation: { keys: [{ key: 'id', items: ['one'] }] },
+			anchor: { kind: 'list-item', line: 12 },
+			target: { kind: 'entry', entry: 1 },
+		},
+		// a tagged comment the model skips annotates nothing
+		{ start: 15, end: 15, text: '<!-- ail id: lost -->', annotation: { keys: [{ key: 'id', items: ['lost'] }] } },
+	])
+	expect(readInstructionLayout('# Plain\n', 'AGENTS.md')).toBeUndefined()
 })

@@ -158,6 +158,22 @@ path, when more than one matches. Namespaces are part of the experimental langua
 
 `findInstructionSection(text, path, address)` and `instruction find` name an entry as they name a section, and answer its source range (the paragraph's lines, or the whole list item) and its text. An edge and a lookup match an address the same way, so an address that is ambiguous for one is ambiguous for the other. The model names an annotated paragraph or list item an entry (`entries`, type `InstructionEntry`) and one `key: value` part of an annotation a key (`keys`, type `InstructionKey`); the published `entries` field of earlier versions, which held the keys, is now `keys`.
 
+### Canonical form in CI
+
+`cyber-agentkit instruction format <paths...>` rewrites each opted-in file in canonical form, in place, so a diff after
+an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after
+it, `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` goes before the first
+heading; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion
+markers, and comments that are not annotations are left as written. A folder is walked for `.md` files, and a file that
+does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
+two annotations of one element is left as it is, with its problems, and fails the run.
+
+In CI, `--check` writes nothing, lists each opted-in file that is not in canonical form, and fails when there is one:
+
+```yaml
+- run: npx cyber-agentkit instruction format --check AGENTS.md skills
+```
+
 ### Section wording history in CI
 
 A plugin that ships `AGENTS.md` sections keeps each section's retired wordings, so tools can still recognise a section

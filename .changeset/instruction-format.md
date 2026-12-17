@@ -1,0 +1,5 @@
+---
+'cyber-agentkit': minor
+---
+
+Add `instruction format`, which puts opted-in agent instruction files in canonical form in place, so a diff after an agent's edit holds only the real change. A section's or an entry's annotations become one `ail` comment right after it, `id` first, then `depends`, then the other keys as written, with one space inside each part; the file's own `<!-- ail 1.0 -->` goes before the first heading; and the blank lines around annotations and the newline at the end are fixed. Wording, front matter, criterion markers, comments that are not annotations, the byte order mark, and line endings are kept. It takes files and folders, skips a file that does not opt in, and leaves a file as it is, with its problems, when `instruction check` would fail on it (an invalid or duplicate id, an edge to nothing), when an annotation is misplaced, when one element has the same key in two annotations, or when formatting would change what the file parses to. `--check` writes nothing, lists each file not in canonical form, and fails, for CI ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)).

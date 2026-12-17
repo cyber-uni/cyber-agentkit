@@ -1,0 +1,36 @@
+---
+implements:
+  - ../../.agents/spec/instruction-format/README.md
+tests:
+  - instruction-format.command.test.ts
+---
+
+# The `instruction format` command
+
+## Intent
+
+Delivers the formatter over the `format` command of the `instruction` group: `format <paths...>` takes files and
+folders, rewrites each opted-in file in canonical form in place, and with `--check` writes nothing and fails when a file
+is not canonical, so a CI job can fail a pull request. Every path is handled; each answer says what became of each file.
+
+- E1 (induced, instruction-format#R14, UC1): `format <file>` rewrites an opted-in file in place in canonical form and
+  reports it `formatted`; a file already canonical is reported `canonical` and its bytes stay.
+- E2 (induced, instruction-format#R14, R8, UC1.1, UC1.5): a file that does not opt in, one with only the untagged form
+  included, is reported `skipped` and left unchanged.
+- E3 (assumed, instruction-format#R21): a folder is walked for `.md` files in name order, hidden folders and
+  `node_modules` skipped, a hidden `.md` file included, a symbolic link not followed; each file found is handled as a file path is.
+- E4 (induced, instruction-format#R15, R16, UC2): `--check` writes nothing, reports each opted-in file that is not
+  canonical as `not-canonical`, and exits 1 when it reports one; it exits 0 when every opted-in file is canonical.
+- E5 (induced, instruction-format#R17, UC1.3, UC2.2): a refused file is reported `refused` with its problems, each with
+  its line, severity, and code as `instruction check` prints them, is left unchanged, and the run exits 1.
+- E6 (assumed, instruction-format#R24, UC1.4, UC1.6, UC2.3, UC2.4): a path that does not exist is reported `not-found`,
+  and one that cannot be read `unreadable`, with the reason; every other path is still formatted or checked, every
+  non-canonical file among them is listed, and the run exits 1.
+- E7 (assumed, instruction-format#R24, UC1.7): a file that cannot be written is reported `unwritable` with the reason,
+  stays as it was, and the run exits 1.
+- E8 (induced, instruction-format#R18): each file's status is one of `formatted`, `canonical`, `not-canonical`,
+  `skipped`, `refused`, `not-found`, `unreadable`, `unwritable`, given one line per path in text and as `files` in
+  `--format json`, in the order the paths were given; a failing run gives the same report, and the same input gives the
+  same answer each time.
+- E9 (assumed, instruction-format#UC1.8, UC2.5): a run given no path fails with a usage error (exit 2, not 0), with or
+  without `--check`, and formats nothing.

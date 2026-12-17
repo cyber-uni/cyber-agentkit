@@ -24,6 +24,40 @@ type Anchor = { kind: 'heading'; index: number } | { kind: 'paragraph' | 'list-i
 /** `trailing` is text after the comment's `-->` on its last line; `anchor` is what it describes, when it describes anything. */
 type Comment = { start: number; end: number; text: string; trailing?: string; anchor?: Anchor }
 
+/** What an annotation comment annotates in the model: the file, a section, or an entry, by index into the model. */
+export type InstructionLayoutTarget =
+	| { kind: 'file' }
+	| { kind: 'section'; section: number }
+	| { kind: 'entry'; entry: number }
+
+/**
+ * A comment of the body as the reader placed it. Lines are 0-based, into the layout's `lines`. `trailing` is text after
+ * its `-->` on its last line; `annotation` is what it reads to when it is an annotation; `anchor` is the heading (its
+ * first and last line), paragraph, or list item (the line each starts on) it directly follows; `target` is what it
+ * annotates, absent for a comment that is not an annotation and for a tagged comment the model skips.
+ */
+export type InstructionLayoutComment = {
+	start: number
+	end: number
+	text: string
+	trailing?: string
+	annotation?: Annotation
+	anchor?: { kind: 'heading'; line: number; last: number } | { kind: 'paragraph' | 'list-item'; line: number }
+	target?: InstructionLayoutTarget
+}
+
+/**
+ * Where the annotation comments of a file sit, for a tool that rewrites them: the body's lines, with `\r\n` read as `\n`
+ * and the byte order mark dropped, the line the body starts on (after front matter), each heading's first and last line,
+ * and every comment of the body in file order.
+ */
+export type InstructionLayout = {
+	lines: string[]
+	body: number
+	headings: { line: number; last: number }[]
+	comments: InstructionLayoutComment[]
+}
+
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
 // (E-CODEX-P8). The id after it keeps the id grammar.
 const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
@@ -313,6 +347,18 @@ export function parseInstructionFile(
 	 */
 	given?: Record<string, unknown>,
 ): InstructionModel | undefined {
+	return readInstructionLayout(text, path, given)?.model
+}
+
+/**
+ * Reads an instruction file as `parseInstructionFile` does, and gives beside its model the layout of its comments: where
+ * each sits and what each annotates (instruction-format R1, R7, R11). Answers `undefined` when the file does not opt in.
+ */
+export function readInstructionLayout(
+	text: string,
+	path: string,
+	given?: Record<string, unknown>,
+): { model: InstructionModel; layout: InstructionLayout } | undefined {
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const filePath = normalizePath(path)
 	const lines = source.split('\n')
@@ -584,6 +630,8 @@ export function parseInstructionFile(
 		return next !== undefined && atItemEnd(next)
 	}
 
+	// What each annotation comment annotates, for the layout a rewrite reads (instruction-format R1, R7).
+	const targets = new Map<Comment, InstructionLayoutTarget>()
 	const firstHeading = headings[0]?.line ?? lines.length
 	// What each comment reads to, and whether it is the file annotation: a comment before the first heading, other than
 	// one that describes a paragraph or list item before it and carries no version (instruction-model R51, UC9.5).
@@ -620,6 +668,7 @@ export function parseInstructionFile(
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
 			version ??= annotation.version
 			noted(annotation, comment, {}, 'file')
+			targets.set(comment, { kind: 'file' })
 		}
 	}
 	if (version === undefined) return undefined
@@ -664,15 +713,14 @@ export function parseInstructionFile(
 			})
 			continue
 		}
-		if (anchor.kind === 'heading') noted(annotation, comment, { section: anchor.index }, 'none')
-		else {
+		if (anchor.kind === 'heading') {
+			noted(annotation, comment, { section: anchor.index }, 'none')
+			targets.set(comment, { kind: 'section', section: anchor.index })
+		} else {
 			const at = section < 0 ? undefined : section
-			noted(
-				annotation,
-				comment,
-				{ ...(at === undefined ? {} : { section: at }), entry: entryFor(anchor, at, comment) },
-				'none',
-			)
+			const entry = entryFor(anchor, at, comment)
+			noted(annotation, comment, { ...(at === undefined ? {} : { section: at }), entry }, 'none')
+			targets.set(comment, { kind: 'entry', entry })
 		}
 	}
 
@@ -685,7 +733,7 @@ export function parseInstructionFile(
 			? { start: bodyStart, end: preambleEnd, startLine: bodyLine + 1, endLine: headings[0] ? headings[0].line : total }
 			: undefined
 	const owned = ownedRanges(sections, preamble)
-	return resolveInstructionEdges({
+	const model = resolveInstructionEdges({
 		path: filePath,
 		version,
 		optIn,
@@ -697,4 +745,36 @@ export function parseInstructionFile(
 		owned,
 		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),
 	})
+	const annotationOf = new Map(read.map((item) => [item.comment, item.annotation]))
+	const layout: InstructionLayout = {
+		lines,
+		body: bodyLine,
+		headings: headings.map(({ line, last }) => ({ line, last })),
+		comments: comments.map((comment) => {
+			const annotation = annotationOf.get(comment)
+			const target = targets.get(comment)
+			const anchor = comment.anchor
+			return {
+				start: comment.start,
+				end: comment.end,
+				text: comment.text,
+				...(comment.trailing === undefined ? {} : { trailing: comment.trailing }),
+				...(annotation ? { annotation } : {}),
+				...(anchor === undefined
+					? {}
+					: {
+							anchor:
+								anchor.kind === 'heading'
+									? {
+											kind: 'heading' as const,
+											line: (headings[anchor.index] as Heading).line,
+											last: (headings[anchor.index] as Heading).last,
+										}
+									: anchor,
+						}),
+				...(target ? { target } : {}),
+			}
+		}),
+	}
+	return { model, layout }
 }

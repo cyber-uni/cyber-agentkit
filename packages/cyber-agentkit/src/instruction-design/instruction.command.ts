@@ -31,6 +31,7 @@ import {
 	saveCompare,
 } from './instruction-compare.js'
 import { explainInstruction, explainText, skillContexts } from './instruction-explain.js'
+import { type FormatFileResult, failingStatuses, formatInstructionPaths } from './instruction-format.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
 
 export type InstructionCommandOptions = {
@@ -43,6 +44,8 @@ export type InstructionCommandOptions = {
 	threads?: number | undefined
 	/** The plugins Claude Code has installed, where a plugin's dependencies are found; tests pass a fake. */
 	installedPlugins?: (() => Promise<readonly InstalledPlugin[]>) | undefined
+	/** How `instruction format` writes a file; tests pass one that fails. */
+	writeFile?: ((path: string, text: string) => void) | undefined
 }
 
 function fail(code: string, problem: string, exit: number = exitCodes.error): never {
@@ -344,6 +347,91 @@ function checkCommand(): cli.Command {
 	})
 }
 
+/** The order the statuses of `instruction format` are counted in, and how a line of the text report names each. */
+const formatStatusText: Record<FormatFileResult['status'], string> = {
+	formatted: 'formatted',
+	canonical: 'canonical',
+	'not-canonical': 'not canonical',
+	skipped: 'skipped, does not opt in',
+	refused: 'refused',
+	'not-found': 'not found',
+	unreadable: 'unreadable',
+	unwritable: 'unwritable',
+}
+
+/** The text report of `instruction format`: a line per file, each problem of a refused file, then the counts. */
+export function formatText(files: readonly FormatFileResult[], status: 'passed' | 'failed'): string {
+	const lines = files.flatMap((one) => [
+		`${one.file}: ${formatStatusText[one.status]}${one.reason === undefined ? '' : `: ${one.reason}`}`,
+		...(one.problems ?? []).map((p) => `${one.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`),
+	])
+	const counts = (Object.keys(formatStatusText) as FormatFileResult['status'][])
+		.map((key) => [key, files.filter((one) => one.status === key).length] as const)
+		.filter(([, count]) => count > 0)
+		.map(([key, count]) => `${count} ${key}`)
+	lines.push(`${status} (${files.length} files${counts.length > 0 ? `: ${counts.join(', ')}` : ''})`)
+	return `${lines.join('\n')}\n`
+}
+
+function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'format',
+		description:
+			"Render each opted-in agent instruction file in canonical form, in place: a section's or an entry's annotations as one `ail` comment right after it, `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` before the first heading; one space inside each annotation; no blank line between an element and its annotation, one blank line after a section's annotation, and one newline at the end. Wording, front matter, criterion markers, and comments that are not annotations are left as written. Takes files and folders (a folder is walked for `.md` files, hidden folders and `node_modules` skipped) and skips a file that does not opt in. A file with an error `instruction check` fails on (a duplicate or invalid id, an edge to nothing), a misplaced annotation, or the same key in two annotations of one element is refused: left as it is, with its problems. With `--check`, writes nothing and lists each file not in canonical form. Fails when a file is refused, a path is missing, unreadable, or cannot be written, or, with `--check`, a file is not canonical.",
+		arguments: [
+			{
+				name: 'paths',
+				description: 'The instruction files and folders.',
+				type: t.array(t.string()),
+			},
+		],
+		options: {
+			check: {
+				description: 'Write nothing; list each opted-in file not in canonical form, and fail when there is one.',
+				type: t.boolean().optional(),
+			},
+		},
+		examples: [
+			{ command: 'cyber-agentkit instruction format AGENTS.md', description: 'Put AGENTS.md in canonical form' },
+			{
+				command: 'cyber-agentkit instruction format --check AGENTS.md skills',
+				description: 'In CI, fail when an opted-in file is not in canonical form',
+			},
+		],
+		async run(this: { format: Format }, args: { paths: string[]; check?: boolean | undefined }) {
+			const check = args.check === true
+			const files = formatInstructionPaths(args.paths, { check, writeFile })
+			const status = files.some((one) => failingStatuses.includes(one.status)) ? 'failed' : 'passed'
+			// Flat records, so a failing run gives the same fields in its error details.
+			const records = files.map((one) => ({ file: one.file, status: one.status, reason: one.reason ?? null }))
+			const problems = files.flatMap((one) =>
+				(one.problems ?? []).map(({ severity, code, message, line, section }) => ({
+					file: one.file,
+					line,
+					severity,
+					code,
+					message,
+					section: section ?? null,
+				})),
+			)
+			const report = formatText(files, status)
+			if (status === 'failed') {
+				// The report is given in the format asked for, and the run still exits 1.
+				if (this.format === 'text') {
+					process.stdout.write(report)
+					throw CliError.reported(exitCodes.error)
+				}
+				throw new CliError({
+					message: report.trim().split('\n').at(-1) as string,
+					code: check ? 'format-check-failed' : 'format-failed',
+					details: { check, status, files: records, problems },
+				})
+			}
+			return result({ check, status, files: records, problems }, { render: { text: () => report } })
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -491,10 +579,11 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, print a section by id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
+			formatCommand(options),
 			findCommand(),
 			explainCommand(options),
 			createHistoryCommand(),

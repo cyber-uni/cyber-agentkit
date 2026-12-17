@@ -1,6 +1,7 @@
 ---
 implements:
   - ../../.agents/spec/instruction-model/README.md
+  - ../../.agents/spec/instruction-format/README.md
 tests:
   - parse-instruction-file.test.ts
 ---
@@ -180,3 +181,9 @@ a heading-like line or comment inside it is read as one.
   through front matter, a tagged comment before the first heading describes nothing: it adds no edge, key, or entry, and
   it is reported as `unplaced-annotation` with its line. A comment that describes a paragraph or list item before the
   first heading is placed, and an untagged one is another tool's.
+- E59 (induced, instruction-format#R1, R2, R7, R11, R20): `readInstructionLayout` gives, beside the model, the body's
+  lines (with `\r\n` read as `\n` and the byte order mark dropped), the line the body starts on, each heading's first and
+  last line (a setext heading takes two), and each comment of the body with its first and last line, its text, the text
+  after its `-->`, the annotation it reads to, and what it annotates: the file, a section, or an entry, by index into the
+  model, with the paragraph or list item it follows; a tagged comment the model skips annotates nothing, and a comment
+  that is not an annotation reads to none. It answers `undefined` for a file that does not opt in.
