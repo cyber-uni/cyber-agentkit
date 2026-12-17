@@ -58,8 +58,8 @@ export function hasBody(body: string): boolean {
  */
 const markerPattern = /^ {0,3}<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 
-/** The `id` key of an annotation comment, when it writes one. */
-const idOf = (line: string) => parseAnnotation(line)?.keys.find(({ key }) => key === 'id')
+/** The `id` key (an annotation key, not the id's value) of an annotation comment, when it writes one. */
+const idKeyOf = (line: string) => parseAnnotation(line)?.keys.find(({ key }) => key === 'id')
 
 /**
  * The annotation comments of a section a layer changes, over the ones below (R173, R180): an upper layer that writes
@@ -69,8 +69,8 @@ const idOf = (line: string) => parseAnnotation(line)?.keys.find(({ key }) => key
  */
 function mergeNotes(below: readonly string[], own: readonly string[]): string[] {
 	if (!own.length) return [...below]
-	if (own.some((line) => idOf(line) !== undefined)) return [...own]
-	const id = below.map(idOf).find((key) => key !== undefined)
+	if (own.some((line) => idKeyOf(line) !== undefined)) return [...own]
+	const id = below.map(idKeyOf).find((key) => key !== undefined)
 	return id ? [renderAnnotation([{ keys: [id] }]), ...own] : [...own]
 }
 
@@ -230,6 +230,33 @@ function headRoles(lines: readonly string[], from: number): Map<number, HeadRole
 	return roles
 }
 
+/**
+ * Keeps text lines for `parseSections`. A marker that applies to nothing is dropped with the blank line after it, so no
+ * second blank line takes its place (R186): `drop` records the marker, `keep` skips a blank line that would double one,
+ * and `reset` forgets it at a new heading.
+ */
+function textKeeper() {
+	let dropped = false
+	return {
+		drop: () => {
+			dropped = true
+		},
+		reset: () => {
+			dropped = false
+		},
+		keep: (target: string[], line: string) => {
+			if (dropped && !line.trim() && !target.at(-1)?.trim()) return
+			dropped = false
+			target.push(line)
+		},
+	}
+}
+
+/** A section's heading and the run under it: with annotations, one blank line between them, as format writes it (R171, R173). */
+function headWithRun(heading: string, run: readonly string[], annotated: boolean): string[] {
+	return annotated ? [heading, '', ...run] : [heading, ...run]
+}
+
 export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const top = topLevel(body)
 	const tree: SectionTree = { top, preamble: [], children: [] }
@@ -239,14 +266,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 	let awaitingMarker: Section | undefined
 	// The section whose heading the run under it belongs to, and what each line of that run is (R171, R172, R182).
 	let head: { section: Section; roles: Map<number, HeadRole>; last: number } | undefined
-	// A marker that applies to nothing is dropped with the blank line after it, so no second blank line takes its place
-	// (R186).
-	let dropped = false
-	const keep = (target: string[], line: string) => {
-		if (dropped && !line.trim() && !target.at(-1)?.trim()) return
-		dropped = false
-		target.push(line)
-	}
+	const keeper = textKeeper()
 	const setMarker = (section: Section, op: string) => {
 		if (isMergeOperation(op)) section.marker = op
 		else {
@@ -276,7 +296,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 			;(stack.at(-1)?.children ?? tree.children).push(section)
 			stack.push(section)
 			awaitingMarker = section
-			dropped = false
+			keeper.reset()
 			const roles = headRoles(lines, index + 1)
 			head = { section, roles, last: Math.max(-1, ...roles.keys()) }
 			continue
@@ -301,7 +321,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				continue
 			}
 			if (role === 'stray') {
-				dropped = true
+				keeper.drop()
 				continue
 			}
 			// Another tool's comment after a blank line, with no annotation after it, is body text as written (R181, R183).
@@ -321,10 +341,10 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 		awaitingMarker = undefined
 		// A marker anywhere else applies to nothing, and no marker is part of the composed text (R186).
 		if (!fenced && markerPattern.test(line)) {
-			dropped = true
+			keeper.drop()
 			continue
 		}
-		keep(stack.at(-1)?.text ?? tree.preamble, line)
+		keeper.keep(stack.at(-1)?.text ?? tree.preamble, line)
 	}
 	return tree
 }
@@ -613,7 +633,7 @@ export function renderComposed(composed: Composed): string {
 		// annotation stay right under the heading.
 		const notes = canonicalNotes(section.notes)
 		const run = [...section.pre, ...notes, ...section.post]
-		const head = (notes.length ? [heading, '', ...run] : [heading, ...run]).join('\n')
+		const head = headWithRun(heading, run, notes.length > 0).join('\n')
 		blocks.push(section.text.length ? `${head}\n\n${section.text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
@@ -702,8 +722,9 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		if (!marked && next !== -1 && markerPattern.test(own[next] as string)) own.splice(next, 1)
 		const marker = `<!-- merge: ${pick.merge} -->`
 		const text = own.findIndex((line) => line.trim())
-		if (noted) kept.push(heading, '', ...lead, marker, ...(text === -1 ? own : ['', ...own.slice(text)]))
-		else kept.push(heading, marker, ...own)
+		if (noted)
+			kept.push(...headWithRun(heading, [...lead, marker], true), ...(text === -1 ? own : ['', ...own.slice(text)]))
+		else kept.push(...headWithRun(heading, [marker], false), ...own)
 	}
 	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
 	return { body: kept.join('\n'), missing }

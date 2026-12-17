@@ -694,6 +694,22 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		}
 	})
 
+	it('R188: a section that holds only an indented marker is not empty: its text prints', () => {
+		const marker = '    <!-- merge: replace -->'
+		const resolved = resolve(layer('repo', { [`${name}.md`]: `## A\n\n${marker}\n` }))
+
+		expect(resolved.content).toBe(`## A\n\n${marker}\n`)
+	})
+
+	it('R189: a key repeated within one layer is written twice in the composed comment (a known limit)', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n\n<!-- ail owner: me -->\n<!-- ail owner: you -->\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n\nbase\n' }),
+		)
+
+		expect(resolved.content).toBe('## A\n\n<!-- ail owner: me; owner: you -->\n\nmine\n')
+	})
+
 	it("R186, R187: an indented marker after a section's annotation is text that prints, and the annotation stays the section's own", () => {
 		const text = `${optInComment}\n\n## A\n\n<!-- ail id: a -->\n    <!-- merge: remove -->\n\nbase a\n`
 		const alone = resolve(layer('plugin', { [`${name}.md`]: text }, 'a'))
