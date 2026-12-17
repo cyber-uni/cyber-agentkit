@@ -131,6 +131,10 @@ describe('canonical form', () => {
 		)
 	})
 
+	it('E9: a written line takes \\n when the file has no line ending at all', () => {
+		expect(formatted('<!--ail 1.0-->')).toBe('<!-- ail 1.0 -->\n')
+	})
+
 	it("E10: formatting twice gives the bytes once gives, the model is unchanged, and so for each of the design's examples", () => {
 		// a fragment is completed into a file: the opt-in comment before it, and the sections its same-file edges name
 		const complete = (text: string) => {
