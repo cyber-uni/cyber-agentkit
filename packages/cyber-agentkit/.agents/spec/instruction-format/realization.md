@@ -79,6 +79,7 @@ out, and renders through the file reader's layout of the annotation comments and
 
 - R17-E1 (induced, from instruction.command.ts) caller -> command: [format command intent](../../../src/instruction-design/instruction-format-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-format.command.test.ts#E5`.
 - R17-E2 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E12, E15`.
+- R17-E3 (induced, from lookup-instruction-file.ts) command -> lookup: [lookup intent](../../../src/instruction-design/lookup-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-design/lookup-instruction-file.test.ts#E1`.
 
 ## instruction-format#R18
 

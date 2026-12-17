@@ -10,10 +10,11 @@ beforeEach(() => {
 })
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
-it('gives the model of a file an edge names, and nothing for a folder or a path that cannot be read', () => {
+it('E1: gives the model of a file an edge names, and nothing for a folder or a path that cannot be read', () => {
 	const file = join(root, 'a.md')
 	writeFileSync(file, '<!-- ail 1.0 -->\n# T\n## A\n<!-- ail id: a -->\n')
 	expect(lookupInstructionFile(file)?.model?.path).toBe(file)
+	expect(lookupInstructionFile(file)?.model?.sections.map((one) => one.id)).toContain('a')
 	mkdirSync(join(root, 'dir'))
 	expect(lookupInstructionFile(join(root, 'dir'))).toBeUndefined()
 	expect(lookupInstructionFile(join(root, 'missing.md'))).toBeUndefined()
