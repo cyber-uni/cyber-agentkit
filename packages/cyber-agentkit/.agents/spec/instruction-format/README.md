@@ -108,7 +108,7 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - R30 (induced, R11; evidence: the build's tests) A malformed tagged comment, such as `<!-- ail id -->`, is not an annotation: format keeps it byte for byte and does not refuse the file for it. (UC1)
 - R31 (induced, R1, R20; evidence: the build's tests) A version written on a section's annotation is kept and written first. (UC1)
 - R32 (induced, R5; evidence: the build's tests) Whitespace-only lines at the end of the file are removed, leaving one newline. This is the one line outside an annotation that format changes, so R6 admits it. (UC1)
-- R33 (retired, 2026-12-17, the Oracle's reconcile finding F2: it settled the clash of approved R13 and R17 by completing the design's examples, and the test then ran without the command's lookup; the design doc's examples are now each a valid opted-in file, so R13 holds as approved) R13 is read on the design's examples completed with the sections their edges name. (UC1.2)
+- R33 (retired, 2026-12-17, the Oracle's reconcile finding F2: it settled the clash of approved R13 and R17 by completing the design's examples, and the test then ran without the command's lookup; the design doc's Dependency-edges example is now a whole valid opted-in file, declaring the sections its edges name, so R13 holds on it as approved; the other examples stay fragments with no opt-in of their own, read after an opt-in comment, and the Section identifiers example still shows no blank line after the heading, a form the parser reads (instruction-model R42) and format rewrites (R5)) R13 is read on the design's examples completed with the sections their edges name. (UC1.2)
 
 **Files and CI** (UC1, UC2)
 

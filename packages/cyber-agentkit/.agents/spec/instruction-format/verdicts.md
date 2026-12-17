@@ -49,4 +49,4 @@
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | cc2cb0e4a | README.md@c30a6b6d2066 |
+| README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | 154987e60 | README.md@1afac5647985 |
