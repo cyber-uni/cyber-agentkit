@@ -344,19 +344,17 @@ function checkCommand(): cli.Command {
 }
 
 /** The statuses of `instruction format` in the order they are counted; a line of the text report and the count line name each by the same word. */
-const formatStatusOrder: Record<FormatFileResult['status'], number> = {
-	formatted: 0,
-	canonical: 1,
-	'not-canonical': 2,
-	skipped: 3,
-	refused: 4,
-	'not-found': 5,
-	unreadable: 6,
-	unwritable: 7,
-}
-const formatStatuses = (Object.keys(formatStatusOrder) as FormatFileResult['status'][]).sort(
-	(a, b) => formatStatusOrder[a] - formatStatusOrder[b],
-)
+const formatStatusOrder = {
+	formatted: true,
+	canonical: true,
+	'not-canonical': true,
+	skipped: true,
+	refused: true,
+	'not-found': true,
+	unreadable: true,
+	unwritable: true,
+} satisfies Record<FormatFileResult['status'], true>
+const formatStatuses = Object.keys(formatStatusOrder) as FormatFileResult['status'][]
 
 /** The text report of `instruction format`: a line per file, each problem of a refused file, then the counts. */
 export function formatText(files: readonly FormatFileResult[], status: 'passed' | 'failed'): string {
