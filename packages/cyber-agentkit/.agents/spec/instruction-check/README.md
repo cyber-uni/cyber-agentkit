@@ -21,7 +21,7 @@ This capability reports those problems for a file of any profile. It fails on th
 ## Non-goals
 
 - N1 (directed, the Council 2026-12-14, Q2 O5: "It reports problems and doesn't show or rewrite the model, so N4 stays as it is.") Showing or rewriting the model. The check reports problems only.
-- N2 (induced, design Intermediate model, Scope) Checks on criteria, and checks a profile adds such as required sections. They come with their slices.
+- N2 (induced, instruction-model N1, #731; revised from "Checks on criteria ... come with their slices") Checks on criteria: the language defines none (instruction-model N1), so no check reports a criterion, such as a duplicate criterion id. Checks a profile adds, such as required sections, still come with their slices.
 
 ## Key terms
 

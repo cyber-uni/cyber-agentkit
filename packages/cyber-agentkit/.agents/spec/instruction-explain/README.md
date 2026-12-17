@@ -25,7 +25,7 @@ This capability prints those dependencies from the model. For a skill, it also p
 - N3 (directed, the Council 2026-12-14, Q1 O1: "No new flag. A scope with no case has no result that can go stale, so nothing is lost.") A way to print a scope's closure other than through a case: no `--scope` flag, and the bare command does not print scope closures.
 - N4 (directed, the Council 2026-12-14, Q2 O4: "Nothing is built for `instruction compare` cases.") Explaining the cases of `instruction compare`.
 - N5 (assumed) Comparing with recorded results. "What a change would make stale" comes from dependencies alone; `skill check` already reports which input of a stale case changed.
-- N6 (induced, instruction-model N1) Showing the criteria of a section. They come in slice 3.
+- N6 (induced, instruction-model N1, #731; revised from "They come in slice 3") Showing the criteria of a section: the language defines none (instruction-model N1), so the command shows none.
 - N7 (assumed) Changing the file, or any other file.
 - N8 (directed, the Council 2026-12-15, Q7 O16: "Q2's answer stands. For a file outside any skill, explain says plainly that skills which load it by a reference name are not searched, so it never prints \"nothing\" as if it were known. Listing those skills becomes a ninth issue draft under cyber-agentkit#654.") Listing the skills that load a file outside any skill by a reference name, such as a plugin's shared reference. It is left to that issue.
 - N9 (approved, the Council 2026-12-15, Q14 O31 "Own file, issue": "Keep explain reading the file it is given, and add a tenth issue draft under #654 for composing it when the file is a layer of a named reference.") Composing the front matter of a file that is one layer of a named reference: explain reads the file it is given, and composing is deferred to an issue under cyber-agentkit#654.
@@ -181,7 +181,7 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 
 ## Open questions
 
-None.
+- Q1: N1 (directed, #658) still lists "criteria in explain (slice 3)" as deferred, yet the Council 2026-12-17, #731 decided the language defines no criteria (instruction-model N1), so there is no slice 3 for criteria. N1 is settled, so only the Council may change it. Options: O1 reword that item to "criteria in explain (the language defines none, instruction-model N1)"; O2 leave it, since N1 still excludes criteria from the command. Recommendation: O1.
 
 ## References
 
