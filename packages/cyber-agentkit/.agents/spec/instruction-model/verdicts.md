@@ -67,4 +67,4 @@
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
 | instruction-model/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-model/README.md@47dd7e716bff |
-| README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | bea53bb10 | README.md@18f34e9a539d |
+| README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | 154987e60 | README.md@1f4507bdf566 |
