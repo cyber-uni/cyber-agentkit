@@ -68,8 +68,9 @@
 
 ## Readiness
 
-| Spec | Sections | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- |
-| instruction-enhance/README.md | all | 2026-12-16 | fe3ce4fc0 | instruction-enhance/README.md@ee087d1b6563 |
-| instruction-enhance/judge/README.md | Criteria | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
-| instruction-enhance/amend/README.md | all | 2026-12-16 | e1cd7f800 | instruction-enhance/amend/README.md@6bbf184c882a |
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| instruction-enhance/README.md | all |  | 2026-12-16 | fe3ce4fc0 | instruction-enhance/README.md@ee087d1b6563 |
+| instruction-enhance/judge/README.md | Criteria |  | 2026-12-15 | bb73918d2 | instruction-enhance/judge/README.md@075a924b5f0d |
+| instruction-enhance/amend/README.md | all |  | 2026-12-16 | e1cd7f800 | instruction-enhance/amend/README.md@6bbf184c882a |
+| judge/README.md | Criteria | claude-sonnet-5-5 | 2026-12-17 | 20488b562 | judge/README.md@4ae3a8d2bc47 |
