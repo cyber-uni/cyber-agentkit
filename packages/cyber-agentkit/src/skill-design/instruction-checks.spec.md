@@ -21,7 +21,7 @@ no `instruction-language` aspect. The coupling warning is not here.
   into a model, and an id that is not a name. It does not validate the model against the published schema: the model
   comes from this package's own reader, whose tests cover that.
 - E3 (induced, agent-instruction-language#skill-check): INL-2 fails a section id used twice under one parent, two entries
-  that would get the same address, an entry id that equals the id of a nested section of its address, and a criterion id used twice in a file; the same id under different parents passes.
+  that would get the same address, and an entry id that equals the id of a nested section of its address; the same id under different parents passes. A criterion id used twice is not the language's to report: CRI-2 reports it (#731).
 - E4 (induced, agent-instruction-language#skill-check): INL-3 fails an edge whose address matches more than one section or entry,
   and INL-4 an edge that names nothing (no section, entry, or file), to the file itself or to another file of the skill.
 - E5 (induced, agent-instruction-language#skill-check): INL-5 fails a `SKILL.md` that opts in and routes to command

@@ -231,7 +231,7 @@ The heading text of these sections is free.
 When a skill opts in, structural failures get check ids of their own:
 
 - the file fails to parse, or an id it declares is not a name (the model is not validated against its schema at run time: it comes from the reader, whose tests cover the schema);
-- a section id is used twice under one parent, or a criterion id twice in the file;
+- a section id is used twice under one parent;
 - an edge's address matches more than one section;
 - an edge resolves to nothing;
 - a required section is missing.
