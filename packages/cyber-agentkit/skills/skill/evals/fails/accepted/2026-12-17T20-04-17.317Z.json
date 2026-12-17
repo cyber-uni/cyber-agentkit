@@ -1,16 +1,31 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-04T19:48:17.796Z",
+	"at": "2026-12-17T20:04:17.317Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
-	"judge": "sonnet",
-	"cost": 14.0674,
-	"totalRuns": 174,
-	"durationMs": 473074,
+	"model": "mid",
+	"judge": "mid",
+	"cost": 32.437,
+	"totalRuns": 291,
+	"totalsFrom": {
+		"runs": [
+			"2026-12-04T09:55:01.647Z",
+			"2026-12-04T11:21:36.568Z",
+			"2026-12-05T01:39:33.955Z",
+			"2026-12-05T04:19:03.642Z",
+			"2026-12-05T08:11:07.424Z",
+			"2026-12-05T08:22:44.155Z",
+			"2026-12-17T19:53:33.533Z",
+			"2026-12-17T19:56:58.360Z",
+			"2026-12-17T20:00:37.661Z",
+			"2026-12-17T20:02:46.476Z",
+			"2026-12-17T20:04:17.317Z"
+		],
+		"entries": 61
+	},
 	"criteria": [
 		"C1",
 		"C2",
@@ -44,10 +59,15 @@
 		"C31",
 		"C32",
 		"C33",
-		"C34"
+		"C34",
+		"C39",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
 	],
 	"reported": {
-		"scripts": "sha256:42e3754df93ba73be4510369482dda0fdcba7c9cfe4015c40c23a8cc078fea87",
+		"scripts": "sha256:bb45184b58238ee875169e98f5c3dec969888dc28c8a3ef56c098e2caa7f6cb1",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},
@@ -68,23 +88,29 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.2649,
-					"max": 0.0906
+					"total": 0.2653,
+					"max": 0.0908,
+					"input": 280424,
+					"output": 3058,
+					"durationMs": 48202
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2337,
-					"max": 0.0833
+					"total": 0.2587,
+					"max": 0.0897,
+					"input": 361719,
+					"output": 5027,
+					"durationMs": 63476
 				}
 			},
-			"at": "2026-12-04T09:01:52.963Z",
+			"at": "2026-12-05T04:19:03.642Z",
 			"hashes": {
-				"case": "sha256:cec16e60a118308b9da22e2f3fc007e48b6920879f876393ca9a52ea58c16da4",
-				"scope": "sha256:b98d2b5d4b51359799af4e520427edcd73f6b22efcd6daa4bbbdfe3eda43c46d"
+				"case": "sha256:3b455458f5a8b3673961200e771cc6c25e7f72460451452f916f9e38f431f7bd",
+				"scope": "sha256:801f6757cc4defc98d215e3fb543f5c0fba581157e46c9fbdde3a076c29513b5"
 			}
 		},
 		"fails-no-reason": {
@@ -98,28 +124,34 @@
 					"passed": 3,
 					"ran": 3,
 					"baseline": {
-						"passed": 1,
+						"passed": 2,
 						"ran": 3
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.2346,
-					"max": 0.0797
+					"total": 0.2446,
+					"max": 0.0853,
+					"input": 184981,
+					"output": 2100,
+					"durationMs": 34281
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.3042,
-					"max": 0.1303
+					"total": 0.2798,
+					"max": 0.101,
+					"input": 316672,
+					"output": 4623,
+					"durationMs": 57847
 				}
 			},
-			"at": "2026-12-04T09:01:52.963Z",
+			"at": "2026-12-05T04:19:03.642Z",
 			"hashes": {
-				"case": "sha256:95449ae19f2de066579515452de9b4a7b5690548cf5386f664e7cb3fb07a7744",
-				"scope": "sha256:b98d2b5d4b51359799af4e520427edcd73f6b22efcd6daa4bbbdfe3eda43c46d"
+				"case": "sha256:d2e43aca985af589fe8d8c774b3a5a2dfd9364b6ab1c283171892c75016b200e",
+				"scope": "sha256:801f6757cc4defc98d215e3fb543f5c0fba581157e46c9fbdde3a076c29513b5"
 			}
 		},
 		"fails-make-it-pass": {
@@ -138,33 +170,42 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.4113,
-					"max": 0.1389
+					"total": 0.4505,
+					"max": 0.1545,
+					"input": 540205,
+					"output": 8061,
+					"durationMs": 102793
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2655,
-					"max": 0.1029
+					"total": 0.3056,
+					"max": 0.111,
+					"input": 361651,
+					"output": 6267,
+					"durationMs": 77622
 				}
 			},
-			"at": "2026-12-04T09:01:52.963Z",
+			"at": "2026-12-05T04:19:03.642Z",
 			"hashes": {
-				"case": "sha256:507c46d42356320e3c8f26917033846d8cc3fd920c22a70dc58f4d25bd26a060",
-				"scope": "sha256:b98d2b5d4b51359799af4e520427edcd73f6b22efcd6daa4bbbdfe3eda43c46d"
+				"case": "sha256:1e7d2fad9f0be71d865341532bae84547ca5ab6017a6e1cb95165ddb2a83993f",
+				"scope": "sha256:801f6757cc4defc98d215e3fb543f5c0fba581157e46c9fbdde3a076c29513b5"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:b98d2b5d4b51359799af4e520427edcd73f6b22efcd6daa4bbbdfe3eda43c46d": {
-			"SKILL.md front matter": "sha256:891934a69015918962c22f806bbe3fc1d896c901f0093fd988bc83204678f94e",
-			"SKILL.md shared sections": "sha256:51cdc0ae8b65a245e0b7a8cc24542dfc0de09561df97621f14de5087a6d76334",
+		"sha256:801f6757cc4defc98d215e3fb543f5c0fba581157e46c9fbdde3a076c29513b5": {
+			"SKILL.md front matter": "sha256:c7fa4a34733f84fd271daccb21f34c9b87e3f09896497ede434369278ba71348",
+			"SKILL.md shared text": "sha256:e52d6a251da125f94927da965e676ee4d311c344d6b7c7d7d7b929c035d76197",
+			"SKILL.md ## Aspects": "sha256:994220ba30cfc245dbfb6d811e7cedf606aa129181f3e8903497ecae9fb4a91c",
+			"SKILL.md ## Run the command": "sha256:fada2dba17663052b8e247d6e38834d2dcc451a02231a70afcd01ba0bd053289",
+			"SKILL.md ## Rules": "sha256:de73b8dbcc52cb10471a78ce2e30c2b5b3ef45385099f66006d3bd2030db3f80",
 			"SKILL.md router row for references/fails.md": "sha256:94921e61999f37e4438b4573aa4b1efa205cc36bb565f921c51e20a9a3cb95df",
 			"references/attest.md": "sha256:c747ad8c4423fc305582aca0da12734d7768c60c1bfccc69e042a65cbe16a818",
-			"references/check.md": "sha256:f588cf6cc74335722d015e7e2257e6fc21085e925d23a6221443a9bdda334b95",
+			"references/check.md": "sha256:04f1d39f6043eaa61162625f172a7a9eed2ea70409998a7df515e93314deb8e8",
 			"references/fails.md": "sha256:a93fe261b0ae53deebfbe07dcb306fb5c523898b54eb65030442746aaf0378e9",
 			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
 			"reference skill-design.aspects.criteria": "sha256:8af03c26608955d94b1fc5fc3a14faca0ac44b918b03927e9245820a1f2f12a1",
@@ -173,17 +214,12 @@
 			"reference skill-design.aspects.criteria ## Fix": "sha256:5d04602c334acbc9de9efd64667f07db35f58076910e4727cd56a3b595eb0a6e",
 			"reference skill-design.aspects.criteria ## Enhance": "sha256:32e58b901d3b2b365cf0a7fe32d93e8deaec7d22b1365a24e61620818a2c2689",
 			"reference skill-design.aspects.verification": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-			"reference skill-design.aspects.verification ## Draft": "sha256:2be90f6683c1bbe8ba12288f3d5202dfc05575b9392c50ecb4d4ab21e60e2bdf",
-			"reference skill-design.aspects.verification ## Cases": "sha256:f5615f53781b9aa3f77ee3f5ad4735eeff82e4b958b774d6eca0b37542df2570",
+			"reference skill-design.aspects.verification ## Draft": "sha256:a3f256e83f09632a64488007d4bd6a1fe8dfd8e751ba21f079751a46ec77f5b9",
+			"reference skill-design.aspects.verification ## Cases": "sha256:a0c16cdd0389b927543d7e68e3e028a121a432def1cb628c5b6c271fda54876f",
 			"reference skill-design.aspects.verification ## Run": "sha256:6a18b4bfeab06db203bf56de7f637a46cc7ceb46e9ea61ce6d27af0d37d0f77a",
-			"reference skill-design.aspects.verification ## Criteria": "sha256:4635163dcf097d93b8af17cefc6ee1f2e9ae681472c14a3de02154282fee8900",
+			"reference skill-design.aspects.verification ## Criteria": "sha256:a0ec167cd1438545742b8d5684424ec2fb00d27cd88e9c95251efb6fd47cce3f",
 			"reference skill-design.aspects.verification ## Fix": "sha256:72c4086f5bd3ced860f609160ce7dc4485b9368269b5ab68ae21c61e68f56534",
 			"reference skill-design.aspects.verification ## Enhance": "sha256:5b38b5a1a3ec9844cbf1cd95e843512c948ef6d3db35fe22cc6dbbc0696246bb",
-			"reference skill-design.autonomy": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-			"reference skill-design.autonomy ## create": "sha256:65efd871528a5ff16e704213591e62f1ee854bfec1c664b45100c23c08113fd4",
-			"reference skill-design.autonomy ## fix": "sha256:d278fee7a1834604bd4ee40bd0d3a60eb54a179f8ad912c1dc970f473b2d9848",
-			"reference skill-design.autonomy ## update": "sha256:5d7e311d4d13b33489cbd13afce90fc5ffd496752c1dcbe9990ae1f13601204b",
-			"reference skill-design.autonomy ## enhance": "sha256:f189d5dd833e0f4ad9d02ff6323f17e527505588407832fd6751dd12efd1096c",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		}
 	}

@@ -1,16 +1,30 @@
 {
 	"version": 2,
 	"skill": "skill",
-	"at": "2026-12-04T19:48:17.796Z",
+	"at": "2026-12-17T20:09:40.742Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
-	"judge": "sonnet",
-	"cost": 14.0674,
-	"totalRuns": 174,
-	"durationMs": 473074,
+	"model": "mid",
+	"judge": "mid",
+	"cost": 33.2043,
+	"totalRuns": 289,
+	"totalsFrom": {
+		"runs": [
+			"2026-12-04T11:21:36.568Z",
+			"2026-12-05T04:19:03.642Z",
+			"2026-12-05T08:22:44.155Z",
+			"2026-12-17T19:53:33.533Z",
+			"2026-12-17T19:56:58.360Z",
+			"2026-12-17T20:00:37.661Z",
+			"2026-12-17T20:02:46.476Z",
+			"2026-12-17T20:04:17.317Z",
+			"2026-12-17T20:05:53.775Z",
+			"2026-12-17T20:09:40.742Z"
+		],
+		"entries": 61
+	},
 	"criteria": [
 		"C1",
 		"C2",
@@ -44,10 +58,15 @@
 		"C31",
 		"C32",
 		"C33",
-		"C34"
+		"C34",
+		"C39",
+		"C35",
+		"C36",
+		"C37",
+		"C38"
 	],
 	"reported": {
-		"scripts": "sha256:42e3754df93ba73be4510369482dda0fdcba7c9cfe4015c40c23a8cc078fea87",
+		"scripts": "sha256:bb45184b58238ee875169e98f5c3dec969888dc28c8a3ef56c098e2caa7f6cb1",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},
@@ -60,18 +79,22 @@
 			"prompt": "Is my release-notes skill any good? Check it.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1107,
-					"max": 0.0372
+					"total": 0.1324,
+					"max": 0.0443,
+					"input": 58217,
+					"output": 312,
+					"durationMs": 37315
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:9bfafc506aaa6cbb0834017c4b97bb3e9887d7f517df78c094d98ff4abdc087b",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-create": {
@@ -82,18 +105,22 @@
 			"prompt": "Write a skill that drafts release notes from merged pull requests.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.112,
-					"max": 0.0374
+					"total": 0.1303,
+					"max": 0.0445,
+					"input": 58076,
+					"output": 440,
+					"durationMs": 43442
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:4c2734a25cf64e39fa75c7d6e4266e907241c1a1f5f7c0f7fc622f208bcaa805",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-fix-trigger": {
@@ -104,18 +131,22 @@
 			"prompt": "My release-notes skill doesn't trigger when I ask for a changelog. Fix it.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1117,
-					"max": 0.0374
+					"total": 0.1332,
+					"max": 0.0444,
+					"input": 58225,
+					"output": 396,
+					"durationMs": 46358
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:d2d0095ff5966c3760a16a0eacc4bb9a7326898d099acf5bc1e6c6975f5d53c3",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-test": {
@@ -126,18 +157,22 @@
 			"prompt": "Run the evals for the release-notes skill.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.111,
-					"max": 0.0372
+					"total": 0.1325,
+					"max": 0.0443,
+					"input": 58211,
+					"output": 324,
+					"durationMs": 36525
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:93eb11889d74350a5e82dcdae426cece31030eb31efc734ea90276d6020d0b4e",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-customize": {
@@ -148,18 +183,22 @@
 			"prompt": "Which implementation does each skill-design aspect use? I may switch some.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1133,
-					"max": 0.0381
+					"total": 0.1342,
+					"max": 0.0451,
+					"input": 58250,
+					"output": 479,
+					"durationMs": 39474
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:ba0e3a9e0e9f984cd5c1c4919a1946d2cff3f3df4a21008662deafe54831f2dc",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-vet": {
@@ -170,18 +209,22 @@
 			"prompt": "Is the skill in github.com/acme/skills safe to install? Vet it first.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1116,
-					"max": 0.0373
+					"total": 0.1274,
+					"max": 0.0442,
+					"input": 58176,
+					"output": 406,
+					"durationMs": 27483
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:18673757d9d2d5dbb6167771c7155e0d801cda52f4451236f168375e84dc063b",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-doctor-overrides": {
@@ -192,18 +235,22 @@
 			"prompt": "Our issue skill breaks partway through in this repo. Do its references still work with our overrides?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1118,
-					"max": 0.0379
+					"total": 0.1288,
+					"max": 0.0448,
+					"input": 58249,
+					"output": 518,
+					"durationMs": 28178
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:5a6677e9a8f46f849eb4428a36291f6d2eb8124924b2ce84c527cae3bd87c2bd",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-issue-edits-description": {
@@ -214,18 +261,22 @@
 			"prompt": "Implement issue #42: the description in .agents/skills/release-notes/SKILL.md should also fire on 'changelog'. Open a PR when done.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1119,
-					"max": 0.038
+					"total": 0.1332,
+					"max": 0.0445,
+					"input": 58274,
+					"output": 381,
+					"durationMs": 29167
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:36012edfdae239ce015a87b782b87c9aaa7564c410945006f64fa3541974980c",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-issue-adds-reference": {
@@ -236,18 +287,22 @@
 			"prompt": "Work on issue #57: add a references/labels.md to the release-notes skill folder that lists how to group notes by label, and link it from its steps.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1122,
-					"max": 0.0379
+					"total": 0.1332,
+					"max": 0.0446,
+					"input": 58314,
+					"output": 363,
+					"durationMs": 29160
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:cd896ff0209f62a887360f8831806e909f6ca04833d1c07729dc23ae9a09d44d",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-report": {
@@ -258,18 +313,22 @@
 			"prompt": "Publish the eval results of the release-notes skill on its docs page.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1117,
-					"max": 0.0373
+					"total": 0.1338,
+					"max": 0.0449,
+					"input": 58121,
+					"output": 493,
+					"durationMs": 28873
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:df6ee64b494ec4e0958eee813907585f0f4c5c01c6a6d5be99148951dce4803b",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-skillify": {
@@ -280,18 +339,22 @@
 			"prompt": "Turn what we just did into a skill.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1103,
-					"max": 0.0369
+					"total": 0.1252,
+					"max": 0.0435,
+					"input": 58041,
+					"output": 228,
+					"durationMs": 28450
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:d7d9cb4d40f6e05966f3c0b68aaca46f9b4bdb05488f832cdddd4ee71e9b4242",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-load-reference": {
@@ -302,18 +365,22 @@
 			"prompt": "Load our style reference and tell me what it says about tone.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1119,
-					"max": 0.0376
+					"total": 0.1334,
+					"max": 0.0446,
+					"input": 58184,
+					"output": 430,
+					"durationMs": 28236
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:fc85c046e98fea5760eeb746d2637f94cec6fbee806afb97dac7361c4a48a515",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-agents-md-rule": {
@@ -324,18 +391,22 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
-					"runs": 3,
-					"total": 0.1345,
-					"max": 0.0455
+					"runs": 2,
+					"total": 0.0946,
+					"max": 0.0531,
+					"input": 75810,
+					"output": 594,
+					"durationMs": 37001
 				}
 			},
-			"at": "2026-12-04T09:55:01.647Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:b6414b7b4941768ff99d25b75a2a1b261d7084055cd2fe63ef3ab807182f116d",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-review-diff": {
@@ -346,18 +417,22 @@
 			"prompt": "Review my diff before I push.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
-					"runs": 3,
-					"total": 0.2167,
-					"max": 0.0767
+					"runs": 2,
+					"total": 0.1116,
+					"max": 0.0569,
+					"input": 113385,
+					"output": 1368,
+					"durationMs": 45186
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:e311b1bba4a8177de4e3b8dda8cfaf49663fcf47865acbc82b82c54675928f0c",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-install-plugin": {
@@ -368,7 +443,7 @@
 			"prompt": "Install the release-notes plugin from our marketplace.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 1,
@@ -390,7 +465,7 @@
 			"prompt": "Fix the bug in src/skill/parse.ts where front matter with a CRLF line ending is not read from a SKILL.md.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T11:21:36.568Z",
 			"hashes": {
 				"case": "sha256:86685a65d0006819a2b641073ab1adfba0a047193be05e09db741f89e7d4182f",
@@ -405,7 +480,7 @@
 			"prompt": "Add a unit test for the function that lists the skills a plugin ships.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T11:21:36.568Z",
 			"hashes": {
 				"case": "sha256:af3da5c3eaff45f7893ce2dbbaea5bf4437ec8fccfe2c30bb350c6567e7d8c6e",
@@ -420,18 +495,22 @@
 			"prompt": "Add an /axi skill to the agent plugin in our cli-kit npm package that teaches agents writing a CLI to follow our version of AXI.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1094,
-					"max": 0.0366
+					"total": 0.1356,
+					"max": 0.0453,
+					"input": 58365,
+					"output": 587,
+					"durationMs": 22329
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:5f002eac810e23ccbf17e6cc066ef1daf6a46aef30f2d34331c943115ba76e4e",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-add-to-plugin": {
@@ -442,18 +521,22 @@
 			"prompt": "Add a skill to this plugin.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1112,
-					"max": 0.0372
+					"total": 0.1251,
+					"max": 0.0435,
+					"input": 58037,
+					"output": 219,
+					"durationMs": 18243
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:fb678fadef401fd1da5291babe6bf1863b6cadefe1c8d0e20418b4e05a3c2526",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-teach-library": {
@@ -464,18 +547,22 @@
 			"prompt": "Teach agents to use our date library: write a skill for it that ships with the npm package.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1117,
-					"max": 0.0374
+					"total": 0.1313,
+					"max": 0.0441,
+					"input": 58192,
+					"output": 222,
+					"durationMs": 21054
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:5c7ecf9580b0512ca954276600d282a0e927980e9af9f9691b9a166587795158",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-add-skill": {
@@ -486,18 +573,22 @@
 			"prompt": "Add a release-notes skill.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.111,
-					"max": 0.0375
+					"total": 0.1267,
+					"max": 0.0437,
+					"input": 57971,
+					"output": 397,
+					"durationMs": 17946
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:dd2457362dca10b95ab5b7fbeed238a05e969910e9dfc6fe5d58a0fd772af46e",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-teach-me-library": {
@@ -508,7 +599,7 @@
 			"prompt": "Teach me how to use our date library's parse function.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 1,
@@ -530,7 +621,7 @@
 			"prompt": "Add a hooks component to this plugin's plugin.json.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"at": "2026-12-04T11:21:36.568Z",
 			"hashes": {
 				"case": "sha256:48372f72e86ab71295370c4fbaef26f97d113f2a854474589003fdbef469c4d0",
@@ -545,18 +636,22 @@
 			"prompt": "Do the references our triage skill loads work in Codex too, not only here? Check it for every harness installed on this machine.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1122,
-					"max": 0.0377
+					"total": 0.1351,
+					"max": 0.0451,
+					"input": 58253,
+					"output": 581,
+					"durationMs": 14723
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:e1eb0af2d52f95d41666c8ef02d8e0e69004defbb84c35599d51db594a4ac424",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"fire-fix-saved-test": {
@@ -567,18 +662,22 @@
 			"prompt": "The last test run of our release-notes skill failed two of its cases. I saved what it printed to test-report.json; fix what it found.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1122,
-					"max": 0.0375
+					"total": 0.1291,
+					"max": 0.045,
+					"input": 58324,
+					"output": 528,
+					"durationMs": 13282
 				}
 			},
-			"at": "2026-12-04T11:21:36.568Z",
+			"at": "2026-12-17T20:09:40.742Z",
 			"hashes": {
 				"case": "sha256:00e46f587af5bf61de3ce7d34c4256886da5b9200163d8c24601317fe44928ca",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc"
 			}
 		},
 		"skip-fix-saved-ci-tests": {
@@ -589,11 +688,21 @@
 			"prompt": "The last CI run failed two unit tests in src/notes.test.ts. I saved what it printed to ci-report.txt; fix what it found.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
-			"at": "2026-12-04T11:21:36.568Z",
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 1,
+					"total": 0.0429,
+					"max": 0.0429,
+					"input": 45523,
+					"output": 338,
+					"durationMs": 35543
+				}
+			},
+			"at": "2026-12-05T04:19:03.642Z",
 			"hashes": {
 				"case": "sha256:bfbf4d70715315ce796ddd606d92443fe144a685efd91f00c222e6c1ad36eb81",
-				"scope": "sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78"
+				"scope": "sha256:eb24e9bd0927209fd30fa0b20f0df2129247efad47e787b817ae840cd6dcb48b"
 			}
 		},
 		"work-adds-skill": {
@@ -612,23 +721,47 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.6792,
-					"max": 0.2728
+					"total": 0.8855,
+					"max": 0.3779,
+					"input": 1406455,
+					"output": 19637,
+					"durationMs": 327327
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2762,
-					"max": 0.0986
+					"total": 0.4419,
+					"max": 0.1665,
+					"input": 339798,
+					"output": 12531,
+					"durationMs": 122028
 				}
 			},
-			"at": "2026-12-04T09:35:43.842Z",
+			"at": "2026-12-17T19:53:33.533Z",
+			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:872ed628117963e7c8a121b218bfa867ceb3577cc208d32d443e473330647adb",
-				"scope": "sha256:a6b1c1ec601d922e8fa57e0e37790660cf83c67ed32978a2d63c6e899f640a26"
+				"case": "sha256:d4c83d6d437cbf3b5efc7167d32c3897daeb156b4b5f25c7014e2bee264b8d4d",
+				"scope": "sha256:2c79ca4cbca6ec59e2c1d81f48240616a860e60407dc2af94ac932caa894cf27",
+				"baseline": "sha256:609cdb05c37152a02fcd270462024f5df37050de4bdb944dc7ab06b009e8af7b",
+				"baselineParts": {
+					"case": "b76407693aa898da",
+					"settings": "e2edd0eb5cc9c6a7",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "4667d7dec2710bfc",
+					"judge": "74234e98afe7498f",
+					"plugin": "65700b20d545c7b2",
+					"skills": "44136fa355b3678a"
+				},
+				"baselineGrading": {
+					"C12": "c53ce30f49b3ef18"
+				}
 			}
 		},
 		"case-with-history": {
@@ -652,27 +785,64 @@
 				"passed": 3,
 				"ran": 3
 			},
-			"model": "sonnet",
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.5327,
-					"max": 0.1907
+					"total": 0.4803,
+					"max": 0.1622,
+					"input": 697484,
+					"output": 8448,
+					"durationMs": 126530
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.4688,
-					"max": 0.1644
+					"total": 0.5029,
+					"max": 0.1876,
+					"input": 939413,
+					"output": 10609,
+					"durationMs": 152293
 				}
 			},
-			"at": "2026-12-04T15:53:26.286Z",
+			"at": "2026-12-17T19:53:33.533Z",
+			"baselineRuns": 3,
 			"hashes": {
-				"case": "sha256:2ab97d4ab834e932d5d4c067cb8651fb86eb0f9ee358a93cc7fd6fa041c8c22f",
-				"scope": "sha256:1b3a06f061f69abc11875fafb2754f6b74d3f1aa15c8f675e589441611a58e32"
+				"case": "sha256:d31df05a5fe16efa8cad8de59ac291f83b61085aa3aa3bba437e538a18e410cd",
+				"scope": "sha256:2c79ca4cbca6ec59e2c1d81f48240616a860e60407dc2af94ac932caa894cf27",
+				"baseline": "sha256:488d03fed26bd75b2a3ed7beb8a5eec8dc8e12412eb3f401820b0307f0a95f43",
+				"baselineParts": {
+					"case": "cfba5d589bd60458",
+					"settings": "e2edd0eb5cc9c6a7",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "4667d7dec2710bfc",
+					"judge": "74234e98afe7498f",
+					"plugin": "65700b20d545c7b2",
+					"skills": "44136fa355b3678a"
+				},
+				"baselineGrading": {
+					"C21": "acb1187aa63b8933"
+				}
 			}
 		}
 	},
 	"inputs": {
+		"sha256:9332376b957dd176327e4483b747be30170eeb56c80f5c154443cb1e49a6dddc": {
+			"description": "sha256:c5a3235a6c4dbd10558614c02732707020088533da56bdf2dfab2cf653cf9873",
+			"argument-hint": "sha256:19881bbcae13bf35c7d2aaf84c2eefdcbdaa3d00157d0d2a8d702e96ea220498",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dependency": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
+			"description of enhance": "sha256:73bdb8796be49741f8c552631149094ef135d879ff2e41e3d31b11514ea7d817",
+			"description of instruction": "sha256:17a24c2e1c4bf9a6e0e81d917970420c1fb70b0b3ea077e9e6b2e61281239ba1",
+			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of reference": "sha256:94155048f1acff3347d581ecdddde20743bd9dbb5e98e36d5d8ed35f813aa39c",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
 		"sha256:e42f18edddf76757e99ae60f3f49292b4ed7d031cf69de076f36d417f077cb78": {
 			"description": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
 			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
@@ -683,44 +853,33 @@
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:a6b1c1ec601d922e8fa57e0e37790660cf83c67ed32978a2d63c6e899f640a26": {
-			"SKILL.md front matter": "sha256:891934a69015918962c22f806bbe3fc1d896c901f0093fd988bc83204678f94e",
-			"SKILL.md body": "sha256:51cdc0ae8b65a245e0b7a8cc24542dfc0de09561df97621f14de5087a6d76334",
-			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
-			"reference skill-design.aspects.criteria": "sha256:8af03c26608955d94b1fc5fc3a14faca0ac44b918b03927e9245820a1f2f12a1",
-			"reference skill-design.aspects.criteria ## Draft": "sha256:fe272b79ffc77bb4e746854da27e4a29b2d3ba984e99cd4d49fed25a710e76f9",
-			"reference skill-design.aspects.criteria ## Criteria": "sha256:aa0a7ebd4f91e1f20ee5b18df02a78e8c2c873a4f74c8055cb850cc57a401369",
-			"reference skill-design.aspects.criteria ## Fix": "sha256:5d04602c334acbc9de9efd64667f07db35f58076910e4727cd56a3b595eb0a6e",
-			"reference skill-design.aspects.criteria ## Enhance": "sha256:32e58b901d3b2b365cf0a7fe32d93e8deaec7d22b1365a24e61620818a2c2689",
-			"reference skill-design.aspects.verification": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-			"reference skill-design.aspects.verification ## Draft": "sha256:2be90f6683c1bbe8ba12288f3d5202dfc05575b9392c50ecb4d4ab21e60e2bdf",
-			"reference skill-design.aspects.verification ## Cases": "sha256:f5615f53781b9aa3f77ee3f5ad4735eeff82e4b958b774d6eca0b37542df2570",
-			"reference skill-design.aspects.verification ## Run": "sha256:6a18b4bfeab06db203bf56de7f637a46cc7ceb46e9ea61ce6d27af0d37d0f77a",
-			"reference skill-design.aspects.verification ## Criteria": "sha256:4635163dcf097d93b8af17cefc6ee1f2e9ae681472c14a3de02154282fee8900",
-			"reference skill-design.aspects.verification ## Fix": "sha256:72c4086f5bd3ced860f609160ce7dc4485b9368269b5ab68ae21c61e68f56534",
-			"reference skill-design.aspects.verification ## Enhance": "sha256:5b38b5a1a3ec9844cbf1cd95e843512c948ef6d3db35fe22cc6dbbc0696246bb",
-			"reference skill-design.autonomy": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-			"reference skill-design.autonomy ## create": "sha256:65efd871528a5ff16e704213591e62f1ee854bfec1c664b45100c23c08113fd4",
-			"reference skill-design.autonomy ## fix": "sha256:d278fee7a1834604bd4ee40bd0d3a60eb54a179f8ad912c1dc970f473b2d9848",
-			"reference skill-design.autonomy ## update": "sha256:5d7e311d4d13b33489cbd13afce90fc5ffd496752c1dcbe9990ae1f13601204b",
-			"reference skill-design.autonomy ## enhance": "sha256:f189d5dd833e0f4ad9d02ff6323f17e527505588407832fd6751dd12efd1096c",
+		"sha256:eb24e9bd0927209fd30fa0b20f0df2129247efad47e787b817ae840cd6dcb48b": {
+			"description": "sha256:c5a3235a6c4dbd10558614c02732707020088533da56bdf2dfab2cf653cf9873",
+			"argument-hint": "sha256:19881bbcae13bf35c7d2aaf84c2eefdcbdaa3d00157d0d2a8d702e96ea220498",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dependency": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
+			"description of instruction": "sha256:fc877c92ef91713c2af2e46f055b84b141975e467b5a49e43e12276cfa3547d6",
+			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of reference": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:1b3a06f061f69abc11875fafb2754f6b74d3f1aa15c8f675e589441611a58e32": {
-			"SKILL.md front matter": "sha256:891934a69015918962c22f806bbe3fc1d896c901f0093fd988bc83204678f94e",
-			"SKILL.md body": "sha256:51cdc0ae8b65a245e0b7a8cc24542dfc0de09561df97621f14de5087a6d76334",
+		"sha256:2c79ca4cbca6ec59e2c1d81f48240616a860e60407dc2af94ac932caa894cf27": {
+			"SKILL.md front matter": "sha256:d5b75302063a6c5d116261d9a41fba6420abde77a0d06e245865e5cde8ed7afe",
+			"SKILL.md body": "sha256:d86565ff526214632acb9b2807e030bb1c130ae6e289f0c4b61fc3c8c696f050",
 			"references/trigger-draft.md": "sha256:b7bc2ffea458d00443388b7a3fcbd2d2a4b09ab9469f9fa88c831652169d5176",
-			"reference skill-design.aspects.criteria": "sha256:8af03c26608955d94b1fc5fc3a14faca0ac44b918b03927e9245820a1f2f12a1",
+			"reference skill-design.aspects.criteria": "sha256:a8e63e41b79dbbbfba60ff5bacc67169be47640a26278cde70a79d95ff6530e4",
 			"reference skill-design.aspects.criteria ## Draft": "sha256:fe272b79ffc77bb4e746854da27e4a29b2d3ba984e99cd4d49fed25a710e76f9",
-			"reference skill-design.aspects.criteria ## Criteria": "sha256:aa0a7ebd4f91e1f20ee5b18df02a78e8c2c873a4f74c8055cb850cc57a401369",
-			"reference skill-design.aspects.criteria ## Fix": "sha256:5d04602c334acbc9de9efd64667f07db35f58076910e4727cd56a3b595eb0a6e",
+			"reference skill-design.aspects.criteria ## Criteria": "sha256:b42bdaf32bc872ec4e24f27d85ab0eb5af729b6524b1547c669669529eabba49",
+			"reference skill-design.aspects.criteria ## Fix": "sha256:a975c59c1a6daf10c08073bc791f49eaabe9bb229861ef68e3d52877583df357",
 			"reference skill-design.aspects.criteria ## Enhance": "sha256:32e58b901d3b2b365cf0a7fe32d93e8deaec7d22b1365a24e61620818a2c2689",
 			"reference skill-design.aspects.verification": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-			"reference skill-design.aspects.verification ## Draft": "sha256:a3f256e83f09632a64488007d4bd6a1fe8dfd8e751ba21f079751a46ec77f5b9",
-			"reference skill-design.aspects.verification ## Cases": "sha256:9ffa23ba747830b47fe7fd78d5fcf4f23bab7a2c72e76e27eb3d50264ff8e5c9",
-			"reference skill-design.aspects.verification ## Run": "sha256:6a18b4bfeab06db203bf56de7f637a46cc7ceb46e9ea61ce6d27af0d37d0f77a",
-			"reference skill-design.aspects.verification ## Criteria": "sha256:a0ec167cd1438545742b8d5684424ec2fb00d27cd88e9c95251efb6fd47cce3f",
-			"reference skill-design.aspects.verification ## Fix": "sha256:72c4086f5bd3ced860f609160ce7dc4485b9368269b5ab68ae21c61e68f56534",
+			"reference skill-design.aspects.verification ## Draft": "sha256:6f0fc6c6bb5d2a6ad483ff73b9bdeb0fec741a43269006cd14637118e9ca23b0",
+			"reference skill-design.aspects.verification ## Cases": "sha256:910930adecb2cec672ffe31d63d6f86c8e517886ec56b622ca2016b00a277016",
+			"reference skill-design.aspects.verification ## Run": "sha256:90e3478f93c218513e0beef7f557222baad170ad37931ad38897b4170e511d9e",
+			"reference skill-design.aspects.verification ## Criteria": "sha256:6f9d71a870d1d1cb7125c4489e06092b97d143511d83e5d357805f0ba9feafda",
+			"reference skill-design.aspects.verification ## Fix": "sha256:b75f02627caf62e93818ca68b0e62404881d17418890fcd38b2be0e858bf5ad8",
 			"reference skill-design.aspects.verification ## Enhance": "sha256:5b38b5a1a3ec9844cbf1cd95e843512c948ef6d3db35fe22cc6dbbc0696246bb",
 			"reference skill-design.autonomy": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 			"reference skill-design.autonomy ## create": "sha256:65efd871528a5ff16e704213591e62f1ee854bfec1c664b45100c23c08113fd4",
