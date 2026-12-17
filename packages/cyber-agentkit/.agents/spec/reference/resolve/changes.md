@@ -23,9 +23,13 @@ Split for #732 (the cold spec judge's findings F2 and F7, 2026-12-17): the defin
 
 Split again for #732 (the second cold spec judge's finding J5, 2026-12-17): the definition of the heading run moved to R192, the definition of an annotation comment to R193, and when a comment without the tag stays in the run to R183; R171 keeps the rule that composition takes a section's annotation comments and merge marker only from its heading run. R191 was reworded (finding J3) so its condition reads one way: the layer whose annotation keys the composed section carries.
 
+Third pass for #732 (the third judge's finding F1): says "belong to the heading" for comments without the tag, as R183 does. R192 adds a comment that never closes to what ends the run (the third judge's finding F8), as the parser's run reader does.
+
 ## R172
 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `annotationPattern` and the section parser, which read annotation comments before or after a merge marker, and the tests that rely on it, commit c4599ca4b; revised from assumed, which gave only the id-comment-then-marker order, reason: it is the only order that keeps D1 in the contribution file itself, and the code reads both; revision 2, 2026-12-17, evidence: the Council's #660 Q70 O143 and Q71 O146, instruction-model R42: blank lines between the heading and the first annotation line are allowed; revision 3, 2026-12-17, within the Council's #732 Q1 O1, evidence: the cold spec judge's finding F1 on this spec: R182, R183, and R186 let a comment without the tag stand between the heading and the first annotation or marker, and the test `R172, R182: blank lines before a marker or another tool's comment still let the annotation after them be read` shows composition reads such a run
+
+For #732 (the third judge's finding F1): comments without the tag among the annotations are those that belong to the heading (R183).
 
 ## R178
 
@@ -55,6 +59,8 @@ For #732 (finding F2): the run rule and the composed layout are left to R171 (R1
 
 For #732 (the second judge's finding J6): the quote of R173's "the first non-blank line after its heading" is replaced by where R192 starts the run.
 
+For #732 (the third judge's finding F1): names the comment without the tag as one that belongs to the heading (R183).
+
 ## R183
 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `parseSections`, commit 9d2adc3f0; R179, R181
@@ -62,6 +68,8 @@ Record before 2026-12-17: induced, from the code, evidence: `src/references/refe
 For #732 (finding F2): the marker's run rule is left to R171 (R192 since the second split) and R186.
 
 For #732 (the second judge's findings J2 and J5): states when a comment without the tag stays in the heading run, moved from R171, and no longer calls such a comment the section's "own", a word R179 keeps for annotation comments.
+
+For #732 (the third judge's finding F1): a comment without the tag "belongs to the heading" in place of "stays in the run", since R192's run holds every comment in a row, and "no blank line stands between the heading and the run" in place of "starts on the line right after the heading", since R192 passes over blank lines first.
 
 ## R184
 
@@ -80,6 +88,8 @@ Record before 2026-12-17: induced, the Oracle's reconcile finding F15 for #660, 
 For #732 (finding F2): where a marker may stand is left to R171 (R192 since the second split) and R172.
 
 For #732 (the second judge's finding J2): "a comment without the tag that is not the section's own" now reads "that R183 makes text".
+
+For #732 (the third judge's finding F1): "that R183 makes text" now reads "that does not belong to the heading (R183)".
 
 ## R187
 
