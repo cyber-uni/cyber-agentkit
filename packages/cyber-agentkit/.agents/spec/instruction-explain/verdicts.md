@@ -45,6 +45,7 @@
 
 ## Readiness
 
-| Spec | Sections | Date | Commit | Inputs |
-| --- | --- | --- | --- | --- |
-| instruction-explain/README.md | all | 2026-12-16 | bc42c7ed0 | instruction-explain/README.md@62b5a8ac6b61 |
+| Spec | Sections | Judge | Date | Commit | Inputs |
+| --- | --- | --- | --- | --- | --- |
+| instruction-explain/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-explain/README.md@62b5a8ac6b61 |
+| README.md | all | claude-opus-5-5 (differs from writer's model) | 2026-12-17 | 8d8e1607d | README.md@583f79aa390f |

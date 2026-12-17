@@ -2,7 +2,7 @@
 spec-type: behavioral
 ---
 
-# instruction-check — an author or CI learns whether an opted-in instruction file has structural problems, and can print a section by id
+# instruction-check — an author or CI learns whether an instruction file has structural problems, and can print a section by its address
 
 Reads the model of [instruction-model](../instruction-model/README.md) and reports; syntax is the design's:
 [agent instruction language](../../../../../docs/agent-instruction-language.md). Slice 2 of epic
@@ -14,21 +14,23 @@ Reads the model of [instruction-model](../instruction-model/README.md) and repor
 
 - G1 (directed, the Council 2026-12-14, Q1 O2: "Add an `instruction check <file>` command now. It reports structural problems for any profile and exits non-zero when it finds one.") Purpose: an author or a CI job runs one command on an instruction file and learns whether the file has structural problems.
 
+- G2 (directed, the Council 2026-12-14, Q5 O14 "Also add `instruction find <file> <id>`, which prints the section."; changed by P3 and P4, and by the Council 2026-12-16, #726 Q57 O109) Purpose: a person or a tool runs one command on an opted-in file and gets the text of the one section, or entry, that an address names.
+
 Today the problems the reader finds in an opted-in file (an id declared twice, an edge to nothing) sit in the model, and no one acts on them: a duplicate id can stand until a tool that relies on the id picks the wrong section. A person or a CI job has no way to ask whether an `AGENTS.md` is sound.
 
-This capability reports those problems for a file of any profile. It fails on the ones that break an id or an edge, warns about the rest, and treats an ordinary Markdown file as valid. It also prints one section of an opted-in file by its id.
+This capability reports those problems for a file of any profile. It fails on the ones that break an id or an edge, warns about the rest, and treats an ordinary Markdown file as valid. It also prints one section of an opted-in file by its address.
 
 ## Non-goals
 
 - N1 (directed, the Council 2026-12-14, Q2 O5: "It reports problems and doesn't show or rewrite the model, so N4 stays as it is.") Showing or rewriting the model. The check reports problems only.
-- N2 (induced, instruction-model N1, #731; revised from "Checks on criteria ... come with their slices") Checks on criteria: the language defines none (instruction-model N1), so no check reports a criterion, such as a duplicate criterion id. Checks a profile adds, such as required sections, still come with their slices.
+- N2 (induced, design document Intermediate model, Scope; #731 (instruction-model N1) dropped the first item of this list) Checks a profile adds, such as required sections. They come with their profile's slices.
 
 ## Key terms
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- K1 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-14, P1 and P4, and by the Council 2026-12-16, #726 Q43 and Q47 O77 and Q59 O114) **failing problem**: a section id declared twice under one parent, an entry id that gets the same address as another entry (instruction-model R56) or equal to a nested section's id, an id that is not a valid id, or an edge that resolves to nothing or is ambiguous.
-- K2 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, #726 Q46 O75) **warning**: a problem that is not failing: a section that declares more than one id, a tagged comment that describes nothing (R21), a bare annotation key the reader does not know (a prefixed key such as `sdd.state` is another tool's and never warns), a key the language defines that sits where it has no effect, syntax the design reserves, or text after an annotation.
+- K1 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-14, P1 and P4, and by the Council 2026-12-16, #726 Q43 and Q47 O77 and Q59 O114) **failing problem**: a problem that makes the check fail, as R4, R14, R15, R17, and R18 say, an edge from a section that resolves to nothing, and a section id that is not a valid id.
+- K2 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, #726 Q46 O75) **warning**: a problem that is not failing: those R11, R12, R13, R20, and R21 say, a section that declares more than one id, and text after an annotation.
 - K3 (induced, code-controller's fixes of #696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); instruction-model R40) **informational**: a warning that notes what the tool did and asks nothing of the author, such as a trailing managed region left out of the last section's range. It is reported among the warnings and fails nothing.
 
 ## Actors and goals
@@ -61,7 +63,7 @@ Actors are assumed: the Council named the commands, not the actors.
 - **Trigger:** a person or tool asks for the section of a file that an address names.
 - **Entry points:** command `instruction find <file> <address>`, primary. It is the delivery of the library function of [instruction-model](../instruction-model/README.md) UC6.
 - **Inputs:** the file and the address ([instruction-model](../instruction-model/README.md) K9).
-- **Success:** the section's text is printed. The command prints the file's own text of the section, not the model, so N1 of this spec and N4 of instruction-model are untouched.
+- **Success:** the section's text is printed. The command prints the file's own text of the section, not the model.
 - **Extensions:**
   - UC2.1 (induced, instruction-model UC6.1; revised from the code, evidence: find fails when the file does not opt in) The file does not opt in: the command says so and fails, and prints nothing as a section.
   - UC2.2 (induced, instruction-model UC6.2) No section matches the address: the command says so and fails, and that outcome is told apart from an empty section.
@@ -69,6 +71,7 @@ Actors are assumed: the Council named the commands, not the actors.
   - UC2.4 (directed, #688 "A tool finds `delegation` by its short address when only one plugin has that section, and gets an ambiguity error listing each full id when two do."; instruction-model UC6.5, UC6.6) In the always-loaded profile, the address leaves out a namespace: with one match the section is printed; with more than one, and no full-id match, the command says it is ambiguous and fails, lists the full id of each match, namespace included, and prints no section.
   - UC2.5 (approved, the Council 2026-12-16, #726 Q57 O109 "Yes, with its range") The address names an entry of the file: the command prints the entry's text and its source range (the paragraph's lines, or the whole list item), as for a section.
   - UC2.6 (approved, the Council 2026-12-16, #726 Q57 O109: "an address that is ambiguous for an edge is ambiguous for find too") The address matches more than one section or entry: the command says it is ambiguous and fails, lists each match's full address, and prints nothing.
+  - UC2.7 (assumed) The file cannot be read: the command fails and says why, and that outcome is told apart from a file that does not opt in, an address no section matches, and an ambiguous address.
 
 ## Criteria
 
@@ -96,7 +99,7 @@ Actors are assumed: the Council named the commands, not the actors.
 **Find** (UC2)
 
 - R7 (directed, the Council 2026-12-14, Q5 O14: "Also add `instruction find <file> <id>`, which prints the section."; changed by P3 and P4: it takes an address and answers `ambiguous` with the candidates) The find command takes an address and prints the text of the section it names, which is the text the library function returns; an ambiguous address ends it with no section printed and each candidate's full id path listed. (UC2, UC2.3)
-- R8 (induced, UC2.1, UC2.2, UC2.3; revised by the Council 2026-12-14, P4) A file that does not opt in, an address no section matches, and an ambiguous address each end the find command without a section printed, and the three are told apart. (UC2.1, UC2.2, UC2.3)
+- R8 (induced, UC2.1, UC2.2, UC2.3, UC2.7; revised by the Council 2026-12-14, P4) A file that cannot be read, a file that does not opt in, an address no section matches, and an ambiguous address each end the find command without a section printed, and the four are told apart. (UC2.1, UC2.2, UC2.3, UC2.7)
 
 **Adapters** (UC1, UC2)
 
