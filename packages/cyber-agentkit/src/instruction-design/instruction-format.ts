@@ -80,7 +80,8 @@ function formatFile(path: string, file: string, options: FormatPathsOptions): Fo
 	if (formatted.status === 'canonical') return { file, status: 'canonical' }
 	if (options.check) return { file, status: 'not-canonical' }
 	try {
-		;(options.writeFile ?? ((at: string, content: string) => writeFileSync(at, content)))(path, formatted.text)
+		const write = options.writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+		write(path, formatted.text)
 	} catch (error) {
 		return { file, status: 'unwritable', reason: (error as Error).message }
 	}

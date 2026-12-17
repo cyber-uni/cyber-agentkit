@@ -8,7 +8,6 @@ import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
-import type { InstructionFormatProblem } from '../instruction-language/format-instruction-file.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -282,13 +281,16 @@ function readInstructionFile(file: string): { text: string; path: string } {
 	}
 }
 
+/** What `check` and `format` report of a problem: the fields both kinds of problem carry. */
+type ReportedProblem = Pick<InstructionCheckProblem, 'severity' | 'message' | 'line' | 'section'> & { code: string }
+
 /** One problem as a line of a report, as `instruction check` and `instruction format` both write it. */
-function problemLine(file: string, p: InstructionFormatProblem): string {
+function problemLine(file: string, p: ReportedProblem): string {
 	return `${file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`
 }
 
 /** One problem as the flat record of a JSON report. */
-function problemRecord({ severity, code, message, line, section }: InstructionFormatProblem) {
+function problemRecord({ severity, code, message, line, section }: ReportedProblem) {
 	return { severity, code, message, line, section: section ?? null }
 }
 

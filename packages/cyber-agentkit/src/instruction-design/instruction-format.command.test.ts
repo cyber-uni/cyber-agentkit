@@ -17,6 +17,7 @@ afterEach(() => {
 	stderr.mockClear()
 })
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
 const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail id: a; depends: #a -->\n\nBody.\n'
 const loose = '<!-- ail 1.0 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
@@ -219,6 +220,13 @@ describe('instruction format', () => {
 		expect(printed()).toContain('passed (1 files: 1 formatted)')
 		stdout.mockClear()
 		restore()
+		const failing = () => {
+			throw new Error('EACCES: permission denied')
+		}
+		expect(await run(['format', files[1] as string], { writeFile: failing })).toBe(1)
+		expect(printed()).toContain(`${files[1]}: unwritable: EACCES: permission denied\n`)
+		stdout.mockClear()
+		restore()
 		expect(await run(['format', files[0] as string, files[1] as string], {}, 'json')).toBe(0)
 		expect(JSON.parse(printed())).toEqual({
 			check: false,
@@ -233,7 +241,8 @@ describe('instruction format', () => {
 
 	it('E9: a run given no path fails, and says a path is needed, with or without --check', async () => {
 		expect(await run(['format'])).toBe(2)
-		expect(printed() + stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toMatch(/path/i)
+		expect(printed()).toMatch(/missing required argument <paths>/)
+		expect(errors()).toBe('')
 		expect(await run(['format', '--check'])).toBe(2)
 	})
 })
