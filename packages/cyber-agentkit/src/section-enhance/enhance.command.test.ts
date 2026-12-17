@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
+import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { entry, manifest, put, sectionFile, tempRoot } from '../section-history/section-fixture.js'
 import type { EnhanceResult } from './enhance-files.js'
 import { enhanceInstructionFiles } from './enhance-files.js'
@@ -312,6 +313,7 @@ describe('enhance command', () => {
 		expect(read(f.repository)).toBe(
 			`${head.replace('# Project\n\n', '')}\n# Project\n\n## Whatever\n\n<!-- ail id: plug:s -->\n\n${OLD}\n\n## Mine\nMy words.\n`,
 		)
+		expect(formatInstructionFile(read(f.repository), f.repository).status).toBe('canonical')
 		expect(done.plan.repository.status).toBe('judged')
 		expect(done.plan.items.find((one) => one.key === 'plug:s')).toMatchObject({
 			action: 'offer',

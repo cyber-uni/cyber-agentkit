@@ -247,4 +247,10 @@ describe('apply enhancement', () => {
 		const next = written(applyEnhancement({ text: head, path, change: { kind: 'add', key: 'plug:b', section } }))
 		expect(next).toContain('## B\n\n<!-- ail id: plug:b -->\n\nTwo.\n\n```\na\n\n\n\nb\n```\n')
 	})
+
+	it('E16: an addition of a section whose annotation already carries an id is refused as not-accepted', () => {
+		const section = '## B\n\n<!-- ail id: other; owner: me -->\n\nTwo.\n'
+		const result = applyEnhancement({ text: canon, path, change: { kind: 'add', key: 'plug:b', section } })
+		expect(result).toMatchObject({ status: 'refused', code: 'not-accepted' })
+	})
 })

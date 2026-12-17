@@ -142,6 +142,15 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	// heading, so each of them is still read (R88); only the blank lines around the id are written, none in the text
 	const lines = section.split('\n')
 	const headLines = head.endsWith('\n') ? head.slice(0, -1).split('\n').length : head.split('\n').length
+	// a section that already carries an id is not given a second one: it is refused, not merged (instruction-enhance#R93)
+	const held = readHeadingRun(lines, headLines).comments.some((one) =>
+		one.annotation?.keys.some((annotated) => annotated.key === 'id'),
+	)
+	if (held)
+		return refuse(
+			'not-accepted',
+			`the section for ${key} already carries an id in its annotation; give it without one, so nothing is written`,
+		)
 	const withId = withHeadingComment(lines, headLines, `<!-- ail id: ${bare} -->`).join('\n').trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined
 	if (parentKey === undefined) {

@@ -55,3 +55,6 @@ answering the new text or a refusal with its code. It decides nothing about what
   and the new text, and, for the last section of the file, one line break after the new text and none more, whatever
   blank lines the offered text opens or closes with and whether the run ends the file with a line break or not; before
   a later section the blank lines after the old text stay as they were.
+- E16 (induced, instruction-enhance#R93, R92): an addition of a section whose own annotation under its heading already
+  carries an `id` is refused as `not-accepted`, and nothing is written, so the file never holds a second id for a
+  section.
