@@ -10,4 +10,7 @@ Add `instruction format`, which puts opted-in agent instruction files in canonic
 - A file is left as it is, with its problems reported, when `instruction check` would fail on it (an invalid or duplicate id, an edge to nothing), when an annotation is misplaced, when one element has the same key in two annotations, or when formatting would change what the file parses to.
 - `--check` writes nothing, lists each file not in canonical form, and fails, for CI.
 
-The language now also reads a heading's annotation on the first non-blank line after the heading, so a file Prettier has formatted keeps its section ids.
+The language now also reads a heading's annotation on the first non-blank line after the heading, so a file Prettier has formatted keeps its section ids. The rest of the toolkit follows:
+
+- Reference composition reads a section's id after a blank line, so a formatted plugin section keeps its id when a project layer patches it, and composed output is in the canonical form.
+- `enhance` accepts a section in the canonical form, and adopt, add and a rewrite leave it there: the id joins the section's existing `ail` comment instead of a second one.
