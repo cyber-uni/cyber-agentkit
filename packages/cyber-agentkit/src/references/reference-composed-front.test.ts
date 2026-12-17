@@ -247,6 +247,23 @@ describe('annotation comments of nested sections through composition (resolve R1
 		expect(resolved.content).toBe('## A\n<!-- ail id: a -->\n\nmine\n')
 	})
 
+	it('R185: a comment indented four spaces under a heading is text: no id is read from it, and nothing moves', () => {
+		const text = '## A\n    <!-- ail id: a -->\n\nbase a\n'
+		const patched = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: text }, 'a'),
+		)
+		const untouched = resolve(
+			layer('repo', { [`${name}.md`]: '## Other\n\nmine\n' }),
+			layer('plugin', { [`${name}.md`]: text }, 'a'),
+		)
+
+		expect(patched.content).toBe('## A\n\nmine\n')
+		expect(untouched.content).toContain('## A\n\n    <!-- ail id: a -->\n\nbase a\n')
+		const model = parseInstructionFile(`${optInComment}\n\n${untouched.content}`, `ref:${name}`)
+		expect(model?.sections.map(({ id }) => id).filter(Boolean)).toEqual([])
+	})
+
 	it("R171, R173: an annotation after a blank line under its heading is the section's own, and its id stays through a patch", () => {
 		const lower = layer('plugin', { [`${name}.md`]: '## Tone\n\n<!-- ail id: tone -->\n\nbe brief\n' }, 'a')
 		const patched = resolve(layer('repo', { [`${name}.md`]: '## Tone\n\nbe kind\n' }), lower)

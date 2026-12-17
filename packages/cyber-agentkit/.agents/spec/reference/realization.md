@@ -109,3 +109,8 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R184-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R183: leaves another tool's comment after a blank line, with no annotation after it, as text after the marker`.
 - R184-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184: the step's marker takes the place of a marker the section holds among its annotation comments`.
 - R184-E5 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
+
+## reference#R185
+
+- R185-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R185: a comment indented four spaces under a heading is text: no id is read from it, and nothing moves`.
+- R185-E2 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
