@@ -86,6 +86,9 @@ describe('instruction format', () => {
 	describe('E3 with git (R34)', () => {
 		const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { stdio: 'ignore' })
 		const setup = () => {
+			// the machine's own git settings must not reach these tests
+			vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null')
+			vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null')
 			git('init', '-q')
 			write('.gitignore', 'dist/\ntracked-ignored.md\n')
 			write('src/a.md', loose)
@@ -135,6 +138,20 @@ describe('instruction format', () => {
 			expect(read(join(root, 'node_modules/pkg/n.md'))).toBe(loose)
 		})
 
+		it.skipIf(process.getuid?.() === 0)('E3: does not enter an ignored folder it cannot read', async () => {
+			setup()
+			write('pgdata/p.md', loose)
+			chmodSync(join(root, 'pgdata'), 0o000)
+			try {
+				write('.gitignore', 'dist/\ntracked-ignored.md\npgdata/\n')
+				expect(await run(['format', '--check', root])).toBe(1)
+				expect(printed()).not.toMatch(/pgdata/)
+				expect(read(join(root, 'src/a.md'))).toBe(loose)
+			} finally {
+				chmodSync(join(root, 'pgdata'), 0o755)
+			}
+		})
+
 		it('E3: keeps every file when git is not available', async () => {
 			setup()
 			vi.stubEnv('PATH', '')
@@ -143,6 +160,8 @@ describe('instruction format', () => {
 		})
 
 		it('E3: keeps every file outside a git repository', async () => {
+			vi.stubEnv('GIT_CONFIG_GLOBAL', '/dev/null')
+			vi.stubEnv('GIT_CONFIG_SYSTEM', '/dev/null')
 			vi.stubEnv('GIT_CEILING_DIRECTORIES', dirname(root))
 			write('.gitignore', 'dist/\n')
 			write('dist/b.md', loose)

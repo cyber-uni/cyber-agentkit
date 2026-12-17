@@ -19,7 +19,7 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
   included, is reported `skipped` and left unchanged.
 - E3 (assumed, instruction-format#R21, R34): a folder is walked for `.md` files in name order, hidden folders and
   `node_modules` skipped, a hidden `.md` file included, a symbolic link not followed; each file found is handled as a file path is.
-  Inside a git repository the walk also skips files git ignores, asking git itself (`git ls-files --cached --others
+  Inside a git repository the walk also skips files git ignores and does not enter a folder git ignores whole (`-coi --directory`), so an ignored folder it cannot read does not fail the run, asking git itself (`git ls-files --cached --others
   --exclude-standard`) and never parsing ignore files; a tracked file that matches an ignore pattern is still read, a
   folder named directly that git ignores yields nothing, a file named directly is read whether ignored or not, and a
   nested repository or submodule is whatever git's listing gives (an untracked nested repository is listed as a folder, so

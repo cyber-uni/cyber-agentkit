@@ -1,6 +1,6 @@
-import { execFileSync } from 'node:child_process'
 import { type Dirent, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, posix, resolve } from 'node:path'
+import { lsFiles } from '../git-listing/ls-files.js'
 import {
 	formatInstructionFile,
 	type InstructionFormatProblem,
@@ -49,7 +49,7 @@ type Found = { path: string; file: string } | { file: string; reason: string }
  * The `.md` files under a folder in name order, hidden folders and `node_modules` left out (R21), and inside a git repository the files git ignores (R34). A folder that cannot
  * be read is one entry of its own, so its siblings are still found (R24).
  */
-function markdownFiles(folder: string, shown: string, kept?: ReadonlySet<string>, rel = ''): Found[] {
+function markdownFiles(folder: string, shown: string, kept?: GitKept, rel = ''): Found[] {
 	let entries: Dirent[]
 	try {
 		entries = readdirSync(folder, { withFileTypes: true }).sort((a, b) =>
@@ -62,30 +62,33 @@ function markdownFiles(folder: string, shown: string, kept?: ReadonlySet<string>
 		const path = join(folder, entry.name)
 		const file = join(shown, entry.name)
 		if (entry.isDirectory())
-			return entry.name.startsWith('.') || entry.name === 'node_modules'
+			return entry.name.startsWith('.') ||
+				entry.name === 'node_modules' ||
+				kept?.ignoredFolders.has(`${posix.join(rel, entry.name)}/`)
 				? []
 				: markdownFiles(path, file, kept, posix.join(rel, entry.name))
-		return entry.isFile() && entry.name.endsWith('.md') && (!kept || kept.has(posix.join(rel, entry.name)))
+		return entry.isFile() && entry.name.endsWith('.md') && (!kept || kept.files.has(posix.join(rel, entry.name)))
 			? [{ path, file }]
 			: []
 	})
 }
 
+/** What git says of the files below a folder: the ones it keeps, and the untracked folders it ignores whole, as `dir/` relative paths. */
+type GitKept = { files: ReadonlySet<string>; ignoredFolders: ReadonlySet<string> }
+
 /**
  * The files below `folder` git tracks, or would track because no ignore file git reads ignores them, as paths relative
  * to the folder (R34): `git ls-files --cached --others --exclude-standard`. A tracked file that matches an ignore
- * pattern is listed, as git treats it. `undefined` outside a git repository or where git cannot answer, so the walk
+ * pattern is listed, as git treats it. Also the folders git ignores whole (`-coi --directory`), which the walk does not enter, so
+ * one it cannot read does not fail the run (R34). `undefined` outside a git repository or where git cannot answer, so the walk
  * keeps every file.
  */
-function gitKeptFiles(folder: string): Set<string> | undefined {
+function gitKeptFiles(folder: string): GitKept | undefined {
 	try {
-		const output = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], {
-			cwd: folder,
-			encoding: 'utf8',
-			stdio: ['ignore', 'pipe', 'ignore'],
-			maxBuffer: 256 * 1024 * 1024,
-		})
-		return new Set(output.split('\0').filter(Boolean))
+		return {
+			files: new Set(lsFiles(folder, '--cached', '--others')),
+			ignoredFolders: new Set(lsFiles(folder, '-coi', '--directory').filter((path) => path.endsWith('/'))),
+		}
 	} catch {
 		return undefined
 	}

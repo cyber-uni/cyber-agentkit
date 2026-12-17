@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { type Dirent, readdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { lsFiles } from '../git-listing/ls-files.js'
 import { isDirectory } from './reference-layers.js'
 
 /** A folder strictly below the root holding a `.agents/references/`, whose files are that folder's project sections. */
@@ -34,16 +35,6 @@ export type ProjectFolders = {
 export type ProjectFolderCache = Map<string, ProjectFolders>
 
 const referencesPath = ['.agents', 'references'] as const
-
-function lsFiles(root: string, ...args: string[]): string[] {
-	const output = execFileSync('git', ['ls-files', '-z', ...args, '--exclude-standard'], {
-		cwd: root,
-		encoding: 'utf8',
-		stdio: ['ignore', 'pipe', 'ignore'],
-		maxBuffer: 256 * 1024 * 1024,
-	})
-	return output.split('\0').filter(Boolean)
-}
 
 type GitListing = { files: string[]; ignored: string[] }
 
