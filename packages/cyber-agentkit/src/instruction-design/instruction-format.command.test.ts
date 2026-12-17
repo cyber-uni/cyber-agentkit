@@ -13,6 +13,7 @@ beforeEach(() => {
 	root = mkdtempSync(join(tmpdir(), 'instruction-format-'))
 })
 afterEach(() => {
+	vi.unstubAllEnvs()
 	rmSync(root, { recursive: true, force: true })
 	stdout.mockClear()
 	stderr.mockClear()
@@ -91,7 +92,7 @@ describe('instruction format', () => {
 			git('add', '-f', 'tracked-ignored.md')
 		}
 
-		it('skips an ignored file and reads a tracked one that matches an ignore pattern', async () => {
+		it('E3: skips an ignored file and reads a tracked one that matches an ignore pattern', async () => {
 			setup()
 			expect(await run(['format', root])).toBe(0)
 			expect(read(join(root, 'src/a.md'))).toBe(canonical)
@@ -99,19 +100,20 @@ describe('instruction format', () => {
 			expect(read(join(root, 'dist/b.md'))).toBe(loose)
 		})
 
-		it('reads an ignored file named directly', async () => {
+		it('E3: reads an ignored file named directly', async () => {
 			setup()
 			expect(await run(['format', join(root, 'dist/b.md')])).toBe(0)
 			expect(read(join(root, 'dist/b.md'))).toBe(canonical)
 		})
 
-		it('skips the files in an ignored folder named directly', async () => {
+		it('E3: skips the files in an ignored folder named directly', async () => {
 			setup()
 			expect(await run(['format', join(root, 'dist')])).toBe(0)
 			expect(read(join(root, 'dist/b.md'))).toBe(loose)
 		})
 
-		it('keeps every file outside a git repository', async () => {
+		it('E3: keeps every file outside a git repository', async () => {
+			vi.stubEnv('GIT_CEILING_DIRECTORIES', dirname(root))
 			write('.gitignore', 'dist/\n')
 			write('dist/b.md', loose)
 			expect(await run(['format', root])).toBe(0)
