@@ -1,0 +1,118 @@
+---
+spec-type: behavioral
+---
+
+# instruction-format — opted-in instruction files are held to one canonical form, which an author, an agent, or CI can write and check
+
+Reads and rewrites through the model of [instruction-model](../instruction-model/README.md); syntax is the design's:
+[agent instruction language](../../../../../docs/agent-instruction-language.md) (D11, and its "Processing operations"). Issue
+[#660](https://github.com/cyber-uni/cyber-agentkit/issues/660), a slice of epic
+[#654](https://github.com/cyber-uni/cyber-agentkit/issues/654).
+
+## What
+
+People and agents both edit instruction files, and each leaves the `id` and `depends` comments, and the spacing around them, in a slightly different shape. A reviewer then reads a diff that holds the editor's habits as well as the real change, and a CI job has no way to ask whether a file is in a shape every editor would reach.
+
+The capability renders an opted-in file in one canonical form, through the model, and never changes wording inside a section. It also reports which files are not in that form.
+
+- G1 (approved, the Council, #660 issue: "People and agents both edit instruction files, and each leaves id and `depends` comments, criterion items, and spacing in slightly different shape. Wanted: an operation that renders an opted-in file in canonical form through the model, never changing wording inside a section, and a check that reports a file not in canonical form.") Purpose: an author, an agent, or a CI job puts an opted-in instruction file in canonical form without changing its wording, and learns which opted-in files are not in it.
+- G2 (approved, the Council, #660 issue: "After an agent edits a skill, formatting gives a diff of only the agent's real change.") After an agent edits a skill, formatting gives a diff of only the agent's real change.
+- G3 (approved, the Council, #660 issue: "CI fails a pull request whose opted-in files are not in canonical form.") CI fails a pull request whose opted-in files are not in canonical form.
+
+## Non-goals
+
+- N1 (approved, the Council 2026-12-16, #660 Q38: "Everything else (blank lines around headings, trailing spaces, line wrapping) is left to the repository's Markdown formatter.") Blank lines around headings, trailing spaces, line wrapping, and every other Markdown style rule. The repository's Markdown formatter owns them.
+- N2 (approved, the Council 2026-12-16, #660 Q63: "Criterion-marker comes from SDD, not part of ail"; replaces Q37, which had format rewrite `* **C1** x` to `- **C1.** x`) Rewriting a criterion marker. A criterion marker is SDD's, not the language's, so format reads it as ordinary text and leaves it as written.
+- N3 (approved, the Council 2026-12-16, #660 Q53: "no backward compatibility") Reading or rewriting the untagged form (`<!-- instruction-lang: 1.0 -->`, `metadata.instruction-lang`, an untagged `id` or `depends` comment).
+- N4 (assumed) Choosing the files of a change, such as from git, and reading from standard input or writing to standard output. The command takes paths and rewrites them in place.
+- N5 (assumed) Reading or rewriting front matter, including `metadata.ail`. Format changes only annotation comments in the body.
+- N6 (induced, design D11, which plans the other operations as commands of their own) Assigning ids, renaming an id, opting a file in, and moving, splitting, or merging sections.
+
+## Key terms
+
+Shared terms: [glossary](../glossary.md); opted in, annotation, entry, key, and file annotation: [instruction-model](../instruction-model/README.md) K2, K3, K12, K16, and K15.
+
+- K1 (induced, #660 Q35, Q36, Q38, Q39) **canonical form**: the one shape of an opted-in file in which every annotation is written as the Canonical form criteria say, and the whitespace around each annotation is as R5 says. A file in canonical form is unchanged by format.
+- K2 (induced, #660 Q62 O122, instruction-model K1 and R43) **refused file**: an opted-in file for which the model reports an error, a closed list: a duplicate id, an unresolved edge, a tagged comment the model skips, or the same key in two comments the model would merge. Format refuses a file for a skipped tagged comment where `instruction check` only warns.
+
+## Actors and goals
+
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 author, person or agent, who edits an instruction file | Put the files in canonical form, and get a diff of only the real change |
+| A2.1 | A2 CI job, or the person who reads its result | Learn whether the opted-in files of a change are in canonical form, and fail the change when one is not |
+
+Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a separate invoker.
+
+## Use cases
+
+### UC1 — Format files (A1.1)
+
+- **Trigger:** an author or an agent asks to format one or more instruction files or folders.
+- **Entry points:** command `instruction format`, primary. The command serves any file that opts in, whatever its kind.
+- **Inputs:** one or more files or folders.
+- **Success:** each opted-in file is rewritten in place in canonical form, its wording unchanged and its model equal to the model before; a file that does not opt in is skipped.
+- **Extensions:**
+  - UC1.1 (approved, #660 Q61 O119: "skips files that don't opt in") a file does not opt in: format skips it and leaves it unchanged.
+  - UC1.2 (induced, G2, R13) a file already in canonical form: format leaves it byte for byte.
+  - UC1.3 (approved, #660 Q62 O122: "Leaves the file unchanged and reports its errors, as `instruction check` would.") a refused file: format leaves it unchanged and reports its errors.
+  - UC1.4 (assumed) a path that cannot be read or does not exist: format says so and fails, and the outcome is told apart from a file that was formatted.
+  - UC1.5 (approved, #660 Q53: "no backward compatibility") a file that declares only the untagged form: format treats it as not opted in, and skips it.
+  - UC1.6 (assumed) several paths, some formatted and some refused or unreadable: format still formats every other path, and the run fails.
+  - UC1.7 (assumed) a file that can be read but not written: format leaves it as it was, says why, and fails.
+
+### UC2 — Check files (A2.1)
+
+- **Trigger:** a CI job, or an author, asks whether opted-in files are in canonical form.
+- **Entry points:** command `instruction format` with its check option, primary.
+- **Inputs:** one or more files or folders.
+- **Success:** the command writes nothing, lists each non-canonical opted-in file, and fails when it lists one; with none, it passes.
+- **Extensions:**
+  - UC2.1 (approved, #660 Q61 O119) a file does not opt in: the check skips it and does not list it.
+  - UC2.2 (assumed, UC1.3) a refused file: the check reports its errors, and fails, since it cannot call the file canonical.
+  - UC2.3 (assumed, UC1.4) a path that cannot be read or does not exist: the check says so and fails, told apart from a non-canonical file.
+  - UC2.4 (assumed, UC1.6) several paths, some non-canonical: the check lists every non-canonical file among them, not only the first.
+
+## Criteria
+
+**Canonical form** (UC1)
+
+- R1 (approved, #660 Q35: "a section's annotations become one `ail` comment on the line right after its heading: `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`.") A section's annotations are written as one `ail` comment on the line right after its heading: `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`. (UC1)
+- R2 (approved, #660 Q35: "The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter.") The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter. (UC1)
+- R3 (approved, #660 Q36: "one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`") An annotation has one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`. (UC1)
+- R4 (approved, #660 Q36: "`depends` items keep the author's order and are not deduplicated, since order may carry meaning.") `depends` items keep the author's order and are not deduplicated. (UC1)
+- R5 (approved, #660 Q38: "format owns only the whitespace around annotations: no blank line between an element and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file.") Format owns only the whitespace around annotations: no blank line between an element and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file. (UC1)
+- R6 (approved, #660 Q38: "Format never touches a line inside a section except an annotation.") Format never touches a line inside a section except an annotation, so wording inside a section is never changed. (UC1)
+- R7 (approved, #660 Q39: an annotation stays after the element it describes, "the entries #726 shipped") An annotation stays after the element it describes: after a heading, after a paragraph, and for a list item on its own indented line at the end of the item. (UC1)
+- R8 (approved, #660 Q53: "no backward compatibility. The untagged form is not read, and there is no rewrite of it.") The untagged form is not read, and there is no rewrite of it. (UC1.5)
+- R9 (approved, #660 Q63: "Criterion-marker comes from SDD, not part of ail"; N2) Format does not rewrite a criterion marker: a line such as `* **C1** x` comes out as it went in. (UC1)
+- R10 (assumed, R1) A prefixed key (`sdd.state`) counts as any other key for R1's order. (UC1)
+- R11 (assumed, UC1) A comment that is not an `ail` annotation is left byte for byte. (UC1)
+- R12 (assumed, UC1) A CRLF line ending and a byte order mark in the input are kept in the output, and lines format writes use the file's line ending, the first one found when the file mixes endings. (UC1)
+- R13 (approved, #660 issue: "formatting the design's example is idempotent and leaves the model unchanged") Formatting the design's example (in the [agent instruction language](../../../../../docs/agent-instruction-language.md)) satisfies R19. (UC1, UC1.2)
+- R19 (assumed, R13) For any opted-in file that is not refused, formatting twice gives the same bytes as formatting once, and the formatted file's model equals the input's. (UC1, UC1.2)
+- R20 (assumed, R1, R2, instruction-model K12, K15) An entry's annotation takes the form R1 gives a section's, on the entry's own line as R7 says. A file annotation with keys keeps the version first, then `id` and `depends` as R1 says. (UC1)
+- R21 (assumed, UC1) A folder is walked for Markdown files (`.md`); hidden folders and `node_modules` are skipped; a file is considered only when it opts in. (UC1, UC2)
+- R22 (assumed, R5, R6) The blank-line rules of R5 apply only at an annotation: a blank line elsewhere in a body is not touched. The one newline at the end of the file reaches every opted-in file that format writes. (UC1)
+- R23 (assumed, R2) In a file without front matter, the file's own comment is the first line of the file when no text precedes the first heading, followed by one blank line; when text precedes the heading, the comment goes right before the heading. (UC1)
+
+**Files and CI** (UC1, UC2)
+
+- R14 (approved, #660 Q61 O119: "Takes one or more files or folders, rewrites each opted-in file in place, and skips files that don't opt in.") Format takes one or more files or folders, rewrites each opted-in file in place, and skips files that don't opt in. (UC1, UC1.1)
+- R15 (approved, #660 Q61 O119: "`--check` writes nothing, lists each non-canonical file, and fails.") `--check` writes nothing, lists each non-canonical file, and fails. (UC2)
+- R16 (approved, #660 issue: "CI fails a pull request whose opted-in files are not in canonical form"; "the check fails on a fixture that is not canonical") The check fails on a fixture that is not canonical, and it passes when every opted-in file is canonical, so a CI job fails a pull request with a non-canonical one. (UC2)
+- R17 (approved, #660 Q62 O122: "Leaves the file unchanged and reports its errors, as `instruction check` would. Format never risks dropping a comment it can't place.") For a refused file (K2; the Council's words: a file the model reports errors in), format leaves the file unchanged and reports its errors, as `instruction check` would. Format never risks dropping a comment it can't place. (UC1.3, UC2.2)
+- R24 (assumed, UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4) A run with an unreadable or missing path, a refused file (K2), or a file that cannot be written fails; every other path in the run is still formatted (or checked), a file that cannot be written stays as it was, and each failure is reported with its reason. (UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4)
+- R18 (assumed, UC1.4, UC2.2) The command tells apart a file formatted, a file already canonical, a file skipped, a refused file, and a path not found, and the same input gives the same answer each time. (UC1, UC2)
+
+## Open questions
+
+- Q1: Should format's output be left unchanged by the repository's Markdown formatter, so the two never disagree on a blank line or the final newline? It is assumed.
+
+## References
+
+- [instruction-model](../instruction-model/README.md): the model format renders through (K2, K3, K12, K15, K16, R33, R41, R42, R44, R50, R51, R58, R60).
+- [instruction-check](../instruction-check/README.md): the errors format reports for a refused file.
+- [Agent instruction language](../../../../../docs/agent-instruction-language.md): D1 and D11, and "Processing operations".
+- Issue [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660), and the Council's words 2026-12-16 (Q35, Q36, Q38, Q39, Q53, Q61 O119, Q62 O122, Q63).
+- Research: skipped, the design document the Council approved (epic #654) holds prior art; this adds a command over it.

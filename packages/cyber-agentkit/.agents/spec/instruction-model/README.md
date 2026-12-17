@@ -33,9 +33,9 @@ duplicate id or an edge to a missing section is reported in the model, for a che
 - N4 (directed, #657) Any command that shows or rewrites the model (explain, format:
   [#658](https://github.com/cyber-uni/cyber-agentkit/issues/658),
   [#660](https://github.com/cyber-uni/cyber-agentkit/issues/660),
-  [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661)).
+  [#661](https://github.com/cyber-uni/cyber-agentkit/issues/661)). `instruction format` is specified in [instruction-format](../instruction-format/README.md).
 - N5 (directed, #726 Q54 O102 "Model and check only") Entries in `instruction explain`'s reads and stale output and in `skill test`'s hashed inputs. An entry's edges are in the model and checked; those two stay section-based, and entries there are a later issue.
-- N6 (directed, #726 "Out of scope") SDD's own keys and moving SDD's specs to them, which is a separate issue, and `instruction format` ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)), which this change leaves out.
+- N6 (directed, #726 "Out of scope") SDD's own keys and moving SDD's specs to them, which is a separate issue, and `instruction format` ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)), which this change leaves out and which [instruction-format](../instruction-format/README.md) specifies.
 
 ## Key terms
 
