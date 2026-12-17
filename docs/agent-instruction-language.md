@@ -45,7 +45,7 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. A criterion marker is the only other construct.
+Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. The criterion marker described below is SDD's, not the language's (decided 2026-12-17); moving it out of the language is [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731).
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
@@ -271,7 +271,7 @@ People and agents both edit instruction files, so the language needs tools that 
 
 The operations this needs:
 
-- **Format:** render a file in canonical form: where the tagged `id` and `depends` comments go, the form of criterion items, and whitespace. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
+- **Format:** render a file in canonical form: where the tagged `id` and `depends` comments go, and the whitespace around them. A criterion item is left as written, since its marker is SDD's. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
 - **Assign ids:** give an id to each section or entry that an edge, an eval scope, or a history entry needs to name.
 - **Rename an id:** change it and update every edge that targets it, in this file and in others.
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
@@ -313,7 +313,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Decision.** The language adds one syntactic form, the `key: value` annotation, and grows only by adding keys and placement rules. This keeps it open for extension but closed for modification. A profile adds keys and placement rules on top of the core and changes none of its rules. So any file that follows a profile is also a valid core file, and its model is a valid core model. Every annotation starts with the tag `ail`, the lowercase word and a space, with no symbol in front, so a comment without it is never ours. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)).
 
-**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker is the one exception, because a criterion is a list item that readers see.
+**Why.** The lesson from TypeScript is to avoid painting the syntax into a corner. A construct with syntax of its own, such as a heading attribute or a special list marker, fixes its shape before its uses are known. A new key costs only a name. The criterion marker was once the one exception, because a criterion is a list item that readers see; it is SDD's, not the language's, and leaves the language with [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731).
 
 **Why a tag.** Before the tag, any comment that read as `key: value` right after a heading counted as ours, so another tool's `<!-- toc: false -->` landed in the model with an unknown-key warning. The tag makes the claim explicit. The options for the tag:
 
