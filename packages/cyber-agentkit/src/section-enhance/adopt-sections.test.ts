@@ -178,4 +178,41 @@ describe('adopt sections', () => {
 			expect(formatInstructionFile(written, 'AGENTS.md').status, text).toBe('canonical')
 		}
 	})
+
+	it('E13: the id joins the annotation run under the heading, so an annotation already there is still read', () => {
+		const run = '<!-- ail owner: me -->'
+		for (const [text, lead] of [
+			[`# Project\n\n## Commits\n${run}\n${OLD}\n`, run],
+			[`# Project\n\n## Commits\n${run}\n\n${OLD}\n`, run],
+			[`# Project\n\n## Commits\n\n<!-- toc: false -->\n${run}\n\n${OLD}\n`, `<!-- toc: false -->\n${run}`],
+			[`# Project\n\n## Commits\n\n<!-- note\nmore -->\n${run}\n\n${OLD}\n`, `<!-- note\nmore -->\n${run}`],
+		] as const) {
+			const done = adopt(text)
+			expect(done, text).toMatchObject({ status: 'written', tagged: ['plug:s'] })
+			const written = (done as { text: string }).text
+			expect(written, text).toContain(`## Commits\n\n<!-- ail id: plug:s -->\n${lead}\n\n${OLD}\n`)
+			const model = parseInstructionFile(written, 'AGENTS.md')
+			const section = model?.sections.find((one) => one.id === 'plug:s' || one.idPath === 'plug:s')
+			expect(section, text).toBeDefined()
+			expect(
+				model?.keys.some((key) => key.key === 'owner'),
+				text,
+			).toBe(true)
+		}
+	})
+
+	it('E13: with CRLF line ends and a comment over several lines in the run, the run stays whole and its annotation read', () => {
+		const text = `# Project\r\n\r\n## Commits\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail owner: me -->\r\n\r\n${OLD}\r\n`
+		const written = (adopt(text) as { text: string }).text
+		expect(written).toContain(
+			`## Commits\r\n\r\n<!-- ail id: plug:s -->\r\n<!-- note\r\nmore -->\r\n<!-- ail owner: me -->\r\n\r\n${OLD}\r\n`,
+		)
+	})
+
+	it("E13: another tool's comment after a blank line, with no annotation in its run, stays the section's text after the id", () => {
+		const written = (
+			adopt(`# Project\n\n## Commits\n\n<!-- toc: false -->\n\n${OLD}\n`, ['plug:s']) as { text: string }
+		).text
+		expect(written).toContain(`## Commits\n\n<!-- ail id: plug:s -->\n\n<!-- toc: false -->\n\n${OLD}\n`)
+	})
 })

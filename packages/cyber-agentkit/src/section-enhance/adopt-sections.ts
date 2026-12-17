@@ -1,4 +1,9 @@
-import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { withHeadingComment } from '../instruction-language/heading-annotation-run.js'
+import {
+	type InstructionLayout,
+	parseInstructionFile,
+	readInstructionLayout,
+} from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import type { DeclaredSections } from '../section-history/declared-sections.js'
 import { normalizeText } from '../section-history/declared-sections.js'
@@ -24,6 +29,13 @@ const afterHeading = (lines: string[], at: number) =>
 		: /^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '')
 			? at + 2
 			: at + 1
+
+/** Front matter that opts in, read in place of the file's own to see the annotations it holds before the opt-in. */
+const optedIn = { metadata: { ail: '1.0' } }
+
+/** How many tagged comments of the file annotate nothing. */
+const unread = (layout: InstructionLayout) =>
+	layout.comments.filter((comment) => comment.annotation !== undefined && comment.target === undefined).length
 
 /**
  * Applies the owner's approval of the opt-in to an `AGENTS.md`'s text (instruction-enhance#R64 to R72): adds the opt-in
@@ -62,18 +74,24 @@ export function adoptSections(input: {
 			tagging.has(one.parent) ||
 			(model && matchSection(model.sections, one.parent).status === 'found'),
 	)
-	const lines = sourceOf(input.text).source.split('\n')
+	let lines = sourceOf(input.text).source.split('\n')
 	for (const one of [...tagged].sort((a, b) => b.line - a.line)) {
 		const bare = one.id.includes('/') ? one.id.slice(one.id.lastIndexOf('/') + 1) : one.key
-		// the canonical form of instruction-format R5: one blank line between the heading and its id, one after it (R88)
-		const at = afterHeading(lines, one.line - 1 + recognition.shift)
-		const next = lines[at]
-		const after = next === undefined || next.trim() === '' ? [] : ['']
-		lines.splice(at, 0, '', `<!-- ail id: ${bare} -->`, ...after)
+		// the canonical form of instruction-format R5, the id first in the run of comments under the heading, so an
+		// annotation already there is still read (R88)
+		lines = withHeadingComment(lines, afterHeading(lines, one.line - 1 + recognition.shift), `<!-- ail id: ${bare} -->`)
 	}
 	const next = lines.join('\n')
-	const check = parseInstructionFile(next, input.path)
-	if (!check) return refuse('not-accepted', `${input.path} would not opt in after the write, so nothing is written`)
+	const read = readInstructionLayout(next, input.path)
+	if (!read) return refuse('not-accepted', `${input.path} would not opt in after the write, so nothing is written`)
+	const check = read.model
+	// an annotation the file held that the write would leave unread, such as one pushed past a blank line under a heading
+	const before = readInstructionLayout(normalizeText(input.text), input.path, optedIn)
+	if (unread(read.layout) > (before ? unread(before.layout) : 0))
+		return refuse(
+			'not-accepted',
+			`an annotation of ${input.path} would no longer be read after the write, so nothing is written`,
+		)
 	for (const one of tagged)
 		if (matchSection(check.sections, one.key).status !== 'found')
 			return refuse(

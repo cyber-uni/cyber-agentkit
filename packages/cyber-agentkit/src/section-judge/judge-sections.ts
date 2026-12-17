@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { readHeadingRun } from '../instruction-language/heading-annotation-run.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { classify } from '../prose-update/classify.js'
@@ -88,8 +89,10 @@ export class JudgeInputError extends Error {
 const headingLine = /^ {0,3}#{1,6}[ \t].*$/
 
 /**
- * The text without its first heading line (ATX, or setext with its underline) and the comments below it, on its first
- * non-blank line and the lines right after it (instruction-model R42, instruction-enhance/amend#R88).
+ * The text without its first heading line (ATX, or setext with its underline) and the run of comments under it that
+ * stays with it: the section's annotation, on its first non-blank line and the lines right after it, or comments right
+ * under the heading (instruction-model R42, R61, instruction-enhance/amend#R88). A comment without the tag after a blank
+ * line, with no annotation in its run, is the section's text.
  */
 function withoutHeading(text: string): string {
 	const lines = normalizeText(text).split('\n')
@@ -98,12 +101,8 @@ function withoutHeading(text: string): string {
 	if (headingLine.test(lines[at] as string)) at += 1
 	else if (/^ {0,3}(=+|-+)[ \t]*$/.test(lines[at + 1] ?? '')) at += 2
 	else return wordingOf(lines.slice(at).join('\n'))
-	return wordingOf(
-		lines
-			.slice(at)
-			.join('\n')
-			.replace(/^(?:[ \t]*\n)*(?:[ \t]*<!--[\s\S]*?-->[ \t]*(?:\n|$))+/, ''),
-	)
+	const run = readHeadingRun(lines, at)
+	return wordingOf(lines.slice(run.belongs ? run.end : at).join('\n'))
 }
 
 /** A retired or current wording as it is compared: without its heading line (instruction-enhance#R36). */

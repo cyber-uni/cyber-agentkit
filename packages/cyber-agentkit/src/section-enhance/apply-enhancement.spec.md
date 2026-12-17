@@ -42,3 +42,10 @@ answering the new text or a refusal with its code. It decides nothing about what
   on the first non-blank line after its heading, as format writes it, and keeps the blank line and the id comment; an
   addition writes the canonical form of instruction-format R5, one blank line between the heading and the id comment
   and one after it, so a file that was canonical before either write is canonical after it.
+- E13 (induced, amend#R88, instruction-model#R42, R61): a rewrite keeps under the heading the run of comments the parser
+  reads as the heading's (`heading-annotation-run.spec.md`), another tool's comment and a comment over several lines in it
+  too, and replaces everything after it: a comment after a blank line below the run, or one indented as code, is the
+  section's text. CRLF line ends are read the same.
+- E14 (induced, amend#R88, instruction-format#R5, R27): an addition writes the id comment first in the run of comments the
+  section holds under its heading, so each of them is still read, and changes only the blank lines around that run; the
+  blank lines in the rest of the section, a code block's included, stay as written.

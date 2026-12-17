@@ -4,7 +4,7 @@ import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
 import { entry, manifest, put, sectionFile, tempRoot } from '../section-history/section-fixture.js'
-import { JudgeInputError, type JudgeResult, judgeInstructionFile } from './judge-sections.js'
+import { comparable, JudgeInputError, type JudgeResult, judgeInstructionFile } from './judge-sections.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -328,5 +328,26 @@ describe('judge plugin sections', () => {
 		const canonical = (body: string) => `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n${body}\n`
 		expect((await both(agents(canonical(OLD)), root)).verdicts[0]).toMatchObject({ verdict: 'outdated', found: OLD })
 		expect(verdict(await both(agents(canonical(NEW)), root))).toBe('current')
+	})
+
+	it("E21: another tool's comment after a blank line under the heading, with no annotation in its run, stays in the text", () => {
+		expect(comparable('## A\n\n<!-- toc: false -->\n\nbody\n')).toBe(
+			comparable('## A\n<!-- ail id: a -->\n\n<!-- toc: false -->\n\nbody\n'),
+		)
+		expect(comparable('## A\n\n<!-- toc: false -->\n\nbody\n')).toContain('<!-- toc: false -->')
+		expect(comparable('## A\r\n\r\n<!-- toc:\r\nfalse -->\r\n\r\nbody\r\n')).toContain('<!-- toc:\nfalse -->')
+	})
+
+	it('E21: a run that holds the annotation is left out whole, a comment over several lines and CRLF line ends too', () => {
+		const bare = comparable('## A\n\nbody\n')
+		expect(comparable('## A\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: a -->\r\n\r\nbody\r\n')).toBe(bare)
+		expect(comparable('## A\n<!-- toc: false -->\n\nbody\n')).toBe(bare)
+	})
+
+	it("E21: a plugin wording with another tool's comment after a blank line is judged current against the same text", async () => {
+		const wording = `<!-- toc: false -->\n\n${NEW}`
+		const root = plugin({ 'refs/s.md': sectionFile(`## Whatever\n\n${wording}\n`) })
+		const file = `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n${wording}\n`
+		expect(verdict(await both(agents(file), root))).toBe('current')
 	})
 })

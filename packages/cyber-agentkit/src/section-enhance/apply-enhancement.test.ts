@@ -176,4 +176,44 @@ describe('apply enhancement', () => {
 		)
 		expect(formatInstructionFile(nested, path).status).toBe('canonical')
 	})
+
+	it("E13: a rewrite keeps the run that holds the id under the heading, another tool's comment in it too, CRLF and a comment over several lines included", () => {
+		const text = `${head}## A\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: plug:s -->\r\n\r\nOld.\r\n`.replaceAll(
+			/(?<!\r)\n/g,
+			'\r\n',
+		)
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(next).toContain('## A\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: plug:s -->\r\n\r\nNew.\r\n')
+		expect(next).not.toContain('Old.')
+	})
+
+	it("E13: a rewrite replaces what the parser reads as text after the run: another tool's comment after a blank line, a comment indented as code", () => {
+		for (const old of ['<!-- toc: false -->\n\nOld.', '<!-- toc:\nfalse -->\n\nOld.']) {
+			const text = `${head}## A\n\n<!-- ail id: plug:s -->\n\n${old}\n`
+			const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+			expect(next, old).toBe(`${head}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n`)
+		}
+		const indented = `${head}## A\n<!-- ail id: plug:s -->\n    <!-- x -->\nOld.\n`
+		const next = written(
+			applyEnhancement({ text: indented, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }),
+		)
+		expect(next).toBe(`${head}## A\n<!-- ail id: plug:s -->\n\nNew.\n`)
+	})
+
+	it('E14: an addition writes the id first in the run of comments the section holds, so each of them is still read', () => {
+		const next = written(
+			applyEnhancement({
+				text: head,
+				path,
+				change: { kind: 'add', key: 'plug:b', section: '## B\n<!-- ail owner: me -->\n\nTwo.\n' },
+			}),
+		)
+		expect(next).toContain('## B\n\n<!-- ail id: plug:b -->\n<!-- ail owner: me -->\n\nTwo.\n')
+	})
+
+	it('E14: an addition leaves the blank lines inside the section as they are, a code block too', () => {
+		const section = '## B\n\n\n\nTwo.\n\n```\na\n\n\n\nb\n```\n'
+		const next = written(applyEnhancement({ text: head, path, change: { kind: 'add', key: 'plug:b', section } }))
+		expect(next).toContain('## B\n\n<!-- ail id: plug:b -->\n\nTwo.\n\n```\na\n\n\n\nb\n```\n')
+	})
 })
