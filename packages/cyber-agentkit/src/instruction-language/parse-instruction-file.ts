@@ -347,7 +347,7 @@ export function parseInstructionFile(
 	 */
 	given?: Record<string, unknown>,
 ): InstructionModel | undefined {
-	return readInstructionLayout(text, path, given)?.model
+	return readInstruction(text, path, given)?.model
 }
 
 /**
@@ -359,6 +359,16 @@ export function readInstructionLayout(
 	path: string,
 	given?: Record<string, unknown>,
 ): { model: InstructionModel; layout: InstructionLayout } | undefined {
+	const read = readInstruction(text, path, given)
+	return read && { model: read.model, layout: read.layout() }
+}
+
+/** The one reader behind both: the model, and the layout as a function, so a caller that wants only the model never builds it. */
+function readInstruction(
+	text: string,
+	path: string,
+	given?: Record<string, unknown>,
+): { model: InstructionModel; layout: () => InstructionLayout } | undefined {
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const filePath = normalizePath(path)
 	const lines = source.split('\n')
@@ -746,7 +756,7 @@ export function readInstructionLayout(
 		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),
 	})
 	const annotationOf = new Map(read.map((item) => [item.comment, item.annotation]))
-	const layout: InstructionLayout = {
+	const layout = (): InstructionLayout => ({
 		lines,
 		body: bodyLine,
 		headings: headings.map(({ line, last }) => ({ line, last })),
@@ -775,6 +785,6 @@ export function readInstructionLayout(
 				...(target ? { target } : {}),
 			}
 		}),
-	}
+	})
 	return { model, layout }
 }
