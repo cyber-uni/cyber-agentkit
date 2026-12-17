@@ -442,7 +442,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 - Move, split, or merge sections: [cyber-agentkit#705](https://github.com/cyber-uni/cyber-agentkit/issues/705)
 - A strict check mode: [cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)
 - Explain for the AGENTS.md profile: [cyber-agentkit#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)
-- Criteria in explain: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
+- A skill's criteria in explain, read by the skill tools: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
 
 **Amendment.** The plan of no separate check command changed for the structural check: a separate `instruction check <file>` command reports an opted-in file's structural problems and fails on a duplicate id, an invalid id, or an edge to nothing. It shipped in [cyber-agentkit#678](https://github.com/cyber-uni/cyber-agentkit/pull/678). `format --check` is still planned for canonical form.
 
