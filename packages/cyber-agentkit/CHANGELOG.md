@@ -1,5 +1,23 @@
 # cyber-agentkit
 
+## 2.29.0
+
+### Minor Changes
+
+- dd191d6: Tag the agent instruction language's annotations with `ail`, let paragraphs and list items carry ids and edges, and give other tools their own prefixed keys. An annotation is an HTML comment that starts with the lowercase word `ail` and a space, such as `<!-- ail id: impl-notes; depends: #setup -->`; a comment without the tag, such as another tool's `<!-- toc: false -->`, is never read. A file opts in with `<!-- ail 1.0 -->` before its first heading, or `metadata.ail: "1.0"` in its front matter, and its file-wide edges are `metadata.ail.depends`. A paragraph or list item takes an `id` and `depends` from an annotation right after it (for a list item, on its own indented line at its end), and is reached as `#<section path>/<entry id>`; entry ids may hold `.`. A bare key belongs to the language, and a prefixed key such as `sdd.state` belongs to the tool it names and never warns. `instruction check` fails a duplicate entry id, an entry id that matches a nested section, and an edge from an entry that names nothing, and warns of a bare version where none counts. An entry is an annotated paragraph or list item, and a key is one `key: value` part of an annotation; the model holds them as `entries` and `keys`. This is a breaking rename while the language is experimental: the model field `entries`, which 2.28.0 published for annotation keys such as `toc` or `sdd.state`, is now `keys` (type `InstructionKey`), and `entries` (type `InstructionEntry`) now holds paragraphs and list items, each with its source range, so a consumer that read `entries` for keys must read `keys`. `instruction find` and `findInstructionSection` return an entry like a section, with its source range and text, and match an address as an edge does, so an address ambiguous for an edge is ambiguous for find too. Two entries that would get the same address are a duplicate, an entry id is a name that starts with a letter and joins non-empty parts with `.`, and a tagged comment that follows nothing it can describe is skipped, with an `unplaced-annotation` warning from `instruction check`. The published JSON Schema describes entries and keys. `enhance` writes only the tagged forms. This is experimental and has no backward compatibility: the untagged comment and `metadata.instruction-lang` are no longer read, so rewrite files that use them ([#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)).
+- e236db7: Add `instruction format`, which puts opted-in agent instruction files in canonical form in place, so a diff after an agent's edit holds only the real change ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)).
+  
+  - An element's annotations become one `ail` comment after it: `id` first, then `depends`, then the other keys as written, with one space inside each part. A heading's annotation sits after one blank line, with one blank line after it. A paragraph's or a list item's annotation sits on the line right after it. The file's own `<!-- ail 1.0 -->` goes before the first heading, followed by a blank line. The form is the one Prettier writes, so the two do not undo each other's work.
+  - Wording, front matter, criterion markers, comments that are not annotations (a managed region included), the byte order mark and line endings are kept.
+  - It takes files and folders. A folder walk inside a git repository skips files git ignores. A file that does not opt in is skipped.
+  - A file is left as it is, with its problems reported, when `instruction check` would fail on it (an invalid or duplicate id, an edge to nothing), when an annotation is misplaced, when one element has the same key in two annotations, or when formatting would change what the file parses to.
+  - `--check` writes nothing, lists each file not in canonical form, and fails, for CI.
+  
+  The language now also reads a heading's annotation on the first non-blank line after the heading, so a file Prettier has formatted keeps its section ids. The rest of the toolkit follows:
+  
+  - Reference composition reads a section's id after a blank line, so a formatted plugin section keeps its id when a project layer patches it, and composed output is in the canonical form.
+  - `enhance` accepts a section in the canonical form, and adopt, add and a rewrite leave it there: the id joins the section's existing `ail` comment instead of a second one.
+
 ## 2.28.0
 
 ### Minor Changes
