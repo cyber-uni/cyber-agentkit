@@ -1,7 +1,7 @@
 ---
 name: instruction
-description: Compare wordings, check a file, find a section, explain dependencies, or judge plugin sections. Compares an AGENTS.md section by running both wordings, checks a file for structural problems, prints the section an address names, shows what a section or an eval case reads and what a change would make stale, keeps a plugin section's retired wordings, and judges each plugin section of an AGENTS.md as current, outdated, edited, the owner's own, or missing. The instruction can also be a CLAUDE.md rule or a section of a global instruction file, as in "which wording of Commit Discipline works better", "A/B test this AGENTS.md section", "check AGENTS.md for duplicate section ids", "print the section with id commits", "which of my AGENTS.md plugin sections are out of date", "retire the old wording of this section before I reword it", "check the section history against origin/main in CI", or "why did my edit make this eval case stale".
-argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | find <file> <address> | explain <file> [--section <address>] [--case <name>] | history retire <id> --reason <text> | history check --base <ref> | judge <file> [--root <plugin root>]..."
+description: Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in "which wording of Commit Discipline works better", "check AGENTS.md for duplicate section ids", "format this opted-in file to canonical form", "make CI fail on non-canonical instruction files", "print the section with id commits", "which plugin sections are out of date", "retire the old wording before I reword it", or "why did my edit make this eval case stale".
+argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | format [--check] <path>... | find <file> <address> | explain <file> [--section <address>] [--case <name>] | history retire <id> --reason <text> | history check --base <ref> | judge <file> [--root <plugin root>]..."
 ---
 
 # Instruction
@@ -14,6 +14,7 @@ Route the request to one command, load that command's file from this skill's fol
 | --- | --- | --- |
 | `compare <wording A> <wording B> [--cases <file>] [--runs <n>]` | the author wants to know which of two wordings of an instruction serves the repository better | [references/compare.md](references/compare.md) |
 | `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing or to several sections | [references/check.md](references/check.md) |
+| `format [--check] <path>...` | the author wants opted-in instruction files, or the folders holding them, rewritten in canonical form, or wants to know whether they are canonical, as an agent does after it edits one or CI does to fail a pull request | [references/format.md](references/format.md) |
 | `find <file> <address>` | the author wants the section of an opted-in instruction file that an address names | [references/find.md](references/find.md) |
 | `history retire <id> --reason <text>` or `history check --base <ref>` | the author keeps the retired wordings of a plugin's shipped sections: records a section's wording before rewording it, or checks in CI that every changed section's wording was retired | [references/history.md](references/history.md) |
 | `explain <file> [--section <address>] [--case <name>]` | the author wants to know why an edit made an eval case stale, what a section depends on, or what a change to a section would make stale | [references/explain.md](references/explain.md) |
@@ -31,7 +32,7 @@ node <this skill's folder>/scripts/cyber-agentkit.mjs instruction <subcommand> .
 
 ## Rules
 
-- Change no file with `check`, `find`, `explain`, `judge`, or `history check`.
+- Change no file with `check`, `find`, `explain`, `judge`, `history check`, or `format --check`.
 - Change neither wording's file. A comparison measures the wordings; adopting the winner is the author's decision.
 - Run no rubric judge unless the author names one.
 - Write no cases file the author has not approved.
@@ -61,3 +62,5 @@ Before reporting done, check each of these against the result. Report any that f
   `outdated` or `edited` section and for a `missing` one, reported what it listed apart from the verdicts (a file that
   does not opt in, a section held twice or misplaced, a history that did not parse), took no step unasked, and changed
   no file.
+- **C11.** `format` reported each path as formatted, already canonical, skipped, refused (with its problems), or failed,
+  changed no wording, and left a refused file unchanged; `format --check` changed no file and named each file not canonical.

@@ -40,6 +40,15 @@ trigger:
     prompt: Did I edit the Delegation section the buddy plugin added to my
       AGENTS.md, or is it still the plugin's wording?
     expect: fire
+  - id: trig-format-1
+    prompt: Format AGENTS.md to canonical form after my edit, without changing its wording.
+    expect: fire
+  - id: trig-format-2
+    prompt: Make CI fail when an opted-in instruction file is not canonical.
+    expect: fire
+  - id: trig-format-skip
+    prompt: Run Prettier on the docs folder of my repo.
+    expect: skip
   - id: trig-judge-skip
     prompt: Update the plugin sections in my AGENTS.md to the newest wording.
     expect: skip
