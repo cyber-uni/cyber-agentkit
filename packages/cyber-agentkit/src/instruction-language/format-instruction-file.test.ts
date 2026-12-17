@@ -166,6 +166,11 @@ describe('canonical form', () => {
 		)
 	})
 
+	it('E7: a tab-indented line is no list item to the parser, so format indents no annotation to it', () => {
+		const text = `${head}## A\n\n- x\n\t- tabbed\n  <!-- ail id: x -->\n`
+		expect(formatted(text)).toBe(text)
+	})
+
 	it('E8: a comment that is not an annotation is left byte for byte, and an annotation with text after it keeps its element as written', () => {
 		const others = `${head}## A\n\n<!-- ail id: a -->\n\n<!--  toc: false -->\n<!-- id: untagged -->\n<!-- ail not an annotation -->\nText.\n`
 		expect(formatted(others)).toBe(others)

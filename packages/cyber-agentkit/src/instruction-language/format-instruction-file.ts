@@ -4,6 +4,7 @@ import type { InstructionModel } from './instruction-model.js'
 import {
 	type InstructionLayout,
 	type InstructionLayoutComment,
+	listMarkerPattern,
 	parseInstructionFile,
 	readInstructionLayout,
 } from './parse-instruction-file.js'
@@ -32,8 +33,6 @@ type Row = { text: string; eol?: string }
 /** The annotations of one element (the file, a section, or an entry), in file order. */
 type Group = { key: string; comments: InstructionLayoutComment[] }
 
-const listMarker = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
-
 /** The keys of an annotation in canonical order: the version, `id`, `depends`, then the rest as written (R1, R10, R20). */
 function render(annotations: Annotation[]): string {
 	const version = annotations.find((one) => one.version !== undefined)?.version
@@ -51,7 +50,7 @@ function render(annotations: Annotation[]): string {
 
 /** The column the text of the list item starting with `line` begins at, where its own annotation line is indented to. */
 function itemColumn(line: string): number {
-	const marker = listMarker.exec(line.replace(/\t/g, '    '))
+	const marker = listMarkerPattern.exec(line)
 	if (!marker) return 0
 	const gap = (marker[3] as string).length
 	return (marker[1] as string).length + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1)

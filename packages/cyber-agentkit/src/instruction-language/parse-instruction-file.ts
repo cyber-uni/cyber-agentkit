@@ -62,7 +62,7 @@ export type InstructionLayout = {
 // (E-CODEX-P8). The id after it keeps the id grammar.
 const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
 const entryIdPattern = new RegExp(`^(?:(${namespacePattern}):)?(${entryIdGrammar})$`)
-const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
+export const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 const setextPattern = /^ {0,3}(=+|-+)[ \t]*$/
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/
