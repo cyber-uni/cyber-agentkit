@@ -74,7 +74,7 @@ An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-wh
 | Placement | Describes | Keys today |
 | --- | --- | --- |
 | Before the first heading, in a file without frontmatter | The file | the version, `depends` |
-| On the line right after a heading | That section | `id`, `depends` |
+| On the first non-blank line after a heading | That section | `id`, `depends` |
 | On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
 | On its own indented line at the end of a list item | That list item, an entry | `id`, `depends` |
 
@@ -122,14 +122,14 @@ A file without frontmatter keeps that form. Opting in does not add frontmatter t
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the line after its heading:
+A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the first non-blank line after its heading:
 
 ```markdown
 ## Implementation notes
 <!-- ail id: impl-notes -->
 ```
 
-The comment goes on the line right after the heading, never on the heading line itself or above the heading. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
+The comment goes on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 
@@ -171,11 +171,20 @@ An edge to a section reaches its whole subtree: its own text and every subsectio
 
 ### Dependency edges
 
-A section declares what it depends on in the same comment, or in another tagged comment right after its heading. An entry declares its edges the same way:
+A section declares what it depends on in the same comment, or in another tagged comment on the first non-blank line after its heading. An entry declares its edges the same way. The example is a whole opted-in file: it declares `#setup`, and `references/api.md` and `src/client.ts` are files:
 
 ```markdown
+<!-- ail 1.0 -->
+
+# Notes
+
 ## Implementation notes
+
 <!-- ail id: impl-notes; depends: references/api.md, #setup, src/client.ts -->
+
+## Setup
+
+<!-- ail id: setup -->
 ```
 
 An edge targets one of:
@@ -283,7 +292,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D1. An annotation goes after what it describes
 
-**Decision.** An annotation goes after the element it describes: on the line right after a heading or a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment on the line right after its heading. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here.
+**Decision.** An annotation goes after the element it describes: on the first non-blank line after a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment on the first non-blank line after its heading. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same.
 
 **Options considered.**
 
@@ -386,7 +395,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 **Amendment, 2026-12-15 (the Council, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9 to Q11).** A named reference is read as it is composed from its tiers, never as one file of them:
 
 - **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `ail` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
-- **Q10, section ids survive composition.** A section keeps its tagged id comment on the line right after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections.
+- **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections.
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
 ### D9. Section ids are scoped to their parent
