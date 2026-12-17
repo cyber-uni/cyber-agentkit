@@ -102,7 +102,7 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 				problems.push({
 					severity: 'error',
 					code: 'repeated-key',
-					message: `\`${name}\` is in the annotation on line ${earlier.start + 1} and again on line ${comment.start + 1} of the same ${group.key === 'file' ? 'file' : group.key.startsWith('section') ? 'section' : 'entry'}, and format does not merge them`,
+					message: `\`${name}\` is in the annotation on line ${earlier.start + 1} and again on line ${comment.start + 1} of the same ${comment.target?.kind ?? 'file'}, and format does not merge them`,
 					...(section === undefined ? {} : { section }),
 					line: comment.start + 1,
 				})
@@ -274,6 +274,7 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 					severity: 'error',
 					code: 'unsafe-format',
 					message: 'formatting would change what the file reads to, so it is left as written',
+					// the problem is of the whole file, not of one annotation (E14), so it sits on the first line
 					line: 1,
 				},
 			],

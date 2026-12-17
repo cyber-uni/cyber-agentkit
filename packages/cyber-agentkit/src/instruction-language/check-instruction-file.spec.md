@@ -55,3 +55,6 @@ files are seen only through a lookup the caller passes.
   `unplaced-annotation` warning with its line, which does not fail the check; a comment without the tag says nothing.
 - E20 (induced, instruction-check#R21; instruction-model#R43): a tagged comment before the first heading of a file that opts in
   through front matter is reported as a warning with its line, and fails nothing.
+- E21 (induced, instruction-format#R17; instruction-check#R1, R2): `checkInstructionModel` checks a model already read,
+  as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
+  model, so a caller that has read the text does not read it twice.

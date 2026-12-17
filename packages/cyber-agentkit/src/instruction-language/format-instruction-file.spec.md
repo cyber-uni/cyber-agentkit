@@ -12,7 +12,7 @@ tests:
 Renders the text of an opted-in instruction file in canonical form (instruction-format#K1), through the model and the
 file reader's layout of its annotation comments, or says why it does not: the file does not opt in, or it is refused
 (instruction-format#K2). It is pure: it reads no file and writes none, so a caller passes the text, and `lookup` finds
-the other files the edges name, as `checkInstructionFile` takes it. Only annotation comments and the blank lines around
+the other files the edges name, as `checkInstructionModel` takes it (instruction-check E21). Only annotation comments and the blank lines around
 them change; every other line comes out as it went in.
 
 - E1 (induced, instruction-format#R1, R10): a section's annotations become one `ail` comment on the line right after its
@@ -50,7 +50,8 @@ them change; every other line comes out as it went in.
 - E13 (induced, instruction-format#R18): a file already in canonical form answers `canonical` with its own text; one
   that changes answers `formatted` with the new text; the same text gives the same answer each time.
 - E14 (assumed, instruction-format#R19, R17): when the rendered text, parsed again, would read to a model other than the one read from the input (the order of the keys aside, which E1 and E2 change), the
-  file is refused with an `unsafe-format` problem and no text, so format never changes what the file means.
+  file is refused with an `unsafe-format` problem and no text, so format never changes what the file means. The problem
+  is of the whole file, not of one annotation, so it sits on line 1.
 - E15 (induced, instruction-format#R17, R11): when a line that is neither blank nor a comment sits between an element and
   its last annotation, the file is refused with an `unplaced-annotation` problem (E12), so none of that element's
   annotations is rewritten.

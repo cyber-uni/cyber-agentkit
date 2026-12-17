@@ -8,7 +8,12 @@ const format = (text: string, path = 'AGENTS.md') => formatInstructionFile(text,
 const textOf = (result: InstructionFormat) => ('text' in result ? result.text : `<${result.status}>`)
 const formatted = (text: string, path?: string) => textOf(format(text, path))
 
-/** The model without positions or messages, as R19 compares it. */
+/**
+ * The model without positions or messages, as R19 compares it. It is written here apart from the formatter's own
+ * comparison so the test does not trust the code it checks; it differs in that it does not move `id` and `depends`
+ * ahead of the other keys and does not sort the problems, so it holds the examples to the stricter reading, where only
+ * their positions and messages may change.
+ */
 const shape = (text: string, path = 'AGENTS.md') =>
 	JSON.parse(
 		JSON.stringify(parseInstructionFile(text, path) ?? null, (key, value) =>
