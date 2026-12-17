@@ -1,6 +1,6 @@
 import { parse } from 'yaml'
 import { type Annotation, parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
-import { readHeadingRun } from '../instruction-language/heading-annotation-run.js'
+import { readComment, readHeadingRun } from '../instruction-language/heading-annotation-run.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
 
@@ -58,8 +58,20 @@ export function hasBody(body: string): boolean {
  */
 const markerPattern = /^ {0,3}<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 
+/**
+ * An annotation comment as composition keeps it: its lines as written, joined, and any text after its `-->` (R171). The
+ * comment is read up to its `-->`, as the instruction parser reads it.
+ */
+const readNote = (note: string) => readComment(note.split('\n'), 0)
+
+/** What an annotation comment reads to, as the instruction parser reads it; `undefined` when it is none. */
+const annotationOf = (note: string) => {
+	const comment = readNote(note)
+	return comment ? parseAnnotation(comment.text) : undefined
+}
+
 /** The `id` key (an annotation key, not the id's value) of an annotation comment, when it writes one. */
-const idKeyOf = (line: string) => parseAnnotation(line)?.keys.find(({ key }) => key === 'id')
+const idKeyOf = (note: string) => annotationOf(note)?.keys.find(({ key }) => key === 'id')
 
 /**
  * The annotation comments of a section a layer changes, over the ones below (R173, R180): an upper layer that writes
@@ -76,12 +88,14 @@ function mergeNotes(below: readonly string[], own: readonly string[]): string[] 
 
 /**
  * A section's annotation comments as the one `ail` comment format writes for them (R171, R180; instruction-format R1,
- * R5): `id` first, then `depends`, then the other keys as written. Each line is one a heading's run reads as an
- * annotation, so each parses.
+ * R5): `id` first, then `depends`, then the other keys as written. Each note is one a heading's run reads as an
+ * annotation, so each parses. When one has text after its `-->`, format leaves them all as written (instruction-format
+ * R26), and so does composition.
  */
 function canonicalNotes(notes: readonly string[]): string[] {
-	const annotations = notes.flatMap((line): Annotation[] => {
-		const annotation = parseAnnotation(line)
+	if (notes.some((note) => readNote(note)?.trailing !== undefined)) return [...notes]
+	const annotations = notes.flatMap((note): Annotation[] => {
+		const annotation = annotationOf(note)
 		return annotation ? [annotation] : []
 	})
 	return annotations.length ? [renderAnnotation(annotations)] : []
@@ -165,7 +179,7 @@ export type Section = {
 	/** The operation its `<!-- merge: ... -->` marker names; `undefined` when it has none. */
 	marker: MergeOperation | undefined
 	text: string[]
-	/** How many lines at the start of `text` are annotation comments directly after the heading (R171). */
+	/** How many entries at the start of `text` are annotation comments directly after the heading, each one comment with its lines joined (R171). */
 	notes: number
 	/** Another tool's comments between the heading and the first annotation, kept where they are (R182). */
 	pre: string[]
@@ -191,14 +205,17 @@ function topLevel(body: string): number | undefined {
 	return top
 }
 
-/** What a line of the run under a heading is to composition; a `stray` marker applies to nothing (R186). */
-type HeadRole = 'note' | 'pre' | 'post' | 'marker' | 'stray' | 'text'
+/**
+ * What a line of the run under a heading is to composition; a `stray` marker applies to nothing (R186). `more` is a line
+ * after the first of an annotation comment over several lines, which belongs to that comment.
+ */
+type HeadRole = 'note' | 'more' | 'pre' | 'post' | 'marker' | 'stray' | 'text'
 
 /**
  * What each line of the run of comments under a heading (`readHeadingRun`, the instruction parser's own rule) is to
- * composition, by line index. A one-line annotation comment is one of the section's annotation comments (R171), and the
- * first merge marker its marker (R172); another tool's comment before the first annotation line is the section's `pre`,
- * after it its `post` (R182). A comment over more than one line, one with text after it, or a second marker is body
+ * composition, by line index. An annotation comment is one of the section's annotation comments (R171), over several
+ * lines or with text after its `-->` too, as the parser reads it, and the first merge marker its marker (R172); another
+ * tool's comment before the first annotation is the section's `pre`, after it its `post` (R182). A second marker is body
  * text, and so is all of the run after it (R179). Another tool's comments after a blank line, with no annotation after
  * them, are body text as they were written, the blank lines before them too (R181, R183), and a marker after them
  * follows text, so it applies to nothing (R186).
@@ -209,15 +226,18 @@ function headRoles(lines: readonly string[], from: number): Map<number, HeadRole
 	let notes = 0
 	let marked = false
 	for (const comment of run.comments) {
-		if (comment.start !== comment.end || comment.trailing !== undefined) break
-		if (markerPattern.test(lines[comment.start] as string)) {
+		const set = (first: HeadRole, rest: HeadRole = first) => {
+			roles.set(comment.start, first)
+			for (let line = comment.start + 1; line <= comment.end; line++) roles.set(line, rest)
+		}
+		if (comment.start === comment.end && markerPattern.test(lines[comment.start] as string)) {
 			if (marked) break
 			marked = true
-			roles.set(comment.start, 'marker')
+			set('marker')
 		} else if (comment.annotation) {
 			notes++
-			roles.set(comment.start, 'note')
-		} else roles.set(comment.start, notes === 0 ? 'pre' : 'post')
+			set('note', 'more')
+		} else set(notes === 0 ? 'pre' : 'post')
 	}
 	if (notes === 0 && run.gap && [...roles.values()].includes('pre')) {
 		for (let blank = from; blank < run.start; blank++) roles.set(blank, 'text')
@@ -306,9 +326,14 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 		const role = fenced ? undefined : head?.roles.get(index)
 		if (head && role) {
 			const { section } = head
+			// An annotation comment over several lines is one note, its lines as written (R171).
 			if (role === 'note') {
 				section.text.push(line)
 				section.notes++
+				continue
+			}
+			if (role === 'more') {
+				section.text[section.text.length - 1] += `\n${line}`
 				continue
 			}
 			if (role === 'pre' || role === 'post') {
@@ -714,7 +739,7 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		for (const [at, line] of rest.entries()) {
 			const role = roles.get(at)
 			if (role === 'marker') continue
-			if (noted && (role === 'note' || role === 'pre' || role === 'post')) lead.push(line)
+			if (noted && (role === 'note' || role === 'more' || role === 'pre' || role === 'post')) lead.push(line)
 			else if (!(noted && at < first)) own.push(line)
 		}
 		// a marker after a blank line below the annotation is still the section's own, so it gives way too

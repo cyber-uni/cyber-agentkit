@@ -23,6 +23,8 @@ const doc = (front: string, body: string) => `---\n${front}\n---\n\n${body}`
 const resolve = (...layers: ReferenceLayer[]) => resolveReference(name, layers)
 const base = '## Create\n<!-- ail id: create -->\n\nbase create\n\n## Close\n\nbase close\n'
 const optInComment = '<!-- ail 1.0 -->'
+/** The id the instruction parser reads for a document's first section. */
+const idOf = (body: string) => parseInstructionFile(`${optInComment}\n\n${body}`, `ref:${name}`)?.sections[0]?.id
 const optIn = 'metadata:\n  ail: "1.0"\n  owner: base'
 
 describe('section ids through composition (resolve R170 to R173)', () => {
@@ -101,7 +103,7 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 		expect(resolved.content).not.toContain('id: create')
 	})
 
-	it('R179: a comment that spans lines is plain text of the section, not moved after the heading nor kept across layers', () => {
+	it('R178: an id comment that spans lines is kept alone and dropped under a replace marker, as a one-line one is', () => {
 		const multi = '## Create\n\n<!-- ail id:\ncreate -->\n\ntext\n'
 		const alone = resolve(layer('plugin', { [`${name}.md`]: multi }, 'a'))
 		expect(alone.content).toBe(multi)
@@ -111,6 +113,47 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 			layer('plugin', { [`${name}.md`]: multi }, 'a'),
 		)
 		expect(layered.content).not.toContain('id:')
+	})
+
+	it('R171, R173: an id comment over two lines is the section id, kept through a patch as the parser reads it (#732)', () => {
+		const lower = '## Tone\n\n<!-- ail id:\n  tone -->\n\nBe brief.\n'
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## Tone\n\nBe very brief.\n' }),
+			layer('plugin', { [`${name}.md`]: lower }, 'a'),
+		)
+
+		expect(idOf(lower)).toBe('tone')
+		expect(resolved.content).toBe('## Tone\n\n<!-- ail id: tone -->\n\nBe very brief.\n')
+		expect(formatInstructionFile(`${optInComment}\n\n${resolved.content}`, 'AGENTS.md')).toMatchObject({
+			status: 'canonical',
+		})
+		expect(idOf(resolved.content as string)).toBe('tone')
+	})
+
+	it('R171, R173: an id comment with text after it is the section id, kept through a patch as written (#732)', () => {
+		const lower = '## Tone\n\n<!-- ail id: tone --> note\n\nBe brief.\n'
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## Tone\n\nBe very brief.\n' }),
+			layer('plugin', { [`${name}.md`]: lower }, 'a'),
+		)
+
+		expect(idOf(lower)).toBe('tone')
+		expect(resolved.content).toBe('## Tone\n\n<!-- ail id: tone --> note\n\nBe very brief.\n')
+		expect(formatInstructionFile(`${optInComment}\n\n${resolved.content}`, 'AGENTS.md')).toMatchObject({
+			status: 'canonical',
+		})
+		expect(idOf(resolved.content as string)).toBe('tone')
+	})
+
+	it('R171, R173: an upper layer with an annotation of its own keeps only the id of a two-line or trailing-text lower one (#732)', () => {
+		for (const comment of ['<!-- ail id:\n  tone; owner: base -->', '<!-- ail id: tone; owner: base --> note']) {
+			const resolved = resolve(
+				layer('repo', { [`${name}.md`]: '## Tone\n<!-- ail owner: me -->\n\nmine\n' }),
+				layer('plugin', { [`${name}.md`]: `## Tone\n\n${comment}\n\nbase\n` }, 'a'),
+			)
+
+			expect(resolved.content).toBe('## Tone\n\n<!-- ail id: tone; owner: me -->\n\nmine\n')
+		}
 	})
 
 	it('R171: a section with an id and no text renders its id after the heading in the canonical form of format', () => {
@@ -309,13 +352,13 @@ describe('annotation comments of nested sections through composition (resolve R1
 		expect(resolved.content).toBe('## A\n\n<!-- toc:\nfalse -->\n\nbase a\n\n## B\n\nmine\n')
 	})
 
-	it("R182: another tool's comment over more than one line after a blank line, then an annotation, is body text with it (R179)", () => {
+	it("R182: another tool's comment over more than one line before an annotation does not stop it being the section's own (#732)", () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: '## A\n\n<!-- toc:\nfalse -->\n<!-- ail id: a -->\n\nbase a\n' }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## A\n\nmine\n')
+		expect(resolved.content).toBe('## A\n\n<!-- ail id: a -->\n\nmine\n')
 	})
 })
 

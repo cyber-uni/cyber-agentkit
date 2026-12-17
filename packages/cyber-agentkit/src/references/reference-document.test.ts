@@ -103,26 +103,30 @@ describe('parseSections', () => {
 		expect(section).toMatchObject({ notes: 0, pre: [], text: ['', '<!-- toc: false -->', '', 'body', ''] })
 	})
 
-	it('R179: reads a comment over more than one line as text, and all of the run after it', () => {
-		const section = parseSections('## A\n<!-- ail id: a -->\n<!-- one\ntwo -->\n<!-- ail desc: x -->\nbody\n', vi.fn())
-			.children[0]
+	it('R171, R182: reads a comment over more than one line in the run as the parser does, and the run after it (#732)', () => {
+		const section = parseSections(
+			'## A\n<!-- ail id: a -->\n<!-- one\ntwo -->\n<!-- ail desc:\n  x -->\nbody\n',
+			vi.fn(),
+		).children[0]
 
 		expect(section).toMatchObject({
-			notes: 1,
+			notes: 2,
 			pre: [],
-			post: [],
-			text: ['<!-- ail id: a -->', '<!-- one', 'two -->', '<!-- ail desc: x -->', 'body', ''],
+			post: ['<!-- one', 'two -->'],
+			text: ['<!-- ail id: a -->', '<!-- ail desc:\n  x -->', 'body', ''],
 		})
 	})
 
-	it('R179: reads a comment with text after it as text, and all of the run after it', () => {
-		const section = parseSections('## A\n<!-- ail id: a -->\n<!-- one --> tail\n<!-- ail desc: x -->\nbody\n', vi.fn())
-			.children[0]
+	it('R171, R182: reads a comment with text after it in the run as the parser does, and the run after it (#732)', () => {
+		const section = parseSections(
+			'## A\n<!-- ail id: a --> note\n<!-- one --> tail\n<!-- ail desc: x -->\nbody\n',
+			vi.fn(),
+		).children[0]
 
 		expect(section).toMatchObject({
-			notes: 1,
-			post: [],
-			text: ['<!-- ail id: a -->', '<!-- one --> tail', '<!-- ail desc: x -->', 'body', ''],
+			notes: 2,
+			post: ['<!-- one --> tail'],
+			text: ['<!-- ail id: a --> note', '<!-- ail desc: x -->', 'body', ''],
 		})
 	})
 
