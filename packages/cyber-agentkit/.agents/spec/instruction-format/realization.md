@@ -184,3 +184,7 @@ out, and renders through the file reader's layout of the annotation comments and
 
 - R42-E1 (induced, from format-instruction-file.ts) command -> formatter: [format intent](../../../src/instruction-language/format-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/format-instruction-file.test.ts#E1`, `src/instruction-language/format-instruction-file.test.ts#E5`, `src/instruction-language/format-instruction-file.test.ts#E17`.
 - R42-E2 (induced, from parse-instruction-file.ts) formatter -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E5`.
+
+## instruction-format#R43
+
+- R43-E1 (induced, from instruction-format.ts) caller -> command: [format command intent](../../../src/instruction-design/instruction-format-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-format.command.test.ts#E3`.
