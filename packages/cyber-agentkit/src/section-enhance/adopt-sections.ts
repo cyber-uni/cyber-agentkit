@@ -1,4 +1,4 @@
-import { withHeadingComment } from '../instruction-language/heading-annotation-run.js'
+import { readHeadingRun, withHeadingComment } from '../instruction-language/heading-annotation-run.js'
 import {
 	type InstructionLayout,
 	parseInstructionFile,
@@ -30,8 +30,18 @@ const afterHeading = (lines: string[], at: number) =>
 			? at + 2
 			: at + 1
 
-/** Front matter that opts in, read in place of the file's own to see the annotations it holds before the opt-in. */
-const optedIn = { metadata: { ail: '1.0' } }
+/**
+ * Writes `comment` as the id comment under the heading whose next line is `from`, in `lines` in place, as
+ * `withHeadingComment` does, but over only the lines the write reaches: the run under the heading, the blank lines after
+ * it, and the line of text that follows.
+ */
+function insertHeadingComment(lines: string[], from: number, comment: string): void {
+	const run = readHeadingRun(lines, from)
+	let text = run.belongs ? run.end : from
+	while (text < lines.length && (lines[text] as string).trim() === '') text++
+	const reach = lines.slice(from, text + 1)
+	lines.splice(from, reach.length, ...withHeadingComment(reach, 0, comment))
+}
 
 /** How many tagged comments of the file annotate nothing. */
 const unread = (layout: InstructionLayout) =>
@@ -74,26 +84,26 @@ export function adoptSections(input: {
 			tagging.has(one.parent) ||
 			(model && matchSection(model.sections, one.parent).status === 'found'),
 	)
-	let lines = sourceOf(input.text).source.split('\n')
+	const { source } = sourceOf(input.text)
+	const lines = source.split('\n')
 	for (const one of [...tagged].sort((a, b) => b.line - a.line)) {
 		const bare = one.id.includes('/') ? one.id.slice(one.id.lastIndexOf('/') + 1) : one.key
 		// the canonical form of instruction-format R5, the id first in the run of comments under the heading, so an
 		// annotation already there is still read (R88)
-		lines = withHeadingComment(lines, afterHeading(lines, one.line - 1 + recognition.shift), `<!-- ail id: ${bare} -->`)
+		insertHeadingComment(lines, afterHeading(lines, one.line - 1 + recognition.shift), `<!-- ail id: ${bare} -->`)
 	}
 	const next = lines.join('\n')
 	const read = readInstructionLayout(next, input.path)
 	if (!read) return refuse('not-accepted', `${input.path} would not opt in after the write, so nothing is written`)
-	const check = read.model
 	// an annotation the file held that the write would leave unread, such as one pushed past a blank line under a heading
-	const before = readInstructionLayout(normalizeText(input.text), input.path, optedIn)
+	const before = readInstructionLayout(source, input.path)
 	if (unread(read.layout) > (before ? unread(before.layout) : 0))
 		return refuse(
 			'not-accepted',
 			`an annotation of ${input.path} would no longer be read after the write, so nothing is written`,
 		)
 	for (const one of tagged)
-		if (matchSection(check.sections, one.key).status !== 'found')
+		if (matchSection(read.model.sections, one.key).status !== 'found')
 			return refuse(
 				'not-accepted',
 				`${one.key} would not be found in ${input.path} after the write, so nothing is written`,

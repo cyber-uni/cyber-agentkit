@@ -200,6 +200,12 @@ describe('apply enhancement', () => {
 		expect(next).toBe(`${head}## A\n<!-- ail id: plug:s -->\n\nNew.\n`)
 	})
 
+	it('E13: a rewrite of a section that holds only its run, with no line break after it, writes the body after the run', () => {
+		const text = `${head}## A\n\n<!-- ail id: plug:s -->`
+		const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
+		expect(next).toBe(`${head}## A\n\n<!-- ail id: plug:s -->\nNew.\n\n`)
+	})
+
 	it('E14: an addition writes the id first in the run of comments the section holds, so each of them is still read', () => {
 		const next = written(
 			applyEnhancement({

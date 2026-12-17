@@ -55,9 +55,9 @@ function headLength(rest: string): number {
 	const lines = rest.split('\n')
 	const run = readHeadingRun(lines, 0)
 	if (!run.belongs) return 0
-	let length = 0
-	for (const line of lines.slice(0, run.end)) length += line.length + 1
-	return Math.min(length, rest.length)
+	const head = lines.slice(0, run.end).join('\n')
+	// the line break after the run's last line belongs to it, unless that line is the last of `rest` and has none
+	return run.end < lines.length ? head.length + 1 : head.length
 }
 
 /**
@@ -135,13 +135,8 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	// the canonical form of instruction-format R5, with the id first in the run of comments the section holds under its
 	// heading, so each of them is still read (R88); only the blank lines around the id are written, none in the text
 	const lines = section.split('\n')
-	const withId = withHeadingComment(
-		lines,
-		head.split('\n').length - (head.endsWith('\n') ? 1 : 0),
-		`<!-- ail id: ${bare} -->`,
-	)
-		.join('\n')
-		.trimEnd()
+	const headLines = head.endsWith('\n') ? head.slice(0, -1).split('\n').length : head.split('\n').length
+	const withId = withHeadingComment(lines, headLines, `<!-- ail id: ${bare} -->`).join('\n').trimEnd()
 	const parentKey = key.includes('/') ? key.slice(0, key.lastIndexOf('/')) : undefined
 	if (parentKey === undefined) {
 		// before a managed region at the end of the file, so the region stays last and no section absorbs it (instruction-model R40)
