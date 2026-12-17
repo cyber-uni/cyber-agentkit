@@ -231,6 +231,9 @@ describe('refused files', () => {
 		// moving the file annotation from between a paragraph and `---` would make the paragraph a setext heading
 		const text = 'Intro\n<!-- ail 1.0 -->\n---\n# T\n'
 		expect(parseInstructionFile(text, 'AGENTS.md')?.sections.map((section) => section.heading)).toEqual(['T'])
-		expect(format(text)).toMatchObject({ status: 'refused', problems: [{ severity: 'error', code: 'unsafe-format' }] })
+		expect(format(text)).toMatchObject({
+			status: 'refused',
+			problems: [{ severity: 'error', code: 'unsafe-format', line: 1 }],
+		})
 	})
 })
