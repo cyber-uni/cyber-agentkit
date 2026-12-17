@@ -219,7 +219,7 @@ it('E19: a tagged comment that follows nothing it can describe is a warning with
 	expect(other.warnings).toEqual([])
 })
 
-it('E20: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
+it('E22: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
 	const text = `${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: x -->\n\n### Sub\n\nTwo.\n<!-- ail id: x -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')

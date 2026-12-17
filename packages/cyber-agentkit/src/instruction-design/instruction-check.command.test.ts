@@ -39,11 +39,19 @@ async function run(...args: string[]): Promise<number> {
 }
 
 describe('instruction check', () => {
-	it('E1: check fails on a duplicate id and names it', async () => {
+	it('E1: check fails on a duplicate id under one parent, naming it and its line, and passes the same id under different parents', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`)
 		expect(await run('check', file)).toBe(1)
-		expect(printed()).toMatch(/error duplicate-id/)
+		expect(printed()).toContain(`${file}:6: error duplicate-id`)
 		expect(printed()).toMatch(/failed \(1 failing, 0 warnings\)/)
+		stdout.mockClear()
+		const scoped = write(
+			'SCOPED.md',
+			`${head}## A\n<!-- ail id: a -->\n### X\n<!-- ail id: x -->\n## B\n<!-- ail id: b -->\n### X\n<!-- ail id: x -->\n`,
+		)
+		expect(await run('check', scoped)).toBe(0)
+		expect(printed()).not.toMatch(/duplicate-id/)
+		expect(printed()).toMatch(/passed \(0 failing, 0 warnings\)/)
 	})
 
 	it('E2: check passes a file with warnings only, and prints them', async () => {
