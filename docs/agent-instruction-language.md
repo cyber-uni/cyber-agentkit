@@ -395,7 +395,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 **Amendment, 2026-12-15 (the Council, [cyber-agentkit#661](https://github.com/cyber-uni/cyber-agentkit/issues/661) Q9 to Q11).** A named reference is read as it is composed from its tiers, never as one file of them:
 
 - **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `ail` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
-- **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections.
+- **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660) Q70 O143).
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
 ### D9. Section ids are scoped to their parent
