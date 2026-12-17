@@ -126,7 +126,7 @@ describe('parseSections', () => {
 		})
 	})
 
-	it('R172: reads the first merge marker as the marker, and a second one as text with the run after it', () => {
+	it('R172, R186: reads the first merge marker as the marker; a second one applies to nothing and is dropped, the run after it text', () => {
 		const section = parseSections(
 			'## A\n<!-- merge: patch -->\n<!-- ail id: a -->\n<!-- merge: remove -->\n<!-- ail desc: x -->\nbody\n',
 			vi.fn(),
@@ -135,7 +135,7 @@ describe('parseSections', () => {
 		expect(section).toMatchObject({
 			marker: 'patch',
 			notes: 1,
-			text: ['<!-- ail id: a -->', '<!-- merge: remove -->', '<!-- ail desc: x -->', 'body', ''],
+			text: ['<!-- ail id: a -->', '<!-- ail desc: x -->', 'body', ''],
 		})
 	})
 

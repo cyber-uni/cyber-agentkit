@@ -10,7 +10,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 
 ## reference#R170
 
-- R170-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R171: a layered reference keeps a section id on the line right after its heading`.
+- R170-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R171: a layered reference keeps a section id after its heading, one blank line between`.
 - R170-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170: a section only a higher layer holds, and a replaced one, carry their own id`.
 - R170-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R173: a section nested under a matched parent keeps its id when an override patches its text`.
 - R170-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R173: a section two levels under a matched parent keeps its id, through a plugin-tier override too`.
@@ -18,12 +18,13 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 
 ## reference#R171
 
-- R171-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R171: a layered reference keeps a section id on the line right after its heading`.
-- R171-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: a section with an id and no text renders its id directly after the heading`.
+- R171-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R171: a layered reference keeps a section id after its heading, one blank line between`.
+- R171-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: a section with an id and no text renders its id after the heading in the canonical form of format`.
 - R171-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends-only comment and an id comment stay on the lines after the heading`.
-- R171-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: an open annotation key directly after the heading is kept through a patch, in the order written`.
+- R171-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: an open annotation key under the heading is kept through a patch, in the order written`.
 - R171-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171: a one-line comment the parser does not read as an annotation, and a merge marker, are not annotation comments`.
 - R171-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: an annotation after a blank line under its heading is the section's own, and its id stays through a patch`.
+- R171-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a canonical file composed under a project patch layer stays canonical and keeps every section id`.
 
 ## reference#R172
 
@@ -46,6 +47,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R173-E10 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: a nested section an override patches keeps the lower id beside its own annotations`.
 - R173-E11 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R173: an upper layer that writes no annotation keeps the lower set as written`.
 - R173-E12 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: an annotation after a blank line under its heading is the section's own, and its id stays through a patch`.
+- R173-E13 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a canonical file composed under a project patch layer stays canonical and keeps every section id`.
 
 ## reference#R180
 
@@ -104,13 +106,23 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 
 ## reference#R184
 
-- R184-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R171, R172: puts the marker after an annotation that follows a blank line under the heading`.
+- R184-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R171, R172, R184: writes an annotation that follows blank lines under the heading in canonical form, the marker after it`.
 - R184-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R182: moves another tool's comment before the annotation up with it, after a blank line too`.
 - R184-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R183: leaves another tool's comment after a blank line, with no annotation after it, as text after the marker`.
 - R184-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184: the step's marker takes the place of a marker the section holds among its annotation comments`.
 - R184-E5 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
+- R184-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184: a chosen section composed through a step stays canonical and keeps its id`.
 
 ## reference#R185
 
 - R185-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R185: a comment indented four spaces under a heading is text: no id is read from it, and nothing moves`.
 - R185-E2 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
+
+## reference#R186
+
+- R186-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186: a marker after another tool's first comment with no annotation after it, on the next line, applies to nothing and is dropped`.
+- R186-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186: a marker after another tool's first comment with no annotation after it, after a blank line, applies to nothing and is dropped`.
+- R186-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186: a marker after body text applies to nothing and is dropped`.
+- R186-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186: no merge marker appears in the composed output, of one layer or of several`.
+- R186-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-document.test.ts` `R172, R186: reads the first merge marker as the marker; a second one applies to nothing and is dropped, the run after it text`.
+- R186-E6 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E3`.

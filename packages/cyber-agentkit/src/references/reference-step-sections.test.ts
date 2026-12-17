@@ -93,11 +93,14 @@ describe('step sections (R52, UC9)', () => {
 		expect(pickSections(body, [{ heading: 'Z' }]).missing).toEqual(['Z'])
 	})
 
-	it('R171, R172: puts the marker after an annotation that follows a blank line under the heading', () => {
+	it('R171, R172, R184: writes an annotation that follows blank lines under the heading in canonical form, the marker after it', () => {
+		expect(pickSections('## A\n\n\n<!-- ail id: a -->\na\n', [{ heading: 'A', merge: 'combine' }]).body).toBe(
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+		)
 		const body = '## A\n\n<!-- ail id: a -->\n\na\n'
 
 		expect(pickSections(body, [{ heading: 'A', merge: 'combine' }]).body).toBe(
-			'## A\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
 		)
 	})
 
@@ -105,10 +108,10 @@ describe('step sections (R52, UC9)', () => {
 		const body = '## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n\na\n'
 
 		expect(pickSections(body, [{ heading: 'A', merge: 'patch' }]).body).toBe(
-			'## A\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n<!-- merge: patch -->\n\na\n',
+			'## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n<!-- merge: patch -->\n\na\n',
 		)
 		expect(pickSections(body.replace('\n\n<!-- toc', '\n<!-- toc'), [{ heading: 'A', merge: 'patch' }]).body).toBe(
-			'## A\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n<!-- merge: patch -->\n\na\n',
+			'## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- ail owner: me -->\n<!-- merge: patch -->\n\na\n',
 		)
 	})
 
@@ -122,7 +125,7 @@ describe('step sections (R52, UC9)', () => {
 		expect(
 			pickSections('## A\n\n<!-- merge: replace -->\n<!-- ail id: a -->\n\na\n', [{ heading: 'A', merge: 'combine' }])
 				.body,
-		).toBe('## A\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n')
+		).toBe('## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n')
 	})
 })
 
