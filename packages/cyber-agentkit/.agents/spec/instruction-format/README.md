@@ -123,6 +123,7 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - R36 (induced, R34; evidence: the build's tests) A folder that git ignores, named directly, gives no files. (UC1, UC2)
 - R37 (induced, R34; evidence: the build's tests) A nested repository or a submodule inside the walked folder is listed as git lists it, with no special handling. (UC1, UC2)
 - R38 (induced, R21, R34; evidence: the build's tests) Outside a git repository, or when git is not available, the walk skips nothing for git's sake; hidden folders and `node_modules` are skipped as R21 says, in a repository or not. (UC1, UC2)
+- R43 (induced, R34, R36; evidence: an unreadable git-ignored folder such as a root-owned `pgdata/` made `format --check .` fail as unreadable; the build's tests) Inside a git repository, a folder walk does not enter a folder git ignores as a whole, so a folder it cannot read that git ignores does not fail the run, whether it is met in the walk or named directly (R36); a file git tracks is still read (R35). (UC1, UC2)
 - R39 (induced, R25, R17; evidence: the build's tests) A refusal because the rendering would change the model (R25) is reported on line 1 of the file, since it concerns the whole file. (UC1.3, UC2.2)
 - R40 (induced, UC1.8, UC2.5, R14; evidence: the build's tests) A run given no path is a usage error: it fails, and is told apart from a failure on a file. (UC1.8, UC2.5)
 
