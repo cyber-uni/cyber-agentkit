@@ -53,6 +53,9 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E16 (induced, instruction-model#R13): every slice-1 example of the design document (the fenced examples of its Opt-in,
   Section identifiers, and Dependency edges sections) is read from the document itself, parsed (a fragment with no opt-in
   of its own after an opt-in comment), and gives the model the test records for it.
+  Accepted departure (E16, Council: instruction-format#R13, from the Oracle's F2; commit e0b56e647): the design document's
+  Dependency-edges example now declares `## Setup` (id `setup`), so it is a whole valid file; the test's expectations
+  for it changed, the `#setup` edge from unresolved to resolved and the problems from 1 to 0.
 - E17 (induced, instruction-model#R12, design D7): each section with an id has a `reach`: its own text and every
   subsection under it, up to the next heading of the same or a higher level, including subsections with an id of their
   own. `owned` is unchanged: each piece of text belongs to exactly one id, or the root.
