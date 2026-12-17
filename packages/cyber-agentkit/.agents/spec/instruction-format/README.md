@@ -117,6 +117,12 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - R34 (approved, the user 2026-12-17, #660 Q69 O140: "Inside a git repo, a folder walk skips files git ignores, so `format --check .` in CI reads only source. A file named directly is still read.") Inside a git repository, a folder walk skips files git ignores, so `format --check .` in CI reads only source; a file named directly is still read. Revises R21 and N4. (UC1, UC2)
 - R24 (assumed, UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4) A run with an unreadable or missing path, a refused file (K2), or a file that cannot be written fails; every other path in the run is still formatted (or checked), a file that cannot be written stays as it was, and each failure is reported with its reason. (UC1.4, UC1.6, UC1.7, UC2.2, UC2.3, UC2.4)
 - R18 (assumed, UC1.4, UC2.2) The command tells apart a file formatted, a file already canonical, a file skipped, a refused file, a path not found, and a path that exists but cannot be read, and the same input gives the same answer each time. (UC1, UC2)
+- R35 (induced, R34, git's rule for an ignore pattern; evidence: the build's tests) In a git repository, a file git tracks is still read even when it matches an ignore pattern. (UC1, UC2)
+- R36 (induced, R34; evidence: the build's tests) A folder that git ignores, named directly, gives no files. (UC1, UC2)
+- R37 (induced, R34; evidence: the build's tests) A nested repository or a submodule inside the walked folder is listed as git lists it, with no special handling. (UC1, UC2)
+- R38 (induced, R21, R34; evidence: the build's tests) Outside a git repository, or when git is not available, the walk skips nothing for git's sake; hidden folders and `node_modules` are skipped as R21 says, in a repository or not. (UC1, UC2)
+- R39 (induced, R25, R17; evidence: the build's tests) A refusal because the rendering would change the model (R25) is reported on line 1 of the file, since it concerns the whole file. (UC1.3, UC2.2)
+- R40 (induced, UC1.8, UC2.5, R14; evidence: the build's tests) A run given no path is a usage error: it fails, and is told apart from a failure on a file. (UC1.8, UC2.5)
 
 ## Open questions
 
