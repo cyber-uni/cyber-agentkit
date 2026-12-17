@@ -16,7 +16,7 @@
 | R13 | holds | R13-E1 judge E4 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R13@c86c43c5c526; instruction-enhance/realization.md#R13@b05c9d83170b |
 | R14 | holds | R14-E1 judge E6, E7, E17 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R14@9e6bde5e6ab7; instruction-enhance/realization.md#R14@c240c3815a40 |
 | R15 | holds | R15-E1 judge E9 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R15@3a28b983b804; instruction-enhance/realization.md#R15@c89acd8a1c13 |
-| R36 | holds | R36-E1 judge E5, E11 | 2026-12-15 | dde0c2292 |  | instruction-enhance/judge/README.md#R36@39e8b602332d; instruction-enhance/realization.md#R36@5afafc027b25 |
+| R36 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/judge/README.md#R36@ea93910eef9f; instruction-enhance/realization.md#R36@708091c87773 |
 | R42 | holds | R42: declared-sections E14, E15; check-history E17; section-history.command E24; plan-enhance E13 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/README.md#R42@01e91d4e863b; instruction-enhance/realization.md#R42@079abd05d97b |
 | R43 | holds | R43: declared-sections E14; plan-enhance E14; eval stale-when 3/3 | 2026-12-15 | 913abf771 |  | instruction-enhance/README.md#R43@f1c852581844; instruction-enhance/realization.md#R43@e8f59c100c99 |
 | R50 | holds | R50: judge-sections E19 | 2026-12-15 | c5abb3fa3 |  | instruction-enhance/judge/README.md#R50@672eab173c4e; instruction-enhance/realization.md#R50@326cbb9cf390 |
@@ -65,6 +65,9 @@
 | R85 | holds | R85-E1, E2; apply-enhancement E10 and enhance.command E21 passed | 2026-12-16 | baf976fc1 |  | instruction-enhance/amend/README.md#R85@b840e24e1b6e; instruction-enhance/realization.md#R85@ee706e3f1eda |
 | R86 | holds | recognise E1, E2, E5; plan E16, E17; all passed | 2026-12-15 | 79f5435d9 |  | instruction-enhance/amend/README.md#R86@9cf12ca65308; instruction-enhance/realization.md#R86@39beeac0a9df |
 | R87 | holds | edges and tests pass: R87-E1 adopt-sections E11 \| R87-E2 recognise-sections E5 | 2026-12-16 | 885aeb852 |  | instruction-enhance/amend/README.md#R87@60e85b9ac6ef; instruction-enhance/realization.md#R87@840eb02ad49b |
+| R88 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/amend/README.md#R88@b9d9f6a890fa; instruction-enhance/realization.md#R88@7a24041f6903 |
+| R89 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/amend/README.md#R89@496f398fd4e6; instruction-enhance/realization.md#R89@2aeb54f43547 |
+| R90 | holds | holds on every realization edge; the involved tests pass (70 files, 1380 tests at 50941c5d7); fan-out gate passes | 2026-12-17 | 50941c5d7 |  | instruction-enhance/amend/README.md#R90@acb1fc453cca; instruction-enhance/realization.md#R90@28b338a4c00c |
 
 ## Readiness
 
