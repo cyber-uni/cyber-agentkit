@@ -98,10 +98,13 @@ effect, the name is `missing` with the code `reference-removed`, and the trace n
 A marker on the line after a heading applies one operation to that section alone. In a file that opts in to the agent
 instruction language, the section's one-line `id` and `depends` comments start on the first non-blank line after the
 heading, with only blank lines before the first of them, and run on the lines right after it; the marker may stand
-before or after them. Composition writes those comments on the lines right after the heading, with no blank line
-between, and a layer that changes the section's text and writes none keeps the ones below it. A layer that writes any
-replaces them, except the section's `id`, which stays unless the layer writes its own. A comment after body text, or
-after a blank line below those comments, is body text. A section with no marker takes its document's operation:
+before or after them. Composition writes those comments as `instruction format` does: one blank line after the heading,
+the comments on consecutive lines, and one blank line after them, so a formatted file stays formatted. A layer that
+changes the section's text and writes none keeps the ones below it. A layer that writes any replaces them, except the
+section's `id`, which stays unless the layer writes its own. A comment after body text, or after a blank line below
+those comments, is body text. A marker anywhere else, such as after body text or after another tool's comment that
+follows a blank line with no annotation after it, applies to nothing. No marker appears in the composed text. A section
+with no marker takes its document's operation:
 
 ```md
 ## Weights
