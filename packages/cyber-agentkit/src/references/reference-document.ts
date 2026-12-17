@@ -1,5 +1,5 @@
 import { parse } from 'yaml'
-import { parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
+import { type Annotation, parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
 import { readHeadingRun } from '../instruction-language/heading-annotation-run.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
@@ -52,7 +52,11 @@ export function hasBody(body: string): boolean {
 	return stripMergeMarkers(body).trim().length > 0
 }
 
-const markerPattern = /^\s*<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
+/**
+ * A merge marker: `<!-- merge: ... -->` alone on its line, indented by at most three spaces. One indented four spaces or
+ * more, or by a tab, is text, as an indented code block (R185, R187): it applies nothing and stays where it is.
+ */
+const markerPattern = /^ {0,3}<!--\s*merge:\s*(?:([\w-]+)\s*)?-->\s*$/
 
 /** The `id` key of an annotation comment, when it writes one. */
 const idOf = (line: string) => parseAnnotation(line)?.keys.find(({ key }) => key === 'id')
@@ -60,13 +64,27 @@ const idOf = (line: string) => parseAnnotation(line)?.keys.find(({ key }) => key
 /**
  * The annotation comments of a section a layer changes, over the ones below (R173, R180): an upper layer that writes
  * any annotation replaces the lower set, except the lower `id`, which stays unless the upper layer writes its own; it
- * is carried alone, as a line of its own, ahead of the upper lines. An upper layer that writes none keeps the lower set.
+ * is carried alone, without the lower keys that share its line. An upper layer that writes none keeps the lower set.
+ * `renderComposed` writes the result as one comment (`canonicalNotes`).
  */
 function mergeNotes(below: readonly string[], own: readonly string[]): string[] {
 	if (!own.length) return [...below]
 	if (own.some((line) => idOf(line) !== undefined)) return [...own]
 	const id = below.map(idOf).find((key) => key !== undefined)
 	return id ? [renderAnnotation([{ keys: [id] }]), ...own] : [...own]
+}
+
+/**
+ * A section's annotation comments as the one `ail` comment format writes for them (R171, R180; instruction-format R1,
+ * R5): `id` first, then `depends`, then the other keys as written. Each line is one a heading's run reads as an
+ * annotation, so each parses.
+ */
+function canonicalNotes(notes: readonly string[]): string[] {
+	const annotations = notes.flatMap((line): Annotation[] => {
+		const annotation = parseAnnotation(line)
+		return annotation ? [annotation] : []
+	})
+	return annotations.length ? [renderAnnotation(annotations)] : []
 }
 
 const isBlank = (char: string | undefined) => char === ' ' || char === '\t'
@@ -591,9 +609,11 @@ export function renderComposed(composed: Composed): string {
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
 		// Annotation comments stand in format's canonical form: one blank line after the heading, the run of comments, and
-		// one blank line after it (R171, R173). Another tool's comments with no annotation stay right under the heading.
-		const run = [...section.pre, ...section.notes, ...section.post]
-		const head = (section.notes.length ? [heading, '', ...run] : [heading, ...run]).join('\n')
+		// one blank line after it (R171, R173), the annotations as one comment (R180). Another tool's comments with no
+		// annotation stay right under the heading.
+		const notes = canonicalNotes(section.notes)
+		const run = [...section.pre, ...notes, ...section.post]
+		const head = (notes.length ? [heading, '', ...run] : [heading, ...run]).join('\n')
 		blocks.push(section.text.length ? `${head}\n\n${section.text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
