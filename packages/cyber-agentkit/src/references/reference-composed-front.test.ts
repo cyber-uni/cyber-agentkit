@@ -650,28 +650,35 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		expect(ids(resolved.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
 	})
 
-	it('R184: a chosen section composed through a step stays canonical and keeps its id', () => {
-		const resolved = resolve(
-			layer('repo', { [`${name}.md`]: '---\nextends:\n  - a\n  - house:\n      sections: [{Guide: patch}]\n---\n' }),
-			layer(
-				'plugin',
-				{
-					[`${name}.md`]:
-						'# Guide\n\n\n<!-- ail owner: house -->\nHouse guide.\n\n## Style\n\n\n<!-- ail id: style; owner: house -->\nHouse style.\n',
-				},
-				'house',
-			),
-			layer('plugin', { [`${name}.md`]: `${canonical}\n` }, 'a'),
-		)
+	it("R184, R190: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is", () => {
+		const step = (after: string) =>
+			resolve(
+				layer('repo', { [`${name}.md`]: '---\nextends:\n  - a\n  - house:\n      sections: [{Guide: patch}]\n---\n' }),
+				layer(
+					'plugin',
+					{
+						[`${name}.md`]: `# Guide\n\n\n<!-- ail owner: house -->${after}House guide.\n\n## Style\n\n\n<!-- ail id: style; owner: house -->${after}House style.\n`,
+					},
+					'house',
+				),
+				layer('plugin', { [`${name}.md`]: `${canonical}\n` }, 'a'),
+			)
+		const tight = step('\n')
+		const spaced = step('\n\n')
 
-		expect(resolved.warnings).toEqual([])
-		expect(resolved.content).toContain('# Guide\n\n<!-- ail owner: house -->\n\nHouse guide.\n')
-		expect(resolved.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\n\nHouse style.\n')
-		expect(formatInstructionFile(resolved.content ?? '', 'AGENTS.md')).toEqual({
+		expect(tight.warnings).toEqual([])
+		// the source's blank lines before the run become one; after it, the source had none, so none is written (R190)
+		expect(tight.content).toContain('# Guide\n\n<!-- ail owner: house -->\nHouse guide.\n')
+		expect(tight.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\nHouse style.\n')
+		expect(ids(tight.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
+		expect(spaced.warnings).toEqual([])
+		expect(spaced.content).toContain('# Guide\n\n<!-- ail owner: house -->\n\nHouse guide.\n')
+		expect(spaced.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\n\nHouse style.\n')
+		expect(formatInstructionFile(spaced.content ?? '', 'AGENTS.md')).toEqual({
 			status: 'canonical',
-			text: resolved.content,
+			text: spaced.content,
 		})
-		expect(ids(resolved.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
+		expect(ids(spaced.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
 	})
 
 	const lower = () =>
@@ -772,13 +779,10 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		)
 
 		expect(alone.content).toBe(text)
+		// the source has no blank line between the annotation and the marker, so none is written there (R190)
 		expect(layered.content).toBe(
-			`${optInComment}\n\n## A\n\n<!-- ail id: a -->\n\n    <!-- merge: remove -->\n\nbase a\n\n## B\n\nmine\n`,
+			`${optInComment}\n\n## A\n\n<!-- ail id: a -->\n    <!-- merge: remove -->\n\nbase a\n\n## B\n\nmine\n`,
 		)
-		expect(formatInstructionFile(layered.content ?? '', 'AGENTS.md')).toEqual({
-			status: 'canonical',
-			text: layered.content,
-		})
 		expect(ids(layered.content)).toEqual(['a', undefined])
 	})
 
@@ -790,5 +794,105 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 
 		expect(resolved.warnings).toEqual([])
 		expect(resolved.content).toBe('intro\n\n## A\n\n<!-- ail id: a -->\n\nmine\n\n### Sub\n\nbase sub\n')
+	})
+})
+
+describe("the spacing after a heading's run through composition (resolve R184, R187, R190)", () => {
+	const other = () => layer('repo', { [`${name}.md`]: '## Other\n\nmine\n' })
+	const tail = '\n\n## Other\n\nmine\n'
+	const below = (body: string) => layer('plugin', { [`${name}.md`]: body }, 'a')
+	const over = (body: string) => layer('repo', { [`${name}.md`]: body })
+
+	it('R190: a section one layer holds gets one blank line after its heading, and none after its run when it had none', () => {
+		const resolved = resolve(other(), below('## A\n<!-- ail id: a -->\nBody.\n'))
+
+		expect(resolved.content).toBe(`## A\n\n<!-- ail id: a -->\nBody.${tail}`)
+		expect(idOf(resolved.content as string)).toBe('a')
+	})
+
+	it('R190: a blank line after the run is kept, and two or more become exactly one', () => {
+		for (const blanks of ['\n\n', '\n\n\n', '\n\n\n\n']) {
+			const resolved = resolve(other(), below(`## A\n\n<!-- ail id: a -->${blanks}Body.\n`))
+
+			expect(resolved.content, JSON.stringify(blanks)).toBe(`## A\n\n<!-- ail id: a -->\n\nBody.${tail}`)
+		}
+	})
+
+	it('R190: a comment without the tag in the run stays where it stood, and no blank line is added after the run', () => {
+		const resolved = resolve(other(), below('## A\n<!-- ail id: a -->\n<!-- toc: false -->\nBody.\n'))
+
+		expect(resolved.content).toBe(`## A\n\n<!-- ail id: a -->\n<!-- toc: false -->\nBody.${tail}`)
+	})
+
+	it("R190: an upper layer that writes an annotation is the run's layer, so its spacing after the run is kept", () => {
+		const tight = resolve(over('## A\n<!-- ail depends: #b -->\nUp.\n'), below('## A\n<!-- ail id: a -->\n\nLow.\n'))
+		const spaced = resolve(over('## A\n<!-- ail depends: #b -->\n\nUp.\n'), below('## A\n<!-- ail id: a -->\nLow.\n'))
+
+		expect(tight.content).toBe('## A\n\n<!-- ail id: a; depends: #b -->\nUp.\n')
+		expect(spaced.content).toBe('## A\n\n<!-- ail id: a; depends: #b -->\n\nUp.\n')
+	})
+
+	it("R190: an upper layer that writes no annotation keeps the lower run and the lower layer's spacing after it", () => {
+		const tight = resolve(over('## A\n\nUp.\n'), below('## A\n<!-- ail id: a -->\nLow.\n'))
+		const spaced = resolve(over('## A\nUp.\n'), below('## A\n<!-- ail id: a -->\n\nLow.\n'))
+
+		expect(tight.content).toBe('## A\n\n<!-- ail id: a -->\nUp.\n')
+		expect(spaced.content).toBe('## A\n\n<!-- ail id: a -->\n\nUp.\n')
+	})
+
+	it("R190, R191: an upper annotation with text after it is still the run's layer, and its spacing after the run is kept", () => {
+		const tight = resolve(
+			over('## A\n<!-- ail depends: #b --> see b\nUp.\n'),
+			below('## A\n<!-- ail id: a -->\n\nLow.\n'),
+		)
+		const spaced = resolve(
+			over('## A\n<!-- ail depends: #b --> see b\n\nUp.\n'),
+			below('## A\n<!-- ail id: a -->\nLow.\n'),
+		)
+
+		expect(tight.content).toBe('## A\n\n<!-- ail id: a -->\n<!-- ail depends: #b --> see b\nUp.\n')
+		expect(spaced.content).toBe('## A\n\n<!-- ail id: a -->\n<!-- ail depends: #b --> see b\n\nUp.\n')
+	})
+
+	it('R187, R190: an indented merge marker right after the run stays on the line after it, and prints', () => {
+		const marker = '    <!-- merge: replace -->'
+		const resolved = resolve(other(), below(`## A\n<!-- ail id: a -->\n${marker}\n`))
+
+		expect(resolved.warnings).toEqual([])
+		expect(resolved.content).toBe(`## A\n\n<!-- ail id: a -->\n${marker}${tail}`)
+		expect(idOf(resolved.content as string)).toBe('a')
+	})
+
+	it('R190: an upper run with no text takes what the lower layer had after its own run, or one blank line when it has no run', () => {
+		const upper = '## Tone\n<!-- ail depends: #style -->\n'
+		const cases = [
+			['## Tone\n<!-- ail id: tone -->\nBe brief.\n', '## Tone\n\n<!-- ail id: tone; depends: #style -->\nBe brief.\n'],
+			[
+				'## Tone\n<!-- ail id: tone -->\n\nBe brief.\n',
+				'## Tone\n\n<!-- ail id: tone; depends: #style -->\n\nBe brief.\n',
+			],
+			['## Tone\nBe brief.\n', '## Tone\n\n<!-- ail depends: #style -->\n\nBe brief.\n'],
+		] as const
+		for (const [lowerBody, expected] of cases) {
+			expect(resolve(over(upper), below(lowerBody)).content, lowerBody).toBe(expected)
+		}
+	})
+
+	it('R190: an upper run followed only by blank lines, then the next heading or the end of the file, counts as no text', () => {
+		const cases = [
+			['## Tone\n<!-- ail id: tone -->\nBe brief.\n', '## Tone\n\n<!-- ail id: tone; depends: #style -->\nBe brief.'],
+			[
+				'## Tone\n<!-- ail id: tone -->\n\nBe brief.\n',
+				'## Tone\n\n<!-- ail id: tone; depends: #style -->\n\nBe brief.',
+			],
+			['## Tone\nBe brief.\n', '## Tone\n\n<!-- ail depends: #style -->\n\nBe brief.'],
+		] as const
+		for (const [lowerBody, expected] of cases) {
+			const atEnd = resolve(over('## Tone\n<!-- ail depends: #style -->\n\n\n'), below(lowerBody))
+			const beforeNext = resolve(over('## Tone\n<!-- ail depends: #style -->\n\n\n## Next\n\nnext\n'), below(lowerBody))
+
+			expect(atEnd.content, lowerBody).toBe(`${expected}\n`)
+			expect(beforeNext.content, lowerBody).toBe(`${expected}\n\n## Next\n\nnext\n`)
+		}
 	})
 })

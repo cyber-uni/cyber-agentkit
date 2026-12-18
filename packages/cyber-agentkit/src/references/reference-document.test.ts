@@ -143,6 +143,27 @@ describe('parseSections', () => {
 		})
 	})
 
+	it('R190: reads the run the same with or without blank lines around it, and records whether a blank line follows it', () => {
+		const read = (body: string) => parseSections(body, vi.fn()).children[0]
+		const tight = read('## A\n<!-- ail id: a -->\nBody.\n')
+		const spaced = read('## A\n\n\n<!-- ail id: a -->\n\n\nBody.\n')
+
+		expect(tight).toMatchObject({ notes: 1, gap: false })
+		expect(spaced).toMatchObject({ notes: 1, gap: true })
+		expect(spaced?.text.filter((line) => line.trim())).toEqual(tight?.text.filter((line) => line.trim()))
+		expect(read('## A\n<!-- ail id: a -->\n<!-- merge: patch -->\nBody.\n')).toMatchObject({
+			marker: 'patch',
+			gap: false,
+		})
+		expect(read('## A\n<!-- ail id: a -->\n\n<!-- merge: patch -->\nBody.\n')).toMatchObject({
+			marker: 'patch',
+			gap: true,
+		})
+		// a run with no text after it, and a section with no run, record no spacing
+		expect(read('## A\n<!-- ail id: a -->\n\n\n## B\n')?.gap).toBeUndefined()
+		expect(read('## A\nBody.\n')?.gap).toBeUndefined()
+	})
+
 	it('R171: stops reading the run of a heading at its end, so a comment further down is read as text', () => {
 		const section = parseSections('## A\n<!-- ail id: a -->\nbody\n<!-- ail desc: x -->\n', vi.fn()).children[0]
 

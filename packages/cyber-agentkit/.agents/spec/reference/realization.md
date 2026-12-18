@@ -122,12 +122,13 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 
 ## reference#R184
 
-- R184-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R171, R172, R184: writes an annotation that follows blank lines under the heading in canonical form, the marker after it`.
+- R184-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R171, R172, R184: writes an annotation that follows blank lines one blank line under the heading, the marker after it, and the source's spacing before the text`.
 - R184-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R182: moves another tool's comment before the annotation up with it, after a blank line too`.
 - R184-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R183: leaves another tool's comment after a blank line, with no annotation after it, as text after the marker`.
 - R184-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184: the step's marker takes the place of a marker the section holds among its annotation comments`.
 - R184-E5 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
-- R184-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184: a chosen section composed through a step stays canonical and keeps its id`.
+- R184-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R190: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.
+- R184-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R190: a chosen section keeps no blank line after its run when its source has none, through a step`.
 
 ## reference#R185
 
@@ -150,6 +151,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R187-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R187: a merge marker indented four spaces or by a tab is text: it applies nothing and stays where it is`.
 - R187-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186, R187: an indented marker after a section's annotation is text that prints, and the annotation stays the section's own`.
 - R187-E3 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
+- R187-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R187, R190: an indented merge marker right after the run stays on the line after it, and prints`.
 
 ## reference#R188
 
@@ -158,3 +160,20 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 ## reference#R189
 
 - R189-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R189: a key repeated within one layer is written twice in the composed comment (a known limit)`.
+
+## reference#R190
+
+- R190-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: a section one layer holds gets one blank line after its heading, and none after its run when it had none`.
+- R190-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: a blank line after the run is kept, and two or more become exactly one`.
+- R190-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: a comment without the tag in the run stays where it stood, and no blank line is added after the run`.
+- R190-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: an upper layer that writes an annotation is the run's layer, so its spacing after the run is kept`.
+- R190-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: an upper layer that writes no annotation keeps the lower run and the lower layer's spacing after it`.
+- R190-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190, R191: an upper annotation with text after it is still the run's layer, and its spacing after the run is kept`.
+- R190-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R187, R190: an indented merge marker right after the run stays on the line after it, and prints`.
+- R190-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: an upper run with no text takes what the lower layer had after its own run, or one blank line when it has no run`.
+- R190-E9 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R190: an upper run followed only by blank lines, then the next heading or the end of the file, counts as no text`.
+- R190-E10 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-document.test.ts` `R190: reads the run the same with or without blank lines around it, and records whether a blank line follows it`.
+- R190-E11 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R190: a chosen section keeps no blank line after its run when its source has none, through a step`.
+- R190-E12 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R190: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.
+- R190-E13 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
+- R190-E14 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186, R187: an indented marker after a section's annotation is text that prints, and the annotation stays the section's own`.
