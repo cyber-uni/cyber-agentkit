@@ -920,6 +920,9 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 
 	it('R196: the spacing after a run whose layer has no text comes from the layer whose text follows, under patch and combine', () => {
 		const upper = '## A\n<!-- ail depends: #b -->\n'
+		// Under patch, the run's layer is the upper layer, which writes an annotation and holds no text after its run,
+		// so the layer whose text follows the run is the lower layer whose text is kept, and what the lower layer had
+		// after its own run applies.
 		const patchCases = [
 			['## A\n<!-- ail id: a -->\nLow.\n', '## A\n\n<!-- ail id: a; depends: #b -->\nLow.\n'],
 			['## A\n<!-- ail id: a -->\n\nLow.\n', '## A\n\n<!-- ail id: a; depends: #b -->\n\nLow.\n'],
@@ -927,20 +930,44 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		for (const [lowerBody, expected] of patchCases) {
 			expect(resolve(over(upper), below(lowerBody)).content, lowerBody).toBe(expected)
 		}
-		// Under patch, an upper layer with text is the one whose text follows the lower run that has none after
-		// it; that upper layer has no run, so one blank line.
+		// Under patch, the upper layer writes no annotation, so the run's layer is the lower layer, which has no text
+		// after its run; the upper layer has text, so it is the layer whose text follows, and it has no run, so one
+		// blank line.
 		expect(resolve(over('## A\nUp.\n'), below('## A\n<!-- ail id: a -->\n')).content).toBe(
 			'## A\n\n<!-- ail id: a -->\n\nUp.\n',
 		)
-		// Under combine, the lowest layer with text: the lowest one's run had no blank line after it, the
-		// middle one has no run, which would give one blank line.
-		const combined = resolve(
-			over(doc('merge: combine', upper)),
-			layer('user', { [`${name}.md`]: doc('merge: combine', '## A\nMid.\n') }),
-			below('## A\n<!-- ail id: a -->\nLow.\n'),
-		)
+		const notice = 'Where these sections conflict, the later text wins.\n\n'
+		const middle = (body: string) => layer('user', { [`${name}.md`]: doc('merge: combine', body) })
+		const combineCases = [
+			// Under combine, the run's layer is the upper layer, which holds no text after its run, and the layer whose
+			// text follows the run is the lowest layer that has text. Here that is the lowest layer, which had no
+			// blank line after its own run, so none, though the middle layer, which has no run, would give one.
+			[
+				'## A\n<!-- ail id: a -->\nLow.\n',
+				'## A\nMid.\n',
+				`${notice}## A\n\n<!-- ail id: a; depends: #b -->\nLow.\n\nMid.\n`,
+			],
+			// The lowest layer has a run but no text, so the lowest layer that has text, the layer whose text follows
+			// the run, is the middle layer, and what it had after its own run applies: none when it had none, one blank
+			// line when it had one, and one blank line when it has no run.
+			// Only the middle layer has text, so no text was joined and no notice stands before the section (R5).
+			[
+				'## A\n<!-- ail id: a -->\n',
+				'## A\n<!-- ail depends: #c -->\nMid.\n',
+				'## A\n\n<!-- ail id: a; depends: #b -->\nMid.\n',
+			],
+			[
+				'## A\n<!-- ail id: a -->\n',
+				'## A\n<!-- ail depends: #c -->\n\nMid.\n',
+				'## A\n\n<!-- ail id: a; depends: #b -->\n\nMid.\n',
+			],
+			['## A\n<!-- ail id: a -->\n', '## A\nMid.\n', '## A\n\n<!-- ail id: a; depends: #b -->\n\nMid.\n'],
+		] as const
+		for (const [lowestBody, middleBody, expected] of combineCases) {
+			const combined = resolve(over(doc('merge: combine', upper)), middle(middleBody), below(lowestBody))
 
-		expect(combined.content).toContain('## A\n\n<!-- ail id: a; depends: #b -->\nLow.\n\nMid.\n')
+			expect(combined.content, `${lowestBody} | ${middleBody}`).toBe(expected)
+		}
 	})
 
 	it('R197: a run with no annotation right under the heading stays there, and one blank line always follows it', () => {
