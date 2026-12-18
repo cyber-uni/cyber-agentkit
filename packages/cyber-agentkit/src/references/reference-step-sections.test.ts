@@ -93,9 +93,9 @@ describe('step sections (R52, UC9)', () => {
 		expect(pickSections(body, [{ heading: 'Z' }]).missing).toEqual(['Z'])
 	})
 
-	it('R171, R172, R184: writes an annotation that follows blank lines under the heading in canonical form, the marker after it', () => {
+	it("R171, R172, R184: writes an annotation that follows blank lines one blank line under the heading, the marker after it, and the source's spacing before the text", () => {
 		expect(pickSections('## A\n\n\n<!-- ail id: a -->\na\n', [{ heading: 'A', merge: 'combine' }]).body).toBe(
-			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\na\n',
 		)
 		const body = '## A\n\n<!-- ail id: a -->\n\na\n'
 
@@ -119,6 +119,24 @@ describe('step sections (R52, UC9)', () => {
 		expect(pickSections('## A\n\n<!-- toc: false -->\n\na\n', [{ heading: 'A', merge: 'patch' }]).body).toBe(
 			'## A\n<!-- merge: patch -->\n\n<!-- toc: false -->\n\na\n',
 		)
+	})
+
+	it('R184, R195, R200: a chosen section keeps no blank line after its run when its source has none, through a step', () => {
+		const section = '## A\n<!-- ail id: a -->\nBody.\n'
+
+		expect(pickSections(section, [{ heading: 'A', merge: 'patch' }]).body).toBe(
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: patch -->\nBody.\n',
+		)
+		for (const sections of ['[{A: patch}]', '[A]']) {
+			const resolved = resolveReference('name', [
+				layer('repo', { 'name.md': `---\nextends:\n  - base\n  - house:\n      sections: ${sections}\n---\n` }),
+				plugin('house', { 'name.md': section }),
+				plugin('base', { 'name.md': '## A\n\nbase a\n\n## B\n\nbase b\n' }),
+			])
+
+			expect(resolved.warnings, sections).toEqual([])
+			expect(resolved.content, sections).toBe('## A\n\n<!-- ail id: a -->\nBody.\n\n## B\n\nbase b\n')
+		}
 	})
 
 	it("R184: the step's marker takes the place of a marker the section holds among its annotation comments", () => {
