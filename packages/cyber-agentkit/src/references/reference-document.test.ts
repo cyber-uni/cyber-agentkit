@@ -103,7 +103,7 @@ describe('parseSections', () => {
 		expect(section).toMatchObject({ notes: 0, pre: [], text: ['', '<!-- toc: false -->', '', 'body', ''] })
 	})
 
-	it('R171, R182: reads a comment over more than one line in the run as the parser does, and the run after it (#732)', () => {
+	it('R171, R182: reads a comment over more than one line in the run as the parser does, and the run after it', () => {
 		const section = parseSections(
 			'## A\n<!-- ail id: a -->\n<!-- one\ntwo -->\n<!-- ail desc:\n  x -->\nbody\n',
 			vi.fn(),
@@ -117,7 +117,7 @@ describe('parseSections', () => {
 		})
 	})
 
-	it('R171, R182: reads a comment with text after it in the run as the parser does, and the run after it (#732)', () => {
+	it('R171, R182: reads a comment with text after it in the run as the parser does, and the run after it', () => {
 		const section = parseSections(
 			'## A\n<!-- ail id: a --> note\n<!-- one --> tail\n<!-- ail desc: x -->\nbody\n',
 			vi.fn(),
@@ -143,7 +143,7 @@ describe('parseSections', () => {
 		})
 	})
 
-	it('R190: reads the run the same with or without blank lines around it, and records whether a blank line follows it', () => {
+	it('R192, R199: reads the run the same with or without blank lines around it, and records whether a blank line follows it', () => {
 		const read = (body: string) => parseSections(body, vi.fn()).children[0]
 		const tight = read('## A\n<!-- ail id: a -->\nBody.\n')
 		const spaced = read('## A\n\n\n<!-- ail id: a -->\n\n\nBody.\n')

@@ -115,7 +115,7 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 		expect(layered.content).not.toContain('id:')
 	})
 
-	it('R171, R173: an id comment over two lines is the section id, kept through a patch as the parser reads it (#732)', () => {
+	it('R171, R173: an id comment over two lines is the section id, kept through a patch as the parser reads it', () => {
 		const lower = '## Tone\n\n<!-- ail id:\n  tone -->\n\nBe brief.\n'
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## Tone\n\nBe very brief.\n' }),
@@ -130,7 +130,7 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 		expect(idOf(resolved.content as string)).toBe('tone')
 	})
 
-	it('R171, R173: an id comment with text after it is the section id, kept through a patch as written (#732)', () => {
+	it('R171, R173: an id comment with text after it is the section id, kept through a patch as written', () => {
 		const lower = '## Tone\n\n<!-- ail id: tone --> note\n\nBe brief.\n'
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## Tone\n\nBe very brief.\n' }),
@@ -145,7 +145,7 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 		expect(idOf(resolved.content as string)).toBe('tone')
 	})
 
-	it('R171, R173: an upper layer with an annotation of its own keeps only the id of a two-line or trailing-text lower one (#732)', () => {
+	it('R171, R173: an upper layer with an annotation of its own keeps only the id of a two-line or trailing-text lower one', () => {
 		for (const comment of ['<!-- ail id:\n  tone; owner: base -->', '<!-- ail id: tone; owner: base --> note']) {
 			const resolved = resolve(
 				layer('repo', { [`${name}.md`]: '## Tone\n<!-- ail owner: me -->\n\nmine\n' }),
@@ -352,7 +352,7 @@ describe('annotation comments of nested sections through composition (resolve R1
 		expect(resolved.content).toBe('## A\n\n<!-- toc:\nfalse -->\n\nbase a\n\n## B\n\nmine\n')
 	})
 
-	it("R182: another tool's comment over more than one line before an annotation does not stop it being the section's own (#732)", () => {
+	it("R182: another tool's comment over more than one line before an annotation does not stop it being the section's own", () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: '## A\n\n<!-- toc:\nfalse -->\n<!-- ail id: a -->\n\nbase a\n' }, 'a'),
@@ -519,6 +519,17 @@ describe('an upper annotation set replaces the lower one across layers (resolve 
 		expect(resolved.content).toBe(tone('<!-- ail id: a; depends: #b; todo: x -->', 'mine'))
 	})
 
+	it('R180: an upper patch with annotation comments and no text replaces the lower set, the lower id and text kept', () => {
+		const lower = layer(
+			'plugin',
+			{ [`${name}.md`]: tone('<!-- ail todo: x -->\n<!-- ail id: a; depends: #b -->') },
+			'a',
+		)
+		const resolved = resolve(layer('repo', { [`${name}.md`]: '## Tone\n<!-- ail owner: me -->\n' }), lower)
+
+		expect(resolved.content).toBe(tone('<!-- ail id: a; owner: me -->'))
+	})
+
 	it('R171: an open annotation key under the heading is kept through a patch, after the id as format writes it', () => {
 		const lower = layer(
 			'plugin',
@@ -650,7 +661,7 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		expect(ids(resolved.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
 	})
 
-	it("R184, R190: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is", () => {
+	it("R184, R195, R200: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is", () => {
 		const step = (after: string) =>
 			resolve(
 				layer('repo', { [`${name}.md`]: '---\nextends:\n  - a\n  - house:\n      sections: [{Guide: patch}]\n---\n' }),
@@ -667,7 +678,7 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		const spaced = step('\n\n')
 
 		expect(tight.warnings).toEqual([])
-		// the source's blank lines before the run become one; after it, the source had none, so none is written (R190)
+		// the source's blank lines before the run become one (R200); after it, the source had none, so none is written (R195)
 		expect(tight.content).toContain('# Guide\n\n<!-- ail owner: house -->\nHouse guide.\n')
 		expect(tight.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\nHouse style.\n')
 		expect(ids(tight.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
@@ -754,14 +765,14 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		}
 	})
 
-	it('R188: a section that holds only an indented marker is not empty: its text prints', () => {
+	it('R187: a section that holds only an indented marker is not empty: its text prints', () => {
 		const marker = '    <!-- merge: replace -->'
 		const resolved = resolve(layer('repo', { [`${name}.md`]: `## A\n\n${marker}\n` }))
 
 		expect(resolved.content).toBe(`## A\n\n${marker}\n`)
 	})
 
-	it('R189: a key repeated within one layer is written twice in the composed comment (a known limit)', () => {
+	it('R190: a key repeated within one layer is written twice in the composed comment', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\n<!-- ail owner: me -->\n<!-- ail owner: you -->\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: '## A\n\nbase\n' }),
@@ -779,7 +790,7 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		)
 
 		expect(alone.content).toBe(text)
-		// the source has no blank line between the annotation and the marker, so none is written there (R190)
+		// the source has no blank line between the annotation and the marker, so none is written there (R195)
 		expect(layered.content).toBe(
 			`${optInComment}\n\n## A\n\n<!-- ail id: a -->\n    <!-- merge: remove -->\n\nbase a\n\n## B\n\nmine\n`,
 		)
@@ -797,20 +808,20 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 	})
 })
 
-describe("the spacing after a heading's run through composition (resolve R184, R187, R190)", () => {
+describe("the spacing around a heading's run through composition (resolve R184, R187, R194 to R197, R200)", () => {
 	const other = () => layer('repo', { [`${name}.md`]: '## Other\n\nmine\n' })
 	const tail = '\n\n## Other\n\nmine\n'
 	const below = (body: string) => layer('plugin', { [`${name}.md`]: body }, 'a')
 	const over = (body: string) => layer('repo', { [`${name}.md`]: body })
 
-	it('R190: a section one layer holds gets one blank line after its heading, and none after its run when it had none', () => {
+	it('R195, R200: a section one layer holds gets one blank line after its heading, and none after its run when it had none', () => {
 		const resolved = resolve(other(), below('## A\n<!-- ail id: a -->\nBody.\n'))
 
 		expect(resolved.content).toBe(`## A\n\n<!-- ail id: a -->\nBody.${tail}`)
 		expect(idOf(resolved.content as string)).toBe('a')
 	})
 
-	it('R190: a blank line after the run is kept, and two or more become exactly one', () => {
+	it('R195: a blank line after the run is kept, and two or more become exactly one', () => {
 		for (const blanks of ['\n\n', '\n\n\n', '\n\n\n\n']) {
 			const resolved = resolve(other(), below(`## A\n\n<!-- ail id: a -->${blanks}Body.\n`))
 
@@ -818,13 +829,13 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		}
 	})
 
-	it('R190: a comment without the tag in the run stays where it stood, and no blank line is added after the run', () => {
+	it('R182, R195: a comment without the tag in the run stays where it stood, and no blank line is added after the run', () => {
 		const resolved = resolve(other(), below('## A\n<!-- ail id: a -->\n<!-- toc: false -->\nBody.\n'))
 
 		expect(resolved.content).toBe(`## A\n\n<!-- ail id: a -->\n<!-- toc: false -->\nBody.${tail}`)
 	})
 
-	it("R190: an upper layer that writes an annotation is the run's layer, so its spacing after the run is kept", () => {
+	it("R195: an upper layer that writes an annotation is the run's layer, so its spacing after the run is kept", () => {
 		const tight = resolve(over('## A\n<!-- ail depends: #b -->\nUp.\n'), below('## A\n<!-- ail id: a -->\n\nLow.\n'))
 		const spaced = resolve(over('## A\n<!-- ail depends: #b -->\n\nUp.\n'), below('## A\n<!-- ail id: a -->\nLow.\n'))
 
@@ -832,7 +843,7 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		expect(spaced.content).toBe('## A\n\n<!-- ail id: a; depends: #b -->\n\nUp.\n')
 	})
 
-	it("R190: an upper layer that writes no annotation keeps the lower run and the lower layer's spacing after it", () => {
+	it("R195: an upper layer that writes no annotation keeps the lower run and the lower layer's spacing after it", () => {
 		const tight = resolve(over('## A\n\nUp.\n'), below('## A\n<!-- ail id: a -->\nLow.\n'))
 		const spaced = resolve(over('## A\nUp.\n'), below('## A\n<!-- ail id: a -->\n\nLow.\n'))
 
@@ -840,7 +851,7 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		expect(spaced.content).toBe('## A\n\n<!-- ail id: a -->\n\nUp.\n')
 	})
 
-	it("R190, R191: an upper annotation with text after it is still the run's layer, and its spacing after the run is kept", () => {
+	it("R191, R195: an upper annotation with text after it is still the run's layer, and its spacing after the run is kept", () => {
 		const tight = resolve(
 			over('## A\n<!-- ail depends: #b --> see b\nUp.\n'),
 			below('## A\n<!-- ail id: a -->\n\nLow.\n'),
@@ -854,7 +865,7 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		expect(spaced.content).toBe('## A\n\n<!-- ail id: a -->\n<!-- ail depends: #b --> see b\n\nUp.\n')
 	})
 
-	it('R187, R190: an indented merge marker right after the run stays on the line after it, and prints', () => {
+	it('R187, R195: an indented merge marker right after the run stays on the line after it, and prints', () => {
 		const marker = '    <!-- merge: replace -->'
 		const resolved = resolve(other(), below(`## A\n<!-- ail id: a -->\n${marker}\n`))
 
@@ -863,7 +874,7 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		expect(idOf(resolved.content as string)).toBe('a')
 	})
 
-	it('R190: an upper run with no text takes what the lower layer had after its own run, or one blank line when it has no run', () => {
+	it('R196: an upper run with no text takes what the lower layer had after its own run, or one blank line when it has no run', () => {
 		const upper = '## Tone\n<!-- ail depends: #style -->\n'
 		const cases = [
 			['## Tone\n<!-- ail id: tone -->\nBe brief.\n', '## Tone\n\n<!-- ail id: tone; depends: #style -->\nBe brief.\n'],
@@ -878,7 +889,7 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 		}
 	})
 
-	it('R190: an upper run followed only by blank lines, then the next heading or the end of the file, counts as no text', () => {
+	it('R196: an upper run followed only by blank lines, then the next heading or the end of the file, counts as no text', () => {
 		const cases = [
 			['## Tone\n<!-- ail id: tone -->\nBe brief.\n', '## Tone\n\n<!-- ail id: tone; depends: #style -->\nBe brief.'],
 			[
@@ -899,6 +910,15 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 	it('R194: a lone file with no merge marker is returned as written, its blank lines around the run included', () => {
 		for (const body of ['## A\n<!-- ail id: a -->\nBody.\n', '## A\n\n\n<!-- ail id: a -->\n\n\nBody.\n']) {
 			const resolved = resolve(below(body))
+
+			expect(resolved.warnings, body).toEqual([])
+			expect(resolved.content, body).toBe(body)
+		}
+	})
+
+	it('R194: a lone file with front matter is returned as its body wrote it, the front matter left out', () => {
+		for (const body of ['## A\n<!-- ail id: a -->\nBody.\n', '## A\n\n\n<!-- ail id: a -->\n\n\nBody.\n']) {
+			const resolved = resolve(below(`---\ndescription: A guide.\n---\n${body}`))
 
 			expect(resolved.warnings, body).toEqual([])
 			expect(resolved.content, body).toBe(body)

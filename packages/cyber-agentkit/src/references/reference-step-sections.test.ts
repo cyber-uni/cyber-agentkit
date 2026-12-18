@@ -121,7 +121,7 @@ describe('step sections (R52, UC9)', () => {
 		)
 	})
 
-	it('R184, R190: a chosen section keeps no blank line after its run when its source has none, through a step', () => {
+	it('R184, R195, R200: a chosen section keeps no blank line after its run when its source has none, through a step', () => {
 		const section = '## A\n<!-- ail id: a -->\nBody.\n'
 
 		expect(pickSections(section, [{ heading: 'A', merge: 'patch' }]).body).toBe(
