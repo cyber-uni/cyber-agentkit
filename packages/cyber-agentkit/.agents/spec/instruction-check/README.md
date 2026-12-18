@@ -14,7 +14,7 @@ Reads the model of [instruction-model](../instruction-model/README.md) and repor
 
 - G1 (directed, the Council 2026-12-14, Q1 O2: "Add an `instruction check <file>` command now. It reports structural problems for any profile and exits non-zero when it finds one.") Purpose: an author or a CI job runs one command on an instruction file and learns whether the file has structural problems.
 
-- G2 (directed, the Council 2026-12-14, Q5 O14 "Also add `instruction find <file> <id>`, which prints the section."; changed by P3 and P4, and by the Council 2026-12-16, #726 Q57 O109; confirmed directed as written by the Council 2026-12-17, #731 Q12 O23: "ok" (the recommended option)) Purpose: a person or a tool runs one command on an opted-in file and gets the text of the one section, or entry, that an address names.
+- G2 (directed, the Council 2026-12-14, Q5 O14 "Also add `instruction find <file> <id>`, which prints the section."; changed by P3 and P4, and by the Council 2026-12-16, #726 Q57 O109; confirmed directed as written by the Council 2026-12-17, #731 Q12 O23: "ok" (the recommended option); widened by R39 of instruction-model, which reads a front matter opt-in as always-loaded too (the Council 2026-12-17, #738 Q21 O46: "Q21: O46.")) Purpose: a person or a tool runs one command on an opted-in file and gets the text of the one section, or entry, that an address names.
 - G3 (directed, the Council 2026-12-17, #731 Q7 O13: "ok" (the recommended option), names C1) Exception to C1 (one intent): this spec holds both `instruction check` and `instruction find` in one spec. The outcome is not split into two specs.
 
 Today the problems the reader finds in an opted-in file (an id declared twice, an edge to nothing) sit in the model, and no one acts on them: a duplicate id can stand until a tool that relies on the id picks the wrong section. A person or a CI job has no way to ask whether an `AGENTS.md` is sound.
@@ -25,6 +25,8 @@ This capability reports those problems for a file of any profile. It fails on th
 
 - N1 (directed, the Council 2026-12-14, Q2 O5: "It reports problems and doesn't show or rewrite the model, so N4 stays as it is.") Showing or rewriting the model. The check reports problems only.
 - N2 (induced, design document Intermediate model, Scope; #731 (instruction-model N1) dropped the first item of this list) Checks a profile adds, such as required sections. They come with their profile's slices.
+- N3 (directed, the Council 2026-12-17, #738 Q17: "add "one file per run" as a directed non-goal") Checking more than one file per run. The check takes one file.
+- N4 (directed, the Council 2026-12-17, #738 Q17: "note as a non-goal that ref: edges go unchecked (depends: ref:missing passes)") Checking a reference edge. A `ref:` edge goes unchecked: `depends: ref:missing` passes.
 
 ## Key terms
 
@@ -71,7 +73,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   - UC2.3 (approved, the Council 2026-12-14, P4: "`instruction find` answers an `ambiguous` status listing the candidates' paths") The address matches sections under different parents: the command says it is ambiguous and fails, lists the full id path of each match, and prints no section.
   - UC2.4 (directed, #688 "A tool finds `delegation` by its short address when only one plugin has that section, and gets an ambiguity error listing each full id when two do."; instruction-model UC6.5, UC6.6) In the always-loaded profile, the address leaves out a namespace: with one match the section is printed; with more than one, and no full-id match, the command says it is ambiguous and fails, lists the full id of each match, namespace included, and prints no section.
   - UC2.5 (approved, the Council 2026-12-16, #726 Q57 O109 "Yes, with its range") The address names an entry of the file: the command prints the entry's text and its source range (the paragraph's lines, or the whole list item), as for a section.
-  - UC2.6 (approved, the Council 2026-12-16, #726 Q57 O109: "an address that is ambiguous for an edge is ambiguous for find too") The address matches more than one section or entry: the command says it is ambiguous and fails, lists each match's full address, and prints nothing.
+  - UC2.6 (approved, the Council 2026-12-16, #726 Q57 O109: "an address that is ambiguous for an edge is ambiguous for find too"; reworded by the Council 2026-12-17, #738 Q20: "Q20: reword UC2.6 to cite the matching rules (instruction-model R57 and R28)") The address matches more than one section or entry by the matching rules of [instruction-model](../instruction-model/README.md) R57 (sections and entries) and R28 (a namespace left out): the command says it is ambiguous and fails, lists each match's full address, and prints nothing.
   - UC2.7 (induced, UC1.3, the same case for the find command; was assumed, relabelled 2026-12-17 on the cold judge's finding) The file cannot be read: the command fails and says why, and that outcome is told apart from a file that does not opt in, an address no section matches, and an ambiguous address.
 
 ## Criteria
@@ -97,7 +99,11 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 
 - R14 (approved, the Council 2026-12-14, P4: "the check fails; the message lists the full path of each match") The check reports an edge whose address matches more than one section as a failing problem, and its message lists the full id path of each match. (UC1)
 
-- R15 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10; instruction-model R27, R29; revised by the Council 2026-12-17, #731 Q10 O19: "ok" (the recommended option)) In the always-loaded profile a section id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile a section id with a namespace fails the check as an id that is not valid. (UC1, UC1.4, UC1.5)
+- R15 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10; instruction-model R27, R29; revised by the Council 2026-12-17, #731 Q10 O19: "ok" (the recommended option); widened by R39 of instruction-model, which reads a front matter opt-in as always-loaded too (the Council 2026-12-17, #738 Q21 O46: "Q21: O46.")) In the always-loaded profile a section id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile a section id with a namespace fails the check as an id that is not valid. (UC1, UC1.4, UC1.5)
+
+- R25 (directed, the Council 2026-12-17, #738 Q18 O37: "Q18: O37."; from K1: the failing problems R14, R15, R17, R18, and R24 do not yet cover) The check fails an opted-in file with an edge from a section that resolves to nothing, and a file with a section id that is not a valid id. (UC1)
+
+- R26 (directed, the Council 2026-12-17, #738 Q18 O37: "Q18: O37."; from K2: the warnings R11, R12, R13, R20, and R21 do not yet cover) The check reports as a warning a section that declares more than one id, and text after an annotation, and that warning alone does not fail the check. (UC1.2)
 
 **Find** (UC2)
 
@@ -115,6 +121,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - R20 (induced, instruction-model R51, and this spec's R13; citation fixed 2026-12-17, evidence: instruction-model R13 is about the design's examples, and this spec's R13 is the no-effect warning R20 extends) A bare version after a heading or an entry, where the language reads none, is reported as a warning that it has no effect, and that warning alone does not fail the check. (UC1.2)
 - R21 (induced, instruction-model R43; the Oracle's reconcile finding F16: a tagged comment is ours, so dropping it unseen hides a misplaced `depends`) The check reports, as a warning with its line, each tagged comment that follows nothing it can describe (instruction-model R42, R58), and that warning alone does not fail the check. This covers a tagged comment before the first heading of a file that opts in through front matter (instruction-model R33, R43; second-round finding F31). (UC1.2)
 - R22 (approved, the Council 2026-12-16, #726 Q57 O109 "Yes, with its range": "`instruction find` ... return an entry like a section: its source range ... and its text"; revised by the Council 2026-12-17, #731 Q11 O22: "ok" (the recommended option)) The find command takes an address that names an entry and prints the file's own text of the entry, with its source range; an address that is ambiguous for an edge is ambiguous for find, and the command tells it apart as R8 says. (UC2, UC2.5, UC2.6)
+- R27 (directed, the Council 2026-12-17, #738 Q18 O37: "Q18: O37."; from UC2.4, which R7 and R22 do not cover) In the always-loaded profile, the find command takes an address that leaves out a namespace: with one match it prints the section; with more than one, and no full-id match, it ends as ambiguous with no section printed and the full id of each match, namespace included, listed. (UC2.4)
 
 ## Open questions
 
