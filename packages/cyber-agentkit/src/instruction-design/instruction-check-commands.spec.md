@@ -13,8 +13,9 @@ Delivers the instruction-language library over two commands of the `instruction`
 problems of a file, and `find <file> <id>` prints one section. Both read the file named and nothing else but the files
 its edges name, resolved relative to the file's own folder.
 
-- E1 (induced, instruction-check#R1, R2, R24): `check` fails, exit 1, on a file with a duplicate id, naming the problem
-  and its line.
+- E1 (induced, instruction-check#R1, R2, R24): `check` fails, exit 1, on a file with a duplicate id under one parent,
+  naming the problem and its line, and passes, with no `duplicate-id`, a file that repeats an id only under different
+  parents.
 - E2 (induced, instruction-check#R3): `check` prints the warnings of a file with no failing problem, and passes.
 - E3 (induced, instruction-check#R23): `check` says a file that does not opt in does not, and passes.
 - E4 (induced, instruction-check#R1, R2): an edge to another file is resolved against that file, found relative to the

@@ -58,3 +58,6 @@ files are seen only through a lookup the caller passes.
 - E21 (induced, instruction-format#R17; instruction-check#R1, R2): `checkInstructionModel` checks a model already read,
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
+- E22 (induced, instruction-check#R17; instruction-model#R56): two entries that would get the same address fail the check
+  however the section is addressed, including an entry in a nested section that has no id of its own, which takes the
+  address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.
