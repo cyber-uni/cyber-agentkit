@@ -48,18 +48,25 @@ The grammar covers only what the language adds to Markdown. Headings, lists, and
 Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. The language defines no criteria: a criterion marker, a list item that opens with a bold id such as `- **C1.**`, is SDD's, and the language reads it as ordinary text. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
 
 ```ebnf
-annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
+annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" , [ rest ] ;
+rest       = ? text after "-->" on the same line: not read, and a check warns of it ? ;
 part       = keyed | version ;   (* a version only first, and only before the first heading *)
 keyed      = key , ws , ":" , ws , value ;
-key        = name | name , "." , name ;   (* a bare key, or a tool's prefixed key *)
+key        = name , { "." , name } ;   (* a bare key has no "."; a prefixed key starts with its tool's name (D4) *)
 value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
 version    = digit , { digit | "." } ;
 name       = letter , { letter | digit | "-" } ;
 
+section-id = [ namespace , ":" ] , name ;   (* the value of "id" after a heading; a namespace only in the always-loaded profile (D10) *)
+entry-id   = name , { "." , segment } ;   (* the value of "id" after a paragraph or a list item, such as UC7.1 *)
+segment    = ( letter | digit | "-" ) , { letter | digit | "-" } ;
+namespace  = plugin , { "." , plugin } ;   (* a plugin's name *)
+plugin     = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } ;
+
 target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
 reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
-address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9), then an entry id *)
+address    = [ namespace , ":" ] , { name , "/" } , entry-id ;   (* an id path or a trailing part of it (D9); the last id may be an entry's *)
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
@@ -67,22 +74,26 @@ ws         = ? zero or more spaces, tabs, or line breaks ? ;
 
 The tag is the lowercase word `ail` and a space, with no symbol in front ([D2](#d2-one-annotation-form-open-keys)). A comment without the tag is never an annotation: the parser reads it as if it were not there. A tagged comment that follows nothing it can describe is skipped too, and a check warns about it with its line.
 
+Text after `-->` on an annotation's line is not read, and a check warns about it. The annotation is still read and still describes what it follows, so `<!-- ail id: tone --> note` gives its section the id `tone` (decided 2026-12-17, [cyber-agentkit#732](https://github.com/cyber-uni/cyber-agentkit/issues/732) Q2 O4). An annotation may also run over several lines.
+
 An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-what-it-describes)):
 
 | Placement | Describes | Keys today |
 | --- | --- | --- |
 | Before the first heading, in a file without frontmatter | The file | the version, `depends` |
-| On the first non-blank line after a heading | That section | `id`, `depends` |
+| In the run of comments under a heading | That section | `id`, `depends` |
 | On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
 | On its own indented line at the end of a list item | That list item, an entry | `id`, `depends` |
 
 A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version and `ail.depends` for the file's edges (see [Opt-in](#opt-in)).
 
+**The run of comments under a heading.** After a heading, blank lines are passed over. From the first line that is not blank, comments on consecutive lines form the heading's run; a comment that spans several lines counts as one. A blank line or any other line ends the run. Every tagged comment in the run is the section's annotation, so an annotation may follow another tool's comment, such as `<!-- toc: false -->`, which is skipped and does not end the run. Several annotations in one run all describe the section: their keys add up, the items of every `depends` all count, and an `id` after the first is not taken, which a check warns about. `instruction format` merges them into one comment.
+
 An annotation that follows none of these places describes nothing, and the parser skips it as an ordinary comment.
 
 **Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). Every bare key belongs to the language, now and later. The parser keeps an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
 
-**Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.state` or `sdd.from`. The parser keeps a prefixed key in the model, and no check calls it unknown ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
+**Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.from` or `sdd.why`. The parser keeps a prefixed key in the model, and no check calls it unknown ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
 
 **Reserved.** This is kept free for later and defined only when something needs it ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)):
 
@@ -120,14 +131,14 @@ A file without frontmatter keeps that form. Opting in does not add frontmatter t
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the first non-blank line after its heading:
+A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment in the run of comments under its heading ([Grammar](#grammar)):
 
 ```markdown
 ## Implementation notes
 <!-- ail id: impl-notes -->
 ```
 
-The comment goes on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
+The run starts on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. The annotation may follow another tool's comment in the run, and several annotations in one run add up. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 
@@ -160,7 +171,7 @@ A paragraph or a list item, an **entry**, takes an id the same way, from an anno
 <!-- ail id: impl-notes -->
 
 - UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.
-  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->
+  <!-- ail id: UC7.1; sdd.from: R5, R27 -->
 ```
 
 An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A criterion marker such as `- **C1.**` is not an entry id: an entry that needs an id takes one from its trailing `ail` comment.
@@ -169,7 +180,7 @@ An edge to a section reaches its whole subtree: its own text and every subsectio
 
 ### Dependency edges
 
-A section declares what it depends on in the same comment, or in another tagged comment on the first non-blank line after its heading. An entry declares its edges the same way. The example is a whole opted-in file: it declares `#setup`, and `references/api.md` and `src/client.ts` are files:
+A section declares what it depends on in the same comment, or in another tagged comment in the run of comments under its heading. An entry declares its edges the same way. The example is a whole opted-in file: it declares `#setup`, and `references/api.md` and `src/client.ts` are files:
 
 ```markdown
 <!-- ail 1.0 -->
@@ -278,7 +289,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D1. An annotation goes after what it describes
 
-**Decision.** An annotation goes after the element it describes: on the first non-blank line after a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment on the first non-blank line after its heading. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same.
+**Decision.** An annotation goes after the element it describes: in the run of comments under a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment in that run. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same. Amended 2026-12-17 ([cyber-agentkit#741](https://github.com/cyber-uni/cyber-agentkit/pull/741)): the place is the run of comments under the heading, which starts on that first non-blank line, so an annotation may follow another tool's comment and several annotations of one run add up ([Grammar](#grammar)).
 
 **Options considered.**
 
@@ -328,7 +339,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D4. Bare keys belong to the language, prefixed keys to a tool
 
-**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.state`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved.
+**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.from`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved.
 
 **Why.**
 
