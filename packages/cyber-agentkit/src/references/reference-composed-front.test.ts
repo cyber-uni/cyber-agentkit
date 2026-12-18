@@ -895,4 +895,59 @@ describe("the spacing after a heading's run through composition (resolve R184, R
 			expect(beforeNext.content, lowerBody).toBe(`${expected}\n\n## Next\n\nnext\n`)
 		}
 	})
+
+	it('R194: a lone file with no merge marker is returned as written, its blank lines around the run included', () => {
+		for (const body of ['## A\n<!-- ail id: a -->\nBody.\n', '## A\n\n\n<!-- ail id: a -->\n\n\nBody.\n']) {
+			const resolved = resolve(below(body))
+
+			expect(resolved.warnings, body).toEqual([])
+			expect(resolved.content, body).toBe(body)
+		}
+	})
+
+	it("R195: under combine, an upper layer with an annotation and text keeps its own spacing after the run, before the lower layer's text", () => {
+		const combine = (body: string) => over(doc('merge: combine', body))
+		const notice = 'Where these sections conflict, the later text wins.\n\n'
+		const spaced = resolve(
+			combine('## A\n<!-- ail depends: #b -->\n\nUp.\n'),
+			below('## A\n<!-- ail id: a -->\nLow.\n'),
+		)
+		const tight = resolve(combine('## A\n<!-- ail depends: #b -->\nUp.\n'), below('## A\n<!-- ail id: a -->\n\nLow.\n'))
+
+		expect(spaced.content).toBe(`${notice}## A\n\n<!-- ail id: a; depends: #b -->\n\nLow.\n\nUp.\n`)
+		expect(tight.content).toBe(`${notice}## A\n\n<!-- ail id: a; depends: #b -->\nLow.\n\nUp.\n`)
+	})
+
+	it('R196: the spacing after a run whose layer has no text comes from the layer whose text follows, under patch and combine', () => {
+		const upper = '## A\n<!-- ail depends: #b -->\n'
+		const patchCases = [
+			['## A\n<!-- ail id: a -->\nLow.\n', '## A\n\n<!-- ail id: a; depends: #b -->\nLow.\n'],
+			['## A\n<!-- ail id: a -->\n\nLow.\n', '## A\n\n<!-- ail id: a; depends: #b -->\n\nLow.\n'],
+		] as const
+		for (const [lowerBody, expected] of patchCases) {
+			expect(resolve(over(upper), below(lowerBody)).content, lowerBody).toBe(expected)
+		}
+		// Under patch, an upper layer with text is the one whose text follows the lower run that has none after
+		// it; that upper layer has no run, so one blank line.
+		expect(resolve(over('## A\nUp.\n'), below('## A\n<!-- ail id: a -->\n')).content).toBe(
+			'## A\n\n<!-- ail id: a -->\n\nUp.\n',
+		)
+		// Under combine, the lowest layer with text: the lowest one's run had no blank line after it, the
+		// middle one has no run, which would give one blank line.
+		const combined = resolve(
+			over(doc('merge: combine', upper)),
+			layer('user', { [`${name}.md`]: doc('merge: combine', '## A\nMid.\n') }),
+			below('## A\n<!-- ail id: a -->\nLow.\n'),
+		)
+
+		expect(combined.content).toContain('## A\n\n<!-- ail id: a; depends: #b -->\nLow.\n\nMid.\n')
+	})
+
+	it('R197: a run with no annotation right under the heading stays there, and one blank line always follows it', () => {
+		for (const blanks of ['\n', '\n\n', '\n\n\n']) {
+			const resolved = resolve(other(), below(`## A\n<!-- toc: false -->${blanks}Body.\n`))
+
+			expect(resolved.content, JSON.stringify(blanks)).toBe(`## A\n<!-- toc: false -->\n\nBody.${tail}`)
+		}
+	})
 })

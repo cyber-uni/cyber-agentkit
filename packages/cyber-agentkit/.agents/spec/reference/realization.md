@@ -177,3 +177,19 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R190-E12 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R190: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.
 - R190-E13 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
 - R190-E14 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R186, R187: an indented marker after a section's annotation is text that prints, and the annotation stays the section's own`.
+
+## reference#R194
+
+- R194-E1 (induced, from resolve-reference.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R194: a lone file with no merge marker is returned as written, its blank lines around the run included`.
+
+## reference#R195
+
+- R195-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R195: under combine, an upper layer with an annotation and text keeps its own spacing after the run, before the lower layer's text`.
+
+## reference#R196
+
+- R196-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R196: the spacing after a run whose layer has no text comes from the layer whose text follows, under patch and combine`.
+
+## reference#R197
+
+- R197-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R197: a run with no annotation right under the heading stays there, and one blank line always follows it`.
