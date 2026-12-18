@@ -98,7 +98,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 
 - R13 (induced, from the code, commit a333d2709; builds on R11 and R12) A key the language defines that sits where it has no effect, such as an id outside any section or the language key inside a section, is reported as a warning that it has no effect, not as an unknown key, and that warning alone does not fail the check. (UC1.2)
 
-- R14 (approved, the Council 2026-12-14, P4: "the check fails; the message lists the full path of each match") The check reports an edge whose address matches more than one section as a failing problem, and its message lists the full id path of each match. (UC1)
+- R14 (approved, the Council 2026-12-14, P4: "the check fails; the message lists the full path of each match"; reworded by the Council 2026-12-17, #738 Q29 O64: "Q29: O64.", meaning unchanged) The check reports an edge whose address matches more than one section as a failing problem, and the report lists each match's full id path. (UC1)
 
 - R15 (approved, the Council 2026-12-14, Q1: "In the AGENTS.md profile only, an id may carry a 'plugin:' prefix"; design D10; instruction-model R27, R29; revised by the Council 2026-12-17, #731 Q10 O19: "ok" (the recommended option); widened by R39 of instruction-model, which reads a front matter opt-in as always-loaded too (the Council 2026-12-17, #738 Q21 O46: "Q21: O46.")) In the always-loaded profile a section id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile a section id with a namespace fails the check as an id that is not valid. (UC1, UC1.4, UC1.5)
 
