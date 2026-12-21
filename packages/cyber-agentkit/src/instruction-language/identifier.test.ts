@@ -4,6 +4,7 @@ import {
 	formatIdentifier,
 	identifierGrammar,
 	isIdentifier,
+	parseBoldIdentifier,
 	parseIdentifier,
 } from './identifier.js'
 
@@ -37,5 +38,13 @@ describe('an Identifier is the SDD label form (instruction-identifier R1, R2)', 
 		expect(boldIdentifierPattern.exec('**C1**. rest')?.[1]).toBe('C1')
 		expect(boldIdentifierPattern.exec('**UC18**, cited here')).toBeNull()
 		expect(boldIdentifierPattern.exec('**Note**')).toBeNull()
+		expect(parseBoldIdentifier('**UC7.1** text')?.labelEnd).toEqual({ kind: 'space', text: ' ' })
+		expect(parseBoldIdentifier('**C1**. rest')?.labelEnd).toEqual({ kind: 'period', text: '.' })
+		expect(parseBoldIdentifier('**Q1**: open')?.labelEnd).toEqual({ kind: 'colon', text: ':' })
+		expect(parseBoldIdentifier('**R1**) done')?.labelEnd).toEqual({ kind: 'paren', text: ')' })
+		expect(parseBoldIdentifier('**E1**| next')?.labelEnd).toEqual({ kind: 'bar', text: '|' })
+		expect(parseBoldIdentifier('**N1**— note')?.labelEnd).toEqual({ kind: 'em-dash', text: '—' })
+		expect(parseBoldIdentifier('**E2**')?.labelEnd).toEqual({ kind: 'end' })
+		expect(parseBoldIdentifier('**UC18**, cited here')).toBeUndefined()
 	})
 })

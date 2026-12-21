@@ -93,6 +93,8 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	expect(item?.ail?.identifier).toBe('E1')
 	expect(item?.ail?.parsedIdentifier).toEqual({ letters: 'E', number: '1', segments: [] })
 	expect(optedIn.slice(item?.ail?.identifierRange?.start, item?.ail?.identifierRange?.end)).toBe('**E1**')
+	expect(item?.ail?.labelEnd?.kind).toBe('space')
+	expect(optedIn.slice(item?.ail?.labelEnd?.range?.start, item?.ail?.labelEnd?.range?.end)).toBe(' ')
 	expect(item?.ail?.entry).toBeDefined()
 	expect(item?.ail?.edges?.length).toBeGreaterThan(0)
 	const headingLabel = collect(tree.root).find((node) => node.kind === 'heading' && node.ail?.identifier === 'UC1')
@@ -101,6 +103,8 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	expect(optedIn.slice(headingLabel?.ail?.identifierRange?.start, headingLabel?.ail?.identifierRange?.end)).toBe(
 		'**UC1**',
 	)
+	expect(headingLabel?.ail?.labelEnd?.kind).toBe('space')
+	expect(optedIn.slice(headingLabel?.ail?.labelEnd?.range?.start, headingLabel?.ail?.labelEnd?.range?.end)).toBe(' ')
 	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'id'))
 	const idKey = annotation?.ail?.annotation?.keys[0]
 	expect(idKey?.items).toEqual(['notes'])
@@ -116,6 +120,16 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 		address: { names: [], id: 'notes', entryId: { segments: ['notes'] }, identifier: false },
 		invalid: false,
 	})
+})
+
+it('a declaration keeps the label-end that closed the Identifier', () => {
+	const text = '<!-- ail 1.0 -->\n# T\n\n## **C1**.\n\n- **E2**\n'
+	const tree = parseInstructionTree(text, 'AGENTS.md')
+	const heading = collect(tree?.root).find((node) => node.ail?.identifier === 'C1')
+	expect(heading?.ail?.labelEnd?.kind).toBe('period')
+	expect(text.slice(heading?.ail?.labelEnd?.range?.start, heading?.ail?.labelEnd?.range?.end)).toBe('.')
+	const item = collect(tree?.root).find((node) => node.ail?.identifier === 'E2')
+	expect(item?.ail?.labelEnd).toEqual({ kind: 'end' })
 })
 
 it('R1: ranges stay in the LF-normalized file after front matter', () => {

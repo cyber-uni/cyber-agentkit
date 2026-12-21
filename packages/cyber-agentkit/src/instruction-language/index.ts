@@ -4,8 +4,14 @@ export type { InstructionDelete, InstructionDeleteAcross } from './delete-instru
 export { deleteInstructionId, deleteInstructionIdAcross } from './delete-instruction-id.js'
 export type { FoundSection } from './find-section.js'
 export { findInstructionSection } from './find-section.js'
-export type { InstructionIdentifier } from './identifier.js'
-export { formatIdentifier, identifierGrammar, isIdentifier, parseIdentifier } from './identifier.js'
+export type { InstructionIdentifier, InstructionLabelEnd } from './identifier.js'
+export {
+	formatIdentifier,
+	identifierGrammar,
+	isIdentifier,
+	parseBoldIdentifier,
+	parseIdentifier,
+} from './identifier.js'
 export type { InstructionInit, InstructionInitProposal, InstructionInitSection } from './init-instruction-file.js'
 export { initInstructionFile, proposeInstructionInit } from './init-instruction-file.js'
 export type {

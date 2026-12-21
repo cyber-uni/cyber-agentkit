@@ -1,7 +1,7 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { annotationItemSpans, annotationMalformedSpans, annotationVersionSpan, parseAnnotation } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
-import { boldIdentifierPattern, type InstructionIdentifier, parseIdentifier } from './identifier.js'
+import { type InstructionIdentifier, type InstructionLabelEnd, parseBoldIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionTarget, parseTarget } from './parse-target.js'
@@ -26,6 +26,8 @@ export type InstructionTreeAil = {
 	parsedIdentifier?: InstructionIdentifier
 	/** Source range of the bold label `**id**` (instruction-syntax-tree R1, R3). */
 	identifierRange?: InstructionRange
+	/** The label-end that closed the declaration. A character also keeps its source range. */
+	labelEnd?: InstructionLabelEnd & { range?: InstructionRange }
 	section?: number
 	entry?: number
 	edges?: number[]
@@ -150,6 +152,7 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 			ail.identifier = identifier.id
 			ail.parsedIdentifier = identifier.parsed
 			ail.identifierRange = identifier.range
+			ail.labelEnd = identifier.labelEnd
 		}
 	}
 	return Object.keys(ail).length === 0 ? undefined : ail
@@ -193,7 +196,14 @@ function collect(node: InstructionTreeNode): InstructionTreeNode[] {
 function identifierOf(
 	node: MdNode,
 	children: InstructionTreeNode[],
-): { id: string; parsed: InstructionIdentifier; range: InstructionRange } | undefined {
+):
+	| {
+			id: string
+			parsed: InstructionIdentifier
+			range: InstructionRange
+			labelEnd: InstructionLabelEnd & { range?: InstructionRange }
+	  }
+	| undefined {
 	const phrasing = node.type === 'listItem' ? children.find((child) => child.kind === 'paragraph') : undefined
 	const host = node.type === 'heading' ? node : phrasing === undefined ? undefined : firstParagraph(node)
 	const hostChildren = node.type === 'heading' ? children : phrasing?.children
@@ -206,10 +216,28 @@ function identifierOf(
 		.slice(1)
 		.map((child) => child.value ?? '')
 		.join('')
-	const written = `**${label}**${rest}`
-	const id = boldIdentifierPattern.exec(written)?.[1]
-	const parsed = id === undefined ? undefined : parseIdentifier(id)
-	return id === undefined || parsed === undefined ? undefined : { id, parsed, range: strongNode.range }
+	const declared = parseBoldIdentifier(`**${label}**${rest}`)
+	if (declared === undefined) return undefined
+	const text = declared.labelEnd.text
+	const end = strongNode.range.end
+	return {
+		id: declared.id,
+		parsed: declared.parsed,
+		range: strongNode.range,
+		labelEnd:
+			text === undefined
+				? { kind: 'end' }
+				: {
+						kind: declared.labelEnd.kind,
+						text,
+						range: {
+							start: end,
+							end: end + text.length,
+							startLine: strongNode.range.endLine,
+							endLine: strongNode.range.endLine,
+						},
+					},
+	}
 }
 
 function firstParagraph(node: MdNode): MdNode | undefined {
