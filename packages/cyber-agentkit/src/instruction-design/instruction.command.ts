@@ -285,6 +285,31 @@ function sameInstructionPath(left: string, right: string): boolean {
 	return fold(left) === fold(right)
 }
 
+/** Writes every rewritten file, and restores any already written when a later write throws. */
+function writeRewritten(
+	write: (path: string, text: string) => void,
+	files: { path: string; next: string; previous: string }[],
+): string | undefined {
+	const written: { path: string; previous: string }[] = []
+	try {
+		for (const file of files) {
+			write(file.path, file.next)
+			written.push(file)
+		}
+	} catch (error) {
+		for (const file of written.reverse()) {
+			try {
+				write(file.path, file.previous)
+			} catch {
+				// The original failure is the one to report. A restore that also fails leaves that file changed.
+			}
+		}
+		const failed = files[written.length]
+		return `${failed?.path ?? 'a named file'} cannot be written: ${(error as Error).message}`
+	}
+	return undefined
+}
+
 function readInstructionFile(file: string): { text: string; path: string } {
 	const path = resolve(file)
 	try {
@@ -615,7 +640,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
 		description:
-			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written.',
+			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -664,12 +689,15 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (renamed.status === 'duplicate-id')
 				return fail('duplicate-id', `${args.nextId} is already declared in ${args.file}`)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			try {
-				write(path, renamed.text)
-				for (const other of renamed.others) write(other.path, other.text)
-			} catch (error) {
-				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
-			}
+			const unwritable = writeRewritten(write, [
+				{ path, next: renamed.text, previous: text },
+				...renamed.others.map((other) => ({
+					path: other.path,
+					next: other.text,
+					previous: others.find((one) => one.path === other.path)?.text ?? other.text,
+				})),
+			])
+			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
 			const written = [args.file, ...renamed.others.map((other) => other.path)]
 			return result(
 				{
@@ -767,7 +795,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'move',
 		description:
-			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written.',
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -821,12 +849,15 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (moved.status === 'invalid-level')
 				return fail('invalid-level', `moving ${args.id} would write a heading level outside 1 to 6`)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			try {
-				write(path, moved.text)
-				for (const other of moved.others) write(other.path, other.text)
-			} catch (error) {
-				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
-			}
+			const unwritable = writeRewritten(write, [
+				{ path, next: moved.text, previous: text },
+				...moved.others.map((other) => ({
+					path: other.path,
+					next: other.text,
+					previous: others.find((one) => one.path === other.path)?.text ?? other.text,
+				})),
+			])
+			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
 			const dest = args.to === undefined ? 'the file root' : args.to
 			const written = [args.file, ...moved.others.map((other) => other.path)]
 			return result(
@@ -859,7 +890,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'split',
 		description:
-			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written.",
+			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -964,12 +995,15 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			try {
-				write(path, split.text)
-				for (const other of split.others) write(other.path, other.text)
-			} catch (error) {
-				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
-			}
+			const unwritable = writeRewritten(write, [
+				{ path, next: split.text, previous: text },
+				...split.others.map((other) => ({
+					path: other.path,
+					next: other.text,
+					previous: alsoFiles.find((one) => one.path === other.path)?.text ?? other.text,
+				})),
+			])
+			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
 			const written = [args.file, ...split.others.map((other) => other.path)]
 			return result(
 				{
@@ -1002,7 +1036,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'merge',
 		description:
-			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written.',
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1063,12 +1097,15 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					`merging ${args.from} into ${args.keep} would write a heading level outside 1 to 6`,
 				)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			try {
-				write(path, merged.text)
-				for (const other of merged.others) write(other.path, other.text)
-			} catch (error) {
-				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
-			}
+			const unwritable = writeRewritten(write, [
+				{ path, next: merged.text, previous: text },
+				...merged.others.map((other) => ({
+					path: other.path,
+					next: other.text,
+					previous: others.find((one) => one.path === other.path)?.text ?? other.text,
+				})),
+			])
+			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
 			const written = [args.file, ...merged.others.map((other) => other.path)]
 			return result(
 				{

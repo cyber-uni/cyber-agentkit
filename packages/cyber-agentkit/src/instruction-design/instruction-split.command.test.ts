@@ -143,6 +143,50 @@ describe('instruction split', () => {
 		}
 	})
 
+	it('restores the home file when a later named file cannot be written', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const alsoText = '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n'
+		const also = write('notes.md', alsoText)
+		let writes = 0
+		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+			createInstructionCommand({
+				writeFile(path, text) {
+					writes += 1
+					if (writes === 2) throw new Error('disk full')
+					writeFileSync(path, text)
+				},
+			}),
+		)
+		let code = 0
+		try {
+			const parsed = await app.parse<number | undefined>([
+				'node',
+				'cyber-agentkit',
+				'instruction',
+				'split',
+				file,
+				'setup',
+				'--at',
+				'Configure',
+				'--next-id',
+				'configure',
+				'--edge',
+				'notes=configure',
+				'--edge',
+				`${also}#verdict=configure`,
+				'--also',
+				also,
+			])
+			code = typeof parsed === 'number' ? parsed : 0
+		} catch (error) {
+			code = (error as { code?: number }).code ?? 1
+		}
+		expect(code).toBe(1)
+		expect(errors()).toContain(`file-unwritable: ${also} cannot be written: disk full`)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toBe(alsoText)
+	})
+
 	it('writes none of the named files when an other-file edge has no chosen part', async () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
