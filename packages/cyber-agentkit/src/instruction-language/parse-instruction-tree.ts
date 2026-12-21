@@ -5,6 +5,7 @@ import {
 	annotationVersionSpan,
 	parseAnnotation,
 	parseKey,
+	parseVersion,
 } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
 import { type InstructionIdentifier, type InstructionLabelEnd, parseBoldIdentifier } from './identifier.js'
@@ -16,7 +17,7 @@ import { type InstructionTarget, parseTarget } from './parse-target.js'
 export type InstructionTreeAil = {
 	annotation?: {
 		/** The bare version when this comment carries one, and where that token sits. */
-		version?: { text: string; range: InstructionRange }
+		version?: { text: string; range: InstructionRange; segments: string[] }
 		keys: {
 			key: string
 			/** Source range of the key token, such as `depends`. */
@@ -138,7 +139,13 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 			ail.annotation = {
 				...(version === undefined
 					? {}
-					: { version: { text: version.text, range: itemRange(comment, range, version) } }),
+					: {
+							version: {
+								text: version.text,
+								range: itemRange(comment, range, version),
+								segments: parseVersion(version.text)?.segments ?? [version.text],
+							},
+						}),
 				keys: annotation.keys.map((key, index) => {
 					const span = spans[index]
 					const keyRange = itemRange(comment, range, span?.keySpan ?? { start: 0, end: 0 })

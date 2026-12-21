@@ -1,5 +1,5 @@
-export type { InstructionKeyForm } from './annotations.js'
-export { formatKey, parseKey } from './annotations.js'
+export type { InstructionKeyForm, InstructionVersion } from './annotations.js'
+export { formatKey, formatVersion, parseKey, parseVersion } from './annotations.js'
 export type { InstructionCheck, InstructionCheckProblem } from './check-instruction-file.js'
 export { checkInstructionFile } from './check-instruction-file.js'
 export type { InstructionDelete, InstructionDeleteAcross } from './delete-instruction-id.js'

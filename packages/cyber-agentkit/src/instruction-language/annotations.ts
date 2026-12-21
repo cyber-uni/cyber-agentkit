@@ -1,6 +1,20 @@
 /** A bare name, or exactly one `<tool>.<key>` (grammar `key`, instruction-model K14). */
 const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)?$/
 const versionPattern = /^\d+(?:\.\d+)*$/
+
+/** A version as the grammar writes it: dotted numbers, so `1.0.0` is `1`, `0`, and `0`. */
+export type InstructionVersion = { segments: string[] }
+
+/** Reads a version into its dotted numbers, or `undefined` when it is not one (`1.` and `1..0` are not). */
+export function parseVersion(version: string): InstructionVersion | undefined {
+	if (!versionPattern.test(version)) return undefined
+	return { segments: version.split('.') }
+}
+
+/** The version text `parseVersion` read. */
+export function formatVersion(version: InstructionVersion): string {
+	return version.segments.join('.')
+}
 /** The tag that starts an annotation: the lowercase word `ail`, then whitespace. */
 const tagPattern = /^ail(?=\s)/
 

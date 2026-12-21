@@ -125,6 +125,7 @@ export type {
 	InstructionTree,
 	InstructionTreeAil,
 	InstructionTreeNode,
+	InstructionVersion,
 } from './instruction-language/index.js'
 export {
 	checkInstructionFile,
@@ -136,6 +137,7 @@ export {
 	formatIdentifier,
 	formatKey,
 	formatNamespace,
+	formatVersion,
 	identifierGrammar,
 	initInstructionFile,
 	instructionModelSchema,
@@ -153,6 +155,7 @@ export {
 	parseKey,
 	parseNamespace,
 	parseTarget,
+	parseVersion,
 	proposeInstructionInit,
 	renameInstructionId,
 	renameInstructionIdAcross,

@@ -4,9 +4,11 @@ import {
 	annotationMalformedSpans,
 	annotationVersionSpan,
 	formatKey,
+	formatVersion,
 	isPrefixedKey,
 	parseAnnotation,
 	parseKey,
+	parseVersion,
 	renderAnnotation,
 	reservedSyntax,
 } from './annotations.js'
@@ -85,6 +87,12 @@ it('E4: a comment is an annotation only when it starts with the lowercase tag `a
 })
 
 it('E5: a bare version may come first, with entries after it', () => {
+	expect(parseVersion('1')).toEqual({ segments: ['1'] })
+	expect(parseVersion('1.0')).toEqual({ segments: ['1', '0'] })
+	expect(parseVersion('1.0.0')).toEqual({ segments: ['1', '0', '0'] })
+	expect(parseVersion('1.')).toBeUndefined()
+	expect(parseVersion('1..0')).toBeUndefined()
+	expect(formatVersion({ segments: ['1', '0'] })).toBe('1.0')
 	expect(parseAnnotation('<!-- ail 1.0 -->')).toEqual({ version: '1.0', keys: [] })
 	expect(parseAnnotation('<!-- ail 1 -->')).toEqual({ version: '1', keys: [] })
 	expect(parseAnnotation('<!-- ail 1.0.0 -->')).toEqual({ version: '1.0.0', keys: [] })

@@ -53,6 +53,7 @@ it('R1, R2: an opted-in file yields Markdown nodes with source ranges', () => {
 	expect(kinds).toContain('html')
 	const fileAnnotation = collect(tree.root).find((node) => node.ail?.annotation?.version !== undefined)
 	expect(fileAnnotation?.ail?.annotation?.version?.text).toBe('1.0')
+	expect(fileAnnotation?.ail?.annotation?.version?.segments).toEqual(['1', '0'])
 	expect(
 		optedIn.slice(
 			fileAnnotation?.ail?.annotation?.version?.range.start,
