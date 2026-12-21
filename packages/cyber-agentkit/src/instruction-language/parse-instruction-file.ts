@@ -1,4 +1,11 @@
-import { type Annotation, type AnnotationKey, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
+import {
+	type Annotation,
+	type AnnotationKey,
+	parseAnnotation,
+	parseVersion,
+	reservedSyntax,
+	splitItems,
+} from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
 import { type BodyComment, readComment } from './heading-annotation-run.js'
 import { boldIdentifierPattern } from './identifier.js'
@@ -788,9 +795,11 @@ function readInstruction(
 			? { start: bodyStart, end: preambleEnd, startLine: bodyLine + 1, endLine: headings[0] ? headings[0].line : total }
 			: undefined
 	const owned = ownedRanges(sections, preamble)
+	const parsedVersion = parseVersion(version)
 	const model = resolveInstructionEdges({
 		path: filePath,
 		version,
+		...(parsedVersion === undefined ? {} : { parsedVersion }),
 		optIn,
 		sections,
 		edges,

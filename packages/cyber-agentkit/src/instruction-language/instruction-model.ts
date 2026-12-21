@@ -1,3 +1,4 @@
+import type { InstructionVersion } from './annotations.js'
 import type { InstructionTarget } from './parse-target.js'
 
 /** Where a section or an entry sits in the LF-normalized text, with a leading BOM dropped: character offsets (end exclusive) and 1-based lines. */
@@ -128,6 +129,8 @@ export type InstructionModel = {
 	path: string
 	/** The declared language version, such as `1.0`. */
 	version: string
+	/** The version read as dotted numbers. Absent when the written version is not one, such as `null`. */
+	parsedVersion?: InstructionVersion
 	/** Where the file declared it: the `metadata.ail` of its frontmatter, or the version of the annotation before its first heading. */
 	optIn: 'frontmatter' | 'comment'
 	sections: InstructionSection[]

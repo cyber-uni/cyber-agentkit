@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { parseVersion } from './annotations.js'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
@@ -19,6 +20,7 @@ it('E2: reads the frontmatter form into sections, ids, and edges', () => {
 	expect(parseInstructionFile(fixtures.skillWithFrontmatter, skill)).toEqual({
 		path: skill,
 		version: '1.0',
+		parsedVersion: { segments: ['1', '0'] },
 		optIn: 'frontmatter',
 		sections: [
 			{ heading: 'Example', level: 1, range: { start: 104, end: 115, startLine: 8, endLine: 9 } },
@@ -114,10 +116,12 @@ it('E61 (induced, instruction-model#R62): only the string "1.0" is a version thi
 	] as const) {
 		const model = parseInstructionFile(file(ail), 'S.md')
 		expect(model?.version).toBe(version)
+		expect(model?.parsedVersion).toEqual(parseVersion(version))
 		expect(model?.problems).toContainEqual(expect.objectContaining({ code: 'unknown-version', line: 3 }))
 	}
 	const good = parseInstructionFile(file('"1.0"'), 'S.md')
 	expect(good?.version).toBe('1.0')
+	expect(good?.parsedVersion).toEqual({ segments: ['1', '0'] })
 	expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
 })
 
@@ -390,6 +394,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	expect(read(0)).toEqual({
 		path: skill,
 		version: '1.0',
+		parsedVersion: { segments: ['1', '0'] },
 		optIn: 'frontmatter',
 		sections: [],
 		edges: [],
@@ -399,6 +404,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	expect(read(1)).toEqual({
 		path: skill,
 		version: '1.0',
+		parsedVersion: { segments: ['1', '0'] },
 		optIn: 'comment',
 		sections: [{ heading: 'AGENTS.md', level: 1, range: { start: 17, end: 29, startLine: 2, endLine: 2 } }],
 		edges: [],
@@ -410,6 +416,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	expect(read(2)).toEqual({
 		path: skill,
 		version: '1.0',
+		parsedVersion: { segments: ['1', '0'] },
 		optIn: 'comment',
 		sections: [{ heading: 'Implementation notes', level: 2, id: 'impl-notes', idPath: 'impl-notes', range: impl }],
 		edges: [],
@@ -447,6 +454,7 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 	expect(read(5)).toEqual({
 		path: skill,
 		version: '1.0',
+		parsedVersion: { segments: ['1', '0'] },
 		optIn: 'comment',
 		sections: [
 			{ heading: 'Notes', level: 1, range: notes },

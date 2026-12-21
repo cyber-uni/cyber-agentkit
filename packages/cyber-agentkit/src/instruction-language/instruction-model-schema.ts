@@ -23,6 +23,12 @@ export const instructionModelSchema = {
 	properties: {
 		path: { type: 'string' },
 		version: { type: 'string', minLength: 1 },
+		parsedVersion: {
+			type: 'object',
+			description: 'The version read as dotted numbers, such as 1.0. Absent when the written version is not one.',
+			properties: { segments: { type: 'array', items: { type: 'string' } } },
+			additionalProperties: true,
+		},
 		optIn: { enum: ['frontmatter', 'comment'] },
 		sections: {
 			type: 'array',
