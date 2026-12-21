@@ -11,7 +11,7 @@ import { deleteInstructionIdAcross } from '../instruction-language/delete-instru
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
 import { mergeInstructionSection } from '../instruction-language/merge-instruction-section.js'
-import { moveInstructionSection } from '../instruction-language/move-instruction-section.js'
+import { moveInstructionSectionAcross } from '../instruction-language/move-instruction-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
@@ -762,7 +762,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'move',
 		description:
-			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every same-file depends edge that named a moved declaration to the new full id path. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent.',
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -777,16 +777,26 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				description: 'The address of the destination section. Omit to move the section to the file root.',
 				type: t.string().optional(),
 			},
+			also: {
+				description:
+					'Another file whose depends edges that name a moved declaration should follow the move. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
 		},
 		examples: [
 			{
 				command: 'cyber-agentkit instruction move AGENTS.md references --to api',
 				description: 'Move the references section under the section with id api',
 			},
+			{
+				command: 'cyber-agentkit instruction move spec.md R4 --to setup --also verdicts.md',
+				description: 'Move R4 under setup and rewrite the verdict file',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; to?: string }) {
+		async run(this: { format: Format }, args: { file: string; id: string; to?: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
-			const moved = moveInstructionSection(text, path, args.id, args.to)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others)
 			if (moved === undefined)
 				return fail(
 					'not-opted-in',
@@ -808,13 +818,33 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 			try {
 				write(path, moved.text)
+				for (const other of moved.others) write(other.path, other.text)
 			} catch (error) {
 				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
 			}
 			const dest = args.to === undefined ? 'the file root' : args.to
+			const written = [args.file, ...moved.others.map((other) => other.path)]
 			return result(
-				{ file: args.file, id: args.id, to: args.to ?? null, status: 'rewritten' },
-				{ render: { text: () => `${args.file}: moved ${args.id} to ${dest}\n` } },
+				{
+					file: args.file,
+					id: args.id,
+					to: args.to ?? null,
+					status: 'rewritten',
+					others: moved.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () =>
+							`${args.file}: moved ${args.id} to ${dest}${
+								written.length > 1
+									? `\n${written
+											.slice(1)
+											.map((file) => `${file}: rewritten`)
+											.join('\n')}`
+									: ''
+							}\n`,
+					},
+				},
 			)
 		},
 	})

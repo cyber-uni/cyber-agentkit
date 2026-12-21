@@ -75,4 +75,29 @@ describe('instruction move', () => {
 		expect(errors()).toMatch(/section-not-found/)
 		expect(read(file)).toBe(optedIn)
 	})
+
+	it('rewrites a depends edge of a file named with --also', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#references -->\n\nreferences stays in prose.\n',
+		)
+		expect(await run('move', file, 'references', '--to', 'api', '--also', also)).toBe(0)
+		expect(printed()).toMatch(/moved references to api/)
+		expect(read(file)).toContain('### References')
+		expect(read(also)).toContain('depends: AGENTS.md#api/references')
+		expect(read(also)).toContain('references stays in prose.')
+	})
+
+	it('writes none of the named files when the move is refused', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#references -->\n',
+		)
+		expect(await run('move', file, 'missing', '--to', 'api', '--also', also)).toBe(1)
+		expect(errors()).toMatch(/section-not-found/)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toContain('depends: AGENTS.md#references')
+	})
 })

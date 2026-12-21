@@ -1,6 +1,8 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { normalizePath } from './resolve-edges.js'
 import { matchAddress, matchSection } from './section-address.js'
+import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/
@@ -8,6 +10,21 @@ const fencePattern = /^ {0,3}(`{3,}|~{3,})/
 /** What moving a section in one opted-in file answers (instruction-move R1 to R7). */
 export type InstructionMove =
 	| { status: 'rewritten'; text: string }
+	| { status: 'not-found' }
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'invalid-destination' }
+	| { status: 'duplicate-id' }
+	| { status: 'invalid-level' }
+
+/** One named other file whose text an across-files move rewrote. */
+export type InstructionMoveFile = {
+	path: string
+	text: string
+}
+
+/** What moving a section across named files answers (instruction-move-across-files R1 to R13). */
+export type InstructionMoveAcross =
+	| { status: 'rewritten'; text: string; others: InstructionMoveFile[] }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-destination' }
@@ -52,6 +69,84 @@ export function moveInstructionSection(
 	const rewritten = rewriteEdges(placed, path, nextPath)
 	if (rewritten === undefined) return { status: 'not-found' }
 	return { status: 'rewritten', text: rewritten }
+}
+
+/**
+ * Moves a declared section in an opted-in file and rewrites every `depends` edge that named a declaration in the moved
+ * text, in that file and in each named other file (instruction-move-across-files R1 to R13). Answers `undefined` when
+ * the moved file does not opt in. A named other file that does not opt in is left as written. When the move is refused,
+ * no named file is rewritten. The given texts are not changed.
+ */
+export function moveInstructionSectionAcross(
+	text: string,
+	path: string,
+	address: string,
+	destination?: string,
+	others: readonly InstructionTraceFile[] = [],
+): InstructionMoveAcross | undefined {
+	const before = parseInstructionFile(text, path)
+	if (before === undefined) return undefined
+	const moved = matchSection(before.sections, address)
+	if (moved.status === 'none') return { status: 'not-found' }
+	if (moved.status === 'ambiguous') return { status: 'ambiguous', paths: moved.paths }
+	const section = before.sections[moved.index]
+	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
+	const same = moveInstructionSection(text, path, address, destination)
+	if (same === undefined || same.status !== 'rewritten') return same
+	const dest = destination === undefined ? undefined : matchDestination(before, destination)
+	const parent = dest?.status === 'found' ? before.sections[dest.index] : undefined
+	const nextPath = parent?.idPath === undefined ? section.id : `${parent.idPath}/${section.id}`
+	const rewritten: InstructionMoveFile[] = []
+	const seen = new Set<string>()
+	const home = normalizePath(path)
+	for (const other of others) {
+		const otherPath = normalizePath(other.path)
+		if (otherPath === home || seen.has(otherPath)) continue
+		seen.add(otherPath)
+		if (parseInstructionFile(other.text, other.path) === undefined) continue
+		const next = rewriteOtherEdges(other.text, other.path, before, home, section.idPath, nextPath)
+		if (next === undefined) return { status: 'not-found' }
+		if (next !== other.text) rewritten.push({ path: other.path, text: next })
+	}
+	return { status: 'rewritten', text: same.text, others: rewritten }
+}
+
+function rewriteOtherEdges(
+	text: string,
+	path: string,
+	home: InstructionModel,
+	homePath: string,
+	movedPath: string,
+	nextPath: string,
+): string | undefined {
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return undefined
+	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const spans: { start: number; end: number; text: string }[] = []
+	for (const edge of model.edges) {
+		if (edge.id === undefined || edge.reference !== undefined) continue
+		if (normalizePath(edge.path) !== homePath) continue
+		const named = matchAddress(home, edge.id)
+		if (named.status !== 'found') continue
+		const declared = named.kind === 'section' ? home.sections[named.index]?.idPath : home.entries?.[named.index]?.idPath
+		if (declared === undefined || !under(declared, movedPath)) continue
+		const nextTarget = rewriteTarget(edge.target, remap(declared, movedPath, nextPath))
+		if (nextTarget === edge.target) continue
+		const lineStart = lineOffset(source, edge.line)
+		const start = source.indexOf(edge.target, lineStart)
+		if (start < 0) return undefined
+		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+	}
+	if (spans.length === 0) return text
+	let next = source
+	for (const span of spans.sort((a, b) => b.start - a.start))
+		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
+	return next
+}
+
+function remap(oldPath: string, movedPath: string, nextPath: string): string {
+	if (oldPath === movedPath) return nextPath
+	return `${nextPath}${oldPath.slice(movedPath.length)}`
 }
 
 function matchDestination(
