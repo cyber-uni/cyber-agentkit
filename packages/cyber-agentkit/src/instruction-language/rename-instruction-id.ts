@@ -1,6 +1,11 @@
 import { isIdentifier } from './identifier.js'
 import type { InstructionModel } from './instruction-model.js'
-import { type InstructionTree, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
+import {
+	annotationItemRange,
+	type InstructionTree,
+	type InstructionTreeNode,
+	parseInstructionTree,
+} from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { entryIdGrammar, idGrammar, matchAddress } from './section-address.js'
 import { type InstructionTraceFile, traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
@@ -161,6 +166,9 @@ function declarationSpan(
 			one.range.start >= node.range.start,
 	)
 	if (annotation === undefined) return undefined
+	const idRange = annotationItemRange(tree, annotation.range.startLine, 'id', oldId, new Set())
+	if (idRange !== undefined && source.slice(idRange.start, idRange.end) === oldId)
+		return { start: idRange.start, end: idRange.end, text: nextId }
 	return replaceIn(source, annotation.range.start, annotation.range.end, oldId, nextId)
 }
 
@@ -171,15 +179,12 @@ function edgeSpans(
 	oldId: string,
 	nextId: string,
 ): (Span | undefined)[] {
+	const used = new Set<number>()
 	return dependents.map((dependent) => {
-		const annotation = collect(tree.root).find(
-			(node) => node.kind === 'html' && node.range.startLine === dependent.line && node.ail?.annotation !== undefined,
-		)
-		if (annotation === undefined) return undefined
 		const nextTarget = rewriteTarget(dependent.target, oldId, nextId)
-		const start = source.indexOf(dependent.target, annotation.range.start)
-		if (start < 0 || start >= annotation.range.end) return undefined
-		return { start, end: start + dependent.target.length, text: nextTarget }
+		const range = annotationItemRange(tree, dependent.line, 'depends', dependent.target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== dependent.target) return undefined
+		return { start: range.start, end: range.end, text: nextTarget }
 	})
 }
 

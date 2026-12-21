@@ -1,5 +1,5 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { parseAnnotation } from './annotations.js'
+import { annotationItemSpans, parseAnnotation } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
@@ -7,7 +7,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
-	annotation?: { keys: { key: string; items: string[] }[]; malformed?: string[] }
+	annotation?: { keys: { key: string; items: string[]; ranges: InstructionRange[] }[]; malformed?: string[] }
 	identifier?: string
 	/** Source range of the bold label `**id**` (instruction-syntax-tree R1, R3). */
 	identifierRange?: InstructionRange
@@ -74,7 +74,7 @@ function convert(node: MdNode, source: string, bodyStart: number): InstructionTr
 	// A fenced code block is one node: its contents are not Markdown or AIL (instruction-syntax-tree R5).
 	const children = node.type === 'code' ? [] : (node.children ?? []).map((child) => convert(child, source, bodyStart))
 	const converted: InstructionTreeNode = { kind: node.type, range, children }
-	const ail = ailOf(node, children)
+	const ail = ailOf(node, children, range)
 	if (ail !== undefined) converted.ail = ail
 	return converted
 }
@@ -97,13 +97,18 @@ function lineOf(source: string, offset: number): number {
 	return line
 }
 
-function ailOf(node: MdNode, children: InstructionTreeNode[]): InstructionTreeAil | undefined {
+function ailOf(node: MdNode, children: InstructionTreeNode[], range: InstructionRange): InstructionTreeAil | undefined {
 	const ail: InstructionTreeAil = {}
 	if (node.type === 'html' && node.value !== undefined) {
 		const annotation = parseAnnotation(node.value)
-		if (annotation !== undefined)
+		const spans = annotationItemSpans(node.value)
+		if (annotation !== undefined && spans !== undefined)
 			ail.annotation = {
-				keys: annotation.keys,
+				keys: annotation.keys.map((key, index) => ({
+					key: key.key,
+					items: key.items,
+					ranges: (spans[index]?.items ?? []).map((item) => itemRange(node.value as string, range, item)),
+				})),
 				...(annotation.malformed === undefined ? {} : { malformed: annotation.malformed }),
 			}
 	}
@@ -115,6 +120,41 @@ function ailOf(node: MdNode, children: InstructionTreeNode[]): InstructionTreeAi
 		}
 	}
 	return Object.keys(ail).length === 0 ? undefined : ail
+}
+
+function itemRange(comment: string, node: InstructionRange, item: { start: number; end: number }): InstructionRange {
+	const start = node.start + item.start
+	const end = node.start + item.end
+	const linesBefore = comment.slice(0, item.start).split('\n').length - 1
+	const linesInside = comment.slice(item.start, item.end).split('\n').length - 1
+	return { start, end, startLine: node.startLine + linesBefore, endLine: node.startLine + linesBefore + linesInside }
+}
+
+/** The source range of one annotation item on `line`, such as a `depends` target. Each call takes the next unused match. */
+export function annotationItemRange(
+	tree: InstructionTree,
+	line: number,
+	keyName: string,
+	item: string,
+	used: Set<number>,
+): { start: number; end: number } | undefined {
+	for (const node of collect(tree.root)) {
+		if (node.kind !== 'html' || node.range.startLine !== line) continue
+		for (const key of node.ail?.annotation?.keys ?? []) {
+			if (key.key !== keyName) continue
+			for (let index = 0; index < key.items.length; index++) {
+				const range = key.ranges[index]
+				if (key.items[index] !== item || range === undefined || used.has(range.start)) continue
+				used.add(range.start)
+				return { start: range.start, end: range.end }
+			}
+		}
+	}
+	return undefined
+}
+
+function collect(node: InstructionTreeNode): InstructionTreeNode[] {
+	return [node, ...node.children.flatMap(collect)]
 }
 
 function identifierOf(

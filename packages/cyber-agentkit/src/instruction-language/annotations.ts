@@ -6,6 +6,9 @@ const tagPattern = /^ail(?=\s)/
 /** One `key: value` part of an annotation, a key (instruction-model K16), its value split into items. */
 export type AnnotationKey = { key: string; items: string[] }
 
+/** One annotation item and where its trimmed text sits in the comment. */
+export type AnnotationItemSpan = { text: string; start: number; end: number }
+
 /**
  * What an annotation reads to: the version a file annotation carries, when it has one, and its keys. `malformed` holds
  * each part of the comment the reader could not read (a part with no `key:`, a bad key, or no item), so the keys
@@ -31,28 +34,58 @@ export function annotationBody(comment: string): string | undefined {
  * `key: value` key at all, such as `<!-- ail one -->`, answers `undefined`: it is skipped. A part that cannot be read,
  * such as the `b` in `<!-- ail id: a; b -->`, is left out and named in `malformed`, so the keys beside it still count.
  */
+/**
+ * The same read as `parseAnnotation`, with each item's start and end offsets into `comment`. Answers `undefined` when
+ * the comment is not an annotation.
+ */
+export function annotationItemSpans(comment: string): { key: string; items: AnnotationItemSpan[] }[] | undefined {
+	return locateAnnotation(comment)?.keys
+}
+
 export function parseAnnotation(comment: string): Annotation | undefined {
-	const body = annotationBody(comment)
-	if (body === undefined) return undefined
-	const keys: AnnotationKey[] = []
+	const located = locateAnnotation(comment)
+	if (located === undefined) return undefined
+	return {
+		...(located.version === undefined ? {} : { version: located.version }),
+		keys: located.keys.map((key) => ({ key: key.key, items: key.items.map((item) => item.text) })),
+		...(located.malformed === undefined ? {} : { malformed: located.malformed }),
+	}
+}
+
+type Located = {
+	version?: string
+	keys: { key: string; items: AnnotationItemSpan[] }[]
+	malformed?: string[]
+}
+
+function locateAnnotation(comment: string): Located | undefined {
+	const bodyAt = annotationBodyAt(comment)
+	if (bodyAt === undefined) return undefined
+	const keys: { key: string; items: AnnotationItemSpan[] }[] = []
 	const malformed: string[] = []
 	let version: string | undefined
-	const parts = body.split(';')
+	const parts = splitAt(bodyAt.body, ';', bodyAt.offset)
 	for (const [index, part] of parts.entries()) {
-		if (part.trim() === '') continue
-		const colon = part.indexOf(':')
+		if (part.text.trim() === '') continue
+		const colon = part.text.indexOf(':')
 		if (colon < 0) {
-			if (index === 0 && version === undefined && versionPattern.test(part.trim())) {
-				version = part.trim()
+			if (index === 0 && version === undefined && versionPattern.test(part.text.trim())) {
+				version = part.text.trim()
 				continue
 			}
-			malformed.push(part.trim())
+			malformed.push(part.text.trim())
 			continue
 		}
-		const key = part.slice(0, colon).trim()
-		const items = splitItems(part.slice(colon + 1))
+		const key = part.text.slice(0, colon).trim()
+		const items = splitAt(part.text.slice(colon + 1), ',', part.start + colon + 1)
+			.map((item) => {
+				const lead = item.text.length - item.text.trimStart().length
+				const text = item.text.trim()
+				return { text, start: item.start + lead, end: item.start + lead + text.length }
+			})
+			.filter((item) => item.text !== '')
 		if (!keyPattern.test(key) || items.length === 0) {
-			malformed.push(part.trim())
+			malformed.push(part.text.trim())
 			continue
 		}
 		keys.push({ key, items })
@@ -63,6 +96,31 @@ export function parseAnnotation(comment: string): Annotation | undefined {
 		keys,
 		...(malformed.length === 0 ? {} : { malformed }),
 	}
+}
+
+/** `annotationBody`, plus the offset of that body in `comment`. */
+function annotationBodyAt(comment: string): { body: string; offset: number } | undefined {
+	const lead = comment.length - comment.trimStart().length
+	const text = comment.trim()
+	if (!text.startsWith('<!--') || !text.endsWith('-->') || text.length < 7) return undefined
+	const innerRaw = text.slice(4, -3)
+	const innerLead = innerRaw.length - innerRaw.trimStart().length
+	const inner = innerRaw.trimStart()
+	if (!tagPattern.test(inner)) return undefined
+	return { body: inner.slice(3), offset: lead + 4 + innerLead + 3 }
+}
+
+function splitAt(value: string, mark: string, offset: number): { text: string; start: number }[] {
+	const parts: { text: string; start: number }[] = []
+	let cursor = 0
+	while (cursor <= value.length) {
+		const at = value.indexOf(mark, cursor)
+		const end = at < 0 ? value.length : at
+		parts.push({ text: value.slice(cursor, end), start: offset + cursor })
+		if (at < 0) break
+		cursor = end + mark.length
+	}
+	return parts
 }
 
 /**

@@ -2,6 +2,7 @@ import { deleteInstructionId } from './delete-instruction-id.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { moveInstructionSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { annotationItemRange, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { matchAddress, matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
@@ -133,6 +134,9 @@ function rewriteEdges(
 ): string | undefined {
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
+	const tree = parseInstructionTree(source, path)
+	if (tree === undefined) return undefined
+	const used = new Set<number>()
 	const spans: { start: number; end: number; text: string }[] = []
 	for (const edge of model.edges) {
 		if (edge.path !== model.path || edge.id === undefined) continue
@@ -150,10 +154,9 @@ function rewriteEdges(
 		if (nextPath === undefined) continue
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
-		const lineStart = lineOffset(source, edge.line)
-		const start = source.indexOf(edge.target, lineStart)
-		if (start < 0) return undefined
-		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
 	for (const span of spans.sort((a, b) => b.start - a.start))
@@ -192,6 +195,9 @@ function rewriteOtherMerge(
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return text
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const tree = parseInstructionTree(source, path)
+	if (tree === undefined) return undefined
+	const used = new Set<number>()
 	const spans: { start: number; end: number; text: string }[] = []
 	for (const edge of model.edges) {
 		if (edge.id === undefined || edge.reference !== undefined) continue
@@ -203,10 +209,9 @@ function rewriteOtherMerge(
 		if (nextPath === undefined) continue
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
-		const lineStart = lineOffset(source, edge.line)
-		const start = source.indexOf(edge.target, lineStart)
-		if (start < 0) return undefined
-		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	if (spans.length === 0) return text
 	let next = source
@@ -226,14 +231,4 @@ function rewriteTarget(target: string, nextPath: string): string {
 	const hash = target.lastIndexOf('#')
 	if (hash < 0) return target
 	return `${target.slice(0, hash + 1)}${nextPath}`
-}
-
-function lineOffset(source: string, line: number): number {
-	let at = 0
-	for (let current = 1; current < line; current += 1) {
-		const next = source.indexOf('\n', at)
-		if (next < 0) return source.length
-		at = next + 1
-	}
-	return at
 }

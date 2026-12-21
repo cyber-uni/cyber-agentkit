@@ -78,7 +78,12 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 		'**UC1**',
 	)
 	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'id'))
-	expect(annotation?.ail?.annotation?.keys).toEqual([{ key: 'id', items: ['notes'] }])
+	const idKey = annotation?.ail?.annotation?.keys[0]
+	expect(idKey?.items).toEqual(['notes'])
+	expect(optedIn.slice(idKey?.ranges[0]?.start, idKey?.ranges[0]?.end)).toBe('notes')
+	const depends = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'depends'))
+	const dependsKey = depends?.ail?.annotation?.keys.find((key) => key.key === 'depends')
+	expect(optedIn.slice(dependsKey?.ranges[0]?.start, dependsKey?.ranges[0]?.end)).toBe('#notes')
 })
 
 it('R1: ranges stay in the LF-normalized file after front matter', () => {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { isPrefixedKey, parseAnnotation, renderAnnotation, reservedSyntax } from './annotations.js'
+import { annotationItemSpans, isPrefixedKey, parseAnnotation, renderAnnotation, reservedSyntax } from './annotations.js'
 
 it('E1: reads keys split on ; and items split on , with each trimmed', () => {
 	expect(parseAnnotation('<!-- ail id: impl-notes; depends: references/api.md, #setup ,src/client.ts -->')).toEqual({
@@ -9,6 +9,19 @@ it('E1: reads keys split on ; and items split on , with each trimmed', () => {
 		],
 	})
 	expect(parseAnnotation('<!--\n  ail depends: a.md\n-->')).toEqual({ keys: [{ key: 'depends', items: ['a.md'] }] })
+})
+
+it('E1 spans: each item range is that item in the comment', () => {
+	const comment = '<!-- ail id: impl-notes; depends: references/api.md, #setup ,src/client.ts -->'
+	const spans = annotationItemSpans(comment)
+	expect(spans).toBeDefined()
+	for (const key of spans ?? []) {
+		for (const item of key.items) expect(comment.slice(item.start, item.end)).toBe(item.text)
+	}
+	expect(spans?.[1]?.items.map((item) => item.text)).toEqual(['references/api.md', '#setup', 'src/client.ts'])
+	const wrapped = '<!--\n  ail depends: a.md\n-->'
+	const wrappedSpans = annotationItemSpans(wrapped)
+	expect(wrapped.slice(wrappedSpans?.[0]?.items[0]?.start, wrappedSpans?.[0]?.items[0]?.end)).toBe('a.md')
 })
 
 it('E2: a comment that is not an annotation reads to nothing', () => {

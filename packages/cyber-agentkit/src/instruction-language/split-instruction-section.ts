@@ -1,5 +1,6 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { annotationItemRange, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { idGrammar, matchAddress, matchSection } from './section-address.js'
 import { traceInstructionId } from './trace-instruction-id.js'
@@ -333,6 +334,9 @@ function rewriteEdges(
 ): string | undefined {
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
+	const tree = parseInstructionTree(source, path)
+	if (tree === undefined) return undefined
+	const used = new Set<number>()
 	const spans: { start: number; end: number; text: string }[] = []
 	for (const edge of model.edges) {
 		if (edge.path !== model.path || edge.id === undefined) continue
@@ -351,10 +355,9 @@ function rewriteEdges(
 		if (nextPath === undefined) return undefined
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
-		const lineStart = lineOffset(source, edge.line)
-		const start = source.indexOf(edge.target, lineStart)
-		if (start < 0) return undefined
-		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
 	for (const span of spans.sort((a, b) => b.start - a.start))
@@ -372,6 +375,9 @@ function rewriteMovedEdges(
 	if (moved.size === 0) return source
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
+	const tree = parseInstructionTree(source, path)
+	if (tree === undefined) return undefined
+	const used = new Set<number>()
 	const spans: { start: number; end: number; text: string }[] = []
 	for (const edge of model.edges) {
 		if (edge.path !== model.path || edge.id === undefined || edge.reference !== undefined) continue
@@ -382,10 +388,9 @@ function rewriteMovedEdges(
 		if (nextPath === undefined) continue
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
-		const lineStart = lineOffset(source, edge.line)
-		const start = source.indexOf(edge.target, lineStart)
-		if (start < 0) return undefined
-		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
 	for (const span of spans.sort((a, b) => b.start - a.start))
@@ -406,6 +411,9 @@ function rewriteOtherSplit(
 	const model = parseInstructionFile(other.text, other.path)
 	if (model === undefined) return other.text
 	const source = other.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const tree = parseInstructionTree(source, other.path)
+	if (tree === undefined) return undefined
+	const used = new Set<number>()
 	const spans: { start: number; end: number; text: string }[] = []
 	for (const edge of model.edges) {
 		if (edge.id === undefined || edge.reference !== undefined) continue
@@ -418,10 +426,9 @@ function rewriteOtherSplit(
 		if (followed !== undefined) {
 			const nextTarget = rewriteTarget(edge.target, followed)
 			if (nextTarget === edge.target) continue
-			const lineStart = lineOffset(source, edge.line)
-			const start = source.indexOf(edge.target, lineStart)
-			if (start < 0) return undefined
-			spans.push({ start, end: start + edge.target.length, text: nextTarget })
+			const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
+			if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+			spans.push({ start: range.start, end: range.end, text: nextTarget })
 			continue
 		}
 		if (named.kind !== 'section' || declared !== firstPath) continue
@@ -430,10 +437,9 @@ function rewriteOtherSplit(
 		const nextPath = chosen === secondPath || chosen === secondId ? secondPath : firstPath
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
-		const lineStart = lineOffset(source, edge.line)
-		const start = source.indexOf(edge.target, lineStart)
-		if (start < 0) return undefined
-		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	if (spans.length === 0) return other.text
 	let next = source
