@@ -1,5 +1,6 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import {
+	annotationFrameSpans,
 	annotationItemSpans,
 	annotationMalformedSpans,
 	annotationTagSpan,
@@ -19,16 +20,26 @@ export type InstructionTreeAil = {
 	annotation?: {
 		/** The `ail` tag, and where that word sits. */
 		tag: { text: string; range: InstructionRange }
+		/** Source range of `<!--`. */
+		open: InstructionRange
+		/** Source range of `-->`. */
+		close: InstructionRange
+		/** The `;` separators between parts, in order. */
+		semicolons: InstructionRange[]
 		/** The bare version when this comment carries one, and where that token sits. */
 		version?: { text: string; range: InstructionRange; segments: string[] }
 		keys: {
 			key: string
 			/** Source range of the key token, such as `depends`. */
 			keyRange: InstructionRange
+			/** Source range of the `:` after the key. */
+			colon: InstructionRange
 			/** The one or two `name` parts of the key, each with its source range. */
 			names: { text: string; range: InstructionRange }[]
 			items: string[]
 			ranges: InstructionRange[]
+			/** The `,` separators between items, in order. */
+			commas: InstructionRange[]
 			targets?: InstructionTarget[]
 		}[]
 		malformed?: { text: string; range: InstructionRange }[]
@@ -137,11 +148,15 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 		const annotation = parseAnnotation(comment)
 		const spans = annotationItemSpans(comment)
 		const tag = annotationTagSpan(comment)
+		const frame = annotationFrameSpans(comment)
 		const version = annotationVersionSpan(comment)
 		const malformed = annotationMalformedSpans(comment)
-		if (annotation !== undefined && spans !== undefined && tag !== undefined)
+		if (annotation !== undefined && spans !== undefined && tag !== undefined && frame !== undefined)
 			ail.annotation = {
 				tag: { text: tag.text, range: itemRange(comment, range, tag) },
+				open: itemRange(comment, range, frame.open),
+				close: itemRange(comment, range, frame.close),
+				semicolons: frame.semicolons.map((mark) => itemRange(comment, range, mark)),
 				...(version === undefined
 					? {}
 					: {
@@ -157,9 +172,11 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 					return {
 						key: key.key,
 						keyRange,
+						colon: itemRange(comment, range, span?.colon ?? { start: 0, end: 0 }),
 						names: keyNameRanges(key.key, keyRange),
 						items: key.items,
 						ranges: (span?.items ?? []).map((item) => itemRange(comment, range, item)),
+						commas: (span?.commas ?? []).map((mark) => itemRange(comment, range, mark)),
 						...(key.key === 'depends' ? { targets: key.items.map((item) => parseTarget(item)) } : {}),
 					}
 				}),

@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest'
 import {
+	annotationFrameSpans,
 	annotationItemSpans,
 	annotationMalformedSpans,
 	annotationTagSpan,
@@ -48,6 +49,14 @@ it('E1 spans: each item range is that item in the comment', () => {
 	const tag = annotationTagSpan(padded)
 	expect(padded.slice(tag?.start, tag?.end)).toBe('ail')
 	expect(annotationTagSpan('<!-- note -->')).toBeUndefined()
+	const marked = '  <!-- ail 1.0; depends: a.md, b.md -->'
+	const frame = annotationFrameSpans(marked)
+	expect(marked.slice(frame?.open.start, frame?.open.end)).toBe('<!--')
+	expect(marked.slice(frame?.close.start, frame?.close.end)).toBe('-->')
+	expect(frame?.semicolons.map((mark) => marked.slice(mark.start, mark.end))).toEqual([';'])
+	const markedKeys = annotationItemSpans(marked)
+	expect(marked.slice(markedKeys?.[0]?.colon.start, markedKeys?.[0]?.colon.end)).toBe(':')
+	expect(markedKeys?.[0]?.commas.map((mark) => marked.slice(mark.start, mark.end))).toEqual([','])
 })
 
 it('E2: a comment that is not an annotation reads to nothing', () => {

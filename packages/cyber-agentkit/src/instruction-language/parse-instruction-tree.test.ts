@@ -129,6 +129,19 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	})
 })
 
+it('an annotation keeps the comment frame and the separators', () => {
+	const text = '<!-- ail 1.0; depends: a.md, b.md -->\n# T\n'
+	const tree = parseInstructionTree(text, 'AGENTS.md')
+	const annotation = collect(tree?.root).find((node) => node.ail?.annotation !== undefined)?.ail?.annotation
+	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
+	expect(slice(annotation?.open)).toBe('<!--')
+	expect(slice(annotation?.close)).toBe('-->')
+	expect(annotation?.semicolons.map(slice)).toEqual([';'])
+	const key = annotation?.keys[0]
+	expect(slice(key?.colon)).toBe(':')
+	expect(key?.commas.map(slice)).toEqual([','])
+})
+
 it('a prefixed key keeps each name and its source range', () => {
 	const text = '<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail id: notes; sdd.state: ready -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
