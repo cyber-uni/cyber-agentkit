@@ -1,4 +1,6 @@
-const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)*$/
+/** A bare name, or exactly one `<tool>.<key>` (grammar `key`, instruction-model K14). */
+const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)?$/
+const prefixedKeyPattern = /^[A-Za-z][A-Za-z0-9-]*\.[A-Za-z][A-Za-z0-9-]*$/
 const versionPattern = /^\d+(?:\.\d+)*$/
 /** The tag that starts an annotation: the lowercase word `ail`, then whitespace. */
 const tagPattern = /^ail(?=\s)/
@@ -153,8 +155,8 @@ export function splitItems(value: string): string[] {
 		.filter((item) => item !== '')
 }
 
-/** Whether a key is another tool's: `<tool>.<key>` (instruction-model K14). A bare key belongs to the language. */
-export const isPrefixedKey = (key: string) => key.includes('.')
+/** Whether a key is another tool's: exactly `<tool>.<key>` (instruction-model K14). A bare key belongs to the language. */
+export const isPrefixedKey = (key: string) => prefixedKeyPattern.test(key)
 
 /** The reserved syntax a key uses (a quoted item), which the reader keeps as plain text. */
 export function reservedSyntax(key: AnnotationKey): string[] {

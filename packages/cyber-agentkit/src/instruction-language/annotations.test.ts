@@ -104,6 +104,17 @@ it("E6: a dotted key is a prefixed key, another tool's, and a bare key belongs t
 	expect(isPrefixedKey('sdd.state')).toBe(true)
 	expect(isPrefixedKey('x-tool')).toBe(false)
 	expect(isPrefixedKey('id')).toBe(false)
+	expect(isPrefixedKey('sdd.from.extra')).toBe(false)
+	expect(isPrefixedKey('a.b.c')).toBe(false)
+	expect(parseAnnotation('<!-- ail id: a; sdd.from.extra: x -->')).toEqual({
+		keys: [{ key: 'id', items: ['a'] }],
+		malformed: ['sdd.from.extra: x'],
+	})
+	expect(parseAnnotation('<!-- ail a.b.c: x; sdd.state: ready -->')).toEqual({
+		keys: [{ key: 'sdd.state', items: ['ready'] }],
+		malformed: ['a.b.c: x'],
+	})
+	expect(parseAnnotation('<!-- ail a.b.c: x -->')).toBeUndefined()
 })
 
 it('E7: writes annotations as one comment, the version, id, and depends first, then the rest as written', () => {
