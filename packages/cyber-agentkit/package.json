@@ -81,7 +81,7 @@
 		}
 	},
 	"devDependencies": {
-		"@anthropic-ai/sandbox-runtime": "0.0.83",
+		"@anthropic-ai/sandbox-runtime": "0.0.84",
 		"@types/node": "^24.10.1",
 		"ajv": "^8.20.0",
 		"clibuilder": "^12.2.0",
