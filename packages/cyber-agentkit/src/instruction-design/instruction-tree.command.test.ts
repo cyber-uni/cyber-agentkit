@@ -80,4 +80,17 @@ describe('instruction trace', () => {
 		expect(await run('trace', file, 'missing')).toBe(1)
 		expect(errors()).toMatch(/section-not-found/)
 	})
+
+	it('lists a depends edge of a file named with --also', async () => {
+		const file = write(
+			'AGENTS.md',
+			'<!-- ail 1.0 -->\n# T\n\n## Notes\n<!-- ail id: notes -->\n\n## Other\n<!-- ail depends: #notes -->\n',
+		)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
+		expect(await run('trace', file, 'notes', '--also', also)).toBe(0)
+		expect(printed()).toMatch(/dependents: 2/)
+		expect(printed()).toMatch(/#notes/)
+		expect(printed()).toMatch(/AGENTS.md#notes/)
+		expect(printed()).toContain(also)
+	})
 })

@@ -16,7 +16,7 @@ import { type InstructionTreeNode, parseInstructionTree } from '../instruction-l
 import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSection } from '../instruction-language/split-instruction-section.js'
-import { traceInstructionId } from '../instruction-language/trace-instruction-id.js'
+import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
@@ -484,7 +484,7 @@ function traceCommand(): cli.Command {
 	return command({
 		name: 'trace',
 		description:
-			'Find the section or entry an address names in an opted-in agent instruction file, and list every same-file depends edge that names that declaration. A file that does not opt in has no trace. Changes no file.',
+			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge that names that declaration: the same-file edges, and, with `--also`, the edges of each named other file whose path and address name it. A file that does not opt in has no trace. Changes no file.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -494,15 +494,27 @@ function traceCommand(): cli.Command {
 				type: t.string(),
 			},
 		],
+		options: {
+			also: {
+				description:
+					'Another file to search for depends edges that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent.',
+				type: t.array(t.string()).optional(),
+			},
+		},
 		examples: [
 			{
 				command: 'cyber-agentkit instruction trace AGENTS.md commits',
 				description: 'Trace the section with id commits',
 			},
+			{
+				command: 'cyber-agentkit instruction trace spec.md R4 --also verdicts.md',
+				description: 'Trace R4 in the spec and in the verdict file',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string }) {
+		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
-			const traced = traceInstructionId(text, path, args.id)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const traced = traceInstructionIdAcross(text, path, args.id, others)
 			if (traced === undefined)
 				return fail(
 					'not-opted-in',
@@ -519,7 +531,7 @@ function traceCommand(): cli.Command {
 				`id path: ${traced.idPath}`,
 				`kind: ${traced.kind}`,
 				`dependents: ${traced.dependents.length}`,
-				...traced.dependents.map((one) => `${args.file}:${one.line}: ${one.target}`),
+				...traced.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`),
 			]
 			return result(
 				{

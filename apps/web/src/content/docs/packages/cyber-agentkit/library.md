@@ -164,6 +164,8 @@ returns `undefined` when the file did not opt in. The current model is still on 
 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
 every same-file `depends` edge that names that declaration. It returns `undefined` when the file did not opt in.
+`traceInstructionIdAcross(text, path, address, others)` adds every `depends` edge of each named other file whose path
+and address name that declaration. `instruction trace <file> <id> --also <other>` does the same read.
 
 `proposeInstructionInit(text, path)` proposes the opt-in, a section id for each section that lacks one, and, when the file does not yet opt in, `depends` from the relative links each section already has. It returns the written text in canonical form. `initInstructionFile` is the same call.
 `instruction init <file>` prints that proposal and writes nothing; `instruction init --yes <file>` writes it.
