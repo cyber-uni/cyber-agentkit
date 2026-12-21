@@ -1,3 +1,5 @@
+import { findInstructionSection } from '../instruction-language/find-section.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { isRecord } from '../plugins/json-file.js'
 import { fenceTracker, parseDocument, readHeading } from './reference-document.js'
 import { documentSections } from './reference-interface.js'
@@ -156,18 +158,47 @@ export function sectionText(content: string, title: string): string | undefined 
 	return section.join('\n')
 }
 
+function excerptOf(contract: ReferenceContract, section: string): { text: string } {
+	const lines = section.replace(/\n$/, '').split('\n')
+	while (lines.length && !(lines.at(-1) as string).trim()) lines.pop()
+	return { text: `${contractVersionLine(contract)}\n\n${lines.join('\n')}\n` }
+}
+
+function topLevelSection(
+	content: string,
+	path: string,
+	address: string,
+	given?: Record<string, unknown>,
+): { text?: string; problem?: string } | undefined {
+	const model = parseInstructionFile(content, path, given)
+	if (!model) return undefined
+	const found = findInstructionSection(content, path, address, given)
+	if (found.status === 'not-opted-in' || found.status === 'not-found') return undefined
+	if (found.status === 'ambiguous')
+		return { problem: `${address} names more than one section: ${found.paths.join(', ')}` }
+	if (found.kind !== 'section') return { problem: `${address} names an entry, not a party's section` }
+	const top = Math.min(...model.sections.map((section) => section.level))
+	const section = model.sections.find((each) => each.idPath === found.idPath)
+	if (!section || section.level !== top) return { problem: `${address} is not a top-level section` }
+	return { text: found.text }
+}
+
 /** The excerpt a brief quotes: the version line, a blank line, then the party's section word for word. */
 export function contractExcerpt(
 	contract: ReferenceContract,
 	content: string,
 	party: string,
+	given?: Record<string, unknown>,
 ): { text?: string; problem?: string } {
+	const byId = topLevelSection(content, 'contract.md', party, given)
+	if (byId?.problem) return byId
+	if (byId?.text) return excerptOf(contract, byId.text)
 	const listed = contract.parties.find((each) => sectionKey(each) === sectionKey(party))
 	if (!listed)
 		return { problem: `${party} is not a party of the contract; its parties are ${contract.parties.join(', ')}` }
 	const section = sectionText(content, listed)
 	if (section === undefined) return { problem: `the contract has no top-level section ${listed}` }
-	return { text: `${contractVersionLine(contract)}\n\n${section}\n` }
+	return excerptOf(contract, section)
 }
 
 const plugins: readonly ReferenceTier[] = ['plugin', 'default']

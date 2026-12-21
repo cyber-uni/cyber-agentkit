@@ -42,8 +42,13 @@ export type FoundSection =
  * `ambiguous`, unless it equals one's full id path and every other match differs from it by namespace alone, which names
  * that one (a top-level `b` beside `a/b` stays `ambiguous` for `b`).
  */
-export function findInstructionSection(text: string, path: string, address: string): FoundSection {
-	const model = parseInstructionFile(text, path)
+export function findInstructionSection(
+	text: string,
+	path: string,
+	address: string,
+	given?: Record<string, unknown>,
+): FoundSection {
+	const model = parseInstructionFile(text, path, given)
 	if (!model) return { status: 'not-opted-in' }
 	const match = matchAddress(model, address)
 	if (match.status === 'ambiguous') return { status: 'ambiguous', paths: match.paths }
