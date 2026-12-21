@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
@@ -9,6 +9,7 @@ import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
+import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { traceInstructionId } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
@@ -531,6 +532,60 @@ function traceCommand(): cli.Command {
 	})
 }
 
+function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'rename',
+		description:
+			'Rename a declared id in an opted-in agent instruction file and rewrite every same-file depends edge that named it, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+			{ name: 'nextId', description: 'The new id for that declaration.', type: t.string() },
+		],
+		examples: [
+			{
+				command: 'cyber-agentkit instruction rename AGENTS.md notes impl-notes',
+				description: 'Rename the section with id notes to impl-notes',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string; nextId: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const renamed = renameInstructionId(text, path, args.id, args.nextId)
+			if (renamed === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no ids to rename`,
+				)
+			if (renamed.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (renamed.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${renamed.paths.join(', ')}; use a longer id path${namespaceHint(renamed.paths)}`,
+				)
+			if (renamed.status === 'invalid-id')
+				return fail('invalid-id', `${args.nextId} is not a valid id for the declaration ${args.id} names`)
+			if (renamed.status === 'duplicate-id')
+				return fail('duplicate-id', `${args.nextId} is already declared in ${args.file}`)
+			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+			try {
+				write(path, renamed.text)
+			} catch (error) {
+				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+			}
+			return result(
+				{ file: args.file, id: args.id, nextId: args.nextId, status: 'rewritten' },
+				{ render: { text: () => `${args.file}: renamed ${args.id} to ${args.nextId}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -678,7 +733,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
@@ -686,6 +741,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			findCommand(),
 			treeCommand(),
 			traceCommand(),
+			renameCommand(options),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),

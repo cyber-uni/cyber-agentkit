@@ -165,6 +165,7 @@ every same-file `depends` edge that names that declaration. It returns `undefine
 
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. Every other character stays as written. It returns `undefined` when the file did not opt in.
+`instruction rename <file> <id> <nextId>` does the same rewrite in place.
 
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
