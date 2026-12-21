@@ -138,14 +138,14 @@ it("E5: a heading's annotation is on the first non-blank line after it, so the f
 	expect(model?.edges).toMatchObject([{ section: 1, id: 'b', status: 'resolved' }])
 	expect(model?.problems).toEqual([])
 	expect(shape(prettier)).toEqual(shape(tight))
-	// a blank line ends the run: a tagged comment after it describes nothing
+	// a blank line between the comments does not end the run: the tagged comment after it still describes the heading
 	const after = parseInstructionFile(
 		'<!-- ail 1.0 -->\n# T\n\n## A\n\n<!-- ail id: a -->\n\n<!-- ail depends: #a -->\n',
 		skill,
 	)
 	expect(after?.sections[1]?.id).toBe('a')
-	expect(after?.edges).toEqual([])
-	expect(after?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 8]])
+	expect(after?.edges).toMatchObject([{ section: 1, id: 'a', status: 'resolved' }])
+	expect(after?.problems).toEqual([])
 	// so does a line that is not a comment, and a comment indented as code after a blank line is no comment
 	const text = parseInstructionFile(
 		'<!-- ail 1.0 -->\n# T\n\n## A\n\nText.\n\n<!-- ail id: a -->\n## B\n\n    <!-- ail id: b -->\n',
@@ -192,8 +192,23 @@ it('E60: tagged comments on consecutive lines all annotate one heading, paragrap
 	])
 	expect(model?.keys?.[0]).not.toHaveProperty('entry')
 	expect(model?.edges).toMatchObject([{ section: 0, entry: 1, id: 'a', status: 'resolved' }])
-	// a blank line ends the run, so the tagged comment after it annotates nothing
+	// a blank line after a list item still ends that item's comments, so the tagged comment after it annotates nothing
 	expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 18]])
+})
+
+it('R1, R2, R4: a heading annotation after a blank line between comments describes the heading, and a later non-comment line ends the run', () => {
+	const across = parseInstructionFile(
+		'<!-- ail 1.0 -->\n## Tone\n<!-- toc: false -->\n\n<!-- ail id: tone -->\nBe brief.\n',
+		skill,
+	)
+	expect(across?.sections[0]?.id).toBe('tone')
+	expect(across?.problems).toEqual([])
+	const ended = parseInstructionFile(
+		'<!-- ail 1.0 -->\n## Tone\n<!-- toc: false -->\n\nBe brief.\n\n<!-- ail id: tone -->\n',
+		skill,
+	)
+	expect(ended?.sections[0]?.id).toBeUndefined()
+	expect(ended?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 7]])
 })
 
 it('E6: keeps an entry with an unknown key, where it sits', () => {

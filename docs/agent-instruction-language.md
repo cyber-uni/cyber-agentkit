@@ -137,7 +137,7 @@ A section that other parts of the file or eval cases refer to declares an id in 
 <!-- ail id: impl-notes -->
 ```
 
-The comment goes on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
+The comment goes on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. Blank lines between the comments under a heading do not end them, so an annotation after another tool's comment and a blank line still describes the heading ([#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)). The first line that is neither blank nor a comment ends those comments. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 

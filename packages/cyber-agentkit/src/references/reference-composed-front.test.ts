@@ -241,13 +241,13 @@ describe('annotation comments of nested sections through composition (resolve R1
 		expect(patched.content).not.toContain('id: a')
 	})
 
-	it('R179: a comment after a blank line below an annotation is body text, as the parser reads it', () => {
+	it('R171, R173: a depends comment after a blank line below an annotation is kept through a patch, as the parser reads it', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: '## A\n<!-- ail id: a -->\n\n<!-- ail depends: #b -->\n\nbase a\n' }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## A\n\n<!-- ail id: a -->\n\nmine\n')
+		expect(resolved.content).toBe('## A\n\n<!-- ail id: a; depends: #b -->\n\nmine\n')
 	})
 
 	it('R185: a comment indented four spaces under a heading is text: no id is read from it, and nothing moves', () => {

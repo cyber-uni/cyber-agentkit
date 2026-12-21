@@ -154,9 +154,8 @@ function scan(
 		if (line.trim() === '') {
 			block = 'none'
 			if (follows?.kind === 'list') blankAfterList = true
-			// a heading's annotation is on the first non-blank line after it, so blank lines before it keep the heading
-			// (instruction-model R42, R58); after its first comment a blank line ends the run
-			if (follows?.kind !== 'heading' || follows.run) follows = undefined
+			// a heading's comments continue across blank lines (instruction-heading-comments R1); any other follow ends
+			if (follows?.kind !== 'heading') follows = undefined
 			continue
 		}
 		const loose = blankAfterList

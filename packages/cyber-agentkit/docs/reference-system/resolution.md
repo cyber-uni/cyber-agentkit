@@ -97,14 +97,14 @@ effect, the name is `missing` with the code `reference-removed`, and the trace n
 
 A marker on the line after a heading applies one operation to that section alone. In a file that opts in to the agent
 instruction language, the section's one-line `id` and `depends` comments start on the first non-blank line after the
-heading, with only blank lines before the first of them, and run on the lines right after it; the marker may stand
-before or after them. Composition writes those comments as `instruction format` does: one blank line after the heading,
-one `ail` comment, and one blank line after it, so a formatted file stays formatted. A layer that
+heading, with only blank lines before the first of them, and continue across blank lines between those comments; the
+marker may stand before or after them. Composition writes those comments as `instruction format` does: one blank line
+after the heading, one `ail` comment, and one blank line after it, so a formatted file stays formatted. A layer that
 changes the section's text and writes none keeps the ones below it. A layer that writes any replaces them, except the
-section's `id`, which stays unless the layer writes its own. A comment after body text, or after a blank line below
-those comments, is body text. A marker anywhere else, such as after body text or after another tool's comment that
-follows a blank line with no annotation after it, applies to nothing. A marker line the section's text holds, such as one indented as code, is text, and the composed text keeps it. A section
-with no marker takes its document's operation:
+section's `id`, which stays unless the layer writes its own. A comment after body text is body text. A marker anywhere
+else, such as after body text or after another tool's comment that follows a blank line with no annotation after it,
+applies to nothing. A marker line the section's text holds, such as one indented as code, is text, and the composed text
+keeps it. A section with no marker takes its document's operation:
 
 ```md
 ## Weights

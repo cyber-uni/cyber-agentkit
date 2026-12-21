@@ -267,7 +267,9 @@ describe('refused files', () => {
 	it('E12: a duplicate id, an unresolved edge, a skipped tagged comment, or a repeated key refuses the file, with its problems', () => {
 		expect(refused(`${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`)).toEqual(['duplicate-id'])
 		expect(refused(`${head}## A\n<!-- ail id: a; depends: #nope -->\n`)).toEqual(['unresolved-edge'])
-		expect(refused(`${head}## A\n<!-- ail id: a -->\n\n<!-- ail depends: #a -->\n`)).toEqual(['unplaced-annotation'])
+		expect(refused(`${head}## A\n<!-- ail id: a -->\n\nBody.\n\n<!-- ail depends: #a -->\n`)).toEqual([
+			'unplaced-annotation',
+		])
 		expect(refused(`${head}## A\n<!-- ail id: a; oops -->\n`)).toEqual(['malformed-annotation'])
 		expect(
 			refused('---\nmetadata:\n  ail: "1.0"\n---\n<!-- ail depends: x.md -->\n# S\n', 'skills/s/SKILL.md'),
