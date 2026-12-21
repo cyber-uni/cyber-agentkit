@@ -69,10 +69,14 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	expect(notes?.ail?.section).toBeDefined()
 	const item = collect(tree.root).find((node) => node.kind === 'listItem')
 	expect(item?.ail?.identifier).toBe('E1')
+	expect(optedIn.slice(item?.ail?.identifierRange?.start, item?.ail?.identifierRange?.end)).toBe('**E1**')
 	expect(item?.ail?.entry).toBeDefined()
 	expect(item?.ail?.edges?.length).toBeGreaterThan(0)
 	const headingLabel = collect(tree.root).find((node) => node.kind === 'heading' && node.ail?.identifier === 'UC1')
 	expect(headingLabel?.ail?.identifier).toBe('UC1')
+	expect(optedIn.slice(headingLabel?.ail?.identifierRange?.start, headingLabel?.ail?.identifierRange?.end)).toBe(
+		'**UC1**',
+	)
 	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'id'))
 	expect(annotation?.ail?.annotation?.keys).toEqual([{ key: 'id', items: ['notes'] }])
 })

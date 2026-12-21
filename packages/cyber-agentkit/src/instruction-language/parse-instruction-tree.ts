@@ -9,6 +9,8 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 export type InstructionTreeAil = {
 	annotation?: { keys: { key: string; items: string[] }[]; malformed?: string[] }
 	identifier?: string
+	/** Source range of the bold label `**id**` (instruction-syntax-tree R1, R3). */
+	identifierRange?: InstructionRange
 	section?: number
 	entry?: number
 	edges?: number[]
@@ -107,24 +109,33 @@ function ailOf(node: MdNode, children: InstructionTreeNode[]): InstructionTreeAi
 	}
 	if (node.type === 'heading' || node.type === 'listItem') {
 		const identifier = identifierOf(node, children)
-		if (identifier !== undefined) ail.identifier = identifier
+		if (identifier !== undefined) {
+			ail.identifier = identifier.id
+			ail.identifierRange = identifier.range
+		}
 	}
 	return Object.keys(ail).length === 0 ? undefined : ail
 }
 
-function identifierOf(node: MdNode, children: InstructionTreeNode[]): string | undefined {
+function identifierOf(
+	node: MdNode,
+	children: InstructionTreeNode[],
+): { id: string; range: InstructionRange } | undefined {
 	const phrasing = node.type === 'listItem' ? children.find((child) => child.kind === 'paragraph') : undefined
 	const host = node.type === 'heading' ? node : phrasing === undefined ? undefined : firstParagraph(node)
-	if (host === undefined) return undefined
+	const hostChildren = node.type === 'heading' ? children : phrasing?.children
+	if (host === undefined || hostChildren === undefined) return undefined
 	const strong = host.children?.[0]
-	if (strong?.type !== 'strong') return undefined
+	const strongNode = hostChildren[0]
+	if (strong?.type !== 'strong' || strongNode?.kind !== 'strong') return undefined
 	const label = strong.children?.map((child) => child.value ?? '').join('') ?? ''
 	const rest = (host.children ?? [])
 		.slice(1)
 		.map((child) => child.value ?? '')
 		.join('')
 	const written = `**${label}**${rest}`
-	return boldIdentifierPattern.exec(written)?.[1]
+	const id = boldIdentifierPattern.exec(written)?.[1]
+	return id === undefined ? undefined : { id, range: strongNode.range }
 }
 
 function firstParagraph(node: MdNode): MdNode | undefined {

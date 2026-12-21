@@ -159,8 +159,9 @@ there (with `model` undefined when it did not opt in) and `undefined` for a file
 `instructionModelSchema` is the JSON Schema of the model.
 
 `parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
-source range, and overlays the annotations, Identifiers, sections, entries, and edges the model already knows. It
-returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
+source range, and overlays the annotations, Identifiers, sections, entries, and edges the model already knows. A bold
+Identifier's overlay includes the source range of `**id**`, so a later rewrite can change that label without searching
+the file. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
 every same-file `depends` edge that names that declaration. It returns `undefined` when the file did not opt in.

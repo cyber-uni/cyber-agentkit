@@ -140,6 +140,13 @@ function declarationNode(
 	})
 }
 
+function identifierSpan(source: string, node: InstructionTreeNode, oldId: string, text: string): Span | undefined {
+	const range = node.ail?.identifierRange
+	if (range === undefined) return undefined
+	if (source.slice(range.start, range.end) !== `**${oldId}**`) return undefined
+	return { start: range.start, end: range.end, text }
+}
+
 function declarationSpan(
 	source: string,
 	tree: InstructionTree,
@@ -147,12 +154,7 @@ function declarationSpan(
 	oldId: string,
 	nextId: string,
 ): Span | undefined {
-	if (node.ail?.identifier === oldId) {
-		const written = `**${oldId}**`
-		const start = source.indexOf(written, node.range.start)
-		if (start < 0 || start >= node.range.end) return undefined
-		return { start, end: start + written.length, text: `**${nextId}**` }
-	}
+	if (node.ail?.identifier === oldId) return identifierSpan(source, node, oldId, `**${nextId}**`)
 	const annotation = collect(tree.root).find(
 		(one) =>
 			one.ail?.annotation?.keys.some((key) => key.key === 'id' && key.items.includes(oldId)) &&
