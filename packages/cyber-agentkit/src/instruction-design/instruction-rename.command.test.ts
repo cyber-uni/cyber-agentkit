@@ -99,4 +99,26 @@ describe('instruction rename', () => {
 		expect(errors()).toMatch(/file-unwritable/)
 		expect(read(file)).toBe(optedIn)
 	})
+
+	it('rewrites a depends edge of a file named with --also', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n\nnotes stays in prose.\n',
+		)
+		expect(await run(['rename', file, 'notes', 'impl-notes', '--also', also])).toBe(0)
+		expect(printed()).toMatch(/renamed notes to impl-notes/)
+		expect(read(file)).toContain('<!-- ail id: impl-notes -->')
+		expect(read(also)).toContain('depends: AGENTS.md#impl-notes')
+		expect(read(also)).toContain('notes stays in prose.')
+	})
+
+	it('writes none of the named files when the rename is refused', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
+		expect(await run(['rename', file, 'notes', 'setup', '--also', also])).toBe(1)
+		expect(errors()).toMatch(/duplicate-id/)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toContain('depends: AGENTS.md#notes')
+	})
 })

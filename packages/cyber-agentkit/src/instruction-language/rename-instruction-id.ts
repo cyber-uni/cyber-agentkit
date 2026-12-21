@@ -1,8 +1,9 @@
 import { isIdentifier } from './identifier.js'
 import type { InstructionModel } from './instruction-model.js'
 import { type InstructionTree, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
+import { normalizePath } from './resolve-edges.js'
 import { entryIdGrammar, idGrammar, matchAddress } from './section-address.js'
-import { traceInstructionId } from './trace-instruction-id.js'
+import { type InstructionTraceFile, traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
 
 const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
@@ -10,6 +11,20 @@ const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
 /** What renaming an address in one opted-in file answers (instruction-rename R1 to R6). */
 export type InstructionRename =
 	| { status: 'rewritten'; text: string }
+	| { status: 'not-found' }
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'invalid-id' }
+	| { status: 'duplicate-id' }
+
+/** One named other file whose text an across-files rename rewrote. */
+export type InstructionRenameFile = {
+	path: string
+	text: string
+}
+
+/** What renaming an address across named files answers (instruction-rename-across-files R1 to R12). */
+export type InstructionRenameAcross =
+	| { status: 'rewritten'; text: string; others: InstructionRenameFile[] }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-id' }
@@ -44,6 +59,56 @@ export function renameInstructionId(
 	]
 	if (spans.some((span) => span === undefined)) return { status: 'not-found' }
 	return { status: 'rewritten', text: apply(source, spans as Span[]) }
+}
+
+/**
+ * Renames a declared id in an opted-in file and rewrites every `depends` edge that names it, in that file and in each
+ * named other file (instruction-rename-across-files R1 to R12). Answers `undefined` when the renamed file does not opt
+ * in. A named other file that does not opt in is left as written. When the rename is refused, no named file is rewritten.
+ * The given texts are not changed.
+ */
+export function renameInstructionIdAcross(
+	text: string,
+	path: string,
+	address: string,
+	nextId: string,
+	others: readonly InstructionTraceFile[] = [],
+): InstructionRenameAcross | undefined {
+	const renamed = renameInstructionId(text, path, address, nextId)
+	if (renamed === undefined || renamed.status !== 'rewritten') return renamed
+	const traced = traceInstructionIdAcross(text, path, address, others)
+	if (traced === undefined || traced.status !== 'found') return { status: 'not-found' }
+	const rewritten: InstructionRenameFile[] = []
+	const seen = new Set<string>()
+	const home = normalizePath(path)
+	for (const other of others) {
+		const otherPath = normalizePath(other.path)
+		if (otherPath === home || seen.has(otherPath)) continue
+		seen.add(otherPath)
+		const dependents = traced.dependents.filter(
+			(dependent) => dependent.file !== undefined && normalizePath(dependent.file) === otherPath,
+		)
+		if (dependents.length === 0) continue
+		const next = rewriteOtherEdges(other.text, other.path, dependents, traced.id, nextId)
+		if (next === undefined) return { status: 'not-found' }
+		rewritten.push({ path: other.path, text: next })
+	}
+	return { status: 'rewritten', text: renamed.text, others: rewritten }
+}
+
+function rewriteOtherEdges(
+	text: string,
+	path: string,
+	dependents: { target: string; line: number }[],
+	oldId: string,
+	nextId: string,
+): string | undefined {
+	const tree = parseInstructionTree(text, path)
+	if (tree === undefined) return undefined
+	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const spans = edgeSpans(source, tree, dependents, oldId, nextId)
+	if (spans.some((span) => span === undefined)) return undefined
+	return apply(source, spans as Span[])
 }
 
 function validNext(kind: 'section' | 'entry', identifier: boolean, nextId: string): boolean {

@@ -13,7 +13,7 @@ import { proposeInstructionInit } from '../instruction-language/init-instruction
 import { mergeInstructionSection } from '../instruction-language/merge-instruction-section.js'
 import { moveInstructionSection } from '../instruction-language/move-instruction-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
-import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
+import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSection } from '../instruction-language/split-instruction-section.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
@@ -610,7 +610,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
 		description:
-			'Rename a declared id in an opted-in agent instruction file and rewrite every same-file depends edge that named it, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id.',
+			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -621,15 +621,27 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			{ name: 'nextId', description: 'The new id for that declaration.', type: t.string() },
 		],
+		options: {
+			also: {
+				description:
+					'Another file whose depends edges that name the declaration should follow the rename. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
+		},
 		examples: [
 			{
 				command: 'cyber-agentkit instruction rename AGENTS.md notes impl-notes',
 				description: 'Rename the section with id notes to impl-notes',
 			},
+			{
+				command: 'cyber-agentkit instruction rename spec.md R4 R5 --also verdicts.md',
+				description: 'Rename R4 to R5 in the spec and in the verdict file',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string; nextId: string }) {
+		async run(this: { format: Format }, args: { file: string; id: string; nextId: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
-			const renamed = renameInstructionId(text, path, args.id, args.nextId)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others)
 			if (renamed === undefined)
 				return fail(
 					'not-opted-in',
@@ -649,12 +661,32 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 			try {
 				write(path, renamed.text)
+				for (const other of renamed.others) write(other.path, other.text)
 			} catch (error) {
 				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
 			}
+			const written = [args.file, ...renamed.others.map((other) => other.path)]
 			return result(
-				{ file: args.file, id: args.id, nextId: args.nextId, status: 'rewritten' },
-				{ render: { text: () => `${args.file}: renamed ${args.id} to ${args.nextId}\n` } },
+				{
+					file: args.file,
+					id: args.id,
+					nextId: args.nextId,
+					status: 'rewritten',
+					others: renamed.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () =>
+							`${args.file}: renamed ${args.id} to ${args.nextId}${
+								written.length > 1
+									? `\n${written
+											.slice(1)
+											.map((file) => `${file}: rewritten`)
+											.join('\n')}`
+									: ''
+							}\n`,
+					},
+				},
 			)
 		},
 	})

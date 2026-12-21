@@ -172,7 +172,10 @@ and address name that declaration. `instruction trace <file> <id> --also <other>
 
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. Every other character stays as written. It returns `undefined` when the file did not opt in.
-`instruction rename <file> <id> <nextId>` does the same rewrite in place.
+`renameInstructionIdAcross(text, path, address, nextId, others)` also rewrites every `depends` edge of each named other
+file whose path and address name that declaration. A named other file that does not opt in is left as written. When the
+rename is refused, no named file is rewritten.
+`instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
 `deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
 an entry. Every other character stays as written. It returns `undefined` when the file did not opt in. When a same-file
