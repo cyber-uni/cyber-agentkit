@@ -44,18 +44,23 @@ export function annotationItemSpans(comment: string): { key: string; items: Anno
 	return locateAnnotation(comment)?.keys
 }
 
+/** The version token in an annotation comment, with its offsets into `comment`, or `undefined` when it has none. */
+export function annotationVersionSpan(comment: string): AnnotationItemSpan | undefined {
+	return locateAnnotation(comment)?.version
+}
+
 export function parseAnnotation(comment: string): Annotation | undefined {
 	const located = locateAnnotation(comment)
 	if (located === undefined) return undefined
 	return {
-		...(located.version === undefined ? {} : { version: located.version }),
+		...(located.version === undefined ? {} : { version: located.version.text }),
 		keys: located.keys.map((key) => ({ key: key.key, items: key.items.map((item) => item.text) })),
 		...(located.malformed === undefined ? {} : { malformed: located.malformed }),
 	}
 }
 
 type Located = {
-	version?: string
+	version?: AnnotationItemSpan
 	keys: { key: string; items: AnnotationItemSpan[] }[]
 	malformed?: string[]
 }
@@ -65,14 +70,16 @@ function locateAnnotation(comment: string): Located | undefined {
 	if (bodyAt === undefined) return undefined
 	const keys: { key: string; items: AnnotationItemSpan[] }[] = []
 	const malformed: string[] = []
-	let version: string | undefined
+	let version: AnnotationItemSpan | undefined
 	const parts = splitAt(bodyAt.body, ';', bodyAt.offset)
 	for (const [index, part] of parts.entries()) {
 		if (part.text.trim() === '') continue
 		const colon = part.text.indexOf(':')
 		if (colon < 0) {
 			if (index === 0 && version === undefined && versionPattern.test(part.text.trim())) {
-				version = part.text.trim()
+				const lead = part.text.length - part.text.trimStart().length
+				const text = part.text.trim()
+				version = { text, start: part.start + lead, end: part.start + lead + text.length }
 				continue
 			}
 			malformed.push(part.text.trim())

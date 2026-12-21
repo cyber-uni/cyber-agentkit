@@ -1,5 +1,5 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { annotationItemSpans, parseAnnotation } from './annotations.js'
+import { annotationItemSpans, annotationVersionSpan, parseAnnotation } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
 import { boldIdentifierPattern, type InstructionIdentifier, parseIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
@@ -9,6 +9,8 @@ import { type InstructionTarget, parseTarget } from './parse-target.js'
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
 	annotation?: {
+		/** The bare version when this comment carries one, and where that token sits. */
+		version?: { text: string; range: InstructionRange }
 		keys: { key: string; items: string[]; ranges: InstructionRange[]; targets?: InstructionTarget[] }[]
 		malformed?: string[]
 	}
@@ -108,8 +110,12 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 	if (node.type === 'html' && node.value !== undefined) {
 		const annotation = parseAnnotation(node.value)
 		const spans = annotationItemSpans(node.value)
+		const version = annotationVersionSpan(node.value)
 		if (annotation !== undefined && spans !== undefined)
 			ail.annotation = {
+				...(version === undefined
+					? {}
+					: { version: { text: version.text, range: itemRange(node.value, range, version) } }),
 				keys: annotation.keys.map((key, index) => ({
 					key: key.key,
 					items: key.items,
