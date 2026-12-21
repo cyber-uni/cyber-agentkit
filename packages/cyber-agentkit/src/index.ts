@@ -106,7 +106,10 @@ export type {
 	InstructionRenameFile,
 	InstructionSection,
 	InstructionSplit,
+	InstructionSplitAcross,
 	InstructionSplitChoice,
+	InstructionSplitFile,
+	InstructionSplitOther,
 	InstructionTrace,
 	InstructionTraceDependent,
 	InstructionTraceFile,
@@ -133,6 +136,7 @@ export {
 	renameInstructionIdAcross,
 	resolveInstructionEdges,
 	splitInstructionSection,
+	splitInstructionSectionAcross,
 	traceInstructionId,
 	traceInstructionIdAcross,
 } from './instruction-language/index.js'

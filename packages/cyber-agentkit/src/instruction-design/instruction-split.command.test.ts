@@ -81,4 +81,59 @@ describe('instruction split', () => {
 		expect(errors()).toMatch(/missing-edge/)
 		expect(read(file)).toBe(optedIn)
 	})
+
+	it('rewrites a depends edge of a file named with --also', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n\nsetup stays in prose.\n',
+		)
+		expect(
+			await run(
+				'split',
+				file,
+				'setup',
+				'--at',
+				'Configure',
+				'--next-id',
+				'configure',
+				'--edge',
+				'notes=configure',
+				'--edge',
+				`${also}#verdict=configure`,
+				'--also',
+				also,
+			),
+		).toBe(0)
+		expect(printed()).toMatch(/split setup at Configure into configure/)
+		expect(read(file)).toContain('depends: #configure')
+		expect(read(also)).toContain('depends: AGENTS.md#configure')
+		expect(read(also)).toContain('setup stays in prose.')
+	})
+
+	it('writes none of the named files when an other-file edge has no chosen part', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n',
+		)
+		expect(
+			await run(
+				'split',
+				file,
+				'setup',
+				'--at',
+				'Configure',
+				'--next-id',
+				'configure',
+				'--edge',
+				'notes=configure',
+				'--also',
+				also,
+			),
+		).toBe(1)
+		expect(errors()).toMatch(/missing-edge/)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toContain('depends: AGENTS.md#setup')
+	})
 })

@@ -15,7 +15,7 @@ import { moveInstructionSectionAcross } from '../instruction-language/move-instr
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
-import { splitInstructionSection } from '../instruction-language/split-instruction-section.js'
+import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -280,6 +280,14 @@ function compareCommand({
 }
 
 /** The text of a file, or why it cannot be read. */
+function sameInstructionPath(left: string, right: string): boolean {
+	return left === right || normalizeInstructionPath(left) === normalizeInstructionPath(right)
+}
+
+function normalizeInstructionPath(path: string): string {
+	return path.replace(/\\/g, '/')
+}
+
 function readInstructionFile(file: string): { text: string; path: string } {
 	const path = resolve(file)
 	try {
@@ -854,7 +862,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'split',
 		description:
-			'Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every same-file depends edge that named the original section to the part `--edge` chooses. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`.',
+			'Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -876,7 +884,12 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			edge: {
 				description:
-					'A depends edge to remap, as `<dependent>=<part>`, where `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section.',
+					'A depends edge to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section.',
+				type: t.array(t.string()).optional(),
+			},
+			also: {
+				description:
+					'Another file whose depends edges that named the original section should follow the split. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -886,24 +899,48 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'cyber-agentkit instruction split AGENTS.md setup --at Configure --next-id configure --edge notes=configure',
 				description: 'Split setup at the Configure heading and point the notes edge at configure',
 			},
+			{
+				command:
+					'cyber-agentkit instruction split spec.md setup --at Configure --next-id configure --edge notes=configure --edge verdicts.md#verdict=configure --also verdicts.md',
+				description: 'Split setup and rewrite the verdict file',
+			},
 		],
 		async run(
 			this: { format: Format },
-			args: { file: string; id: string; at: string; 'next-id': string; edge?: string[] },
+			args: { file: string; id: string; at: string; 'next-id': string; edge?: string[]; also?: string[] },
 		) {
 			const { text, path } = readInstructionFile(args.file)
+			const alsoFiles = (args.also ?? []).map((file) => ({ given: file, ...readInstructionFile(file) }))
 			const edges: Record<string, string> = {}
+			const otherEdges = new Map(alsoFiles.map((file) => [file.path, {} as Record<string, string>]))
 			for (const item of args.edge ?? []) {
 				const cut = item.indexOf('=')
 				if (cut <= 0 || cut === item.length - 1)
 					return fail('bad-edge', `--edge ${item} is not <dependent>=<part>`, exitCodes.usage)
-				edges[item.slice(0, cut)] = item.slice(cut + 1)
+				const left = item.slice(0, cut)
+				const part = item.slice(cut + 1)
+				const hash = left.lastIndexOf('#')
+				if (hash > 0) {
+					const token = left.slice(0, hash)
+					const dependent = left.slice(hash + 1)
+					const match = alsoFiles.find(
+						(file) => sameInstructionPath(file.given, token) || sameInstructionPath(file.path, token),
+					)
+					if (match !== undefined && dependent.length > 0) {
+						const bucket = otherEdges.get(match.path)
+						if (bucket !== undefined) bucket[dependent] = part
+						continue
+					}
+				}
+				edges[left] = part
 			}
-			const split = splitInstructionSection(text, path, args.id, {
-				at: args.at,
-				nextId: args['next-id'],
-				edges,
-			})
+			const split = splitInstructionSectionAcross(
+				text,
+				path,
+				args.id,
+				{ at: args.at, nextId: args['next-id'], edges },
+				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: otherEdges.get(file.path) ?? {} })),
+			)
 			if (split === undefined)
 				return fail(
 					'not-opted-in',
@@ -923,18 +960,42 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (split.status === 'duplicate-id')
 				return fail('duplicate-id', `${args['next-id']} is already declared in ${args.file}`)
 			if (split.status === 'missing-edge')
-				return fail('missing-edge', `a same-file depends edge of ${args.file} that named ${args.id} has no --edge`)
+				return fail(
+					'missing-edge',
+					`a depends edge of ${args.file} or of a named other file that named ${args.id} has no --edge`,
+				)
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 			try {
 				write(path, split.text)
+				for (const other of split.others) write(other.path, other.text)
 			} catch (error) {
 				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
 			}
+			const written = [args.file, ...split.others.map((other) => other.path)]
 			return result(
-				{ file: args.file, id: args.id, at: args.at, nextId: args['next-id'], status: 'rewritten' },
-				{ render: { text: () => `${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}\n` } },
+				{
+					file: args.file,
+					id: args.id,
+					at: args.at,
+					nextId: args['next-id'],
+					status: 'rewritten',
+					others: split.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () =>
+							`${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}${
+								written.length > 1
+									? `\n${written
+											.slice(1)
+											.map((file) => `${file}: rewritten`)
+											.join('\n')}`
+									: ''
+							}\n`,
+					},
+				},
 			)
 		},
 	})

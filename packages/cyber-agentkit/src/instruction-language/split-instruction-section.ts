@@ -1,5 +1,6 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { normalizePath } from './resolve-edges.js'
 import { idGrammar, matchAddress, matchSection } from './section-address.js'
 import { traceInstructionId } from './trace-instruction-id.js'
 
@@ -24,6 +25,30 @@ export type InstructionSplitChoice = {
 	nextId: string
 	edges: Readonly<Record<string, string>>
 }
+
+/** One named other file an across-files split may rewrite. */
+export type InstructionSplitOther = {
+	text: string
+	path: string
+	edges: Readonly<Record<string, string>>
+}
+
+/** One named other file whose text an across-files split rewrote. */
+export type InstructionSplitFile = {
+	path: string
+	text: string
+}
+
+/** What splitting a section across named files answers (instruction-split-across-files R1 to R15). */
+export type InstructionSplitAcross =
+	| { status: 'rewritten'; text: string; others: InstructionSplitFile[] }
+	| { status: 'not-found' }
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'invalid-split-point' }
+	| { status: 'invalid-id' }
+	| { status: 'duplicate-id' }
+	| { status: 'missing-edge' }
+	| { status: 'invalid-level' }
 
 /**
  * Splits a declared section at a heading inside it and rewrites every same-file `depends` edge that
@@ -68,6 +93,47 @@ export function splitInstructionSection(
 	const rewritten = rewriteEdges(declared, path, choice.edges, section.idPath, nextPath, section.id, choice.nextId)
 	if (rewritten === undefined) return { status: 'not-found' }
 	return { status: 'rewritten', text: rewritten }
+}
+
+/**
+ * Splits a declared section and rewrites every `depends` edge that named the original section, in that file and in
+ * each named other file, so the edge names the part the author chose (instruction-split-across-files R1 to R15).
+ * Answers `undefined` when the split file does not opt in. A named other file that does not opt in is left as written.
+ * When the split is refused, no named file is rewritten. The given texts are not changed.
+ */
+export function splitInstructionSectionAcross(
+	text: string,
+	path: string,
+	address: string,
+	choice: InstructionSplitChoice,
+	others: readonly InstructionSplitOther[] = [],
+): InstructionSplitAcross | undefined {
+	const before = parseInstructionFile(text, path)
+	if (before === undefined) return undefined
+	const found = matchSection(before.sections, address)
+	if (found.status === 'none') return { status: 'not-found' }
+	if (found.status === 'ambiguous') return { status: 'ambiguous', paths: found.paths }
+	const section = before.sections[found.index]
+	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
+	const same = splitInstructionSection(text, path, address, choice)
+	if (same === undefined || same.status !== 'rewritten') return same
+	const secondPath = section.idPath.includes('/')
+		? `${section.idPath.slice(0, section.idPath.lastIndexOf('/'))}/${choice.nextId}`
+		: choice.nextId
+	const rewritten: InstructionSplitFile[] = []
+	const seen = new Set<string>()
+	const home = normalizePath(path)
+	for (const other of others) {
+		const otherPath = normalizePath(other.path)
+		if (otherPath === home || seen.has(otherPath)) continue
+		seen.add(otherPath)
+		if (parseInstructionFile(other.text, other.path) === undefined) continue
+		const next = rewriteOtherSplit(other, before, home, section.idPath, secondPath, section.id, choice.nextId)
+		if (next === 'missing-edge') return { status: 'missing-edge' }
+		if (next === undefined) return { status: 'not-found' }
+		if (next !== other.text) rewritten.push({ path: other.path, text: next })
+	}
+	return { status: 'rewritten', text: same.text, others: rewritten }
 }
 
 function splitPoint(
@@ -248,6 +314,42 @@ function rewriteEdges(
 		if (start < 0) return undefined
 		spans.push({ start, end: start + edge.target.length, text: nextTarget })
 	}
+	let next = source
+	for (const span of spans.sort((a, b) => b.start - a.start))
+		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
+	return next
+}
+
+function rewriteOtherSplit(
+	other: InstructionSplitOther,
+	home: InstructionModel,
+	homePath: string,
+	firstPath: string,
+	secondPath: string,
+	firstId: string,
+	secondId: string,
+): string | 'missing-edge' | undefined {
+	const model = parseInstructionFile(other.text, other.path)
+	if (model === undefined) return other.text
+	const source = other.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const spans: { start: number; end: number; text: string }[] = []
+	for (const edge of model.edges) {
+		if (edge.id === undefined || edge.reference !== undefined) continue
+		if (normalizePath(edge.path) !== homePath) continue
+		const named = matchAddress(home, edge.id)
+		if (named.status !== 'found' || named.kind !== 'section') continue
+		if (home.sections[named.index]?.idPath !== firstPath) continue
+		const chosen = choiceOf(edge, other.edges, model)
+		if (chosen === undefined || !namesPart(chosen, firstPath, secondPath, firstId, secondId)) return 'missing-edge'
+		const nextPath = chosen === secondPath || chosen === secondId ? secondPath : firstPath
+		const nextTarget = rewriteTarget(edge.target, nextPath)
+		if (nextTarget === edge.target) continue
+		const lineStart = lineOffset(source, edge.line)
+		const start = source.indexOf(edge.target, lineStart)
+		if (start < 0) return undefined
+		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+	}
+	if (spans.length === 0) return other.text
 	let next = source
 	for (const span of spans.sort((a, b) => b.start - a.start))
 		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`

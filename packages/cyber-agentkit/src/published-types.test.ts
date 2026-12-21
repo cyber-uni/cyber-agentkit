@@ -73,6 +73,7 @@ it('the instruction-language bundle does not include the rest of the package', (
 	expect(js).toContain('moveInstructionSection')
 	expect(js).toContain('moveInstructionSectionAcross')
 	expect(js).toContain('splitInstructionSection')
+	expect(js).toContain('splitInstructionSectionAcross')
 	expect(js).not.toMatch(/detectHarness/)
 	expect(js).not.toMatch(/function acquire\b/)
 	expect(js).not.toMatch(/clibuilder/)

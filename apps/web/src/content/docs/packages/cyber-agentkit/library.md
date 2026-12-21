@@ -195,7 +195,8 @@ other file that does not opt in is left as written. When the move is refused, no
 `instruction move <file> <id> [--to <destination>]` does the same-file rewrite in place. `instruction move <file> <id> [--to <destination>] --also <other>` also rewrites that other file.
 
 `splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, gives the second part `nextId`, and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. It returns `undefined` when the file did not opt in.
-`instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same rewrite in place.
+`splitInstructionSectionAcross(text, path, address, { at, nextId, edges }, others)` also rewrites every `depends` edge of each named other file whose path names the split file and whose address named the original section. The caller names that edge by the other file and the id of the section or entry that holds it. A named other file that does not opt in is left as written. When the split is refused, no named file is rewritten.
+`instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same-file rewrite in place. `instruction split <file> <id> --at <heading> --next-id <nextId> --also <other> --edge <other>#<dependent>=<part>` also rewrites that other file.
 
 `mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section. It returns `undefined` when the file did not opt in.
 `instruction merge <file> <keep> <from>` does the same rewrite in place.

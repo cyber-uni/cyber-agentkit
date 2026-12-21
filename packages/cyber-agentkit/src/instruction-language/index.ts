@@ -33,7 +33,13 @@ export type { InstructionRename, InstructionRenameAcross, InstructionRenameFile 
 export { renameInstructionId, renameInstructionIdAcross } from './rename-instruction-id.js'
 export type { InstructionFileLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
-export type { InstructionSplit, InstructionSplitChoice } from './split-instruction-section.js'
-export { splitInstructionSection } from './split-instruction-section.js'
+export type {
+	InstructionSplit,
+	InstructionSplitAcross,
+	InstructionSplitChoice,
+	InstructionSplitFile,
+	InstructionSplitOther,
+} from './split-instruction-section.js'
+export { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
 export type { InstructionTrace, InstructionTraceDependent, InstructionTraceFile } from './trace-instruction-id.js'
 export { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
