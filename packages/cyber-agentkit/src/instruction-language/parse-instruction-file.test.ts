@@ -173,8 +173,7 @@ it('E60: tagged comments on consecutive lines all annotate one heading, paragrap
 		'<!-- note -->',
 		'<!-- ail owner: me -->',
 		'',
-		'- item',
-		'  <!-- ail id: i -->',
+		'- **I1** item',
 		'  <!-- note -->',
 		'  <!-- ail depends: #a -->',
 		'',
@@ -185,7 +184,7 @@ it('E60: tagged comments on consecutive lines all annotate one heading, paragrap
 	expect(model?.sections.map((section) => section.id)).toEqual(['a'])
 	expect(model?.entries?.map((entry) => [entry.kind, entry.id])).toEqual([
 		['paragraph', 'p'],
-		['list-item', 'i'],
+		['list-item', 'I1'],
 	])
 	expect(model?.keys).toMatchObject([
 		{ key: 'owner', values: ['team'], section: 0 },
@@ -194,7 +193,7 @@ it('E60: tagged comments on consecutive lines all annotate one heading, paragrap
 	expect(model?.keys?.[0]).not.toHaveProperty('entry')
 	expect(model?.edges).toMatchObject([{ section: 0, entry: 1, id: 'a', status: 'resolved' }])
 	// a blank line ends the run, so the tagged comment after it annotates nothing
-	expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 19]])
+	expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unplaced-annotation', 18]])
 })
 
 it('E6: keeps an entry with an unknown key, where it sits', () => {
@@ -377,14 +376,11 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		section('Skills', 2, 'skills', 'skills', 8),
 		section('References', 3, 'references', 'skills/references', 11),
 	])
-	// the list item of the fifth example is an entry: found by its address, and its prefixed keys are kept
+	// the list item of the fifth example is an entry with no id: its `id` annotation no longer declares one (labels R2)
 	const withEntry = read(4)
 	expect(withEntry?.problems).toEqual([])
-	expect(withEntry?.entries).toEqual([
-		expect.objectContaining({ kind: 'list-item', id: 'UC7.1', idPath: 'impl-notes/UC7.1', section: 0 }),
-	])
-	const entryItems = [...(withEntry?.sections ?? []), ...(withEntry?.entries ?? [])]
-	expect(matchSection(entryItems, 'impl-notes/UC7.1').status).toBe('found')
+	expect(withEntry?.entries).toEqual([expect.objectContaining({ kind: 'list-item', section: 0 })])
+	expect(withEntry?.entries?.[0]).not.toHaveProperty('id')
 	// the sixth example is a whole file in Prettier's form, a blank line between each heading and its annotation, and it
 	// declares `#setup`, so that edge resolves; its two file edges stay unchecked until a lookup reads them
 	const notes = { start: 18, end: 27, startLine: 3, endLine: 4 }
@@ -868,7 +864,7 @@ describe('the ail tag, entries, and prefixed keys', () => {
 		expect(withOthers?.problems).toEqual([])
 	})
 
-	it('E41: a paragraph or list item takes an id from the annotation right after it, and its address names it', () => {
+	it('E41: a paragraph takes an id from the annotation right after it, a list item from its bold label, and each address names it', () => {
 		const text = [
 			'## A',
 			'<!-- ail id: a -->',
@@ -876,15 +872,11 @@ describe('the ail tag, entries, and prefixed keys', () => {
 			'First paragraph.',
 			'<!-- ail id: UC7.1 -->',
 			'',
-			'- item one',
+			'- **UC7.2** item one',
 			'  continued',
-			'  <!-- ail id: UC7.2 -->',
-			'- item two',
-			'  - nested',
-			'    <!-- ail id: nested -->',
-			'  <!-- ail id: two -->',
-			'1. numbered',
-			'   <!-- ail id: num -->',
+			'- **T2** item two',
+			'  - **N1** nested',
+			'1. **N3** numbered',
 			'',
 			'Plain paragraph.',
 			'',
@@ -893,18 +885,18 @@ describe('the ail tag, entries, and prefixed keys', () => {
 		expect(model?.entries).toMatchObject([
 			{ kind: 'paragraph', section: 1, line: 7, id: 'UC7.1', idPath: 'a/UC7.1' },
 			{ kind: 'list-item', section: 1, line: 10, id: 'UC7.2', idPath: 'a/UC7.2' },
-			{ kind: 'list-item', section: 1, line: 14, id: 'nested', idPath: 'a/nested' },
-			{ kind: 'list-item', section: 1, line: 13, id: 'two', idPath: 'a/two' },
-			{ kind: 'list-item', section: 1, line: 17, id: 'num', idPath: 'a/num' },
+			{ kind: 'list-item', section: 1, line: 12, id: 'T2', idPath: 'a/T2' },
+			{ kind: 'list-item', section: 1, line: 13, id: 'N1', idPath: 'a/N1' },
+			{ kind: 'list-item', section: 1, line: 14, id: 'N3', idPath: 'a/N3' },
 		])
 		expect(model?.problems).toEqual([])
 		// R57: each entry has a source range, the paragraph's lines to its annotation, or the whole list item
 		expect(model?.entries?.map((entry) => [entry.range.startLine, entry.range.endLine])).toEqual([
 			[7, 8],
-			[10, 12],
-			[14, 15],
-			[13, 16],
-			[17, 18],
+			[10, 11],
+			[12, 13],
+			[13, 13],
+			[14, 14],
 		])
 		// the address `#<section path>/<entry id>`, or a trailing part of it, finds the entry
 		const items = [...(model?.sections ?? []), ...(model?.entries ?? [])]
@@ -1168,18 +1160,19 @@ describe('where an annotation describes, and what an entry id may be', () => {
 		const amid = read('- one\n  <!-- ail id: amid -->\n  more of one\n')
 		expect(amid?.entries).toBeUndefined()
 		expect(unplaced(amid)).toEqual([8])
-		const end = read('- one\n  more of one\n  <!-- ail id: end -->\n')
-		expect(end?.entries?.map((entry) => entry.id)).toEqual(['end'])
+		const end = read('- **E1** one\n  more of one\n  <!-- ail depends: #a -->\n')
+		expect(end?.entries?.map((entry) => entry.id)).toEqual(['E1'])
+		expect(end?.edges).toHaveLength(1)
 		expect(unplaced(end)).toEqual([])
 		// two annotation lines at the end both describe the item
-		const two = read('- one\n  <!-- ail id: end -->\n  <!-- ail depends: #a -->\n')
-		expect(two?.entries?.map((entry) => entry.id)).toEqual(['end'])
-		expect(two?.edges).toHaveLength(1)
+		const two = read('- **E1** one\n  <!-- ail depends: #a -->\n  <!-- ail depends: #b -->\n')
+		expect(two?.entries?.map((entry) => entry.id)).toEqual(['E1'])
+		expect(two?.edges).toHaveLength(2)
 		expect(unplaced(two)).toEqual([])
 		// an item with a nested item: its annotation after the nested item is at its end
-		const nested = read('- outer\n  - inner\n  <!-- ail id: outer -->\n- next\n')
+		const nested = read('- **E1** outer\n  - inner\n  <!-- ail depends: #a -->\n- next\n')
 		expect(nested?.entries?.map((entry) => [entry.id, entry.range.startLine, entry.range.endLine])).toEqual([
-			['outer', 7, 9],
+			['E1', 7, 9],
 		])
 	})
 
@@ -1226,10 +1219,12 @@ describe('where an annotation describes, and what an entry id may be', () => {
 	})
 
 	it('E57: a loose list item takes its own indented last line after a blank line, and a paragraph takes none (R58, UC9.8)', () => {
-		const loose = read('- one\n\n  more of one\n\n  <!-- ail id: one -->\n\n- two\n\n  <!-- ail id: two -->\n')
+		const loose = read(
+			'- **E1** one\n\n  more of one\n\n  <!-- ail depends: #a -->\n\n- **E2** two\n\n  <!-- ail depends: #b -->\n',
+		)
 		expect(loose?.entries?.map((entry) => [entry.kind, entry.id])).toEqual([
-			['list-item', 'one'],
-			['list-item', 'two'],
+			['list-item', 'E1'],
+			['list-item', 'E2'],
 		])
 		expect(unplaced(loose)).toEqual([])
 		// a blank line and then a comment at the margin is no item's own line, and neither is one after a paragraph
@@ -1341,5 +1336,48 @@ it('E59: a lone carriage return ends a line as a line feed does, so the layout l
 		end: 4,
 		anchor: { kind: 'heading', line: 3, last: 3 },
 		target: { kind: 'section' },
+	})
+})
+
+describe('a list item declares its id by a bold leading label (instruction-model labels R1 to R6)', () => {
+	const head = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail id: a -->\n\n'
+	const read = (body: string) => parseInstructionFile(`${head}${body}`, skill)
+
+	it('E62: `- **E65** (induced) text` declares E65, with no id in its annotation (labels R1, R2, UC1)', () => {
+		const model = read('- **E65** (induced) text\n  <!-- ail depends: #a -->\n')
+		expect(model?.entries).toEqual([
+			expect.objectContaining({ kind: 'list-item', section: 1, id: 'E65', idPath: 'a/E65' }),
+		])
+		expect(model?.problems).toEqual([])
+		// an `id` key on the item gives it no id, and the item keeps its label
+		const keyed = read('- **E65** text\n  <!-- ail id: other -->\n')
+		expect(keyed?.entries?.[0]).toMatchObject({ id: 'E65' })
+		expect(keyed?.keys).toMatchObject([{ key: 'id', values: ['other'], section: 1, entry: 0 }])
+	})
+
+	it('E63: a bare label and a backticked label declare nothing (labels UC1.1, UC1.2)', () => {
+		expect(read('- E65 text\n').entries).toBeUndefined()
+		expect(read('- `E65` text\n').entries).toBeUndefined()
+	})
+
+	it('E64: a bold label followed by a comma or a semicolon declares nothing, and one followed by a space does (labels R4, UC1.3)', () => {
+		expect(read('- **E25**, cited here\n').entries).toBeUndefined()
+		expect(read('- **E25**; cited here\n').entries).toBeUndefined()
+		expect(read('- **E25** cited here\n').entries?.[0]).toMatchObject({ id: 'E25' })
+	})
+
+	it('E65: bold text that is not a label declares nothing (labels R5, K2)', () => {
+		expect(read('- **Note** text\n').entries).toBeUndefined()
+		expect(read('- **note1** text\n').entries).toBeUndefined()
+		expect(read('- **ABCD1** text\n').entries).toBeUndefined()
+	})
+
+	it('E66: a label declared twice under one parent is a duplicate, and the second item takes no id (labels R6, R56)', () => {
+		const model = read('- **E1** first\n- **E1** second\n')
+		expect(model?.entries?.map((entry) => [entry.id, entry.line])).toEqual([
+			['E1', 7],
+			[undefined, 8],
+		])
+		expect(model?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
 	})
 })

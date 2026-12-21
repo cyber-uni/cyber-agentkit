@@ -64,6 +64,11 @@ export type InstructionLayout = {
 const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
 const entryIdPattern = new RegExp(`^(?:(${namespacePattern}):)?(${entryIdGrammar})$`)
 export const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
+// A bold leading label (instruction-model labels K1, K2): `**E65**`, `**UC3.2**`, then the end of the line, a space, `.`, `:`,
+// `)`, `|`, or an em dash. A comma or semicolon after it, or any other bold text, declares nothing.
+const boldLabelPattern = /^\*\*([A-Z]{1,3}\d+(?:\.\d+)*)\*\*(?=$| |[.:)|\u2014])/
+/** A list item's bold leading label: the id it declares, and the line the item starts on (0-based). */
+type ItemLabel = { line: number; label: string }
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
 const setextPattern = /^ {0,3}(=+|-+)[ \t]*$/
 const fencePattern = /^ {0,3}(`{3,}|~{3,})/
@@ -102,9 +107,11 @@ function fenceOpen(line: string): string | undefined {
 function scan(
 	lines: string[],
 	from: number,
-): { headings: Heading[]; comments: Comment[]; itemEnds: Map<number, number> } {
+): { headings: Heading[]; comments: Comment[]; itemEnds: Map<number, number>; labels: ItemLabel[] } {
 	const headings: Heading[] = []
 	const comments: Comment[] = []
+	// The bold leading label of each list item that declares one, in file order (instruction-model labels R1).
+	const labels: ItemLabel[] = []
 	// The last line (0-based) of each list item, by the line it starts on: the item's own text and what is nested in it.
 	const itemEnds = new Map<number, number>()
 	const extend = (open: { content: number; line: number }[], last: number) => {
@@ -205,6 +212,8 @@ function scan(
 			while (items.length > 0 && (items[items.length - 1] as { content: number }).content > indent) items.pop()
 			const gap = (marker[3] as string).length
 			items.push({ content: indent + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1), line: i })
+			const label = boldLabelPattern.exec(line.slice(marker[0].length))?.[1]
+			if (label !== undefined) labels.push({ line: i, label })
 			extend(items, i)
 			follows = { kind: 'list' }
 		} else if (items.length > 0 && (owner !== undefined || follows?.kind === 'list')) {
@@ -227,7 +236,7 @@ function scan(
 			paragraph = i
 		}
 	}
-	return { headings, comments, itemEnds }
+	return { headings, comments, itemEnds, labels }
 }
 
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
@@ -374,7 +383,7 @@ function readInstruction(
 	}
 	const own = frontMatterBlock(source)
 	const front = given === undefined ? own : { raw: own?.raw ?? '', value: given as unknown, lines: own?.lines ?? 0 }
-	const { headings, comments, itemEnds } = scan(lines, front ? front.lines : 0)
+	const { headings, comments, itemEnds, labels } = scan(lines, front ? front.lines : 0)
 	// The opt-in is read from the effective front matter, the same one the run reads (instruction-model R36): front matter
 	// that is not a mapping, a `metadata` that is not a map, record keys (K11, R33), and no key at all (R35) count as none.
 	const effective = effectiveFrontMatter(front?.value)
@@ -445,9 +454,12 @@ function readInstruction(
 				line,
 			})
 		}
+		// A list item's id is its bold leading label (instruction-model labels R2), so an `id` key on it is kept and has no effect.
+		const itemId = entry !== undefined && (entries[entry] as InstructionEntry).kind === 'list-item'
 		if (annotation.key === 'depends') addEdges(annotation.items, section, line, entry)
-		else if (annotation.key === 'id' && entry !== undefined) declareEntryId(annotation.items, entry, line)
-		else if (annotation.key === 'id' && section !== undefined) declareId(annotation.items, section, line)
+		else if (annotation.key === 'id' && entry !== undefined && !itemId) declareEntryId(annotation.items, entry, line)
+		else if (annotation.key === 'id' && entry === undefined && section !== undefined)
+			declareId(annotation.items, section, line)
 		else keys.push({ key: annotation.key, values: annotation.items, ...at, line })
 	}
 	// The line of each id declared, by the nearest ancestor with an id ('' for the file root) and the id.
@@ -600,10 +612,10 @@ function readInstruction(
 	const entryFor = (
 		anchor: Extract<Anchor, { kind: 'paragraph' | 'list-item' }>,
 		section: number | undefined,
-		comment: Comment,
+		end: number,
 	) => {
 		const key = `${anchor.kind}:${anchor.line}`
-		const last = anchor.kind === 'list-item' ? (itemEnds.get(anchor.line) ?? comment.end) : comment.end
+		const last = anchor.kind === 'list-item' ? (itemEnds.get(anchor.line) ?? end) : end
 		const known = entryOf.get(key)
 		if (known !== undefined) {
 			const own = entries[known] as InstructionEntry
@@ -715,8 +727,22 @@ function readInstruction(
 	})
 	// The annotations of the headings and of the entries, in the order of the file, so that an id declared first is the
 	// one a later one of the same parent repeats (instruction-model R5, R56, R46).
-	for (const { comment, annotation, file } of read) {
-		if (file) continue
+	// The list items that declare their id by a bold label join the annotations in file order, so an owner's id is declared
+	// before an entry under it reads it (instruction-model R49).
+	const events = [
+		...read.filter((item) => !item.file).map((item) => ({ line: item.comment.start, item })),
+		...labels.map((label) => ({ line: label.line, label })),
+	].sort((a, b) => a.line - b.line)
+	for (const event of events) {
+		if ('label' in event) {
+			const { label } = event
+			const at = headings.filter((heading) => heading.line < label.line).length - 1
+			const section = at < 0 ? undefined : at
+			const entry = entryFor({ kind: 'list-item', line: label.line }, section, label.line)
+			declareEntryId([label.label], entry, label.line + 1)
+			continue
+		}
+		const { comment, annotation } = event.item
 		const anchor = comment.anchor
 		const section = headings.filter((heading) => heading.line < comment.start).length - 1
 		if (!anchor || !atItemEnd(comment)) {
@@ -734,7 +760,7 @@ function readInstruction(
 			targets.set(comment, { kind: 'section', section: anchor.index })
 		} else {
 			const at = section < 0 ? undefined : section
-			const entry = entryFor(anchor, at, comment)
+			const entry = entryFor(anchor, at, comment.end)
 			noted(annotation, comment, { ...(at === undefined ? {} : { section: at }), entry }, 'none')
 			targets.set(comment, { kind: 'entry', entry })
 		}
