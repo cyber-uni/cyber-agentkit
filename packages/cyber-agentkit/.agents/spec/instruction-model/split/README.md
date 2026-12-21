@@ -53,7 +53,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 - **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section and a chosen part for each same-file `depends` edge that named the original.
 - **Entry points:** library call, primary.
 - **Inputs:** the file text, its path, the address of the section to split, the split point (K2), the new id, and the part each such edge now names.
-- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every remapped edge names the chosen part, and every section's wording is unchanged.
+- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, and every section's wording is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
   - **UC1.2** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point.
@@ -67,7 +67,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 - **Entry points:** library call, primary.
 - **Inputs:** the same file and split as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the split headings' ids and the `depends` edges that named the original section.
+- **Extensions:** none, this slice rewrites only the split headings' ids, the `depends` edges that named the original section, and the `depends` edges that named a declaration in the second part.
 
 ## Criteria
 
@@ -89,6 +89,8 @@ Today splitting a section is a hand edit. Edges that named the original id still
   <!-- ail sdd.from: instruction-model duplicate-id -->
 - **R8** (induced) When a same-file `depends` edge that named the original section has no chosen part, the file is not rewritten. (UC1.5)
   <!-- ail sdd.from: #705 -->
+- **R10** (induced) A same-file `depends` edge that named a declaration in the second part names that declaration at its new id path after the rewrite, with no chosen part. A declaration in the first part keeps its id path. (UC1)
+  <!-- ail sdd.from: #705, instruction-split K2 -->
 
 **Look-alikes** (UC2)
 

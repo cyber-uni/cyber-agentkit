@@ -51,7 +51,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section, a chosen part for each `depends` edge that named the original section, and other files whose `depends` edges should follow.
 - **Entry points:** library call, primary; command `instruction split`.
 - **Inputs:** the file text, its path, the address of the section to split, the split point, the new id, the part each such edge now names, and the text and path of each other file to update.
-- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every remapped edge of that file and of each named other file names the chosen part, and every other character of those files is unchanged.
+- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every edge that named the original section names the chosen part, every edge that named a declaration in the second part names that declaration at its new id path, and every other character of those files is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
   - **UC1.2** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point.
@@ -67,7 +67,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **Entry points:** library call, primary; command `instruction split`.
 - **Inputs:** the same files and split as UC1.
 - **Success:** that look-alike text is unchanged.
-- **Extensions:** none, this slice rewrites only the split headings' ids and the `depends` edges that named the original section.
+- **Extensions:** none, this slice rewrites only the split headings' ids, the `depends` edges that named the original section, and the `depends` edges that named a declaration in the second part.
 
 ## Criteria
 
@@ -109,6 +109,8 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 
 - **R15** (induced) The command `instruction split` with no other file named writes as the same-file split does. With other files named, it writes each rewritten named file, and writes none of them when the split is refused. (UC1, UC1.6)
   <!-- ail sdd.from: #705, #750 -->
+- **R16** (induced) A `depends` edge of the split file or of a named other opted-in file that named a declaration in the second part names that declaration at its new id path after the rewrite, with no chosen part. The rewritten edge is written as that declaration's new full id path. (UC1)
+  <!-- ail sdd.from: #705, instruction-split R10 -->
 
 ## Open questions
 
