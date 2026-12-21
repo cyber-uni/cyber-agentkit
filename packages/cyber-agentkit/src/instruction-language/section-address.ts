@@ -29,6 +29,21 @@ const name = idGrammar
  * (Codex's `validate_plugin_segment`, E-CODEX-P8). It never holds `:`, `/`, or whitespace.
  */
 export const namespacePattern = '[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*'
+const namespaceExact = new RegExp(`^${namespacePattern}$`)
+
+/** A namespace as the grammar writes it: non-empty parts of letters, digits, `_`, and `-`, joined by `.`. */
+export type InstructionNamespace = { segments: string[] }
+
+/** Reads a namespace into its dot-separated parts, or `undefined` when it is not one. */
+export function parseNamespace(namespace: string): InstructionNamespace | undefined {
+	if (!namespaceExact.test(namespace)) return undefined
+	return { segments: namespace.split('.') }
+}
+
+/** The namespace text `parseNamespace` read. */
+export function formatNamespace(namespace: InstructionNamespace): string {
+	return namespace.segments.join('.')
+}
 /**
  * An address: an id, or an id path or its trailing part, names joined by `/`. Its last name may be an entry's id
  * (`#a/UC7.1`), which may hold `.` (instruction-model K9, K13).
@@ -41,6 +56,8 @@ export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${name}/)
  */
 export type InstructionAddress = {
 	namespace?: string
+	/** The namespace split on `.`, present when `namespace` is. */
+	namespaceParts?: InstructionNamespace
 	names: string[]
 	id: string
 	/** The final entry id split on `.`. */
@@ -55,9 +72,11 @@ export function parseAddress(address: string): InstructionAddress | undefined {
 	const parts = rest.split('/')
 	const id = parts.pop()
 	const entryId = id === undefined ? undefined : parseEntryId(id)
-	if (id === undefined || entryId === undefined) return undefined
+	const namespaceParts = namespace === undefined ? undefined : parseNamespace(namespace)
+	if (id === undefined || entryId === undefined || (namespace !== undefined && namespaceParts === undefined))
+		return undefined
 	return {
-		...(namespace === undefined ? {} : { namespace }),
+		...(namespace === undefined || namespaceParts === undefined ? {} : { namespace, namespaceParts }),
 		names: parts,
 		id,
 		entryId,

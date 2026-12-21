@@ -36,8 +36,15 @@ export type { InstructionRename, InstructionRenameAcross, InstructionRenameFile 
 export { renameInstructionId, renameInstructionIdAcross } from './rename-instruction-id.js'
 export type { InstructionFileLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
-export type { InstructionAddress, InstructionEntryId } from './section-address.js'
-export { formatAddress, formatEntryId, parseAddress, parseEntryId } from './section-address.js'
+export type { InstructionAddress, InstructionEntryId, InstructionNamespace } from './section-address.js'
+export {
+	formatAddress,
+	formatEntryId,
+	formatNamespace,
+	parseAddress,
+	parseEntryId,
+	parseNamespace,
+} from './section-address.js'
 export type {
 	InstructionSplit,
 	InstructionSplitAcross,

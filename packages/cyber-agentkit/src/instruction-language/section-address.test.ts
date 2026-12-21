@@ -5,10 +5,12 @@ import {
 	differByNamespace,
 	formatAddress,
 	formatEntryId,
+	formatNamespace,
 	matchAddress,
 	matchSection,
 	parseAddress,
 	parseEntryId,
+	parseNamespace,
 } from './section-address.js'
 
 const sections = [
@@ -48,11 +50,16 @@ it('E4b: an address reads as a namespace, name segments, and a final entry id', 
 	})
 	expect(parseAddress('plug:commits/references')).toEqual({
 		namespace: 'plug',
+		namespaceParts: { segments: ['plug'] },
 		names: ['commits'],
 		id: 'references',
 		entryId: { segments: ['references'] },
 		identifier: false,
 	})
+	expect(parseAddress('acme.tools:a/UC7.1')?.namespaceParts).toEqual({ segments: ['acme', 'tools'] })
+	expect(parseNamespace('a_b-c')).toEqual({ segments: ['a_b-c'] })
+	expect(formatNamespace({ segments: ['acme', 'tools'] })).toBe('acme.tools')
+	for (const namespace of ['', 'a..b', '.a', 'a.', 'a:b', 'a/b']) expect(parseNamespace(namespace)).toBeUndefined()
 	expect(parseAddress('setup')).toEqual({
 		names: [],
 		id: 'setup',
