@@ -183,6 +183,7 @@ declaration are rewritten to the new full id path. It returns `undefined` when t
 `instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same rewrite in place.
 
 `mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section. It returns `undefined` when the file did not opt in.
+`instruction merge <file> <keep> <from>` does the same rewrite in place.
 
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other

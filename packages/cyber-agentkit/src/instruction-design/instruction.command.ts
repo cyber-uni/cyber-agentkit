@@ -9,6 +9,7 @@ import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { deleteInstructionId } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { mergeInstructionSection } from '../instruction-language/merge-instruction-section.js'
 import { moveInstructionSection } from '../instruction-language/move-instruction-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
@@ -795,6 +796,72 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'merge',
+		description:
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every same-file depends edge that named either section so it names the kept section. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'keep',
+				description:
+					'The address of the section to keep: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+			{
+				name: 'from',
+				description: 'The address of the section to merge into the kept section, named the same way.',
+				type: t.string(),
+			},
+		],
+		examples: [
+			{
+				command: 'cyber-agentkit instruction merge AGENTS.md setup configure',
+				description: 'Merge the configure section into the setup section',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; keep: string; from: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const merged = mergeInstructionSection(text, path, args.keep, args.from)
+			if (merged === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections to merge`,
+				)
+			if (merged.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.keep} or ${args.from}`)
+			if (merged.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`an address of ${args.file} matches more than one section: ${merged.paths.join(', ')}; use a longer id path${namespaceHint(merged.paths)}`,
+				)
+			if (merged.status === 'invalid-merge')
+				return fail(
+					'invalid-merge',
+					`the sections ${args.keep} and ${args.from} of ${args.file} cannot be merged: they must be two different sections of the same parent`,
+				)
+			if (merged.status === 'duplicate-id')
+				return fail('duplicate-id', `merging ${args.from} into ${args.keep} would duplicate an id in ${args.file}`)
+			if (merged.status === 'invalid-level')
+				return fail(
+					'invalid-level',
+					`merging ${args.from} into ${args.keep} would write a heading level outside 1 to 6`,
+				)
+			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+			try {
+				write(path, merged.text)
+			} catch (error) {
+				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+			}
+			return result(
+				{ file: args.file, keep: args.keep, from: args.from, status: 'rewritten' },
+				{ render: { text: () => `${args.file}: merged ${args.from} into ${args.keep}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -942,7 +1009,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
@@ -954,6 +1021,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			deleteCommand(options),
 			moveCommand(options),
 			splitCommand(options),
+			mergeCommand(options),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),
