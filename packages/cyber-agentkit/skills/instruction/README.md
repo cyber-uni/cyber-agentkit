@@ -15,7 +15,7 @@ that.
 | `find` | prints the section of an opted-in file that an address (an id, an id path, or its trailing part) names, found even after its heading was reworded |
 | `tree` | reads an opted-in file as a syntax tree of its Markdown and AIL nodes; the default answer is the node counts, and `--full` includes the tree |
 | `trace` | finds the declaration an address names and lists every `depends` edge that names it, in that file and in each file `--also` names |
-| `rename` | renames a declared id and rewrites every same-file `depends` edge that named it |
+| `rename` | renames a declared id and rewrites every `depends` edge that named it, in that file and in each file `--also` names |
 | `delete` | removes a declared id so that address no longer names a section or an entry |
 | `move` | moves a declared section and its subsections under another parent, or to the file root |
 | `split` | splits a declared section at a heading inside it and remaps each `depends` edge that named the original |

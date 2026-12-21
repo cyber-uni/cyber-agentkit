@@ -7,3 +7,12 @@ outcome:
       C15:
         - script: 'grep -q "ail id: impl-notes" AGENTS.md && grep -q "depends: #impl-notes" AGENTS.md && ! grep -q "ail id: notes" AGENTS.md && grep -q "notes stays in prose." AGENTS.md'
         - regex: 'impl-notes'
+  - id: rename-across
+    prompt: Rename the section id setup to install in AGENTS.md, and also update
+      notes.md so its depends edges follow, using /instruction.
+    files: files/rename-across
+    criteria: [C15]
+    checks:
+      C15:
+        - script: 'grep -q "ail id: install" AGENTS.md && grep -q "depends: AGENTS.md#install" notes.md && ! grep -q "ail id: setup" AGENTS.md && grep -q "Install the tool." AGENTS.md'
+        - regex: 'install'
