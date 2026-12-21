@@ -7,3 +7,13 @@ outcome:
       C16:
         - script: 'grep -q "## Other" AGENTS.md && ! grep -q "ail id: other" AGENTS.md && grep -q "Other text." AGENTS.md'
         - regex: '[Dd]elet'
+  - id: delete-across
+    prompt: Delete the section id other in AGENTS.md, and also check notes.md for a
+      depends edge that still names it, using /instruction.
+    files: files/delete-across
+    criteria: [C16]
+    checks:
+      C16:
+        - script: 'grep -q "ail id: other" AGENTS.md && grep -q "depends: AGENTS.md#other"
+            notes.md && grep -q "Other text." AGENTS.md'
+        - regex: 'notes\.md|depends'

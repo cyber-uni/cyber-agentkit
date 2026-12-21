@@ -16,7 +16,7 @@ that.
 | `tree` | reads an opted-in file as a syntax tree of its Markdown and AIL nodes; the default answer is the node counts, and `--full` includes the tree |
 | `trace` | finds the declaration an address names and lists every `depends` edge that names it, in that file and in each file `--also` names |
 | `rename` | renames a declared id and rewrites every `depends` edge that named it, in that file and in each file `--also` names |
-| `delete` | removes a declared id so that address no longer names a section or an entry |
+| `delete` | removes a declared id so that address no longer names a section or an entry, after checking that file and each file `--also` names |
 | `move` | moves a declared section and its subsections under another parent, or to the file root |
 | `split` | splits a declared section at a heading inside it and remaps each `depends` edge that named the original |
 | `merge` | merges two declared sections of the same parent, keeping the first id |
