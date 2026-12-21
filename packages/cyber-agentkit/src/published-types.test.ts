@@ -65,6 +65,7 @@ it('the instruction-language bundle does not include the rest of the package', (
 	expect(js).toContain('traceInstructionId')
 	expect(js).toContain('renameInstructionId')
 	expect(js).toContain('deleteInstructionId')
+	expect(js).toContain('mergeInstructionSection')
 	expect(js).toContain('moveInstructionSection')
 	expect(js).toContain('splitInstructionSection')
 	expect(js).not.toMatch(/detectHarness/)

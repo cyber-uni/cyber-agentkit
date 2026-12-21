@@ -20,6 +20,8 @@ export type {
 	InstructionSection,
 } from './instruction-model.js'
 export { instructionModelSchema } from './instruction-model-schema.js'
+export type { InstructionMerge } from './merge-instruction-section.js'
+export { mergeInstructionSection } from './merge-instruction-section.js'
 export type { InstructionMove } from './move-instruction-section.js'
 export { moveInstructionSection } from './move-instruction-section.js'
 export { parseInstructionFile } from './parse-instruction-file.js'
