@@ -256,3 +256,16 @@ it('E21: checking a model read already answers what checking its text answers (i
 		expect(checkInstructionModel(model, lookup)).toEqual(checkInstructionFile(text, 'AGENTS.md', lookup))
 	}
 })
+
+it('E9: a `;` inside an annotation value warns malformed-annotation with its line, and keeps the entry and its keys', () => {
+	const text = `${head}## A\n<!-- ail id: a; oops -->\n\nFirst paragraph.\n<!-- ail id: b; sdd.from: F1: x; y -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	expect(result.optedIn && result.failing).toEqual([])
+	expect(result.optedIn && result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([
+		['malformed-annotation', 'warning', 4],
+		['malformed-annotation', 'warning', 7],
+	])
+	const model = parseInstructionFile(text, 'AGENTS.md')
+	expect(model?.sections.map((section) => section.id)).toContain('a')
+	expect(model?.keys.map((key) => [key.key, key.values])).toEqual([['sdd.from', ['F1: x']]])
+})

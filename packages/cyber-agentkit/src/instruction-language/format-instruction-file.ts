@@ -25,7 +25,7 @@ export type InstructionFormat =
 	| { status: 'canonical' | 'formatted'; text: string }
 
 /** The warning that refuses a file besides every error the check fails on (K2): a tagged comment the model skips. */
-const refusingWarnings: readonly string[] = ['unplaced-annotation']
+const refusingWarnings: readonly string[] = ['unplaced-annotation', 'malformed-annotation']
 
 /** One output line: its text and its line ending, or `undefined` for a line format writes, which takes the file's. */
 type Row = { text: string; eol?: string }

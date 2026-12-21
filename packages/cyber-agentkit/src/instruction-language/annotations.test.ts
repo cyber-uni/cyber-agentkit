@@ -18,7 +18,6 @@ it('E2: a comment that is not an annotation reads to nothing', () => {
 		'<!-- ail id: -->',
 		'<!---->',
 		'<!-- -->',
-		'<!-- ail id: a; oops -->',
 		'<!-- ail -->',
 		'<!-- ail 1.0 1.1 -->',
 		'not a comment',
@@ -59,8 +58,29 @@ it('E5: a bare version may come first, with entries after it', () => {
 		version: '1.0',
 		keys: [{ key: 'depends', items: ['references/api.md'] }],
 	})
-	expect(parseAnnotation('<!-- ail id: a; 1.0 -->')).toBeUndefined()
 	expect(parseAnnotation('<!-- ail one -->')).toBeUndefined()
+})
+
+it('E8: a part that cannot be read is left out, the keys beside it are kept, and the part is named', () => {
+	expect(parseAnnotation('<!-- ail id: a; oops -->')).toEqual({
+		keys: [{ key: 'id', items: ['a'] }],
+		malformed: ['oops'],
+	})
+	expect(parseAnnotation('<!-- ail id: a; 1.0 -->')).toEqual({
+		keys: [{ key: 'id', items: ['a'] }],
+		malformed: ['1.0'],
+	})
+	expect(parseAnnotation('<!-- ail id: E1; sdd.from: F1: a; b -->')).toEqual({
+		keys: [
+			{ key: 'id', items: ['E1'] },
+			{ key: 'sdd.from', items: ['F1: a'] },
+		],
+		malformed: ['b'],
+	})
+	expect(parseAnnotation('<!-- ail depends: https://example.com/a;b, #c -->')).toEqual({
+		keys: [{ key: 'depends', items: ['https://example.com/a'] }],
+		malformed: ['b, #c'],
+	})
 })
 
 it("E6: a dotted key is a prefixed key, another tool's, and a bare key belongs to the language", () => {

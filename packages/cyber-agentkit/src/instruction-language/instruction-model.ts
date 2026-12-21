@@ -91,6 +91,8 @@ export type InstructionProblemCode =
 	| 'unknown-version'
 	/** A warning: a tagged comment that follows nothing it can describe, so it is skipped (instruction-model R43). */
 	| 'unplaced-annotation'
+	/** A warning: a part of a tagged comment the reader could not read, such as a `;` in a value; the keys beside it are kept (instruction-model R7, D3). */
+	| 'malformed-annotation'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */
 	| 'excluded-region'
 

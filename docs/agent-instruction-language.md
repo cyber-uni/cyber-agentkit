@@ -90,7 +90,7 @@ An annotation that follows none of these places describes nothing, and the parse
 
 **Reserved.** This is kept free for later and defined only when something needs it ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)):
 
-- quoting an item, for a path that contains `,` or `;`.
+- quoting an item, for a path that contains `,` or `;`. Until then an item cannot hold `;`: the `;` ends the key, and what follows it without a `key:` is a leftover part. The reader keeps the keys it can read and reports the leftover as a `malformed-annotation` warning with its line, which does not fail the check. Nothing is dropped silently, and `format` refuses the file rather than rewrite it without the leftover.
 
 **Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above describes nothing, and the parser skips it. A check warns of every such comment, with its line, whatever keys it holds, since it looks like a mistake and is otherwise lost without a trace.
 

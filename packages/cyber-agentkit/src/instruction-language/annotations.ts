@@ -6,8 +6,12 @@ const tagPattern = /^ail(?=\s)/
 /** One `key: value` part of an annotation, a key (instruction-model K16), its value split into items. */
 export type AnnotationKey = { key: string; items: string[] }
 
-/** What an annotation reads to: the version a file annotation carries, when it has one, and its keys. */
-export type Annotation = { version?: string; keys: AnnotationKey[] }
+/**
+ * What an annotation reads to: the version a file annotation carries, when it has one, and its keys. `malformed` holds
+ * each part of the comment the reader could not read (a part with no `key:`, a bad key, or no item), so the keys
+ * beside it still count and the file reports the part (instruction-model R7, D3).
+ */
+export type Annotation = { version?: string; keys: AnnotationKey[]; malformed?: string[] }
 
 /**
  * The text of an annotation comment after its tag, or `undefined` when the comment is not tagged: a comment is an
@@ -23,13 +27,15 @@ export function annotationBody(comment: string): string | undefined {
 /**
  * Reads an HTML comment as an annotation: the tag `ail`, then `key: value` keys separated by `;`, each value a list
  * of items separated by `,`. The first part may be a bare version, such as `<!-- ail 1.0; depends: a.md -->`; the reader
- * of the file says where one counts. A comment without the tag, such as `<!-- toc: false -->`, or one that is not
- * `key: value` keys, answers `undefined`: it is skipped.
+ * of the file says where one counts. A comment without the tag, such as `<!-- toc: false -->`, or one with no readable
+ * `key: value` key at all, such as `<!-- ail one -->`, answers `undefined`: it is skipped. A part that cannot be read,
+ * such as the `b` in `<!-- ail id: a; b -->`, is left out and named in `malformed`, so the keys beside it still count.
  */
 export function parseAnnotation(comment: string): Annotation | undefined {
 	const body = annotationBody(comment)
 	if (body === undefined) return undefined
 	const keys: AnnotationKey[] = []
+	const malformed: string[] = []
 	let version: string | undefined
 	const parts = body.split(';')
 	for (const [index, part] of parts.entries()) {
@@ -40,16 +46,23 @@ export function parseAnnotation(comment: string): Annotation | undefined {
 				version = part.trim()
 				continue
 			}
-			return undefined
+			malformed.push(part.trim())
+			continue
 		}
 		const key = part.slice(0, colon).trim()
-		if (!keyPattern.test(key)) return undefined
 		const items = splitItems(part.slice(colon + 1))
-		if (items.length === 0) return undefined
+		if (!keyPattern.test(key) || items.length === 0) {
+			malformed.push(part.trim())
+			continue
+		}
 		keys.push({ key, items })
 	}
 	if (keys.length === 0 && version === undefined) return undefined
-	return { ...(version === undefined ? {} : { version }), keys }
+	return {
+		...(version === undefined ? {} : { version }),
+		keys,
+		...(malformed.length === 0 ? {} : { malformed }),
+	}
 }
 
 /**

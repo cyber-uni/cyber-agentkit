@@ -658,6 +658,14 @@ function readInstruction(
 		const file = comment.end < firstHeading && (!describesEntry || annotation.version !== undefined)
 		return [{ comment, annotation, file }]
 	})
+	// A part of a tagged comment the reader could not read is left out, and its keys are kept: the file warns of it (R7).
+	for (const { comment, annotation } of read)
+		if (annotation.malformed !== undefined)
+			problems.push({
+				code: 'malformed-annotation',
+				message: `the annotation on line ${comment.start + 1} has ${annotation.malformed.length === 1 ? 'a part' : 'parts'} that cannot be read, ${annotation.malformed.map((part) => `\`${part}\``).join(', ')}, so ${annotation.malformed.length === 1 ? 'it is' : 'they are'} left out and the other keys are kept: a \`;\` separates keys, and an item cannot hold \`;\` (quoting is reserved)`,
+				line: comment.start + 1,
+			})
 	if (front && effective) {
 		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
 		// a `metadata.ail` that is a map or a list holds no version at all, so the file does not opt in (as before)
