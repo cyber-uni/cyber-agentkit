@@ -143,6 +143,36 @@ describe('instruction split', () => {
 		}
 	})
 
+	it('refuses an --edge file that is not named with --also and writes nothing', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n',
+		)
+		expect(
+			await run(
+				'split',
+				file,
+				'setup',
+				'--at',
+				'Configure',
+				'--next-id',
+				'configure',
+				'--edge',
+				'notes=configure',
+				'--edge',
+				'other.md#verdict=configure',
+				'--also',
+				also,
+			),
+		).toBe(2)
+		expect(errors()).toContain(
+			'bad-edge: --edge other.md#verdict=configure names other.md, which is not a file named with --also',
+		)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toContain('depends: AGENTS.md#setup')
+	})
+
 	it('restores the home file when a later named file cannot be written', async () => {
 		const file = write('AGENTS.md', optedIn)
 		const alsoText = '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n'

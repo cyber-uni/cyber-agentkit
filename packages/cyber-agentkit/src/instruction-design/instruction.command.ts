@@ -912,7 +912,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			edge: {
 				description:
-					'A depends edge to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section.',
+					'A depends edge to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error.',
 				type: t.array(t.string()).optional(),
 			},
 			also: {
@@ -951,14 +951,20 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				if (hash > 0) {
 					const token = left.slice(0, hash)
 					const dependent = left.slice(hash + 1)
+					if (dependent.length === 0)
+						return fail('bad-edge', `--edge ${item} is not <file>#<dependent>=<part>`, exitCodes.usage)
 					const match = alsoFiles.find(
 						(file) => sameInstructionPath(file.given, token) || sameInstructionPath(file.path, token),
 					)
-					if (match !== undefined && dependent.length > 0) {
-						const bucket = otherEdges.get(match.path)
-						if (bucket !== undefined) bucket[dependent] = part
-						continue
-					}
+					if (match === undefined)
+						return fail(
+							'bad-edge',
+							`--edge ${item} names ${token}, which is not a file named with --also`,
+							exitCodes.usage,
+						)
+					const bucket = otherEdges.get(match.path)
+					if (bucket !== undefined) bucket[dependent] = part
+					continue
 				}
 				edges[left] = part
 			}
