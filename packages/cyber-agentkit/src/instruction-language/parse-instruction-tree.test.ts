@@ -179,6 +179,19 @@ it('a prefixed key keeps each name and its source range', () => {
 	expect(text.slice(key?.names[1]?.range.start, key?.names[1]?.range.end)).toBe('state')
 })
 
+it('a bold Identifier keeps each grammar part', () => {
+	const text = '<!-- ail 1.0 -->\n# T\n\n## **UC7.1** title\n'
+	const tree = parseInstructionTree(text, 'AGENTS.md')
+	const parts = collect(tree?.root).find((node) => node.ail?.identifier === 'UC7.1')?.ail?.identifierParts
+	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
+	expect(slice(parts?.open)).toBe('**')
+	expect(slice(parts?.letters)).toBe('UC')
+	expect(slice(parts?.number)).toBe('7')
+	expect(parts?.dots.map(slice)).toEqual(['.'])
+	expect(parts?.segments.map(slice)).toEqual(['1'])
+	expect(slice(parts?.close)).toBe('**')
+})
+
 it('a declaration keeps the label-end that closed the Identifier', () => {
 	const text = '<!-- ail 1.0 -->\n# T\n\n## **C1**.\n\n- **E2**\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')

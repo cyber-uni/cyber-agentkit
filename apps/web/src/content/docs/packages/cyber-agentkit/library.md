@@ -160,7 +160,7 @@ there (with `model` undefined when it did not opt in) and `undefined` for a file
 
 `parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
 source range, and overlays the annotations, Identifiers, sections, entries, and edges the model already knows. A bold
-Identifier's overlay includes the source range of `**id**` and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character's source range). Each annotation item includes the source range of its
+Identifier's overlay includes the source range of `**id**`, of each `**` and of the letters, number, and dotted numbers inside it, and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character's source range). Each annotation item includes the source range of its
 text, `parseVersion` reads a version such as `1.0.0` into those numbers and `formatVersion` writes them back. A comment that carries a version includes that token, its dotted numbers, and its source range. The same comment keeps the source range of `<!--`, the `ail` tag, `-->`, and each `;`, `:`, and `,`, and each key token and unreadable part does too, so a later rewrite can change that label, a `depends` target, the version, or a key without searching the file. A `depends` edge of the whole file, from the opt-in comment or from `metadata.ail.depends`, is recorded on the root. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists

@@ -51,6 +51,15 @@ export type InstructionTreeAil = {
 	parsedIdentifier?: InstructionIdentifier
 	/** Source range of the bold label `**id**` (instruction-syntax-tree R1, R3). */
 	identifierRange?: InstructionRange
+	/** The `**` marks and each grammar part of the Identifier inside them. */
+	identifierParts?: {
+		open: InstructionRange
+		letters: InstructionRange
+		number: InstructionRange
+		dots: InstructionRange[]
+		segments: InstructionRange[]
+		close: InstructionRange
+	}
 	/** The label-end that closed the declaration. A character also keeps its source range. */
 	labelEnd?: InstructionLabelEnd & { range?: InstructionRange }
 	section?: number
@@ -215,6 +224,7 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 			ail.identifier = identifier.id
 			ail.parsedIdentifier = identifier.parsed
 			ail.identifierRange = identifier.range
+			ail.identifierParts = identifierParts(identifier.range, identifier.parsed)
 			ail.labelEnd = identifier.labelEnd
 		}
 	}
@@ -296,6 +306,34 @@ export function annotationItemRange(
 
 function collect(node: InstructionTreeNode): InstructionTreeNode[] {
 	return [node, ...node.children.flatMap(collect)]
+}
+
+function identifierParts(
+	range: InstructionRange,
+	parsed: InstructionIdentifier,
+): NonNullable<InstructionTreeAil['identifierParts']> {
+	const piece = (start: number, end: number): InstructionRange => ({
+		start,
+		end,
+		startLine: range.startLine,
+		endLine: range.endLine,
+	})
+	let at = range.start + 2
+	const letters = piece(at, (at += parsed.letters.length))
+	const number = piece(at, (at += parsed.number.length))
+	const dots: InstructionRange[] = []
+	const segments = parsed.segments.map((segment) => {
+		dots.push(piece(at, (at += 1)))
+		return piece(at, (at += segment.length))
+	})
+	return {
+		open: piece(range.start, range.start + 2),
+		letters,
+		number,
+		dots,
+		segments,
+		close: piece(range.end - 2, range.end),
+	}
 }
 
 function identifierOf(
