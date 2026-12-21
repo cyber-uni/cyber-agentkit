@@ -80,6 +80,7 @@ export type {
 	FoundSection,
 	InstructionCheck,
 	InstructionCheckProblem,
+	InstructionDelete,
 	InstructionEdge,
 	InstructionEdgeReason,
 	InstructionEdgeStatus,
@@ -102,6 +103,7 @@ export type {
 } from './instruction-language/index.js'
 export {
 	checkInstructionFile,
+	deleteInstructionId,
 	findInstructionSection,
 	instructionModelSchema,
 	parseInstructionFile,
