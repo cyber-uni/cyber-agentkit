@@ -7,6 +7,7 @@ import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
+import { deleteInstructionId } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
@@ -586,6 +587,60 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'delete',
+		description:
+			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, the address names nothing or more than one declaration, or a same-file depends edge still names the declaration.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		examples: [
+			{
+				command: 'cyber-agentkit instruction delete AGENTS.md notes',
+				description: 'Delete the section id notes',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const deleted = deleteInstructionId(text, path, args.id)
+			if (deleted === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no ids to delete`,
+				)
+			if (deleted.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (deleted.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${deleted.paths.join(', ')}; use a longer id path${namespaceHint(deleted.paths)}`,
+				)
+			if (deleted.status === 'has-dependents')
+				return fail(
+					'has-dependents',
+					`${args.id} is still named by a same-file depends edge of ${args.file}: ${deleted.dependents.map((one) => `${args.file}:${one.line}: ${one.target}`).join(', ')}`,
+				)
+			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+			try {
+				write(path, deleted.text)
+			} catch (error) {
+				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+			}
+			return result(
+				{ file: args.file, id: args.id, status: 'rewritten' },
+				{ render: { text: () => `${args.file}: deleted ${args.id}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -733,7 +788,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
@@ -742,6 +797,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			treeCommand(),
 			traceCommand(),
 			renameCommand(options),
+			deleteCommand(options),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),
