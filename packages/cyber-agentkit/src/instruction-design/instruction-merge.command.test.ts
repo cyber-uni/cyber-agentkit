@@ -91,4 +91,29 @@ describe('instruction merge', () => {
 		expect(errors()).toMatch(/invalid-merge/)
 		expect(read(file)).toBe(nested)
 	})
+
+	it('rewrites a depends edge of a file named with --also', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#configure -->\n\nconfigure stays in prose.\n',
+		)
+		expect(await run('merge', file, 'setup', 'configure', '--also', also)).toBe(0)
+		expect(printed()).toMatch(/merged configure into setup/)
+		expect(read(file)).toContain('depends: #setup')
+		expect(read(also)).toContain('depends: AGENTS.md#setup')
+		expect(read(also)).toContain('configure stays in prose.')
+	})
+
+	it('writes none of the named files when the merge is refused', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write(
+			'notes.md',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#configure -->\n',
+		)
+		expect(await run('merge', file, 'setup', 'missing', '--also', also)).toBe(1)
+		expect(errors()).toMatch(/section-not-found/)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toContain('depends: AGENTS.md#configure')
+	})
 })

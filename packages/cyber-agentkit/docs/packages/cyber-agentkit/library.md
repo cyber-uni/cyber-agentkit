@@ -199,7 +199,8 @@ other file that does not opt in is left as written. When the move is refused, no
 `instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same-file rewrite in place. `instruction split <file> <id> --at <heading> --next-id <nextId> --also <other> --edge <other>#<dependent>=<part>` also rewrites that other file.
 
 `mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section. It returns `undefined` when the file did not opt in.
-`instruction merge <file> <keep> <from>` does the same rewrite in place.
+`mergeInstructionSectionAcross(text, path, keep, from, others)` also rewrites every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section, or a declaration under it. An edge that named the dropped section names the kept section. An edge that named a declaration under the dropped section names that declaration at its new id path. A named other file that does not opt in is left as written. When the merge is refused, no named file is rewritten.
+`instruction merge <file> <keep> <from>` does the same-file rewrite in place. `instruction merge <file> <keep> <from> --also <other>` also rewrites that other file.
 
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other

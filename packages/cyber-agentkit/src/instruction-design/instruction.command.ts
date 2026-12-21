@@ -10,7 +10,7 @@ import { checkInstructionFile, type InstructionCheckProblem } from '../instructi
 import { deleteInstructionIdAcross } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
-import { mergeInstructionSection } from '../instruction-language/merge-instruction-section.js'
+import { mergeInstructionSectionAcross } from '../instruction-language/merge-instruction-section.js'
 import { moveInstructionSectionAcross } from '../instruction-language/move-instruction-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
@@ -1005,7 +1005,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'merge',
 		description:
-			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every same-file depends edge that named either section so it names the kept section. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6.',
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1020,15 +1020,27 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				type: t.string(),
 			},
 		],
+		options: {
+			also: {
+				description:
+					'Another file whose depends edges that named the dropped section, or a declaration under it, should follow the merge. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
+		},
 		examples: [
 			{
 				command: 'cyber-agentkit instruction merge AGENTS.md setup configure',
 				description: 'Merge the configure section into the setup section',
 			},
+			{
+				command: 'cyber-agentkit instruction merge spec.md setup configure --also verdicts.md',
+				description: 'Merge configure into setup and rewrite the verdict file',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; keep: string; from: string }) {
+		async run(this: { format: Format }, args: { file: string; keep: string; from: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
-			const merged = mergeInstructionSection(text, path, args.keep, args.from)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others)
 			if (merged === undefined)
 				return fail(
 					'not-opted-in',
@@ -1056,12 +1068,32 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 			try {
 				write(path, merged.text)
+				for (const other of merged.others) write(other.path, other.text)
 			} catch (error) {
 				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
 			}
+			const written = [args.file, ...merged.others.map((other) => other.path)]
 			return result(
-				{ file: args.file, keep: args.keep, from: args.from, status: 'rewritten' },
-				{ render: { text: () => `${args.file}: merged ${args.from} into ${args.keep}\n` } },
+				{
+					file: args.file,
+					keep: args.keep,
+					from: args.from,
+					status: 'rewritten',
+					others: merged.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () =>
+							`${args.file}: merged ${args.from} into ${args.keep}${
+								written.length > 1
+									? `\n${written
+											.slice(1)
+											.map((file) => `${file}: rewritten`)
+											.join('\n')}`
+									: ''
+							}\n`,
+					},
+				},
 			)
 		},
 	})

@@ -70,6 +70,7 @@ it('the instruction-language bundle does not include the rest of the package', (
 	expect(js).toContain('deleteInstructionId')
 	expect(js).toContain('deleteInstructionIdAcross')
 	expect(js).toContain('mergeInstructionSection')
+	expect(js).toContain('mergeInstructionSectionAcross')
 	expect(js).toContain('moveInstructionSection')
 	expect(js).toContain('moveInstructionSectionAcross')
 	expect(js).toContain('splitInstructionSection')

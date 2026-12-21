@@ -1,12 +1,29 @@
 import { deleteInstructionId } from './delete-instruction-id.js'
-import type { InstructionSection } from './instruction-model.js'
+import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { moveInstructionSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { normalizePath } from './resolve-edges.js'
 import { matchAddress, matchSection } from './section-address.js'
+import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What merging two sections in one opted-in file answers (instruction-merge R1 to R7). */
 export type InstructionMerge =
 	| { status: 'rewritten'; text: string }
+	| { status: 'not-found' }
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'invalid-merge' }
+	| { status: 'duplicate-id' }
+	| { status: 'invalid-level' }
+
+/** One named other file whose text an across-files merge rewrote. */
+export type InstructionMergeFile = {
+	path: string
+	text: string
+}
+
+/** What merging two sections across named files answers (instruction-merge-across-files R1 to R14). */
+export type InstructionMergeAcross =
+	| { status: 'rewritten'; text: string; others: InstructionMergeFile[] }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-merge' }
@@ -52,6 +69,47 @@ export function mergeInstructionSection(
 	const checked = parseInstructionFile(rewritten, path)
 	if (checked?.problems.some((problem) => problem.code === 'duplicate-id')) return { status: 'duplicate-id' }
 	return { status: 'rewritten', text: rewritten }
+}
+
+/**
+ * Merges two declared sections of the same parent and rewrites every `depends` edge that named the dropped section,
+ * or a declaration under it, in that file and in each named other file (instruction-merge-across-files R1 to R14).
+ * Answers `undefined` when the merged file does not opt in. A named other file that does not opt in is left as written.
+ * When the merge is refused, no named file is rewritten. The given texts are not changed.
+ */
+export function mergeInstructionSectionAcross(
+	text: string,
+	path: string,
+	keep: string,
+	from: string,
+	others: readonly InstructionTraceFile[] = [],
+): InstructionMergeAcross | undefined {
+	const before = parseInstructionFile(text, path)
+	if (before === undefined) return undefined
+	const kept = matchSection(before.sections, keep)
+	if (kept.status === 'none') return { status: 'not-found' }
+	if (kept.status === 'ambiguous') return { status: 'ambiguous', paths: kept.paths }
+	const source = matchSection(before.sections, from)
+	if (source.status === 'none') return { status: 'not-found' }
+	if (source.status === 'ambiguous') return { status: 'ambiguous', paths: source.paths }
+	const keptSection = before.sections[kept.index]
+	const fromSection = before.sections[source.index]
+	if (keptSection?.idPath === undefined || fromSection?.idPath === undefined) return { status: 'not-found' }
+	const same = mergeInstructionSection(text, path, keep, from)
+	if (same === undefined || same.status !== 'rewritten') return same
+	const rewritten: InstructionMergeFile[] = []
+	const seen = new Set<string>()
+	const home = normalizePath(path)
+	for (const other of others) {
+		const otherPath = normalizePath(other.path)
+		if (otherPath === home || seen.has(otherPath)) continue
+		seen.add(otherPath)
+		if (parseInstructionFile(other.text, other.path) === undefined) continue
+		const next = rewriteOtherMerge(other.text, other.path, before, home, keptSection.idPath, fromSection.idPath)
+		if (next === undefined) return { status: 'not-found' }
+		if (next !== other.text) rewritten.push({ path: other.path, text: next })
+	}
+	return { status: 'rewritten', text: same.text, others: rewritten }
 }
 
 function parentPath(section: InstructionSection): string | undefined {
@@ -120,6 +178,47 @@ function nestedTarget(declared: string | undefined, keptPath: string, movedPath:
 	if (declared === undefined) return undefined
 	if (declared.startsWith(`${movedPath}/`)) return `${keptPath}/${declared.slice(movedPath.length + 1)}`
 	if (declared.startsWith(`${keptPath}/`) && declared !== keptPath) return declared
+	return undefined
+}
+
+function rewriteOtherMerge(
+	text: string,
+	path: string,
+	home: InstructionModel,
+	homePath: string,
+	keptPath: string,
+	fromPath: string,
+): string | undefined {
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return text
+	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const spans: { start: number; end: number; text: string }[] = []
+	for (const edge of model.edges) {
+		if (edge.id === undefined || edge.reference !== undefined) continue
+		if (normalizePath(edge.path) !== homePath) continue
+		const named = matchAddress(home, edge.id)
+		if (named.status !== 'found') continue
+		const declared = named.kind === 'section' ? home.sections[named.index]?.idPath : home.entries?.[named.index]?.idPath
+		const nextPath = mergedPath(declared, keptPath, fromPath)
+		if (nextPath === undefined) continue
+		const nextTarget = rewriteTarget(edge.target, nextPath)
+		if (nextTarget === edge.target) continue
+		const lineStart = lineOffset(source, edge.line)
+		const start = source.indexOf(edge.target, lineStart)
+		if (start < 0) return undefined
+		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+	}
+	if (spans.length === 0) return text
+	let next = source
+	for (const span of spans.sort((a, b) => b.start - a.start))
+		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
+	return next
+}
+
+function mergedPath(declared: string | undefined, keptPath: string, fromPath: string): string | undefined {
+	if (declared === undefined) return undefined
+	if (declared === fromPath) return keptPath
+	if (declared.startsWith(`${fromPath}/`)) return `${keptPath}${declared.slice(fromPath.length)}`
 	return undefined
 }
 
