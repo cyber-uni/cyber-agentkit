@@ -21,6 +21,20 @@ const optedIn = `<!-- ail 1.0 -->
 \`\`\`
 `
 
+it('R3: a depends edge of the whole file is on the root, and a section edge stays on that heading', () => {
+	const text = '<!-- ail 1.0; depends: a.md -->\n# T\n## Notes\n<!-- ail id: notes; depends: #notes -->\n'
+	const tree = parseInstructionTree(text, 'AGENTS.md')
+	expect(tree?.root.ail?.edges).toEqual([0])
+	const heading = collect(tree?.root).find((node) => node.ail?.edges !== undefined && node.kind === 'heading')
+	expect(heading?.ail?.edges).toEqual([1])
+	const front = parseInstructionTree(
+		'---\nmetadata:\n  ail: "1.0"\n  ail.depends: refs/a.md\n---\n# T\n',
+		'skills/x/SKILL.md',
+	)
+	expect(front?.root.ail?.edges).toEqual([0])
+	expect(front?.model.edges[0]?.target).toBe('refs/a.md')
+})
+
 it('R4: a file that does not opt in yields no tree', () => {
 	expect(parseInstructionTree('# Title\n', skill)).toBeUndefined()
 })

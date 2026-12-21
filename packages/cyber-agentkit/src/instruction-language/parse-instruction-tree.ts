@@ -71,6 +71,10 @@ export function parseInstructionTree(
 	const md = fromMarkdown(body) as MdNode
 	const root = convert(md, source, bodyStart)
 	overlay(root, model)
+	const fileEdges = model.edges.flatMap((edge, index) =>
+		edge.section === undefined && edge.entry === undefined ? [index] : [],
+	)
+	if (fileEdges.length > 0) root.ail = { ...root.ail, edges: [...(root.ail?.edges ?? []), ...fileEdges] }
 	return { path, root, model }
 }
 
