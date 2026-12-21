@@ -1,0 +1,127 @@
+---
+spec-type: behavioral
+status: draft
+metadata:
+  ail: "1.0"
+---
+
+# instruction-split-across-files — splitting a section remaps every `depends` edge, in named files, that named the original section
+
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) and [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705). Same-file split is [split](../split/README.md). The places to change come from [trace-across-files](../trace-across-files/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+
+## What
+
+- **G1** (directed) A tool splits a declared section into two sections of the same parent, and points every `depends` edge that named the original section at the part the author chose, in that file and in the other files the caller names, so no such edge is left pointing at the original id after the split.
+  <!-- ail sdd.from: #750, #705 -->
+
+Today a same-file split remaps only the `depends` edges of that file. An edge in another file that named the original section still names that id, even when the text the edge needed now sits in the second part. An agent doing the split may miss that edge, and `instruction check` can only report the damage after the fact.
+
+## Non-goals
+
+- **N1** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+  <!-- ail sdd.from: #739, #750 -->
+- **N2** (directed) Merge across files. That operation needs its own later slice.
+  <!-- ail sdd.from: #750 -->
+- **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to update.
+  <!-- ail sdd.from: #750 open question on operations across files -->
+- **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
+  <!-- ail sdd.from: agent instruction language target grammar -->
+- **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites.
+  <!-- ail sdd.from: agent instruction language D8 -->
+- **N6** (induced) Splitting a section into another file. This slice splits a section inside one opted-in file and remaps named other files' edges.
+  <!-- ail sdd.from: instruction-split N3 -->
+
+## Key terms
+
+- **K1** (induced) **across-files split**: the same-file split of a section, plus a rewrite of every `depends` edge of each named other file whose path names the split file and whose address named the original section, so that edge names the part the author chose.
+  <!-- ail sdd.from: #705, #750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, split in [split](../split/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+
+## Actors and goals
+
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 tool that edits opted-in instruction files | Split a section into two and keep every `depends` edge, in that file and in each named other file, pointing at the part the author chose |
+| A2 | A2 instruction file author (never invokes) | Have the rest of each named file stay byte for byte as written |
+
+## Use cases
+
+### **UC1** (directed) — A tool splits a section across named files (A1.1, A2)
+
+- **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section, a chosen part for each `depends` edge that named the original section, and other files whose `depends` edges should follow.
+- **Entry points:** library call, primary; command `instruction split`.
+- **Inputs:** the file text, its path, the address of the section to split, the split point, the new id, the part each such edge now names, and the text and path of each other file to update.
+- **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every remapped edge of that file and of each named other file names the chosen part, and every other character of those files is unchanged.
+- **Extensions:**
+  - **UC1.1** (directed) A file that does not opt in is not rewritten.
+  - **UC1.2** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point.
+  - **UC1.3** (induced) A split point that is not a heading inside the original section is not rewritten.
+  - **UC1.4** (induced) A new id that is not valid, or that would duplicate an id under the same parent, is not rewritten.
+  - **UC1.5** (induced) A `depends` edge of that file or of a named other file that named the original section and has no chosen part is not rewritten, and no named file is rewritten.
+  - **UC1.6** (induced) No other file is named: the rewrite is the same-file split.
+  - **UC1.7** (induced) A named other file that does not opt in is left as written.
+
+### **UC2** (induced) — Look-alike text stays as written (A2)
+
+- **Trigger:** a named other file holds the original id in prose or inside a fenced code block, and no `depends` edge of that file names the original section.
+- **Entry points:** library call, primary; command `instruction split`.
+- **Inputs:** the same files and split as UC1.
+- **Success:** that look-alike text is unchanged.
+- **Extensions:** none, this slice rewrites only the split headings' ids and the `depends` edges that named the original section.
+
+## Criteria
+
+**Rewrite** (UC1)
+
+- **R1** (directed) Splitting a uniquely named section at a heading inside it leaves the original id on the first part and gives the second part the new id, as [split](../split/README.md) R1 says. (UC1)
+  <!-- ail sdd.from: #705, instruction-model K8 -->
+- **R2** (directed) Every same-file `depends` edge that named the original section names the part the author chose after the rewrite, as [split](../split/README.md) R2 says. (UC1)
+  <!-- ail sdd.from: #705 -->
+- **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the split file and whose address named the original section names the part the author chose after the rewrite. The rewritten edge is written as the chosen part's full id path. (UC1)
+  <!-- ail sdd.from: #705, instruction-split Q4 -->
+- **R4** (directed) Every character outside the split headings' ids and those edges is unchanged, in the split file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
+  <!-- ail sdd.from: #705, #750 -->
+- **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
+  <!-- ail sdd.from: instruction-model R1 -->
+- **R6** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the split point. (UC1.2)
+  <!-- ail sdd.from: instruction-model R48 -->
+- **R7** (induced) A split point that is not a heading inside the original section is not rewritten. (UC1.3)
+  <!-- ail sdd.from: #705 -->
+- **R8** (induced) A new id that is not valid for a section, or that would give two sections under the same parent the same id, is not rewritten. (UC1.4)
+  <!-- ail sdd.from: instruction-model duplicate-id -->
+- **R9** (induced) When a `depends` edge of that file or of a named other file that named the original section has no chosen part, no named file is rewritten. (UC1.5)
+  <!-- ail sdd.from: #705, instruction-split Q3 -->
+- **R10** (induced) With no other file named, the rewrite is the same-file split. (UC1.6)
+  <!-- ail sdd.from: instruction-split R1 -->
+- **R11** (induced) A named other file that does not opt in is left as written. (UC1.7)
+  <!-- ail sdd.from: instruction-model R1 -->
+- **R12** (induced) A `depends` edge that names the split file as a whole, with no address, is left as written. (UC1)
+  <!-- ail sdd.from: agent instruction language target grammar -->
+- **R13** (induced) When the split is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.5)
+  <!-- ail sdd.from: #705 -->
+
+**Look-alikes** (UC2)
+
+- **R14** (induced) Characters that match the original id in prose or inside a fenced code block of a named other file stay as written. (UC2)
+  <!-- ail sdd.from: #750 -->
+
+**Adapters** (UC1)
+
+- **R15** (induced) The command `instruction split` with no other file named writes as the same-file split does. With other files named, it writes each rewritten named file, and writes none of them when the split is refused. (UC1, UC1.6)
+  <!-- ail sdd.from: #705, #750 -->
+
+## Open questions
+
+- **Q1** (directed, #750) How the caller names the other files to update. Recommendation: the caller names each file; the library and the command do not walk a directory.
+- **Q2** (directed, #750) Whether a named other file that does not opt in stops the split. Recommendation: it does not; that file is left as written, as the across-files trace adds no dependent for it.
+- **Q3** (directed, #739) When a mention is rewritten with the split. Recommendation: add that rewrite when the mentions spec settles its surface form.
+- **Q4** (induced) Whether a rewritten edge of a named other file is written as the chosen part's full id path, or kept as a trailing address when that address still names only the chosen part. Recommendation: write the chosen part's full id path, as the same-file split does.
+- **Q5** (induced) How the caller names the chosen part of a `depends` edge that sits in a named other file. Recommendation: the caller names that edge by the other file and the id of the section or entry that holds it; an other-file edge with no chosen part refuses the rewrite, as a same-file edge with no chosen part does.
+
+This spec is not ready until Q1 to Q5 are answered.
+
+## References
+
+- Issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750), [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705). Parent [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654). Mentions [#739](https://github.com/cyber-uni/cyber-agentkit/issues/739).
+- [instruction-model](../README.md), [split](../split/README.md), [trace-across-files](../trace-across-files/README.md), [mentions](../mentions/README.md).
+- [agent instruction language](../../../../../../docs/agent-instruction-language.md): Grammar.
