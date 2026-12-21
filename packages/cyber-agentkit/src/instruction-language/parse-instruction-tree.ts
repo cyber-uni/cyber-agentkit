@@ -1,5 +1,11 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { annotationItemSpans, annotationMalformedSpans, annotationVersionSpan, parseAnnotation } from './annotations.js'
+import {
+	annotationItemSpans,
+	annotationMalformedSpans,
+	annotationVersionSpan,
+	parseAnnotation,
+	parseKey,
+} from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
 import { type InstructionIdentifier, type InstructionLabelEnd, parseBoldIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
@@ -15,6 +21,8 @@ export type InstructionTreeAil = {
 			key: string
 			/** Source range of the key token, such as `depends`. */
 			keyRange: InstructionRange
+			/** The one or two `name` parts of the key, each with its source range. */
+			names: { text: string; range: InstructionRange }[]
 			items: string[]
 			ranges: InstructionRange[]
 			targets?: InstructionTarget[]
@@ -133,9 +141,11 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 					: { version: { text: version.text, range: itemRange(comment, range, version) } }),
 				keys: annotation.keys.map((key, index) => {
 					const span = spans[index]
+					const keyRange = itemRange(comment, range, span?.keySpan ?? { start: 0, end: 0 })
 					return {
 						key: key.key,
-						keyRange: itemRange(comment, range, span?.keySpan ?? { start: 0, end: 0 }),
+						keyRange,
+						names: keyNameRanges(key.key, keyRange),
 						items: key.items,
 						ranges: (span?.items ?? []).map((item) => itemRange(comment, range, item)),
 						...(key.key === 'depends' ? { targets: key.items.map((item) => parseTarget(item)) } : {}),
@@ -156,6 +166,19 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 		}
 	}
 	return Object.keys(ail).length === 0 ? undefined : ail
+}
+
+/** The `name` parts of a key token. A prefixed key's dot sits between the two ranges. */
+function keyNameRanges(key: string, keyRange: InstructionRange): { text: string; range: InstructionRange }[] {
+	const names = parseKey(key)?.names ?? [key]
+	if (names.length === 1) return [{ text: names[0] ?? key, range: keyRange }]
+	const first = names[0] ?? ''
+	const second = names[1] ?? ''
+	const split = keyRange.start + first.length
+	return [
+		{ text: first, range: { ...keyRange, end: split } },
+		{ text: second, range: { ...keyRange, start: split + 1 } },
+	]
 }
 
 function itemRange(comment: string, node: InstructionRange, item: { start: number; end: number }): InstructionRange {

@@ -3,8 +3,10 @@ import {
 	annotationItemSpans,
 	annotationMalformedSpans,
 	annotationVersionSpan,
+	formatKey,
 	isPrefixedKey,
 	parseAnnotation,
+	parseKey,
 	renderAnnotation,
 	reservedSyntax,
 } from './annotations.js'
@@ -122,6 +124,12 @@ it("E6: a dotted key is a prefixed key, another tool's, and a bare key belongs t
 		{ key: 'id', items: ['a'] },
 		{ key: 'sdd.state', items: ['ready'] },
 	])
+	expect(parseKey('id')).toEqual({ names: ['id'] })
+	expect(parseKey('sdd.state')).toEqual({ names: ['sdd', 'state'] })
+	expect(parseKey('sdd.from.extra')).toBeUndefined()
+	expect(parseKey('a.b.c')).toBeUndefined()
+	expect(parseKey('a.')).toBeUndefined()
+	expect(formatKey({ names: ['sdd', 'state'] })).toBe('sdd.state')
 	expect(isPrefixedKey('sdd.state')).toBe(true)
 	expect(isPrefixedKey('x-tool')).toBe(false)
 	expect(isPrefixedKey('id')).toBe(false)

@@ -109,6 +109,8 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	const idKey = annotation?.ail?.annotation?.keys[0]
 	expect(idKey?.items).toEqual(['notes'])
 	expect(optedIn.slice(idKey?.keyRange.start, idKey?.keyRange.end)).toBe('id')
+	expect(idKey?.names.map((name) => name.text)).toEqual(['id'])
+	expect(optedIn.slice(idKey?.names[0]?.range.start, idKey?.names[0]?.range.end)).toBe('id')
 	expect(optedIn.slice(idKey?.ranges[0]?.start, idKey?.ranges[0]?.end)).toBe('notes')
 	const depends = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'depends'))
 	const dependsKey = depends?.ail?.annotation?.keys.find((key) => key.key === 'depends')
@@ -120,6 +122,17 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 		address: { names: [], id: 'notes', entryId: { segments: ['notes'] }, identifier: false },
 		invalid: false,
 	})
+})
+
+it('a prefixed key keeps each name and its source range', () => {
+	const text = '<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail id: notes; sdd.state: ready -->\n'
+	const tree = parseInstructionTree(text, 'AGENTS.md')
+	const key = collect(tree?.root)
+		.flatMap((node) => node.ail?.annotation?.keys ?? [])
+		.find((one) => one.key === 'sdd.state')
+	expect(key?.names.map((name) => name.text)).toEqual(['sdd', 'state'])
+	expect(text.slice(key?.names[0]?.range.start, key?.names[0]?.range.end)).toBe('sdd')
+	expect(text.slice(key?.names[1]?.range.start, key?.names[1]?.range.end)).toBe('state')
 })
 
 it('a declaration keeps the label-end that closed the Identifier', () => {
