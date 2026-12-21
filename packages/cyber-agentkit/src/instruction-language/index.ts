@@ -22,3 +22,5 @@ export type { InstructionTree, InstructionTreeAil, InstructionTreeNode } from '.
 export { parseInstructionTree } from './parse-instruction-tree.js'
 export type { InstructionFileLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
+export type { InstructionTrace, InstructionTraceDependent } from './trace-instruction-id.js'
+export { traceInstructionId } from './trace-instruction-id.js'

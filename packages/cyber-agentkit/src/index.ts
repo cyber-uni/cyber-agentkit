@@ -93,6 +93,8 @@ export type {
 	InstructionProblemCode,
 	InstructionRange,
 	InstructionSection,
+	InstructionTrace,
+	InstructionTraceDependent,
 	InstructionTree,
 	InstructionTreeAil,
 	InstructionTreeNode,
@@ -104,6 +106,7 @@ export {
 	parseInstructionFile,
 	parseInstructionTree,
 	resolveInstructionEdges,
+	traceInstructionId,
 } from './instruction-language/index.js'
 export type { InterfaceEntry, InterfaceEntryResult, InterfaceLink } from './interface-registry/interface-entry.js'
 export {

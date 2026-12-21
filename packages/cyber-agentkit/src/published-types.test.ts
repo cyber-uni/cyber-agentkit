@@ -61,6 +61,7 @@ it('the instruction-language bundle does not include the rest of the package', (
 	const js = readFileSync(resolve(import.meta.dirname, '../dist/instruction-language.js'), 'utf8')
 	expect(js).toContain('parseInstructionFile')
 	expect(js).toContain('parseInstructionTree')
+	expect(js).toContain('traceInstructionId')
 	expect(js).not.toMatch(/detectHarness/)
 	expect(js).not.toMatch(/function acquire\b/)
 	expect(js).not.toMatch(/clibuilder/)
