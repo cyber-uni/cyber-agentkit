@@ -1,0 +1,22 @@
+export type { InstructionCheck, InstructionCheckProblem } from './check-instruction-file.js'
+export { checkInstructionFile } from './check-instruction-file.js'
+export type { FoundSection } from './find-section.js'
+export { findInstructionSection } from './find-section.js'
+export type {
+	InstructionEdge,
+	InstructionEdgeReason,
+	InstructionEdgeStatus,
+	InstructionEntry,
+	InstructionKey,
+	InstructionModel,
+	InstructionOwnedRanges,
+	InstructionOwnership,
+	InstructionProblem,
+	InstructionProblemCode,
+	InstructionRange,
+	InstructionSection,
+} from './instruction-model.js'
+export { instructionModelSchema } from './instruction-model-schema.js'
+export { parseInstructionFile } from './parse-instruction-file.js'
+export type { InstructionFileLookup } from './resolve-edges.js'
+export { resolveInstructionEdges } from './resolve-edges.js'

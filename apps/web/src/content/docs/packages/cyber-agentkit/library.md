@@ -62,6 +62,15 @@ wordings, newest first, and `retire()` returns that text with an outgoing wordin
 [`prose-update` skill](/cyber-agentkit/packages/cyber-agentkit/skills/prose-update/) builds on them and resolves what
 the facts leave open.
 
+## Instruction language
+
+The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
+surface, so a bundler that only needs `parseInstructionFile` can leave out the rest.
+
+```ts
+import { parseInstructionFile } from 'cyber-agentkit/instruction-language'
+```
+
 ## Worktrees
 
 The `cyber-agentkit/worktrees` subpath leases git worktrees to concurrent agent sessions, so two

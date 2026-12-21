@@ -38,6 +38,7 @@
 	"exports": {
 		".": "./dist/index.js",
 		"./commands": "./dist/commands.js",
+		"./instruction-language": "./dist/instruction-language.js",
 		"./worktrees": "./dist/worktrees.js",
 		"./package.json": "./package.json"
 	},

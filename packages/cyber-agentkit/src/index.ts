@@ -76,15 +76,15 @@ export type {
 	ModelTier,
 } from './headless/headless-invocation.js'
 export { headlessCommand, headlessInvocation } from './headless/headless-invocation.js'
-export type { InstructionCheck, InstructionCheckProblem } from './instruction-language/check-instruction-file.js'
-export { checkInstructionFile } from './instruction-language/check-instruction-file.js'
-export type { FoundSection } from './instruction-language/find-section.js'
-export { findInstructionSection } from './instruction-language/find-section.js'
 export type {
+	FoundSection,
+	InstructionCheck,
+	InstructionCheckProblem,
 	InstructionEdge,
 	InstructionEdgeReason,
 	InstructionEdgeStatus,
 	InstructionEntry,
+	InstructionFileLookup,
 	InstructionKey,
 	InstructionModel,
 	InstructionOwnedRanges,
@@ -93,11 +93,14 @@ export type {
 	InstructionProblemCode,
 	InstructionRange,
 	InstructionSection,
-} from './instruction-language/instruction-model.js'
-export { instructionModelSchema } from './instruction-language/instruction-model-schema.js'
-export { parseInstructionFile } from './instruction-language/parse-instruction-file.js'
-export type { InstructionFileLookup } from './instruction-language/resolve-edges.js'
-export { resolveInstructionEdges } from './instruction-language/resolve-edges.js'
+} from './instruction-language/index.js'
+export {
+	checkInstructionFile,
+	findInstructionSection,
+	instructionModelSchema,
+	parseInstructionFile,
+	resolveInstructionEdges,
+} from './instruction-language/index.js'
 export type { InterfaceEntry, InterfaceEntryResult, InterfaceLink } from './interface-registry/interface-entry.js'
 export {
 	interfaceEntryLinks,

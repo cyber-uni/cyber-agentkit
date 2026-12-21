@@ -23,6 +23,7 @@ export default defineConfig([
 			index: 'src/index.ts',
 			commands: 'src/commands.ts',
 			worktrees: 'src/worktrees/index.ts',
+			'instruction-language': 'src/instruction-language/index.ts',
 		},
 		dts: true,
 		clean: true,
