@@ -83,11 +83,11 @@ Today the reader walks the file line by line and returns a model of sections, en
 
 ## Open questions
 
-- **Q1** (directed, #750) Which CommonMark parser to use. Recommendation: one that keeps exact source positions and can be bundled, so a consumer of `cyber-agentkit/instruction-language` installs nothing extra.
+- **Q1** (directed, #750) Which CommonMark parser to use. Answered: `mdast-util-from-markdown` on `micromark`, bundled like `yaml`, so a consumer of `cyber-agentkit/instruction-language` installs nothing extra. Positions come from that parse.
 - **Q2** (directed, #750) Whether today's model becomes a view over the tree, or the tree replaces it. Recommendation: keep the model as a view in a later slice; this slice adds the tree beside it (N3).
 - **Q3** (directed, #750) The shape of the trace and manage API, and how operations across several files are applied together. Recommendation: settle after this tree exists.
 
-This spec is not ready until Q1 is answered.
+This spec is not ready until Q2 and Q3 are answered.
 
 ## References
 
