@@ -64,6 +64,11 @@ export function annotationVersionSpan(comment: string): AnnotationItemSpan | und
 	return locateAnnotation(comment)?.version
 }
 
+/** The `ail` tag of an annotation comment, with its offsets into `comment`, or `undefined` when it is not one. */
+export function annotationTagSpan(comment: string): AnnotationItemSpan | undefined {
+	return locateAnnotation(comment)?.tag
+}
+
 /** Each part of an annotation the reader could not read, with its offsets into `comment`. */
 export function annotationMalformedSpans(comment: string): AnnotationItemSpan[] | undefined {
 	return locateAnnotation(comment)?.malformed
@@ -82,6 +87,7 @@ export function parseAnnotation(comment: string): Annotation | undefined {
 type LocatedKey = { key: string; keySpan: AnnotationItemSpan; items: AnnotationItemSpan[] }
 
 type Located = {
+	tag: AnnotationItemSpan
 	version?: AnnotationItemSpan
 	keys: LocatedKey[]
 	malformed?: AnnotationItemSpan[]
@@ -124,6 +130,7 @@ function locateAnnotation(comment: string): Located | undefined {
 	}
 	if (keys.length === 0 && version === undefined) return undefined
 	return {
+		tag: { text: 'ail', start: bodyAt.offset - 3, end: bodyAt.offset },
 		...(version === undefined ? {} : { version }),
 		keys,
 		...(malformed.length === 0 ? {} : { malformed }),

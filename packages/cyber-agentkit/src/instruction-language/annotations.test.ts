@@ -2,6 +2,7 @@ import { expect, it } from 'vitest'
 import {
 	annotationItemSpans,
 	annotationMalformedSpans,
+	annotationTagSpan,
 	annotationVersionSpan,
 	formatKey,
 	formatVersion,
@@ -43,6 +44,10 @@ it('E1 spans: each item range is that item in the comment', () => {
 	const version = annotationVersionSpan(versioned)
 	expect(versioned.slice(version?.start, version?.end)).toBe('1.0')
 	expect(annotationVersionSpan('<!-- ail id: a -->')).toBeUndefined()
+	const padded = '<!--  ail id: a -->'
+	const tag = annotationTagSpan(padded)
+	expect(padded.slice(tag?.start, tag?.end)).toBe('ail')
+	expect(annotationTagSpan('<!-- note -->')).toBeUndefined()
 })
 
 it('E2: a comment that is not an annotation reads to nothing', () => {
