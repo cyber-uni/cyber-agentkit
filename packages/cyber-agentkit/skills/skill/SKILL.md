@@ -3,16 +3,21 @@ name: skill
 description: Create, check, test, fix, update, and enhance agent skills (a SKILL.md and its folder). Load it before adding, editing, or linking any file of a skill (its SKILL.md, or a file under its references/, scripts/, assets/, or evals/) or a reference a skill loads, during any work, such as implementing an issue or fixing a bug, even when the request never says "skill". Also customize, vet, or report on a skill, standalone or inside a plugin or npm package, as in "write a skill for X", "add a skill to this plugin", "teach agents to use our library", "is this skill any good", "do this skill's references work here", "run the skill's evals", "fix what the skill's last test found", "why does this eval case fail", "publish the skill's eval results on its docs page", "my skill doesn't trigger", "improve this skill", "is this skill from GitHub safe to install", "switch an aspect's implementation", and before handing skill writing to a subagent. Take it over aced:define-skill and aced:improve-skill.
 argument-hint: "<description> | help | create [description] | check [skill] | doctor [skills...] | test [skill] | fix [skill] | triage [skill] <case> | update [skill] [change] | enhance [skill] [prompt] | vet <source> | attest [skill] <criterion or case> <link> | fails [skill] [case] [criterion] | report [skill] | customize [aspect]"
 metadata:
+  ail: "1.0"
   references: skill-design.autonomy skill-design.vet.trusted-sources skill.build
   reference-interfaces: skill-design.aspects.criteria skill-design.aspects.verification skill-design.aspects.research skill-design.aspects.security
 ---
 
 # Skill
 
+<!-- ail id: skill -->
+
 Route the request to one command, load that command's file from this skill's folder, and follow it. A `create`, `fix`,
 `update`, or `enhance` reply opens with its `Autonomy:` line (see Autonomy), even when the run stops before any change.
 
 ## Commands
+
+<!-- ail id: commands; depends: references/help.md, references/create.md, references/check.md, references/doctor.md, references/test.md, references/fix.md, references/triage.md, references/update.md, references/enhance.md, references/vet.md, references/attest.md, references/fails.md, references/report.md, references/customize.md -->
 
 | Command | Use it when | Instructions |
 | --- | --- | --- |
@@ -40,6 +45,8 @@ When other work adds a skill, such as implementing an issue, follow `create`. Wh
 
 ## Aspects
 
+<!-- ail id: aspects -->
+
 An aspect is one step of designing a skill: what it receives, what it produces, and the checks on its output. The
 core aspects, in the order `create` walks them, are Intent, Criteria, Shape, Trigger, then Verification. Every other
 aspect is open: `check`, `fix`, and `enhance` use it, and of them `create` walks only Research.
@@ -60,6 +67,8 @@ The Fix for a failed check of Shape or Trigger is in the `fix` command's Core as
 
 ### Intent
 
+<!-- ail id: intent -->
+
 Produces the opening paragraph of the skill's `README.md`: the one job the skill does, who
 asks for it, and the result it hands back. It may also name the nearest job it does not do, when readers
 could confuse the two. It is for the people who keep the skill; `SKILL.md` carries no Intent paragraph.
@@ -74,6 +83,8 @@ could confuse the two. It is for the people who keep the skill; `SKILL.md` carri
 repeat or a stale reference under INT-3 is not a change to the Intent.
 
 ### Shape
+
+<!-- ail id: shape -->
 
 Produces the skill's folder layout: what stays in `SKILL.md`, and what moves to `references/`, `scripts/`, or `assets/`.
 
@@ -142,6 +153,8 @@ program does the same way every time, such as parsing or validating a file.
 
 ### Trigger
 
+<!-- ail id: trigger; depends: references/trigger-draft.md -->
+
 Produces the `description` in the skill's front matter, and the near misses Verification turns into `skip` cases.
 
 **Draft.** Draft the description, near misses included, as [trigger-draft.md](references/trigger-draft.md) says.
@@ -170,6 +183,8 @@ does not apply as skipped.
 
 ### Instruction language
 
+<!-- ail id: instruction-language -->
+
 Applies only to a skill whose `SKILL.md`, or a file under its `references/`, opts in to the instruction language
 (`metadata.ail`): a skill that does not opt in is checked against no INL check. The checks are the
 structural ones `instruction check` makes, under IDs of their own, and the profile's coupling warning.
@@ -185,6 +200,8 @@ structural ones `instruction check` makes, under IDs of their own, and the profi
 
 ## Run the command
 
+<!-- ail id: run-the-command -->
+
 ```sh
 node <this skill's folder>/scripts/cyber-agentkit.mjs skill <subcommand> ...
 ```
@@ -193,6 +210,8 @@ Run it from the working folder, by the script's path. Never `cd` into this skill
 be read-only.
 
 ## Autonomy
+
+<!-- ail id: autonomy -->
 
 Never decide whether an author is present: the level decides where a run stops.
 
@@ -220,6 +239,8 @@ was applied on that reason alone.
 
 ### Stops
 
+<!-- ail id: stops -->
+
 A run stops only where its level says to ask, for a `test` over the budget, for a writer failing twice on `top`, and for a decision only the author can
 make: changing the Intent (such as adopting or extending an existing skill that Research found), what a skill
 generalizes over, an aspect the description says nothing about, or removing or weakening a `## Done when` criterion. Making a criterion checkable, keeping what it asks, is not
@@ -234,6 +255,8 @@ A stop is the same every time:
 
 ## Rules
 
+<!-- ail id: rules -->
+
 - When the skill named cannot be found, stop, say where you looked, and write nothing.
 - Pass `--judge` only for a judge the author named, and `--no-judge` only when the author asks to run without one.
 - When `check` or `test`, run as the command asked, finds failures, end by offering `fix`, and change nothing unless the
@@ -244,6 +267,8 @@ A stop is the same every time:
   never back to one that failed; after two on `top`, stop. Report each writer's tier and model.
 
 ## Done when
+
+<!-- ail id: done-when -->
 
 Before reporting done, check each against the result, and report any that fails.
 
