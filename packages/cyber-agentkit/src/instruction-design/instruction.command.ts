@@ -3,12 +3,14 @@ import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
-import { CliError, type Format, result } from 'clibuilder/axi'
+import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
+import { traceInstructionId } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
@@ -424,6 +426,111 @@ function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function countNodes(node: InstructionTreeNode): { nodes: number; identifiers: number; annotations: number } {
+	const self = {
+		nodes: 1,
+		identifiers: node.ail?.identifier === undefined ? 0 : 1,
+		annotations: node.ail?.annotation === undefined ? 0 : 1,
+	}
+	return node.children.reduce((sum, child) => {
+		const next = countNodes(child)
+		return {
+			nodes: sum.nodes + next.nodes,
+			identifiers: sum.identifiers + next.identifiers,
+			annotations: sum.annotations + next.annotations,
+		}
+	}, self)
+}
+
+function treeCommand(): cli.Command {
+	return command({
+		name: 'tree',
+		description:
+			'Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, and edges that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.',
+		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
+		options: { full: { ...fullOption, description: 'Include the syntax tree, not only the node counts.' } },
+		examples: [
+			{ command: 'cyber-agentkit instruction tree AGENTS.md', description: 'Read the syntax tree of an AGENTS.md' },
+		],
+		async run(this: { format: Format }, args: { file: string; full?: boolean }) {
+			const { text, path } = readInstructionFile(args.file)
+			const tree = parseInstructionTree(text, path)
+			if (tree === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no syntax tree`,
+				)
+			const counts = countNodes(tree.root)
+			return result(
+				{ file: args.file, optedIn: true, ...counts, ...(args.full ? { tree: tree.root } : {}) },
+				{
+					render: {
+						text: () =>
+							`${args.file}: ${counts.nodes} nodes, ${counts.identifiers} identifiers, ${counts.annotations} annotations\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
+function traceCommand(): cli.Command {
+	return command({
+		name: 'trace',
+		description:
+			'Find the section or entry an address names in an opted-in agent instruction file, and list every same-file depends edge that names that declaration. A file that does not opt in has no trace. Changes no file.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		examples: [
+			{
+				command: 'cyber-agentkit instruction trace AGENTS.md commits',
+				description: 'Trace the section with id commits',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const traced = traceInstructionId(text, path, args.id)
+			if (traced === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no ids to trace`,
+				)
+			if (traced.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (traced.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${traced.paths.join(', ')}; use a longer id path${namespaceHint(traced.paths)}`,
+				)
+			const lines = [
+				`id path: ${traced.idPath}`,
+				`kind: ${traced.kind}`,
+				`dependents: ${traced.dependents.length}`,
+				...traced.dependents.map((one) => `${args.file}:${one.line}: ${one.target}`),
+			]
+			return result(
+				{
+					file: args.file,
+					id: args.id,
+					kind: traced.kind,
+					idPath: traced.idPath,
+					sectionId: traced.id,
+					range: traced.range,
+					dependents: traced.dependents,
+				},
+				{ render: { text: () => `${lines.join('\n')}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -571,12 +678,14 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
 			formatCommand(options),
 			findCommand(),
+			treeCommand(),
+			traceCommand(),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),
