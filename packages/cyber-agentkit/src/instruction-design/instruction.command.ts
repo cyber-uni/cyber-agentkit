@@ -9,6 +9,7 @@ import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { deleteInstructionId } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
 import { mergeInstructionSection } from '../instruction-language/merge-instruction-section.js'
 import { moveInstructionSection } from '../instruction-language/move-instruction-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
@@ -536,6 +537,63 @@ function traceCommand(): cli.Command {
 	})
 }
 
+function initText(
+	file: string,
+	status: string,
+	proposal: { optIn: string; sections: { heading: string; id: string; depends: string[] }[] },
+): string {
+	const lines = [`${file}: ${status}`, `opt-in: ${proposal.optIn}`]
+	for (const section of proposal.sections) {
+		const depends = section.depends.length > 0 ? `; depends: ${section.depends.join(', ')}` : ''
+		lines.push(`${section.heading}: ${section.id}${depends}`)
+	}
+	return `${lines.join('\n')}\n`
+}
+
+function initCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'init',
+		description:
+			'Opt an instruction file in to the language and give its sections ids. Prints the proposal and writes nothing unless `--yes` is given. A file with front matter is proposed `metadata.ail: "1.0"`; a file without front matter is proposed `<!-- ail 1.0 -->` and gains no front matter. Each section that lacks an id is proposed one from its heading. When the file does not yet opt in, each section is also proposed `depends` from the relative links it already has. Wording inside a section is left as written. A second run changes nothing.',
+		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
+		options: {
+			yes: {
+				description: 'Write the proposal. Without it, the file is unchanged.',
+				type: t.boolean().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction init AGENTS.md',
+				description: 'Show the opt-in and ids init would write',
+			},
+			{
+				command: 'cyber-agentkit instruction init --yes AGENTS.md',
+				description: 'Write the opt-in and ids',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; yes?: boolean | undefined }) {
+			const { text, path } = readInstructionFile(args.file)
+			const proposed = proposeInstructionInit(text, path)
+			if (proposed.status === 'blocked') return fail('init-blocked', `${args.file}: ${proposed.reason}`)
+			const write = args.yes === true && proposed.status === 'proposed'
+			if (write) {
+				const writer = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+				try {
+					writer(path, proposed.text)
+				} catch (error) {
+					return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+				}
+			}
+			const status = proposed.status === 'unchanged' ? 'unchanged' : write ? 'written' : 'proposed'
+			return result(
+				{ file: args.file, status, optIn: proposed.proposal.optIn, sections: proposed.proposal.sections },
+				{ render: { text: () => initText(args.file, status, proposed.proposal) } },
+			)
+		},
+	})
+}
+
 function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
@@ -1009,11 +1067,12 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
 			formatCommand(options),
+			initCommand(options),
 			findCommand(),
 			treeCommand(),
 			traceCommand(),

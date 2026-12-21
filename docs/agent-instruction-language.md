@@ -444,10 +444,9 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Decision.** The commands live under `instruction`: `instruction explain`, `instruction format`, and later `instruction init` and `instruction rename`. The language is not tied to one kind of file, so one command serves every profile and a new profile adds no commands. Opting in and assigning ids are one operation, `instruction init`. Format takes a `--check` flag instead of having a separate check command. `skill check` warns, without failing, when an opted-in file is not in canonical form.
 
-The order is explain, then format, then init, then rename. `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)). These stay deferred, each with its own issue:
+The order is explain, then format, then init, then rename. `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)). `instruction init` has shipped ([cyber-agentkit#703](https://github.com/cyber-uni/cyber-agentkit/issues/703)). These stay deferred, each with its own issue:
 
 - Format: [cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)
-- Opt in and assign ids (`instruction init`): [cyber-agentkit#703](https://github.com/cyber-uni/cyber-agentkit/issues/703)
 - Rename an id (`instruction rename`): [cyber-agentkit#704](https://github.com/cyber-uni/cyber-agentkit/issues/704)
 - Move, split, or merge sections: [cyber-agentkit#705](https://github.com/cyber-uni/cyber-agentkit/issues/705)
 - A strict check mode: [cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)

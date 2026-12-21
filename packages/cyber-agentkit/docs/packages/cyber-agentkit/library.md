@@ -165,6 +165,9 @@ returns `undefined` when the file did not opt in. The current model is still on 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
 every same-file `depends` edge that names that declaration. It returns `undefined` when the file did not opt in.
 
+`proposeInstructionInit(text, path)` proposes the opt-in, a section id for each section that lacks one, and, when the file does not yet opt in, `depends` from the relative links each section already has. It returns the written text in canonical form. `initInstructionFile` is the same call.
+`instruction init <file>` prints that proposal and writes nothing; `instruction init --yes <file>` writes it.
+
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. Every other character stays as written. It returns `undefined` when the file did not opt in.
 `instruction rename <file> <id> <nextId>` does the same rewrite in place.
