@@ -129,6 +129,32 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	})
 })
 
+it('a depends item keeps each grammar part of the target', () => {
+	const text =
+		'<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail id: notes; depends: ref:api#sdd.tool:setup/UC1.2, a.md#notes, #notes -->\n'
+	const tree = parseInstructionTree(text, 'AGENTS.md')
+	const parts = collect(tree?.root)
+		.flatMap((node) => node.ail?.annotation?.keys ?? [])
+		.find((key) => key.key === 'depends')?.targetParts
+	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
+	const reference = parts?.[0]
+	expect(slice(reference?.prefix)).toBe('ref:')
+	expect(slice(reference?.name)).toBe('api')
+	expect(slice(reference?.hash)).toBe('#')
+	expect(slice(reference?.namespace)).toBe('sdd.tool')
+	expect(slice(reference?.namespaceColon)).toBe(':')
+	expect(reference?.names.map(slice)).toEqual(['setup'])
+	expect(reference?.slashes.map(slice)).toEqual(['/'])
+	expect(slice(reference?.id)).toBe('UC1.2')
+	expect(reference?.idDots.map(slice)).toEqual(['.'])
+	expect(reference?.idSegments.map(slice)).toEqual(['UC1', '2'])
+	expect(slice(parts?.[1]?.name)).toBe('a.md')
+	expect(slice(parts?.[1]?.id)).toBe('notes')
+	expect(parts?.[2]?.name).toBeUndefined()
+	expect(slice(parts?.[2]?.hash)).toBe('#')
+	expect(slice(parts?.[2]?.id)).toBe('notes')
+})
+
 it('an annotation keeps the comment frame and the separators', () => {
 	const text = '<!-- ail 1.0; depends: a.md, b.md -->\n# T\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')

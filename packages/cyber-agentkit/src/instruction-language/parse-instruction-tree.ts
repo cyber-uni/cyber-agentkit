@@ -13,7 +13,7 @@ import { frontMatterBlock } from './front-matter.js'
 import { type InstructionIdentifier, type InstructionLabelEnd, parseBoldIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { type InstructionTarget, parseTarget } from './parse-target.js'
+import { type InstructionTarget, parseTarget, targetPartOffsets } from './parse-target.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
@@ -41,6 +41,8 @@ export type InstructionTreeAil = {
 			/** The `,` separators between items, in order. */
 			commas: InstructionRange[]
 			targets?: InstructionTarget[]
+			/** Each `depends` item's grammar parts, in item order. */
+			targetParts?: InstructionTargetParts[]
 		}[]
 		malformed?: { text: string; range: InstructionRange }[]
 	}
@@ -54,6 +56,21 @@ export type InstructionTreeAil = {
 	section?: number
 	entry?: number
 	edges?: number[]
+}
+
+/** Source ranges of one `depends` item's grammar parts. Arrays are empty when that part is absent. */
+type InstructionTargetParts = {
+	prefix?: InstructionRange
+	name?: InstructionRange
+	hash?: InstructionRange
+	address?: InstructionRange
+	namespace?: InstructionRange
+	namespaceColon?: InstructionRange
+	names: InstructionRange[]
+	slashes: InstructionRange[]
+	id?: InstructionRange
+	idDots: InstructionRange[]
+	idSegments: InstructionRange[]
 }
 
 /** One node of an opted-in file's syntax tree (instruction-syntax-tree K1, R1). */
@@ -177,7 +194,14 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 						items: key.items,
 						ranges: (span?.items ?? []).map((item) => itemRange(comment, range, item)),
 						commas: (span?.commas ?? []).map((mark) => itemRange(comment, range, mark)),
-						...(key.key === 'depends' ? { targets: key.items.map((item) => parseTarget(item)) } : {}),
+						...(key.key === 'depends'
+							? {
+									targets: key.items.map((item) => parseTarget(item)),
+									targetParts: key.items.map((item, itemIndex) =>
+										targetPartsOf(item, itemRange(comment, range, span?.items[itemIndex] ?? { start: 0, end: 0 })),
+									),
+								}
+							: {}),
 					}
 				}),
 				...(malformed === undefined
@@ -208,6 +232,35 @@ function keyNameRanges(key: string, keyRange: InstructionRange): { text: string;
 		{ text: first, range: { ...keyRange, end: split } },
 		{ text: second, range: { ...keyRange, start: split + 1 } },
 	]
+}
+
+function targetPartsOf(item: string, base: InstructionRange): InstructionTargetParts {
+	const offsets = targetPartOffsets(item)
+	const span = (part: { start: number; end: number }) => shiftRange(base, item, part)
+	return {
+		...(offsets.prefix === undefined ? {} : { prefix: span(offsets.prefix) }),
+		...(offsets.name === undefined ? {} : { name: span(offsets.name) }),
+		...(offsets.hash === undefined ? {} : { hash: span(offsets.hash) }),
+		...(offsets.address === undefined ? {} : { address: span(offsets.address) }),
+		...(offsets.namespace === undefined ? {} : { namespace: span(offsets.namespace) }),
+		...(offsets.namespaceColon === undefined ? {} : { namespaceColon: span(offsets.namespaceColon) }),
+		names: offsets.names.map(span),
+		slashes: offsets.slashes.map(span),
+		...(offsets.id === undefined ? {} : { id: span(offsets.id) }),
+		idDots: offsets.idDots.map(span),
+		idSegments: offsets.idSegments.map(span),
+	}
+}
+
+function shiftRange(base: InstructionRange, item: string, part: { start: number; end: number }): InstructionRange {
+	const linesBefore = item.slice(0, part.start).split('\n').length - 1
+	const linesInside = item.slice(part.start, part.end).split('\n').length - 1
+	return {
+		start: base.start + part.start,
+		end: base.start + part.end,
+		startLine: base.startLine + linesBefore,
+		endLine: base.startLine + linesBefore + linesInside,
+	}
 }
 
 function itemRange(comment: string, node: InstructionRange, item: { start: number; end: number }): InstructionRange {
