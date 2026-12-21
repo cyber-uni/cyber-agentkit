@@ -1,7 +1,7 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { annotationItemSpans, parseAnnotation } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
-import { boldIdentifierPattern } from './identifier.js'
+import { boldIdentifierPattern, type InstructionIdentifier, parseIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionTarget, parseTarget } from './parse-target.js'
@@ -13,6 +13,8 @@ export type InstructionTreeAil = {
 		malformed?: string[]
 	}
 	identifier?: string
+	/** The Identifier split into the grammar's letters, number, and dotted numbers. */
+	parsedIdentifier?: InstructionIdentifier
 	/** Source range of the bold label `**id**` (instruction-syntax-tree R1, R3). */
 	identifierRange?: InstructionRange
 	section?: number
@@ -121,6 +123,7 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 		const identifier = identifierOf(node, children)
 		if (identifier !== undefined) {
 			ail.identifier = identifier.id
+			ail.parsedIdentifier = identifier.parsed
 			ail.identifierRange = identifier.range
 		}
 	}
@@ -165,7 +168,7 @@ function collect(node: InstructionTreeNode): InstructionTreeNode[] {
 function identifierOf(
 	node: MdNode,
 	children: InstructionTreeNode[],
-): { id: string; range: InstructionRange } | undefined {
+): { id: string; parsed: InstructionIdentifier; range: InstructionRange } | undefined {
 	const phrasing = node.type === 'listItem' ? children.find((child) => child.kind === 'paragraph') : undefined
 	const host = node.type === 'heading' ? node : phrasing === undefined ? undefined : firstParagraph(node)
 	const hostChildren = node.type === 'heading' ? children : phrasing?.children
@@ -180,7 +183,8 @@ function identifierOf(
 		.join('')
 	const written = `**${label}**${rest}`
 	const id = boldIdentifierPattern.exec(written)?.[1]
-	return id === undefined ? undefined : { id, range: strongNode.range }
+	const parsed = id === undefined ? undefined : parseIdentifier(id)
+	return id === undefined || parsed === undefined ? undefined : { id, parsed, range: strongNode.range }
 }
 
 function firstParagraph(node: MdNode): MdNode | undefined {
