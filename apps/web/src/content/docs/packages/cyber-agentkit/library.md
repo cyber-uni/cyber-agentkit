@@ -71,7 +71,7 @@ surface, so a bundler that only needs `parseInstructionFile` or `parseInstructio
 import { parseInstructionFile, parseInstructionTree } from 'cyber-agentkit/instruction-language'
 ```
 
-`isIdentifier(token)` answers whether `token` is an Identifier: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id. `identifierGrammar` is that form as a regular-expression source.
+`isIdentifier(token)` answers whether `token` is an Identifier: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id. `identifierGrammar` is that form as a regular-expression source. `parseAddress` reads an address into its namespace, its name segments, and its final entry id. `parseTarget` reads one `depends` item as a URL, a `ref:` reference, or a path with an optional address.
 
 ## Worktrees
 

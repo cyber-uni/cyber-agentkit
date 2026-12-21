@@ -12,8 +12,9 @@ import type {
 	InstructionRange,
 	InstructionSection,
 } from './instruction-model.js'
-import { isUrl, normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
-import { addressPattern, entryIdGrammar, idGrammar, namespacePattern } from './section-address.js'
+import { parseTarget } from './parse-target.js'
+import { normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
+import { entryIdGrammar, formatAddress, idGrammar, namespacePattern } from './section-address.js'
 
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two. */
 type Heading = { line: number; last: number; level: number; text: string }
@@ -394,39 +395,33 @@ function readInstruction(
 	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
 		const source = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
 		for (const target of items) {
-			if (isUrl(target)) {
+			const parsed = parseTarget(target)
+			if (parsed.kind === 'url') {
 				edges.push({ ...source, target, path: target, status: 'unchecked', line })
 				continue
 			}
-			if (target.startsWith('ref:')) {
-				const rest = target.slice('ref:'.length)
-				const at = rest.indexOf('#')
-				const name = at < 0 ? rest : rest.slice(0, at)
-				const id = at < 0 ? undefined : rest.slice(at + 1)
-				const invalid = name === '' || (id !== undefined && !addressPattern.test(id))
+			if (parsed.kind === 'reference') {
+				const id = parsed.address === undefined ? undefined : formatAddress(parsed.address)
 				edges.push({
 					...source,
 					target,
 					path: target,
-					...(name === '' ? {} : { reference: name }),
-					...(id === undefined || invalid ? {} : { id }),
-					status: invalid ? 'unresolved' : 'unchecked',
-					...(invalid ? { reason: 'invalid-target' as const } : {}),
+					...(parsed.name === '' ? {} : { reference: parsed.name }),
+					...(id === undefined || parsed.invalid ? {} : { id }),
+					status: parsed.invalid ? 'unresolved' : 'unchecked',
+					...(parsed.invalid ? { reason: 'invalid-target' as const } : {}),
 					line,
 				})
 				continue
 			}
-			const hash = target.indexOf('#')
-			const file = hash < 0 ? target : target.slice(0, hash)
-			const id = hash < 0 ? undefined : target.slice(hash + 1)
-			const invalid = target === '' || (id !== undefined && !addressPattern.test(id))
+			const id = parsed.address === undefined ? undefined : formatAddress(parsed.address)
 			edges.push({
 				...source,
 				target,
-				path: file === '' ? filePath : pathFrom(filePath, file),
-				...(id === undefined || invalid ? {} : { id }),
-				status: invalid ? 'unresolved' : 'unchecked',
-				...(invalid ? { reason: 'invalid-target' as const } : {}),
+				path: parsed.file === '' ? filePath : pathFrom(filePath, parsed.file),
+				...(id === undefined || parsed.invalid ? {} : { id }),
+				status: parsed.invalid ? 'unresolved' : 'unchecked',
+				...(parsed.invalid ? { reason: 'invalid-target' as const } : {}),
 				line,
 			})
 		}

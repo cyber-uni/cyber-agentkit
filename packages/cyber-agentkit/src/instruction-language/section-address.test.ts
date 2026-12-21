@@ -1,6 +1,13 @@
 import { expect, it } from 'vitest'
 import type { InstructionModel } from './instruction-model.js'
-import { addressPattern, differByNamespace, matchAddress, matchSection } from './section-address.js'
+import {
+	addressPattern,
+	differByNamespace,
+	formatAddress,
+	matchAddress,
+	matchSection,
+	parseAddress,
+} from './section-address.js'
 
 const sections = [
 	{ idPath: 'a' },
@@ -28,6 +35,22 @@ it('E2: an address that matches more than one section is ambiguous, with each fu
 it('E3: sections with no id never match, and one id path is one section', () => {
 	expect(matchSection([{}, {}], 'a')).toEqual({ status: 'none' })
 	expect(matchSection([{ idPath: 'a/x' }, { idPath: 'a/x' }], 'x')).toEqual({ status: 'found', index: 0 })
+})
+
+it('E4b: an address reads as a namespace, name segments, and a final entry id', () => {
+	expect(parseAddress('impl-notes/UC7.1')).toEqual({ names: ['impl-notes'], id: 'UC7.1', identifier: true })
+	expect(parseAddress('plug:commits/references')).toEqual({
+		namespace: 'plug',
+		names: ['commits'],
+		id: 'references',
+		identifier: false,
+	})
+	expect(parseAddress('setup')).toEqual({ names: [], id: 'setup', identifier: false })
+	expect(parseAddress('UC7.1/a')).toBeUndefined()
+	expect(parseAddress('a//b')).toBeUndefined()
+	for (const address of ['a', 'a/b', 'plug:a/b', 'acme.tools:a/UC7.1', 'R5']) {
+		expect(formatAddress(parseAddress(address) as NonNullable<ReturnType<typeof parseAddress>>)).toBe(address)
+	}
 })
 
 it('E4: an address is names joined by `/`, with no empty or invalid segment', () => {

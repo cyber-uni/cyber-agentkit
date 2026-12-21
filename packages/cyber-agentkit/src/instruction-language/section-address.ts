@@ -1,3 +1,4 @@
+import { isIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 
 /** A section id: a letter, then letters, digits, and hyphens. */
@@ -18,6 +19,33 @@ export const namespacePattern = '[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*'
  * (`#a/UC7.1`), which may hold `.` (instruction-model K9, K13).
  */
 export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${name}/)*${entryIdGrammar}$`)
+
+/**
+ * An address as the grammar writes it: an optional namespace, the `name` segments, and a final entry id. `identifier`
+ * is true when that id is an Identifier, such as `UC7.1`.
+ */
+export type InstructionAddress = {
+	namespace?: string
+	names: string[]
+	id: string
+	identifier: boolean
+}
+
+/** Reads an address into its grammar parts, or `undefined` when it is not one. */
+export function parseAddress(address: string): InstructionAddress | undefined {
+	if (!addressPattern.test(address)) return undefined
+	const { namespace, rest } = splitNamespace(address)
+	const parts = rest.split('/')
+	const id = parts.pop()
+	if (id === undefined) return undefined
+	return { ...(namespace === undefined ? {} : { namespace }), names: parts, id, identifier: isIdentifier(id) }
+}
+
+/** The address text `parseAddress` read, so a target keeps the id it was written with. */
+export function formatAddress(address: InstructionAddress): string {
+	const rest = [...address.names, address.id].join('/')
+	return address.namespace === undefined ? rest : `${address.namespace}:${rest}`
+}
 
 /** An id path without the namespace of its first id. */
 const withoutNamespace = (path: string) => path.replace(new RegExp(`^${namespacePattern}:`), '')

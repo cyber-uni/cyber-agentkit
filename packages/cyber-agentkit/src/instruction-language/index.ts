@@ -29,10 +29,14 @@ export { moveInstructionSection, moveInstructionSectionAcross } from './move-ins
 export { parseInstructionFile } from './parse-instruction-file.js'
 export type { InstructionTree, InstructionTreeAil, InstructionTreeNode } from './parse-instruction-tree.js'
 export { parseInstructionTree } from './parse-instruction-tree.js'
+export type { InstructionTarget } from './parse-target.js'
+export { parseTarget } from './parse-target.js'
 export type { InstructionRename, InstructionRenameAcross, InstructionRenameFile } from './rename-instruction-id.js'
 export { renameInstructionId, renameInstructionIdAcross } from './rename-instruction-id.js'
 export type { InstructionFileLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
+export type { InstructionAddress } from './section-address.js'
+export { formatAddress, parseAddress } from './section-address.js'
 export type {
 	InstructionSplit,
 	InstructionSplitAcross,

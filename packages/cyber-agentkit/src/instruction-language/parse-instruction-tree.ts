@@ -4,10 +4,14 @@ import { frontMatterBlock } from './front-matter.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionTarget, parseTarget } from './parse-target.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
-	annotation?: { keys: { key: string; items: string[]; ranges: InstructionRange[] }[]; malformed?: string[] }
+	annotation?: {
+		keys: { key: string; items: string[]; ranges: InstructionRange[]; targets?: InstructionTarget[] }[]
+		malformed?: string[]
+	}
 	identifier?: string
 	/** Source range of the bold label `**id**` (instruction-syntax-tree R1, R3). */
 	identifierRange?: InstructionRange
@@ -108,6 +112,7 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 					key: key.key,
 					items: key.items,
 					ranges: (spans[index]?.items ?? []).map((item) => itemRange(node.value as string, range, item)),
+					...(key.key === 'depends' ? { targets: key.items.map((item) => parseTarget(item)) } : {}),
 				})),
 				...(annotation.malformed === undefined ? {} : { malformed: annotation.malformed }),
 			}
