@@ -97,7 +97,7 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	expect(dependsKey?.targets?.[0]).toEqual({
 		kind: 'path',
 		file: '',
-		address: { names: [], id: 'notes', identifier: false },
+		address: { names: [], id: 'notes', entryId: { segments: ['notes'] }, identifier: false },
 		invalid: false,
 	})
 })

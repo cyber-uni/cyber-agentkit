@@ -8,6 +8,21 @@ export const idGrammar = '[A-Za-z][A-Za-z0-9-]*'
  * valid, and `UC.`, `.UC`, `a..b`, and `7.1` are not.
  */
 export const entryIdGrammar = '[A-Za-z][A-Za-z0-9-]*(?:\\.[A-Za-z0-9-]+)*'
+const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
+
+/** An entry id as the grammar writes it: non-empty parts joined by `.`, the first starting with a letter. */
+export type InstructionEntryId = { segments: string[] }
+
+/** Reads an entry id into its dot-separated parts, or `undefined` when it is not one. */
+export function parseEntryId(id: string): InstructionEntryId | undefined {
+	if (!entryIdPattern.test(id)) return undefined
+	return { segments: id.split('.') }
+}
+
+/** The entry id text `parseEntryId` read. */
+export function formatEntryId(id: InstructionEntryId): string {
+	return id.segments.join('.')
+}
 const name = idGrammar
 /**
  * A namespace is a plugin's name, which may hold ASCII letters, digits, `_`, and `-`, and `.` between non-empty parts
@@ -28,6 +43,8 @@ export type InstructionAddress = {
 	namespace?: string
 	names: string[]
 	id: string
+	/** The final entry id split on `.`. */
+	entryId: InstructionEntryId
 	identifier: boolean
 }
 
@@ -37,8 +54,15 @@ export function parseAddress(address: string): InstructionAddress | undefined {
 	const { namespace, rest } = splitNamespace(address)
 	const parts = rest.split('/')
 	const id = parts.pop()
-	if (id === undefined) return undefined
-	return { ...(namespace === undefined ? {} : { namespace }), names: parts, id, identifier: isIdentifier(id) }
+	const entryId = id === undefined ? undefined : parseEntryId(id)
+	if (id === undefined || entryId === undefined) return undefined
+	return {
+		...(namespace === undefined ? {} : { namespace }),
+		names: parts,
+		id,
+		entryId,
+		identifier: isIdentifier(id),
+	}
 }
 
 /** The address text `parseAddress` read, so a target keeps the id it was written with. */

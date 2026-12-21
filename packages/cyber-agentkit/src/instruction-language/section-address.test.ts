@@ -4,9 +4,11 @@ import {
 	addressPattern,
 	differByNamespace,
 	formatAddress,
+	formatEntryId,
 	matchAddress,
 	matchSection,
 	parseAddress,
+	parseEntryId,
 } from './section-address.js'
 
 const sections = [
@@ -38,14 +40,29 @@ it('E3: sections with no id never match, and one id path is one section', () => 
 })
 
 it('E4b: an address reads as a namespace, name segments, and a final entry id', () => {
-	expect(parseAddress('impl-notes/UC7.1')).toEqual({ names: ['impl-notes'], id: 'UC7.1', identifier: true })
+	expect(parseAddress('impl-notes/UC7.1')).toEqual({
+		names: ['impl-notes'],
+		id: 'UC7.1',
+		entryId: { segments: ['UC7', '1'] },
+		identifier: true,
+	})
 	expect(parseAddress('plug:commits/references')).toEqual({
 		namespace: 'plug',
 		names: ['commits'],
 		id: 'references',
+		entryId: { segments: ['references'] },
 		identifier: false,
 	})
-	expect(parseAddress('setup')).toEqual({ names: [], id: 'setup', identifier: false })
+	expect(parseAddress('setup')).toEqual({
+		names: [],
+		id: 'setup',
+		entryId: { segments: ['setup'] },
+		identifier: false,
+	})
+	expect(parseEntryId('impl-notes')).toEqual({ segments: ['impl-notes'] })
+	expect(parseEntryId('a.b-c')).toEqual({ segments: ['a', 'b-c'] })
+	expect(formatEntryId({ segments: ['UC7', '1'] })).toBe('UC7.1')
+	for (const id of ['7.1', 'UC.', 'a..b', '.UC']) expect(parseEntryId(id)).toBeUndefined()
 	expect(parseAddress('UC7.1/a')).toBeUndefined()
 	expect(parseAddress('a//b')).toBeUndefined()
 	for (const address of ['a', 'a/b', 'plug:a/b', 'acme.tools:a/UC7.1', 'R5']) {
