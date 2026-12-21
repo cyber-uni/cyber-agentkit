@@ -1,5 +1,6 @@
 import { type Annotation, renderAnnotation } from './annotations.js'
 import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
+import { readHeadingRun } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
 import {
 	type InstructionLayout,
@@ -187,6 +188,14 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 			end = after.end
 			after = comments.find((comment) => comment.start === end + 1 && same(comment))
 		}
+		if (anchor?.kind === 'heading') {
+			const run = readHeadingRun(layout.lines, anchor.last + 1)
+			const lastComment = run.comments.at(-1)
+			if (lastComment) {
+				start = Math.min(start, run.start)
+				end = Math.max(end, lastComment.end)
+			}
+		}
 		// A line that is neither blank nor a comment between the element and its last annotation never reaches here: the
 		// check refuses the file as `unplaced-annotation` first (E15).
 		const indent = anchor?.kind === 'list-item' ? ' '.repeat(itemColumn(layout.lines[anchor.line] as string)) : ''
@@ -196,19 +205,17 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		])
 		for (const comment of group.comments.slice(1)) replace(comment.start, comment.end, [])
 		if (anchor?.kind !== 'heading') continue
-		// One blank line between a heading and its annotation, around the run of comment lines (R5, R27).
+		// One blank line between a heading and its comments, and none inside the run (heading-block R1, R4).
 		const gap = anchor.last + 1
 		if (gap === start) inserts.set(start, [{ text: '' }])
 		else replace(gap, start - 1, [{ text: '' }])
-		// One blank line after the run, whatever follows it, the next heading included (R5, R22), as Prettier writes it; none
-		// when the run ends in a comment that is not an annotation, or one follows it directly, so a managed region is left as
-		// written (R42). The end of the file is handled below.
-		if (afterComment(end) || comments.some((comment) => !comment.annotation && comment.start === end + 1)) continue
+		for (let index = start; index <= end; index++) if (blank(index)) replaced.set(index, [])
+		// After the last comment, keep a blank line when the source had one, and write none when it had none
+		// (heading-block R2). Extra blank lines collapse to one. The end of the file is handled below.
 		let next = end + 1
 		while (next < rows.length && blank(next)) next++
 		if (next >= rows.length) continue
-		if (next === end + 1) inserts.set(next, [{ text: '' }])
-		else replace(end + 1, next - 1, [{ text: '' }])
+		if (next > end + 1) replace(end + 1, next - 1, [{ text: '' }])
 	}
 
 	// The file annotation of a file that opts in with the comment form (R2, R20, R23).

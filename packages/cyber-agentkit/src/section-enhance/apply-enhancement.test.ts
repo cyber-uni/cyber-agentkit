@@ -165,7 +165,7 @@ describe('apply enhancement', () => {
 		const formatted = formatInstructionFile(`${head}## A\n<!-- ail id: plug:s -->\nOld.\n`, path)
 		expect(formatted).toMatchObject({ status: 'formatted' })
 		const text = (formatted as { text: string }).text
-		expect(text).toContain('## A\n\n<!-- ail id: plug:s -->\n\nOld.')
+		expect(text).toContain('## A\n\n<!-- ail id: plug:s -->\nOld.')
 		const replaced = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
 		expect(replaced).toContain('## A\n\n<!-- ail id: plug:s -->\n\nNew.')
 		expect(formatInstructionFile(replaced, path).status).toBe('canonical')

@@ -30,13 +30,14 @@ them change; every other line comes out as it went in.
 - E3 (induced, instruction-format#R3): an annotation is written with one space after `<!--`, after the tag, after `:`,
   after `;` and `,`, and before `-->`, on one line.
 - E4 (induced, instruction-format#R4): the items of `depends` keep the author's order, and a repeated item stays.
-- E5 (induced, instruction-format#R5, R22, R27, R32, R42): one blank line goes between a heading (a setext heading's
-  underline) and the run of comment lines that holds its annotation, and one after that run, whatever follows it: a
-  paragraph, a list, a code block, a comment after a blank line, or the next heading. When the run ends in a comment that
-  is not an annotation, or one follows the annotation directly, no line is added or removed after it, so a managed region
-  opened right after an annotation is left as written. No blank line is left between a paragraph or a list item and its
-  annotation, except one right after a comment that is not an annotation. The text ends with one line ending,
-  whitespace-only lines before it removed. A blank line anywhere else is not touched.
+- E5 (induced, instruction-format#R5, R22, R27, R32, R42, heading-block#R1, R2, R4): one blank line goes between a
+  heading (a setext heading's underline) and the run of comment lines that holds its annotation. After the last comment
+  of that run, format keeps a blank line when the source had one, and writes none when the source had none, whatever
+  follows it: a paragraph, a list, a code block, or the next heading. Extra blank lines after the run collapse to one.
+  Blank lines between the run's comments go, so the comments sit on consecutive lines. A managed region whose comments
+  belong to the heading run is spaced as that run; a comment after the run is left as written. No blank line is left
+  between a paragraph or a list item and its annotation, except one right after a comment that is not an annotation. The
+  text ends with one line ending, whitespace-only lines before it removed. A blank line anywhere else is not touched.
 - E6 (induced, instruction-format#R6, R9): every line that is not an annotation or a blank line E5 names comes out as it
   went in, a criterion marker such as `* **C1** x` included.
 - E7 (induced, instruction-format#R7, R20): a paragraph's annotation stays on the line right after it, and a list item's

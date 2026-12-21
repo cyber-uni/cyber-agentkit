@@ -23,7 +23,7 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
 
-const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a; depends: #a -->\n\nBody.\n'
+const canonical = '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a; depends: #a -->\nBody.\n'
 const loose = '<!-- ail 1.0 -->\n# T\n\n## A\n<!--ail depends: #a-->\n<!-- ail id: a -->\nBody.\n'
 const write = (name: string, text: string) => {
 	const path = join(root, name)

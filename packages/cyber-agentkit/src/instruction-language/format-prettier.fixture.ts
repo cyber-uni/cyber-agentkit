@@ -86,7 +86,7 @@ export const prettierRuns: PrettierRun[] = [
 	{
 		name: 'an annotation directly before the next heading (R22)',
 		input: '<!-- ail 1.0 -->\n\n# T\n\n## A\n<!-- ail id: a -->\n## B\n<!-- ail id: b -->\n\nBody.\n',
-		formatted: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\n## B\n\n<!-- ail id: b -->\n\nBody.\n',
+		formatted: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n## B\n\n<!-- ail id: b -->\n\nBody.\n',
 		prettierOfFormatted:
 			'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\n## B\n\n<!-- ail id: b -->\n\nBody.\n',
 		prettier: '<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\n## B\n\n<!-- ail id: b -->\n\nBody.\n',
@@ -96,7 +96,7 @@ export const prettierRuns: PrettierRun[] = [
 	{
 		name: "text before the file's comment (R23)",
 		input: 'Intro.\n\n<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail id: a -->\nBody.\n',
-		formatted: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\nBody.\n',
+		formatted: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\nBody.\n',
 		prettierOfFormatted: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\nBody.\n',
 		prettier: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\nBody.\n',
 		prettierOfFormattedPrettier: 'Intro.\n\n<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\nBody.\n',
