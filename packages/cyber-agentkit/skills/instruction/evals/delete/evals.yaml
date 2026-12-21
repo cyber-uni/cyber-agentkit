@@ -1,0 +1,9 @@
+outcome:
+  - id: delete-other
+    prompt: Delete the section id other in AGENTS.md using /instruction.
+    files: files/delete-other
+    criteria: [C16]
+    checks:
+      C16:
+        - script: 'grep -q "## Other" AGENTS.md && ! grep -q "ail id: other" AGENTS.md && grep -q "Other text." AGENTS.md'
+        - regex: '[Dd]elet'

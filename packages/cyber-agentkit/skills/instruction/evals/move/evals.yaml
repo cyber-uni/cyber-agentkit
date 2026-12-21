@@ -1,0 +1,10 @@
+outcome:
+  - id: move-references
+    prompt: Move the references section of AGENTS.md under the api section using
+      /instruction.
+    files: files/move-references
+    criteria: [C17]
+    checks:
+      C17:
+        - script: 'grep -q "### References" AGENTS.md && grep -q "depends: #api/references" AGENTS.md'
+        - regex: '[Mm]oved|references'

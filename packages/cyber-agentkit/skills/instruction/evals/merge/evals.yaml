@@ -1,0 +1,10 @@
+outcome:
+  - id: merge-configure
+    prompt: Merge the configure section of AGENTS.md into the setup section using
+      /instruction.
+    files: files/merge-configure
+    criteria: [C19]
+    checks:
+      C19:
+        - script: 'grep -q "ail id: setup" AGENTS.md && ! grep -q "ail id: configure" AGENTS.md && grep -q "### Configure" AGENTS.md && grep -q "depends: #setup" AGENTS.md'
+        - regex: '[Mm]erge'

@@ -1,6 +1,6 @@
 # Instruction
 
-Checks an instruction file's structure, prints a section by its id, and measures an always-loaded instruction, such as an `AGENTS.md` section or a section of a user's global instruction
+Checks an instruction file's structure, prints a section by its id, opts a file in and manages its declared ids, and measures an always-loaded instruction, such as an `AGENTS.md` section or a section of a user's global instruction
 file, by running it. An author, or a tool that offers vetted sections such as `buddy-agent-harness:enhance`, asks
 `/instruction compare` which of two wordings serves a repository better, and gets each criterion's pass rate for each
 wording and the wording that wins, saved like a `/skill test` result. It does not measure a skill: `/skill test` does
@@ -11,7 +11,15 @@ that.
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
 | `check` | reports an instruction file's structural problems: a duplicate or invalid section id or an edge to nothing fails, other problems warn, and a file that does not opt in passes |
 | `format` | rewrites opted-in files in canonical form in place, keeping wording and the form Prettier writes, skips files that do not opt in, and leaves a file `check` would fail on unchanged with its problems; `--check` writes nothing and fails on a file not canonical, for CI |
+| `init` | proposes the opt-in, section ids, and `depends` edges for an instruction file, and writes them only with `--yes` |
 | `find` | prints the section of an opted-in file that an address (an id, an id path, or its trailing part) names, found even after its heading was reworded |
+| `tree` | reads an opted-in file as a syntax tree of its Markdown and AIL nodes; the default answer is the node counts, and `--full` includes the tree |
+| `trace` | finds the declaration an address names and lists every same-file `depends` edge that names it |
+| `rename` | renames a declared id and rewrites every same-file `depends` edge that named it |
+| `delete` | removes a declared id so that address no longer names a section or an entry |
+| `move` | moves a declared section and its subsections under another parent, or to the file root |
+| `split` | splits a declared section at a heading inside it and remaps each `depends` edge that named the original |
+| `merge` | merges two declared sections of the same parent, keeping the first id |
 | `explain` | shows what each section of an opted-in file reads, reaches, and is read by, and what a change to it would make stale; `--section` narrows it to one section, and `--case` lists everything an eval case's scope reads and the case's own definition, the same inputs `skill test` hashes, and each edge that did not resolve |
 | `history` | `retire` records a plugin section's current wording in its history before the author rewords it; `check --base <ref>` fails in CI a section whose wording changed without that entry |
 

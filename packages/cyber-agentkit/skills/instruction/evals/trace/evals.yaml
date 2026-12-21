@@ -1,0 +1,10 @@
+outcome:
+  - id: trace-setup
+    prompt: Trace the section with id setup in AGENTS.md using /instruction.
+    files: files/trace-setup
+    criteria: [C14]
+    checks:
+      C14:
+        - regex: 'setup'
+        - regex: '#setup|notes'
+        - script: 'grep -q "depends: #setup" AGENTS.md && grep -q "ail id: setup" AGENTS.md'

@@ -1,0 +1,9 @@
+outcome:
+  - id: rename-notes
+    prompt: Rename the section id notes to impl-notes in AGENTS.md using /instruction.
+    files: files/rename-notes
+    criteria: [C15]
+    checks:
+      C15:
+        - script: 'grep -q "ail id: impl-notes" AGENTS.md && grep -q "depends: #impl-notes" AGENTS.md && ! grep -q "ail id: notes" AGENTS.md && grep -q "notes stays in prose." AGENTS.md'
+        - regex: 'impl-notes'
