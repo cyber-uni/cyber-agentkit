@@ -109,6 +109,36 @@ Write the config.
 	expect(split.others[0]?.text).toContain('depends: ../SKILL.md#api/configure')
 })
 
+it('R16: an other-file edge that named a declaration in the second part follows its new id path', () => {
+	const nested = `<!-- ail 1.0 -->
+# Example
+
+## Setup
+<!-- ail id: setup -->
+
+### Configure
+
+#### Extra
+<!-- ail id: extra -->
+`
+	const otherNested = `<!-- ail 1.0 -->
+# Notes
+
+## Verdict
+<!-- ail id: verdict; depends: ../SKILL.md#setup/extra -->
+`
+	const split = splitInstructionSectionAcross(
+		nested,
+		skill,
+		'setup',
+		{ at: 'Configure', nextId: 'configure', edges: {} },
+		[{ text: otherNested, path: notes, edges: {} }],
+	)
+	expect(split?.status).toBe('rewritten')
+	if (split?.status !== 'rewritten') return
+	expect(split.others[0]?.text).toContain('depends: ../SKILL.md#configure/extra')
+})
+
 it('R5: a file that does not opt in is not rewritten', () => {
 	expect(
 		splitInstructionSectionAcross('# Title\n', skill, 'setup', choice, [

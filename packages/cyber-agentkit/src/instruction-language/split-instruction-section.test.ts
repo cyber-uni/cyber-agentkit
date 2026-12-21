@@ -85,6 +85,37 @@ it('R7: a new id that would duplicate a sibling is not rewritten', () => {
 	).toEqual({ status: 'duplicate-id' })
 })
 
+it('R10: an edge that named a declaration in the second part follows its new id path', () => {
+	const nested = `<!-- ail 1.0 -->
+# Example
+
+## Setup
+<!-- ail id: setup -->
+
+### Stay
+<!-- ail id: stay -->
+
+### Configure
+
+#### Extra
+<!-- ail id: extra -->
+
+## Notes
+<!-- ail id: notes; depends: #setup/extra, #setup/stay -->
+`
+	const split = splitInstructionSection(nested, skill, 'setup', {
+		at: 'Configure',
+		nextId: 'configure',
+		edges: {},
+	})
+	expect(split?.status).toBe('rewritten')
+	if (split?.status !== 'rewritten') return
+	const model = parseInstructionFile(split.text, skill)
+	expect(model?.sections.find((section) => section.id === 'extra')?.idPath).toBe('configure/extra')
+	expect(model?.sections.find((section) => section.id === 'stay')?.idPath).toBe('setup/stay')
+	expect(split.text).toContain('depends: #configure/extra, #setup/stay')
+})
+
 it('R8: an edge with no chosen part is not rewritten', () => {
 	expect(
 		splitInstructionSection(optedIn, skill, 'setup', {

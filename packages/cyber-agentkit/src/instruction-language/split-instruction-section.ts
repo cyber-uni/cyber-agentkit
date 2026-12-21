@@ -92,7 +92,10 @@ export function splitInstructionSection(
 	if (declared === undefined) return { status: 'not-found' }
 	const rewritten = rewriteEdges(declared, path, choice.edges, section.idPath, nextPath, section.id, choice.nextId)
 	if (rewritten === undefined) return { status: 'not-found' }
-	return { status: 'rewritten', text: rewritten }
+	const moved = movedPaths(model, found.index, point.index, nextPath)
+	const followed = rewriteMovedEdges(rewritten, path, model, moved)
+	if (followed === undefined) return { status: 'not-found' }
+	return { status: 'rewritten', text: followed }
 }
 
 /**
@@ -120,6 +123,9 @@ export function splitInstructionSectionAcross(
 	const secondPath = section.idPath.includes('/')
 		? `${section.idPath.slice(0, section.idPath.lastIndexOf('/'))}/${choice.nextId}`
 		: choice.nextId
+	const point = splitPoint(before, found.index, choice.at)
+	if (point.status !== 'found') return point
+	const moved = movedPaths(before, found.index, point.index, secondPath)
 	const rewritten: InstructionSplitFile[] = []
 	const seen = new Set<string>()
 	const home = normalizePath(path)
@@ -128,7 +134,7 @@ export function splitInstructionSectionAcross(
 		if (otherPath === home || seen.has(otherPath)) continue
 		seen.add(otherPath)
 		if (parseInstructionFile(other.text, other.path) === undefined) continue
-		const next = rewriteOtherSplit(other, before, home, section.idPath, secondPath, section.id, choice.nextId)
+		const next = rewriteOtherSplit(other, before, home, section.idPath, secondPath, section.id, choice.nextId, moved)
 		if (next === 'missing-edge') return { status: 'missing-edge' }
 		if (next === undefined) return { status: 'not-found' }
 		if (next !== other.text) rewritten.push({ path: other.path, text: next })
@@ -280,6 +286,42 @@ function namesPart(chosen: string, firstPath: string, secondPath: string, firstI
 	return chosen === firstPath || chosen === secondPath || chosen === firstId || chosen === secondId
 }
 
+/** The id path a declaration in the second part has after the split. The root is the split heading's id path, or the original section's when that heading has none. */
+function followedPath(old: string, root: string, secondPath: string): string | undefined {
+	if (old === root) return secondPath
+	if (old.startsWith(`${root}/`)) return `${secondPath}${old.slice(root.length)}`
+	return undefined
+}
+
+function movedPaths(
+	model: InstructionModel,
+	sectionIndex: number,
+	splitIndex: number,
+	secondPath: string,
+): Map<string, string> {
+	const section = model.sections[sectionIndex]
+	const split = model.sections[splitIndex]
+	if (section?.idPath === undefined || split === undefined) return new Map()
+	const root = split.idPath ?? section.idPath
+	const end = subtree(model.sections, sectionIndex, Number.POSITIVE_INFINITY).end
+	const moved = new Map<string, string>()
+	const consider = (idPath: string | undefined, start: number) => {
+		if (idPath === undefined || start < split.range.start || start >= end) return
+		const next = followedPath(idPath, root, secondPath)
+		if (next !== undefined) moved.set(idPath, next)
+	}
+	for (const one of model.sections) consider(one.idPath, one.range.start)
+	for (const one of model.entries ?? []) consider(one.idPath, one.range.start)
+	return moved
+}
+
+function declaredPath(
+	model: InstructionModel,
+	match: { kind: 'section' | 'entry'; index: number },
+): string | undefined {
+	return match.kind === 'section' ? model.sections[match.index]?.idPath : model.entries?.[match.index]?.idPath
+}
+
 function rewriteEdges(
 	source: string,
 	path: string,
@@ -320,6 +362,37 @@ function rewriteEdges(
 	return next
 }
 
+/** Rewrites edges that named a declaration in the second part. The address is matched on the model from before the split. */
+function rewriteMovedEdges(
+	source: string,
+	path: string,
+	before: InstructionModel,
+	moved: ReadonlyMap<string, string>,
+): string | undefined {
+	if (moved.size === 0) return source
+	const model = parseInstructionFile(source, path)
+	if (model === undefined) return undefined
+	const spans: { start: number; end: number; text: string }[] = []
+	for (const edge of model.edges) {
+		if (edge.path !== model.path || edge.id === undefined || edge.reference !== undefined) continue
+		const match = matchAddress(before, edge.id)
+		if (match.status !== 'found') continue
+		const declared = declaredPath(before, match)
+		const nextPath = declared === undefined ? undefined : moved.get(declared)
+		if (nextPath === undefined) continue
+		const nextTarget = rewriteTarget(edge.target, nextPath)
+		if (nextTarget === edge.target) continue
+		const lineStart = lineOffset(source, edge.line)
+		const start = source.indexOf(edge.target, lineStart)
+		if (start < 0) return undefined
+		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+	}
+	let next = source
+	for (const span of spans.sort((a, b) => b.start - a.start))
+		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
+	return next
+}
+
 function rewriteOtherSplit(
 	other: InstructionSplitOther,
 	home: InstructionModel,
@@ -328,6 +401,7 @@ function rewriteOtherSplit(
 	secondPath: string,
 	firstId: string,
 	secondId: string,
+	moved: ReadonlyMap<string, string>,
 ): string | 'missing-edge' | undefined {
 	const model = parseInstructionFile(other.text, other.path)
 	if (model === undefined) return other.text
@@ -337,8 +411,20 @@ function rewriteOtherSplit(
 		if (edge.id === undefined || edge.reference !== undefined) continue
 		if (normalizePath(edge.path) !== homePath) continue
 		const named = matchAddress(home, edge.id)
-		if (named.status !== 'found' || named.kind !== 'section') continue
-		if (home.sections[named.index]?.idPath !== firstPath) continue
+		if (named.status !== 'found') continue
+		const declared = declaredPath(home, named)
+		if (declared === undefined) continue
+		const followed = moved.get(declared)
+		if (followed !== undefined) {
+			const nextTarget = rewriteTarget(edge.target, followed)
+			if (nextTarget === edge.target) continue
+			const lineStart = lineOffset(source, edge.line)
+			const start = source.indexOf(edge.target, lineStart)
+			if (start < 0) return undefined
+			spans.push({ start, end: start + edge.target.length, text: nextTarget })
+			continue
+		}
+		if (named.kind !== 'section' || declared !== firstPath) continue
 		const chosen = choiceOf(edge, other.edges, model)
 		if (chosen === undefined || !namesPart(chosen, firstPath, secondPath, firstId, secondId)) return 'missing-edge'
 		const nextPath = chosen === secondPath || chosen === secondId ? secondPath : firstPath
