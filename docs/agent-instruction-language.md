@@ -124,7 +124,7 @@ A file without frontmatter keeps that form. Opting in does not add frontmatter t
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the first non-blank line after its heading:
+A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the first non-blank line after its heading, or, in an opted-in file, through a bold leading Identifier on the heading (`### **UC18** (induced) — title` declares `UC18`). A hyphenated id such as `impl-notes` still comes from the annotation. A bare `### UC18` declares nothing:
 
 ```markdown
 ## Implementation notes
