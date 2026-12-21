@@ -1,4 +1,4 @@
-import { isIdentifier } from './identifier.js'
+import { type InstructionIdentifier, parseIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 
 /** A section id: a letter, then letters, digits, and hyphens. */
@@ -63,6 +63,8 @@ export type InstructionAddress = {
 	/** The final entry id split on `.`. */
 	entryId: InstructionEntryId
 	identifier: boolean
+	/** Present when `id` is an Identifier: its letters, first number, and dotted numbers. */
+	parsedIdentifier?: InstructionIdentifier
 }
 
 /** Reads an address into its grammar parts, or `undefined` when it is not one. */
@@ -73,6 +75,7 @@ export function parseAddress(address: string): InstructionAddress | undefined {
 	const id = parts.pop()
 	const entryId = id === undefined ? undefined : parseEntryId(id)
 	const namespaceParts = namespace === undefined ? undefined : parseNamespace(namespace)
+	const parsedIdentifier = id === undefined ? undefined : parseIdentifier(id)
 	if (id === undefined || entryId === undefined || (namespace !== undefined && namespaceParts === undefined))
 		return undefined
 	return {
@@ -80,7 +83,8 @@ export function parseAddress(address: string): InstructionAddress | undefined {
 		names: parts,
 		id,
 		entryId,
-		identifier: isIdentifier(id),
+		identifier: parsedIdentifier !== undefined,
+		...(parsedIdentifier === undefined ? {} : { parsedIdentifier }),
 	}
 }
 

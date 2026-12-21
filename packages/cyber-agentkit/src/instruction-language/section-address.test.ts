@@ -47,6 +47,7 @@ it('E4b: an address reads as a namespace, name segments, and a final entry id', 
 		id: 'UC7.1',
 		entryId: { segments: ['UC7', '1'] },
 		identifier: true,
+		parsedIdentifier: { letters: 'UC', number: '7', segments: ['1'] },
 	})
 	expect(parseAddress('plug:commits/references')).toEqual({
 		namespace: 'plug',
