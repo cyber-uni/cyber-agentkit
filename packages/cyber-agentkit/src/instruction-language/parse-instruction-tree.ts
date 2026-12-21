@@ -1,5 +1,5 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
-import { annotationItemSpans, annotationVersionSpan, parseAnnotation } from './annotations.js'
+import { annotationItemSpans, annotationMalformedSpans, annotationVersionSpan, parseAnnotation } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
 import { boldIdentifierPattern, type InstructionIdentifier, parseIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
@@ -11,8 +11,15 @@ export type InstructionTreeAil = {
 	annotation?: {
 		/** The bare version when this comment carries one, and where that token sits. */
 		version?: { text: string; range: InstructionRange }
-		keys: { key: string; items: string[]; ranges: InstructionRange[]; targets?: InstructionTarget[] }[]
-		malformed?: string[]
+		keys: {
+			key: string
+			/** Source range of the key token, such as `depends`. */
+			keyRange: InstructionRange
+			items: string[]
+			ranges: InstructionRange[]
+			targets?: InstructionTarget[]
+		}[]
+		malformed?: { text: string; range: InstructionRange }[]
 	}
 	identifier?: string
 	/** The Identifier split into the grammar's letters, number, and dotted numbers. */
@@ -108,21 +115,29 @@ function lineOf(source: string, offset: number): number {
 function ailOf(node: MdNode, children: InstructionTreeNode[], range: InstructionRange): InstructionTreeAil | undefined {
 	const ail: InstructionTreeAil = {}
 	if (node.type === 'html' && node.value !== undefined) {
-		const annotation = parseAnnotation(node.value)
-		const spans = annotationItemSpans(node.value)
-		const version = annotationVersionSpan(node.value)
+		const comment = node.value
+		const annotation = parseAnnotation(comment)
+		const spans = annotationItemSpans(comment)
+		const version = annotationVersionSpan(comment)
+		const malformed = annotationMalformedSpans(comment)
 		if (annotation !== undefined && spans !== undefined)
 			ail.annotation = {
 				...(version === undefined
 					? {}
-					: { version: { text: version.text, range: itemRange(node.value, range, version) } }),
-				keys: annotation.keys.map((key, index) => ({
-					key: key.key,
-					items: key.items,
-					ranges: (spans[index]?.items ?? []).map((item) => itemRange(node.value as string, range, item)),
-					...(key.key === 'depends' ? { targets: key.items.map((item) => parseTarget(item)) } : {}),
-				})),
-				...(annotation.malformed === undefined ? {} : { malformed: annotation.malformed }),
+					: { version: { text: version.text, range: itemRange(comment, range, version) } }),
+				keys: annotation.keys.map((key, index) => {
+					const span = spans[index]
+					return {
+						key: key.key,
+						keyRange: itemRange(comment, range, span?.keySpan ?? { start: 0, end: 0 }),
+						items: key.items,
+						ranges: (span?.items ?? []).map((item) => itemRange(comment, range, item)),
+						...(key.key === 'depends' ? { targets: key.items.map((item) => parseTarget(item)) } : {}),
+					}
+				}),
+				...(malformed === undefined
+					? {}
+					: { malformed: malformed.map((part) => ({ text: part.text, range: itemRange(comment, range, part) })) }),
 			}
 	}
 	if (node.type === 'heading' || node.type === 'listItem') {

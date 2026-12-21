@@ -161,7 +161,7 @@ there (with `model` undefined when it did not opt in) and `undefined` for a file
 `parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
 source range, and overlays the annotations, Identifiers, sections, entries, and edges the model already knows. A bold
 Identifier's overlay includes the source range of `**id**`, each annotation item includes the source range of its
-text, and a comment that carries a version includes that token and its source range, so a later rewrite can change that label, a `depends` target, or the version without searching the file. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
+text, a comment that carries a version includes that token and its source range, and each key token and unreadable part does too, so a later rewrite can change that label, a `depends` target, the version, or a key without searching the file. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
 every same-file `depends` edge that names that declaration. It returns `undefined` when the file did not opt in.

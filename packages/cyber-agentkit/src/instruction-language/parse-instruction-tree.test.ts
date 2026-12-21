@@ -90,9 +90,11 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'id'))
 	const idKey = annotation?.ail?.annotation?.keys[0]
 	expect(idKey?.items).toEqual(['notes'])
+	expect(optedIn.slice(idKey?.keyRange.start, idKey?.keyRange.end)).toBe('id')
 	expect(optedIn.slice(idKey?.ranges[0]?.start, idKey?.ranges[0]?.end)).toBe('notes')
 	const depends = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'depends'))
 	const dependsKey = depends?.ail?.annotation?.keys.find((key) => key.key === 'depends')
+	expect(optedIn.slice(dependsKey?.keyRange.start, dependsKey?.keyRange.end)).toBe('depends')
 	expect(optedIn.slice(dependsKey?.ranges[0]?.start, dependsKey?.ranges[0]?.end)).toBe('#notes')
 	expect(dependsKey?.targets?.[0]).toEqual({
 		kind: 'path',

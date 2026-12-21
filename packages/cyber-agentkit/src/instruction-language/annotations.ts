@@ -40,7 +40,9 @@ export function annotationBody(comment: string): string | undefined {
  * The same read as `parseAnnotation`, with each item's start and end offsets into `comment`. Answers `undefined` when
  * the comment is not an annotation.
  */
-export function annotationItemSpans(comment: string): { key: string; items: AnnotationItemSpan[] }[] | undefined {
+export function annotationItemSpans(
+	comment: string,
+): { key: string; keySpan: AnnotationItemSpan; items: AnnotationItemSpan[] }[] | undefined {
 	return locateAnnotation(comment)?.keys
 }
 
@@ -49,27 +51,34 @@ export function annotationVersionSpan(comment: string): AnnotationItemSpan | und
 	return locateAnnotation(comment)?.version
 }
 
+/** Each part of an annotation the reader could not read, with its offsets into `comment`. */
+export function annotationMalformedSpans(comment: string): AnnotationItemSpan[] | undefined {
+	return locateAnnotation(comment)?.malformed
+}
+
 export function parseAnnotation(comment: string): Annotation | undefined {
 	const located = locateAnnotation(comment)
 	if (located === undefined) return undefined
 	return {
 		...(located.version === undefined ? {} : { version: located.version.text }),
 		keys: located.keys.map((key) => ({ key: key.key, items: key.items.map((item) => item.text) })),
-		...(located.malformed === undefined ? {} : { malformed: located.malformed }),
+		...(located.malformed === undefined ? {} : { malformed: located.malformed.map((part) => part.text) }),
 	}
 }
 
+type LocatedKey = { key: string; keySpan: AnnotationItemSpan; items: AnnotationItemSpan[] }
+
 type Located = {
 	version?: AnnotationItemSpan
-	keys: { key: string; items: AnnotationItemSpan[] }[]
-	malformed?: string[]
+	keys: LocatedKey[]
+	malformed?: AnnotationItemSpan[]
 }
 
 function locateAnnotation(comment: string): Located | undefined {
 	const bodyAt = annotationBodyAt(comment)
 	if (bodyAt === undefined) return undefined
-	const keys: { key: string; items: AnnotationItemSpan[] }[] = []
-	const malformed: string[] = []
+	const keys: LocatedKey[] = []
+	const malformed: AnnotationItemSpan[] = []
 	let version: AnnotationItemSpan | undefined
 	const parts = splitAt(bodyAt.body, ';', bodyAt.offset)
 	for (const [index, part] of parts.entries()) {
@@ -77,15 +86,16 @@ function locateAnnotation(comment: string): Located | undefined {
 		const colon = part.text.indexOf(':')
 		if (colon < 0) {
 			if (index === 0 && version === undefined && versionPattern.test(part.text.trim())) {
-				const lead = part.text.length - part.text.trimStart().length
-				const text = part.text.trim()
-				version = { text, start: part.start + lead, end: part.start + lead + text.length }
+				version = trimmedSpan(part)
 				continue
 			}
-			malformed.push(part.text.trim())
+			malformed.push(trimmedSpan(part))
 			continue
 		}
-		const key = part.text.slice(0, colon).trim()
+		const rawKey = part.text.slice(0, colon)
+		const keyLead = rawKey.length - rawKey.trimStart().length
+		const key = rawKey.trim()
+		const keySpan = { text: key, start: part.start + keyLead, end: part.start + keyLead + key.length }
 		const items = splitAt(part.text.slice(colon + 1), ',', part.start + colon + 1)
 			.map((item) => {
 				const lead = item.text.length - item.text.trimStart().length
@@ -94,10 +104,10 @@ function locateAnnotation(comment: string): Located | undefined {
 			})
 			.filter((item) => item.text !== '')
 		if (!keyPattern.test(key) || items.length === 0) {
-			malformed.push(part.text.trim())
+			malformed.push(trimmedSpan(part))
 			continue
 		}
-		keys.push({ key, items })
+		keys.push({ key, keySpan, items })
 	}
 	if (keys.length === 0 && version === undefined) return undefined
 	return {
@@ -117,6 +127,12 @@ function annotationBodyAt(comment: string): { body: string; offset: number } | u
 	const inner = innerRaw.trimStart()
 	if (!tagPattern.test(inner)) return undefined
 	return { body: inner.slice(3), offset: lead + 4 + innerLead + 3 }
+}
+
+function trimmedSpan(part: { text: string; start: number }): AnnotationItemSpan {
+	const lead = part.text.length - part.text.trimStart().length
+	const text = part.text.trim()
+	return { text, start: part.start + lead, end: part.start + lead + text.length }
 }
 
 function splitAt(value: string, mark: string, offset: number): { text: string; start: number }[] {

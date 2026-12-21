@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import {
 	annotationItemSpans,
+	annotationMalformedSpans,
 	annotationVersionSpan,
 	isPrefixedKey,
 	parseAnnotation,
@@ -26,6 +27,11 @@ it('E1 spans: each item range is that item in the comment', () => {
 		for (const item of key.items) expect(comment.slice(item.start, item.end)).toBe(item.text)
 	}
 	expect(spans?.[1]?.items.map((item) => item.text)).toEqual(['references/api.md', '#setup', 'src/client.ts'])
+	expect(comment.slice(spans?.[0]?.keySpan.start, spans?.[0]?.keySpan.end)).toBe('id')
+	expect(comment.slice(spans?.[1]?.keySpan.start, spans?.[1]?.keySpan.end)).toBe('depends')
+	const broken = '<!-- ail id: a; oops -->'
+	const brokenPart = annotationMalformedSpans(broken)?.[0]
+	expect(broken.slice(brokenPart?.start, brokenPart?.end)).toBe('oops')
 	const wrapped = '<!--\n  ail depends: a.md\n-->'
 	const wrappedSpans = annotationItemSpans(wrapped)
 	expect(wrapped.slice(wrappedSpans?.[0]?.items[0]?.start, wrappedSpans?.[0]?.items[0]?.end)).toBe('a.md')
