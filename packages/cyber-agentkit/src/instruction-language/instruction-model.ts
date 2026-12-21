@@ -87,6 +87,8 @@ export type InstructionProblemCode =
 	| 'trailing-text'
 	/** A warning: a bare version after a heading or an entry, where the language reads none (instruction-model R51). */
 	| 'unplaced-version'
+	/** An error: `metadata.ail` is not the string `"1.0"`, the one version the reader knows (instruction-model R2). */
+	| 'unknown-version'
 	/** A warning: a tagged comment that follows nothing it can describe, so it is skipped (instruction-model R43). */
 	| 'unplaced-annotation'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */

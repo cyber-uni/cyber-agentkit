@@ -30,7 +30,7 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- K1 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-14, P1 and P4, and by the Council 2026-12-16, #726 Q43 and Q47 O77 and Q59 O114) **failing problem**: a problem that makes the check fail, as R14, R15, R17, R18, and R24 say, an edge from a section that resolves to nothing, and a section id that is not a valid id.
+- K1 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-14, P1 and P4, and by the Council 2026-12-16, #726 Q43 and Q47 O77 and Q59 O114; revised for #755) **failing problem**: a problem that makes the check fail, as R14, R15, R17, R18, R24, and R25 say, an edge from a section that resolves to nothing, a section id that is not a valid id, and a version the reader does not know.
 - K2 (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, #726 Q46 O75) **warning**: a problem that is not failing: those R11, R12, R13, R20, and R21 say, a section that declares more than one id, and text after an annotation.
 - K3 (induced, code-controller's fixes of #696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); instruction-model R40) **informational**: a warning that notes what the tool did and asks nothing of the author, such as a trailing managed region left out of the last section's range. It is reported among the warnings and fails nothing.
 
@@ -80,6 +80,7 @@ Actors are assumed: the Council named the commands, not the actors.
 
 - R1 (directed, the Council 2026-12-14, Q1 O2) The check reports each problem the reader found in the file, for a file of any profile. (UC1)
 - R2 (directed, the Council 2026-12-14, Q3 O8) The check fails when the file has a failing problem. (UC1)
+- R25 (induced, instruction-model R62, #755) An `unknown-version` problem is a failing problem: `metadata.ail` that is not the string `"1.0"` fails the check, so callers refuse the file instead of reading it as 1.0. (UC1)
 - R3 (directed, the Council 2026-12-14, Q3 O8) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
 - R4 (retired, split by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option) into R23 (a file that does not opt in) and R24 (a duplicate id); the ambiguous edge stays R14's alone; the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id"; changed by the Council 2026-12-14, P1 and P4) A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice under one parent, or with an edge whose address is ambiguous, fails; the same id under different parents does not. (UC1.1, UC1)
 - R23 (directed, the Council 2026-12-14, Q4 O11; split from R4 by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option)) A file that does not opt in is reported as not opted in and passes. (UC1.1)

@@ -9,7 +9,12 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
 /** The problems that break an id or an edge; every other problem is a warning. */
-const failingCodes: readonly InstructionProblemCode[] = ['duplicate-id', 'invalid-id', 'unresolved-edge']
+const failingCodes: readonly InstructionProblemCode[] = [
+	'duplicate-id',
+	'invalid-id',
+	'unresolved-edge',
+	'unknown-version',
+]
 
 /** The keys the reader acts on; one of them kept as a key is not unknown, it is misplaced. */
 const coreKeys = ['id', 'depends']
@@ -50,7 +55,7 @@ function edgeReasonOf(
 
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
- * not a name, an edge to nothing) and warnings. `lookup` finds the other files its edges name; without it an edge to
+ * not a name, an edge to nothing, a version the reader does not know) and warnings. `lookup` finds the other files its edges name; without it an edge to
  * another file stays unchecked. It is pure and changes nothing.
  */
 export function checkInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionCheck {

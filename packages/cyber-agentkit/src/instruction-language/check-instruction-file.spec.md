@@ -58,3 +58,5 @@ files are seen only through a lookup the caller passes.
 - E21 (induced, instruction-format#R17; instruction-check#R1, R2): `checkInstructionModel` checks a model already read,
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
+- E22 (induced, instruction-check#R25; instruction-model#R62; issue #755): `metadata.ail` that is not the string `"1.0"`
+  is a failing `unknown-version` problem.

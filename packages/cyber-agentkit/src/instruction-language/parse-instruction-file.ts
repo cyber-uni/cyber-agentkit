@@ -273,10 +273,12 @@ function trailingRegions(
 	}
 }
 
-function declaredVersion(value: unknown): string | undefined {
-	if (typeof value === 'string') return value.trim() === '' ? undefined : value.trim()
-	if (typeof value === 'number') return Number.isInteger(value) ? value.toFixed(1) : String(value)
-	return undefined
+/** The language versions this reader reads (instruction-model R2): only `"1.0"`, the string, opts a file in. */
+const knownVersions: readonly unknown[] = ['1.0']
+
+/** The version as written, for a `metadata.ail` value: a string as it is, any other value as its text (`1` for a number). */
+function writtenVersion(value: unknown): string {
+	return typeof value === 'string' ? value : (JSON.stringify(value) ?? String(value))
 }
 
 /** Joins ranges that touch, so a run of owned sections is one range. */
@@ -646,8 +648,20 @@ function readInstruction(
 	})
 	if (front && effective) {
 		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
-		version = declaredVersion(meta.ail)
+		// a `metadata.ail` that is a map or a list holds no version at all, so the file does not opt in (as before)
+		const ail = typeof meta.ail === 'object' && meta.ail !== null ? undefined : meta.ail
+		if (ail !== undefined) version = writtenVersion(ail)
 		optIn = 'frontmatter'
+		// Only the string `"1.0"` is a version this reader knows. Any other `metadata.ail` (`"2.0"`, `1`, empty, `null`) is
+		// reported, and the model carries the version as written, so no caller reads the file as 1.0 without a word.
+		if (ail !== undefined && !knownVersions.includes(ail)) {
+			const ailLine = front.raw.split('\n').findIndex((line) => /^\s+ail\s*:/.test(line)) + 2
+			problems.push({
+				code: 'unknown-version',
+				message: `\`metadata.ail\` is ${JSON.stringify(ail)}, but the only version this reader knows is "1.0", so the file is not read as 1.0; write \`ail: "1.0"\` (quoted, as a string)`,
+				line: Math.max(1, ailLine),
+			})
+		}
 		// The file opted in through front matter, so a tagged comment before the first heading follows no heading and
 		// describes nothing: it is skipped and the check warns of it (instruction-model R43, instruction-check R21).
 		for (const { comment } of read.filter((item) => item.file))

@@ -69,10 +69,29 @@ it('E2: reads the frontmatter form into sections, ids, and edges', () => {
 	})
 })
 
-it('E2: a version written as a YAML number, and a list of file edges, read too', () => {
-	const model = parseInstructionFile('---\nmetadata:\n  ail: 1.0\n  ail.depends: [a.md, b.md]\n---\n# T\n', 'S.md')
+it('E2: a quoted version and a list of file edges read', () => {
+	const model = parseInstructionFile('---\nmetadata:\n  ail: "1.0"\n  ail.depends: [a.md, b.md]\n---\n# T\n', 'S.md')
 	expect(model?.version).toBe('1.0')
 	expect(model?.edges.map((edge) => edge.path)).toEqual(['a.md', 'b.md'])
+})
+
+it('E61 (induced, instruction-model#R62): only the string "1.0" is a version this reader knows; any other metadata.ail is an unknown-version problem, and the version is kept as written', () => {
+	const file = (ail: string) => `---\nmetadata:\n  ail: ${ail}\n---\n## A\n<!-- ail id: a -->\n`
+	for (const [ail, version] of [
+		['"2.0"', '2.0'],
+		['1', '1'],
+		['1.0', '1'],
+		['""', ''],
+		['~', 'null'],
+		['"1.0 "', '1.0 '],
+	] as const) {
+		const model = parseInstructionFile(file(ail), 'S.md')
+		expect(model?.version).toBe(version)
+		expect(model?.problems).toContainEqual(expect.objectContaining({ code: 'unknown-version', line: 3 }))
+	}
+	const good = parseInstructionFile(file('"1.0"'), 'S.md')
+	expect(good?.version).toBe('1.0')
+	expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
 })
 
 it('E3: reads the comment form before the first heading, with file edges in the opt-in comment', () => {
@@ -1082,7 +1101,7 @@ describe('the ail tag, entries, and prefixed keys', () => {
 			['a.md', 5],
 			['b.md#top', 5],
 		])
-		const list = parseInstructionFile('---\nmetadata:\n  ail: 1.0\n  ail.depends: [a.md, b.md]\n---\n# T\n', 'S.md')
+		const list = parseInstructionFile('---\nmetadata:\n  ail: "1.0"\n  ail.depends: [a.md, b.md]\n---\n# T\n', 'S.md')
 		expect(list?.edges.map((edge) => edge.path)).toEqual(['a.md', 'b.md'])
 		// the old file-wide key is no longer read, and neither is a nested map
 		const old = parseInstructionFile('---\nmetadata:\n  ail: "1.0"\n  depends: a.md\n---\n# T\n', 'S.md')

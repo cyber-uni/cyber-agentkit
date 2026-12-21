@@ -234,6 +234,15 @@ it('E20: a tagged comment before the first heading of a file that opts in throug
 	expect(result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([['unplaced-annotation', 'warning', 6]])
 })
 
+it('E22: an unknown metadata.ail version is a failing unknown-version (instruction-check R25, #755)', () => {
+	const result = checkInstructionFile('---\nmetadata:\n  ail: "2.0"\n---\n# T\n', 'S.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing.map((p) => p.code)).toEqual(['unknown-version'])
+	expect(result.warnings).toEqual([])
+	const quoted = checkInstructionFile('---\nmetadata:\n  ail: "1.0"\n---\n# T\n', 'S.md')
+	expect(quoted).toEqual({ optedIn: true, failing: [], warnings: [] })
+})
+
 it('E21: checking a model read already answers what checking its text answers (instruction-format R17)', () => {
 	const lookup = (path: string) =>
 		path === 'docs/x.md' ? { model: parseInstructionFile(`${head}## Y\n<!-- ail id: z -->\n`, path) } : undefined
