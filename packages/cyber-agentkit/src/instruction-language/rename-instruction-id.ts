@@ -1,9 +1,9 @@
+import { isIdentifier } from './identifier.js'
 import type { InstructionModel } from './instruction-model.js'
 import { type InstructionTree, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
 import { entryIdGrammar, idGrammar, matchAddress } from './section-address.js'
 import { traceInstructionId } from './trace-instruction-id.js'
 
-const identifierPattern = /^[A-Z]{1,3}\d+(?:\.\d+)*$/
 const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
 
@@ -47,7 +47,7 @@ export function renameInstructionId(
 }
 
 function validNext(kind: 'section' | 'entry', identifier: boolean, nextId: string): boolean {
-	if (identifier) return identifierPattern.test(nextId)
+	if (identifier) return isIdentifier(nextId)
 	return kind === 'section' ? sectionIdPattern.test(nextId) : entryIdPattern.test(nextId)
 }
 

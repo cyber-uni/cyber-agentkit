@@ -1,6 +1,7 @@
 import { type Annotation, type AnnotationKey, parseAnnotation, reservedSyntax, splitItems } from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
 import { type BodyComment, readComment } from './heading-annotation-run.js'
+import { boldIdentifierPattern } from './identifier.js'
 import type {
 	InstructionEdge,
 	InstructionEntry,
@@ -64,9 +65,6 @@ export type InstructionLayout = {
 const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
 const entryIdPattern = new RegExp(`^(?:(${namespacePattern}):)?(${entryIdGrammar})$`)
 export const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
-// A bold leading label (instruction-model labels K1, K2): `**E65**`, `**UC3.2**`, then the end of the line, a space, `.`, `:`,
-// `)`, `|`, or an em dash. A comma or semicolon after it, or any other bold text, declares nothing.
-const boldLabelPattern = /^\*\*([A-Z]{1,3}\d+(?:\.\d+)*)\*\*(?=$| |[.:)|\u2014])/
 /** A list item's bold leading label: the id it declares, and the line the item starts on (0-based). */
 type ItemLabel = { line: number; label: string }
 const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
@@ -212,7 +210,7 @@ function scan(
 			while (items.length > 0 && (items[items.length - 1] as { content: number }).content > indent) items.pop()
 			const gap = (marker[3] as string).length
 			items.push({ content: indent + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1), line: i })
-			const label = boldLabelPattern.exec(line.slice(marker[0].length))?.[1]
+			const label = boldIdentifierPattern.exec(line.slice(marker[0].length))?.[1]
 			if (label !== undefined) labels.push({ line: i, label })
 			extend(items, i)
 			follows = { kind: 'list' }
@@ -740,7 +738,7 @@ function readInstruction(
 	// A heading of any level declares its id by its bold leading label (instruction-model headings R1, R2, R3): `**UC18**` in
 	// `### **UC18** (induced) — title` declares `UC18`, while a bare or backticked label declares nothing.
 	const headingLabels = headings.flatMap((heading, index) => {
-		const label = boldLabelPattern.exec(heading.text)?.[1]
+		const label = boldIdentifierPattern.exec(heading.text)?.[1]
 		return label === undefined ? [] : [{ line: heading.line, index, label }]
 	})
 	const events = [

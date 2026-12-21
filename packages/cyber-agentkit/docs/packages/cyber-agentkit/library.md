@@ -71,6 +71,8 @@ surface, so a bundler that only needs `parseInstructionFile` or `parseInstructio
 import { parseInstructionFile, parseInstructionTree } from 'cyber-agentkit/instruction-language'
 ```
 
+`isIdentifier(token)` answers whether `token` is an Identifier: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id. `identifierGrammar` is that form as a regular-expression source.
+
 ## Worktrees
 
 The `cyber-agentkit/worktrees` subpath leases git worktrees to concurrent agent sessions, so two

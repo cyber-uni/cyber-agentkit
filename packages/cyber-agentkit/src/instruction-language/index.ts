@@ -4,6 +4,7 @@ export type { InstructionDelete } from './delete-instruction-id.js'
 export { deleteInstructionId } from './delete-instruction-id.js'
 export type { FoundSection } from './find-section.js'
 export { findInstructionSection } from './find-section.js'
+export { identifierGrammar, isIdentifier } from './identifier.js'
 export type {
 	InstructionEdge,
 	InstructionEdgeReason,

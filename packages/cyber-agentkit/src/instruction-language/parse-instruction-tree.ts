@@ -1,11 +1,9 @@
 import { fromMarkdown } from 'mdast-util-from-markdown'
 import { parseAnnotation } from './annotations.js'
 import { frontMatterBlock } from './front-matter.js'
+import { boldIdentifierPattern } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-
-/** A bold leading Identifier (instruction-model identifier K1): `**E65**`, `**UC3.2**`. */
-const boldLabelPattern = /^\*\*([A-Z]{1,3}\d+(?:\.\d+)*)\*\*(?=$| |[.:)|\u2014])/
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
@@ -126,7 +124,7 @@ function identifierOf(node: MdNode, children: InstructionTreeNode[]): string | u
 		.map((child) => child.value ?? '')
 		.join('')
 	const written = `**${label}**${rest}`
-	return boldLabelPattern.exec(written)?.[1]
+	return boldIdentifierPattern.exec(written)?.[1]
 }
 
 function firstParagraph(node: MdNode): MdNode | undefined {
