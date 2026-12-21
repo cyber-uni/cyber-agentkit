@@ -65,10 +65,10 @@ the facts leave open.
 ## Instruction language
 
 The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
-surface, so a bundler that only needs `parseInstructionFile` can leave out the rest.
+surface, so a bundler that only needs `parseInstructionFile` or `parseInstructionTree` can leave out the rest.
 
 ```ts
-import { parseInstructionFile } from 'cyber-agentkit/instruction-language'
+import { parseInstructionFile, parseInstructionTree } from 'cyber-agentkit/instruction-language'
 ```
 
 ## Worktrees
@@ -155,6 +155,10 @@ const model = parseInstructionFile(text, 'skills/my-skill/SKILL.md')
 until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)` answers `{ model }` for a file that is
 there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
 `instructionModelSchema` is the JSON Schema of the model.
+
+`parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
+source range, and overlays the annotations, Identifiers, sections, entries, and edges the model already knows. It
+returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
 
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other

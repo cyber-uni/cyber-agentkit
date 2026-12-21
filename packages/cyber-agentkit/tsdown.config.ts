@@ -27,8 +27,18 @@ export default defineConfig([
 		},
 		dts: true,
 		clean: true,
-		deps: { alwaysBundle: ['yaml'], onlyBundle: false },
-		outputOptions: { codeSplitting: { groups: [{ name: 'yaml', test: /[\\/]node_modules[\\/]yaml[\\/]/ }] } },
+		deps: { alwaysBundle: ['yaml', 'mdast-util-from-markdown', 'micromark'], onlyBundle: false },
+		outputOptions: {
+			codeSplitting: {
+				groups: [
+					{ name: 'yaml', test: /[\\/]node_modules[\\/]yaml[\\/]/ },
+					{
+						name: 'markdown',
+						test: /[\\/]node_modules[\\/](mdast-util-|micromark|decode-named-character-reference|character-entities)/,
+					},
+				],
+			},
+		},
 	},
 	{
 		// The bin's entry; nothing imports it, so it ships no declarations.

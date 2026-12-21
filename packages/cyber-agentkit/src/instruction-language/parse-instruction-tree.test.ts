@@ -1,0 +1,103 @@
+import { expect, it } from 'vitest'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
+
+const skill = 'skills/example/SKILL.md'
+
+const optedIn = `<!-- ail 1.0 -->
+# Example
+
+## Notes
+<!-- ail id: notes -->
+
+### **UC1** (induced) — one use case
+
+- **E1** (induced) one.
+  <!-- ail depends: #notes -->
+
+\`\`\`
+# not a heading
+- **E9** not an entry
+\`\`\`
+`
+
+it('R4: a file that does not opt in yields no tree', () => {
+	expect(parseInstructionTree('# Title\n', skill)).toBeUndefined()
+})
+
+it('R1, R2: an opted-in file yields Markdown nodes with source ranges', () => {
+	const tree = parseInstructionTree(optedIn, skill)
+	expect(tree).toBeDefined()
+	if (tree === undefined) return
+	expect(tree.path).toBe(skill)
+	expect(tree.root.kind).toBe('root')
+	expect(tree.root.range.start).toBe(0)
+	const kinds = collect(tree.root).map((node) => node.kind)
+	expect(kinds).toContain('heading')
+	expect(kinds).toContain('listItem')
+	expect(kinds).toContain('code')
+	expect(kinds).toContain('html')
+	for (const node of collect(tree.root)) {
+		expect(node.range.start).toBeGreaterThanOrEqual(0)
+		expect(node.range.end).toBeGreaterThanOrEqual(node.range.start)
+		expect(optedIn.slice(node.range.start, node.range.end).length).toBe(node.range.end - node.range.start)
+		expect(node.range.startLine).toBeGreaterThanOrEqual(1)
+	}
+	const heading = collect(tree.root).find((node) => node.kind === 'heading' && node.range.startLine === 2)
+	expect(heading?.range.startLine).toBe(2)
+	expect(optedIn.slice(heading?.range.start, heading?.range.end)).toBe('# Example')
+})
+
+it('R5: a fenced code block is one node and holds no AIL overlay', () => {
+	const tree = parseInstructionTree(optedIn, skill)
+	const code = collect(tree?.root).find((node) => node.kind === 'code')
+	expect(code?.children).toEqual([])
+	expect(code?.ail).toBeUndefined()
+	expect(collect(tree?.root).some((node) => node.ail?.identifier === 'E9')).toBe(false)
+})
+
+it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markdown nodes', () => {
+	const tree = parseInstructionTree(optedIn, skill)
+	expect(tree).toBeDefined()
+	if (tree === undefined) return
+	const notes = collect(tree.root).find(
+		(node) =>
+			node.kind === 'heading' &&
+			node.ail?.section !== undefined &&
+			tree.model.sections[node.ail.section]?.id === 'notes',
+	)
+	expect(notes?.ail?.section).toBeDefined()
+	const item = collect(tree.root).find((node) => node.kind === 'listItem')
+	expect(item?.ail?.identifier).toBe('E1')
+	expect(item?.ail?.entry).toBeDefined()
+	expect(item?.ail?.edges?.length).toBeGreaterThan(0)
+	const headingLabel = collect(tree.root).find((node) => node.kind === 'heading' && node.ail?.identifier === 'UC1')
+	expect(headingLabel?.ail?.identifier).toBe('UC1')
+	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'id'))
+	expect(annotation?.ail?.annotation?.keys).toEqual([{ key: 'id', items: ['notes'] }])
+})
+
+it('R1: ranges stay in the LF-normalized file after front matter', () => {
+	const text = `---
+metadata:
+  ail: "1.0"
+---
+# Example
+`
+	const tree = parseInstructionTree(text, skill)
+	expect(tree).toBeDefined()
+	if (tree === undefined) return
+	const heading = collect(tree.root).find((node) => node.kind === 'heading')
+	expect(text.slice(heading?.range.start, heading?.range.end)).toBe('# Example')
+	expect(heading?.range.startLine).toBe(5)
+})
+
+it('R6: parseInstructionFile of the same file still returns the current model', () => {
+	const tree = parseInstructionTree(optedIn, skill)
+	expect(tree?.model).toEqual(parseInstructionFile(optedIn, skill))
+})
+
+function collect(node: InstructionTreeNode | undefined): InstructionTreeNode[] {
+	if (node === undefined) return []
+	return [node, ...node.children.flatMap(collect)]
+}

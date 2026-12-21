@@ -93,12 +93,16 @@ export type {
 	InstructionProblemCode,
 	InstructionRange,
 	InstructionSection,
+	InstructionTree,
+	InstructionTreeAil,
+	InstructionTreeNode,
 } from './instruction-language/index.js'
 export {
 	checkInstructionFile,
 	findInstructionSection,
 	instructionModelSchema,
 	parseInstructionFile,
+	parseInstructionTree,
 	resolveInstructionEdges,
 } from './instruction-language/index.js'
 export type { InterfaceEntry, InterfaceEntryResult, InterfaceLink } from './interface-registry/interface-entry.js'

@@ -18,5 +18,7 @@ export type {
 } from './instruction-model.js'
 export { instructionModelSchema } from './instruction-model-schema.js'
 export { parseInstructionFile } from './parse-instruction-file.js'
+export type { InstructionTree, InstructionTreeAil, InstructionTreeNode } from './parse-instruction-tree.js'
+export { parseInstructionTree } from './parse-instruction-tree.js'
 export type { InstructionFileLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
