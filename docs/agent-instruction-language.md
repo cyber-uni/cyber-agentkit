@@ -60,13 +60,16 @@ name       = letter , { letter | digit | "-" } ;
 identifier = capital , [ capital ] , [ capital ] , digit , { digit } , { "." , digit , { digit } } ;
 capital    = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
 digit      = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+letter     = capital | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z" ;
 bold-identifier = "**" , identifier , "**" ;
 label-end  = ? the end of the heading or line, a space, "." , ":" , ")" , "|" , or an em dash ? ;
 declaration = bold-identifier , label-end ;   (* a heading or list item whose first phrasing is this declares the Identifier *)
 
 target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
 reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
-address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9), then an entry id *)
+entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;
+namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;
+address    = [ namespace , ":" ] , { name , "/" } , entry-id ;   (* a section id, an Identifier, or the end of an id path (D9), then an entry id *)
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
