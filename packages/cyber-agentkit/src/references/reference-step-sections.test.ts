@@ -95,7 +95,7 @@ describe('step sections (R52, UC9)', () => {
 
 	it('R171, R172, R184: writes an annotation that follows blank lines under the heading in canonical form, the marker after it', () => {
 		expect(pickSections('## A\n\n\n<!-- ail id: a -->\na\n', [{ heading: 'A', merge: 'combine' }]).body).toBe(
-			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\n\na\n',
+			'## A\n\n<!-- ail id: a -->\n<!-- merge: combine -->\na\n',
 		)
 		const body = '## A\n\n<!-- ail id: a -->\n\na\n'
 

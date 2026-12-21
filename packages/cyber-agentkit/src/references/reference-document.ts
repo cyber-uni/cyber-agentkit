@@ -171,6 +171,11 @@ export type Section = {
 	pre: string[]
 	/** Another tool's comments after the first annotation, still before the text: they stay right after it (R182). */
 	post: string[]
+	/**
+	 * Whether a blank line stood after the heading's last comment in the source (heading-block R2). Composition keeps
+	 * that blank, or none, after the run it writes.
+	 */
+	blankAfterRun: boolean
 	children: Section[]
 }
 
@@ -257,6 +262,17 @@ function headWithRun(heading: string, run: readonly string[], annotated: boolean
 	return annotated ? [heading, '', ...run] : [heading, ...run]
 }
 
+/**
+ * Whether a blank line stands after the heading run that starts at `from` (heading-block R2). A heading with no run
+ * records the blank between the heading and its body, so a patch that keeps a lower heading run can still follow the
+ * body layer's spacing.
+ */
+function blankAfterHeadingRun(lines: readonly string[], from: number): boolean {
+	const run = readHeadingRun(lines, from)
+	if (run.belongs) return run.end < lines.length && (lines[run.end] as string).trim() === ''
+	return from < lines.length && (lines[from] as string).trim() === ''
+}
+
 export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const top = topLevel(body)
 	const tree: SectionTree = { top, preamble: [], children: [] }
@@ -290,6 +306,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				notes: 0,
 				pre: [],
 				post: [],
+				blankAfterRun: blankAfterHeadingRun(lines, index + 1),
 				children: [],
 			}
 			while ((stack.at(-1)?.level ?? 0) >= level) stack.pop()
@@ -381,6 +398,8 @@ export type ComposedSection = {
 	/** Another tool's comments before and after the annotation comments, which stay where they are (R182). */
 	pre: string[]
 	post: string[]
+	/** Whether composition writes a blank line after the heading run, as the source had it (heading-block R2, R5). */
+	blankAfterRun: boolean
 	sources: SectionSource[]
 	children: ComposedSection[]
 	/** Combined text was joined in this section's own text, so the notice goes before it (R5). */
@@ -483,6 +502,7 @@ function place(
 		notes,
 		pre: section.pre,
 		post: section.post,
+		blankAfterRun: section.blankAfterRun,
 		sources: body ? [{ contribution: apply.label, operation }] : [],
 		children,
 	}
@@ -552,6 +572,7 @@ function applyChildren(
 				notes,
 				pre: [...target.pre, ...section.pre],
 				post: [...target.post, ...section.post],
+				blankAfterRun: target.text.length ? target.blankAfterRun : section.blankAfterRun,
 				sources: [...target.sources, ...source],
 				children: applyChildren(target.children, section.children, 'combine', path, apply),
 			}
@@ -564,6 +585,7 @@ function applyChildren(
 			notes,
 			pre: body ? section.pre : target.pre,
 			post: body ? section.post : target.post,
+			blankAfterRun: text.length ? section.blankAfterRun : target.blankAfterRun,
 			sources: body ? source : target.sources,
 			children: applyChildren(target.children, section.children, 'replace', path, apply),
 		}
@@ -629,12 +651,13 @@ export function renderComposed(composed: Composed): string {
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
 		// Annotation comments stand in format's canonical form: one blank line after the heading, the run of comments, and
-		// one blank line after it (R171, R173), the annotations as one comment (R180). Another tool's comments with no
-		// annotation stay right under the heading.
+		// after the last comment the blank the source had, or none (heading-block R1, R2, R5), the annotations as one
+		// comment (R180). Another tool's comments with no annotation stay right under the heading.
 		const notes = canonicalNotes(section.notes)
 		const run = [...section.pre, ...notes, ...section.post]
 		const head = headWithRun(heading, run, notes.length > 0).join('\n')
-		blocks.push(section.text.length ? `${head}\n\n${section.text.join('\n')}` : head)
+		const gap = run.length > 0 && !section.blankAfterRun ? '\n' : '\n\n'
+		blocks.push(section.text.length ? `${head}${gap}${section.text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
 	for (const section of composed.children) visit(section)
@@ -722,8 +745,12 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		if (!marked && next !== -1 && markerPattern.test(own[next] as string)) own.splice(next, 1)
 		const marker = `<!-- merge: ${pick.merge} -->`
 		const text = own.findIndex((line) => line.trim())
+		const blankAfter = blankAfterHeadingRun(rest, 0)
 		if (noted)
-			kept.push(...headWithRun(heading, [...lead, marker], true), ...(text === -1 ? own : ['', ...own.slice(text)]))
+			kept.push(
+				...headWithRun(heading, [...lead, marker], true),
+				...(text === -1 ? own : [...(blankAfter ? [''] : []), ...own.slice(text)]),
+			)
 		else kept.push(...headWithRun(heading, [marker], false), ...own)
 	}
 	const missing = picks.filter((pick) => !taken.has(sectionKey(pick.heading))).map(({ heading }) => heading)
