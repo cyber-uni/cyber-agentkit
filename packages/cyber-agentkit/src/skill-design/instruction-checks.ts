@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
+import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import type { InstructionFileLookup } from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
@@ -35,6 +36,12 @@ export const instructionChecks = [
 		id: 'INL-6',
 		statement:
 			'A `SKILL.md` that opts in, for a skill that has an eval suite, declares a section with the id `done-when`.',
+	},
+	{
+		id: 'INL-7',
+		severity: 'warning',
+		statement:
+			'Each file of the skill that opts in is in canonical form, or `skill check` warns and names `instruction format`.',
 	},
 ] as const
 
@@ -100,10 +107,10 @@ function result(id: string, problems: Problem[]): CheckOutcome {
 }
 
 /**
- * INL-1 to INL-6, the instruction-language aspect's script checks, for a skill that opts in. The structural problems
+ * INL-1 to INL-7, the instruction-language aspect's script checks, for a skill that opts in. The structural problems
  * come from `checkInstructionFile`, the check behind `instruction check`; this only sorts them under the ids, and adds the
  * two things the profile requires of `SKILL.md`: a `commands` section when it routes to command files, and a
- * `done-when` section when the skill has an eval suite.
+ * `done-when` section when the skill has an eval suite. INL-7 warns when an opted-in file is not in canonical form.
  */
 export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 	const files = optedIn(skill)
@@ -160,5 +167,15 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 		required('INL-5', routesToCommands(skill), 'commands', 'the skill does not route to command files'),
 		required('INL-6', hasEvalSuite(skill), 'done-when', 'the skill has no eval suite'),
 	)
+	const drifted: Problem[] = []
+	for (const { file, text } of files) {
+		const formatted = formatInstructionFile(text, file, lookup)
+		if (formatted.status === 'formatted')
+			drifted.push({
+				file,
+				message: `${file} is not in canonical form; run \`instruction format ${file}\``,
+			})
+	}
+	outcomes.push(result('INL-7', drifted))
 	return outcomes
 }

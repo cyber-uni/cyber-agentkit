@@ -64,6 +64,24 @@ describe('skill check', () => {
 		expect(report.aspects.map((aspect: { aspect: string }) => aspect.aspect)).not.toContain('instruction-language')
 	})
 
+	it('exits 0 and warns INL-7 when an opted-in SKILL.md is not in canonical form (#710)', async () => {
+		const md = goodSkillMd
+			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+			.concat('\n## Extra\n<!-- ail id: extra -->\nText.\n')
+		const code = await check(makeSkill({ 'SKILL.md': md }).folder)
+		const report = JSON.parse(printed())
+		expect(code).toBe(0)
+		const aspect = report.aspects.find((item: { aspect: string }) => item.aspect === 'instruction-language')
+		expect(aspect.checks).toContainEqual(
+			expect.objectContaining({
+				id: 'INL-7',
+				status: 'fail',
+				severity: 'warning',
+				message: expect.stringContaining('instruction format'),
+			}),
+		)
+	})
+
 	it('exits 1 and names the id when an opted-in SKILL.md declares a section id twice', async () => {
 		const md = goodSkillMd
 			.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')

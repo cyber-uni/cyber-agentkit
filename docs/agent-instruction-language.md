@@ -246,7 +246,7 @@ When a skill opts in, structural failures get check ids of their own:
 - an edge resolves to nothing;
 - a required section is missing.
 
-The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `depends` does not list.
+The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `depends` does not list. They warn, without failing, when an opted-in file is not in canonical form, and name `instruction format`.
 
 A skill that does not opt in keeps today's checks. It may also get a warning that suggests opting in.
 
@@ -442,7 +442,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D11. The instruction commands and the order they ship in
 
-**Decision.** The commands live under `instruction`: `instruction explain`, `instruction format`, and later `instruction init` and `instruction rename`. The language is not tied to one kind of file, so one command serves every profile and a new profile adds no commands. Opting in and assigning ids are one operation, `instruction init`. Format takes a `--check` flag instead of having a separate check command. `skill check` warns, without failing, when an opted-in file is not in canonical form (planned).
+**Decision.** The commands live under `instruction`: `instruction explain`, `instruction format`, and later `instruction init` and `instruction rename`. The language is not tied to one kind of file, so one command serves every profile and a new profile adds no commands. Opting in and assigning ids are one operation, `instruction init`. Format takes a `--check` flag instead of having a separate check command. `skill check` warns, without failing, when an opted-in file is not in canonical form.
 
 The order is explain, then format, then init, then rename. `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)). These stay deferred, each with its own issue:
 

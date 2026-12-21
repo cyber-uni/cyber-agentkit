@@ -180,6 +180,7 @@ structural ones `instruction check` makes, under IDs of their own; the profile's
 - **INL-4** [script] In a file that opts in, every edge resolves to a file, a section, an entry, or a reference.
 - **INL-5** [script] A `SKILL.md` that opts in and routes to command files declares a section with the id `commands`.
 - **INL-6** [script] A `SKILL.md` that opts in, for a skill that has an eval suite, declares a section with the id `done-when`.
+- **INL-7** [script, warning] Each file of the skill that opts in is in canonical form, or `skill check` warns and names `instruction format`.
 
 ## Run the command
 

@@ -28,6 +28,7 @@ describe('checkInstructionLanguage', () => {
 			'INL-4': 'pass',
 			'INL-5': 'skipped',
 			'INL-6': 'skipped',
+			'INL-7': 'pass',
 		})
 	})
 
@@ -126,6 +127,34 @@ describe('checkInstructionLanguage', () => {
 			'evals/evals.yaml': 'cases: []\n',
 		}
 		expect(statuses(files)).toMatchObject({ 'INL-5': 'skipped', 'INL-6': 'skipped' })
+	})
+
+	it('INL-7: warns when an opted-in file is not in canonical form, and names instruction format', () => {
+		const md = `${optedMd}\n## Extra\n<!-- ail id: extra -->\nText.\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md })))['INL-7']).toMatchObject({
+			status: 'fail',
+			file: 'SKILL.md',
+			message: expect.stringContaining('instruction format SKILL.md'),
+		})
+	})
+
+	it('INL-7: passes a canonical opted-in skill, and does not warn for a file format refuses', () => {
+		expect(statuses({ 'SKILL.md': optedMd })['INL-7']).toBe('pass')
+		const refused = `${optedMd}\n## One\n<!-- ail id: dup -->\n\n## Two\n<!-- ail id: dup -->\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': refused })))['INL-7']).toMatchObject({
+			status: 'pass',
+		})
+	})
+
+	it('INL-7: warns for a reference that opts in and is not canonical', () => {
+		const files = {
+			'SKILL.md': goodSkillMd,
+			'references/a.md': '<!-- ail 1.0 -->\n# A\n## Extra\n<!-- ail id: extra -->\nText.\n',
+		}
+		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-7']).toMatchObject({
+			status: 'fail',
+			file: 'references/a.md',
+		})
 	})
 })
 
