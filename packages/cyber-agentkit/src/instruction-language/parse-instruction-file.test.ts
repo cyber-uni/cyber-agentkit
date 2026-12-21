@@ -376,11 +376,14 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 		section('Skills', 2, 'skills', 'skills', 8),
 		section('References', 3, 'references', 'skills/references', 11),
 	])
-	// the list item of the fifth example is an entry with no id: its `id` annotation no longer declares one (labels R2)
+	// the list item of the fifth example is an entry: its bold leading label is the id, found by its address (labels R1)
 	const withEntry = read(4)
 	expect(withEntry?.problems).toEqual([])
-	expect(withEntry?.entries).toEqual([expect.objectContaining({ kind: 'list-item', section: 0 })])
-	expect(withEntry?.entries?.[0]).not.toHaveProperty('id')
+	expect(withEntry?.entries).toEqual([
+		expect.objectContaining({ kind: 'list-item', id: 'UC7.1', idPath: 'impl-notes/UC7.1', section: 0 }),
+	])
+	const entryItems = [...(withEntry?.sections ?? []), ...(withEntry?.entries ?? [])]
+	expect(matchSection(entryItems, 'impl-notes/UC7.1').status).toBe('found')
 	// the sixth example is a whole file in Prettier's form, a blank line between each heading and its annotation, and it
 	// declares `#setup`, so that edge resolves; its two file edges stay unchecked until a lookup reads them
 	const notes = { start: 18, end: 27, startLine: 3, endLine: 4 }

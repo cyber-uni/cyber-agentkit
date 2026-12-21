@@ -45,7 +45,7 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. The language defines no criteria: a criterion marker, a list item that opens with a bold id such as `- **C1.**`, is SDD's, and the language reads it as ordinary text. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
+Everything the language adds is an **annotation** (an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys) or an **Identifier** (a bold leading label such as `**UC7.1**` that declares an entry id). The language defines no criteria: a criterion marker such as `- **C1.**` is SDD's to interpret as a criterion. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). In an opted-in file a list item's bold leading label still declares that item's entry id ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)).
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
@@ -56,6 +56,10 @@ value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
 version    = digit , { digit | "." } ;
 name       = letter , { letter | digit | "-" } ;
+
+identifier = capital , [ capital ] , [ capital ] , digit , { digit } , { "." , digit , { digit } } ;
+capital    = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+digit      = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
 
 target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
 reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
@@ -74,7 +78,7 @@ An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-wh
 | Before the first heading, in a file without frontmatter | The file | the version, `depends` |
 | On the first non-blank line after a heading | That section | `id`, `depends` |
 | On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
-| On its own indented line at the end of a list item | That list item, an entry | `id`, `depends` |
+| On its own indented line at the end of a list item | That list item, an entry | `depends` (the id is the bold leading label) |
 
 A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version and `ail.depends` for the file's edges (see [Opt-in](#opt-in)).
 
@@ -153,17 +157,17 @@ The two `References` sections have the id paths `commit-discipline/references` a
 
 An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it. A full id path always matches exactly one section, unless the file has a duplicate.
 
-A paragraph or a list item, an **entry**, takes an id the same way, from an annotation after it: on the line right after a paragraph, and for a list item on its own indented line at the end of the item:
+A paragraph still takes an id from an annotation on the line right after it. A list item in an opted-in file declares its entry id through a bold leading label ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)); the item's annotation no longer carries `id`:
 
 ```markdown
 ## Implementation notes
 <!-- ail id: impl-notes -->
 
-- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.
-  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->
+- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.
+  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->
 ```
 
-An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A criterion marker such as `- **C1.**` is not an entry id: an entry that needs an id takes one from its trailing `ail` comment.
+An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. Paragraphs still take an id from the trailing `ail` comment.
 
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
 

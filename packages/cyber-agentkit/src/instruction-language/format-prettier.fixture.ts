@@ -60,15 +60,15 @@ export const prettierRuns: PrettierRun[] = [
 	{
 		name: 'design: Section identifiers',
 		input:
-			'<!-- ail 1.0 -->\n## Implementation notes\n<!-- ail id: impl-notes -->\n\n- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->\n',
+			'<!-- ail 1.0 -->\n## Implementation notes\n<!-- ail id: impl-notes -->\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->\n',
 		formatted:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->\n',
+			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->\n',
 		prettierOfFormatted:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->\n',
+			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->\n',
 		prettier:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->\n',
+			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->\n',
 		prettierOfFormattedPrettier:
-			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->\n',
+			'<!-- ail 1.0 -->\n\n## Implementation notes\n\n<!-- ail id: impl-notes -->\n\n- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.\n  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->\n',
 	},
 	{
 		name: 'design: Dependency edges',
