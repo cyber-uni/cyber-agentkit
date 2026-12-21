@@ -54,7 +54,7 @@ keyed      = key , ws , ":" , ws , value ;
 key        = name | name , "." , name ;   (* a bare key, or a tool's prefixed key *)
 value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
-version    = digit , { digit | "." } ;
+version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
 
 identifier = capital , [ capital ] , [ capital ] , digit , { digit } , { "." , digit , { digit } } ;

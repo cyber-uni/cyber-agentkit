@@ -67,6 +67,10 @@ it('E4: a comment is an annotation only when it starts with the lowercase tag `a
 
 it('E5: a bare version may come first, with entries after it', () => {
 	expect(parseAnnotation('<!-- ail 1.0 -->')).toEqual({ version: '1.0', keys: [] })
+	expect(parseAnnotation('<!-- ail 1 -->')).toEqual({ version: '1', keys: [] })
+	expect(parseAnnotation('<!-- ail 1.0.0 -->')).toEqual({ version: '1.0.0', keys: [] })
+	expect(parseAnnotation('<!-- ail 1. -->')).toBeUndefined()
+	expect(parseAnnotation('<!-- ail 1..0 -->')).toBeUndefined()
 	expect(parseAnnotation('<!-- ail 1.0; depends: references/api.md -->')).toEqual({
 		version: '1.0',
 		keys: [{ key: 'depends', items: ['references/api.md'] }],
