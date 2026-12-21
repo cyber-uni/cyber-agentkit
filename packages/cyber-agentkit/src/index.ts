@@ -92,6 +92,7 @@ export type {
 	InstructionProblem,
 	InstructionProblemCode,
 	InstructionRange,
+	InstructionRename,
 	InstructionSection,
 	InstructionTrace,
 	InstructionTraceDependent,
@@ -105,6 +106,7 @@ export {
 	instructionModelSchema,
 	parseInstructionFile,
 	parseInstructionTree,
+	renameInstructionId,
 	resolveInstructionEdges,
 	traceInstructionId,
 } from './instruction-language/index.js'

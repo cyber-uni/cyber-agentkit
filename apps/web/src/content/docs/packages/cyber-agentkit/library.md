@@ -163,6 +163,9 @@ returns `undefined` when the file did not opt in. The current model is still on 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
 every same-file `depends` edge that names that declaration. It returns `undefined` when the file did not opt in.
 
+`renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
+that named it. Every other character stays as written. It returns `undefined` when the file did not opt in.
+
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
 file, such as a skill or a reference file, is an
