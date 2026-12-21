@@ -32,6 +32,19 @@ describe('SHP-22: a shared section makes one edit re-run every scope (#417)', ()
 		expect(sharedInputs(linked).map((item) => [item.what, item.users])).toEqual([['references/extra.md', []]])
 	})
 
+	it('ignores a depends annotation that names files only some parts use', () => {
+		const files = scopedSkillFiles['SKILL.md'] as string
+		const skill = scopedSkill({
+			'SKILL.md': files
+				.replace('description:', 'metadata:\n  ail: "1.0"\ndescription:')
+				.replace(
+					'| Command | File |',
+					'## Commands\n\n<!-- ail id: commands; depends: references/write.md, references/audit.md -->\n\n| Command | File |',
+				),
+		})
+		expect(checkSharedSections(skill)).toEqual({ id: 'SHP-22', status: 'pass' })
+	})
+
 	it('passes a link every part uses', () => {
 		const skill = withShared('Read [the style guide](references/style.md).')
 		const both = scopedSkill({
