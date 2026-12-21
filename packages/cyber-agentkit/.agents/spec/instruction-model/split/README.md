@@ -35,7 +35,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 - **K1** (induced) **split**: take a declared section, start a second section at a heading that already sits inside it, give that second section a new id, and rewrite every same-file `depends` edge that named the original section so it names the part the author chose.
   <!-- ail sdd.from: #705, instruction-model K8 -->
-- **K2** (induced) **split point**: the heading inside the original section at which the second section starts. That heading and every subsection under it become the second section.
+- **K2** (induced) **split point**: the heading inside the original section at which the second section starts. That heading and every subsection under it become the second section. A heading with no id has no address, so the split point is named by that heading's text when it is unique in the original section, or by its address when it already has an id.
   <!-- ail sdd.from: #705 -->
 - **K3** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
 
@@ -52,7 +52,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 - **Trigger:** a tool asks to split a section address at a split point, with a new id for the second section and a chosen part for each same-file `depends` edge that named the original.
 - **Entry points:** library call, primary.
-- **Inputs:** the file text, its path, the address of the section to split, the split point, the new id, and the part each such edge now names.
+- **Inputs:** the file text, its path, the address of the section to split, the split point (K2), the new id, and the part each such edge now names.
 - **Success:** the original section keeps its id and the text before the split point, the second section holds the split-point heading and the text under it, every remapped edge names the chosen part, and every section's wording is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
@@ -97,7 +97,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 ## Open questions
 
-- **Q1** (directed, #705) How the split point is named. Recommendation: the address of a heading that already sits inside the original section; that heading becomes the second section.
+- **Q1** (directed, #705) How the split point is named. Recommendation: the heading text when that heading has no id and the text is unique in the original section, or the heading's address when it already has an id; that heading becomes the second section.
 - **Q2** (directed, #705) Whether the original id stays on the first part. Recommendation: yes; the second part takes the new id.
 - **Q3** (directed, #705) Whether an edge with no chosen part stays on the first part. Recommendation: no; refuse the rewrite until every such edge has a chosen part.
 - **Q4** (directed, #750) How a split that must update another file is applied together with this file. Recommendation: a later slice.
