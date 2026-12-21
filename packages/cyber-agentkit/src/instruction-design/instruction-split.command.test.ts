@@ -1,0 +1,84 @@
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { cli } from 'clibuilder'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { createInstructionCommand } from './instruction.command.js'
+
+const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+let root = ''
+beforeEach(() => {
+	root = mkdtempSync(join(tmpdir(), 'instruction-split-'))
+})
+afterEach(() => {
+	rmSync(root, { recursive: true, force: true })
+	stdout.mockClear()
+	stderr.mockClear()
+})
+const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+
+const optedIn = `<!-- ail 1.0 -->
+# Example
+
+## Setup
+<!-- ail id: setup -->
+
+Install the package.
+
+### Configure
+Write the config.
+
+## Notes
+<!-- ail id: notes; depends: #setup -->
+`
+
+const write = (name: string, text: string) => {
+	mkdirSync(root, { recursive: true })
+	writeFileSync(join(root, name), text)
+	return join(root, name)
+}
+const read = (path: string) => readFileSync(path, 'utf8')
+
+async function run(...args: string[]): Promise<number> {
+	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
+		createInstructionCommand(),
+	)
+	try {
+		const code = await app.parse<number | undefined>(['node', 'cyber-agentkit', 'instruction', ...args])
+		return typeof code === 'number' ? code : 0
+	} catch (error) {
+		return (error as { code?: number }).code ?? 1
+	}
+}
+
+describe('instruction split', () => {
+	it('splits a section and remaps chosen depends edges', async () => {
+		const file = write('AGENTS.md', optedIn)
+		expect(
+			await run('split', file, 'setup', '--at', 'Configure', '--next-id', 'configure', '--edge', 'notes=configure'),
+		).toBe(0)
+		expect(printed()).toMatch(/split setup at Configure into configure/)
+		const next = read(file)
+		expect(next).toContain('## Configure')
+		expect(next).toContain('<!-- ail id: configure -->')
+		expect(next).toContain('depends: #configure')
+	})
+
+	it('fails when the file does not opt in and writes nothing', async () => {
+		const file = write('AGENTS.md', '# Plain\n')
+		expect(
+			await run('split', file, 'setup', '--at', 'Configure', '--next-id', 'configure', '--edge', 'notes=configure'),
+		).toBe(1)
+		expect(errors()).toMatch(/not-opted-in/)
+		expect(read(file)).toBe('# Plain\n')
+	})
+
+	it('fails when an edge has no chosen part and writes nothing', async () => {
+		const file = write('AGENTS.md', optedIn)
+		expect(await run('split', file, 'setup', '--at', 'Configure', '--next-id', 'configure')).toBe(1)
+		expect(errors()).toMatch(/missing-edge/)
+		expect(read(file)).toBe(optedIn)
+	})
+})

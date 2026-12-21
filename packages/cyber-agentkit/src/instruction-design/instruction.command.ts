@@ -13,6 +13,7 @@ import { moveInstructionSection } from '../instruction-language/move-instruction
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
+import { splitInstructionSection } from '../instruction-language/split-instruction-section.js'
 import { traceInstructionId } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
@@ -704,6 +705,96 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'split',
+		description:
+			'Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every same-file depends edge that named the original section to the part `--edge` chooses. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of the section to split: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		options: {
+			at: {
+				description:
+					'The split point: the heading text when that heading has no id and the text is unique in the section, or the heading address when it already has an id.',
+				type: t.string(),
+			},
+			'next-id': {
+				description: 'The id of the second section.',
+				type: t.string(),
+			},
+			edge: {
+				description:
+					'A depends edge to remap, as `<dependent>=<part>`, where `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command:
+					'cyber-agentkit instruction split AGENTS.md setup --at Configure --next-id configure --edge notes=configure',
+				description: 'Split setup at the Configure heading and point the notes edge at configure',
+			},
+		],
+		async run(
+			this: { format: Format },
+			args: { file: string; id: string; at: string; 'next-id': string; edge?: string[] },
+		) {
+			const { text, path } = readInstructionFile(args.file)
+			const edges: Record<string, string> = {}
+			for (const item of args.edge ?? []) {
+				const cut = item.indexOf('=')
+				if (cut <= 0 || cut === item.length - 1)
+					return fail('bad-edge', `--edge ${item} is not <dependent>=<part>`, exitCodes.usage)
+				edges[item.slice(0, cut)] = item.slice(cut + 1)
+			}
+			const split = splitInstructionSection(text, path, args.id, {
+				at: args.at,
+				nextId: args['next-id'],
+				edges,
+			})
+			if (split === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections to split`,
+				)
+			if (split.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
+			if (split.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`an address of ${args.file} matches more than one section: ${split.paths.join(', ')}; use a longer id path${namespaceHint(split.paths)}`,
+				)
+			if (split.status === 'invalid-split-point')
+				return fail('invalid-split-point', `${args.at} is not a heading inside the section ${args.id} names`)
+			if (split.status === 'invalid-id')
+				return fail('invalid-id', `${args['next-id']} is not a valid id for the second section`)
+			if (split.status === 'duplicate-id')
+				return fail('duplicate-id', `${args['next-id']} is already declared in ${args.file}`)
+			if (split.status === 'missing-edge')
+				return fail('missing-edge', `a same-file depends edge of ${args.file} that named ${args.id} has no --edge`)
+			if (split.status === 'invalid-level')
+				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
+			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+			try {
+				write(path, split.text)
+			} catch (error) {
+				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+			}
+			return result(
+				{ file: args.file, id: args.id, at: args.at, nextId: args['next-id'], status: 'rewritten' },
+				{ render: { text: () => `${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -851,7 +942,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
@@ -862,6 +953,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			renameCommand(options),
 			deleteCommand(options),
 			moveCommand(options),
+			splitCommand(options),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),

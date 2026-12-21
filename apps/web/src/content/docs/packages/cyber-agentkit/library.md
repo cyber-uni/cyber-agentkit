@@ -180,6 +180,7 @@ declaration are rewritten to the new full id path. It returns `undefined` when t
 `instruction move <file> <id> [--to <destination>]` does the same rewrite in place.
 
 `splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, gives the second part `nextId`, and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. It returns `undefined` when the file did not opt in.
+`instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same rewrite in place.
 
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
