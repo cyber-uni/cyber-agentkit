@@ -8,3 +8,13 @@ outcome:
         - regex: 'setup'
         - regex: '#setup|notes'
         - script: 'grep -q "depends: #setup" AGENTS.md && grep -q "ail id: setup" AGENTS.md'
+  - id: trace-across
+    prompt: Trace the section with id setup in AGENTS.md, and also search notes.md
+      for depends edges that name it, using /instruction.
+    files: files/trace-across
+    criteria: [C14]
+    checks:
+      C14:
+        - regex: 'setup'
+        - regex: 'AGENTS.md#setup|notes.md'
+        - script: 'grep -q "depends: AGENTS.md#setup" notes.md && grep -q "ail id: setup" AGENTS.md'

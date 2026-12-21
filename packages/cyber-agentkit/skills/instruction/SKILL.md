@@ -1,7 +1,7 @@
 ---
 name: instruction
 description: Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in "which wording of Commit Discipline works better", "check AGENTS.md for duplicate section ids", "format this opted-in file to canonical form", "make CI fail on non-canonical instruction files", "print the section with id commits", "opt AGENTS.md in and give its sections ids", "rename the section id notes to impl-notes", "which plugin sections are out of date", "retire the old wording before I reword it", or "why did my edit make this eval case stale".
-argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | format [--check] <path>... | init [--yes] <file> | find <file> <address> | tree <file> [--full] | trace <file> <address> | rename <file> <address> <next-id> | delete <file> <address> | move <file> <address> [--to <address>] | split <file> <address> --at <heading> --next-id <id> [--edge <dependent>=<part>]... | merge <file> <keep> <from> | explain <file> [--section <address>] [--case <name>] | history retire <id> --reason <text> | history check --base <ref> | judge <file> [--root <plugin root>]..."
+argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | format [--check] <path>... | init [--yes] <file> | find <file> <address> | tree <file> [--full] | trace <file> <address> [--also <file>]... | rename <file> <address> <next-id> | delete <file> <address> | move <file> <address> [--to <address>] | split <file> <address> --at <heading> --next-id <id> [--edge <dependent>=<part>]... | merge <file> <keep> <from> | explain <file> [--section <address>] [--case <name>] | history retire <id> --reason <text> | history check --base <ref> | judge <file> [--root <plugin root>]..."
 ---
 
 # Instruction
@@ -18,7 +18,7 @@ Route the request to one command, load that command's file from this skill's fol
 | `init [--yes] <file>` | the author wants a file opted in to the instruction language and its sections given ids | [references/init.md](references/init.md) |
 | `find <file> <address>` | the author wants the section of an opted-in instruction file that an address names | [references/find.md](references/find.md) |
 | `tree <file> [--full]` | the author wants the syntax tree of an opted-in instruction file, or its node counts | [references/tree.md](references/tree.md) |
-| `trace <file> <address>` | the author wants where a declared id sits and which same-file `depends` edges name it | [references/trace.md](references/trace.md) |
+| `trace <file> <address> [--also <file>]...` | the author wants where a declared id sits and which `depends` edges name it, in that file and in other files they name | [references/trace.md](references/trace.md) |
 | `rename <file> <address> <next-id>` | the author wants a declared id renamed, with every same-file `depends` edge that named it rewritten | [references/rename.md](references/rename.md) |
 | `delete <file> <address>` | the author wants a declared id removed so that address no longer names a section or an entry | [references/delete.md](references/delete.md) |
 | `move <file> <address> [--to <address>]` | the author wants a declared section moved under another parent, or to the file root | [references/move.md](references/move.md) |
@@ -29,7 +29,7 @@ Route the request to one command, load that command's file from this skill's fol
 | `judge <file> [--root <plugin root>]...` | the author wants to know whether the plugin sections of an AGENTS.md are current, outdated, edited, the owner's own, can't tell, or missing | [references/judge.md](references/judge.md) |
 
 A wording is a file, or one section of a file named as `<file>#<id>` (a section address, in a file that opts in) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`. Prefer the id: it still finds the section after its heading is reworded, and the cases and results go under the id path. With
-no command named, the request is a `compare`. `check`, `find`, `tree`, `trace`, `explain`, and `judge` read one file, and a file that does not opt in to the
+no command named, the request is a `compare`. `check`, `find`, `tree`, `explain`, and `judge` read one file, and `trace` reads that file and each file `--also` names. A file that does not opt in to the
 instruction language has no sections with ids.
 
 ## Run the command
@@ -77,8 +77,9 @@ Before reporting done, check each of these against the result. Report any that f
   wrote only when the author asked, leaving wording inside a section as written.
 - **C13.** `tree` reported the node counts, or the tree with `--full`, said so when the file does not opt in, and changed
   no file.
-- **C14.** `trace` named the declaration an address matches and each same-file `depends` edge that names it, said apart a
-  file that does not opt in, an address that names nothing, and an ambiguous address, and changed no file.
+- **C14.** `trace` named the declaration an address matches and each `depends` edge that names it, in that file and in
+  each file `--also` names, said apart a file that does not opt in, an address that names nothing, and an ambiguous
+  address, and changed no file.
 - **C15.** `rename` rewrote the declared id and every same-file `depends` edge that named it, left every other character
   as written, and wrote nothing when the file does not opt in, the address names nothing or more than one declaration,
   the new id is invalid, or the new id would duplicate another id.
