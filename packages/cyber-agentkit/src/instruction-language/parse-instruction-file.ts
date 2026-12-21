@@ -729,11 +729,22 @@ function readInstruction(
 	// one a later one of the same parent repeats (instruction-model R5, R56, R46).
 	// The list items that declare their id by a bold label join the annotations in file order, so an owner's id is declared
 	// before an entry under it reads it (instruction-model R49).
+	// A heading of any level declares its id by its bold leading label (instruction-model headings R1, R2, R3): `**UC18**` in
+	// `### **UC18** (induced) — title` declares `UC18`, while a bare or backticked label declares nothing.
+	const headingLabels = headings.flatMap((heading, index) => {
+		const label = boldLabelPattern.exec(heading.text)?.[1]
+		return label === undefined ? [] : [{ line: heading.line, index, label }]
+	})
 	const events = [
 		...read.filter((item) => !item.file).map((item) => ({ line: item.comment.start, item })),
 		...labels.map((label) => ({ line: label.line, label })),
+		...headingLabels.map((heading) => ({ line: heading.line, heading })),
 	].sort((a, b) => a.line - b.line)
 	for (const event of events) {
+		if ('heading' in event) {
+			declareId([event.heading.label], event.heading.index, event.heading.line + 1)
+			continue
+		}
 		if ('label' in event) {
 			const { label } = event
 			const at = headings.filter((heading) => heading.line < label.line).length - 1

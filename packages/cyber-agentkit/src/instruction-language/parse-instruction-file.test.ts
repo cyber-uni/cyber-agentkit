@@ -1384,3 +1384,36 @@ describe('a list item declares its id by a bold leading label (instruction-model
 		expect(model?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
 	})
 })
+
+describe('a heading declares its id by a bold leading label at any level (instruction-model-heading-labels R1 to R6)', () => {
+	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const read = (body: string) => parseInstructionFile(`${head}${body}`, skill)
+
+	it('R1: `### **UC18** (induced) — title` declares UC18, at any level', () => {
+		const model = read('### **UC18** (induced) — title\n')
+		expect(model?.sections[1]).toMatchObject({ level: 3, id: 'UC18', idPath: 'UC18' })
+		expect(model?.problems).toEqual([])
+		expect(read('#### **E1**. title\n')?.sections[1]).toMatchObject({ level: 4, id: 'E1' })
+	})
+
+	it('R2, R3: a bare label and a backticked label in a heading declare nothing', () => {
+		expect(read('### UC18 — title\n')?.sections[1]?.id).toBeUndefined()
+		expect(read('### `UC18` — title\n')?.sections[1]?.id).toBeUndefined()
+	})
+
+	it('R4: a bold label followed by a comma or a semicolon declares nothing (UC1.3)', () => {
+		expect(read('### **UC18**, cited here\n')?.sections[1]?.id).toBeUndefined()
+		expect(read('### **UC18**; cited here\n')?.sections[1]?.id).toBeUndefined()
+	})
+
+	it('R5: bold text that is not a label declares nothing', () => {
+		expect(read('### **Note**\n')?.sections[1]?.id).toBeUndefined()
+		expect(read('### **note1** text\n')?.sections[1]?.id).toBeUndefined()
+	})
+
+	it('R6: a label declared twice under one parent is a duplicate, and the second heading takes no id', () => {
+		const model = read('### **UC1** first\n\n### **UC1** second\n')
+		expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'UC1', undefined])
+		expect(model?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
+	})
+})
