@@ -397,7 +397,7 @@ function readInstruction(
 		for (const target of items) {
 			const parsed = parseTarget(target)
 			if (parsed.kind === 'url') {
-				edges.push({ ...source, target, path: target, status: 'unchecked', line })
+				edges.push({ ...source, target, path: target, parsed, status: 'unchecked', line })
 				continue
 			}
 			if (parsed.kind === 'reference') {
@@ -406,6 +406,7 @@ function readInstruction(
 					...source,
 					target,
 					path: target,
+					parsed,
 					...(parsed.name === '' ? {} : { reference: parsed.name }),
 					...(id === undefined || parsed.invalid ? {} : { id }),
 					status: parsed.invalid ? 'unresolved' : 'unchecked',
@@ -418,6 +419,7 @@ function readInstruction(
 			edges.push({
 				...source,
 				target,
+				parsed,
 				path: parsed.file === '' ? filePath : pathFrom(filePath, parsed.file),
 				...(id === undefined || parsed.invalid ? {} : { id }),
 				status: parsed.invalid ? 'unresolved' : 'unchecked',

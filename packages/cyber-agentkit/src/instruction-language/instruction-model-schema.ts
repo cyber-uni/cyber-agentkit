@@ -62,6 +62,12 @@ export const instructionModelSchema = {
 							'The index in `entries` of the paragraph or list item that declares the edge; absent for a section or the file.',
 					},
 					target: { type: 'string' },
+					parsed: {
+						type: 'object',
+						description:
+							'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, or a path with an optional address.',
+						additionalProperties: true,
+					},
 					path: { type: 'string' },
 					reference: {
 						type: 'string',

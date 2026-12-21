@@ -1,3 +1,5 @@
+import type { InstructionTarget } from './parse-target.js'
+
 /** Where a section or an entry sits in the LF-normalized text, with a leading BOM dropped: character offsets (end exclusive) and 1-based lines. */
 export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
 
@@ -52,6 +54,8 @@ export type InstructionEdge = {
 	entry?: number
 	/** The item as written. */
 	target: string
+	/** The item read as a grammar target: a URL, a `ref:` reference, or a path with an optional address. */
+	parsed: InstructionTarget
 	/**
 	 * The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. A URL
 	 * and a reference edge keep the item as written: they name no file of the folder.

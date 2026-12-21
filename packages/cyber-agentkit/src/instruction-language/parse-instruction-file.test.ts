@@ -38,16 +38,43 @@ it('E2: reads the frontmatter form into sections, ids, and edges', () => {
 			},
 		],
 		edges: [
-			{ target: 'references/shared.md', path: 'skills/example/references/shared.md', status: 'unchecked', line: 6 },
+			{
+				target: 'references/shared.md',
+				path: 'skills/example/references/shared.md',
+				parsed: { kind: 'path', file: 'references/shared.md', invalid: false },
+				status: 'unchecked',
+				line: 6,
+			},
 			{
 				section: 1,
 				target: 'references/api.md',
 				path: 'skills/example/references/api.md',
+				parsed: { kind: 'path', file: 'references/api.md', invalid: false },
 				status: 'unchecked',
 				line: 11,
 			},
-			{ section: 1, target: '#setup', path: skill, id: 'setup', status: 'resolved', line: 11 },
-			{ section: 1, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 11 },
+			{
+				section: 1,
+				target: '#setup',
+				path: skill,
+				id: 'setup',
+				parsed: {
+					kind: 'path',
+					file: '',
+					address: { names: [], id: 'setup', entryId: { segments: ['setup'] }, identifier: false },
+					invalid: false,
+				},
+				status: 'resolved',
+				line: 11,
+			},
+			{
+				section: 1,
+				target: 'src/client.ts',
+				path: 'skills/example/src/client.ts',
+				parsed: { kind: 'path', file: 'src/client.ts', invalid: false },
+				status: 'unchecked',
+				line: 11,
+			},
 		],
 		keys: [],
 		problems: [],
@@ -105,7 +132,19 @@ it('E4: a reference file gets its own model, with edges resolved from its own pa
 	expect(model?.path).toBe('skills/example/references/api.md')
 	expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'endpoints'])
 	expect(model?.edges).toEqual([
-		{ target: '../SKILL.md#intent', path: 'skills/example/SKILL.md', id: 'intent', status: 'unchecked', line: 1 },
+		{
+			target: '../SKILL.md#intent',
+			path: 'skills/example/SKILL.md',
+			id: 'intent',
+			parsed: {
+				kind: 'path',
+				file: '../SKILL.md',
+				address: { names: [], id: 'intent', entryId: { segments: ['intent'] }, identifier: false },
+				invalid: false,
+			},
+			status: 'unchecked',
+			line: 1,
+		},
 	])
 	const skillModel = parseInstructionFile(fixtures.skillWithFrontmatter, skill)
 	expect(skillModel?.path).not.toBe(model?.path)
@@ -325,6 +364,7 @@ it('E15: a URL item is kept as written and not resolved', () => {
 		section: 1,
 		target: 'https://example.com/docs/../a#top',
 		path: 'https://example.com/docs/../a#top',
+		parsed: { kind: 'url' },
 		status: 'unchecked',
 		line: 5,
 	})
@@ -418,11 +458,32 @@ it('E16: reads every slice-1 example of the design document, and records the mod
 				section: 1,
 				target: 'references/api.md',
 				path: 'skills/example/references/api.md',
+				parsed: { kind: 'path', file: 'references/api.md', invalid: false },
 				status: 'unchecked',
 				line: 7,
 			},
-			{ section: 1, target: '#setup', path: skill, id: 'setup', status: 'resolved', line: 7 },
-			{ section: 1, target: 'src/client.ts', path: 'skills/example/src/client.ts', status: 'unchecked', line: 7 },
+			{
+				section: 1,
+				target: '#setup',
+				path: skill,
+				id: 'setup',
+				parsed: {
+					kind: 'path',
+					file: '',
+					address: { names: [], id: 'setup', entryId: { segments: ['setup'] }, identifier: false },
+					invalid: false,
+				},
+				status: 'resolved',
+				line: 7,
+			},
+			{
+				section: 1,
+				target: 'src/client.ts',
+				path: 'skills/example/src/client.ts',
+				parsed: { kind: 'path', file: 'src/client.ts', invalid: false },
+				status: 'unchecked',
+				line: 7,
+			},
 		],
 		keys: [],
 		problems: [],
@@ -514,7 +575,14 @@ it('E22: a `ref:` depends item is a reference edge that names no file, and an in
 		'skills/s/references/a.md',
 	)
 	const [whole, section, bad, empty, file] = model?.edges ?? []
-	expect(whole).toEqual({ target: 'ref:style', path: 'ref:style', reference: 'style', status: 'unchecked', line: 1 })
+	expect(whole).toEqual({
+		target: 'ref:style',
+		path: 'ref:style',
+		reference: 'style',
+		parsed: { kind: 'reference', name: 'style', invalid: false },
+		status: 'unchecked',
+		line: 1,
+	})
 	expect(section).toMatchObject({ reference: 'api', id: 'auth', status: 'unchecked' })
 	expect(bad).toMatchObject({ reference: 'api', status: 'unresolved', reason: 'invalid-target' })
 	expect(bad?.id).toBeUndefined()
