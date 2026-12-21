@@ -2,11 +2,12 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
+import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import type { InstructionFileLookup } from '../instruction-language/resolve-edges.js'
+import { type InstructionFileLookup, isUrl, pathFrom } from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
-import { linkTargets } from './skill-text.js'
+import { isExternal, linkTargets } from './skill-text.js'
 
 /** The checks of the instruction-language aspect, which a skill is checked against only when it opts in. */
 export const instructionChecks = [
@@ -42,6 +43,12 @@ export const instructionChecks = [
 		severity: 'warning',
 		statement:
 			'Each file of the skill that opts in is in canonical form, or `skill check` warns and names `instruction format`.',
+	},
+	{
+		id: 'INL-8',
+		severity: 'warning',
+		statement:
+			'In a file that opts in, a section, an entry, or the file root that links to a file or a section its `depends` does not list is a warning.',
 	},
 ] as const
 
@@ -106,11 +113,127 @@ function result(id: string, problems: Problem[]): CheckOutcome {
 	}
 }
 
+/** A coupling link: a relative file, a `#address`, or `path#address`. URLs, mailto, and absolute paths are not. */
+function couplingTarget(target: string): boolean {
+	return (
+		target !== '' && !isExternal(target) && !isUrl(target) && !/^mailto:/i.test(target) && !target.startsWith('ref:')
+	)
+}
+
+/** The file and optional address a coupling link or a `depends` item names, resolved against `from`. */
+function named(from: string, target: string): { path: string; id?: string } | undefined {
+	if (!couplingTarget(target)) return undefined
+	const hash = target.indexOf('#')
+	const file = hash < 0 ? target : target.slice(0, hash)
+	const id = hash < 0 ? undefined : target.slice(hash + 1)
+	if (id === '') return undefined
+	return { path: file === '' ? from : pathFrom(from, file), ...(id === undefined ? {} : { id }) }
+}
+
+/** Whether a `depends` item declares the link: the same file, and the section when the link names one, or the file as a whole. */
+function declares(edge: InstructionEdge, from: string, link: { path: string; id?: string }): boolean {
+	const item = named(from, edge.target)
+	if (!item || item.path !== link.path) return false
+	if (link.id === undefined) return item.id === undefined
+	return item.id === undefined || item.id === link.id
+}
+
+function textOfRanges(text: string, ranges: InstructionRange[], skip: InstructionRange[]): string {
+	const pieces: string[] = []
+	for (const range of ranges) {
+		let at = range.start
+		const cuts = skip
+			.filter((cut) => cut.end > range.start && cut.start < range.end)
+			.sort((left, right) => left.start - right.start)
+		for (const cut of cuts) {
+			const from = Math.max(cut.start, range.start)
+			const to = Math.min(cut.end, range.end)
+			if (from > at) pieces.push(text.slice(at, from))
+			at = Math.max(at, to)
+		}
+		if (at < range.end) pieces.push(text.slice(at, range.end))
+	}
+	return pieces.join('\n')
+}
+
+function lineOf(text: string, ranges: InstructionRange[], target: string): number {
+	const needle = `](${target}`
+	for (const range of ranges) {
+		const slice = text.slice(range.start, range.end)
+		const at = slice.indexOf(needle)
+		if (at >= 0) return range.startLine + slice.slice(0, at).split('\n').length - 1
+	}
+	return ranges[0]?.startLine ?? 1
+}
+
+/** Coupling links of one owner that its `depends` does not list. */
+function undeclared(
+	file: string,
+	text: string,
+	from: string,
+	ranges: InstructionRange[],
+	skip: InstructionRange[],
+	edges: InstructionEdge[],
+): Problem[] {
+	const owned = textOfRanges(text, ranges, skip)
+	const problems: Problem[] = []
+	for (const target of linkTargets(owned)) {
+		const link = named(from, target)
+		if (!link) continue
+		if (edges.some((edge) => declares(edge, from, link))) continue
+		problems.push({
+			file,
+			message: `${file}:${lineOf(text, ranges, target)}: link \`${target}\` is not listed in \`depends\``,
+		})
+	}
+	return problems
+}
+
+function couplingProblems(file: string, text: string, model: InstructionModel): Problem[] {
+	const source = text.replace(/\r\n/g, '\n')
+	const entries = model.entries ?? []
+	const skip = entries.map((entry) => entry.range)
+	const problems = undeclared(
+		file,
+		source,
+		file,
+		model.owned.root,
+		skip,
+		model.edges.filter((edge) => edge.section === undefined && edge.entry === undefined),
+	)
+	for (const owned of model.owned.sections) {
+		problems.push(
+			...undeclared(
+				file,
+				source,
+				file,
+				owned.ranges,
+				skip,
+				model.edges.filter((edge) => edge.section === owned.section && edge.entry === undefined),
+			),
+		)
+	}
+	for (const [index, entry] of entries.entries()) {
+		problems.push(
+			...undeclared(
+				file,
+				source,
+				file,
+				[entry.range],
+				[],
+				model.edges.filter((edge) => edge.entry === index),
+			),
+		)
+	}
+	return problems
+}
+
 /**
- * INL-1 to INL-7, the instruction-language aspect's script checks, for a skill that opts in. The structural problems
+ * INL-1 to INL-8, the instruction-language aspect's script checks, for a skill that opts in. The structural problems
  * come from `checkInstructionFile`, the check behind `instruction check`; this only sorts them under the ids, and adds the
  * two things the profile requires of `SKILL.md`: a `commands` section when it routes to command files, and a
  * `done-when` section when the skill has an eval suite. INL-7 warns when an opted-in file is not in canonical form.
+ * INL-8 warns when a coupling link is not listed in `depends`.
  */
 export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 	const files = optedIn(skill)
@@ -177,5 +300,12 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 			})
 	}
 	outcomes.push(result('INL-7', drifted))
+	const undeclaredLinks: Problem[] = []
+	for (const { file, text } of files) {
+		const model = parseInstructionFile(text, file)
+		if (!model) continue
+		undeclaredLinks.push(...couplingProblems(file, text, model))
+	}
+	outcomes.push(result('INL-8', undeclaredLinks))
 	return outcomes
 }

@@ -29,6 +29,7 @@ describe('checkInstructionLanguage', () => {
 			'INL-5': 'skipped',
 			'INL-6': 'skipped',
 			'INL-7': 'pass',
+			'INL-8': 'pass',
 		})
 	})
 
@@ -154,6 +155,69 @@ describe('checkInstructionLanguage', () => {
 		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-7']).toMatchObject({
 			status: 'fail',
 			file: 'references/a.md',
+		})
+	})
+
+	it('INL-8: warns when a section links to a file its depends does not list, and passes when the link is declared', () => {
+		const files = { 'references/api.md': '# API\n' }
+		const undeclared = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [api](references/api.md).\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': undeclared, ...files })))['INL-8']).toMatchObject({
+			status: 'fail',
+			file: 'SKILL.md',
+			message: expect.stringContaining('references/api.md'),
+		})
+		const declared = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\nSee [api](references/api.md).\n`
+		expect(statuses({ 'SKILL.md': declared, ...files })['INL-8']).toBe('pass')
+	})
+
+	it('INL-8: a depends on a file declares a link to a section of it, and a depends on a section does not declare a link to the file', () => {
+		const files = { 'references/api.md': '<!-- ail 1.0 -->\n# API\n\n## Auth\n<!-- ail id: auth -->\n' }
+		const sectionLink = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\nSee [auth](references/api.md#auth).\n`
+		expect(statuses({ 'SKILL.md': sectionLink, ...files })['INL-8']).toBe('pass')
+		const fileLink = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md#auth -->\n\nSee [api](references/api.md).\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': fileLink, ...files })))['INL-8']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('references/api.md'),
+		})
+	})
+
+	it('INL-8: a URL, a mailto link, a fence, and inline code raise no warning', () => {
+		const md = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [site](https://example.com), [mail](mailto:a@b.c), and \`[api](references/api.md)\`.\n\n\`\`\`\n[api](references/api.md)\n\`\`\`\n`
+		expect(statuses({ 'SKILL.md': md })['INL-8']).toBe('pass')
+	})
+
+	it('INL-8: a link in a nested section with no id is owned by the nearest section with an id', () => {
+		const files = { 'references/api.md': '# API\n' }
+		const md = `${optedMd}\n## Route\n<!-- ail id: route -->\n\n### Inner\n\nSee [api](references/api.md).\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md, ...files })))['INL-8']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('references/api.md'),
+		})
+		const declared = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\n### Inner\n\nSee [api](references/api.md).\n`
+		expect(statuses({ 'SKILL.md': declared, ...files })['INL-8']).toBe('pass')
+	})
+
+	it('INL-8: an entry link is checked against that entry depends, not the section', () => {
+		const files = { 'references/api.md': '# API\n' }
+		const md = `${optedMd}\n## Route\n<!-- ail id: route; depends: references/api.md -->\n\nSee [api](references/api.md).\n<!-- ail id: note -->\n`
+		expect(byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md, ...files })))['INL-8']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('references/api.md'),
+		})
+		const declared = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [api](references/api.md).\n<!-- ail id: note; depends: references/api.md -->\n`
+		expect(statuses({ 'SKILL.md': declared, ...files })['INL-8']).toBe('pass')
+	})
+
+	it('INL-8: warns for a reference that opts in and links outside its depends', () => {
+		const files = {
+			'SKILL.md': goodSkillMd,
+			'references/a.md': '<!-- ail 1.0 -->\n# A\n\n## Route\n<!-- ail id: route -->\n\nSee [b](b.md).\n',
+			'references/b.md': '# B\n',
+		}
+		expect(byId(checkInstructionLanguage(makeSkill(files)))['INL-8']).toMatchObject({
+			status: 'fail',
+			file: 'references/a.md',
+			message: expect.stringContaining('b.md'),
 		})
 	})
 })
