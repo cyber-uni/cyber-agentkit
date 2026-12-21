@@ -65,7 +65,7 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **R1** (directed) A mention names a section or entry by address (instruction-model K9, K13). When it matches none, the model reports it unresolved, and `instruction check` reports that. (UC1)
   <!-- ail sdd.from: #739 -->
 - **R2** (directed) A mention into another opted-in file is resolved against that file's declared ids. A mention into a file that did not opt in is unresolved. (UC1.2)
-  <!-- ail sdd.from: #739; instruction-model R6 -->
+  <!-- ail sdd.from: #739, instruction-model R6 -->
 - **R3** (induced) A mention is not a `depends` edge. (UC2)
   <!-- ail sdd.from: #739 -->
 

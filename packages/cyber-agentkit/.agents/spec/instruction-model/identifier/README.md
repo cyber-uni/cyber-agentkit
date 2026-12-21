@@ -30,7 +30,7 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 ## Key terms
 
 - **K1** (proposed) **Identifier**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`, `C1`. No letter prefix is fixed by the language. Same form as [labels](../labels/README.md) K2.
-  <!-- ail sdd.from: #753; SDD LABEL -->
+  <!-- ail sdd.from: #753, SDD LABEL -->
 - **K2** (induced) **follower**: the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash, after a bold Identifier.
   <!-- ail sdd.from: labels K1 -->
 
@@ -65,7 +65,7 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 **Form** (UC1, UC2)
 
 - **R1** (directed) An Identifier is K1: `[A-Z]{1,3}` then a number then optional `.` and numbers. `R5`, `UC3.2`, `E07`, `Q454`, and `C1` are Identifiers. (UC1, UC2)
-  <!-- ail sdd.from: #753; SDD LABEL -->
+  <!-- ail sdd.from: #753, SDD LABEL -->
 - **R2** (induced) A token that is not K1 is not an Identifier, including `impl-notes`, `note1`, `ABCD1`, `7.1`, and `UC.`. (UC1.1, UC2)
   <!-- ail sdd.from: labels R5 -->
 - **R3** (induced) The design Grammar names this production `identifier` and does not call a bold Identifier ordinary text. (UC2)
