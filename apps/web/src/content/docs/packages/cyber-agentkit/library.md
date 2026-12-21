@@ -172,6 +172,10 @@ an entry. Every other character stays as written. It returns `undefined` when th
 `depends` edge still names the declaration, it writes nothing.
 `instruction delete <file> <id>` does the same rewrite in place.
 
+`moveInstructionSection(text, path, address, destination?)` moves that section and the subsections under it under
+`destination`, or to the file root when `destination` is omitted. Same-file `depends` edges that named a moved
+declaration are rewritten to the new full id path. It returns `undefined` when the file did not opt in.
+
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
 file, such as a skill or a reference file, is an

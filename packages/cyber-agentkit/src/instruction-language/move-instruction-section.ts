@@ -1,0 +1,167 @@
+import type { InstructionModel, InstructionSection } from './instruction-model.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import { matchAddress, matchSection } from './section-address.js'
+
+const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
+const fencePattern = /^ {0,3}(`{3,}|~{3,})/
+
+/** What moving a section in one opted-in file answers (instruction-move R1 to R7). */
+export type InstructionMove =
+	| { status: 'rewritten'; text: string }
+	| { status: 'not-found' }
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'invalid-destination' }
+	| { status: 'duplicate-id' }
+	| { status: 'invalid-level' }
+
+/**
+ * Moves a declared section and the subsections under it under another parent of the same opted-in file
+ * (instruction-move R1 to R8). `destination` is a section address, or omitted for the file root.
+ * Answers `undefined` when the file does not opt in. The given text is not changed.
+ */
+export function moveInstructionSection(
+	text: string,
+	path: string,
+	address: string,
+	destination?: string,
+): InstructionMove | undefined {
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return undefined
+	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
+	const moved = matchSection(model.sections, address)
+	if (moved.status === 'none') return { status: 'not-found' }
+	if (moved.status === 'ambiguous') return { status: 'ambiguous', paths: moved.paths }
+	const section = model.sections[moved.index]
+	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
+	const dest = destination === undefined ? undefined : matchDestination(model, destination)
+	if (dest !== undefined && dest.status !== 'found') return dest
+	const parent = dest?.status === 'found' ? model.sections[dest.index] : undefined
+	if (parent !== undefined && (parent.idPath === undefined || under(parent.idPath, section.idPath)))
+		return { status: 'invalid-destination' }
+	if (duplicates(model, section, parent)) return { status: 'duplicate-id' }
+	const nextPath = parent?.idPath === undefined ? section.id : `${parent.idPath}/${section.id}`
+	const delta = parent === undefined ? 0 : parent.level + 1 - section.level
+	const bounds = subtree(model.sections, moved.index, source.length)
+	const block = source.slice(bounds.start, bounds.end)
+	const adjusted = adjustHeadings(block, delta)
+	if (adjusted === undefined) return { status: 'invalid-level' }
+	const without = `${source.slice(0, bounds.start)}${source.slice(bounds.end)}`
+	const insertAt = insertOffset(without, path, parent?.idPath)
+	if (insertAt === undefined) return { status: 'not-found' }
+	const placed = place(without, insertAt, adjusted)
+	const rewritten = rewriteEdges(placed, path, nextPath)
+	if (rewritten === undefined) return { status: 'not-found' }
+	return { status: 'rewritten', text: rewritten }
+}
+
+function matchDestination(
+	model: InstructionModel,
+	destination: string,
+): { status: 'found'; index: number } | { status: 'not-found' } | { status: 'ambiguous'; paths: string[] } {
+	const match = matchAddress(model, destination)
+	if (match.status === 'none' || (match.status === 'found' && match.kind !== 'section')) return { status: 'not-found' }
+	if (match.status === 'ambiguous') return { status: 'ambiguous', paths: match.paths }
+	return { status: 'found', index: match.index }
+}
+
+function under(path: string, ancestor: string): boolean {
+	return path === ancestor || path.startsWith(`${ancestor}/`)
+}
+
+function duplicates(
+	model: InstructionModel,
+	section: InstructionSection,
+	parent: InstructionSection | undefined,
+): boolean {
+	const parentPath = parent?.idPath
+	return model.sections.some((other) => {
+		if (other.id !== section.id || other.idPath === undefined || other.idPath === section.idPath) return false
+		const otherParent = other.idPath.includes('/') ? other.idPath.slice(0, other.idPath.lastIndexOf('/')) : undefined
+		return otherParent === parentPath
+	})
+}
+
+function subtree(sections: InstructionSection[], index: number, fileEnd: number): { start: number; end: number } {
+	const section = sections[index] as InstructionSection
+	const next = sections.slice(index + 1).find((one) => one.level <= section.level)
+	return { start: section.range.start, end: next?.range.start ?? fileEnd }
+}
+
+function adjustHeadings(block: string, delta: number): string | undefined {
+	if (delta === 0) return block
+	const lines = block.split('\n')
+	let fence: string | undefined
+	const next = lines.map((line) => {
+		const fenceMark = fencePattern.exec(line)
+		if (fenceMark) {
+			const mark = fenceMark[1] as string
+			fence = fence === undefined ? mark[0] : fence === mark[0] ? undefined : fence
+			return line
+		}
+		if (fence !== undefined) return line
+		const heading = headingPattern.exec(line)
+		if (heading === null) return line
+		const level = (heading[1] as string).length + delta
+		if (level < 1 || level > 6) return undefined
+		return `${'#'.repeat(level)}${line.slice((heading[1] as string).length)}`
+	})
+	if (next.some((line) => line === undefined)) return undefined
+	return next.join('\n')
+}
+
+function rewriteEdges(source: string, path: string, movedPath: string): string | undefined {
+	const model = parseInstructionFile(source, path)
+	if (model === undefined) return undefined
+	const spans: { start: number; end: number; text: string }[] = []
+	for (const edge of model.edges) {
+		if (edge.path !== model.path || edge.id === undefined) continue
+		const match = matchAddress(model, edge.id)
+		if (match.status !== 'found') continue
+		const declared =
+			match.kind === 'section' ? model.sections[match.index]?.idPath : model.entries?.[match.index]?.idPath
+		if (declared === undefined || !under(declared, movedPath)) continue
+		const nextTarget = rewriteTarget(edge.target, declared)
+		if (nextTarget === edge.target) continue
+		const lineStart = lineOffset(source, edge.line)
+		const start = source.indexOf(edge.target, lineStart)
+		if (start < 0) return undefined
+		spans.push({ start, end: start + edge.target.length, text: nextTarget })
+	}
+	let next = source
+	for (const span of spans.sort((a, b) => b.start - a.start))
+		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
+	return next
+}
+
+function rewriteTarget(target: string, nextPath: string): string {
+	const hash = target.lastIndexOf('#')
+	if (hash < 0) return target
+	return `${target.slice(0, hash + 1)}${nextPath}`
+}
+
+function lineOffset(source: string, line: number): number {
+	let at = 0
+	for (let current = 1; current < line; current += 1) {
+		const next = source.indexOf('\n', at)
+		if (next < 0) return source.length
+		at = next + 1
+	}
+	return at
+}
+
+function insertOffset(text: string, path: string, parentPath: string | undefined): number | undefined {
+	if (parentPath === undefined) return text.length
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return undefined
+	const match = matchSection(model.sections, parentPath)
+	if (match.status !== 'found') return undefined
+	return subtree(model.sections, match.index, text.length).end
+}
+
+function place(text: string, at: number, block: string): string {
+	const before = text.slice(0, at)
+	const after = text.slice(at)
+	const lead = before.length === 0 || before.endsWith('\n') ? '' : '\n'
+	const tail = block.endsWith('\n') || after.length === 0 ? '' : '\n'
+	return `${before}${lead}${block}${tail}${after}`
+}
