@@ -281,11 +281,8 @@ function compareCommand({
 
 /** The text of a file, or why it cannot be read. */
 function sameInstructionPath(left: string, right: string): boolean {
-	return left === right || normalizeInstructionPath(left) === normalizeInstructionPath(right)
-}
-
-function normalizeInstructionPath(path: string): string {
-	return path.replace(/\\/g, '/')
+	const fold = (path: string) => resolve(path.replace(/\\/g, '/'))
+	return fold(left) === fold(right)
 }
 
 function readInstructionFile(file: string): { text: string; path: string } {

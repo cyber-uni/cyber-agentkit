@@ -111,6 +111,38 @@ describe('instruction split', () => {
 		expect(read(also)).toContain('setup stays in prose.')
 	})
 
+	it('matches an --edge path that differs from --also by a dot segment', async () => {
+		const previous = process.cwd()
+		process.chdir(root)
+		try {
+			const file = write('AGENTS.md', optedIn)
+			const also = write(
+				'notes.md',
+				'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n',
+			)
+			expect(
+				await run(
+					'split',
+					file,
+					'setup',
+					'--at',
+					'Configure',
+					'--next-id',
+					'configure',
+					'--edge',
+					'notes=configure',
+					'--edge',
+					'./notes.md#verdict=configure',
+					'--also',
+					'notes.md',
+				),
+			).toBe(0)
+			expect(read(also)).toContain('depends: AGENTS.md#configure')
+		} finally {
+			process.chdir(previous)
+		}
+	})
+
 	it('writes none of the named files when an other-file edge has no chosen part', async () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
