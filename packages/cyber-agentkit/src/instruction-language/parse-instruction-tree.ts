@@ -9,7 +9,7 @@ import {
 	parseKey,
 	parseVersion,
 } from './annotations.js'
-import { frontMatterBlock } from './front-matter.js'
+import { frontMatterAil, frontMatterBlock } from './front-matter.js'
 import { type InstructionIdentifier, type InstructionLabelEnd, parseBoldIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
@@ -65,6 +65,18 @@ export type InstructionTreeAil = {
 	section?: number
 	entry?: number
 	edges?: number[]
+	/** The front-matter opt-in, when the file declares the version there rather than in a comment. */
+	frontMatter?: {
+		versionKey?: InstructionRange
+		version?: { text: string; range: InstructionRange; segments?: string[] }
+		dependsKey?: InstructionRange
+		depends?: {
+			items: string[]
+			ranges: InstructionRange[]
+			targets: InstructionTarget[]
+			targetParts: InstructionTargetParts[]
+		}
+	}
 }
 
 /** Source ranges of one `depends` item's grammar parts. Arrays are empty when that part is absent. */
@@ -126,7 +138,52 @@ export function parseInstructionTree(
 		edge.section === undefined && edge.entry === undefined ? [index] : [],
 	)
 	if (fileEdges.length > 0) root.ail = { ...root.ail, edges: [...(root.ail?.edges ?? []), ...fileEdges] }
+	if (model.optIn === 'frontmatter') {
+		const declared = frontMatterAil(source)
+		if (declared !== undefined) root.ail = { ...root.ail, frontMatter: frontMatterOf(source, declared) }
+	}
 	return { path, root, model }
+}
+
+function frontMatterOf(
+	source: string,
+	declared: NonNullable<ReturnType<typeof frontMatterAil>>,
+): NonNullable<InstructionTreeAil['frontMatter']> {
+	const span = (start: number, end: number): InstructionRange => ({
+		start,
+		end,
+		startLine: lineOf(source, start),
+		endLine: lineOf(source, Math.max(start, end - (end > start ? 1 : 0))),
+	})
+	const parsed = declared.version === undefined ? undefined : parseVersion(declared.version.plain)
+	const depends = declared.depends.map((item) => ({ ...item, range: span(item.start, item.end) }))
+	return {
+		...(declared.versionKey === undefined
+			? {}
+			: { versionKey: span(declared.versionKey.start, declared.versionKey.end) }),
+		...(declared.version === undefined
+			? {}
+			: {
+					version: {
+						text: declared.version.text,
+						range: span(declared.version.start, declared.version.end),
+						...(parsed === undefined ? {} : { segments: parsed.segments }),
+					},
+				}),
+		...(declared.dependsKey === undefined
+			? {}
+			: { dependsKey: span(declared.dependsKey.start, declared.dependsKey.end) }),
+		...(depends.length === 0
+			? {}
+			: {
+					depends: {
+						items: depends.map((item) => item.text),
+						ranges: depends.map((item) => item.range),
+						targets: depends.map((item) => parseTarget(item.text)),
+						targetParts: depends.map((item) => targetPartsOf(item.text, item.range)),
+					},
+				}),
+	}
 }
 
 /** The character offset where the body starts: after a front matter block, or 0. */

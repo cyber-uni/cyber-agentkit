@@ -35,6 +35,26 @@ it('R3: a depends edge of the whole file is on the root, and a section edge stay
 	expect(front?.model.edges[0]?.target).toBe('refs/a.md')
 })
 
+it('front matter keeps the opt-in version and each depends item', () => {
+	const text = '---\nmetadata:\n  ail: "1.0"\n  ail.depends: ref:api#notes, a.md\n---\n# T\n'
+	const tree = parseInstructionTree(text, 'skills/x/SKILL.md')
+	const front = tree?.root.ail?.frontMatter
+	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
+	expect(slice(front?.versionKey)).toBe('ail')
+	expect(slice(front?.version?.range)).toBe('"1.0"')
+	expect(front?.version?.segments).toEqual(['1', '0'])
+	expect(slice(front?.dependsKey)).toBe('ail.depends')
+	expect(front?.depends?.items).toEqual(['ref:api#notes', 'a.md'])
+	expect(front?.depends?.ranges.map(slice)).toEqual(['ref:api#notes', 'a.md'])
+	expect(slice(front?.depends?.targetParts[0]?.prefix)).toBe('ref:')
+	expect(slice(front?.depends?.targetParts[0]?.id)).toBe('notes')
+	const list = '---\nmetadata:\n  ail: "1.0"\n  ail.depends:\n    - a.md\n    - "b.md"\n---\n# T\n'
+	const listed = parseInstructionTree(list, 'skills/x/SKILL.md')?.root.ail?.frontMatter
+	const listSlice = (range: { start: number; end: number } | undefined) => list.slice(range?.start, range?.end)
+	expect(listed?.depends?.items).toEqual(['a.md', 'b.md'])
+	expect(listed?.depends?.ranges.map(listSlice)).toEqual(['a.md', 'b.md'])
+})
+
 it('R4: a file that does not opt in yields no tree', () => {
 	expect(parseInstructionTree('# Title\n', skill)).toBeUndefined()
 })
