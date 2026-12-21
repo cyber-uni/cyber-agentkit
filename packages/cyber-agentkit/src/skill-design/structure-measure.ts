@@ -79,6 +79,33 @@ export function fileOf(part: string): string {
 	return section ? (section[1] as string) : part
 }
 
+/** How the measured inputs were taken (#663). */
+export type StructureSource = 'declared edges' | 'guessed headings and links'
+
+export type StructureSources = {
+	source: StructureSource | 'mixed'
+	/** Per scope when some scopes used declared edges and some did not. */
+	sources?: Record<string, StructureSource>
+}
+
+const guessed: StructureSource = 'guessed headings and links'
+const declared: StructureSource = 'declared edges'
+
+/**
+ * Names the source of a structure measure from the bases hashing recorded (#663). The trigger scope is left out of
+ * the all-edges check: it keeps the description-only inputs of a skill that does not opt in.
+ */
+export function structureSource(hashes: Pick<InputHashes, 'inputs' | 'bases'>): StructureSources {
+	const scopes = Object.keys(hashes.inputs ?? {}).filter((scope) => scope !== 'trigger')
+	const of = (scope: string): StructureSource => (hashes.bases?.[scope] === 'edges' ? declared : guessed)
+	const named = scopes.length ? scopes : Object.keys(hashes.inputs ?? {})
+	const sources = Object.fromEntries(named.map((scope) => [scope, of(scope)]))
+	const values = Object.values(sources)
+	if (values.length && values.every((value) => value === declared)) return { source: declared }
+	if (values.every((value) => value === guessed)) return { source: guessed }
+	return { source: 'mixed', sources }
+}
+
 /** Measures the structure a skill's recorded scope inputs make. Empty when they are absent. */
 export function measureStructure(hashes: Pick<InputHashes, 'inputs' | 'scopeOf'>): StructureMeasure {
 	const inputs = hashes.inputs ?? {}

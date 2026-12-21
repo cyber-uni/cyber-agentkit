@@ -15,7 +15,15 @@ import { parse } from 'yaml'
 import { run } from '../cli.js'
 import { frontmatterPattern } from '../references/reference-document.js'
 import { withNoticeText } from '../references/reference-notice.js'
-import { goodSkill, goodSkillMd, makeSkill, namedSkill, recordExpected, scopedSkill } from './skill-design.fixtures.js'
+import {
+	goodSkill,
+	goodSkillMd,
+	makeSkill,
+	namedSkill,
+	optedInSkill,
+	recordExpected,
+	scopedSkill,
+} from './skill-design.fixtures.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -597,6 +605,30 @@ describe('skill structure (#538)', () => {
 		const code = await structure(join(tmpdir(), 'no-such-skill-538'))
 		expect(code).toBe(1)
 		expect(stderr.mock.calls.join('')).toContain('skill-missing')
+	})
+
+	it('R1, R3, R5: reports blast radius from declared edges and names that source (#663)', async () => {
+		const code = await structure(optedInSkill().folder)
+		const report = JSON.parse(printed())
+		expect(code).toBe(0)
+		expect(report.source).toBe('declared edges')
+		expect(report.parts.map((part: { part: string }) => part.part)).not.toContain('SKILL.md#unused')
+		expect(report.parts.find((part: { part: string }) => part.part === 'SKILL.md#voice')).toMatchObject({
+			scopes: ['write'],
+			cases: 1,
+		})
+	})
+
+	it('R6: names guessed headings and links for a skill that does not opt in (#663)', async () => {
+		const code = await structure(scopedSkill().folder)
+		expect(code).toBe(0)
+		expect(JSON.parse(printed()).source).toBe('guessed headings and links')
+	})
+
+	it('R5: prints the source in the text report (#663)', async () => {
+		const code = await run(['node', 'cyber-agentkit', 'skill', 'structure', optedInSkill().folder, '--format', 'text'])
+		expect(code).toBe(0)
+		expect(printed()).toMatch(/^release-notes: \d+ scopes, \d+ cases\nsource: declared edges\n/)
 	})
 })
 

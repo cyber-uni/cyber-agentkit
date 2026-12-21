@@ -106,7 +106,7 @@ import {
 import { type TriageCase, triageCase, triageText } from './skill-triage.js'
 import { type SkillVetReport, vetSkill } from './skill-vet.js'
 import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
-import { measureStructure, type StructureMeasure } from './structure-measure.js'
+import { measureStructure, type StructureMeasure, type StructureSources, structureSource } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
@@ -2176,8 +2176,14 @@ function carryCommand({
 }
 
 /** The lines of a structure measure the agent reports: each scope's isolation, and the parts with the widest blast radius. */
-export function structureText(skill: string, measure: StructureMeasure): string {
+export function structureText(skill: string, measure: StructureMeasure, taken?: StructureSources): string {
 	const lines = [`${skill}: ${measure.scopes.length} scopes, ${measure.cases} cases`]
+	if (taken) {
+		lines.push(`source: ${taken.source}`)
+		if (taken.sources)
+			for (const [scope, source] of Object.entries(taken.sources).sort(([a], [b]) => a.localeCompare(b)))
+				lines.push(`scope ${scope} source: ${source}`)
+	}
 	for (const scope of measure.scopes) {
 		const shared = Object.entries(scope.sharedWith)
 			.map(([other, parts]) => `${other} (${parts})`)
@@ -2201,7 +2207,7 @@ function structureCommand({
 	return command({
 		name: 'structure',
 		description:
-			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its files no other scope reads, leaving out the front matter, shared text, `## Done when` and eval settings every routed skill has), and per shared part, the cases an edit to it makes stale and its cohesion. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
+			"Measure how isolated a skill's parts are, from the inputs each eval scope depends on, with no model and no run: per scope, its cases and isolation (the share of its files no other scope reads, leaving out the front matter, shared text, `## Done when` and eval settings every routed skill has), and per shared part, the cases an edit to it makes stale and its cohesion. For a skill that opts in, those inputs are the declared edges; otherwise they are guessed from headings and links. The report names that source. Low isolation or a wide blast radius means one edit makes unrelated cases stale. Reports and never fails on the score.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -2234,7 +2240,11 @@ function structureCommand({
 				throw CliError.reported(exitCodes.error)
 			}
 			const measure = measureStructure(inputs)
-			return result({ skill: name, ...measure }, { render: { text: () => structureText(name, measure) } })
+			const taken = structureSource(inputs)
+			return result(
+				{ skill: name, ...taken, ...measure },
+				{ render: { text: () => structureText(name, measure, taken) } },
+			)
 		},
 	})
 }
