@@ -7,7 +7,7 @@ import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
-import { deleteInstructionId } from '../instruction-language/delete-instruction-id.js'
+import { deleteInstructionIdAcross } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
 import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
 import { mergeInstructionSection } from '../instruction-language/merge-instruction-section.js'
@@ -696,7 +696,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'delete',
 		description:
-			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, the address names nothing or more than one declaration, or a same-file depends edge still names the declaration.',
+			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -706,15 +706,27 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				type: t.string(),
 			},
 		],
+		options: {
+			also: {
+				description:
+					'Another file whose depends edges that name the declaration are checked before the delete. Repeat it for more files. A file that does not opt in adds no dependent.',
+				type: t.array(t.string()).optional(),
+			},
+		},
 		examples: [
 			{
 				command: 'cyber-agentkit instruction delete AGENTS.md notes',
 				description: 'Delete the section id notes',
 			},
+			{
+				command: 'cyber-agentkit instruction delete spec.md R4 --also verdicts.md',
+				description: 'Delete R4 after checking verdicts.md for a depends edge that still names it',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; id: string }) {
+		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
 			const { text, path } = readInstructionFile(args.file)
-			const deleted = deleteInstructionId(text, path, args.id)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const deleted = deleteInstructionIdAcross(text, path, args.id, others)
 			if (deleted === undefined)
 				return fail(
 					'not-opted-in',
@@ -730,7 +742,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (deleted.status === 'has-dependents')
 				return fail(
 					'has-dependents',
-					`${args.id} is still named by a same-file depends edge of ${args.file}: ${deleted.dependents.map((one) => `${args.file}:${one.line}: ${one.target}`).join(', ')}`,
+					`${args.id} is still named by a depends edge: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
 				)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 			try {

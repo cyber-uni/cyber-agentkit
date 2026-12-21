@@ -82,4 +82,22 @@ describe('instruction delete', () => {
 		expect(errors()).toMatch(/has-dependents/)
 		expect(read(file)).toBe(text)
 	})
+
+	it('fails when a depends edge of a file named with --also still names the declaration', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#notes -->\n')
+		expect(await run(['delete', file, 'notes', '--also', also])).toBe(1)
+		expect(errors()).toMatch(/has-dependents/)
+		expect(read(file)).toBe(optedIn)
+		expect(read(also)).toContain('depends: AGENTS.md#notes')
+	})
+
+	it('deletes when a named other file holds no depends edge that names the declaration', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
+		expect(await run(['delete', file, 'notes', '--also', also])).toBe(0)
+		expect(printed()).toMatch(/deleted notes/)
+		expect(read(file)).not.toContain('<!-- ail id: notes -->')
+		expect(read(also)).toBe('<!-- ail 1.0 -->\n# Notes\n\nnotes stays in prose.\n')
+	})
 })

@@ -1,6 +1,11 @@
 import { parseAnnotation } from './annotations.js'
 import { type InstructionTree, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
-import { traceInstructionId } from './trace-instruction-id.js'
+import {
+	type InstructionTraceDependent,
+	type InstructionTraceFile,
+	traceInstructionId,
+	traceInstructionIdAcross,
+} from './trace-instruction-id.js'
 
 /** What deleting an address in one opted-in file answers (instruction-delete R1 to R5). */
 export type InstructionDelete =
@@ -8,6 +13,13 @@ export type InstructionDelete =
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'has-dependents'; dependents: { target: string; line: number }[] }
+
+/** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
+export type InstructionDeleteAcross =
+	| { status: 'rewritten'; text: string }
+	| { status: 'not-found' }
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'has-dependents'; dependents: InstructionTraceDependent[] }
 
 type Span = { start: number; end: number; text: string }
 
@@ -33,6 +45,36 @@ export function deleteInstructionId(text: string, path: string, address: string)
 	const span = declarationSpan(source, tree, declared, traced.id)
 	if (span === undefined) return { status: 'not-found' }
 	return { status: 'rewritten', text: `${source.slice(0, span.start)}${span.text}${source.slice(span.end)}` }
+}
+
+/**
+ * Deletes a declared id in an opted-in file after checking every `depends` edge of that file and of each named other
+ * file (instruction-delete-across-files R1 to R11). Answers `undefined` when the deleted file does not opt in. A named
+ * other file that does not opt in adds no dependent. When a dependent remains, no named file is rewritten. The given
+ * texts are not changed.
+ */
+export function deleteInstructionIdAcross(
+	text: string,
+	path: string,
+	address: string,
+	others: readonly InstructionTraceFile[] = [],
+): InstructionDeleteAcross | undefined {
+	const traced = traceInstructionIdAcross(text, path, address, others)
+	if (traced === undefined) return undefined
+	if (traced.status === 'not-found') return { status: 'not-found' }
+	if (traced.status === 'ambiguous') return { status: 'ambiguous', paths: traced.paths }
+	if (traced.dependents.length > 0)
+		return {
+			status: 'has-dependents',
+			dependents: traced.dependents.map((one) => ({
+				target: one.target,
+				line: one.line,
+				...(one.file === undefined ? {} : { file: one.file }),
+			})),
+		}
+	const deleted = deleteInstructionId(text, path, address)
+	if (deleted === undefined || deleted.status !== 'rewritten') return deleted
+	return deleted
 }
 
 function declarationNode(

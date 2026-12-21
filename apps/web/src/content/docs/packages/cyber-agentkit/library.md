@@ -180,7 +180,11 @@ rename is refused, no named file is rewritten.
 `deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
 an entry. Every other character stays as written. It returns `undefined` when the file did not opt in. When a same-file
 `depends` edge still names the declaration, it writes nothing.
-`instruction delete <file> <id>` does the same rewrite in place.
+`deleteInstructionIdAcross(text, path, address, others)` also refuses when a `depends` edge of a named other file still
+names that declaration. A named other file that does not opt in adds no dependent. When the delete is refused, no named
+file is rewritten.
+`instruction delete <file> <id>` does the same-file rewrite in place. `instruction delete <file> <id> --also <other>` also
+checks that other file before writing.
 
 `moveInstructionSection(text, path, address, destination?)` moves that section and the subsections under it under
 `destination`, or to the file root when `destination` is omitted. Same-file `depends` edges that named a moved

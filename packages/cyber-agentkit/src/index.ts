@@ -81,6 +81,7 @@ export type {
 	InstructionCheck,
 	InstructionCheckProblem,
 	InstructionDelete,
+	InstructionDeleteAcross,
 	InstructionEdge,
 	InstructionEdgeReason,
 	InstructionEdgeStatus,
@@ -114,6 +115,7 @@ export type {
 export {
 	checkInstructionFile,
 	deleteInstructionId,
+	deleteInstructionIdAcross,
 	findInstructionSection,
 	identifierGrammar,
 	initInstructionFile,
