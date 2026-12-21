@@ -9,6 +9,7 @@ import { type HarnessId, harnessIds } from '../harness/harness-id.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { deleteInstructionId } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { moveInstructionSection } from '../instruction-language/move-instruction-section.js'
 import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionId } from '../instruction-language/rename-instruction-id.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
@@ -641,6 +642,68 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'move',
+		description:
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every same-file depends edge that named a moved declaration to the new full id path. Writes the file in place. A file that does not opt in is not rewritten. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of the section to move: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		options: {
+			to: {
+				description: 'The address of the destination section. Omit to move the section to the file root.',
+				type: t.string().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction move AGENTS.md references --to api',
+				description: 'Move the references section under the section with id api',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string; to?: string }) {
+			const { text, path } = readInstructionFile(args.file)
+			const moved = moveInstructionSection(text, path, args.id, args.to)
+			if (moved === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections to move`,
+				)
+			if (moved.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id} or the destination`)
+			if (moved.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`an address of ${args.file} matches more than one section: ${moved.paths.join(', ')}; use a longer id path${namespaceHint(moved.paths)}`,
+				)
+			if (moved.status === 'invalid-destination')
+				return fail('invalid-destination', `the destination is the section ${args.id} itself or a subsection under it`)
+			if (moved.status === 'duplicate-id')
+				return fail('duplicate-id', `moving ${args.id} would duplicate an id under the new parent of ${args.file}`)
+			if (moved.status === 'invalid-level')
+				return fail('invalid-level', `moving ${args.id} would write a heading level outside 1 to 6`)
+			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+			try {
+				write(path, moved.text)
+			} catch (error) {
+				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+			}
+			const dest = args.to === undefined ? 'the file root' : args.to
+			return result(
+				{ file: args.file, id: args.id, to: args.to ?? null, status: 'rewritten' },
+				{ render: { text: () => `${args.file}: moved ${args.id} to ${dest}\n` } },
+			)
+		},
+	})
+}
+
 function findCommand(): cli.Command {
 	return command({
 		name: 'find',
@@ -788,7 +851,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
@@ -798,6 +861,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			traceCommand(),
 			renameCommand(options),
 			deleteCommand(options),
+			moveCommand(options),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),
