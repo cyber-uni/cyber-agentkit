@@ -1359,20 +1359,20 @@ describe('a list item declares its id by a bold leading label (instruction-model
 	})
 
 	it('E63: a bare label and a backticked label declare nothing (labels UC1.1, UC1.2)', () => {
-		expect(read('- E65 text\n').entries).toBeUndefined()
-		expect(read('- `E65` text\n').entries).toBeUndefined()
+		expect(read('- E65 text\n')?.entries).toBeUndefined()
+		expect(read('- `E65` text\n')?.entries).toBeUndefined()
 	})
 
 	it('E64: a bold label followed by a comma or a semicolon declares nothing, and one followed by a space does (labels R4, UC1.3)', () => {
-		expect(read('- **E25**, cited here\n').entries).toBeUndefined()
-		expect(read('- **E25**; cited here\n').entries).toBeUndefined()
-		expect(read('- **E25** cited here\n').entries?.[0]).toMatchObject({ id: 'E25' })
+		expect(read('- **E25**, cited here\n')?.entries).toBeUndefined()
+		expect(read('- **E25**; cited here\n')?.entries).toBeUndefined()
+		expect(read('- **E25** cited here\n')?.entries?.[0]).toMatchObject({ id: 'E25' })
 	})
 
 	it('E65: bold text that is not a label declares nothing (labels R5, K2)', () => {
-		expect(read('- **Note** text\n').entries).toBeUndefined()
-		expect(read('- **note1** text\n').entries).toBeUndefined()
-		expect(read('- **ABCD1** text\n').entries).toBeUndefined()
+		expect(read('- **Note** text\n')?.entries).toBeUndefined()
+		expect(read('- **note1** text\n')?.entries).toBeUndefined()
+		expect(read('- **ABCD1** text\n')?.entries).toBeUndefined()
 	})
 
 	it('E66: a label declared twice under one parent is a duplicate, and the second item takes no id (labels R6, R56)', () => {
