@@ -96,6 +96,8 @@ export type {
 	InstructionRange,
 	InstructionRename,
 	InstructionSection,
+	InstructionSplit,
+	InstructionSplitChoice,
 	InstructionTrace,
 	InstructionTraceDependent,
 	InstructionTree,
@@ -114,6 +116,7 @@ export {
 	parseInstructionTree,
 	renameInstructionId,
 	resolveInstructionEdges,
+	splitInstructionSection,
 	traceInstructionId,
 } from './instruction-language/index.js'
 export type { InterfaceEntry, InterfaceEntryResult, InterfaceLink } from './interface-registry/interface-entry.js'
