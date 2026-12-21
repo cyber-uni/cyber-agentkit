@@ -262,6 +262,12 @@ importers:
       clibuilder:
         specifier: ^12.2.0
         version: 12.4.1(js-yaml@4.3.2)
+      mdast-util-from-markdown:
+        specifier: 2.1.0
+        version: 2.1.0
+      micromark:
+        specifier: 4.0.3
+        version: 4.0.3
       rolldown:
         specifier: ~1.4.0
         version: 1.4.0
