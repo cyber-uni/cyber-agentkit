@@ -22,8 +22,8 @@ Today the comments under a heading stop at the first blank line. An annotation w
   <!-- ail sdd.from: #743 -->
 - **N2** (induced) Format rewriting blank lines inside a heading's comments. Format still writes the canonical consecutive form.
   <!-- ail sdd.from: instruction-format R27 -->
-- **N3** (induced) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739 -->
+- **N3** (induced) Mentions. The [mentions](../mentions/README.md) spec covers them ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+  <!-- ail sdd.from: #739, Council 2026-12-22 -->
 
 ## Key terms
 
@@ -68,8 +68,8 @@ Today the comments under a heading stop at the first blank line. An annotation w
   <!-- ail sdd.from: #743 -->
 - **R3** (directed) A file that does not opt in is not read as a model. (UC1.1)
   <!-- ail sdd.from: instruction-model R1 -->
-- **R4** (induced) A line that is not a blank line and not a comment ends the heading's comments. A tagged comment after that line describes nothing. (UC1.2)
-  <!-- ail sdd.from: #743 -->
+- **R4** (approved) A line that is not a blank line and not a comment ends the heading's comments. A tagged comment after that line describes nothing. (UC1.2)
+  <!-- ail sdd.from: #743, Council 2026-12-22 -->
 
 **Consecutive form** (UC2)
 
@@ -78,9 +78,7 @@ Today the comments under a heading stop at the first blank line. An annotation w
 
 ## Open questions
 
-- **Q1** (directed, #743) What ends a heading's comments once a blank line no longer does. Recommendation: the first line that is neither a blank line nor a comment, matching the issue's likely answer.
-
-This spec is not ready until Q1 is answered.
+None.
 
 ## References
 

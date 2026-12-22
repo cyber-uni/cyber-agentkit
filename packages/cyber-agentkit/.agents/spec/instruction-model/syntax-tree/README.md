@@ -7,7 +7,7 @@ metadata:
 
 # instruction-syntax-tree — an opted-in instruction file is read into a syntax tree of its Markdown and AIL nodes
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,12 +18,12 @@ Today the reader walks the file line by line and returns a model of sections, en
 
 ## Non-goals
 
-- **N1** (directed) Trace, rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this tree first.
-  <!-- ail sdd.from: #750 -->
-- **N2** (directed) Mention syntax. A mention node is added when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
-- **N3** (induced) Replacing `parseInstructionFile`. The current model stays the published view until a later slice makes it a view over the tree.
-  <!-- ail sdd.from: #750 open question on the model -->
+- **N1** (directed) Trace, rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this tree first. Their API, and how they apply across files, are in [trace](../trace/README.md) and the operation specs.
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+- **N2** (directed) Mention syntax. The [mentions](../mentions/README.md) spec covers it ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+- **N3** (approved) Replacing `parseInstructionFile`. The current model stays the published view until a later slice makes it a view over the tree.
+  <!-- ail sdd.from: #750 open question on the model, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.from: #750 -->
 
@@ -83,14 +83,11 @@ Today the reader walks the file line by line and returns a model of sections, en
 
 ## Open questions
 
-- **Q1** (directed, #750) Which CommonMark parser to use. Answered: `mdast-util-from-markdown` on `micromark`, bundled like `yaml`, so a consumer of `cyber-agentkit/instruction-language` installs nothing extra. Positions come from that parse.
-- **Q2** (directed, #750) Whether today's model becomes a view over the tree, or the tree replaces it. Recommendation: keep the model as a view in a later slice; this slice adds the tree beside it (N3).
-- **Q3** (directed, #750) The shape of the trace and manage API, and how operations across several files are applied together. Recommendation: settle after this tree exists.
-
-This spec is not ready until Q2 and Q3 are answered.
+None.
 
 ## References
 
+- Parser, answered on [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750): `mdast-util-from-markdown` on `micromark`, bundled like `yaml`, so a consumer of `cyber-agentkit/instruction-language` installs nothing extra. Positions come from that parse.
 - Issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Parent [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654). Mentions [#739](https://github.com/cyber-uni/cyber-agentkit/issues/739).
 - [instruction-model](../README.md), [identifier](../identifier/README.md), [labels](../labels/README.md), [heading-labels](../heading-labels/README.md).
 - [agent instruction language](../../../../../../docs/agent-instruction-language.md): Grammar.

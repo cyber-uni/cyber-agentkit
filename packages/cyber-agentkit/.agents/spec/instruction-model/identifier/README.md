@@ -24,8 +24,10 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
   <!-- ail sdd.from: #731 N1 of instruction-model -->
 - **N3** (induced) Changing how a file opts in.
   <!-- ail sdd.from: instruction-model R33 -->
-- **N4** (induced) Hyphenated annotation ids such as `impl-notes`. Those stay `name` in the Grammar, not Identifiers.
-  <!-- ail sdd.from: design Grammar name -->
+- **N4** (approved) Hyphenated annotation ids such as `impl-notes`. Those stay `name` in the Grammar, not Identifiers.
+  <!-- ail sdd.from: design Grammar name, Council 2026-12-22 -->
+- **N5** (approved) Changing id uniqueness. Entry ids stay scoped by address prefix, as [instruction-model](../README.md) R56 says.
+  <!-- ail sdd.from: #753, Council 2026-12-22 -->
 
 ## Key terms
 
@@ -73,8 +75,7 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 
 ## Open questions
 
-- **Q1** (proposed) Should a hyphenated annotation id such as `impl-notes` ever be an Identifier? Recommendation: no; keep `name` for annotation ids and Identifier for the SDD label form.
-- **Q2** (proposed) Issue [#753](https://github.com/cyber-uni/cyber-agentkit/issues/753) said a label is unique in its file; [instruction-model](../README.md) R56 scopes entry ids by address prefix. Recommendation: keep R56 until a later slice; this spec does not change uniqueness.
+None.
 
 ## References
 

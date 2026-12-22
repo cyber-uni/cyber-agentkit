@@ -7,7 +7,7 @@ metadata:
 
 # instruction-move — moving a section under another parent keeps every same-file `depends` edge pointing at it
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) and [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The places to change come from [trace](../trace/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) and [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The places to change come from [trace](../trace/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,12 +18,12 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Split and merge. Those operations of [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) ask where each edge goes.
   <!-- ail sdd.from: #705 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file.
-  <!-- ail sdd.from: #750 open question on operations across files -->
+- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [move-across-files](../move-across-files/README.md) covers edges in named files.
+  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 - **N5** (induced) Moving an entry. This slice moves a section and the subsections under it.
@@ -70,8 +70,8 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 
 - **R1** (directed) Moving a uniquely named section places that section and every subsection under it under the destination. The moved section's id path is the destination's id path, then `/`, then its own id, or its own id when the destination is the file root. (UC1)
   <!-- ail sdd.from: #705, instruction-model K8 -->
-- **R2** (directed) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. (UC1)
-  <!-- ail sdd.from: #705 -->
+- **R2** (directed) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. Each rewritten edge is written as the new full id path. (UC1)
+  <!-- ail sdd.from: #705, Council 2026-12-22 -->
 - **R3** (directed) The wording of every heading and of every section body is unchanged. (UC1)
   <!-- ail sdd.from: #705 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
@@ -82,6 +82,10 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
   <!-- ail sdd.from: #705 -->
 - **R7** (induced) A move that would give two sections under the new parent the same id is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model duplicate-id -->
+- **R9** (approved) When the destination is a section, the moved subtree's heading levels are rewritten so the moved section sits one level under it, with relative depth kept. (UC1)
+  <!-- ail sdd.from: #705, Council 2026-12-22 -->
+- **R10** (induced) At the file root, the moved section sits under no section with an id. Its heading level is raised when its own level would put it under one. (UC1)
+  <!-- ail sdd.from: #705 -->
 
 **Look-alikes** (UC2)
 
@@ -90,12 +94,7 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 
 ## Open questions
 
-- **Q1** (directed, #705) Whether heading levels of the moved subtree are rewritten so the moved section sits one level under the destination. Recommendation: yes; keep relative depth, and leave heading wording as written.
-- **Q2** (directed, #750) How a move that must update another file is applied together with this file. Recommendation: a later slice.
-- **Q3** (directed, #739) When a mention is rewritten with the id path. Recommendation: add that rewrite when the mentions spec settles its surface form.
-- **Q4** (induced) Whether a rewritten edge is written as the new full id path, or kept as a trailing address when that address still names only the moved declaration. Recommendation: write the new full id path.
-
-This spec is not ready until Q1 to Q4 are answered.
+None.
 
 ## References
 

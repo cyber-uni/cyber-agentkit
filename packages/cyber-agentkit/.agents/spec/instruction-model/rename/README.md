@@ -7,7 +7,7 @@ metadata:
 
 # instruction-rename — renaming a declared id updates that declaration and every same-file `depends` edge that names it
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) and [#704](https://github.com/cyber-uni/cyber-agentkit/issues/704). The places to change come from [trace](../trace/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) and [#704](https://github.com/cyber-uni/cyber-agentkit/issues/704). The places to change come from [trace](../trace/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,12 +18,12 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Delete, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are later slices.
   <!-- ail sdd.from: #750 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file.
-  <!-- ail sdd.from: #750 open question on operations across files -->
+- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [rename-across-files](../rename-across-files/README.md) covers edges in named files.
+  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 
@@ -85,10 +85,7 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 
 ## Open questions
 
-- **Q1** (directed, #750) How a rename that must update another file is applied together with this file. Recommendation: a later slice.
-- **Q2** (directed, #739) When a mention is rewritten with the id. Recommendation: add that rewrite when the mentions spec settles its surface form.
-
-This spec is not ready until Q1 and Q2 are answered.
+None.
 
 ## References
 

@@ -7,7 +7,7 @@ metadata:
 
 # instruction-delete-across-files — deleting a declared id refuses when a `depends` edge, in a named file, still names it
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Same-file delete is [delete](../delete/README.md). The places to check come from [trace-across-files](../trace-across-files/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Same-file delete is [delete](../delete/README.md). The places to check come from [trace-across-files](../trace-across-files/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,8 +18,8 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is a use of an id that is not a `depends` edge; its surface form is still open ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention counts as a dependent of the delete. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Rename, move, split, and merge across files. Those operations need their own later slices.
   <!-- ail sdd.from: #750 -->
 - **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to check.
@@ -29,7 +29,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice checks.
   <!-- ail sdd.from: agent instruction language D8 -->
 - **N6** (induced) Removing a `depends` edge that still names the declaration. This slice refuses the delete and leaves that edge as written.
-  <!-- ail sdd.from: instruction-delete R5 -->
+  <!-- ail sdd.from: instruction-delete R5, Council 2026-12-22 -->
 
 ## Key terms
 
@@ -83,11 +83,11 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **R5** (induced) When a same-file `depends` edge still names the declaration, no named file is rewritten. (UC1.3)
   <!-- ail sdd.from: instruction-delete R5 -->
 - **R6** (directed) When a `depends` edge of a named other opted-in file whose path names the deleted file and whose address names that declaration still names it, no named file is rewritten. (UC1.4)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 - **R7** (induced) With no other file named, the rewrite is the same-file delete. (UC1.5)
   <!-- ail sdd.from: instruction-delete R1 -->
-- **R8** (induced) A named other file that does not opt in adds no dependent. (UC1.6)
-  <!-- ail sdd.from: instruction-model R1 -->
+- **R8** (approved) A named other file that does not opt in adds no dependent. It does not stop the delete. (UC1.6)
+  <!-- ail sdd.from: instruction-model R1, Council 2026-12-22 -->
 - **R9** (induced) A `depends` edge that names the deleted file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
   <!-- ail sdd.from: agent instruction language target grammar -->
 - **R10** (induced) When the delete is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4)
@@ -100,17 +100,12 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 
 **Adapters** (UC1)
 
-- **R12** (induced) The command `instruction delete` with no other file named writes as the same-file delete does. With other files named, it writes the deleted file only when no named file still holds a `depends` edge that names the declaration, and writes none of them when the delete is refused. (UC1, UC1.5)
-  <!-- ail sdd.from: #750 -->
+- **R12** (approved) The command `instruction delete` with no other file named writes as the same-file delete does. With other files named, it writes the deleted file only when no named file still holds a `depends` edge that names the declaration, and writes none of them when the delete is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 
 ## Open questions
 
-- **Q1** (directed, #750) How the caller names the other files to check. Recommendation: the caller names each file; the library and the command do not walk a directory.
-- **Q2** (directed, #750) Whether a named other file that does not opt in stops the delete. Recommendation: it does not; that file adds no dependent, as the across-files trace adds none for it.
-- **Q3** (directed, #739) When a mention counts as a dependent of the delete. Recommendation: add that check when the mentions spec settles its surface form.
-- **Q4** (directed, #750) Whether a later slice removes a `depends` edge that still names the declaration instead of refusing. Recommendation: refuse, as the same-file delete does; removing an edge is a different edit.
-
-This spec is not ready until Q1 to Q4 are answered.
+None.
 
 ## References
 

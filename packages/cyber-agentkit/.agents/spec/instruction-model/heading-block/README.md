@@ -20,8 +20,8 @@ Today format adds a blank line after a heading's annotation, and never after a c
 
 - **N1** (directed) Changing which comments describe a heading. That is [heading-comments](../heading-comments/README.md).
   <!-- ail sdd.from: #743 -->
-- **N2** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739 -->
+- **N2** (directed) Mentions. The [mentions](../mentions/README.md) spec covers them ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+  <!-- ail sdd.from: #739, Council 2026-12-22 -->
 - **N3** (induced) A paragraph's or a list item's annotation spacing. Those placements stay as [instruction-format](../../instruction-format/README.md) R5 says.
   <!-- ail sdd.from: instruction-format R5 -->
 
@@ -65,8 +65,8 @@ Today format adds a blank line after a heading's annotation, and never after a c
 
 - **R1** (directed) Format writes one blank line between a heading and its comments. (UC1)
   <!-- ail sdd.from: #742, #735 Q8 O94 -->
-- **R2** (directed) After the last comment of a heading block, format keeps a blank line when the source had one, and writes none when the source had none, whatever the last comment is and whatever comes next. (UC1, UC1.1)
-  <!-- ail sdd.from: #742, #735 Q8 O94, Q11 O25 -->
+- **R2** (directed) After the last comment of a heading block, format keeps a blank line when the source had one, and writes none when the source had none, whatever the last comment is and whatever comes next. More than one blank line there collapses to one. (UC1, UC1.1)
+  <!-- ail sdd.from: #742, #735 Q8 O94, Q11 O25, Council 2026-12-22 -->
 - **R3** (induced) A file that does not opt in is left unchanged. (UC1.2)
   <!-- ail sdd.from: instruction-format UC1.1 -->
 - **R4** (induced) Comments of a heading block that the source wrote with blank lines between them are written on consecutive lines. (UC1)
@@ -79,9 +79,7 @@ Today format adds a blank line after a heading's annotation, and never after a c
 
 ## Open questions
 
-- **Q1** (directed, #742) When the source has more than one blank line after a heading's comments, does format keep every one or collapse them to one. Recommendation: collapse to one when at least one blank line was present, matching format's current collapse of extra blank lines around a heading's annotation.
-
-This spec is not ready until Q1 is answered.
+None.
 
 ## References
 

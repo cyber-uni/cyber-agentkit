@@ -7,7 +7,7 @@ metadata:
 
 # instruction-split-across-files — splitting a section remaps every `depends` edge, in named files, that named the original section
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) and [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705). Same-file split is [split](../split/README.md). The places to change come from [trace-across-files](../trace-across-files/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) and [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705). Same-file split is [split](../split/README.md). The places to change come from [trace-across-files](../trace-across-files/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,8 +18,8 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention of a split declaration is rewritten with the split. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Merge across files. That operation needs its own later slice.
   <!-- ail sdd.from: #750 -->
 - **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to update.
@@ -78,7 +78,7 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 - **R2** (directed) Every same-file `depends` edge that named the original section names the part the author chose after the rewrite, as [split](../split/README.md) R2 says. (UC1)
   <!-- ail sdd.from: #705 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the split file and whose address named the original section names the part the author chose after the rewrite. The rewritten edge is written as the chosen part's full id path. (UC1)
-  <!-- ail sdd.from: #705, instruction-split Q4 -->
+  <!-- ail sdd.from: #705, instruction-split R2, Council 2026-12-22 -->
 - **R4** (directed) Every character outside the split headings' ids and those edges is unchanged, in the split file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
   <!-- ail sdd.from: #705, #750 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
@@ -89,12 +89,12 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
   <!-- ail sdd.from: #705 -->
 - **R8** (induced) A new id that is not valid for a section, or that would give two sections under the same parent the same id, is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model duplicate-id -->
-- **R9** (induced) When a `depends` edge of that file or of a named other file that named the original section has no chosen part, no named file is rewritten. (UC1.5)
-  <!-- ail sdd.from: #705, instruction-split Q3 -->
+- **R9** (approved) When a `depends` edge of that file or of a named other file that named the original section has no chosen part, no named file is rewritten. (UC1.5)
+  <!-- ail sdd.from: #705, instruction-split R8, Council 2026-12-22 -->
 - **R10** (induced) With no other file named, the rewrite is the same-file split. (UC1.6)
   <!-- ail sdd.from: instruction-split R1 -->
-- **R11** (induced) A named other file that does not opt in is left as written. (UC1.7)
-  <!-- ail sdd.from: instruction-model R1 -->
+- **R11** (approved) A named other file that does not opt in is left as written. It does not stop the split. (UC1.7)
+  <!-- ail sdd.from: instruction-model R1, Council 2026-12-22 -->
 - **R12** (induced) A `depends` edge that names the split file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent instruction language target grammar -->
 - **R13** (induced) When the split is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4, UC1.5)
@@ -107,20 +107,16 @@ Today a same-file split remaps only the `depends` edges of that file. An edge in
 
 **Adapters** (UC1)
 
-- **R15** (induced) The command `instruction split` with no other file named writes as the same-file split does. With other files named, it writes each rewritten named file, and writes none of them when the split is refused. (UC1, UC1.6)
-  <!-- ail sdd.from: #705, #750 -->
+- **R15** (approved) The command `instruction split` with no other file named writes as the same-file split does. With other files named, it writes each rewritten named file, and writes none of them when the split is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.6)
+  <!-- ail sdd.from: #705, #750, Council 2026-12-22 -->
 - **R16** (induced) A `depends` edge of the split file or of a named other opted-in file that named a declaration in the second part names that declaration at its new id path after the rewrite, with no chosen part. The rewritten edge is written as that declaration's new full id path. (UC1)
   <!-- ail sdd.from: #705, instruction-split R10 -->
+- **R17** (approved) The caller names the chosen part of a `depends` edge in a named other file by that file and the id of the section or entry that holds the edge. (UC1)
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 
 ## Open questions
 
-- **Q1** (directed, #750) How the caller names the other files to update. Recommendation: the caller names each file; the library and the command do not walk a directory.
-- **Q2** (directed, #750) Whether a named other file that does not opt in stops the split. Recommendation: it does not; that file is left as written, as the across-files trace adds no dependent for it.
-- **Q3** (directed, #739) When a mention is rewritten with the split. Recommendation: add that rewrite when the mentions spec settles its surface form.
-- **Q4** (induced) Whether a rewritten edge of a named other file is written as the chosen part's full id path, or kept as a trailing address when that address still names only the chosen part. Recommendation: write the chosen part's full id path, as the same-file split does.
-- **Q5** (induced) How the caller names the chosen part of a `depends` edge that sits in a named other file. Recommendation: the caller names that edge by the other file and the id of the section or entry that holds it; an other-file edge with no chosen part refuses the rewrite, as a same-file edge with no chosen part does.
-
-This spec is not ready until Q1 to Q5 are answered.
+None.
 
 ## References
 

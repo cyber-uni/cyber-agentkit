@@ -7,7 +7,7 @@ metadata:
 
 # instruction-trace-across-files — a tool lists every `depends` edge, in named files, that names a declared id
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Same-file trace is [trace](../trace/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). Same-file trace is [trace](../trace/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,10 +18,10 @@ Today a tool that needs every use of an id across files searches each file as te
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is a use of an id that is not a `depends` edge; its surface form is still open ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
-- **N2** (directed) Rename, delete, and re-render across files. Those operations need this trace first.
-  <!-- ail sdd.from: #750 -->
+- **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+- **N2** (directed) Rename, delete, and re-render across files. This trace only reads; [rename-across-files](../rename-across-files/README.md), [delete-across-files](../delete-across-files/README.md), [move-across-files](../move-across-files/README.md), [split-across-files](../split-across-files/README.md), and [merge-across-files](../merge-across-files/README.md) act on the edges in other files.
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 - **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to search.
   <!-- ail sdd.from: #750 open question on operations across files -->
 - **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
@@ -85,8 +85,8 @@ Today a tool that needs every use of an id across files searches each file as te
   <!-- ail sdd.from: instruction-trace R2 -->
 - **R8** (induced) A named other file that does not opt in adds no dependent. (UC1)
   <!-- ail sdd.from: instruction-model R1 -->
-- **R9** (induced) A `depends` edge that names the traced file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
-  <!-- ail sdd.from: agent instruction language target grammar -->
+- **R9** (approved) A `depends` edge that names the traced file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
+  <!-- ail sdd.from: agent instruction language target grammar, Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 
@@ -95,17 +95,12 @@ Today a tool that needs every use of an id across files searches each file as te
 
 **Adapters** (UC1)
 
-- **R11** (induced) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. (UC1, UC1.4)
-  <!-- ail sdd.from: #750 -->
+- **R11** (approved) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. The caller names each file to search; neither the library nor the command walks a directory. (UC1, UC1.4)
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 
 ## Open questions
 
-- **Q1** (directed, #750) How the caller names the other files to search. Recommendation: the caller names each file; the library and the command do not walk a directory.
-- **Q2** (directed, #750) Whether a `depends` edge that names a file as a whole is a dependent of every id in that file. Recommendation: it is not; it depends on the file, not on one section or entry.
-- **Q3** (directed, #739) When a mention counts as a use in the trace. Recommendation: add mention dependents when the mentions spec settles its surface form.
-- **Q4** (directed, #750) How a later rename or delete updates the cross-file edges this trace lists. Recommendation: a later slice; this one only reads.
-
-This spec is not ready until Q1 to Q4 are answered.
+None.
 
 ## References
 

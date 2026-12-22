@@ -7,7 +7,7 @@ metadata:
 
 # instruction-trace — a tool lists where a declared id is declared and which `depends` edges name it
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The tree this walks is [syntax-tree](../syntax-tree/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The tree this walks is [syntax-tree](../syntax-tree/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,12 +18,12 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is a use of an id that is not a `depends` edge; its surface form is still open ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this trace first.
   <!-- ail sdd.from: #750 -->
-- **N3** (induced) An edge into another file. This slice traces one opted-in file.
-  <!-- ail sdd.from: #750 open question on operations across files -->
+- **N3** (induced) An edge into another file. This slice traces one opted-in file; [trace-across-files](../trace-across-files/README.md) lists the edges of named files.
+  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.from: #750 -->
 
@@ -84,10 +84,7 @@ Today a tool that needs every use of an id searches the file as text. The same c
 
 ## Open questions
 
-- **Q1** (directed, #750) How operations across several files are applied together. Recommendation: a later slice; this one traces one file.
-- **Q2** (directed, #739) When a mention counts as a use in the trace. Recommendation: add mention dependents when the mentions spec settles its surface form.
-
-This spec is not ready until Q1 and Q2 are answered.
+None.
 
 ## References
 

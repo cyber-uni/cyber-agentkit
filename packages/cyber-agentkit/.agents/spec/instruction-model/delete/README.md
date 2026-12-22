@@ -7,7 +7,7 @@ metadata:
 
 # instruction-delete — deleting a declared id removes that declaration and leaves every other character as written
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The places to change come from [trace](../trace/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The places to change come from [trace](../trace/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
 
 ## What
 
@@ -18,16 +18,16 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention of the id counts for the delete. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Rename, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are other slices.
   <!-- ail sdd.from: #750 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file.
-  <!-- ail sdd.from: #750 open question on operations across files -->
+- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [delete-across-files](../delete-across-files/README.md) covers edges in named files.
+  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 - **N5** (induced) Removing the whole section or entry. This slice unassigns the id and leaves the heading or the list item.
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 
 ## Key terms
 
@@ -77,6 +77,8 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: instruction-model R48 -->
 - **R5** (induced) When a same-file `depends` edge still names the declaration, the file is not rewritten. (UC1.3)
   <!-- ail sdd.from: #750 -->
+- **R7** (approved) When the removed `id` was the only key of its annotation, the comment is removed, not left as an empty tagged comment. (UC1)
+  <!-- ail sdd.from: #750, Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 
@@ -85,12 +87,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 ## Open questions
 
-- **Q1** (directed, #750) Whether a later slice removes the whole section or entry, as SDD does when it drops a criterion. Recommendation: a later slice; this one unassigns the id.
-- **Q2** (directed, #750) How a delete that must update another file is applied together with this file. Recommendation: a later slice.
-- **Q3** (directed, #739) When a mention is rewritten with the id. Recommendation: add that rewrite when the mentions spec settles its surface form.
-- **Q4** (induced) Whether an annotation that held only `id` is removed, or left as an empty tagged comment. Recommendation: remove the comment when `id` was its only key.
-
-This spec is not ready until Q1 to Q4 are answered.
+None.
 
 ## References
 

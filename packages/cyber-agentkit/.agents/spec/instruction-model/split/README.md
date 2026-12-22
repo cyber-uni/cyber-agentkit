@@ -7,7 +7,7 @@ metadata:
 
 # instruction-split — splitting a section into two keeps every same-file `depends` edge pointing at the part the author chose
 
-Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) and [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The places to change come from [trace](../trace/README.md). Mentions wait on [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)). Move is [move](../move/README.md).
+Child of [instruction-model](../README.md). Syntax is the design's: [agent instruction language](../../../../../../docs/agent-instruction-language.md). Slice of epic [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issues [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) and [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). The places to change come from [trace](../trace/README.md). Mentions are covered by [mentions](../mentions/README.md) ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)). Move is [move](../move/README.md).
 
 ## What
 
@@ -18,12 +18,12 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 ## Non-goals
 
-- **N1** (directed) Mentions. A mention is updated when [mentions](../mentions/README.md) settles its surface form ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750 -->
+- **N1** (directed) Mentions. A mention of a split declaration is rewritten with the split. The [mentions](../mentions/README.md) spec states the rule.
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
 - **N2** (directed) Merge. That operation of [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) asks where the merged id comes from.
   <!-- ail sdd.from: #705 -->
-- **N3** (induced) An edge in another file. This slice rewrites one opted-in file.
-  <!-- ail sdd.from: #750 open question on operations across files -->
+- **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [split-across-files](../split-across-files/README.md) covers edges in named files.
+  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 - **N5** (induced) Splitting an entry. This slice splits a section.
@@ -74,7 +74,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 **Rewrite** (UC1)
 
 - **R1** (directed) Splitting a uniquely named section at a heading inside it leaves the original id on the first part and gives the second part the new id. The second part starts at that heading. (UC1)
-  <!-- ail sdd.from: #705, instruction-model K8 -->
+  <!-- ail sdd.from: #705, instruction-model K8, Council 2026-12-22 -->
 - **R2** (directed) Every same-file `depends` edge that named the original section names the part the author chose after the rewrite. (UC1)
   <!-- ail sdd.from: #705 -->
 - **R3** (directed) The wording of every heading and of every section body is unchanged. (UC1)
@@ -87,10 +87,14 @@ Today splitting a section is a hand edit. Edges that named the original id still
   <!-- ail sdd.from: #705 -->
 - **R7** (induced) A new id that is not valid for a section, or that would give two sections under the same parent the same id, is not rewritten. (UC1.4)
   <!-- ail sdd.from: instruction-model duplicate-id -->
-- **R8** (induced) When a same-file `depends` edge that named the original section has no chosen part, the file is not rewritten. (UC1.5)
-  <!-- ail sdd.from: #705 -->
+- **R8** (approved) When a same-file `depends` edge that named the original section has no chosen part, the file is not rewritten. (UC1.5)
+  <!-- ail sdd.from: #705, Council 2026-12-22 -->
 - **R10** (induced) A same-file `depends` edge that named a declaration in the second part names that declaration at its new id path after the rewrite, with no chosen part. A declaration in the first part keeps its id path. (UC1)
   <!-- ail sdd.from: #705, instruction-split K2 -->
+- **R11** (approved) The split point is named by its heading's text when that heading has no id and the text is unique in the original section, or by the heading's address when it already has an id. That heading starts the second section. (UC1)
+  <!-- ail sdd.from: #705, Council 2026-12-22 -->
+- **R12** (approved) The second part's heading levels are rewritten so the second heading sits at the original section's level, with the relative depth of its subsections kept. (UC1)
+  <!-- ail sdd.from: #705, Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 
@@ -99,14 +103,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 ## Open questions
 
-- **Q1** (directed, #705) How the split point is named. Recommendation: the heading text when that heading has no id and the text is unique in the original section, or the heading's address when it already has an id; that heading becomes the second section.
-- **Q2** (directed, #705) Whether the original id stays on the first part. Recommendation: yes; the second part takes the new id.
-- **Q3** (directed, #705) Whether an edge with no chosen part stays on the first part. Recommendation: no; refuse the rewrite until every such edge has a chosen part.
-- **Q4** (directed, #750) How a split that must update another file is applied together with this file. Recommendation: a later slice.
-- **Q5** (directed, #739) When a mention is rewritten with the split. Recommendation: add that rewrite when the mentions spec settles its surface form.
-- **Q6** (induced) Whether the second heading's level is rewritten so both parts sit at the original section's level. Recommendation: yes; keep relative depth of subsections under the second part.
-
-This spec is not ready until Q1 to Q6 are answered.
+None.
 
 ## References
 
