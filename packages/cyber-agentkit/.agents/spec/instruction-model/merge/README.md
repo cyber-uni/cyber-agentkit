@@ -72,7 +72,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 - **R1** (directed) Merging two uniquely named sections of the same parent keeps the first section's id and places the second section's text under the first. The second heading stays, as a subsection of the first, and its id is dropped. (UC1)
   <!-- ail sdd.from: #705, instruction-model K8, Council 2026-12-22 -->
-- **R2** (directed) Every same-file `depends` edge that named either section names the kept section after the rewrite. (UC1)
+- **R2** (directed) Every same-file `depends` edge that named either section names the kept section after the rewrite, and one that named a declaration under the dropped section names that declaration by its new id path. (UC1)
   <!-- ail sdd.from: #705 -->
 - **R3** (directed) The wording of every remaining heading and of every section body is unchanged. (UC1)
   <!-- ail sdd.from: #705 -->
