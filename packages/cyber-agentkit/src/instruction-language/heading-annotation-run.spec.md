@@ -2,7 +2,7 @@
 implements:
   - ../../.agents/spec/instruction-model/README.md
   - ../../.agents/spec/instruction-format/README.md
-  - ../../.agents/spec/reference/resolve/README.md
+  - ../../.agents/spec/reference/annotations/README.md
   - ../../.agents/spec/instruction-enhance/amend/README.md
   - ../../.agents/spec/instruction-enhance/judge/README.md
 tests:
@@ -24,7 +24,7 @@ of it is still read. It is pure over the lines it is given, with `\r` line ends 
   comments as the heading's: each comment of the run is one the parser anchors to that heading.
 - E2 (induced, instruction-model#R41, R61): the run is the heading's annotation when any comment of it is a tagged comment
   that parses; a comment without the tag among them is part of the run, not a stop.
-- E3 (induced, resolve#R181, R182, R183, judge#R36): a run stays with the heading when it
+- E3 (induced, annotations#R181, R182, R183, judge#R36): a run stays with the heading when it
   holds an annotation, or when it stands on the line right after the heading. A run of comments without the tag after a
   blank line is the section's text, as it was written.
 - E4 (induced, amend#R88, R89, R90, instruction-format#R1, R5, R26, R27): a new tagged comment is written into the run in

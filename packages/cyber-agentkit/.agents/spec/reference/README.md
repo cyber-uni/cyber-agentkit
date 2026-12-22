@@ -147,7 +147,7 @@ what can be found, and every fault is reported as a warning.
   through load: no written contribution holds it, generated or not.
 - K28 **resolved reference**: what load returns for a name: the main document, followed by its project sections and
   then the artifact contribution, with the managed contribution applied over each (K27). A section's id comment, where a
-  contribution wrote one, is part of it (resolve R171); no contribution's front matter is.
+  contribution wrote one, is part of it (annotations R171); no contribution's front matter is.
 - K49 (assumed, names what the Council's Q11 O24 and the `--metadata` option of `reference load` call composed front matter; revised by the agent for #661 from the code's `recordKeys` list in the reference composer, to keep `reference load --metadata` output unchanged; revision 1, evidence: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form) **composed front matter**: the front matter of a name's main document (K23), composed from its contributions bottom first in the order K23 gives, with the seven record keys of instruction-model K11 left out; its `metadata` merges by key (resolve R174). `skill test` reads a reference's opt-in from it (skill-design/test R235, R237, instruction-model R33). What `reference load --metadata` prints beside the content is that front matter with `aliases` and `declined` kept when present: it leaves out only `merge`, `extends`, `sources`, `request`, and `notice`, so its output is unchanged.
 - K46 **artifact**: the one file a skill works on, such as one feature's spec, that a load names by its path. It is a
   Markdown file inside the root, and it is read only for its contributions.
@@ -244,6 +244,7 @@ what can be found, and every fault is reported as a warning.
 | Child | Use cases | Criteria |
 | --- | --- | --- |
 | [resolve](./resolve/README.md) | UC1, UC2, UC3, UC7, UC10, UC19, UC21 | Composition, Stack, Reporting, Legacy forms, Layers, Finding, Renames |
+| [annotations](./annotations/README.md) | resolve's UC1.24, UC1.25 | Annotation composition |
 | [write](./write/README.md) | UC5, UC9, UC11, UC18, UC20, UC22, UC23 | Writing, Migrating |
 | [interfaces](./interfaces/README.md) | UC6, UC15, UC24 | Interfaces, Families |
 | [skill](./skill/README.md) | UC4, UC12, UC17 | Fallback, Load |

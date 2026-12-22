@@ -1,4 +1,4 @@
-# reference/resolve — the record behind the composition criteria
+# reference/annotations — the record behind the composition criteria
 
 The provenance, evidence, and revision history that the composition criteria of [README.md](./README.md) and their
 use case extensions carried inline until 2026-12-17. Each statement keeps its state and a short source, and links
