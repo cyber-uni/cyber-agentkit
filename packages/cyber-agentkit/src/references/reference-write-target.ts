@@ -1,11 +1,13 @@
 import { existsSync } from 'node:fs'
-import { isAbsolute, join, relative, resolve, sep } from 'node:path'
+import { extname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { skillName } from '../skills/skill-folder.js'
 import { candidateFiles } from './reference-contribution.js'
 import { ReferenceFailure } from './reference-error.js'
+import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
 import { canonical, repoReferencesDir, userReferencesDir } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName, requireName } from './reference-name.js'
+import type { ResolvedReference } from './resolve-reference.js'
 
 /**
  * Where a write lands: the repo or user tier, a folder's project section, or a plugin's or a skill's
@@ -145,6 +147,23 @@ export function targetFiles(target: WriteTarget, name: string): string[] {
 /** The file that answers `name` at a target now, if any; `without` is read as absent. */
 export function answeringFile(target: WriteTarget, name: string, without?: string): string | undefined {
 	return targetFiles(target, name).find((path) => path !== without && existsSync(path))
+}
+
+/** The format of a name's main document when it is a data file; `undefined` for a Markdown one, or when there is none. */
+export function dataFormat(resolved: ResolvedReference): Exclude<ReferenceFormat, 'markdown'> | undefined {
+	return resolved.status !== 'found' || resolved.format === 'markdown' ? undefined : resolved.format
+}
+
+/**
+ * The file a customization creates at a `repo` or `user` target that holds none: for a name whose main document is a
+ * data file, a file with that document's extension (R92, R203), else `<name>.md`.
+ */
+export function createdFile(target: Pick<WriteTarget, 'dir'>, name: string, resolved: ResolvedReference): string {
+	const format = dataFormat(resolved)
+	if (format === undefined) return join(target.dir, `${name}.md`)
+	const top = [...resolved.trace.contributions].reverse().find(({ path }) => formatOfFile(path) === format)
+	const extension = top ? extname(top.path) : dataExtensions.find((item) => item.format === format)?.extension
+	return join(target.dir, `${name}${extension}`)
 }
 
 /** The metadata file (K31) beside a non-Markdown contribution of `name` at a target. */

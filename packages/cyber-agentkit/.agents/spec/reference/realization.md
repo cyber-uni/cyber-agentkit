@@ -261,11 +261,17 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 - R203-E2 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203: gives the path of the file that answers in another form`.
 - R203-E3 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R207: gives the files a write creates, and no heading paths, for a missing name`.
 - R203-E4 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R206, R208, R209: gives the repo and user files, who each reaches, the heading paths, and the read-only stack`.
+- R203-E5 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203: suggests a file like %s, and loading reads each one once written`.
+- R203-E6 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203: suggests a file like the one that answers now, not like the one below it`.
+- R203-E7 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203: suggests a Markdown selection for an ambiguous name, and loading reads it`.
 
 ## reference#R204
 
 - R204-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R205: gives the --in folder’s project section file, and refuses a folder not below the root`.
 - R204-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R204, R212, R213: takes --in, giving that folder’s project section file and the managed contribution that hides it`.
+- R204-E3 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R220: leaves out the --in folder, which has no project section`.
+- R204-E4 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R220: leaves out the --in folder git ignores, there or not, its file tracked or not`.
+- R204-E5 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204: gives the Markdown file of a project folder that holds only a data file, which is never read`.
 
 ## reference#R205
 
@@ -313,6 +319,13 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 - R213-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R213: does not mark a project section file hidden by a repo replace, only a managed one`.
 - R213-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R204, R212, R213: takes --in, giving that folder’s project section file and the managed contribution that hides it`.
+
+## reference#R220
+
+- R220-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R220: leaves out a place where a Markdown file answers first, with why`.
+- R220-E2 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R220: leaves out the --in folder, which has no project section`.
+- R220-E3 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R220: leaves out the --in folder git ignores, there or not, its file tracked or not`.
+- R220-E4 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R220: gives each place left out with why`.
 
 ## reference#R214
 

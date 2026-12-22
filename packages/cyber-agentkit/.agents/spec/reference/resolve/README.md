@@ -277,9 +277,10 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Where (UC2)**
 
-- R203 (induced, from the code; cyber-agentkit#747) For each of the `repo` and `user` tiers, `where` gives the one file a customization or a selection is
-  written to: the file that answers the name there now, or else, for a Markdown name, the file a write creates. Q26 holds the case of a name that is not Markdown. (UC2)
-- R204 (induced, from the code; cyber-agentkit#747) Given a folder strictly below the root, `where` also gives that folder's project section file. Q26 holds the cases of a name that is not Markdown and a folder git ignores. (UC2)
+- R203 (directed, #767, the owner's choice recorded there on 2026-12-22: "`reference where` lists only files that would take effect if written: the ones loading the same reference would read."; induced from the code for cyber-agentkit#747 until then) For each of the `repo` and `user` tiers, `where` gives the one file a customization or a selection is
+  written to: the file that answers the name there now, or else the file a write creates. For a name whose main document is not Markdown,
+  that is a file of the document's own extension. Loading the name reads the file once it is written, unless a contribution above hides it (R212). (UC2)
+- R204 (directed, #767, as R203; induced from the code for cyber-agentkit#747 until then) Given a folder strictly below the root, `where` also gives that folder's project section file, always Markdown (R99). It gives none for a name whose main document is not Markdown (R99), or when git ignores the file. (UC2)
 - R205 (induced, from the code; cyber-agentkit#747) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
   gives no file. (UC2)
 - R206 (induced, from the code; cyber-agentkit#747) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user
@@ -295,6 +296,9 @@ Edge IDs are in [graph.md](./graph.md).
   drop it, file there or not, and names the hiding contribution. (UC2.10)
 - R213 (induced, from the code; cyber-agentkit#747) Only a managed contribution hides a project section file: a managed `replace` with a body, or a managed
   `remove`. (UC2.10)
+- R220 (induced, R203, R204, R67, R68; #767) `where` leaves out a place whose file loading would not read, and says why. Besides
+  R204's two cases, that is a `repo` or `user` folder where a Markdown file answers a name whose main document is not
+  Markdown: loading does not read its text, nor a data file beside it. (UC2)
 
 **Legacy forms (UC1.22)**
 
@@ -387,5 +391,4 @@ Edge IDs are in [graph.md](./graph.md).
 ## Open questions
 
 - Q22: (kept open by the Council's choice, pod Q22 O47 and O122; cyberuni/cyber-sdd#289, cyber-agentkit#744) The statements' sources carry their Council quotes and history inline, where V8 allows rationale only as links; cyber-agentkit#744 moves them out once cyber-sdd#289 records a statement's state and sources in an annotation.
-- Q26: (the cold spec judge's finding F1 on cyber-agentkit#735) Should `where` offer a file that load would not read? R203 and R204 leave two cases unstated, and today the code gives `<name>.md`, with no mark, in each. Case (a): a name whose main document is not Markdown, with no file in `repo` or `user` yet; R203 names the file a write creates only for a Markdown name, and whether a write creates a file for such a name is not stated either. Options for (a): O1, `<name>.md`, as today; O2, a file with the main document's own extension, which changes the code. Case (b): a folder below the root for a name that is not Markdown, which R99 and UC1.17 give no project sections, or a folder git ignores, which R115 does not read. Options for (b): O3, offer the folder's file, as today, which leaves R204 reading against R99, UC1.17, and R115; O4, offer no project section file there, which changes the code; O5, offer it marked as a file load does not read, which changes the code and adds a mark that, unlike R212's, names no hiding contribution. Recommended: O2 and O4, since a customizer who writes where `where` points should see the write take effect.
 

@@ -427,6 +427,16 @@ describe('create', () => {
 			expect(existsSync(join(root, 'build/.agents'))).toBe(false)
 		})
 
+		it('refuses a folder an ignore file names though git tracks its file, which load does not read either (J8)', async () => {
+			const root = gitRepo()
+			write(root, '.gitignore', 'vendor/\n')
+			write(root, 'vendor/.agents/references/name.md', 'v\n')
+			execFileSync('git', ['add', '-f', 'vendor/.agents/references/name.md'], { cwd: root, stdio: 'ignore' })
+
+			expect(await create('name', { root, in: join(root, 'vendor') })).toBe(1)
+			expect(lastError().code).toBe('in-folder-ignored')
+		})
+
 		it('refuses a name whose main document is not Markdown (in-not-markdown)', async () => {
 			const root = repo()
 			mkdirSync(join(root, 'app'))

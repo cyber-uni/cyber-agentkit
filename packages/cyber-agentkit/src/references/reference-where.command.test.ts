@@ -110,4 +110,18 @@ describe('where', () => {
 		expect(await where('name', { root: repo() })).toBe(1)
 		expect(json()).toEqual({ error: 'Reference placement lookup failed.', code: 'error' })
 	})
+
+	it('R203, R220: gives each place left out with why', async () => {
+		const root = repo()
+		plugins(root, { a: { name: 'plugin\n' } })
+		write(root, '.agents/references/name.json', '{}')
+		write(fakeHome.value, '.agents/references/name.md', 'mine\n')
+
+		expect(await where('name', { root })).toBe(0)
+		const report = json<ReferenceWhereOutput>()
+		expect(report.files.map(({ path }) => path)).toEqual(['.agents/references/name.json'])
+		expect(report.omitted).toEqual([
+			{ scope: 'user', reason: expect.stringContaining('~/.agents/references/name.md is Markdown') },
+		])
+	})
 })

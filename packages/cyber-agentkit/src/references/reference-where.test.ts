@@ -1,9 +1,11 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceLayer } from './reference-layers.js'
 import { whereReference } from './reference-where.js'
+import { resolveReference } from './resolve-reference.js'
 
 function tempDir(): string {
 	return mkdtempSync(join(tmpdir(), 'reference-where-'))
@@ -142,5 +144,113 @@ describe('whereReference', () => {
 		const report = whereReference('guide', layers, { root, in: join(root, 'packages', 'app') })
 
 		expect(report.files[2]?.hiddenBy).toBeUndefined()
+	})
+
+	describe('a reference that is not Markdown (R203, R204, R220)', () => {
+		const documents = [
+			['guide.json', '{"a": 1}', '{"b": 2}'],
+			['guide.yaml', 'a: 1\n', 'b: 2\n'],
+			['guide.yml', 'a: 1\n', 'b: 2\n'],
+			['guide.toml', 'a = 1\n', 'b = 2\n'],
+			['guide.txt', 'one\n', 'two\n'],
+		] as const
+
+		it.each(documents)(
+			'R203: suggests a file like %s, and loading reads each one once written',
+			(file, held, written) => {
+				const { root, plugin, layers } = setup()
+				write(plugin, file, held)
+
+				const { files } = whereReference('guide', layers, { root })
+
+				expect(files.map(({ path }) => basename(path))).toEqual([file, file])
+				for (const { path } of files) {
+					const absolute = resolve(root, path)
+					write(dirname(absolute), basename(absolute), written)
+					expect(resolveReference('guide', layers).content).toBe(written)
+					rmSync(absolute)
+				}
+			},
+		)
+
+		it('R203: suggests a file like the one that answers now, not like the one below it', () => {
+			const { root, plugin, home, layers } = setup()
+			write(plugin, 'guide.md', '## A\n')
+			write(join(home, '.agents', 'references'), 'guide.toml', 'a = 1\n')
+
+			expect(whereReference('guide', layers, { root }).files.map(({ path }) => basename(path))).toEqual([
+				'guide.toml',
+				'guide.toml',
+			])
+		})
+
+		it('R220: leaves out a place where a Markdown file answers first, with why', () => {
+			const { root, plugin, layers } = setup()
+			write(plugin, 'guide.json', '{"a": 1}')
+			write(join(root, '.agents', 'references'), 'guide.md', '## Mine\n')
+
+			const report = whereReference('guide', layers, { root })
+
+			expect(report.files.map(({ scope }) => scope)).toEqual(['user'])
+			expect(report.omitted).toEqual([
+				{ scope: 'repo', reason: expect.stringContaining(join('.agents', 'references', 'guide.md')) },
+			])
+			// A data file beside it is not read either.
+			write(join(root, '.agents', 'references'), 'guide.json', '{"b": 2}')
+			expect(resolveReference('guide', layers).content).toBe('{"a": 1}')
+		})
+
+		it('R204, R220: leaves out the --in folder, which has no project section', () => {
+			const { root, plugin, layers } = setup()
+			write(plugin, 'guide.json', '{"a": 1}')
+
+			const report = whereReference('guide', layers, { root, in: join(root, 'app') })
+
+			expect(report.files.map(({ scope }) => scope)).toEqual(['repo', 'user'])
+			expect(report.omitted).toEqual([
+				{ scope: 'app', reason: 'the main document is json, which has no project sections' },
+			])
+		})
+	})
+
+	it('R203: suggests a Markdown selection for an ambiguous name, and loading reads it', () => {
+		const { root, plugin, layers } = setup()
+		const other = tempDir()
+		write(plugin, 'guide.json', '{"a": 1}')
+		write(other, 'guide.json', '{"b": 2}')
+		const all: ReferenceLayer[] = [...layers, { tier: 'plugin', dir: other, plugin: 'b' }]
+
+		const [file] = whereReference('guide', all, { root }).files
+
+		expect(file?.path).toBe(join('.agents', 'references', 'guide.md'))
+		write(join(root, '.agents', 'references'), 'guide.md', '---\nextends: [b]\n---\n')
+		expect(resolveReference('guide', all).content).toBe('{"b": 2}')
+	})
+
+	it('R204: gives the Markdown file of a project folder that holds only a data file, which is never read', () => {
+		const { root, plugin, layers } = setup()
+		write(plugin, 'guide.md', '## A\n')
+		write(join(root, 'app', '.agents', 'references'), 'guide.json', '{"a": 1}')
+
+		expect(whereReference('guide', layers, { root, in: join(root, 'app') }).files[2]?.path).toBe(
+			join('app', '.agents', 'references', 'guide.md'),
+		)
+	})
+
+	it('R204, R220: leaves out the --in folder git ignores, there or not, its file tracked or not', () => {
+		const { root, plugin, layers } = setup()
+		const git = (...args: string[]) => execFileSync('git', args, { cwd: root, stdio: 'ignore' })
+		git('init', '-q')
+		write(root, '.gitignore', 'build/\nvendor/\n')
+		write(plugin, 'guide.md', '## A\n')
+		write(join(root, 'vendor', '.agents', 'references'), 'guide.md', '## V\n')
+		git('add', '-f', 'vendor/.agents/references/guide.md')
+
+		for (const folder of ['build', 'vendor']) {
+			const report = whereReference('guide', layers, { root, in: join(root, folder) })
+			expect(report.files.map(({ scope }) => scope)).toEqual(['repo', 'user'])
+			expect(report.omitted).toEqual([{ scope: folder, reason: expect.stringContaining('git ignores') }])
+		}
+		expect(whereReference('guide', layers, { root, in: join(root, 'app') }).omitted).toBeUndefined()
 	})
 })
