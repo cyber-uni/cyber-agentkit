@@ -1,12 +1,19 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
+import { adjustHeadings, subtree } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
-import { normalizePath } from './resolve-edges.js'
-import { idGrammar, matchAddress, matchSection } from './section-address.js'
-import { traceInstructionId } from './trace-instruction-id.js'
+import type { InstructionUnlocatedEdge } from './parse-instruction-tree.js'
+import {
+	ambiguousUse,
+	asWritten,
+	type InstructionUse,
+	normalizedText,
+	otherFiles,
+	rewriteOthers,
+	rewriteUses,
+	usesOf,
+} from './rewrite-uses.js'
+import { idGrammar, matchSection } from './section-address.js'
 
-const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
-const fencePattern = /^ {0,3}(`{3,}|~{3,})/
 const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 
 /** What splitting a section in one opted-in file answers (instruction-split R1 to R8). */
@@ -64,43 +71,29 @@ export function splitInstructionSection(
 	address: string,
 	choice: InstructionSplitChoice,
 ): InstructionSplit | undefined {
-	const model = parseInstructionFile(text, path)
+	const source = normalizedText(text)
+	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const found = matchSection(model.sections, address)
-	if (found.status === 'none') return { status: 'not-found' }
-	if (found.status === 'ambiguous') return { status: 'ambiguous', paths: found.paths }
-	const section = model.sections[found.index]
-	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
-	if (!sectionIdPattern.test(choice.nextId)) return { status: 'invalid-id' }
-	const point = splitPoint(model, found.index, choice.at)
-	if (point.status !== 'found') return point
-	const split = model.sections[point.index] as InstructionSection
-	if (split.id !== undefined && split.id !== choice.nextId) return { status: 'invalid-id' }
-	if (duplicates(model, section, choice.nextId)) return { status: 'duplicate-id' }
-	const traced = traceInstructionId(text, path, address)
-	if (traced === undefined || traced.status !== 'found') return { status: 'not-found' }
-	const nextPath = section.idPath.includes('/')
-		? `${section.idPath.slice(0, section.idPath.lastIndexOf('/'))}/${choice.nextId}`
-		: choice.nextId
-	if (!edgesChosen(traced.dependents, choice.edges, model, section.idPath, nextPath, section.id, choice.nextId))
-		return { status: 'missing-edge' }
-	const bounds = subtree(model.sections, found.index, source.length)
-	const second = source.slice(split.range.start, bounds.end)
-	const delta = section.level - split.level
-	const adjusted = adjustHeadings(second, delta)
-	if (adjusted === undefined) return { status: 'invalid-level' }
-	const withHeading = `${source.slice(0, split.range.start)}${adjusted}${source.slice(bounds.end)}`
-	const declared = declareId(withHeading, path, split.range.startLine, choice.nextId)
-	if (declared === undefined) return { status: 'not-found' }
-	const rewritten = rewriteEdges(declared, path, choice.edges, section.idPath, nextPath, section.id, choice.nextId)
-	if (rewritten === undefined) return { status: 'not-found' }
+	const plan = planSplit(model, address, choice)
+	if (plan.status !== 'planned') return plan
+	const home = { path, model }
+	if (usesOf(model, home).some((use) => partOf(use, plan, choice, model) === null)) return { status: 'missing-edge' }
+	const rewritten = rewriteUses(source, path, home, (use) => partOf(use, plan, choice, model))
 	if (typeof rewritten !== 'string') return rewritten
-	const moved = movedPaths(model, found.index, point.index, nextPath)
-	const followed = rewriteMovedEdges(rewritten, path, model, moved)
-	if (followed === undefined) return { status: 'not-found' }
-	if (typeof followed !== 'string') return followed
-	return { status: 'rewritten', text: followed }
+	const sections = parseInstructionFile(rewritten, path)?.sections
+	const section = sections?.[plan.section]
+	const second = sections?.[plan.split]
+	if (sections === undefined || section === undefined || second === undefined) return { status: 'not-found' }
+	const { end } = subtree(sections, plan.section, rewritten.length)
+	const adjusted = adjustHeadings(rewritten.slice(second.range.start, end), section.level - second.level)
+	if (adjusted === undefined) return { status: 'invalid-level' }
+	const leveled = `${rewritten.slice(0, second.range.start)}${adjusted}${rewritten.slice(end)}`
+	const declared = declareId(leveled, path, second.range.startLine, choice.nextId)
+	if (declared === undefined) return { status: 'not-found' }
+	const after = parseInstructionFile(declared, path)
+	const paths = after === undefined ? undefined : ambiguousUse(source, declared, path, home, after)
+	if (paths !== undefined) return { status: 'ambiguous', paths }
+	return { status: 'rewritten', text: asWritten(text, declared) }
 }
 
 /**
@@ -116,36 +109,81 @@ export function splitInstructionSectionAcross(
 	choice: InstructionSplitChoice,
 	others: readonly InstructionSplitOther[] = [],
 ): InstructionSplitAcross | undefined {
-	const before = parseInstructionFile(text, path)
-	if (before === undefined) return undefined
-	const found = matchSection(before.sections, address)
+	const split = splitInstructionSection(text, path, address, choice)
+	if (split?.status !== 'rewritten') return split
+	const model = parseInstructionFile(text, path) as InstructionModel
+	const plan = planSplit(model, address, choice)
+	if (plan.status !== 'planned') return plan
+	const home = { path, model }
+	const files = otherFiles(path, others).map((file) => ({
+		...file,
+		model: parseInstructionFile(file.text, file.path) as InstructionModel,
+	}))
+	const part = (use: InstructionUse, file: (typeof files)[number]) =>
+		partOf(use, plan, { ...choice, edges: file.edges }, file.model)
+	if (files.some((file) => usesOf(file.model, home).some((use) => part(use, file) === null)))
+		return { status: 'missing-edge' }
+	const rewritten = rewriteOthers(home, split.text, files, part)
+	return Array.isArray(rewritten) ? { ...split, others: rewritten } : rewritten
+}
+
+type SplitPlan = {
+	status: 'planned'
+	/** The indexes in `sections` of the section to split and of the heading the second part starts at. */
+	section: number
+	split: number
+	/** The id path of the first part, which is the section's own, and of the second part. */
+	first: string
+	second: string
+	firstId: string
+	/** The id path each declaration of the second part has after the split, by the one it has now. */
+	moved: ReadonlyMap<string, string>
+}
+
+function planSplit(
+	model: InstructionModel,
+	address: string,
+	choice: InstructionSplitChoice,
+): SplitPlan | Exclude<InstructionSplit, { status: 'rewritten' }> {
+	const found = matchSection(model.sections, address)
 	if (found.status === 'none') return { status: 'not-found' }
 	if (found.status === 'ambiguous') return { status: 'ambiguous', paths: found.paths }
-	const section = before.sections[found.index]
+	const section = model.sections[found.index]
 	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
-	const same = splitInstructionSection(text, path, address, choice)
-	if (same === undefined || same.status !== 'rewritten') return same
-	const secondPath = section.idPath.includes('/')
-		? `${section.idPath.slice(0, section.idPath.lastIndexOf('/'))}/${choice.nextId}`
-		: choice.nextId
-	const point = splitPoint(before, found.index, choice.at)
+	if (!sectionIdPattern.test(choice.nextId)) return { status: 'invalid-id' }
+	const point = splitPoint(model, found.index, choice.at)
 	if (point.status !== 'found') return point
-	const moved = movedPaths(before, found.index, point.index, secondPath)
-	const rewritten: InstructionSplitFile[] = []
-	const seen = new Set<string>()
-	const home = normalizePath(path)
-	for (const other of others) {
-		const otherPath = normalizePath(other.path)
-		if (otherPath === home || seen.has(otherPath)) continue
-		seen.add(otherPath)
-		if (parseInstructionFile(other.text, other.path) === undefined) continue
-		const next = rewriteOtherSplit(other, before, home, section.idPath, secondPath, section.id, choice.nextId, moved)
-		if (next === 'missing-edge') return { status: 'missing-edge' }
-		if (next === undefined) return { status: 'not-found' }
-		if (typeof next !== 'string') return next
-		if (next !== other.text) rewritten.push({ path: other.path, text: next })
+	const split = model.sections[point.index] as InstructionSection
+	if (split.id !== undefined && split.id !== choice.nextId) return { status: 'invalid-id' }
+	const parent = section.idPath.slice(0, section.idPath.lastIndexOf('/') + 1)
+	const second = `${parent}${choice.nextId}`
+	// The split heading may already have the new id: it is the second part, not a duplicate of it.
+	const rest = [...model.sections, ...(model.entries ?? [])].filter((one) => one !== split)
+	if (matchSection(rest, second).status !== 'none') return { status: 'duplicate-id' }
+	return {
+		status: 'planned',
+		section: found.index,
+		split: point.index,
+		first: section.idPath,
+		second,
+		firstId: section.id,
+		moved: movedPaths(model, found.index, point.index, second),
 	}
-	return { status: 'rewritten', text: same.text, others: rewritten }
+}
+
+/** The id path a use has after the split, `undefined` to leave it, or `null` when the author chose no part for it. */
+function partOf(
+	use: InstructionUse,
+	plan: SplitPlan,
+	{ edges, nextId }: InstructionSplitChoice,
+	model: InstructionModel,
+): string | null | undefined {
+	const moved = plan.moved.get(use.idPath)
+	if (moved !== undefined) return moved
+	if (use.kind !== 'section' || use.idPath !== plan.first) return undefined
+	const chosen = choiceOf(use.edge, edges, model)
+	if (chosen === plan.second || chosen === nextId) return plan.second
+	return chosen === plan.first || chosen === plan.firstId ? plan.first : null
 }
 
 function splitPoint(
@@ -183,48 +221,6 @@ function splitPoint(
 	return { status: 'found', index: only.index }
 }
 
-function duplicates(model: InstructionModel, section: InstructionSection, nextId: string): boolean {
-	const parentPath = section.idPath?.includes('/')
-		? section.idPath.slice(0, section.idPath.lastIndexOf('/'))
-		: undefined
-	const nextPath = parentPath === undefined ? nextId : `${parentPath}/${nextId}`
-	const match = matchAddress(model, nextPath)
-	if (match.status === 'found' || match.status === 'ambiguous') return true
-	return model.sections.some((other) => {
-		if (other.id !== nextId || other.idPath === undefined) return false
-		const otherParent = other.idPath.includes('/') ? other.idPath.slice(0, other.idPath.lastIndexOf('/')) : undefined
-		return otherParent === parentPath
-	})
-}
-
-function subtree(sections: InstructionSection[], index: number, fileEnd: number): { start: number; end: number } {
-	const section = sections[index] as InstructionSection
-	const next = sections.slice(index + 1).find((one) => one.level <= section.level)
-	return { start: section.range.start, end: next?.range.start ?? fileEnd }
-}
-
-function adjustHeadings(block: string, delta: number): string | undefined {
-	if (delta === 0) return block
-	const lines = block.split('\n')
-	let fence: string | undefined
-	const next = lines.map((line) => {
-		const fenceMark = fencePattern.exec(line)
-		if (fenceMark) {
-			const mark = fenceMark[1] as string
-			fence = fence === undefined ? mark[0] : fence === mark[0] ? undefined : fence
-			return line
-		}
-		if (fence !== undefined) return line
-		const heading = headingPattern.exec(line)
-		if (heading === null) return line
-		const level = (heading[1] as string).length + delta
-		if (level < 1 || level > 6) return undefined
-		return `${'#'.repeat(level)}${line.slice((heading[1] as string).length)}`
-	})
-	if (next.some((line) => line === undefined)) return undefined
-	return next.join('\n')
-}
-
 function declareId(source: string, path: string, headingLine: number, nextId: string): string | undefined {
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
@@ -243,21 +239,6 @@ function declareId(source: string, path: string, headingLine: number, nextId: st
 		return `${source.slice(0, insertAt)}${rewritten}${source.slice(insertAt + body.length)}`
 	}
 	return `${source.slice(0, insertAt)}\n<!-- ail id: ${nextId} -->${after}`
-}
-
-function edgesChosen(
-	dependents: { line: number; section?: number; entry?: number }[],
-	edges: Readonly<Record<string, string>>,
-	model: InstructionModel,
-	firstPath: string,
-	secondPath: string,
-	firstId: string,
-	secondId: string,
-): boolean {
-	return dependents.every((dependent) => {
-		const chosen = choiceOf(dependent, edges, model)
-		return chosen !== undefined && namesPart(chosen, firstPath, secondPath, firstId, secondId)
-	})
 }
 
 function choiceOf(
@@ -288,10 +269,6 @@ function choiceOf(
 	return edges[`line:${dependent.line}`] ?? edges[String(dependent.line)]
 }
 
-function namesPart(chosen: string, firstPath: string, secondPath: string, firstId: string, secondId: string): boolean {
-	return chosen === firstPath || chosen === secondPath || chosen === firstId || chosen === secondId
-}
-
 /** The id path a declaration in the second part has after the split. The root is the split heading's id path, or the original section's when that heading has none. */
 function followedPath(old: string, root: string, secondPath: string): string | undefined {
 	if (old === root) return secondPath
@@ -319,148 +296,6 @@ function movedPaths(
 	for (const one of model.sections) consider(one.idPath, one.range.start)
 	for (const one of model.entries ?? []) consider(one.idPath, one.range.start)
 	return moved
-}
-
-function declaredPath(
-	model: InstructionModel,
-	match: { kind: 'section' | 'entry'; index: number },
-): string | undefined {
-	return match.kind === 'section' ? model.sections[match.index]?.idPath : model.entries?.[match.index]?.idPath
-}
-
-function rewriteEdges(
-	source: string,
-	path: string,
-	edges: Readonly<Record<string, string>>,
-	firstPath: string,
-	secondPath: string,
-	firstId: string,
-	secondId: string,
-): string | InstructionUnlocatedEdge | undefined {
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const tree = parseInstructionTree(source, path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.path !== model.path || edge.id === undefined) continue
-		const match = matchAddress(model, edge.id)
-		if (match.status !== 'found' || match.kind !== 'section') continue
-		const declared = model.sections[match.index]?.idPath
-		if (declared !== firstPath) continue
-		const chosen = choiceOf(edge, edges, model)
-		if (chosen === undefined) return undefined
-		const nextPath =
-			chosen === secondPath || chosen === secondId
-				? secondPath
-				: chosen === firstPath || chosen === firstId
-					? firstPath
-					: undefined
-		if (nextPath === undefined) return undefined
-		const nextTarget = rewriteTarget(edge.target, nextPath)
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
-}
-
-/** Rewrites edges that named a declaration in the second part. The address is matched on the model from before the split. */
-function rewriteMovedEdges(
-	source: string,
-	path: string,
-	before: InstructionModel,
-	moved: ReadonlyMap<string, string>,
-): string | InstructionUnlocatedEdge | undefined {
-	if (moved.size === 0) return source
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const tree = parseInstructionTree(source, path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.path !== model.path || edge.id === undefined || edge.reference !== undefined) continue
-		const match = matchAddress(before, edge.id)
-		if (match.status !== 'found') continue
-		const declared = declaredPath(before, match)
-		const nextPath = declared === undefined ? undefined : moved.get(declared)
-		if (nextPath === undefined) continue
-		const nextTarget = rewriteTarget(edge.target, nextPath)
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
-}
-
-function rewriteOtherSplit(
-	other: InstructionSplitOther,
-	home: InstructionModel,
-	homePath: string,
-	firstPath: string,
-	secondPath: string,
-	firstId: string,
-	secondId: string,
-	moved: ReadonlyMap<string, string>,
-): string | 'missing-edge' | InstructionUnlocatedEdge | undefined {
-	const model = parseInstructionFile(other.text, other.path)
-	if (model === undefined) return other.text
-	const source = other.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const tree = parseInstructionTree(source, other.path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.id === undefined || edge.reference !== undefined) continue
-		if (normalizePath(edge.path) !== homePath) continue
-		const named = matchAddress(home, edge.id)
-		if (named.status !== 'found') continue
-		const declared = declaredPath(home, named)
-		if (declared === undefined) continue
-		const followed = moved.get(declared)
-		if (followed !== undefined) {
-			const nextTarget = rewriteTarget(edge.target, followed)
-			if (nextTarget === edge.target) continue
-			const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-			if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-				return { status: 'unlocated-edge', path: other.path, target: edge.target }
-			spans.push({ start: range.start, end: range.end, text: nextTarget })
-			continue
-		}
-		if (named.kind !== 'section' || declared !== firstPath) continue
-		const chosen = choiceOf(edge, other.edges, model)
-		if (chosen === undefined || !namesPart(chosen, firstPath, secondPath, firstId, secondId)) return 'missing-edge'
-		const nextPath = chosen === secondPath || chosen === secondId ? secondPath : firstPath
-		const nextTarget = rewriteTarget(edge.target, nextPath)
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path: other.path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	if (spans.length === 0) return other.text
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
-}
-
-function rewriteTarget(target: string, nextPath: string): string {
-	const hash = target.lastIndexOf('#')
-	if (hash < 0) return target
-	return `${target.slice(0, hash + 1)}${nextPath}`
 }
 
 function lineOffset(source: string, line: number): number {

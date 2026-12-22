@@ -1,5 +1,7 @@
 import { parseAnnotation } from './annotations.js'
 import { type InstructionTree, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
+import { asWritten, normalizedText, replaceSpans } from './rewrite-uses.js'
+import { matchAddress } from './section-address.js'
 import {
 	type InstructionTraceDependent,
 	type InstructionTraceFile,
@@ -39,12 +41,13 @@ export function deleteInstructionId(text: string, path: string, address: string)
 			status: 'has-dependents',
 			dependents: traced.dependents.map((one) => ({ target: one.target, line: one.line })),
 		}
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const declared = declarationNode(tree, traced.kind, traced.id)
+	const source = normalizedText(text)
+	const match = matchAddress(tree.model, address)
+	const declared = match.status === 'found' ? declarationNode(tree, match) : undefined
 	if (declared === undefined) return { status: 'not-found' }
 	const span = declarationSpan(source, tree, declared, traced.id)
 	if (span === undefined) return { status: 'not-found' }
-	return { status: 'rewritten', text: `${source.slice(0, span.start)}${span.text}${source.slice(span.end)}` }
+	return { status: 'rewritten', text: asWritten(text, replaceSpans(source, [span])) }
 }
 
 /**
@@ -79,17 +82,9 @@ export function deleteInstructionIdAcross(
 
 function declarationNode(
 	tree: InstructionTree,
-	kind: 'section' | 'entry',
-	id: string,
+	{ kind, index }: { kind: 'section' | 'entry'; index: number },
 ): InstructionTreeNode | undefined {
-	return collect(tree.root).find((node) => {
-		if (kind === 'section') {
-			const section = node.ail?.section
-			return section !== undefined && tree.model.sections[section]?.id === id
-		}
-		const entry = node.ail?.entry
-		return entry !== undefined && tree.model.entries?.[entry]?.id === id
-	})
+	return collect(tree.root).find((node) => node.ail?.[kind] === index)
 }
 
 function identifierSpan(source: string, node: InstructionTreeNode, oldId: string, text: string): Span | undefined {

@@ -1,10 +1,10 @@
 import { deleteInstructionId } from './delete-instruction-id.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
-import { moveInstructionSection } from './move-instruction-section.js'
+import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
-import { normalizePath } from './resolve-edges.js'
-import { matchAddress, matchSection } from './section-address.js'
+import type { InstructionUnlocatedEdge } from './parse-instruction-tree.js'
+import { ambiguousUse, asWritten, normalizedText, rewriteOthers, rewriteUses } from './rewrite-uses.js'
+import { matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What merging two sections in one opted-in file answers (instruction-merge R1 to R7). */
@@ -45,35 +45,24 @@ export function mergeInstructionSection(
 	keep: string,
 	from: string,
 ): InstructionMerge | undefined {
-	const model = parseInstructionFile(text, path)
+	const source = normalizedText(text)
+	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
-	const kept = matchSection(model.sections, keep)
-	if (kept.status === 'none') return { status: 'not-found' }
-	if (kept.status === 'ambiguous') return { status: 'ambiguous', paths: kept.paths }
-	const source = matchSection(model.sections, from)
-	if (source.status === 'none') return { status: 'not-found' }
-	if (source.status === 'ambiguous') return { status: 'ambiguous', paths: source.paths }
-	if (kept.index === source.index) return { status: 'invalid-merge' }
-	const keptSection = model.sections[kept.index]
-	const fromSection = model.sections[source.index]
-	if (keptSection?.idPath === undefined || fromSection?.idPath === undefined) return { status: 'not-found' }
-	if (parentPath(keptSection) !== parentPath(fromSection)) return { status: 'invalid-merge' }
-	const moved = moveInstructionSection(text, path, from, keep)
-	if (moved === undefined) return undefined
-	if (moved.status === 'invalid-destination') return { status: 'invalid-merge' }
-	if (moved.status !== 'rewritten') return moved
-	const movedPath = `${keptSection.idPath}/${fromSection.id}`
-	const pointed = rewriteEdges(moved.text, path, keptSection.idPath, fromSection.idPath, movedPath, 'section')
-	if (pointed === undefined) return { status: 'not-found' }
-	if (typeof pointed !== 'string') return pointed
-	const dropped = dropId(pointed, path, movedPath)
-	if (dropped === undefined) return { status: 'not-found' }
-	const rewritten = rewriteEdges(dropped, path, keptSection.idPath, fromSection.idPath, movedPath, 'nested')
-	if (rewritten === undefined) return { status: 'not-found' }
+	const plan = planMerge(model, keep, from)
+	if (plan.status !== 'planned') return plan
+	const home = { path, model }
+	const rewritten = rewriteUses(source, path, home, (use) => followed(use, plan.from, plan.kept))
 	if (typeof rewritten !== 'string') return rewritten
-	const checked = parseInstructionFile(rewritten, path)
-	if (checked?.problems.some((problem) => problem.code === 'duplicate-id')) return { status: 'duplicate-id' }
-	return { status: 'rewritten', text: rewritten }
+	const placed = placeSection(rewritten, path, plan.fromIndex, plan.keptIndex)
+	if (typeof placed !== 'string') return placed
+	const dropped = deleteInstructionId(placed, path, `${plan.kept}/${plan.id}`)
+	if (dropped === undefined || dropped.status === 'has-dependents') return { status: 'not-found' }
+	if (dropped.status !== 'rewritten') return dropped
+	const after = parseInstructionFile(dropped.text, path)
+	if (after?.problems.some((problem) => problem.code === 'duplicate-id')) return { status: 'duplicate-id' }
+	const paths = after === undefined ? undefined : ambiguousUse(source, dropped.text, path, home, after)
+	if (paths !== undefined) return { status: 'ambiguous', paths }
+	return { status: 'rewritten', text: asWritten(text, dropped.text) }
 }
 
 /**
@@ -89,153 +78,56 @@ export function mergeInstructionSectionAcross(
 	from: string,
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionMergeAcross | undefined {
-	const before = parseInstructionFile(text, path)
-	if (before === undefined) return undefined
-	const kept = matchSection(before.sections, keep)
+	const merged = mergeInstructionSection(text, path, keep, from)
+	if (merged?.status !== 'rewritten') return merged
+	const model = parseInstructionFile(text, path) as InstructionModel
+	const plan = planMerge(model, keep, from)
+	if (plan.status !== 'planned') return plan
+	const rewritten = rewriteOthers({ path, model }, merged.text, others, (use) => followed(use, plan.from, plan.kept))
+	return Array.isArray(rewritten) ? { ...merged, others: rewritten } : rewritten
+}
+
+type MergePlan = {
+	status: 'planned'
+	keptIndex: number
+	fromIndex: number
+	/** The id path of the section that stays, and of the one merged into it, whose own id is `id`. */
+	kept: string
+	from: string
+	id: string
+}
+
+function planMerge(
+	model: InstructionModel,
+	keep: string,
+	from: string,
+): MergePlan | Exclude<InstructionMerge, { status: 'rewritten' }> {
+	const kept = matchSection(model.sections, keep)
 	if (kept.status === 'none') return { status: 'not-found' }
 	if (kept.status === 'ambiguous') return { status: 'ambiguous', paths: kept.paths }
-	const source = matchSection(before.sections, from)
+	const source = matchSection(model.sections, from)
 	if (source.status === 'none') return { status: 'not-found' }
 	if (source.status === 'ambiguous') return { status: 'ambiguous', paths: source.paths }
-	const keptSection = before.sections[kept.index]
-	const fromSection = before.sections[source.index]
-	if (keptSection?.idPath === undefined || fromSection?.idPath === undefined) return { status: 'not-found' }
-	const same = mergeInstructionSection(text, path, keep, from)
-	if (same === undefined || same.status !== 'rewritten') return same
-	const rewritten: InstructionMergeFile[] = []
-	const seen = new Set<string>()
-	const home = normalizePath(path)
-	for (const other of others) {
-		const otherPath = normalizePath(other.path)
-		if (otherPath === home || seen.has(otherPath)) continue
-		seen.add(otherPath)
-		if (parseInstructionFile(other.text, other.path) === undefined) continue
-		const next = rewriteOtherMerge(other.text, other.path, before, home, keptSection.idPath, fromSection.idPath)
-		if (next === undefined) return { status: 'not-found' }
-		if (typeof next !== 'string') return next
-		if (next !== other.text) rewritten.push({ path: other.path, text: next })
+	if (kept.index === source.index) return { status: 'invalid-merge' }
+	const keptSection = model.sections[kept.index]
+	const fromSection = model.sections[source.index]
+	if (keptSection?.idPath === undefined || fromSection?.idPath === undefined || fromSection.id === undefined)
+		return { status: 'not-found' }
+	if (parentPath(keptSection) !== parentPath(fromSection)) return { status: 'invalid-merge' }
+	const placedPath = `${keptSection.idPath}/${fromSection.id}`
+	if ([...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === placedPath))
+		return { status: 'duplicate-id' }
+	return {
+		status: 'planned',
+		keptIndex: kept.index,
+		fromIndex: source.index,
+		kept: keptSection.idPath,
+		from: fromSection.idPath,
+		id: fromSection.id,
 	}
-	return { status: 'rewritten', text: same.text, others: rewritten }
 }
 
 function parentPath(section: InstructionSection): string | undefined {
 	if (section.idPath === undefined) return undefined
 	return section.idPath.includes('/') ? section.idPath.slice(0, section.idPath.lastIndexOf('/')) : undefined
-}
-
-function dropId(text: string, path: string, address: string): string | undefined {
-	const deleted = deleteInstructionId(text, path, address)
-	if (deleted === undefined || deleted.status !== 'rewritten') return undefined
-	return deleted.text
-}
-
-function rewriteEdges(
-	source: string,
-	path: string,
-	keptPath: string,
-	fromPath: string,
-	movedPath: string,
-	scope: 'section' | 'nested',
-): string | InstructionUnlocatedEdge | undefined {
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const tree = parseInstructionTree(source, path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.path !== model.path || edge.id === undefined) continue
-		const match = matchAddress(model, edge.id)
-		const declared =
-			match.status === 'found'
-				? match.kind === 'section'
-					? model.sections[match.index]?.idPath
-					: model.entries?.[match.index]?.idPath
-				: undefined
-		const nextPath =
-			scope === 'section'
-				? sectionTarget(edge.id, declared, keptPath, fromPath, movedPath)
-				: nestedTarget(declared, keptPath, movedPath)
-		if (nextPath === undefined) continue
-		const nextTarget = rewriteTarget(edge.target, nextPath)
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
-}
-
-function sectionTarget(
-	address: string,
-	declared: string | undefined,
-	keptPath: string,
-	fromPath: string,
-	movedPath: string,
-): string | undefined {
-	if (declared === movedPath || declared === fromPath) return keptPath
-	if (address === fromPath || address === movedPath || address.endsWith(`/${fromPath.split('/').at(-1)}`))
-		return keptPath
-	return undefined
-}
-
-function nestedTarget(declared: string | undefined, keptPath: string, movedPath: string): string | undefined {
-	if (declared === undefined) return undefined
-	if (declared.startsWith(`${movedPath}/`)) return `${keptPath}/${declared.slice(movedPath.length + 1)}`
-	if (declared.startsWith(`${keptPath}/`) && declared !== keptPath) return declared
-	return undefined
-}
-
-function rewriteOtherMerge(
-	text: string,
-	path: string,
-	home: InstructionModel,
-	homePath: string,
-	keptPath: string,
-	fromPath: string,
-): string | InstructionUnlocatedEdge | undefined {
-	const model = parseInstructionFile(text, path)
-	if (model === undefined) return text
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const tree = parseInstructionTree(source, path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.id === undefined || edge.reference !== undefined) continue
-		if (normalizePath(edge.path) !== homePath) continue
-		const named = matchAddress(home, edge.id)
-		if (named.status !== 'found') continue
-		const declared = named.kind === 'section' ? home.sections[named.index]?.idPath : home.entries?.[named.index]?.idPath
-		const nextPath = mergedPath(declared, keptPath, fromPath)
-		if (nextPath === undefined) continue
-		const nextTarget = rewriteTarget(edge.target, nextPath)
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	if (spans.length === 0) return text
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
-}
-
-function mergedPath(declared: string | undefined, keptPath: string, fromPath: string): string | undefined {
-	if (declared === undefined) return undefined
-	if (declared === fromPath) return keptPath
-	if (declared.startsWith(`${fromPath}/`)) return `${keptPath}${declared.slice(fromPath.length)}`
-	return undefined
-}
-
-function rewriteTarget(target: string, nextPath: string): string {
-	const hash = target.lastIndexOf('#')
-	if (hash < 0) return target
-	return `${target.slice(0, hash + 1)}${nextPath}`
 }

@@ -1,7 +1,14 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
-import { normalizePath } from './resolve-edges.js'
+import type { InstructionUnlocatedEdge } from './parse-instruction-tree.js'
+import {
+	ambiguousUse,
+	asWritten,
+	type InstructionUse,
+	normalizedText,
+	rewriteOthers,
+	rewriteUses,
+} from './rewrite-uses.js'
 import { matchAddress, matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
@@ -45,34 +52,20 @@ export function moveInstructionSection(
 	address: string,
 	destination?: string,
 ): InstructionMove | undefined {
-	const model = parseInstructionFile(text, path)
+	const source = normalizedText(text)
+	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const moved = matchSection(model.sections, address)
-	if (moved.status === 'none') return { status: 'not-found' }
-	if (moved.status === 'ambiguous') return { status: 'ambiguous', paths: moved.paths }
-	const section = model.sections[moved.index]
-	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
-	const dest = destination === undefined ? undefined : matchDestination(model, destination)
-	if (dest !== undefined && dest.status !== 'found') return dest
-	const parent = dest?.status === 'found' ? model.sections[dest.index] : undefined
-	if (parent !== undefined && (parent.idPath === undefined || under(parent.idPath, section.idPath)))
-		return { status: 'invalid-destination' }
-	if (duplicates(model, section, parent)) return { status: 'duplicate-id' }
-	const nextPath = parent?.idPath === undefined ? section.id : `${parent.idPath}/${section.id}`
-	const delta = parent === undefined ? 0 : parent.level + 1 - section.level
-	const bounds = subtree(model.sections, moved.index, source.length)
-	const block = source.slice(bounds.start, bounds.end)
-	const adjusted = adjustHeadings(block, delta)
-	if (adjusted === undefined) return { status: 'invalid-level' }
-	const without = `${source.slice(0, bounds.start)}${source.slice(bounds.end)}`
-	const insertAt = insertOffset(without, path, parent?.idPath)
-	if (insertAt === undefined) return { status: 'not-found' }
-	const placed = place(without, insertAt, adjusted)
-	const rewritten = rewriteEdges(placed, path, nextPath)
-	if (rewritten === undefined) return { status: 'not-found' }
+	const plan = planMove(model, address, destination)
+	if (plan.status !== 'planned') return plan
+	const home = { path, model }
+	const rewritten = rewriteUses(source, path, home, (use) => followed(use, plan.from, plan.to))
 	if (typeof rewritten !== 'string') return rewritten
-	return { status: 'rewritten', text: rewritten }
+	const placed = placeSection(rewritten, path, plan.section, plan.parent)
+	if (typeof placed !== 'string') return placed
+	const after = parseInstructionFile(placed, path)
+	const paths = after === undefined ? undefined : ambiguousUse(source, placed, path, home, after)
+	if (paths !== undefined) return { status: 'ambiguous', paths }
+	return { status: 'rewritten', text: asWritten(text, placed) }
 }
 
 /**
@@ -88,73 +81,88 @@ export function moveInstructionSectionAcross(
 	destination?: string,
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionMoveAcross | undefined {
-	const before = parseInstructionFile(text, path)
-	if (before === undefined) return undefined
-	const moved = matchSection(before.sections, address)
+	const moved = moveInstructionSection(text, path, address, destination)
+	if (moved?.status !== 'rewritten') return moved
+	const model = parseInstructionFile(text, path) as InstructionModel
+	const plan = planMove(model, address, destination)
+	if (plan.status !== 'planned') return plan
+	const rewritten = rewriteOthers({ path, model }, moved.text, others, (use) => followed(use, plan.from, plan.to))
+	return Array.isArray(rewritten) ? { ...moved, others: rewritten } : rewritten
+}
+
+/** The full id path a use has once what is at `from` is at `to`, when the use names a declaration there. */
+export function followed(use: InstructionUse, from: string, to: string): string | undefined {
+	return under(use.idPath, from) ? `${to}${use.idPath.slice(from.length)}` : undefined
+}
+
+type MovePlan = {
+	status: 'planned'
+	/** The indexes in `sections` of the section to move and of its new parent; no parent is the file root. */
+	section: number
+	parent?: number
+	/** The id path of the section now, and after the move. */
+	from: string
+	to: string
+}
+
+function planMove(
+	model: InstructionModel,
+	address: string,
+	destination: string | undefined,
+): MovePlan | Exclude<InstructionMove, { status: 'rewritten' }> {
+	const moved = matchSection(model.sections, address)
 	if (moved.status === 'none') return { status: 'not-found' }
 	if (moved.status === 'ambiguous') return { status: 'ambiguous', paths: moved.paths }
-	const section = before.sections[moved.index]
+	const section = model.sections[moved.index]
 	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
-	const same = moveInstructionSection(text, path, address, destination)
-	if (same === undefined || same.status !== 'rewritten') return same
-	const dest = destination === undefined ? undefined : matchDestination(before, destination)
-	const parent = dest?.status === 'found' ? before.sections[dest.index] : undefined
-	const nextPath = parent?.idPath === undefined ? section.id : `${parent.idPath}/${section.id}`
-	const rewritten: InstructionMoveFile[] = []
-	const seen = new Set<string>()
-	const home = normalizePath(path)
-	for (const other of others) {
-		const otherPath = normalizePath(other.path)
-		if (otherPath === home || seen.has(otherPath)) continue
-		seen.add(otherPath)
-		if (parseInstructionFile(other.text, other.path) === undefined) continue
-		const next = rewriteOtherEdges(other.text, other.path, before, home, section.idPath, nextPath)
-		if (next === undefined) return { status: 'not-found' }
-		if (typeof next !== 'string') return next
-		if (next !== other.text) rewritten.push({ path: other.path, text: next })
+	const dest = destination === undefined ? undefined : matchDestination(model, destination)
+	if (dest !== undefined && dest.status !== 'found') return dest
+	const parent = dest === undefined ? undefined : model.sections[dest.index]
+	if (parent !== undefined && (parent.idPath === undefined || under(parent.idPath, section.idPath)))
+		return { status: 'invalid-destination' }
+	if (duplicates(model, section, parent)) return { status: 'duplicate-id' }
+	return {
+		status: 'planned',
+		section: moved.index,
+		...(dest === undefined ? {} : { parent: dest.index }),
+		from: section.idPath,
+		to: parent?.idPath === undefined ? section.id : `${parent.idPath}/${section.id}`,
 	}
-	return { status: 'rewritten', text: same.text, others: rewritten }
 }
 
-function rewriteOtherEdges(
-	text: string,
+/**
+ * Places a section and the subsections under it at the end of another section, or of the file, with the heading levels
+ * that place gives them. Rewrites no edge. Takes and answers normalized text.
+ */
+export function placeSection(
+	source: string,
 	path: string,
-	home: InstructionModel,
-	homePath: string,
-	movedPath: string,
-	nextPath: string,
-): string | InstructionUnlocatedEdge | undefined {
-	const model = parseInstructionFile(text, path)
-	if (model === undefined) return undefined
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const tree = parseInstructionTree(source, path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.id === undefined || edge.reference !== undefined) continue
-		if (normalizePath(edge.path) !== homePath) continue
-		const named = matchAddress(home, edge.id)
-		if (named.status !== 'found') continue
-		const declared = named.kind === 'section' ? home.sections[named.index]?.idPath : home.entries?.[named.index]?.idPath
-		if (declared === undefined || !under(declared, movedPath)) continue
-		const nextTarget = rewriteTarget(edge.target, remap(declared, movedPath, nextPath))
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	if (spans.length === 0) return text
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
+	index: number,
+	parentIndex: number | undefined,
+): string | { status: 'not-found' } | { status: 'invalid-level' } {
+	const sections = parseInstructionFile(source, path)?.sections
+	const section = sections?.[index]
+	if (sections === undefined || section === undefined) return { status: 'not-found' }
+	const parent = parentIndex === undefined ? undefined : sections[parentIndex]
+	const bounds = subtree(sections, index, source.length)
+	const block = adjustHeadings(
+		source.slice(bounds.start, bounds.end),
+		(parent === undefined ? rootLevel(sections, index) : parent.level + 1) - section.level,
+	)
+	if (block === undefined) return { status: 'invalid-level' }
+	const end = parentIndex === undefined ? source.length : subtree(sections, parentIndex, source.length).end
+	const without = `${source.slice(0, bounds.start)}${source.slice(bounds.end)}`
+	return place(without, end > bounds.start ? end - (bounds.end - bounds.start) : end, block)
 }
 
-function remap(oldPath: string, movedPath: string, nextPath: string): string {
-	if (oldPath === movedPath) return nextPath
-	return `${nextPath}${oldPath.slice(movedPath.length)}`
+/** The heading level that puts a section at the end of the file under no section with an id, or its own when that does. */
+function rootLevel(sections: InstructionSection[], index: number): number {
+	const section = sections[index] as InstructionSection
+	const inside = `${section.idPath}/`
+	const levels = sections
+		.filter((one) => one !== section && one.idPath !== undefined && !one.idPath.startsWith(inside))
+		.map((one) => one.level)
+	return Math.min(section.level, ...levels)
 }
 
 function matchDestination(
@@ -184,13 +192,17 @@ function duplicates(
 	})
 }
 
-function subtree(sections: InstructionSection[], index: number, fileEnd: number): { start: number; end: number } {
+export function subtree(
+	sections: InstructionSection[],
+	index: number,
+	fileEnd: number,
+): { start: number; end: number } {
 	const section = sections[index] as InstructionSection
 	const next = sections.slice(index + 1).find((one) => one.level <= section.level)
 	return { start: section.range.start, end: next?.range.start ?? fileEnd }
 }
 
-function adjustHeadings(block: string, delta: number): string | undefined {
+export function adjustHeadings(block: string, delta: number): string | undefined {
 	if (delta === 0) return block
 	const lines = block.split('\n')
 	let fence: string | undefined
@@ -210,48 +222,6 @@ function adjustHeadings(block: string, delta: number): string | undefined {
 	})
 	if (next.some((line) => line === undefined)) return undefined
 	return next.join('\n')
-}
-
-function rewriteEdges(source: string, path: string, movedPath: string): string | InstructionUnlocatedEdge | undefined {
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const tree = parseInstructionTree(source, path)
-	if (tree === undefined) return undefined
-	const used = new Set<number>()
-	const spans: { start: number; end: number; text: string }[] = []
-	for (const edge of model.edges) {
-		if (edge.path !== model.path || edge.id === undefined) continue
-		const match = matchAddress(model, edge.id)
-		if (match.status !== 'found') continue
-		const declared =
-			match.kind === 'section' ? model.sections[match.index]?.idPath : model.entries?.[match.index]?.idPath
-		if (declared === undefined || !under(declared, movedPath)) continue
-		const nextTarget = rewriteTarget(edge.target, declared)
-		if (nextTarget === edge.target) continue
-		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
-			return { status: 'unlocated-edge', path, target: edge.target }
-		spans.push({ start: range.start, end: range.end, text: nextTarget })
-	}
-	let next = source
-	for (const span of spans.sort((a, b) => b.start - a.start))
-		next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
-}
-
-function rewriteTarget(target: string, nextPath: string): string {
-	const hash = target.lastIndexOf('#')
-	if (hash < 0) return target
-	return `${target.slice(0, hash + 1)}${nextPath}`
-}
-
-function insertOffset(text: string, path: string, parentPath: string | undefined): number | undefined {
-	if (parentPath === undefined) return text.length
-	const model = parseInstructionFile(text, path)
-	if (model === undefined) return undefined
-	const match = matchSection(model.sections, parentPath)
-	if (match.status !== 'found') return undefined
-	return subtree(model.sections, match.index, text.length).end
 }
 
 function place(text: string, at: number, block: string): string {

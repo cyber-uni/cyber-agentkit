@@ -1,5 +1,6 @@
 import { isIdentifier } from './identifier.js'
 import type { InstructionModel } from './instruction-model.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
 import {
 	annotationItemRange,
 	type InstructionTree,
@@ -7,9 +8,17 @@ import {
 	type InstructionUnlocatedEdge,
 	parseInstructionTree,
 } from './parse-instruction-tree.js'
-import { normalizePath } from './resolve-edges.js'
-import { entryIdGrammar, idGrammar, matchAddress } from './section-address.js'
-import { type InstructionTraceFile, traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'
+import {
+	ambiguousUse,
+	asWritten,
+	type InstructionUse,
+	normalizedText,
+	replaceSpans,
+	rewriteOthers,
+	rewriteUses,
+} from './rewrite-uses.js'
+import { entryIdGrammar, idGrammar, matchAddress, splitNamespace } from './section-address.js'
+import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
@@ -41,7 +50,7 @@ export type InstructionRenameAcross =
 type Span = { start: number; end: number; text: string }
 
 /**
- * Renames a declared id in an opted-in file and rewrites every same-file `depends` edge that names it
+ * Renames a declared id in an opted-in file and rewrites every same-file `depends` edge whose address goes through it
  * (instruction-rename R1 to R7). Answers `undefined` when the file does not opt in. The given text is not changed.
  */
 export function renameInstructionId(
@@ -50,29 +59,44 @@ export function renameInstructionId(
 	address: string,
 	nextId: string,
 ): InstructionRename | undefined {
-	const tree = parseInstructionTree(text, path)
+	const source = normalizedText(text)
+	const tree = parseInstructionTree(source, path)
 	if (tree === undefined) return undefined
-	const traced = traceInstructionId(text, path, address)
-	if (traced === undefined) return undefined
-	if (traced.status === 'not-found') return { status: 'not-found' }
-	if (traced.status === 'ambiguous') return { status: 'ambiguous', paths: traced.paths }
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const declared = declarationNode(tree, traced.kind, traced.id)
-	if (declared === undefined) return { status: 'not-found' }
-	if (!validNext(traced.kind, declared.ail?.identifier !== undefined, nextId)) return { status: 'invalid-id' }
-	if (duplicates(tree.model, traced.idPath, nextId)) return { status: 'duplicate-id' }
-	const declaration = declarationSpan(source, tree, declared, traced.id, nextId)
+	const { model } = tree
+	const match = matchAddress(model, address)
+	if (match.status === 'none') return { status: 'not-found' }
+	if (match.status === 'ambiguous') return { status: 'ambiguous', paths: match.paths }
+	const declared = match.kind === 'section' ? model.sections[match.index] : model.entries?.[match.index]
+	const node = declarationNode(tree, match)
+	if (declared?.id === undefined || declared.idPath === undefined || node === undefined) return { status: 'not-found' }
+	const { id, idPath } = declared
+	if (!validNext(match.kind, node.ail?.identifier !== undefined, nextId)) return { status: 'invalid-id' }
+	if (duplicates(model, idPath, nextId)) return { status: 'duplicate-id' }
+	const declaration = declarationSpan(source, tree, node, id, nextId)
 	if (declaration === undefined) return { status: 'not-found' }
-	const edges = edgeSpans(source, path, tree, traced.dependents, traced.id, nextId)
-	if (!Array.isArray(edges)) return edges
-	return { status: 'rewritten', text: apply(source, [declaration, ...edges]) }
+	// The uses come first: a rewritten target moves the declaration, and the declaration is found again by its place.
+	const home = { path, model }
+	const rewritten = rewriteUses(source, path, home, (use) => renamedAddress(use, idPath, nextId))
+	if (typeof rewritten !== 'string') return rewritten
+	const nextTree = parseInstructionTree(rewritten, path)
+	const nextNode = nextTree === undefined ? undefined : declarationNode(nextTree, match)
+	const span =
+		nextTree === undefined || nextNode === undefined
+			? undefined
+			: declarationSpan(rewritten, nextTree, nextNode, id, nextId)
+	if (span === undefined) return { status: 'not-found' }
+	const next = replaceSpans(rewritten, [span])
+	const after = parseInstructionFile(next, path)
+	const paths = after === undefined ? undefined : ambiguousUse(source, next, path, home, after)
+	if (paths !== undefined) return { status: 'ambiguous', paths }
+	return { status: 'rewritten', text: asWritten(text, next) }
 }
 
 /**
- * Renames a declared id in an opted-in file and rewrites every `depends` edge that names it, in that file and in each
- * named other file (instruction-rename-across-files R1 to R12). Answers `undefined` when the renamed file does not opt
- * in. A named other file that does not opt in is left as written. When the rename is refused, no named file is rewritten.
- * The given texts are not changed.
+ * Renames a declared id in an opted-in file and rewrites every `depends` edge whose address goes through it, in that
+ * file and in each named other file (instruction-rename-across-files R1 to R12). Answers `undefined` when the renamed
+ * file does not opt in. A named other file that does not opt in is left as written. When the rename is refused, no named
+ * file is rewritten. The given texts are not changed.
  */
 export function renameInstructionIdAcross(
 	text: string,
@@ -82,40 +106,28 @@ export function renameInstructionIdAcross(
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionRenameAcross | undefined {
 	const renamed = renameInstructionId(text, path, address, nextId)
-	if (renamed === undefined || renamed.status !== 'rewritten') return renamed
-	const traced = traceInstructionIdAcross(text, path, address, others)
-	if (traced === undefined || traced.status !== 'found') return { status: 'not-found' }
-	const rewritten: InstructionRenameFile[] = []
-	const seen = new Set<string>()
-	const home = normalizePath(path)
-	for (const other of others) {
-		const otherPath = normalizePath(other.path)
-		if (otherPath === home || seen.has(otherPath)) continue
-		seen.add(otherPath)
-		const dependents = traced.dependents.filter(
-			(dependent) => dependent.file !== undefined && normalizePath(dependent.file) === otherPath,
-		)
-		if (dependents.length === 0) continue
-		const next = rewriteOtherEdges(other.text, other.path, dependents, traced.id, nextId)
-		if (next === undefined) return { status: 'not-found' }
-		if (typeof next !== 'string') return next
-		rewritten.push({ path: other.path, text: next })
-	}
-	return { status: 'rewritten', text: renamed.text, others: rewritten }
+	if (renamed?.status !== 'rewritten') return renamed
+	const model = parseInstructionFile(text, path) as InstructionModel
+	const match = matchAddress(model, address)
+	const idPath =
+		match.status !== 'found'
+			? undefined
+			: (match.kind === 'section' ? model.sections[match.index] : model.entries?.[match.index])?.idPath
+	if (idPath === undefined) return { status: 'not-found' }
+	const rewritten = rewriteOthers({ path, model }, renamed.text, others, (use) => renamedAddress(use, idPath, nextId))
+	return Array.isArray(rewritten) ? { ...renamed, others: rewritten } : rewritten
 }
 
-function rewriteOtherEdges(
-	text: string,
-	path: string,
-	dependents: { target: string; line: number }[],
-	oldId: string,
-	nextId: string,
-): string | InstructionUnlocatedEdge | undefined {
-	const tree = parseInstructionTree(text, path)
-	if (tree === undefined) return undefined
-	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const spans = edgeSpans(source, path, tree, dependents, oldId, nextId)
-	return Array.isArray(spans) ? apply(source, spans) : spans
+/** The address of a use once the declaration at `idPath` is `nextId`, when the address writes the renamed id. */
+function renamedAddress(use: InstructionUse, idPath: string, nextId: string): string | undefined {
+	if (use.idPath !== idPath && !use.idPath.startsWith(`${idPath}/`)) return undefined
+	const { namespace, rest } = splitNamespace(use.address)
+	const written = rest.split('/')
+	const omitted = splitNamespace(use.idPath).rest.split('/').length - written.length
+	const at = splitNamespace(idPath).rest.split('/').length - 1 - omitted
+	if (at < 0) return undefined
+	written[at] = nextId
+	return `${namespace === undefined ? '' : `${namespace}:`}${written.join('/')}`
 }
 
 function validNext(kind: 'section' | 'entry', identifier: boolean, nextId: string): boolean {
@@ -134,17 +146,9 @@ function duplicates(model: InstructionModel, idPath: string, nextId: string): bo
 
 function declarationNode(
 	tree: InstructionTree,
-	kind: 'section' | 'entry',
-	id: string,
+	{ kind, index }: { kind: 'section' | 'entry'; index: number },
 ): InstructionTreeNode | undefined {
-	return collect(tree.root).find((node) => {
-		if (kind === 'section') {
-			const section = node.ail?.section
-			return section !== undefined && tree.model.sections[section]?.id === id
-		}
-		const entry = node.ail?.entry
-		return entry !== undefined && tree.model.entries?.[entry]?.id === id
-	})
+	return collect(tree.root).find((node) => node.ail?.[kind] === index)
 }
 
 function identifierSpan(source: string, node: InstructionTreeNode, oldId: string, text: string): Span | undefined {
@@ -174,38 +178,6 @@ function declarationSpan(
 	return replaceIn(source, annotation.range.start, annotation.range.end, oldId, nextId)
 }
 
-function edgeSpans(
-	source: string,
-	path: string,
-	tree: InstructionTree,
-	dependents: { target: string; line: number }[],
-	oldId: string,
-	nextId: string,
-): Span[] | InstructionUnlocatedEdge {
-	const used = new Set<number>()
-	const spans: Span[] = []
-	for (const { target, line } of dependents) {
-		const range = annotationItemRange(tree, line, 'depends', target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== target)
-			return { status: 'unlocated-edge', path, target }
-		spans.push({ start: range.start, end: range.end, text: rewriteTarget(target, oldId, nextId) })
-	}
-	return spans
-}
-
-function rewriteTarget(target: string, oldId: string, nextId: string): string {
-	const hash = target.lastIndexOf('#')
-	if (hash < 0) return target
-	const address = target.slice(hash + 1)
-	const rewritten =
-		address === oldId
-			? nextId
-			: address.endsWith(`/${oldId}`)
-				? `${address.slice(0, -oldId.length)}${nextId}`
-				: address.replace(new RegExp(`(^|/)${escapeRegExp(oldId)}(?=/|$)`), `$1${nextId}`)
-	return `${target.slice(0, hash + 1)}${rewritten}`
-}
-
 function replaceIn(source: string, start: number, end: number, oldId: string, nextId: string): Span | undefined {
 	const slice = source.slice(start, end)
 	const at = slice.search(new RegExp(`(^|[^A-Za-z0-9_./-])${escapeRegExp(oldId)}(?![A-Za-z0-9_./-])`))
@@ -213,13 +185,6 @@ function replaceIn(source: string, start: number, end: number, oldId: string, ne
 	const lead = slice[at] === oldId[0] ? 0 : 1
 	const idStart = start + at + lead
 	return { start: idStart, end: idStart + oldId.length, text: nextId }
-}
-
-function apply(source: string, spans: Span[]): string {
-	const ordered = [...spans].sort((a, b) => b.start - a.start)
-	let next = source
-	for (const span of ordered) next = `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`
-	return next
 }
 
 function collect(node: InstructionTreeNode): InstructionTreeNode[] {
