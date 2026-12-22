@@ -279,8 +279,11 @@ Edge IDs are in [graph.md](./graph.md).
 
 - R203 (directed, #767, the owner's choice recorded there on 2026-12-22: "`reference where` lists only files that would take effect if written: the ones loading the same reference would read."; induced from the code for cyber-agentkit#747 until then) For each of the `repo` and `user` tiers, `where` gives the one file a customization or a selection is
   written to: the file that answers the name there now, or else the file a write creates. For a name whose main document is not Markdown,
-  that is a file of the document's own extension. Loading the name reads the file once it is written, unless a contribution above hides it (R212). (UC2)
-- R204 (directed, #767, as R203; induced from the code for cyber-agentkit#747 until then) Given a folder strictly below the root, `where` also gives that folder's project section file, always Markdown (R99). It gives none for a name whose main document is not Markdown (R99), or when git ignores the file. (UC2)
+  that is a file of the document's own extension. Loading the name reads the file once it is written, unless a contribution above hides it (R212). Asked for
+  an older name, it gives the file under the name that resolves (R98). (UC2)
+- R204 (directed, #767, as R203; induced from the code for cyber-agentkit#747 until then) Given a folder strictly below the root, `where` also gives that folder's project section file, always Markdown (R99). It gives none where loading delivers no project section: for a name whose main document is not Markdown (R99), an
+  interface, or an `ambiguous` name, and in a folder that is in another repository or leads outside the root, or whose
+  file git ignores. (UC2)
 - R205 (induced, from the code; cyber-agentkit#747) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
   gives no file. (UC2)
 - R206 (induced, from the code; cyber-agentkit#747) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user
@@ -296,9 +299,10 @@ Edge IDs are in [graph.md](./graph.md).
   drop it, file there or not, and names the hiding contribution. (UC2.10)
 - R213 (induced, from the code; cyber-agentkit#747) Only a managed contribution hides a project section file: a managed `replace` with a body, or a managed
   `remove`. (UC2.10)
-- R220 (induced, R203, R204, R67, R68; #767) `where` leaves out a place whose file loading would not read, and says why. Besides
-  R204's two cases, that is a `repo` or `user` folder where a Markdown file answers a name whose main document is not
-  Markdown: loading does not read its text, nor a data file beside it. (UC2)
+- R220 (induced, R203, R204, R14, R67, R68; #767) `where` leaves out a place whose file loading would not read, and says why. Besides
+  R204's cases, that is a `repo` or `user` folder where a Markdown file whose text is not used answers a name whose main
+  document is not Markdown, since a data file beside it is not read either, and one above the document that answers an
+  interface (R14). A file a contribution above hides is not left out: R212 marks it. (UC2)
 
 **Legacy forms (UC1.22)**
 

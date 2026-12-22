@@ -1,11 +1,13 @@
+import { existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import type { ReferenceWarning } from './reference-codes.js'
+import { formatDiffers } from './reference-compose.js'
 import { headingPaths } from './reference-document.js'
-import { formatOfFile } from './reference-format.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
-import { type ReferenceLayer, type ReferenceLayers, repoReferencesDir } from './reference-layers.js'
+import { interfaceIdOf } from './reference-interface.js'
+import { canonical, type ReferenceLayer, type ReferenceLayers, repoReferencesDir } from './reference-layers.js'
 import { type ReferenceName, requireName } from './reference-name.js'
-import { gitIgnores } from './reference-projects.js'
+import { gitIgnores, placeInProject } from './reference-projects.js'
 import {
 	answeringFile,
 	createdFile,
@@ -67,25 +69,48 @@ export type WhereOptions = {
 	in?: string | undefined
 }
 
-/** The file loading `name` reads at a target, there now or once written, or why it reads none (R203, R204). */
-function readFileAt(
-	target: WriteTarget,
-	name: string,
-	resolved: ResolvedReference,
-	root: string,
-	shown: (path: string) => string,
-): { path: string } | { reason: string } {
+type ReadAt = { path: string } | { reason: string }
+
+/** What a place is looked up with: the name the files are filed under, how it resolves now, and how a path is shown. */
+type Lookup = { name: string; resolved: ResolvedReference; root: string; shown: (path: string) => string }
+
+/** The project section file loading reads in a folder, there now or once written, or why it reads none (R204, R220). */
+function readInFolder(target: WriteTarget, { name, resolved, root, shown }: Lookup): ReadAt {
 	const format = dataFormat(resolved)
-	const answering = answeringFile(target, name)
-	if (target.scope === 'project') {
-		if (format) return { reason: `the main document is ${format}, which has no project sections` }
-		// A data file never answers in a project folder, and answers after the Markdown ones here.
-		const markdown = answering !== undefined && formatOfFile(answering) === 'markdown' ? answering : undefined
-		const path = markdown ?? join(target.dir, `${name}.md`)
-		return gitIgnores(root, path) ? { reason: `git ignores ${shown(path)}, so it is not read` } : { path }
+	if (format) return { reason: `the main document is ${format}, which has no project sections` }
+	if (interfaceIdOf(name) !== undefined) return { reason: 'an interface document has no project sections' }
+	if (resolved.status === 'ambiguous') {
+		return { reason: 'the name is ambiguous, so no project section is read until a selection is written' }
 	}
+	const folder = target.folder as string
+	const place = placeInProject(root, folder)
+	if ('reason' in place) return place
+	const dir = join(place.path, '.agents', 'references')
+	const read = (file: string) => !gitIgnores(canonical(root), join(dir, file))
+	// Loading leaves out what git ignores first, and then the first Markdown file answers.
+	const forms = [`${name}.md`, join(name, 'README.md')]
+	const file = forms.find((form) => existsSync(join(dir, form)) && read(form)) ?? forms.slice(0, 1).find(read)
+	const path = join(target.dir, file ?? `${name}.md`)
+	return file === undefined ? { reason: `git ignores ${shown(path)}, so it is not read` } : { path }
+}
+
+/** The `repo` or `user` file loading reads, there now or once written, or why it reads none (R203, R220). */
+function readInTier(target: WriteTarget, { name, resolved, shown }: Lookup): ReadAt {
+	const { layers } = resolved.trace
+	const at = layers.findIndex(({ tier }) => tier === target.scope)
+	if (interfaceIdOf(name) !== undefined) {
+		// An interface is never composed: the lowest document answers, and a default only when there is no other (R14).
+		const lower = layers.slice(at + 1).find(({ tier, file }) => file !== undefined && tier !== 'default')
+		if (lower) {
+			const holder = lower.plugin === undefined ? shown(lower.path) : `the plugin ${lower.plugin}`
+			return { reason: `${holder} holds the interface document, which a file above it never changes` }
+		}
+	}
+	const answering = answeringFile(target, name)
 	if (answering === undefined) return { path: createdFile(target, name, resolved) }
-	if (format && formatOfFile(answering) === 'markdown') {
+	const format = dataFormat(resolved)
+	// A selection is read, and a file a `replace` above drops is hidden, not unread: only the format leaves one out.
+	if (format && layers[at]?.path === answering && layers[at]?.outcome === formatDiffers(format)) {
 		return {
 			reason: `${shown(answering)} is Markdown and the main document is ${format}, so its text is not read, and it keeps a ${format} file beside it from being read`,
 		}
@@ -136,10 +161,13 @@ export function whereReference(
 				]
 			: []),
 	]
+	// An older name's files are filed under the name it resolves as, which wins over one filed as asked (R97).
+	const filedAs = resolved.trace.alias?.resolvedAs ?? name.name
 	for (const target of targets) {
 		const scope = target.folder ?? target.scope
 		const shown = (path: string) => (target.scope === 'user' ? display(path) : relative(root, path))
-		const read = readFileAt(target, name.name, resolved, root, shown)
+		const lookup = { name: filedAs, resolved, root, shown }
+		const read = target.scope === 'project' ? readInFolder(target, lookup) : readInTier(target, lookup)
 		if ('reason' in read) {
 			report.omitted = [...(report.omitted ?? []), { scope, reason: read.reason }]
 			continue

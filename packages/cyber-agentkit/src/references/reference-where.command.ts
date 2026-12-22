@@ -71,20 +71,23 @@ export function whereCommand(layersFor: LayersFor, path = defaultReferencePath):
 					display,
 					in: args.in,
 				})
-				const output: ReferenceWhereOutput = compact({
+				const output: ReferenceWhereOutput = {
 					name: report.name,
 					status: report.status,
+					// Kept when empty: no place to write is an answer, and `omitted` says why.
 					files: report.files,
-					omitted: report.omitted,
-					headings: report.headings,
-					used: report.used,
-					options: report.options,
-					hint: report.used.length
-						? `${report.used.join(', ')} ${report.used.length === 1 ? 'is' : 'are'} read-only${report.files.length ? '; a customization goes in one of the files' : ''}.`
-						: undefined,
-					layers: args.trace ? report.layers.map((layer) => ({ ...layer, path: display(layer.path) })) : undefined,
-					warnings: report.warnings,
-				})
+					...compact({
+						omitted: report.omitted,
+						headings: report.headings,
+						used: report.used,
+						options: report.options,
+						hint: report.used.length
+							? `${report.used.join(', ')} ${report.used.length === 1 ? 'is' : 'are'} read-only${report.files.length ? '; a customization goes in one of the files' : ''}.`
+							: undefined,
+						layers: args.trace ? report.layers.map((layer) => ({ ...layer, path: display(layer.path) })) : undefined,
+						warnings: report.warnings,
+					}),
+				}
 				if (format === 'text') writeWarnings(report.warnings)
 				return result(output)
 			} catch (error) {

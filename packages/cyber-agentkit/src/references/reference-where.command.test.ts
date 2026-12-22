@@ -113,15 +113,25 @@ describe('where', () => {
 
 	it('R203, R220: gives each place left out with why', async () => {
 		const root = repo()
-		plugins(root, { a: { name: 'plugin\n' } })
-		write(root, '.agents/references/name.json', '{}')
-		write(fakeHome.value, '.agents/references/name.md', 'mine\n')
+		write(root, '.agents/references/name.md', 'mine\n')
+		write(fakeHome.value, '.agents/references/name.json', '{"a": 1}')
 
 		expect(await where('name', { root })).toBe(0)
 		const report = json<ReferenceWhereOutput>()
-		expect(report.files.map(({ path }) => path)).toEqual(['.agents/references/name.json'])
+		expect(report.files.map(({ path }) => path)).toEqual(['~/.agents/references/name.json'])
 		expect(report.omitted).toEqual([
-			{ scope: 'user', reason: expect.stringContaining('~/.agents/references/name.md is Markdown') },
+			{ scope: 'repo', reason: expect.stringContaining('.agents/references/name.md is Markdown') },
 		])
+	})
+
+	it('R220: gives an empty list of files, and no hint to write in one, when no place would be read', async () => {
+		const root = repo()
+		plugins(root, { a: { 'x.interface': '---\ninterface:\n  version: 1\n---\n\n## A\n\na\n' } })
+
+		expect(await where('x.interface', { root })).toBe(0)
+		const report = json<ReferenceWhereOutput>()
+		expect(report.files).toEqual([])
+		expect(report.omitted?.map(({ scope }) => scope)).toEqual(['repo', 'user'])
+		expect(report.hint ?? '').not.toContain('goes in one of the files')
 	})
 })
