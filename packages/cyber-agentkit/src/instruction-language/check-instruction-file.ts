@@ -1,4 +1,4 @@
-import { isPrefixedKey } from './annotations.js'
+import { coreKeys, isPrefixedKey } from './annotations.js'
 import type {
 	InstructionEdge,
 	InstructionEdgeReason,
@@ -16,9 +16,6 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'unresolved-mention',
 	'unknown-version',
 ]
-
-/** The keys the reader acts on; one of them kept as a key is not unknown, it is misplaced. */
-const coreKeys = ['id', 'depends']
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {

@@ -90,4 +90,50 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 		expect(answer.status === 'rewritten' && answer.text.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/)
 		expect(answer.status === 'rewritten' && answer.text.startsWith('\uFEFF')).toBe(true)
 	})
+
+	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const on = (body: string, address: string, key: string, ...items: string[]) => {
+		const answer = annotateInstructionId(head + body, 'a.md', address, key, items)
+		return answer.status === 'rewritten' ? answer.text.slice(head.length) : answer.status
+	}
+
+	it('R3: keeps the text after an entry out of it when the comment removed was what ended it', () => {
+		expect(on('- **R1** x\n  <!-- ail x.y: one -->\nOutside.\n', 'R1', 'x.y')).toBe('- **R1** x\n\nOutside.\n')
+	})
+
+	it('R1, R3: works on an annotation that holds a problem, and can repair it', () => {
+		expect(on('## A\n<!-- ail id: a; x.y: "one" -->\n', 'a', 'x.y', 'one')).toBe('## A\n<!-- ail id: a; x.y: one -->\n')
+		expect(on('## A\n<!-- ail id: a; x.y: "one" -->\n', 'a', 'x.y')).toBe('## A\n<!-- ail id: a -->\n')
+		expect(on('## **U1** t\n<!-- ail x.y: one --> note\n', 'U1', 'x.y')).toBe('## **U1** t\n note\n')
+	})
+
+	it('R2: reads and extends an annotation indented by a tab', () => {
+		expect(on('- **R1** x\n\t<!-- ail x.y: one -->\n', 'R1', 'x.y', 'two')).toBe(
+			'- **R1** x\n\t<!-- ail x.y: two -->\n',
+		)
+		expect(on('-\t**R1** x\n', 'R1', 'x.y', 'two')).toBe('-\t**R1** x\n    <!-- ail x.y: two -->\n')
+	})
+
+	it('R2, R8: goes after a blank line below HTML, and is refused where nothing would read it', () => {
+		expect(on('- **R1** x\n  <div>\n  a\n  </div>\n', 'R1', 'x.y', 'z')).toBe(
+			'- **R1** x\n  <div>\n  a\n  </div>\n\n  <!-- ail x.y: z -->\n',
+		)
+		expect(on('- **R1** x\n  ```\n  a\n', 'R1', 'x.y', 'z')).toBe('unplaceable')
+	})
+
+	it('R4: refuses a bare key the language does not define, and a quoted value', () => {
+		expect(on('- **R1** x\n', 'R1', 'state', 'z')).toBe('invalid-key')
+		expect(on('- **R1** x\n', 'R1', 'x.y', '"z"')).toBe('invalid-value')
+		expect(on('- **R1** x\n', 'R1', 'x.y', 'z', 'z')).toBe('- **R1** x\n  <!-- ail x.y: z, z -->\n')
+	})
+
+	it('R6: leaves each line its own ending in a file that mixes them', () => {
+		const mixed = `${head}## **U1** t\n\ntext\n\nmore\r\n`
+		const answer = annotateInstructionId(mixed, 'a.md', 'U1', 'x.y', ['z'])
+		expect(answer.status === 'rewritten' && answer.text.endsWith('\n\ntext\n\nmore\r\n')).toBe(true)
+	})
+
+	it('R7: changes nothing when the items are those the key holds, however they are written', () => {
+		expect(on('## A\n<!-- ail id: a; depends: b.md,c.md -->\n', 'a', 'depends', 'b.md', 'c.md')).toBe('unchanged')
+	})
 })

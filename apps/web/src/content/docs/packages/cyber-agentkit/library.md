@@ -192,8 +192,8 @@ rename is refused, no named file is rewritten.
 
 `annotateInstructionId(text, path, address, key, items)` sets one key of a declaration's annotation, such as `sdd.state` or
 `depends`, to `items`, or removes the key when `items` is empty. It adds an annotation when the declaration has none, and
-leaves every other character as written. It answers `invalid-key` for an id, and `invalid-value` for a value that would not
-read back. `instruction annotate <file> <id> <key> <value>`, or `--remove`, does the same in place.
+leaves all other text as written. It answers `invalid-key` for an id or an unknown bare key, `invalid-value` for a value that
+would not read back, and `unplaceable` when no place for the annotation keeps the rest of the file meaning what it did. `instruction annotate <file> <id> <key> <value>`, or `--remove`, does the same in place.
 
 `deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
 an entry. Every other character stays as written. When a same-file

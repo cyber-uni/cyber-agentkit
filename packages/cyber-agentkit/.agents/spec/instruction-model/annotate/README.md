@@ -23,6 +23,9 @@ Today an agent edits the comment by hand. It can put the comment where the langu
 - **N2** (induced) The file's own annotation. No address names the whole file.
   <!-- ail sdd.from: #750 -->
 
+- **N3** (induced) Checking that a value names something. A tool may record a dependency on what it writes next; [check](../../instruction-check/README.md) reports an edge that leads nowhere.
+  <!-- ail sdd.from: #750 -->
+
 ## Key terms
 
 - **K1** (induced) **annotate**: set one key of a declaration to a list of items, in place of all it held, or remove the key.
@@ -46,23 +49,26 @@ Today an agent edits the comment by hand. It can put the comment where the langu
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in, or an address that names no declaration or more than one, is not rewritten.
   - **UC1.2** (induced) A key or value the language could not read back is refused.
-  - **UC1.3** (induced) A declaration that holds the key in two annotations is refused.
+  - **UC1.4** (induced) A declaration where no annotation can be read, such as an item that ends in an unclosed code block, is refused.
+  - **UC1.3** (induced) A declaration that holds the key more than once is refused.
 
 ## Criteria
 
-- **R1** (directed) Setting a key replaces its whole value where the key stands, or adds the key to the annotation the declaration has. Every other character is unchanged. (UC1)
+- **R1** (directed) Setting a key replaces its whole value where the key stands, or adds the key to the annotation the declaration has. All other text is unchanged. (UC1)
   <!-- ail sdd.from: #750 -->
-- **R2** (induced) A declaration with no annotation gets one where the language places it. (UC1)
+- **R2** (induced) A declaration with no annotation gets one where the language places it, with the blank lines around it that [format](../../instruction-format/README.md) writes. (UC1)
   <!-- ail sdd.from: #750 -->
 - **R3** (directed) Removing a key leaves the other keys, and takes the annotation out when nothing else is in it. (UC1)
   <!-- ail sdd.from: #750 -->
-- **R4** (induced) A key that is an id or no key at all, and a value that would not read back as the items given, are refused, and nothing is written. (UC1.2)
+- **R4** (induced) A key that is an id, or a bare name the language does not define, and a value that would not read back as the items given, are refused, and nothing is written. (UC1.2)
   <!-- ail sdd.from: #750 -->
-- **R5** (directed) A file that does not opt in, an address that names no declaration or several, and a key held in two annotations are each refused with their own answer. (UC1.1, UC1.3)
+- **R5** (directed) A file that does not opt in, an address that names no declaration or several, and a key held more than once are each refused with their own answer. (UC1.1, UC1.3)
   <!-- ail sdd.from: #750 -->
 - **R6** (induced) The file keeps its byte order mark and line endings. (UC1)
   <!-- ail sdd.from: #750 -->
 - **R7** (induced) Setting a key to what it holds, or removing one that is not there, changes nothing and says so. (UC1)
+  <!-- ail sdd.from: #750 -->
+- **R8** (induced) A change is refused when, annotations aside, any declaration would cover other text, or any other key, edge or mention would read otherwise than before. (UC1, UC1.4)
   <!-- ail sdd.from: #750 -->
 
 ## Open questions

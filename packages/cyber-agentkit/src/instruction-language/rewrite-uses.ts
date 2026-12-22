@@ -44,10 +44,20 @@ export function asWritten(original: string, next: string): string {
 	if (counts.size < 2) return `${mark}${usual === '\n' ? next : next.replace(/\n/g, usual)}`
 	const lines = next.split('\n')
 	const last = lines.pop() as string
+	// The lines before and after the change keep their place; between them, a line is found by its text.
+	const most = Math.min(lines.length, written.length)
+	let head = 0
+	while (head < most && lines[head] === written[head]?.line) head++
+	let tail = 0
+	while (tail < most - head && lines.at(-1 - tail) === written.at(-1 - tail)?.line) tail++
 	const byText = new Map<string, string[]>()
-	for (const { line, ending } of written) byText.set(line, [...(byText.get(line) ?? []), ending])
-	const endingOf = (line: string, index: number) =>
-		lines.length === written.length ? written[index]?.ending : byText.get(line)?.shift()
+	for (const { line, ending } of written.slice(head, written.length - tail))
+		byText.set(line, [...(byText.get(line) ?? []), ending])
+	const endingOf = (line: string, index: number) => {
+		if (index < head || lines.length === written.length) return written[index]?.ending
+		const fromEnd = lines.length - index
+		return fromEnd <= tail ? written.at(-fromEnd)?.ending : byText.get(line)?.shift()
+	}
 	return `${mark}${lines.map((line, index) => `${line}${endingOf(line, index) ?? usual}`).join('')}${last}`
 }
 

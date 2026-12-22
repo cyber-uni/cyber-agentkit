@@ -1,4 +1,4 @@
-import { parseAnnotation } from './annotations.js'
+import { withoutKey } from './annotations.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { readInstructionLayout } from './parse-instruction-file.js'
 import { annotationItemRange, type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
@@ -91,20 +91,7 @@ export function droppedDeclaration(source: string, path: string, declaration: De
 	if (written === undefined) return undefined
 	if (written.form === 'label') return { start: written.start, end: written.end, text: '' }
 	const { start, end } = written.comment
-	const text = withoutIdKey(source.slice(start, end), written.item)
-	return text === undefined ? undefined : { start, end, text }
-}
-
-function withoutIdKey(comment: string, item: string): string | undefined {
-	const parsed = parseAnnotation(comment)
-	if (parsed === undefined) return undefined
-	if (parsed.keys.length === 1 && parsed.version === undefined && !parsed.malformed?.length) return ''
-	const key = `id\\s*:\\s*${item.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w./:-])`
-	for (const pattern of [`;\\s*${key}`, `\\b${key}\\s*;\\s*`, `\\b${key}`]) {
-		const next = comment.replace(new RegExp(pattern), '')
-		if (next !== comment) return next
-	}
-	return undefined
+	return { start, end, text: withoutKey(source.slice(start, end), 'id', written.item) }
 }
 
 function collect(node: InstructionTreeNode): InstructionTreeNode[] {

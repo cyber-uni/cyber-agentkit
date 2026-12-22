@@ -27,7 +27,7 @@ export type SectionRead = {
 	line: number
 	status: InstructionEdgeStatus
 	reason?: InstructionEdgeReason
-	/** The name of the file, section, or reference it leads to; a URL leads to itself. Absent when it does not resolve. */
+	/** The name of the file, section, entry, or reference it leads to; a URL leads to itself. Absent when it does not resolve. */
 	leadsTo?: string
 }
 
@@ -39,7 +39,7 @@ export type SectionFacts = {
 	section?: number
 	/** The edges it declares, in its own text and in that of its subsections that have no id, in file order. */
 	reads: SectionRead[]
-	/** Everything its edges lead to, through other sections and files in turn, sorted; itself too when a cycle leads back. */
+	/** Everything its edges lead to, through other sections, entries, and files in turn, sorted; itself too when a cycle leads back. */
 	reaches: string[]
 	/** The sections, and file roots, whose own edges lead to it, sorted. */
 	dependedOnBy: string[]

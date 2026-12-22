@@ -293,3 +293,24 @@ export function reservedSyntax(key: AnnotationKey): string[] {
 	const quoted = key.items.find((item) => item.startsWith('"') || item.startsWith("'"))
 	return quoted === undefined ? [] : [`the quoted item \`${quoted}\``]
 }
+
+/** The keys the language defines, which the reader acts on: one kept as a key is misplaced. A bare key of any other name is reserved for it (D4). */
+export const coreKeys: readonly string[] = ['id', 'depends']
+
+/** The comment without a key, the one that holds `item` when given, or nothing when it holds no other part. */
+export function withoutKey(comment: string, key: string, item?: string): string {
+	const parsed = parseAnnotation(comment)
+	const frame = annotationFrameSpans(comment)
+	const span =
+		annotationItemSpans(comment)?.[
+			parsed?.keys.findIndex((one) => one.key === key && (item === undefined || one.items.includes(item))) ?? -1
+		]
+	if (!parsed || !frame || !span) return comment
+	if (parsed.keys.length === 1 && parsed.version === undefined && !parsed.malformed?.length) return ''
+	const start = span.keySpan.start
+	const end = span.items.at(-1)?.end ?? span.keySpan.end
+	const after = frame.semicolons.find((mark) => mark.start >= end)
+	if (after) return `${comment.slice(0, start)}${comment.slice(after.end).trimStart()}`
+	const before = frame.semicolons.filter((mark) => mark.end <= start).at(-1)
+	return `${comment.slice(0, before?.start ?? start)}${comment.slice(end)}`
+}

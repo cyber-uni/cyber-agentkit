@@ -731,7 +731,7 @@ function annotateCommand({ writeFile }: InstructionCommandOptions): cli.Command 
 	return command({
 		name: 'annotate',
 		description:
-			"Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving every other character as written. Adds an annotation where the language places one when the declaration has none. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, two annotations of the declaration hold the key, or the value would not read back as given.",
+			"Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving all other text as written. Adds an annotation where the language places one when the declaration has none, with blank lines around it as `format` writes them. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, the declaration holds the key more than once, the value would not read back as given, or no place for the annotation leaves the rest of the file meaning what it did. Does not check that the value names something; `instruction check` does.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -787,17 +787,22 @@ function annotateCommand({ writeFile }: InstructionCommandOptions): cli.Command 
 					'invalid-key',
 					args.key === 'id'
 						? 'an id is changed with `instruction rename` or `instruction delete`'
-						: `${args.key} is not a key: write one name, or a tool name and a key name, such as \`sdd.state\``,
+						: `${args.key} is not a key to set: use \`depends\`, or a tool name and a key name, such as \`sdd.state\``,
 				)
 			if (answer.status === 'repeated-key')
 				return fail(
 					'repeated-key',
-					`${args.id} has ${args.key} on more than one line (${answer.lines.join(', ')}); keep one of them first`,
+					`${args.id} has ${args.key} more than once (line ${answer.lines.join(', ')}); keep one of them first`,
 				)
 			if (answer.status === 'invalid-value')
 				return fail(
 					'invalid-value',
-					'the value would not read back as given: an item holds no `;`, line break, or `--`',
+					'the value would not read back as given: an item holds no quoted text, `;`, line break, or `--`',
+				)
+			if (answer.status === 'unplaceable')
+				return fail(
+					'unplaceable',
+					`no place for the annotation of ${args.id} leaves the rest of ${args.file} meaning what it did; look for an unclosed code block or HTML in it`,
 				)
 			if (answer.status === 'rewritten') (writeFile ?? writeFileSync)(path, answer.text)
 			const did = answer.status === 'unchanged' ? 'unchanged' : args.remove ? 'removed' : 'set'
@@ -1336,7 +1341,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
