@@ -53,11 +53,15 @@ files are seen only through a lookup the caller passes.
   language reads none, is an `unplaced-version` warning that does not fail the check.
 - E19 (induced, instruction-check#R21; instruction-model#R43): a tagged comment that follows nothing it can describe is an
   `unplaced-annotation` warning with its line, which does not fail the check; a comment without the tag says nothing.
+- E19a (induced, instruction-check#R21; instruction-model#R7): a `;` inside an annotation value leaves a part that cannot be
+  read; the check warns `malformed-annotation` with its line, keeps the entry and its keys, and fails nothing.
 - E20 (induced, instruction-check#R21; instruction-model#R43): a tagged comment before the first heading of a file that opts in
   through front matter is reported as a warning with its line, and fails nothing.
 - E21 (induced, instruction-format#R17; instruction-check#R1, R2): `checkInstructionModel` checks a model already read,
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
-- E22 (induced, instruction-check#R17; instruction-model#R56): two entries that would get the same address fail the check
+- E22 (induced, instruction-check#R25; instruction-model#R62; issue #755): `metadata.ail` that is not the string `"1.0"`
+  is a failing `unknown-version` problem.
+- E23 (induced, instruction-check#R17; instruction-model#R56): two entries that would get the same address fail the check
   however the section is addressed, including an entry in a nested section that has no id of its own, which takes the
   address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.

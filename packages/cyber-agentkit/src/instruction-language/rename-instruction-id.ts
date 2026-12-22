@@ -1,0 +1,95 @@
+import { declaresByLabel, findDeclaration, renamedDeclaration } from './declaration.js'
+import { isIdentifier } from './identifier.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import {
+	changeDeclarations,
+	type InstructionChangeRefusal,
+	type InstructionUse,
+	normalizedText,
+	replaceSpans,
+	under,
+	withoutOthers,
+	writtenAt,
+} from './rewrite-uses.js'
+import { entryIdGrammar, idGrammar, splitNamespace } from './section-address.js'
+import type { InstructionTraceFile } from './trace-instruction-id.js'
+
+const sectionIdPattern = new RegExp(`^${idGrammar}$`)
+const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
+
+/** What renaming an address in one opted-in file answers (instruction-rename R1 to R6). */
+export type InstructionRename =
+	| { status: 'not-opted-in' }
+	| { status: 'rewritten'; text: string }
+	| { status: 'not-found' }
+	| InstructionChangeRefusal
+
+/** One named other file whose text an across-files rename rewrote. */
+export type InstructionRenameFile = {
+	path: string
+	text: string
+}
+
+/** What renaming an address across named files answers (instruction-rename-across-files R1 to R12). */
+export type InstructionRenameAcross =
+	| { status: 'not-opted-in' }
+	| { status: 'rewritten'; text: string; others: InstructionRenameFile[] }
+	| { status: 'not-found' }
+	| InstructionChangeRefusal
+
+/**
+ * Renames a declared id in an opted-in file and rewrites every same-file `depends` edge and mention whose address goes
+ * through it (instruction-rename R1 to R7). Answers `not-opted-in` when the file does not opt in. The given text is not
+ * changed.
+ */
+export function renameInstructionId(text: string, path: string, address: string, nextId: string): InstructionRename {
+	return withoutOthers(renameInstructionIdAcross(text, path, address, nextId))
+}
+
+/**
+ * Renames a declared id in an opted-in file and rewrites every `depends` edge and mention whose address goes through it,
+ * in that file and in each named other file (instruction-rename-across-files R1 to R12). Answers `not-opted-in` when the
+ * renamed file does not opt in. A named other file that does not opt in is left as written. When the rename is refused,
+ * no named file is rewritten. The given texts are not changed.
+ */
+export function renameInstructionIdAcross(
+	text: string,
+	path: string,
+	address: string,
+	nextId: string,
+	others: readonly InstructionTraceFile[] = [],
+): InstructionRenameAcross {
+	const source = normalizedText(text)
+	const model = parseInstructionFile(source, path)
+	if (model === undefined) return { status: 'not-opted-in' }
+	const found = findDeclaration(model, address)
+	if (found.status !== 'found') return found
+	if (!validNext(found.kind, declaresByLabel(source, path, found), nextId)) return { status: 'invalid-id' }
+	const nextPath = `${found.idPath.slice(0, -found.id.length)}${nextId}`
+	if ([...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === nextPath))
+		return { status: 'duplicate-id' }
+	return changeDeclarations(text, { path, model }, others, {
+		address: (use) => renamedAddress(use, found.idPath, nextId),
+		idPath: (use) =>
+			under(use.idPath, found.idPath) ? `${nextPath}${use.idPath.slice(found.idPath.length)}` : use.idPath,
+		edit: (rewritten) => {
+			const span = renamedDeclaration(rewritten, path, found, nextId)
+			return span === undefined ? { status: 'not-found' as const } : replaceSpans(rewritten, [span])
+		},
+	})
+}
+
+/** The address of a use once the declaration at `idPath` is `nextId`, when the address writes that declaration's id. */
+function renamedAddress(use: InstructionUse, idPath: string, nextId: string): string | undefined {
+	const at = writtenAt(use, idPath)
+	if (at === undefined) return undefined
+	const { namespace, rest } = splitNamespace(use.address)
+	const ids = rest.split('/')
+	ids[at] = nextId
+	return `${namespace === undefined ? '' : `${namespace}:`}${ids.join('/')}`
+}
+
+function validNext(kind: 'section' | 'entry', identifier: boolean, nextId: string): boolean {
+	if (identifier) return isIdentifier(nextId)
+	return kind === 'section' ? sectionIdPattern.test(nextId) : entryIdPattern.test(nextId)
+}

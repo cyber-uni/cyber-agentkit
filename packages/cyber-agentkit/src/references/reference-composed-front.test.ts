@@ -35,6 +35,37 @@ describe('section ids through composition (resolve R170 to R173)', () => {
 		expect(resolved.content).toBe('## Create\n\n<!-- ail id: create -->\n\nbase create\n\n## Close\n\nmine\n')
 	})
 
+	it('heading-block R5: composition keeps a blank line after a heading run when the source had one, and writes none when it had none', () => {
+		const tight = resolve(
+			layer('repo', { [`${name}.md`]: '## Other\n\nmine\n' }),
+			layer(
+				'plugin',
+				{ [`${name}.md`]: `${optInComment}\n\n## Tone\n<!-- ail id: tone -->\nBe brief.\n\n## Other\n\nbase\n` },
+				'a',
+			),
+		)
+		expect(tight.content).toBe(`${optInComment}\n\n## Tone\n\n<!-- ail id: tone -->\nBe brief.\n\n## Other\n\nmine\n`)
+		expect(formatInstructionFile(tight.content ?? '', 'AGENTS.md')).toEqual({
+			status: 'canonical',
+			text: tight.content,
+		})
+		const spaced = resolve(
+			layer('repo', { [`${name}.md`]: '## Other\n\nmine\n' }),
+			layer(
+				'plugin',
+				{ [`${name}.md`]: `${optInComment}\n\n## Tone\n<!-- ail id: tone -->\n\nBe brief.\n\n## Other\n\nbase\n` },
+				'a',
+			),
+		)
+		expect(spaced.content).toBe(
+			`${optInComment}\n\n## Tone\n\n<!-- ail id: tone -->\n\nBe brief.\n\n## Other\n\nmine\n`,
+		)
+		expect(formatInstructionFile(spaced.content ?? '', 'AGENTS.md')).toEqual({
+			status: 'canonical',
+			text: spaced.content,
+		})
+	})
+
 	it('R173: a patch with text and no id of its own keeps the lower id; an id of its own wins', () => {
 		const lower = layer('plugin', { [`${name}.md`]: base }, 'a')
 		const kept = resolve(layer('repo', { [`${name}.md`]: '## Create\n\nmine\n' }), lower)
@@ -241,13 +272,13 @@ describe('annotation comments of nested sections through composition (resolve R1
 		expect(patched.content).not.toContain('id: a')
 	})
 
-	it('R179: a comment after a blank line below an annotation is body text, as the parser reads it', () => {
+	it('R171, R173: a depends comment after a blank line below an annotation is kept through a patch, as the parser reads it', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\nmine\n' }),
 			layer('plugin', { [`${name}.md`]: '## A\n<!-- ail id: a -->\n\n<!-- ail depends: #b -->\n\nbase a\n' }, 'a'),
 		)
 
-		expect(resolved.content).toBe('## A\n\n<!-- ail id: a -->\n\nmine\n')
+		expect(resolved.content).toBe('## A\n\n<!-- ail id: a; depends: #b -->\n\nmine\n')
 	})
 
 	it('R185: a comment indented four spaces under a heading is text: no id is read from it, and nothing moves', () => {
@@ -612,8 +643,8 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		)
 
 		expect(resolved.warnings).toEqual([])
-		expect(resolved.content).toContain('# Guide\n\n<!-- ail owner: house -->\n\nHouse guide.\n')
-		expect(resolved.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\n\nHouse style.\n')
+		expect(resolved.content).toContain('# Guide\n\n<!-- ail owner: house -->\nHouse guide.\n')
+		expect(resolved.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\nHouse style.\n')
 		expect(formatInstructionFile(resolved.content ?? '', 'AGENTS.md')).toEqual({
 			status: 'canonical',
 			text: resolved.content,
@@ -720,7 +751,7 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 
 		expect(alone.content).toBe(text)
 		expect(layered.content).toBe(
-			`${optInComment}\n\n## A\n\n<!-- ail id: a -->\n\n    <!-- merge: remove -->\n\nbase a\n\n## B\n\nmine\n`,
+			`${optInComment}\n\n## A\n\n<!-- ail id: a -->\n    <!-- merge: remove -->\n\nbase a\n\n## B\n\nmine\n`,
 		)
 		expect(formatInstructionFile(layered.content ?? '', 'AGENTS.md')).toEqual({
 			status: 'canonical',

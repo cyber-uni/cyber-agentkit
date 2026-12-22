@@ -24,6 +24,7 @@ describe('readHeadingRun', () => {
 		['## A\n\n<!-- toc -->\n\nbody\n'],
 		['## A\n\n<!-- note\nover lines -->\n<!-- ail id: a -->\n\nbody\n'],
 		['## A\n<!-- ail id: a -->\n\n<!-- toc -->\n'],
+		['## A\n<!-- toc: false -->\n\n<!-- ail id: a -->\n'],
 		['## A\n\n    <!-- ail id: a -->\n'],
 		['## A\nbody\n<!-- ail id: a -->\n'],
 		['## A\n\n<!-- open\n\nbody\n'],
@@ -31,15 +32,16 @@ describe('readHeadingRun', () => {
 		expect(starts(body)).toEqual(parserRun(body, 0))
 	})
 
-	it('E1: a comment over several lines is one comment of the run, and the run ends at the blank line', () => {
+	it('E1: a comment over several lines is one comment of the run, and a blank line between comments does not end it', () => {
 		const run = readHeadingRun(
 			'## A\n\n<!-- note\nmore -->\n<!-- ail id: a -->\n\n<!-- ail owner: me -->'.split('\n'),
 			1,
 		)
-		expect(run).toMatchObject({ start: 2, end: 5, gap: true, annotated: true, belongs: true })
+		expect(run).toMatchObject({ start: 2, end: 7, gap: true, annotated: true, belongs: true })
 		expect(run.comments.map(({ start, end }) => [start, end])).toEqual([
 			[2, 3],
 			[4, 4],
+			[6, 6],
 		])
 	})
 

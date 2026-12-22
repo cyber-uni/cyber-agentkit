@@ -1,3 +1,6 @@
+import type { InstructionVersion } from './annotations.js'
+import type { InstructionTarget } from './parse-target.js'
+
 /** Where a section or an entry sits in the LF-normalized text, with a leading BOM dropped: character offsets (end exclusive) and 1-based lines. */
 export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
 
@@ -50,8 +53,12 @@ export type InstructionEdge = {
 	section?: number
 	/** The index in `entries` of the entry that declares it; absent for an edge of a section or of the whole file. */
 	entry?: number
-	/** The item as written. */
+	/** The target as written; for a member of a group, such as `a.md#{R1, R2}`, the target it stands for, `a.md#R1`. */
 	target: string
+	/** The whole group as written, when the edge is one member of it. */
+	group?: string
+	/** The item read as a grammar target: a URL, a `ref:` reference, or a path with an optional address. */
+	parsed: InstructionTarget
 	/**
 	 * The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. A URL
 	 * and a reference edge keep the item as written: they name no file of the folder.
@@ -65,6 +72,16 @@ export type InstructionEdge = {
 	status: InstructionEdgeStatus
 	reason?: InstructionEdgeReason
 	line: number
+}
+
+/**
+ * A mention: a target with an address in square brackets in the text, such as `[#R4]`. It names a declaration as an edge
+ * does and is found and rewritten the same way, but the text does not depend on what it names. `section` and `entry` are
+ * those it sits in.
+ */
+export type InstructionMention = InstructionEdge & {
+	/** Where its target is written, without the brackets; for a member of a group, its address or the range that takes it in. */
+	range: InstructionRange
 }
 
 /** An annotation key (one `key: value` part, instruction-model K16) the reader does not act on, kept with where it sits. */
@@ -83,12 +100,20 @@ export type InstructionProblemCode =
 	| 'invalid-id'
 	| 'extra-id'
 	| 'unresolved-edge'
+	/** A mention that names nothing. */
+	| 'unresolved-mention'
+	/** A warning: text that reads as a mention and that Markdown takes as a link or a link definition, such as `[#R4](note)`. */
+	| 'hidden-mention'
 	| 'reserved-syntax'
 	| 'trailing-text'
 	/** A warning: a bare version after a heading or an entry, where the language reads none (instruction-model R51). */
 	| 'unplaced-version'
+	/** An error: `metadata.ail` is not the string `"1.0"`, the one version the reader knows (instruction-model R2). */
+	| 'unknown-version'
 	/** A warning: a tagged comment that follows nothing it can describe, so it is skipped (instruction-model R43). */
 	| 'unplaced-annotation'
+	/** A warning: a part of a tagged comment the reader could not read, such as a `;` in a value; the keys beside it are kept (instruction-model R7, D3). */
+	| 'malformed-annotation'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */
 	| 'excluded-region'
 
@@ -120,6 +145,8 @@ export type InstructionModel = {
 	path: string
 	/** The declared language version, such as `1.0`. */
 	version: string
+	/** The version read as dotted numbers. Absent when the written version is not one, such as `null`. */
+	parsedVersion?: InstructionVersion
 	/** Where the file declared it: the `metadata.ail` of its frontmatter, or the version of the annotation before its first heading. */
 	optIn: 'frontmatter' | 'comment'
 	sections: InstructionSection[]
@@ -128,6 +155,8 @@ export type InstructionModel = {
 	keys: InstructionKey[]
 	/** The paragraphs and list items that carry an annotation (instruction-model K12); absent when there are none. */
 	entries?: InstructionEntry[]
+	/** The mentions in the text, in file order; absent when there is none. */
+	mentions?: InstructionMention[]
 	problems: InstructionProblem[]
 	owned: InstructionOwnedRanges
 	/** Where the managed regions that end the file begin (character offset and 1-based line), when the file holds any. */

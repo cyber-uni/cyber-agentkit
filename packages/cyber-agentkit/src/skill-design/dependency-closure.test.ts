@@ -15,7 +15,6 @@ import {
 import { inputHashes, reachOf } from './input-hashes.js'
 import { optedInSkill, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
-import { selectionLines } from './stale-cases.js'
 import type { InputHashes } from './test-result.js'
 
 describe('dependency closure of a skill that opts in (R227)', () => {
@@ -38,6 +37,16 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 				(name) => after.inputs?.['root']?.[name] !== before.inputs?.['root']?.[name],
 			),
 		).toEqual(['SKILL.md#style'])
+	})
+
+	it('leaves what a mention names out of the inputs', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => `${text}\nSee [references/unread.md#gone] and [#style].\n`)
+		writeFileSync(join(skill.folder, 'references/unread.md'), '<!-- ail 1.0 -->\n# Unread\n')
+		const after = read(skill)
+		for (const scope of Object.keys(after.scopes)) expect(names(after, scope)).toEqual(names(before, scope))
+		expect(after.unresolvedEdges).toEqual(before.unresolvedEdges)
 	})
 
 	it('E2: counts a reached file that did not opt in as a whole file (R227)', () => {
@@ -565,7 +574,7 @@ describe('the text each reached item covers (instruction-explain R28)', () => {
 	})
 })
 
-describe("an entry's edges add no input (skill-design/test R239)", () => {
+describe("an entry's edges add no input to a scope that reads its section (skill-design/test R239)", () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
 	const files = (annotation: string) => ({
 		'references/other.md': '<!-- ail 1.0 -->\n# Other\n\n## Part\n<!-- ail id: part -->\n\nPart text.\n',
@@ -586,15 +595,21 @@ describe("an entry's edges add no input (skill-design/test R239)", () => {
 		expect(lost.unresolvedEdges ?? []).toEqual(plain.unresolvedEdges ?? [])
 	})
 
-	it('E21: an edge to an entry resolves, is reported as no unresolved edge, and leaves the whole file as the input', () => {
-		const files = optedInSkill({
-			'references/other.md': '<!-- ail 1.0 -->\n# Other\n\nText.\n<!-- ail id: UC1 -->\n',
-			'references/write.md': '<!-- ail 1.0; depends: other.md#UC1 -->\n# Write\n\nIntro.\n',
-		})
-		const hashes = inputHashes(readSkill(files.folder) as SkillFiles, evalCriteria, {}) as InputHashes
-		expect(hashes.unresolvedEdges ?? []).toEqual([])
-		const printed = selectionLines({ stale: [], scopes: [], current: 0, unresolvedEdges: hashes.unresolvedEdges })
-		expect(printed.join('\n')).not.toContain('unresolved edge')
-		expect(Object.values(hashes.inputs ?? {}).some((list) => 'references/other.md' in list)).toBe(true)
+	it('E21: an edge to an entry hashes that entry alone, with what is nested in it and what its own edges reach', () => {
+		const hashes = (own: string, nested: string, other: string) => {
+			const skill = optedInSkill({
+				'references/other.md': `<!-- ail 1.0 -->\n# Other\n\n## Route\n<!-- ail id: route -->\n\n- **R3** ${own}\n  - ${nested}\n  <!-- ail depends: #far -->\n- **R4** ${other}\n\n## Far\n<!-- ail id: far -->\n\nFar text.\n`,
+				'references/write.md': '<!-- ail 1.0; depends: other.md#route/R3 -->\n# Write\n\nIntro.\n',
+			})
+			const found = inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {}) as InputHashes
+			expect(found.unresolvedEdges ?? []).toEqual([])
+			return Object.values(found.inputs ?? {}).find((list) => 'references/write.md' in list)
+		}
+		const first = hashes('one', 'nested', 'four')
+		const names = Object.keys(first ?? {}).filter((name) => name.startsWith('references/other.md'))
+		expect(names.sort()).toEqual(['references/other.md#far', 'references/other.md#route/R3'])
+		expect(hashes('one', 'nested', 'reworded')).toEqual(first)
+		expect(hashes('reworded', 'nested', 'four')).not.toEqual(first)
+		expect(hashes('one', 'reworded', 'four')).not.toEqual(first)
 	})
 })

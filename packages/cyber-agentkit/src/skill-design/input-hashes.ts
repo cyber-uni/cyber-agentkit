@@ -28,7 +28,7 @@ import {
 	type Span,
 	skillModels,
 	spansWithout,
-	stripComments,
+	walkedText,
 } from './dependency-closure.js'
 import {
 	type EvalSuite,
@@ -42,7 +42,7 @@ import {
 import { dependencySkillFolders } from './plugin-load.js'
 import { walkReference } from './reference-walk.js'
 import { criteriaFiles, readSkill, type SkillFiles, sectionSpan } from './skill-files.js'
-import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
+import { findSkillPlugin, pluginSkills, type SkillPlugin } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
 import { type Stub, stubFiles, stubFolders, stubReplies } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
@@ -525,6 +525,8 @@ export type ScopeClosures = {
 	 * changes which rubrics such a case tests, and so its own definition's hash.
 	 */
 	criteria: { cases: string[]; texts: CoveredText[] }
+	/** By case ID, the criteria the entry of a case names; a case that names none is absent. */
+	named: Record<string, string[]>
 }
 
 /** A case's own definition, as `skill test` hashes it with the case (R180), with paths relative to the skill. */
@@ -581,6 +583,9 @@ export function scopeClosures(
 				.sort(),
 			texts: criteriaTexts(skill),
 		},
+		named: Object.fromEntries(
+			all.flatMap((item) => (item.kind === 'outcome' && item.item.criteria ? [[item.id, item.item.criteria]] : [])),
+		),
 		scopes: scopesOf(skill, suite, all, options).scopes,
 		scopeOf: Object.fromEntries(all.map((item) => [item.id, item.scope])),
 		owned: Object.fromEntries(
@@ -792,7 +797,7 @@ function scopesOf(
 		const rootText = splitBody(rootRanges.map((range) => skillText.slice(range.start, range.end)).join('\n')).shared
 		const rootClosure = closureOf(
 			models,
-			[{ text: stripComments(rootText), from: '.' }],
+			[{ text: walkedText(rootText), from: '.' }],
 			edgesIn(skillModel, rootRanges),
 			reachOfTexts,
 		)
@@ -819,8 +824,8 @@ function scopesOf(
 			const closure = closureOf(
 				models,
 				[
-					{ text: stripComments(sharedPreamble), from: '.' },
-					{ text: stripComments(own.join('\n')), from: '.' },
+					{ text: walkedText(sharedPreamble), from: '.' },
+					{ text: walkedText(own.join('\n')), from: '.' },
 					{ text: `[${folder.name}](${instructions})`, from: '.' },
 				],
 				edgesIn(skillModel, [preamble]),
@@ -937,16 +942,27 @@ export function builtScriptsHash(skill: SkillFiles): string | undefined {
 	return hashOf(scripts.map((path) => [path, readFileSync(join(skill.folder, path), 'utf8')]))
 }
 
-function runResolved(layers: ReferenceLayers, skillFolder: string): (name: string) => ResolvedReference {
-	const found = findSkillPlugin(skillFolder)
-	const read: ReferenceLayer[] = [
+/**
+ * The layers a run reads a named reference from (R179), highest first: the managed tier, the plugin the skill is
+ * developed in (`found`), the host plugin, and the skill's own defaults, when a skill is given.
+ */
+export function runLayers(
+	layers: ReferenceLayers,
+	found: SkillPlugin | undefined,
+	skillFolder: string | undefined,
+): ReferenceLayer[] {
+	return [
 		...layers.layers.filter((layer) => layer.tier === 'managed'),
 		...(found ? [{ tier: 'plugin' as const, dir: join(found.root, 'references'), plugin: found.name }] : []),
 		...layers.layers.filter(
 			(layer) => layer.tier === 'plugin' && layer.origin === 'host' && layer.plugin !== found?.name,
 		),
-		defaultLayer(skillFolder),
+		...(skillFolder === undefined ? [] : [defaultLayer(skillFolder)]),
 	]
+}
+
+function runResolved(layers: ReferenceLayers, skillFolder: string): (name: string) => ResolvedReference {
+	const read = runLayers(layers, findSkillPlugin(skillFolder), skillFolder)
 	return (name) => resolveReference(name, { layers: read, harnesses: [] }, { projectSections: false })
 }
 

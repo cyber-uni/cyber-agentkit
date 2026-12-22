@@ -82,7 +82,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 
 - R179-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment that spans lines is plain text of the section, not moved after the heading nor kept across layers`.
 - R179-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment after body text is body text: composition gives no section an id or an edge`.
-- R179-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment after a blank line below an annotation is body text, as the parser reads it`.
+- R179-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends comment after a blank line below an annotation is kept through a patch, as the parser reads it`.
 
 ## reference#R181
 

@@ -11,6 +11,8 @@ vi.mock('../instruction-language/heading-annotation-run.js', async (original) =>
 		'',
 		comment,
 		'',
+		'Unread.',
+		'',
 		...lines.slice(from),
 	],
 }))

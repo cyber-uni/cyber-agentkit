@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { inputHashes } from './input-hashes.js'
-import { scopedSkill } from './skill-design.fixtures.js'
-import { coChange, fileOf, measureStructure, predictStale } from './structure-measure.js'
+import { optedInSkill, scopedSkill } from './skill-design.fixtures.js'
+import { coChange, fileOf, measureStructure, predictStale, structureSource } from './structure-measure.js'
 
 const measured = () => {
 	const hashes = inputHashes(scopedSkill(), ['C1', 'C2', 'C3'])
@@ -90,6 +90,66 @@ describe('measureStructure (#537)', () => {
 
 	it('is empty when the scope inputs were not recorded', () => {
 		expect(measureStructure({})).toEqual({ cases: 0, scopes: [], parts: [] })
+	})
+})
+
+describe('measureStructure from declared edges (#663)', () => {
+	const measured = () => {
+		const hashes = inputHashes(optedInSkill(), ['C1', 'C2', 'C3'])
+		if (!hashes) throw new Error('the fixture has readable evals')
+		return { hashes, measure: measureStructure(hashes) }
+	}
+
+	it('R1: computes blast radius from the declared-edge inputs of each scope', () => {
+		const { hashes, measure } = measured()
+		expect(hashes.bases).toEqual({ root: 'edges', write: 'edges', audit: 'edges' })
+		const voice = measure.parts.find((part) => part.part === 'SKILL.md#voice')
+		expect(voice).toMatchObject({ scopes: ['write'], cases: 1 })
+		expect(measure.parts.map((part) => part.part)).toEqual(expect.arrayContaining(['SKILL.md#style', 'SKILL.md#voice']))
+	})
+
+	it('R3: leaves a section no declared edge reaches out of every scope, so it has no blast radius', () => {
+		const { measure } = measured()
+		expect(measure.parts.map((part) => part.part)).not.toContain('SKILL.md#unused')
+		expect(measure.parts.map((part) => part.part)).not.toContain('references/guide.md#two')
+	})
+
+	it('R2: a skill that does not opt in still measures the guessed heading inputs', () => {
+		const hashes = inputHashes(scopedSkill(), ['C1', 'C2', 'C3'])
+		if (!hashes) throw new Error('the fixture has readable evals')
+		expect(hashes.bases).toBeUndefined()
+		expect(Object.keys(hashes.inputs?.['write'] ?? {})).toContain('SKILL.md ## Done when')
+	})
+})
+
+describe('structureSource (#663)', () => {
+	it('R5: names declared edges when every scope other than trigger was taken by edges', () => {
+		expect(
+			structureSource({
+				inputs: { trigger: { description: 'h' }, root: { 'SKILL.md': 'h' }, write: { 'references/write.md': 'h' } },
+				bases: { root: 'edges', write: 'edges' },
+			}),
+		).toEqual({ source: 'declared edges' })
+	})
+
+	it('R6: names guessed headings and links when no scope was taken by edges', () => {
+		expect(
+			structureSource({
+				inputs: { trigger: { description: 'h' }, root: { 'SKILL.md body': 'h' } },
+			}),
+		).toEqual({ source: 'guessed headings and links' })
+	})
+
+	it('names each scope when some were taken by edges and some were not', () => {
+		expect(
+			structureSource({
+				inputs: { root: { 'SKILL.md': 'h' }, write: { 'SKILL.md ## Done when': 'h' } },
+				bases: { root: 'edges' },
+			}),
+		).toEqual({
+			source: 'mixed',
+			sources: { root: 'declared edges', write: 'guessed headings and links' },
+		})
 	})
 })
 

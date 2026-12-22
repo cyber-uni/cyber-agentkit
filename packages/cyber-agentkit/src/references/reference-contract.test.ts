@@ -88,6 +88,41 @@ describe('contractExcerpt', () => {
 			'Reviewer is not a party of the contract; its parties are Delegator, Delegatee',
 		)
 	})
+
+	const opted = {
+		metadata: { ail: '1.0' },
+		contract: { id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] },
+	}
+	const optedBody =
+		'## Delegator\n<!-- ail id: delegator -->\n\nbrief it\n\n## Delegatee\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n<!-- ail id: report -->\n\nReport back.\n'
+	const reworded =
+		'## Delegator\n<!-- ail id: delegator -->\n\nbrief it\n\n## The worker\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n<!-- ail id: report -->\n\nReport back.\n'
+
+	it('R1, R2: an opted-in contract is excerpted by declared id after the heading is reworded', () => {
+		expect(contractExcerpt(contract, reworded, 'delegatee', opted).text).toBe(
+			'Version: delegation-contract 1\n\n## The worker\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n<!-- ail id: report -->\n\nReport back.\n',
+		)
+	})
+
+	it('R3: an unknown id, and an id of a nested section, are refused', () => {
+		expect(contractExcerpt(contract, optedBody, 'missing', opted).problem).toBe(
+			'missing is not a party of the contract; its parties are Delegator, Delegatee',
+		)
+		expect(contractExcerpt(contract, optedBody, 'report', opted).problem).toBe('report is not a top-level section')
+	})
+
+	it('R4: a contract that does not opt in is still excerpted by the party heading', () => {
+		expect(contractExcerpt(contract, body, 'Delegatee').text).toBe(
+			'Version: delegation-contract 1\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n',
+		)
+	})
+
+	it('R5, R6: an opted-in contract is excerpted by party name while the heading matches, and refused after it does not', () => {
+		expect(contractExcerpt(contract, optedBody, 'Delegatee', opted).text).toContain('## Delegatee')
+		expect(contractExcerpt(contract, reworded, 'Delegatee', opted).problem).toBe(
+			'the contract has no top-level section Delegatee',
+		)
+	})
 })
 
 describe('checkContractVersion', () => {

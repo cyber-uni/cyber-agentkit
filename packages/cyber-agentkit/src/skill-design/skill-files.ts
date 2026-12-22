@@ -120,22 +120,27 @@ export function criteriaFiles(skill: SkillFiles): string[] {
 	return files
 }
 
-/** One `## Done when` item: its ID `C<n>`, when it has one, and the file it is in. */
-export type CriterionItem = { id: string | undefined; file: string }
+/**
+ * One `## Done when` item: its ID `C<n>`, when it has one, the file it is in, and its line there, from 0. In `SKILL.md`
+ * the line counts from the start of the body.
+ */
+export type CriterionItem = { id: string | undefined; file: string; line: number }
 
 /**
  * The `## Done when` items of a Markdown text, or `undefined` when it has no such section. In `SKILL.md`, an item with
  * no ID that links a reference file points to that file's list, and is not an item itself.
  */
 function doneWhenItems(markdown: string, file: string): CriterionItem[] | undefined {
-	const done = section(markdown, 'Done when')
+	const lines = markdown.split('\n')
+	const done = sectionLines(lines, 'Done when')
 	if (done === undefined) return undefined
-	return done
-		.split('\n')
-		.filter((line) => /^[-*] /.test(line))
-		.map((line) => ({ id: /^[-*] \*\*(C\d+)\.?\*\*/.exec(line)?.[1], file, line }))
-		.filter((item) => item.id !== undefined || !(file === 'SKILL.md' && /\]\((?:\.\/)?references\//.test(item.line)))
-		.map(({ id }) => ({ id, file }))
+	return lines
+		.slice(done.start + 1, done.end)
+		.map((text, index) => ({ text, line: done.start + 1 + index }))
+		.filter(({ text }) => /^[-*] /.test(text))
+		.map(({ text, line }) => ({ id: /^[-*] \*\*(C\d+)\.?\*\*/.exec(text)?.[1], file, line, text }))
+		.filter((item) => item.id !== undefined || !(file === 'SKILL.md' && /\]\((?:\.\/)?references\//.test(item.text)))
+		.map(({ id, line }) => ({ id, file, line }))
 }
 
 /**

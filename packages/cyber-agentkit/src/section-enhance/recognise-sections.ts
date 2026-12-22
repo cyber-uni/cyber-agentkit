@@ -57,7 +57,8 @@ function headingOf(wording: string): string | undefined {
  */
 export function sourceOf(text: string): { source: string; optedIn: boolean; shift: number; blocked?: string } {
 	const plain = normalizeText(text)
-	if (parseInstructionFile(plain, 'AGENTS.md')) return { source: plain, optedIn: true, shift: 0 }
+	// Only `"1.0"` opts a file in (#755). A model with any other `metadata.ail` is an unknown-version file, not an opted-in one.
+	if (parseInstructionFile(plain, 'AGENTS.md')?.version === '1.0') return { source: plain, optedIn: true, shift: 0 }
 	// the front matter is found and read by the parser's own functions, so enhance and the parser always agree (R81)
 	const front = frontMatterBlock(plain)
 	if (!front) return { source: `${optInMarker}\n\n${plain}`, optedIn: false, shift: 2 }

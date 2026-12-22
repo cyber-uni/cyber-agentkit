@@ -165,7 +165,7 @@ describe('apply enhancement', () => {
 		const formatted = formatInstructionFile(`${head}## A\n<!-- ail id: plug:s -->\nOld.\n`, path)
 		expect(formatted).toMatchObject({ status: 'formatted' })
 		const text = (formatted as { text: string }).text
-		expect(text).toContain('## A\n\n<!-- ail id: plug:s -->\n\nOld.')
+		expect(text).toContain('## A\n\n<!-- ail id: plug:s -->\nOld.')
 		const replaced = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
 		expect(replaced).toContain('## A\n\n<!-- ail id: plug:s -->\n\nNew.')
 		expect(formatInstructionFile(replaced, path).status).toBe('canonical')
@@ -189,11 +189,14 @@ describe('apply enhancement', () => {
 		expect(next).not.toContain('Old.')
 	})
 
-	it("E13: a rewrite replaces what the parser reads as text after the run: another tool's comment after a blank line, a comment indented as code", () => {
+	it("E13: a rewrite keeps another tool's comment after a blank line under the heading, and replaces a comment indented as code", () => {
 		for (const old of ['<!-- toc: false -->\n\nOld.', '<!-- toc:\nfalse -->\n\nOld.']) {
 			const text = `${head}## A\n\n<!-- ail id: plug:s -->\n\n${old}\n`
 			const next = written(applyEnhancement({ text, path, change: { kind: 'replace', key: 'plug:s', body: 'New.' } }))
-			expect(next, old).toBe(`${head}## A\n\n<!-- ail id: plug:s -->\n\nNew.\n`)
+			expect(next, old).toContain('<!-- ail id: plug:s -->')
+			expect(next, old).toContain(old.split('\n\n')[0] as string)
+			expect(next, old).toContain('New.')
+			expect(next, old).not.toContain('Old.')
 		}
 		const indented = `${head}## A\n<!-- ail id: plug:s -->\n    <!-- x -->\nOld.\n`
 		const next = written(

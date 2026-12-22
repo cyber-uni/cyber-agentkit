@@ -219,7 +219,7 @@ it('E19: a tagged comment that follows nothing it can describe is a warning with
 	expect(other.warnings).toEqual([])
 })
 
-it('E22: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
+it('E23: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
 	const text = `${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: x -->\n\n### Sub\n\nTwo.\n<!-- ail id: x -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	if (!result.optedIn) throw new Error('not opted in')
@@ -234,6 +234,15 @@ it('E20: a tagged comment before the first heading of a file that opts in throug
 	expect(result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([['unplaced-annotation', 'warning', 6]])
 })
 
+it('E22: an unknown metadata.ail version is a failing unknown-version (instruction-check R25, #755)', () => {
+	const result = checkInstructionFile('---\nmetadata:\n  ail: "2.0"\n---\n# T\n', 'S.md')
+	if (!result.optedIn) throw new Error('not opted in')
+	expect(result.failing.map((p) => p.code)).toEqual(['unknown-version'])
+	expect(result.warnings).toEqual([])
+	const quoted = checkInstructionFile('---\nmetadata:\n  ail: "1.0"\n---\n# T\n', 'S.md')
+	expect(quoted).toEqual({ optedIn: true, failing: [], warnings: [] })
+})
+
 it('E21: checking a model read already answers what checking its text answers (instruction-format R17)', () => {
 	const lookup = (path: string) =>
 		path === 'docs/x.md' ? { model: parseInstructionFile(`${head}## Y\n<!-- ail id: z -->\n`, path) } : undefined
@@ -246,4 +255,17 @@ it('E21: checking a model read already answers what checking its text answers (i
 		if (!model) throw new Error('not opted in')
 		expect(checkInstructionModel(model, lookup)).toEqual(checkInstructionFile(text, 'AGENTS.md', lookup))
 	}
+})
+
+it('E9: a `;` inside an annotation value warns malformed-annotation with its line, and keeps the entry and its keys', () => {
+	const text = `${head}## A\n<!-- ail id: a; oops -->\n\nFirst paragraph.\n<!-- ail id: b; sdd.from: F1: x; y -->\n`
+	const result = checkInstructionFile(text, 'AGENTS.md')
+	expect(result.optedIn && result.failing).toEqual([])
+	expect(result.optedIn && result.warnings.map((p) => [p.code, p.severity, p.line])).toEqual([
+		['malformed-annotation', 'warning', 4],
+		['malformed-annotation', 'warning', 7],
+	])
+	const model = parseInstructionFile(text, 'AGENTS.md')
+	expect(model?.sections.map((section) => section.id)).toContain('a')
+	expect(model?.keys.map((key) => [key.key, key.values])).toEqual([['sdd.from', ['F1: x']]])
 })

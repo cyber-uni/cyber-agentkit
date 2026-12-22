@@ -62,6 +62,17 @@ wordings, newest first, and `retire()` returns that text with an outgoing wordin
 [`prose-update` skill](/cyber-agentkit/packages/cyber-agentkit/skills/prose-update/) builds on them and resolves what
 the facts leave open.
 
+## Instruction language
+
+The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
+surface, so a bundler that only needs `parseInstructionFile` or `parseInstructionTree` can leave out the rest.
+
+```ts
+import { parseInstructionFile, parseInstructionTree } from 'cyber-agentkit/instruction-language'
+```
+
+`isIdentifier(token)` answers whether `token` is an Identifier: one to three capital ASCII letters, a number, and optional dotted numbers, the same form SDD reads as a statement id. `identifierGrammar` is that form as a regular-expression source. `parseIdentifier` reads one into its letters, its first number, and each dotted number, and `formatIdentifier` writes that back. `parseAddress` reads an address into its namespace, its name segments, and its final entry id, and when that id is an Identifier it keeps the Identifier's letters, number, and dotted numbers. `parseEntryId` reads that entry id into the parts between dots. `parseNamespace` reads a namespace the same way. `parseTarget` reads one `depends` item as a URL, a `ref:` reference, or a path with an optional address. On the syntax tree that item also keeps the source range of `ref:`, the reference name or path, `#`, and each part of the address.
+
 ## Worktrees
 
 The `cyber-agentkit/worktrees` subpath leases git worktrees to concurrent agent sessions, so two
@@ -130,10 +141,10 @@ The agent instruction language and the `instruction` commands are experimental. 
 [agent instruction language](https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md)
 into a model, and returns `undefined` for a file that did not, so a tool carries on as it does today. A file opts in
 with `metadata.ail: "1.0"` in its frontmatter, or with an `<!-- ail 1.0 -->` comment before its
-first heading. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, and the id it declares in a tagged comment on the
-first non-blank line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge, the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
-does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). The reader is lenient: it never throws on content, and a duplicate id, an
-extra id, an edge that names nothing, or reserved syntax is a problem in the model.
+first heading. The model keeps that version as written and, when it is dotted numbers, as those numbers. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, and the id it declares in a tagged comment on the
+first non-blank line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge (the item as written, and that item read as a URL, a `ref:` reference, or a path with an optional address; a group such as `spec.md#{R1, R3..R5}` is one edge per id, each with the `group` it is written in), the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
+does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). A key is a bare name or exactly one `tool.key`; a key with more than one dot is a malformed part and is not kept. `parseKey` reads a key into that one name, or into the tool name and the key name, and `formatKey` writes it back. The syntax tree keeps each of those names with its source range. The reader is lenient: it never throws on content, and a duplicate id, an
+extra id, an edge or a mention that names nothing, or reserved syntax is a problem in the model.
 
 ```ts
 import { parseInstructionFile, resolveInstructionEdges } from 'cyber-agentkit'
@@ -146,6 +157,68 @@ const model = parseInstructionFile(text, 'skills/my-skill/SKILL.md')
 until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)` answers `{ model }` for a file that is
 there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
 `instructionModelSchema` is the JSON Schema of the model.
+
+A mention is a target with an address in square brackets in a paragraph, a list item, or a table row, such as `[#R4]`,
+`[spec.md#auth]`, or `[spec.md#{R1, R3..R5}]`. The model holds each one in `mentions` (type `InstructionMention`): what an
+edge holds, and the source range of its target. It resolves as an edge does, and one that names nothing is an
+`unresolved-mention` problem, which fails `checkInstructionFile`. It is not a dependency, so it never makes an eval result
+stale. A heading, code, a comment, and a Markdown link hold no mention. Text that reads as a mention and that Markdown takes
+as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
+mention as they treat a `depends` edge, and a trace marks it with `mention: true`.
+
+The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `not-found`, `ambiguous` with
+the `paths` it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
+declaration than it did, it answers `broken-edge` with the file and the target, or `ambiguous`, and rewrites nothing.
+
+`parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
+source range, and overlays the annotations, Identifiers, sections, entries, edges, and mentions the model already knows. A bold
+Identifier's overlay includes the source range of `**id**`, of each `**` and of the letters, number, and dotted numbers inside it, and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character's source range). Each annotation item includes the source range of its
+text, `parseVersion` reads a version such as `1.0.0` into those numbers and `formatVersion` writes them back. A comment that carries a version includes that token, its dotted numbers, and its source range. The same comment keeps the source range of `<!--`, the `ail` tag, `-->`, and each `;`, `:`, and `,`, and each key token and unreadable part does too, so a later rewrite can change that label, a `depends` target, the version, or a key without searching the file. The `targets` of a `depends` key are what its items name, each with its parts: one for a plain item, one for each id of a group, which `targetMembers` reads from an item. A `depends` edge of the whole file, from the opt-in comment or from `metadata.ail.depends`, is recorded on the root. A file that opts in through front matter also keeps, on the root, the source range of `ail`, of the version scalar, of `ail.depends`, and of each depends item. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
+
+`traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
+every same-file `depends` edge that names that declaration.
+`traceInstructionIdAcross(text, path, address, others)` adds every `depends` edge of each named other file whose path
+and address name that declaration. `instruction trace <file> <id> --also <other>` does the same read.
+
+`proposeInstructionInit(text, path)` proposes the opt-in, a section id for each section that lacks one, and, when the file does not yet opt in, `depends` from the relative links each section already has. It returns the written text in canonical form.
+`instruction init <file>` prints that proposal and writes nothing; `instruction init --yes <file>` writes it.
+
+`renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
+that named it. Every other character stays as written.
+`renameInstructionIdAcross(text, path, address, nextId, others)` also rewrites every `depends` edge of each named other
+file whose path and address name that declaration. A named other file that does not opt in is left as written. When the
+rename is refused, no named file is rewritten.
+`instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
+
+`annotateInstructionId(text, path, address, key, items)` sets one key of a declaration's annotation, such as `sdd.state` or
+`depends`, to `items`, or removes the key when `items` is empty. It adds an annotation when the declaration has none, and
+leaves all other text as written. It answers `invalid-key` for an id or an unknown bare key, `invalid-value` for a value that
+would not read back, and `unplaceable` when no place for the annotation keeps the rest of the file meaning what it did. `instruction annotate <file> <id> <key> <value>`, or `--remove`, does the same in place.
+
+`deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
+an entry. Every other character stays as written. When a same-file
+`depends` edge still names the declaration, or goes through its id as `#a/b` goes through `a`, it writes nothing.
+`deleteInstructionIdAcross(text, path, address, others)` also refuses when a `depends` edge of a named other file still
+names that declaration. A named other file that does not opt in adds no dependent. When the delete is refused, no named
+file is rewritten.
+`instruction delete <file> <id>` does the same-file rewrite in place. `instruction delete <file> <id> --also <other>` also
+checks that other file before writing.
+
+`moveInstructionSection(text, path, address, destination?)` moves that section and the subsections under it under
+`destination`, or to the file root when `destination` is omitted. Same-file `depends` edges that named a moved
+declaration are rewritten to the new full id path.
+`moveInstructionSectionAcross(text, path, address, destination, others)` takes `undefined` as `destination` for the file root. It also rewrites every `depends` edge of each
+named other file whose path names the moved file and whose address named a declaration in the moved text. A named
+other file that does not opt in is left as written. When the move is refused, no named file is rewritten.
+`instruction move <file> <id> [--to <destination>]` does the same-file rewrite in place. `instruction move <file> <id> [--to <destination>] --also <other>` also rewrites that other file.
+
+`splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, gives the second part `nextId`, and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. A `depends` edge that named a declaration in the second part follows that declaration's new id path, with no chosen part.
+`splitInstructionSectionAcross(text, path, address, { at, nextId, edges }, others)` also rewrites every `depends` edge of each named other file whose path names the split file and whose address named the original section, or a declaration in the second part. The keys of `edges` are the id of the entry or of the section that holds the edge or mention, or its line, as `line:12`. When one has no part, the answer is `missing-edge` with every such edge and mention in `uses`. A named other file that does not opt in is left as written. When the split is refused, no named file is rewritten.
+`instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same-file rewrite in place. `instruction split <file> <id> --at <heading> --next-id <nextId> --also <other> --edge <other>#<dependent>=<part>` also rewrites that other file.
+
+`mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section.
+`mergeInstructionSectionAcross(text, path, keep, from, others)` also rewrites every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section, or a declaration under it. An edge that named the dropped section names the kept section. An edge that named a declaration under the dropped section names that declaration at its new id path. A named other file that does not opt in is left as written. When the merge is refused, no named file is rewritten.
+`instruction merge <file> <keep> <from>` does the same-file rewrite in place. `instruction merge <file> <keep> <from> --also <other>` also rewrites that other file.
 
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a namespace: its id may carry a plugin namespace
 on a section with no ancestor that has an id, as `<!-- ail id: buddy-agent-harness:delegation -->`. A namespaced id in any other
