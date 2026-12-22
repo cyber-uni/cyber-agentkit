@@ -20,6 +20,7 @@
 		"verify": "turbo verify",
 		"version": "changeset version && pnpm plugin:sync",
 		"web": "pnpm --filter web",
+		"ail:check": "node scripts/check-instruction-files.mjs",
 		"llms:check": "pnpm --filter web check:llms",
 		"docs:check": "pnpm --filter cyber-agentkit docs:check"
 	},
