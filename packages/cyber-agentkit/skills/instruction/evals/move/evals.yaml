@@ -1,0 +1,21 @@
+outcome:
+  - id: move-references
+    prompt: Move the references section of AGENTS.md under the api section using
+      /instruction.
+    files: files/move-references
+    criteria: [C17]
+    checks:
+      C17:
+        - script: 'grep -q "### References" AGENTS.md && grep -q "depends: #api/references" AGENTS.md'
+        - regex: '[Mm]oved|references'
+  - id: move-across
+    prompt: Move the references section of AGENTS.md under the api section, and also
+      update notes.md so its depends edges follow, using /instruction.
+    files: files/move-across
+    criteria: [C17]
+    checks:
+      C17:
+        - script: 'grep -q "### References" AGENTS.md && grep -q "depends:
+            #api/references" AGENTS.md && grep -q "depends:
+            AGENTS.md#api/references" notes.md'
+        - regex: 'notes\.md|moved|references'

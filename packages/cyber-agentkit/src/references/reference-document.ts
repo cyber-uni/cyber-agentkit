@@ -213,9 +213,10 @@ function topLevel(body: string): number | undefined {
 
 /**
  * What a line of the run under a heading is to composition; a `stray` marker applies to nothing (R186). `more` is a line
- * after the first of an annotation comment over several lines, which belongs to that comment.
+ * after the first of an annotation comment over several lines, which belongs to that comment. `blank` is a blank line
+ * between two comments of the run, which does not end it (R192) and is no part of the composed run.
  */
-type HeadRole = 'note' | 'more' | 'pre' | 'post' | 'marker' | 'stray' | 'text'
+type HeadRole = 'note' | 'more' | 'pre' | 'post' | 'marker' | 'blank' | 'stray' | 'text'
 
 /**
  * What each line of the run of comments under a heading (`readHeadingRun`, the instruction parser's own rule) is to
@@ -252,7 +253,10 @@ function headRoles(lines: readonly string[], from: number): Map<number, HeadRole
 			if (role === 'pre') roles.set(line, 'text')
 			else if (role === 'marker' && line > text) roles.set(line, 'stray')
 		}
+		return roles
 	}
+	const last = Math.max(-1, ...roles.keys())
+	for (let line = run.start; line < last; line++) if (!roles.has(line)) roles.set(line, 'blank')
 	return roles
 }
 
@@ -366,6 +370,7 @@ export function parseSections(body: string, warn: WarnFn): SectionTree {
 				section[role].push(line)
 				continue
 			}
+			if (role === 'blank') continue
 			if (role === 'marker') {
 				setMarker(section, markerPattern.exec(line)?.[1] ?? '')
 				awaitingMarker = undefined
@@ -787,7 +792,7 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		const own: string[] = []
 		for (const [at, line] of rest.entries()) {
 			const role = roles.get(at)
-			if (role === 'marker') continue
+			if (role === 'marker' || (noted && role === 'blank')) continue
 			if (noted && (role === 'note' || role === 'more' || role === 'pre' || role === 'post')) lead.push(line)
 			else if (!(noted && at < first)) own.push(line)
 		}

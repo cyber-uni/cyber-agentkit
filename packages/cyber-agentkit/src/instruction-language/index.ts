@@ -1,0 +1,74 @@
+export { annotateInstructionId, type InstructionAnnotate } from './annotate-instruction-id.js'
+export type { InstructionKeyForm, InstructionVersion } from './annotations.js'
+export { formatKey, formatVersion, parseKey, parseVersion } from './annotations.js'
+export type { InstructionCheck, InstructionCheckProblem } from './check-instruction-file.js'
+export { checkInstructionFile } from './check-instruction-file.js'
+export type { InstructionDelete, InstructionDeleteAcross } from './delete-instruction-id.js'
+export { deleteInstructionId, deleteInstructionIdAcross } from './delete-instruction-id.js'
+export type { FoundSection } from './find-section.js'
+export { findInstructionSection } from './find-section.js'
+export type { InstructionIdentifier, InstructionLabelEnd } from './identifier.js'
+export {
+	formatIdentifier,
+	identifierGrammar,
+	isIdentifier,
+	parseBoldIdentifier,
+	parseIdentifier,
+} from './identifier.js'
+export type { InstructionInit, InstructionInitProposal, InstructionInitSection } from './init-instruction-file.js'
+export { proposeInstructionInit } from './init-instruction-file.js'
+export type {
+	InstructionEdge,
+	InstructionEdgeReason,
+	InstructionEdgeStatus,
+	InstructionEntry,
+	InstructionKey,
+	InstructionMention,
+	InstructionModel,
+	InstructionOwnedRanges,
+	InstructionOwnership,
+	InstructionProblem,
+	InstructionProblemCode,
+	InstructionRange,
+	InstructionSection,
+} from './instruction-model.js'
+export { instructionModelSchema } from './instruction-model-schema.js'
+export type { InstructionMerge, InstructionMergeAcross, InstructionMergeFile } from './merge-instruction-section.js'
+export { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-instruction-section.js'
+export type { InstructionMove, InstructionMoveAcross, InstructionMoveFile } from './move-instruction-section.js'
+export { moveInstructionSection, moveInstructionSectionAcross } from './move-instruction-section.js'
+export { parseInstructionFile } from './parse-instruction-file.js'
+export type {
+	InstructionTree,
+	InstructionTreeAil,
+	InstructionTreeNode,
+	InstructionTreeTarget,
+	InstructionUnlocatedEdge,
+} from './parse-instruction-tree.js'
+export { parseInstructionTree } from './parse-instruction-tree.js'
+export type { InstructionTarget, InstructionTargetMember } from './parse-target.js'
+export { parseTarget, targetMembers } from './parse-target.js'
+export type { InstructionRename, InstructionRenameAcross, InstructionRenameFile } from './rename-instruction-id.js'
+export { renameInstructionId, renameInstructionIdAcross } from './rename-instruction-id.js'
+export type { InstructionFileLookup, InstructionReferenceLookup } from './resolve-edges.js'
+export { resolveInstructionEdges } from './resolve-edges.js'
+export type { InstructionBrokenEdge, InstructionChangeRefusal } from './rewrite-uses.js'
+export type { InstructionAddress, InstructionEntryId, InstructionNamespace } from './section-address.js'
+export {
+	formatAddress,
+	formatEntryId,
+	formatNamespace,
+	parseAddress,
+	parseEntryId,
+	parseNamespace,
+} from './section-address.js'
+export type {
+	InstructionSplit,
+	InstructionSplitAcross,
+	InstructionSplitChoice,
+	InstructionSplitFile,
+	InstructionSplitOther,
+} from './split-instruction-section.js'
+export { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
+export type { InstructionTrace, InstructionTraceDependent, InstructionTraceFile } from './trace-instruction-id.js'
+export { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'

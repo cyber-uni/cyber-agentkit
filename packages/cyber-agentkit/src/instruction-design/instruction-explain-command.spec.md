@@ -3,7 +3,10 @@ implements:
   - ../../.agents/spec/instruction-explain/README.md
 tests:
   - instruction-explain.command.test.ts
+  - instruction-explain.layers.test.ts
   - instruction-explain.mutation.test.ts
+  - instruction-explain.shared.test.ts
+  - stored-comparisons.test.ts
 ---
 
 # The `instruction explain` command
@@ -26,7 +29,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - E1 (induced, instruction-explain#R1, R28): for each section with an id, and for the file's root, the command prints what
   it reads directly, what it reaches, what depends on it, and what a change to it would make stale: the sections whose
   reach includes it and, in a skill, the scopes whose hashed inputs cover some of its own text, and their cases.
-- E2 (induced, instruction-explain#R2): the output is the same whatever results the skill has recorded.
+- E2 (induced, instruction-explain#R2): the output is the same whatever results of `skill test` the skill has recorded.
 - E3 (induced, instruction-explain#R3): an edge that does not resolve, or whose address is ambiguous, is printed with
   the model's own message, the full id paths of an ambiguous address included, among what the section reads directly.
 - E4 (induced, instruction-explain#R4, R32, UC1.4): for a file of no skill, the command prints each section and what
@@ -57,7 +60,9 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   validates, beside the same facts the text shows: per section what it reads directly, what it reaches, what depends on
   it, and what a change to it makes stale; with `--case`, the closure and the model when the file opts in.
 - E14 (induced, instruction-explain#R15): the command changes no file.
-- E15 (induced, instruction-model#N1): the command shows no criteria of a section.
+- E15 (directed, [#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); instruction-explain#R43, UC1.18; instruction-model#N1): each section, and the file root,
+  lists the criteria its own text holds, each by its id and line, read through `criteriaItems`, the reader `skill check`
+  and `skill test` share; the JSON gives them as the section's `criteria`. The model in the JSON lists none.
 - E16 (induced, instruction-explain#R17): an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.
@@ -152,18 +157,40 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   by-part list names `reference <name> front matter` where a scope reads it, and the reason says that any key but
   `description` and the record keys, which it names, stales it, so it never says that editing `notice` does, while for a
   reference that does not opt in only a key that changes what it resolves to does.
-- E33 (induced, instruction-explain#R38, R39, UC1.15, N9): the command reads the file it is given by its own front matter:
+- E33 (induced, instruction-explain#R38, R39, UC1.15): the command reads a file that is not composed (E36) by its own front matter:
   a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
   `metadata.ail` there, so a reference file with such front matter and only the comment form ends in the
   failure of a file that does not opt in, and a file with none, or with record keys only, opts in with the comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
-  and adds that front matter to the case's inputs. A file that is one layer of a named reference is not composed.
+  and adds that front matter to the case's inputs.
   Whether the file opts in agrees with whether a run reads the reference by sections when the file is the reference's
   only layer, or its top layer over a default with no front matter, whatever its front matter: none, an empty block,
   record keys only, `description`, `metadata.ail`, front matter that is not a YAML mapping, a `metadata`
   that is not a map, a block closed by `...`, CRLF line ends, or a byte-order mark (instruction-model R33 to R37).
 - E34 (induced, instruction-explain#N10; instruction-model#N5): an entry, its id, and its edges are in no read, reach, or
-  stale output of the command: a file with entries explains as the same file without them.
+  stale output of the command: a file whose entries no edge names explains as the same file without them.
 - E35 (induced, instruction-explain#R3, R5, R40; instruction-model#K6, R57): an edge whose address names an entry is shown
-  as resolved and names the entry (`-> <file>#<entry address>`), and the sections' reaches and what would go stale are
-  as without the edge; `--section` matches an address among sections and entries as `instruction find` does, so an
+  as resolved and names the entry (`-> <file>#<entry address>`), and the section reaches the entry; the section that
+  holds the entry says the reader goes stale only when that entry changes; `--section` matches an address among sections and entries as `instruction find` does, so an
   address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section with an id that holds it (the one its address borrows, instruction-model#R49), or is not found when the entry sits in no such section.
+- E36 (directed, [#712](https://github.com/cyber-uni/cyber-agentkit/issues/712); instruction-explain#R41, UC1.16): a file that is one of two or more layers in use of a
+  named reference opts in when the composed reference does: from its composed front matter, or, when that holds nothing
+  but record keys, from the comment form in its composed text. A note names the reference, its layers from the lowest
+  up, and the layer whose front matter gave the opt-in; the JSON gives the same as `composed`. When the composed
+  reference does not opt in, the `not-opted-in` failure names them too, even for a file that would opt in by itself.
+  Only the opt-in comes from the other layers: the sections, ids, and edges are the file's own.
+- E37 (directed, [#711](https://github.com/cyber-uni/cyber-agentkit/issues/711); instruction-explain#R42, UC1.17): for a file in the `references/` folder at the root of a
+  plugin, each section and the root list, per skill of that plugin, the scopes whose hashed inputs cover some of its
+  text and their cases, `loadedBy` in the JSON, with the reasons the lists may hold more. The heading line and the note
+  name the plugin searched (`searched` in the JSON), and say that any other skill is not searched; a skill whose evals
+  cannot be read is named in a note, and a skill with no evals has no case to list. A file in no such folder reads as
+  E31 says.
+- E38 (directed, [#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); instruction-explain#R44, UC3.11): `--case` lists, after the rubrics of the case's own
+  definition, each criterion the case's entry names, with the section with an id that holds it, or the file, and its
+  line; one the skill's list does not hold is said not to be in it. The JSON gives them as `criteria`. A case that names
+  none follows the skill's list, as E25 says, and lists none here.
+- E39 (directed, [#707](https://github.com/cyber-uni/cyber-agentkit/issues/707); instruction-explain#R45, UC1.19): for a file of no skill, each section and the root say
+  which stored comparisons of the file a change would make stale, each with its winner and when it was saved, and, for
+  one reached only through an edge, the section it measures that depends on this one; or `none`. A result is matched to
+  a section by the hash of the text it measured, so one kept under a name of the author's own is found. A comparison
+  whose wordings the file no longer holds is listed apart, as already out of date. The JSON gives them per section as
+  `comparisons` and `outdated`. For a file of a skill nothing is said of comparisons.

@@ -14,6 +14,7 @@ import { createInstructionCommand } from './instruction.command.js'
 import {
 	definitionSkillFiles,
 	explainSkill,
+	explainSkillFiles,
 	innerSkillPath,
 	nestedSkillFiles,
 	nestedSkills,
@@ -113,6 +114,7 @@ SKILL.md (file root)
     line 8: #commands -> SKILL.md#commands
   reaches: SKILL.md#commands, SKILL.md#style, reference demo.guide#tone, references/notes.md
   depended on by: none
+  criteria: C1 (line 41)
   a change would make stale:
     scopes: root, route, trigger
     cases: fire-route, overview, route-one, route-two, skip-other
@@ -191,6 +193,7 @@ edges that did not resolve:
 the case's own definition, which skill test hashes with the case:
   its entry in evals/route/evals.yaml
   the rubrics it tests, in evals/evals.yaml: C1
+  the criteria it names: C1 in SKILL.md (line 41)
 `
 
 const pinnedOverview = `case overview of the skill explain-demo, scope root: 9 inputs (marked [whole] when read whole, [root only] when read at its root only: the text before its first ## heading and the text no ## or deeper section with an id owns; --section tells whether a section is read)
@@ -208,6 +211,7 @@ edges that did not resolve:
 the case's own definition, which skill test hashes with the case:
   its entry in evals/evals.yaml
   the rubrics it tests, in evals/evals.yaml: C1
+  the criteria it names: C1 in SKILL.md (line 41)
   its files folder evals/files/overview
   its setup script evals/setup.sh
   its stubs, named in its entry: helper
@@ -432,6 +436,41 @@ describe('instruction explain: cases', () => {
 	})
 })
 
+describe('instruction explain: the criteria of a case', () => {
+	it('E38: names the criteria a case grades and where each sits, beside its own definition', async () => {
+		const skill = makeSkill(
+			{
+				...titledSkillFiles,
+				'evals/evals.yaml': `${titledSkillFiles['evals/evals.yaml']}`.replace('criteria: [C1]', 'criteria: [C2]'),
+			},
+			'titled-demo',
+		)
+		await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')
+		expect(printed()).toContain(
+			'  the rubrics it tests, in evals/evals.yaml: C2\n  the criteria it names: C2 in SKILL.md#top/done (line 40)\n',
+		)
+		clear()
+		await run(join(skill.folder, 'SKILL.md'), '--case', 'overview', '--format', 'json')
+		expect(JSON.parse(printed()).criteria).toEqual([{ id: 'C2', at: 'SKILL.md#top/done', line: 40 }])
+		clear()
+		// A case that names none follows the skill's list, and lists none of its own.
+		await run(join(skill.folder, 'SKILL.md'), '--case', 'route-two')
+		expect(printed()).not.toContain('the criteria it names')
+	})
+
+	it("E38: says so for a criterion the skill's list does not hold", async () => {
+		const skill = makeSkill(
+			{
+				...titledSkillFiles,
+				'evals/evals.yaml': `${titledSkillFiles['evals/evals.yaml']}`.replace('criteria: [C1]', 'criteria: [C9]'),
+			},
+			'titled-demo',
+		)
+		await run(join(skill.folder, 'SKILL.md'), '--case', 'overview')
+		expect(printed()).toContain("  the criteria it names: C9, not in the skill's criteria list\n")
+	})
+})
+
 describe('instruction explain: data and side effects', () => {
 	it('E13: gives the model, as the published schema defines it, beside the same facts the text shows', async () => {
 		const skill = explainSkill()
@@ -477,14 +516,34 @@ describe('instruction explain: data and side effects', () => {
 		expect(snapshot(skill.folder)).toEqual(before)
 	})
 
-	it('E15: shows no criteria of a section', async () => {
-		const skill = explainSkill()
-		await run(join(skill.folder, 'SKILL.md'))
-		expect(printed()).not.toMatch(/C1|Done when|reaches one command/)
+	it('E15: lists the criteria the skill tools read under the section that holds each, and none in the model', async () => {
+		const skill = makeSkill(titledSkillFiles, 'titled-demo')
+		await run(join(skill.folder, 'SKILL.md'), '--section', 'done')
+		expect(printed()).toContain(
+			'\n  criteria: C1 (line 39), C2 (line 40)\n  a change would make stale:\n    cases: route-two\n',
+		)
+		expect(titledSkillFiles['SKILL.md']?.split('\n')[38]).toMatch(/^- \*\*C1\./)
 		clear()
 		await run(join(skill.folder, 'SKILL.md'), '--format', 'json')
 		const out = JSON.parse(printed())
-		for (const item of out.sections) expect(Object.keys(item)).not.toContain('criteria')
+		const holding = out.sections.filter((item: { criteria?: unknown }) => item.criteria)
+		expect(holding).toHaveLength(1)
+		expect(holding[0]).toMatchObject({
+			name: 'SKILL.md#top/done',
+			criteria: [
+				{ id: 'C1', line: 39 },
+				{ id: 'C2', line: 40 },
+			],
+		})
+		expect(JSON.stringify(out.model)).not.toContain('criteria')
+	})
+
+	it("E15: lists a router skill's criteria in the command file that holds them, and one with no id as such", async () => {
+		const skill = explainSkill({
+			'references/route.md': `${explainSkillFiles['references/route.md']}\n## Done when\n\n- **C2.** It routes.\n- It has no id.\n`,
+		})
+		await run(join(skill.folder, 'references', 'route.md'))
+		expect(printed()).toContain('  depended on by: none\n  criteria: C2 (line 11), no id (line 12)\n')
 	})
 
 	it('E16: tells each outcome apart, and gives the same answer each time', async () => {
@@ -933,6 +992,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 				'  reaches: none',
 				'  depended on by: none',
 				"  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files",
+				'  stored comparisons of this file it would make stale: none',
 				'AGENTS.md#commits (Commits)',
 				'  reads directly:',
 				'    line 5: #style -> AGENTS.md#style',
@@ -940,6 +1000,7 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 				'  reaches: AGENTS.md#style, docs/guide.md#tone',
 				'  depended on by: none',
 				"  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files",
+				'  stored comparisons of this file it would make stale: none',
 				'AGENTS.md#style (Style)',
 				'  reads directly: none',
 				'  reaches: none',
@@ -947,11 +1008,13 @@ describe('instruction explain: what reads a piece of text, by the text each hash
 				'  a change would make stale:',
 				'    sections: AGENTS.md#commits',
 				"    not searched: the skills that load the file by a reference name or hold it in a case's own files",
+				'  stored comparisons of this file it would make stale: none',
 				'AGENTS.md#alone (Alone)',
 				'  reads directly: none',
 				'  reaches: none',
 				'  depended on by: none',
 				"  a change would make stale: no section here; not searched: the skills that load the file by a reference name or hold it in a case's own files",
+				'  stored comparisons of this file it would make stale: none',
 				'',
 			].join('\n'),
 		)
@@ -1069,7 +1132,7 @@ describe('instruction explain: what the output claims', () => {
 })
 
 describe('instruction explain: entries stay out of the output (instruction-explain N10)', () => {
-	it('E34: an entry, its id, and its edges appear in no read, reach, or stale output; the sections are as without them', async () => {
+	it('E34: an entry no edge names, its id, and its edges appear in no read, reach, or stale output; the sections are as without them', async () => {
 		const sections = `${head}# T\n\n## A\n<!-- ail id: a -->\n\nText.\n\n## B\n<!-- ail id: b; depends: #a -->\n`
 		const withEntries = `${sections}\nText.\n<!-- ail id: UC1.1; depends: other-file.md, #b -->\n\n- item\n  <!-- ail id: UC1.2; depends: #a -->\n`
 		expect(await run(write('plain/AGENTS.md', sections))).toBe(0)
@@ -1087,6 +1150,8 @@ describe('instruction explain: entries stay out of the output (instruction-expla
 		const file = write('AGENTS.md', text)
 		expect(await run(file)).toBe(0)
 		expect(printed()).toContain('#a/b -> AGENTS.md#a/b')
+		expect(printed()).toContain('reaches: AGENTS.md#a/b')
+		expect(printed()).toContain('AGENTS.md#b: only a change to the entry it reads, not to the rest of this text')
 		expect(printed()).not.toContain('unresolved')
 		clear()
 		expect(await run(file, '--section', 'b')).toBe(1)

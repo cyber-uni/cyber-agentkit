@@ -8,9 +8,10 @@ import { runInputOptions, scopeClosures } from '../skill-design/input-hashes.js'
 import { readSkill, type SkillFiles } from '../skill-design/skill-files.js'
 import { createInstructionCommand } from './instruction.command.js'
 
-// `instruction explain <file>` reads the file it is given by itself (instruction-explain R38); a run of `skill test`
-// reads a named reference composed from real files on disk (instruction-model R33 to R37). These tests put the same
-// file in place as a reference's layer and check that both readers agree on whether it opts in.
+// `instruction explain <file>` reads a file by itself (instruction-explain R38), or, when it is one of the layers a named
+// reference is composed from, by that reference's opt-in (R41); a run of `skill test` reads a named reference composed
+// from real files on disk (instruction-model R33 to R37). These tests put the same file in place as a reference's layer
+// and check that both readers agree on whether it opts in.
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -27,10 +28,18 @@ afterEach(() => {
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 
 async function explain(...args: string[]): Promise<{ code: number; out: string }> {
+	return explainWith(undefined, ...args)
+}
+
+/** The command as a plugin that ships it runs it: `plugin` is the host plugin, whose references are a layer. */
+async function explainWith(
+	plugin: { name: string; root: string } | undefined,
+	...args: string[]
+): Promise<{ code: number; out: string }> {
 	stdout.mockClear()
 	stderr.mockClear()
 	const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
-		createInstructionCommand({ installedPlugins: async () => [] }),
+		createInstructionCommand({ installedPlugins: async () => [], plugin }),
 	)
 	let code: number
 	try {
@@ -150,8 +159,8 @@ describe('a layer that adds front matter over a comment-form default (instructio
 		expect(await runReads(skill)).toEqual({ bySections: false, whole: true, front: false })
 		const shown = await explain(join(skill.folder, 'SKILL.md'), '--case', 'overview')
 		expect(shown.out).toContain('  reference probe.ref [whole]\n')
-		// The default file read by itself still opts in: explain reads the file it is given, not the composed reference.
-		expect((await explain(join(skill.folder, 'references', 'probe.ref.default.md'))).code).toBe(0)
+		// The default file would opt in by itself, but the reference it is a layer of does not (instruction-explain R41).
+		expect((await explain(join(skill.folder, 'references', 'probe.ref.default.md'))).code).toBe(1)
 	})
 
 	it('R34: with metadata.ail in the composed front matter, the run reads the reference by its sections', async () => {
@@ -168,5 +177,75 @@ describe('a layer that adds front matter over a comment-form default (instructio
 		const { skill } = probePlugin({ default: `${comment}${body}`, plugin: '---\nnotice: "Generated."\n---\n' })
 
 		expect(await runReads(skill)).toEqual({ bySections: true, whole: false, front: false })
+	})
+})
+
+describe('instruction explain on a layer of a composed reference (instruction-explain R41)', () => {
+	const errors = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+	const override = '---\ndescription: Ours.\n---\n# Probe\n\n## Tone\n<!-- ail id: tone -->\n\nOur tone.\n'
+
+	/** A plugin `demo` that ships `demo.guide`, opted in by its front matter, and a repository file that overrides it. */
+	function overridden(own: string) {
+		const plugin = { name: 'demo', root: join(root, 'plugin') }
+		write(join(plugin.root, '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'demo' }))
+		write(join(plugin.root, 'references', 'demo.guide.md'), `---\n${optedIn}\n---\n${body}`)
+		mkdirSync(join(root, 'repo', '.git'), { recursive: true })
+		return { plugin, file: write(join(root, 'repo', '.agents', 'references', 'demo.guide.md'), own) }
+	}
+
+	it("E36: reads a repository's override with no `metadata` as opted in, and names the plugin layer the opt-in came from", async () => {
+		const { plugin, file } = overridden(override)
+		const shown = await explainWith(plugin, file)
+		expect(shown.code).toBe(0)
+		expect(shown.out).toContain(
+			'\nnote: the file is a layer of the reference demo.guide, composed, lowest first, from plugin demo, repository; the opt-in comes from the front matter of plugin demo\n',
+		)
+		expect(shown.out).toContain('\ndemo.guide.md#tone (Tone)\n')
+		const data = JSON.parse((await explainWith(plugin, file, '--format', 'json')).out)
+		expect(data.composed).toEqual({
+			reference: 'demo.guide',
+			layers: ['plugin demo', 'repository'],
+			version: '1.0',
+			optInFrom: 'plugin demo',
+		})
+		// Only the opt-in is composed: the ranges are those of the file itself.
+		expect(override.slice(data.model.sections[1].range.start)).toMatch(/^## Tone/)
+	})
+
+	it('E36: reads by itself the only layer of a reference, and a file the reference does not use', async () => {
+		const { plugin, file } = overridden(override)
+		const only = await explainWith(plugin, join(plugin.root, 'references', 'demo.guide.md'))
+		expect(only.code).toBe(0)
+		expect(only.out).not.toContain('is a layer of')
+		// Without the plugin there is one layer, so the file's own front matter decides.
+		expect((await explainWith(undefined, file)).code).toBe(1)
+		expect(errors()).toBe(
+			`error: not-opted-in: ${file} does not opt in to the instruction language, so it has no model to explain\n`,
+		)
+	})
+
+	it('E36: takes the opt-in of a skill default a plugin layer leaves out, as the run does', async () => {
+		const { skill, files } = probePlugin({ default: `---\n${optedIn}\n---\n${body}`, plugin: override })
+		expect((await runReads(skill)).bySections).toBe(true)
+		const shown = await explain(files[1] as string)
+		expect(shown.code).toBe(0)
+		expect(shown.out).toContain(
+			'from default of probe-demo, plugin probeplug; the opt-in comes from the front matter of default of probe-demo\n',
+		)
+	})
+
+	it('E36: says the opt-in comes from the comment form when the composed front matter holds nothing', async () => {
+		const { files } = probePlugin({ default: `${comment}${body}`, plugin: body.replace('Root text.\n\n', '') })
+		const shown = await explain(files[1] as string)
+		expect(shown.code).toBe(0)
+		expect(shown.out).toContain('; the opt-in comes from the comment form in the composed text\n')
+	})
+
+	it('E36: fails a file whose composed reference does not opt in, naming the layers', async () => {
+		const { files } = probePlugin({ default: `${comment}${body}`, plugin: '---\ndescription: d\n---\n' })
+		expect((await explain(files[0] as string)).code).toBe(1)
+		expect(errors()).toContain(
+			'is a layer of the reference probe.ref, composed, lowest first, from default of probe-demo, plugin probeplug, which does not opt in to the instruction language, so it has no model to explain\n',
+		)
 	})
 })

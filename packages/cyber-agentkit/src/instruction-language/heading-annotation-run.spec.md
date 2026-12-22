@@ -18,10 +18,11 @@ section's annotation with its heading or leaves it out of the section's text: re
 rewrite and adoption, and the judge's found text. It also writes a new tagged comment into that run so each annotation
 of it is still read. It is pure over the lines it is given, with `\r` line ends read as the parser reads them.
 
-- E1 (induced, instruction-model#R42, R58, R61): after the heading, blank lines are passed over; the comments on
-  consecutive lines from the first non-blank line, one over several lines too, form the run, and a blank line, any other
-  line, a comment indented by four spaces or more, or a comment that does not close ends it. The parser reads the same
-  comments as the heading's: each comment of the run is one the parser anchors to that heading.
+- E1 (induced, instruction-model#R42, R58, R61, instruction-heading-comments#R1, R4): after the heading, blank lines are
+  passed over; the comments from the first non-blank line, one over several lines too, form the run, and blank lines
+  between those comments do not end it. Any other line, a comment indented by four spaces or more, or a comment that
+  does not close ends it. The parser reads the same comments as the heading's: each comment of the run is one the parser
+  anchors to that heading.
 - E2 (induced, instruction-model#R41, R61): the run is the heading's annotation when any comment of it is a tagged comment
   that parses; a comment without the tag among them is part of the run, not a stop.
 - E3 (induced, annotations#R181, R182, R183, judge#R36): a run stays with the heading when it

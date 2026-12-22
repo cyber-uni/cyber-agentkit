@@ -1,3 +1,4 @@
+import { type InstructionIdentifier, parseIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 
 /** A section id: a letter, then letters, digits, and hyphens. */
@@ -7,17 +8,91 @@ export const idGrammar = '[A-Za-z][A-Za-z0-9-]*'
  * valid, and `UC.`, `.UC`, `a..b`, and `7.1` are not.
  */
 export const entryIdGrammar = '[A-Za-z][A-Za-z0-9-]*(?:\\.[A-Za-z0-9-]+)*'
+const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
+
+/** An entry id as the grammar writes it: non-empty parts joined by `.`, the first starting with a letter. */
+export type InstructionEntryId = { segments: string[] }
+
+/** Reads an entry id into its dot-separated parts, or `undefined` when it is not one. */
+export function parseEntryId(id: string): InstructionEntryId | undefined {
+	if (!entryIdPattern.test(id)) return undefined
+	return { segments: id.split('.') }
+}
+
+/** The entry id text `parseEntryId` read. */
+export function formatEntryId(id: InstructionEntryId): string {
+	return id.segments.join('.')
+}
 const name = idGrammar
 /**
  * A namespace is a plugin's name, which may hold ASCII letters, digits, `_`, and `-`, and `.` between non-empty parts
  * (Codex's `validate_plugin_segment`, E-CODEX-P8). It never holds `:`, `/`, or whitespace.
  */
 export const namespacePattern = '[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*'
+const namespaceExact = new RegExp(`^${namespacePattern}$`)
+
+/** A namespace as the grammar writes it: non-empty parts of letters, digits, `_`, and `-`, joined by `.`. */
+export type InstructionNamespace = { segments: string[] }
+
+/** Reads a namespace into its dot-separated parts, or `undefined` when it is not one. */
+export function parseNamespace(namespace: string): InstructionNamespace | undefined {
+	if (!namespaceExact.test(namespace)) return undefined
+	return { segments: namespace.split('.') }
+}
+
+/** The namespace text `parseNamespace` read. */
+export function formatNamespace(namespace: InstructionNamespace): string {
+	return namespace.segments.join('.')
+}
 /**
  * An address: an id, or an id path or its trailing part, names joined by `/`. Its last name may be an entry's id
  * (`#a/UC7.1`), which may hold `.` (instruction-model K9, K13).
  */
 export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${name}/)*${entryIdGrammar}$`)
+
+/**
+ * An address as the grammar writes it: an optional namespace, the `name` segments, and a final entry id. `identifier`
+ * is true when that id is an Identifier, such as `UC7.1`.
+ */
+export type InstructionAddress = {
+	namespace?: string
+	/** The namespace split on `.`, present when `namespace` is. */
+	namespaceParts?: InstructionNamespace
+	names: string[]
+	id: string
+	/** The final entry id split on `.`. */
+	entryId: InstructionEntryId
+	identifier: boolean
+	/** Present when `id` is an Identifier: its letters, first number, and dotted numbers. */
+	parsedIdentifier?: InstructionIdentifier
+}
+
+/** Reads an address into its grammar parts, or `undefined` when it is not one. */
+export function parseAddress(address: string): InstructionAddress | undefined {
+	if (!addressPattern.test(address)) return undefined
+	const { namespace, rest } = splitNamespace(address)
+	const parts = rest.split('/')
+	const id = parts.pop()
+	const entryId = id === undefined ? undefined : parseEntryId(id)
+	const namespaceParts = namespace === undefined ? undefined : parseNamespace(namespace)
+	const parsedIdentifier = id === undefined ? undefined : parseIdentifier(id)
+	if (id === undefined || entryId === undefined || (namespace !== undefined && namespaceParts === undefined))
+		return undefined
+	return {
+		...(namespace === undefined || namespaceParts === undefined ? {} : { namespace, namespaceParts }),
+		names: parts,
+		id,
+		entryId,
+		identifier: parsedIdentifier !== undefined,
+		...(parsedIdentifier === undefined ? {} : { parsedIdentifier }),
+	}
+}
+
+/** The address text `parseAddress` read, so a target keeps the id it was written with. */
+export function formatAddress(address: InstructionAddress): string {
+	const rest = [...address.names, address.id].join('/')
+	return address.namespace === undefined ? rest : `${address.namespace}:${rest}`
+}
 
 /** An id path without the namespace of its first id. */
 const withoutNamespace = (path: string) => path.replace(new RegExp(`^${namespacePattern}:`), '')

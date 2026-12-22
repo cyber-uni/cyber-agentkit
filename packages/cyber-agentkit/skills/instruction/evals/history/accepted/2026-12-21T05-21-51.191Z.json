@@ -1,0 +1,131 @@
+{
+	"version": 2,
+	"skill": "instruction",
+	"at": "2026-12-21T05:21:51.191Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"baseline": "without the skill",
+	"model": "mid",
+	"cost": 12.8312,
+	"totalRuns": 209,
+	"totalsFrom": {
+		"runs": [
+			"2026-12-16T09:27:31.956Z",
+			"2026-12-21T05:13:03.851Z",
+			"2026-12-21T05:14:46.183Z",
+			"2026-12-21T05:16:14.807Z",
+			"2026-12-21T05:17:45.426Z",
+			"2026-12-21T05:20:44.156Z",
+			"2026-12-21T05:21:51.191Z"
+		],
+		"entries": 48
+	},
+	"criteria": [
+		"C1",
+		"C2",
+		"C3",
+		"C4",
+		"C5",
+		"C6",
+		"C7",
+		"C8",
+		"C9",
+		"C10",
+		"C11",
+		"C12",
+		"C13",
+		"C14",
+		"C15",
+		"C16",
+		"C17",
+		"C18",
+		"C19"
+	],
+	"notTested": {
+		"C4": "no outcome case that runs tests it",
+		"C5": "no outcome case that runs tests it"
+	},
+	"reported": {
+		"scripts": "sha256:ceb8a6869fdc7391f7615ba1cd7070a69c71e12b391316f1c2a437f920db1282",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"history-retire": {
+			"scope": "history",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C8": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.2171,
+					"max": 0.074,
+					"input": 262122,
+					"output": 1367,
+					"durationMs": 44432
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2725,
+					"max": 0.0915,
+					"input": 491547,
+					"output": 4311,
+					"durationMs": 86693
+				}
+			},
+			"at": "2026-12-21T05:13:03.851Z",
+			"baselineRuns": 3,
+			"hashes": {
+				"case": "sha256:86a9de369933013afa8c52a4445959ed056b5c634eaa1077c478cabc8ec264dc",
+				"scope": "sha256:415373f46715a341db22c505d2d78c59a01065c580920c2c1df2b5e5015e00d8",
+				"baseline": "sha256:03705a4db97023096e7701b31ea883ae1af05672ac8fde292bb894f81d494466",
+				"baselineParts": {
+					"case": "3ff2034992eb2a74",
+					"settings": "e2edd0eb5cc9c6a7",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "4667d7dec2710bfc",
+					"judge": "74234e98afe7498f",
+					"plugin": "06331168fdc652a8",
+					"skills": "79bf5b13c64c54a1"
+				},
+				"baselineSkills": {
+					"prose-update": "sha256:8c81488f7b6e470f2e32da55492811c34a250f725100f839ff5e10aedfac72ac"
+				},
+				"baselineGrading": {
+					"C8": "26396e059f3b5d28"
+				}
+			}
+		}
+	},
+	"inputs": {
+		"sha256:415373f46715a341db22c505d2d78c59a01065c580920c2c1df2b5e5015e00d8": {
+			"SKILL.md front matter": "sha256:e14bcd28632348f5d2e925bc6801837342d7c95cda8b18da61222b1c90daaea8",
+			"SKILL.md shared text": "sha256:f844a84fe42f40bfdf5e4afaf8ad5de00b7b9f0682370e1af95b95ad85244258",
+			"SKILL.md ## Commands": "sha256:a75fce6c95f89f75c97e96b5fd3b9e4ccc408928e7f31149d7cc2a4ad7e73470",
+			"SKILL.md ## Run the command": "sha256:eb56e835bcd9dfbb7db3e2555b29f7a934c016952f771cbef8d997924f1758d1",
+			"SKILL.md ## Rules": "sha256:b29efb63f83b79fffee51555b8c3a06c792e7405ae15799429042ad98b8e9b5e",
+			"SKILL.md ## Done when": "sha256:72b31f5022e8adc4f7000d9bdee3a7572fc90d34138fb73fd38a8574b9bd185e",
+			"SKILL.md router row for references/history.md": "sha256:837217650b108dea72dd175018ec063733e1831b35cfe4439d8524b52909b745",
+			"references/history.md": "sha256:6477e92e4d692e4b9af4534e9b103187b1b7dcc3867fe8a78360cd603b23ad8e",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		}
+	}
+}

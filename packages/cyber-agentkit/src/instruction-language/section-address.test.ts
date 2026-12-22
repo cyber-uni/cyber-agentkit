@@ -1,6 +1,17 @@
 import { expect, it } from 'vitest'
 import type { InstructionModel } from './instruction-model.js'
-import { addressPattern, differByNamespace, matchAddress, matchSection } from './section-address.js'
+import {
+	addressPattern,
+	differByNamespace,
+	formatAddress,
+	formatEntryId,
+	formatNamespace,
+	matchAddress,
+	matchSection,
+	parseAddress,
+	parseEntryId,
+	parseNamespace,
+} from './section-address.js'
 
 const sections = [
 	{ idPath: 'a' },
@@ -28,6 +39,43 @@ it('E2: an address that matches more than one section is ambiguous, with each fu
 it('E3: sections with no id never match, and one id path is one section', () => {
 	expect(matchSection([{}, {}], 'a')).toEqual({ status: 'none' })
 	expect(matchSection([{ idPath: 'a/x' }, { idPath: 'a/x' }], 'x')).toEqual({ status: 'found', index: 0 })
+})
+
+it('E4b: an address reads as a namespace, name segments, and a final entry id', () => {
+	expect(parseAddress('impl-notes/UC7.1')).toEqual({
+		names: ['impl-notes'],
+		id: 'UC7.1',
+		entryId: { segments: ['UC7', '1'] },
+		identifier: true,
+		parsedIdentifier: { letters: 'UC', number: '7', segments: ['1'] },
+	})
+	expect(parseAddress('plug:commits/references')).toEqual({
+		namespace: 'plug',
+		namespaceParts: { segments: ['plug'] },
+		names: ['commits'],
+		id: 'references',
+		entryId: { segments: ['references'] },
+		identifier: false,
+	})
+	expect(parseAddress('acme.tools:a/UC7.1')?.namespaceParts).toEqual({ segments: ['acme', 'tools'] })
+	expect(parseNamespace('a_b-c')).toEqual({ segments: ['a_b-c'] })
+	expect(formatNamespace({ segments: ['acme', 'tools'] })).toBe('acme.tools')
+	for (const namespace of ['', 'a..b', '.a', 'a.', 'a:b', 'a/b']) expect(parseNamespace(namespace)).toBeUndefined()
+	expect(parseAddress('setup')).toEqual({
+		names: [],
+		id: 'setup',
+		entryId: { segments: ['setup'] },
+		identifier: false,
+	})
+	expect(parseEntryId('impl-notes')).toEqual({ segments: ['impl-notes'] })
+	expect(parseEntryId('a.b-c')).toEqual({ segments: ['a', 'b-c'] })
+	expect(formatEntryId({ segments: ['UC7', '1'] })).toBe('UC7.1')
+	for (const id of ['7.1', 'UC.', 'a..b', '.UC']) expect(parseEntryId(id)).toBeUndefined()
+	expect(parseAddress('UC7.1/a')).toBeUndefined()
+	expect(parseAddress('a//b')).toBeUndefined()
+	for (const address of ['a', 'a/b', 'plug:a/b', 'acme.tools:a/UC7.1', 'R5']) {
+		expect(formatAddress(parseAddress(address) as NonNullable<ReturnType<typeof parseAddress>>)).toBe(address)
+	}
 })
 
 it('E4: an address is names joined by `/`, with no empty or invalid segment', () => {

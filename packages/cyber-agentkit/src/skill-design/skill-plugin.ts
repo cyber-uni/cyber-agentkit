@@ -1,5 +1,5 @@
 import { cpSync, existsSync, readdirSync, readFileSync } from 'node:fs'
-import { dirname, join, relative, resolve, sep } from 'node:path'
+import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 
 /** The plugin in the working copy that a skill folder is part of (R91). */
 export type SkillPlugin = {
@@ -36,6 +36,23 @@ export function findSkillPlugin(skillFolder: string): SkillPlugin | undefined {
 		const parent = dirname(folder)
 		if (parent === folder) return undefined
 		folder = parent
+	}
+}
+
+/**
+ * The plugin whose shared references folder, `references/` at its root, holds a file: `<name>.md` in it, or
+ * `<name>/README.md`. `undefined` for a file anywhere else.
+ */
+export function sharedReferencePlugin(file: string): SkillPlugin | undefined {
+	const folder = dirname(resolve(file))
+	const references = basename(file) === 'README.md' && basename(folder) !== 'references' ? dirname(folder) : folder
+	if (basename(references) !== 'references') return undefined
+	const root = dirname(references)
+	try {
+		const manifest = JSON.parse(readFileSync(join(root, '.claude-plugin', 'plugin.json'), 'utf8')) as { name?: unknown }
+		return typeof manifest.name === 'string' && manifest.name !== '' ? { root, name: manifest.name } : undefined
+	} catch {
+		return undefined
 	}
 }
 

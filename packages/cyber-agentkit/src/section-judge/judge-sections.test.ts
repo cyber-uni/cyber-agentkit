@@ -331,10 +331,8 @@ describe('judge plugin sections', () => {
 	})
 
 	it("E21: another tool's comment after a blank line under the heading, with no annotation in its run, stays in the text", () => {
-		expect(comparable('## A\n\n<!-- toc: false -->\n\nbody\n')).toBe(
-			comparable('## A\n<!-- ail id: a -->\n\n<!-- toc: false -->\n\nbody\n'),
-		)
 		expect(comparable('## A\n\n<!-- toc: false -->\n\nbody\n')).toContain('<!-- toc: false -->')
+		expect(comparable('## A\n<!-- ail id: a -->\n\n<!-- toc: false -->\n\nbody\n')).toBe(comparable('## A\n\nbody\n'))
 		expect(comparable('## A\r\n\r\n<!-- toc:\r\nfalse -->\r\n\r\nbody\r\n')).toContain('<!-- toc:\nfalse -->')
 	})
 
@@ -344,10 +342,9 @@ describe('judge plugin sections', () => {
 		expect(comparable('## A\n<!-- toc: false -->\n\nbody\n')).toBe(bare)
 	})
 
-	it("E21: a plugin wording with another tool's comment after a blank line is judged current against the same text", async () => {
-		const wording = `<!-- toc: false -->\n\n${NEW}`
-		const root = plugin({ 'refs/s.md': sectionFile(`## Whatever\n\n${wording}\n`) })
-		const file = `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n${wording}\n`
+	it('E21: a toc comment after a blank line under an annotated heading is left out of the found text', async () => {
+		const root = plugin({ 'refs/s.md': sectionFile(`## Whatever\n\n${NEW}\n`) })
+		const file = `<!-- ail 1.0 -->\n\n# Project\n\n## A\n\n<!-- ail id: plug:s -->\n\n<!-- toc: false -->\n\n${NEW}\n`
 		expect(verdict(await both(agents(file), root))).toBe('current')
 	})
 })

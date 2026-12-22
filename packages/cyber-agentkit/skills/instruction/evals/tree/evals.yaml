@@ -1,0 +1,10 @@
+outcome:
+  - id: tree-counts
+    prompt: Show the syntax tree node counts of AGENTS.md using /instruction.
+    files: files/tree-counts
+    criteria: [C13]
+    checks:
+      C13:
+        - regex: '[Nn]odes'
+        - regex: '[Aa]nnotations'
+        - script: 'grep -q "ail id: setup" AGENTS.md && grep -q "Install the tool." AGENTS.md'

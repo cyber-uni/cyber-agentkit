@@ -155,7 +155,12 @@ describe('parseSections', () => {
 			marker: 'patch',
 			gap: false,
 		})
+		// a blank line between two comments does not end the run (#743), so only the one after its last comment counts
 		expect(read('## A\n<!-- ail id: a -->\n\n<!-- merge: patch -->\nBody.\n')).toMatchObject({
+			marker: 'patch',
+			gap: false,
+		})
+		expect(read('## A\n<!-- ail id: a -->\n\n<!-- merge: patch -->\n\nBody.\n')).toMatchObject({
 			marker: 'patch',
 			gap: true,
 		})

@@ -37,16 +37,45 @@ function typeCheck(declarations: string) {
 	}
 }
 
-it('exports the root, ./commands, and ./worktrees, and keeps command-output internal', () => {
+it('exports the root, ./commands, ./instruction-language, and ./worktrees, and keeps command-output internal', () => {
 	const manifest = JSON.parse(readFileSync(resolve(import.meta.dirname, '../package.json'), 'utf8'))
-	expect(Object.keys(manifest.exports)).toEqual(['.', './commands', './worktrees', './package.json'])
+	expect(Object.keys(manifest.exports)).toEqual([
+		'.',
+		'./commands',
+		'./instruction-language',
+		'./worktrees',
+		'./package.json',
+	])
 })
 
 // TypeScript 6 defaults `types` to `[]`, so a consumer without `@types/node` in its types must
 // still be able to load the published declarations.
-it.each(['index.d.ts', 'commands.d.ts', 'worktrees.d.ts'])(
+it.each(['index.d.ts', 'commands.d.ts', 'instruction-language.d.ts', 'worktrees.d.ts'])(
 	'the published %s type-checks without @types/node',
 	(declarations) => {
 		expect(() => typeCheck(declarations)).not.toThrow()
 	},
 )
+
+it('the instruction-language bundle does not include the rest of the package', () => {
+	const js = readFileSync(resolve(import.meta.dirname, '../dist/instruction-language.js'), 'utf8')
+	expect(js).toContain('parseInstructionFile')
+	expect(js).toContain('isIdentifier')
+	expect(js).toContain('parseInstructionTree')
+	expect(js).toContain('traceInstructionId')
+	expect(js).toContain('traceInstructionIdAcross')
+	expect(js).toContain('renameInstructionId')
+	expect(js).toContain('renameInstructionIdAcross')
+	expect(js).toContain('proposeInstructionInit')
+	expect(js).toContain('deleteInstructionId')
+	expect(js).toContain('deleteInstructionIdAcross')
+	expect(js).toContain('mergeInstructionSection')
+	expect(js).toContain('mergeInstructionSectionAcross')
+	expect(js).toContain('moveInstructionSection')
+	expect(js).toContain('moveInstructionSectionAcross')
+	expect(js).toContain('splitInstructionSection')
+	expect(js).toContain('splitInstructionSectionAcross')
+	expect(js).not.toMatch(/detectHarness/)
+	expect(js).not.toMatch(/function acquire\b/)
+	expect(js).not.toMatch(/clibuilder/)
+})
