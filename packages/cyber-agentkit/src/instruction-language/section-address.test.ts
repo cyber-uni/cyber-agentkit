@@ -71,9 +71,9 @@ it('E4b: an address reads as a namespace, name segments, and a final entry id', 
 	expect(parseEntryId('a.b-c')).toEqual({ segments: ['a', 'b-c'] })
 	expect(formatEntryId({ segments: ['UC7', '1'] })).toBe('UC7.1')
 	for (const id of ['7.1', 'UC.', 'a..b', '.UC']) expect(parseEntryId(id)).toBeUndefined()
-	expect(parseAddress('UC7.1/a')).toBeUndefined()
+	expect(parseAddress('UC7.1/a')).toMatchObject({ names: ['UC7.1'], id: 'a', identifier: false })
 	expect(parseAddress('a//b')).toBeUndefined()
-	for (const address of ['a', 'a/b', 'plug:a/b', 'acme.tools:a/UC7.1', 'R5']) {
+	for (const address of ['a', 'a/b', 'UC3.2/R1', 'plug:a/b', 'acme.tools:a/UC7.1', 'R5']) {
 		expect(formatAddress(parseAddress(address) as NonNullable<ReturnType<typeof parseAddress>>)).toBe(address)
 	}
 })
@@ -141,8 +141,10 @@ it('E10: the last name of an address may be an entry id, which holds `.`, and en
 	expect(addressPattern.test('a/UC7.1')).toBe(true)
 	expect(addressPattern.test('UC7.1')).toBe(true)
 	expect(addressPattern.test('plug:a/UC7.1')).toBe(true)
-	expect(addressPattern.test('a.b/UC7.1')).toBe(false)
-	expect(addressPattern.test('a/UC7.1/b')).toBe(false)
+	// a heading's bold label may hold a `.` too, so an address may pass through one
+	expect(addressPattern.test('UC3.2/R1')).toBe(true)
+	expect(addressPattern.test('a/UC7.1/b')).toBe(true)
+	expect(addressPattern.test('a./b')).toBe(false)
 	expect(addressPattern.test('a/.x')).toBe(false)
 	const items = [{ idPath: 'a' }, { idPath: 'a/UC7.1' }, { idPath: 'b' }, { idPath: 'b/UC7.1' }, { idPath: 'UC1' }]
 	expect(matchSection(items, 'a/UC7.1')).toEqual({ status: 'found', index: 1 })

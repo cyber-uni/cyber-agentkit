@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseVersion } from './annotations.js'
+import { checkInstructionFile } from './check-instruction-file.js'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
@@ -1507,4 +1508,18 @@ describe('a heading declares its id by a bold leading label at any level (instru
 		expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'UC1', undefined])
 		expect(model?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
 	})
+})
+
+it('E68 (induced, heading-labels R1, K2): a heading label with a dot declares its id, and an address may pass through it', () => {
+	const text =
+		'<!-- ail 1.0 -->\n# T\n\n### **UC3.2** title\n\nSee [#UC3.2] and [#UC3.2/R1].\n\n- **R1** item\n  <!-- ail depends: #UC3.2/R1 -->\n'
+	const model = parseInstructionFile(text, 'AGENTS.md')
+
+	expect(model?.problems).toEqual([])
+	expect(model?.sections[1]).toMatchObject({ id: 'UC3.2', idPath: 'UC3.2' })
+	expect(model?.entries?.[0]).toMatchObject({ id: 'R1', idPath: 'UC3.2/R1' })
+	expect(checkInstructionFile(text, 'AGENTS.md')).toMatchObject({ optedIn: true, failing: [], warnings: [] })
+	// an id in a comment still takes no dot
+	const comment = parseInstructionFile('<!-- ail 1.0 -->\n## A\n<!-- ail id: a.b -->\n', 'AGENTS.md')
+	expect(comment?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
 })

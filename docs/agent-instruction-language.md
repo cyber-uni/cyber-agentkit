@@ -72,7 +72,7 @@ addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}"
 member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
 entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;
 namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;
-address    = [ namespace , ":" ] , { name , "/" } , entry-id ;   (* a section id, an Identifier, or the end of an id path (D9), then an entry id *)
+address    = [ namespace , ":" ] , { entry-id , "/" } , entry-id ;   (* the end of an id path (D9): each id is a section's or, at the end, an entry's; a heading's bold label may hold a ".", as in UC3.2/R1 *)
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;

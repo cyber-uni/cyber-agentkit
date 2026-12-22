@@ -291,7 +291,8 @@ function readInstruction(
 		}
 		return undefined
 	}
-	const declareId = (items: string[], section: number, line: number) => {
+	/** `label`: the id is the heading's bold label, whose form is already read and may hold a `.`, such as `UC3.2`. */
+	const declareId = (items: string[], section: number, line: number, label = false) => {
 		const own = sections[section] as InstructionSection
 		if (own.id !== undefined) {
 			problems.push({
@@ -311,7 +312,7 @@ function readInstruction(
 				line,
 			})
 		}
-		const named = idPattern.exec(id)
+		const named = label ? [id, undefined, id] : idPattern.exec(id)
 		const parent = parentOf(section)
 		const namespace = named?.[1]
 		// A namespace is the always-loaded profile's (the comment form), on the first id of an id path only.
@@ -567,7 +568,7 @@ function readInstruction(
 	].sort((a, b) => a.line - b.line)
 	for (const event of events) {
 		if ('heading' in event) {
-			declareId([event.heading.label], event.heading.index, event.heading.line + 1)
+			declareId([event.heading.label], event.heading.index, event.heading.line + 1, true)
 			continue
 		}
 		if ('label' in event) {

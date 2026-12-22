@@ -204,3 +204,5 @@ a heading-like line or comment inside it is read as one.
   string `"1.0"`. Any other value (`"2.0"`, a number such as `1`, empty, `null`) is an `unknown-version` error problem,
   and the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a
   list holds no version and does not opt in, as before. The comment form `<!-- ail 1.0 -->` is unchanged.
+- E68 (induced, instruction-heading-labels#R1, K2): a heading's bold label with a `.`, such as `**UC3.2**`, declares its
+  section's id, and an address may pass through it (`#UC3.2/R1`); an id in a comment under a heading takes no `.`.
