@@ -102,5 +102,5 @@ cyber-agentkit instruction format --check AGENTS.md docs
 ```
 
 Both take files and folders, change nothing, and exit with an error code when they fail. In a folder they read each `.md`
-file, and leave out hidden folders, `node_modules`, and files git ignores. Name a file or a folder yourself to have it
-read anyway, such as `.agents`.
+file, and leave out hidden folders, `node_modules`, and files git ignores. To check a
+hidden folder, such as `.agents`, name it yourself. A file git ignores is read only when you name the file.
