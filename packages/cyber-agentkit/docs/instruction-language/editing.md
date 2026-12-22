@@ -97,9 +97,10 @@ on the files that refer to this one afterward.
 ## In CI
 
 ```sh
-cyber-agentkit instruction check AGENTS.md --strict
+cyber-agentkit instruction check --strict AGENTS.md docs
 cyber-agentkit instruction format --check AGENTS.md docs
 ```
 
-`check` takes one file, so run it once for each. `format --check` takes files and folders, and writes nothing. Both exit
-with an error code when they fail.
+Both take files and folders, change nothing, and exit with an error code when they fail. In a folder they read each `.md`
+file, and leave out hidden folders, `node_modules`, and files git ignores. Name a file or a folder yourself to have it
+read anyway, such as `.agents`.
