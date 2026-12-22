@@ -85,6 +85,8 @@ For #732 (2026-12-22, evidence: the property test of R201): says where such a co
 
 For #732 (2026-12-22, the cold spec judge's finding F6 on cyber-agentkit#735): the last sentence named no layer and cited R201 for a position R201 does not state. It now names the case by the run's layer and the layer whose text follows (R196), says that the comment joins the run and keeps its own layer's spacing after it in place of R195 and R196, and cites R192 for the run and heading-block R4 for the spacing (the second round's findings F1 and F2). Evidence: a lower `## A`, a blank line, `<!-- toc: false -->`, `base` under an upper `## A`, `<!-- ail id: a -->` composes to `## A`, a blank line, `<!-- ail id: a -->`, `<!-- toc: false -->`, `base`; with a blank line between the comment and `base` in the lower layer, that blank line is kept; and an upper `## A`, a blank line, `<!-- toc: false -->`, `mine` over a lower `## A`, `<!-- ail id: a -->` composes to `## A`, a blank line, `<!-- ail id: a -->`, `<!-- toc: false -->`, `mine`. Each is canonical.
 
+The operator 166554, 2026-12-22, pod Q30 O68: R196's text stays as the Council directed it, and the exception for a comment that joins the run lives in this statement.
+
 ## R184
 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `pickSections`, commit 9d2adc3f0; R171, R172, R173, R182
@@ -154,6 +156,12 @@ For cyber-agentkit#742 (2026-12-22, with main merged): main's `instruction forma
 Record before 2026-12-22: R201 (directed, the Council 2026-12-17, pod Q20 O43: "ok, to these: … Q20: O43.", from the Council's pod Q11 O25: "Q11: O25.", choosing "change instruction-format R5 and R22 the same way (read with or without, keep the source's spacing after the run)", tracked in cyber-agentkit#742) Composed output passes `instruction format --check` once `instruction format` reads and keeps the spacing after a heading run as R195 and R196 do (cyber-agentkit#742). Until then, a failing `instruction format --check` on composed output whose only cause is that spacing is not a defect of composition. (UC1)
 
 Reworded as a property for every input, since the condition is met. Its test composes every pair of 12 comment shapes and 3 texts under each merge marker, 5,184 in all. It found two defects, both fixed for #732: the notice of a combined section stood after the file's own comment, and a blank line stood between one layer's annotation and another tool's comment from the other layer.
+
+The operator 166554, 2026-12-22, pod Q33 O74: a link to instruction-model R33, which defines opting in, is added after "a file that opts in"; no word of the statement changed.
+
+## Q23
+
+The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
 
 ## R218
 
