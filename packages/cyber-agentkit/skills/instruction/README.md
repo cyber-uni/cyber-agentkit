@@ -14,12 +14,12 @@ that.
 | `init` | proposes the opt-in, section ids, and `depends` edges for an instruction file, and writes them only with `--yes` |
 | `find` | prints the section of an opted-in file that an address (an id, an id path, or its trailing part) names, found even after its heading was reworded |
 | `tree` | reads an opted-in file as a syntax tree of its Markdown and AIL nodes; the default answer is the node counts, and `--full` includes the tree |
-| `trace` | finds the declaration an address names and lists every `depends` edge that names it, in that file and in each file `--also` names |
-| `rename` | renames a declared id and rewrites every `depends` edge that named it, in that file and in each file `--also` names |
+| `trace` | finds the declaration an address names and lists every `depends` edge and mention that names it, in that file and in each file `--also` names |
+| `rename` | renames a declared id and rewrites every `depends` edge and mention that named it, in that file and in each file `--also` names |
 | `delete` | removes a declared id so that address no longer names a section or an entry, after checking that file and each file `--also` names |
-| `move` | moves a declared section and its subsections under another parent, or to the file root, after rewriting every `depends` edge that named a moved declaration, in that file and in each file `--also` names |
-| `split` | splits a declared section at a heading inside it and remaps each `depends` edge that named the original |
-| `merge` | merges two declared sections of the same parent, keeping the first id |
+| `move` | moves a declared section and its subsections under another parent, or to the file root, after rewriting every `depends` edge and mention that named a moved declaration, in that file and in each file `--also` names |
+| `split` | splits a declared section at a heading inside it and points each `depends` edge and mention that named the original at the part you choose, in that file and in each file `--also` names |
+| `merge` | merges two declared sections of the same parent, keeping the first id and rewriting every `depends` edge and mention that named the second, in that file and in each file `--also` names |
 | `explain` | shows what each section of an opted-in file reads, reaches, and is read by, and what a change to it would make stale; `--section` narrows it to one section, and `--case` lists everything an eval case's scope reads and the case's own definition, the same inputs `skill test` hashes, and each edge that did not resolve |
 | `history` | `retire` records a plugin section's current wording in its history before the author rewords it; `check --base <ref>` fails in CI a section whose wording changed without that entry |
 

@@ -1,6 +1,7 @@
 # Rename a declared id
 
-Rename a declared id in an opted-in instruction file and rewrite every `depends` edge that named it, in that file and,
+Rename a declared id in an opted-in instruction file and rewrite every `depends` edge and mention
+(an address in square brackets in the text, such as `[#setup]`) that named it, in that file and,
 when the author names other files, in those files, leaving every other character as written. Writes each rewritten file
 in place. A named other file that does not opt in is left as written.
 
@@ -10,6 +11,7 @@ in place. A named other file that does not opt in is left as written.
    were named, add `--also <file>` for each.
 3. Report that the id was rewritten, and name the old id and the new one. Say that `depends` edges that named the old
    id now name the new one, in that file and in each named other file that was rewritten.
-4. When the command fails, write nothing more, and tell the failures apart: the file does not opt in; the address names
-   nothing or more than one declaration; the new id is not valid for that declaration; or the new id would duplicate
-   another id. Name the file, the address, and the new id.
+4. When the command fails, write nothing more, and tell the failures apart: the file does not opt in; the address
+   names nothing or more than one declaration; the new id is not valid for that declaration; the new id would
+   duplicate another id under the same parent; or an edge or a mention would name something else after the rename.
+   Name the file, the address, and the new id.

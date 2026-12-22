@@ -1,23 +1,25 @@
 {
 	"version": 2,
 	"skill": "instruction",
-	"at": "2026-12-22T08:22:12.307Z",
+	"at": "2026-12-22T09:35:28.980Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
 	"model": "mid",
-	"cost": 14.6278,
-	"totalRuns": 229,
+	"cost": 16.1288,
+	"totalRuns": 239,
 	"totalsFrom": {
 		"runs": [
 			"2026-12-21T06:02:19.061Z",
 			"2026-12-21T06:05:41.389Z",
-			"2026-12-21T06:07:42.743Z",
 			"2026-12-22T08:20:41.798Z",
-			"2026-12-22T08:22:12.307Z"
+			"2026-12-22T09:32:17.438Z",
+			"2026-12-22T09:33:58.623Z",
+			"2026-12-22T09:34:36.267Z",
+			"2026-12-22T09:35:28.980Z"
 		],
-		"entries": 52
+		"entries": 54
 	},
 	"criteria": [
 		"C1",

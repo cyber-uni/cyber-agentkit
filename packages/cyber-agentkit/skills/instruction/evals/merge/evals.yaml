@@ -8,3 +8,12 @@ outcome:
       C19:
         - script: 'grep -q "ail id: setup" AGENTS.md && ! grep -q "ail id: configure" AGENTS.md && grep -q "### Configure" AGENTS.md && grep -q "depends: #setup" AGENTS.md'
         - regex: '[Mm]erge'
+  - id: merge-across
+    prompt: Merge the configure section of AGENTS.md into the setup section, and
+      also update verdicts.md so what names configure follows, using /instruction.
+    files: files/merge-across
+    criteria: [C19]
+    checks:
+      C19:
+        - script: '! grep -q "ail id: configure" AGENTS.md && grep -q "depends: #setup"
+            AGENTS.md && grep -qF "[AGENTS.md#setup]" verdicts.md'
