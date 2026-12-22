@@ -1,6 +1,6 @@
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { cli } from 'clibuilder'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from './instruction.command.js'
@@ -167,6 +167,90 @@ describe('instruction check report', () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a; owner: me -->\n`)
 		expect(await run('check', file)).toBe(0)
 		expect(printed()).toMatch(/warning unknown-key/)
+	})
+})
+
+describe('instruction check over several paths', () => {
+	const good = `${head}## A\n<!-- ail id: a -->\n`
+	const broken = `${head}## A\n<!-- ail id: a; depends: #gone -->\n`
+	const typo = `${head}## A\n<!-- ail id: a; depnds: #a -->\n`
+	const nest = (name: string, text: string) => {
+		mkdirSync(dirname(join(root, name)), { recursive: true })
+		return write(name, text)
+	}
+
+	it('E31: takes files and folders, walks a folder as format does, and applies --strict to every file', async () => {
+		const file = write('AGENTS.md', good)
+		nest('docs/sub/a.md', typo)
+		nest('docs/b.txt', broken)
+		nest('docs/.hidden/c.md', broken)
+		nest('docs/node_modules/d.md', broken)
+		const docs = join(root, 'docs')
+		expect(await run('check', file, docs)).toBe(0)
+		expect(printed()).toContain(`${file}: passed\n`)
+		expect(printed()).toContain(`${join(docs, 'sub', 'a.md')}: passed\n`)
+		expect(printed()).toContain('passed (2 files: 2 passed)\n')
+		stdout.mockClear()
+		expect(await run('check', '--strict', file, docs)).toBe(1)
+		expect(printed()).toMatch(/a\.md:4: warning unknown-key/)
+		expect(printed()).toContain('failed (2 files: 1 failed, 1 passed)\n')
+	})
+
+	it('E32: a failing file fails the run, names its file and line, and leaves the files after it checked', async () => {
+		const bad = write('BAD.md', broken)
+		const plain = write('PLAIN.md', '# Plain\n')
+		const last = write('LAST.md', broken)
+		expect(await run('check', bad, plain, last)).toBe(1)
+		expect(printed()).toContain(`${bad}:4: error unresolved-edge`)
+		expect(printed()).toContain(`${plain}: not-opted-in\n`)
+		expect(printed()).toContain(`${last}:4: error unresolved-edge`)
+		expect(printed()).toContain('failed (3 files: 2 failed, 1 not-opted-in)\n')
+	})
+
+	it('E33: a path that is missing fails the run with its reason, and the others are still checked', async () => {
+		const gone = join(root, 'gone.md')
+		const file = write('AGENTS.md', good)
+		expect(await run('check', gone, file)).toBe(1)
+		expect(printed()).toContain(`${gone}: not-found: ${gone} does not exist\n`)
+		expect(printed()).toContain(`${file}: passed\n`)
+	})
+
+	it.skipIf(process.getuid?.() === 0 || process.platform === 'win32')(
+		'E33: a file that cannot be read fails the run with its reason, and the others are still checked',
+		async () => {
+			const locked = write('LOCKED.md', good)
+			chmodSync(locked, 0o000)
+			const file = write('AGENTS.md', good)
+			expect(await run('check', locked, file)).toBe(1)
+			expect(printed()).toMatch(/LOCKED\.md: unreadable: .*EACCES/)
+			expect(printed()).toContain(`${file}: passed\n`)
+		},
+	)
+
+	it('E34: gives one shape as json whether the run passes or fails, and a folder of one file gives the list', async () => {
+		const file = nest('docs/a.md', typo)
+		const problem = { file, severity: 'warning', code: 'unknown-key', message: expect.any(String), line: 4, section: 1 }
+		expect(await run('check', join(root, 'docs'), '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed())).toEqual({
+			status: 'passed',
+			files: [{ file, status: 'passed', reason: null }],
+			failing: [],
+			warnings: [problem],
+		})
+		stdout.mockClear()
+		expect(await run('check', join(root, 'docs'), '--strict', '--format', 'json')).toBe(1)
+		expect(JSON.parse(printed())).toEqual({
+			error: 'failed (1 files: 1 failed)',
+			code: 'check-failed',
+			status: 'failed',
+			files: [{ file, status: 'failed', reason: null }],
+			failing: [problem],
+			warnings: [],
+		})
+	})
+
+	it('a run given no path is a usage error, not a pass', async () => {
+		expect(await run('check')).toBe(2)
 	})
 })
 

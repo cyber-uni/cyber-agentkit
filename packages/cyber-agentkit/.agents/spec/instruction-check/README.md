@@ -51,13 +51,14 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 ### UC1 — Check a file (A1.1, A1.2)
 
 - **Trigger:** an author or a CI job asks to check an instruction file.
-- **Entry points:** command `instruction check <file>`, primary. The check works for a file of any profile.
-- **Inputs:** the file.
+- **Entry points:** command `instruction check`, primary. The check works for a file of any profile.
+- **Inputs:** one or more files or folders.
 - **Success:** each problem of the file is reported, each failing problem makes the check fail, and a file with none, or with warnings only, passes.
 - **Extensions:**
   - UC1.1 (directed, the Council 2026-12-14, Q4 O11: "Print that the file doesn't opt in and exit 0. An ordinary Markdown file is valid.") The file does not opt in: the check says so and passes.
   - UC1.2 (directed, the Council 2026-12-14, Q3 O8) The file has only warnings: they are printed and the check passes.
   - UC1.6 (directed, #706) A CI job asks for a strict check, so that a likely typo in a key fails a pull request: a file with a warning fails.
+  - UC1.7 (directed, #774) A CI job names several files, or a folder: every file they name is checked in one run, so a new opted-in file in a folder is checked without naming it.
   - UC1.3 (induced, G1: learning whether a file has problems needs the file read; cited UC1.1 alone until 2026-12-17, fixed on the cold judge's finding) The file cannot be read: the check fails and says why, and that outcome is told apart from a problem of the file.
   - UC1.4 (directed, #688 "Two plugins each add a `delegation` section to one user's AGENTS.md, and the check passes."; instruction-model UC7) An always-loaded file has the same bare id under different namespaces under one parent: the check passes, with no duplicate reported.
   - UC1.5 (induced, instruction-model UC7.2, R29) A file of another profile has an id with a namespace: the check fails and reports an id that is not valid.
@@ -87,6 +88,9 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - R25 (induced, instruction-model R62, #755; worded as the outcome 2026-12-22, meaning unchanged, the literal values left to the design; reason clause dropped, 166554, the session running this PR, 2026-12-22 (#738 Q33 O73), not a Council decision; widened to the comment form by the Council 2026-12-22, Q12 O8: "approve") A version in the opt-in, in front matter or in the comment form, that the reader does not know (instruction-model R62) is a failing problem. (UC1)
 - R3 (directed, the Council 2026-12-14, Q3 O8) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
 - R35 (directed, the owner 2026-12-22, #706, "ok to all" to the recommendation that any warning fails the check) A caller can ask for a strict check. It fails also when the file has a warning, and names each warning that made it fail. A file that does not opt in passes a strict check, and so does one with only informational problems (K3), which ask nothing of the author. (UC1.6)
+- R36 (directed, the Council 2026-12-22, #774 O1: "yes" to "let `instruction check` take folders, as the format command already does") The check takes one or more files or folders. It finds the files of a folder as format does ([instruction-format](../instruction-format/README.md) R21, R34, R35, R36, R43), and checks each. (UC1.7)
+- R37 (induced, R36, R2, R5, R23; instruction-format R24, the same rule for format) A run over several files or a folder fails when a file in it fails the check, or a path is missing or cannot be read. The other files are still checked, and the report tells apart, for each, a file that passes, one that fails, one that does not opt in, a path that is missing, and one that cannot be read, with the reason for the last two. (UC1.7)
+- R38 (induced, R10; evidence: `--format json` of one file is published since 2.30.0) A run that names one file and no folder gives the report it gave before the check took several. (UC1)
 - R4 (retired, split by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option) into R23 (a file that does not opt in) and R24 (a duplicate id); the ambiguous edge stays R14's alone; the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id"; changed by the Council 2026-12-14, P1 and P4) A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice under one parent, or with an edge whose address is ambiguous, fails; the same id under different parents does not. (UC1.1, UC1)
 - R23 (directed, the Council 2026-12-14, Q4 O11; split from R4 by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option)) A file that does not opt in is reported as not opted in and passes. (UC1.1)
 - R24 (directed, #668 "the check fails on a duplicate id"; changed by the Council 2026-12-14, P1 and P4; split from R4 by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option)) An opted-in file with a section id declared twice under one parent fails the check; the same id under different parents does not. (UC1)

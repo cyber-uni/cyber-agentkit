@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
@@ -37,6 +37,7 @@ import { plannedRuns } from '../skill-design/test-progress.js'
 import { notRunLine } from '../skill-design/test-result.js'
 import { composedReference } from './composed-reference.js'
 import { defaultCasesPath, planCases, readCases } from './instruction-cases.js'
+import { type CheckFileResult, checkInstructionPaths, failingCheckStatuses } from './instruction-check.js'
 import {
 	type CompareResult,
 	comparePlanLine,
@@ -348,12 +349,101 @@ function problemRecord({ severity, code, message, line, section }: ReportedProbl
 	return { severity, code, message, line, section: section ?? null }
 }
 
+/** Whether a path is a folder; one that is missing or cannot be read is not, so reading it as a file says why. */
+function isFolder(path: string): boolean {
+	try {
+		return statSync(resolve(path)).isDirectory()
+	} catch {
+		return false
+	}
+}
+
+/** The answer of `instruction check` for one file named alone (instruction-check R38). */
+function checkOneFile(file: string, strict: boolean | undefined, format: Format) {
+	const { text, path } = readInstructionFile(file)
+	const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict })
+	if (!checked.optedIn)
+		return result(
+			{ file, optedIn: false, status: 'not-opted-in', failing: [], warnings: [] },
+			{
+				render: { text: () => `${file}: does not opt in to the instruction language, so nothing to check\n` },
+			},
+		)
+	const status = checked.failing.length > 0 ? 'failed' : 'passed'
+	const line = (p: InstructionCheckProblem) => `${problemLine(file, p)}\n`
+	const report = `${[...checked.failing, ...checked.warnings].map(line).join('')}${file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
+	const records = (list: InstructionCheckProblem[]) => list.map(problemRecord)
+	if (status === 'failed') {
+		// The report is given in the format asked for, and the check still exits 1.
+		if (format === 'text') {
+			process.stdout.write(report)
+			throw CliError.reported(exitCodes.error)
+		}
+		throw new CliError({
+			message: `${file}: failed (${checked.failing.length} failing, ${checked.warnings.length} warnings)`,
+			code: 'check-failed',
+			details: {
+				file,
+				optedIn: true,
+				status,
+				failing: records(checked.failing),
+				warnings: records(checked.warnings),
+			},
+		})
+	}
+	const data = {
+		file,
+		optedIn: true,
+		status,
+		failing: records(checked.failing),
+		warnings: records(checked.warnings),
+	}
+	return result(data, { render: { text: () => report } })
+}
+
+/** The text report of a check over several files: each problem and one line per file, then the counts. */
+function checkText(files: readonly CheckFileResult[], status: 'passed' | 'failed'): string {
+	const lines = files.flatMap((one) => [
+		...[...one.failing, ...one.warnings].map((p) => problemLine(one.file, p)),
+		`${one.file}: ${one.status}${one.reason === undefined ? '' : `: ${one.reason}`}`,
+	])
+	const statuses = [...new Set(files.map((one) => one.status))].sort()
+	const counts = statuses.map((key) => `${files.filter((one) => one.status === key).length} ${key}`)
+	lines.push(`${status} (${files.length} files${counts.length > 0 ? `: ${counts.join(', ')}` : ''})`)
+	return `${lines.join('\n')}\n`
+}
+
+/** The answer of `instruction check` for several paths or a folder (instruction-check R36, R37). */
+function checkManyFiles(paths: readonly string[], strict: boolean | undefined, format: Format) {
+	const files = checkInstructionPaths(paths, { strict })
+	const status = files.some((one) => failingCheckStatuses.includes(one.status)) ? 'failed' : 'passed'
+	const report = checkText(files, status)
+	const records = (key: 'failing' | 'warnings') =>
+		files.flatMap((one) => one[key].map((p) => ({ file: one.file, ...problemRecord(p) })))
+	const data = {
+		status,
+		files: files.map((one) => ({ file: one.file, status: one.status, reason: one.reason ?? null })),
+		failing: records('failing'),
+		warnings: records('warnings'),
+	}
+	if (status === 'passed') return result(data, { render: { text: () => report } })
+	if (format === 'text') {
+		process.stdout.write(report)
+		throw CliError.reported(exitCodes.error)
+	}
+	throw new CliError({
+		message: report.trim().split('\n').at(-1) as string,
+		code: 'check-failed',
+		details: data,
+	})
+}
+
 function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			'Check an agent instruction file, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`. A file that does not opt in is valid. Changes no file.',
-		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
+			'Check agent instruction files, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`. A file that does not opt in is valid. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped). A path that is missing or cannot be read fails, and the others are still checked. Changes no file.',
+		arguments: [{ name: 'paths', description: 'The instruction files and folders.', type: t.array(t.string()) }],
 		options: {
 			strict: {
 				description:
@@ -363,48 +453,16 @@ function checkCommand(): cli.Command {
 		},
 		examples: [
 			{ command: 'cyber-agentkit instruction check AGENTS.md', description: 'Check an AGENTS.md' },
-			{ command: 'cyber-agentkit instruction check AGENTS.md --strict', description: 'Fail on a warning too, in CI' },
+			{
+				command: 'cyber-agentkit instruction check --strict AGENTS.md docs',
+				description: 'In CI, check a file and a folder, and fail on a warning too',
+			},
 		],
-		async run(this: { format: Format }, args: { file: string; strict?: boolean }) {
-			const { text, path } = readInstructionFile(args.file)
-			const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict: args.strict })
-			if (!checked.optedIn)
-				return result(
-					{ file: args.file, optedIn: false, status: 'not-opted-in', failing: [], warnings: [] },
-					{
-						render: { text: () => `${args.file}: does not opt in to the instruction language, so nothing to check\n` },
-					},
-				)
-			const status = checked.failing.length > 0 ? 'failed' : 'passed'
-			const line = (p: InstructionCheckProblem) => `${problemLine(args.file, p)}\n`
-			const report = `${[...checked.failing, ...checked.warnings].map(line).join('')}${args.file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
-			const records = (list: InstructionCheckProblem[]) => list.map(problemRecord)
-			if (status === 'failed') {
-				// The report is given in the format asked for, and the check still exits 1.
-				if (this.format === 'text') {
-					process.stdout.write(report)
-					throw CliError.reported(exitCodes.error)
-				}
-				throw new CliError({
-					message: `${args.file}: failed (${checked.failing.length} failing, ${checked.warnings.length} warnings)`,
-					code: 'check-failed',
-					details: {
-						file: args.file,
-						optedIn: true,
-						status,
-						failing: records(checked.failing),
-						warnings: records(checked.warnings),
-					},
-				})
-			}
-			const data = {
-				file: args.file,
-				optedIn: true,
-				status,
-				failing: records(checked.failing),
-				warnings: records(checked.warnings),
-			}
-			return result(data, { render: { text: () => report } })
+		async run(this: { format: Format }, args: { paths: string[]; strict?: boolean | undefined }) {
+			const [only, ...rest] = args.paths
+			return only !== undefined && rest.length === 0 && !isFolder(only)
+				? checkOneFile(only, args.strict, this.format)
+				: checkManyFiles(args.paths, args.strict, this.format)
 		},
 	})
 }
