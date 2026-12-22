@@ -300,6 +300,10 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - R39 (UC8, E41): Every failure and warning carries a stable `code`, following clibuilder's `axi` error contract. A
   name not `found` is `missing`, `ambiguous`, or `invalid`, and a stale generated document warns (UC4.6 acts on it).
   The human wording is not a contract.
+- R219 (induced, from the code's warning codes; named here once, the operator 166554, 2026-12-22, pod Q32 O71) A contribution
+  in a legacy form warns with the code `reference-legacy-format` (resolve R119), and a load of a name a plugin's rename table
+  lists as older warns with `reference-renamed` (resolve R120). Consumers, such as the reference skill's Migrate mode, act on
+  these codes, so each stays as named here. (UC8)
 
 **Read-only reads**
 

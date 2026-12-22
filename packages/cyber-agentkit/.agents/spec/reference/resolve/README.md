@@ -303,7 +303,7 @@ Edge IDs are in [graph.md](./graph.md).
   `references/<name>.md` is not read as its default, and a qualified-name override in the `repo` or `user`
   tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its
   warning, and its `migrate` row, say that no released version read it, so the override never applied, and that
-  applying the plan turns it on. Each such warning carries a stable code of its own for a
+  applying the plan turns it on. Each such warning carries a stable code of its own ([reference](../README.md) R219) for a
   legacy form, in place of the one an unknown `merge` or an ignored project section key would carry, and names the
   file, the form, its 2.0 form, and `reference migrate`. The default layout warns only when the skill's folder is given and holds no
   `<name>.default.md`. `check` fails the `compose` check on one in the main document, as on any defect (R116).
@@ -368,7 +368,7 @@ Edge IDs are in [graph.md](./graph.md).
 - R120 (UC19, E73): A load of a name a plugin's rename table (K38) lists as older, and that no contribution holds as
   its own, warns that the name is renamed, naming the new name, the plugin, and `reference migrate`. It still answers as
   that name. An entry that is not a pair of valid bare names is ignored, with a warning. Each warning carries a stable
-  code.
+  code ([reference](../README.md) R219).
 - R128 (UC19, E76): An alias on an interface document is also an older name of the document. A load of
   `<old id>.interface` resolves `<id>.interface`. No implementation of a `many` interface is named `<old id>`, so for
   one a load of `<old id>` resolves the interface document too: a plain document that becomes a `many` interface keeps

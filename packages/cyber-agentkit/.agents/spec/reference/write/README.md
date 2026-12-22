@@ -152,7 +152,7 @@ IDs are shared across the parent and its children.
 
 ### UC22 — Migrate legacy files (A5.5, A6.6)
 
-- **Trigger:** load or check warns `reference-legacy-format` or `reference-renamed` (UC1.22, UC19.9), or a customizer
+- **Trigger:** load or check warns `reference-legacy-format` or `reference-renamed` (UC1.22, UC19.9; [reference](../README.md) R219), or a customizer
   updates a plugin that moved to 2.0 or renamed its names. The customizer often does not know cyber-agentkit is there:
   it came as a dependency of the plugin they installed.
 - **Entry points:** Skill: the `reference` skill's Migrate mode (UC23), the primary delivery. Code:
@@ -164,7 +164,7 @@ IDs are shared across the parent and its children.
   applied and the same plan is returned. A rewrite changes only the legacy form; the body and every other key stay as
   written. A file under an older name, from a plugin's rename table (K38) or an owner's `aliases` (K32), is renamed to
   the new name, a non-Markdown file with its metadata file. Afterwards, load raises no `reference-legacy-format` or
-  `reference-renamed` for a changed file. So a plugin moving to 2.0, or renaming a name, does not have to find and
+  `reference-renamed` ([reference](../README.md) R219) for a changed file. So a plugin moving to 2.0, or renaming a name, does not have to find and
   rewrite its customizers' files itself.
 - **Extensions:**
   - UC22.1 Nothing to migrate: the empty answer, an explicit zero. It is not an error.
@@ -190,7 +190,7 @@ IDs are shared across the parent and its children.
 
 ### UC23 — Migrate from the skill (A5.5)
 
-- **Trigger:** a load reports `reference-legacy-format` or `reference-renamed`, or the user asks to migrate their
+- **Trigger:** a load reports `reference-legacy-format` or `reference-renamed` ([reference](../README.md) R219), or the user asks to migrate their
   reference files.
 - **Entry points:** Skill: the `reference` skill's Migrate mode, reached as `/cyber-agentkit:reference migrate` in
   Claude Code. This use case is behavior of the skill's instructions.
@@ -265,6 +265,6 @@ Edge IDs are in [graph.md](./graph.md).
 - R125 (UC22): Names given limit the run to the files of those names, a file under an older name of one included. A
   default in the old layout is recognized only for a name given with `--default`.
 - R126 (UC22): After `migrate --write`, `load` of each changed name raises no `reference-legacy-format`, and no
-  `reference-renamed` for a renamed file.
+  `reference-renamed` ([reference](../README.md) R219) for a renamed file.
 - R127 (UC23): Migrate mode shows the plan, calls out each `user` row as having no git history, and runs
   `migrate --write` only once the user approves; with no user present, it writes nothing.
