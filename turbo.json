@@ -39,7 +39,7 @@
 			"outputs": []
 		},
 		"//#test:scripts": {
-			"dependsOn": ["cyber-agentkit#build"],
+			"dependsOn": ["cyber-agentkit#test"],
 			"inputs": [
 				"packages/cyber-agentkit/src/instruction-*/**",
 				"package.json",
@@ -59,7 +59,7 @@
 			"outputs": []
 		},
 		"//#ail:check": {
-			"dependsOn": ["cyber-agentkit#build"],
+			"dependsOn": ["cyber-agentkit#test"],
 			"cache": false,
 			"outputs": []
 		}
