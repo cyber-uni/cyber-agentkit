@@ -8,7 +8,7 @@ import {
 	parseInstructionFile,
 	readInstructionLayout,
 } from './parse-instruction-file.js'
-import { listMarkerPattern } from './read-markdown.js'
+import { itemColumn } from './read-markdown.js'
 import type { InstructionFileLookup } from './resolve-edges.js'
 
 /**
@@ -33,14 +33,6 @@ type Row = { text: string; eol?: string }
 
 /** The annotations of one element (the file, a section, or an entry), in file order. */
 type Group = { key: string; comments: InstructionLayoutComment[] }
-
-/** The column the text of the list item starting with `line` begins at, where its own annotation line is indented to. */
-function itemColumn(line: string): number {
-	const marker = listMarkerPattern.exec(line)
-	if (!marker) return 0
-	const gap = (marker[3] as string).length
-	return (marker[1] as string).length + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1)
-}
 
 /**
  * The model without its positions or messages, with `id` and `depends` keys ahead of the rest as format writes them

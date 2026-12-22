@@ -142,3 +142,11 @@ export function readLinks(lines: string[], from: number): { line: number; url: s
 	]
 	return linksOf(readMarkdown(lines.slice(from).join('\n')))
 }
+
+/** The column the text of the list item starting with `line` begins at, where its own annotation line is indented to. */
+export function itemColumn(line: string): number {
+	const marker = listMarkerPattern.exec(line)
+	if (!marker) return 0
+	const gap = (marker[3] as string).length
+	return (marker[1] as string).length + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1)
+}

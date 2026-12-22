@@ -79,6 +79,7 @@ export { headlessCommand, headlessInvocation } from './headless/headless-invocat
 export type {
 	FoundSection,
 	InstructionAddress,
+	InstructionAnnotate,
 	InstructionBrokenEdge,
 	InstructionChangeRefusal,
 	InstructionCheck,
@@ -135,6 +136,7 @@ export type {
 	InstructionVersion,
 } from './instruction-language/index.js'
 export {
+	annotateInstructionId,
 	checkInstructionFile,
 	deleteInstructionId,
 	deleteInstructionIdAcross,

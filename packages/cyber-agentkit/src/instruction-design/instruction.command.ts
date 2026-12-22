@@ -6,6 +6,8 @@ import { command, exitCodes, t } from 'clibuilder'
 import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
+import { annotateInstructionId } from '../instruction-language/annotate-instruction-id.js'
+import { splitItems } from '../instruction-language/annotations.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { deleteInstructionIdAcross } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
@@ -716,6 +718,93 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	})
 }
 
+function annotateCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'annotate',
+		description:
+			"Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving every other character as written. Adds an annotation where the language places one when the declaration has none. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, two annotations of the declaration hold the key, or the value would not read back as given.",
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+			{ name: 'key', description: 'The key to set, such as `depends` or `sdd.state`.', type: t.string() },
+			{
+				name: 'value',
+				description: 'The value, its items separated by commas. It takes the place of the whole value the key has.',
+				type: t.string().optional(),
+			},
+		],
+		options: {
+			remove: { description: 'Remove the key instead of setting it.', type: t.boolean().optional() },
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction annotate spec.md R4 sdd.state approved',
+				description: 'Record the state of R4',
+			},
+			{
+				command: "cyber-agentkit instruction annotate AGENTS.md commits depends 'style.md#tone, #branches'",
+				description: 'Set what the section with id commits depends on',
+			},
+			{
+				command: 'cyber-agentkit instruction annotate spec.md R4 sdd.from --remove',
+				description: 'Remove a key from R4',
+			},
+		],
+		run(this: { format: Format }, args: { file: string; id: string; key: string; value?: string; remove?: boolean }) {
+			const items = splitItems(args.value ?? '')
+			if (args.remove ? args.value !== undefined : items.length === 0)
+				return fail('invalid-value', 'give the value to set, or `--remove` with no value')
+			const { text, path } = readInstructionFile(args.file)
+			const answer = annotateInstructionId(text, path, args.id, args.key, items)
+			if (answer.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no annotation to change`,
+				)
+			if (answer.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (answer.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${answer.paths.join(', ')}; use a longer id path${namespaceHint(answer.paths)}`,
+				)
+			if (answer.status === 'invalid-key')
+				return fail(
+					'invalid-key',
+					args.key === 'id'
+						? 'an id is changed with `instruction rename` or `instruction delete`'
+						: `${args.key} is not a key: write one name, or a tool name and a key name, such as \`sdd.state\``,
+				)
+			if (answer.status === 'repeated-key')
+				return fail(
+					'repeated-key',
+					`${args.id} has ${args.key} on more than one line (${answer.lines.join(', ')}); keep one of them first`,
+				)
+			if (answer.status === 'invalid-value')
+				return fail(
+					'invalid-value',
+					'the value would not read back as given: an item holds no `;`, line break, or `--`',
+				)
+			if (answer.status === 'rewritten') (writeFile ?? writeFileSync)(path, answer.text)
+			const did = answer.status === 'unchanged' ? 'unchanged' : args.remove ? 'removed' : 'set'
+			return result(
+				{ file: args.file, id: args.id, key: args.key, items, status: did },
+				{
+					render: {
+						text: () =>
+							`${args.file}: ${did === 'unchanged' ? `${args.id} already ${args.remove ? 'has no' : 'has this'} ${args.key}, so nothing changed` : `${did} ${args.key} of ${args.id}`}\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
 function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'delete',
@@ -1251,6 +1340,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			findCommand(),
 			treeCommand(),
 			traceCommand(),
+			annotateCommand(options),
 			renameCommand(options),
 			deleteCommand(options),
 			moveCommand(options),
