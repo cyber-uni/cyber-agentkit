@@ -55,6 +55,20 @@ describe('instruction format', () => {
 		expect(printed()).toContain(`${file}: formatted\n${done}: canonical\n`)
 	})
 
+	it('E11: with --check, names the first line format would change, the end of the file included', async () => {
+		const file = write(
+			'AGENTS.md',
+			canonical.replace('<!-- ail id: a; depends: #a -->', '<!--ail id: a; depends: #a-->'),
+		)
+		const unended = write('END.md', canonical.slice(0, -1))
+		expect(await run(['format', '--check', file, unended], {}, 'json')).toBe(1)
+		const { files } = JSON.parse(printed())
+		expect(files).toEqual([
+			{ file, status: 'not-canonical', reason: 'line 7 is not in canonical form' },
+			{ file: unended, status: 'not-canonical', reason: 'line 9 is not in canonical form' },
+		])
+	})
+
 	it('E2: skips a file that does not opt in, or declares only the untagged form, and leaves it unchanged', async () => {
 		const plain = write('plain.md', '# Plain\n<!--ail id: a-->\n\n\n')
 		const untagged = write('old.md', '<!-- instruction-lang: 1.0 -->\n# T\n## A\n<!--  id: a -->\n')
@@ -177,7 +191,9 @@ describe('instruction format', () => {
 		expect(await run(['format', '--check', one, done, two])).toBe(1)
 		expect(read(one)).toBe(loose)
 		expect(read(two)).toBe(loose)
-		expect(printed()).toContain(`${one}: not-canonical\n${done}: canonical\n${two}: not-canonical\n`)
+		expect(printed()).toContain(
+			`${one}: not-canonical: line 2 is not in canonical form\n${done}: canonical\n${two}: not-canonical: line 2 is not in canonical form\n`,
+		)
 		expect(printed()).toMatch(/failed \(3 files: 1 canonical, 2 not-canonical\)/)
 		stdout.mockClear()
 		expect(await run(['format', '--check', done, write('plain.md', '# Plain\n')])).toBe(0)
@@ -209,8 +225,8 @@ describe('instruction format', () => {
 		write('one.md', loose)
 		write('two.md', loose)
 		expect(await run(['format', '--check', one, missing, two])).toBe(1)
-		expect(printed()).toContain(`${one}: not-canonical\n${missing}: not-found`)
-		expect(printed()).toContain(`${two}: not-canonical\n`)
+		expect(printed()).toContain(`${one}: not-canonical: line 2 is not in canonical form\n${missing}: not-found`)
+		expect(printed()).toContain(`${two}: not-canonical: line 2 is not in canonical form\n`)
 	})
 
 	it('E6: a path that cannot be read is reported unreadable with the reason, and every other path is still handled', async () => {

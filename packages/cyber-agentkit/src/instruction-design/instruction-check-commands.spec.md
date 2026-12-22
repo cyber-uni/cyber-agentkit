@@ -9,9 +9,9 @@ tests:
 
 ## Intent
 
-Delivers the instruction-language library over two commands of the `instruction` group: `check <file>` reports the
-problems of a file, and `find <file> <id>` prints one section. Both read the file named and nothing else but the files
-its edges name, resolved relative to the file's own folder.
+Delivers the instruction-language library over two commands of the `instruction` group: `check <paths...>` reports the
+problems of each file, and `find <file> <id>` prints one section. Both read the files named, for `check` also those of a
+folder named, and nothing else but the files their edges name, resolved relative to each file's own folder.
 
 - E1 (induced, instruction-check#R1, R2, R24): `check` fails, exit 1, on a file with a duplicate id under one parent,
   naming the problem and its line, and passes, with no `duplicate-id`, a file that repeats an id only under different
@@ -69,3 +69,14 @@ its edges name, resolved relative to the file's own folder.
   section prints that section, the owner's own, though namespaced sections share the bare id, and no other.
 - E26 (induced, instruction-check#R27): the `find` help states that an address equal to a full id path wins over matches
   that differ only by namespace, and that a match under different parents, or beyond the namespace, stays ambiguous.
+- E31 (induced, instruction-check#R36): `check` takes several files and folders, and walks a folder with the walk of
+  `format` (`instruction-paths.ts`), so hidden folders, `node_modules`, and files git ignores are left out. `--strict`
+  applies to every file.
+- E32 (induced, instruction-check#R37): a run over several files or a folder prints each problem with its file and line, then
+  one line per file, then the counts of each status, and exits 1 when a file fails; the files after it are still checked.
+- E33 (induced, instruction-check#R37): in such a run a path that does not exist is `not-found` and one that cannot be read is
+  `unreadable`, each with its reason; the run exits 1 and still reports the others.
+- E34 (induced, instruction-check#R37, R38): in `--format json` such a run gives `status`, `files` (`file`, `status`, and
+  `reason`, `null` when none), `failing`, and `warnings` (each a problem with its `file`), the same shape when it fails,
+  with the code `check-failed`. One file named alone keeps the shape of E10. A folder gives the list even when it holds
+  one file, so the shape follows from what was named, not from what was found.

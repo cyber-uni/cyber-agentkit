@@ -188,3 +188,7 @@ out, and renders through the file reader's layout of the annotation comments and
 ## instruction-format#R43
 
 - R43-E1 (induced, from instruction-format.ts) caller -> command: [format command intent](../../../src/instruction-design/instruction-format-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-format.command.test.ts#E3`.
+
+## instruction-format#R44
+
+- R44-E1 (induced, from instruction-format.ts) caller -> command: [format command intent](../../../src/instruction-design/instruction-format-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-format.command.test.ts#E11`.

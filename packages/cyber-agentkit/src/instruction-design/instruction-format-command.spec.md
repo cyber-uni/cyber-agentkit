@@ -45,3 +45,5 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
   lookup it reads other files with: the run passes, the formatted file's model equals the input's, and a second run with
   `--check` reports it `canonical` and changes no byte. Without a file an edge names, the lookup finds nothing and the
   file is refused.
+- E11 (induced, instruction-format#R44): with `--check`, the `reason` of a `not-canonical` file names the first line format
+  would change, in text after the status and in JSON.
