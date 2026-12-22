@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
 import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
@@ -43,7 +43,9 @@ import {
 	compareResultsFolder,
 	readLatestCompare,
 	runCompare,
+	type SavedCompare,
 	saveCompare,
+	savedCompares,
 } from './instruction-compare.js'
 import { explainInstruction, explainText, sharedContexts, skillContexts } from './instruction-explain.js'
 import { type FormatFileResult, failingStatuses, formatInstructionPaths } from './instruction-format.js'
@@ -115,6 +117,12 @@ export function compareText(result: CompareResult, folder?: string): string {
 function base(rootOption: string | undefined, home: string): string {
 	const root = rootOption === undefined ? findRoot(process.cwd()) : resolve(rootOption)
 	return existsSync(join(root, '.git')) ? root : home
+}
+
+/** The saved comparisons a file's change could stale: those of its own repository, and of the one worked in. */
+function savedFor(path: string, home: string): SavedCompare[] {
+	const bases = new Set([base(findRoot(dirname(path)), home), base(undefined, home)])
+	return [...bases].flatMap(savedCompares)
 }
 
 function compareCommand({
@@ -1251,7 +1259,7 @@ function explainCommand({
 	return command({
 		name: 'explain',
 		description:
-			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale, for an edit that adds, removes, or changes no id, edge, link, router row, or heading: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, the cases of each skill that holds the file's skill whose scope reads its text or whose own definition holds the file, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. For a file that is one layer of a named reference composed from more than one, whether it opts in is read from the composed reference, and the layers are named. For a file in a plugin's shared `references/` folder, list the scopes and cases of each skill of that plugin that read it. For a file in no skill, it says which skills that load it by a reference name or hold it in a case's own files are not searched. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. For a file of a skill, each section also lists the skill's criteria it holds, and `--case` lists the criteria the case names and where they sit. Compares nothing with recorded results, and changes no file.",
+			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale, for an edit that adds, removes, or changes no id, edge, link, router row, or heading: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, the cases of each skill that holds the file's skill whose scope reads its text or whose own definition holds the file, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. For a file that is one layer of a named reference composed from more than one, whether it opts in is read from the composed reference, and the layers are named. For a file in a plugin's shared `references/` folder, list the scopes and cases of each skill of that plugin that read it. For a file in no skill, it says which skills that load it by a reference name or hold it in a case's own files are not searched. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. For a file of a skill, each section also lists the skill's criteria it holds, and `--case` lists the criteria the case names and where they sit. For a file in no skill, such as an AGENTS.md, each section also names the stored results of `instruction compare` a change to it would make stale. Compares nothing with the recorded results of `skill test`, and changes no file.",
 		arguments: [
 			{
 				name: 'file',
@@ -1308,6 +1316,7 @@ function explainCommand({
 				sourcesOf: own?.sourcesOf,
 				enclosing,
 				shared,
+				saved: own ? undefined : savedFor(path, homedir()),
 				composed,
 			})
 			if ('problem' in explained)

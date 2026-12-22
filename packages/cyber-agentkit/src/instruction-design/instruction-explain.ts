@@ -34,6 +34,8 @@ import {
 import { criteriaItems, inSkill, readSkill, type SkillFiles } from '../skill-design/skill-files.js'
 import { pluginSkills, sharedReferencePlugin } from '../skill-design/skill-plugin.js'
 import type { ComposedReference } from './composed-reference.js'
+import type { SavedCompare } from './instruction-compare.js'
+import { type MeasuredText, measuredTexts } from './stored-comparisons.js'
 
 /**
  * `instruction explain`: what each section of an opted-in instruction file reads directly, what it reaches, what
@@ -110,12 +112,22 @@ export type HeldCriterion = { id?: string; line: number }
 /** A criterion a case names, and where the skill holds it; neither when the skill's list does not hold it (R44). */
 export type NamedCriterion = { id: string; at?: string; line?: number }
 
+/** A stored `instruction compare` result a change would make stale, by the name it is kept under (R45). */
+export type StaleComparison = Pick<MeasuredText, 'name' | 'at' | 'winner' | 'wordings'> & {
+	/** The sections it measures that depend on the changed one; absent when it measures the changed text itself. */
+	through?: string[]
+}
+
 /** One section's facts as explain gives them, with the scopes and cases a change to it would make stale in a skill. */
 export type ExplainedSection = Omit<SectionFacts, 'stale' | 'staleByEntry'> & {
 	heading?: string
 	/** The skill's criteria its own text holds, in file order; absent when it holds none. */
 	criteria?: HeldCriterion[]
 	stale: StaleFacts
+	/** For a file of no skill, the stored comparisons a change to it would make stale; empty when there is none. */
+	comparisons?: StaleComparison[]
+	/** The stored comparisons that measured another text of it, so are out of date already; absent when there is none. */
+	outdated?: string[]
 }
 
 /** The explanation of a file's sections (UC1, UC2): its model, and the facts of each section beside it. */
@@ -222,6 +234,8 @@ export type ExplainRequest = {
 	enclosing?: SkillContext[] | undefined
 	/** The plugin whose shared references folder holds the file, from `sharedContexts`, when it is in no skill. */
 	shared?: SharedIn | undefined
+	/** The comparisons `instruction compare` has saved, for a file of no skill (R45). */
+	saved?: SavedCompare[] | undefined
 	/** The named reference the file is a layer of, from `composedReference`, whose opt-in is the file's (R41). */
 	composed?: ComposedReference | undefined
 }
@@ -693,6 +707,26 @@ const notOptedIn = ({ file, composed }: ExplainRequest): ExplainFailure => ({
 		: `${file} does not opt in to the instruction language, so it has no model to explain`,
 })
 
+/** The stored comparisons a change to one entry would make stale, and those of it already out of date (R45). */
+function comparisonsOf(
+	measured: MeasuredText[],
+	entry: Pick<SectionFacts, 'name' | 'stale'>,
+	regionIn: (name: string) => Span[],
+): Pick<ExplainedSection, 'comparisons' | 'outdated'> {
+	const region = regionIn(entry.name)
+	const comparisons = measured.flatMap(({ name, at, winner, wordings, span, current }): StaleComparison[] => {
+		if (!current) return []
+		if (overlaps([span], region)) return [{ name, at, winner, wordings }]
+		const through = entry.stale.filter((other) => overlaps([span], regionIn(other)))
+		return through.length ? [{ name, at, winner, wordings, through }] : []
+	})
+	const outdated = measured
+		// The entry whose text starts what it compared: a whole file's is the root, a section's the one with its id.
+		.filter(({ span, current }) => !current && overlaps([{ start: span.start, end: span.start + 1 }], region))
+		.map(({ name }) => name)
+	return { comparisons, ...(outdated.length ? { outdated } : {}) }
+}
+
 /** The text an entry owns: for a section with an id, its own and that of its subsections with no id; for the root, the rest. */
 function regionOf(model: InstructionModel, text: string, section: number | undefined): Span[] {
 	const spans = (ranges: { start: number; end: number }[]) => ranges.map(({ start, end }) => ({ start, end }))
@@ -771,6 +805,9 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 	const facts = sectionDependencies(model, models.files, (key) => models.model(key), labels.slice(1))
 	const keys = frontKeySpans(text) ?? {}
 	const held = skill ? heldCriteria(skill, (file) => (file === rel ? model : models.model(file))) : []
+	const measured = skill || !request.saved ? undefined : measuredTexts(request.path, text, model, request.saved)
+	const sectionByName = new Map(facts.map((item) => [item.name, item.section]))
+	const regionIn = (name: string) => (sectionByName.has(name) ? regionOf(model, text, sectionByName.get(name)) : [])
 	const sections = facts
 		.filter((item) => only === undefined || item.section === only)
 		.map(({ stale, staleByEntry, ...item }): ExplainedSection => {
@@ -818,6 +855,7 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 						...(mayListMore.length ? { mayListMore } : {}),
 						...(outer.length ? { enclosing: outer, ...(outerParts ? { mayListMore: ['parts' as const] } : {}) } : {}),
 					},
+					...(measured ? comparisonsOf(measured, { name: item.name, stale }, regionIn) : {}),
 				}
 			}
 			const found = staleIn(reader, region, request.path)
@@ -1000,6 +1038,10 @@ function readLine(read: SectionRead, model: InstructionModel): string {
 	return `line ${read.line}: ${read.target}: unresolved, ${problem?.message ?? read.reason ?? 'it names nothing'}`
 }
 
+/** A stored comparison in the text report: its name, what it found, and why a change here reaches it. */
+const comparisonWords = ({ name, winner, at, through }: StaleComparison) =>
+	`${name} (winner ${winner}, saved ${at}${through ? `, measures ${through.join(', ')}, which depends on this` : ''})`
+
 function sectionText(
 	item: ExplainedSection,
 	{ model, skill, searched }: Pick<SectionsExplanation, 'model' | 'skill' | 'searched'>,
@@ -1080,6 +1122,10 @@ function sectionText(
 		stale.length ? '  a change would make stale:' : `  a change would make stale: ${none}`,
 		...stale,
 		...(stale.length && unknown ? [`    not searched: ${unsearched(searched)}`] : []),
+		...(item.comparisons
+			? [`  stored comparisons of this file it would make stale: ${list(item.comparisons.map(comparisonWords))}`]
+			: []),
+		...(item.outdated ? [`  stored comparisons already out of date: ${item.outdated.join(', ')}`] : []),
 	)
 	return lines
 }

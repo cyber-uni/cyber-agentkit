@@ -1,4 +1,13 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	renameSync,
+	rmSync,
+	writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { stringify } from 'yaml'
@@ -299,6 +308,29 @@ export function readLatestCompare(folder: string): CompareResult | undefined {
 	} catch {
 		return undefined
 	}
+}
+
+/** The last comparison saved under a name, and the repository root or home folder its results are kept under. */
+export type SavedCompare = { base: string; name: string; result: CompareResult }
+
+/** Whether a saved file holds what tells which texts it compared. */
+const isCompared = (result: CompareResult | undefined): result is CompareResult =>
+	armLabels.every((label) => typeof result?.wordings?.[label]?.sha256 === 'string')
+
+/** The last comparison saved under each name in a base folder, namespace folders included, sorted by name. */
+export function savedCompares(base: string): SavedCompare[] {
+	const walk = (name: string): SavedCompare[] => {
+		const folder = compareResultsFolder(base, name)
+		if (!existsSync(folder)) return []
+		const result = readLatestCompare(folder)
+		return [
+			...(isCompared(result) ? [{ base, name, result }] : []),
+			...readdirSync(folder, { withFileTypes: true })
+				.filter((entry) => entry.isDirectory())
+				.flatMap((entry) => walk(name === '' ? entry.name : `${name}/${entry.name}`)),
+		]
+	}
+	return walk('').sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 }
 
 /** The line written before the first run: how many runs, and about how long and how much the last comparison took. */

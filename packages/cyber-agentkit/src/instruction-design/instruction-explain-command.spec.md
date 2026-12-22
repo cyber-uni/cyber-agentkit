@@ -6,6 +6,7 @@ tests:
   - instruction-explain.layers.test.ts
   - instruction-explain.mutation.test.ts
   - instruction-explain.shared.test.ts
+  - stored-comparisons.test.ts
 ---
 
 # The `instruction explain` command
@@ -28,7 +29,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - E1 (induced, instruction-explain#R1, R28): for each section with an id, and for the file's root, the command prints what
   it reads directly, what it reaches, what depends on it, and what a change to it would make stale: the sections whose
   reach includes it and, in a skill, the scopes whose hashed inputs cover some of its own text, and their cases.
-- E2 (induced, instruction-explain#R2): the output is the same whatever results the skill has recorded.
+- E2 (induced, instruction-explain#R2): the output is the same whatever results of `skill test` the skill has recorded.
 - E3 (induced, instruction-explain#R3): an edge that does not resolve, or whose address is ambiguous, is printed with
   the model's own message, the full id paths of an ambiguous address included, among what the section reads directly.
 - E4 (induced, instruction-explain#R4, R32, UC1.4): for a file of no skill, the command prints each section and what
@@ -187,3 +188,9 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   definition, each criterion the case's entry names, with the section with an id that holds it, or the file, and its
   line; one the skill's list does not hold is said not to be in it. The JSON gives them as `criteria`. A case that names
   none follows the skill's list, as E25 says, and lists none here.
+- E39 (directed, [#707](https://github.com/cyber-uni/cyber-agentkit/issues/707); instruction-explain#R45, UC1.19): for a file of no skill, each section and the root say
+  which stored comparisons of the file a change would make stale, each with its winner and when it was saved, and, for
+  one reached only through an edge, the section it measures that depends on this one; or `none`. A result is matched to
+  a section by the hash of the text it measured, so one kept under a name of the author's own is found. A comparison
+  whose wordings the file no longer holds is listed apart, as already out of date. The JSON gives them per section as
+  `comparisons` and `outdated`. For a file of a skill nothing is said of comparisons.

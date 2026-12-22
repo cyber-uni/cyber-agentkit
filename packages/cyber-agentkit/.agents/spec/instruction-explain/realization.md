@@ -216,3 +216,7 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 ## instruction-explain#R44
 
 - R44-E1 (induced, from instruction-explain.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E38`.
+
+## instruction-explain#R45
+
+- R45-E1 (induced, from stored-comparisons.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/stored-comparisons.test.ts#E39`.
