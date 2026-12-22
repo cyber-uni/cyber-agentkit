@@ -124,7 +124,7 @@ describe('package plugins (R115, UC21)', () => {
 		expect(written()).toBe(github)
 	})
 
-	it('orders several plugins of one package so each follows the plugins its own extends names, else by name (R214, R215)', async () => {
+	it('R214, R215: orders several plugins of one package so each follows the plugins its own extends names, else by name', async () => {
 		const root = repo()
 		packageDependencies(root, 'app', {
 			house: { manifest: 'house', documents: { tracker: '---\nextends: [jira]\n---\n\n## House\n\nhouse\n' } },
@@ -136,7 +136,7 @@ describe('package plugins (R115, UC21)', () => {
 		expect((loadJson().projectSections ?? []).map(({ plugin }) => plugin)).toEqual(['alpha', 'jira', 'house'])
 	})
 
-	it('keeps name order, and loads, when the plugins of one package extend each other (R215)', async () => {
+	it('R215: keeps name order, and loads, when the plugins of one package extend each other', async () => {
 		const root = repo()
 		packageDependencies(root, 'app', {
 			beta: { manifest: 'beta', documents: { tracker: '---\nextends: [alpha]\n---\n\n## Beta\n\nbeta\n' } },
@@ -147,7 +147,7 @@ describe('package plugins (R115, UC21)', () => {
 		expect((loadJson().projectSections ?? []).map(({ plugin }) => plugin)).toEqual(['alpha', 'beta'])
 	})
 
-	it('adds nothing, with no warning, for a plugin that ships only a data file of the name (R216)', async () => {
+	it('R216: adds nothing, with no warning, for a plugin that ships only a data file of the name', async () => {
 		const root = monorepo()
 		packageDependencies(root, 'app', { data: { manifest: 'data', documents: {} } })
 		write(root, 'app/node_modules/data/references/tracker.json', '{"a": 1}')
@@ -190,7 +190,7 @@ describe('package plugins (R115, UC21)', () => {
 		expect(JSON.stringify(entry)).not.toContain('plugin-not-selected')
 	})
 
-	it('adds nothing for a declared package that is not a plugin, or a plugin without the name (R216)', async () => {
+	it('R216: adds nothing for a declared package that is not a plugin, or a plugin without the name', async () => {
 		const root = repo()
 		packageDependencies(root, 'app', {
 			lodash: { documents: { tracker: jira } },
@@ -255,7 +255,7 @@ describe('customize in a package folder (R84, R217)', () => {
 		expect(written()).toBe(`${github}\n<project folder="packages/billing" plugin="jira">\n${jira}</project>\n`)
 	})
 
-	it('records the package plugin in a folder inside its package, and not in a folder outside it (R217)', async () => {
+	it('R217: records the package plugin in a folder inside its package, and not in a folder outside it', async () => {
 		const root = monorepo()
 		const sources = async (folder: string) => {
 			write(root, `${folder}/.keep`, '')

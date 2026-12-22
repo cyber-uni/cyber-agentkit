@@ -27,7 +27,7 @@ function setup() {
 }
 
 describe('whereReference', () => {
-	it('gives the repo and user files, who each reaches, the main heading paths, and the stack used (R203, R206, R207, R209)', () => {
+	it('R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used', () => {
 		const { root, home, plugin, layers } = setup()
 		write(plugin, 'guide.md', '## Setup\n\n### Steps\n\n## Usage\n')
 		write(join(home, '.agents', 'references'), 'guide.md', '## Extra\n')
@@ -52,7 +52,7 @@ describe('whereReference', () => {
 		expect(report.layers.map(({ tier }) => tier)).toEqual(['repo', 'user', 'plugin'])
 	})
 
-	it('gives the options and the files a selection goes to on an ambiguous name, never the plugins (R208, R210)', () => {
+	it('R208, R210: gives the options and the files a selection goes to on an ambiguous name, never the plugins', () => {
 		const { root, layers } = setup()
 		const other = tempDir()
 		write(layers[2]?.dir as string, 'guide.md', '## A\n')
@@ -66,7 +66,7 @@ describe('whereReference', () => {
 		expect(report.headings).toEqual([])
 	})
 
-	it('marks a file hidden by a replace above it, file there or not, naming the contribution (R212)', () => {
+	it('R212: marks a file hidden by a replace above it, file there or not, naming the contribution', () => {
 		const { root, layers } = setup()
 		write(join(root, '.agents', 'references'), 'guide.md', '---\nmerge: replace\n---\n\n## Repo\n')
 
@@ -79,7 +79,7 @@ describe('whereReference', () => {
 		})
 	})
 
-	it('gives the path of the file that answers in another form (R203)', () => {
+	it('R203: gives the path of the file that answers in another form', () => {
 		const { root, layers } = setup()
 		write(join(root, '.agents', 'references', 'guide'), 'README.md', '## Folder\n')
 
@@ -88,7 +88,7 @@ describe('whereReference', () => {
 		)
 	})
 
-	it('gives the --in folder’s project section file, and refuses a folder not below the root (R204, R205)', () => {
+	it('R204, R205: gives the --in folder’s project section file, and refuses a folder not below the root', () => {
 		const { root, layers } = setup()
 
 		const report = whereReference('guide', layers, { root, in: join(root, 'packages', 'app') })
@@ -102,13 +102,13 @@ describe('whereReference', () => {
 		)
 	})
 
-	it('gives no files for an invalid name (R211)', () => {
+	it('R211: gives no files for an invalid name', () => {
 		const { root, layers } = setup()
 
 		expect(whereReference('a/b/c', layers, { root })).toMatchObject({ status: 'invalid', files: [] })
 	})
 
-	it('gives the files a write creates, and no heading paths, for a missing name (R203, R207)', () => {
+	it('R203, R207: gives the files a write creates, and no heading paths, for a missing name', () => {
 		const { root, layers } = setup()
 
 		const report = whereReference('guide', layers, { root })
@@ -118,7 +118,7 @@ describe('whereReference', () => {
 		expect(report.headings).toEqual([])
 	})
 
-	it('gives no heading paths for a name whose main document is not Markdown (R207)', () => {
+	it('R207: gives no heading paths for a name whose main document is not Markdown', () => {
 		const { root, layers } = setup()
 		write(join(root, '.agents', 'references'), 'guide.json', '{"a": 1}')
 
@@ -127,7 +127,7 @@ describe('whereReference', () => {
 		expect(report).toMatchObject({ status: 'found', headings: [] })
 	})
 
-	it('does not mark a file hidden by a replace with no body (R212)', () => {
+	it('R212: does not mark a file hidden by a replace with no body', () => {
 		const { root, plugin, layers } = setup()
 		write(plugin, 'guide.md', '## Setup\n')
 		write(join(root, '.agents', 'references'), 'guide.md', '---\nmerge: replace\n---\n')
@@ -135,7 +135,7 @@ describe('whereReference', () => {
 		expect(whereReference('guide', layers, { root }).files[1]?.hiddenBy).toBeUndefined()
 	})
 
-	it('does not mark a project section file hidden by a repo replace, only a managed one (R213)', () => {
+	it('R213: does not mark a project section file hidden by a repo replace, only a managed one', () => {
 		const { root, layers } = setup()
 		write(join(root, '.agents', 'references'), 'guide.md', '---\nmerge: replace\n---\n\n## Repo\n')
 

@@ -8,6 +8,8 @@ drives. They have no piece spec yet, so each edge ends in an integration test of
 parser's own annotation reader (`src/instruction-language/annotations.ts`), and reads the run of comments under a heading by
 the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so composition and the parser agree (R171). R177 has no edge: the waiver is not built, and R173 no longer names it.
 
+The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (#747) end in tests of `where` (`reference-where.ts`), its command, and the project sections reader (`reference-project-sections.ts`), which have no piece spec yet either.
+
 ## reference#R170
 
 - R170-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R170, R171: a layered reference keeps a section id after its heading, one blank line between`.
@@ -242,3 +244,80 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R201-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a canonical file composed under a project patch layer stays canonical and keeps every section id`.
 - R201-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R195, R200: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.
 - R201-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R180: a lower id under an upper depends and open key composes to one canonical comment, the upper values winning`.
+
+## reference#R203
+
+- R203-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used`.
+- R203-E2 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203: gives the path of the file that answers in another form`.
+- R203-E3 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R207: gives the files a write creates, and no heading paths, for a missing name`.
+- R203-E4 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R206, R208, R209: gives the repo and user files, who each reaches, the heading paths, and the read-only stack`.
+
+## reference#R204
+
+- R204-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R205: gives the --in folder’s project section file, and refuses a folder not below the root`.
+- R204-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R204, R212, R213: takes --in, giving that folder’s project section file and the managed contribution that hides it`.
+
+## reference#R205
+
+- R205-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R204, R205: gives the --in folder’s project section file, and refuses a folder not below the root`.
+- R205-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R205: refuses an --in that is not below the root as a usage error`.
+
+## reference#R206
+
+- R206-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used`.
+- R206-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R206, R208, R209: gives the repo and user files, who each reaches, the heading paths, and the read-only stack`.
+
+## reference#R207
+
+- R207-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used`.
+- R207-E2 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R207: gives the files a write creates, and no heading paths, for a missing name`.
+- R207-E3 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R207: gives no heading paths for a name whose main document is not Markdown`.
+
+## reference#R208
+
+- R208-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R208, R210: gives the options and the files a selection goes to on an ambiguous name, never the plugins`.
+- R208-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R206, R208, R209: gives the repo and user files, who each reaches, the heading paths, and the read-only stack`.
+
+## reference#R209
+
+- R209-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used`.
+- R209-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R203, R206, R208, R209: gives the repo and user files, who each reaches, the heading paths, and the read-only stack`.
+
+## reference#R210
+
+- R210-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R208, R210: gives the options and the files a selection goes to on an ambiguous name, never the plugins`.
+- R210-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R210: exits 0 on an ambiguous name, giving the options a selection chooses between`.
+
+## reference#R211
+
+- R211-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R211: gives no files for an invalid name`.
+- R211-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R211: exits 0 on an invalid name, answering its status (J1, E12)`.
+
+## reference#R212
+
+- R212-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R212: marks a file hidden by a replace above it, file there or not, naming the contribution`.
+- R212-E2 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R212: does not mark a file hidden by a replace with no body`.
+- R212-E3 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R204, R212, R213: takes --in, giving that folder’s project section file and the managed contribution that hides it`.
+
+## reference#R213
+
+- R213-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R213: does not mark a project section file hidden by a repo replace, only a managed one`.
+- R213-E2 (induced, from reference-where.ts) command -> where: integration test `src/references/reference-where.command.test.ts` `R204, R212, R213: takes --in, giving that folder’s project section file and the managed contribution that hides it`.
+
+## reference#R214
+
+- R214-E1 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R214, R215: orders several plugins of one package so each follows the plugins its own extends names, else by name`.
+
+## reference#R215
+
+- R215-E1 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R214, R215: orders several plugins of one package so each follows the plugins its own extends names, else by name`.
+- R215-E2 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R215: keeps name order, and loads, when the plugins of one package extend each other`.
+
+## reference#R216
+
+- R216-E1 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R216: adds nothing, with no warning, for a plugin that ships only a data file of the name`.
+- R216-E2 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R216: adds nothing for a declared package that is not a plugin, or a plugin without the name`.
+
+## reference#R217
+
+- R217-E1 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R217: records the package plugin in a folder inside its package, and not in a folder outside it`.
