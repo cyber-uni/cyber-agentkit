@@ -35,6 +35,7 @@ import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
 import { skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test-harness.js'
 import { plannedRuns } from '../skill-design/test-progress.js'
 import { notRunLine } from '../skill-design/test-result.js'
+import { composedReference } from './composed-reference.js'
 import { defaultCasesPath, planCases, readCases } from './instruction-cases.js'
 import {
 	type CompareResult,
@@ -1250,7 +1251,7 @@ function explainCommand({
 	return command({
 		name: 'explain',
 		description:
-			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale, for an edit that adds, removes, or changes no id, edge, link, router row, or heading: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, the cases of each skill that holds the file's skill whose scope reads its text or whose own definition holds the file, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. For a file in no skill, it says that the skills that load it by a reference name or hold it in a case's own files are not searched. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. Compares nothing with recorded results, shows no criteria, and changes no file.",
+			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale, for an edit that adds, removes, or changes no id, edge, link, router row, or heading: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, the cases of each skill that holds the file's skill whose scope reads its text or whose own definition holds the file, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. For a file that is one layer of a named reference composed from more than one, whether it opts in is read from the composed reference, and the layers are named. For a file in no skill, it says that the skills that load it by a reference name or hold it in a case's own files are not searched. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. Compares nothing with recorded results, shows no criteria, and changes no file.",
 		arguments: [
 			{
 				name: 'file',
@@ -1291,18 +1292,10 @@ function explainCommand({
 			const { text, path } = readInstructionFile(args.file)
 			// The file's skill and each skill above it that holds it, with the options a default run of `skill test` hashes
 			// with, so the closure is the one that run hashes (R22).
-			const [own, ...enclosing] = await skillContexts(
-				path,
-				() =>
-					referenceLayers({
-						cwd: process.cwd(),
-						home: homedir(),
-						platform: process.platform,
-						env: process.env,
-						plugin,
-					}),
-				installed,
-			)
+			const layersFrom = (cwd: string) =>
+				referenceLayers({ cwd, home: homedir(), platform: process.platform, env: process.env, plugin })
+			const [own, ...enclosing] = await skillContexts(path, () => layersFrom(process.cwd()), installed)
+			const composed = await composedReference(path, own?.skill.folder, layersFrom)
 			const explained = explainInstruction({
 				file: args.file,
 				path,
@@ -1313,6 +1306,7 @@ function explainCommand({
 				inputs: own?.inputs,
 				sourcesOf: own?.sourcesOf,
 				enclosing,
+				composed,
 			})
 			if ('problem' in explained)
 				return fail(

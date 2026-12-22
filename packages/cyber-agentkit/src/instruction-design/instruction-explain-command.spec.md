@@ -3,6 +3,7 @@ implements:
   - ../../.agents/spec/instruction-explain/README.md
 tests:
   - instruction-explain.command.test.ts
+  - instruction-explain.layers.test.ts
   - instruction-explain.mutation.test.ts
 ---
 
@@ -152,11 +153,11 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   by-part list names `reference <name> front matter` where a scope reads it, and the reason says that any key but
   `description` and the record keys, which it names, stales it, so it never says that editing `notice` does, while for a
   reference that does not opt in only a key that changes what it resolves to does.
-- E33 (induced, instruction-explain#R38, R39, UC1.15, N9): the command reads the file it is given by its own front matter:
+- E33 (induced, instruction-explain#R38, R39, UC1.15): the command reads a file that is not composed (E36) by its own front matter:
   a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
   `metadata.ail` there, so a reference file with such front matter and only the comment form ends in the
   failure of a file that does not opt in, and a file with none, or with record keys only, opts in with the comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
-  and adds that front matter to the case's inputs. A file that is one layer of a named reference is not composed.
+  and adds that front matter to the case's inputs.
   Whether the file opts in agrees with whether a run reads the reference by sections when the file is the reference's
   only layer, or its top layer over a default with no front matter, whatever its front matter: none, an empty block,
   record keys only, `description`, `metadata.ail`, front matter that is not a YAML mapping, a `metadata`
@@ -167,3 +168,9 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   as resolved and names the entry (`-> <file>#<entry address>`), and the section reaches the entry; the section that
   holds the entry says the reader goes stale only when that entry changes; `--section` matches an address among sections and entries as `instruction find` does, so an
   address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section with an id that holds it (the one its address borrows, instruction-model#R49), or is not found when the entry sits in no such section.
+- E36 (directed, [#712](https://github.com/cyber-uni/cyber-agentkit/issues/712); instruction-explain#R41, UC1.16): a file that is one of two or more layers in use of a
+  named reference opts in when the composed reference does: from its composed front matter, or, when that holds nothing
+  but record keys, from the comment form in its composed text. A note names the reference, its layers from the lowest
+  up, and the layer whose front matter gave the opt-in; the JSON gives the same as `composed`. When the composed
+  reference does not opt in, the `not-opted-in` failure names them too, even for a file that would opt in by itself.
+  Only the opt-in comes from the other layers: the sections, ids, and edges are the file's own.

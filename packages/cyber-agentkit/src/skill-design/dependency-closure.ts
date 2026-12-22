@@ -257,6 +257,8 @@ export function skillModels(
 		declared?: Set<string> | undefined
 		/** The composed front matter of a named reference, which its resolved text does not hold (reference K28, K49). */
 		metadataOf?: ((name: string) => Record<string, unknown> | undefined) | undefined
+		/** The front matter to read a file with in place of its own, by its path; none reads its own. */
+		givenOf?: ((path: string) => Record<string, unknown> | undefined) | undefined
 	} = {},
 ) {
 	const texts = new Map<string, string | undefined>()
@@ -288,7 +290,7 @@ export function skillModels(
 					: parseInstructionFile(
 							content,
 							path,
-							isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : undefined,
+							isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : where.givenOf?.(path),
 						),
 			)
 		}

@@ -42,7 +42,7 @@ import {
 import { dependencySkillFolders } from './plugin-load.js'
 import { walkReference } from './reference-walk.js'
 import { criteriaFiles, readSkill, type SkillFiles, sectionSpan } from './skill-files.js'
-import { findSkillPlugin, pluginSkills } from './skill-plugin.js'
+import { findSkillPlugin, pluginSkills, type SkillPlugin } from './skill-plugin.js'
 import { inOwnFolder, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
 import { type Stub, stubFiles, stubFolders, stubReplies } from './stub-skill.js'
 import type { InputHashes } from './test-result.js'
@@ -937,16 +937,27 @@ export function builtScriptsHash(skill: SkillFiles): string | undefined {
 	return hashOf(scripts.map((path) => [path, readFileSync(join(skill.folder, path), 'utf8')]))
 }
 
-function runResolved(layers: ReferenceLayers, skillFolder: string): (name: string) => ResolvedReference {
-	const found = findSkillPlugin(skillFolder)
-	const read: ReferenceLayer[] = [
+/**
+ * The layers a run reads a named reference from (R179), highest first: the managed tier, the plugin the skill is
+ * developed in (`found`), the host plugin, and the skill's own defaults, when a skill is given.
+ */
+export function runLayers(
+	layers: ReferenceLayers,
+	found: SkillPlugin | undefined,
+	skillFolder: string | undefined,
+): ReferenceLayer[] {
+	return [
 		...layers.layers.filter((layer) => layer.tier === 'managed'),
 		...(found ? [{ tier: 'plugin' as const, dir: join(found.root, 'references'), plugin: found.name }] : []),
 		...layers.layers.filter(
 			(layer) => layer.tier === 'plugin' && layer.origin === 'host' && layer.plugin !== found?.name,
 		),
-		defaultLayer(skillFolder),
+		...(skillFolder === undefined ? [] : [defaultLayer(skillFolder)]),
 	]
+}
+
+function runResolved(layers: ReferenceLayers, skillFolder: string): (name: string) => ResolvedReference {
+	const read = runLayers(layers, findSkillPlugin(skillFolder), skillFolder)
 	return (name) => resolveReference(name, { layers: read, harnesses: [] }, { projectSections: false })
 }
 

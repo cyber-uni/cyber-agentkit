@@ -200,3 +200,7 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 - R40-E1 (induced, from instruction-explain.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E35`.
 - R40-E2 (induced, from instruction-explain.ts) commands -> dependencies: [dependencies intent](../../../src/instruction-language/section-dependencies.spec.md#intent). Tests: vitest tests `src/instruction-language/section-dependencies.test.ts#E9`.
 - R40-E3 (induced, from input-hashes.ts) inputs -> closure: [dependency closure intent](../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/dependency-closure.test.ts#E21`.
+
+## instruction-explain#R41
+
+- R41-E1 (induced, from composed-reference.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.layers.test.ts#E36`.

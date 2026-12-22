@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
+import { effectiveFrontMatter, frontMatterBlock } from '../instruction-language/front-matter.js'
 import type { InstructionModel } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { instructionRecordKeys } from '../instruction-language/record-keys.js'
@@ -31,6 +32,7 @@ import {
 	scopeClosures,
 } from '../skill-design/input-hashes.js'
 import { criteriaItems, inSkill, readSkill, type SkillFiles } from '../skill-design/skill-files.js'
+import type { ComposedReference } from './composed-reference.js'
 
 /**
  * `instruction explain`: what each section of an opted-in instruction file reads directly, what it reaches, what
@@ -103,6 +105,8 @@ export type SectionsExplanation = {
 	evals?: { problem: string }
 	/** What the lists hold and what they leave out, each as a sentence, said once for the file. */
 	notes: string[]
+	/** The named reference the file is a layer of, when more than one layer composes it: the file opts in as it does. */
+	composed?: ComposedReference
 	model: InstructionModel
 	sections: ExplainedSection[]
 }
@@ -142,6 +146,8 @@ export type CaseExplanation = {
 		criteriaList?: true
 		mayListMore?: MayListMore[]
 	}
+	/** The named reference the file is a layer of, when more than one layer composes it: the file opts in as it does. */
+	composed?: ComposedReference
 	/** The file's model, when it opts in. */
 	model?: InstructionModel
 }
@@ -185,6 +191,8 @@ export type ExplainRequest = {
 	sourcesOf?: ((name: string) => readonly string[]) | undefined
 	/** The skills above the file's own skill that also hold the file, from `enclosingSkills`, each as a run hashes it. */
 	enclosing?: SkillContext[] | undefined
+	/** The named reference the file is a layer of, from `composedReference`, whose opt-in is the file's (R41). */
+	composed?: ComposedReference | undefined
 }
 
 /** The nearest folder from `folder` up, itself included, whose `SKILL.md` lists `path`; the walk stops at a repository root. */
@@ -253,13 +261,17 @@ type Models = {
 	files: InstructionModel[]
 }
 
+/** The front matter to read a file with in place of its own, by the key its models know it by. */
+type GivenFront = (key: string) => Record<string, unknown> | undefined
+
 /** The models of a skill's files and named references, resolved as `skill test` resolves them. */
-function skillFileModels(skill: SkillFiles, inputs: InputOptions): Models {
+function skillFileModels(skill: SkillFiles, inputs: InputOptions, givenOf?: GivenFront): Models {
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
 	const models = skillModels(skill, inputs.resolve, {
 		folderOf: inputs.folderOf,
 		declared,
 		metadataOf: inputs.metadataOf,
+		givenOf,
 	})
 	const files = skill.files
 		.filter((path) => /\.mdx?$/i.test(path) && !path.startsWith('evals/'))
@@ -268,7 +280,7 @@ function skillFileModels(skill: SkillFiles, inputs: InputOptions): Models {
 }
 
 /** The models of the files beside a file of no skill, read relative to its folder; a named reference is not looked up. */
-function folderModels(folder: string): Models {
+function folderModels(folder: string, givenOf?: GivenFront): Models {
 	const parsed = new Map<string, InstructionModel | undefined>()
 	const exists = (key: string) => {
 		const file = join(folder, key)
@@ -276,7 +288,10 @@ function folderModels(folder: string): Models {
 	}
 	const parse = (key: string) => {
 		if (!parsed.has(key))
-			parsed.set(key, exists(key) ? parseInstructionFile(readFileSync(join(folder, key), 'utf8'), key) : undefined)
+			parsed.set(
+				key,
+				exists(key) ? parseInstructionFile(readFileSync(join(folder, key), 'utf8'), key, givenOf?.(key)) : undefined,
+			)
 		return parsed.get(key)
 	}
 	const resolved = new Map<string, InstructionModel | undefined>()
@@ -291,6 +306,27 @@ function folderModels(folder: string): Models {
 		return resolved.get(key)
 	}
 	return { model, files: [] }
+}
+
+/**
+ * The explained file's model. When the file is a layer of a composed reference, it opts in exactly when that reference
+ * does (R41): its own reading, dropped when the reference does not opt in, and read again with the reference's version
+ * in its front matter when only another layer opts in. Its sections, ids, and edges are its own either way.
+ */
+function modelOf(
+	request: ExplainRequest,
+	models: Models,
+	rel: string,
+	reread: (givenOf: GivenFront) => Models,
+): InstructionModel | undefined {
+	const own = models.model(rel)
+	const { composed } = request
+	if (!composed) return own
+	if (composed.version === undefined) return undefined
+	if (own) return own
+	const front = effectiveFrontMatter(frontMatterBlock(modelText(request.text))?.value)
+	const given = { ...front, metadata: { ...(front?.['metadata'] as object | undefined), ail: composed.version } }
+	return reread((key) => (key === rel ? given : undefined)).model(rel)
 }
 
 /** The real path of a file, so two names of one file compare equal; the path itself when it cannot be read. */
@@ -567,9 +603,19 @@ function sectionOf(request: ExplainRequest, model: InstructionModel, address: st
 	return { code: 'section-not-found', problem: `no section or entry of ${request.file} matches the address ${address}` }
 }
 
-const notOptedIn = (request: ExplainRequest): ExplainFailure => ({
+/** The reference a file is a layer of, and what it is composed from, lowest layer first. */
+const layerWords = ({ reference, layers }: ComposedReference) =>
+	`a layer of the reference ${reference}, composed, lowest first, from ${layers.join(', ')}`
+
+/** The statement for a layer of a composed reference that opts in: the layers, and where the opt-in came from (R41). */
+const composedNote = (composed: ComposedReference) =>
+	`the file is ${layerWords(composed)}; the opt-in comes from ${composed.optInFrom === undefined ? 'the comment form in the composed text' : `the front matter of ${composed.optInFrom}`}`
+
+const notOptedIn = ({ file, composed }: ExplainRequest): ExplainFailure => ({
 	code: 'not-opted-in',
-	problem: `${request.file} does not opt in to the instruction language, so it has no model to explain`,
+	problem: composed
+		? `${file} is ${layerWords(composed)}, which does not opt in to the instruction language, so it has no model to explain`
+		: `${file} does not opt in to the instruction language, so it has no model to explain`,
 })
 
 /** The text an entry owns: for a section with an id, its own and that of its subsections with no id; for the root, the rest. */
@@ -601,8 +647,10 @@ const unsearched = "the skills that load the file by a reference name or hold it
 export function explainInstruction(request: ExplainRequest): SectionsExplanation | CaseExplanation | ExplainFailure {
 	const { skill } = request
 	const rel = skill ? inSkill(skill, request.path) : basename(request.path)
-	const models = skill ? skillFileModels(skill, request.inputs ?? {}) : folderModels(dirname(request.path))
-	const model = models.model(rel)
+	const read = (givenOf?: GivenFront) =>
+		skill ? skillFileModels(skill, request.inputs ?? {}, givenOf) : folderModels(dirname(request.path), givenOf)
+	const models = read()
+	const model = modelOf(request, models, rel, read)
 	const text = modelText(request.text)
 	if (request.case !== undefined) return explainCase(request, model, text)
 	if (!model) return notOptedIn(request)
@@ -613,18 +661,18 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 		only = found
 	}
 	const closures = skill ? closuresOf(skill, request.inputs) : undefined
-	const read = closures && !('problem' in closures) ? closures : undefined
+	const scoped = closures && !('problem' in closures) ? closures : undefined
 	const reader =
-		skill && read
+		skill && scoped
 			? readerOf(
 					{ skill, inputs: request.inputs ?? {}, sourcesOf: request.sourcesOf ?? (() => []) },
-					read,
+					scoped,
 					request.path,
 					text,
 				)
 			: undefined
 	const enclosing = skill ? enclosingReaders(request, text) : []
-	const labels = labelsOf(request, rel, read, models)
+	const labels = labelsOf(request, rel, scoped, models)
 	const facts = sectionDependencies(model, models.files, (key) => models.model(key), labels.slice(1))
 	const keys = frontKeySpans(text) ?? {}
 	const sections = facts
@@ -689,7 +737,8 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 		file: request.file,
 		...(skill ? { skill: skill.folderName } : {}),
 		...(closures && 'problem' in closures ? { evals: { problem: closures.problem } } : {}),
-		notes: [textEdits, ...(skill ? [] : [notSearched])],
+		notes: [textEdits, ...(skill ? [] : [notSearched]), ...(request.composed ? [composedNote(request.composed)] : [])],
+		...(request.composed ? { composed: request.composed } : {}),
 		model,
 		sections,
 	}
@@ -788,6 +837,7 @@ function explainCase(
 		...(follows ? { followsCriteria: true as const } : {}),
 		...(alsoIn.length ? { alsoIn } : {}),
 		...(section ? { section } : {}),
+		...(request.composed ? { composed: request.composed } : {}),
 		...(model ? { model } : {}),
 	}
 }
@@ -922,6 +972,7 @@ export function explainText(explained: SectionsExplanation | CaseExplanation): s
 					...(section.criteriaList ? ["it holds the skill's criteria list, which the case's rubrics follow"] : []),
 					...(section.mayListMore?.length ? [`may list more: ${reasons(section.mayListMore)}`] : []),
 				].join('; '),
+				...(explained.composed ? [`note: ${composedNote(explained.composed)}`] : []),
 			)
 		return `${lines.join('\n')}\n`
 	}
