@@ -17,13 +17,14 @@ import {
 	traceOption,
 	writeWarnings,
 } from './reference-command-support.js'
-import { type ReferenceWhereFile, whereReference } from './reference-where.js'
+import { type ReferenceWhereFile, type ReferenceWhereOmitted, whereReference } from './reference-where.js'
 import type { ReferenceTrace } from './resolve-reference.js'
 
 export type ReferenceWhereOutput = {
 	name: string
 	status: string
 	files: ReferenceWhereFile[]
+	omitted?: ReferenceWhereOmitted[]
 	headings?: string[]
 	used?: string[]
 	options?: string[]
@@ -37,7 +38,7 @@ export function whereCommand(layersFor: LayersFor, path = defaultReferencePath):
 	return command({
 		name: 'where',
 		description:
-			"Give the repo and user files, and with --in a folder's project section, a customization or a selection of a reference is written to, who each reaches and what hides it, the main document's heading paths, and the read-only plugins and default the stack uses.",
+			"Give the repo and user files, and with --in a folder's project section, a customization or a selection of a reference is written to, who each reaches and what hides it, leaving out, with why, a place whose file loading would not read, the main document's heading paths, and the read-only plugins and default the stack uses.",
 		arguments: [
 			{
 				name: 'name',
@@ -70,19 +71,23 @@ export function whereCommand(layersFor: LayersFor, path = defaultReferencePath):
 					display,
 					in: args.in,
 				})
-				const output: ReferenceWhereOutput = compact({
+				const output: ReferenceWhereOutput = {
 					name: report.name,
 					status: report.status,
+					// Kept when empty: no place to write is an answer, and `omitted` says why.
 					files: report.files,
-					headings: report.headings,
-					used: report.used,
-					options: report.options,
-					hint: report.used.length
-						? `${report.used.join(', ')} ${report.used.length === 1 ? 'is' : 'are'} read-only; a customization goes in one of the files.`
-						: undefined,
-					layers: args.trace ? report.layers.map((layer) => ({ ...layer, path: display(layer.path) })) : undefined,
-					warnings: report.warnings,
-				})
+					...compact({
+						omitted: report.omitted,
+						headings: report.headings,
+						used: report.used,
+						options: report.options,
+						hint: report.used.length
+							? `${report.used.join(', ')} ${report.used.length === 1 ? 'is' : 'are'} read-only${report.files.length ? '; a customization goes in one of the files' : ''}.`
+							: undefined,
+						layers: args.trace ? report.layers.map((layer) => ({ ...layer, path: display(layer.path) })) : undefined,
+						warnings: report.warnings,
+					}),
+				}
 				if (format === 'text') writeWarnings(report.warnings)
 				return result(output)
 			} catch (error) {

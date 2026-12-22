@@ -346,7 +346,12 @@ export type {
 } from './references/reference-sources.js'
 export type { ReferenceUse, ReferenceUses, UsesOptions } from './references/reference-uses.js'
 export { loadsIn, referenceUses } from './references/reference-uses.js'
-export type { ReferenceWhereFile, ReferenceWhereReport, WhereOptions } from './references/reference-where.js'
+export type {
+	ReferenceWhereFile,
+	ReferenceWhereOmitted,
+	ReferenceWhereReport,
+	WhereOptions,
+} from './references/reference-where.js'
 export { whereReference } from './references/reference-where.js'
 export type { CreateResult, DeleteResult } from './references/reference-write.js'
 export type { WriteScope } from './references/reference-write-target.js'

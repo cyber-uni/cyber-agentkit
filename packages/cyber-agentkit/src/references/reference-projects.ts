@@ -1,8 +1,8 @@
 import { execFileSync } from 'node:child_process'
-import { type Dirent, readdirSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { type Dirent, existsSync, readdirSync } from 'node:fs'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { lsFiles } from '../git-listing/ls-files.js'
-import { isDirectory } from './reference-layers.js'
+import { canonical, isDirectory } from './reference-layers.js'
 
 /** A folder strictly below the root holding a `.agents/references/`, whose files are that folder's project sections. */
 export type ProjectFolder = {
@@ -195,14 +195,41 @@ export function projectReferenceFolders(root: string, cache: ProjectFolderCache 
 }
 
 /**
- * Whether git ignores `path` below `root`, by any ignore file git reads: `git check-ignore`. Outside
- * a git repository, or where git cannot answer, nothing is ignored, as discovery has it.
+ * Whether an ignore file git reads ignores `path` below `root`, a tracked file included: `git check-ignore --no-index`.
+ * Outside a git repository, or where git cannot answer, nothing is ignored. Both are as discovery has it.
  */
 export function gitIgnores(root: string, path: string): boolean {
 	try {
-		execFileSync('git', ['check-ignore', '-q', '--', path], { cwd: root, stdio: 'ignore' })
+		execFileSync('git', ['check-ignore', '-q', '--no-index', '--', path], { cwd: root, stdio: 'ignore' })
 		return true
 	} catch {
 		return false
 	}
+}
+
+/** The real path of a folder that may not exist yet: that of its nearest existing parent, with the rest after it. */
+function realFolder(path: string): string {
+	const parent = dirname(path)
+	return existsSync(path) || parent === path ? canonical(path) : join(realFolder(parent), basename(path))
+}
+
+/**
+ * Where a folder below `root` really is, or why discovery never reads a project section there: it does not enter another
+ * repository, nor follow a link out of the root. The folder need not exist.
+ */
+export function placeInProject(root: string, folder: string): { path: string } | { reason: string } {
+	const top = canonical(resolve(root))
+	const path = realFolder(join(top, ...folder.split('/')))
+	const inside = relative(top, path)
+	if (!inside || inside === '..' || inside.startsWith(`..${sep}`) || isAbsolute(inside)) {
+		return { reason: `${folder} is a link to a folder that is not below the root, so it is not read` }
+	}
+	const segments = inside.split(sep)
+	for (let end = 1; end <= segments.length; end++) {
+		const at = segments.slice(0, end)
+		if (existsSync(join(top, ...at, '.git'))) {
+			return { reason: `${at.join('/')} is a repository of its own, so it is not read from this one` }
+		}
+	}
+	return { path }
 }

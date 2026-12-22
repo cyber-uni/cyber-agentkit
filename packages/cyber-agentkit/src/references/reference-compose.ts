@@ -13,6 +13,11 @@ import {
 } from './reference-document.js'
 import type { OperationSource } from './resolve-reference.js'
 
+/** The outcome of a contribution left out because the document is a data file of another format. */
+export function formatDiffers(format: string): string {
+	return `not used (format differs from ${format})`
+}
+
 export type OrderedContribution = {
 	contribution: Contribution
 	operation: MergeOperation
@@ -109,7 +114,7 @@ export function composeOrder(order: readonly OrderedContribution[], warnAt: (whe
 		if (whole && operation !== 'remove' && contribution.hasBody) {
 			entry.operation = operation
 			entry.operationFrom = from
-			entry.outcome = `not used (format differs from ${whole.format})`
+			entry.outcome = formatDiffers(whole.format)
 			warnAt(contribution.label)(
 				'format-mismatch',
 				`it is ignored: ${whole.label} is ${whole.format}, which a Markdown contribution cannot compose with`,

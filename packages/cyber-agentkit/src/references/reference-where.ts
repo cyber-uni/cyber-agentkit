@@ -1,14 +1,26 @@
+import { existsSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import type { ReferenceWarning } from './reference-codes.js'
+import { formatDiffers } from './reference-compose.js'
 import { headingPaths } from './reference-document.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
-import { type ReferenceLayer, type ReferenceLayers, repoReferencesDir } from './reference-layers.js'
+import { interfaceIdOf } from './reference-interface.js'
+import { canonical, type ReferenceLayer, type ReferenceLayers, repoReferencesDir } from './reference-layers.js'
 import { type ReferenceName, requireName } from './reference-name.js'
-import { answeringFile, inFolder, reachOf, type WriteTarget } from './reference-write-target.js'
+import { gitIgnores, placeInProject } from './reference-projects.js'
+import {
+	answeringFile,
+	createdFile,
+	dataFormat,
+	inFolder,
+	reachOf,
+	type WriteTarget,
+} from './reference-write-target.js'
 import {
 	parseReferenceName,
 	type ReferenceStatus,
 	type ReferenceTraceLayer,
+	type ResolvedReference,
 	resolveReference,
 } from './resolve-reference.js'
 
@@ -16,7 +28,7 @@ import {
 export type ReferenceWhereFile = {
 	/** `repo`, `user`, or the `--in` folder, relative to the root with `/`. */
 	scope: string
-	/** The file that answers there now, else the `<name>.md` a write creates; relative to the root, except a `user` one. */
+	/** The file that answers there now, else the one a write creates; relative to the root, except a `user` one. */
 	path: string
 	/** Who a file there reaches. */
 	reaches: string
@@ -24,10 +36,19 @@ export type ReferenceWhereFile = {
 	hiddenBy?: string
 }
 
+/** A place left out of the files, since loading the name would not read a file written there (R220). */
+export type ReferenceWhereOmitted = {
+	/** As a file's: `repo`, `user`, or the `--in` folder. */
+	scope: string
+	reason: string
+}
+
 export type ReferenceWhereReport = {
 	name: string
 	status: ReferenceStatus
 	files: ReferenceWhereFile[]
+	/** The places left out of `files`, when there are any, each with why. */
+	omitted?: ReferenceWhereOmitted[]
 	/** The main document's heading paths, which a section operation can target. */
 	headings: string[]
 	/** The plugins and `default` the stack uses, bottom first: read-only. */
@@ -48,9 +69,59 @@ export type WhereOptions = {
 	in?: string | undefined
 }
 
+type ReadAt = { path: string } | { reason: string }
+
+/** What a place is looked up with: the name the files are filed under, how it resolves now, and how a path is shown. */
+type Lookup = { name: string; resolved: ResolvedReference; root: string; shown: (path: string) => string }
+
+/** The project section file loading reads in a folder, there now or once written, or why it reads none (R204, R220). */
+function readInFolder(target: WriteTarget, { name, resolved, root, shown }: Lookup): ReadAt {
+	const format = dataFormat(resolved)
+	if (format) return { reason: `the main document is ${format}, which has no project sections` }
+	if (interfaceIdOf(name) !== undefined) return { reason: 'an interface document has no project sections' }
+	if (resolved.status === 'ambiguous') {
+		return { reason: 'the name is ambiguous, so no project section is read until a selection is written' }
+	}
+	const folder = target.folder as string
+	const place = placeInProject(root, folder)
+	if ('reason' in place) return place
+	const dir = join(place.path, '.agents', 'references')
+	const read = (file: string) => !gitIgnores(canonical(root), join(dir, file))
+	// Loading leaves out what git ignores first, and then the first Markdown file answers.
+	const forms = [`${name}.md`, join(name, 'README.md')]
+	const file = forms.find((form) => existsSync(join(dir, form)) && read(form)) ?? forms.slice(0, 1).find(read)
+	const path = join(target.dir, file ?? `${name}.md`)
+	return file === undefined ? { reason: `git ignores ${shown(path)}, so it is not read` } : { path }
+}
+
+/** The `repo` or `user` file loading reads, there now or once written, or why it reads none (R203, R220). */
+function readInTier(target: WriteTarget, { name, resolved, shown }: Lookup): ReadAt {
+	const { layers } = resolved.trace
+	const at = layers.findIndex(({ tier }) => tier === target.scope)
+	if (interfaceIdOf(name) !== undefined) {
+		// An interface is never composed: the lowest document answers, and a default only when there is no other (R14).
+		const lower = layers.slice(at + 1).find(({ tier, file }) => file !== undefined && tier !== 'default')
+		if (lower) {
+			const holder = lower.plugin === undefined ? shown(lower.path) : `the plugin ${lower.plugin}`
+			return { reason: `${holder} holds the interface document, which a file above it never changes` }
+		}
+	}
+	const answering = answeringFile(target, name)
+	if (answering === undefined) return { path: createdFile(target, name, resolved) }
+	const format = dataFormat(resolved)
+	// A selection is read, and a file a `replace` above drops is hidden, not unread: only the format leaves one out.
+	if (format && layers[at]?.path === answering && layers[at]?.outcome === formatDiffers(format)) {
+		return {
+			reason: `${shown(answering)} is Markdown and the main document is ${format}, so its text is not read, and it keeps a ${format} file beside it from being read`,
+		}
+	}
+	return { path: answering }
+}
+
 /**
  * The files a customization of `name` is written to, `repo` and `user` and, with `in`, that folder's
- * project section, each with who it reaches and what hides it; the main document's heading paths;
+ * project section, each with who it reaches and what hides it; a place whose file loading would not read is
+ * left out, with why; the main document's heading paths;
  * and the plugins the stack uses, which are read-only. An `ambiguous` name is an answer, with its
  * options.
  */
@@ -90,12 +161,22 @@ export function whereReference(
 				]
 			: []),
 	]
+	// An older name's files are filed under the name it resolves as, which wins over one filed as asked (R97).
+	const filedAs = resolved.trace.alias?.resolvedAs ?? name.name
 	for (const target of targets) {
-		const path = answeringFile(target, name.name) ?? join(target.dir, `${name.name}.md`)
+		const scope = target.folder ?? target.scope
+		const shown = (path: string) => (target.scope === 'user' ? display(path) : relative(root, path))
+		const lookup = { name: filedAs, resolved, root, shown }
+		const read = target.scope === 'project' ? readInFolder(target, lookup) : readInTier(target, lookup)
+		if ('reason' in read) {
+			report.omitted = [...(report.omitted ?? []), { scope, reason: read.reason }]
+			continue
+		}
+		const { path } = read
 		const hider = target.scope === 'project' ? projectHidingLayer(resolved) : hidingLayer(resolved, target.dir, path)
 		const file: ReferenceWhereFile = {
-			scope: target.folder ?? target.scope,
-			path: target.scope === 'user' ? display(path) : relative(root, path),
+			scope,
+			path: shown(path),
 			reaches: reachOf(target),
 		}
 		if (hider) file.hiddenBy = hiderLabel(hider, display)

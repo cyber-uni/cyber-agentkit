@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { extname, join } from 'node:path'
+import { join } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import {
 	capabilityReferenceTemplate,
@@ -26,6 +26,8 @@ import {
 	bareName,
 	checkPlaces,
 	checkScope,
+	createdFile,
+	dataFormat,
 	inFolder,
 	metadataFile,
 	type TargetArgs,
@@ -560,22 +562,15 @@ function customizeFiles(target: WriteTarget, name: string, before: ResolvedRefer
 	const answering = answeringFile(target, name)
 	const held = answering !== undefined && forms.includes(answering) ? answering : undefined
 	const readme = join(target.dir, name, 'README.md')
+	const created = dataFormat(before)
 	let file = target.path
 	let format: ReferenceFormat = 'markdown'
 	if (held !== undefined && held !== readme) {
 		file = held
 		format = formatOfFile(held)
-	} else if (
-		held === undefined &&
-		target.scope !== 'project' &&
-		before.status === 'found' &&
-		before.format !== undefined &&
-		before.format !== 'markdown'
-	) {
-		format = before.format
-		const top = [...before.trace.contributions].reverse().find(({ path }) => formatOfFile(path) === format)
-		const extension = top ? extname(top.path) : dataExtensions.find((item) => item.format === format)?.extension
-		file = join(target.dir, `${name}${extension}`)
+	} else if (held === undefined && target.scope !== 'project' && created !== undefined) {
+		format = created
+		file = createdFile(target, name, before)
 	}
 	return {
 		file,
