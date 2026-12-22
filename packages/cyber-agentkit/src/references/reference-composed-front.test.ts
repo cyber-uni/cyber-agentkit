@@ -713,6 +713,10 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		expect(tight.content).toContain('# Guide\n\n<!-- ail owner: house -->\nHouse guide.\n')
 		expect(tight.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\nHouse style.\n')
 		expect(ids(tight.content)).toEqual([undefined, 'tone', 'voice', 'style', 'steps', 'first'])
+		expect(formatInstructionFile(tight.content ?? '', 'AGENTS.md')).toEqual({
+			status: 'canonical',
+			text: tight.content,
+		})
 		expect(spaced.warnings).toEqual([])
 		expect(spaced.content).toContain('# Guide\n\n<!-- ail owner: house -->\n\nHouse guide.\n')
 		expect(spaced.content).toContain('## Style\n\n<!-- ail id: style; owner: house -->\n\nHouse style.\n')
@@ -825,6 +829,10 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 		expect(layered.content).toBe(
 			`${optInComment}\n\n## A\n\n<!-- ail id: a -->\n    <!-- merge: remove -->\n\nbase a\n\n## B\n\nmine\n`,
 		)
+		expect(formatInstructionFile(layered.content ?? '', 'AGENTS.md')).toEqual({
+			status: 'canonical',
+			text: layered.content,
+		})
 		expect(ids(layered.content)).toEqual(['a', undefined])
 	})
 
