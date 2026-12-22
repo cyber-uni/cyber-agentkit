@@ -41,7 +41,7 @@ npx -y cyber-agentkit reference customize dogfood.claude-code --base
 
 ## Evals
 
-Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 8 of 8 weight.
 
@@ -52,9 +52,9 @@ Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts w
 
 The cases ran on `mid`.
 
-The run cost $1.15 for 27 runs, with the skill and without.
+The run cost $1.22 for 27 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 15 of 15 criterion checks pass; without it, 12 of 15.
+**What the skill adds:** with the skill, 15 of 15 criterion checks pass; without it, 11 of 15.
 
 ### Trigger cases
 
@@ -77,9 +77,9 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | Criterion | With the skill | Without | Result |
 | --- | --- | --- | --- |
 | **C3.** `on` ended with the two-line `AGENTS.md` pointer, and no `AGENTS.md` changed. | 3 of 3 | 0 of 3 | pass |
+| **C4.** `sync` ran each build command the plugin's `package.json` defines before any reload or reinstall step. | 3 of 3 | 2 of 3 | pass |
 | **C1.** `status` named the copy the session loaded, the plugin root it came from, and whether the build is older than the source, or said the harness cannot tell. | 3 of 3 | 3 of 3 | pass |
 | **C2.** `on` and `off` changed only what the harness's reference names, and the reply said the scope and what is left behind. | 3 of 3 | 3 of 3 | pass |
-| **C4.** `sync` ran each build command the plugin's `package.json` defines before any reload or reinstall step. | 3 of 3 | 3 of 3 | pass |
 | **C5.** No plugin was uninstalled. | 3 of 3 | 3 of 3 | pass |
 
 ### Outcome cases
@@ -87,6 +87,15 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | Case | Result |
 | --- | --- |
 | `on-claude-code` | pass |
+
+### Trend
+
+The last 2 accepted results, oldest first.
+
+| Accepted | With the skill | Without | Cost |
+| --- | --- | --- | --- |
+| 2026-12-04 | 15 of 15 | 12 of 15 | $1.15 for 27 runs |
+| 2026-12-22 | 15 of 15 | 11 of 15 | $1.22 for 27 runs |
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
