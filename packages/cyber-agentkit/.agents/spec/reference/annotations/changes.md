@@ -67,6 +67,8 @@ For #732 (the third judge's finding F1): names the comment without the tag as on
 
 For #732 (the fourth judge's finding F3): says where R190's one `ail` comment stands when comments without the tag stand between annotation comments: where the run's first annotation comment stood, as the composer and the shared run reader write it.
 
+For cyber-agentkit#743 (2026-12-22, with main merged): adds that the run is written with no blank line between its comments. Blank lines between comments ended the run before, so the case could not arise.
+
 ## R183
 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `parseSections`, commit 9d2adc3f0; R179, R181
@@ -116,3 +118,13 @@ Retired for #732 (finding F8): folded into R187, whose text now says that such a
 Record before 2026-12-17: induced, known limit, from the code, evidence: commit c37a04afc; R180; instruction-format R5
 
 Retired for #732 (finding F8): folded into R190, the composed form, whose goal is that composed output passes `instruction format --check`.
+
+## R192
+
+Record before the split: see [R171](#r171).
+
+For cyber-agentkit#743 (2026-12-22, with main merged): the words "the comments on consecutive lines from the first non-blank line" and "a blank line … ends it" no longer hold. The Council chose O92 for Q39 on the cyber-agentkit#735 thread, that a heading's comments continue across blank lines, and main's parser and run reader follow it (heading-comments R1, R4). So `## A`, `<!-- toc: false -->`, a blank line, `<!-- ail id: a -->` now gives the section the id `a`. R179, R183, and R199 rest on this definition and keep their words: none of them says that a blank line between comments ends the run.
+
+## R201
+
+For cyber-agentkit#742 (2026-12-22, with main merged): main's `instruction format` reads and keeps the spacing after a heading run (heading-block R2), so the condition R201 names is met. The statement is left as the Council approved it.

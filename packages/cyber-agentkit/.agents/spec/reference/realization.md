@@ -94,7 +94,6 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 ## reference#R179
 
 - R179-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R179: a comment after body text is body text: composition gives no section an id or an edge`.
-- R179-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends comment after a blank line below an annotation is kept through a patch, as the parser reads it`.
 
 ## reference#R181
 
@@ -114,6 +113,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R182-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-document.test.ts` `R171, R182: reads a comment over more than one line in the run as the parser does, and the run after it`.
 - R182-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-document.test.ts` `R171, R182: reads a comment with text after it in the run as the parser does, and the run after it`.
 - R182-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R182, R195: a comment without the tag in the run stays where it stood, and no blank line is added after the run`.
+- R182-E9 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R192, R182: a blank line after another tool's comment over two lines does not end the run, and the run is written without it`.
 
 ## reference#R183
 
@@ -131,6 +131,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R184-E5 (induced, from reference-document.ts) composer -> run: [run intent](../../../src/instruction-language/heading-annotation-run.spec.md#intent). Tests: vitest tests `src/instruction-language/heading-annotation-run.test.ts#E1`.
 - R184-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R195, R200: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.
 - R184-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R195, R200: a chosen section keeps no blank line after its run when its source has none, through a step`.
+- R184-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R192: a blank line between two comments of a chosen section adds none before its text`.
 
 ## reference#R185
 
@@ -168,6 +169,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R191-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R180: an upper layer's annotation with text after it is kept as written, the lower id carried alone in canonical form`.
 - R191-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: an id comment with text after it is the section id, kept through a patch as written`.
 - R191-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R191, R195: an upper annotation with text after it is still the run's layer, and its spacing after the run is kept`.
+- R191-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R192, R191: an annotation with text after it and one after a blank line are both kept as written through a patch`.
 
 ## reference#R192
 
@@ -176,6 +178,10 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 - R192-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-document.test.ts` `R171, R182: reads a comment over more than one line in the run as the parser does, and the run after it`.
 - R192-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-document.test.ts` `R171: stops reading the run of a heading at its end, so a comment further down is read as text`.
 - R192-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R185: a comment indented four spaces under a heading is text: no id is read from it, and nothing moves`.
+- R192-E6 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a depends comment after a blank line below an annotation is kept through a patch, as the parser reads it`.
+- R192-E7 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R192, R182: a blank line after another tool's comment over two lines does not end the run, and the run is written without it`.
+- R192-E8 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R192, R191: an annotation with text after it and one after a blank line are both kept as written through a patch`.
+- R192-E9 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-step-sections.test.ts` `R184, R192: a blank line between two comments of a chosen section adds none before its text`.
 
 ## reference#R193
 
