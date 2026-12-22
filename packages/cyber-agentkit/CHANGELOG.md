@@ -1,5 +1,122 @@
 # cyber-agentkit
 
+## 2.30.0
+
+### Minor Changes
+
+- eb296da: Treat only the string `"1.0"` in `metadata.ail` as an AIL opt-in. Any other value (`"2.0"`, an unquoted YAML number, empty, `null`) is an `unknown-version` error, so callers can refuse the file instead of reading it as 1.0. Write `ail: "1.0"` (quoted).
+- 1102228: The agent instruction language no longer defines criteria. A criterion marker such as `- **C1.**` belongs to spec-driven development, not to the language, so the language reads it as ordinary text. `skill check`'s INL-2 no longer reports a criterion id used twice in a file that opts in; CRI-2 still fails a duplicate `C<n>` under `## Done when`, across `SKILL.md` and the files it links. The language is experimental and keeps no backward compatibility: a file that relied on INL-2 to catch a repeated criterion id in a `references/` file that `SKILL.md` does not link no longer gets that failure. The model and its JSON Schema are unchanged; they never listed criteria. Annotations, sections, entries, keys, and edges are unchanged ([#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
+- 343fa99: Measure `skill structure` of an opted-in skill from its declared edges, and name that source in the report.
+- f825838: Let `reference excerpt` find an opted-in contract's party section by its declared id, so a reworded heading still yields the same section.
+- 536f2e5: `instruction explain` now explains a file that overrides a named reference whenever the composed reference opts in, even when the file itself leaves the opt-in out. It names the layers the reference is composed from and the one the opt-in came from.
+- dbe7940: `instruction explain` on a file of a skill now lists the skill's criteria under the section that holds each one. With `--case`, it also names the criteria the case grades and where each one sits.
+- d75e8a1: `instruction explain` on a plugin's shared reference now lists, for each section, the eval scopes and cases of every skill in that plugin that read it, so you can see which cases an edit would make stale.
+- 6a9742c: `instruction explain` on an `AGENTS.md`, or any opted-in file outside a skill, now names the stored `instruction compare` results that a change to each section would make stale. It also names the ones that are already out of date.
+- 7031265: Keep a composed heading's blank line after its comments when the source had one, and write none when it had none.
+- 1e4f720: Keep a heading's blank line after its comments when the source had one, and write none when it had none.
+- 628d577: A heading of any level in an opted-in instruction file declares its entry id through its bold leading label: `### **UC18** (induced) — title` declares `UC18`. A bare (`### UC18 — title`) or backticked label declares nothing, and neither does a bold label followed by a comma or semicolon, nor bold text that is not a label such as `### **Note**`. A label declared twice under one parent is a duplicate.
+- 49f8436: Read a heading's comments across blank lines, so an annotation after another tool's comment and a blank line still describes the heading.
+- 3ee949b: `instruction annotate`, and `annotateInstructionId`, set or remove one key of a declared section's or entry's annotation, such as `sdd.state`, and leave the rest of the file as written.
+- f4dcb05: `traceInstructionId` and the functions that rename, delete, move, split, and merge a declaration answer `{ status: 'not-opted-in' }` for a file that did not opt in, as `findInstructionSection` does.
+  
+  `instruction split` names each edge and mention that still needs a part, takes one by its line, as `--edge line:12=<part>`, and falls back to the section a list item sits in.
+  
+  The syntax tree and `targetMembers` read a group such as `a.md#{R1, R3..R5}` as one target for each id.
+- 364e828: `instruction check --strict`, and the `strict` option of `checkInstructionFile`, make a warning fail the check, so CI catches a typo such as `depnds:`.
+- bd98f18: `<!-- ail 2.0 -->`, or any opt-in comment with a version other than `1.0`, is now an `unknown-version` error, as it already is in front matter. The file was read as 1.0 without a word before, so `instruction check` passed and `instruction format` could rewrite it by the wrong rules.
+- 5f36e5a: Add `deleteInstructionIdAcross` and `instruction delete --also`. They refuse the delete when a `depends` edge of a named other file still names the declaration.
+- 19d682c: Add `instruction delete`. It removes a declared id in an opted-in file so that address no longer names a section or an entry, leaving every other character as written.
+- 6f49eb0: Add `deleteInstructionId` on `cyber-agentkit/instruction-language`. It removes a declared id in an opted-in file so that address no longer names a section or an entry, leaving every other character as written.
+- 0a7d50b: An edge to one entry, such as `depends: spec.md#route/R3`, now reads that entry alone. `skill test` keeps an eval case current when another part of the section changes, and `instruction explain` names the entry as what is read.
+- ecaf07c: Add `isIdentifier` and `identifierGrammar` on `cyber-agentkit/instruction-language`. They recognize the SDD label form so a tool can tell an Identifier from other text without copying the pattern.
+- 9f02c32: Add `instruction init`, which proposes the opt-in, section ids, and `depends` edges for an instruction file, and writes them only with `--yes`.
+- 2a30e70: Add the `cyber-agentkit/instruction-language` subpath. It exports `parseInstructionFile`, the instruction model types, and the check and edge helpers they use, so a bundler that only needs the parser can leave out the rest of the package.
+- 01f6c14: An opted-in file can mention a declared id without depending on it: a `depends` target with an address in square brackets, such as `[#R4]` or `[spec.md#{R1, R3..R5}]`, in a paragraph, a list item, or a table row.
+  
+  `instruction check` fails on a mention that names nothing and warns about one that Markdown reads as a link, `instruction trace` lists mentions, `instruction delete` refuses while one is left, and `rename`, `move`, `split`, and `merge` rewrite them. A mention never makes an eval result stale. The model holds them in `mentions`.
+- 69100df: Add `mergeInstructionSectionAcross` and `instruction merge --also`. They rewrite every `depends` edge of a named other file that named the dropped section, or a declaration under it.
+- d838c92: Add `instruction merge`. It merges two declared sections of the same parent, keeps the first id, and rewrites every same-file `depends` edge that named either section.
+- addebd1: Add `mergeInstructionSection` on `cyber-agentkit/instruction-language`. It merges two declared sections of the same parent, keeps the first id, and rewrites every same-file `depends` edge that named either section.
+- 5b506cc: Add `moveInstructionSectionAcross` and `instruction move --also`. They rewrite every `depends` edge of a named other file that named a moved declaration.
+- 0564a2a: Add `instruction move`. It moves a declared section and the subsections under it under another parent of the same opted-in file, and rewrites every same-file `depends` edge that named a moved declaration.
+- f91523a: Add `moveInstructionSection` on `cyber-agentkit/instruction-language`. It moves a declared section and the subsections under it under another parent of the same opted-in file, and rewrites every same-file `depends` edge that named a moved declaration.
+- 9cc1790: The instruction language model is read from the same CommonMark parse as the syntax tree, so the two always agree. A heading or label inside a deeply nested code block, an HTML block, or an open comment no longer declares an id, and a list item ends where a quote after it begins.
+- f1a618c: Add `parseAddress` and `parseTarget`. An address reads as its namespace, name segments, and final entry id, and a `depends` item reads as a URL, a `ref:` reference, or a path with an optional address.
+- a5bd4dc: Read an entry id into the parts between its dots with `parseEntryId`, and keep that split on a parsed address.
+- 328993e: Read an Identifier into its letters, its first number, and each dotted number with `parseIdentifier`, and keep that split on a bold label in the syntax tree.
+- 45ba7fd: Read an annotation key into its one or two grammar names, and keep each name's source range on the syntax tree.
+- 03386e3: Read a namespace into the parts between its dots with `parseNamespace`, and keep that split on a parsed address.
+- 44a28b5: Read an annotation version into its dotted numbers, and keep those parts on the syntax tree beside the version token.
+- 90b6388: Add `renameInstructionIdAcross` and `instruction rename --also`. They rename a declared id and rewrite every `depends` edge, in that file and in each named other file, that named it.
+- 2718389: Add `instruction rename`. It renames a declared id in an opted-in file and rewrites every same-file `depends` edge that named it, leaving every other character as written.
+- 63744cf: Add `renameInstructionId` on `cyber-agentkit/instruction-language`. It renames a declared id in an opted-in file and rewrites every same-file `depends` edge that named it, leaving every other character as written.
+- 407478f: Teach the `instruction` skill to opt a file in, read its syntax tree, trace a declared id, and rename, delete, move, split, or merge a section.
+- 894d62a: Add `splitInstructionSectionAcross` and `instruction split --also`. They rewrite every `depends` edge of a named other file that named the original section, to the part the author chose.
+- 1dd43e3: Add `instruction split`. It splits a declared section at a heading inside it and rewrites every same-file `depends` edge that named the original section to the part `--edge` chooses.
+- 3398acf: Add `splitInstructionSection` on `cyber-agentkit/instruction-language`. It splits a declared section at a heading inside it and rewrites every same-file `depends` edge that named the original section to the part the caller chose.
+- 090c29a: Add `parseInstructionTree` on `cyber-agentkit/instruction-language`. An opted-in file is read into a syntax tree of its Markdown nodes with source positions, plus the AIL annotations, Identifiers, sections, entries, and edges that overlay them.
+- 223cb6f: A `depends` target can name several ids of one file as a group, `spec.md#{R1, R4}`, with ranges of Identifiers, `spec.md#{R1..R4, UC2}`. Each id is an edge of its own that resolves by itself and carries the `group` it is written in. Rename, move, split, and merge rewrite an address inside a group, and stop at an id that only a range takes in.
+  
+  A comma inside braces no longer separates items, for any annotation key.
+- 905ce2a: Add `traceInstructionIdAcross` and `instruction trace --also`. They list every `depends` edge, in the traced file and in each named other file, that names a declared id.
+- 86ceee7: Add `traceInstructionId` on `cyber-agentkit/instruction-language`. It finds the section or entry an address names in an opted-in file and lists every same-file `depends` edge that names that declaration.
+- 5fef940: Add `instruction tree` and `instruction trace`. `tree` reads an opted-in file as a syntax tree. `trace` finds a declared id and lists the same-file `depends` edges that name it.
+- edf4c34: A list item of an opted-in instruction file declares its entry id through its bold leading label: `- **E65** (induced) text` declares `E65`. The `id` key in the item's annotation no longer gives it an id. Bare (`- E65 text`) and backticked labels declare nothing, and neither does a bold label followed by a comma or semicolon, nor bold text that is not a label such as `**Note**`. Paragraphs still take their id from the annotation.
+- e206ddf: A `;` inside an annotation value no longer drops the whole annotation. The reader keeps the keys it can read and reports the part it cannot read as a `malformed-annotation` warning with its line, which `instruction check` does not fail on. `format` refuses such a file rather than rewrite it without that part. An item still cannot hold `;`, and quoting stays reserved ([#737](https://github.com/cyber-uni/cyber-agentkit/issues/737)).
+- a625596: Warn from `skill check` when an opted-in skill file is not in canonical form, without failing the check.
+- a9dd784: When an edit makes an eval case stale, `skill test` prints the `instruction explain` command that shows what the case reads.
+- 233eaf6: Warn from `skill check` when an opted-in skill links to a file or a section its `depends` does not list.
+
+### Patch Changes
+
+- 33cd770: Keep a section's id when a layer patches a reference whose id comment spans more than one line, or has text after its `-->`. Composition now reads the comments under a heading as the instruction parser does, so `## Tone` with `<!-- ail id:` and `tone -->` on two lines keeps id `tone` once a project layer patches it, and an id comment with text after it is kept as written, as `instruction format` keeps it ([#732](https://github.com/cyber-uni/cyber-agentkit/issues/732)).
+  
+  A composed section's annotation comment stands one blank line under its heading. Between the comment and the text that follows, composition keeps what the layer that wrote the comment had there: `## A`, `<!-- ail id: a -->`, `Body.` on consecutive lines composes with no blank line before `Body.`, also when a layer above changes only the text. When the layer that wrote the comment has no text, the spacing comes from the layer whose text follows. The same holds for a heading with only another tool's comments.
+  
+  A composed file that opts in to the instruction language now always passes `instruction format --check`. The notice that the later text wins stands before the file's `ail` comment, and another tool's comment from one layer stands right after the annotation of another.
+- 7963e26: Treat a file whose `metadata.ail` is not `"1.0"` as not opted in when `instruction enhance` recognises plugin sections, so a null or unknown version stays blocked instead of being read as opted in.
+- 0e905a1: Keep an Identifier's letters, number, and dotted numbers on a parsed address whose final id is one.
+- 4b844e7: Record the source range of each annotation item on an instruction file's syntax tree, and rewrite a `depends` target from that range.
+- eb42cef: Record the source range of each annotation key token, and of each part the reader could not read, on the syntax tree.
+- ac4fd13: Keep an annotation comment's `<!--`, `-->`, and each `;`, `:`, and `,` on the syntax tree, with the source range of each mark.
+- 2f68f89: Keep the `ail` tag of an annotation on the syntax tree, with the source range of that word.
+- ef21a8e: Keep an annotation comment's version, and the source range of that token, on the syntax tree.
+- 17d003e: Read a heading's bold label with a dot, such as `### **UC3.2** title`, as the section's id. `instruction check` refused it as an invalid id. An address may also pass through such an id: `#UC3.2/R1`.
+- aec8174: Keep the grammar target of each `depends` item on the edge, so a file, section, and entry edge all carry the same parse.
+- f3bdfc4: Record a `depends` edge of the whole file on the syntax tree's root, including one declared in front matter.
+- a53e58a: Rename, move, split, and merge now rewrite a `depends` edge written in front matter, `metadata.ail.depends`. Such an edge used to stop the command with an error saying the address matched no section.
+- 821226f: Keep a front-matter opt-in on the syntax tree, with the source range of `metadata.ail`, the version, and each `ail.depends` item.
+- 8844a25: Keep each grammar part of a bold Identifier on the syntax tree, with the source range of both `**` marks, the letters, the number, and each dotted number.
+- a2bb769: Record the source range of a bold Identifier on an instruction file's syntax tree, so a rename or delete of that label uses the range instead of searching the file.
+- 9b1f4ec: `instruction init` keeps a file's line endings and leaves a link's title out of `depends`.
+- 9cc1790: `instruction init` opts in a file with underlined headings, and proposes no `depends` for a link inside code.
+- e6a5df4: Rename, move, split, and merge keep every `depends` edge that goes through the changed section, such as `#api/references` when `api` is renamed. They used to report success and leave such an edge pointing at nothing. They also change the section the address names when another has the same id, stop when an edge would become ambiguous, and keep each file's line endings.
+  
+  A section moved to the file root is no longer placed inside the last section, and a section can be split at a heading that already has the new id.
+- 83851e6: Read an annotation key as a bare name or exactly one `tool.key`. A key with more than one dot is a malformed part, and `isPrefixedKey` is true only for that one-dot form.
+- 19e0654: Keep the label-end that closed a bold Identifier on the syntax tree, so a declaration records the follower as well as the id.
+- 6c11b85: The instruction language reads list items and annotations indented with tabs, which it used to skip without a word.
+- c4fda6e: Keep an opted-in file's version as its dotted numbers on the model, beside the version as written.
+- 23b6847: Restore every named file when an across-files instruction rewrite fails while writing.
+- eba4b72: `instruction rename`, `delete`, `move`, `split`, and `merge` read their result back and write nothing when an edge or a mention would name nothing, or another section or entry than before. Such a change stops with the new `broken-edge` error, or as ambiguous.
+  
+  They also work where they used to break a file: an id with a namespace, an underlined heading, a code block fenced with four backticks, a managed region at the end of the file, and a split whose section has more headings after the new part. `delete` refuses while an address goes through the id, and `rename` accepts an id another parent already uses.
+- d69440a: Teach the `instruction` skill to refuse deleting a declared id when a named other file still has a `depends` edge that names it.
+- 5f84a1b: The `instruction` skill loads more reliably when you ask whether you edited a section a plugin added.
+- 15c32f2: Teach the `instruction` skill that commands follow mentions such as `[#setup]` as well as `depends` edges, and to split or merge a section with the edges and mentions of other files following.
+- ab057c0: Teach the `instruction` skill to move a declared section and rewrite every `depends` edge of a named other file that named a moved declaration.
+- ecbdf03: Teach the `instruction` skill to rename a declared id across the other files the author names with `--also`.
+- 2759403: Teach the `instruction` skill to trace a declared id across the other files the author names with `--also`.
+- 1d18315: Reject an `instruction split --edge` file that was not named with `--also`, and write nothing.
+- 59c3013: Match an `instruction split --edge` file path to `--also` after resolving `.` and `..`.
+- 36505a5: Rewrite a `depends` edge that named a declaration in the second part to that declaration's new id path.
+- e35bd72: Keep each grammar part of a `depends` target on the syntax tree, with the source range of `ref:`, the name or path, `#`, and the address.
+- 08a07d2: Rename, move, split, and merge report `unlocated-edge`, with the file and the target, when a `depends` edge cannot be found as written. They used to say that no section matched the address.
+- 492fa28: `instruction check` warns (`unreadable-annotation`) about an `ail` comment with nothing in it that can be read, such as `<!-- ail a.b.c: x -->` or `<!-- ail id -->`. Such a comment was skipped without a word.
+- 0107cb3: Keep `skill check` from treating a declared `depends` comment as a shared link.
+- 24e89aa: `skill check` no longer warns (INL-8) about a link that the `depends` of a section without an id lists.
+- 5e88e5b: Opt the `skill` skill in to the instruction language, with section ids and declared reads.
+
 ## 2.29.0
 
 ### Minor Changes
