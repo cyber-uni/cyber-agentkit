@@ -10,8 +10,8 @@ tests:
 ## Intent
 
 Delivers the instruction-language library over two commands of the `instruction` group: `check <paths...>` reports the
-problems of a file, and `find <file> <id>` prints one section. Both read the file named and nothing else but the files
-its edges name, resolved relative to the file's own folder.
+problems of each file, and `find <file> <id>` prints one section. Both read the files named, for `check` also those of a
+folder named, and nothing else but the files their edges name, resolved relative to each file's own folder.
 
 - E1 (induced, instruction-check#R1, R2, R24): `check` fails, exit 1, on a file with a duplicate id under one parent,
   naming the problem and its line, and passes, with no `duplicate-id`, a file that repeats an id only under different

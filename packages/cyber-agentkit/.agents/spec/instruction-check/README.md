@@ -25,7 +25,7 @@ This capability reports those problems for a file of any profile. It fails on th
 
 - N1 (directed, the Council 2026-12-14, Q2 O5: "It reports problems and doesn't show or rewrite the model, so N4 stays as it is.") Showing or rewriting the model. The check reports problems only.
 - N2 (induced, design document Intermediate model, Scope; #731 (instruction-model N1) dropped the first item of this list) Checks a profile adds, such as required sections. They come with their profile's slices.
-- N3 (directed, the Council 2026-12-17, #738 Q17: "add "one file per run" as a directed non-goal") Checking more than one file per run. The check takes one file.
+- N3 (retired, the Council 2026-12-22, #774 O1: "yes" to "let `instruction check` take folders, as the format command already does"; R36 now holds it; was directed, the Council 2026-12-17, #738 Q17: "add "one file per run" as a directed non-goal") Checking more than one file per run. The check takes one file.
 - N4 (directed, the Council 2026-12-17, #738 Q17: "note as a non-goal that ref: edges go unchecked (depends: ref:missing passes)") Checking a reference edge. A `ref:` edge goes unchecked: `depends: ref:missing` passes.
 
 ## Key terms
