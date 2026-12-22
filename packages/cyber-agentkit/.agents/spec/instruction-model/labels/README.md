@@ -85,7 +85,7 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
   <!-- ail sdd.from: #753 -->
 - **R5** (proposed) Only a label of the form K2 declares an id: a bold text of any other form, such as `**Note**`, declares nothing. (UC1, UC2)
   <!-- ail sdd.from: #753 -->
-- **R6** (induced) An entry from a bold label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. A label declared twice in a file is reported as a duplicate, as instruction-model R56 says. (UC2)
+- **R6** (induced; duplicate sentence corrected to match R56, the Council 2026-12-22, Q17 O19: "I tend to agree with o19") An entry from a bold label takes the address, the duplicate rule, `depends` and the edges of the existing entry model unchanged. Two labels that would get the same address are reported as a duplicate, as instruction-model R56 says; the same label under different section ids is not one. (UC2)
   <!-- ail sdd.from: instruction-model R44, R56, R49, R48 -->
 - **R7** (induced) Headings, table rows, paragraphs, and fenced code keep their current rules in this slice. (UC2)
   <!-- ail sdd.from: #753 slice boundary, N1 -->
