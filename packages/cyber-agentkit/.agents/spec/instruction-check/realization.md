@@ -149,6 +149,6 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 - R30-E1 (induced, from check-instruction-file.ts) command -> checker: integration test `src/instruction-language/mentions.test.ts` `is no edge, and fails the check when it names nothing`.
 
-## Untraced
+## instruction-check#R31
 
-- instruction-check#R31
+- R31-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E26`.
