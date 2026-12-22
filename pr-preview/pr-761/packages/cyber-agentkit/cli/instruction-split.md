@@ -23,7 +23,7 @@ cyber-agentkit instruction split <arguments> <options>
 | --- | --- | --- | --- |
 | `--at` | string | yes | The split point: the heading text when that heading has no id and the text is unique in the section, or the heading address when it already has an id. |
 | `--next-id` | string | yes | The id of the second section. |
-| `--edge` | string[] | no | A depends edge or a mention to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error. |
+| `--edge` | string[] | no | A depends edge or a mention to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge, or its line, as `line:12`, and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error. |
 | `--also` | string[] | no | Another file whose depends edges and mentions that named the original section should follow the split. Repeat it for more files. A file that does not opt in is left as written. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
