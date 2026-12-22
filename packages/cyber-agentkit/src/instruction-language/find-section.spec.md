@@ -30,8 +30,8 @@ why there is none. It is pure: it reads no file.
   section it names.
 - E9 (induced, instruction-model#R24, instruction-check#R7, UC6.4): an address that matches sections under different
   parents answers `ambiguous` with the full id path of each match, and finds no section.
-- E10 (induced, instruction-model#R19, R5): a duplicate under one parent is not a second match: the first section is
-  found.
+- E10 (induced, instruction-model#R19, R5, R66): a duplicate under one parent is not a second match: the first section is
+  found, and so is the first of two entries that would get the same address.
 - E11 (induced, instruction-compare#R8): a found section also answers the id it declares and its full id path;
   `instruction compare` names a comparison's cases and results by that full id path.
 - E12 (induced, instruction-model#R28, UC6): an address with no namespace finds the one section that matches among
@@ -40,7 +40,7 @@ why there is none. It is pure: it reads no file.
   path finds that section when the other matches differ from it only by namespace, so `delegation` finds the owner's
   own `delegation` and not `plugin:delegation`.
 - E13 (induced, instruction-model#R27): a found section also answers the namespace it declares, when it declares one.
-- E14 (induced, instruction-model#R30, R25): a file with no namespaces is found exactly as before namespaces: each
+- E14 (induced, instruction-model#R30): a file with no namespaces is found exactly as before namespaces: each
   address finds the same section, with the same id path and no namespace, and an address under different parents stays
   ambiguous.
 - E15 (induced, instruction-model#R57, UC9.6): an address that names an entry finds it like a section: its range (the

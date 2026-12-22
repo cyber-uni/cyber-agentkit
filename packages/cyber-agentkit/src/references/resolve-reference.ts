@@ -1,3 +1,4 @@
+import { canonicalComposedText } from './canonical-composed-text.js'
 import {
 	type AliasIndex,
 	aliasIndex,
@@ -465,16 +466,17 @@ export function resolveAdjusted(
 	}
 	// One contribution with no marker reads as written; anything composed is rendered from its sections.
 	const single = applied.length === 1 && !composed.removed.length ? (applied[0] as Contribution).body : undefined
+	const metadata = composedMetadata(shown, warnAt)
 	const content =
 		single !== undefined && stripMergeMarkers(single) === single
 			? withNewline(trimLeadingBlank(single))
-			: renderComposed(composed)
+			: canonicalComposedText(renderComposed(composed), metadata)
 	return {
 		...result,
 		status: 'found',
 		content,
 		format: 'markdown',
-		metadata: composedMetadata(shown, warnAt),
+		metadata,
 		projectSections: sectionsOver('markdown').sections,
 	}
 }
