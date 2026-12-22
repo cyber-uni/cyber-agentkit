@@ -32,6 +32,7 @@ import {
 	scopeClosures,
 } from '../skill-design/input-hashes.js'
 import { criteriaItems, inSkill, readSkill, type SkillFiles } from '../skill-design/skill-files.js'
+import { pluginSkills, sharedReferencePlugin } from '../skill-design/skill-plugin.js'
 import type { ComposedReference } from './composed-reference.js'
 
 /**
@@ -62,6 +63,17 @@ export type EnclosingStale = {
 	ownDefinition: string[]
 }
 
+/** What a change to a plugin's shared reference would make stale in one skill of that plugin (R42). */
+export type LoadedByStale = {
+	skill: string
+	scopes: string[]
+	cases: string[]
+	/** The cases whose own definition holds the file. */
+	ownDefinition?: string[]
+	/** Each input that hashes some of the entry's own text, with the scopes that read it, by input. */
+	parts: ReadPart[]
+}
+
 /**
  * What a change to a section or a file root would make stale. `sections` come from the edges; in a skill, `scopes` are
  * those whose inputs hash some of the entry's own text, and `cases` the cases of those scopes, with every case whose own
@@ -80,6 +92,8 @@ export type StaleFacts = {
 	criteriaList?: string[]
 	/** The cases of each skill that holds the file's own skill, such as one whose eval fixture holds a whole skill. */
 	enclosing?: EnclosingStale[]
+	/** For a plugin's shared reference, each skill of the plugin that reads the entry (R42). */
+	loadedBy?: LoadedByStale[]
 	/** Each input that hashes some of the entry's own text, with the scopes that read it, by input. */
 	parts?: ReadPart[]
 	/** The keys of the file's front matter that no scope reads, for the file root. */
@@ -103,6 +117,8 @@ export type SectionsExplanation = {
 	skill?: string
 	/** Why the skill's evals cannot be read, when they cannot; its sections then name no scope or case. */
 	evals?: { problem: string }
+	/** The plugin whose skills were searched for what reads the file, a shared reference of it (R42). */
+	searched?: string
 	/** What the lists hold and what they leave out, each as a sentence, said once for the file. */
 	notes: string[]
 	/** The named reference the file is a layer of, when more than one layer composes it: the file opts in as it does. */
@@ -175,6 +191,9 @@ export type SkillContext = {
 	sourcesOf: (name: string) => readonly string[]
 }
 
+/** The plugin a shared reference belongs to, and its skills, each as a run hashes it (R42). */
+export type SharedIn = { plugin: string; skills: SkillContext[] }
+
 export type ExplainRequest = {
 	/** The file as the person named it, for messages. */
 	file: string
@@ -191,6 +210,8 @@ export type ExplainRequest = {
 	sourcesOf?: ((name: string) => readonly string[]) | undefined
 	/** The skills above the file's own skill that also hold the file, from `enclosingSkills`, each as a run hashes it. */
 	enclosing?: SkillContext[] | undefined
+	/** The plugin whose shared references folder holds the file, from `sharedContexts`, when it is in no skill. */
+	shared?: SharedIn | undefined
 	/** The named reference the file is a layer of, from `composedReference`, whose opt-in is the file's (R41). */
 	composed?: ComposedReference | undefined
 }
@@ -235,9 +256,38 @@ export function enclosingSkills(path: string, skill: SkillFiles): SkillFiles[] {
 	}
 }
 
+/** Skills with the options a default run of `skill test` hashes each with (R22). */
+async function contextsOf(
+	skills: SkillFiles[],
+	layers: () => Promise<ReferenceLayers>,
+	installed: () => Promise<readonly InstalledPlugin[]>,
+): Promise<SkillContext[]> {
+	if (!skills.length) return []
+	const read = await layers()
+	return Promise.all(
+		skills.map(async (item) => ({
+			skill: item,
+			inputs: await runInputOptions(read, item.folder, { harness: 'claude-code', installed }),
+			sourcesOf: runSources(read, item.folder),
+		})),
+	)
+}
+
+/** The plugin whose shared references folder holds a file, with its skills (R42); undefined for a file in no such folder. */
+export async function sharedContexts(
+	path: string,
+	layers: () => Promise<ReferenceLayers>,
+	installed: () => Promise<readonly InstalledPlugin[]>,
+): Promise<SharedIn | undefined> {
+	const plugin = sharedReferencePlugin(path)
+	if (!plugin) return undefined
+	const skills = pluginSkills(plugin.root).flatMap((folder) => readSkill(folder) ?? [])
+	return { plugin: plugin.name, skills: await contextsOf(skills, layers, installed) }
+}
+
 /**
- * The file's own skill and every skill above it that holds it, each with the options a default run of `skill test`
- * hashes it with (R22), so the command and its tests take them from one place.
+ * The file's own skill and every skill above it that holds it, each as `contextsOf` gives it, so the command and its
+ * tests take them from one place.
  */
 export async function skillContexts(
 	path: string,
@@ -245,15 +295,7 @@ export async function skillContexts(
 	installed: () => Promise<readonly InstalledPlugin[]>,
 ): Promise<SkillContext[]> {
 	const skill = skillOfFile(path)
-	if (!skill) return []
-	const read = await layers()
-	return Promise.all(
-		[skill, ...enclosingSkills(path, skill)].map(async (item) => ({
-			skill: item,
-			inputs: await runInputOptions(read, item.folder, { harness: 'claude-code', installed }),
-			sourcesOf: runSources(read, item.folder),
-		})),
-	)
+	return skill ? contextsOf([skill, ...enclosingSkills(path, skill)], layers, installed) : []
 }
 
 type Models = {
@@ -567,9 +609,9 @@ function closuresOf(skill: SkillFiles, inputs: InputOptions | undefined): ScopeC
 	return 'problem' in read ? { code: read.code, problem: read.problem } : read
 }
 
-/** The readers of each skill above the file's own that holds it and whose evals can be read. */
-function enclosingReaders(request: ExplainRequest, text: string): Reader[] {
-	return (request.enclosing ?? []).flatMap((context) => {
+/** The readers of each of the skills whose evals can be read. */
+function readersOf(contexts: SkillContext[] | undefined, request: ExplainRequest, text: string): Reader[] {
+	return (contexts ?? []).flatMap((context) => {
 		const closures = closuresOf(context.skill, context.inputs)
 		return 'problem' in closures ? [] : [readerOf(context, closures, request.path, text)]
 	})
@@ -640,8 +682,26 @@ const textEdits =
 const notSearched =
 	'the file is in no skill: skills that load it by a reference name, and skills whose cases hold it in their own files, are not searched, so a change may stale cases of theirs that are not listed'
 
-/** The skills a file of no skill may stale cases of, which are not searched. */
-const unsearched = "the skills that load the file by a reference name or hold it in a case's own files"
+/** The skills a file of no skill may stale cases of, which are not searched: all, or those outside the plugin searched. */
+const unsearched = (searched: string | undefined) =>
+	`the ${searched === undefined ? 'skills' : `skills outside the plugin ${searched}`} that load the file by a reference name or hold it in a case's own files`
+
+/** The statements for a plugin's shared reference: which skills are searched, and which of them cannot be (R42). */
+function sharedNotes({ plugin, skills }: SharedIn): string[] {
+	const unread = skills.flatMap(({ skill, inputs }) => {
+		const read = closuresOf(skill, inputs)
+		// A skill with no evals has no case a change could stale, so only evals that do not read are worth a word.
+		return 'problem' in read && read.code === 'evals-invalid'
+			? [
+					`the evals of the skill ${skill.folderName} cannot be read (${read.problem}), so no scope or case of it is listed`,
+				]
+			: []
+	})
+	return [
+		`the file is a shared reference of the plugin ${plugin}, whose skills are searched for scopes and cases that read it: ${unsearched(plugin)} are not searched, so a change may stale cases of theirs that are not listed`,
+		...unread,
+	]
+}
 
 /** Explains a file's sections, one section, or an eval case, from the file's model and, in a skill, its scopes. */
 export function explainInstruction(request: ExplainRequest): SectionsExplanation | CaseExplanation | ExplainFailure {
@@ -671,7 +731,9 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 					text,
 				)
 			: undefined
-	const enclosing = skill ? enclosingReaders(request, text) : []
+	const enclosing = skill ? readersOf(request.enclosing, request, text) : []
+	const shared = skill ? undefined : request.shared
+	const loaders = readersOf(shared?.skills, request, text)
 	const labels = labelsOf(request, rel, scoped, models)
 	const facts = sectionDependencies(model, models.files, (key) => models.model(key), labels.slice(1))
 	const keys = frontKeySpans(text) ?? {}
@@ -691,15 +753,34 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 			})
 			// A skill above that reads the file through a scope, not its own definition, may read only a part of it.
 			const outerParts = outer.some((other) => other.cases.length > other.ownDefinition.length)
-			if (!reader)
+			if (!reader) {
+				const loaded = loaders.map((other) => ({
+					skill: other.skill.folderName,
+					...staleIn(other, region, request.path),
+				}))
+				const loadedBy = loaded
+					.filter((found) => found.cases.length || found.scopes.length)
+					.map(
+						({ skill, scopes, cases, ownDefinition, parts }): LoadedByStale => ({
+							skill,
+							scopes,
+							cases,
+							...(ownDefinition.length ? { ownDefinition } : {}),
+							parts,
+						}),
+					)
+				const mayListMore = [...new Set(loaded.flatMap((found) => found.mayListMore))]
 				return {
 					...named,
 					stale: {
 						sections: stale,
 						...byEntry,
+						...(loadedBy.length ? { loadedBy } : {}),
+						...(mayListMore.length ? { mayListMore } : {}),
 						...(outer.length ? { enclosing: outer, ...(outerParts ? { mayListMore: ['parts' as const] } : {}) } : {}),
 					},
 				}
+			}
 			const found = staleIn(reader, region, request.path)
 			const isRoot = item.section === undefined
 			const unread = isRoot
@@ -737,7 +818,12 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 		file: request.file,
 		...(skill ? { skill: skill.folderName } : {}),
 		...(closures && 'problem' in closures ? { evals: { problem: closures.problem } } : {}),
-		notes: [textEdits, ...(skill ? [] : [notSearched]), ...(request.composed ? [composedNote(request.composed)] : [])],
+		...(shared ? { searched: shared.plugin } : {}),
+		notes: [
+			textEdits,
+			...(skill ? [] : shared ? sharedNotes(shared) : [notSearched]),
+			...(request.composed ? [composedNote(request.composed)] : []),
+		],
 		...(request.composed ? { composed: request.composed } : {}),
 		model,
 		sections,
@@ -762,7 +848,7 @@ function explainCase(
 		}
 	const closures = closuresOf(skill, request.inputs)
 	const name = request.case as string
-	const holding = enclosingReaders(request, text)
+	const holding = readersOf(request.enclosing, request, text)
 	const own =
 		'problem' in closures
 			? undefined
@@ -871,7 +957,12 @@ function readLine(read: SectionRead, model: InstructionModel): string {
 	return `line ${read.line}: ${read.target}: unresolved, ${problem?.message ?? read.reason ?? 'it names nothing'}`
 }
 
-function sectionText(item: ExplainedSection, model: InstructionModel, unknown: boolean): string[] {
+function sectionText(
+	item: ExplainedSection,
+	{ model, skill, searched }: Pick<SectionsExplanation, 'model' | 'skill' | 'searched'>,
+): string[] {
+	// What a file of no skill stales is never known whole, as some skills are not searched.
+	const unknown = skill === undefined
 	const lines = [item.section === undefined ? `${item.name} (file root)` : `${item.name} (${item.heading})`]
 	const {
 		sections,
@@ -881,6 +972,7 @@ function sectionText(item: ExplainedSection, model: InstructionModel, unknown: b
 		ownDefinition,
 		criteriaList,
 		enclosing,
+		loadedBy,
 		parts,
 		unread,
 		notListed,
@@ -918,6 +1010,15 @@ function sectionText(item: ExplainedSection, model: InstructionModel, unknown: b
 					]
 				: []),
 		]),
+		...(loadedBy ?? []).flatMap((other) => [
+			...(other.scopes.length ? [`    scopes of the skill ${other.skill}: ${other.scopes.join(', ')}`] : []),
+			...(other.cases.length ? [`    cases of the skill ${other.skill}: ${other.cases.join(', ')}`] : []),
+			...(other.ownDefinition?.length
+				? [
+						`      ${other.ownDefinition.join(', ')}: the file is part of ${ownDefinitionWords}, not something its scope reads`,
+					]
+				: []),
+		]),
 		...(notListed ?? []).map((line) => `    not listed: ${line}`),
 		...(mayListMore?.length ? [`    may list more: ${reasons(mayListMore)}`] : []),
 		...(parts?.length
@@ -928,11 +1029,12 @@ function sectionText(item: ExplainedSection, model: InstructionModel, unknown: b
 			: []),
 		...(unread?.length ? [`    read by no scope: ${unread.join(', ')} in the front matter`] : []),
 	]
-	const none = unknown ? `no section here; not searched: ${unsearched}` : 'nothing'
+	const here = searched === undefined ? 'no section here' : `no section here, and no case of the plugin ${searched}`
+	const none = unknown ? `${here}; not searched: ${unsearched(searched)}` : 'nothing'
 	lines.push(
 		stale.length ? '  a change would make stale:' : `  a change would make stale: ${none}`,
 		...stale,
-		...(stale.length && unknown ? [`    not searched: ${unsearched}`] : []),
+		...(stale.length && unknown ? [`    not searched: ${unsearched(searched)}`] : []),
 	)
 	return lines
 }
@@ -980,12 +1082,13 @@ export function explainText(explained: SectionsExplanation | CaseExplanation): s
 		? explained.evals
 			? `${explained.model.path}: in the skill ${explained.skill}, whose evals cannot be read (${explained.evals.problem}), so no scope or case`
 			: `${explained.model.path}: in the skill ${explained.skill}`
-		: `${explained.model.path}: in no skill, so no scope or case`
-	const unknown = explained.notes.includes(notSearched)
+		: explained.searched === undefined
+			? `${explained.model.path}: in no skill, so no scope or case`
+			: `${explained.model.path}: in no skill, a shared reference of the plugin ${explained.searched}`
 	const lines = [
 		head,
 		...explained.notes.map((note) => `note: ${note}`),
-		...explained.sections.flatMap((item) => sectionText(item, explained.model, unknown)),
+		...explained.sections.flatMap((item) => sectionText(item, explained)),
 	]
 	return `${lines.join('\n')}\n`
 }

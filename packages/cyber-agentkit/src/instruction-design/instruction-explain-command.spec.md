@@ -5,6 +5,7 @@ tests:
   - instruction-explain.command.test.ts
   - instruction-explain.layers.test.ts
   - instruction-explain.mutation.test.ts
+  - instruction-explain.shared.test.ts
 ---
 
 # The `instruction explain` command
@@ -174,3 +175,9 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   up, and the layer whose front matter gave the opt-in; the JSON gives the same as `composed`. When the composed
   reference does not opt in, the `not-opted-in` failure names them too, even for a file that would opt in by itself.
   Only the opt-in comes from the other layers: the sections, ids, and edges are the file's own.
+- E37 (directed, [#711](https://github.com/cyber-uni/cyber-agentkit/issues/711); instruction-explain#R42, UC1.17): for a file in the `references/` folder at the root of a
+  plugin, each section and the root list, per skill of that plugin, the scopes whose hashed inputs cover some of its
+  text and their cases, `loadedBy` in the JSON, with the reasons the lists may hold more. The heading line and the note
+  name the plugin searched (`searched` in the JSON), and say that any other skill is not searched; a skill whose evals
+  cannot be read is named in a note, and a skill with no evals has no case to list. A file in no such folder reads as
+  E31 says.
