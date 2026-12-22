@@ -1106,6 +1106,28 @@ describe('composed output is canonical (annotations R201)', () => {
 		}, 30_000)
 	}
 
+	it('R201: a layered file is canonical however its own comment, its list items, and its opt-in are written', () => {
+		const items = '- **R1** item\n\n  <!--ail depends: #b-->\n'
+		const body = `## A\n\nBase.\n\n${items}\n## B\n<!-- ail id: b -->\n\nEnd.\n`
+		const upper = layer('repo', { [`${name}.md`]: '## A\n<!-- merge: combine -->\n\nMine.\n' })
+		const lower = (text: string) => layer('plugin', { [`${name}.md`]: text }, 'a')
+		const comment = resolve(upper, lower(`<!-- ail\n  1.0 -->\n\n${body}`)).content ?? ''
+
+		expect(comment).toContain(`${optInComment}\n\n## A\n`)
+		expect(comment).toContain('- **R1** item\n  <!-- ail depends: #b -->\n')
+		expect(formatInstructionFile(comment, 'AGENTS.md')).toEqual({ status: 'canonical', text: comment })
+		const front = '---\nmetadata:\n  ail: "1.0"\n---\n'
+		const byFront = resolve(upper, lower(`${front}\n${body}`)).content ?? ''
+		expect(byFront).toContain('- **R1** item\n  <!-- ail depends: #b -->\n')
+		expect(byFront.startsWith('---')).toBe(false)
+		expect(formatInstructionFile(`${front}${byFront}`, 'S.md')).toEqual({
+			status: 'canonical',
+			text: `${front}${byFront}`,
+		})
+		// a file that does not opt in keeps its text as written
+		expect(resolve(upper, lower(body)).content).toContain(items)
+	})
+
 	it('R201: the notice of a combined section stands before the file comment', () => {
 		const combined = (front: string) =>
 			resolve(

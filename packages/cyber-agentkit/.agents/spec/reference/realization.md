@@ -239,6 +239,7 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 ## reference#R201
 
+- R201-E6 (induced, from canonical-composed-text.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R201: a layered file is canonical however its own comment, its list items, and its opt-in are written`.
 - R201-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R201: every pair of comment and text shapes composes to what format writes`.
 - R201-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R201: the notice of a combined section stands before the file comment`.
 - R201-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a canonical file composed under a project patch layer stays canonical and keeps every section id`.

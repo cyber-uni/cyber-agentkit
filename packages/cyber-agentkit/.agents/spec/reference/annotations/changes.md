@@ -159,6 +159,8 @@ Reworded as a property for every input, since the condition is met. Its test com
 
 The operator 166554, 2026-12-22, pod Q33 O74: a link to instruction-model R33, which defines opting in, is added after "a file that opts in"; no word of the statement changed.
 
+For #732 (2026-12-22, the pod's finding Q35 on cyber-agentkit#735): a file's own comment over several lines, and list items' comments in the layers' text, still left the composed text out of canonical form. Composition now passes the composed text of a file that opts in, by comment or by its composed front matter, through the same function `instruction format` uses, so the rule holds for every input format accepts.
+
 ## Q23
 
 The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.

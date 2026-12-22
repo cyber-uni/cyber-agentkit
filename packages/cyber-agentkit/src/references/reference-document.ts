@@ -710,14 +710,7 @@ export function renderComposed(composed: Composed): string {
 	const notice = (joined: boolean | undefined) => {
 		if (!joined || noticed) return
 		noticed = true
-		// The file's own comment stands right before the first heading, so the notice goes before it (instruction-format R23).
-		const own = blocks.length === 1 ? composed.preamble.at(-1) : undefined
-		if (own === undefined || parseAnnotation(own)?.version === undefined) {
-			blocks.push(joinedNotice)
-			return
-		}
-		const before = trimBlank(composed.preamble.slice(0, -1))
-		blocks.splice(0, 1, ...(before.length ? [before.join('\n')] : []), joinedNotice, own)
+		blocks.push(joinedNotice)
 	}
 	if (composed.preamble.length) {
 		notice(composed.preambleJoined)
