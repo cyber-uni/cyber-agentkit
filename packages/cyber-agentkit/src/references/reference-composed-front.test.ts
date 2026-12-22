@@ -1021,6 +1021,24 @@ describe("the spacing around a heading's run through composition (resolve R184, 
 		}
 	})
 
+	it("R192, R182: a blank line after another tool's comment over two lines does not end the run, and the run is written without it", () => {
+		const lower = '## A\n\n<!-- one\ntwo -->\n\n<!-- ail id:\n  a -->\nLow.\n'
+		const untouched = resolve(other(), below(lower))
+		const patched = resolve(over('## A\n\nUp.\n'), below(lower))
+
+		expect(idOf(lower)).toBe('a')
+		expect(untouched.content).toBe(`## A\n\n<!-- one\ntwo -->\n<!-- ail id: a -->\nLow.${tail}`)
+		expect(patched.content).toBe('## A\n\n<!-- ail id: a -->\nUp.\n')
+	})
+
+	it('R192, R191: an annotation with text after it and one after a blank line are both kept as written through a patch', () => {
+		const lower = '## A\n<!-- ail id: a --> note\n\n<!-- ail owner: me -->\n\nLow.\n'
+
+		expect(resolve(over('## A\n\nUp.\n'), below(lower)).content).toBe(
+			'## A\n\n<!-- ail id: a --> note\n<!-- ail owner: me -->\n\nUp.\n',
+		)
+	})
+
 	it('R197: a run with no annotation right under the heading stays there, and one blank line always follows it', () => {
 		for (const blanks of ['\n', '\n\n', '\n\n\n']) {
 			const resolved = resolve(other(), below(`## A\n<!-- toc: false -->${blanks}Body.\n`))

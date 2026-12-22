@@ -139,6 +139,12 @@ describe('step sections (R52, UC9)', () => {
 		}
 	})
 
+	it('R184, R192: a blank line between two comments of a chosen section adds none before its text', () => {
+		expect(
+			pickSections('## A\n\n<!-- toc: false -->\n\n<!-- ail id: a -->\na\n', [{ heading: 'A', merge: 'patch' }]).body,
+		).toBe('## A\n\n<!-- toc: false -->\n<!-- ail id: a -->\n<!-- merge: patch -->\na\n')
+	})
+
 	it("R184: the step's marker takes the place of a marker the section holds among its annotation comments", () => {
 		expect(
 			pickSections('## A\n\n<!-- merge: replace -->\n<!-- ail id: a -->\n\na\n', [{ heading: 'A', merge: 'combine' }])
