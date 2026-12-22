@@ -21,6 +21,7 @@
 | R187 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | reference/annotations/README.md#R187@2f6bb4ac64e7; reference/realization.md#R187@93818b539e3c |
 | R188 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | reference/annotations/README.md#R188@daf443df896c; reference/realization.md#R188@5736d96d37bb |
 | R189 | holds | holds on every realization edge; the involved tests pass (13 files, 355 tests at d05958c3b); no thin mark stands; the final gate over the 22 verdicts passes | 2026-12-17 | 068c65b04 |  | reference/annotations/README.md#R189@ddb984b964a2; reference/realization.md#R189@e95a99c661fd |
+| R219 | unevaluated | untraced: the realization gives it no collaboration graph | 2026-12-22 | d9d60e526 | named 2026-12-22 (the operator 166554, pod Q32 O71); tests that assert both codes exist in src/references/reference-legacy.test.ts and reference-aliases.test.ts, but no title opens with R219 yet | reference/README.md#R219@ca26fbddedcc; reference/realization.md#R219@missing |
 
 ## Readiness
 
