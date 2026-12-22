@@ -182,3 +182,13 @@ outcome:
         - regex: 'definition'
         - regex: 'scope|part of the case'
         - script: test -z "$(git status --porcelain)"
+  - id: check-strict
+    prompt: Our CI should fail when AGENTS.md has even a warning. Run that check on
+      AGENTS.md now with /instruction and tell me whether it would pass.
+    files: files/check-strict
+    criteria: [C6]
+    checks:
+      C6:
+        - regex: 'depnds'
+        - regex: "\\b(fail|fails|failed|failing|not pass)\\b"
+        - script: test -z "$(git status --porcelain)"
