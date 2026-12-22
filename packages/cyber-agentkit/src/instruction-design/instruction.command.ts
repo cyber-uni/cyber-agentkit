@@ -352,12 +352,22 @@ function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			'Check an agent instruction file, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings. A file that does not opt in is valid. Changes no file.',
+			'Check an agent instruction file, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`. A file that does not opt in is valid. Changes no file.',
 		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
-		examples: [{ command: 'cyber-agentkit instruction check AGENTS.md', description: 'Check an AGENTS.md' }],
-		async run(this: { format: Format }, args: { file: string }) {
+		options: {
+			strict: {
+				description:
+					'Fail on a warning too, such as an unknown key that may be a typo. For CI. A note that asks nothing of the author still passes.',
+				type: t.boolean().optional(),
+			},
+		},
+		examples: [
+			{ command: 'cyber-agentkit instruction check AGENTS.md', description: 'Check an AGENTS.md' },
+			{ command: 'cyber-agentkit instruction check AGENTS.md --strict', description: 'Fail on a warning too, in CI' },
+		],
+		async run(this: { format: Format }, args: { file: string; strict?: boolean }) {
 			const { text, path } = readInstructionFile(args.file)
-			const checked = checkInstructionFile(text, path, lookupInstructionFile)
+			const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict: args.strict })
 			if (!checked.optedIn)
 				return result(
 					{ file: args.file, optedIn: false, status: 'not-opted-in', failing: [], warnings: [] },

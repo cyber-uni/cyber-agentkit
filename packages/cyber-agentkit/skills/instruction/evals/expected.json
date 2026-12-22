@@ -1,14 +1,14 @@
 {
 	"version": 2,
 	"skill": "instruction",
-	"at": "2026-12-22T09:57:13.140Z",
+	"at": "2026-12-22T11:20:59.702Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
 	"model": "mid",
-	"cost": 16.1471,
-	"totalRuns": 240,
+	"cost": 16.8498,
+	"totalRuns": 246,
 	"totalsFrom": {
 		"runs": [
 			"2026-12-21T06:02:19.061Z",
@@ -16,9 +16,10 @@
 			"2026-12-22T09:32:17.438Z",
 			"2026-12-22T09:33:58.623Z",
 			"2026-12-22T09:56:22.880Z",
-			"2026-12-22T09:57:13.140Z"
+			"2026-12-22T09:57:13.140Z",
+			"2026-12-22T11:20:59.702Z"
 		],
-		"entries": 53
+		"entries": 54
 	},
 	"criteria": [
 		"C1",
@@ -1333,6 +1334,65 @@
 				},
 				"baselineGrading": {
 					"C9": "47cf0228f55288be"
+				}
+			}
+		},
+		"check-strict": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C6": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.3242,
+					"max": 0.1088,
+					"input": 259905,
+					"output": 2326,
+					"durationMs": 55860
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.3785,
+					"max": 0.1314,
+					"input": 319841,
+					"output": 4757,
+					"durationMs": 77418
+				}
+			},
+			"at": "2026-12-22T11:20:59.702Z",
+			"baselineRuns": 3,
+			"hashes": {
+				"case": "sha256:2db7737c4816d554f280ba5996ed810a5a2664a01046ca2a4ddd701a3f118bdb",
+				"scope": "sha256:953c1870c482a986460d63b183110f5c0633f22865435a10f84fdc0759ab68bb",
+				"baseline": "sha256:aa79a50477991a2a2cad11db20183414ccd0acfd2b87a05fd410e933ab24b805",
+				"baselineParts": {
+					"case": "4b10aea553e409af",
+					"settings": "e2edd0eb5cc9c6a7",
+					"timeout": "983bd614bb5afece",
+					"harness": "d84da32b9aa10a02",
+					"provider": "e7f6c011776e8db7",
+					"sandbox": "05c211c6480a50fa",
+					"model": "4667d7dec2710bfc",
+					"judge": "74234e98afe7498f",
+					"plugin": "43536917fe19762c",
+					"skills": "44136fa355b3678a"
+				},
+				"baselineGrading": {
+					"C6": "c3c13b7cd2110ef0"
 				}
 			}
 		}

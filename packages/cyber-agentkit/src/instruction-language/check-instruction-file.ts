@@ -36,6 +36,9 @@ export type InstructionCheck =
 	| { optedIn: false }
 	| { optedIn: true; failing: InstructionCheckProblem[]; warnings: InstructionCheckProblem[] }
 
+/** `strict` makes a warning fail the check too; an `info` problem asks nothing of the author, and never does. */
+export type InstructionCheckOptions = { strict?: boolean | undefined }
+
 /** Why the edge or the mention a problem reports names nothing: the unresolved one on its line that its message names. */
 function edgeReasonOf(
 	problem: { message: string; line: number },
@@ -55,11 +58,16 @@ function edgeReasonOf(
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
  * not a name, an edge or a mention of nothing, a version the reader does not know) and warnings. `lookup` finds the other files its edges name; without it an edge to
- * another file stays unchecked. It is pure and changes nothing.
+ * another file stays unchecked. With `strict`, a warning is among the failing ones and keeps its severity. It is pure and changes nothing.
  */
-export function checkInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionCheck {
+export function checkInstructionFile(
+	text: string,
+	path: string,
+	lookup?: InstructionFileLookup,
+	options?: InstructionCheckOptions,
+): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
-	return parsed ? checkInstructionModel(parsed, lookup) : { optedIn: false }
+	return parsed ? checkInstructionModel(parsed, lookup, options) : { optedIn: false }
 }
 
 /**
@@ -69,6 +77,7 @@ export function checkInstructionFile(text: string, path: string, lookup?: Instru
 export function checkInstructionModel(
 	parsed: InstructionModel,
 	lookup?: InstructionFileLookup,
+	{ strict = false }: InstructionCheckOptions = {},
 ): Extract<InstructionCheck, { optedIn: true }> {
 	const { problems, keys, edges, mentions = [] } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
@@ -102,10 +111,11 @@ export function checkInstructionModel(
 				line: one.line,
 			})),
 	]
+	const fails = ({ severity }: InstructionCheckProblem) => severity === 'error' || (strict && severity === 'warning')
 	const byLine = (a: InstructionCheckProblem, b: InstructionCheckProblem) => a.line - b.line
 	return {
 		optedIn: true,
-		failing: all.filter((p) => p.severity === 'error').sort(byLine),
-		warnings: all.filter((p) => p.severity !== 'error').sort(byLine),
+		failing: all.filter(fails).sort(byLine),
+		warnings: all.filter((p) => !fails(p)).sort(byLine),
 	}
 }
