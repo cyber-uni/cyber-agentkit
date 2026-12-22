@@ -1,4 +1,4 @@
-import { fromMarkdown } from 'mdast-util-from-markdown'
+import { fromMarkdown, type Options } from 'mdast-util-from-markdown'
 import { type BodyComment, readComment } from './heading-annotation-run.js'
 import { boldIdentifierPattern } from './identifier.js'
 
@@ -11,14 +11,45 @@ export type MdNode = {
 	position?: { start: { offset: number; line: number }; end: { offset: number; line: number } }
 }
 
+type MarkdownExtension = NonNullable<Options['extensions']>[number]
+type DocumentConstruct = {
+	tokenize: (
+		this: {
+			interrupt?: boolean
+			events: [string, { type: string; _tokenizer?: { currentConstruct?: { name?: string } } }][]
+		},
+		effects: unknown,
+		ok: unknown,
+		nok: unknown,
+	) => unknown
+}
+
+/**
+ * Lets any list follow an indented code block. The parser keeps the block open over the blank lines after it, and so
+ * takes the list for one that interrupts a paragraph, which CommonMark allows only from `1` and with text. This looks
+ * first at each line that could start a list, clears that mark after indented code, and leaves the line to the parser.
+ */
+const listAfterCode: DocumentConstruct = {
+	tokenize(_effects, _ok, nok) {
+		let at = this.events.length - 1
+		while (at >= 0 && !this.events[at]?.[1]._tokenizer) at--
+		if (this.events[at]?.[1]._tokenizer?.currentConstruct?.name === 'codeIndented') this.interrupt = false
+		return nok
+	},
+}
+const listStarts = [...'*+-0123456789'].map((mark) => mark.charCodeAt(0))
+const extensions = [
+	{ document: Object.fromEntries(listStarts.map((code) => [code, listAfterCode])) } as unknown as MarkdownExtension,
+]
+
 let last: { body: string; root: MdNode } | undefined
 
 /**
  * The CommonMark tree of a file's body, the one parse the model, the mentions, and the syntax tree read. The last tree is
- * kept, as those three ask for the same body in turn; no reader changes it.
+ * kept, as those three mostly ask for the same body in turn; no reader changes it.
  */
 export function readMarkdown(body: string): MdNode {
-	if (last?.body !== body) last = { body, root: fromMarkdown(body) as MdNode }
+	if (last?.body !== body) last = { body, root: fromMarkdown(body, { extensions }) as MdNode }
 	return last.root
 }
 
@@ -46,8 +77,8 @@ export type MarkdownBlocks = {
 
 const atxPattern = /^ {0,3}#{1,6}(?:[ \t]+(.*?))??(?:[ \t]+#+)?[ \t]*$/
 /** A list item's marker, with the indent before it and the space after it. */
-export const listMarkerPattern = /^( *)([-*+]|\d{1,9}[.)])( +(?=\S)|[ \t]*$)/
-const commentLine = /^ *<!--/
+export const listMarkerPattern = /^([ \t]*)([-*+]|\d{1,9}[.)])([ \t]+(?=\S)|[ \t]*$)/
+const commentLine = /^[ \t]*<!--/
 const tableDelimiter = /^ {0,3}\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*$/
 
 /**
@@ -147,6 +178,13 @@ export function readLinks(lines: string[], from: number): { line: number; url: s
 export function itemColumn(line: string): number {
 	const marker = listMarkerPattern.exec(line)
 	if (!marker) return 0
-	const gap = (marker[3] as string).length
-	return (marker[1] as string).length + (marker[2] as string).length + (gap >= 1 && gap <= 4 ? gap : 1)
+	const [written, indent = '', mark = ''] = marker
+	const at = columnAfter(`${indent}${mark}`)
+	const gap = columnAfter(written) - at
+	return at + (gap >= 1 && gap <= 4 ? gap : 1)
+}
+
+/** The column after a text, where a tab goes to the next multiple of four, as CommonMark counts it. */
+function columnAfter(text: string): number {
+	return [...text].reduce((column, char) => (char === '\t' ? column + 4 - (column % 4) : column + 1), 0)
 }

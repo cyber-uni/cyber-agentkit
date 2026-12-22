@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionTreeNode, parseInstructionTree } from './parse-instruction-tree.js'
+import { readBlocks } from './read-markdown.js'
 
 const read = (body: string) => {
 	const model = parseInstructionFile(`<!-- ail 1.0 -->\n# T\n\n${body}`, 'a.md')
@@ -64,5 +65,21 @@ describe('the model reads the CommonMark tree (instruction-syntax-tree R6)', () 
 		])
 		expect(tree?.model.entries?.map((entry) => entry.idPath)).toEqual(['two/R1', 'two/p'])
 		expect(tree?.model.entries?.map((_, index) => all.some((node) => node.ail?.entry === index))).toEqual([true, true])
+	})
+
+	it('reads a list after an indented code block, whatever number it starts at', () => {
+		for (const gap of ['', '\n', '\n\n'])
+			for (const mark of ['9.', '12)', '-'])
+				expect(
+					readBlocks(`    code\n${gap}${mark} **R9** item\n`.split('\n'), 0).labels.map((one) => one.label),
+				).toEqual(['R9'])
+		// A number other than 1 still does not interrupt a paragraph.
+		expect(readBlocks('text\n9. **R9** item'.split('\n'), 0).labels).toEqual([])
+	})
+
+	it('reads a list item and its comment when tabs indent them', () => {
+		const blocks = readBlocks('- a\n\t- **R2** b\n\t\t<!-- ail x.y: z -->\n-\t**R3** c'.split('\n'), 0)
+		expect(blocks.labels.map((one) => one.label)).toEqual(['R2', 'R3'])
+		expect(blocks.comments).toMatchObject([{ start: 2, anchor: { kind: 'list-item', line: 1 } }])
 	})
 })
