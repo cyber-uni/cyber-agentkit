@@ -1,0 +1,28 @@
+# cyber-agentkit instruction annotate
+
+> Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving every other character as written. Adds an annotation where the language places one when the declaration has none. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, two annotations of the declaration hold the key, or the value would not read back as given.
+
+Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving every other character as written. Adds an annotation where the language places one when the declaration has none. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, two annotations of the declaration hold the key, or the value would not read back as given.
+
+## Synopsis
+
+```text
+cyber-agentkit instruction annotate <arguments> [options]
+```
+
+## Arguments
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | string | yes | The instruction file. |
+| `id` | string | yes | The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one. |
+| `key` | string | yes | The key to set, such as `depends` or `sdd.state`. |
+| `value` | string | no | The value, its items separated by commas. It takes the place of the whole value the key has. |
+
+## Options
+
+| Option | Type | Required | Description |
+| --- | --- | --- | --- |
+| `--remove` | boolean | no | Remove the key instead of setting it. |
+
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).

@@ -187,6 +187,11 @@ file whose path and address name that declaration. A named other file that does 
 rename is refused, no named file is rewritten.
 `instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
+`annotateInstructionId(text, path, address, key, items)` sets one key of a declaration's annotation, such as `sdd.state` or
+`depends`, to `items`, or removes the key when `items` is empty. It adds an annotation when the declaration has none, and
+leaves every other character as written. It answers `invalid-key` for an id, and `invalid-value` for a value that would not
+read back. `instruction annotate <file> <id> <key> <value>`, or `--remove`, does the same in place.
+
 `deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
 an entry. Every other character stays as written. When a same-file
 `depends` edge still names the declaration, or goes through its id as `#a/b` goes through `a`, it writes nothing.
