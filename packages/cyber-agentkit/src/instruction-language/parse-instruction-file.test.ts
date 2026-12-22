@@ -1518,10 +1518,19 @@ it('E67: a tool that does not read the language sees an opted-in file as it was 
 		'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\nText.\n<!-- ail id: p; depends: #a -->\n\n- one\n  <!-- ail depends: #a -->\n- two\n'
 	const plain = '# T\n\n## A\n\nText.\n\n- one\n- two\n'
 	expect(parseInstructionFile(opted, skill)?.edges).toHaveLength(2)
+	const withoutComments = (html: string) => {
+		let kept = ''
+		let from = 0
+		for (;;) {
+			const start = html.indexOf('<!--', from)
+			const end = start < 0 ? -1 : html.indexOf('-->', start + 4)
+			if (end < 0) return kept + html.slice(from)
+			kept += html.slice(from, start)
+			from = end + 3
+		}
+	}
 	const rendered = (text: string) =>
-		micromark(text, { allowDangerousHtml: true })
-			.split(/<!--.*?-->/)
-			.join('')
+		withoutComments(micromark(text, { allowDangerousHtml: true }))
 			.replace(/\s+/g, ' ')
 			.replace(/ (?=<\/)/g, '')
 			.trim()
