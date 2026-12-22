@@ -80,3 +80,7 @@ folder named, and nothing else but the files their edges name, resolved relative
   `reason`, `null` when none), `failing`, and `warnings` (each a problem with its `file`), the same shape when it fails,
   with the code `check-failed`. One file named alone keeps the shape of E10. A folder gives the list even when it holds
   one file, so the shape follows from what was named, not from what was found.
+- E35 (induced, instruction-check#R10): a passing check of one file gives its report in `--format json`, each warning with its
+  line and its section.
+- E36 (induced, instruction-check#R30, R10): a mention that names nothing fails `check`, exit 1, and the report gives the
+  mention's own line, not that of its section.
