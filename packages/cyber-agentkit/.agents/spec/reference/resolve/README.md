@@ -278,8 +278,8 @@ Edge IDs are in [graph.md](./graph.md).
 **Where (UC2)**
 
 - R203 (induced, from the code; cyber-agentkit#747) For each of the `repo` and `user` tiers, `where` gives the one file a customization or a selection is
-  written to: the file that answers the name there now, or else, for a Markdown name, the file a write creates. (UC2)
-- R204 (induced, from the code; cyber-agentkit#747) Given a folder strictly below the root, `where` also gives that folder's project section file. (UC2)
+  written to: the file that answers the name there now, or else, for a Markdown name, the file a write creates. Q26 holds the case of a name that is not Markdown. (UC2)
+- R204 (induced, from the code; cyber-agentkit#747) Given a folder strictly below the root, `where` also gives that folder's project section file. Q26 holds the cases of a name that is not Markdown and a folder git ignores. (UC2)
 - R205 (induced, from the code; cyber-agentkit#747) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
   gives no file. (UC2)
 - R206 (induced, from the code; cyber-agentkit#747) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user
@@ -322,8 +322,8 @@ Edge IDs are in [graph.md](./graph.md).
   are left out without a warning.
 - R214 (induced, from the code; cyber-agentkit#747) Each package plugin one package declares that holds the name adds its own project section for that
   package's folder. (UC21.4)
-- R215 (induced, from the code; cyber-agentkit#747) Within one folder, a package plugin's section follows those of the plugins its own `extends` names;
-  otherwise the sections are in the order of the plugins' names. A cycle among them does not fail the load. (UC21.4)
+- R215 (induced, from the code; cyber-agentkit#747; the same order on every load from the code, 2026-12-22, for the cold spec judge's finding F2 on cyber-agentkit#735) Within one folder, a package plugin's section follows those of the plugins its own `extends` names;
+  otherwise the sections are in the order of the plugins' names. A cycle among them does not fail the load, and gives the same order on every load. (UC21.4)
 - R216 (induced, from the code; cyber-agentkit#747) A declared package that is not a plugin, or a package plugin that ships no Markdown contribution of the
   name, adds no section and raises no warning. (UC21.6)
 - R217 (induced, from the code; cyber-agentkit#747) A generated project section records, as one of its sources, the package plugin whose section reaches its
@@ -387,4 +387,5 @@ Edge IDs are in [graph.md](./graph.md).
 ## Open questions
 
 - Q22: (kept open by the Council's choice, pod Q22 O47 and O122; cyberuni/cyber-sdd#289, cyber-agentkit#744) The statements' sources carry their Council quotes and history inline, where V8 allows rationale only as links; cyber-agentkit#744 moves them out once cyber-sdd#289 records a statement's state and sources in an annotation.
+- Q26: (the cold spec judge's finding F1 on cyber-agentkit#735) Should `where` offer a file that load would not read? R203 and R204 leave two cases unstated, and today the code gives `<name>.md`, with no mark, in each. Case (a): a name whose main document is not Markdown, with no file in `repo` or `user` yet; R203 names the file a write creates only for a Markdown name, and whether a write creates a file for such a name is not stated either. Options for (a): O1, `<name>.md`, as today; O2, a file with the main document's own extension, which changes the code. Case (b): a folder below the root for a name that is not Markdown, which R99 and UC1.17 give no project sections, or a folder git ignores, which R115 does not read. Options for (b): O3, offer the folder's file, as today, which leaves R204 reading against R99, UC1.17, and R115; O4, offer no project section file there, which changes the code; O5, offer it marked as a file load does not read, which changes the code and adds a mark that, unlike R212's, names no hiding contribution. Recommended: O2 and O4, since a customizer who writes where `where` points should see the write take effect.
 
