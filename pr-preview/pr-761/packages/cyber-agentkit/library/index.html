@@ -243,6 +243,8 @@ edge holds, and the source range of its target. It resolves as an edge does, and
 stale. A heading, code, a comment, and a Markdown link hold no mention. Text that reads as a mention and that Markdown takes
 as a link, such as <code dir="auto">[#R4](note)</code>, is a <code dir="auto">hidden-mention</code> warning. Below, trace, delete, and the rewriting functions treat a
 mention as they treat a <code dir="auto">depends</code> edge, and a trace marks it with <code dir="auto">mention: true</code>.</p>
+<p>A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
+declaration than it did, it answers <code dir="auto">broken-edge</code> with the file and the target, or <code dir="auto">ambiguous</code>, and rewrites nothing.</p>
 <p><code dir="auto">parseInstructionTree(text, path)</code> reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
 source range, and overlays the annotations, Identifiers, sections, entries, edges, and mentions the model already knows. A bold
 Identifier’s overlay includes the source range of <code dir="auto">**id**</code>, of each <code dir="auto">**</code> and of the letters, number, and dotted numbers inside it, and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character’s source range). Each annotation item includes the source range of its
@@ -261,7 +263,7 @@ rename is refused, no named file is rewritten.
 <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt;</code> does the same-file rewrite in place. <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt; --also &lt;other&gt;</code> also rewrites that other file.</p>
 <p><code dir="auto">deleteInstructionId(text, path, address)</code> removes that declaration’s id so the address no longer names a section or
 an entry. Every other character stays as written. It returns <code dir="auto">undefined</code> when the file did not opt in. When a same-file
-<code dir="auto">depends</code> edge still names the declaration, it writes nothing.
+<code dir="auto">depends</code> edge still names the declaration, or goes through its id as <code dir="auto">#a/b</code> goes through <code dir="auto">a</code>, it writes nothing.
 <code dir="auto">deleteInstructionIdAcross(text, path, address, others)</code> also refuses when a <code dir="auto">depends</code> edge of a named other file still
 names that declaration. A named other file that does not opt in adds no dependent. When the delete is refused, no named
 file is rewritten.
