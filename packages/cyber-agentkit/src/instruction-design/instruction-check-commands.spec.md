@@ -16,9 +16,9 @@ its edges name, resolved relative to the file's own folder.
 - E1 (induced, instruction-check#R1, R2, R24): `check` fails, exit 1, on a file with a duplicate id under one parent,
   naming the problem and its line, and passes, with no `duplicate-id`, a file that repeats an id only under different
   parents.
-- E2 (induced, instruction-check#R3): `check` prints the warnings of a file with no failing problem, and passes.
+- E2 (induced, instruction-check#R3, R26): `check` prints the warnings of a file with no failing problem, and passes.
 - E3 (induced, instruction-check#R23): `check` says a file that does not opt in does not, and passes.
-- E4 (induced, instruction-check#R1, R2): an edge to another file is resolved against that file, found relative to the
+- E4 (induced, instruction-check#R1, R2, R29): an edge to another file is resolved against that file, found relative to the
   checked file's folder; an edge to a missing file or section fails the check.
 - E5 (induced, instruction-check#R5, R9): a file that cannot be read fails with the code `file-unreadable`, on stderr and
   with nothing printed as a report, apart from a problem of the file.
@@ -26,7 +26,7 @@ its edges name, resolved relative to the file's own folder.
   same file gives the same report each time.
 - E7 (induced, instruction-check#R7): `find` prints the text of the section that declares the id, the same after its
   heading is reworded.
-- E8 (induced, instruction-model#R19, instruction-check#R7): for a duplicated id, `find` prints the first section.
+- E8 (induced, instruction-model#R19, instruction-check#R7, R28): for a duplicated id, `find` prints the first section.
 - E9 (induced, instruction-check#R8, R9): `find` fails with `not-opted-in` for a file that does not opt in, and with
   `section-not-found` for an id no section declares, and prints no section in either.
 - E10 (induced, instruction-check#R10): each problem is reported with its line and whether it is an `error` or a
@@ -43,7 +43,7 @@ its edges name, resolved relative to the file's own folder.
   section.
 - E17 (induced, instruction-check#R14): `check` fails, exit 1, on an edge whose address matches sections under
   different parents, and the report lists each full id path.
-- E18 (induced, instruction-check#R15, R7, instruction-model#R27, R28): `check` passes a file of the always-loaded profile
+- E18 (induced, instruction-check#R15, R7, R27, instruction-model#R27, R28): `check` passes a file of the always-loaded profile
   with the same bare id under two namespaces and fails an `invalid-id` for a namespace in a `SKILL.md`; `find` takes an
   address with no namespace, prints the one section it matches (the owner's own section when the address equals its
   full id path), and, when more than one matches, fails `section-ambiguous` listing each full id path with its
@@ -64,3 +64,6 @@ its edges name, resolved relative to the file's own folder.
   `section-ambiguous`, as an edge to it is ambiguous, listing each full address, and prints nothing.
 - E23 (induced, instruction-check#R8, UC2.7): `find` of a file that cannot be read fails with the code
   `file-unreadable`, a code apart from `not-opted-in`, `section-not-found`, and `section-ambiguous`, and prints no section.
+- E24 (induced, instruction-check#R28, UC2.8; instruction-model#R66): in a file whose check fails, `find` prints the section
+  or the entry an address names and exits 0, as for a file with no problem; for an entry id declared twice it prints the
+  first entry.

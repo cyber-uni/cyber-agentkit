@@ -257,7 +257,7 @@ it('E21: checking a model read already answers what checking its text answers (i
 	}
 })
 
-it('E9: a `;` inside an annotation value warns malformed-annotation with its line, and keeps the entry and its keys', () => {
+it('E19a: a `;` inside an annotation value warns malformed-annotation with its line, and keeps the entry and its keys', () => {
 	const text = `${head}## A\n<!-- ail id: a; oops -->\n\nFirst paragraph.\n<!-- ail id: b; sdd.from: F1: x; y -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	expect(result.optedIn && result.failing).toEqual([])
@@ -268,4 +268,10 @@ it('E9: a `;` inside an annotation value warns malformed-annotation with its lin
 	const model = parseInstructionFile(text, 'AGENTS.md')
 	expect(model?.sections.map((section) => section.id)).toContain('a')
 	expect(model?.keys.map((key) => [key.key, key.values])).toEqual([['sdd.from', ['F1: x']]])
+})
+
+it('E24: a reference edge from a section or an entry goes unchecked and is no problem (R29, R18, N4)', () => {
+	const text = `${head}## A\n<!-- ail id: a; depends: ref:missing, ref:missing#x -->\n\nText.\n<!-- ail depends: ref:missing -->\n`
+	const none = () => undefined
+	expect(checkInstructionFile(text, 'AGENTS.md', none)).toEqual({ optedIn: true, failing: [], warnings: [] })
 })

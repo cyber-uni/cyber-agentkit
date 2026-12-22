@@ -1,4 +1,6 @@
+import { micromark } from 'micromark'
 import { describe, expect, it } from 'vitest'
+import { parse } from 'yaml'
 import { parseVersion } from './annotations.js'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
@@ -559,6 +561,8 @@ it('E19: a comment ends at its first `-->`, and text after an annotation there i
 	const trailing = model('## A\n<!-- ail id: a --> <!-- ail depends: #b -->\n')
 	expect(trailing?.sections[0]?.id).toBe('a')
 	expect(trailing?.problems).toContainEqual(expect.objectContaining({ code: 'trailing-text', section: 0, line: 3 }))
+	// the text is not read, though it is an annotation itself, and the annotation still describes the heading
+	expect(trailing?.edges).toEqual([])
 	// a plain comment with text after it is skipped without a problem
 	expect(model('## A\n<!-- note --> text\n')?.problems).toEqual([])
 })
@@ -1507,4 +1511,25 @@ describe('a heading declares its id by a bold leading label at any level (instru
 		expect(model?.sections.map((section) => section.id)).toEqual([undefined, 'UC1', undefined])
 		expect(model?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
 	})
+})
+
+it('E67: a tool that does not read the language sees an opted-in file as it was before (R64)', () => {
+	const opted =
+		'<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a -->\n\nText.\n<!-- ail id: p; depends: #a -->\n\n- one\n  <!-- ail depends: #a -->\n- two\n'
+	const plain = '# T\n\n## A\n\nText.\n\n- one\n- two\n'
+	expect(parseInstructionFile(opted, skill)?.edges).toHaveLength(2)
+	const rendered = (text: string) =>
+		micromark(text, { allowDangerousHtml: true })
+			.split(/<!--.*?-->/)
+			.join('')
+			.replace(/\s+/g, ' ')
+			.replace(/ (?=<\/)/g, '')
+			.trim()
+	expect(rendered(opted)).toBe(rendered(plain))
+	// in front matter the opt-in is string values under `metadata`, which a host allows, and no other key changes
+	const host = { name: 's', description: 'd' }
+	const front = parse('name: s\ndescription: d\nmetadata:\n  ail: "1.0"\n  ail.depends: "a.md, #a"\n')
+	const { metadata, ...others } = front
+	expect(others).toEqual(host)
+	expect(Object.values(metadata).every((value) => typeof value === 'string')).toBe(true)
 })

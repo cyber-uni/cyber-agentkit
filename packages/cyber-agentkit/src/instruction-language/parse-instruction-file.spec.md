@@ -33,7 +33,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E8 (induced, instruction-model#R9, UC4.2): reserved syntax is kept as plain text, a quoted item as written, and a
   `reserved-syntax` problem is reported. A dotted key (a prefixed key) and an `x-` key are no longer reserved: each is
   kept as an entry, and no problem is reported.
-- E9 (induced, instruction-model#R5): an id declared by more than one section under the same parent (the nearest
+- E9 (induced, instruction-model#R5, R66): an id declared by more than one section under the same parent (the nearest
   ancestor that has an id, or the file root) is reported as a `duplicate-id` problem, naming the line of the first; the first section keeps the id and the later one does not carry it, so an edge `#id`
   resolves to exactly one section, and the file still reads.
 - E10 (induced, instruction-model#R4): an edge to a section the file does not declare comes back unresolved, with an
@@ -62,17 +62,20 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E18 (induced, instruction-model#R14, design D8): a `depends` item `ref:<name>` or `ref:<name>#<id>` is an edge with a
   `reference` name (and the `id` when there is one) that names no file: its `path` is the item as written, never a path
   of the folder. An invalid id, or no name, is an `invalid-target` edge.
+- E19 (induced, instruction-model#R65, instruction-check#R26): a comment ends at its first `-->`. Text after an annotation's
+  end on that line is not read and is reported as a `trailing-text` problem with its line, and the annotation still
+  describes what it follows; text after a comment without the tag is no problem.
 - E23 (induced, instruction-model#R20, R21, K8): the same id declared under different parents is no problem, and each
   section keeps its id; a section with an id carries its id path, its ancestors' ids that have one, outermost first, then
   its own, joined by `/`, and a section with no id carries none.
-- E24 (induced, instruction-model#R5): an id declared twice under one parent, with an id-less section between them or
+- E24 (induced, instruction-model#R5, R66): an id declared twice under one parent, with an id-less section between them or
   not, or twice at the top, is a `duplicate-id` problem and the second is not taken.
 - E25 (induced, instruction-model#R21, K8): a section with no id between a section with an id and its descendant is
   skipped in the descendant's id path.
 - E26 (induced, instruction-model#R14, R22, K9): an edge address after `#` is a name, or names joined by `/`, for a file,
   a `path#`, and a `ref:<name>#` edge; an empty or invalid segment is an `invalid-target` edge.
 - E27 (induced, instruction-model#R5, K4): a declaration is one name: an id with a `/` is an `invalid-id` problem.
-- E28 (induced, instruction-model#R25): a file whose ids are unique is read as before, each section's id path being its
+- E28 (induced, instruction-model#R30): a file whose ids are unique is read as before, each section's id path being its
   id, with the same owned text.
 
 - E29 (induced, instruction-model#R27, R15, K10): a file of the always-loaded profile (an `AGENTS.md` or `CLAUDE.md`, by its base name, with no frontmatter and the comment opt-in) takes an id
@@ -140,7 +143,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
 - E42 (assumed, instruction-model#R43, UC9.4): a tagged comment after a blank line, after text that is no paragraph or
   list item, unindented under a list item, or inside fenced code describes nothing; it is skipped from the model and
   reported as an `unplaced-annotation` problem with its line.
-- E43 (induced, instruction-model#R56, UC9.1): two entries of one section with one id are reported as a `duplicate-id`
+- E43 (induced, instruction-model#R56, R66, UC9.1): two entries of one section with one id are reported as a `duplicate-id`
   problem naming the line of the first; the first keeps the id, the later does not, and the file still reads. A second
   id on an entry is an `extra-id` problem. The same id in two sections is no problem.
 - E44 (induced, instruction-model#R46, UC9.2): an entry id equal to the id of a section nested under the same parent
@@ -164,7 +167,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   key `metadata.ail.depends`, a string or a list; the old `metadata.depends` and a nested `ail` map are not read.
 - E51 (induced, instruction-model#R53, UC4.5): the untagged comment and `metadata.instruction-lang` are not read: a file
   that declares only those yields no model, and in a tagged file the untagged annotations add nothing.
-- E52 (induced, instruction-model#R54): each design example is read in its tagged form, as `design-examples.fixture.ts`
+- E52 (induced, instruction-model#R13, R57): each design example is read in its tagged form, as `design-examples.fixture.ts`
   reads it from the design document as written, and an entry's id is found by its address.
 - E53 (induced, instruction-model#R58, UC9.8): an annotation describes a paragraph only when it follows a paragraph: one
   that follows a table, a code block, an HTML block, or a quote describes nothing. It describes a list item only when it
@@ -204,3 +207,7 @@ a heading-like line or comment inside it is read as one.
   string `"1.0"`. Any other value (`"2.0"`, a number such as `1`, empty, `null`) is an `unknown-version` error problem,
   and the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a
   list holds no version and does not opt in, as before. The comment form `<!-- ail 1.0 -->` is unchanged.
+- E67 (induced, instruction-model#R64, design D1, D2): a CommonMark renderer that does not read the language renders an
+  opted-in file, its comment opt-in and its annotations of a heading, a paragraph, and a list item, as it renders the
+  file without them, apart from the HTML comments themselves. In front matter the opt-in adds only string values under
+  `metadata`, and every other key is as it was.

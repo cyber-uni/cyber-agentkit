@@ -303,6 +303,22 @@ describe('instruction find', () => {
 		expect(printed()).toBe('')
 	})
 
+	it('E24: find prints a section or an entry of a file whose check fails, and the first of two entries with one id (R28, UC2.8)', async () => {
+		const file = write(
+			'AGENTS.md',
+			`${head}## A\n<!-- ail id: a; depends: #gone -->\n\nFirst.\n<!-- ail id: x -->\n\nLater.\n<!-- ail id: x -->\n`,
+		)
+		expect(await run('check', file)).toBe(1)
+		stdout.mockClear()
+		stderr.mockClear()
+		expect(await run('find', file, 'a')).toBe(0)
+		expect(printed()).toContain('## A')
+		stdout.mockClear()
+		expect(await run('find', file, 'x')).toBe(0)
+		expect(printed()).toBe('id path: a/x\n\nFirst.\n<!-- ail id: x -->\n')
+		expect(errors()).toBe('')
+	})
+
 	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
 		const file = write(
 			'AGENTS.md',
