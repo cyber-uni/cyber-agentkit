@@ -217,4 +217,5 @@ trigger cases form the trigger scope. Pass `--scope <part>` to `skill case add` 
 
 The grouping exists so that an edit to one part makes only that part's cases stale: [Results and the expected
 result](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#which-cases-run) says how. `skill structure` measures how well a layout
-does that. `skill migrate` moves an existing list into folders without a run, and [Results](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#migrating-to-eval-folders) shows what it plans.
+does that. For a skill that opts in, it measures the declared-edge inputs and names that source; otherwise it names
+guessed headings and links. `skill migrate` moves an existing list into folders without a run, and [Results](https://cyber-uni.github.io/cyber-agentkit/skill-testing/results/#migrating-to-eval-folders) shows what it plans.
