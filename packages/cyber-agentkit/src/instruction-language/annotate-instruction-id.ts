@@ -89,6 +89,19 @@ function holds(annotation: string, key: string, items: readonly string[]): boole
 	)
 }
 
+/** The text with each closed comment taken out, found with string checks as `readComment` does. */
+function withoutComments(text: string): string {
+	let kept = ''
+	let at = 0
+	for (;;) {
+		const start = text.indexOf('<!--', at)
+		const end = start < 0 ? -1 : text.indexOf('-->', start + 4)
+		if (end < 0) return kept + text.slice(at)
+		kept += text.slice(at, start)
+		at = end + 3
+	}
+}
+
 /** Whether the declaration now holds the key as asked, and the file says all else that it did, with no new problem. */
 function readsBack(
 	before: InstructionModel,
@@ -109,11 +122,7 @@ function readsBack(
 			// Annotations aside, each declaration covers the text it did.
 			[...model.sections, ...(model.entries ?? [])].map(({ idPath, range }) => [
 				idPath,
-				text
-					.slice(range.start, range.end)
-					.replace(/<!--[\s\S]*?-->/g, '')
-					.replace(/\s+/g, ' ')
-					.trim(),
+				withoutComments(text.slice(range.start, range.end)).replace(/\s+/g, ' ').trim(),
 			]),
 			(model.mentions ?? []).map(({ target, section, entry }) => [target, section, entry]),
 			model.edges
