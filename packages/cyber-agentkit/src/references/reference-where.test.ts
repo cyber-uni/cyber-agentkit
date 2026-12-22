@@ -27,7 +27,7 @@ function setup() {
 }
 
 describe('whereReference', () => {
-	it('gives the repo and user files, who each reaches, the main heading paths, and the stack used (R57)', () => {
+	it('R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used', () => {
 		const { root, home, plugin, layers } = setup()
 		write(plugin, 'guide.md', '## Setup\n\n### Steps\n\n## Usage\n')
 		write(join(home, '.agents', 'references'), 'guide.md', '## Extra\n')
@@ -52,7 +52,7 @@ describe('whereReference', () => {
 		expect(report.layers.map(({ tier }) => tier)).toEqual(['repo', 'user', 'plugin'])
 	})
 
-	it('gives the options and the files a selection goes to on an ambiguous name, never the plugins (UC2.5, UC2.6)', () => {
+	it('R208, R210: gives the options and the files a selection goes to on an ambiguous name, never the plugins', () => {
 		const { root, layers } = setup()
 		const other = tempDir()
 		write(layers[2]?.dir as string, 'guide.md', '## A\n')
@@ -66,7 +66,7 @@ describe('whereReference', () => {
 		expect(report.headings).toEqual([])
 	})
 
-	it('marks a file hidden by a replace above it, file there or not, naming the contribution (UC2.10)', () => {
+	it('R212: marks a file hidden by a replace above it, file there or not, naming the contribution', () => {
 		const { root, layers } = setup()
 		write(join(root, '.agents', 'references'), 'guide.md', '---\nmerge: replace\n---\n\n## Repo\n')
 
@@ -79,7 +79,7 @@ describe('whereReference', () => {
 		})
 	})
 
-	it('gives the path of the file that answers in another form', () => {
+	it('R203: gives the path of the file that answers in another form', () => {
 		const { root, layers } = setup()
 		write(join(root, '.agents', 'references', 'guide'), 'README.md', '## Folder\n')
 
@@ -88,7 +88,7 @@ describe('whereReference', () => {
 		)
 	})
 
-	it('gives the --in folder’s project section file, and refuses a folder not below the root', () => {
+	it('R204, R205: gives the --in folder’s project section file, and refuses a folder not below the root', () => {
 		const { root, layers } = setup()
 
 		const report = whereReference('guide', layers, { root, in: join(root, 'packages', 'app') })
@@ -102,9 +102,45 @@ describe('whereReference', () => {
 		)
 	})
 
-	it('gives no files for an invalid name', () => {
+	it('R211: gives no files for an invalid name', () => {
 		const { root, layers } = setup()
 
 		expect(whereReference('a/b/c', layers, { root })).toMatchObject({ status: 'invalid', files: [] })
+	})
+
+	it('R203, R207: gives the files a write creates, and no heading paths, for a missing name', () => {
+		const { root, layers } = setup()
+
+		const report = whereReference('guide', layers, { root })
+
+		expect(report.status).toBe('missing')
+		expect(report.files[0]?.path).toBe(join('.agents', 'references', 'guide.md'))
+		expect(report.headings).toEqual([])
+	})
+
+	it('R207: gives no heading paths for a name whose main document is not Markdown', () => {
+		const { root, layers } = setup()
+		write(join(root, '.agents', 'references'), 'guide.json', '{"a": 1}')
+
+		const report = whereReference('guide', layers, { root })
+
+		expect(report).toMatchObject({ status: 'found', headings: [] })
+	})
+
+	it('R212: does not mark a file hidden by a replace with no body', () => {
+		const { root, plugin, layers } = setup()
+		write(plugin, 'guide.md', '## Setup\n')
+		write(join(root, '.agents', 'references'), 'guide.md', '---\nmerge: replace\n---\n')
+
+		expect(whereReference('guide', layers, { root }).files[1]?.hiddenBy).toBeUndefined()
+	})
+
+	it('R213: does not mark a project section file hidden by a repo replace, only a managed one', () => {
+		const { root, layers } = setup()
+		write(join(root, '.agents', 'references'), 'guide.md', '---\nmerge: replace\n---\n\n## Repo\n')
+
+		const report = whereReference('guide', layers, { root, in: join(root, 'packages', 'app') })
+
+		expect(report.files[2]?.hiddenBy).toBeUndefined()
 	})
 })

@@ -13,9 +13,9 @@ Reports the problems of an instruction file of any profile, split into failing p
 files are seen only through a lookup the caller passes.
 
 - E1 (induced, instruction-check#R1, R23): a file that does not opt in is answered as not opted in, with no problems.
-- E2 (induced, instruction-check#R1, R2): the problems the model holds are reported, and a duplicate id, an invalid id,
+- E2 (induced, instruction-check#R1, R2, R29): the problems the model holds are reported, and a duplicate id, an invalid id,
   and an unresolved edge, to the file itself or through the lookup to another, are failing.
-- E3 (induced, instruction-check#R3): an extra id, reserved syntax, and text after an annotation are warnings, and a file
+- E3 (induced, instruction-check#R3, R26; instruction-model#R65): an extra id, reserved syntax, and text after an annotation are warnings, and a file
   with only warnings has no failing problem.
 - E4 (induced, instruction-check#R6): it changes nothing it is given and answers no model.
 - E5 (induced, instruction-check#R10): each problem carries its line, its section when it sits in one, and whether it
@@ -62,7 +62,11 @@ files are seen only through a lookup the caller passes.
   model, so a caller that has read the text does not read it twice.
 - E22 (induced, instruction-check#R25; instruction-model#R62; issue #755): `metadata.ail` that is not the string `"1.0"`
   is a failing `unknown-version` problem.
+- E23 (induced, instruction-check#R17; instruction-model#R56): two entries that would get the same address fail the check
+  however the section is addressed, including an entry in a nested section that has no id of its own, which takes the
+  address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.
+- E24 (induced, instruction-check#R29, R18, N4): a reference edge (`ref:<name>`), from a section or from an entry, goes
+  unchecked: it is no problem, though no such reference exists.
 - E25 (induced, instruction-check#R21; the design's Leniency): a tagged comment with no part the reader can read
   (`<!-- ail a.b.c: x -->`, `<!-- ail id -->`) is an `unreadable-annotation` warning with its line and fails nothing; an empty
   tagged comment and a comment without the tag say nothing.
-

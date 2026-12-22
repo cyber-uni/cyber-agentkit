@@ -29,7 +29,7 @@ Today format adds a blank line after a heading's annotation, and never after a c
 
 - **K1** (induced) **heading block**: the comments that follow a heading, as [heading-comments](../heading-comments/README.md) K1 reads them.
   <!-- ail sdd.from: #742, #743 -->
-- **K2** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1, [reference resolve](../../reference/resolve/README.md) R171.
+- **K2** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1, [reference annotations](../../reference/annotations/README.md) R171.
 
 ## Actors and goals
 

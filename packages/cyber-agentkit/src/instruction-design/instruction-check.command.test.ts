@@ -39,11 +39,19 @@ async function run(...args: string[]): Promise<number> {
 }
 
 describe('instruction check', () => {
-	it('E1: check fails on a duplicate id and names it', async () => {
+	it('E1: check fails on a duplicate id under one parent, naming it and its line, and passes the same id under different parents', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`)
 		expect(await run('check', file)).toBe(1)
-		expect(printed()).toMatch(/error duplicate-id/)
+		expect(printed()).toContain(`${file}:6: error duplicate-id`)
 		expect(printed()).toMatch(/failed \(1 failing, 0 warnings\)/)
+		stdout.mockClear()
+		const scoped = write(
+			'SCOPED.md',
+			`${head}## A\n<!-- ail id: a -->\n### X\n<!-- ail id: x -->\n## B\n<!-- ail id: b -->\n### X\n<!-- ail id: x -->\n`,
+		)
+		expect(await run('check', scoped)).toBe(0)
+		expect(printed()).not.toMatch(/duplicate-id/)
+		expect(printed()).toMatch(/passed \(0 failing, 0 warnings\)/)
 	})
 
 	it('E2: check passes a file with warnings only, and prints them', async () => {
@@ -225,7 +233,7 @@ describe('instruction find', () => {
 		expect(printed()).toBe('')
 	})
 
-	it("E18: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
+	it("E25: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
 		const file = write(
 			'AGENTS.md',
 			`${head}## A\n<!-- ail id: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail id: two:delegation -->\n\nSecond.\n\n## Own\n<!-- ail id: delegation -->\n\nOwner's.\n`,
@@ -237,7 +245,7 @@ describe('instruction find', () => {
 		expect(errors()).toBe('')
 	})
 
-	it('E18: the find help states the exact-match rule and that a top-level id beside a nested one stays ambiguous', async () => {
+	it('E26: the find help states the exact-match rule and that a top-level id beside a nested one stays ambiguous', async () => {
 		await run('find', '--help')
 		const help = (printed() + errors()).replace(/\s+/g, ' ')
 		expect(help).toContain(
@@ -293,6 +301,22 @@ describe('instruction find', () => {
 		expect(errors()).toMatch(/section-ambiguous/)
 		expect(errors()).toContain('x, a/x')
 		expect(printed()).toBe('')
+	})
+
+	it('E24: find prints a section or an entry of a file whose check fails, and the first of two entries with one id (R28, UC2.8)', async () => {
+		const file = write(
+			'AGENTS.md',
+			`${head}## A\n<!-- ail id: a; depends: #gone -->\n\nFirst.\n<!-- ail id: x -->\n\nLater.\n<!-- ail id: x -->\n`,
+		)
+		expect(await run('check', file)).toBe(1)
+		stdout.mockClear()
+		stderr.mockClear()
+		expect(await run('find', file, 'a')).toBe(0)
+		expect(printed()).toContain('## A')
+		stdout.mockClear()
+		expect(await run('find', file, 'x')).toBe(0)
+		expect(printed()).toBe('id path: a/x\n\nFirst.\n<!-- ail id: x -->\n')
+		expect(errors()).toBe('')
 	})
 
 	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
