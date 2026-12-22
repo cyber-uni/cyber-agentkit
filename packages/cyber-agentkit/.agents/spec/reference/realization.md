@@ -250,6 +250,16 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 - R218-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R218: two sections the layers give one id both keep it, with no warning, and format refuses the result`.
 
+## reference#R221
+
+- R221-E1 (induced, from resolve-reference.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R221: an opt-in only a middle layer holds puts the composed text in canonical form`.
+- R221-E2 (induced, from reference-project-sections.ts) resolver -> projects: integration test `src/references/reference-project-sections.test.ts` `R221: a managed opt-in alone leaves a project section spaced as written`.
+- R221-E3 (induced, from reference-project-sections.ts) resolver -> projects: integration test `src/references/reference-project-sections.test.ts` `R221: a project section that opts in itself is canonical once managed changes it`.
+
+## reference#R222
+
+- R222-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R222: a text format refuses is given as composed, with the notice after the opt-in comment`.
+
 ## reference#R219
 
 - R219-E1 (induced, from reference-codes.ts) resolver -> legacy: integration test `src/references/reference-legacy.test.ts` `R219: reads merge-sections as patch, warning reference-legacy-format with its 2.0 form and the fix`.

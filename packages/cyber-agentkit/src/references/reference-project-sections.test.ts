@@ -239,6 +239,34 @@ describe('the managed contribution over each project section (K27, UC10)', () =>
 		expect(resolved.projectSections[0]?.content).toContain('app rules\n\nmanaged rules\n')
 	})
 
+	const optIns = [
+		['front matter', '---\nmetadata:\n  ail: "1.0"\n---\n'],
+		['a comment', '<!-- ail 1.0 -->\n\n'],
+	]
+	const loose = '## Steps\n\n- **R1** item\n\n  <!--ail   id: run-->\n\n## Rules\n\napp rules\n'
+	const underManaged = (project: string, managed: string) => {
+		const root = plainRoot()
+		write(root, 'app/.agents/references/name.md', project)
+		return resolveReference('name', layersAt(root, [managedLayer({ 'name.md': managed })])).projectSections[0]?.content
+	}
+
+	it.each(optIns)('R221: a managed opt-in alone leaves a project section spaced as written: %s', (_, optIn) => {
+		const content = underManaged(loose, `${optIn}## Rules\n\nmanaged rules\n`)
+
+		expect(content).toContain('- **R1** item\n\n  <!--ail   id: run-->\n')
+		expect(content).toContain('managed rules')
+	})
+
+	it.each(optIns)(
+		'R221: a project section that opts in itself is canonical once managed changes it: %s',
+		(_, optIn) => {
+			const content = underManaged(`${optIn}${loose}`, '## Rules\n\nmanaged rules\n')
+
+			expect(content).not.toContain('<!--ail   id: run-->')
+			expect(content).toContain('managed rules')
+		},
+	)
+
 	it('adds no managed section that matches none of a project section, leaving it as written (UC10.3, R99)', () => {
 		const root = plainRoot()
 		write(root, '.agents/references/name.md', '## Rules\n\nmain\n')

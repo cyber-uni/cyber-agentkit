@@ -161,6 +161,8 @@ The operator 166554, 2026-12-22, pod Q33 O74: a link to instruction-model R33, w
 
 For #732 (2026-12-22, the pod's finding Q35 on cyber-agentkit#735): a file's own comment over several lines, and list items' comments in the layers' text, still left the composed text out of canonical form. Composition now passes the composed text of a file that opts in, by comment or by its composed front matter, through the same function `instruction format` uses, so the rule holds for every input format accepts.
 
+For cyber-agentkit#766 (2026-12-22): the example of a refused text was "such as one where two layers declare the same id". It also described two layers giving one section the same id, which R218 writes once, so it now reads "such as one where two sections carry the same id (R218)". The Council approved the wording: "q2: ok". The link to R221 is added for cyber-agentkit#768. The meaning is unchanged.
+
 ## Q23
 
 The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
@@ -170,3 +172,13 @@ Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keep
 ## R218
 
 Added 2026-12-22 for the cold spec judge's finding F8 on cyber-agentkit#735: R201 leaves a text where two layers declare the same id outside its rule, and no statement said what composition does then. Evidence: an upper `## C`, `<!-- ail id: b -->` over a lower file whose `## B` declares `b` composes to both sections with `b` and no warning, and `instruction format` refuses it with `duplicate-id`; the same holds when the upper layer annotates `## A` with `b`, and under `combine`; an upper `## A`, `<!-- ail id: a -->` over a lower `## A` with `a` gives one `a`.
+
+For cyber-agentkit#766 (2026-12-22): "or annotates another, with an id a lower section already declares" did not say whether "another" was a layer or a section. It now says a lower section, with an id another lower section declares. The meaning is unchanged.
+
+## R221
+
+Added 2026-12-22 for cyber-agentkit#768, which asked whether a managed opt-in reaches a project section. The Council chose O2, today's behavior: a team's text is not reformatted because of a file its author may never see. Windows line endings, which that issue also names, are left to cyber-agentkit#781: composition does not read their headings yet.
+
+## R222
+
+Added 2026-12-22 for cyber-agentkit#768, which asked where the notice goes when `instruction format` refuses the composed text. Evidence: with two sections of one id, the composed text has the introduction, the opt-in comment, and then the notice. Composition writes that order, and `instruction format` moves the comment next to the heading only in a text it accepts.
