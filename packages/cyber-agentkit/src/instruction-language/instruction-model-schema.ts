@@ -68,6 +68,10 @@ export const instructionModelSchema = {
 							'The index in `entries` of the paragraph or list item that declares the edge; absent for a section or the file.',
 					},
 					target: { type: 'string' },
+					group: {
+						type: 'string',
+						description: 'The group as written, such as `a.md#{R1, R2}`, when the edge is one member of it.',
+					},
 					parsed: {
 						type: 'object',
 						description:

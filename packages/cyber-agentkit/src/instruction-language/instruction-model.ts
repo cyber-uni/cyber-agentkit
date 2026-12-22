@@ -53,8 +53,10 @@ export type InstructionEdge = {
 	section?: number
 	/** The index in `entries` of the entry that declares it; absent for an edge of a section or of the whole file. */
 	entry?: number
-	/** The item as written. */
+	/** The target as written; for a member of a group, such as `a.md#{R1, R2}`, the target it stands for, `a.md#R1`. */
 	target: string
+	/** The whole group as written, when the edge is one member of it. */
+	group?: string
 	/** The item read as a grammar target: a URL, a `ref:` reference, or a path with an optional address. */
 	parsed: InstructionTarget
 	/**

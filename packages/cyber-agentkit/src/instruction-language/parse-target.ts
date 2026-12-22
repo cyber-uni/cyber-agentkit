@@ -1,3 +1,4 @@
+import { formatIdentifier, parseIdentifier } from './identifier.js'
 import { isUrl } from './resolve-edges.js'
 import { type InstructionAddress, parseAddress } from './section-address.js'
 
@@ -6,6 +7,61 @@ export type InstructionTarget =
 	| { kind: 'url' }
 	| { kind: 'reference'; name: string; address?: InstructionAddress; invalid: boolean }
 	| { kind: 'path'; file: string; address?: InstructionAddress; invalid: boolean }
+
+/**
+ * One declaration an item names, as a target of its own, and where the item writes it. `written` tells what stands
+ * there: the whole target, one address of a group (`#{R1, R2}`), or a range of a group that takes it in (`#{R1..R4}`).
+ */
+export type InstructionTargetMember = {
+	target: string
+	start: number
+	end: number
+	written: 'target' | 'address' | 'range'
+}
+
+const groupPattern = /^([^#{}]*#)\{([^{}]*)\}$/
+/** More ids than one range names in any real file; past it, a range is a mistake such as `R1..R10000`. */
+const longestRange = 1000
+
+/** The targets one item names: the item itself, or, for a group, one per address and one per id of a range. */
+export function targetMembers(item: string): InstructionTargetMember[] {
+	const whole: InstructionTargetMember[] = [{ target: item, start: 0, end: item.length, written: 'target' }]
+	const group = groupPattern.exec(item)
+	if (group === null) return whole
+	const [, head, inside] = group as unknown as [string, string, string]
+	const members: InstructionTargetMember[] = []
+	let cursor = head.length + 1
+	for (const part of inside.split(',')) {
+		const text = part.trim()
+		const start = cursor + part.length - part.trimStart().length
+		cursor += part.length + 1
+		const at = { start, end: start + text.length }
+		if (text.includes('..')) {
+			const ids = rangeIds(text)
+			if (ids === undefined) return whole
+			members.push(...ids.map((id) => ({ target: `${head}${id}`, ...at, written: 'range' as const })))
+		} else if (parseAddress(text) === undefined) return whole
+		else members.push({ target: `${head}${text}`, ...at, written: 'address' })
+	}
+	return members
+}
+
+/** The Identifiers `R2..R5` takes in: its two ends differ only in their last number, which goes up. */
+function rangeIds(range: string): string[] | undefined {
+	const [first, last, more] = range.split('..').map((end) => parseIdentifier(end.trim()))
+	if (first === undefined || last === undefined || more !== undefined || range.split('..').length > 2) return undefined
+	const from = first.segments.at(-1) ?? first.number
+	const to = last.segments.at(-1) ?? last.number
+	const withLast = (value: string) =>
+		first.segments.length === 0
+			? { ...first, number: value }
+			: { ...first, segments: [...first.segments.slice(0, -1), value] }
+	const count = Number(to) - Number(from) + 1
+	if (formatIdentifier(withLast(to)) !== formatIdentifier(last) || count < 1 || count > longestRange) return undefined
+	return Array.from({ length: count }, (_, index) =>
+		formatIdentifier(withLast(String(Number(from) + index).padStart(from.length, '0'))),
+	)
+}
 
 /** Offsets of one target's grammar parts inside the item text. */
 export type InstructionTargetOffsets = {

@@ -172,7 +172,7 @@ function declarationSpan(
 			one.range.start >= node.range.start,
 	)
 	if (annotation === undefined) return undefined
-	const idRange = annotationItemRange(tree, annotation.range.startLine, 'id', oldId, new Set())
+	const idRange = annotationItemRange(tree, annotation.range.startLine, 'id', oldId)
 	if (idRange !== undefined && source.slice(idRange.start, idRange.end) === oldId)
 		return { start: idRange.start, end: idRange.end, text: nextId }
 	return replaceIn(source, annotation.range.start, annotation.range.end, oldId, nextId)

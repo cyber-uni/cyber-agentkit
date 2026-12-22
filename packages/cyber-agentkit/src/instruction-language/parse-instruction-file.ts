@@ -19,7 +19,7 @@ import type {
 	InstructionRange,
 	InstructionSection,
 } from './instruction-model.js'
-import { parseTarget } from './parse-target.js'
+import { parseTarget, targetMembers } from './parse-target.js'
 import { normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
 import { entryIdGrammar, formatAddress, idGrammar, namespacePattern } from './section-address.js'
 
@@ -400,8 +400,10 @@ function readInstruction(
 	const problems: InstructionProblem[] = []
 
 	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
-		const source = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
-		for (const target of items) {
+		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
+		const members = items.flatMap((item) => targetMembers(item).map((member) => ({ item, ...member })))
+		for (const { item, target, written } of members) {
+			const source = written === 'target' ? at : { ...at, group: item }
 			const parsed = parseTarget(target)
 			if (parsed.kind === 'url') {
 				edges.push({ ...source, target, path: target, parsed, status: 'unchecked', line })

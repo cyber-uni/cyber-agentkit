@@ -1,4 +1,5 @@
 import { parse, parseDocument } from 'yaml'
+import { splitCommas } from './annotations.js'
 import { withoutRecordKeys } from './record-keys.js'
 
 /**
@@ -118,19 +119,11 @@ function scalarInner(raw: string, scalar: YamlScalar): { text: string; start: nu
 }
 
 function commaSpans(inner: string, base: number): FrontMatterSpan[] {
-	const spans: FrontMatterSpan[] = []
-	let cursor = 0
-	while (cursor <= inner.length) {
-		const at = inner.indexOf(',', cursor)
-		const end = at < 0 ? inner.length : at
-		const chunk = inner.slice(cursor, end)
-		const lead = chunk.length - chunk.trimStart().length
-		const text = chunk.trim()
-		if (text !== '') spans.push({ text, start: base + cursor + lead, end: base + cursor + lead + text.length })
-		if (at < 0) break
-		cursor = end + 1
-	}
-	return spans
+	return splitCommas(inner).flatMap((part) => {
+		const text = part.text.trim()
+		const start = base + part.start + part.text.length - part.text.trimStart().length
+		return text === '' ? [] : [{ text, start, end: start + text.length }]
+	})
 }
 
 /** The front matter block `text` opens with, or `undefined` when it opens with none. */

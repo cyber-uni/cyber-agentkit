@@ -1314,5 +1314,5 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 
 /** Why a rewrite stopped at an edge it could not find as written, and what the author does about it. */
 function unlocatedEdge({ path, target }: { path: string; target: string }): string {
-	return `${path} has a depends edge to ${target} that could not be found as written, so no file was changed; write that target plainly, without YAML escapes, and run the command again`
+	return `${path} has a depends edge to ${target} that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
 }

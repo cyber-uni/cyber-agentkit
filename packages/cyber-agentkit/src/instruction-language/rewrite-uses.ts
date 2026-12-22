@@ -1,6 +1,6 @@
 import type { InstructionEdge, InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
+import { dependsTargetRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { matchAddress } from './section-address.js'
 
@@ -65,16 +65,20 @@ export function rewriteUses(
 ): string | InstructionUnlocatedEdge {
 	const tree = parseInstructionTree(source, path)
 	if (tree === undefined) return source
-	const used = new Set<number>()
+	const used = new Set<string>()
 	const spans: Span[] = []
 	for (const use of usesOf(tree.model, home)) {
 		const { target, line } = use.edge
-		const range = annotationItemRange(tree, line, 'depends', target, used)
+		const range = dependsTargetRange(tree, line, target, used)
 		const next = nextAddress(use)
 		if (next === undefined || next === null || next === use.address) continue
-		if (range === undefined || source.slice(range.start, range.end) !== target)
+		const file = target.slice(0, target.lastIndexOf('#') + 1)
+		// A range names the ids between its ends, so no one of them can be written anew.
+		if (range === undefined || range.written === 'range') return { status: 'unlocated-edge', path, target }
+		const head = range.written === 'target' ? file : ''
+		if (source.slice(range.start, range.end) !== `${head}${use.address}`)
 			return { status: 'unlocated-edge', path, target }
-		spans.push({ start: range.start, end: range.end, text: `${target.slice(0, target.lastIndexOf('#') + 1)}${next}` })
+		spans.push({ start: range.start, end: range.end, text: `${head}${next}` })
 	}
 	return replaceSpans(source, spans)
 }

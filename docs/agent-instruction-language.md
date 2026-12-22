@@ -53,7 +53,7 @@ part       = keyed | version ;   (* a version only first, and only before the fi
 keyed      = key , ws , ":" , ws , value ;
 key        = name | name , "." , name ;   (* a bare key, or a tool's prefixed key *)
 value      = item , { ws , "," , ws , item } ;
-item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
+item       = ? one or more characters other than ";" or "-->", and "," only inside "{" and "}", trimmed ? ;
 version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
 
@@ -65,8 +65,10 @@ bold-identifier = "**" , identifier , "**" ;
 label-end  = ? the end of the heading or line, a space, "." , ":" , ")" , "|" , or an em dash ? ;
 declaration = bold-identifier , label-end ;   (* a heading or list item whose first phrasing is this declares the Identifier *)
 
-target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
-reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
+target     = path | [ path ] , "#" , addresses | reference ;   (* an item of "depends" *)
+reference  = "ref:" , ? a reference name ? , [ "#" , addresses ] ;
+addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}" ;   (* a group *)
+member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
 entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;
 namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;
 address    = [ namespace , ":" ] , { name , "/" } , entry-id ;   (* a section id, an Identifier, or the end of an id path (D9), then an entry id *)
@@ -201,6 +203,8 @@ An edge targets one of:
 - a section or an entry in the same file, as `#<address>`;
 - a section or an entry in another opted-in file, as `<path>#<address>`;
 - a reference loaded by name, as `ref:<name>`, or a section of it, as `ref:<name>#<address>`. It resolves to the content a run resolves for that name, from whichever tier holds it ([D8](#d8-an-edge-can-name-a-reference)).
+
+Several sections or entries of one file can share the path as a group, `spec.md#{R1, R4}`, and a run of Identifiers can be a range inside one, `spec.md#{R1..R4, UC2}`. A group is short for one edge per id: each id resolves, or not, by itself, and an id a range takes in must exist. A rename or a move rewrites an address inside a group and leaves the rest as written; it stops at an id that only a range takes in, since the range has no text of its own for it.
 
 An address is the section's id, or its id path, or a trailing part of it (see [Section identifiers](#section-identifiers)). An address that ends in an entry id names the entry. An edge whose address matches no section or entry, or more than one, resolves to nothing.
 

@@ -141,8 +141,12 @@ function locateAnnotation(comment: string): Located | undefined {
 		const key = rawKey.trim()
 		const keySpan = { text: key, start: part.start + keyLead, end: part.start + keyLead + key.length }
 		const value = part.text.slice(colon + 1)
-		const commas = marksAt(value, ',', part.start + colon + 1)
-		const items = splitAt(value, ',', part.start + colon + 1)
+		const commas = commaOffsets(value).map((at) => {
+			const start = part.start + colon + 1 + at
+			return { text: ',', start, end: start + 1 }
+		})
+		const items = splitCommas(value)
+			.map((item) => ({ text: item.text, start: part.start + colon + 1 + item.start }))
 			.map((item) => {
 				const lead = item.text.length - item.text.trimStart().length
 				const text = item.text.trim()
@@ -240,11 +244,30 @@ export function renderAnnotation(annotations: readonly Annotation[]): string {
 	return `<!-- ail ${parts.join('; ')} -->`
 }
 
+/** Where the commas that separate items sit in a value: every one but those inside braces, such as `#{R1, R2}`. */
+function commaOffsets(value: string): number[] {
+	const offsets: number[] = []
+	for (let at = 0; at < value.length; at++) {
+		if (value[at] === ',') offsets.push(at)
+		// A brace that is not closed is a plain character.
+		else if (value[at] === '{') at = Math.max(at, value.indexOf('}', at))
+	}
+	return offsets
+}
+
+/** A value cut at the commas that separate its items, untrimmed, each part with its offset. */
+export function splitCommas(value: string): { text: string; start: number }[] {
+	const cuts = [-1, ...commaOffsets(value), value.length]
+	return cuts.slice(1).map((end, index) => {
+		const start = (cuts[index] as number) + 1
+		return { text: value.slice(start, end), start }
+	})
+}
+
 /** Splits a value into its trimmed, non-empty items. */
 export function splitItems(value: string): string[] {
-	return value
-		.split(',')
-		.map((item) => item.trim())
+	return splitCommas(value)
+		.map((item) => item.text.trim())
 		.filter((item) => item !== '')
 }
 

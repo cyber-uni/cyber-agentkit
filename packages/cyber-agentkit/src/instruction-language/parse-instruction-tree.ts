@@ -13,7 +13,13 @@ import { frontMatterAil, frontMatterBlock } from './front-matter.js'
 import { type InstructionIdentifier, type InstructionLabelEnd, parseBoldIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { type InstructionTarget, parseTarget, targetPartOffsets } from './parse-target.js'
+import {
+	type InstructionTarget,
+	type InstructionTargetMember,
+	parseTarget,
+	targetMembers,
+	targetPartOffsets,
+} from './parse-target.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
@@ -341,43 +347,54 @@ function itemRange(comment: string, node: InstructionRange, item: { start: numbe
 /** A `depends` edge that names a rewritten declaration, but whose text could not be found as written in its file. */
 export type InstructionUnlocatedEdge = { status: 'unlocated-edge'; path: string; target: string }
 
-/** The source range of one annotation item on `line`, such as a `depends` target. Each call takes the next unused match. */
+/** The source range of one annotation item on `line`, such as an `id`. */
 export function annotationItemRange(
 	tree: InstructionTree,
 	line: number,
 	keyName: string,
 	item: string,
-	used: Set<number>,
 ): { start: number; end: number } | undefined {
-	for (const node of collect(tree.root)) {
-		if (node.kind !== 'html' || node.range.startLine !== line) continue
-		for (const key of node.ail?.annotation?.keys ?? []) {
-			if (key.key !== keyName) continue
-			for (let index = 0; index < key.items.length; index++) {
-				const range = key.ranges[index]
-				if (key.items[index] !== item || range === undefined || used.has(range.start)) continue
-				used.add(range.start)
-				return { start: range.start, end: range.end }
-			}
-		}
-	}
-	return keyName === 'depends' ? frontMatterItemRange(tree, line, item, used) : undefined
+	return itemsOf(tree, line, keyName).find((one) => one.item === item)?.range
 }
 
-/** The source range of a `metadata.ail.depends` item. Its edge's line is above the end of the front matter's items. */
-function frontMatterItemRange(
+/**
+ * Where the `depends` target of an edge on `line` is written, and as what: itself, an address of a group, or a range.
+ * Each call takes the next place not in `used`.
+ */
+export function dependsTargetRange(
 	tree: InstructionTree,
 	line: number,
-	item: string,
-	used: Set<number>,
-): { start: number; end: number } | undefined {
-	const depends = tree.root.ail?.frontMatter?.depends
-	const last = depends?.ranges.at(-1)
-	if (depends === undefined || last === undefined || line > last.endLine) return undefined
-	const range = depends.ranges.find((one, index) => depends.items[index] === item && !used.has(one.start))
-	if (range === undefined) return undefined
-	used.add(range.start)
-	return { start: range.start, end: range.end }
+	target: string,
+	used: Set<string>,
+): (Pick<InstructionTargetMember, 'written'> & { start: number; end: number }) | undefined {
+	for (const { item, range } of itemsOf(tree, line, 'depends')) {
+		for (const member of targetMembers(item)) {
+			const start = range.start + member.start
+			const place = `${start} ${member.target}`
+			if (member.target !== target || used.has(place)) continue
+			used.add(place)
+			return { start, end: range.start + member.end, written: member.written }
+		}
+	}
+	return undefined
+}
+
+/** The items of a key in the comments that start on `line`, or, for `depends`, of the front matter that holds it. */
+function itemsOf(tree: InstructionTree, line: number, keyName: string): { item: string; range: InstructionRange }[] {
+	const keys = collect(tree.root)
+		.filter((node) => node.kind === 'html' && node.range.startLine === line)
+		.flatMap((node) => node.ail?.annotation?.keys ?? [])
+		.filter((key) => key.key === keyName)
+	const front = keyName === 'depends' ? tree.root.ail?.frontMatter?.depends : undefined
+	// An edge of the front matter has the line of its key, which is above the end of its items.
+	if (front !== undefined && line <= (front.ranges.at(-1)?.endLine ?? 0))
+		keys.push({ ...front } as (typeof keys)[number])
+	return keys.flatMap((key) =>
+		key.items.flatMap((item, index) => {
+			const range = key.ranges[index]
+			return range === undefined ? [] : [{ item, range }]
+		}),
+	)
 }
 
 function collect(node: InstructionTreeNode): InstructionTreeNode[] {
