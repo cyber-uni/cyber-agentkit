@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-gopprsor><head><meta name="robots" content="noindex"><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>instruction | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/instruction/"/><link rel="sitemap" href="/cyber-agentkit/pr-preview/pr-761/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/pr-preview/pr-761/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.1"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="instruction"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/instruction/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in &quot;which wording of Commit Discipline works better&quot;, &quot;check AGENTS.md for duplicate section ids&quot;, &quot;format this opted-in file to canonical form&quot;, &quot;make CI fail on non-canonical instruction files&quot;, &quot;print the section with id commits&quot;, &quot;opt AGENTS.md in and give its sections ids&quot;, &quot;rename the section id notes to impl-notes&quot;, &quot;which plugin sections are out of date&quot;, &quot;retire the old wording before I reword it&quot;, or &quot;why did my edit make this eval case stale&quot;."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in &quot;which wording of Commit Discipline works better&quot;, &quot;check AGENTS.md for duplicate section ids&quot;, &quot;format this opted-in file to canonical form&quot;, &quot;make CI fail on non-canonical instruction files&quot;, &quot;print the section with id commits&quot;, &quot;opt AGENTS.md in and give its sections ids&quot;, &quot;rename the section id notes to impl-notes&quot;, &quot;which plugin sections are out of date&quot;, &quot;retire the old wording before I reword it&quot;, or &quot;why did my edit make this eval case stale&quot;."/><link rel="alternate" type="text/markdown" href="/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/instruction.md"/><link rel="describedby" type="text/plain" href="/cyber-agentkit/pr-preview/pr-761/llms.txt" title="llms.txt"/><script>
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-gopprsor><head><meta name="robots" content="noindex"><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>instruction | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/instruction/"/><link rel="sitemap" href="/cyber-agentkit/pr-preview/pr-761/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/pr-preview/pr-761/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.1"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="instruction"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/instruction/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form, prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and tells whether a section a plugin added is current, outdated, or edited. For an AGENTS.md, CLAUDE.md, or global rule, as in &quot;which wording of Commit Discipline works better&quot;, &quot;check AGENTS.md for duplicate section ids&quot;, &quot;format this opted-in file to canonical form&quot;, &quot;make CI fail on non-canonical instruction files&quot;, &quot;opt AGENTS.md in and give its sections ids&quot;, &quot;rename the section id notes to impl-notes&quot;, &quot;which plugin sections are out of date&quot;, &quot;did I edit the section this plugin added&quot;, &quot;retire the old wording before I reword it&quot;, or &quot;why did my edit make this eval case stale&quot;."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form, prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and tells whether a section a plugin added is current, outdated, or edited. For an AGENTS.md, CLAUDE.md, or global rule, as in &quot;which wording of Commit Discipline works better&quot;, &quot;check AGENTS.md for duplicate section ids&quot;, &quot;format this opted-in file to canonical form&quot;, &quot;make CI fail on non-canonical instruction files&quot;, &quot;opt AGENTS.md in and give its sections ids&quot;, &quot;rename the section id notes to impl-notes&quot;, &quot;which plugin sections are out of date&quot;, &quot;did I edit the section this plugin added&quot;, &quot;retire the old wording before I reword it&quot;, or &quot;why did my edit make this eval case stale&quot;."/><link rel="alternate" type="text/markdown" href="/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/instruction.md"/><link rel="describedby" type="text/plain" href="/cyber-agentkit/pr-preview/pr-761/llms.txt" title="llms.txt"/><script>
 	(() => {
 		const storedTheme =
 			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
@@ -66,13 +66,13 @@ that.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="when-it-triggers">When it triggers</h2><a class="sl-anchor-link" href="#when-it-triggers"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “When it triggers”</span></a></div>
 <p>The harness loads the skill when a request matches its description:</p>
 <blockquote>
-<p>Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form (or fails CI when it is not), prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and judges plugin sections. For an AGENTS.md, CLAUDE.md, or global rule, as in “which wording of Commit Discipline works better”, “check AGENTS.md for duplicate section ids”, “format this opted-in file to canonical form”, “make CI fail on non-canonical instruction files”, “print the section with id commits”, “opt AGENTS.md in and give its sections ids”, “rename the section id notes to impl-notes”, “which plugin sections are out of date”, “retire the old wording before I reword it”, or “why did my edit make this eval case stale”.</p>
+<p>Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form, prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and tells whether a section a plugin added is current, outdated, or edited. For an AGENTS.md, CLAUDE.md, or global rule, as in “which wording of Commit Discipline works better”, “check AGENTS.md for duplicate section ids”, “format this opted-in file to canonical form”, “make CI fail on non-canonical instruction files”, “opt AGENTS.md in and give its sections ids”, “rename the section id notes to impl-notes”, “which plugin sections are out of date”, “did I edit the section this plugin added”, “retire the old wording before I reword it”, or “why did my edit make this eval case stale”.</p>
 </blockquote>
 <div class="sl-heading-wrapper level-h2"><h2 id="customization">Customization</h2><a class="sl-anchor-link" href="#customization"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Customization”</span></a></div>
 <p>This skill loads no reference, so it has no customization points.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="evals">Evals</h2><a class="sl-anchor-link" href="#evals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Evals”</span></a></div>
 <p>Tested 2026-12-21 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
-<p><strong>Score</strong> 1. Coverage 7.8077 of 8 weight.</p>
+<p><strong>Score</strong> 1. Coverage 7.8214 of 8 weight.</p>
 <table>
 <thead>
 <tr>
@@ -86,8 +86,8 @@ that.</p>
 <tr>
 <td>acceptance</td>
 <td>5</td>
-<td>25 of 25</td>
-<td>25 of 26</td>
+<td>27 of 27</td>
+<td>27 of 28</td>
 </tr>
 <tr>
 <td>trigger</td>
@@ -98,8 +98,8 @@ that.</p>
 </tbody>
 </table>
 <p>The cases ran on <code dir="auto">mid</code>.</p>
-<p>The run cost $14.63 for 229 runs, with the skill and without.</p>
-<p><strong>What the skill adds:</strong> with the skill, 73 of 75 criterion checks pass; without it, 33 of 75.</p>
+<p>The run cost $16.15 for 240 runs, with the skill and without.</p>
+<p><strong>What the skill adds:</strong> with the skill, 79 of 81 criterion checks pass; without it, 41 of 81.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="trigger-cases">Trigger cases</h3><a class="sl-anchor-link" href="#trigger-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trigger cases”</span></a></div>
 <p>Whether the skill loads for each prompt, or stays out of it.</p>
 <table>
@@ -151,7 +151,7 @@ that.</p>
 <tr>
 <td>Add a rule to AGENTS.md that this repo uses pnpm.</td>
 <td>stay out</td>
-<td>1 of 3</td>
+<td>0 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -211,7 +211,7 @@ that.</p>
 <tr>
 <td>Did I edit the Delegation section the buddy plugin added to my AGENTS.md, or is it still the plugin’s wording?</td>
 <td>fire</td>
-<td>2 of 3</td>
+<td>3 of 3</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -313,12 +313,6 @@ that.</p>
 <td>pass</td>
 </tr>
 <tr>
-<td><strong>C19.</strong> <code dir="auto">merge</code> kept the first id, placed the second section under the first, dropped the second id, rewrote every same-file <code dir="auto">depends</code> edge that named either section, and wrote nothing when the two sections do not share a parent.</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>pass</td>
-</tr>
-<tr>
 <td><strong>C9.</strong> <code dir="auto">explain</code> showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for <code dir="auto">--case</code> the inputs the case’s scope reads, the case’s own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file.</td>
 <td>11 of 12</td>
 <td>1 of 12</td>
@@ -334,12 +328,18 @@ that.</p>
 <td><strong>C17.</strong> <code dir="auto">move</code> placed the declared section and its subsections under the named parent, or at the file root, rewrote every <code dir="auto">depends</code> edge that named a moved declaration, in that file and in each file <code dir="auto">--also</code> names, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the destination is the section itself or a subsection under it.</td>
 <td>6 of 6</td>
 <td>2 of 6</td>
-<td>pass; oldest entry 2026-12-21T06:05:41.389Z</td>
+<td>pass</td>
 </tr>
 <tr>
 <td><strong>C6.</strong> <code dir="auto">check</code> reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file.</td>
 <td>2 of 3</td>
 <td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C19.</strong> <code dir="auto">merge</code> kept the first id, placed the second section under the first, dropped the second id, rewrote every same-file <code dir="auto">depends</code> edge that named either section, and wrote nothing when the two sections do not share a parent.</td>
+<td>6 of 6</td>
+<td>3 of 6</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -352,18 +352,6 @@ that.</p>
 <td><strong>C11.</strong> <code dir="auto">format</code> reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; <code dir="auto">format --check</code> changed no file and named each file not canonical.</td>
 <td>3 of 3</td>
 <td>2 of 3</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C18.</strong> <code dir="auto">split</code> made the heading inside the section a sibling with the new id, remapped each same-file <code dir="auto">depends</code> edge that named the original as <code dir="auto">--edge</code> chose, and wrote nothing when an edge that named the original had no <code dir="auto">--edge</code>.</td>
-<td>3 of 3</td>
-<td>2 of 3</td>
-<td>pass</td>
-</tr>
-<tr>
-<td><strong>C14.</strong> <code dir="auto">trace</code> named the declaration an address matches and each <code dir="auto">depends</code> edge that names it, in that file and in each file <code dir="auto">--also</code> names, said apart a file that does not opt in, an address that names nothing, and an ambiguous address, and changed no file.</td>
-<td>6 of 6</td>
-<td>5 of 6</td>
 <td>pass</td>
 </tr>
 <tr>
@@ -385,7 +373,19 @@ that.</p>
 <td>pass</td>
 </tr>
 <tr>
+<td><strong>C14.</strong> <code dir="auto">trace</code> named the declaration an address matches and each <code dir="auto">depends</code> edge that names it, in that file and in each file <code dir="auto">--also</code> names, said apart a file that does not opt in, an address that names nothing, and an ambiguous address, and changed no file.</td>
+<td>6 of 6</td>
+<td>6 of 6</td>
+<td>pass</td>
+</tr>
+<tr>
 <td><strong>C15.</strong> <code dir="auto">rename</code> rewrote the declared id and every <code dir="auto">depends</code> edge that named it, in that file and in each file <code dir="auto">--also</code> names, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the file does not opt in, the address names nothing or more than one declaration, the new id is invalid, or the new id would duplicate another id.</td>
+<td>6 of 6</td>
+<td>6 of 6</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C18.</strong> <code dir="auto">split</code> made the heading inside the section a sibling with the new id, remapped each same-file <code dir="auto">depends</code> edge that named the original as <code dir="auto">--edge</code> chose, and wrote nothing when an edge that named the original had no <code dir="auto">--edge</code>.</td>
 <td>6 of 6</td>
 <td>6 of 6</td>
 <td>pass</td>
@@ -482,6 +482,10 @@ that.</p>
 <td>pass</td>
 </tr>
 <tr>
+<td><code dir="auto">merge-across</code></td>
+<td>pass</td>
+</tr>
+<tr>
 <td><code dir="auto">move-references</code></td>
 <td>pass</td>
 </tr>
@@ -499,6 +503,10 @@ that.</p>
 </tr>
 <tr>
 <td><code dir="auto">split-setup</code></td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code dir="auto">split-across</code></td>
 <td>pass</td>
 </tr>
 <tr>
@@ -530,12 +538,6 @@ that.</p>
 <tr>
 <td>2026-12-21</td>
 <td>3 of 3</td>
-<td>0 of 3</td>
-<td>$12.83 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
 <td>1 of 3</td>
 <td>$12.83 for 209 runs</td>
 </tr>
@@ -560,38 +562,8 @@ that.</p>
 <tr>
 <td>2026-12-21</td>
 <td>3 of 3</td>
-<td>0 of 3</td>
-<td>$12.83 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>0 of 3</td>
-<td>$12.78 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>3 of 3</td>
-<td>$12.78 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
 <td>2 of 3</td>
 <td>$12.78 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>3 of 3</td>
-<td>2 of 3</td>
-<td>$12.78 for 209 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>6 of 6</td>
-<td>5 of 6</td>
-<td>$12.81 for 209 runs</td>
 </tr>
 <tr>
 <td>2026-12-21</td>
@@ -694,12 +666,6 @@ that.</p>
 <td>3 of 3</td>
 <td>3 of 3</td>
 <td>$13.87 for 223 runs</td>
-</tr>
-<tr>
-<td>2026-12-21</td>
-<td>28 of 30</td>
-<td>13 of 30</td>
-<td>$13.92 for 223 runs</td>
 </tr>
 <tr>
 <td>2026-12-21</td>
@@ -732,26 +698,68 @@ that.</p>
 <td>$13.90 for 223 runs</td>
 </tr>
 <tr>
-<td>2026-12-21</td>
-<td>28 of 30</td>
-<td>12 of 30</td>
-<td>$14.37 for 229 runs</td>
-</tr>
-<tr>
 <td>2026-12-22</td>
-<td>28 of 30</td>
-<td>12 of 30</td>
-<td>$14.55 for 228 runs</td>
-</tr>
-<tr>
-<td>2026-12-22</td>
-<td>73 of 75</td>
-<td>33 of 75</td>
+<td>6 of 6</td>
+<td>0 of 6</td>
 <td>$14.63 for 229 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>$14.63 for 229 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>6 of 6</td>
+<td>2 of 6</td>
+<td>$14.63 for 229 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>6 of 6</td>
+<td>6 of 6</td>
+<td>$14.63 for 229 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>3 of 3</td>
+<td>2 of 3</td>
+<td>$14.63 for 229 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>6 of 6</td>
+<td>5 of 6</td>
+<td>$16.29 for 241 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>28 of 30</td>
+<td>12 of 30</td>
+<td>$16.12 for 239 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>28 of 30</td>
+<td>12 of 30</td>
+<td>$16.13 for 239 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>28 of 30</td>
+<td>12 of 30</td>
+<td>$16.10 for 239 runs</td>
+</tr>
+<tr>
+<td>2026-12-22</td>
+<td>79 of 81</td>
+<td>41 of 81</td>
+<td>$16.15 for 240 runs</td>
 </tr>
 </tbody>
 </table>
-<p>Cases whose pass rate moved: <code dir="auto">trigger-7</code> (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); <code dir="auto">trig-judge-2</code> (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); <code dir="auto">explain-case</code> (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); <code dir="auto">explain-section</code> (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3).</p>
+<p>Cases whose pass rate moved: <code dir="auto">trig-judge-2</code> (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); <code dir="auto">trig-split-1</code> (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).</p>
 <p>The result is the skill’s <code dir="auto">evals/expected.json</code>, which <a href="/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/skills/skill/"><code dir="auto">skill test</code></a> saves when its author accepts a run.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="source">Source</h2><a class="sl-anchor-link" href="#source"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source”</span></a></div>
 <p><a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit/skills/instruction"><code dir="auto">packages/cyber-agentkit/skills/instruction</code></a></p>
