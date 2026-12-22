@@ -305,6 +305,22 @@ function headWithRun(heading: string, run: readonly string[], annotated: boolean
 	return annotated ? [heading, '', ...run] : [heading, ...run]
 }
 
+/**
+ * Another tool's comments that open a section's text, apart from the rest of it. Under a heading whose run holds an
+ * annotation from another layer, they are part of that run (R192), so they are written with it. `undefined` when the text
+ * opens with none.
+ */
+function leadingComments(text: readonly string[]): { comments: string[]; text: string[]; gap: boolean } | undefined {
+	const run = readHeadingRun(text, 0)
+	if (run.comments.length === 0) return undefined
+	const rest = text.slice(run.end)
+	return {
+		comments: run.comments.flatMap((comment) => text.slice(comment.start, comment.end + 1)),
+		text: trimBlank(rest),
+		gap: rest[0]?.trim() === '',
+	}
+}
+
 export function parseSections(body: string, warn: WarnFn): SectionTree {
 	const top = topLevel(body)
 	const tree: SectionTree = { top, preamble: [], children: [] }
@@ -693,8 +709,15 @@ export function renderComposed(composed: Composed): string {
 	let noticed = false
 	const notice = (joined: boolean | undefined) => {
 		if (!joined || noticed) return
-		blocks.push(joinedNotice)
 		noticed = true
+		// The file's own comment stands right before the first heading, so the notice goes before it (instruction-format R23).
+		const own = blocks.length === 1 ? composed.preamble.at(-1) : undefined
+		if (own === undefined || parseAnnotation(own)?.version === undefined) {
+			blocks.push(joinedNotice)
+			return
+		}
+		const before = trimBlank(composed.preamble.slice(0, -1))
+		blocks.splice(0, 1, ...(before.length ? [before.join('\n')] : []), joinedNotice, own)
 	}
 	if (composed.preamble.length) {
 		notice(composed.preambleJoined)
@@ -705,15 +728,18 @@ export function renderComposed(composed: Composed): string {
 		const level = Math.min(6, top + section.depth)
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
-		// Annotation comments stand one blank line after the heading, the annotations as one comment (R180, R190). After
-		// the run, the text keeps what the run's layer had there, or, when that layer had no text after its run, what the
-		// layer whose text follows had after its own; one blank line when that layer has no run (R190). Another tool's
-		// comments with no annotation stay right under the heading.
+		// Annotation comments stand one blank line after the heading, the annotations as one comment (R180, R190). Another
+		// tool's comments with no annotation stay right under the heading (R197).
 		const notes = canonicalNotes(section.notes)
-		const run = [...section.pre, ...notes, ...section.post]
+		const lead = notes.length ? leadingComments(section.text) : undefined
+		const run = [...section.pre, ...notes, ...section.post, ...(lead?.comments ?? [])]
+		const text = lead?.text ?? section.text
+		// After the run, the text keeps what the run's layer had there, or, when that layer had no text after its run, what
+		// the layer whose text follows had after its own; one blank line when that layer has no run (R195, R196).
+		const kept = notes.length ? (section.runGap ?? section.textGap) : section.textGap
+		const gap = lead ? lead.gap : run.length === 0 || (kept ?? true)
 		const head = headWithRun(heading, run, notes.length > 0).join('\n')
-		const tight = notes.length > 0 && !(section.runGap ?? section.textGap ?? true)
-		blocks.push(section.text.length ? `${head}${tight ? '\n' : '\n\n'}${section.text.join('\n')}` : head)
+		blocks.push(text.length ? `${head}${gap ? '\n\n' : '\n'}${text.join('\n')}` : head)
 		for (const child of section.children) visit(child)
 	}
 	for (const section of composed.children) visit(section)

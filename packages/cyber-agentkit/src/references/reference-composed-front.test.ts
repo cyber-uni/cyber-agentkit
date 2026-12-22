@@ -726,7 +726,7 @@ describe('composed output in the canonical form of format (resolve R171, R173, R
 	const lower = () =>
 		layer('plugin', { [`${name}.md`]: '## A\n\n<!-- ail id: a -->\n\nbase a\n\n### Sub\n\nbase sub\n' }, 'a')
 
-	const strayed = '## A\n\n<!-- ail id: a -->\n\n<!-- toc: false -->\n\nmine\n\n### Sub\n\nbase sub\n'
+	const strayed = '## A\n\n<!-- ail id: a -->\n<!-- toc: false -->\n\nmine\n\n### Sub\n\nbase sub\n'
 
 	it("R186: a marker after another tool's first comment with no annotation after it, on the next line, applies to nothing and is dropped", () => {
 		const upper = '## A\n\n<!-- toc: false -->\n<!-- merge: replace -->\n\nmine\n'
@@ -1039,11 +1039,88 @@ describe("the spacing around a heading's run through composition (resolve R184, 
 		)
 	})
 
-	it('R197: a run with no annotation right under the heading stays there, and one blank line always follows it', () => {
-		for (const blanks of ['\n', '\n\n', '\n\n\n']) {
+	it('R197: a run with no annotation right under the heading stays there, and keeps the spacing its source had', () => {
+		for (const [blanks, kept] of [
+			['\n', '\n'],
+			['\n\n', '\n\n'],
+			['\n\n\n', '\n\n'],
+		]) {
 			const resolved = resolve(other(), below(`## A\n<!-- toc: false -->${blanks}Body.\n`))
 
-			expect(resolved.content, JSON.stringify(blanks)).toBe(`## A\n<!-- toc: false -->\n\nBody.${tail}`)
+			expect(resolved.content, JSON.stringify(blanks)).toBe(`## A\n<!-- toc: false -->${kept}Body.${tail}`)
 		}
+	})
+})
+
+describe('composed output is canonical (annotations R201)', () => {
+	const runs = [
+		'',
+		'<!-- ail id: a -->\n',
+		'\n<!-- ail id: a -->\n\n',
+		'<!-- ail id:\n  a -->\n',
+		'<!-- ail id: a --> note\n',
+		'<!-- ail id: a -->\n\n<!-- ail depends: #b -->\n\n',
+		'<!-- ail x.y: 1; id: a -->\n',
+		'<!-- toc: false -->\n',
+		'\n<!-- toc: false -->\n\n',
+		'<!-- toc:\n false -->\n<!-- ail id: a -->\n',
+		'<!-- ail id: a -->\n\n<!-- toc: false -->\n',
+		'<!-- ail x.y: 2 -->\n',
+	]
+	const texts = (entry: string) => ['Text.\n', '', `- **${entry}** item\n  <!-- ail depends: #b -->\n`]
+	const markers = ['', '<!-- merge: replace -->\n', '<!-- merge: combine -->\n', '<!-- merge: patch -->\n']
+
+	it.each(markers)(
+		'R201: every pair of comment and text shapes composes to what format writes, marker %j',
+		(marker) => {
+			const lowers = runs.flatMap((run) =>
+				texts('R1').map((text) =>
+					layer(
+						'plugin',
+						{ [`${name}.md`]: `${optInComment}\n\n## A\n${run}${text}\n## B\n<!-- ail id: b -->\n\nEnd.\n` },
+						'a',
+					),
+				),
+			)
+			const uppers = runs.flatMap((run) =>
+				texts('R2').map((text) => layer('repo', { [`${name}.md`]: `## A\n${marker}${run}${text}` })),
+			)
+			const wrong: unknown[] = []
+			for (const lower of lowers) {
+				for (const upper of uppers) {
+					const text = resolve(upper, lower).content ?? ''
+					const formatted = formatInstructionFile(text, 'AGENTS.md')
+					if (formatted.status !== 'canonical') wrong.push({ text, formatted })
+				}
+			}
+
+			expect(lowers.length * uppers.length).toBe(1296)
+			expect(wrong.slice(0, 3)).toEqual([])
+		},
+		30_000,
+	)
+
+	it('R201: the notice of a combined section stands before the file comment', () => {
+		const combined = (front: string) =>
+			resolve(
+				layer('repo', { [`${name}.md`]: '## A\n<!-- merge: combine -->\n\nMine.\n' }),
+				layer('plugin', { [`${name}.md`]: `${front}## A\n\nBase.\n` }, 'a'),
+			).content
+		const notice = 'Where these sections conflict, the later text wins.'
+
+		expect(combined(`${optInComment}\n\n`)).toBe(`${notice}\n\n${optInComment}\n\n## A\n\nBase.\n\nMine.\n`)
+		expect(combined(`Intro.\n\n${optInComment}\n\n`)).toBe(
+			`Intro.\n\n${notice}\n\n${optInComment}\n\n## A\n\nBase.\n\nMine.\n`,
+		)
+		expect(combined('Intro.\n\n')).toBe(`Intro.\n\n${notice}\n\n## A\n\nBase.\n\nMine.\n`)
+	})
+
+	it('R183: a tool comment that opens the text of one layer joins the run another layer annotates', () => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n\n<!-- toc: false -->\nMine.\n' }),
+			layer('plugin', { [`${name}.md`]: '## A\n<!-- ail id: a -->\n\nBase.\n' }, 'a'),
+		)
+
+		expect(resolved.content).toBe('## A\n\n<!-- ail id: a -->\n<!-- toc: false -->\nMine.\n')
 	})
 })

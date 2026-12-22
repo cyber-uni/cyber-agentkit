@@ -79,6 +79,8 @@ For #732 (the second judge's findings J2 and J5): states when a comment without 
 
 For #732 (the third judge's finding F1): a comment without the tag "belongs to the heading" in place of "stays in the run", since R192's run holds every comment in a row, and "no blank line stands between the heading and the run" in place of "starts on the line right after the heading", since R192 passes over blank lines first.
 
+For #732 (2026-12-22, evidence: the property test of R201): says where such a comment is written when another layer annotates the section. Before, a blank line stood between the two, which `instruction format` removes.
+
 ## R184
 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `pickSections`, commit 9d2adc3f0; R171, R172, R173, R182
@@ -125,6 +127,22 @@ Record before the split: see [R171](#r171).
 
 For cyber-agentkit#743 (2026-12-22, with main merged): the words "the comments on consecutive lines from the first non-blank line" and "a blank line … ends it" no longer hold. The Council chose O92 for Q39 on the cyber-agentkit#735 thread, that a heading's comments continue across blank lines, and main's parser and run reader follow it (heading-comments R1, R4). So `## A`, `<!-- toc: false -->`, a blank line, `<!-- ail id: a -->` now gives the section the id `a`. R179, R183, and R199 rest on this definition and keep their words: none of them says that a blank line between comments ends the run.
 
+## R197
+
+Record before 2026-12-22: R197 (directed, the Council 2026-12-17, pod Q14 O32: "Q14: O32.", choosing "leave as today (always a blank line after such comments)", and the same choice as Council Q45 O106: "q45: why? I expect no change. explain to me", then "o106"; reason: the Council expects no change; O31, keep the source's spacing, was not chosen; R183, R190) In a section composition writes, a heading run (R192) that holds no annotation comment and belongs to the heading (R183) is written right under the heading, with no blank line between, and one blank line always stands between it and the text that follows, whatever the source had there. (UC1)
+
+The Council's later rules on cyber-agentkit#742 keep the source's spacing "whatever the last comment is" (heading-block R2) and give composition the same spacing (heading-block R5). Composition on main already did so.
+
+## R198
+
+Record before 2026-12-22: R198 (directed, the Council 2026-12-17, Council Q46, pod Q15, spec Q18: "q46: ok.", choosing O33: "place a directed statement naming V7 that the Council chose this exact form"; departs from check V7 by the Council's choice; re-pointed for R190's split by the Council's pod Q16 O118) The exact written form that R190, R195 to R197, and R200 give a composed section, one `ail` comment, its key order, and the blank lines around the run, is the Council's choice and part of what the consumer gets. Check V7 does not count that form as a pinned encoding. (UC1)
+
+Retired: the form is stated by R190, R195 to R197, and R200, each with its own tests, so removing this rule changes no behavior.
+
 ## R201
 
 For cyber-agentkit#742 (2026-12-22, with main merged): main's `instruction format` reads and keeps the spacing after a heading run (heading-block R2), so the condition R201 names is met. The statement is left as the Council approved it.
+
+Record before 2026-12-22: R201 (directed, the Council 2026-12-17, pod Q20 O43: "ok, to these: … Q20: O43.", from the Council's pod Q11 O25: "Q11: O25.", choosing "change instruction-format R5 and R22 the same way (read with or without, keep the source's spacing after the run)", tracked in cyber-agentkit#742) Composed output passes `instruction format --check` once `instruction format` reads and keeps the spacing after a heading run as R195 and R196 do (cyber-agentkit#742). Until then, a failing `instruction format --check` on composed output whose only cause is that spacing is not a defect of composition. (UC1)
+
+Reworded as a property for every input, since the condition is met. Its test composes every pair of 12 comment shapes and 3 texts under each merge marker, 5,184 in all. It found two defects, both fixed for #732: the notice of a combined section stood after the file's own comment, and a blank line stood between one layer's annotation and another tool's comment from the other layer.
