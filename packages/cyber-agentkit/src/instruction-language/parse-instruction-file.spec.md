@@ -19,7 +19,7 @@ not opt in. It is pure: it reads no file, so a caller passes the text. It is len
   version, each heading as a section, each declared id, and each edge, including `metadata.ail.depends` as file edges.
 - E3 (induced, instruction-model#R2, R51): a file without frontmatter opts in with the version in the annotation before
   its first heading, `<!-- ail 1.0 -->`, which may also carry file edges and other entries.
-- E4 (induced, instruction-model#R3, R32): a reference file with no front matter, opted in with the comment form, gets its
+- E4 (induced, instruction-model#R32): a reference file with no front matter, opted in with the comment form, gets its
   own model, with its own path and the edges resolved against it.
 - E5 (induced, instruction-model#R2, R42, R58): a tagged `id` and `depends` annotation on the first non-blank line after a
   heading, with only blank lines between, describes that section, and so does each tagged comment on the comment lines that
