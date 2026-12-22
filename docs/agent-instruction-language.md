@@ -45,7 +45,7 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is an **annotation** (an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys) or an **Identifier** (a bold leading label such as `**UC7.1**` that declares an entry id). The language defines no criteria: a criterion marker such as `- **C1.**` is SDD's to interpret as a criterion. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). In an opted-in file a list item's bold leading label still declares that item's entry id ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)).
+Everything the language adds is an **annotation** (an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys), an **Identifier** (a bold leading label such as `**UC7.1**` that declares an entry id), or a **mention** (a target in square brackets such as `[#UC7.1]` that refers to a declared id). The language defines no criteria: a criterion marker such as `- **C1.**` is SDD's to interpret as a criterion. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). In an opted-in file a list item's bold leading label still declares that item's entry id ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)).
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
@@ -66,6 +66,7 @@ label-end  = ? the end of the heading or line, a space, "." , ":" , ")" , "|" , 
 declaration = bold-identifier , label-end ;   (* a heading or list item whose first phrasing is this declares the Identifier *)
 
 target     = path | [ path ] , "#" , addresses | reference ;   (* an item of "depends" *)
+mention    = "[" , ( [ path ] , "#" , addresses | "ref:" , ? a reference name ? , "#" , addresses ) , "]" ;   (* in the text of a paragraph; no space in the path or the name *)
 reference  = "ref:" , ? a reference name ? , [ "#" , addresses ] ;
 addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}" ;   (* a group *)
 member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
@@ -210,6 +211,26 @@ An address is the section's id, or its id path, or a trailing part of it (see [S
 
 A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 1.0; depends: references/api.md -->`.
 
+### Mentions
+
+A mention refers to a declared id without depending on it, such as a verdict row that names a criterion, or a sentence that points at another section. It is a target with an address in square brackets, written in the text ([D12](#d12-a-mention-is-a-target-in-square-brackets)):
+
+```markdown
+| Criterion | Verdict |
+| --- | --- |
+| [spec.md#R4] | pass |
+
+A move follows [#R4], and [spec.md#{UC1, UC3..UC5}] say when.
+```
+
+- It is read in a paragraph, a list item, a table row, and a quote. A heading, code, a comment, a link, and an escaped `\[` hold none.
+- It needs an address: a whole file is a dependency or a link, not a mention.
+- It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`.
+- It is not an edge, so what it names is not part of an eval case's input hash.
+- `instruction trace` lists it, `instruction delete` refuses while one is left, and `rename`, `move`, `split`, and `merge` rewrite it.
+
+Markdown reads a bracket followed at once by `(` as a link, and one at the start of a line followed by `:` as a link definition. Text such as `[#R4](note)` or `[#R4]: holds` therefore disappears from the page, and the check warns about it.
+
 ### Intermediate model
 
 The parser produces one model per file, validated by a published JSON Schema:
@@ -218,6 +239,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 - the sections, with id, id path, heading text, level, and source range;
 - the entries, with id, owning section, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
+- the mentions, each with the section and entry it sits in, its source range, and its resolved target;
 - the annotation keys it does not know, and the prefixed keys of other tools, with where they sit, so later tools and checks can read them.
 
 The model can be dumped, so a person or an agent can see exactly what a section or an eval case depends on.
@@ -474,6 +496,17 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
+| D12 a mention is a target in square brackets | Decided |
+
+### D12. A mention is a target in square brackets
+
+**Decision.** A mention of a declared id is written as a `depends` target with an address in square brackets: `[#R4]`, `[api.md#auth]`, `[spec.md#{R1, R3..R5}]`. Decided 2026-12-22, [cyber-agentkit#739](https://github.com/cyber-uni/cyber-agentkit/issues/739).
+
+- **One grammar.** The text in the brackets is the grammar of an edge target, so an author learns one form and a tool resolves and rewrites both the same way.
+- **It shows.** A reader sees which id the text means, in the source and on the page.
+- **Markdown leaves it alone.** CommonMark, GitHub, and Prettier keep it as text in a paragraph, a list item, a table cell, and bold or italic text (tested 2026-12-22). The two forms Markdown takes over, a `(` or a line-start `:` right after the bracket, get a warning.
+
+Not chosen: a Markdown link such as `[R4](#R4)`, since existing links to a heading's anchor would be reported as mentions of nothing; and an annotation key such as `refs: #R4`, which is hidden, repeats what the text says, and has no place in a table row.
 
 ## Compatibility and migration
 

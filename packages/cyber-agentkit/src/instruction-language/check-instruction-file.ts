@@ -13,6 +13,7 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'duplicate-id',
 	'invalid-id',
 	'unresolved-edge',
+	'unresolved-mention',
 	'unknown-version',
 ]
 
@@ -27,7 +28,7 @@ export type InstructionCheckProblem = {
 	message: string
 	/** The index in the model's `sections` of the section it sits in; absent for one of the whole file. */
 	section?: number
-	/** For an `unresolved-edge`: why the edge names nothing, such as `ambiguous` when it names more than one section. */
+	/** For an `unresolved-edge` or an `unresolved-mention`: why it names nothing, such as `ambiguous` when it names more than one section. */
 	reason?: InstructionEdgeReason
 	/** The 1-based line of the file. */
 	line: number
@@ -38,7 +39,7 @@ export type InstructionCheck =
 	| { optedIn: false }
 	| { optedIn: true; failing: InstructionCheckProblem[]; warnings: InstructionCheckProblem[] }
 
-/** Why the edge a problem reports names nothing: the unresolved edge on its line that its message names. */
+/** Why the edge or the mention a problem reports names nothing: the unresolved one on its line that its message names. */
 function edgeReasonOf(
 	problem: { message: string; line: number },
 	edges: InstructionEdge[],
@@ -48,14 +49,15 @@ function edgeReasonOf(
 			item.status === 'unresolved' &&
 			item.reason !== undefined &&
 			item.line === problem.line &&
-			problem.message.startsWith(`the edge \`${item.target}\``),
+			/^the (edge|mention) /.test(problem.message) &&
+			problem.message.includes(` \`${item.target}\` `),
 	)
 	return edge?.reason === undefined ? undefined : { reason: edge.reason }
 }
 
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
- * not a name, an edge to nothing, a version the reader does not know) and warnings. `lookup` finds the other files its edges name; without it an edge to
+ * not a name, an edge or a mention of nothing, a version the reader does not know) and warnings. `lookup` finds the other files its edges name; without it an edge to
  * another file stays unchecked. It is pure and changes nothing.
  */
 export function checkInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionCheck {
@@ -71,10 +73,11 @@ export function checkInstructionModel(
 	parsed: InstructionModel,
 	lookup?: InstructionFileLookup,
 ): Extract<InstructionCheck, { optedIn: true }> {
-	const { problems, keys, edges } = resolveInstructionEdges(parsed, lookup)
+	const { problems, keys, edges, mentions = [] } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({
 			...(p.code === 'unresolved-edge' ? edgeReasonOf(p, edges) : {}),
+			...(p.code === 'unresolved-mention' ? edgeReasonOf(p, mentions) : {}),
 			severity: failingCodes.includes(p.code)
 				? ('error' as const)
 				: p.code === 'excluded-region'

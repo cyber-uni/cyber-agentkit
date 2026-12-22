@@ -195,6 +195,14 @@ export function stripComments(text: string) {
 		at = close + 3
 	}
 }
+
+/**
+ * The text of an opted-in file as the walk reads it for the files it names: without its comments, whose edges are read
+ * from the model, and without its mentions, such as `[references/api.md#R4]`, which name no input.
+ */
+export function walkedText(text: string): string {
+	return stripComments(text).replace(/\[[^[\]\s]*#[^[\]]+\](?!\()/g, '')
+}
 const within = (range: InstructionRange, at: number) => at >= range.start && at < range.end
 /** A built script: a JavaScript file under the skill's `scripts/`, which the library's own tests cover (O13a, R179). */
 export const isBuiltScript = (path: string) => path.startsWith('scripts/') && /\.(mjs|cjs|js)$/.test(path)
@@ -374,7 +382,7 @@ export function closureOf(
 		frontInput(key)
 		const text = models.text(key)
 		if (text !== undefined && !isReferenceKey(key) && isMarkdown(key))
-			read.push({ text: stripComments(text), from: dirname(key) })
+			read.push({ text: walkedText(text), from: dirname(key) })
 		const model = models.model(key)
 		if (isReferenceKey(key) && !model && text !== undefined) {
 			// A reference that does not opt in is read as it is: what it links and loads is read with it (#673).
@@ -413,7 +421,7 @@ export function closureOf(
 			covers: [{ file: key, spans: [...frontSpans(text, frontOut(key)), ...ranges.map(spanOf)] }],
 		})
 		for (const range of [...ranges, lineRange(0, bodyStart)]) inPart(key, text, range)
-		if (!isReferenceKey(key)) read.push({ text: stripComments(rootText), from: dirname(key) })
+		if (!isReferenceKey(key)) read.push({ text: walkedText(rootText), from: dirname(key) })
 		queue.push(...edgesIn(model, ranges).map((seed) => ({ ...seed, from: key })))
 	}
 
@@ -474,7 +482,7 @@ export function closureOf(
 		const slice = text.slice(range.start, range.end)
 		slices.set(`${labelOf(key)}#${path}`, { key, text: slice, covers: [{ file: key, spans: [spanOf(range)] }] })
 		inPart(key, text, range)
-		if (!isReferenceKey(key)) read.push({ text: stripComments(slice), from: dirname(key) })
+		if (!isReferenceKey(key)) read.push({ text: walkedText(slice), from: dirname(key) })
 		queue.push(
 			...model.edges
 				.filter(

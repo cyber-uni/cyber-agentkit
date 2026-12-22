@@ -14,7 +14,7 @@ export type InstructionDelete =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
-	| { status: 'has-dependents'; dependents: { target: string; line: number }[] }
+	| { status: 'has-dependents'; dependents: Pick<InstructionTraceDependent, 'target' | 'line' | 'mention'>[] }
 
 /** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
 export type InstructionDeleteAcross =
@@ -39,7 +39,7 @@ export function deleteInstructionId(text: string, path: string, address: string)
 	if (traced.dependents.length > 0)
 		return {
 			status: 'has-dependents',
-			dependents: traced.dependents.map((one) => ({ target: one.target, line: one.line })),
+			dependents: traced.dependents.map(({ section: _section, entry: _entry, ...one }) => one),
 		}
 	const source = normalizedText(text)
 	const match = matchAddress(tree.model, address)
@@ -51,7 +51,7 @@ export function deleteInstructionId(text: string, path: string, address: string)
 }
 
 /**
- * Deletes a declared id in an opted-in file after checking every `depends` edge of that file and of each named other
+ * Deletes a declared id in an opted-in file after checking every `depends` edge and mention of that file and of each named other
  * file (instruction-delete-across-files R1 to R11). Answers `undefined` when the deleted file does not opt in. A named
  * other file that does not opt in adds no dependent. When a dependent remains, no named file is rewritten. The given
  * texts are not changed.
@@ -69,11 +69,7 @@ export function deleteInstructionIdAcross(
 	if (traced.dependents.length > 0)
 		return {
 			status: 'has-dependents',
-			dependents: traced.dependents.map((one) => ({
-				target: one.target,
-				line: one.line,
-				...(one.file === undefined ? {} : { file: one.file }),
-			})),
+			dependents: traced.dependents.map(({ section: _section, entry: _entry, ...one }) => one),
 		}
 	const deleted = deleteInstructionId(text, path, address)
 	if (deleted === undefined || deleted.status !== 'rewritten') return deleted

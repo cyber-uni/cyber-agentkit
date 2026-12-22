@@ -1,13 +1,13 @@
-import type { InstructionEdge, InstructionModel } from './instruction-model.js'
+import type { InstructionEdge, InstructionMention, InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { dependsTargetRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { matchAddress } from './section-address.js'
 
-/** A use of a declaration of the home file, the file whose declarations change: a `depends` edge that names it. */
+/** A use of a declaration of the home file, the file whose declarations change: a `depends` edge or a mention of it. */
 export type InstructionUse = {
-	edge: InstructionEdge
-	/** The address as the edge writes it. */
+	edge: InstructionEdge | InstructionMention
+	/** The address as it is written. */
 	address: string
 	kind: 'section' | 'entry'
 	/** The full id path of the declaration it names. */
@@ -43,7 +43,7 @@ export function replaceSpans(source: string, spans: readonly Span[]): string {
 /** Every use, in the file `model` was read from, of a declaration of `home`. */
 export function usesOf(model: InstructionModel, home: InstructionHome): InstructionUse[] {
 	const homePath = normalizePath(home.path)
-	return model.edges.flatMap((edge) => {
+	return [...model.edges, ...(model.mentions ?? [])].flatMap((edge) => {
 		if (edge.id === undefined || edge.reference !== undefined || normalizePath(edge.path) !== homePath) return []
 		const match = matchAddress(home.model, edge.id)
 		if (match.status !== 'found') return []
@@ -69,14 +69,12 @@ export function rewriteUses(
 	const spans: Span[] = []
 	for (const use of usesOf(tree.model, home)) {
 		const { target, line } = use.edge
-		const range = dependsTargetRange(tree, line, target, used)
+		const range = 'range' in use.edge ? use.edge.range : dependsTargetRange(tree, line, target, used)
 		const next = nextAddress(use)
 		if (next === undefined || next === null || next === use.address) continue
-		const file = target.slice(0, target.lastIndexOf('#') + 1)
-		// A range names the ids between its ends, so no one of them can be written anew.
-		if (range === undefined || range.written === 'range') return { status: 'unlocated-edge', path, target }
-		const head = range.written === 'target' ? file : ''
-		if (source.slice(range.start, range.end) !== `${head}${use.address}`)
+		// In a group only the address is written. A range names the ids between its ends, so no one of them can be changed.
+		const head = use.edge.group === undefined ? target.slice(0, target.lastIndexOf('#') + 1) : ''
+		if (range === undefined || source.slice(range.start, range.end) !== `${head}${use.address}`)
 			return { status: 'unlocated-edge', path, target }
 		spans.push({ start: range.start, end: range.end, text: `${head}${next}` })
 	}
@@ -117,7 +115,7 @@ export function rewriteOthers<File extends InstructionFileText>(
 	return changed
 }
 
-/** The declarations a use names after a rewrite, when it named one before and names more than one now. */
+/** The declarations a use names after a rewrite, when more uses than before name more than one. */
 export function ambiguousUse(
 	source: string,
 	next: string,
@@ -125,22 +123,15 @@ export function ambiguousUse(
 	home: InstructionHome,
 	after: InstructionModel,
 ): string[] | undefined {
-	const before = parseInstructionFile(source, path)
-	const model = parseInstructionFile(next, path)
-	if (before === undefined || model === undefined) return undefined
-	const clear = usesOf(before, home).length
 	const homePath = normalizePath(home.path)
-	const clashes = model.edges.flatMap((edge) => {
-		if (edge.id === undefined || edge.reference !== undefined || normalizePath(edge.path) !== homePath) return []
-		const match = matchAddress(after, edge.id)
-		return match.status === 'ambiguous' ? [match.paths] : []
-	})
-	const already = before.edges.filter(
-		(edge) =>
-			edge.id !== undefined &&
-			edge.reference === undefined &&
-			normalizePath(edge.path) === homePath &&
-			matchAddress(home.model, edge.id).status === 'ambiguous',
-	).length
-	return clear > 0 && clashes.length > already ? clashes.at(-1) : undefined
+	const clashes = (text: string, declared: InstructionModel) => {
+		const model = parseInstructionFile(text, path)
+		return [...(model?.edges ?? []), ...(model?.mentions ?? [])].flatMap((use) => {
+			if (use.id === undefined || use.reference !== undefined || normalizePath(use.path) !== homePath) return []
+			const match = matchAddress(declared, use.id)
+			return match.status === 'ambiguous' ? [match.paths] : []
+		})
+	}
+	const now = clashes(next, after)
+	return now.length > clashes(source, home.model).length ? now.at(-1) : undefined
 }

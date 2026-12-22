@@ -144,7 +144,7 @@ with `metadata.ail: "1.0"` in its frontmatter, or with an `<!-- ail 1.0 -->` com
 first heading. The model keeps that version as written and, when it is dotted numbers, as those numbers. An annotation is a comment that starts with the tag `ail`; a comment without it is never read. The model holds each section (heading, level, source range, and the id it declares in a tagged comment on the
 first non-blank line after the heading), each paragraph or list item that carries an annotation (an entry, in `entries`, with its source range and, when it declares one, its id, found by `<section path>/<entry id>`), each `depends` edge (the item as written, and that item read as a URL, a `ref:` reference, or a path with an optional address; a group such as `spec.md#{R1, R3..R5}` is one edge per id, each with the `group` it is written in), the text each section owns and what an edge to it reaches (its own text and every subsection under it), the annotation keys (`keys`, one `key: value` part each) that the reader
 does not know (another tool's prefixed keys, such as `sdd.state`, are kept without a warning), and the problems found, including a tagged comment that follows nothing it can describe (`unplaced-annotation`). A key is a bare name or exactly one `tool.key`; a key with more than one dot is a malformed part and is not kept. `parseKey` reads a key into that one name, or into the tool name and the key name, and `formatKey` writes it back. The syntax tree keeps each of those names with its source range. The reader is lenient: it never throws on content, and a duplicate id, an
-extra id, an edge that names nothing, or reserved syntax is a problem in the model.
+extra id, an edge or a mention that names nothing, or reserved syntax is a problem in the model.
 
 ```ts
 import { parseInstructionFile, resolveInstructionEdges } from 'cyber-agentkit'
@@ -158,8 +158,16 @@ until `resolveInstructionEdges(model, lookup)` resolves it, where `lookup(path)`
 there (with `model` undefined when it did not opt in) and `undefined` for a file that is not. It returns a new model.
 `instructionModelSchema` is the JSON Schema of the model.
 
+A mention is a target with an address in square brackets in a paragraph, a list item, or a table row, such as `[#R4]`,
+`[spec.md#auth]`, or `[spec.md#{R1, R3..R5}]`. The model holds each one in `mentions` (type `InstructionMention`): what an
+edge holds, and the source range of its target. It resolves as an edge does, and one that names nothing is an
+`unresolved-mention` problem, which fails `checkInstructionFile`. It is not a dependency, so it never makes an eval result
+stale. A heading, code, a comment, and a Markdown link hold no mention. Text that reads as a mention and that Markdown takes
+as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
+mention as they treat a `depends` edge, and a trace marks it with `mention: true`.
+
 `parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
-source range, and overlays the annotations, Identifiers, sections, entries, and edges the model already knows. A bold
+source range, and overlays the annotations, Identifiers, sections, entries, edges, and mentions the model already knows. A bold
 Identifier's overlay includes the source range of `**id**`, of each `**` and of the letters, number, and dotted numbers inside it, and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character's source range). Each annotation item includes the source range of its
 text, `parseVersion` reads a version such as `1.0.0` into those numbers and `formatVersion` writes them back. A comment that carries a version includes that token, its dotted numbers, and its source range. The same comment keeps the source range of `<!--`, the `ail` tag, `-->`, and each `;`, `:`, and `,`, and each key token and unreadable part does too, so a later rewrite can change that label, a `depends` target, the version, or a key without searching the file. A `depends` edge of the whole file, from the opt-in comment or from `metadata.ail.depends`, is recorded on the root. A file that opts in through front matter also keeps, on the root, the source range of `ail`, of the version scalar, of `ail.depends`, and of each depends item. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
 

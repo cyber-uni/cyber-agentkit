@@ -65,7 +65,7 @@ metadata:
 		const other = write('SKILL.md', escaped)
 		expect(await run('move', file, 'references', '--to', 'api', '--also', other)).not.toBe(0)
 		expect(errors()).toContain('unlocated-edge')
-		expect(errors()).toContain('SKILL.md has a depends edge to AGENTS.md#references')
+		expect(errors()).toContain('SKILL.md names AGENTS.md#references')
 		expect(errors()).not.toContain('section-not-found')
 		expect(read(file)).toBe(optedIn)
 		expect(read(other)).toBe(escaped)

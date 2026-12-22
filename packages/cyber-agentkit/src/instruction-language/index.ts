@@ -22,6 +22,7 @@ export type {
 	InstructionEdgeStatus,
 	InstructionEntry,
 	InstructionKey,
+	InstructionMention,
 	InstructionModel,
 	InstructionOwnedRanges,
 	InstructionOwnership,

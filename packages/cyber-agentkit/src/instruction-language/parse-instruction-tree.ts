@@ -71,6 +71,8 @@ export type InstructionTreeAil = {
 	section?: number
 	entry?: number
 	edges?: number[]
+	/** On the innermost paragraph that holds them: the indexes in the model's `mentions`. */
+	mentions?: number[]
 	/** The front-matter opt-in, when the file declares the version there rather than in a comment. */
 	frontMatter?: {
 		versionKey?: InstructionRange
@@ -498,6 +500,12 @@ function overlay(node: InstructionTreeNode, model: InstructionModel): void {
 			const edges = model.edges.flatMap((edge, index) => (edge.entry === entry ? [index] : []))
 			if (edges.length > 0) node.ail = { ...node.ail, edges: [...(node.ail.edges ?? []), ...edges] }
 		}
+	}
+	if (node.kind === 'paragraph') {
+		const mentions = (model.mentions ?? []).flatMap(({ range }, index) =>
+			node.range.start <= range.start && range.end <= node.range.end ? [index] : [],
+		)
+		if (mentions.length > 0) node.ail = { ...node.ail, mentions }
 	}
 	for (const child of node.children) overlay(child, model)
 }

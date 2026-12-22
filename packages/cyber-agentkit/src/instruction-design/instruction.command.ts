@@ -482,7 +482,7 @@ function treeCommand(): cli.Command {
 	return command({
 		name: 'tree',
 		description:
-			'Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, and edges that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.',
+			'Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, edges, and mentions that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.',
 		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
 		options: { full: { ...fullOption, description: 'Include the syntax tree, not only the node counts.' } },
 		examples: [
@@ -514,7 +514,7 @@ function traceCommand(): cli.Command {
 	return command({
 		name: 'trace',
 		description:
-			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge that names that declaration: the same-file edges, and, with `--also`, the edges of each named other file whose path and address name it. A file that does not opt in has no trace. Changes no file.',
+			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. A file that does not opt in has no trace. Changes no file.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -527,7 +527,7 @@ function traceCommand(): cli.Command {
 		options: {
 			also: {
 				description:
-					'Another file to search for depends edges that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent.',
+					'Another file to search for depends edges and mentions that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -561,7 +561,9 @@ function traceCommand(): cli.Command {
 				`id path: ${traced.idPath}`,
 				`kind: ${traced.kind}`,
 				`dependents: ${traced.dependents.length}`,
-				...traced.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`),
+				...traced.dependents.map(
+					(one) => `${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}`,
+				),
 			]
 			return result(
 				{
@@ -640,7 +642,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'rename',
 		description:
-			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -654,7 +656,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		options: {
 			also: {
 				description:
-					'Another file whose depends edges that name the declaration should follow the rename. Repeat it for more files. A file that does not opt in is left as written.',
+					'Another file whose depends edges and mentions that name the declaration should follow the rename. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -730,7 +732,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'delete',
 		description:
-			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration.',
+			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -743,7 +745,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		options: {
 			also: {
 				description:
-					'Another file whose depends edges that name the declaration are checked before the delete. Repeat it for more files. A file that does not opt in adds no dependent.',
+					'Another file whose depends edges and mentions that name the declaration are checked before the delete. Repeat it for more files. A file that does not opt in adds no dependent.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -754,7 +756,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			{
 				command: 'cyber-agentkit instruction delete spec.md R4 --also verdicts.md',
-				description: 'Delete R4 after checking verdicts.md for a depends edge that still names it',
+				description: 'Delete R4 after checking verdicts.md for a depends edge or a mention that still names it',
 			},
 		],
 		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
@@ -776,7 +778,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (deleted.status === 'has-dependents')
 				return fail(
 					'has-dependents',
-					`${args.id} is still named by a depends edge: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
+					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
 				)
 			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 			try {
@@ -796,7 +798,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'move',
 		description:
-			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge and mention that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -813,7 +815,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			also: {
 				description:
-					'Another file whose depends edges that name a moved declaration should follow the move. Repeat it for more files. A file that does not opt in is left as written.',
+					'Another file whose depends edges and mentions that name a moved declaration should follow the move. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -892,7 +894,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'split',
 		description:
-			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed.",
+			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge and mention that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed.",
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -914,12 +916,12 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			edge: {
 				description:
-					'A depends edge to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error.',
+					'A depends edge or a mention to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error.',
 				type: t.array(t.string()).optional(),
 			},
 			also: {
 				description:
-					'Another file whose depends edges that named the original section should follow the split. Repeat it for more files. A file that does not opt in is left as written.',
+					'Another file whose depends edges and mentions that named the original section should follow the split. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -999,7 +1001,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (split.status === 'missing-edge')
 				return fail(
 					'missing-edge',
-					`a depends edge of ${args.file} or of a named other file that named ${args.id} has no --edge`,
+					`a depends edge or a mention in ${args.file} or in a named other file that named ${args.id} has no --edge`,
 				)
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
@@ -1045,7 +1047,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'merge',
 		description:
-			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
 		arguments: [
 			{ name: 'file', description: 'The instruction file.', type: t.string() },
 			{
@@ -1063,7 +1065,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		options: {
 			also: {
 				description:
-					'Another file whose depends edges that named the dropped section, or a declaration under it, should follow the merge. Repeat it for more files. A file that does not opt in is left as written.',
+					'Another file whose depends edges and mentions that named the dropped section, or a declaration under it, should follow the merge. Repeat it for more files. A file that does not opt in is left as written.',
 				type: t.array(t.string()).optional(),
 			},
 		},
@@ -1290,7 +1292,7 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
@@ -1314,5 +1316,5 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 
 /** Why a rewrite stopped at an edge it could not find as written, and what the author does about it. */
 function unlocatedEdge({ path, target }: { path: string; target: string }): string {
-	return `${path} has a depends edge to ${target} that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
+	return `${path} names ${target} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
 }

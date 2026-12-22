@@ -74,6 +74,16 @@ export type InstructionEdge = {
 	line: number
 }
 
+/**
+ * A mention: a target with an address in square brackets in the text, such as `[#R4]`. It names a declaration as an edge
+ * does and is found and rewritten the same way, but the text does not depend on what it names. `section` and `entry` are
+ * those it sits in.
+ */
+export type InstructionMention = InstructionEdge & {
+	/** Where its target is written, without the brackets; for a member of a group, its address or the range that takes it in. */
+	range: InstructionRange
+}
+
 /** An annotation key (one `key: value` part, instruction-model K16) the reader does not act on, kept with where it sits. */
 export type InstructionKey = {
 	key: string
@@ -90,6 +100,10 @@ export type InstructionProblemCode =
 	| 'invalid-id'
 	| 'extra-id'
 	| 'unresolved-edge'
+	/** A mention that names nothing. */
+	| 'unresolved-mention'
+	/** A warning: text that reads as a mention and that Markdown takes as a link or a link definition, such as `[#R4](note)`. */
+	| 'hidden-mention'
 	| 'reserved-syntax'
 	| 'trailing-text'
 	/** A warning: a bare version after a heading or an entry, where the language reads none (instruction-model R51). */
@@ -141,6 +155,8 @@ export type InstructionModel = {
 	keys: InstructionKey[]
 	/** The paragraphs and list items that carry an annotation (instruction-model K12); absent when there are none. */
 	entries?: InstructionEntry[]
+	/** The mentions in the text, in file order; absent when there is none. */
+	mentions?: InstructionMention[]
 	problems: InstructionProblem[]
 	owned: InstructionOwnedRanges
 	/** Where the managed regions that end the file begin (character offset and 1-based line), when the file holds any. */

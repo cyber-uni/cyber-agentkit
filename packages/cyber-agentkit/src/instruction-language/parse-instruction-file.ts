@@ -13,12 +13,14 @@ import type {
 	InstructionEdge,
 	InstructionEntry,
 	InstructionKey,
+	InstructionMention,
 	InstructionModel,
 	InstructionOwnedRanges,
 	InstructionProblem,
 	InstructionRange,
 	InstructionSection,
 } from './instruction-model.js'
+import { readMentions } from './parse-mentions.js'
 import { parseTarget, targetMembers } from './parse-target.js'
 import { normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
 import { entryIdGrammar, formatAddress, idGrammar, namespacePattern } from './section-address.js'
@@ -371,6 +373,24 @@ export function readInstructionLayout(
 	return read && { model: read.model, layout: read.layout() }
 }
 
+/** What a target written in the file at `from` names, before anything has looked for it. */
+function namedBy(
+	target: string,
+	from: string,
+): Pick<InstructionEdge, 'target' | 'parsed' | 'path' | 'reference' | 'id' | 'status' | 'reason'> {
+	const parsed = parseTarget(target)
+	if (parsed.kind === 'url') return { target, path: target, parsed, status: 'unchecked' }
+	const reference = parsed.kind === 'reference'
+	return {
+		target,
+		parsed,
+		path: reference ? target : parsed.file === '' ? from : pathFrom(from, parsed.file),
+		...(reference && parsed.name !== '' ? { reference: parsed.name } : {}),
+		...(parsed.address === undefined || parsed.invalid ? {} : { id: formatAddress(parsed.address) }),
+		...(parsed.invalid ? { status: 'unresolved', reason: 'invalid-target' } : { status: 'unchecked' }),
+	}
+}
+
 /** The one reader behind both: the model, and the layout as a function, so a caller that wants only the model never builds it. */
 function readInstruction(
 	text: string,
@@ -401,41 +421,9 @@ function readInstruction(
 
 	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
 		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
-		const members = items.flatMap((item) => targetMembers(item).map((member) => ({ item, ...member })))
-		for (const { item, target, written } of members) {
-			const source = written === 'target' ? at : { ...at, group: item }
-			const parsed = parseTarget(target)
-			if (parsed.kind === 'url') {
-				edges.push({ ...source, target, path: target, parsed, status: 'unchecked', line })
-				continue
-			}
-			if (parsed.kind === 'reference') {
-				const id = parsed.address === undefined ? undefined : formatAddress(parsed.address)
-				edges.push({
-					...source,
-					target,
-					path: target,
-					parsed,
-					...(parsed.name === '' ? {} : { reference: parsed.name }),
-					...(id === undefined || parsed.invalid ? {} : { id }),
-					status: parsed.invalid ? 'unresolved' : 'unchecked',
-					...(parsed.invalid ? { reason: 'invalid-target' as const } : {}),
-					line,
-				})
-				continue
-			}
-			const id = parsed.address === undefined ? undefined : formatAddress(parsed.address)
-			edges.push({
-				...source,
-				target,
-				parsed,
-				path: parsed.file === '' ? filePath : pathFrom(filePath, parsed.file),
-				...(id === undefined || parsed.invalid ? {} : { id }),
-				status: parsed.invalid ? 'unresolved' : 'unchecked',
-				...(parsed.invalid ? { reason: 'invalid-target' as const } : {}),
-				line,
-			})
-		}
+		for (const item of items)
+			for (const { target, written } of targetMembers(item))
+				edges.push({ ...at, ...(written === 'target' ? {} : { group: item }), ...namedBy(target, filePath), line })
 	}
 
 	let version: string | undefined
@@ -798,6 +786,38 @@ function readInstruction(
 			: undefined
 	const owned = ownedRanges(sections, preamble)
 	const parsedVersion = parseVersion(version)
+	// A region at the end of the file is another tool's text (R40), so its mentions are not this file's.
+	const found = readMentions(source, bodyStart, region ? (offsets[region.start] as number) : source.length)
+	const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
+	const sectionAt = (line: number) => {
+		const section = headings.filter((heading) => heading.line < line).length - 1
+		return section < 0 ? {} : { section }
+	}
+	const mentions = found.mentions.map(({ target, group, start, end }): InstructionMention => {
+		const line = lineAt(start)
+		// The innermost entry around it: a nested list item starts after the one that holds it.
+		const around = entries.flatMap((one, entry) =>
+			one.range.start <= start && end <= one.range.end ? [{ entry, start: one.range.start }] : [],
+		)
+		const inner = around.sort((a, b) => b.start - a.start)[0]
+		return {
+			...sectionAt(line),
+			...(inner === undefined ? {} : { entry: inner.entry }),
+			...(group === undefined ? {} : { group }),
+			...namedBy(target, filePath),
+			line,
+			range: { start, end, startLine: line, endLine: lineAt(end) },
+		}
+	})
+	for (const { text, start } of found.hidden) {
+		const line = lineAt(start)
+		problems.push({
+			code: 'hidden-mention',
+			message: `\`${text}\` reads as a mention, but Markdown reads it as a link because of the text right after it, so it is not checked: put a space after \`]\`, or move it from the start of the line`,
+			...sectionAt(line),
+			line,
+		})
+	}
 	const model = resolveInstructionEdges({
 		path: filePath,
 		version,
@@ -807,6 +827,7 @@ function readInstruction(
 		edges,
 		keys,
 		...(entries.length > 0 ? { entries } : {}),
+		...(mentions.length > 0 ? { mentions } : {}),
 		problems,
 		owned,
 		...(region ? { trailingRegion: { start: offsets[region.start] as number, startLine: region.start + 1 } } : {}),

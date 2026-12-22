@@ -28,7 +28,7 @@ import {
 	type Span,
 	skillModels,
 	spansWithout,
-	stripComments,
+	walkedText,
 } from './dependency-closure.js'
 import {
 	type EvalSuite,
@@ -792,7 +792,7 @@ function scopesOf(
 		const rootText = splitBody(rootRanges.map((range) => skillText.slice(range.start, range.end)).join('\n')).shared
 		const rootClosure = closureOf(
 			models,
-			[{ text: stripComments(rootText), from: '.' }],
+			[{ text: walkedText(rootText), from: '.' }],
 			edgesIn(skillModel, rootRanges),
 			reachOfTexts,
 		)
@@ -819,8 +819,8 @@ function scopesOf(
 			const closure = closureOf(
 				models,
 				[
-					{ text: stripComments(sharedPreamble), from: '.' },
-					{ text: stripComments(own.join('\n')), from: '.' },
+					{ text: walkedText(sharedPreamble), from: '.' },
+					{ text: walkedText(own.join('\n')), from: '.' },
 					{ text: `[${folder.name}](${instructions})`, from: '.' },
 				],
 				edgesIn(skillModel, [preamble]),

@@ -40,6 +40,16 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 		).toEqual(['SKILL.md#style'])
 	})
 
+	it('leaves what a mention names out of the inputs', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'SKILL.md', (text) => `${text}\nSee [references/unread.md#gone] and [#style].\n`)
+		writeFileSync(join(skill.folder, 'references/unread.md'), '<!-- ail 1.0 -->\n# Unread\n')
+		const after = read(skill)
+		for (const scope of Object.keys(after.scopes)) expect(names(after, scope)).toEqual(names(before, scope))
+		expect(after.unresolvedEdges).toEqual(before.unresolvedEdges)
+	})
+
 	it('E2: counts a reached file that did not opt in as a whole file (R227)', () => {
 		const skill = optedInSkill()
 		const before = read(skill)

@@ -20,15 +20,15 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 
 - **N1** (directed) Criteria as a language construct. A mention targets a section or entry id; SDD decides that the id is a criterion.
   <!-- ail sdd.from: #731, #739 -->
-- **N2** (induced) Implementing the syntax tree, rename, or delete operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750). This spec only says what a mention is and when it resolves.
-  <!-- ail sdd.from: #750 -->
+- **N2** (approved) A mention of a whole file. A target with no address is a dependency or a link.
+  <!-- ail sdd.from: #739, Council 2026-12-22 -->
 - **N3** (induced) Changing `depends`. An edge still means the source needs the target's content.
   <!-- ail sdd.from: #739 -->
 
 ## Key terms
 
-- **K1** (proposed) **mention**: a marked use of a declared id that is not a `depends` edge. The check resolves it the same way it resolves an edge address: to one section or entry, or to nothing.
-  <!-- ail sdd.from: #739 -->
+- **K1** (approved) **mention**: a target with an address, in square brackets, in the text of an opted-in file, such as `[#R4]` or `[spec.md#auth]`. It refers to a declared id and is not a `depends` edge. The check resolves it as it resolves an edge: to one section or entry, or to nothing.
+  <!-- ail sdd.from: #739, Council 2026-12-22 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and Identifier in [identifier](../identifier/README.md).
 
 ## Actors and goals
@@ -56,7 +56,17 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **Entry points:** the author writes the file.
 - **Inputs:** the mention.
 - **Success:** the mention is not a `depends` edge.
-- **Extensions:** none until Q2 is settled; hashing of mentions is Q2.
+- **Extensions:** none.
+
+### **UC3** (approved) — A mention follows the id it names (A2)
+
+- **Trigger:** an author renames, moves, splits, merges, or deletes a declaration that mentions name.
+- **Entry points:** the `instruction` commands, and their library calls.
+- **Inputs:** the file that declares the id, and each other file the author names.
+- **Success:** each mention in those files names the same declaration afterwards.
+- **Extensions:**
+  - **UC3.1** (approved) The declaration is deleted while a mention of it is left. Nothing is written, and the author is told where the mention is.
+  - **UC3.2** (approved) A mention names a section that is split. The author chooses the part it means, as for an edge.
 
 ## Criteria
 
@@ -66,17 +76,29 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
   <!-- ail sdd.from: #739 -->
 - **R2** (directed) A mention into another opted-in file is resolved against that file's declared ids. A mention into a file that did not opt in is unresolved. (UC1.2)
   <!-- ail sdd.from: #739, instruction-model R6 -->
-- **R3** (induced) A mention is not a `depends` edge. (UC2)
+- **R3** (approved) A mention is not a `depends` edge, and what it names does not count toward an eval case's input hash. (UC2)
+  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+- **R4** (approved) A mention is read in a paragraph, a list item, and a table cell. A heading, a code block, inline code, a comment, and a Markdown link hold none. (UC1, UC2)
+  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+- **R5** (induced) Text that is written as a mention and that Markdown reads as a link or a link definition gets a warning that says so. (UC1)
   <!-- ail sdd.from: #739 -->
+
+**Change** (UC3)
+
+- **R6** (approved) A trace of a declaration lists each mention of it, in the file and in each named other file, and tells it from an edge. (UC3)
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+- **R7** (approved) A delete is refused while a mention of the declaration is left in the file or in a named other file. (UC3.1)
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+- **R8** (approved) A rename, a move, a split, and a merge rewrite each mention wherever they rewrite an edge, and stop where they stop for an edge. (UC3, UC3.2)
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+- **R9** (approved) The syntax tree holds each mention on the paragraph it sits in, and the model holds its source range. (UC3)
+  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+- **R10** (induced) Opting a file in proposes no mention, and formatting a file leaves each one as written. (UC2)
+  <!-- ail sdd.from: #739, #703 -->
 
 ## Open questions
 
-- **Q1** (directed, #739) What surface form marks a mention (prose, table cell, list item, a new annotation key, a Markdown link)? Recommendation: do not invent a second comment form; prefer a marked Identifier in the text the parser already reads, once [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) has a tree.
-- **Q2** (directed, #739) Does a mention count toward an eval case's input hash? Recommendation: no; hashing stays `depends` until a later issue.
-- **Q3** (directed, #739) Where a mention may appear. Recommendation: list item, table cell, and paragraph; not fenced code.
-- **Q4** (induced) Whether a mention may target a file with no `#address`. Recommendation: no; a file target is an edge, not a mention.
-
-This spec is not ready until Q1 to Q3 are answered.
+None.
 
 ## References
 
