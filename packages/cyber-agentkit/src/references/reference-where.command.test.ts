@@ -16,7 +16,7 @@ import {
 } from './reference-command.fixtures.js'
 
 describe('where', () => {
-	it('gives the repo and user files, who each reaches, the heading paths, and the read-only stack', async () => {
+	it('gives the repo and user files, who each reaches, the heading paths, and the read-only stack (R203, R206, R208, R209)', async () => {
 		const root = repo()
 		plugins(root, { a: { name: '## Create\n\n### Steps\n\nsteps\n' } })
 		write(fakeHome.value, '.agents/references/name.md', '## Close\n\nuser\n')
@@ -35,7 +35,7 @@ describe('where', () => {
 		})
 	})
 
-	it('exits 0 on an ambiguous name, giving the options a selection chooses between (UC2.5)', async () => {
+	it('exits 0 on an ambiguous name, giving the options a selection chooses between (R210)', async () => {
 		const root = repo()
 		plugins(root, { a: { name: 'a\n' }, b: { name: 'b\n' } })
 
@@ -54,7 +54,7 @@ describe('where', () => {
 		expect(json<ReferenceWhereOutput>()).toMatchObject({ headings: ['Default'], used: ['default'] })
 	})
 
-	it('takes --in, giving that folder’s project section file and the managed contribution that hides it (UC2.10)', async () => {
+	it('takes --in, giving that folder’s project section file and the managed contribution that hides it (R204, R212, R213)', async () => {
 		const root = repo()
 		const dir = managed({ name: '---\nmerge: remove\n---\n' })
 
@@ -70,7 +70,7 @@ describe('where', () => {
 		expect(files[0]?.hiddenBy).toMatch(/^managed .*\(remove\)$/)
 	})
 
-	it('refuses an --in that is not below the root as a usage error', async () => {
+	it('refuses an --in that is not below the root as a usage error (R205)', async () => {
 		const root = repo()
 		expect(await where('name', { root, in: root })).toBe(2)
 		expect(json()).toMatchObject({ code: 'in-not-below-root' })
@@ -84,7 +84,7 @@ describe('where', () => {
 		expect(json<ReferenceWhereOutput>().layers?.find(({ plugin }) => plugin === 'a')?.outcome).toBe('used')
 	})
 
-	it('exits 0 on an invalid name, answering its status (J1, E12)', async () => {
+	it('exits 0 on an invalid name, answering its status (J1, E12, R211)', async () => {
 		expect(await where('a/b/c', { root: repo() })).toBe(0)
 		expect(json()).toMatchObject({ name: 'a/b/c', status: 'invalid' })
 		expect(errors()).toBe('')

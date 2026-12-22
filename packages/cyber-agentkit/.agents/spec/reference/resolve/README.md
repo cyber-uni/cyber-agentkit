@@ -34,13 +34,9 @@ IDs are shared across the parent and its children.
   - UC1.6 Only `<name>.md` and `<name>/README.md` answer a name. Both in one folder: the first answers, and the other
     is ignored with a warning.
   - UC1.8 The document fails its interface check: still answered, with a warning.
-  - UC1.10 A plugin's contribution answers over the default contribution, and no selection names it: still answered,
-    with a warning naming the plugin and how to pick (UC9). The warning stops once a written `extends`, whether a
-    selection (UC9) or a customization, names the plugin or the default. A plugin whose own `extends` names `default`
-    has placed the default itself, so it gets no warning (R56).
+  - UC1.10 A plugin's contribution answers over the default contribution, and no selection names it: as R56 says.
   - UC1.21 A plugin holds the name, and the `repo` or `user` `extends` that builds the stack neither places it nor
-    declines it (K35): still answered, with a warning naming the plugin and how to add it, or leave it out, with
-    Customize mode (UC9). The warning stops once a customizer writes picks that place or decline it (R113).
+    declines it: as R113 says; the customizer adds it, or leaves it out, with Customize mode (UC9).
   - UC1.13 A section matches no section below, or a document repeats a heading: still answered, as R6 and R7 say.
   - UC1.14 A generated document it uses is stale (K26): still answered, with a warning naming each changed or missing
     source and how to revise it (UC20).
@@ -50,9 +46,8 @@ IDs are shared across the parent and its children.
     is not delivered, and neither is a non-Markdown file in a project folder, each with a warning (R99).
   - UC1.19 A project section holds `merge`, `extends`, `implements`, or `aliases` (K24): the key is ignored, with a
     warning naming it and the folder, and the section is still delivered.
-  - UC1.22 A contribution is in a legacy form (K37): it is read as 2.0 reads that key or file, with a warning naming the
-    file, the form, its 2.0 form, and `reference migrate` as the fix (R119). An installed plugin's file names its
-    author's fix instead.
+  - UC1.22 A contribution is in a legacy form (K37): as R119 says. An installed plugin's file names its author's fix
+    instead.
   - UC1.23 (assumed, as R105 treats malformed front matter) A contribution whose `metadata` is not a map: it contributes no `metadata` keys, with a warning, and still answers (R175).
 
 ### UC2 — Explain a resolution (A2.1)
@@ -66,18 +61,14 @@ IDs are shared across the parent and its children.
   with managed applied over it, by heading path, the contributions that supplied its text and the operation each
   applied; every layer checked, highest first, with its outcome (K7) and the reason when it was not used; each project
   section with its folder; and, for a generated document, each recorded source and its versions. The resolved reference
-  itself is unchanged. `where` gives the places a customization or a selection is written to in the `repo` and `user`
-  tiers, each with who it reaches, and the heading paths of the main document that a section operation can target;
-  given a folder, also the project section file for it.
+  itself is unchanged. What `where` gives is as R203 to R213 say.
 - **Success:** (induced from the Outcome above) the person sees what an agent reads for the name and why, each layer's outcome, and where a customization would go, with the resolved reference unchanged.
 - **Extensions:**
-  - UC2.5 `where` on an ambiguous name: it lists each `<plugin>/<name>` and the default as options, and the places a
-    selection goes to. It is not an error (R43).
-  - UC2.6 `where` on a plugin's contribution or a default contribution: reported read-only, and never offered as a
-    place to write.
+  - UC2.5 `where` on an ambiguous name: as R210 says.
+  - UC2.6 `where` on a plugin's contribution or a default contribution: as R208 and R209 say.
   - UC2.7 Both `repo` and `user` hold a contribution: how they apply, and what is `shadowed`, is as R100 says.
-  - UC2.10 `where` on a place a `replace` or `remove` above hides, a file there or not: it marks the place hidden and
-    names the hiding contribution, so the customizer learns before writing that the file would not apply.
+  - UC2.10 `where` on a place a contribution above hides, so the customizer learns before writing that the file would
+    not apply: as R212 and R213 say.
 
 ### UC3 — List and search (A3.1)
 
@@ -162,29 +153,18 @@ IDs are shared across the parent and its children.
   only the new name; the trace names the alias used.
 - **Success:** (induced from the Outcome above) a load of an older name resolves the new name, with a warning naming it.
 - **Extensions:**
-  - UC19.1 A contribution still holds the older name as its own (an old copy of a plugin, say): that name answers as
-    itself, and the alias is not used, with a warning.
-  - UC19.2 Two names list the same alias: a load of it is `ambiguous`, with both names as options.
-  - UC19.3 One tier folder holds files under both the older and the new name: the new one applies, and the older one
-    is ignored with a warning (R67, R97).
-  - UC19.4 `aliases` in a `repo`, `user`, or managed contribution: ignored with a warning. In a project section:
-    ignored with a warning (UC1.19). Only an owner renames.
-  - UC19.5 An alias of an alias: not followed. The owner lists every older name.
-  - UC19.6 A qualified older name `<plugin>/<older name>`: resolves as `<plugin>/<new name>`.
-  - UC19.7 An alias that is not a valid name (R1): ignored with a warning.
-  - UC19.8 An interface is renamed (its document lists the older id in `aliases`, R96): `implements: <old id>@<version>`
-    in an implementation resolves to the renamed interface, and a load of `<old id>` or `<old id>.<key>` resolves `<id>`
-    or `<id>.<key>`, each with a warning.
-  - UC19.9 A plugin's rename table (K38) lists the name as an older one: a load of it answers as before, with a
-    warning naming the new name and `reference migrate` (R120).
-  - UC19.10 A plain document becomes the interface document of a `many` interface (the interface document lists the
-    plain name in `aliases`, R128): a load of the plain name resolves the interface document, with a warning. A `repo`
-    or `user` file under the plain name applies as the interface document, which is never composed, so it is reported.
-    `check` and `implementations` take the plain name as they take the interface's own.
-  - UC19.11 A name moves from one plugin to another (the receiving plugin's or a default's file lists the qualified
-    older name `<old plugin>/<name>` in `aliases`, R154): a load of `<old plugin>/<name>` resolves the new owner's
-    document, with a warning naming the new pin. A file whose `extends` names the old plugin for that name is warned
-    about, pointing to `reference migrate`.
+  - UC19.1 A contribution still holds the older name as its own (an old copy of a plugin, say): as R98 says.
+  - UC19.2 Two names list the same alias: as R98 says.
+  - UC19.3 One tier folder holds files under both the older and the new name: as R97 says.
+  - UC19.4 `aliases` in a `repo`, `user`, or managed contribution, or in a project section, since only an owner renames: as R96
+    says.
+  - UC19.5 An alias of an alias: as R96 says, so the owner lists every older name.
+  - UC19.6 A qualified older name `<plugin>/<older name>`: as R96 says.
+  - UC19.7 An alias that is not a valid name (R1): as R96 says.
+  - UC19.8 An interface is renamed: as R96 says.
+  - UC19.9 A plugin's rename table (K38) lists the name as an older one: as R120 says.
+  - UC19.10 A plain document becomes the interface document of a `many` interface: as R128 says.
+  - UC19.11 A name moves from one plugin to another: as R154 says.
 
 ### UC21 — Scope a package's plugin to its folder (A8.2)
 
@@ -198,20 +178,17 @@ IDs are shared across the parent and its children.
   follows the plugin's version, and work elsewhere does not see it as theirs (R90).
 - **Success:** (induced from the Outcome above) the package's plugin answers for the name within its folder, as a package plugin.
 - **Extensions:**
-  - UC21.1 The plugin tier already holds the plugin (the harness enables it, or the root declares it): it is in the main
-    document, and adds no project section.
-  - UC21.2 A package and a package inside it both declare the plugin: only the outer package's folder gets its section,
-    which already covers the inner one.
-  - UC21.3 The `package.json` sits in a folder git ignores: it is not read.
-  - UC21.4 Several plugins one package declares hold the name: each adds a section for that folder, a plugin after any
-    plugin its own `extends` names.
-  - UC21.5 The plugin's contribution carries `merge`, `extends`, `implements`, or `aliases`: they shape the plugin's own
-    file, so they are left out of the section without a warning (contrast UC1.19).
-  - UC21.6 A declared package is not a plugin, or ships no contribution of the name: it adds nothing.
-  - UC21.7 A generated project section for that folder records the package plugin as a source, and goes stale when it
-    changes (R101).
-  - UC21.8 A `repo` or `user` `extends` builds the stack: the package plugin is not one of the plugins it places or
-    declines (K35), so it raises no warning that it is not selected (R113).
+  - UC21.1 The plugin tier already holds the plugin (the harness enables it, or the root declares it), so it is in the main
+    document: as R115 says.
+  - UC21.2 A package and a package inside it both declare the plugin: as R115 says.
+  - UC21.3 The `package.json` sits in a folder git ignores: as R115 says.
+  - UC21.4 Several plugins one package declares hold the name: as R214 and R215 say.
+  - UC21.5 The plugin's contribution carries `merge`, `extends`, `implements`, or `aliases`, which shape the plugin's own
+    file: as R115 says (contrast UC1.19).
+  - UC21.6 A declared package is not a plugin, or ships no contribution of the name: as R216 says.
+  - UC21.7 A generated project section is written for a folder the package plugin reaches: as R217 and R101 say.
+  - UC21.8 A `repo` or `user` `extends` builds the stack: the package plugin never joins it (K36), so R113 raises no warning
+    for it.
 
 ## Criteria
 
@@ -298,6 +275,27 @@ Edge IDs are in [graph.md](./graph.md).
   default's own file that records `sources` is never stale at load: only `check` compares it (R86). A
   contribution that records no sources is never stale.
 
+**Where (UC2)**
+
+- R203 (induced, from the code; cyber-agentkit#747) For each of the `repo` and `user` tiers, `where` gives the one file a customization or a selection is
+  written to: the file that answers the name there now, or else, for a Markdown name, the file a write creates. (UC2)
+- R204 (induced, from the code; cyber-agentkit#747) Given a folder strictly below the root, `where` also gives that folder's project section file. (UC2)
+- R205 (induced, from the code; cyber-agentkit#747) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
+  gives no file. (UC2)
+- R206 (induced, from the code; cyber-agentkit#747) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user
+  in every repository, or everyone working in the folder. (UC2)
+- R207 (induced, from the code; cyber-agentkit#747) `where` gives the heading paths of the main document, which a section operation can target. A name that
+  is not `found`, or whose main document is not Markdown, gets none. (UC2)
+- R208 (induced, from the code; cyber-agentkit#747) `where` never offers a plugin's or a default's file as a place to write. (UC2.6)
+- R209 (induced, from the code; cyber-agentkit#747) `where` reports the plugins and `default` the stack uses, bottom first, as read-only. (UC2, UC2.6)
+- R210 (induced, from the code; cyber-agentkit#747) An `ambiguous` name is an answer of `where`, not a failure: it gives each option (R8) and still gives the
+  files a selection is written to. (UC2.5)
+- R211 (induced, from the code; cyber-agentkit#747) For a name that is not valid, `where` answers `invalid` and gives no file. (UC2)
+- R212 (induced, from the code; cyber-agentkit#747) `where` marks a `repo` or `user` file hidden when a `replace` with a body, or a `remove`, above it would
+  drop it, file there or not, and names the hiding contribution. (UC2.10)
+- R213 (induced, from the code; cyber-agentkit#747) Only a managed contribution hides a project section file: a managed `replace` with a body, or a managed
+  `remove`. (UC2.10)
+
 **Legacy forms (UC1.22)**
 
 - R119 (UC1, E72): A contribution in a legacy form (K37) answers as 2.0 reads it: `merge-sections` and `first-wins`
@@ -305,9 +303,9 @@ Edge IDs are in [graph.md](./graph.md).
   `references/<name>.md` is not read as its default, and a qualified-name override in the `repo` or `user`
   tier or a project folder is not read; a subfolder holding `README.md` is a reference in folder form, not one. Its
   warning, and its `migrate` row, say that no released version read it, so the override never applied, and that
-  applying the plan turns it on. Each raises `reference-legacy-format` in place of the
-  `merge-unknown` or `project-section-key-ignored` it would otherwise raise, naming the file, the form, its 2.0 form,
-  and `reference migrate`. The default layout warns only when the skill's folder is given and holds no
+  applying the plan turns it on. Each such warning carries a stable code of its own for a
+  legacy form, in place of the one an unknown `merge` or an ignored project section key would carry, and names the
+  file, the form, its 2.0 form, and `reference migrate`. The default layout warns only when the skill's folder is given and holds no
   `<name>.default.md`. `check` fails the `compose` check on one in the main document, as on any defect (R116).
 
 **Layers**
@@ -322,6 +320,14 @@ Edge IDs are in [graph.md](./graph.md).
   package outside that folder, adds its contribution of a name as a project section for that package's folder, ahead
   of the folder's own section. A plugin the plugin tier holds adds none. Keys the plugin's file carries for the stack
   are left out without a warning.
+- R214 (induced, from the code; cyber-agentkit#747) Each package plugin one package declares that holds the name adds its own project section for that
+  package's folder. (UC21.4)
+- R215 (induced, from the code; cyber-agentkit#747) Within one folder, a package plugin's section follows those of the plugins its own `extends` names;
+  otherwise the sections are in the order of the plugins' names. A cycle among them does not fail the load. (UC21.4)
+- R216 (induced, from the code; cyber-agentkit#747) A declared package that is not a plugin, or a package plugin that ships no Markdown contribution of the
+  name, adds no section and raises no warning. (UC21.6)
+- R217 (induced, from the code; cyber-agentkit#747) A generated project section records, as one of its sources, the package plugin whose section reaches its
+  folder. (UC21.7)
 - R14 (UC1): An interface document is never composed: `extends` and `merge` on it are ignored with a warning, a higher
   contribution of it is ignored with a warning, and the lowest answers; two plugins holding it make it `ambiguous`.
   A skill's default of an interface (`<id>.interface.default.md`, K13) is the lowest only when no plugin and no other
@@ -360,25 +366,25 @@ Edge IDs are in [graph.md](./graph.md).
   not used. An alias two names list is `ambiguous`, with both as options. `list` and `search` show only the new name,
   and the trace names the alias used.
 - R120 (UC19, E73): A load of a name a plugin's rename table (K38) lists as older, and that no contribution holds as
-  its own, warns `reference-renamed`, naming the new name, the plugin, and `reference migrate`. It still answers as
-  that name. An entry that is not a pair of valid bare names is ignored, with a `rename-invalid` warning.
+  its own, warns that the name is renamed, naming the new name, the plugin, and `reference migrate`. It still answers as
+  that name. An entry that is not a pair of valid bare names is ignored, with a warning. Each warning carries a stable
+  code.
 - R128 (UC19, E76): An alias on an interface document is also an older name of the document. A load of
   `<old id>.interface` resolves `<id>.interface`. No implementation of a `many` interface is named `<old id>`, so for
   one a load of `<old id>` resolves the interface document too: a plain document that becomes a `many` interface keeps
   its name. For a `one` interface, `<old id>` is the implementation's older name (R96). A file filed under either older
-  name in a tier applies as the interface document (R97) and, as an interface is never composed, is reported with
-  `interface-not-composed`. `check <older name>` checks the interface document, and `implementations <old id>` lists
-  the interface's implementations, each with a `reference-renamed` warning.
+  name in a tier applies as the interface document (R97) and, as an interface is never composed, is reported as
+  R14 says. `check <older name>` checks the interface document, and `implementations <old id>` lists
+  the interface's implementations, each with a warning that the name is renamed.
 - R154 (UC19, E65): A qualified alias `<old plugin>/<name>` on another plugin's or a default's contribution (not an
   interface document) says the name moved from the old plugin. While the old plugin holds no such name, a load of
-  `<old plugin>/<name>` resolves the owner's name, pinned to the owner's plugin, with a `reference-renamed` warning
-  naming the new pin; the bare older name is not renamed by it. When the old plugin still holds the name, it answers as
-  its own, with `alias-not-used`; two owners listing the move make it `ambiguous`. A step of `extends` that names the
-  old plugin for a moved name is missing, and its warning names the new pin, with a `reference-renamed` warning
+  `<old plugin>/<name>` resolves the owner's name, pinned to the owner's plugin, with a warning that the name is
+  renamed, naming the new pin; the bare older name is not renamed by it. When the old plugin still holds the name, it answers as
+  its own, with a warning that the alias is not used (R98); two owners listing the move make it `ambiguous`. A step of `extends` that names the
+  old plugin for a moved name is missing, and its warning names the new pin, with a warning that the name is renamed,
   pointing to `reference migrate`. A qualified alias naming the owner's own plugin is invalid (R96).
 
 ## Open questions
 
 - Q22: (kept open by the Council's choice, pod Q22 O47 and O122; cyberuni/cyber-sdd#289, cyber-agentkit#744) The statements' sources carry their Council quotes and history inline, where V8 allows rationale only as links; cyber-agentkit#744 moves them out once cyber-sdd#289 records a statement's state and sources in an annotation.
-- Q25: (kept open by the Council's choice, pod Q25 O54 and Council Q61 O150, "ok, to these: … Q25: O54."; cyber-agentkit#747; the last judge's findings F1 to F4 on #732, C3, C4, C6, C7, V7; all predate #732) No criterion covers `where` (UC2, UC2.5, UC2.6, UC2.10); R115 leaves out UC21.2 to UC21.4, UC21.6, and UC21.7; UC19.8 to UC19.11, UC1.10, and UC1.21 restate R96, R128, R154, R56, and R113 in full; R119, R120, R128, and R154 name literal warning codes where parent R39 asks only for a stable code. O54: file a follow-up issue for these, and keep this question open by the Council's choice until it lands. O55: fix them in this pull request. Recommended: O54.
 

@@ -243,7 +243,7 @@ what can be found, and every fault is reported as a warning.
 
 | Child | Use cases | Criteria |
 | --- | --- | --- |
-| [resolve](./resolve/README.md) | UC1, UC2, UC3, UC7, UC10, UC19, UC21 | Composition, Stack, Reporting, Legacy forms, Layers, Finding, Renames |
+| [resolve](./resolve/README.md) | UC1, UC2, UC3, UC7, UC10, UC19, UC21 | Composition, Stack, Reporting, Where, Legacy forms, Layers, Finding, Renames |
 | [annotations](./annotations/README.md) | resolve's UC1.24, UC1.25 | Annotation composition |
 | [write](./write/README.md) | UC5, UC9, UC11, UC18, UC20, UC22, UC23 | Writing, Migrating |
 | [interfaces](./interfaces/README.md) | UC6, UC15, UC24 | Interfaces, Families |
