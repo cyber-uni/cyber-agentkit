@@ -1,6 +1,6 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, parseInstructionTree } from './parse-instruction-tree.js'
+import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { idGrammar, matchAddress, matchSection } from './section-address.js'
 import { traceInstructionId } from './trace-instruction-id.js'
@@ -13,6 +13,7 @@ const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 export type InstructionSplit =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-split-point' }
 	| { status: 'invalid-id' }
@@ -44,6 +45,7 @@ export type InstructionSplitFile = {
 export type InstructionSplitAcross =
 	| { status: 'rewritten'; text: string; others: InstructionSplitFile[] }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-split-point' }
 	| { status: 'invalid-id' }
@@ -93,9 +95,11 @@ export function splitInstructionSection(
 	if (declared === undefined) return { status: 'not-found' }
 	const rewritten = rewriteEdges(declared, path, choice.edges, section.idPath, nextPath, section.id, choice.nextId)
 	if (rewritten === undefined) return { status: 'not-found' }
+	if (typeof rewritten !== 'string') return rewritten
 	const moved = movedPaths(model, found.index, point.index, nextPath)
 	const followed = rewriteMovedEdges(rewritten, path, model, moved)
 	if (followed === undefined) return { status: 'not-found' }
+	if (typeof followed !== 'string') return followed
 	return { status: 'rewritten', text: followed }
 }
 
@@ -138,6 +142,7 @@ export function splitInstructionSectionAcross(
 		const next = rewriteOtherSplit(other, before, home, section.idPath, secondPath, section.id, choice.nextId, moved)
 		if (next === 'missing-edge') return { status: 'missing-edge' }
 		if (next === undefined) return { status: 'not-found' }
+		if (typeof next !== 'string') return next
 		if (next !== other.text) rewritten.push({ path: other.path, text: next })
 	}
 	return { status: 'rewritten', text: same.text, others: rewritten }
@@ -331,7 +336,7 @@ function rewriteEdges(
 	secondPath: string,
 	firstId: string,
 	secondId: string,
-): string | undefined {
+): string | InstructionUnlocatedEdge | undefined {
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
 	const tree = parseInstructionTree(source, path)
@@ -356,7 +361,8 @@ function rewriteEdges(
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
@@ -371,7 +377,7 @@ function rewriteMovedEdges(
 	path: string,
 	before: InstructionModel,
 	moved: ReadonlyMap<string, string>,
-): string | undefined {
+): string | InstructionUnlocatedEdge | undefined {
 	if (moved.size === 0) return source
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
@@ -389,7 +395,8 @@ function rewriteMovedEdges(
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
@@ -407,7 +414,7 @@ function rewriteOtherSplit(
 	firstId: string,
 	secondId: string,
 	moved: ReadonlyMap<string, string>,
-): string | 'missing-edge' | undefined {
+): string | 'missing-edge' | InstructionUnlocatedEdge | undefined {
 	const model = parseInstructionFile(other.text, other.path)
 	if (model === undefined) return other.text
 	const source = other.text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
@@ -427,7 +434,8 @@ function rewriteOtherSplit(
 			const nextTarget = rewriteTarget(edge.target, followed)
 			if (nextTarget === edge.target) continue
 			const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-			if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+			if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+				return { status: 'unlocated-edge', path: other.path, target: edge.target }
 			spans.push({ start: range.start, end: range.end, text: nextTarget })
 			continue
 		}
@@ -438,7 +446,8 @@ function rewriteOtherSplit(
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path: other.path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	if (spans.length === 0) return other.text

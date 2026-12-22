@@ -679,6 +679,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (renamed.status === 'not-found')
 				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (renamed.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(renamed))
 			if (renamed.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -837,6 +838,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (moved.status === 'not-found')
 				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id} or the destination`)
+			if (moved.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(moved))
 			if (moved.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -982,6 +984,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (split.status === 'not-found')
 				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
+			if (split.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(split))
 			if (split.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -1085,6 +1088,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (merged.status === 'not-found')
 				return fail('section-not-found', `no section of ${args.file} matches the address ${args.keep} or ${args.from}`)
+			if (merged.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(merged))
 			if (merged.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -1306,4 +1310,9 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 			enhanceCommand(),
 		],
 	})
+}
+
+/** Why a rewrite stopped at an edge it could not find as written, and what the author does about it. */
+function unlocatedEdge({ path, target }: { path: string; target: string }): string {
+	return `${path} has a depends edge to ${target} that could not be found as written, so no file was changed; write that target plainly, without YAML escapes, and run the command again`
 }

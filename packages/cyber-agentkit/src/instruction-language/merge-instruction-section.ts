@@ -2,7 +2,7 @@ import { deleteInstructionId } from './delete-instruction-id.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { moveInstructionSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, parseInstructionTree } from './parse-instruction-tree.js'
+import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { matchAddress, matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
@@ -11,6 +11,7 @@ import type { InstructionTraceFile } from './trace-instruction-id.js'
 export type InstructionMerge =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-merge' }
 	| { status: 'duplicate-id' }
@@ -26,6 +27,7 @@ export type InstructionMergeFile = {
 export type InstructionMergeAcross =
 	| { status: 'rewritten'; text: string; others: InstructionMergeFile[] }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-merge' }
 	| { status: 'duplicate-id' }
@@ -63,10 +65,12 @@ export function mergeInstructionSection(
 	const movedPath = `${keptSection.idPath}/${fromSection.id}`
 	const pointed = rewriteEdges(moved.text, path, keptSection.idPath, fromSection.idPath, movedPath, 'section')
 	if (pointed === undefined) return { status: 'not-found' }
+	if (typeof pointed !== 'string') return pointed
 	const dropped = dropId(pointed, path, movedPath)
 	if (dropped === undefined) return { status: 'not-found' }
 	const rewritten = rewriteEdges(dropped, path, keptSection.idPath, fromSection.idPath, movedPath, 'nested')
 	if (rewritten === undefined) return { status: 'not-found' }
+	if (typeof rewritten !== 'string') return rewritten
 	const checked = parseInstructionFile(rewritten, path)
 	if (checked?.problems.some((problem) => problem.code === 'duplicate-id')) return { status: 'duplicate-id' }
 	return { status: 'rewritten', text: rewritten }
@@ -108,6 +112,7 @@ export function mergeInstructionSectionAcross(
 		if (parseInstructionFile(other.text, other.path) === undefined) continue
 		const next = rewriteOtherMerge(other.text, other.path, before, home, keptSection.idPath, fromSection.idPath)
 		if (next === undefined) return { status: 'not-found' }
+		if (typeof next !== 'string') return next
 		if (next !== other.text) rewritten.push({ path: other.path, text: next })
 	}
 	return { status: 'rewritten', text: same.text, others: rewritten }
@@ -131,7 +136,7 @@ function rewriteEdges(
 	fromPath: string,
 	movedPath: string,
 	scope: 'section' | 'nested',
-): string | undefined {
+): string | InstructionUnlocatedEdge | undefined {
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
 	const tree = parseInstructionTree(source, path)
@@ -155,7 +160,8 @@ function rewriteEdges(
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
@@ -191,7 +197,7 @@ function rewriteOtherMerge(
 	homePath: string,
 	keptPath: string,
 	fromPath: string,
-): string | undefined {
+): string | InstructionUnlocatedEdge | undefined {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return text
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
@@ -210,7 +216,8 @@ function rewriteOtherMerge(
 		const nextTarget = rewriteTarget(edge.target, nextPath)
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	if (spans.length === 0) return text

@@ -4,6 +4,7 @@ import {
 	annotationItemRange,
 	type InstructionTree,
 	type InstructionTreeNode,
+	type InstructionUnlocatedEdge,
 	parseInstructionTree,
 } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
@@ -17,6 +18,7 @@ const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
 export type InstructionRename =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-id' }
 	| { status: 'duplicate-id' }
@@ -31,6 +33,7 @@ export type InstructionRenameFile = {
 export type InstructionRenameAcross =
 	| { status: 'rewritten'; text: string; others: InstructionRenameFile[] }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-id' }
 	| { status: 'duplicate-id' }
@@ -58,12 +61,11 @@ export function renameInstructionId(
 	if (declared === undefined) return { status: 'not-found' }
 	if (!validNext(traced.kind, declared.ail?.identifier !== undefined, nextId)) return { status: 'invalid-id' }
 	if (duplicates(tree.model, traced.idPath, nextId)) return { status: 'duplicate-id' }
-	const spans = [
-		declarationSpan(source, tree, declared, traced.id, nextId),
-		...edgeSpans(source, tree, traced.dependents, traced.id, nextId),
-	]
-	if (spans.some((span) => span === undefined)) return { status: 'not-found' }
-	return { status: 'rewritten', text: apply(source, spans as Span[]) }
+	const declaration = declarationSpan(source, tree, declared, traced.id, nextId)
+	if (declaration === undefined) return { status: 'not-found' }
+	const edges = edgeSpans(source, path, tree, traced.dependents, traced.id, nextId)
+	if (!Array.isArray(edges)) return edges
+	return { status: 'rewritten', text: apply(source, [declaration, ...edges]) }
 }
 
 /**
@@ -96,6 +98,7 @@ export function renameInstructionIdAcross(
 		if (dependents.length === 0) continue
 		const next = rewriteOtherEdges(other.text, other.path, dependents, traced.id, nextId)
 		if (next === undefined) return { status: 'not-found' }
+		if (typeof next !== 'string') return next
 		rewritten.push({ path: other.path, text: next })
 	}
 	return { status: 'rewritten', text: renamed.text, others: rewritten }
@@ -107,13 +110,12 @@ function rewriteOtherEdges(
 	dependents: { target: string; line: number }[],
 	oldId: string,
 	nextId: string,
-): string | undefined {
+): string | InstructionUnlocatedEdge | undefined {
 	const tree = parseInstructionTree(text, path)
 	if (tree === undefined) return undefined
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-	const spans = edgeSpans(source, tree, dependents, oldId, nextId)
-	if (spans.some((span) => span === undefined)) return undefined
-	return apply(source, spans as Span[])
+	const spans = edgeSpans(source, path, tree, dependents, oldId, nextId)
+	return Array.isArray(spans) ? apply(source, spans) : spans
 }
 
 function validNext(kind: 'section' | 'entry', identifier: boolean, nextId: string): boolean {
@@ -174,18 +176,21 @@ function declarationSpan(
 
 function edgeSpans(
 	source: string,
+	path: string,
 	tree: InstructionTree,
 	dependents: { target: string; line: number }[],
 	oldId: string,
 	nextId: string,
-): (Span | undefined)[] {
+): Span[] | InstructionUnlocatedEdge {
 	const used = new Set<number>()
-	return dependents.map((dependent) => {
-		const nextTarget = rewriteTarget(dependent.target, oldId, nextId)
-		const range = annotationItemRange(tree, dependent.line, 'depends', dependent.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== dependent.target) return undefined
-		return { start: range.start, end: range.end, text: nextTarget }
-	})
+	const spans: Span[] = []
+	for (const { target, line } of dependents) {
+		const range = annotationItemRange(tree, line, 'depends', target, used)
+		if (range === undefined || source.slice(range.start, range.end) !== target)
+			return { status: 'unlocated-edge', path, target }
+		spans.push({ start: range.start, end: range.end, text: rewriteTarget(target, oldId, nextId) })
+	}
+	return spans
 }
 
 function rewriteTarget(target: string, oldId: string, nextId: string): string {

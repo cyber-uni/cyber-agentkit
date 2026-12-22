@@ -94,3 +94,14 @@ it('rewrites a same-file edge written in front matter', () => {
 		`${skill('"#sources"')}\n## Notes\n<!-- ail id: sources -->\n`,
 	)
 })
+
+it('stops at an edge whose written text differs from its target, naming the edge and its file', () => {
+	const other = { path: 'SKILL.md', text: skill('"AGENTS.md\\u0023references"') }
+	const unlocated = { status: 'unlocated-edge', path: 'SKILL.md', target: 'AGENTS.md#references' }
+	const choice = { at: 'Extra', nextId: 'extra', edges: {} }
+	const chosen = { ...other, edges: { 'line:5': 'extra' } }
+	expect(renameInstructionIdAcross(home, 'AGENTS.md', 'references', 'sources', [other])).toEqual(unlocated)
+	expect(moveInstructionSectionAcross(home, 'AGENTS.md', 'references', 'api', [other])).toEqual(unlocated)
+	expect(mergeInstructionSectionAcross(home, 'AGENTS.md', 'api', 'references', [other])).toEqual(unlocated)
+	expect(splitInstructionSectionAcross(home, 'AGENTS.md', 'references', choice, [chosen])).toEqual(unlocated)
+})

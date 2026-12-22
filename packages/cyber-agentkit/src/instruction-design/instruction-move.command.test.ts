@@ -52,6 +52,25 @@ async function run(...args: string[]): Promise<number> {
 }
 
 describe('instruction move', () => {
+	it('names the edge it cannot find as written, and writes no file', async () => {
+		const file = write('AGENTS.md', optedIn)
+		const escaped = `---
+name: s
+metadata:
+  ail: "1.0"
+  ail.depends: "AGENTS.md\\u0023references"
+---
+# S
+`
+		const other = write('SKILL.md', escaped)
+		expect(await run('move', file, 'references', '--to', 'api', '--also', other)).not.toBe(0)
+		expect(errors()).toContain('unlocated-edge')
+		expect(errors()).toContain('SKILL.md has a depends edge to AGENTS.md#references')
+		expect(errors()).not.toContain('section-not-found')
+		expect(read(file)).toBe(optedIn)
+		expect(read(other)).toBe(escaped)
+	})
+
 	it('moves a section under another parent and rewrites depends edges', async () => {
 		const file = write('AGENTS.md', optedIn)
 		expect(await run('move', file, 'references', '--to', 'api')).toBe(0)

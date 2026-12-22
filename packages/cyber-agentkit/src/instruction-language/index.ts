@@ -36,7 +36,12 @@ export { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-
 export type { InstructionMove, InstructionMoveAcross, InstructionMoveFile } from './move-instruction-section.js'
 export { moveInstructionSection, moveInstructionSectionAcross } from './move-instruction-section.js'
 export { parseInstructionFile } from './parse-instruction-file.js'
-export type { InstructionTree, InstructionTreeAil, InstructionTreeNode } from './parse-instruction-tree.js'
+export type {
+	InstructionTree,
+	InstructionTreeAil,
+	InstructionTreeNode,
+	InstructionUnlocatedEdge,
+} from './parse-instruction-tree.js'
 export { parseInstructionTree } from './parse-instruction-tree.js'
 export type { InstructionTarget } from './parse-target.js'
 export { parseTarget } from './parse-target.js'

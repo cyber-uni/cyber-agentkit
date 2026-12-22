@@ -1,6 +1,6 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import { annotationItemRange, parseInstructionTree } from './parse-instruction-tree.js'
+import { annotationItemRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
 import { matchAddress, matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
@@ -12,6 +12,7 @@ const fencePattern = /^ {0,3}(`{3,}|~{3,})/
 export type InstructionMove =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-destination' }
 	| { status: 'duplicate-id' }
@@ -27,6 +28,7 @@ export type InstructionMoveFile = {
 export type InstructionMoveAcross =
 	| { status: 'rewritten'; text: string; others: InstructionMoveFile[] }
 	| { status: 'not-found' }
+	| InstructionUnlocatedEdge
 	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-destination' }
 	| { status: 'duplicate-id' }
@@ -69,6 +71,7 @@ export function moveInstructionSection(
 	const placed = place(without, insertAt, adjusted)
 	const rewritten = rewriteEdges(placed, path, nextPath)
 	if (rewritten === undefined) return { status: 'not-found' }
+	if (typeof rewritten !== 'string') return rewritten
 	return { status: 'rewritten', text: rewritten }
 }
 
@@ -107,6 +110,7 @@ export function moveInstructionSectionAcross(
 		if (parseInstructionFile(other.text, other.path) === undefined) continue
 		const next = rewriteOtherEdges(other.text, other.path, before, home, section.idPath, nextPath)
 		if (next === undefined) return { status: 'not-found' }
+		if (typeof next !== 'string') return next
 		if (next !== other.text) rewritten.push({ path: other.path, text: next })
 	}
 	return { status: 'rewritten', text: same.text, others: rewritten }
@@ -119,7 +123,7 @@ function rewriteOtherEdges(
 	homePath: string,
 	movedPath: string,
 	nextPath: string,
-): string | undefined {
+): string | InstructionUnlocatedEdge | undefined {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return undefined
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
@@ -137,7 +141,8 @@ function rewriteOtherEdges(
 		const nextTarget = rewriteTarget(edge.target, remap(declared, movedPath, nextPath))
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	if (spans.length === 0) return text
@@ -207,7 +212,7 @@ function adjustHeadings(block: string, delta: number): string | undefined {
 	return next.join('\n')
 }
 
-function rewriteEdges(source: string, path: string, movedPath: string): string | undefined {
+function rewriteEdges(source: string, path: string, movedPath: string): string | InstructionUnlocatedEdge | undefined {
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return undefined
 	const tree = parseInstructionTree(source, path)
@@ -224,7 +229,8 @@ function rewriteEdges(source: string, path: string, movedPath: string): string |
 		const nextTarget = rewriteTarget(edge.target, declared)
 		if (nextTarget === edge.target) continue
 		const range = annotationItemRange(tree, edge.line, 'depends', edge.target, used)
-		if (range === undefined || source.slice(range.start, range.end) !== edge.target) return undefined
+		if (range === undefined || source.slice(range.start, range.end) !== edge.target)
+			return { status: 'unlocated-edge', path, target: edge.target }
 		spans.push({ start: range.start, end: range.end, text: nextTarget })
 	}
 	let next = source
