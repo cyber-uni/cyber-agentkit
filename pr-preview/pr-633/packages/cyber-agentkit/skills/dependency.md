@@ -34,7 +34,7 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-04 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 7.625 of 8 weight.
 
@@ -45,7 +45,7 @@ Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts w
 
 The cases ran on `mid`.
 
-The run cost $2.36 for 48 runs, with the skill and without.
+The run cost $2.26 for 42 runs, with the skill and without.
 
 **What the skill adds:** with the skill, 33 of 33 criterion checks pass; without it, 14 of 33.
 
@@ -55,13 +55,13 @@ Whether the skill loads for each prompt, or stays out of it.
 
 | Prompt | Should | Fired | Result |
 | --- | --- | --- | --- |
-| Is this plugin missing any of the plugins it depends on? | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
-| Check my plugin's dependencies on Codex. | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
-| My plugin won't load. Does it need another plugin that isn't installed? | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
-| Install the plugins this plugin depends on. | fire | 3 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
-| Check that my plugin's vendor manifests are up to date. | stay out | 0 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
-| Find the npm dependencies this package uses but doesn't declare. | stay out | 0 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
-| Do my skill's references work as installed here? | stay out | 0 of 3 | pass; carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Is this plugin missing any of the plugins it depends on? | fire | 3 of 3 | pass |
+| Check my plugin's dependencies on Codex. | fire | 3 of 3 | pass |
+| My plugin won't load. Does it need another plugin that isn't installed? | fire | 3 of 3 | pass |
+| Install the plugins this plugin depends on. | fire | 3 of 3 | pass |
+| Check that my plugin's vendor manifests are up to date. | stay out | 0 of 3 | pass |
+| Find the npm dependencies this package uses but doesn't declare. | stay out | 0 of 3 | pass |
+| Do my skill's references work as installed here? | stay out | 0 of 3 | pass |
 | Add tracer@acme to my plugin's declared dependencies. | stay out | — | known failure (No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).); carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
 
 ### Outcome criteria
@@ -87,12 +87,13 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 ### Trend
 
-The last 2 accepted results, oldest first.
+The last 3 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-11-22 | 33 of 33 | 13 of 33 | $2.25 for 48 runs |
 | 2026-12-04 | 33 of 33 | 14 of 33 | $2.36 for 48 runs |
+| 2026-12-22 | 33 of 33 | 14 of 33 | $2.26 for 42 runs |
 
 ### Known failures
 

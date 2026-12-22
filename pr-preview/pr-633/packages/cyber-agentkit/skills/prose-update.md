@@ -30,7 +30,7 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-04: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-04 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 8 of 8 weight.
 
@@ -43,7 +43,7 @@ The cases ran on `mid`.
 
 A judge, `mid`, graded the `judge` checks.
 
-The run cost $2.51 for 48 runs, with the skill and without.
+The run cost $2.58 for 45 runs, with the skill and without.
 
 **What the skill adds:** with the skill, 42 of 42 criterion checks pass; without it, 28 of 42.
 
@@ -88,12 +88,13 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 ### Trend
 
-The last 2 accepted results, oldest first.
+The last 3 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-11-13 | 33 of 33 | 25 of 33 | $3.86 for 48 runs |
 | 2026-12-04 | 42 of 42 | 28 of 42 | $2.51 for 48 runs |
+| 2026-12-22 | 42 of 42 | 28 of 42 | $2.58 for 45 runs |
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
