@@ -42,6 +42,20 @@ export type Selection = {
 	 * no case is selected for it.
 	 */
 	notSelecting?: string[]
+	/** The command that prints what one of the stale cases reads (R240); left out when no recorded case went stale. */
+	explain?: string
+}
+
+/**
+ * The selection with the command that explains its first case that went stale since it was recorded (R240). A case with no
+ * entry was never current, so nothing staled it. `file` is the skill's `SKILL.md`, as the author would type it.
+ */
+export function withExplain(selection: Selection, file: string): Selection {
+	const scope = selection.scopes.find((item) => item.inputsChanged?.length || item.caseChanged?.length)
+	const id = scope?.caseChanged?.[0] ?? scope?.cases.find((item) => !scope.noEntry?.includes(item))
+	if (id === undefined) return selection
+	const quoted = (word: string) => (/^[\w./@:~-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`)
+	return { ...selection, explain: `cyber-agentkit instruction explain ${quoted(file)} --case ${quoted(id)}` }
 }
 
 /**
@@ -127,6 +141,9 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 	}
 }
 
+/** The line that leads the author from a stale case to what it reads (R240). */
+export const explainLine = (command: string) => `why a case is stale: run \`${command}\` to see everything it reads`
+
 /** One line per scope selected, for a text report: the scope, its cases, and why (R177). */
 export function selectionLines(selection: Selection): string[] {
 	const lines = selection.scopes.map((item) => {
@@ -147,6 +164,7 @@ export function selectionLines(selection: Selection): string[] {
 		)
 	for (const edge of selection.unresolvedEdges ?? []) lines.push(`unresolved edge: ${edge}`)
 	for (const item of selection.notSelecting ?? []) lines.push(`not selecting: ${item}; no case is stale for it`)
+	if (selection.explain) lines.push(explainLine(selection.explain))
 	return lines
 }
 

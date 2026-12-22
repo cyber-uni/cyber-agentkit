@@ -105,7 +105,14 @@ import {
 } from './skill-test-harness.js'
 import { type TriageCase, triageCase, triageText } from './skill-triage.js'
 import { type SkillVetReport, vetSkill } from './skill-vet.js'
-import { type Selection, selectionLines, selectStale, sharedInputHint } from './stale-cases.js'
+import {
+	explainLine,
+	type Selection,
+	selectionLines,
+	selectStale,
+	sharedInputHint,
+	withExplain,
+} from './stale-cases.js'
 import { measureStructure, type StructureMeasure, type StructureSources, structureSource } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
@@ -569,6 +576,7 @@ function testText(result: TestResult, folder?: string): string {
 	if (result.replies) lines.push(`replies of every run: ${folder ? join(folder, result.replies) : result.replies}`)
 	// Which scopes ran and why, when the current cases were left out (R177).
 	if (result.selected?.current || result.selected?.notSelecting?.length) lines.push(...selectionLines(result.selected))
+	else if (result.selected?.explain) lines.push(explainLine(result.selected.explain))
 	if (result.partial)
 		lines.push(`partial: only ${result.partial.cases.join(', ')} ran; compared with their expected entries only`)
 	if (incomplete)
@@ -879,7 +887,10 @@ function testCommand({
 		let selection: Selection | undefined
 		const evalSet = readEvalSet(skill.folder, planned.plan.criteria)
 		if (!args.case?.length && !args.all && !resume && inputs && evalSet) {
-			selection = selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet))
+			selection = withExplain(
+				selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet)),
+				join(args.folder, 'SKILL.md'),
+			)
 			if (selection.stale.length < evalSet.cases.length) {
 				if (selection.stale.length) planned = planTest(skill, { ...planOptions, cases: selection.stale })
 				else {
