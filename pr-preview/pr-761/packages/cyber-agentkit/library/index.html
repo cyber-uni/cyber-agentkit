@@ -264,8 +264,8 @@ rename is refused, no named file is rewritten.
 <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt;</code> does the same-file rewrite in place. <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt; --also &lt;other&gt;</code> also rewrites that other file.</p>
 <p><code dir="auto">annotateInstructionId(text, path, address, key, items)</code> sets one key of a declaration’s annotation, such as <code dir="auto">sdd.state</code> or
 <code dir="auto">depends</code>, to <code dir="auto">items</code>, or removes the key when <code dir="auto">items</code> is empty. It adds an annotation when the declaration has none, and
-leaves every other character as written. It answers <code dir="auto">invalid-key</code> for an id, and <code dir="auto">invalid-value</code> for a value that would not
-read back. <code dir="auto">instruction annotate &lt;file&gt; &lt;id&gt; &lt;key&gt; &lt;value&gt;</code>, or <code dir="auto">--remove</code>, does the same in place.</p>
+leaves all other text as written. It answers <code dir="auto">invalid-key</code> for an id or an unknown bare key, <code dir="auto">invalid-value</code> for a value that
+would not read back, and <code dir="auto">unplaceable</code> when no place for the annotation keeps the rest of the file meaning what it did. <code dir="auto">instruction annotate &lt;file&gt; &lt;id&gt; &lt;key&gt; &lt;value&gt;</code>, or <code dir="auto">--remove</code>, does the same in place.</p>
 <p><code dir="auto">deleteInstructionId(text, path, address)</code> removes that declaration’s id so the address no longer names a section or
 an entry. Every other character stays as written. When a same-file
 <code dir="auto">depends</code> edge still names the declaration, or goes through its id as <code dir="auto">#a/b</code> goes through <code dir="auto">a</code>, it writes nothing.
