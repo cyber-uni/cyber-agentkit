@@ -24,7 +24,7 @@ references stays in prose.
 `
 
 it('R4: a file that does not opt in is not rewritten', () => {
-	expect(moveInstructionSection('# Title\n', skill, 'references', 'api')).toBeUndefined()
+	expect(moveInstructionSection('# Title\n', skill, 'references', 'api')).toEqual({ status: 'not-opted-in' })
 })
 
 it('R1, R2, R3, R8: moving a section under another parent updates id path and depends edges only', () => {

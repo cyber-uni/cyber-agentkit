@@ -32,7 +32,7 @@ it('R4: a file that does not opt in is not rewritten', () => {
 			nextId: 'configure',
 			edges: {},
 		}),
-	).toBeUndefined()
+	).toEqual({ status: 'not-opted-in' })
 })
 
 it('R1, R2, R3, R9: splitting a section keeps the original id and remaps chosen edges only', () => {
@@ -123,5 +123,5 @@ it('R8: an edge with no chosen part is not rewritten', () => {
 			nextId: 'configure',
 			edges: {},
 		}),
-	).toEqual({ status: 'missing-edge' })
+	).toMatchObject({ status: 'missing-edge' })
 })

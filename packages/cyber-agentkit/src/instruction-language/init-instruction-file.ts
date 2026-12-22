@@ -200,8 +200,3 @@ function applyProposal(
 		return { status: 'blocked', reason: formatted.problems.map((problem) => problem.message).join('; ') }
 	return { status: 'proposed', text: formatted.text }
 }
-
-/** The file init would write (instruction-init R6 to R8). The same as `proposeInstructionInit`. */
-export function initInstructionFile(text: string, path: string): InstructionInit {
-	return proposeInstructionInit(text, path)
-}

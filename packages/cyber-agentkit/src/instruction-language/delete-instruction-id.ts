@@ -5,6 +5,7 @@ import { dependentsAcross, type InstructionTraceDependent, type InstructionTrace
 
 /** What deleting an address in one opted-in file answers (instruction-delete R1 to R5). */
 export type InstructionDelete =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
@@ -12,6 +13,7 @@ export type InstructionDelete =
 
 /** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
 export type InstructionDeleteAcross =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
@@ -19,16 +21,16 @@ export type InstructionDeleteAcross =
 
 /**
  * Deletes a declared id in an opted-in file so that address no longer names a section or an entry
- * (instruction-delete R1 to R6). Answers `undefined` when the file does not opt in. The given text is not changed.
+ * (instruction-delete R1 to R6). Answers `not-opted-in` when the file does not opt in. The given text is not changed.
  */
-export function deleteInstructionId(text: string, path: string, address: string): InstructionDelete | undefined {
+export function deleteInstructionId(text: string, path: string, address: string): InstructionDelete {
 	return deleteInstructionIdAcross(text, path, address)
 }
 
 /**
  * Deletes a declared id in an opted-in file after checking every `depends` edge and mention of that file and of each
  * named other file (instruction-delete-across-files R1 to R11). One whose address goes through the id, such as `#a/b` for
- * `a`, is a dependent too. Answers `undefined` when the deleted file does not opt in. A named other file that does not
+ * `a`, is a dependent too. Answers `not-opted-in` when the deleted file does not opt in. A named other file that does not
  * opt in adds no dependent. When a dependent remains, no named file is rewritten. The given texts are not changed.
  */
 export function deleteInstructionIdAcross(
@@ -36,9 +38,9 @@ export function deleteInstructionIdAcross(
 	path: string,
 	address: string,
 	others: readonly InstructionTraceFile[] = [],
-): InstructionDeleteAcross | undefined {
+): InstructionDeleteAcross {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return undefined
+	if (model === undefined) return { status: 'not-opted-in' }
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const dependents = dependentsAcross({ path, model }, others, (use) => writtenAt(use, found.idPath) !== undefined)

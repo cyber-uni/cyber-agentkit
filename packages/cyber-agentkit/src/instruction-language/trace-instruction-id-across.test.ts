@@ -49,7 +49,9 @@ it('R1, R2, R6: a named other file adds the depends edges that name the declarat
 })
 
 it('R3, R4, R5: the same-file refusals still hold when other files are named', () => {
-	expect(traceInstructionIdAcross('# Title\n', skill, 'notes', [{ text: other, path: notes }])).toBeUndefined()
+	expect(traceInstructionIdAcross('# Title\n', skill, 'notes', [{ text: other, path: notes }])).toEqual({
+		status: 'not-opted-in',
+	})
 	expect(traceInstructionIdAcross(optedIn, skill, 'missing', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})

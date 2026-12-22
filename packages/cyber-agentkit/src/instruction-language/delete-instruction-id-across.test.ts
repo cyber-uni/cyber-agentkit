@@ -64,7 +64,9 @@ notes is named in prose.
 })
 
 it('R3, R4, R10: the same-file refusals still hold', () => {
-	expect(deleteInstructionIdAcross('# Title\n', skill, 'notes', [{ text: other, path: notes }])).toBeUndefined()
+	expect(deleteInstructionIdAcross('# Title\n', skill, 'notes', [{ text: other, path: notes }])).toEqual({
+		status: 'not-opted-in',
+	})
 	expect(deleteInstructionIdAcross(optedIn, skill, 'missing', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})

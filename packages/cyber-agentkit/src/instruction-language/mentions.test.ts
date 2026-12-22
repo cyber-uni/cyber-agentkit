@@ -141,8 +141,9 @@ describe('a change to the declaration', () => {
 	it('asks which part a mention of a split section means', () => {
 		const text = opted('See [#rules].').replace('- **R2**', '### More\n\n- **R2**')
 		const choice = { at: 'More', nextId: 'more' }
-		expect(splitInstructionSection(text, 'spec.md', 'rules', { ...choice, edges: {} })).toEqual({
+		expect(splitInstructionSection(text, 'spec.md', 'rules', { ...choice, edges: {} })).toMatchObject({
 			status: 'missing-edge',
+			uses: [{ target: '#rules', line: 15, mention: true }],
 		})
 		const split = splitInstructionSection(text, 'spec.md', 'rules', { ...choice, edges: { notes: 'more' } })
 		expect(split?.status === 'rewritten' && split.text).toContain('See [#more].')

@@ -96,9 +96,9 @@ it('R3: an edge that named a subsection or an entry of the moved text follows th
 })
 
 it('R5, R6, R7, R8, R12: the same-file refusals still hold and rewrite no named file', () => {
-	expect(
-		moveInstructionSectionAcross('# Title\n', skill, 'references', 'api', [{ text: other, path: notes }]),
-	).toBeUndefined()
+	expect(moveInstructionSectionAcross('# Title\n', skill, 'references', 'api', [{ text: other, path: notes }])).toEqual(
+		{ status: 'not-opted-in' },
+	)
 	expect(moveInstructionSectionAcross(optedIn, skill, 'missing', 'api', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})

@@ -28,7 +28,7 @@ configure stays in prose.
 `
 
 it('R4: a file that does not opt in is not rewritten', () => {
-	expect(mergeInstructionSection('# Title\n', skill, 'setup', 'configure')).toBeUndefined()
+	expect(mergeInstructionSection('# Title\n', skill, 'setup', 'configure')).toEqual({ status: 'not-opted-in' })
 })
 
 it('R1, R2, R3, R8: merging two siblings keeps the first id and remaps depends edges only', () => {

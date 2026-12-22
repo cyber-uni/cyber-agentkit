@@ -16,9 +16,10 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import {
 	type InstructionTarget,
 	type InstructionTargetMember,
+	type InstructionTargetOffsets,
+	memberPartOffsets,
 	parseTarget,
 	targetMembers,
-	targetPartOffsets,
 } from './parse-target.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
@@ -46,9 +47,8 @@ export type InstructionTreeAil = {
 			ranges: InstructionRange[]
 			/** The `,` separators between items, in order. */
 			commas: InstructionRange[]
-			targets?: InstructionTarget[]
-			/** Each `depends` item's grammar parts, in item order. */
-			targetParts?: InstructionTargetParts[]
+			/** What the `depends` items name, in order: one for a plain item, one for each id of a group. */
+			targets?: InstructionTreeTarget[]
 		}[]
 		malformed?: { text: string; range: InstructionRange }[]
 	}
@@ -81,13 +81,25 @@ export type InstructionTreeAil = {
 		depends?: {
 			items: string[]
 			ranges: InstructionRange[]
-			targets: InstructionTarget[]
-			targetParts: InstructionTargetParts[]
+			targets: InstructionTreeTarget[]
 		}
 	}
 }
 
-/** Source ranges of one `depends` item's grammar parts. Arrays are empty when that part is absent. */
+/** One target a `depends` item names. */
+export type InstructionTreeTarget = {
+	/** The index of the item in `items`. */
+	item: number
+	/** The target, whole: for the `R2` of `a.md#{R1, R2}`, `a.md#R2`. */
+	target: string
+	parsed: InstructionTarget
+	/** Where it is written: the item, or, in a group, its address or the range that takes it in. */
+	range: InstructionRange
+	/** The grammar parts written there; none for one a range takes in. */
+	parts: InstructionTargetParts
+}
+
+/** Source ranges of one target's grammar parts. Arrays are empty when that part is absent. */
 type InstructionTargetParts = {
 	prefix?: InstructionRange
 	name?: InstructionRange
@@ -187,8 +199,7 @@ function frontMatterOf(
 					depends: {
 						items: depends.map((item) => item.text),
 						ranges: depends.map((item) => item.range),
-						targets: depends.map((item) => parseTarget(item.text)),
-						targetParts: depends.map((item) => targetPartsOf(item.text, item.range)),
+						targets: depends.flatMap((item, index) => treeTargets(index, item.text, item.range)),
 					},
 				}),
 	}
@@ -270,9 +281,12 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 						commas: (span?.commas ?? []).map((mark) => itemRange(comment, range, mark)),
 						...(key.key === 'depends'
 							? {
-									targets: key.items.map((item) => parseTarget(item)),
-									targetParts: key.items.map((item, itemIndex) =>
-										targetPartsOf(item, itemRange(comment, range, span?.items[itemIndex] ?? { start: 0, end: 0 })),
+									targets: key.items.flatMap((item, itemIndex) =>
+										treeTargets(
+											itemIndex,
+											item,
+											itemRange(comment, range, span?.items[itemIndex] ?? { start: 0, end: 0 }),
+										),
 									),
 								}
 							: {}),
@@ -309,8 +323,21 @@ function keyNameRanges(key: string, keyRange: InstructionRange): { text: string;
 	]
 }
 
-function targetPartsOf(item: string, base: InstructionRange): InstructionTargetParts {
-	const offsets = targetPartOffsets(item)
+function treeTargets(index: number, item: string, base: InstructionRange): InstructionTreeTarget[] {
+	return targetMembers(item).map((member) => ({
+		item: index,
+		target: member.target,
+		parsed: parseTarget(member.target),
+		range: shiftRange(base, item, member),
+		parts: targetPartsOf(item, base, memberPartOffsets(member)),
+	}))
+}
+
+function targetPartsOf(
+	item: string,
+	base: InstructionRange,
+	offsets: InstructionTargetOffsets,
+): InstructionTargetParts {
 	const span = (part: { start: number; end: number }) => shiftRange(base, item, part)
 	return {
 		...(offsets.prefix === undefined ? {} : { prefix: span(offsets.prefix) }),

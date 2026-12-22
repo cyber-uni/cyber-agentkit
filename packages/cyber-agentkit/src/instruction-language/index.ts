@@ -15,7 +15,7 @@ export {
 	parseIdentifier,
 } from './identifier.js'
 export type { InstructionInit, InstructionInitProposal, InstructionInitSection } from './init-instruction-file.js'
-export { initInstructionFile, proposeInstructionInit } from './init-instruction-file.js'
+export { proposeInstructionInit } from './init-instruction-file.js'
 export type {
 	InstructionEdge,
 	InstructionEdgeReason,
@@ -41,11 +41,12 @@ export type {
 	InstructionTree,
 	InstructionTreeAil,
 	InstructionTreeNode,
+	InstructionTreeTarget,
 	InstructionUnlocatedEdge,
 } from './parse-instruction-tree.js'
 export { parseInstructionTree } from './parse-instruction-tree.js'
-export type { InstructionTarget } from './parse-target.js'
-export { parseTarget } from './parse-target.js'
+export type { InstructionTarget, InstructionTargetMember } from './parse-target.js'
+export { parseTarget, targetMembers } from './parse-target.js'
 export type { InstructionRename, InstructionRenameAcross, InstructionRenameFile } from './rename-instruction-id.js'
 export { renameInstructionId, renameInstructionIdAcross } from './rename-instruction-id.js'
 export type { InstructionFileLookup, InstructionReferenceLookup } from './resolve-edges.js'

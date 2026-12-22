@@ -19,6 +19,7 @@ const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
 
 /** What renaming an address in one opted-in file answers (instruction-rename R1 to R6). */
 export type InstructionRename =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
@@ -31,27 +32,23 @@ export type InstructionRenameFile = {
 
 /** What renaming an address across named files answers (instruction-rename-across-files R1 to R12). */
 export type InstructionRenameAcross =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string; others: InstructionRenameFile[] }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
 
 /**
  * Renames a declared id in an opted-in file and rewrites every same-file `depends` edge and mention whose address goes
- * through it (instruction-rename R1 to R7). Answers `undefined` when the file does not opt in. The given text is not
+ * through it (instruction-rename R1 to R7). Answers `not-opted-in` when the file does not opt in. The given text is not
  * changed.
  */
-export function renameInstructionId(
-	text: string,
-	path: string,
-	address: string,
-	nextId: string,
-): InstructionRename | undefined {
+export function renameInstructionId(text: string, path: string, address: string, nextId: string): InstructionRename {
 	return withoutOthers(renameInstructionIdAcross(text, path, address, nextId))
 }
 
 /**
  * Renames a declared id in an opted-in file and rewrites every `depends` edge and mention whose address goes through it,
- * in that file and in each named other file (instruction-rename-across-files R1 to R12). Answers `undefined` when the
+ * in that file and in each named other file (instruction-rename-across-files R1 to R12). Answers `not-opted-in` when the
  * renamed file does not opt in. A named other file that does not opt in is left as written. When the rename is refused,
  * no named file is rewritten. The given texts are not changed.
  */
@@ -61,10 +58,10 @@ export function renameInstructionIdAcross(
 	address: string,
 	nextId: string,
 	others: readonly InstructionTraceFile[] = [],
-): InstructionRenameAcross | undefined {
+): InstructionRenameAcross {
 	const source = normalizedText(text)
 	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
+	if (model === undefined) return { status: 'not-opted-in' }
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	if (!validNext(found.kind, declaresByLabel(source, path, found), nextId)) return { status: 'invalid-id' }

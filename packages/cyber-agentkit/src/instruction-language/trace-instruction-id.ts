@@ -23,6 +23,7 @@ export type InstructionTraceDependent = {
 
 /** What tracing an address in one opted-in file answers (instruction-trace R1 to R5). */
 export type InstructionTrace =
+	| { status: 'not-opted-in' }
 	| {
 			status: 'found'
 			kind: 'section' | 'entry'
@@ -35,19 +36,19 @@ export type InstructionTrace =
 	| { status: 'ambiguous'; paths: string[] }
 
 /** The uses of the declarations of `home` that `counts` takes, in that file and then in each other file that opts in. */
-export function dependentsAcross(
+export function dependentsAcross<File extends InstructionTraceFile>(
 	home: InstructionHome,
-	others: readonly InstructionTraceFile[],
-	counts: (use: InstructionUse) => boolean,
+	others: readonly File[],
+	counts: (use: InstructionUse, file?: File) => boolean,
 ): InstructionTraceDependent[] {
-	const dependentsIn = (model: InstructionModel, file?: string): InstructionTraceDependent[] =>
+	const dependentsIn = (model: InstructionModel, file?: File): InstructionTraceDependent[] =>
 		usesOf(model, home)
-			.filter(counts)
+			.filter((use) => counts(use, file))
 			.map(({ edge }) => ({
 				target: edge.target,
 				line: edge.line,
 				...('range' in edge ? { mention: true as const } : {}),
-				...(file === undefined ? {} : { file }),
+				...(file === undefined ? {} : { file: file.path }),
 				...(edge.section === undefined ? {} : { section: edge.section }),
 				...(edge.entry === undefined ? {} : { entry: edge.entry }),
 			}))
@@ -55,22 +56,22 @@ export function dependentsAcross(
 	return [
 		...dependentsIn(home.model),
 		...otherFiles(home.path, others).flatMap((other) =>
-			dependentsIn(parseInstructionFile(other.text, other.path) as InstructionModel, other.path),
+			dependentsIn(parseInstructionFile(other.text, other.path) as InstructionModel, other),
 		),
 	]
 }
 
 /**
  * Lists where an address is declared in an opted-in file and which same-file `depends` edges and mentions name that
- * declaration (instruction-trace R1 to R6). Answers `undefined` when the file does not opt in.
+ * declaration (instruction-trace R1 to R6). Answers `not-opted-in` when the file does not opt in.
  */
-export function traceInstructionId(text: string, path: string, address: string): InstructionTrace | undefined {
+export function traceInstructionId(text: string, path: string, address: string): InstructionTrace {
 	return traceInstructionIdAcross(text, path, address)
 }
 
 /**
  * Lists the same-file trace of an address, then every `depends` edge and mention of each named other file whose path and
- * address name that declaration (instruction-trace-across-files R1 to R10). Answers `undefined` when the traced file does
+ * address name that declaration (instruction-trace-across-files R1 to R10). Answers `not-opted-in` when the traced file does
  * not opt in. A named other file that does not opt in adds no dependent. A whole-file edge, a `ref:` edge, and a URL add
  * none.
  */
@@ -79,9 +80,9 @@ export function traceInstructionIdAcross(
 	path: string,
 	address: string,
 	others: readonly InstructionTraceFile[] = [],
-): InstructionTrace | undefined {
+): InstructionTrace {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return undefined
+	if (model === undefined) return { status: 'not-opted-in' }
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const { kind, id, idPath, range } = found

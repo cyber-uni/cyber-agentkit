@@ -80,9 +80,9 @@ it('R3: an address that used an id path keeps the rest of that path', () => {
 })
 
 it('R5, R6, R7, R11: the same-file refusals still hold and rewrite no named file', () => {
-	expect(
-		renameInstructionIdAcross('# Title\n', skill, 'notes', 'impl-notes', [{ text: other, path: notes }]),
-	).toBeUndefined()
+	expect(renameInstructionIdAcross('# Title\n', skill, 'notes', 'impl-notes', [{ text: other, path: notes }])).toEqual({
+		status: 'not-opted-in',
+	})
 	expect(renameInstructionIdAcross(optedIn, skill, 'missing', 'other', [{ text: other, path: notes }])).toEqual({
 		status: 'not-found',
 	})

@@ -144,7 +144,7 @@ it('R5: a file that does not opt in is not rewritten', () => {
 		splitInstructionSectionAcross('# Title\n', skill, 'setup', choice, [
 			{ text: other, path: notes, edges: { verdict: 'configure' } },
 		]),
-	).toBeUndefined()
+	).toEqual({ status: 'not-opted-in' })
 })
 
 it('R6, R7, R8, R13: a refused split rewrites no named file', () => {
@@ -161,7 +161,7 @@ it('R6, R7, R8, R13: a refused split rewrites no named file', () => {
 it('R9: an other-file edge with no chosen part rewrites no named file', () => {
 	expect(
 		splitInstructionSectionAcross(optedIn, skill, 'setup', choice, [{ text: other, path: notes, edges: {} }]),
-	).toEqual({ status: 'missing-edge' })
+	).toMatchObject({ status: 'missing-edge' })
 })
 
 it('R11: a named other file that does not opt in is left as written', () => {

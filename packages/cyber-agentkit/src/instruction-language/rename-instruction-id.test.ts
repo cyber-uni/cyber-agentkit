@@ -26,7 +26,7 @@ notes in a fence
 `
 
 it('R4: a file that does not opt in is not rewritten', () => {
-	expect(renameInstructionId('# Title\n', skill, 'notes', 'impl-notes')).toBeUndefined()
+	expect(renameInstructionId('# Title\n', skill, 'notes', 'impl-notes')).toEqual({ status: 'not-opted-in' })
 })
 
 it('R1, R2, R3, R7: renaming a section id updates the declaration and depends edges only', () => {

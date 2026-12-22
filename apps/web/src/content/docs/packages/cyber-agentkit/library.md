@@ -166,31 +166,32 @@ stale. A heading, code, a comment, and a Markdown link hold no mention. Text tha
 as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
 mention as they treat a `depends` edge, and a trace marks it with `mention: true`.
 
-A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
+The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `not-found`, `ambiguous` with
+the `paths` it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
 declaration than it did, it answers `broken-edge` with the file and the target, or `ambiguous`, and rewrites nothing.
 
 `parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
 source range, and overlays the annotations, Identifiers, sections, entries, edges, and mentions the model already knows. A bold
 Identifier's overlay includes the source range of `**id**`, of each `**` and of the letters, number, and dotted numbers inside it, and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character's source range). Each annotation item includes the source range of its
-text, `parseVersion` reads a version such as `1.0.0` into those numbers and `formatVersion` writes them back. A comment that carries a version includes that token, its dotted numbers, and its source range. The same comment keeps the source range of `<!--`, the `ail` tag, `-->`, and each `;`, `:`, and `,`, and each key token and unreadable part does too, so a later rewrite can change that label, a `depends` target, the version, or a key without searching the file. A `depends` edge of the whole file, from the opt-in comment or from `metadata.ail.depends`, is recorded on the root. A file that opts in through front matter also keeps, on the root, the source range of `ail`, of the version scalar, of `ail.depends`, and of each depends item. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
+text, `parseVersion` reads a version such as `1.0.0` into those numbers and `formatVersion` writes them back. A comment that carries a version includes that token, its dotted numbers, and its source range. The same comment keeps the source range of `<!--`, the `ail` tag, `-->`, and each `;`, `:`, and `,`, and each key token and unreadable part does too, so a later rewrite can change that label, a `depends` target, the version, or a key without searching the file. The `targets` of a `depends` key are what its items name, each with its parts: one for a plain item, one for each id of a group, which `targetMembers` reads from an item. A `depends` edge of the whole file, from the opt-in comment or from `metadata.ail.depends`, is recorded on the root. A file that opts in through front matter also keeps, on the root, the source range of `ail`, of the version scalar, of `ail.depends`, and of each depends item. It returns `undefined` when the file did not opt in. The current model is still on `tree.model`.
 
 `traceInstructionId(text, path, address)` finds the section or entry that address names in an opted-in file and lists
-every same-file `depends` edge that names that declaration. It returns `undefined` when the file did not opt in.
+every same-file `depends` edge that names that declaration.
 `traceInstructionIdAcross(text, path, address, others)` adds every `depends` edge of each named other file whose path
 and address name that declaration. `instruction trace <file> <id> --also <other>` does the same read.
 
-`proposeInstructionInit(text, path)` proposes the opt-in, a section id for each section that lacks one, and, when the file does not yet opt in, `depends` from the relative links each section already has. It returns the written text in canonical form. `initInstructionFile` is the same call.
+`proposeInstructionInit(text, path)` proposes the opt-in, a section id for each section that lacks one, and, when the file does not yet opt in, `depends` from the relative links each section already has. It returns the written text in canonical form.
 `instruction init <file>` prints that proposal and writes nothing; `instruction init --yes <file>` writes it.
 
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
-that named it. Every other character stays as written. It returns `undefined` when the file did not opt in.
+that named it. Every other character stays as written.
 `renameInstructionIdAcross(text, path, address, nextId, others)` also rewrites every `depends` edge of each named other
 file whose path and address name that declaration. A named other file that does not opt in is left as written. When the
 rename is refused, no named file is rewritten.
 `instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
 `deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
-an entry. Every other character stays as written. It returns `undefined` when the file did not opt in. When a same-file
+an entry. Every other character stays as written. When a same-file
 `depends` edge still names the declaration, or goes through its id as `#a/b` goes through `a`, it writes nothing.
 `deleteInstructionIdAcross(text, path, address, others)` also refuses when a `depends` edge of a named other file still
 names that declaration. A named other file that does not opt in adds no dependent. When the delete is refused, no named
@@ -200,17 +201,17 @@ checks that other file before writing.
 
 `moveInstructionSection(text, path, address, destination?)` moves that section and the subsections under it under
 `destination`, or to the file root when `destination` is omitted. Same-file `depends` edges that named a moved
-declaration are rewritten to the new full id path. It returns `undefined` when the file did not opt in.
+declaration are rewritten to the new full id path.
 `moveInstructionSectionAcross(text, path, address, destination, others)` also rewrites every `depends` edge of each
 named other file whose path names the moved file and whose address named a declaration in the moved text. A named
 other file that does not opt in is left as written. When the move is refused, no named file is rewritten.
 `instruction move <file> <id> [--to <destination>]` does the same-file rewrite in place. `instruction move <file> <id> [--to <destination>] --also <other>` also rewrites that other file.
 
-`splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, gives the second part `nextId`, and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. A `depends` edge that named a declaration in the second part follows that declaration's new id path, with no chosen part. It returns `undefined` when the file did not opt in.
-`splitInstructionSectionAcross(text, path, address, { at, nextId, edges }, others)` also rewrites every `depends` edge of each named other file whose path names the split file and whose address named the original section, or a declaration in the second part. The caller names an edge of the original section by the other file and the id of the section or entry that holds it. A named other file that does not opt in is left as written. When the split is refused, no named file is rewritten.
+`splitInstructionSection(text, path, address, { at, nextId, edges })` splits that section at a heading inside it, gives the second part `nextId`, and rewrites every same-file `depends` edge that named the original section to the part `edges` chooses. A `depends` edge that named a declaration in the second part follows that declaration's new id path, with no chosen part.
+`splitInstructionSectionAcross(text, path, address, { at, nextId, edges }, others)` also rewrites every `depends` edge of each named other file whose path names the split file and whose address named the original section, or a declaration in the second part. The keys of `edges` are the id of the entry or of the section that holds the edge or mention, or its line, as `line:12`. When one has no part, the answer is `missing-edge` with every such edge and mention in `uses`. A named other file that does not opt in is left as written. When the split is refused, no named file is rewritten.
 `instruction split <file> <id> --at <heading> --next-id <nextId> [--edge <dependent>=<part>]` does the same-file rewrite in place. `instruction split <file> <id> --at <heading> --next-id <nextId> --also <other> --edge <other>#<dependent>=<part>` also rewrites that other file.
 
-`mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section. It returns `undefined` when the file did not opt in.
+`mergeInstructionSection(text, path, keep, from)` merges the section `from` into the section `keep` of the same parent, keeps `keep`'s id, drops `from`'s id, and rewrites every same-file `depends` edge that named either section.
 `mergeInstructionSectionAcross(text, path, keep, from, others)` also rewrites every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section, or a declaration under it. An edge that named the dropped section names the kept section. An edge that named a declaration under the dropped section names that declaration at its new id path. A named other file that does not opt in is left as written. When the merge is refused, no named file is rewritten.
 `instruction merge <file> <keep> <from>` does the same-file rewrite in place. `instruction merge <file> <keep> <from> --also <other>` also rewrites that other file.
 

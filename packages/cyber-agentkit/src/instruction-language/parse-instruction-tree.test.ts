@@ -46,8 +46,8 @@ it('front matter keeps the opt-in version and each depends item', () => {
 	expect(slice(front?.dependsKey)).toBe('ail.depends')
 	expect(front?.depends?.items).toEqual(['ref:api#notes', 'a.md'])
 	expect(front?.depends?.ranges.map(slice)).toEqual(['ref:api#notes', 'a.md'])
-	expect(slice(front?.depends?.targetParts[0]?.prefix)).toBe('ref:')
-	expect(slice(front?.depends?.targetParts[0]?.id)).toBe('notes')
+	expect(slice(front?.depends?.targets[0]?.parts.prefix)).toBe('ref:')
+	expect(slice(front?.depends?.targets[0]?.parts.id)).toBe('notes')
 	const list = '---\nmetadata:\n  ail: "1.0"\n  ail.depends:\n    - a.md\n    - "b.md"\n---\n# T\n'
 	const listed = parseInstructionTree(list, 'skills/x/SKILL.md')?.root.ail?.frontMatter
 	const listSlice = (range: { start: number; end: number } | undefined) => list.slice(range?.start, range?.end)
@@ -141,7 +141,7 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	const dependsKey = depends?.ail?.annotation?.keys.find((key) => key.key === 'depends')
 	expect(optedIn.slice(dependsKey?.keyRange.start, dependsKey?.keyRange.end)).toBe('depends')
 	expect(optedIn.slice(dependsKey?.ranges[0]?.start, dependsKey?.ranges[0]?.end)).toBe('#notes')
-	expect(dependsKey?.targets?.[0]).toEqual({
+	expect(dependsKey?.targets?.[0]?.parsed).toEqual({
 		kind: 'path',
 		file: '',
 		address: { names: [], id: 'notes', entryId: { segments: ['notes'] }, identifier: false },
@@ -155,7 +155,8 @@ it('a depends item keeps each grammar part of the target', () => {
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const parts = collect(tree?.root)
 		.flatMap((node) => node.ail?.annotation?.keys ?? [])
-		.find((key) => key.key === 'depends')?.targetParts
+		.find((key) => key.key === 'depends')
+		?.targets?.map((target) => target.parts)
 	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
 	const reference = parts?.[0]
 	expect(slice(reference?.prefix)).toBe('ref:')
@@ -246,3 +247,20 @@ function collect(node: InstructionTreeNode | undefined): InstructionTreeNode[] {
 	if (node === undefined) return []
 	return [node, ...node.children.flatMap(collect)]
 }
+
+it('a group is one target for each id it names, with its own source range', () => {
+	const text = '<!-- ail 1.0; depends: b.md, a.md#{R1..R2, x/UC1.2} -->\n# T\n'
+	const key = collect(parseInstructionTree(text, 'AGENTS.md')?.root).flatMap(
+		(node) => node.ail?.annotation?.keys ?? [],
+	)[0]
+	const slice = (range: { start: number; end: number } | undefined) => text.slice(range?.start, range?.end)
+	expect(key?.targets?.map(({ item, target, range }) => [item, target, slice(range)])).toEqual([
+		[0, 'b.md', 'b.md'],
+		[1, 'a.md#R1', 'R1..R2'],
+		[1, 'a.md#R2', 'R1..R2'],
+		[1, 'a.md#x/UC1.2', 'x/UC1.2'],
+	])
+	const last = key?.targets?.at(-1)
+	expect(last?.parsed).toMatchObject({ kind: 'path', file: 'a.md', invalid: false })
+	expect([slice(last?.parts.names[0]), slice(last?.parts.id)]).toEqual(['x', 'UC1.2'])
+})

@@ -6,24 +6,29 @@ import {
 	type InstructionUse,
 	normalizedText,
 	otherFiles,
-	usesOf,
 	withoutOthers,
 } from './rewrite-uses.js'
 import { idGrammar, matchSection } from './section-address.js'
 import { shiftHeadings, subtree, subtreeEnd } from './shift-headings.js'
+import { dependentsAcross, type InstructionTraceDependent } from './trace-instruction-id.js'
 
 const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 
 /** What splitting a section in one opted-in file answers (instruction-split R1 to R8). */
 export type InstructionSplit =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
-	| { status: 'missing-edge' }
+	/** `uses` is each edge and mention of the split section that `edges` gives no part. */
+	| { status: 'missing-edge'; uses: InstructionTraceDependent[] }
 	| { status: 'invalid-level' }
 	| InstructionChangeRefusal
 
-/** How a split names the second section and where each dependent edge goes. */
+/**
+ * How a split names the second section, and the part each edge and mention of the split section names afterwards: the
+ * original id or the new one, by the id of the section or entry that holds it, or by its line, as `line:12`.
+ */
 export type InstructionSplitChoice = {
 	at: string
 	nextId: string
@@ -45,31 +50,33 @@ export type InstructionSplitFile = {
 
 /** What splitting a section across named files answers (instruction-split-across-files R1 to R15). */
 export type InstructionSplitAcross =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string; others: InstructionSplitFile[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
-	| { status: 'missing-edge' }
+	/** `uses` is each edge and mention of the split section that `edges` gives no part. */
+	| { status: 'missing-edge'; uses: InstructionTraceDependent[] }
 	| { status: 'invalid-level' }
 	| InstructionChangeRefusal
 
 /**
  * Splits a declared section at a heading inside it and rewrites every same-file `depends` edge that
  * named the original section so it names the part the author chose (instruction-split R1 to R9).
- * Answers `undefined` when the file does not opt in. The given text is not changed.
+ * Answers `not-opted-in` when the file does not opt in. The given text is not changed.
  */
 export function splitInstructionSection(
 	text: string,
 	path: string,
 	address: string,
 	choice: InstructionSplitChoice,
-): InstructionSplit | undefined {
+): InstructionSplit {
 	return withoutOthers(splitInstructionSectionAcross(text, path, address, choice))
 }
 
 /**
  * Splits a declared section and rewrites every `depends` edge that named the original section, in that file and in
  * each named other file, so the edge names the part the author chose (instruction-split-across-files R1 to R15).
- * Answers `undefined` when the split file does not opt in. A named other file that does not opt in is left as written.
+ * Answers `not-opted-in` when the split file does not opt in. A named other file that does not opt in is left as written.
  * When the split is refused, no named file is rewritten. The given texts are not changed.
  */
 export function splitInstructionSectionAcross(
@@ -78,9 +85,9 @@ export function splitInstructionSectionAcross(
 	address: string,
 	choice: InstructionSplitChoice,
 	others: readonly InstructionSplitOther[] = [],
-): InstructionSplitAcross | undefined {
+): InstructionSplitAcross {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return undefined
+	if (model === undefined) return { status: 'not-opted-in' }
 	const plan = planSplit(model, address, choice)
 	if (plan.status !== 'planned') return plan
 	const edit = (source: string) => {
@@ -102,12 +109,12 @@ export function splitInstructionSectionAcross(
 	}))
 	const part = (use: InstructionUse, file: { edges: InstructionSplitChoice['edges']; model: InstructionModel }) =>
 		partOf(use, plan, moved, { ...choice, edges: file.edges }, file.model)
-	const own = { edges: choice.edges, model }
-	if ([own, ...files].some((file) => usesOf(file.model, home).some((use) => part(use, file) === null)))
-		return { status: 'missing-edge' }
+	const own = { ...home, text, edges: choice.edges }
+	const uses = dependentsAcross(home, files, (use, file = own) => part(use, file) === null)
+	if (uses.length > 0) return { status: 'missing-edge', uses }
 	return changeDeclarations(text, home, files, {
-		address: (use, file = { ...home, text, ...own }) => part(use, file) ?? undefined,
-		idPath: (use, file = { ...home, text, ...own }) => part(use, file) ?? use.idPath,
+		address: (use, file = own) => part(use, file) ?? undefined,
+		idPath: (use, file = own) => part(use, file) ?? use.idPath,
 		edit,
 	})
 }
@@ -226,32 +233,21 @@ function declareId(source: string, path: string, index: number, nextId: string):
 	return `${source.slice(0, insertAt)}\n<!-- ail id: ${nextId} -->${after}`
 }
 
+/**
+ * The part the author chose for a use: by the id path or the id of the entry it sits in, then of the section, or by its
+ * line as `line:12`.
+ */
 function choiceOf(
-	dependent: { line: number; section?: number; entry?: number },
+	use: { line: number; section?: number; entry?: number },
 	edges: Readonly<Record<string, string>>,
-	model?: InstructionModel,
+	model: InstructionModel,
 ): string | undefined {
-	if (model !== undefined) {
-		const declared =
-			dependent.entry !== undefined
-				? model.entries?.[dependent.entry]?.idPath
-				: dependent.section !== undefined
-					? model.sections[dependent.section]?.idPath
-					: undefined
-		if (declared !== undefined && edges[declared] !== undefined) return edges[declared]
-		const id =
-			dependent.entry !== undefined
-				? model.entries?.[dependent.entry]?.id
-				: dependent.section !== undefined
-					? model.sections[dependent.section]?.id
-					: undefined
-		if (id !== undefined && edges[id] !== undefined) return edges[id]
-	}
-	if (dependent.section !== undefined && edges[`section:${dependent.section}`] !== undefined)
-		return edges[`section:${dependent.section}`]
-	if (dependent.entry !== undefined && edges[`entry:${dependent.entry}`] !== undefined)
-		return edges[`entry:${dependent.entry}`]
-	return edges[`line:${dependent.line}`] ?? edges[String(dependent.line)]
+	const holders = [
+		use.entry === undefined ? undefined : model.entries?.[use.entry],
+		use.section === undefined ? undefined : model.sections[use.section],
+	]
+	const names = [`line:${use.line}`, ...holders.flatMap((holder) => [holder?.idPath, holder?.id])]
+	return names.flatMap((name) => (name === undefined ? [] : (edges[name] ?? [])))[0]
 }
 
 /** The id path each declaration has after a change that keeps their order, by the one it has now, where they differ. */

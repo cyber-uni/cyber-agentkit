@@ -212,9 +212,9 @@ function wrongUse(
 
 /** The answer for one file of an answer that also covers others. */
 export function withoutOthers<Answer extends { status: string }>(
-	answer: Answer | undefined,
-): Exclude<Answer, { others: unknown }> | Omit<Extract<Answer, { others: unknown }>, 'others'> | undefined {
-	if (answer === undefined || !('others' in answer)) return answer as Exclude<Answer, { others: unknown }> | undefined
+	answer: Answer,
+): Exclude<Answer, { others: unknown }> | Omit<Extract<Answer, { others: unknown }>, 'others'> {
+	if (!('others' in answer)) return answer as Exclude<Answer, { others: unknown }>
 	const { others: _others, ...own } = answer
 	return own as Omit<Extract<Answer, { others: unknown }>, 'others'>
 }

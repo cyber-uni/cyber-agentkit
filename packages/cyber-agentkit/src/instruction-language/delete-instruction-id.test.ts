@@ -23,7 +23,7 @@ notes in a fence
 `
 
 it('R3: a file that does not opt in is not rewritten', () => {
-	expect(deleteInstructionId('# Title\n', skill, 'notes')).toBeUndefined()
+	expect(deleteInstructionId('# Title\n', skill, 'notes')).toEqual({ status: 'not-opted-in' })
 })
 
 it('R1, R2, R6: deleting an entry id removes the declaration and leaves look-alikes', () => {

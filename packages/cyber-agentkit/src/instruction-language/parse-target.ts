@@ -85,6 +85,14 @@ export function targetPartOffsets(target: string): InstructionTargetOffsets {
 	return located(target, 0, false)
 }
 
+/** The grammar parts of what one member of an item writes, as offsets into the item: a range of a group has none. */
+export function memberPartOffsets({ target, start, written }: InstructionTargetMember): InstructionTargetOffsets {
+	if (written === 'target') return targetPartOffsets(target)
+	if (written === 'range') return { names: [], slashes: [], idDots: [], idSegments: [] }
+	const address = target.slice(target.indexOf('#') + 1)
+	return { address: { start, end: start + address.length }, ...addressOffsets(address, start) }
+}
+
 function located(target: string, nameAt: number, prefixed: boolean): InstructionTargetOffsets {
 	const rest = target.slice(nameAt)
 	const hash = rest.indexOf('#')
@@ -145,7 +153,7 @@ function addressOffsets(
 	}
 }
 
-/** Reads one `depends` item. `invalid` is an empty reference name, an empty item, or an address the grammar rejects. */
+/** Reads one target. An item that is a group names several: see `targetMembers`. `invalid` is an empty reference name, an empty item, or an address the grammar rejects. */
 export function parseTarget(target: string): InstructionTarget {
 	if (isUrl(target)) return { kind: 'url' }
 	if (target.startsWith('ref:')) {

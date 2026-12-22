@@ -550,7 +550,7 @@ function traceCommand(): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const traced = traceInstructionIdAcross(text, path, args.id, others)
-			if (traced === undefined)
+			if (traced.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
 					`${args.file} does not opt in to the instruction language, so it has no ids to trace`,
@@ -679,7 +679,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others)
-			if (renamed === undefined)
+			if (renamed.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
 					`${args.file} does not opt in to the instruction language, so it has no ids to rename`,
@@ -751,7 +751,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const deleted = deleteInstructionIdAcross(text, path, args.id, others)
-			if (deleted === undefined)
+			if (deleted.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
 					`${args.file} does not opt in to the instruction language, so it has no ids to delete`,
@@ -823,7 +823,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others)
-			if (moved === undefined)
+			if (moved.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
 					`${args.file} does not opt in to the instruction language, so it has no sections to move`,
@@ -894,7 +894,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			},
 			edge: {
 				description:
-					'A depends edge or a mention to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error.',
+					'A depends edge or a mention to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge, or its line, as `line:12`, and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error.',
 				type: t.array(t.string()).optional(),
 			},
 			also: {
@@ -957,7 +957,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				{ at: args.at, nextId: args['next-id'], edges },
 				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: otherEdges.get(file.path) ?? {} })),
 			)
-			if (split === undefined)
+			if (split.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
 					`${args.file} does not opt in to the instruction language, so it has no sections to split`,
@@ -980,7 +980,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			if (split.status === 'missing-edge')
 				return fail(
 					'missing-edge',
-					`a depends edge or a mention in ${args.file} or in a named other file that named ${args.id} has no --edge`,
+					`choose a part with --edge for each use of ${args.id}: ${split.uses.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
 				)
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
@@ -1045,7 +1045,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others)
-			if (merged === undefined)
+			if (merged.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
 					`${args.file} does not opt in to the instruction language, so it has no sections to merge`,

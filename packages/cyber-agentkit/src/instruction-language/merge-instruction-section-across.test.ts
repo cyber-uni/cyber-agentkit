@@ -76,7 +76,7 @@ it('R1, R2, R3, R4: merging remaps the depends edges in named files', () => {
 it('R5: a file that does not opt in is not rewritten', () => {
 	expect(
 		mergeInstructionSectionAcross('# Title\n', skill, 'setup', 'configure', [{ text: other, path: notes }]),
-	).toBeUndefined()
+	).toEqual({ status: 'not-opted-in' })
 })
 
 it('R6, R7, R8, R12: a refused merge rewrites no named file', () => {

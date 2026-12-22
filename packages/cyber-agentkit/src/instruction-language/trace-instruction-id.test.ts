@@ -23,7 +23,7 @@ R4 is named in prose.
 `
 
 it('R3: a file that does not opt in yields no trace', () => {
-	expect(traceInstructionId('# Title\n', skill, 'notes')).toBeUndefined()
+	expect(traceInstructionId('# Title\n', skill, 'notes')).toEqual({ status: 'not-opted-in' })
 })
 
 it('R1, R2: a declared id yields its range and the depends edges that name it', () => {

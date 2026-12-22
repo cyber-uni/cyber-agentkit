@@ -13,6 +13,7 @@ import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What moving a section in one opted-in file answers (instruction-move R1 to R7). */
 export type InstructionMove =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| { status: 'invalid-destination' }
@@ -27,6 +28,7 @@ export type InstructionMoveFile = {
 
 /** What moving a section across named files answers (instruction-move-across-files R1 to R13). */
 export type InstructionMoveAcross =
+	| { status: 'not-opted-in' }
 	| { status: 'rewritten'; text: string; others: InstructionMoveFile[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-destination' }
@@ -36,21 +38,21 @@ export type InstructionMoveAcross =
 /**
  * Moves a declared section and the subsections under it under another parent of the same opted-in file
  * (instruction-move R1 to R8). `destination` is a section address, or omitted for the file root.
- * Answers `undefined` when the file does not opt in. The given text is not changed.
+ * Answers `not-opted-in` when the file does not opt in. The given text is not changed.
  */
 export function moveInstructionSection(
 	text: string,
 	path: string,
 	address: string,
 	destination?: string,
-): InstructionMove | undefined {
+): InstructionMove {
 	return withoutOthers(moveInstructionSectionAcross(text, path, address, destination))
 }
 
 /**
  * Moves a declared section in an opted-in file and rewrites every `depends` edge and mention that named a declaration in
  * the moved text, in that file and in each named other file (instruction-move-across-files R1 to R13). Answers
- * `undefined` when the moved file does not opt in. A named other file that does not opt in is left as written. When the
+ * `not-opted-in` when the moved file does not opt in. A named other file that does not opt in is left as written. When the
  * move is refused, no named file is rewritten. The given texts are not changed.
  */
 export function moveInstructionSectionAcross(
@@ -59,9 +61,9 @@ export function moveInstructionSectionAcross(
 	address: string,
 	destination?: string,
 	others: readonly InstructionTraceFile[] = [],
-): InstructionMoveAcross | undefined {
+): InstructionMoveAcross {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return undefined
+	if (model === undefined) return { status: 'not-opted-in' }
 	const plan = planMove(model, address, destination)
 	if (plan.status !== 'planned') return plan
 	return changeDeclarations(text, { path, model }, others, {

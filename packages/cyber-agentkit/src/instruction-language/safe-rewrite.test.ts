@@ -131,6 +131,18 @@ describe('a split', () => {
 		expect(split).toContain('\nConf\n====\n<!-- ail id: conf -->\n')
 	})
 
+	it('lists each use with no part, and takes one by its section or by its line', () => {
+		const text = file(section(2, 'S', 's'), section(3, 'K'), section(2, 'Z', 'z'), '- **R1** see [#s]', '[#s]')
+		const split = (edges: Record<string, string>) =>
+			splitInstructionSection(text, 'a.md', 's', { at: 'K', nextId: 'k', edges })
+		expect(split({ 'line:14': 'k' })).toEqual({
+			status: 'missing-edge',
+			uses: [{ target: '#s', line: 12, mention: true, section: 3, entry: 0 }],
+		})
+		expect(sound(split({ z: 'k' }))).toContain('see [#k]\n\n[#k]')
+		expect(sound(split({ z: 'k', 'line:14': 's' }))).toContain('see [#k]\n\n[#s]')
+	})
+
 	it('follows what the raised headings after the new part hold', () => {
 		const text = file(section(2, 'S', 's'), section(3, 'K'), section(3, 'N'), '- **R3** three', 'See [#s/R3].')
 		expect(sound(splitInstructionSection(text, 'a.md', 's', { at: 'K', nextId: 'k', edges: {} }))).toContain(
