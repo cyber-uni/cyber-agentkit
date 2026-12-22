@@ -23,7 +23,6 @@ export function parseEntryId(id: string): InstructionEntryId | undefined {
 export function formatEntryId(id: InstructionEntryId): string {
 	return id.segments.join('.')
 }
-const name = idGrammar
 /**
  * A namespace is a plugin's name, which may hold ASCII letters, digits, `_`, and `-`, and `.` between non-empty parts
  * (Codex's `validate_plugin_segment`, E-CODEX-P8). It never holds `:`, `/`, or whitespace.
@@ -45,10 +44,10 @@ export function formatNamespace(namespace: InstructionNamespace): string {
 	return namespace.segments.join('.')
 }
 /**
- * An address: an id, or an id path or its trailing part, names joined by `/`. Its last name may be an entry's id
- * (`#a/UC7.1`), which may hold `.` (instruction-model K9, K13).
+ * An address: an id, or an id path or its trailing part, ids joined by `/`. Any of them may hold `.`: the last as an
+ * entry's id (`#a/UC7.1`), an earlier one as a heading's bold label (`#UC3.2/R1`) (instruction-model K9, K13).
  */
-export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${name}/)*${entryIdGrammar}$`)
+export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${entryIdGrammar}/)*${entryIdGrammar}$`)
 
 /**
  * An address as the grammar writes it: an optional namespace, the `name` segments, and a final entry id. `identifier`

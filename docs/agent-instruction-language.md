@@ -74,7 +74,7 @@ member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: 
 section-id = [ namespace , ":" ] , name ;   (* the value of "id" after a heading; a namespace only in the always-loaded profile (D10) *)
 entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;   (* such as UC7.1 *)
 namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;   (* a plugin's name *)
-address    = [ namespace , ":" ] , { name , "/" } , entry-id ;   (* a section id, an Identifier, or the end of an id path (D9), then an entry id *)
+address    = [ namespace , ":" ] , { entry-id , "/" } , entry-id ;   (* the end of an id path (D9): each id is a section's or, at the end, an entry's; a heading's bold label may hold a ".", as in UC3.2/R1 *)
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
@@ -107,7 +107,7 @@ An annotation that follows none of these places describes nothing, and the parse
 
 - quoting an item, for a path that contains `,` or `;`. Until then an item cannot hold `;`: the `;` ends the key, and what follows it without a `key:` is a leftover part. The reader keeps the keys it can read and reports the leftover as a `malformed-annotation` warning with its line, which does not fail the check. Nothing is dropped silently, and `format` refuses the file rather than rewrite it without the leftover.
 
-**Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above describes nothing, and the parser skips it. A check warns of every such comment, with its line, whatever keys it holds, since it looks like a mistake and is otherwise lost without a trace.
+**Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above describes nothing, and the parser skips it. A check warns of every such comment, with its line, whatever keys it holds, since it looks like a mistake and is otherwise lost without a trace. It warns the same way (`unreadable-annotation`) of a tagged comment with no part the reader can read, such as `<!-- ail a.b.c: x -->`; `instruction format` leaves that comment as it is.
 
 ### Opt-in
 
@@ -135,7 +135,7 @@ A file opts in by declaring `ail` with a version (currently `"1.0"`). The profil
 
   The comment before the first heading is the file's annotation, `<!-- ail [version][; keys] -->`. It may carry keys too, such as `<!-- ail 1.0; depends: references/api.md -->`. A bare version is read only there, and a file without frontmatter opts in only when the version is there.
 
-In frontmatter the one version the reader knows is the string `"1.0"`. Any other single value of `metadata.ail` (`"2.0"`, a YAML number such as `1`, empty, `null`) is an `unknown-version` problem that fails the check: the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a list holds no version, so the file does not opt in ([cyber-agentkit#755](https://github.com/cyber-uni/cyber-agentkit/issues/755)).
+In frontmatter the one version the reader knows is the string `"1.0"`. Any other single value of `metadata.ail` (`"2.0"`, a YAML number such as `1`, empty, `null`) is an `unknown-version` problem that fails the check: the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a list holds no version, so the file does not opt in ([cyber-agentkit#755](https://github.com/cyber-uni/cyber-agentkit/issues/755)). The version that opts a file in through the comment is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` problem too.
 
 A file without frontmatter keeps that form. Opting in does not add frontmatter to it ([D6](#d6-the-opt-in-key-and-its-form)). The comment does not count in a file that has frontmatter, whatever kind of file it is, a reference file included. Frontmatter that holds only the reference record keys (`merge`, `extends`, `notice`, `sources`, `request`, `aliases`, `declined`) counts as none, so the comment still opts such a file in.
 

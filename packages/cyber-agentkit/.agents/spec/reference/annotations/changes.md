@@ -165,6 +165,8 @@ For #732 (2026-12-22, the pod's finding Q35 on cyber-agentkit#735): a file's own
 
 The operator 166554, 2026-12-22, pod Q31: the question stays open; only its sentence that said R201 states the gap is corrected, since R201 was reworded as a property for every input.
 
+Closed by the Council 2026-12-22, Q14 O12 ("approve"): `instruction format` keeps the source's spacing after a heading's comments since cyber-agentkit#742, as R195 and R196 do, so the gap the question named is gone.
+
 ## R218
 
 Added 2026-12-22 for the cold spec judge's finding F8 on cyber-agentkit#735: R201 leaves a text where two layers declare the same id outside its rule, and no statement said what composition does then. Evidence: an upper `## C`, `<!-- ail id: b -->` over a lower file whose `## B` declares `b` composes to both sections with `b` and no warning, and `instruction format` refuses it with `duplicate-id`; the same holds when the upper layer annotates `## A` with `b`, and under `combine`; an upper `## A`, `<!-- ail id: a -->` over a lower `## A` with `a` gives one `a`.

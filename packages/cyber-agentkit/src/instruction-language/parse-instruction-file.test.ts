@@ -2,6 +2,7 @@ import { micromark } from 'micromark'
 import { describe, expect, it } from 'vitest'
 import { parse } from 'yaml'
 import { parseVersion } from './annotations.js'
+import { checkInstructionFile } from './check-instruction-file.js'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
@@ -125,6 +126,13 @@ it('E61 (induced, instruction-model#R62): only the string "1.0" is a version thi
 	expect(good?.version).toBe('1.0')
 	expect(good?.parsedVersion).toEqual({ segments: ['1', '0'] })
 	expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
+	// the version of the opt-in comment is held to the same rule
+	for (const version of ['2.0', '1', '1.1']) {
+		const model = parseInstructionFile(`<!-- ail ${version}; depends: #a -->\n## A\n<!-- ail id: a -->\n`, 'AGENTS.md')
+		expect(model?.version).toBe(version)
+		expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unknown-version', 1]])
+	}
+	expect(parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')?.problems).toEqual([])
 })
 
 it('E3: reads the comment form before the first heading, with file edges in the opt-in comment', () => {
@@ -1541,4 +1549,18 @@ it('E67: a tool that does not read the language sees an opted-in file as it was 
 	const { metadata, ...others } = front
 	expect(others).toEqual(host)
 	expect(Object.values(metadata).every((value) => typeof value === 'string')).toBe(true)
+})
+
+it('E68 (induced, heading-labels R1, K2): a heading label with a dot declares its id, and an address may pass through it', () => {
+	const text =
+		'<!-- ail 1.0 -->\n# T\n\n### **UC3.2** title\n\nSee [#UC3.2] and [#UC3.2/R1].\n\n- **R1** item\n  <!-- ail depends: #UC3.2/R1 -->\n'
+	const model = parseInstructionFile(text, 'AGENTS.md')
+
+	expect(model?.problems).toEqual([])
+	expect(model?.sections[1]).toMatchObject({ id: 'UC3.2', idPath: 'UC3.2' })
+	expect(model?.entries?.[0]).toMatchObject({ id: 'R1', idPath: 'UC3.2/R1' })
+	expect(checkInstructionFile(text, 'AGENTS.md')).toMatchObject({ optedIn: true, failing: [], warnings: [] })
+	// an id in a comment still takes no dot
+	const comment = parseInstructionFile('<!-- ail 1.0 -->\n## A\n<!-- ail id: a.b -->\n', 'AGENTS.md')
+	expect(comment?.problems.map((problem) => problem.code)).toEqual(['invalid-id'])
 })

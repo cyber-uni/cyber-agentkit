@@ -37,9 +37,9 @@ same answer for the same address.
 - E9 (induced, instruction-model#R27, R28, K10): the namespace of an address is a plugin's name: ASCII letters, digits,
   `_`, and `-`, and `.` between non-empty parts, so `my_plugin:a`, `acme.tools:a`, and `2fa:a` are addresses and `.a:b`,
   `a..b:c`, `a.:b`, and `a b:c` are not (E-CODEX-P8). Such a namespace matches as any other does.
-- E10 (induced, instruction-model#K13, R56): the address's last name may be an entry's id, which may hold `.` (`a/UC7.1`,
-  `UC7.1`), and the section names before it keep the id grammar; items that are sections and entries together match by
-  id path as sections alone do.
+- E10 (induced, instruction-model#K13, R56, instruction-heading-labels#R1): any id of an address may hold `.`: the last as an
+  entry's id (`a/UC7.1`, `UC7.1`), an earlier one as the bold label of a heading (`UC3.2/R1`); items that are sections and
+  entries together match by id path as sections alone do.
 - E11 (induced, instruction-model#R57, UC9.7): one matcher answers what an address names among a model's sections and
   entries together: a section or an entry by its index, none, or ambiguous with each full address. The resolver (an edge)
   and the lookup (`findInstructionSection`) both use it, so an address ambiguous for one is ambiguous for the other.

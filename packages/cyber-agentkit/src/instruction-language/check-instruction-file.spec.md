@@ -67,5 +67,8 @@ files are seen only through a lookup the caller passes.
   address of its nearest ancestor with one; the problem is the `duplicate-id`, with the line of the later entry.
 - E24 (induced, instruction-check#R29, R18, N4): a reference edge (`ref:<name>`), from a section or from an entry, goes
   unchecked: it is no problem, though no such reference exists.
+- E25 (induced, instruction-check#R21; the design's Leniency): a tagged comment with no part the reader can read
+  (`<!-- ail a.b.c: x -->`, `<!-- ail id -->`) is an `unreadable-annotation` warning with its line and fails nothing; an empty
+  tagged comment and a comment without the tag say nothing.
 - E26 (induced, instruction-check#R31): an `ail.depends` edge in the front matter that resolves to nothing is a failing
   `unresolved-edge` with the line of the key; an edge there that resolves is no problem.

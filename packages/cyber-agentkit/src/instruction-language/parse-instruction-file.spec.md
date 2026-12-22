@@ -206,8 +206,12 @@ a heading-like line or comment inside it is read as one.
 - E61 (induced, instruction-model#R62; issue #755): a file opts in through front matter only when `metadata.ail` is the
   string `"1.0"`. Any other value (`"2.0"`, a number such as `1`, empty, `null`) is an `unknown-version` error problem,
   and the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a
-  list holds no version and does not opt in, as before. The comment form `<!-- ail 1.0 -->` is unchanged.
+  list holds no version and does not opt in, as before. The version that opts a
+  file in through the comment form is held to the same rule: `<!-- ail 2.0 -->` is an `unknown-version` error problem on
+  the line of the comment.
 - E67 (induced, instruction-model#R64, design D1, D2): a CommonMark renderer that does not read the language renders an
   opted-in file, its comment opt-in and its annotations of a heading, a paragraph, and a list item, as it renders the
   file without them, apart from the HTML comments themselves. In front matter the opt-in adds only string values under
   `metadata`, and every other key is as it was.
+- E68 (induced, instruction-heading-labels#R1, K2): a heading's bold label with a `.`, such as `**UC3.2**`, declares its
+  section's id, and an address may pass through it (`#UC3.2/R1`); an id in a comment under a heading takes no `.`.

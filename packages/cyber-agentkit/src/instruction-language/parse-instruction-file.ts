@@ -5,6 +5,7 @@ import {
 	parseVersion,
 	reservedSyntax,
 	splitItems,
+	unreadableParts,
 } from './annotations.js'
 import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
 import { boldIdentifierPattern } from './identifier.js'
@@ -107,7 +108,7 @@ function trailingRegions(
 	}
 }
 
-/** The language versions this reader reads (instruction-model R2): only `"1.0"`, the string, opts a file in. */
+/** The language versions this reader reads (instruction-model R2): `metadata.ail` holds one as a string, the opt-in comment as its bare version. */
 const knownVersions: readonly unknown[] = ['1.0']
 
 /** The version as written, for a `metadata.ail` value: a string as it is, any other value as its text (`1` for a number). */
@@ -291,7 +292,8 @@ function readInstruction(
 		}
 		return undefined
 	}
-	const declareId = (items: string[], section: number, line: number) => {
+	/** `label`: the id is the heading's bold label, whose form is already read and may hold a `.`, such as `UC3.2`. */
+	const declareId = (items: string[], section: number, line: number, label = false) => {
 		const own = sections[section] as InstructionSection
 		if (own.id !== undefined) {
 			problems.push({
@@ -311,7 +313,7 @@ function readInstruction(
 				line,
 			})
 		}
-		const named = idPattern.exec(id)
+		const named = label ? [id, undefined, id] : idPattern.exec(id)
 		const parent = parentOf(section)
 		const namespace = named?.[1]
 		// A namespace is the always-loaded profile's (the comment form), on the first id of an id path only.
@@ -483,6 +485,17 @@ function readInstruction(
 				message: `the annotation on line ${comment.start + 1} has ${annotation.malformed.length === 1 ? 'a part' : 'parts'} that cannot be read, ${annotation.malformed.map((part) => `\`${part}\``).join(', ')}, so ${annotation.malformed.length === 1 ? 'it is' : 'they are'} left out and the other keys are kept: a \`;\` separates keys, and an item cannot hold \`;\` (quoting is reserved)`,
 				line: comment.start + 1,
 			})
+	// A tagged comment with no part the reader can read is no annotation, so the file warns of it: nothing tagged is lost
+	// without a trace (the design's Leniency).
+	for (const comment of comments) {
+		const parts = unreadableParts(comment.text)
+		if (parts === undefined) continue
+		problems.push({
+			code: 'unreadable-annotation',
+			message: `the annotation on line ${comment.start + 1} has nothing that can be read, ${parts.map((part) => `\`${part}\``).join(', ')}, so it is left out: a part is \`key: value\`, and a key is a name or \`<tool>.<key>\``,
+			line: comment.start + 1,
+		})
+	}
 	if (front && effective) {
 		const meta = (effective.metadata as Record<string, unknown> | undefined) ?? {}
 		// a `metadata.ail` that is a map or a list holds no version at all, so the file does not opt in (as before)
@@ -519,7 +532,16 @@ function readInstruction(
 		}
 	} else {
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
-			version ??= annotation.version
+			// The first version opts the file in, and it is held to the versions this reader knows, as `metadata.ail` is.
+			if (version === undefined && annotation.version !== undefined) {
+				version = annotation.version
+				if (!knownVersions.includes(version))
+					problems.push({
+						code: 'unknown-version',
+						message: `the opt-in comment has the version ${JSON.stringify(version)}, but the only version this reader knows is 1.0, so the file is not read as 1.0; write \`<!-- ail 1.0 -->\``,
+						line: comment.start + 1,
+					})
+			}
 			noted(annotation, comment, {}, 'file')
 			targets.set(comment, { kind: 'file' })
 		}
@@ -567,7 +589,7 @@ function readInstruction(
 	].sort((a, b) => a.line - b.line)
 	for (const event of events) {
 		if ('heading' in event) {
-			declareId([event.heading.label], event.heading.index, event.heading.line + 1)
+			declareId([event.heading.label], event.heading.index, event.heading.line + 1, true)
 			continue
 		}
 		if ('label' in event) {
