@@ -45,6 +45,8 @@ export type SectionFacts = {
 	dependedOnBy: string[]
 	/** The sections, and file roots, whose reach includes it, sorted: what a change to it would make stale. */
 	stale: string[]
+	/** Those of `stale` that reach only an entry of it, so go stale only when that entry changes; absent when none does. */
+	staleByEntry?: string[]
 }
 
 const referencePrefix = 'ref:'
@@ -58,15 +60,17 @@ export function covers(node: string, name: string): boolean {
 	return node === name || (node.includes('#') && name.startsWith(`${node}/`))
 }
 
-type Node = { name: string; key?: string; index?: number; entry?: true }
+/** A reached file, section, or entry; `holder` names the section, or file root, whose own text holds the entry. */
+type Node = { name: string; key?: string; index?: number; entry?: number; holder?: string }
 type Entry = { model: InstructionModel; name: string; section?: number; edges: InstructionEdge[] }
 
+/** The section with an id whose own text holds the offset; undefined for the file's root. */
+const ownerAt = (model: InstructionModel, at: number): number | undefined =>
+	model.owned.sections.find((owned) => owned.ranges.some((range) => within(range, at)))?.section
+
 /** The section with an id that owns the text an edge sits in; undefined for the file's root. */
-function ownerOf(model: InstructionModel, edge: InstructionEdge): number | undefined {
-	if (edge.section === undefined) return undefined
-	const at = model.sections[edge.section]?.range.start ?? -1
-	return model.owned.sections.find((owned) => owned.ranges.some((range) => within(range, at)))?.section
-}
+const ownerOf = (model: InstructionModel, edge: InstructionEdge): number | undefined =>
+	edge.section === undefined ? undefined : ownerAt(model, model.sections[edge.section]?.range.start ?? -1)
 
 function entriesOf(model: InstructionModel): Entry[] {
 	const file = labelOf(model.path)
@@ -76,7 +80,7 @@ function entriesOf(model: InstructionModel): Entry[] {
 		if (section.idPath !== undefined)
 			sections.set(index, { model, name: `${file}#${section.idPath}`, section: index, edges: [] })
 	})
-	// An entry's edges are in the model and the check, and not here (instruction-model N5).
+	// An entry's edges are followed only through an edge to the entry, so they are no edge of its section (instruction-explain R40).
 	for (const edge of model.edges.filter((item) => item.entry === undefined)) {
 		const owner = ownerOf(model, edge)
 		;(owner === undefined ? root : (sections.get(owner) ?? root)).edges.push(edge)
@@ -107,15 +111,25 @@ export function sectionDependencies(
 		const target = modelOf(from, key)
 		const match = target ? matchAddress(target, edge.id) : undefined
 		if (!target || match?.status !== 'found') return undefined
-		// An edge to an entry is resolved and named, and adds no reach of its own (instruction-explain R40).
-		if (match.kind === 'entry') return { name: `${labelOf(key)}#${target.entries?.[match.index]?.idPath}`, entry: true }
+		if (match.kind === 'entry') {
+			const entry = target.entries?.[match.index]
+			const owner = ownerAt(target, entry?.range.start ?? -1)
+			const holder = owner === undefined ? labelOf(key) : `${labelOf(key)}#${target.sections[owner]?.idPath}`
+			return { name: `${labelOf(key)}#${entry?.idPath}`, key, entry: match.index, holder }
+		}
 		return { name: `${labelOf(key)}#${target.sections[match.index]?.idPath}`, key, index: match.index }
 	}
-	// The edges a reached node leads on through: a section's whole subtree, or a file's root.
+	// The edges a reached node leads on through: a section's whole subtree, an entry's own, or a file's root.
 	const onward = (node: Node): { from: InstructionModel; edges: InstructionEdge[] } | undefined => {
 		if (node.key === undefined) return undefined
 		const from = node.key === model.path ? model : (files.find((file) => file.path === node.key) ?? lookup(node.key))
 		if (!from) return undefined
+		if (node.entry !== undefined) {
+			const range = from.entries?.[node.entry]?.range
+			const inEntry = (edge: InstructionEdge) =>
+				range !== undefined && edge.entry !== undefined && within(range, from.entries?.[edge.entry]?.range.start ?? -1)
+			return { from, edges: from.edges.filter(inEntry) }
+		}
 		if (node.index === undefined) return { from, edges: entriesOf(from)[0]?.edges ?? [] }
 		const reach = from.owned.sections.find((owned) => owned.section === node.index)?.reach
 		if (!reach) return { from, edges: [] }
@@ -129,58 +143,60 @@ export function sectionDependencies(
 			),
 		}
 	}
-	const reachOf = (entry: Entry): string[] => {
-		const seen = new Set<string>()
+	const reachOf = (entry: Entry): Node[] => {
+		const seen = new Map<string, Node>()
 		const queue = entry.edges.map((edge) => ({ from: entry.model, edge }))
 		while (queue.length) {
 			const { from, edge } = queue.shift() as { from: InstructionModel; edge: InstructionEdge }
 			const node = nodeOf(from, edge)
-			if (!node || node.entry || seen.has(node.name)) continue
-			seen.add(node.name)
+			if (!node || seen.has(node.name)) continue
+			seen.set(node.name, node)
 			const next = onward(node)
 			if (next) queue.push(...next.edges.map((item) => ({ from: next.from, edge: item })))
 		}
-		return [...seen].sort()
+		return [...seen.values()]
 	}
 
 	const all = [model, ...files.filter((file) => file.path !== model.path)].flatMap(entriesOf)
 	const facts = all.map((entry) => ({
 		entry,
-		direct: entry.edges.flatMap((edge) => {
-			const node = nodeOf(entry.model, edge)
-			return node && !node.entry ? node.name : []
-		}),
+		direct: entry.edges.flatMap((edge) => nodeOf(entry.model, edge) ?? []),
 		reaches: reachOf(entry),
 	}))
 	const sorted = (names: string[]) => [...new Set(names)].sort()
 	const own = labelOf(model.path)
 	// The names an entry of `model` goes by: its own, and the same under each alias of its file.
 	const namesOf = (entry: Entry) => [entry.name, ...aliases.map((alias) => `${alias}${entry.name.slice(own.length)}`)]
-	const leadsTo = (nodes: string[], entry: Entry) =>
-		nodes.some((node) => namesOf(entry).some((name) => covers(node, name)))
+	const leadsToWhole = (nodes: Node[], entry: Entry) =>
+		nodes.some((node) => node.entry === undefined && namesOf(entry).some((name) => covers(node.name, name)))
+	const leadsTo = (nodes: Node[], entry: Entry) =>
+		leadsToWhole(nodes, entry) || nodes.some((node) => namesOf(entry).some((name) => node.holder === name))
 	return facts
 		.filter(({ entry }) => entry.model === model)
-		.map(({ entry, reaches }) => ({
-			name: entry.name,
-			...(entry.section === undefined ? {} : { section: entry.section }),
-			reads: entry.edges.map((edge) => {
-				const leadsTo = nodeOf(entry.model, edge)?.name
-				return {
-					target: edge.target,
-					line: edge.line,
-					status: edge.status,
-					...(edge.reason === undefined ? {} : { reason: edge.reason }),
-					...(leadsTo === undefined ? {} : { leadsTo }),
-				}
-			}),
-			reaches,
-			dependedOnBy: sorted(
-				facts.filter((other) => other.entry !== entry && leadsTo(other.direct, entry)).map((other) => other.entry.name),
-			),
-			stale: sorted(
-				facts
-					.filter((other) => other.entry !== entry && leadsTo(other.reaches, entry))
-					.map((other) => other.entry.name),
-			),
-		}))
+		.map(({ entry, reaches }) => {
+			const stale = facts.filter((other) => other.entry !== entry && leadsTo(other.reaches, entry))
+			const byEntry = stale.filter((other) => !leadsToWhole(other.reaches, entry))
+			return {
+				name: entry.name,
+				...(entry.section === undefined ? {} : { section: entry.section }),
+				reads: entry.edges.map((edge) => {
+					const leadsTo = nodeOf(entry.model, edge)?.name
+					return {
+						target: edge.target,
+						line: edge.line,
+						status: edge.status,
+						...(edge.reason === undefined ? {} : { reason: edge.reason }),
+						...(leadsTo === undefined ? {} : { leadsTo }),
+					}
+				}),
+				reaches: sorted(reaches.map((node) => node.name)),
+				dependedOnBy: sorted(
+					facts
+						.filter((other) => other.entry !== entry && leadsTo(other.direct, entry))
+						.map((other) => other.entry.name),
+				),
+				stale: sorted(stale.map((other) => other.entry.name)),
+				...(byEntry.length ? { staleByEntry: sorted(byEntry.map((other) => other.entry.name)) } : {}),
+			}
+		})
 }

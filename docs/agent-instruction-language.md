@@ -178,7 +178,7 @@ A paragraph still takes an id from an annotation on the line right after it. A l
 
 An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. Paragraphs still take an id from the trailing `ail` comment.
 
-An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
+An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)). An edge to an entry reaches that entry alone, with what is nested in it and what its own edges reach ([cyber-agentkit#729](https://github.com/cyber-uni/cyber-agentkit/issues/729)).
 
 ### Dependency edges
 

@@ -178,19 +178,28 @@ describe('section dependencies', () => {
 		expect(of('guide.default.md#other')?.stale).toEqual([])
 	})
 
-	it('E9: lists an edge to an entry as resolved and named, and adds no reach, dependent, or stale', () => {
+	it('E9: an edge to an entry reaches the entry and what its own edges reach, and stales its section by that entry only', () => {
 		const set = models({
-			'main.md': `${head}# Main\n\n## Uses\n<!-- ail id: uses; depends: other.md#a/UC1, #a/UC1 -->\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: UC1 -->\n`,
-			'other.md': `${head}# Other\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: UC1 -->\n`,
+			'main.md': `${head}# Main\n\n## Uses\n<!-- ail id: uses; depends: other.md#p/a/UC1 -->\n\n## Whole\n<!-- ail id: whole; depends: other.md#p -->\n`,
+			'other.md': `${head}# Other\n\n## P\n<!-- ail id: p -->\n\n### A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: UC1; depends: #far -->\n\nMore.\n<!-- ail id: UC2; depends: #near -->\n\n## Near\n<!-- ail id: near -->\n\n## Far\n<!-- ail id: far -->\n`,
 		})
-		const facts = sectionDependencies(set.model('main.md'), [set.model('other.md')], set.lookup)
-		const uses = facts.find((item) => item.name === 'main.md#uses')
+		const uses = sectionDependencies(set.model('main.md'), [set.model('other.md')], set.lookup).find(
+			(item) => item.name === 'main.md#uses',
+		)
 		expect(uses?.reads.map((read) => [read.target, read.status, read.leadsTo])).toEqual([
-			['other.md#a/UC1', 'resolved', 'other.md#a/UC1'],
-			['#a/UC1', 'resolved', 'main.md#a/UC1'],
+			['other.md#p/a/UC1', 'resolved', 'other.md#p/a/UC1'],
 		])
-		expect(uses?.reaches).toEqual([])
-		expect(facts.find((item) => item.name === 'main.md#a')?.dependedOnBy).toEqual([])
-		expect(facts.find((item) => item.name === 'main.md#a')?.stale).toEqual([])
+		expect(uses?.reaches).toEqual(['other.md#far', 'other.md#p/a/UC1'])
+		const facts = sectionDependencies(set.model('other.md'), [set.model('main.md')], set.lookup)
+		const of = (name: string) => facts.find((item) => item.name === `other.md#${name}`)
+		expect(of('p/a')).toMatchObject({
+			dependedOnBy: ['main.md#uses', 'main.md#whole'],
+			stale: ['main.md#uses', 'main.md#whole'],
+			staleByEntry: ['main.md#uses'],
+		})
+		expect(of('p')).toMatchObject({ stale: ['main.md#whole'] })
+		expect(of('p')).not.toHaveProperty('staleByEntry')
+		expect(of('far')?.stale).toEqual(['main.md#uses'])
+		expect(of('near')?.stale).toEqual([])
 	})
 })

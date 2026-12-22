@@ -213,7 +213,7 @@ export type Seed = { from: string; edge: InstructionEdge }
 
 /** The edges of a model that sit in the text of the given ranges, or declare nothing section-bound (file-wide). */
 export function edgesIn(model: InstructionModel, ranges: InstructionRange[]): Seed[] {
-	// An entry's edges add no input (skill-design/test R239).
+	// An entry's edges are read only through an edge to the entry (skill-design/test R239).
 	return model.edges
 		.filter((edge) => {
 			if (edge.entry !== undefined) return false
@@ -336,7 +336,7 @@ export function skillModels(
 
 /**
  * Walks from `seeds`, and from every file `reach` finds in `texts` and in what the walk reads, until nothing new is
- * reached. A `#address` and `path#address` edge reaches the one section its address names and its subtree, and `ref:<name>#<address>` that section of the
+ * reached. A `#address` and `path#address` edge reaches the one section its address names and its subtree, or the one entry it names, and `ref:<name>#<address>` that section of the
  * named reference (R232, R227). A file edge, a link, and a named reference reach a file read as the root scope reads
  * `SKILL.md` when it opts in, and whole when it does not (R225). A file named in `whole` is read whole whatever it
  * holds (R226). An edge that names nothing in a file that exists reaches the whole file (R227). `reach` finds what the
@@ -425,6 +425,15 @@ export function closureOf(
 		queue.push(...edgesIn(model, ranges).map((seed) => ({ ...seed, from: key })))
 	}
 
+	// One section or entry read as an input of its own, named by its full id path.
+	const part = (key: string, text: string, path: string, range: InstructionRange) => {
+		frontInput(key)
+		const slice = text.slice(range.start, range.end)
+		slices.set(`${labelOf(key)}#${path}`, { key, text: slice, covers: [{ file: key, spans: [spanOf(range)] }] })
+		inPart(key, text, range)
+		if (!isReferenceKey(key)) read.push({ text: walkedText(slice), from: dirname(key) })
+	}
+
 	const follow = ({ from, edge }: Seed) => {
 		if (isUrl(edge.target)) return
 		const where = isReferenceKey(from) ? labelOf(from) : from
@@ -456,9 +465,20 @@ export function closureOf(
 		const model = models.model(key)
 		const match = model ? matchAddress(model, edge.id) : undefined
 		if (match?.status === 'found' && match.kind === 'entry') {
-			// An entry edge resolves, so it is no unresolved edge; entries are not inputs of their own yet, so the whole file
-			// stays the input (R239).
-			return whole(key)
+			// The entry alone is the input, with what is nested in it and what its own edges reach (R239).
+			const entries = model?.entries ?? []
+			const entry = entries[match.index]
+			if (!entry) return whole(key)
+			const id = `${key}#${entry.idPath}`
+			if (visited.has(id)) return
+			visited.add(id)
+			part(key, text, `${entry.idPath}`, entry.range)
+			queue.push(
+				...(model?.edges ?? [])
+					.filter((item) => item.entry !== undefined && within(entry.range, entries[item.entry]?.range.start ?? -1))
+					.map((item) => ({ from: key, edge: item })),
+			)
+			return
 		}
 		if (!model || match?.status !== 'found') {
 			const place = named ? 'reference' : 'file'
@@ -478,11 +498,7 @@ export function closureOf(
 		visited.add(id)
 		const range = model.owned.sections.find((owned) => owned.section === index)?.reach
 		if (!range) return whole(key)
-		frontInput(key)
-		const slice = text.slice(range.start, range.end)
-		slices.set(`${labelOf(key)}#${path}`, { key, text: slice, covers: [{ file: key, spans: [spanOf(range)] }] })
-		inPart(key, text, range)
-		if (!isReferenceKey(key)) read.push({ text: walkedText(slice), from: dirname(key) })
+		part(key, text, path, range)
 		queue.push(
 			...model.edges
 				.filter(

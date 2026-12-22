@@ -162,8 +162,8 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   record keys only, `description`, `metadata.ail`, front matter that is not a YAML mapping, a `metadata`
   that is not a map, a block closed by `...`, CRLF line ends, or a byte-order mark (instruction-model R33 to R37).
 - E34 (induced, instruction-explain#N10; instruction-model#N5): an entry, its id, and its edges are in no read, reach, or
-  stale output of the command: a file with entries explains as the same file without them.
+  stale output of the command: a file whose entries no edge names explains as the same file without them.
 - E35 (induced, instruction-explain#R3, R5, R40; instruction-model#K6, R57): an edge whose address names an entry is shown
-  as resolved and names the entry (`-> <file>#<entry address>`), and the sections' reaches and what would go stale are
-  as without the edge; `--section` matches an address among sections and entries as `instruction find` does, so an
+  as resolved and names the entry (`-> <file>#<entry address>`), and the section reaches the entry; the section that
+  holds the entry says the reader goes stale only when that entry changes; `--section` matches an address among sections and entries as `instruction find` does, so an
   address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section with an id that holds it (the one its address borrows, instruction-model#R49), or is not found when the entry sits in no such section.

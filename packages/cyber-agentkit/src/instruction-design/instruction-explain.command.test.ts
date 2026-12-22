@@ -1069,7 +1069,7 @@ describe('instruction explain: what the output claims', () => {
 })
 
 describe('instruction explain: entries stay out of the output (instruction-explain N10)', () => {
-	it('E34: an entry, its id, and its edges appear in no read, reach, or stale output; the sections are as without them', async () => {
+	it('E34: an entry no edge names, its id, and its edges appear in no read, reach, or stale output; the sections are as without them', async () => {
 		const sections = `${head}# T\n\n## A\n<!-- ail id: a -->\n\nText.\n\n## B\n<!-- ail id: b; depends: #a -->\n`
 		const withEntries = `${sections}\nText.\n<!-- ail id: UC1.1; depends: other-file.md, #b -->\n\n- item\n  <!-- ail id: UC1.2; depends: #a -->\n`
 		expect(await run(write('plain/AGENTS.md', sections))).toBe(0)
@@ -1087,6 +1087,8 @@ describe('instruction explain: entries stay out of the output (instruction-expla
 		const file = write('AGENTS.md', text)
 		expect(await run(file)).toBe(0)
 		expect(printed()).toContain('#a/b -> AGENTS.md#a/b')
+		expect(printed()).toContain('reaches: AGENTS.md#a/b')
+		expect(printed()).toContain('AGENTS.md#b: only a change to the entry it reads, not to the rest of this text')
 		expect(printed()).not.toContain('unresolved')
 		clear()
 		expect(await run(file, '--section', 'b')).toBe(1)

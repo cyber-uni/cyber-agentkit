@@ -68,6 +68,8 @@ export type EnclosingStale = {
  */
 export type StaleFacts = {
 	sections: string[]
+	/** Those of `sections` that read only an entry of it, so a change outside that entry does not make them stale. */
+	byEntry?: string[]
 	scopes?: string[]
 	cases?: string[]
 	/** The cases whose own definition (R180: its files folder, setup script, or stubs) holds the file. */
@@ -87,7 +89,7 @@ export type StaleFacts = {
 }
 
 /** One section's facts as explain gives them, with the scopes and cases a change to it would make stale in a skill. */
-export type ExplainedSection = Omit<SectionFacts, 'stale'> & {
+export type ExplainedSection = Omit<SectionFacts, 'stale' | 'staleByEntry'> & {
 	heading?: string
 	stale: StaleFacts
 }
@@ -627,7 +629,8 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 	const keys = frontKeySpans(text) ?? {}
 	const sections = facts
 		.filter((item) => only === undefined || item.section === only)
-		.map(({ stale, ...item }): ExplainedSection => {
+		.map(({ stale, staleByEntry, ...item }): ExplainedSection => {
+			const byEntry = staleByEntry ? { byEntry: staleByEntry } : {}
 			const section = item.section === undefined ? undefined : model.sections[item.section]
 			const heading = section?.heading
 			const named = { ...item, ...(heading === undefined ? {} : { heading }) }
@@ -645,6 +648,7 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 					...named,
 					stale: {
 						sections: stale,
+						...byEntry,
 						...(outer.length ? { enclosing: outer, ...(outerParts ? { mayListMore: ['parts' as const] } : {}) } : {}),
 					},
 				}
@@ -662,6 +666,7 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 				...named,
 				stale: {
 					sections: stale,
+					...byEntry,
 					scopes: found.scopes,
 					cases: found.cases,
 					...(found.ownDefinition.length ? { ownDefinition: found.ownDefinition } : {}),
@@ -818,8 +823,19 @@ function readLine(read: SectionRead, model: InstructionModel): string {
 
 function sectionText(item: ExplainedSection, model: InstructionModel, unknown: boolean): string[] {
 	const lines = [item.section === undefined ? `${item.name} (file root)` : `${item.name} (${item.heading})`]
-	const { sections, scopes, cases, ownDefinition, criteriaList, enclosing, parts, unread, notListed, mayListMore } =
-		item.stale
+	const {
+		sections,
+		byEntry,
+		scopes,
+		cases,
+		ownDefinition,
+		criteriaList,
+		enclosing,
+		parts,
+		unread,
+		notListed,
+		mayListMore,
+	} = item.stale
 	const staleNothing = !sections.length && !scopes?.length && !cases?.length && !enclosing?.length
 	// Said only when it is true: nothing it reads, and nothing, section, scope, or case, that would go stale.
 	if (!item.reads.length && !item.dependedOnBy.length && staleNothing && !unknown)
@@ -831,6 +847,9 @@ function sectionText(item: ExplainedSection, model: InstructionModel, unknown: b
 	}
 	const stale = [
 		...(sections.length ? [`    sections: ${sections.join(', ')}`] : []),
+		...(byEntry?.length
+			? [`      ${byEntry.join(', ')}: only a change to the entry it reads, not to the rest of this text`]
+			: []),
 		...(scopes?.length ? [`    scopes: ${scopes.join(', ')}`] : []),
 		...(cases?.length ? [`    cases: ${cases.join(', ')}`] : []),
 		...(ownDefinition?.length
