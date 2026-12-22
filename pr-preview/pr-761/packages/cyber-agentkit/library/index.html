@@ -273,7 +273,7 @@ checks that other file before writing.</p>
 <p><code dir="auto">moveInstructionSection(text, path, address, destination?)</code> moves that section and the subsections under it under
 <code dir="auto">destination</code>, or to the file root when <code dir="auto">destination</code> is omitted. Same-file <code dir="auto">depends</code> edges that named a moved
 declaration are rewritten to the new full id path.
-<code dir="auto">moveInstructionSectionAcross(text, path, address, destination, others)</code> also rewrites every <code dir="auto">depends</code> edge of each
+<code dir="auto">moveInstructionSectionAcross(text, path, address, destination, others)</code> takes <code dir="auto">undefined</code> as <code dir="auto">destination</code> for the file root. It also rewrites every <code dir="auto">depends</code> edge of each
 named other file whose path names the moved file and whose address named a declaration in the moved text. A named
 other file that does not opt in is left as written. When the move is refused, no named file is rewritten.
 <code dir="auto">instruction move &lt;file&gt; &lt;id&gt; [--to &lt;destination&gt;]</code> does the same-file rewrite in place. <code dir="auto">instruction move &lt;file&gt; &lt;id&gt; [--to &lt;destination&gt;] --also &lt;other&gt;</code> also rewrites that other file.</p>

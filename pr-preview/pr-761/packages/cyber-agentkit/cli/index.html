@@ -340,7 +340,7 @@
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/cli/instruction-delete/"><code dir="auto">instruction delete</code></a></td>
-<td>Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With <code dir="auto">--also</code>, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration.</td>
+<td>Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With <code dir="auto">--also</code>, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration. A failed delete writes no file.</td>
 </tr>
 <tr>
 <td><a href="/cyber-agentkit/pr-preview/pr-761/packages/cyber-agentkit/cli/instruction-move/"><code dir="auto">instruction move</code></a></td>

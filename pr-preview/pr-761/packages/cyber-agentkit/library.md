@@ -199,7 +199,7 @@ checks that other file before writing.
 `moveInstructionSection(text, path, address, destination?)` moves that section and the subsections under it under
 `destination`, or to the file root when `destination` is omitted. Same-file `depends` edges that named a moved
 declaration are rewritten to the new full id path.
-`moveInstructionSectionAcross(text, path, address, destination, others)` also rewrites every `depends` edge of each
+`moveInstructionSectionAcross(text, path, address, destination, others)` takes `undefined` as `destination` for the file root. It also rewrites every `depends` edge of each
 named other file whose path names the moved file and whose address named a declaration in the moved text. A named
 other file that does not opt in is left as written. When the move is refused, no named file is rewritten.
 `instruction move <file> <id> [--to <destination>]` does the same-file rewrite in place. `instruction move <file> <id> [--to <destination>] --also <other>` also rewrites that other file.
