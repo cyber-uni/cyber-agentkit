@@ -1,4 +1,3 @@
-import { fromMarkdown } from 'mdast-util-from-markdown'
 import {
 	annotationFrameSpans,
 	annotationItemSpans,
@@ -21,6 +20,7 @@ import {
 	parseTarget,
 	targetMembers,
 } from './parse-target.js'
+import { type MdNode, readMarkdown } from './read-markdown.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
@@ -122,23 +122,16 @@ export type InstructionTreeNode = {
 	ail?: InstructionTreeAil
 }
 
-/** The syntax tree of an opted-in file, with the current model beside it (instruction-syntax-tree R6). */
+/** The syntax tree of an opted-in file, with the model read from the same Markdown parse beside it (instruction-syntax-tree R6). */
 export type InstructionTree = {
 	path: string
 	root: InstructionTreeNode
 	model: InstructionModel
 }
 
-type MdNode = {
-	type: string
-	value?: string
-	children?: MdNode[]
-	position?: { start: { offset: number; line: number }; end: { offset: number; line: number } }
-}
-
 /**
  * Reads an opted-in instruction file into a syntax tree of its Markdown nodes, each with its source range, and overlays
- * the AIL nodes the current model already knows (instruction-syntax-tree R1 to R6). Answers `undefined` when the file
+ * the AIL nodes the model knows (instruction-syntax-tree R1 to R6). Answers `undefined` when the file
  * does not opt in.
  */
 export function parseInstructionTree(
@@ -151,7 +144,7 @@ export function parseInstructionTree(
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const bodyStart = bodyOffset(source)
 	const body = source.slice(bodyStart)
-	const md = fromMarkdown(body) as MdNode
+	const md = readMarkdown(body)
 	const root = convert(md, source, bodyStart)
 	overlay(root, model)
 	const fileEdges = model.edges.flatMap((edge, index) =>

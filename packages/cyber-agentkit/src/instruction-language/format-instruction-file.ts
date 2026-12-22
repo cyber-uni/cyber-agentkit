@@ -5,10 +5,10 @@ import type { InstructionModel } from './instruction-model.js'
 import {
 	type InstructionLayout,
 	type InstructionLayoutComment,
-	listMarkerPattern,
 	parseInstructionFile,
 	readInstructionLayout,
 } from './parse-instruction-file.js'
+import { listMarkerPattern } from './read-markdown.js'
 import type { InstructionFileLookup } from './resolve-edges.js'
 
 /**

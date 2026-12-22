@@ -107,3 +107,12 @@ it('opts a file in with its line endings kept and no link title in depends', () 
 	expect(init.text.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/)
 	expect(init.proposal.sections.find((one) => one.heading === 'A')?.depends).toEqual(['b.md'])
 })
+
+it('gives an underlined heading its id under the underline, and reads no link in code as depends', () => {
+	const text =
+		'# T\n\nSetup\n-----\n\nSee [a](a.md) and `[code](no.md)`.\n\n1. x\n   - y\n\n     ```md\n     [f](fenced.md)\n     ```\n'
+	const init = proposeInstructionInit(text, 'a.md')
+	if (init.status !== 'proposed') throw new Error(JSON.stringify(init))
+	expect(init.text).toContain('Setup\n-----\n\n<!-- ail id: setup; depends: a.md -->\n\nSee')
+	expect(init.text.endsWith(text.slice(text.indexOf('See')))).toBe(true)
+})

@@ -1,7 +1,8 @@
 import { formatInstructionFile } from './format-instruction-file.js'
 import { frontMatterBlock } from './front-matter.js'
 import { withHeadingComment } from './heading-annotation-run.js'
-import { parseInstructionFile } from './parse-instruction-file.js'
+import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
+import { readLinks } from './read-markdown.js'
 import { isUrl } from './resolve-edges.js'
 import { asWritten, normalizedText } from './rewrite-uses.js'
 import { idGrammar } from './section-address.js'
@@ -10,8 +11,6 @@ import { idGrammar } from './section-address.js'
 export const initOptInMarker = '<!-- ail 1.0 -->'
 
 const idPattern = new RegExp(`^${idGrammar}$`)
-const fencePattern = /^ {0,3}(`{3,}|~{3,})/
-const linkPattern = /\[([^\]]*)\]\(([^)]+)\)/g
 
 /** One section init would give an id, and the `depends` items it would add. */
 export type InstructionInitSection = {
@@ -106,27 +105,12 @@ function parentKey(sections: { level: number }[], index: number): string {
 	return 'root'
 }
 
-function linksIn(lines: readonly string[], from: number, to: number): string[] {
-	const found: string[] = []
-	let fence: string | undefined
-	for (let i = from; i < to && i < lines.length; i++) {
-		const line = lines[i] as string
-		const opened = fencePattern.exec(line)
-		if (opened) {
-			const mark = opened[1] as string
-			if (fence === undefined) fence = mark[0]
-			else if (mark[0] === fence) fence = undefined
-			continue
-		}
-		if (fence !== undefined) continue
-		for (const match of line.matchAll(linkPattern)) {
-			// A link's title, as in `[a](b.md "title")`, is no part of its target.
-			const target = (match[2] as string).trim().replace(/\s+("[^"]*"|'[^']*'|\([^)]*\))$/, '')
-			if (target === '' || isUrl(target) || /^mailto:/i.test(target) || target.startsWith('/')) continue
-			if (!found.includes(target)) found.push(target)
-		}
-	}
-	return found
+/** The relative files the links on lines `from` to `to` (1-based) name, each once. */
+function linksIn(links: readonly { line: number; url: string }[], from: number, to: number): string[] {
+	const targets = links.filter(({ line }) => line + 1 >= from && line + 1 <= to).map(({ url }) => url)
+	return [...new Set(targets)].filter(
+		(url) => url !== '' && !isUrl(url) && !/^mailto:/i.test(url) && !url.startsWith('/'),
+	)
 }
 
 function existingDepends(model: NonNullable<ReturnType<typeof parseInstructionFile>>, section: number): string[] {
@@ -143,7 +127,7 @@ export function proposeInstructionInit(text: string, path: string): InstructionI
 	const model = parseInstructionFile(prepared.source, path)
 	if (!model) return { status: 'blocked', reason: 'the file cannot be read as an instruction file' }
 	const skill = /(^|\/)SKILL\.md$/i.test(path.replace(/\\/g, '/'))
-	const lines = prepared.source.split('\n')
+	const links = readLinks(prepared.source.split('\n'), frontMatterBlock(prepared.source)?.lines ?? 0)
 	const usedByParent = new Map<string, Set<string>>()
 	for (const [index, section] of model.sections.entries()) {
 		const parent = parentKey(model.sections, index)
@@ -164,7 +148,7 @@ export function proposeInstructionInit(text: string, path: string): InstructionI
 		const end = section.range.endLine
 		const depends = prepared.already
 			? []
-			: linksIn(lines, start, end).filter((target) => !existingDepends(model, index).includes(target))
+			: linksIn(links, start, end).filter((target) => !existingDepends(model, index).includes(target))
 		sections.push({ heading: section.heading, line: section.range.startLine, id, depends })
 	}
 	const proposal: InstructionInitProposal = { optIn: prepared.optIn, sections }
@@ -180,18 +164,19 @@ function applyProposal(
 	sections: InstructionInitSection[],
 ): { status: 'proposed'; text: string } | { status: 'blocked'; reason: string } {
 	let lines = source.split('\n')
-	const model = parseInstructionFile(source, path)
-	if (!model) return { status: 'blocked', reason: 'the file cannot be read as an instruction file' }
+	const read = readInstructionLayout(source, path)
+	if (!read) return { status: 'blocked', reason: 'the file cannot be read as an instruction file' }
 	const byLine = new Map(sections.map((section) => [section.line, section]))
+	const { model, layout } = read
 	for (let index = model.sections.length - 1; index >= 0; index--) {
 		const section = model.sections[index]
-		if (!section) continue
+		const heading = layout.headings[index]
+		if (!section || !heading) continue
 		const planned = byLine.get(section.range.startLine)
 		if (!planned) continue
 		const depends = planned.depends.length > 0 ? `; depends: ${planned.depends.join(', ')}` : ''
 		const comment = `<!-- ail id: ${planned.id}${depends} -->`
-		const from = section.range.startLine
-		lines = withHeadingComment(lines, from, comment)
+		lines = withHeadingComment(lines, heading.last + 1, comment)
 	}
 	const next = `${lines.join('\n').replace(/\n*$/, '\n')}`
 	const formatted = formatInstructionFile(next, path)

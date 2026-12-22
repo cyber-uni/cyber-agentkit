@@ -14,7 +14,7 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 - **G1** (directed) An opted-in instruction file is read into a syntax tree whose nodes keep exact source positions, so a tool can find, trace, and later rewrite ids without searching the raw text.
   <!-- ail sdd.from: #750 -->
 
-Today the reader walks the file line by line and returns a model of sections, entries, and edges. A tool that needs every mention of an id, or that must rewrite one node and leave the rest of the file byte for byte, has no tree to walk. The line reader also reimplements parts of Markdown, so a construct the reimplementation misses is invisible to the model.
+Before this slice, the reader walked the file line by line and returned a model of sections, entries, and edges. A tool that needs every mention of an id, or that must rewrite one node and leave the rest of the file byte for byte, had no tree to walk. The line reader also reimplemented parts of Markdown, so a construct the reimplementation missed was invisible to the model.
 
 ## Non-goals
 
@@ -22,7 +22,7 @@ Today the reader walks the file line by line and returns a model of sections, en
   <!-- ail sdd.from: #750, Council 2026-12-22 -->
 - **N2** (directed) Mention syntax. The [mentions](../mentions/README.md) spec covers it ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
-- **N3** (approved) Replacing `parseInstructionFile`. The current model stays the published view until a later slice makes it a view over the tree.
+- **N3** (approved) Removing `parseInstructionFile`. The model stays the published view, and is read from the same Markdown parse as the tree.
   <!-- ail sdd.from: #750 open question on the model, Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.from: #750 -->
@@ -58,8 +58,8 @@ Today the reader walks the file line by line and returns a model of sections, en
 - **Trigger:** a tool asks for the model of the same opted-in file.
 - **Entry points:** `parseInstructionFile`, primary.
 - **Inputs:** the same text and path.
-- **Success:** the model is the one the current reader already returns.
-- **Extensions:** none, this slice does not change the model.
+- **Success:** the model is a view over the same parse the tree is built from.
+- **Extensions:** where the earlier line reader and CommonMark disagreed, the model follows CommonMark. A GFM table is the one addition: it is no heading and no entry.
 
 ## Criteria
 
@@ -78,7 +78,7 @@ Today the reader walks the file line by line and returns a model of sections, en
 
 **Model** (UC2)
 
-- **R6** (induced) `parseInstructionFile` of the same file still returns the current model. (UC2)
+- **R6** (induced) `parseInstructionFile` and the tree read one CommonMark parse of the file, so every section and entry of the model is a node of the tree, and what Markdown reads as code, a comment, or an HTML block declares nothing in either. (UC2)
   <!-- ail sdd.from: #750 -->
 
 ## Open questions

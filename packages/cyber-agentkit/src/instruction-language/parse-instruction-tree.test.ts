@@ -238,7 +238,7 @@ metadata:
 	expect(heading?.range.startLine).toBe(5)
 })
 
-it('R6: parseInstructionFile of the same file still returns the current model', () => {
+it('R6: parseInstructionFile of the same file returns the model the tree carries', () => {
 	const tree = parseInstructionTree(optedIn, skill)
 	expect(tree?.model).toEqual(parseInstructionFile(optedIn, skill))
 })

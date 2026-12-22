@@ -1,18 +1,11 @@
-import { fromMarkdown } from 'mdast-util-from-markdown'
 import { parseTarget, targetMembers } from './parse-target.js'
+import { type MdNode, readMarkdown } from './read-markdown.js'
 
 /** One target a mention names, and the offsets of its own text: the target, one address of a group, or a range. */
 export type ReadMention = { target: string; group?: string; start: number; end: number }
 
 /** A link or a link definition whose label reads as a mention, such as `[#R4](note)`: Markdown takes it over. */
 export type HiddenMention = { text: string; start: number }
-
-type MdNode = {
-	type: string
-	url?: string
-	children?: MdNode[]
-	position?: { start: { offset: number }; end: { offset: number } }
-}
 
 /** A `[target]` with a `#` in it. The target is checked after this. */
 const bracketed = /\[([^[\]]*#[^[\]]*)\]/g
@@ -60,7 +53,7 @@ export function readMentions(
 		}
 		for (const child of node.children ?? []) visit(child)
 	}
-	visit(fromMarkdown(body) as MdNode)
+	visit(readMarkdown(body))
 	return { mentions, hidden }
 }
 
