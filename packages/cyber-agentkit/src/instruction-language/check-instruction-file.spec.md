@@ -62,3 +62,7 @@ files are seen only through a lookup the caller passes.
   model, so a caller that has read the text does not read it twice.
 - E22 (induced, instruction-check#R25; instruction-model#R62; issue #755): `metadata.ail` that is not the string `"1.0"`
   is a failing `unknown-version` problem.
+- E25 (induced, instruction-check#R21; the design's Leniency): a tagged comment with no part the reader can read
+  (`<!-- ail a.b.c: x -->`, `<!-- ail id -->`) is an `unreadable-annotation` warning with its line and fails nothing; an empty
+  tagged comment and a comment without the tag say nothing.
+

@@ -269,3 +269,18 @@ it('E9: a `;` inside an annotation value warns malformed-annotation with its lin
 	expect(model?.sections.map((section) => section.id)).toContain('a')
 	expect(model?.keys.map((key) => [key.key, key.values])).toEqual([['sdd.from', ['F1: x']]])
 })
+
+it('E25: a tagged comment with no part that can be read is a warning that names its line and parts', () => {
+	const head = '<!-- ail 1.0 -->\n# T\n\n'
+	const warned = (comment: string) => {
+		const result = checkInstructionFile(`${head}${comment}\n\nText.\n`, 'AGENTS.md')
+		if (!result.optedIn) throw new Error('not opted in')
+		expect(result.failing).toEqual([])
+		return result.warnings.map((p) => [p.code, p.line])
+	}
+
+	for (const comment of ['<!-- ail a.b.c: x -->', '<!-- ail id -->', '<!-- ail id: -->', '<!-- ail not a key -->'])
+		expect(warned(comment), comment).toEqual([['unreadable-annotation', 4]])
+	for (const comment of ['<!-- ail -->', '<!-- toc: false -->', '<!-- ailment: x -->'])
+		expect(warned(comment), comment).toEqual([])
+})

@@ -114,6 +114,8 @@ export type InstructionProblemCode =
 	| 'unplaced-annotation'
 	/** A warning: a part of a tagged comment the reader could not read, such as a `;` in a value; the keys beside it are kept (instruction-model R7, D3). */
 	| 'malformed-annotation'
+	/** A warning: a tagged comment with no part the reader can read, so it is no annotation and is left as written (the design's Leniency). */
+	| 'unreadable-annotation'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */
 	| 'excluded-region'
 

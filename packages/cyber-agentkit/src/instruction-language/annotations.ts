@@ -84,6 +84,19 @@ export function annotationFrameSpans(
 	return { open: located.open, close: located.close, semicolons: located.semicolons }
 }
 
+/**
+ * The parts of a tagged comment that has no readable part, as written, such as `a.b.c: x` in `<!-- ail a.b.c: x -->`.
+ * `undefined` when `parseAnnotation` reads the comment, when it has no tag, and when nothing follows the tag.
+ */
+export function unreadableParts(comment: string): string[] | undefined {
+	const bodyAt = annotationBodyAt(comment)
+	if (!bodyAt || locateAnnotation(comment)) return undefined
+	const parts = splitAt(bodyAt.body, ';', bodyAt.offset)
+		.map((part) => part.text.trim())
+		.filter((part) => part !== '')
+	return parts.length ? parts : undefined
+}
+
 /** Each part of an annotation the reader could not read, with its offsets into `comment`. */
 export function annotationMalformedSpans(comment: string): AnnotationItemSpan[] | undefined {
 	return locateAnnotation(comment)?.malformed
