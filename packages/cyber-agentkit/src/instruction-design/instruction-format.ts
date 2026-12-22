@@ -17,7 +17,7 @@ export type FormatFileStatus =
 	| 'unreadable'
 	| 'unwritable'
 
-/** One file's answer: the path as given, or under a folder as given; the problems of a refused file; why a path failed. */
+/** One file's answer: the path as given, or under a folder as given; the problems of a refused file; why a path failed, or which line of a file is not canonical. */
 export type FormatFileResult = {
 	file: string
 	status: FormatFileStatus
@@ -41,6 +41,14 @@ export type FormatPathsOptions = {
 	writeFile?: ((path: string, text: string) => void) | undefined
 }
 
+/** The 1-based first line format would change. Where the file ends early, it is the line format would add. */
+function firstChangedLine(text: string, formatted: string): number {
+	const after = formatted.split('\n')
+	const before = text.split('\n')
+	const index = before.findIndex((line, at) => line !== after[at])
+	return (index === -1 ? before.length : index) + 1
+}
+
 /** Formats, or with `check` checks, one file. */
 function formatFile(path: string, file: string, options: FormatPathsOptions): FormatFileResult {
 	let text: string
@@ -53,7 +61,12 @@ function formatFile(path: string, file: string, options: FormatPathsOptions): Fo
 	if (formatted.status === 'not-opted-in') return { file, status: 'skipped' }
 	if (formatted.status === 'refused') return { file, status: 'refused', problems: formatted.problems }
 	if (formatted.status === 'canonical') return { file, status: 'canonical' }
-	if (options.check) return { file, status: 'not-canonical' }
+	if (options.check)
+		return {
+			file,
+			status: 'not-canonical',
+			reason: `line ${firstChangedLine(text, formatted.text)} is not in canonical form`,
+		}
 	try {
 		const write = options.writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
 		write(path, formatted.text)
