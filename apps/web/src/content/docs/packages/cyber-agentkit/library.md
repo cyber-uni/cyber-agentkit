@@ -166,6 +166,9 @@ stale. A heading, code, a comment, and a Markdown link hold no mention. Text tha
 as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
 mention as they treat a `depends` edge, and a trace marks it with `mention: true`.
 
+A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
+declaration than it did, it answers `broken-edge` with the file and the target, or `ambiguous`, and rewrites nothing.
+
 `parseInstructionTree(text, path)` reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
 source range, and overlays the annotations, Identifiers, sections, entries, edges, and mentions the model already knows. A bold
 Identifier's overlay includes the source range of `**id**`, of each `**` and of the letters, number, and dotted numbers inside it, and the label-end that closed it (the end of the heading or line, or the space, period, colon, parenthesis, bar, or em dash after it, with that character's source range). Each annotation item includes the source range of its
@@ -188,7 +191,7 @@ rename is refused, no named file is rewritten.
 
 `deleteInstructionId(text, path, address)` removes that declaration's id so the address no longer names a section or
 an entry. Every other character stays as written. It returns `undefined` when the file did not opt in. When a same-file
-`depends` edge still names the declaration, it writes nothing.
+`depends` edge still names the declaration, or goes through its id as `#a/b` goes through `a`, it writes nothing.
 `deleteInstructionIdAcross(text, path, address, others)` also refuses when a `depends` edge of a named other file still
 names that declaration. A named other file that does not opt in adds no dependent. When the delete is refused, no named
 file is rewritten.

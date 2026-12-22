@@ -1,18 +1,16 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
-import { adjustHeadings, subtree } from './move-instruction-section.js'
-import { parseInstructionFile } from './parse-instruction-file.js'
-import type { InstructionUnlocatedEdge } from './parse-instruction-tree.js'
+import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import {
-	ambiguousUse,
-	asWritten,
+	changeDeclarations,
+	type InstructionChangeRefusal,
 	type InstructionUse,
 	normalizedText,
 	otherFiles,
-	rewriteOthers,
-	rewriteUses,
 	usesOf,
+	withoutOthers,
 } from './rewrite-uses.js'
 import { idGrammar, matchSection } from './section-address.js'
+import { shiftHeadings, subtree, subtreeEnd } from './shift-headings.js'
 
 const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 
@@ -20,13 +18,10 @@ const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 export type InstructionSplit =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
-	| InstructionUnlocatedEdge
-	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-split-point' }
-	| { status: 'invalid-id' }
-	| { status: 'duplicate-id' }
 	| { status: 'missing-edge' }
 	| { status: 'invalid-level' }
+	| InstructionChangeRefusal
 
 /** How a split names the second section and where each dependent edge goes. */
 export type InstructionSplitChoice = {
@@ -52,13 +47,10 @@ export type InstructionSplitFile = {
 export type InstructionSplitAcross =
 	| { status: 'rewritten'; text: string; others: InstructionSplitFile[] }
 	| { status: 'not-found' }
-	| InstructionUnlocatedEdge
-	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-split-point' }
-	| { status: 'invalid-id' }
-	| { status: 'duplicate-id' }
 	| { status: 'missing-edge' }
 	| { status: 'invalid-level' }
+	| InstructionChangeRefusal
 
 /**
  * Splits a declared section at a heading inside it and rewrites every same-file `depends` edge that
@@ -71,29 +63,7 @@ export function splitInstructionSection(
 	address: string,
 	choice: InstructionSplitChoice,
 ): InstructionSplit | undefined {
-	const source = normalizedText(text)
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const plan = planSplit(model, address, choice)
-	if (plan.status !== 'planned') return plan
-	const home = { path, model }
-	if (usesOf(model, home).some((use) => partOf(use, plan, choice, model) === null)) return { status: 'missing-edge' }
-	const rewritten = rewriteUses(source, path, home, (use) => partOf(use, plan, choice, model))
-	if (typeof rewritten !== 'string') return rewritten
-	const sections = parseInstructionFile(rewritten, path)?.sections
-	const section = sections?.[plan.section]
-	const second = sections?.[plan.split]
-	if (sections === undefined || section === undefined || second === undefined) return { status: 'not-found' }
-	const { end } = subtree(sections, plan.section, rewritten.length)
-	const adjusted = adjustHeadings(rewritten.slice(second.range.start, end), section.level - second.level)
-	if (adjusted === undefined) return { status: 'invalid-level' }
-	const leveled = `${rewritten.slice(0, second.range.start)}${adjusted}${rewritten.slice(end)}`
-	const declared = declareId(leveled, path, second.range.startLine, choice.nextId)
-	if (declared === undefined) return { status: 'not-found' }
-	const after = parseInstructionFile(declared, path)
-	const paths = after === undefined ? undefined : ambiguousUse(source, declared, path, home, after)
-	if (paths !== undefined) return { status: 'ambiguous', paths }
-	return { status: 'rewritten', text: asWritten(text, declared) }
+	return withoutOthers(splitInstructionSectionAcross(text, path, address, choice))
 }
 
 /**
@@ -109,22 +79,37 @@ export function splitInstructionSectionAcross(
 	choice: InstructionSplitChoice,
 	others: readonly InstructionSplitOther[] = [],
 ): InstructionSplitAcross | undefined {
-	const split = splitInstructionSection(text, path, address, choice)
-	if (split?.status !== 'rewritten') return split
-	const model = parseInstructionFile(text, path) as InstructionModel
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return undefined
 	const plan = planSplit(model, address, choice)
 	if (plan.status !== 'planned') return plan
+	const edit = (source: string) => {
+		const { level } = model.sections[plan.section] as InstructionSection
+		const second = model.sections[plan.split] as InstructionSection
+		const end = subtreeEnd(model.sections, plan.section)
+		const leveled = shiftHeadings(source, path, plan.split, end, level - second.level)
+		if (leveled === undefined) return { status: 'invalid-level' as const }
+		return declareId(leveled, path, plan.split, choice.nextId) ?? { status: 'not-found' as const }
+	}
+	// The split is made once without its uses, to read where each declaration ends up.
+	const alone = edit(normalizedText(text))
+	if (typeof alone !== 'string') return alone
+	const moved = movedPaths(model, parseInstructionFile(alone, path) ?? model)
 	const home = { path, model }
 	const files = otherFiles(path, others).map((file) => ({
 		...file,
 		model: parseInstructionFile(file.text, file.path) as InstructionModel,
 	}))
-	const part = (use: InstructionUse, file: (typeof files)[number]) =>
-		partOf(use, plan, { ...choice, edges: file.edges }, file.model)
-	if (files.some((file) => usesOf(file.model, home).some((use) => part(use, file) === null)))
+	const part = (use: InstructionUse, file: { edges: InstructionSplitChoice['edges']; model: InstructionModel }) =>
+		partOf(use, plan, moved, { ...choice, edges: file.edges }, file.model)
+	const own = { edges: choice.edges, model }
+	if ([own, ...files].some((file) => usesOf(file.model, home).some((use) => part(use, file) === null)))
 		return { status: 'missing-edge' }
-	const rewritten = rewriteOthers(home, split.text, files, part)
-	return Array.isArray(rewritten) ? { ...split, others: rewritten } : rewritten
+	return changeDeclarations(text, home, files, {
+		address: (use, file = { ...home, text, ...own }) => part(use, file) ?? undefined,
+		idPath: (use, file = { ...home, text, ...own }) => part(use, file) ?? use.idPath,
+		edit,
+	})
 }
 
 type SplitPlan = {
@@ -136,8 +121,6 @@ type SplitPlan = {
 	first: string
 	second: string
 	firstId: string
-	/** The id path each declaration of the second part has after the split, by the one it has now. */
-	moved: ReadonlyMap<string, string>
 }
 
 function planSplit(
@@ -155,6 +138,10 @@ function planSplit(
 	if (point.status !== 'found') return point
 	const split = model.sections[point.index] as InstructionSection
 	if (split.id !== undefined && split.id !== choice.nextId) return { status: 'invalid-id' }
+	// The second part starts at this heading, so one above it in the section cannot come after it.
+	const end = subtreeEnd(model.sections, found.index)
+	if (model.sections.slice(point.index, end).some((one) => one.level < split.level))
+		return { status: 'invalid-split-point' }
 	const parent = section.idPath.slice(0, section.idPath.lastIndexOf('/') + 1)
 	const second = `${parent}${choice.nextId}`
 	// The split heading may already have the new id: it is the second part, not a duplicate of it.
@@ -167,7 +154,6 @@ function planSplit(
 		first: section.idPath,
 		second,
 		firstId: section.id,
-		moved: movedPaths(model, found.index, point.index, second),
 	}
 }
 
@@ -175,11 +161,12 @@ function planSplit(
 function partOf(
 	use: InstructionUse,
 	plan: SplitPlan,
+	moved: ReadonlyMap<string, string>,
 	{ edges, nextId }: InstructionSplitChoice,
 	model: InstructionModel,
 ): string | null | undefined {
-	const moved = plan.moved.get(use.idPath)
-	if (moved !== undefined) return moved
+	const next = moved.get(use.idPath)
+	if (next !== undefined) return next
 	if (use.kind !== 'section' || use.idPath !== plan.first) return undefined
 	const chosen = choiceOf(use.edge, edges, model)
 	if (chosen === plan.second || chosen === nextId) return plan.second
@@ -221,15 +208,13 @@ function splitPoint(
 	return { status: 'found', index: only.index }
 }
 
-function declareId(source: string, path: string, headingLine: number, nextId: string): string | undefined {
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const section = model.sections.find((one) => one.range.startLine === headingLine)
-	if (section?.id === nextId) return source
-	const lines = source.split('\n')
-	const heading = lines[headingLine - 1]
-	if (heading === undefined) return undefined
-	const insertAt = lineOffset(source, headingLine) + heading.length
+/** The text with `nextId` declared on the section at `index`, whose heading the id goes right under. */
+function declareId(source: string, path: string, index: number, nextId: string): string | undefined {
+	const read = readInstructionLayout(source, path)
+	const heading = read?.layout.headings[index]
+	if (read === undefined || heading === undefined) return undefined
+	if (read.model.sections[index]?.id === nextId) return source
+	const insertAt = read.layout.lines.slice(0, heading.last + 1).join('\n').length
 	const after = source.slice(insertAt)
 	const annotation = after.match(/^\n<!-- ail [^>]*-->/)
 	if (annotation) {
@@ -269,41 +254,16 @@ function choiceOf(
 	return edges[`line:${dependent.line}`] ?? edges[String(dependent.line)]
 }
 
-/** The id path a declaration in the second part has after the split. The root is the split heading's id path, or the original section's when that heading has none. */
-function followedPath(old: string, root: string, secondPath: string): string | undefined {
-	if (old === root) return secondPath
-	if (old.startsWith(`${root}/`)) return `${secondPath}${old.slice(root.length)}`
-	return undefined
-}
-
-function movedPaths(
-	model: InstructionModel,
-	sectionIndex: number,
-	splitIndex: number,
-	secondPath: string,
-): Map<string, string> {
-	const section = model.sections[sectionIndex]
-	const split = model.sections[splitIndex]
-	if (section?.idPath === undefined || split === undefined) return new Map()
-	const root = split.idPath ?? section.idPath
-	const end = subtree(model.sections, sectionIndex, Number.POSITIVE_INFINITY).end
+/** The id path each declaration has after a change that keeps their order, by the one it has now, where they differ. */
+function movedPaths(before: InstructionModel, after: InstructionModel): Map<string, string> {
 	const moved = new Map<string, string>()
-	const consider = (idPath: string | undefined, start: number) => {
-		if (idPath === undefined || start < split.range.start || start >= end) return
-		const next = followedPath(idPath, root, secondPath)
-		if (next !== undefined) moved.set(idPath, next)
+	const compare = (was: readonly { idPath?: string }[] = [], now: readonly { idPath?: string }[] = []) => {
+		for (const [index, { idPath }] of was.entries()) {
+			const next = now[index]?.idPath
+			if (idPath !== undefined && next !== undefined && next !== idPath) moved.set(idPath, next)
+		}
 	}
-	for (const one of model.sections) consider(one.idPath, one.range.start)
-	for (const one of model.entries ?? []) consider(one.idPath, one.range.start)
+	compare(before.sections, after.sections)
+	compare(before.entries, after.entries)
 	return moved
-}
-
-function lineOffset(source: string, line: number): number {
-	let at = 0
-	for (let current = 1; current < line; current += 1) {
-		const next = source.indexOf('\n', at)
-		if (next < 0) return source.length
-		at = next + 1
-	}
-	return at
 }

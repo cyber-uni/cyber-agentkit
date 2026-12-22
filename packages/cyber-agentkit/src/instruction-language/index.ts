@@ -48,8 +48,9 @@ export type { InstructionTarget } from './parse-target.js'
 export { parseTarget } from './parse-target.js'
 export type { InstructionRename, InstructionRenameAcross, InstructionRenameFile } from './rename-instruction-id.js'
 export { renameInstructionId, renameInstructionIdAcross } from './rename-instruction-id.js'
-export type { InstructionFileLookup } from './resolve-edges.js'
+export type { InstructionFileLookup, InstructionReferenceLookup } from './resolve-edges.js'
 export { resolveInstructionEdges } from './resolve-edges.js'
+export type { InstructionBrokenEdge, InstructionChangeRefusal } from './rewrite-uses.js'
 export type { InstructionAddress, InstructionEntryId, InstructionNamespace } from './section-address.js'
 export {
 	formatAddress,

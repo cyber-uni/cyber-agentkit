@@ -91,6 +91,8 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 
 - **R8** (induced) Characters that match either old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.from: #750 -->
+- **R10** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
+  <!-- ail sdd.from: #750 -->
 
 ## Open questions
 

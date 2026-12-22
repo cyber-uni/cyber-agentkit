@@ -84,6 +84,8 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 
 - **R6** (induced) Characters that match the old id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.from: #750 -->
+- **R8** (induced) An edge or a mention whose address goes through the deleted id, such as `#a/b` for `a`, counts as naming it. (UC1)
+  <!-- ail sdd.from: #750 -->
 
 ## Open questions
 

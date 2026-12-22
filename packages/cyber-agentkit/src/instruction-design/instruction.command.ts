@@ -12,8 +12,13 @@ import { findInstructionSection } from '../instruction-language/find-section.js'
 import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
 import { mergeInstructionSectionAcross } from '../instruction-language/merge-instruction-section.js'
 import { moveInstructionSectionAcross } from '../instruction-language/move-instruction-section.js'
-import { type InstructionTreeNode, parseInstructionTree } from '../instruction-language/parse-instruction-tree.js'
+import {
+	type InstructionTreeNode,
+	type InstructionUnlocatedEdge,
+	parseInstructionTree,
+} from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
+import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
 import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
@@ -681,7 +686,8 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (renamed.status === 'not-found')
 				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
-			if (renamed.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(renamed))
+			if (renamed.status === 'unlocated-edge' || renamed.status === 'broken-edge')
+				return fail(renamed.status, stoppedAt(renamed))
 			if (renamed.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -691,17 +697,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				return fail('invalid-id', `${args.nextId} is not a valid id for the declaration ${args.id} names`)
 			if (renamed.status === 'duplicate-id')
 				return fail('duplicate-id', `${args.nextId} is already declared in ${args.file}`)
-			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			const unwritable = writeRewritten(write, [
-				{ path, next: renamed.text, previous: text },
-				...renamed.others.map((other) => ({
-					path: other.path,
-					next: other.text,
-					previous: others.find((one) => one.path === other.path)?.text ?? other.text,
-				})),
-			])
-			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
-			const written = [args.file, ...renamed.others.map((other) => other.path)]
+			writeChange(writeFile, { path, text }, others, renamed)
 			return result(
 				{
 					file: args.file,
@@ -712,15 +708,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				},
 				{
 					render: {
-						text: () =>
-							`${args.file}: renamed ${args.id} to ${args.nextId}${
-								written.length > 1
-									? `\n${written
-											.slice(1)
-											.map((file) => `${file}: rewritten`)
-											.join('\n')}`
-									: ''
-							}\n`,
+						text: () => `${args.file}: renamed ${args.id} to ${args.nextId}${rewrittenLines(renamed.others)}\n`,
 					},
 				},
 			)
@@ -775,17 +763,19 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'section-ambiguous',
 					`the address ${args.id} matches more than one section or entry of ${args.file}: ${deleted.paths.join(', ')}; use a longer id path${namespaceHint(deleted.paths)}`,
 				)
+			if (deleted.status === 'unlocated-edge' || deleted.status === 'broken-edge')
+				return fail(deleted.status, stoppedAt(deleted))
+			if (deleted.status === 'duplicate-id' || deleted.status === 'invalid-id')
+				return fail(
+					deleted.status,
+					`without ${args.id}, an id under it would be ${deleted.status === 'duplicate-id' ? 'a duplicate' : 'invalid'} in ${args.file}`,
+				)
 			if (deleted.status === 'has-dependents')
 				return fail(
 					'has-dependents',
 					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
 				)
-			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			try {
-				write(path, deleted.text)
-			} catch (error) {
-				return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
-			}
+			writeChange(writeFile, { path, text }, [], { text: deleted.text, others: [] })
 			return result(
 				{ file: args.file, id: args.id, status: 'rewritten' },
 				{ render: { text: () => `${args.file}: deleted ${args.id}\n` } },
@@ -825,8 +815,8 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				description: 'Move the references section under the section with id api',
 			},
 			{
-				command: 'cyber-agentkit instruction move spec.md R4 --to setup --also verdicts.md',
-				description: 'Move R4 under setup and rewrite the verdict file',
+				command: 'cyber-agentkit instruction move spec.md api --to setup --also verdicts.md',
+				description: 'Move the section api under setup and rewrite the verdict file',
 			},
 		],
 		async run(this: { format: Format }, args: { file: string; id: string; to?: string; also?: string[] }) {
@@ -840,7 +830,8 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (moved.status === 'not-found')
 				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id} or the destination`)
-			if (moved.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(moved))
+			if (moved.status === 'unlocated-edge' || moved.status === 'broken-edge')
+				return fail(moved.status, stoppedAt(moved))
 			if (moved.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -848,22 +839,17 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (moved.status === 'invalid-destination')
 				return fail('invalid-destination', `the destination is the section ${args.id} itself or a subsection under it`)
+			if (moved.status === 'invalid-id')
+				return fail(
+					'invalid-id',
+					`${args.id} would have an invalid id there: only a section at the top of ${args.file} takes a namespace`,
+				)
 			if (moved.status === 'duplicate-id')
 				return fail('duplicate-id', `moving ${args.id} would duplicate an id under the new parent of ${args.file}`)
 			if (moved.status === 'invalid-level')
 				return fail('invalid-level', `moving ${args.id} would write a heading level outside 1 to 6`)
-			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			const unwritable = writeRewritten(write, [
-				{ path, next: moved.text, previous: text },
-				...moved.others.map((other) => ({
-					path: other.path,
-					next: other.text,
-					previous: others.find((one) => one.path === other.path)?.text ?? other.text,
-				})),
-			])
-			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
+			writeChange(writeFile, { path, text }, others, moved)
 			const dest = args.to === undefined ? 'the file root' : args.to
-			const written = [args.file, ...moved.others.map((other) => other.path)]
 			return result(
 				{
 					file: args.file,
@@ -874,15 +860,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				},
 				{
 					render: {
-						text: () =>
-							`${args.file}: moved ${args.id} to ${dest}${
-								written.length > 1
-									? `\n${written
-											.slice(1)
-											.map((file) => `${file}: rewritten`)
-											.join('\n')}`
-									: ''
-							}\n`,
+						text: () => `${args.file}: moved ${args.id} to ${dest}${rewrittenLines(moved.others)}\n`,
 					},
 				},
 			)
@@ -986,7 +964,8 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (split.status === 'not-found')
 				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
-			if (split.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(split))
+			if (split.status === 'unlocated-edge' || split.status === 'broken-edge')
+				return fail(split.status, stoppedAt(split))
 			if (split.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -1005,17 +984,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (split.status === 'invalid-level')
 				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
-			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			const unwritable = writeRewritten(write, [
-				{ path, next: split.text, previous: text },
-				...split.others.map((other) => ({
-					path: other.path,
-					next: other.text,
-					previous: alsoFiles.find((one) => one.path === other.path)?.text ?? other.text,
-				})),
-			])
-			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
-			const written = [args.file, ...split.others.map((other) => other.path)]
+			writeChange(writeFile, { path, text }, alsoFiles, split)
 			return result(
 				{
 					file: args.file,
@@ -1028,14 +997,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				{
 					render: {
 						text: () =>
-							`${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}${
-								written.length > 1
-									? `\n${written
-											.slice(1)
-											.map((file) => `${file}: rewritten`)
-											.join('\n')}`
-									: ''
-							}\n`,
+							`${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}${rewrittenLines(split.others)}\n`,
 					},
 				},
 			)
@@ -1090,7 +1052,8 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				)
 			if (merged.status === 'not-found')
 				return fail('section-not-found', `no section of ${args.file} matches the address ${args.keep} or ${args.from}`)
-			if (merged.status === 'unlocated-edge') return fail('unlocated-edge', unlocatedEdge(merged))
+			if (merged.status === 'unlocated-edge' || merged.status === 'broken-edge')
+				return fail(merged.status, stoppedAt(merged))
 			if (merged.status === 'ambiguous')
 				return fail(
 					'section-ambiguous',
@@ -1101,6 +1064,11 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'invalid-merge',
 					`the sections ${args.keep} and ${args.from} of ${args.file} cannot be merged: they must be two different sections of the same parent`,
 				)
+			if (merged.status === 'invalid-id')
+				return fail(
+					'invalid-id',
+					`merging ${args.from} into ${args.keep} would leave an id in ${args.file} that is not valid there`,
+				)
 			if (merged.status === 'duplicate-id')
 				return fail('duplicate-id', `merging ${args.from} into ${args.keep} would duplicate an id in ${args.file}`)
 			if (merged.status === 'invalid-level')
@@ -1108,17 +1076,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 					'invalid-level',
 					`merging ${args.from} into ${args.keep} would write a heading level outside 1 to 6`,
 				)
-			const write = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
-			const unwritable = writeRewritten(write, [
-				{ path, next: merged.text, previous: text },
-				...merged.others.map((other) => ({
-					path: other.path,
-					next: other.text,
-					previous: others.find((one) => one.path === other.path)?.text ?? other.text,
-				})),
-			])
-			if (unwritable !== undefined) return fail('file-unwritable', unwritable)
-			const written = [args.file, ...merged.others.map((other) => other.path)]
+			writeChange(writeFile, { path, text }, others, merged)
 			return result(
 				{
 					file: args.file,
@@ -1129,15 +1087,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				},
 				{
 					render: {
-						text: () =>
-							`${args.file}: merged ${args.from} into ${args.keep}${
-								written.length > 1
-									? `\n${written
-											.slice(1)
-											.map((file) => `${file}: rewritten`)
-											.join('\n')}`
-									: ''
-							}\n`,
+						text: () => `${args.file}: merged ${args.from} into ${args.keep}${rewrittenLines(merged.others)}\n`,
 					},
 				},
 			)
@@ -1314,7 +1264,32 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	})
 }
 
-/** Why a rewrite stopped at an edge it could not find as written, and what the author does about it. */
-function unlocatedEdge({ path, target }: { path: string; target: string }): string {
-	return `${path} names ${target} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
+/** Why a change stopped at an edge or a mention, and what the author does about it. */
+function stoppedAt({ status, path, target }: InstructionUnlocatedEdge | InstructionBrokenEdge): string {
+	return status === 'unlocated-edge'
+		? `${path} names ${target} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
+		: `${path} names ${target}, which would name nothing, or another section or entry, after the change, so no file was changed; write that target as a full id path and run the command again`
+}
+
+/** Writes the files a change rewrote, or fails and puts back the ones it wrote. */
+function writeChange(
+	writeFile: InstructionCommandOptions['writeFile'],
+	home: { path: string; text: string },
+	named: readonly { path: string; text: string }[],
+	changed: { text: string; others: readonly { path: string; text: string }[] },
+): void {
+	const unwritable = writeRewritten(writeFile ?? ((at, content) => writeFileSync(at, content)), [
+		{ path: home.path, next: changed.text, previous: home.text },
+		...changed.others.map((other) => ({
+			path: other.path,
+			next: other.text,
+			previous: named.find((one) => one.path === other.path)?.text ?? other.text,
+		})),
+	])
+	if (unwritable !== undefined) fail('file-unwritable', unwritable)
+}
+
+/** A line for each other file a change rewrote. */
+function rewrittenLines(others: readonly { path: string }[]): string {
+	return others.map(({ path }) => `\n${path}: rewritten`).join('')
 }

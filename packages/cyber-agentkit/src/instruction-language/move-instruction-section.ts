@@ -1,29 +1,23 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import type { InstructionUnlocatedEdge } from './parse-instruction-tree.js'
 import {
-	ambiguousUse,
-	asWritten,
+	changeDeclarations,
+	type InstructionChangeRefusal,
 	type InstructionUse,
-	normalizedText,
-	rewriteOthers,
-	rewriteUses,
+	under,
+	withoutOthers,
 } from './rewrite-uses.js'
 import { matchAddress, matchSection } from './section-address.js'
+import { sectionsEnd, shiftHeadings, subtreeEnd } from './shift-headings.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
-
-const headingPattern = /^ {0,3}(#{1,6})[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/
-const fencePattern = /^ {0,3}(`{3,}|~{3,})/
 
 /** What moving a section in one opted-in file answers (instruction-move R1 to R7). */
 export type InstructionMove =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
-	| InstructionUnlocatedEdge
-	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-destination' }
-	| { status: 'duplicate-id' }
 	| { status: 'invalid-level' }
+	| InstructionChangeRefusal
 
 /** One named other file whose text an across-files move rewrote. */
 export type InstructionMoveFile = {
@@ -35,11 +29,9 @@ export type InstructionMoveFile = {
 export type InstructionMoveAcross =
 	| { status: 'rewritten'; text: string; others: InstructionMoveFile[] }
 	| { status: 'not-found' }
-	| InstructionUnlocatedEdge
-	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-destination' }
-	| { status: 'duplicate-id' }
 	| { status: 'invalid-level' }
+	| InstructionChangeRefusal
 
 /**
  * Moves a declared section and the subsections under it under another parent of the same opted-in file
@@ -52,27 +44,14 @@ export function moveInstructionSection(
 	address: string,
 	destination?: string,
 ): InstructionMove | undefined {
-	const source = normalizedText(text)
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const plan = planMove(model, address, destination)
-	if (plan.status !== 'planned') return plan
-	const home = { path, model }
-	const rewritten = rewriteUses(source, path, home, (use) => followed(use, plan.from, plan.to))
-	if (typeof rewritten !== 'string') return rewritten
-	const placed = placeSection(rewritten, path, plan.section, plan.parent)
-	if (typeof placed !== 'string') return placed
-	const after = parseInstructionFile(placed, path)
-	const paths = after === undefined ? undefined : ambiguousUse(source, placed, path, home, after)
-	if (paths !== undefined) return { status: 'ambiguous', paths }
-	return { status: 'rewritten', text: asWritten(text, placed) }
+	return withoutOthers(moveInstructionSectionAcross(text, path, address, destination))
 }
 
 /**
- * Moves a declared section in an opted-in file and rewrites every `depends` edge that named a declaration in the moved
- * text, in that file and in each named other file (instruction-move-across-files R1 to R13). Answers `undefined` when
- * the moved file does not opt in. A named other file that does not opt in is left as written. When the move is refused,
- * no named file is rewritten. The given texts are not changed.
+ * Moves a declared section in an opted-in file and rewrites every `depends` edge and mention that named a declaration in
+ * the moved text, in that file and in each named other file (instruction-move-across-files R1 to R13). Answers
+ * `undefined` when the moved file does not opt in. A named other file that does not opt in is left as written. When the
+ * move is refused, no named file is rewritten. The given texts are not changed.
  */
 export function moveInstructionSectionAcross(
 	text: string,
@@ -81,13 +60,15 @@ export function moveInstructionSectionAcross(
 	destination?: string,
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionMoveAcross | undefined {
-	const moved = moveInstructionSection(text, path, address, destination)
-	if (moved?.status !== 'rewritten') return moved
-	const model = parseInstructionFile(text, path) as InstructionModel
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return undefined
 	const plan = planMove(model, address, destination)
 	if (plan.status !== 'planned') return plan
-	const rewritten = rewriteOthers({ path, model }, moved.text, others, (use) => followed(use, plan.from, plan.to))
-	return Array.isArray(rewritten) ? { ...moved, others: rewritten } : rewritten
+	return changeDeclarations(text, { path, model }, others, {
+		address: (use) => followed(use, plan.from, plan.to),
+		idPath: (use) => followed(use, plan.from, plan.to) ?? use.idPath,
+		edit: (rewritten) => placeSection(rewritten, path, plan.section, plan.parent),
+	})
 }
 
 /** The full id path a use has once what is at `from` is at `to`, when the use names a declaration there. */
@@ -120,13 +101,18 @@ function planMove(
 	const parent = dest === undefined ? undefined : model.sections[dest.index]
 	if (parent !== undefined && (parent.idPath === undefined || under(parent.idPath, section.idPath)))
 		return { status: 'invalid-destination' }
-	if (duplicates(model, section, parent)) return { status: 'duplicate-id' }
+	// Only a section at the top of the file takes a namespace.
+	if (parent !== undefined && section.namespace !== undefined) return { status: 'invalid-id' }
+	const own = section.idPath.slice(section.idPath.lastIndexOf('/') + 1)
+	const to = parent?.idPath === undefined ? own : `${parent.idPath}/${own}`
+	if (to !== section.idPath && [...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === to))
+		return { status: 'duplicate-id' }
 	return {
 		status: 'planned',
 		section: moved.index,
 		...(dest === undefined ? {} : { parent: dest.index }),
 		from: section.idPath,
-		to: parent?.idPath === undefined ? section.id : `${parent.idPath}/${section.id}`,
+		to,
 	}
 }
 
@@ -140,19 +126,23 @@ export function placeSection(
 	index: number,
 	parentIndex: number | undefined,
 ): string | { status: 'not-found' } | { status: 'invalid-level' } {
-	const sections = parseInstructionFile(source, path)?.sections
-	const section = sections?.[index]
-	if (sections === undefined || section === undefined) return { status: 'not-found' }
-	const parent = parentIndex === undefined ? undefined : sections[parentIndex]
-	const bounds = subtree(sections, index, source.length)
-	const block = adjustHeadings(
-		source.slice(bounds.start, bounds.end),
-		(parent === undefined ? rootLevel(sections, index) : parent.level + 1) - section.level,
-	)
-	if (block === undefined) return { status: 'invalid-level' }
-	const end = parentIndex === undefined ? source.length : subtree(sections, parentIndex, source.length).end
-	const without = `${source.slice(0, bounds.start)}${source.slice(bounds.end)}`
-	return place(without, end > bounds.start ? end - (bounds.end - bounds.start) : end, block)
+	const before = parseInstructionFile(source, path)?.sections
+	const section = before?.[index]
+	if (before === undefined || section === undefined) return { status: 'not-found' }
+	const parent = parentIndex === undefined ? undefined : before[parentIndex]
+	const level = parent === undefined ? rootLevel(before, index) : parent.level + 1
+	const text = shiftHeadings(source, path, index, subtreeEnd(before, index), level - section.level)
+	if (text === undefined) return { status: 'invalid-level' }
+	// The places are read again: a changed level changes the length of the text and what each section holds.
+	const model = parseInstructionFile(text, path) as InstructionModel
+	const fileEnd = sectionsEnd(text, model)
+	const start = (model.sections[index] as InstructionSection).range.start
+	const stop = model.sections[subtreeEnd(before, index)]?.range.start ?? fileEnd
+	const last = parentIndex === undefined ? before.length : subtreeEnd(before, parentIndex)
+	const end = model.sections[last]?.range.start ?? fileEnd
+	const block = text.slice(start, stop)
+	const without = `${text.slice(0, start)}${text.slice(stop)}`
+	return place(without, end > start ? end - block.length : end, block)
 }
 
 /** The heading level that puts a section at the end of the file under no section with an id, or its own when that does. */
@@ -175,59 +165,17 @@ function matchDestination(
 	return { status: 'found', index: match.index }
 }
 
-function under(path: string, ancestor: string): boolean {
-	return path === ancestor || path.startsWith(`${ancestor}/`)
-}
-
-function duplicates(
-	model: InstructionModel,
-	section: InstructionSection,
-	parent: InstructionSection | undefined,
-): boolean {
-	const parentPath = parent?.idPath
-	return model.sections.some((other) => {
-		if (other.id !== section.id || other.idPath === undefined || other.idPath === section.idPath) return false
-		const otherParent = other.idPath.includes('/') ? other.idPath.slice(0, other.idPath.lastIndexOf('/')) : undefined
-		return otherParent === parentPath
-	})
-}
-
-export function subtree(
-	sections: InstructionSection[],
-	index: number,
-	fileEnd: number,
-): { start: number; end: number } {
-	const section = sections[index] as InstructionSection
-	const next = sections.slice(index + 1).find((one) => one.level <= section.level)
-	return { start: section.range.start, end: next?.range.start ?? fileEnd }
-}
-
-export function adjustHeadings(block: string, delta: number): string | undefined {
-	if (delta === 0) return block
-	const lines = block.split('\n')
-	let fence: string | undefined
-	const next = lines.map((line) => {
-		const fenceMark = fencePattern.exec(line)
-		if (fenceMark) {
-			const mark = fenceMark[1] as string
-			fence = fence === undefined ? mark[0] : fence === mark[0] ? undefined : fence
-			return line
-		}
-		if (fence !== undefined) return line
-		const heading = headingPattern.exec(line)
-		if (heading === null) return line
-		const level = (heading[1] as string).length + delta
-		if (level < 1 || level > 6) return undefined
-		return `${'#'.repeat(level)}${line.slice((heading[1] as string).length)}`
-	})
-	if (next.some((line) => line === undefined)) return undefined
-	return next.join('\n')
-}
-
 function place(text: string, at: number, block: string): string {
 	const before = text.slice(0, at)
 	const after = text.slice(at)
-	const lead = before.length === 0 || before.endsWith('\n') ? '' : '\n'
-	const tail = block.endsWith('\n') || after.length === 0 ? '' : '\n'
-	return `${before}${lead}${block}${tail}${after}`
+	const placed = `${before}${joint(before, block)}${block}`
+	return `${placed}${joint(placed, after)}${after}`
+}
+
+/** The line breaks to put between two texts so that what starts the second is not read into the end of the first. */
+function joint(before: string, after: string): string {
+	if (before === '' || after === '') return ''
+	const has = /\n*$/.exec(before)?.[0].length ?? 0
+	// Only a `#` heading can follow a paragraph with no blank line between.
+	return '\n'.repeat(Math.max(0, (/^ {0,3}#/.test(after) ? 1 : 2) - has))
 }

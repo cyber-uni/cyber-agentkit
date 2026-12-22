@@ -75,12 +75,14 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
   <!-- ail sdd.from: instruction-model R1 -->
 - **R5** (directed) An address that names no declaration, or more than one, is not rewritten. (UC1.2)
   <!-- ail sdd.from: instruction-model R48 -->
-- **R6** (induced) A new id that is not valid for that declaration, or that would duplicate another id of the same kind, is not rewritten. (UC1.3)
+- **R6** (induced) A new id that is not valid for that declaration, or that would duplicate another id under the same parent, is not rewritten. (UC1.3)
   <!-- ail sdd.from: instruction-model id grammars -->
 
 **Look-alikes** (UC2)
 
 - **R7** (induced) Characters that match the old id in prose or inside a fenced code block stay as written. (UC2)
+  <!-- ail sdd.from: #750 -->
+- **R8** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
   <!-- ail sdd.from: #750 -->
 
 ## Open questions

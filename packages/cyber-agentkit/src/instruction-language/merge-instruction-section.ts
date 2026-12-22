@@ -1,9 +1,8 @@
-import { deleteInstructionId } from './delete-instruction-id.js'
+import { type Declaration, droppedDeclaration } from './declaration.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
-import type { InstructionUnlocatedEdge } from './parse-instruction-tree.js'
-import { ambiguousUse, asWritten, normalizedText, rewriteOthers, rewriteUses } from './rewrite-uses.js'
+import { changeDeclarations, type InstructionChangeRefusal, replaceSpans, withoutOthers } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
@@ -11,11 +10,9 @@ import type { InstructionTraceFile } from './trace-instruction-id.js'
 export type InstructionMerge =
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
-	| InstructionUnlocatedEdge
-	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-merge' }
-	| { status: 'duplicate-id' }
 	| { status: 'invalid-level' }
+	| InstructionChangeRefusal
 
 /** One named other file whose text an across-files merge rewrote. */
 export type InstructionMergeFile = {
@@ -27,11 +24,9 @@ export type InstructionMergeFile = {
 export type InstructionMergeAcross =
 	| { status: 'rewritten'; text: string; others: InstructionMergeFile[] }
 	| { status: 'not-found' }
-	| InstructionUnlocatedEdge
-	| { status: 'ambiguous'; paths: string[] }
 	| { status: 'invalid-merge' }
-	| { status: 'duplicate-id' }
 	| { status: 'invalid-level' }
+	| InstructionChangeRefusal
 
 /**
  * Merges two declared sections of the same parent: keeps the first id, places the second section
@@ -45,24 +40,7 @@ export function mergeInstructionSection(
 	keep: string,
 	from: string,
 ): InstructionMerge | undefined {
-	const source = normalizedText(text)
-	const model = parseInstructionFile(source, path)
-	if (model === undefined) return undefined
-	const plan = planMerge(model, keep, from)
-	if (plan.status !== 'planned') return plan
-	const home = { path, model }
-	const rewritten = rewriteUses(source, path, home, (use) => followed(use, plan.from, plan.kept))
-	if (typeof rewritten !== 'string') return rewritten
-	const placed = placeSection(rewritten, path, plan.fromIndex, plan.keptIndex)
-	if (typeof placed !== 'string') return placed
-	const dropped = deleteInstructionId(placed, path, `${plan.kept}/${plan.id}`)
-	if (dropped === undefined || dropped.status === 'has-dependents') return { status: 'not-found' }
-	if (dropped.status !== 'rewritten') return dropped
-	const after = parseInstructionFile(dropped.text, path)
-	if (after?.problems.some((problem) => problem.code === 'duplicate-id')) return { status: 'duplicate-id' }
-	const paths = after === undefined ? undefined : ambiguousUse(source, dropped.text, path, home, after)
-	if (paths !== undefined) return { status: 'ambiguous', paths }
-	return { status: 'rewritten', text: asWritten(text, dropped.text) }
+	return withoutOthers(mergeInstructionSectionAcross(text, path, keep, from))
 }
 
 /**
@@ -78,23 +56,28 @@ export function mergeInstructionSectionAcross(
 	from: string,
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionMergeAcross | undefined {
-	const merged = mergeInstructionSection(text, path, keep, from)
-	if (merged?.status !== 'rewritten') return merged
-	const model = parseInstructionFile(text, path) as InstructionModel
+	const model = parseInstructionFile(text, path)
+	if (model === undefined) return undefined
 	const plan = planMerge(model, keep, from)
 	if (plan.status !== 'planned') return plan
-	const rewritten = rewriteOthers({ path, model }, merged.text, others, (use) => followed(use, plan.from, plan.kept))
-	return Array.isArray(rewritten) ? { ...merged, others: rewritten } : rewritten
+	return changeDeclarations(text, { path, model }, others, {
+		address: (use) => followed(use, plan.from.idPath, plan.kept),
+		idPath: (use) => followed(use, plan.from.idPath, plan.kept) ?? use.idPath,
+		edit: (rewritten) => {
+			const id = droppedDeclaration(rewritten, path, plan.from)
+			if (id === undefined) return { status: 'not-found' as const }
+			return placeSection(replaceSpans(rewritten, [id]), path, plan.from.index, plan.keptIndex)
+		},
+	})
 }
 
 type MergePlan = {
 	status: 'planned'
+	/** The section that stays, by its index in `sections`, and its id path. */
 	keptIndex: number
-	fromIndex: number
-	/** The id path of the section that stays, and of the one merged into it, whose own id is `id`. */
 	kept: string
-	from: string
-	id: string
+	/** The section merged into it. */
+	from: Declaration
 }
 
 function planMerge(
@@ -120,10 +103,15 @@ function planMerge(
 	return {
 		status: 'planned',
 		keptIndex: kept.index,
-		fromIndex: source.index,
 		kept: keptSection.idPath,
-		from: fromSection.idPath,
-		id: fromSection.id,
+		from: {
+			kind: 'section',
+			index: source.index,
+			id: fromSection.id,
+			idPath: fromSection.idPath,
+			range: fromSection.range,
+			...(fromSection.namespace === undefined ? {} : { namespace: fromSection.namespace }),
+		},
 	}
 }
 

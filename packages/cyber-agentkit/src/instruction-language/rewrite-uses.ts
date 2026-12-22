@@ -2,7 +2,7 @@ import type { InstructionEdge, InstructionMention, InstructionModel } from './in
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { dependsTargetRange, type InstructionUnlocatedEdge, parseInstructionTree } from './parse-instruction-tree.js'
 import { normalizePath } from './resolve-edges.js'
-import { matchAddress } from './section-address.js'
+import { matchAddress, splitNamespace } from './section-address.js'
 
 /** A use of a declaration of the home file, the file whose declarations change: a `depends` edge or a mention of it. */
 export type InstructionUse = {
@@ -20,17 +20,35 @@ export type InstructionFileText = { path: string; text: string }
 /** A home file before its declarations change. Every use is matched against it, so none is matched halfway through. */
 export type InstructionHome = { path: string; model: InstructionModel }
 
-type Span = { start: number; end: number; text: string }
+/** A replacement: the text that takes the place of `start` to `end`. */
+export type Span = { start: number; end: number; text: string }
 
 /** The text the parser reads: line breaks as `\n`, and no byte order mark. */
 export function normalizedText(text: string): string {
 	return text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 }
 
-/** `next`, a rewrite of `normalizedText(original)`, with the byte order mark and the line breaks `original` has. */
+/**
+ * `next`, a rewrite of `normalizedText(original)`, with the byte order mark and the line breaks `original` has. In a file
+ * that mixes line breaks a line keeps its own, and a new line takes the one most lines have.
+ */
 export function asWritten(original: string, next: string): string {
-	const windows = /\r\n/.test(original) && !/(^|[^\r])\n/.test(original)
-	return `${original.startsWith('\uFEFF') ? '\uFEFF' : ''}${windows ? next.replace(/\n/g, '\r\n') : next}`
+	const mark = original.startsWith('\uFEFF') ? '\uFEFF' : ''
+	const written = [...original.slice(mark.length).matchAll(/([^\r\n]*)(\r\n|\r|\n)/g)].map(([, line, ending]) => ({
+		line: line as string,
+		ending: ending as string,
+	}))
+	const counts = new Map<string, number>()
+	for (const { ending } of written) counts.set(ending, (counts.get(ending) ?? 0) + 1)
+	const [usual = '\n'] = [...counts].sort((a, b) => b[1] - a[1]).map(([ending]) => ending)
+	if (counts.size < 2) return `${mark}${usual === '\n' ? next : next.replace(/\n/g, usual)}`
+	const lines = next.split('\n')
+	const last = lines.pop() as string
+	const byText = new Map<string, string[]>()
+	for (const { line, ending } of written) byText.set(line, [...(byText.get(line) ?? []), ending])
+	const endingOf = (line: string, index: number) =>
+		lines.length === written.length ? written[index]?.ending : byText.get(line)?.shift()
+	return `${mark}${lines.map((line, index) => `${line}${endingOf(line, index) ?? usual}`).join('')}${last}`
 }
 
 /** `source` with each span replaced. The spans do not overlap. */
@@ -53,15 +71,28 @@ export function usesOf(model: InstructionModel, home: InstructionHome): Instruct
 	})
 }
 
+/** Whether an id path is the one of a declaration, or of something in it. */
+export function under(path: string, ancestor: string): boolean {
+	return path === ancestor || path.startsWith(`${ancestor}/`)
+}
+
+/** Where the address of a use writes the id of the declaration at `idPath`: its place among the ids of the address. */
+export function writtenAt(use: InstructionUse, idPath: string): number | undefined {
+	if (!under(use.idPath, idPath)) return undefined
+	const depth = (path: string) => splitNamespace(path).rest.split('/').length
+	const at = depth(idPath) - 1 - (depth(use.idPath) - depth(use.address))
+	return at < 0 ? undefined : at
+}
+
 /**
  * Rewrites the uses in one file of the declarations of `home`. `nextAddress` answers the address a use has afterwards,
  * or nothing to leave it as written. Takes and answers normalized text.
  */
-export function rewriteUses(
+function rewriteUses(
 	source: string,
 	path: string,
 	home: InstructionHome,
-	nextAddress: (use: InstructionUse) => string | null | undefined,
+	nextAddress: (use: InstructionUse) => string | undefined,
 ): string | InstructionUnlocatedEdge {
 	const tree = parseInstructionTree(source, path)
 	if (tree === undefined) return source
@@ -71,7 +102,7 @@ export function rewriteUses(
 		const { target, line } = use.edge
 		const range = 'range' in use.edge ? use.edge.range : dependsTargetRange(tree, line, target, used)
 		const next = nextAddress(use)
-		if (next === undefined || next === null || next === use.address) continue
+		if (next === undefined || next === use.address) continue
 		// In a group only the address is written. A range names the ids between its ends, so no one of them can be changed.
 		const head = use.edge.group === undefined ? target.slice(0, target.lastIndexOf('#') + 1) : ''
 		if (range === undefined || source.slice(range.start, range.end) !== `${head}${use.address}`)
@@ -92,46 +123,98 @@ export function otherFiles<File extends InstructionFileText>(home: string, other
 	})
 }
 
-/**
- * Finishes a rewrite of `home` whose own text is already rewritten: rewrites the uses in each other file, then stops
- * when a use that named one declaration would now name more than one. Answers the files whose text changed.
- */
-export function rewriteOthers<File extends InstructionFileText>(
-	home: InstructionHome,
-	nextText: string,
-	others: readonly File[],
-	nextAddress: (use: InstructionUse, file: File) => string | null | undefined,
-): InstructionFileText[] | InstructionUnlocatedEdge | { status: 'ambiguous'; paths: string[] } {
-	const after = parseInstructionFile(nextText, home.path)
-	const changed: InstructionFileText[] = []
-	for (const file of otherFiles(home.path, others)) {
-		const source = normalizedText(file.text)
-		const next = rewriteUses(source, file.path, home, (use) => nextAddress(use, file))
-		if (typeof next !== 'string') return next
-		const paths = after === undefined ? undefined : ambiguousUse(source, next, file.path, home, after)
-		if (paths !== undefined) return { status: 'ambiguous', paths }
-		if (next !== source) changed.push({ path: file.path, text: asWritten(file.text, next) })
-	}
-	return changed
+/** A use that a change would leave naming nothing, or another declaration than it names now. */
+export type InstructionBrokenEdge = { status: 'broken-edge'; path: string; target: string }
+
+/** Why a change to the declarations of a file writes nothing. */
+export type InstructionChangeRefusal =
+	| InstructionUnlocatedEdge
+	| InstructionBrokenEdge
+	| { status: 'ambiguous'; paths: string[] }
+	| { status: 'duplicate-id' }
+	| { status: 'invalid-id' }
+
+/** A change to the declarations of a home file. `file` is the other file a use sits in, absent for the home file. */
+export type InstructionChange<File, Refusal> = {
+	/** The address a use has after the change, or nothing to leave it as written. */
+	address: (use: InstructionUse, file?: File) => string | undefined
+	/** The id path of what a use names now, after the change. */
+	idPath: (use: InstructionUse, file?: File) => string
+	/** Changes the declarations in the home file, whose uses are rewritten. Finds each by its place, not its address. */
+	edit: (source: string) => string | Refusal
 }
 
-/** The declarations a use names after a rewrite, when more uses than before name more than one. */
-export function ambiguousUse(
-	source: string,
-	next: string,
-	path: string,
+/**
+ * Makes a change to the declarations of a home file, and rewrites the uses of them there and in each other file that
+ * opts in. It reads the result back, and refuses when an id would be repeated or invalid, or when any use would not name
+ * the declaration it names now. Every command that changes a declaration goes through here. Writes nothing itself.
+ */
+export function changeDeclarations<File extends InstructionFileText, Refusal extends { status: string }>(
+	text: string,
+	home: InstructionHome,
+	others: readonly File[],
+	{ address, idPath, edit }: InstructionChange<File, Refusal>,
+): { status: 'rewritten'; text: string; others: InstructionFileText[] } | InstructionChangeRefusal | Refusal {
+	const source = normalizedText(text)
+	const rewritten = rewriteUses(source, home.path, home, (use) => address(use))
+	if (typeof rewritten !== 'string') return rewritten
+	const next = edit(rewritten)
+	if (typeof next !== 'string') return next
+	const after = parseInstructionFile(next, home.path)
+	if (after === undefined) return { status: 'invalid-id' }
+	for (const status of ['duplicate-id', 'invalid-id'] as const) {
+		const count = (model: InstructionModel) => model.problems.filter(({ code }) => code === status).length
+		if (count(after) > count(home.model)) return { status }
+	}
+	const wrong = wrongUse(home.model, after, home, after, (use) => idPath(use))
+	if (wrong !== undefined) return wrong
+	const changed: InstructionFileText[] = []
+	for (const file of otherFiles(home.path, others)) {
+		const before = normalizedText(file.text)
+		const written = rewriteUses(before, file.path, home, (use) => address(use, file))
+		if (typeof written !== 'string') return written
+		const [was, now] = [before, written].map((one) => parseInstructionFile(one, file.path) as InstructionModel)
+		const broken = wrongUse(was as InstructionModel, now as InstructionModel, home, after, (use) => idPath(use, file))
+		if (broken !== undefined) return broken
+		if (written !== before) changed.push({ path: file.path, text: asWritten(file.text, written) })
+	}
+	return { status: 'rewritten', text: asWritten(text, next), others: changed }
+}
+
+/** The first use in one file that does not name, after a change, the declaration it named before. */
+function wrongUse(
+	was: InstructionModel,
+	now: InstructionModel,
 	home: InstructionHome,
 	after: InstructionModel,
-): string[] | undefined {
-	const homePath = normalizePath(home.path)
-	const clashes = (text: string, declared: InstructionModel) => {
-		const model = parseInstructionFile(text, path)
-		return [...(model?.edges ?? []), ...(model?.mentions ?? [])].flatMap((use) => {
-			if (use.id === undefined || use.reference !== undefined || normalizePath(use.path) !== homePath) return []
-			const match = matchAddress(declared, use.id)
-			return match.status === 'ambiguous' ? [match.paths] : []
-		})
+	idPath: (use: InstructionUse) => string,
+): InstructionBrokenEdge | { status: 'ambiguous'; paths: string[] } | undefined {
+	const nameOf = (kind: string, path: string) => `${kind} ${path}`
+	// A move changes the order of the uses, so they are matched by what they name.
+	const named = usesOf(now, { path: home.path, model: after }).map((use) => nameOf(use.kind, use.idPath))
+	for (const use of usesOf(was, home)) {
+		const expected = idPath(use)
+		const at = named.indexOf(nameOf(use.kind, expected))
+		if (at >= 0) {
+			named.splice(at, 1)
+			continue
+		}
+		const paths = [...now.edges, ...(now.mentions ?? [])].flatMap(({ id }) => {
+			const match = id === undefined ? undefined : matchAddress(after, id)
+			return match?.status === 'ambiguous' && match.paths.includes(expected) ? [match.paths] : []
+		})[0]
+		return paths === undefined
+			? { status: 'broken-edge', path: was.path, target: use.edge.target }
+			: { status: 'ambiguous', paths }
 	}
-	const now = clashes(next, after)
-	return now.length > clashes(source, home.model).length ? now.at(-1) : undefined
+	return undefined
+}
+
+/** The answer for one file of an answer that also covers others. */
+export function withoutOthers<Answer extends { status: string }>(
+	answer: Answer | undefined,
+): Exclude<Answer, { others: unknown }> | Omit<Extract<Answer, { others: unknown }>, 'others'> | undefined {
+	if (answer === undefined || !('others' in answer)) return answer as Exclude<Answer, { others: unknown }> | undefined
+	const { others: _others, ...own } = answer
+	return own as Omit<Extract<Answer, { others: unknown }>, 'others'>
 }

@@ -100,6 +100,8 @@ Today splitting a section is a hand edit. Edges that named the original id still
 
 - **R9** (induced) Characters that match the original id in prose or inside a fenced code block stay as written. (UC2)
   <!-- ail sdd.from: #750 -->
+- **R13** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
+  <!-- ail sdd.from: #750 -->
 
 ## Open questions
 
