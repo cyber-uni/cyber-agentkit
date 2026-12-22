@@ -249,6 +249,11 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 
 - R218-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R218: two sections the layers give one id both keep it, with no warning, and format refuses the result`.
 
+## reference#R219
+
+- R219-E1 (induced, from reference-codes.ts) resolver -> legacy: integration test `src/references/reference-legacy.test.ts` `R219: reads merge-sections as patch, warning reference-legacy-format with its 2.0 form and the fix`.
+- R219-E2 (induced, from reference-codes.ts) resolver -> aliases: integration test `src/references/reference-aliases.test.ts` `R219: resolves an older name as the name listing it, with reference-renamed, and names the alias in the trace (R96, R98)`.
+
 ## reference#R203
 
 - R203-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used`.
