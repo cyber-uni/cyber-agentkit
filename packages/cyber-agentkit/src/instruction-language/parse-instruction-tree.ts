@@ -358,7 +358,23 @@ export function annotationItemRange(
 			}
 		}
 	}
-	return undefined
+	return keyName === 'depends' ? frontMatterItemRange(tree, line, item, used) : undefined
+}
+
+/** The source range of a `metadata.ail.depends` item. Its edge's line is above the end of the front matter's items. */
+function frontMatterItemRange(
+	tree: InstructionTree,
+	line: number,
+	item: string,
+	used: Set<number>,
+): { start: number; end: number } | undefined {
+	const depends = tree.root.ail?.frontMatter?.depends
+	const last = depends?.ranges.at(-1)
+	if (depends === undefined || last === undefined || line > last.endLine) return undefined
+	const range = depends.ranges.find((one, index) => depends.items[index] === item && !used.has(one.start))
+	if (range === undefined) return undefined
+	used.add(range.start)
+	return { start: range.start, end: range.end }
 }
 
 function collect(node: InstructionTreeNode): InstructionTreeNode[] {
