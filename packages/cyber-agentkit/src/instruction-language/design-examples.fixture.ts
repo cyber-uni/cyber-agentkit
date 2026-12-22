@@ -11,7 +11,7 @@ export const slice1Sections = ['Opt-in', 'Section identifiers', 'Dependency edge
 
 /**
  * Reads the fenced examples of the given sections from the design document itself, so a change to the document
- * changes what the tests parse, as the document writes them, tagged (instruction-model R54). A section is found by its `###` heading, the first
+ * changes what the tests parse, as the document writes them, tagged (instruction-model R13). A section is found by its `###` heading, the first
  * one with that title.
  */
 export function designExamples(sections: readonly string[] = slice1Sections): DesignExample[] {
