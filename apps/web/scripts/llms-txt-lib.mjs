@@ -9,6 +9,7 @@ export const ORIGIN = `${SITE}${PRODUCTION_BASE}`
 export const SECTIONS = [
 	{ dir: '', title: 'Start here' },
 	{ dir: 'packages', title: 'The cyber-agentkit package' },
+	{ dir: 'instruction-language', title: 'Instruction language (AIL)' },
 	{ dir: 'reference-system', title: 'Reference system' },
 	{ dir: 'skill-testing', title: 'Skill testing' },
 	{ dir: 'agent-configuration', title: 'Agent configuration' },

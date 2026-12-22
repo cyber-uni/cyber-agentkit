@@ -20,8 +20,8 @@ The language has two layers:
 
 | Profile | File | Status |
 | --- | --- | --- |
-| Skill | `SKILL.md` and the files under its folder | Specified below; first to ship |
-| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md`, a section of a global instruction file | Planned, for `instruction compare` and section wording history |
+| Skill | `SKILL.md` and the files under its folder | Shipped; specified below |
+| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md` | Shipped; adds a plugin's namespace on ids ([D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace)) |
 | Subagent definition | An agent definition Markdown file | Planned, when something tests agent definitions |
 | Command, reference | Slash-command files, reference documents | Not planned |
 

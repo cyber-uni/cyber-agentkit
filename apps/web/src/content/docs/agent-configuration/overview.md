@@ -23,6 +23,10 @@ Well written agent instructions make a huge difference. So it is important to un
 
 Purpose has its own page because it's the axis with the most nuance and the most room for error; the rest are noted here for now.
 
+## Ids and dependencies
+
+A long instruction file can opt in to [AIL](/cyber-agentkit/instruction-language/), which names its sections and records what each one depends on. Tools can then check the file and restructure it without breaking a reference.
+
 ## Skills
 
 A skill is the on-demand unit of agent instructions. The [Skills overview](/cyber-agentkit/agent-configuration/skills/overview/) lays out the kinds of skill and the axes that tell them apart.

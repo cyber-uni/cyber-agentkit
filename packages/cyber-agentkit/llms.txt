@@ -12,6 +12,16 @@ Every page below is plain Markdown in this package's `docs/` folder, so it match
 - [Install](./docs/packages/cyber-agentkit/install.md): Install cyber-agentkit as a library, as a command, or as an agent plugin, and run your first reference command.
 - [Library API](./docs/packages/cyber-agentkit/library.md): The functions cyber-agentkit exports to detect the running harness, query what it holds, resolve reference documents, and lease git worktrees.
 
+## Instruction language (AIL)
+
+- [What AIL is](./docs/instruction-language/index.md): AIL, the agent instruction language, adds ids and dependencies to an AGENTS.md or a SKILL.md so tools can check, find, and restructure it. What it adds, what it leaves alone, and where to read next.
+- [Checking and editing AIL files](./docs/instruction-language/editing.md): The instruction commands that check, format, and restructure an AIL file, what each check problem means, and how to run them in CI.
+- [AIL in skills and AGENTS.md](./docs/instruction-language/files.md): What AIL adds for a SKILL.md, its reference files, and an AGENTS.md or CLAUDE.md, including which skill evals re-run after an edit.
+- [Ids and addresses](./docs/instruction-language/ids.md): How to name a section, a list item, or a paragraph in AIL, what makes an id a duplicate, and how an address such as UC2/R1 points at one of them.
+- [Dependencies and mentions](./docs/instruction-language/references.md): The two ways one part of an AIL file refers to another, when to use depends and when to use a mention, and what each one changes.
+- [Getting started with AIL](./docs/instruction-language/start.md): Opt an AGENTS.md or a SKILL.md in to AIL with instruction init, check it, and add the first dependency.
+- [AIL syntax reference](./docs/instruction-language/syntax.md): Every form AIL version 1.0 reads, in tables, covering the opt-in, comments, keys, ids, addresses, and mentions, and how a program reads the same model.
+
 ## Reference system
 
 - [What a reference is](./docs/reference-system/index.md): A reference is a document an agent reads by name. What it gives a skill's author and a skill's user that text inside SKILL.md does not, and where to read next.
