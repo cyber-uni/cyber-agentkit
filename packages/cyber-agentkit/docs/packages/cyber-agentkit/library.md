@@ -241,10 +241,12 @@ markers, and comments that are not annotations are left as written. A folder is 
 does not opt in is skipped. A file with a duplicate id, an edge to nothing, a misplaced annotation, or the same key in
 two annotations of one element is left as it is, with its problems, and fails the run.
 
-In CI, `--check` writes nothing, lists each opted-in file that is not in canonical form, and fails when there is one:
+In CI, `--check` writes nothing, lists each opted-in file that is not in canonical form, and fails when there is one.
+`instruction check --strict` takes the same files and folders, and fails on a broken reference or a likely typo:
 
 ```yaml
 - run: npx cyber-agentkit instruction format --check AGENTS.md skills
+- run: npx cyber-agentkit instruction check --strict AGENTS.md skills
 ```
 
 ### Section wording history in CI

@@ -30,7 +30,8 @@
 				"//#test:scripts",
 				"//#plugin:check",
 				"//#llms:check",
-				"//#docs:check"
+				"//#docs:check",
+				"//#ail:check"
 			]
 		},
 		"//#plugin:check": {
@@ -38,7 +39,9 @@
 			"outputs": []
 		},
 		"//#test:scripts": {
+			"dependsOn": ["cyber-agentkit#test"],
 			"inputs": [
+				"packages/cyber-agentkit/src/instruction-*/**",
 				"package.json",
 				"scripts/**",
 				"packages/cyber-agentkit/src/harness/**",
@@ -52,6 +55,11 @@
 			"outputs": []
 		},
 		"//#docs:check": {
+			"cache": false,
+			"outputs": []
+		},
+		"//#ail:check": {
+			"dependsOn": ["cyber-agentkit#test"],
 			"cache": false,
 			"outputs": []
 		}

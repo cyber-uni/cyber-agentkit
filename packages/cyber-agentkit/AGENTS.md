@@ -1,3 +1,5 @@
+<!-- ail 1.0 -->
+
 # AGENTS.md — cyber-agentkit
 
 No agent-layer dependencies. This package sits under the agent tools (`universal-plugin`,
@@ -17,6 +19,8 @@ folder only when a new domain concept warrants it. Do not create generic folders
 or `src/helpers/`.
 
 ## Facts about harnesses cite research
+
+<!-- ail depends: ../../AGENTS.md#research -->
 
 Any claim in this package's source or comments about what a harness does — a manifest path, a
 policy file location, a naming convention — must trace back to `.research/harness-detection` (or a
