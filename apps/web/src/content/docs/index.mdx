@@ -73,6 +73,10 @@ The package depends on no other agent tool, so any of them can build on it. It a
 		`loadReference()` resolves a named document across the managed, project, user, and plugin
 		tiers, merging each override as its frontmatter asks.
 	</Card>
+	<Card title="What an instruction relies on" icon="list-format">
+		[AIL](/cyber-agentkit/instruction-language/) gives the sections of an `AGENTS.md` or a `SKILL.md` ids and
+		dependencies, so tools can check them and restructure the file without breaking a reference.
+	</Card>
 	<Card title="Which worktree a session gets" icon="seti:git">
 		`acquire()` leases a git worktree to one agent session, recycling an idle one before it creates
 		another, and `pruneWorktrees()` removes the ones nothing needs.
