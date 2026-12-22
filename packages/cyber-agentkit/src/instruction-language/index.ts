@@ -1,7 +1,7 @@
 export { annotateInstructionId, type InstructionAnnotate } from './annotate-instruction-id.js'
 export type { InstructionKeyForm, InstructionVersion } from './annotations.js'
 export { formatKey, formatVersion, parseKey, parseVersion } from './annotations.js'
-export type { InstructionCheck, InstructionCheckProblem } from './check-instruction-file.js'
+export type { InstructionCheck, InstructionCheckOptions, InstructionCheckProblem } from './check-instruction-file.js'
 export { checkInstructionFile } from './check-instruction-file.js'
 export type { InstructionDelete, InstructionDeleteAcross } from './delete-instruction-id.js'
 export { deleteInstructionId, deleteInstructionIdAcross } from './delete-instruction-id.js'

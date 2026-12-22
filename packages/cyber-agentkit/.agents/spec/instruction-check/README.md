@@ -55,6 +55,7 @@ Actors are assumed: the Council named the commands, not the actors.
 - **Extensions:**
   - UC1.1 (directed, the Council 2026-12-14, Q4 O11: "Print that the file doesn't opt in and exit 0. An ordinary Markdown file is valid.") The file does not opt in: the check says so and passes.
   - UC1.2 (directed, the Council 2026-12-14, Q3 O8) The file has only warnings: they are printed and the check passes.
+  - UC1.6 (directed, #706) A CI job asks for a strict check, so that a likely typo in a key fails a pull request: a file with a warning fails.
   - UC1.3 (induced, UC1.1) The file cannot be read: the check fails and says why, and that outcome is told apart from a problem of the file.
   - UC1.4 (directed, #688 "Two plugins each add a `delegation` section to one user's AGENTS.md, and the check passes."; instruction-model UC7) An always-loaded file has the same bare id under different namespaces under one parent: the check passes, with no duplicate reported.
   - UC1.5 (induced, instruction-model UC7.2, R29) A file of another profile has an id with a namespace: the check fails and reports an id that is not valid.
@@ -82,6 +83,7 @@ Actors are assumed: the Council named the commands, not the actors.
 - R2 (directed, the Council 2026-12-14, Q3 O8) The check fails when the file has a failing problem. (UC1)
 - R25 (induced, instruction-model R62, #755) An `unknown-version` problem is a failing problem: `metadata.ail` that is not the string `"1.0"` fails the check, so callers refuse the file instead of reading it as 1.0. (UC1)
 - R3 (directed, the Council 2026-12-14, Q3 O8) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
+- R35 (directed, the owner 2026-12-22, #706, "ok to all" to the recommendation that any warning fails the check) A caller can ask for a strict check. It fails also when the file has a warning, and names each warning that made it fail. A file that does not opt in passes a strict check, and so does one with only informational problems (K3), which ask nothing of the author. (UC1.6)
 - R4 (retired, split by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option) into R23 (a file that does not opt in) and R24 (a duplicate id); the ambiguous edge stays R14's alone; the Council 2026-12-14, Q4 O11; #668 "the check fails on a duplicate id"; changed by the Council 2026-12-14, P1 and P4) A file that does not opt in is reported as not opted in and passes; an opted-in file with a section id declared twice under one parent, or with an edge whose address is ambiguous, fails; the same id under different parents does not. (UC1.1, UC1)
 - R23 (directed, the Council 2026-12-14, Q4 O11; split from R4 by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option)) A file that does not opt in is reported as not opted in and passes. (UC1.1)
 - R24 (directed, #668 "the check fails on a duplicate id"; changed by the Council 2026-12-14, P1 and P4; split from R4 by the Council 2026-12-17, #731 Q8 O16: "ok" (the recommended option)) An opted-in file with a section id declared twice under one parent fails the check; the same id under different parents does not. (UC1)

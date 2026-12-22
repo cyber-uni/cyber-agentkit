@@ -53,6 +53,21 @@ describe('instruction check', () => {
 		expect(printed()).toMatch(/passed \(0 failing, 1 warnings\)/)
 	})
 
+	it('E30: with --strict, check fails on a warning and names it, and passes what holds none (R35)', async () => {
+		const typo = write('AGENTS.md', `${head}## A\n<!-- ail id: a; depnds: #a -->\n`)
+		expect(await run('check', typo)).toBe(0)
+		stdout.mockClear()
+		expect(await run('check', typo, '--strict')).toBe(1)
+		expect(printed()).toMatch(/warning unknown-key: the annotation key `depnds`/)
+		expect(printed()).toMatch(/failed \(1 failing, 0 warnings\)/)
+		const region = '<!-- other:begin -->\n<!-- other:end -->\n'
+		const noted = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n\nText.\n\n${region}`)
+		stdout.mockClear()
+		expect(await run('check', noted, '--strict')).toBe(0)
+		expect(printed()).toMatch(/info excluded-region/)
+		expect(await run('check', write('plain.md', '# Plain\n'), '--strict')).toBe(0)
+	})
+
 	it('E3: check passes a file that does not opt in, and says so', async () => {
 		const file = write('AGENTS.md', '# Plain\n')
 		expect(await run('check', file)).toBe(0)

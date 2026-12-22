@@ -250,6 +250,8 @@ The model can be dumped, so a person or an agent can see exactly what a section 
 
 Use `metadata.ail` in `SKILL.md` frontmatter. File-wide edges go in `metadata.ail.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the `<!-- ail 1.0 -->` comment when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
 
+File-wide edges reach every command's scope. For files that only the root scope reads, such as a list of links, put `depends` on a section with no id instead: no section with an id owns its text, so only the root scope follows its edges. Added 2026-12-22 ([cyber-agentkit#763](https://github.com/cyber-uni/cyber-agentkit/issues/763)).
+
 ### Sections
 
 The profile recognizes these section ids:
@@ -360,7 +362,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 **Decision.** The parser accepts any well-formed tagged annotation and records unknown keys in the model. It skips a comment that is not a tagged annotation. Problems such as a duplicate id or an edge that resolves to nothing are check results, not parse failures. The JSON Schema leaves `additionalProperties` open wherever a key can be added.
 
-**Why.** The main reader is an agent, and an agent still works when a file is slightly wrong. Rejecting a file would cost more than it protects. A stricter mode can come later as a check option without a change to the language.
+**Why.** The main reader is an agent, and an agent still works when a file is slightly wrong. Rejecting a file would cost more than it protects. A project that wants more in CI runs `instruction check --strict`, where every warning fails the check, such as an unknown key that may be a typo. It is an option of the check, and the language does not change. Added 2026-12-22 ([cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)).
 
 ### D4. Bare keys belong to the language, prefixed keys to a tool
 
@@ -475,7 +477,6 @@ The order is explain, then format, then init, then rename. `instruction explain`
 - Format: [cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)
 - Rename an id (`instruction rename`): [cyber-agentkit#704](https://github.com/cyber-uni/cyber-agentkit/issues/704)
 - Move, split, or merge sections: [cyber-agentkit#705](https://github.com/cyber-uni/cyber-agentkit/issues/705)
-- A strict check mode: [cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)
 - Explain for the AGENTS.md profile: [cyber-agentkit#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)
 - A skill's criteria in explain, read by the skill tools: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
 
