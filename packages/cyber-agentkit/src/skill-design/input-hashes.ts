@@ -525,6 +525,8 @@ export type ScopeClosures = {
 	 * changes which rubrics such a case tests, and so its own definition's hash.
 	 */
 	criteria: { cases: string[]; texts: CoveredText[] }
+	/** By case ID, the criteria the entry of a case names; a case that names none is absent. */
+	named: Record<string, string[]>
 }
 
 /** A case's own definition, as `skill test` hashes it with the case (R180), with paths relative to the skill. */
@@ -581,6 +583,9 @@ export function scopeClosures(
 				.sort(),
 			texts: criteriaTexts(skill),
 		},
+		named: Object.fromEntries(
+			all.flatMap((item) => (item.kind === 'outcome' && item.item.criteria ? [[item.id, item.item.criteria]] : [])),
+		),
 		scopes: scopesOf(skill, suite, all, options).scopes,
 		scopeOf: Object.fromEntries(all.map((item) => [item.id, item.scope])),
 		owned: Object.fromEntries(

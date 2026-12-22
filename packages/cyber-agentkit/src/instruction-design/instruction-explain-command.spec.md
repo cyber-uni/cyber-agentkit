@@ -59,7 +59,9 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   validates, beside the same facts the text shows: per section what it reads directly, what it reaches, what depends on
   it, and what a change to it makes stale; with `--case`, the closure and the model when the file opts in.
 - E14 (induced, instruction-explain#R15): the command changes no file.
-- E15 (induced, instruction-model#N1): the command shows no criteria of a section.
+- E15 (directed, [#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); instruction-explain#R43, UC1.18; instruction-model#N1): each section, and the file root,
+  lists the criteria its own text holds, each by its id and line, read through `criteriaItems`, the reader `skill check`
+  and `skill test` share; the JSON gives them as the section's `criteria`. The model in the JSON lists none.
 - E16 (induced, instruction-explain#R17): an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.
@@ -181,3 +183,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   name the plugin searched (`searched` in the JSON), and say that any other skill is not searched; a skill whose evals
   cannot be read is named in a note, and a skill with no evals has no case to list. A file in no such folder reads as
   E31 says.
+- E38 (directed, [#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); instruction-explain#R44, UC3.11): `--case` lists, after the rubrics of the case's own
+  definition, each criterion the case's entry names, with the section with an id that holds it, or the file, and its
+  line; one the skill's list does not hold is said not to be in it. The JSON gives them as `criteria`. A case that names
+  none follows the skill's list, as E25 says, and lists none here.

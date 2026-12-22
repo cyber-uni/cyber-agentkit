@@ -104,9 +104,17 @@ export type StaleFacts = {
 	mayListMore?: MayListMore[]
 }
 
+/** A criterion of the skill as the skill tools read it, with its line in its file, from 1; one with no `C<n>` has no id (R43). */
+export type HeldCriterion = { id?: string; line: number }
+
+/** A criterion a case names, and where the skill holds it; neither when the skill's list does not hold it (R44). */
+export type NamedCriterion = { id: string; at?: string; line?: number }
+
 /** One section's facts as explain gives them, with the scopes and cases a change to it would make stale in a skill. */
 export type ExplainedSection = Omit<SectionFacts, 'stale' | 'staleByEntry'> & {
 	heading?: string
+	/** The skill's criteria its own text holds, in file order; absent when it holds none. */
+	criteria?: HeldCriterion[]
 	stale: StaleFacts
 }
 
@@ -145,6 +153,8 @@ export type CaseExplanation = {
 	definition: CaseDefinition
 	/** Whether the rubrics it tests follow the skill's criteria list, as its entry names no `criteria` of its own. */
 	followsCriteria?: true
+	/** The criteria its entry names, each with the section or file that holds it; absent when it names none. */
+	criteria?: NamedCriterion[]
 	/**
 	 * The skills that hold the file's own skill and have a case of the same name, when it answers for the own skill's
 	 * case; `--case` cannot name theirs.
@@ -390,8 +400,7 @@ type Placed = { spans: Span[]; unplaced?: true; front?: Span }
  * A skill as it reads the explained file: the scopes and cases of its evals, and how the text each input hashes lies in
  * the file, from its path in the skill, its absolute path, or a named reference a run reads from it.
  */
-type Reader = {
-	skill: SkillFiles
+type Reader = SkillContext & {
 	closures: ScopeClosures
 	place: (text: CoveredText) => Placed | undefined
 }
@@ -456,7 +465,7 @@ function readerOf(context: SkillContext, closures: ScopeClosures, path: string, 
 		if (covered.unplaced) return { spans: [whole], unplaced: true }
 		return { spans: covered.spans ?? [whole] }
 	}
-	return { skill: context.skill, closures, place }
+	return { ...context, closures, place }
 }
 
 const overlaps = (spans: Span[], region: Span[]) =>
@@ -544,6 +553,30 @@ const holdsCriteria = (reader: Reader, region: Span[]) =>
 		const at = reader.place(text)
 		return at !== undefined && overlaps(at.spans, region)
 	})
+
+/** Each of a skill's criteria, as the skill tools read them (`criteriaItems`), by the name of what holds it (R43). */
+function heldCriteria(
+	skill: SkillFiles,
+	modelIn: (file: string) => InstructionModel | undefined,
+): (HeldCriterion & { at: string })[] {
+	const items = criteriaItems(skill)?.items ?? []
+	if (!items.length) return []
+	// The reader counts the lines of `SKILL.md` from its body, which ends the file.
+	const lineCount = (text: string) => text.split('\n').length
+	const front = lineCount(readFileSync(join(skill.folder, 'SKILL.md'), 'utf8')) - lineCount(skill.body)
+	return items.map(({ id, file, line }) => {
+		const at = (file === 'SKILL.md' ? front : 0) + line + 1
+		const model = modelIn(file)
+		const owner = model?.owned.sections.find((item) =>
+			item.ranges.some((range) => at >= range.startLine && at <= range.endLine),
+		)
+		return {
+			...(id === undefined ? {} : { id }),
+			line: at,
+			at: owner ? `${file}#${model?.sections[owner.section]?.idPath}` : file,
+		}
+	})
+}
 
 /** What a change to a region of the file would make stale in one skill, by the text each input hashes. */
 function staleIn(reader: Reader, region: Span[], path: string) {
@@ -737,13 +770,19 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 	const labels = labelsOf(request, rel, scoped, models)
 	const facts = sectionDependencies(model, models.files, (key) => models.model(key), labels.slice(1))
 	const keys = frontKeySpans(text) ?? {}
+	const held = skill ? heldCriteria(skill, (file) => (file === rel ? model : models.model(file))) : []
 	const sections = facts
 		.filter((item) => only === undefined || item.section === only)
 		.map(({ stale, staleByEntry, ...item }): ExplainedSection => {
 			const byEntry = staleByEntry ? { byEntry: staleByEntry } : {}
 			const section = item.section === undefined ? undefined : model.sections[item.section]
 			const heading = section?.heading
-			const named = { ...item, ...(heading === undefined ? {} : { heading }) }
+			const criteria = held.filter(({ at }) => at === item.name).map(({ at: _at, ...criterion }) => criterion)
+			const named = {
+				...item,
+				...(heading === undefined ? {} : { heading }),
+				...(criteria.length ? { criteria } : {}),
+			}
 			const region = regionOf(model, text, item.section)
 			const outer = enclosing.flatMap((other): EnclosingStale[] => {
 				const found = staleIn(other, region, request.path)
@@ -887,6 +926,9 @@ function explainCase(
 			problem: `no case ${name} in the skill ${reader.skill.folderName}; the cases are ${Object.keys(reader.closures.scopeOf).sort().join(', ')}`,
 		}
 	const follows = reader.closures.criteria.cases.includes(name)
+	const names = reader.closures.named[name]
+	const held = names ? heldCriteria(reader.skill, skillFileModels(reader.skill, reader.inputs).model) : []
+	const criteria = names?.map((id): NamedCriterion => ({ ...held.find((item) => item.id === id), id }))
 	let section: CaseExplanation['section']
 	if (request.section !== undefined) {
 		if (!model) return notOptedIn(request)
@@ -921,6 +963,7 @@ function explainCase(
 		unresolved: scope.unresolved,
 		definition: reader.closures.definitions[name] as CaseDefinition,
 		...(follows ? { followsCriteria: true as const } : {}),
+		...(criteria?.length ? { criteria } : {}),
 		...(alsoIn.length ? { alsoIn } : {}),
 		...(section ? { section } : {}),
 		...(request.composed ? { composed: request.composed } : {}),
@@ -987,6 +1030,8 @@ function sectionText(
 		else lines.push('  reads directly: none')
 		lines.push(`  reaches: ${list(item.reaches)}`, `  depended on by: ${list(item.dependedOnBy)}`)
 	}
+	if (item.criteria?.length)
+		lines.push(`  criteria: ${item.criteria.map(({ id, line }) => `${id ?? 'no id'} (line ${line})`).join(', ')}`)
 	const stale = [
 		...(sections.length ? [`    sections: ${sections.join(', ')}`] : []),
 		...(byEntry?.length
@@ -1061,6 +1106,11 @@ export function explainText(explained: SectionsExplanation | CaseExplanation): s
 			`${ownDefinitionWords}:`,
 			`  its entry in ${definition.entry}`,
 			`  the rubrics it tests, in evals/evals.yaml: ${list(definition.rubrics)}${explained.followsCriteria ? " (the skill's criteria list, as its entry names no criteria)" : ''}`,
+			...(explained.criteria
+				? [
+						`  the criteria it names: ${explained.criteria.map(({ id, at, line }) => (at === undefined ? `${id}, not in the skill's criteria list` : `${id} in ${at} (line ${line})`)).join('; ')}`,
+					]
+				: []),
 			...(definition.files === undefined ? [] : [`  its files folder ${definition.files}`]),
 			...(definition.setup === undefined ? [] : [`  its setup script ${definition.setup}`]),
 			...(definition.stubs.length ? [`  its stubs, named in its entry: ${definition.stubs.join(', ')}`] : []),
