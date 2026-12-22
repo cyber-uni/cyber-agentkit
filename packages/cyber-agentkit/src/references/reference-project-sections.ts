@@ -1,5 +1,6 @@
 import { readdirSync } from 'node:fs'
 import { join } from 'node:path'
+import { canonicalComposedText } from './canonical-composed-text.js'
 import type { WarnFn } from './reference-codes.js'
 import { trimLeadingBlank, withNewline } from './reference-compose.js'
 import { type Contribution, layerNames, tryRead } from './reference-contribution.js'
@@ -248,7 +249,7 @@ function readPluginSection(name: string, found: PluginHit, read: ReadContext, re
 	const kept = { ...metadata }
 	// `declined` belongs with a written `extends`, so it is a stack key too (K35).
 	for (const key of [...ignoredKeys, ...recordKeys, 'declined']) delete kept[key]
-	const applied = applyManaged(body, label, read.managed, read.warnAt)
+	const applied = applyManaged(body, label, read.managed, read.warnAt, kept)
 	if (applied.sections) row.sections = applied.sections
 	result.sections.push({
 		folder: plugin.folder,
@@ -354,7 +355,7 @@ function readOwnSection(
 		return
 	}
 	for (const key of recordKeys) delete kept[key]
-	const applied = applyManaged(body, label, managed, warnAt)
+	const applied = applyManaged(body, label, managed, warnAt, kept)
 	if (applied.sections) row.sections = applied.sections
 	const check = catalog && checkGenerated(metadata, catalog, warnAt(label))
 	if (check) {
@@ -382,6 +383,7 @@ function applyManaged(
 	label: string,
 	managed: Contribution | undefined,
 	warnAt: (where: string) => WarnFn,
+	metadata: Record<string, unknown>,
 ): { content: string; sections?: ReferenceTraceSection[] } {
 	const asWritten = withNewline(trimLeadingBlank(stripMergeMarkers(body)))
 	if (managed?.entry.outcome !== 'used' || !managed.hasBody || managed.whole) return { content: asWritten }
@@ -394,7 +396,7 @@ function applyManaged(
 	const rendered = renderComposed(over)
 	if (rendered === renderComposed(below)) return { content: asWritten }
 	return {
-		content: rendered,
+		content: canonicalComposedText(rendered, metadata),
 		sections: composedSections(over).map(({ path, sources }) => ({ path, contributions: sources })),
 	}
 }

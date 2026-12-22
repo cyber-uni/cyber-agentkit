@@ -45,7 +45,7 @@ function legacyWarnings(resolved: ReturnType<typeof resolveReference>) {
 }
 
 describe('legacy forms at load (R119)', () => {
-	it('reads merge-sections as patch, warning reference-legacy-format with its 2.0 form and the fix', () => {
+	it('R219: reads merge-sections as patch, warning reference-legacy-format with its 2.0 form and the fix', () => {
 		const resolved = resolveReference(name, [
 			layer('repo', { [`${name}.md`]: doc('merge: merge-sections', '## Create\n\nmine\n') }),
 			plugin('a', { [`${name}.md`]: base }),

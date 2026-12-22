@@ -34,7 +34,7 @@ const codes = (resolved: ReturnType<typeof resolveReference>) => resolved.warnin
 const renamed = '---\naliases: [old-name]\n---\n\n## A\n\nnew a\n\n## B\n\nnew b\n'
 
 describe('renames (UC19, R96 to R98)', () => {
-	it('resolves an older name as the name listing it, with reference-renamed, and names the alias in the trace (R96, R98)', () => {
+	it('R219: resolves an older name as the name listing it, with reference-renamed, and names the alias in the trace (R96, R98)', () => {
 		const resolved = resolveReference('old-name', [plugin('a', { 'new-name.md': renamed })])
 
 		expect(resolved).toMatchObject({ name: 'old-name', status: 'found', content: '## A\n\nnew a\n\n## B\n\nnew b\n' })

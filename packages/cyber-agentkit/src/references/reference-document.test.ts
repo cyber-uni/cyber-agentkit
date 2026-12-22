@@ -103,26 +103,30 @@ describe('parseSections', () => {
 		expect(section).toMatchObject({ notes: 0, pre: [], text: ['', '<!-- toc: false -->', '', 'body', ''] })
 	})
 
-	it('R179: reads a comment over more than one line as text, and all of the run after it', () => {
-		const section = parseSections('## A\n<!-- ail id: a -->\n<!-- one\ntwo -->\n<!-- ail desc: x -->\nbody\n', vi.fn())
-			.children[0]
+	it('R171, R182: reads a comment over more than one line in the run as the parser does, and the run after it', () => {
+		const section = parseSections(
+			'## A\n<!-- ail id: a -->\n<!-- one\ntwo -->\n<!-- ail desc:\n  x -->\nbody\n',
+			vi.fn(),
+		).children[0]
 
 		expect(section).toMatchObject({
-			notes: 1,
+			notes: 2,
 			pre: [],
-			post: [],
-			text: ['<!-- ail id: a -->', '<!-- one', 'two -->', '<!-- ail desc: x -->', 'body', ''],
+			post: ['<!-- one', 'two -->'],
+			text: ['<!-- ail id: a -->', '<!-- ail desc:\n  x -->', 'body', ''],
 		})
 	})
 
-	it('R179: reads a comment with text after it as text, and all of the run after it', () => {
-		const section = parseSections('## A\n<!-- ail id: a -->\n<!-- one --> tail\n<!-- ail desc: x -->\nbody\n', vi.fn())
-			.children[0]
+	it('R171, R182: reads a comment with text after it in the run as the parser does, and the run after it', () => {
+		const section = parseSections(
+			'## A\n<!-- ail id: a --> note\n<!-- one --> tail\n<!-- ail desc: x -->\nbody\n',
+			vi.fn(),
+		).children[0]
 
 		expect(section).toMatchObject({
-			notes: 1,
-			post: [],
-			text: ['<!-- ail id: a -->', '<!-- one --> tail', '<!-- ail desc: x -->', 'body', ''],
+			notes: 2,
+			post: ['<!-- one --> tail'],
+			text: ['<!-- ail id: a --> note', '<!-- ail desc: x -->', 'body', ''],
 		})
 	})
 
@@ -137,6 +141,32 @@ describe('parseSections', () => {
 			notes: 1,
 			text: ['<!-- ail id: a -->', '<!-- ail desc: x -->', 'body', ''],
 		})
+	})
+
+	it('R192, R199: reads the run the same with or without blank lines around it, and records whether a blank line follows it', () => {
+		const read = (body: string) => parseSections(body, vi.fn()).children[0]
+		const tight = read('## A\n<!-- ail id: a -->\nBody.\n')
+		const spaced = read('## A\n\n\n<!-- ail id: a -->\n\n\nBody.\n')
+
+		expect(tight).toMatchObject({ notes: 1, gap: false })
+		expect(spaced).toMatchObject({ notes: 1, gap: true })
+		expect(spaced?.text.filter((line) => line.trim())).toEqual(tight?.text.filter((line) => line.trim()))
+		expect(read('## A\n<!-- ail id: a -->\n<!-- merge: patch -->\nBody.\n')).toMatchObject({
+			marker: 'patch',
+			gap: false,
+		})
+		// a blank line between two comments does not end the run (#743), so only the one after its last comment counts
+		expect(read('## A\n<!-- ail id: a -->\n\n<!-- merge: patch -->\nBody.\n')).toMatchObject({
+			marker: 'patch',
+			gap: false,
+		})
+		expect(read('## A\n<!-- ail id: a -->\n\n<!-- merge: patch -->\n\nBody.\n')).toMatchObject({
+			marker: 'patch',
+			gap: true,
+		})
+		// a run with no text after it, and a section with no run, record no spacing
+		expect(read('## A\n<!-- ail id: a -->\n\n\n## B\n')?.gap).toBeUndefined()
+		expect(read('## A\nBody.\n')?.gap).toBeUndefined()
 	})
 
 	it('R171: stops reading the run of a heading at its end, so a comment further down is read as text', () => {
