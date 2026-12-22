@@ -69,6 +69,8 @@ For #732 (the fourth judge's finding F3): says where R190's one `ail` comment st
 
 For cyber-agentkit#743 (2026-12-22, with main merged): adds that the run is written with no blank line between its comments. Blank lines between comments ended the run before, so the case could not arise.
 
+For #732 (2026-12-22, the cold spec judge's finding F5 on cyber-agentkit#735): says that comments R191 writes as they were also stand with no blank line between them, and stand where R190's one comment would, so R191 and this statement do not read as two rules (worded as full clauses for the second round's finding F3). Evidence: an upper layer `## A`, `<!-- ail id: a --> note`, a blank line, `<!-- ail depends: #b -->` composes to the two comments on consecutive lines, which `instruction format` leaves as it is.
+
 ## R183
 
 Record before 2026-12-17: induced, from the code, evidence: `src/references/reference-document.ts` `parseSections`, commit 9d2adc3f0; R179, R181
@@ -80,6 +82,8 @@ For #732 (the second judge's findings J2 and J5): states when a comment without 
 For #732 (the third judge's finding F1): a comment without the tag "belongs to the heading" in place of "stays in the run", since R192's run holds every comment in a row, and "no blank line stands between the heading and the run" in place of "starts on the line right after the heading", since R192 passes over blank lines first.
 
 For #732 (2026-12-22, evidence: the property test of R201): says where such a comment is written when another layer annotates the section. Before, a blank line stood between the two, which `instruction format` removes.
+
+For #732 (2026-12-22, the cold spec judge's finding F6 on cyber-agentkit#735): the last sentence named no layer and cited R201 for a position R201 does not state. It now names the case by the run's layer and the layer whose text follows (R196), says that the comment joins the run and keeps its own layer's spacing after it in place of R195 and R196, and cites R192 for the run and heading-block R4 for the spacing (the second round's findings F1 and F2). Evidence: a lower `## A`, a blank line, `<!-- toc: false -->`, `base` under an upper `## A`, `<!-- ail id: a -->` composes to `## A`, a blank line, `<!-- ail id: a -->`, `<!-- toc: false -->`, `base`; with a blank line between the comment and `base` in the lower layer, that blank line is kept; and an upper `## A`, a blank line, `<!-- toc: false -->`, `mine` over a lower `## A`, `<!-- ail id: a -->` composes to `## A`, a blank line, `<!-- ail id: a -->`, `<!-- toc: false -->`, `mine`. Each is canonical.
 
 ## R184
 
@@ -126,6 +130,10 @@ Retired for #732 (finding F8): folded into R190, the composed form, whose goal i
 Record before the split: see [R171](#r171).
 
 For cyber-agentkit#743 (2026-12-22, with main merged): the words "the comments on consecutive lines from the first non-blank line" and "a blank line … ends it" no longer hold. The Council chose O92 for Q39 on the cyber-agentkit#735 thread, that a heading's comments continue across blank lines, and main's parser and run reader follow it (heading-comments R1, R4). So `## A`, `<!-- toc: false -->`, a blank line, `<!-- ail id: a -->` now gives the section the id `a`. R179, R183, and R199 rest on this definition and keep their words: none of them says that a blank line between comments ends the run.
+
+## R194
+
+For #732 (2026-12-22, the cold spec judge's finding F4 on cyber-agentkit#735): R201 joins the statements that do not apply to a name returned as its file wrote it. A lone contribution whose file is not in canonical form is returned as written, so R201 read as contradicting this statement. Evidence: a lone opted-in contribution with three blank lines after its heading's annotation is returned with them, and `instruction format` would change it.
 
 ## R197
 
