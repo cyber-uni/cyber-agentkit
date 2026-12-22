@@ -187,7 +187,7 @@ export type Section = {
 	/** Another tool's comments after the first annotation, still before the text: they stay right after it (R182). */
 	post: string[]
 	/**
-	 * Whether blank lines stood between the run under the heading and the text after it (R190); `undefined` when the
+	 * Whether blank lines stood between the run under the heading and the text after it (R195); `undefined` when the
 	 * section has no run, or no text follows its run.
 	 */
 	gap?: boolean
@@ -283,7 +283,7 @@ function textKeeper() {
 }
 
 /**
- * Whether blank lines stand between the run under a heading (`headRoles`) and the text after it, as R190 keeps them:
+ * Whether blank lines stand between the run under a heading (`headRoles`) and the text after it, as R195 keeps them:
  * `undefined` when there is no run, or only blank lines and merge markers, which are no text, follow it before the next
  * heading or the end.
  */
@@ -300,7 +300,7 @@ function gapAfterRun(lines: readonly string[], roles: ReadonlyMap<number, HeadRo
 	return undefined
 }
 
-/** A section's heading and the run under it: with annotations, one blank line between them, as format writes it (R171, R190). */
+/** A section's heading and the run under it: with annotations, one blank line between them, as format writes it (R171, R200). */
 function headWithRun(heading: string, run: readonly string[], annotated: boolean): string[] {
 	return annotated ? [heading, '', ...run] : [heading, ...run]
 }
@@ -455,7 +455,7 @@ export type ComposedSection = {
 	post: string[]
 	/**
 	 * What the run's layer, the one whose annotation comments the section carries, had between its run and its text
-	 * (R190); `undefined` when that layer had no text after its run.
+	 * (R195); `undefined` when that layer had no text after its run.
 	 */
 	runGap?: boolean
 	/** What the layer whose text the section carries had between its own run and that text; `undefined` when it had no run. */
@@ -553,7 +553,7 @@ function place(
 	const text = taken.text
 	const notes = inherit ? mergeNotes(below.notes, taken.notes) : taken.notes
 	const body = text.length > 0 || hasLead(section)
-	// With no annotation of its own, the run is the lower layer's, and so is the spacing after it (R190).
+	// With no annotation of its own, the run is the lower layer's, and so is the spacing after it (R195).
 	const runGap = inherit && !taken.notes.length ? below.runGap : section.gap
 	return {
 		depth: section.depth,
@@ -620,7 +620,7 @@ function applyChildren(
 		// (R6).
 		const body = text.length > 0 || hasLead(section)
 		const passesThrough = !section.marker && !body
-		// The run's layer is the upper one when it writes any annotation, otherwise the lower one (R190).
+		// The run's layer is the upper one when it writes any annotation, otherwise the lower one (R195).
 		const runGap = own.length ? section.gap : target.runGap
 		const { runGap: _run, textGap: _text, ...lower } = target
 		if (operation === 'replace' && !passesThrough) {
@@ -728,7 +728,7 @@ export function renderComposed(composed: Composed): string {
 		const level = Math.min(6, top + section.depth)
 		const heading = level === section.level ? section.heading : `${'#'.repeat(level)} ${section.title}`.trimEnd()
 		notice(section.joined)
-		// Annotation comments stand one blank line after the heading, the annotations as one comment (R180, R190). Another
+		// Annotation comments stand one blank line after the heading, the annotations as one comment (R180, R190, R200). Another
 		// tool's comments with no annotation stay right under the heading (R197).
 		const notes = canonicalNotes(section.notes)
 		const lead = notes.length ? leadingComments(section.text) : undefined
@@ -809,7 +809,7 @@ export function pickSections(body: string, picks: readonly PickedSection[]): { b
 		// The section's annotation comments, read by the rule composition reads them with, are written with another
 		// tool's comments among them, and the marker follows them: one blank line before them in place of the source's,
 		// and before the text one blank line when the source had any there, none when it had none (R171, R172, R182,
-		// R184, R190). A marker the section already holds there gives way to the step's.
+		// R184, R195, R200). A marker the section already holds there gives way to the step's.
 		const roles = headRoles(rest, 0)
 		const noted = [...roles.values()].includes('note')
 		const marked = [...roles.values()].includes('marker')
