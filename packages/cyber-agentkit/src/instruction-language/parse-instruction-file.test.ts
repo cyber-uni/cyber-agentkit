@@ -126,6 +126,13 @@ it('E61 (induced, instruction-model#R62): only the string "1.0" is a version thi
 	expect(good?.version).toBe('1.0')
 	expect(good?.parsedVersion).toEqual({ segments: ['1', '0'] })
 	expect(good?.problems.some((problem) => problem.code === 'unknown-version')).toBe(false)
+	// the version of the opt-in comment is held to the same rule
+	for (const version of ['2.0', '1', '1.1']) {
+		const model = parseInstructionFile(`<!-- ail ${version}; depends: #a -->\n## A\n<!-- ail id: a -->\n`, 'AGENTS.md')
+		expect(model?.version).toBe(version)
+		expect(model?.problems.map((problem) => [problem.code, problem.line])).toEqual([['unknown-version', 1]])
+	}
+	expect(parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'AGENTS.md')?.problems).toEqual([])
 })
 
 it('E3: reads the comment form before the first heading, with file edges in the opt-in comment', () => {

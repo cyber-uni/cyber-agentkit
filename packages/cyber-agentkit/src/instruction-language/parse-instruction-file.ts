@@ -108,7 +108,7 @@ function trailingRegions(
 	}
 }
 
-/** The language versions this reader reads (instruction-model R2): only `"1.0"`, the string, opts a file in. */
+/** The language versions this reader reads (instruction-model R2): `metadata.ail` holds one as a string, the opt-in comment as its bare version. */
 const knownVersions: readonly unknown[] = ['1.0']
 
 /** The version as written, for a `metadata.ail` value: a string as it is, any other value as its text (`1` for a number). */
@@ -532,7 +532,16 @@ function readInstruction(
 		}
 	} else {
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
-			version ??= annotation.version
+			// The first version opts the file in, and it is held to the versions this reader knows, as `metadata.ail` is.
+			if (version === undefined && annotation.version !== undefined) {
+				version = annotation.version
+				if (!knownVersions.includes(version))
+					problems.push({
+						code: 'unknown-version',
+						message: `the opt-in comment has the version ${JSON.stringify(version)}, but the only version this reader knows is 1.0, so the file is not read as 1.0; write \`<!-- ail 1.0 -->\``,
+						line: comment.start + 1,
+					})
+			}
 			noted(annotation, comment, {}, 'file')
 			targets.set(comment, { kind: 'file' })
 		}
