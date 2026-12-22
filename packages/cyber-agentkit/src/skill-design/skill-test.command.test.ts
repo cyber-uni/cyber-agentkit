@@ -2660,6 +2660,7 @@ describe('skill test runs the stale cases only (R177)', () => {
 			stale: ['audit-one'],
 			scopes: [{ scope: 'audit', cases: ['audit-one'], inputsChanged: ['references/audit.md'] }],
 			current: 5,
+			explain: `cyber-agentkit instruction explain ${join(skill.folder, 'SKILL.md')} --case audit-one`,
 		})
 	})
 

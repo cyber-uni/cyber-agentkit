@@ -11,9 +11,10 @@ tests:
 ## Intent
 
 Sorts the structural problems of the files of a skill that opts in under check ids of their own, INL-1 to INL-6, all
-critical. The problems come from `checkInstructionFile`, the check behind `instruction check`; this adds only the
-required sections of the skill profile. A skill that opts in nowhere is checked against none of them, and its report has
-no `instruction-language` aspect. The coupling warning is not here.
+critical, and warns under INL-7 when an opted-in file is not in canonical form and under INL-8 when a coupling link is
+not listed in `depends`. The problems come from `checkInstructionFile`, the check behind `instruction check`; this adds
+only the required sections of the skill profile, the canonical-form warning, and the coupling warning. A skill that opts
+in nowhere is checked against none of them, and its report has no `instruction-language` aspect.
 
 - E1 (induced, agent-instruction-language#skill-check): a skill opts in through `SKILL.md`, or through a Markdown file
   under `references/`; one that opts in nowhere is not checked.
@@ -31,3 +32,9 @@ no `instruction-language` aspect. The coupling warning is not here.
   exits 1 and names `INL-2` and the id.
 - E7 (induced, skill-design#K19; instruction-model#R53): a skill opts in with `metadata.ail` in `SKILL.md` or with the
   tagged opt-in in a reference; the untagged `metadata.instruction-lang` and the untagged comment do not opt it in.
+- E8 (induced, #710): INL-7 fails as a warning when an opted-in file is not in canonical form, names that file and
+  `instruction format`, and passes when every opted-in file is canonical or format refuses the file.
+- E9 (induced, #666): INL-8 fails as a warning when a section, an entry, or the file root of an opted-in file has a
+  coupling link its `depends` does not list, names that file and that link, and passes when every such link is declared.
+  A `depends` on a file declares a link to a section of it; a `depends` on a section does not declare a link to the file
+  as a whole. A URL, a `mailto` link, and a link inside a fence or inline code raise no warning.

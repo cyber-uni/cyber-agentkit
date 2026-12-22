@@ -52,20 +52,28 @@ const commentStart = /^ {0,3}<!--/
 
 /**
  * Reads the run of comments under a heading, from `from`, the line after the heading's last line: the blank lines are
- * passed over, then each comment on consecutive lines, a comment over several lines too, is part of the run, until a
- * blank line or any other line. A comment that does not close ends it. Lines may end in `\r`.
+ * passed over, then each comment, a comment over several lines too, is part of the run, and blank lines between those
+ * comments do not end it (instruction-heading-comments R1). The first line that is neither blank nor a comment ends it.
+ * A comment that does not close ends it. Lines may end in `\r`.
  */
 export function readHeadingRun(lines: readonly string[], from: number): HeadingRun {
 	let start = from
 	while (start < lines.length && (lines[start] as string).trim() === '') start++
 	const comments: HeadingRunComment[] = []
 	let end = start
-	while (end < lines.length && commentStart.test(lines[end] as string)) {
-		const comment = readComment(lines, end)
+	let cursor = start
+	while (cursor < lines.length) {
+		if ((lines[cursor] as string).trim() === '') {
+			cursor++
+			continue
+		}
+		if (!commentStart.test(lines[cursor] as string)) break
+		const comment = readComment(lines, cursor)
 		if (!comment) break
 		const annotation = parseAnnotation(comment.text)
 		comments.push({ ...comment, ...(annotation ? { annotation } : {}) })
-		end = comment.end + 1
+		cursor = comment.end + 1
+		end = cursor
 	}
 	const gap = start > from
 	const annotated = comments.some((comment) => comment.annotation !== undefined)

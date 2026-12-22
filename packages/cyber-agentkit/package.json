@@ -38,6 +38,7 @@
 	"exports": {
 		".": "./dist/index.js",
 		"./commands": "./dist/commands.js",
+		"./instruction-language": "./dist/instruction-language.js",
 		"./worktrees": "./dist/worktrees.js",
 		"./package.json": "./package.json"
 	},
@@ -85,6 +86,8 @@
 		"@types/node": "^24.10.1",
 		"ajv": "^8.20.0",
 		"clibuilder": "^12.2.0",
+		"mdast-util-from-markdown": "2.1.0",
+		"micromark": "4.0.3",
 		"rolldown": "~1.4.0",
 		"tsdown": "^0.23.0",
 		"tsx": "^4.22.3",

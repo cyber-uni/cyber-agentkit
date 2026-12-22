@@ -71,10 +71,15 @@ export function excerptCommand(layersFor: LayersFor, path = defaultReferencePath
 	return command({
 		name: 'excerpt',
 		description:
-			"Print what a brief quotes from a contract: its version line, `Version: <id>-contract <version>`, built from its `contract:` block, then a blank line, then the party's section word for word.",
+			"Print what a brief quotes from a contract: its version line, `Version: <id>-contract <version>`, built from its `contract:` block, then a blank line, then the party's section word for word. When the contract opts in to the instruction language, the party may be that section's declared id, which still finds it after the heading is reworded.",
 		arguments: [
 			{ name: 'name', description: 'The contract, such as `delegation.contract`.', type: t.string() },
-			{ name: 'party', description: 'The party whose section to print, such as `Delegatee`.', type: t.string() },
+			{
+				name: 'party',
+				description:
+					'The party whose section to print, such as `Delegatee`, or the declared id of that section when the contract opts in.',
+				type: t.string(),
+			},
 		],
 		options: { root: rootOption },
 		examples: [
@@ -86,7 +91,7 @@ export function excerptCommand(layersFor: LayersFor, path = defaultReferencePath
 		async run(args: CommonArgs & { name: string; party: string }) {
 			try {
 				const { contract, resolved } = await resolveContract(layersFor, args, args.name)
-				const { text, problem } = contractExcerpt(contract, resolved.content ?? '', args.party)
+				const { text, problem } = contractExcerpt(contract, resolved.content ?? '', args.party, resolved.metadata)
 				if (text === undefined) {
 					throw new ReferenceFailure('party-unknown', problem as string, {
 						details: { name: args.name, party: args.party, parties: contract.parties },

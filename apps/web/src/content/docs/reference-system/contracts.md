@@ -52,7 +52,9 @@ block: the body carries no `Version:` line of its own.
 ## Quote it in a brief
 
 The line a brief quotes is built from the block: `Version: <id>-contract <version>`. `reference excerpt` prints it,
-then a blank line, then one party's section word for word, with its subsections:
+then a blank line, then one party's section word for word, with its subsections. When the contract opts in to the
+instruction language, the party may be that section's declared id, which still finds the section after its heading is
+reworded:
 
 ```sh
 npx -y cyber-agentkit reference excerpt delegation.contract Delegatee

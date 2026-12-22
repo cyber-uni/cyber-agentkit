@@ -195,7 +195,12 @@ a heading-like line or comment inside it is read as one.
   after its `-->`, the annotation it reads to, and what it annotates: the file, a section, or an entry, by index into the
   model, with the element it follows as its anchor (a heading with its first and last line, a paragraph, or a list item); a tagged comment the model skips annotates nothing, and a comment
   that is not an annotation reads to none. It answers `undefined` for a file that does not opt in.
-- E60 (induced, instruction-model#R61, R42, R58): the tagged comments on consecutive lines from where an element's
-  annotation begins (a heading's first non-blank line, the line right after a paragraph, a list item's own indented
-  line at its end) all annotate that element, keys and edges alike, and an untagged comment among them is skipped, not
-  a stop; a tagged comment after a blank line that ends the run annotates nothing.
+- E60 (induced, instruction-model#R61, R42, R58, instruction-heading-comments#R1, R4): the tagged comments from where an
+  element's annotation begins (a heading's first non-blank line, the line right after a paragraph, a list item's own
+  indented line at its end) all annotate that element, keys and edges alike, and an untagged comment among them is
+  skipped, not a stop. A heading's comments continue across blank lines. A paragraph's and a list item's comments stay
+  on consecutive lines, so a tagged comment after a blank line that ends those runs annotates nothing.
+- E61 (induced, instruction-model#R62; issue #755): a file opts in through front matter only when `metadata.ail` is the
+  string `"1.0"`. Any other value (`"2.0"`, a number such as `1`, empty, `null`) is an `unknown-version` error problem,
+  and the model carries the version as written, so the file is not read as 1.0. A `metadata.ail` that is a map or a
+  list holds no version and does not opt in, as before. The comment form `<!-- ail 1.0 -->` is unchanged.

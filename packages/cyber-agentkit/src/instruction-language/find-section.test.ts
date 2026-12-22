@@ -200,9 +200,9 @@ const withEntries = [
 	'The first case.',
 	'<!-- ail id: UC7.1 -->',
 	'',
-	'- item one',
+	'- **UC7.2** item one',
 	'  continued',
-	'  <!-- ail id: UC7.2 -->',
+	'  <!-- ail depends: #use-cases -->',
 	'- item two',
 	'',
 	'## Other',
@@ -228,7 +228,7 @@ it("E15: an address that names an entry finds it with its own range and text, as
 	const item = findInstructionSection(withEntries, 'AGENTS.md', 'UC7.2')
 	if (item.status !== 'found') throw new Error('not found')
 	expect(item).toMatchObject({ kind: 'entry', entryKind: 'list-item', idPath: 'use-cases/UC7.2' })
-	expect(item.text).toBe('- item one\n  continued\n  <!-- ail id: UC7.2 -->\n')
+	expect(item.text).toBe('- **UC7.2** item one\n  continued\n  <!-- ail depends: #use-cases -->\n')
 	expect(findInstructionSection(withEntries, 'AGENTS.md', 'use-cases')).toMatchObject({ kind: 'section' })
 })
 

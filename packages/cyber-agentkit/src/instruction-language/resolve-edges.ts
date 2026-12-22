@@ -35,25 +35,25 @@ export function pathFrom(from: string, target: string): string {
 	return normalizePath(target.startsWith('/') || slash < 0 ? target : `${from.slice(0, slash)}/${target}`)
 }
 
-function settled(
-	edge: InstructionEdge,
+function settled<Use extends InstructionEdge>(
+	edge: Use,
 	status: InstructionEdgeStatus,
 	reason?: InstructionEdgeReason,
-): InstructionEdge {
+): Use {
 	const { reason: _earlier, ...rest } = edge
-	return { ...rest, status, ...(reason ? { reason } : {}) }
+	return { ...rest, status, ...(reason ? { reason } : {}) } as Use
 }
 
-type Checked = { edge: InstructionEdge; paths?: string[] }
+type Checked<Use> = { edge: Use; paths?: string[] }
 
-function checked(
+function checked<Use extends InstructionEdge>(
 	model: InstructionModel,
-	edge: InstructionEdge,
+	edge: Use,
 	lookup: InstructionFileLookup | undefined,
 	references: InstructionReferenceLookup | undefined,
-): Checked {
-	const same = (edge: InstructionEdge): Checked => ({ edge })
-	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked => ({
+): Checked<Use> {
+	const same = (edge: Use): Checked<Use> => ({ edge })
+	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked<Use> => ({
 		edge: settled(edge, status, reason),
 	})
 	if (isUrl(edge.target) || (edge.status === 'unresolved' && edge.reason === 'invalid-target')) return same(edge)
@@ -83,7 +83,7 @@ function checked(
 	return settle('unresolved', 'missing-section')
 }
 
-function describe(edge: InstructionEdge, paths: string[] = []): string {
+function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string[] = []): string {
 	const why = {
 		'missing-section': 'it names a section or an entry its file does not declare',
 		ambiguous: `it names more than one section or entry: ${paths.map((path) => `\`${path}\``).join(', ')}; name one by a longer id path${namespaceHint(paths)}`,
@@ -92,33 +92,39 @@ function describe(edge: InstructionEdge, paths: string[] = []): string {
 		'not-opted-in': 'it names a section of a file that did not opt in',
 		'invalid-target': 'it is not a file, `#address`, or `path#address`',
 	}[edge.reason ?? 'missing-file']
-	return `the edge \`${edge.target}\` does not resolve: ${why}`
+	return `the ${kind} \`${edge.target}\` does not resolve: ${why}`
 }
 
 /**
- * Resolves the edges of a model: an edge into the file itself against its declared ids, and, when a lookup is given,
+ * Resolves the edges of a model, and its mentions the same way: an edge into the file itself against its declared ids, and, when a lookup is given,
  * an edge into another file against that file, and, when a lookup by name is given, a `ref:` edge against the reference
  * it names. Without a lookup an edge to another file, or to a reference, stays `unchecked`. Answers a
- * new model, with an `unresolved-edge` problem for each edge that names nothing; the given model is not changed.
+ * new model, with an `unresolved-edge` or `unresolved-mention` problem for each one that names nothing; the given model is not changed.
  */
 export function resolveInstructionEdges(
 	model: InstructionModel,
 	lookup?: InstructionFileLookup,
 	references?: InstructionReferenceLookup,
 ): InstructionModel {
-	const results = model.edges.map((edge) => checked(model, edge, lookup, references))
-	const edges = results.map((result) => result.edge)
-	const unresolved: InstructionProblem[] = results
-		.filter(({ edge }) => edge.status === 'unresolved')
-		.map(({ edge, paths }) => ({
-			code: 'unresolved-edge',
-			message: describe(edge, paths),
-			...(edge.section === undefined ? {} : { section: edge.section }),
-			line: edge.line,
-		}))
+	const edges = model.edges.map((edge) => checked(model, edge, lookup, references))
+	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references))
+	const unresolved = (kind: 'edge' | 'mention', results: Checked<InstructionEdge>[]): InstructionProblem[] =>
+		results
+			.filter(({ edge }) => edge.status === 'unresolved')
+			.map(({ edge, paths }) => ({
+				code: `unresolved-${kind}` as const,
+				message: describe(kind, edge, paths),
+				...(edge.section === undefined ? {} : { section: edge.section }),
+				line: edge.line,
+			}))
 	return {
 		...model,
-		edges,
-		problems: [...model.problems.filter((problem) => problem.code !== 'unresolved-edge'), ...unresolved],
+		edges: edges.map(({ edge }) => edge),
+		...(mentions === undefined ? {} : { mentions: mentions.map(({ edge }) => edge) }),
+		problems: [
+			...model.problems.filter(({ code }) => code !== 'unresolved-edge' && code !== 'unresolved-mention'),
+			...unresolved('edge', edges),
+			...unresolved('mention', mentions ?? []),
+		],
 	}
 }

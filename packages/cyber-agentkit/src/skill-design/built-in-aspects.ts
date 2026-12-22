@@ -296,6 +296,11 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 	},
 	{
 		aspect: 'instruction-language',
-		checks: instructionChecks.map(({ id, statement }) => ({ id, how: 'script', severity: 'critical', statement })),
+		checks: instructionChecks.map((check) => ({
+			id: check.id,
+			how: 'script',
+			severity: 'severity' in check ? check.severity : 'critical',
+			statement: check.statement,
+		})),
 	},
 ]

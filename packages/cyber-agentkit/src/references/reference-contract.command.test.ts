@@ -109,6 +109,22 @@ describe('excerpt', () => {
 		)
 	})
 
+	it('R2: excerpts an opted-in party by declared id after its heading is reworded', async () => {
+		const root = repo()
+		const text =
+			'## Delegator\n<!-- ail id: delegator -->\n\nBrief it.\n\n## The worker\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n\nReport back.\n'
+		plugins(root, {
+			kit: {
+				'delegation.contract': `---\ndescription: d\nnotice: n\nmetadata:\n  ail: "1.0"\ncontract:\n  id: delegation\n  version: 1\n  parties: [Delegator, Delegatee]\n---\n\n${text}`,
+			},
+		})
+
+		expect(await excerpt('delegation.contract', 'delegatee', { root })).toBe(0)
+		expect(written()).toBe(
+			'Version: delegation-contract 1\n\n## The worker\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n\nReport back.\n',
+		)
+	})
+
 	it('refuses a party the contract does not list, and a name that is not a contract', async () => {
 		const root = repo()
 		plugins(root, { kit: { 'delegation.contract': contract(), plain: '## A\n\na\n' } })

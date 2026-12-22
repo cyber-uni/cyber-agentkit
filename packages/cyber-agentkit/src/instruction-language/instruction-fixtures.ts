@@ -101,7 +101,7 @@ export const namespacedAgents = `<!-- ail 1.0 -->
 <!-- ail id: delegation -->
 `
 
-/** A file whose paragraphs and list items carry ids and edges, and another tool's prefixed keys. */
+/** A file whose paragraphs and list items carry ids (a list item by its bold label) and edges, and another tool's prefixed keys. */
 export const entriesFile = `<!-- ail 1.0 -->
 # Title
 
@@ -111,6 +111,5 @@ export const entriesFile = `<!-- ail 1.0 -->
 The first case.
 <!-- ail id: UC7.1; depends: #use-cases/UC7.2, #gone -->
 
-- the second case
-  <!-- ail id: UC7.2 -->
+- **UC7.2** the second case
 `

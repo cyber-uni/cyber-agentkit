@@ -1,14 +1,29 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
-import { CliError, type Format, result } from 'clibuilder/axi'
+import { CliError, type Format, fullOption, result } from 'clibuilder/axi'
 import { collapseHome } from '../command-output/collapse-home.js'
 import { type HarnessId, harnessIds } from '../harness/harness-id.js'
+import { annotateInstructionId } from '../instruction-language/annotate-instruction-id.js'
+import { splitItems } from '../instruction-language/annotations.js'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
+import { deleteInstructionIdAcross } from '../instruction-language/delete-instruction-id.js'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { proposeInstructionInit } from '../instruction-language/init-instruction-file.js'
+import { mergeInstructionSectionAcross } from '../instruction-language/merge-instruction-section.js'
+import { moveInstructionSectionAcross } from '../instruction-language/move-instruction-section.js'
+import {
+	type InstructionTreeNode,
+	type InstructionUnlocatedEdge,
+	parseInstructionTree,
+} from '../instruction-language/parse-instruction-tree.js'
+import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
+import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
+import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
+import { traceInstructionIdAcross } from '../instruction-language/trace-instruction-id.js'
 import { type InstalledPlugin, installedPlugins } from '../plugins/installed-plugins.js'
 import { findRoot, type ReferencePlugin, referenceLayers } from '../references/reference-layers.js'
 import { enhanceCommand } from '../section-enhance/enhance.command.js'
@@ -20,6 +35,7 @@ import { type PromptfooRun, runPromptfoo } from '../skill-design/skill-test.js'
 import { skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test-harness.js'
 import { plannedRuns } from '../skill-design/test-progress.js'
 import { notRunLine } from '../skill-design/test-result.js'
+import { composedReference } from './composed-reference.js'
 import { defaultCasesPath, planCases, readCases } from './instruction-cases.js'
 import {
 	type CompareResult,
@@ -27,9 +43,11 @@ import {
 	compareResultsFolder,
 	readLatestCompare,
 	runCompare,
+	type SavedCompare,
 	saveCompare,
+	savedCompares,
 } from './instruction-compare.js'
-import { explainInstruction, explainText, skillContexts } from './instruction-explain.js'
+import { explainInstruction, explainText, sharedContexts, skillContexts } from './instruction-explain.js'
 import { type FormatFileResult, failingStatuses, formatInstructionPaths } from './instruction-format.js'
 import { lookupInstructionFile } from './lookup-instruction-file.js'
 import { comparisonName, readWording, type Wording } from './wording.js'
@@ -99,6 +117,12 @@ export function compareText(result: CompareResult, folder?: string): string {
 function base(rootOption: string | undefined, home: string): string {
 	const root = rootOption === undefined ? findRoot(process.cwd()) : resolve(rootOption)
 	return existsSync(join(root, '.git')) ? root : home
+}
+
+/** The saved comparisons a file's change could stale: those of its own repository, and of the one worked in. */
+function savedFor(path: string, home: string): SavedCompare[] {
+	const bases = new Set([base(findRoot(dirname(path)), home), base(undefined, home)])
+	return [...bases].flatMap(savedCompares)
 }
 
 function compareCommand({
@@ -272,6 +296,36 @@ function compareCommand({
 }
 
 /** The text of a file, or why it cannot be read. */
+function sameInstructionPath(left: string, right: string): boolean {
+	const fold = (path: string) => resolve(path.replace(/\\/g, '/'))
+	return fold(left) === fold(right)
+}
+
+/** Writes every rewritten file, and restores any already written when a later write throws. */
+function writeRewritten(
+	write: (path: string, text: string) => void,
+	files: { path: string; next: string; previous: string }[],
+): string | undefined {
+	const written: { path: string; previous: string }[] = []
+	try {
+		for (const file of files) {
+			write(file.path, file.next)
+			written.push(file)
+		}
+	} catch (error) {
+		for (const file of written.reverse()) {
+			try {
+				write(file.path, file.previous)
+			} catch {
+				// The original failure is the one to report. A restore that also fails leaves that file changed.
+			}
+		}
+		const failed = files[written.length]
+		return `${failed?.path ?? 'a named file'} cannot be written: ${(error as Error).message}`
+	}
+	return undefined
+}
+
 function readInstructionFile(file: string): { text: string; path: string } {
 	const path = resolve(file)
 	try {
@@ -376,7 +430,7 @@ function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'format',
 		description:
-			"Render each opted-in agent instruction file in canonical form, in place: a section's or an entry's annotations as one `ail` comment after it (after one blank line for a heading, as Prettier writes it; on the next line for a paragraph or a list item), `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` before the first heading; one space inside each annotation; one blank line after a section's annotation, and one newline at the end. Wording, front matter, criterion markers, and comments that are not annotations are left as written. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped) and skips a file that does not opt in. A file with an error `instruction check` fails on (a duplicate or invalid id, an edge to nothing), a misplaced annotation, or the same key in two annotations of one element is refused: left as it is, with its problems. With `--check`, writes nothing and lists each file not in canonical form. Fails when a file is refused, a path is missing, unreadable, or cannot be written, or, with `--check`, a file is not canonical.",
+			"Render each opted-in agent instruction file in canonical form, in place: a section's or an entry's annotations as one `ail` comment after it (after one blank line for a heading, as Prettier writes it; on the next line for a paragraph or a list item), `id` first, then `depends`, then the other keys as written; the file's own `<!-- ail 1.0 -->` before the first heading; one space inside each annotation; after a heading's comments, the blank line the source already had, or none, and one newline at the end. Wording, front matter, criterion markers, and comments that are not annotations are left as written. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped) and skips a file that does not opt in. A file with an error `instruction check` fails on (a duplicate or invalid id, an edge to nothing), a misplaced annotation, or the same key in two annotations of one element is refused: left as it is, with its problems. With `--check`, writes nothing and lists each file not in canonical form. Fails when a file is refused, a path is missing, unreadable, or cannot be written, or, with `--check`, a file is not canonical.",
 		arguments: [
 			{
 				name: 'paths',
@@ -420,6 +474,726 @@ function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				})
 			}
 			return result({ check, status, files: records, problems }, { render: { text: () => report } })
+		},
+	})
+}
+
+function countNodes(node: InstructionTreeNode): { nodes: number; identifiers: number; annotations: number } {
+	const self = {
+		nodes: 1,
+		identifiers: node.ail?.identifier === undefined ? 0 : 1,
+		annotations: node.ail?.annotation === undefined ? 0 : 1,
+	}
+	return node.children.reduce((sum, child) => {
+		const next = countNodes(child)
+		return {
+			nodes: sum.nodes + next.nodes,
+			identifiers: sum.identifiers + next.identifiers,
+			annotations: sum.annotations + next.annotations,
+		}
+	}, self)
+}
+
+function treeCommand(): cli.Command {
+	return command({
+		name: 'tree',
+		description:
+			'Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, edges, and mentions that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.',
+		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
+		options: { full: { ...fullOption, description: 'Include the syntax tree, not only the node counts.' } },
+		examples: [
+			{ command: 'cyber-agentkit instruction tree AGENTS.md', description: 'Read the syntax tree of an AGENTS.md' },
+		],
+		async run(this: { format: Format }, args: { file: string; full?: boolean }) {
+			const { text, path } = readInstructionFile(args.file)
+			const tree = parseInstructionTree(text, path)
+			if (tree === undefined)
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no syntax tree`,
+				)
+			const counts = countNodes(tree.root)
+			return result(
+				{ file: args.file, optedIn: true, ...counts, ...(args.full ? { tree: tree.root } : {}) },
+				{
+					render: {
+						text: () =>
+							`${args.file}: ${counts.nodes} nodes, ${counts.identifiers} identifiers, ${counts.annotations} annotations\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
+function traceCommand(): cli.Command {
+	return command({
+		name: 'trace',
+		description:
+			'Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. A file that does not opt in has no trace. Changes no file.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		options: {
+			also: {
+				description:
+					'Another file to search for depends edges and mentions that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction trace AGENTS.md commits',
+				description: 'Trace the section with id commits',
+			},
+			{
+				command: 'cyber-agentkit instruction trace spec.md R4 --also verdicts.md',
+				description: 'Trace R4 in the spec and in the verdict file',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
+			const { text, path } = readInstructionFile(args.file)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const traced = traceInstructionIdAcross(text, path, args.id, others)
+			if (traced.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no ids to trace`,
+				)
+			if (traced.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (traced.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${traced.paths.join(', ')}; use a longer id path${namespaceHint(traced.paths)}`,
+				)
+			const lines = [
+				`id path: ${traced.idPath}`,
+				`kind: ${traced.kind}`,
+				`dependents: ${traced.dependents.length}`,
+				...traced.dependents.map(
+					(one) => `${one.file ?? args.file}:${one.line}: ${one.target}${one.mention ? ' (mention)' : ''}`,
+				),
+			]
+			return result(
+				{
+					file: args.file,
+					id: args.id,
+					kind: traced.kind,
+					idPath: traced.idPath,
+					sectionId: traced.id,
+					range: traced.range,
+					dependents: traced.dependents,
+				},
+				{ render: { text: () => `${lines.join('\n')}\n` } },
+			)
+		},
+	})
+}
+
+function initText(
+	file: string,
+	status: string,
+	proposal: { optIn: string; sections: { heading: string; id: string; depends: string[] }[] },
+): string {
+	const lines = [`${file}: ${status}`, `opt-in: ${proposal.optIn}`]
+	for (const section of proposal.sections) {
+		const depends = section.depends.length > 0 ? `; depends: ${section.depends.join(', ')}` : ''
+		lines.push(`${section.heading}: ${section.id}${depends}`)
+	}
+	return `${lines.join('\n')}\n`
+}
+
+function initCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'init',
+		description:
+			'Opt an instruction file in to the language and give its sections ids. Prints the proposal and writes nothing unless `--yes` is given. A file with front matter is proposed `metadata.ail: "1.0"`; a file without front matter is proposed `<!-- ail 1.0 -->` and gains no front matter. Each section that lacks an id is proposed one from its heading. When the file does not yet opt in, each section is also proposed `depends` from the relative links it already has. Wording inside a section is left as written. A second run changes nothing.',
+		arguments: [{ name: 'file', description: 'The instruction file.', type: t.string() }],
+		options: {
+			yes: {
+				description: 'Write the proposal. Without it, the file is unchanged.',
+				type: t.boolean().optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction init AGENTS.md',
+				description: 'Show the opt-in and ids init would write',
+			},
+			{
+				command: 'cyber-agentkit instruction init --yes AGENTS.md',
+				description: 'Write the opt-in and ids',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; yes?: boolean | undefined }) {
+			const { text, path } = readInstructionFile(args.file)
+			const proposed = proposeInstructionInit(text, path)
+			if (proposed.status === 'blocked') return fail('init-blocked', `${args.file}: ${proposed.reason}`)
+			const write = args.yes === true && proposed.status === 'proposed'
+			if (write) {
+				const writer = writeFile ?? ((at: string, content: string) => writeFileSync(at, content))
+				try {
+					writer(path, proposed.text)
+				} catch (error) {
+					return fail('file-unwritable', `${args.file} cannot be written: ${(error as Error).message}`)
+				}
+			}
+			const status = proposed.status === 'unchanged' ? 'unchanged' : write ? 'written' : 'proposed'
+			return result(
+				{ file: args.file, status, optIn: proposed.proposal.optIn, sections: proposed.proposal.sections },
+				{ render: { text: () => initText(args.file, status, proposed.proposal) } },
+			)
+		},
+	})
+}
+
+function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'rename',
+		description:
+			'Rename a declared id in an opted-in agent instruction file and rewrite every depends edge and mention that named it, in that file and, with `--also`, in each named other file, leaving every other character as written. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, the address names nothing or more than one declaration, the new id is not valid for that declaration, or the new id would duplicate another id. When the rename is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+			{ name: 'nextId', description: 'The new id for that declaration.', type: t.string() },
+		],
+		options: {
+			also: {
+				description:
+					'Another file whose depends edges and mentions that name the declaration should follow the rename. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction rename AGENTS.md notes impl-notes',
+				description: 'Rename the section with id notes to impl-notes',
+			},
+			{
+				command: 'cyber-agentkit instruction rename spec.md R4 R5 --also verdicts.md',
+				description: 'Rename R4 to R5 in the spec and in the verdict file',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string; nextId: string; also?: string[] }) {
+			const { text, path } = readInstructionFile(args.file)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others)
+			if (renamed.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no ids to rename`,
+				)
+			if (renamed.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (renamed.status === 'unlocated-edge' || renamed.status === 'broken-edge')
+				return fail(renamed.status, stoppedAt(renamed))
+			if (renamed.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${renamed.paths.join(', ')}; use a longer id path${namespaceHint(renamed.paths)}`,
+				)
+			if (renamed.status === 'invalid-id')
+				return fail('invalid-id', `${args.nextId} is not a valid id for the declaration ${args.id} names`)
+			if (renamed.status === 'duplicate-id')
+				return fail('duplicate-id', `${args.nextId} is already declared in ${args.file}`)
+			writeChange(writeFile, { path, text }, others, renamed)
+			return result(
+				{
+					file: args.file,
+					id: args.id,
+					nextId: args.nextId,
+					status: 'rewritten',
+					others: renamed.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () => `${args.file}: renamed ${args.id} to ${args.nextId}${rewrittenLines(renamed.others)}\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
+function annotateCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'annotate',
+		description:
+			"Set one key of a declared section's or entry's annotation in an opted-in agent instruction file, or remove it with `--remove`, leaving all other text as written. Adds an annotation where the language places one when the declaration has none, with blank lines around it as `format` writes them. Writes the file in place. The key is `depends` or another tool's, such as `sdd.state`; an id is changed with `rename` or `delete`. Fails, and writes nothing, when the file does not opt in, the address names nothing or more than one declaration, the declaration holds the key more than once, the value would not read back as given, or no place for the annotation leaves the rest of the file meaning what it did. Does not check that the value names something; `instruction check` does.",
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+			{ name: 'key', description: 'The key to set, such as `depends` or `sdd.state`.', type: t.string() },
+			{
+				name: 'value',
+				description: 'The value, its items separated by commas. It takes the place of the whole value the key has.',
+				type: t.string().optional(),
+			},
+		],
+		options: {
+			remove: { description: 'Remove the key instead of setting it.', type: t.boolean().optional() },
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction annotate spec.md R4 sdd.state approved',
+				description: 'Record the state of R4',
+			},
+			{
+				command: "cyber-agentkit instruction annotate AGENTS.md commits depends 'style.md#tone, #branches'",
+				description: 'Set what the section with id commits depends on',
+			},
+			{
+				command: 'cyber-agentkit instruction annotate spec.md R4 sdd.from --remove',
+				description: 'Remove a key from R4',
+			},
+		],
+		run(this: { format: Format }, args: { file: string; id: string; key: string; value?: string; remove?: boolean }) {
+			const items = splitItems(args.value ?? '')
+			if (args.remove ? args.value !== undefined : items.length === 0)
+				return fail('invalid-value', 'give the value to set, or `--remove` with no value')
+			const { text, path } = readInstructionFile(args.file)
+			const answer = annotateInstructionId(text, path, args.id, args.key, items)
+			if (answer.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no annotation to change`,
+				)
+			if (answer.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (answer.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${answer.paths.join(', ')}; use a longer id path${namespaceHint(answer.paths)}`,
+				)
+			if (answer.status === 'invalid-key')
+				return fail(
+					'invalid-key',
+					args.key === 'id'
+						? 'an id is changed with `instruction rename` or `instruction delete`'
+						: `${args.key} is not a key to set: use \`depends\`, or a tool name and a key name, such as \`sdd.state\``,
+				)
+			if (answer.status === 'repeated-key')
+				return fail(
+					'repeated-key',
+					`${args.id} has ${args.key} more than once (line ${answer.lines.join(', ')}); keep one of them first`,
+				)
+			if (answer.status === 'invalid-value')
+				return fail(
+					'invalid-value',
+					'the value would not read back as given: an item holds no quoted text, `;`, line break, or `--`',
+				)
+			if (answer.status === 'unplaceable')
+				return fail(
+					'unplaceable',
+					`no place for the annotation of ${args.id} leaves the rest of ${args.file} meaning what it did; look for an unclosed code block or HTML in it`,
+				)
+			if (answer.status === 'rewritten') (writeFile ?? writeFileSync)(path, answer.text)
+			const did = answer.status === 'unchanged' ? 'unchanged' : args.remove ? 'removed' : 'set'
+			return result(
+				{ file: args.file, id: args.id, key: args.key, items, status: did },
+				{
+					render: {
+						text: () =>
+							`${args.file}: ${did === 'unchanged' ? `${args.id} already ${args.remove ? 'has no' : 'has this'} ${args.key}, so nothing changed` : `${did} ${args.key} of ${args.id}`}\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
+function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'delete',
+		description:
+			'Delete a declared id in an opted-in agent instruction file so that address no longer names a section or an entry, leaving every other character as written. Writes the file in place. A file that does not opt in is not rewritten. With `--also`, fails when a depends edge or a mention of a named other file still names the declaration. Fails when the file does not opt in, the address names nothing or more than one declaration, or a depends edge of that file or of a named other file still names the declaration. A failed delete writes no file.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of a section or an entry: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		options: {
+			also: {
+				description:
+					'Another file whose depends edges and mentions that name the declaration are checked before the delete. Repeat it for more files. A file that does not opt in adds no dependent.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction delete AGENTS.md notes',
+				description: 'Delete the section id notes',
+			},
+			{
+				command: 'cyber-agentkit instruction delete spec.md R4 --also verdicts.md',
+				description: 'Delete R4 after checking verdicts.md for a depends edge or a mention that still names it',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string; also?: string[] }) {
+			const { text, path } = readInstructionFile(args.file)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const deleted = deleteInstructionIdAcross(text, path, args.id, others)
+			if (deleted.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no ids to delete`,
+				)
+			if (deleted.status === 'not-found')
+				return fail('section-not-found', `no section or entry of ${args.file} matches the address ${args.id}`)
+			if (deleted.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`the address ${args.id} matches more than one section or entry of ${args.file}: ${deleted.paths.join(', ')}; use a longer id path${namespaceHint(deleted.paths)}`,
+				)
+			if (deleted.status === 'unlocated-edge' || deleted.status === 'broken-edge')
+				return fail(deleted.status, stoppedAt(deleted))
+			if (deleted.status === 'duplicate-id' || deleted.status === 'invalid-id')
+				return fail(
+					deleted.status,
+					`without ${args.id}, an id under it would be ${deleted.status === 'duplicate-id' ? 'a duplicate' : 'invalid'} in ${args.file}`,
+				)
+			if (deleted.status === 'has-dependents')
+				return fail(
+					'has-dependents',
+					`${args.id} is still named: ${deleted.dependents.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
+				)
+			writeChange(writeFile, { path, text }, [], { text: deleted.text, others: [] })
+			return result(
+				{ file: args.file, id: args.id, status: 'rewritten' },
+				{ render: { text: () => `${args.file}: deleted ${args.id}\n` } },
+			)
+		},
+	})
+}
+
+function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'move',
+		description:
+			'Move a declared section and the subsections under it under another parent of the same opted-in agent instruction file, or to the file root when `--to` is omitted. Rewrites every depends edge and mention that named a moved declaration to the new full id path, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the destination is the section itself or a subsection under it, or the move would duplicate an id under the new parent. When the move is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of the section to move: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		options: {
+			to: {
+				description: 'The address of the destination section. Omit to move the section to the file root.',
+				type: t.string().optional(),
+			},
+			also: {
+				description:
+					'Another file whose depends edges and mentions that name a moved declaration should follow the move. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction move AGENTS.md references --to api',
+				description: 'Move the references section under the section with id api',
+			},
+			{
+				command: 'cyber-agentkit instruction move spec.md api --to setup --also verdicts.md',
+				description: 'Move the section api under setup and rewrite the verdict file',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; id: string; to?: string; also?: string[] }) {
+			const { text, path } = readInstructionFile(args.file)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others)
+			if (moved.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections to move`,
+				)
+			if (moved.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id} or the destination`)
+			if (moved.status === 'unlocated-edge' || moved.status === 'broken-edge')
+				return fail(moved.status, stoppedAt(moved))
+			if (moved.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`an address of ${args.file} matches more than one section: ${moved.paths.join(', ')}; use a longer id path${namespaceHint(moved.paths)}`,
+				)
+			if (moved.status === 'invalid-destination')
+				return fail('invalid-destination', `the destination is the section ${args.id} itself or a subsection under it`)
+			if (moved.status === 'invalid-id')
+				return fail(
+					'invalid-id',
+					`${args.id} would have an invalid id there: only a section at the top of ${args.file} takes a namespace`,
+				)
+			if (moved.status === 'duplicate-id')
+				return fail('duplicate-id', `moving ${args.id} would duplicate an id under the new parent of ${args.file}`)
+			if (moved.status === 'invalid-level')
+				return fail('invalid-level', `moving ${args.id} would write a heading level outside 1 to 6`)
+			writeChange(writeFile, { path, text }, others, moved)
+			const dest = args.to === undefined ? 'the file root' : args.to
+			return result(
+				{
+					file: args.file,
+					id: args.id,
+					to: args.to ?? null,
+					status: 'rewritten',
+					others: moved.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () => `${args.file}: moved ${args.id} to ${dest}${rewrittenLines(moved.others)}\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
+function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'split',
+		description:
+			"Split a declared section of an opted-in agent instruction file at a heading inside it, give the second part a new id, and rewrite every depends edge and mention that named the original section to the part `--edge` chooses, in that file and, with `--also`, in each named other file. A depends edge that named a declaration in the second part follows that declaration's new id path, with no `--edge`. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the split point is not a heading inside the section, the new id is invalid or would duplicate a sibling, or a depends edge that named the original has no `--edge`. When the split is refused, no named file is written. A write that fails is restored, so no named file is left changed.",
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'id',
+				description:
+					'The address of the section to split: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+		],
+		options: {
+			at: {
+				description:
+					'The split point: the heading text when that heading has no id and the text is unique in the section, or the heading address when it already has an id.',
+				type: t.string(),
+			},
+			'next-id': {
+				description: 'The id of the second section.',
+				type: t.string(),
+			},
+			edge: {
+				description:
+					'A depends edge or a mention to remap, as `<dependent>=<part>` in the split file, or `<file>#<dependent>=<part>` in a file named with `--also`. `<dependent>` is the id of the section or entry that holds the edge, or its line, as `line:12`, and `<part>` is the original id or the new id. Repeat for each edge that named the original section. A `<file>` that is not named with `--also` is an error.',
+				type: t.array(t.string()).optional(),
+			},
+			also: {
+				description:
+					'Another file whose depends edges and mentions that named the original section should follow the split. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command:
+					'cyber-agentkit instruction split AGENTS.md setup --at Configure --next-id configure --edge notes=configure',
+				description: 'Split setup at the Configure heading and point the notes edge at configure',
+			},
+			{
+				command:
+					'cyber-agentkit instruction split spec.md setup --at Configure --next-id configure --edge notes=configure --edge verdicts.md#verdict=configure --also verdicts.md',
+				description: 'Split setup and rewrite the verdict file',
+			},
+		],
+		async run(
+			this: { format: Format },
+			args: { file: string; id: string; at: string; 'next-id': string; edge?: string[]; also?: string[] },
+		) {
+			const { text, path } = readInstructionFile(args.file)
+			const alsoFiles = (args.also ?? []).map((file) => ({ given: file, ...readInstructionFile(file) }))
+			const edges: Record<string, string> = {}
+			const otherEdges = new Map(alsoFiles.map((file) => [file.path, {} as Record<string, string>]))
+			for (const item of args.edge ?? []) {
+				const cut = item.indexOf('=')
+				if (cut <= 0 || cut === item.length - 1)
+					return fail('bad-edge', `--edge ${item} is not <dependent>=<part>`, exitCodes.usage)
+				const left = item.slice(0, cut)
+				const part = item.slice(cut + 1)
+				const hash = left.lastIndexOf('#')
+				if (hash > 0) {
+					const token = left.slice(0, hash)
+					const dependent = left.slice(hash + 1)
+					if (dependent.length === 0)
+						return fail('bad-edge', `--edge ${item} is not <file>#<dependent>=<part>`, exitCodes.usage)
+					const match = alsoFiles.find(
+						(file) => sameInstructionPath(file.given, token) || sameInstructionPath(file.path, token),
+					)
+					if (match === undefined)
+						return fail(
+							'bad-edge',
+							`--edge ${item} names ${token}, which is not a file named with --also`,
+							exitCodes.usage,
+						)
+					const bucket = otherEdges.get(match.path)
+					if (bucket !== undefined) bucket[dependent] = part
+					continue
+				}
+				edges[left] = part
+			}
+			const split = splitInstructionSectionAcross(
+				text,
+				path,
+				args.id,
+				{ at: args.at, nextId: args['next-id'], edges },
+				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: otherEdges.get(file.path) ?? {} })),
+			)
+			if (split.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections to split`,
+				)
+			if (split.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.id}`)
+			if (split.status === 'unlocated-edge' || split.status === 'broken-edge')
+				return fail(split.status, stoppedAt(split))
+			if (split.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`an address of ${args.file} matches more than one section: ${split.paths.join(', ')}; use a longer id path${namespaceHint(split.paths)}`,
+				)
+			if (split.status === 'invalid-split-point')
+				return fail('invalid-split-point', `${args.at} is not a heading inside the section ${args.id} names`)
+			if (split.status === 'invalid-id')
+				return fail('invalid-id', `${args['next-id']} is not a valid id for the second section`)
+			if (split.status === 'duplicate-id')
+				return fail('duplicate-id', `${args['next-id']} is already declared in ${args.file}`)
+			if (split.status === 'missing-edge')
+				return fail(
+					'missing-edge',
+					`choose a part with --edge for each use of ${args.id}: ${split.uses.map((one) => `${one.file ?? args.file}:${one.line}: ${one.target}`).join(', ')}`,
+				)
+			if (split.status === 'invalid-level')
+				return fail('invalid-level', `splitting ${args.id} would write a heading level outside 1 to 6`)
+			writeChange(writeFile, { path, text }, alsoFiles, split)
+			return result(
+				{
+					file: args.file,
+					id: args.id,
+					at: args.at,
+					nextId: args['next-id'],
+					status: 'rewritten',
+					others: split.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () =>
+							`${args.file}: split ${args.id} at ${args.at} into ${args['next-id']}${rewrittenLines(split.others)}\n`,
+					},
+				},
+			)
+		},
+	})
+}
+
+function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+	return command({
+		name: 'merge',
+		description:
+			'Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.',
+		arguments: [
+			{ name: 'file', description: 'The instruction file.', type: t.string() },
+			{
+				name: 'keep',
+				description:
+					'The address of the section to keep: an id, an id path such as `commit-discipline/references`, or a trailing part of one.',
+				type: t.string(),
+			},
+			{
+				name: 'from',
+				description: 'The address of the section to merge into the kept section, named the same way.',
+				type: t.string(),
+			},
+		],
+		options: {
+			also: {
+				description:
+					'Another file whose depends edges and mentions that named the dropped section, or a declaration under it, should follow the merge. Repeat it for more files. A file that does not opt in is left as written.',
+				type: t.array(t.string()).optional(),
+			},
+		},
+		examples: [
+			{
+				command: 'cyber-agentkit instruction merge AGENTS.md setup configure',
+				description: 'Merge the configure section into the setup section',
+			},
+			{
+				command: 'cyber-agentkit instruction merge spec.md setup configure --also verdicts.md',
+				description: 'Merge configure into setup and rewrite the verdict file',
+			},
+		],
+		async run(this: { format: Format }, args: { file: string; keep: string; from: string; also?: string[] }) {
+			const { text, path } = readInstructionFile(args.file)
+			const others = (args.also ?? []).map((file) => readInstructionFile(file))
+			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others)
+			if (merged.status === 'not-opted-in')
+				return fail(
+					'not-opted-in',
+					`${args.file} does not opt in to the instruction language, so it has no sections to merge`,
+				)
+			if (merged.status === 'not-found')
+				return fail('section-not-found', `no section of ${args.file} matches the address ${args.keep} or ${args.from}`)
+			if (merged.status === 'unlocated-edge' || merged.status === 'broken-edge')
+				return fail(merged.status, stoppedAt(merged))
+			if (merged.status === 'ambiguous')
+				return fail(
+					'section-ambiguous',
+					`an address of ${args.file} matches more than one section: ${merged.paths.join(', ')}; use a longer id path${namespaceHint(merged.paths)}`,
+				)
+			if (merged.status === 'invalid-merge')
+				return fail(
+					'invalid-merge',
+					`the sections ${args.keep} and ${args.from} of ${args.file} cannot be merged: they must be two different sections of the same parent`,
+				)
+			if (merged.status === 'invalid-id')
+				return fail(
+					'invalid-id',
+					`merging ${args.from} into ${args.keep} would leave an id in ${args.file} that is not valid there`,
+				)
+			if (merged.status === 'duplicate-id')
+				return fail('duplicate-id', `merging ${args.from} into ${args.keep} would duplicate an id in ${args.file}`)
+			if (merged.status === 'invalid-level')
+				return fail(
+					'invalid-level',
+					`merging ${args.from} into ${args.keep} would write a heading level outside 1 to 6`,
+				)
+			writeChange(writeFile, { path, text }, others, merged)
+			return result(
+				{
+					file: args.file,
+					keep: args.keep,
+					from: args.from,
+					status: 'rewritten',
+					others: merged.others.map((other) => other.path),
+				},
+				{
+					render: {
+						text: () => `${args.file}: merged ${args.from} into ${args.keep}${rewrittenLines(merged.others)}\n`,
+					},
+				},
+			)
 		},
 	})
 }
@@ -490,7 +1264,7 @@ function explainCommand({
 	return command({
 		name: 'explain',
 		description:
-			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale, for an edit that adds, removes, or changes no id, edge, link, router row, or heading: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, the cases of each skill that holds the file's skill whose scope reads its text or whose own definition holds the file, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. For a file in no skill, it says that the skills that load it by a reference name or hold it in a case's own files are not searched. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. Compares nothing with recorded results, shows no criteria, and changes no file.",
+			"Explain what the sections of an opted-in agent instruction file depend on: for each section with an id, and for the file's root, what its edges read directly (an edge that does not resolve is shown with the reason), what it reaches through other sections and files, the sections that depend on it, and what a change to it would make stale, for an edit that adds, removes, or changes no id, edge, link, router row, or heading: the sections whose reach includes it and, in a skill, the eval scopes whose hashed inputs cover its text, by part, and their cases, the cases whose own definition holds the file, the cases of each skill that holds the file's skill whose scope reads its text or whose own definition holds the file, and the cases whose rubrics follow a criteria list it holds. Where a list can hold more than an edit stales, it says so. For a file that is one layer of a named reference composed from more than one, whether it opts in is read from the composed reference, and the layers are named. For a file in a plugin's shared `references/` folder, list the scopes and cases of each skill of that plugin that read it. For a file in no skill, it says which skills that load it by a reference name or hold it in a case's own files are not searched. With `--case`, print instead everything the case's scope reads, each input named as `skill test` names it and marked [whole] or [root only], each edge it walked that did not resolve, and the case's own definition. With `--format json`, give the file's model, as the published schema defines it, beside the same facts. For a file of a skill, each section also lists the skill's criteria it holds, and `--case` lists the criteria the case names and where they sit. For a file in no skill, such as an AGENTS.md, each section also names the stored results of `instruction compare` a change to it would make stale. Compares nothing with the recorded results of `skill test`, and changes no file.",
 		arguments: [
 			{
 				name: 'file',
@@ -531,18 +1305,11 @@ function explainCommand({
 			const { text, path } = readInstructionFile(args.file)
 			// The file's skill and each skill above it that holds it, with the options a default run of `skill test` hashes
 			// with, so the closure is the one that run hashes (R22).
-			const [own, ...enclosing] = await skillContexts(
-				path,
-				() =>
-					referenceLayers({
-						cwd: process.cwd(),
-						home: homedir(),
-						platform: process.platform,
-						env: process.env,
-						plugin,
-					}),
-				installed,
-			)
+			const layersFrom = (cwd: string) =>
+				referenceLayers({ cwd, home: homedir(), platform: process.platform, env: process.env, plugin })
+			const [own, ...enclosing] = await skillContexts(path, () => layersFrom(process.cwd()), installed)
+			const shared = own ? undefined : await sharedContexts(path, () => layersFrom(process.cwd()), installed)
+			const composed = await composedReference(path, own?.skill.folder, layersFrom)
 			const explained = explainInstruction({
 				file: args.file,
 				path,
@@ -553,6 +1320,9 @@ function explainCommand({
 				inputs: own?.inputs,
 				sourcesOf: own?.sourcesOf,
 				enclosing,
+				shared,
+				saved: own ? undefined : savedFor(path, homedir()),
+				composed,
 			})
 			if ('problem' in explained)
 				return fail(
@@ -571,16 +1341,55 @@ export function createInstructionCommand(options: InstructionCommandOptions = {}
 	return command({
 		name: 'instruction',
 		description:
-			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, print a section by id, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
+			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
 			checkCommand(),
 			formatCommand(options),
+			initCommand(options),
 			findCommand(),
+			treeCommand(),
+			traceCommand(),
+			annotateCommand(options),
+			renameCommand(options),
+			deleteCommand(options),
+			moveCommand(options),
+			splitCommand(options),
+			mergeCommand(options),
 			explainCommand(options),
 			createHistoryCommand(),
 			judgeCommand(),
 			enhanceCommand(),
 		],
 	})
+}
+
+/** Why a change stopped at an edge or a mention, and what the author does about it. */
+function stoppedAt({ status, path, target }: InstructionUnlocatedEdge | InstructionBrokenEdge): string {
+	return status === 'unlocated-edge'
+		? `${path} names ${target} in a way that could not be found as written, so no file was changed; write that target by itself, not in a range or with YAML escapes, and run the command again`
+		: `${path} names ${target}, which would name nothing, or another section or entry, after the change, so no file was changed; write that target as a full id path and run the command again`
+}
+
+/** Writes the files a change rewrote, or fails and puts back the ones it wrote. */
+function writeChange(
+	writeFile: InstructionCommandOptions['writeFile'],
+	home: { path: string; text: string },
+	named: readonly { path: string; text: string }[],
+	changed: { text: string; others: readonly { path: string; text: string }[] },
+): void {
+	const unwritable = writeRewritten(writeFile ?? ((at, content) => writeFileSync(at, content)), [
+		{ path: home.path, next: changed.text, previous: home.text },
+		...changed.others.map((other) => ({
+			path: other.path,
+			next: other.text,
+			previous: named.find((one) => one.path === other.path)?.text ?? other.text,
+		})),
+	])
+	if (unwritable !== undefined) fail('file-unwritable', unwritable)
+}
+
+/** A line for each other file a change rewrote. */
+function rewrittenLines(others: readonly { path: string }[]): string {
+	return others.map(({ path }) => `\n${path}: rewritten`).join('')
 }

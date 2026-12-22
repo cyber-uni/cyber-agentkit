@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
+import { stripComments } from './dependency-closure.js'
 import { readEvalSuite, rootScope, suiteCases } from './eval-suite.js'
 import { isBuiltScript, names, reachOf, splitBody, splitSections } from './input-hashes.js'
 import type { CheckOutcome } from './skill-check-types.js'
@@ -19,7 +20,10 @@ export type SharedInput = { what: string; users: string[]; parts: number; cases:
 export function sharedInputs(skill: SkillFiles, resolve?: (name: string) => string | undefined): SharedInput[] {
 	const suite = readEvalSuite(skill.folder)
 	if ('problem' in suite || suite.folders.length < 2) return []
-	const { shared, rows } = splitBody(skill.body)
+	const { shared: sharedBody, rows } = splitBody(skill.body)
+	// Declared edges live in HTML comments. Hashing already leaves those comments out, so a `depends`
+	// list is no shared link: counting it would warn on every command file a router table already owns.
+	const shared = stripComments(sharedBody)
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
 	const scoped = suiteCases(suite, join(skill.folder, 'evals')).filter(
 		(item) => item.scope === rootScope || suite.folders.some((folder) => folder.name === item.scope),

@@ -38,6 +38,8 @@ lookup answers the models of the files and references an edge leads to.
 - E8 (induced, instruction-explain#R1, R12, R28, R30): given the other names the file goes by, such as `reference <name>` for the
   file a named reference resolves from, an edge to a section under such a name counts as one to the file's section, in
   `dependedOnBy` and `stale`.
-- E9 (induced, instruction-explain#R3, R40; instruction-model#K6, R57): an edge whose address names an entry, found by the
-  matcher that finds sections and entries together, is listed in `reads` with `leadsTo` naming the entry as
-  `<file>#<entry address>`, and adds nothing to `reaches`, `dependedOnBy`, or `stale`.
+- E9 (induced, instruction-explain#R3, R40; instruction-model#K6, R57; cyber-agentkit#729): an edge whose address names
+  an entry, found by the matcher that finds sections and entries together, is listed in `reads` with `leadsTo` naming the
+  entry as `<file>#<entry address>`, and `reaches` holds the entry and what the entry's own edges reach. The section, or
+  file root, whose own text holds the entry lists the dependent in `dependedOnBy` and `stale`, and in `staleByEntry`
+  when it reaches no more of it than an entry.

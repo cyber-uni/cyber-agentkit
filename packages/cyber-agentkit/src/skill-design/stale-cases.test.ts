@@ -6,7 +6,7 @@ import { inputHashes } from './input-hashes.js'
 import { optedInSkill, recordExpected, runReference, voiceGuide, voiceSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { readExpectedFile } from './skill-test.js'
-import { selectionLines, selectStale } from './stale-cases.js'
+import { selectionLines, selectStale, withExplain } from './stale-cases.js'
 import type { InputHashes } from './test-result.js'
 
 describe('stale report of a skill that opts in (R181, R227, R229)', () => {
@@ -107,5 +107,20 @@ describe('stale report of a skill that opts in (R181, R227, R229)', () => {
 		const after = selectStale(set, read(linked), recorded)
 		expect(after.stale).toEqual([])
 		expect(after.freshBySection).toEqual(['overview', 'audit-one', 'write-two'])
+	})
+
+	it('names the command that explains a case that went stale, and none for a case never run (R240)', () => {
+		const stale = { stale: ['a', 'b'], current: 0 }
+		const noEntry = { ...stale, scopes: [{ scope: 'root', cases: ['a', 'b'], noEntry: ['a', 'b'] }] }
+		expect(withExplain(noEntry, 'x/SKILL.md')).toEqual(noEntry)
+		const edited = {
+			...stale,
+			scopes: [{ scope: 'root', cases: ['a', 'b'], noEntry: ['a'], inputsChanged: ['SKILL.md body'] }],
+		}
+		const explained = withExplain(edited, 'my skills/SKILL.md')
+		expect(explained.explain).toBe("cyber-agentkit instruction explain 'my skills/SKILL.md' --case b")
+		expect(selectionLines(explained).at(-1)).toBe(
+			`why a case is stale: run \`${explained.explain}\` to see everything it reads`,
+		)
 	})
 })

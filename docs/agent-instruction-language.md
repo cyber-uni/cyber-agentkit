@@ -45,7 +45,7 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is written in a single form: an **annotation**, which is an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys. The language defines no criteria: a criterion marker, a list item that opens with a bold id such as `- **C1.**`, is SDD's, and the language reads it as ordinary text. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)).
+Everything the language adds is an **annotation** (an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys), an **Identifier** (a bold leading label such as `**UC7.1**` that declares an entry id), or a **mention** (a target in square brackets such as `[#UC7.1]` that refers to a declared id). The language defines no criteria: a criterion marker such as `- **C1.**` is SDD's to interpret as a criterion. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). In an opted-in file a list item's bold leading label still declares that item's entry id ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)).
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" ;
@@ -53,13 +53,26 @@ part       = keyed | version ;   (* a version only first, and only before the fi
 keyed      = key , ws , ":" , ws , value ;
 key        = name | name , "." , name ;   (* a bare key, or a tool's prefixed key *)
 value      = item , { ws , "," , ws , item } ;
-item       = ? one or more characters other than "," ";" or "-->", trimmed ? ;
-version    = digit , { digit | "." } ;
+item       = ? one or more characters other than ";" or "-->", and "," only inside "{" and "}", trimmed ? ;
+version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
 
-target     = path | "#" , address | path , "#" , address | reference ;   (* an item of "depends" *)
-reference  = "ref:" , ? a reference name ? , [ "#" , address ] ;
-address    = name , { "/" , name } ;   (* a section id, or the end of its id path (D9), then an entry id *)
+identifier = capital , [ capital ] , [ capital ] , digit , { digit } , { "." , digit , { digit } } ;
+capital    = "A" | "B" | "C" | "D" | "E" | "F" | "G" | "H" | "I" | "J" | "K" | "L" | "M" | "N" | "O" | "P" | "Q" | "R" | "S" | "T" | "U" | "V" | "W" | "X" | "Y" | "Z" ;
+digit      = "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" ;
+letter     = capital | "a" | "b" | "c" | "d" | "e" | "f" | "g" | "h" | "i" | "j" | "k" | "l" | "m" | "n" | "o" | "p" | "q" | "r" | "s" | "t" | "u" | "v" | "w" | "x" | "y" | "z" ;
+bold-identifier = "**" , identifier , "**" ;
+label-end  = ? the end of the heading or line, a space, "." , ":" , ")" , "|" , or an em dash ? ;
+declaration = bold-identifier , label-end ;   (* a heading or list item whose first phrasing is this declares the Identifier *)
+
+target     = path | [ path ] , "#" , addresses | reference ;   (* an item of "depends" *)
+mention    = "[" , ( [ path ] , "#" , addresses | "ref:" , ? a reference name ? , "#" , addresses ) , "]" ;   (* in the text of a paragraph; no space in the path or the name *)
+reference  = "ref:" , ? a reference name ? , [ "#" , addresses ] ;
+addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}" ;   (* a group *)
+member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
+entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;
+namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;
+address    = [ namespace , ":" ] , { name , "/" } , entry-id ;   (* a section id, an Identifier, or the end of an id path (D9), then an entry id *)
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
@@ -74,7 +87,7 @@ An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-wh
 | Before the first heading, in a file without frontmatter | The file | the version, `depends` |
 | On the first non-blank line after a heading | That section | `id`, `depends` |
 | On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
-| On its own indented line at the end of a list item | That list item, an entry | `id`, `depends` |
+| On its own indented line at the end of a list item | That list item, an entry | `depends` (the id is the bold leading label) |
 
 A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version and `ail.depends` for the file's edges (see [Opt-in](#opt-in)).
 
@@ -86,7 +99,7 @@ An annotation that follows none of these places describes nothing, and the parse
 
 **Reserved.** This is kept free for later and defined only when something needs it ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)):
 
-- quoting an item, for a path that contains `,` or `;`.
+- quoting an item, for a path that contains `,` or `;`. Until then an item cannot hold `;`: the `;` ends the key, and what follows it without a `key:` is a leftover part. The reader keeps the keys it can read and reports the leftover as a `malformed-annotation` warning with its line, which does not fail the check. Nothing is dropped silently, and `format` refuses the file rather than rewrite it without the leftover.
 
 **Leniency.** A comment without the tag is never read. A tagged comment that follows none of the places above describes nothing, and the parser skips it. A check warns of every such comment, with its line, whatever keys it holds, since it looks like a mistake and is otherwise lost without a trace.
 
@@ -120,14 +133,14 @@ A file without frontmatter keeps that form. Opting in does not add frontmatter t
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the first non-blank line after its heading:
+A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment on the first non-blank line after its heading, or, in an opted-in file, through a bold leading Identifier on the heading (`### **UC18** (induced) — title` declares `UC18`). A hyphenated id such as `impl-notes` still comes from the annotation. A bare `### UC18` declares nothing:
 
 ```markdown
 ## Implementation notes
 <!-- ail id: impl-notes -->
 ```
 
-The comment goes on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
+The comment goes on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. Blank lines between the comments under a heading do not end them, so an annotation after another tool's comment and a blank line still describes the heading ([#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)). The first line that is neither blank nor a comment ends those comments. It never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
 
 A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
 
@@ -153,19 +166,19 @@ The two `References` sections have the id paths `commit-discipline/references` a
 
 An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it. A full id path always matches exactly one section, unless the file has a duplicate.
 
-A paragraph or a list item, an **entry**, takes an id the same way, from an annotation after it: on the line right after a paragraph, and for a list item on its own indented line at the end of the item:
+A paragraph still takes an id from an annotation on the line right after it. A list item in an opted-in file declares its entry id through a bold leading label ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)); the item's annotation no longer carries `id`:
 
 ```markdown
 ## Implementation notes
 <!-- ail id: impl-notes -->
 
-- UC7.1 Two sections share the namespace and the bare id under one parent: the duplicate is reported.
-  <!-- ail id: UC7.1; sdd.state: induced; sdd.from: R5, R27 -->
+- **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.
+  <!-- ail sdd.state: induced; sdd.from: R5, R27 -->
 ```
 
-An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A criterion marker such as `- **C1.**` is not an entry id: an entry that needs an id takes one from its trailing `ail` comment.
+An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. Paragraphs still take an id from the trailing `ail` comment.
 
-An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)).
+An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)). An edge to an entry reaches that entry alone, with what is nested in it and what its own edges reach ([cyber-agentkit#729](https://github.com/cyber-uni/cyber-agentkit/issues/729)).
 
 ### Dependency edges
 
@@ -192,9 +205,31 @@ An edge targets one of:
 - a section or an entry in another opted-in file, as `<path>#<address>`;
 - a reference loaded by name, as `ref:<name>`, or a section of it, as `ref:<name>#<address>`. It resolves to the content a run resolves for that name, from whichever tier holds it ([D8](#d8-an-edge-can-name-a-reference)).
 
+Several sections or entries of one file can share the path as a group, `spec.md#{R1, R4}`, and a run of Identifiers can be a range inside one, `spec.md#{R1..R4, UC2}`. A group is short for one edge per id: each id resolves, or not, by itself, and an id a range takes in must exist. A rename or a move rewrites an address inside a group and leaves the rest as written; it stops at an id that only a range takes in, since the range has no text of its own for it.
+
 An address is the section's id, or its id path, or a trailing part of it (see [Section identifiers](#section-identifiers)). An address that ends in an entry id names the entry. An edge whose address matches no section or entry, or more than one, resolves to nothing.
 
 A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 1.0; depends: references/api.md -->`.
+
+### Mentions
+
+A mention refers to a declared id without depending on it, such as a verdict row that names a criterion, or a sentence that points at another section. It is a target with an address in square brackets, written in the text ([D12](#d12-a-mention-is-a-target-in-square-brackets)):
+
+```markdown
+| Criterion | Verdict |
+| --- | --- |
+| [spec.md#R4] | pass |
+
+A move follows [#R4], and [spec.md#{UC1, UC3..UC5}] say when.
+```
+
+- It is read in a paragraph, a list item, a table row, and a quote. A heading, code, a comment, a link, and an escaped `\[` hold none.
+- It needs an address: a whole file is a dependency or a link, not a mention.
+- It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`.
+- It is not an edge, so what it names is not part of an eval case's input hash.
+- `instruction trace` lists it, `instruction delete` refuses while one is left, and `rename`, `move`, `split`, and `merge` rewrite it.
+
+Markdown reads a bracket followed at once by `(` as a link, and one at the start of a line followed by `:` as a link definition. Text such as `[#R4](note)` or `[#R4]: holds` therefore disappears from the page, and the check warns about it.
 
 ### Intermediate model
 
@@ -204,6 +239,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 - the sections, with id, id path, heading text, level, and source range;
 - the entries, with id, owning section, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
+- the mentions, each with the section and entry it sits in, its source range, and its resolved target;
 - the annotation keys it does not know, and the prefixed keys of other tools, with where they sit, so later tools and checks can read them.
 
 The model can be dumped, so a person or an agent can see exactly what a section or an eval case depends on.
@@ -236,7 +272,7 @@ When a skill opts in, structural failures get check ids of their own:
 - an edge resolves to nothing;
 - a required section is missing.
 
-The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `depends` does not list.
+The checks also warn on coupling, for example a Markdown link from a section to a file that the section's `depends` does not list. They warn, without failing, when an opted-in file is not in canonical form, and name `instruction format`.
 
 A skill that does not opt in keeps today's checks. It may also get a warning that suggests opting in.
 
@@ -432,12 +468,11 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D11. The instruction commands and the order they ship in
 
-**Decision.** The commands live under `instruction`: `instruction explain`, `instruction format`, and later `instruction init` and `instruction rename`. The language is not tied to one kind of file, so one command serves every profile and a new profile adds no commands. Opting in and assigning ids are one operation, `instruction init`. Format takes a `--check` flag instead of having a separate check command. `skill check` warns, without failing, when an opted-in file is not in canonical form (planned).
+**Decision.** The commands live under `instruction`: `instruction explain`, `instruction format`, and later `instruction init` and `instruction rename`. The language is not tied to one kind of file, so one command serves every profile and a new profile adds no commands. Opting in and assigning ids are one operation, `instruction init`. Format takes a `--check` flag instead of having a separate check command. `skill check` warns, without failing, when an opted-in file is not in canonical form.
 
-The order is explain, then format, then init, then rename. `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)). These stay deferred, each with its own issue:
+The order is explain, then format, then init, then rename. `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)). `instruction init` has shipped ([cyber-agentkit#703](https://github.com/cyber-uni/cyber-agentkit/issues/703)). These stay deferred, each with its own issue:
 
 - Format: [cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)
-- Opt in and assign ids (`instruction init`): [cyber-agentkit#703](https://github.com/cyber-uni/cyber-agentkit/issues/703)
 - Rename an id (`instruction rename`): [cyber-agentkit#704](https://github.com/cyber-uni/cyber-agentkit/issues/704)
 - Move, split, or merge sections: [cyber-agentkit#705](https://github.com/cyber-uni/cyber-agentkit/issues/705)
 - A strict check mode: [cyber-agentkit#706](https://github.com/cyber-uni/cyber-agentkit/issues/706)
@@ -461,6 +496,17 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D9 section ids scoped to their parent, addressed by trailing path | Decided |
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
+| D12 a mention is a target in square brackets | Decided |
+
+### D12. A mention is a target in square brackets
+
+**Decision.** A mention of a declared id is written as a `depends` target with an address in square brackets: `[#R4]`, `[api.md#auth]`, `[spec.md#{R1, R3..R5}]`. Decided 2026-12-22, [cyber-agentkit#739](https://github.com/cyber-uni/cyber-agentkit/issues/739).
+
+- **One grammar.** The text in the brackets is the grammar of an edge target, so an author learns one form and a tool resolves and rewrites both the same way.
+- **It shows.** A reader sees which id the text means, in the source and on the page.
+- **Markdown leaves it alone.** CommonMark, GitHub, and Prettier keep it as text in a paragraph, a list item, a table cell, and bold or italic text (tested 2026-12-22). The two forms Markdown takes over, a `(` or a line-start `:` right after the bracket, get a warning.
+
+Not chosen: a Markdown link such as `[R4](#R4)`, since existing links to a heading's anchor would be reported as mentions of nothing; and an annotation key such as `refs: #R4`, which is hidden, repeats what the text says, and has no place in a table row.
 
 ## Compatibility and migration
 

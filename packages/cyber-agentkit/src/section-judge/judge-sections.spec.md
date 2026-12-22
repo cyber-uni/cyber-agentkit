@@ -66,7 +66,8 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
 - E20 (induced, amend#R88, instruction-model#R42): a section's found text leaves out the comments on the first non-blank
   line after its heading and the lines right after it, so a section in the canonical form of instruction-format R5, a
   blank line between the heading and its id comment, is judged as the same section without that blank line.
-- E21 (induced, judge#R36, instruction-model#R42, R61): the found text and each wording leave out the run of comments
-  under the heading that stays with it (`heading-annotation-run.spec.md`): the annotation's run whole, another tool's
-  comment and a comment over several lines in it too, or comments on the line right after the heading. Another tool's
-  comment after a blank line, with no annotation in its run, is the section's text. CRLF line ends are read the same.
+- E21 (induced, judge#R36, instruction-model#R42, R61, instruction-heading-comments#R1): the found text and each wording
+  leave out the run of comments under the heading that stays with it (`heading-annotation-run.spec.md`): the annotation's
+  run whole, another tool's comment and a comment over several lines in it too, including a comment after a blank line
+  when the run holds an annotation, or comments on the line right after the heading. Another tool's comment after a
+  blank line, with no annotation in its run, is the section's text. CRLF line ends are read the same.

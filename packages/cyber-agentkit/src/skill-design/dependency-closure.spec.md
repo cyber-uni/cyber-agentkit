@@ -75,8 +75,9 @@ through the instruction model and leaves hashing and the report to its callers. 
   its root, or by one section. The input does not depend on the order of the keys. A reference that does not opt in
   adds none.
 - E20 (induced, skill-design/test#R239, R224, R226; instruction-model#N5): an entry's `depends` (a paragraph or list item)
-  adds no input to any scope: the walk follows the edges of sections and of the file only, so the inputs, and what an
+  adds no input to a scope that reads its section: the walk follows the edges of sections and of the file only, so the inputs, and what an
   unresolved edge reports, are as without the entry's annotation.
-- E21 (induced, skill-design/test#R239; instruction-explain#R40; instruction-model#K6): an edge whose address names an
-  entry of an opted-in file or reference resolves, and is reported as no unresolved edge, which `skill test` prints: the
-  whole file stays the input, as an unresolved address would leave it.
+- E21 (induced, skill-design/test#R239; instruction-explain#R40; instruction-model#K6; cyber-agentkit#729): an edge whose
+  address names an entry of an opted-in file or reference reads that entry alone, with what is nested in it, as an input
+  named by its full address, and follows the entry's own edges. A change elsewhere in its section leaves the input as it
+  was.

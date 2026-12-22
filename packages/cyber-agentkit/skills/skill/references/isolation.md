@@ -19,8 +19,9 @@ change a skill's steps, and measure the result at their end.
 
 ## Measure
 
-At the end of `create` and `update`, run `skill structure <skill folder>` and report each scope's isolation, and the
-blast radius and cohesion of the widest shared part, before and after any restructure:
+At the end of `create` and `update`, run `skill structure <skill folder>` and report each scope's isolation, the
+source the report names (`declared edges` or `guessed headings and links`), and the blast radius and cohesion of the
+widest shared part, before and after any restructure:
 
 - **Isolation** of a scope: the share of its files no other scope reads. 1 is fully isolated. It counts a `##` section
   as its file and a router row as the file it routes to, and leaves out what every routed skill has: the front matter,

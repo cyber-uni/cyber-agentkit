@@ -10,6 +10,49 @@ const range = {
 	additionalProperties: true,
 } as const
 
+/** An edge, and what a mention shares with one. */
+const edge = {
+	type: 'object',
+	required: ['target', 'path', 'status', 'line'],
+	properties: {
+		section: { type: 'integer', minimum: 0 },
+		entry: {
+			type: 'integer',
+			minimum: 0,
+			description:
+				'The index in `entries` of the paragraph or list item that declares the edge; absent for a section or the file.',
+		},
+		target: { type: 'string' },
+		group: {
+			type: 'string',
+			description: 'The group as written, such as `a.md#{R1, R2}`, when the edge is one member of it.',
+		},
+		parsed: {
+			type: 'object',
+			description:
+				'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, or a path with an optional address.',
+			additionalProperties: true,
+		},
+		path: { type: 'string' },
+		reference: {
+			type: 'string',
+			description: 'The reference name of a ref: edge, which names no file.',
+		},
+		id: {
+			type: 'string',
+			description: 'The address the edge names: a section id, an id path, or a trailing part of one.',
+		},
+		status: { type: 'string', description: 'Known values: resolved, unresolved, unchecked.' },
+		reason: {
+			type: 'string',
+			description:
+				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, invalid-target.',
+		},
+		line: { type: 'integer', minimum: 1 },
+	},
+	additionalProperties: true,
+} as const
+
 /**
  * The JSON Schema of an instruction model, draft 2020-12. A closed set of values, such as an edge's status, is a plain
  * string here and its known values are in the description, because a later slice adds a value without changing the schema. Each object leaves `additionalProperties` open, because a
@@ -23,6 +66,12 @@ export const instructionModelSchema = {
 	properties: {
 		path: { type: 'string' },
 		version: { type: 'string', minLength: 1 },
+		parsedVersion: {
+			type: 'object',
+			description: 'The version read as dotted numbers, such as 1.0. Absent when the written version is not one.',
+			properties: { segments: { type: 'array', items: { type: 'string' } } },
+			additionalProperties: true,
+		},
 		optIn: { enum: ['frontmatter', 'comment'] },
 		sections: {
 			type: 'array',
@@ -50,37 +99,13 @@ export const instructionModelSchema = {
 		},
 		edges: {
 			type: 'array',
-			items: {
-				type: 'object',
-				required: ['target', 'path', 'status', 'line'],
-				properties: {
-					section: { type: 'integer', minimum: 0 },
-					entry: {
-						type: 'integer',
-						minimum: 0,
-						description:
-							'The index in `entries` of the paragraph or list item that declares the edge; absent for a section or the file.',
-					},
-					target: { type: 'string' },
-					path: { type: 'string' },
-					reference: {
-						type: 'string',
-						description: 'The reference name of a ref: edge, which names no file.',
-					},
-					id: {
-						type: 'string',
-						description: 'The address the edge names: a section id, an id path, or a trailing part of one.',
-					},
-					status: { type: 'string', description: 'Known values: resolved, unresolved, unchecked.' },
-					reason: {
-						type: 'string',
-						description:
-							'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, invalid-target.',
-					},
-					line: { type: 'integer', minimum: 1 },
-				},
-				additionalProperties: true,
-			},
+			items: edge,
+		},
+		mentions: {
+			type: 'array',
+			description:
+				'The mentions in the text, such as `[#R4]`: each names a declaration as an edge does, and is not a dependency.',
+			items: { ...edge, required: [...edge.required, 'range'], properties: { ...edge.properties, range } },
 		},
 		keys: {
 			type: 'array',
@@ -159,7 +184,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, reserved-syntax, trailing-text, unplaced-version, unplaced-annotation, excluded-region.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, excluded-region.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

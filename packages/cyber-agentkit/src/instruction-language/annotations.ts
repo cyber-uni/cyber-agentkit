@@ -1,13 +1,35 @@
-const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)*$/
+/** A bare name, or exactly one `<tool>.<key>` (grammar `key`, instruction-model K14). */
+const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)?$/
 const versionPattern = /^\d+(?:\.\d+)*$/
+
+/** A version as the grammar writes it: dotted numbers, so `1.0.0` is `1`, `0`, and `0`. */
+export type InstructionVersion = { segments: string[] }
+
+/** Reads a version into its dotted numbers, or `undefined` when it is not one (`1.` and `1..0` are not). */
+export function parseVersion(version: string): InstructionVersion | undefined {
+	if (!versionPattern.test(version)) return undefined
+	return { segments: version.split('.') }
+}
+
+/** The version text `parseVersion` read. */
+export function formatVersion(version: InstructionVersion): string {
+	return version.segments.join('.')
+}
 /** The tag that starts an annotation: the lowercase word `ail`, then whitespace. */
 const tagPattern = /^ail(?=\s)/
 
 /** One `key: value` part of an annotation, a key (instruction-model K16), its value split into items. */
 export type AnnotationKey = { key: string; items: string[] }
 
-/** What an annotation reads to: the version a file annotation carries, when it has one, and its keys. */
-export type Annotation = { version?: string; keys: AnnotationKey[] }
+/** One annotation item and where its trimmed text sits in the comment. */
+export type AnnotationItemSpan = { text: string; start: number; end: number }
+
+/**
+ * What an annotation reads to: the version a file annotation carries, when it has one, and its keys. `malformed` holds
+ * each part of the comment the reader could not read (a part with no `key:`, a bad key, or no item), so the keys
+ * beside it still count and the file reports the part (instruction-model R7, D3).
+ */
+export type Annotation = { version?: string; keys: AnnotationKey[]; malformed?: string[] }
 
 /**
  * The text of an annotation comment after its tag, or `undefined` when the comment is not tagged: a comment is an
@@ -23,33 +45,181 @@ export function annotationBody(comment: string): string | undefined {
 /**
  * Reads an HTML comment as an annotation: the tag `ail`, then `key: value` keys separated by `;`, each value a list
  * of items separated by `,`. The first part may be a bare version, such as `<!-- ail 1.0; depends: a.md -->`; the reader
- * of the file says where one counts. A comment without the tag, such as `<!-- toc: false -->`, or one that is not
- * `key: value` keys, answers `undefined`: it is skipped.
+ * of the file says where one counts. A comment without the tag, such as `<!-- toc: false -->`, or one with no readable
+ * `key: value` key at all, such as `<!-- ail one -->`, answers `undefined`: it is skipped. A part that cannot be read,
+ * such as the `b` in `<!-- ail id: a; b -->`, is left out and named in `malformed`, so the keys beside it still count.
  */
+/**
+ * The same read as `parseAnnotation`, with each item's start and end offsets into `comment`. Answers `undefined` when
+ * the comment is not an annotation.
+ */
+export function annotationItemSpans(comment: string):
+	| {
+			key: string
+			keySpan: AnnotationItemSpan
+			colon: AnnotationItemSpan
+			items: AnnotationItemSpan[]
+			commas: AnnotationItemSpan[]
+	  }[]
+	| undefined {
+	return locateAnnotation(comment)?.keys
+}
+
+/** The version token in an annotation comment, with its offsets into `comment`, or `undefined` when it has none. */
+export function annotationVersionSpan(comment: string): AnnotationItemSpan | undefined {
+	return locateAnnotation(comment)?.version
+}
+
+/** The `ail` tag of an annotation comment, with its offsets into `comment`, or `undefined` when it is not one. */
+export function annotationTagSpan(comment: string): AnnotationItemSpan | undefined {
+	return locateAnnotation(comment)?.tag
+}
+
+/** The `<!--`, `-->`, and `;` of an annotation comment, or `undefined` when it is not one. */
+export function annotationFrameSpans(
+	comment: string,
+): { open: AnnotationItemSpan; close: AnnotationItemSpan; semicolons: AnnotationItemSpan[] } | undefined {
+	const located = locateAnnotation(comment)
+	if (located === undefined) return undefined
+	return { open: located.open, close: located.close, semicolons: located.semicolons }
+}
+
+/** Each part of an annotation the reader could not read, with its offsets into `comment`. */
+export function annotationMalformedSpans(comment: string): AnnotationItemSpan[] | undefined {
+	return locateAnnotation(comment)?.malformed
+}
+
 export function parseAnnotation(comment: string): Annotation | undefined {
-	const body = annotationBody(comment)
-	if (body === undefined) return undefined
-	const keys: AnnotationKey[] = []
-	let version: string | undefined
-	const parts = body.split(';')
+	const located = locateAnnotation(comment)
+	if (located === undefined) return undefined
+	return {
+		...(located.version === undefined ? {} : { version: located.version.text }),
+		keys: located.keys.map((key) => ({ key: key.key, items: key.items.map((item) => item.text) })),
+		...(located.malformed === undefined ? {} : { malformed: located.malformed.map((part) => part.text) }),
+	}
+}
+
+type LocatedKey = {
+	key: string
+	keySpan: AnnotationItemSpan
+	colon: AnnotationItemSpan
+	items: AnnotationItemSpan[]
+	commas: AnnotationItemSpan[]
+}
+
+type Located = {
+	tag: AnnotationItemSpan
+	open: AnnotationItemSpan
+	close: AnnotationItemSpan
+	semicolons: AnnotationItemSpan[]
+	version?: AnnotationItemSpan
+	keys: LocatedKey[]
+	malformed?: AnnotationItemSpan[]
+}
+
+function locateAnnotation(comment: string): Located | undefined {
+	const bodyAt = annotationBodyAt(comment)
+	if (bodyAt === undefined) return undefined
+	const keys: LocatedKey[] = []
+	const malformed: AnnotationItemSpan[] = []
+	let version: AnnotationItemSpan | undefined
+	const parts = splitAt(bodyAt.body, ';', bodyAt.offset)
+	const semicolons = marksAt(bodyAt.body, ';', bodyAt.offset)
 	for (const [index, part] of parts.entries()) {
-		if (part.trim() === '') continue
-		const colon = part.indexOf(':')
+		if (part.text.trim() === '') continue
+		const colon = part.text.indexOf(':')
 		if (colon < 0) {
-			if (index === 0 && version === undefined && versionPattern.test(part.trim())) {
-				version = part.trim()
+			if (index === 0 && version === undefined && versionPattern.test(part.text.trim())) {
+				version = trimmedSpan(part)
 				continue
 			}
-			return undefined
+			malformed.push(trimmedSpan(part))
+			continue
 		}
-		const key = part.slice(0, colon).trim()
-		if (!keyPattern.test(key)) return undefined
-		const items = splitItems(part.slice(colon + 1))
-		if (items.length === 0) return undefined
-		keys.push({ key, items })
+		const rawKey = part.text.slice(0, colon)
+		const keyLead = rawKey.length - rawKey.trimStart().length
+		const key = rawKey.trim()
+		const keySpan = { text: key, start: part.start + keyLead, end: part.start + keyLead + key.length }
+		const value = part.text.slice(colon + 1)
+		const commas = commaOffsets(value).map((at) => {
+			const start = part.start + colon + 1 + at
+			return { text: ',', start, end: start + 1 }
+		})
+		const items = splitCommas(value)
+			.map((item) => ({ text: item.text, start: part.start + colon + 1 + item.start }))
+			.map((item) => {
+				const lead = item.text.length - item.text.trimStart().length
+				const text = item.text.trim()
+				return { text, start: item.start + lead, end: item.start + lead + text.length }
+			})
+			.filter((item) => item.text !== '')
+		if (!keyPattern.test(key) || items.length === 0) {
+			malformed.push(trimmedSpan(part))
+			continue
+		}
+		keys.push({
+			key,
+			keySpan,
+			colon: { text: ':', start: part.start + colon, end: part.start + colon + 1 },
+			items,
+			commas,
+		})
 	}
 	if (keys.length === 0 && version === undefined) return undefined
-	return { ...(version === undefined ? {} : { version }), keys }
+	const lead = comment.length - comment.trimStart().length
+	const text = comment.trim()
+	return {
+		tag: { text: 'ail', start: bodyAt.offset - 3, end: bodyAt.offset },
+		open: { text: '<!--', start: lead, end: lead + 4 },
+		close: { text: '-->', start: lead + text.length - 3, end: lead + text.length },
+		semicolons,
+		...(version === undefined ? {} : { version }),
+		keys,
+		...(malformed.length === 0 ? {} : { malformed }),
+	}
+}
+
+/** `annotationBody`, plus the offset of that body in `comment`. */
+function annotationBodyAt(comment: string): { body: string; offset: number } | undefined {
+	const lead = comment.length - comment.trimStart().length
+	const text = comment.trim()
+	if (!text.startsWith('<!--') || !text.endsWith('-->') || text.length < 7) return undefined
+	const innerRaw = text.slice(4, -3)
+	const innerLead = innerRaw.length - innerRaw.trimStart().length
+	const inner = innerRaw.trimStart()
+	if (!tagPattern.test(inner)) return undefined
+	return { body: inner.slice(3), offset: lead + 4 + innerLead + 3 }
+}
+
+function trimmedSpan(part: { text: string; start: number }): AnnotationItemSpan {
+	const lead = part.text.length - part.text.trimStart().length
+	const text = part.text.trim()
+	return { text, start: part.start + lead, end: part.start + lead + text.length }
+}
+
+function marksAt(value: string, mark: string, offset: number): AnnotationItemSpan[] {
+	const spans: AnnotationItemSpan[] = []
+	let cursor = 0
+	while (cursor < value.length) {
+		const at = value.indexOf(mark, cursor)
+		if (at < 0) break
+		spans.push({ text: mark, start: offset + at, end: offset + at + mark.length })
+		cursor = at + mark.length
+	}
+	return spans
+}
+
+function splitAt(value: string, mark: string, offset: number): { text: string; start: number }[] {
+	const parts: { text: string; start: number }[] = []
+	let cursor = 0
+	while (cursor <= value.length) {
+		const at = value.indexOf(mark, cursor)
+		const end = at < 0 ? value.length : at
+		parts.push({ text: value.slice(cursor, end), start: offset + cursor })
+		if (at < 0) break
+		cursor = end + mark.length
+	}
+	return parts
 }
 
 /**
@@ -74,19 +244,73 @@ export function renderAnnotation(annotations: readonly Annotation[]): string {
 	return `<!-- ail ${parts.join('; ')} -->`
 }
 
+/** Where the commas that separate items sit in a value: every one but those inside braces, such as `#{R1, R2}`. */
+function commaOffsets(value: string): number[] {
+	const offsets: number[] = []
+	for (let at = 0; at < value.length; at++) {
+		if (value[at] === ',') offsets.push(at)
+		// A brace that is not closed is a plain character.
+		else if (value[at] === '{') at = Math.max(at, value.indexOf('}', at))
+	}
+	return offsets
+}
+
+/** A value cut at the commas that separate its items, untrimmed, each part with its offset. */
+export function splitCommas(value: string): { text: string; start: number }[] {
+	const cuts = [-1, ...commaOffsets(value), value.length]
+	return cuts.slice(1).map((end, index) => {
+		const start = (cuts[index] as number) + 1
+		return { text: value.slice(start, end), start }
+	})
+}
+
 /** Splits a value into its trimmed, non-empty items. */
 export function splitItems(value: string): string[] {
-	return value
-		.split(',')
-		.map((item) => item.trim())
+	return splitCommas(value)
+		.map((item) => item.text.trim())
 		.filter((item) => item !== '')
 }
 
-/** Whether a key is another tool's: `<tool>.<key>` (instruction-model K14). A bare key belongs to the language. */
-export const isPrefixedKey = (key: string) => key.includes('.')
+/** A key as the grammar writes it: one `name`, or a tool name and a key name. */
+export type InstructionKeyForm = { names: string[] }
+
+/** Reads a key into its one or two names, or `undefined` when it is not one. */
+export function parseKey(key: string): InstructionKeyForm | undefined {
+	if (!keyPattern.test(key)) return undefined
+	return { names: key.split('.') }
+}
+
+/** The key text `parseKey` read. */
+export function formatKey(key: InstructionKeyForm): string {
+	return key.names.join('.')
+}
+
+/** Whether a key is another tool's: exactly `<tool>.<key>` (instruction-model K14). A bare key belongs to the language. */
+export const isPrefixedKey = (key: string) => parseKey(key)?.names.length === 2
 
 /** The reserved syntax a key uses (a quoted item), which the reader keeps as plain text. */
 export function reservedSyntax(key: AnnotationKey): string[] {
 	const quoted = key.items.find((item) => item.startsWith('"') || item.startsWith("'"))
 	return quoted === undefined ? [] : [`the quoted item \`${quoted}\``]
+}
+
+/** The keys the language defines, which the reader acts on: one kept as a key is misplaced. A bare key of any other name is reserved for it (D4). */
+export const coreKeys: readonly string[] = ['id', 'depends']
+
+/** The comment without a key, the one that holds `item` when given, or nothing when it holds no other part. */
+export function withoutKey(comment: string, key: string, item?: string): string {
+	const parsed = parseAnnotation(comment)
+	const frame = annotationFrameSpans(comment)
+	const span =
+		annotationItemSpans(comment)?.[
+			parsed?.keys.findIndex((one) => one.key === key && (item === undefined || one.items.includes(item))) ?? -1
+		]
+	if (!parsed || !frame || !span) return comment
+	if (parsed.keys.length === 1 && parsed.version === undefined && !parsed.malformed?.length) return ''
+	const start = span.keySpan.start
+	const end = span.items.at(-1)?.end ?? span.keySpan.end
+	const after = frame.semicolons.find((mark) => mark.start >= end)
+	if (after) return `${comment.slice(0, start)}${comment.slice(after.end).trimStart()}`
+	const before = frame.semicolons.filter((mark) => mark.end <= start).at(-1)
+	return `${comment.slice(0, before?.start ?? start)}${comment.slice(end)}`
 }
