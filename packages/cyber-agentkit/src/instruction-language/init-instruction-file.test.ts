@@ -99,3 +99,11 @@ See [site](https://example.com) and:
 	if (proposed.status !== 'proposed') return
 	expect(proposed.proposal.sections.find((section) => section.heading === 'Setup')?.depends).toEqual([])
 })
+
+it('opts a file in with its line endings kept and no link title in depends', () => {
+	const init = proposeInstructionInit('\uFEFF# T\r\n\r\n## A\r\n\r\nSee [b](b.md "The b file").\r\n', 'a.md')
+	if (init.status !== 'proposed') throw new Error(init.status)
+	expect(init.text.startsWith('\uFEFF')).toBe(true)
+	expect(init.text.replace(/\r\n/g, '')).not.toMatch(/[\r\n]/)
+	expect(init.proposal.sections.find((one) => one.heading === 'A')?.depends).toEqual(['b.md'])
+})

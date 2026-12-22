@@ -3,6 +3,7 @@ import { frontMatterBlock } from './front-matter.js'
 import { withHeadingComment } from './heading-annotation-run.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { isUrl } from './resolve-edges.js'
+import { asWritten, normalizedText } from './rewrite-uses.js'
 import { idGrammar } from './section-address.js'
 
 /** The opt-in comment written to a file that has no front matter. */
@@ -31,8 +32,6 @@ export type InstructionInit =
 	| { status: 'unchanged'; proposal: InstructionInitProposal; text: string }
 	| { status: 'blocked'; reason: string }
 
-const normalize = (text: string) => text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
-
 /** The file as the reader would see it once opted in, or why the declaration cannot be added. */
 function optedSource(text: string): {
 	source: string
@@ -40,7 +39,7 @@ function optedSource(text: string): {
 	optIn: InstructionInitProposal['optIn']
 	blocked?: string
 } {
-	const plain = normalize(text)
+	const plain = normalizedText(text)
 	if (parseInstructionFile(plain, 'AGENTS.md')?.version === '1.0')
 		return { source: plain, already: true, optIn: 'already' }
 	const front = frontMatterBlock(plain)
@@ -121,7 +120,8 @@ function linksIn(lines: readonly string[], from: number, to: number): string[] {
 		}
 		if (fence !== undefined) continue
 		for (const match of line.matchAll(linkPattern)) {
-			const target = (match[2] as string).trim()
+			// A link's title, as in `[a](b.md "title")`, is no part of its target.
+			const target = (match[2] as string).trim().replace(/\s+("[^"]*"|'[^']*'|\([^)]*\))$/, '')
 			if (target === '' || isUrl(target) || /^mailto:/i.test(target) || target.startsWith('/')) continue
 			if (!found.includes(target)) found.push(target)
 		}
@@ -168,10 +168,10 @@ export function proposeInstructionInit(text: string, path: string): InstructionI
 		sections.push({ heading: section.heading, line: section.range.startLine, id, depends })
 	}
 	const proposal: InstructionInitProposal = { optIn: prepared.optIn, sections }
-	if (prepared.already && sections.length === 0) return { status: 'unchanged', proposal, text: normalize(text) }
+	if (prepared.already && sections.length === 0) return { status: 'unchanged', proposal, text }
 	const written = applyProposal(prepared.source, path, sections)
 	if (written.status === 'blocked') return written
-	return { status: 'proposed', proposal, text: written.text }
+	return { status: 'proposed', proposal, text: asWritten(text, written.text) }
 }
 
 function applyProposal(
