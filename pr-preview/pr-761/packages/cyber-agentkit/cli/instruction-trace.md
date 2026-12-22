@@ -1,8 +1,8 @@
 # cyber-agentkit instruction trace
 
-> Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge that names that declaration: the same-file edges, and, with `--also`, the edges of each named other file whose path and address name it. A file that does not opt in has no trace. Changes no file.
+> Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. A file that does not opt in has no trace. Changes no file.
 
-Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge that names that declaration: the same-file edges, and, with `--also`, the edges of each named other file whose path and address name it. A file that does not opt in has no trace. Changes no file.
+Find the section or entry an address names in an opted-in agent instruction file, and list every depends edge and mention that names that declaration: those in the file, and, with `--also`, those in each named other file whose path and address name it. A mention is a target in square brackets in the text, such as `[#R4]`. A file that does not opt in has no trace. Changes no file.
 
 ## Synopsis
 
@@ -21,6 +21,6 @@ cyber-agentkit instruction trace <arguments> [options]
 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--also` | string[] | no | Another file to search for depends edges that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent. |
+| `--also` | string[] | no | Another file to search for depends edges and mentions that name the declaration. Repeat it for more files. A file that does not opt in adds no dependent. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).

@@ -1,8 +1,8 @@
 # cyber-agentkit instruction tree
 
-> Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, and edges that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.
+> Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, edges, and mentions that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.
 
-Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, and edges that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.
+Read an opted-in agent instruction file into a syntax tree of its Markdown nodes, each with its source range, plus the AIL annotations, Identifiers, sections, entries, edges, and mentions that overlay them. The default answer is the node counts. `--full` includes the tree. A file that does not opt in has no tree. Changes no file.
 
 ## Synopsis
 
