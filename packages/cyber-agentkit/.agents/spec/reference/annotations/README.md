@@ -56,6 +56,6 @@ Edge IDs are in [realization](../realization.md).
 
 ## Open questions
 
-- Q23: (kept open by the Council's choice, pod Q23 O50 and Council Q57 O142, "Q23: O50."; cyber-agentkit#742) R195 and R196 keep the source's spacing after a heading run, none included, while instruction-format R5 and R22 still write one blank line there until cyber-agentkit#742; R201 stated the gap then; it now states a property for every input ([changes](changes.md#r201)), so it no longer does. Since 2026-12-22 main holds cyber-agentkit#742: format keeps the source's spacing after a heading's comments, so the gap this question names is gone. The question stays here until the Council closes it.
+None.
 
 The statements' sources are also covered by [resolve](../resolve/README.md) Q22.
