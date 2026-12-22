@@ -237,7 +237,7 @@ the parser's own rule (`src/instruction-language/heading-annotation-run.ts`), so
 
 ## reference#R201
 
-- R201-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R201: every pair of comment and text shapes composes to what format writes, marker %j`.
+- R201-E4 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R201: every pair of comment and text shapes composes to what format writes`.
 - R201-E5 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R201: the notice of a combined section stands before the file comment`.
 - R201-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R171, R173: a canonical file composed under a project patch layer stays canonical and keeps every section id`.
 - R201-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R195, R200: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.

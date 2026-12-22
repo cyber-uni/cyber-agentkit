@@ -1070,9 +1070,8 @@ describe('composed output is canonical (annotations R201)', () => {
 	const texts = (entry: string) => ['Text.\n', '', `- **${entry}** item\n  <!-- ail depends: #b -->\n`]
 	const markers = ['', '<!-- merge: replace -->\n', '<!-- merge: combine -->\n', '<!-- merge: patch -->\n']
 
-	it.each(markers)(
-		'R201: every pair of comment and text shapes composes to what format writes, marker %j',
-		(marker) => {
+	for (const marker of markers) {
+		it(`R201: every pair of comment and text shapes composes to what format writes: marker ${JSON.stringify(marker)}`, () => {
 			const lowers = runs.flatMap((run) =>
 				texts('R1').map((text) =>
 					layer(
@@ -1096,9 +1095,8 @@ describe('composed output is canonical (annotations R201)', () => {
 
 			expect(lowers.length * uppers.length).toBe(1296)
 			expect(wrong.slice(0, 3)).toEqual([])
-		},
-		30_000,
-	)
+		}, 30_000)
+	}
 
 	it('R201: the notice of a combined section stands before the file comment', () => {
 		const combined = (front: string) =>
