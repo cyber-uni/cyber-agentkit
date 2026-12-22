@@ -48,6 +48,9 @@ hint: acme-release is read-only; a customization goes in one of the files.
 Add `--in <folder>` for a folder's project section, and `--default <skill folder>` when a skill loads the name with a
 default.
 
+It lists only files that loading reads. For a reference that is a JSON, YAML, TOML, or text file, it gives a file of the
+same kind. A place where no file would be read is under `omitted`, with the reason.
+
 ## For a repository: change one section
 
 The repository wants a different rollback. It writes `.agents/references/release-checklist.md` with that section only:
