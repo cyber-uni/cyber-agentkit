@@ -233,7 +233,7 @@ describe('instruction find', () => {
 		expect(printed()).toBe('')
 	})
 
-	it("E18: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
+	it("E25: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
 		const file = write(
 			'AGENTS.md',
 			`${head}## A\n<!-- ail id: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail id: two:delegation -->\n\nSecond.\n\n## Own\n<!-- ail id: delegation -->\n\nOwner's.\n`,
@@ -245,7 +245,7 @@ describe('instruction find', () => {
 		expect(errors()).toBe('')
 	})
 
-	it('E18: the find help states the exact-match rule and that a top-level id beside a nested one stays ambiguous', async () => {
+	it('E26: the find help states the exact-match rule and that a top-level id beside a nested one stays ambiguous', async () => {
 		await run('find', '--help')
 		const help = (printed() + errors()).replace(/\s+/g, ' ')
 		expect(help).toContain(
