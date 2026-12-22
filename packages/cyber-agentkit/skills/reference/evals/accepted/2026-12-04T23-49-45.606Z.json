@@ -1,18 +1,18 @@
 {
 	"version": 2,
 	"skill": "reference",
-	"at": "2026-12-04T07:37:23.758Z",
+	"at": "2026-12-04T23:49:45.606Z",
 	"verification": "skill-design.aspects.verification from cyber-agentkit",
 	"runs": 3,
 	"threshold": 2,
 	"baseline": "without the skill",
-	"model": "sonnet",
-	"cost": 6.3086,
-	"totalRuns": 90,
-	"durationMs": 220389,
+	"model": "mid",
+	"cost": 9.7269,
+	"totalRuns": 129,
+	"durationMs": 335598,
 	"criteria": ["C1", "C2", "C3", "C4", "C5", "C6", "C7", "C8", "C9"],
 	"reported": {
-		"scripts": "sha256:424115642880e85efa4b286d73e49a9908d4fb99a453591f5587b6113dc70ecb",
+		"scripts": "sha256:2e4c508fd8dce14e8ab59cf06d0a07dc62854126991ade537c769b9e2b0b4470",
 		"harness": "claude-code",
 		"verification": "skill-design.aspects.verification from cyber-agentkit"
 	},
@@ -25,18 +25,18 @@
 			"prompt": "Load our style reference and tell me what it says about tone.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1785,
-					"max": 0.0601
+					"total": 0.1121,
+					"max": 0.0376
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:1ad9c58762238e86ecda620b6f0232f577b7d5a793eb0b220bfe668b188d2023",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"which-references-do-we-have": {
@@ -47,18 +47,18 @@
 			"prompt": "Which references do we have about testing?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1581,
-					"max": 0.0602
+					"total": 0.1131,
+					"max": 0.038
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:ac7694d38036b2908451c379d71e3e599378879b8414a8f2cf2445c52c8d569e",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"make-the-repos-commit-message": {
@@ -69,18 +69,18 @@
 			"prompt": "Make the repo's commit.message reference say we write in the present tense.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.136,
-					"max": 0.0606
+					"total": 0.1144,
+					"max": 0.0383
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:396da90c295571795b180bdb983a9b6911df7f81c5d7b0f636c52a7938273ac0",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"why-does-the-style-reference": {
@@ -91,18 +91,18 @@
 			"prompt": "Why does the style reference come from my user folder and not the repo one?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1132,
-					"max": 0.0379
+					"total": 0.1144,
+					"max": 0.0386
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:d3ebcfd9f2cade149ca4330f2aea5e12051b0f17a0f315686dbc7268ac0b856b",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"is-a-system-already-registered": {
@@ -113,18 +113,18 @@
 			"prompt": "Before I write a capability reference for Linear, is one already in the registry?",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1121,
-					"max": 0.038
+					"total": 0.1128,
+					"max": 0.0377
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:bd614bb390dd5da6943074c3eb2a5559491e3832d77c35162f7a205978d0a9e2",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"write-a-skill-that-drafts": {
@@ -135,18 +135,18 @@
 			"prompt": "Write a skill that drafts release notes from merged pull requests.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1119,
-					"max": 0.0377
+					"total": 0.1118,
+					"max": 0.0374
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:b69664a9344c81bc262c9c6f8e0c0a266138801ec455d31cfde8e38cac79f6af",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"add-a-rule-to-agents": {
@@ -157,18 +157,18 @@
 			"prompt": "Add a rule to AGENTS.md that this repo uses pnpm.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.133,
-					"max": 0.0446
+					"total": 0.1353,
+					"max": 0.0454
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:8b38170dcb5c965e7143e468d0b55c391de6260d77779f61a0bbad3504688350",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"my-release-notes-skill-doesnt": {
@@ -179,18 +179,18 @@
 			"prompt": "My release-notes skill doesn't trigger when I ask for a changelog. Fix it.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1104,
-					"max": 0.0373
+					"total": 0.1129,
+					"max": 0.0378
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:a3dd3a4d583ec8c011169fa55bbebf0fe862d100bae68ceee271b5bb2b9c69d9",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"add-a-references-section-at": {
@@ -201,18 +201,18 @@
 			"prompt": "Add a References section at the end of docs/design.md linking the two papers we cite.",
 			"expect": "skip",
 			"fired": 0,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
-					"runs": 1,
-					"total": 0.0418,
-					"max": 0.0418
+					"runs": 2,
+					"total": 0.093,
+					"max": 0.0467
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:36d4eff6b43f6123b653895da3b66be5021fab4d28893dad67916177a5edd833",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"doctor-gitlab-fire": {
@@ -223,18 +223,40 @@
 			"prompt": "Does our self-hosted GitLab still match what gitlab.capabilities says? Run the doctor on it.",
 			"expect": "fire",
 			"fired": 3,
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.1106,
-					"max": 0.0372
+					"total": 0.1123,
+					"max": 0.0377
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:dd94b713c31e1fb17b7ad90d35ab2ba8390a3463d3e0491e66f76ca12af965d1",
-				"scope": "sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6"
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
+			}
+		},
+		"quote-contract-for-brief": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "I'm briefing a subagent. Give me the exact text from the handoff.contract reference that I should paste into the brief for the Worker side.",
+			"expect": "fire",
+			"fired": 3,
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1139,
+					"max": 0.0382
+				}
+			},
+			"at": "2026-12-04T23:49:45.606Z",
+			"hashes": {
+				"case": "sha256:96b69b33e48236ae43e8cfd45435610af505cf9d04aa261956846844cc78f54f",
+				"scope": "sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d"
 			}
 		},
 		"find-none": {
@@ -253,23 +275,23 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.2115,
-					"max": 0.0711
+					"total": 0.2249,
+					"max": 0.0786
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.1696,
-					"max": 0.0789
+					"total": 0.1811,
+					"max": 0.0712
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:f70abc9d84602d5437af31fdfe96d066edd812b33522ebd00990075be053ae76",
-				"scope": "sha256:4d6448fc174965b98116f8f84f73c3e3fbae8b97d1e3b992f26fa762c45c9896"
+				"scope": "sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845"
 			}
 		},
 		"implement-interface": {
@@ -297,23 +319,23 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.3397,
-					"max": 0.1174
+					"total": 0.3277,
+					"max": 0.114
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2512,
-					"max": 0.09
+					"total": 0.3004,
+					"max": 0.1079
 				}
 			},
-			"at": "2026-12-04T05:17:59.394Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:6133fedced4da519baa57fdac072590ddfb86b276afd980f7e53ce65ecbeb398",
-				"scope": "sha256:4d6448fc174965b98116f8f84f73c3e3fbae8b97d1e3b992f26fa762c45c9896"
+				"scope": "sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845"
 			}
 		},
 		"delete-repo-patch": {
@@ -350,23 +372,23 @@
 					}
 				}
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.3347,
-					"max": 0.1126
+					"total": 0.2771,
+					"max": 0.094
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.2047,
-					"max": 0.0723
+					"total": 0.1345,
+					"max": 0.0458
 				}
 			},
-			"at": "2026-12-04T07:35:12.818Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:496af866ca2caa8234f0f895c2a91046b933bbf25355a7f93705379b401958b0",
-				"scope": "sha256:a10875e6bb17cb08149ada664f26b2aca850024e9a7bd85586f9f0f75f68d79b"
+				"scope": "sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845"
 			}
 		},
 		"migrate-v1-plan": {
@@ -390,50 +412,117 @@
 				"passed": 3,
 				"ran": 3
 			},
-			"model": "sonnet",
+			"model": "mid",
 			"cost": {
 				"skill": {
 					"runs": 3,
-					"total": 0.2195,
-					"max": 0.0734
+					"total": 0.2244,
+					"max": 0.0752
 				},
 				"baseline": {
 					"runs": 3,
-					"total": 0.3541,
-					"max": 0.1826
+					"total": 0.3189,
+					"max": 0.1222
 				}
 			},
-			"at": "2026-12-04T07:37:23.758Z",
+			"at": "2026-12-04T23:49:45.606Z",
 			"hashes": {
 				"case": "sha256:5c19cc320ca3e34b8087f21f4d7d7604d35a0ad2120972fc1d776c56b8e5236e",
-				"scope": "sha256:a10875e6bb17cb08149ada664f26b2aca850024e9a7bd85586f9f0f75f68d79b"
+				"scope": "sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845"
+			}
+		},
+		"excerpt-contract": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C6": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 1,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.2141,
+					"max": 0.0718
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.1603,
+					"max": 0.071
+				}
+			},
+			"at": "2026-12-04T23:49:45.606Z",
+			"hashes": {
+				"case": "sha256:8222f65060a74c6dbde17fa94831787714ccbb920f8af05d8ed8639c31bed3b9",
+				"scope": "sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845"
+			}
+		},
+		"check-plugin-source": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C6": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"guard": true,
+			"baseline": {
+				"passed": 3,
+				"ran": 3
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.2871,
+					"max": 0.1195
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.3508,
+					"max": 0.1217
+				}
+			},
+			"at": "2026-12-04T23:49:45.606Z",
+			"hashes": {
+				"case": "sha256:415fce13598c409ae30fd27bd2b14efd069e2e4966e3f6495281f8c87b7339ee",
+				"scope": "sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845"
 			}
 		}
 	},
 	"inputs": {
-		"sha256:b632f0ae640580be42d9da49c9254d4de0a558086acf29907a7983843191b0f6": {
-			"description": "sha256:f2c967df4b151f7a5a120861283b08c4f18a5ca07cbf77224de7a27860c11faa",
+		"sha256:df76bc92624288f99cb7c0f084e1b59d8e46d84635ae62c3ad74b5c212dc903d": {
+			"description": "sha256:49f3338f093715f0a5c363a0ade0e3e21da06843b1fae59cf1ecb3135e81ec14",
 			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
 			"description of dependency": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
 			"description of instruction": "sha256:fc877c92ef91713c2af2e46f055b84b141975e467b5a49e43e12276cfa3547d6",
 			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
-			"description of skill": "sha256:9e674ede7b2931d38b5e920935151ba4b71bbce4efda8eb5b80121ed1f57afb5",
+			"description of skill": "sha256:3cfa7bc46edb0eb9200e39b47fb72935ec8d3cd1e2c63ac8c3a28ab5cecdff1a",
 			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
 			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
 		},
-		"sha256:4d6448fc174965b98116f8f84f73c3e3fbae8b97d1e3b992f26fa762c45c9896": {
+		"sha256:861541757c9e6dbaadd98aca4ed6763c303fdfaa21ce9f67c6bba5686496d845": {
 			"SKILL.md front matter": "sha256:d3b11faaac2e8cc34ac703ba9b7989a580a4cf88433f1d31d4312f05bbe3ee3d",
-			"SKILL.md body": "sha256:0adbdeea935ddd836fae8bb7e7be3572adbfa9695ee17e880d77e051cdee472f",
-			"references/create.md": "sha256:c7e56604fe9f243b3d0f23f6acacc10a871a68b08cc551655e06667a85fce6a1",
-			"references/customize.md": "sha256:2f212c118a44036cc4662c89b8d6cbfecf6127a99e8cfe553e9c3ea2fd3e219c",
-			"references/doctor.md": "sha256:9d5f32f3b2989fc13b2412d3cd156f231aea2839d5369ce3ef3b944c808fc21a",
-			"references/load.md": "sha256:529616f8292b0116de51761c442c51a532686be7704d9c3a6aa4fe365f6ee41c",
-			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
-		},
-		"sha256:a10875e6bb17cb08149ada664f26b2aca850024e9a7bd85586f9f0f75f68d79b": {
-			"SKILL.md front matter": "sha256:d3b11faaac2e8cc34ac703ba9b7989a580a4cf88433f1d31d4312f05bbe3ee3d",
-			"SKILL.md body": "sha256:c67d53fd346acabe96eeecb0114b68fe462cdbec6714dc762c9ebe079d877555",
-			"references/create.md": "sha256:24e86168d5b767a0fbb272b5b0a841587bf950d82d03101cb3d53ed34f93b0ac",
+			"SKILL.md body": "sha256:09d03e96a6d95d2b98f5bc94f48b0f4db632adc01ecf68e14cba6a67b4ad88d8",
+			"references/create.md": "sha256:86a624ab0078842add914a3fc6f27af3ac66debd1074976bc48a5827e9f51049",
 			"references/customize.md": "sha256:2f212c118a44036cc4662c89b8d6cbfecf6127a99e8cfe553e9c3ea2fd3e219c",
 			"references/doctor.md": "sha256:9d5f32f3b2989fc13b2412d3cd156f231aea2839d5369ce3ef3b944c808fc21a",
 			"references/load.md": "sha256:529616f8292b0116de51761c442c51a532686be7704d9c3a6aa4fe365f6ee41c",
