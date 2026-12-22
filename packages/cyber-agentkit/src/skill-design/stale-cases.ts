@@ -54,7 +54,7 @@ export function withExplain(selection: Selection, file: string): Selection {
 	const scope = selection.scopes.find((item) => item.inputsChanged?.length || item.caseChanged?.length)
 	const id = scope?.caseChanged?.[0] ?? scope?.cases.find((item) => !scope.noEntry?.includes(item))
 	if (id === undefined) return selection
-	const quoted = (word: string) => (/^[\w./@:~-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`)
+	const quoted = (word: string) => (/^[\w./@:-]+$/.test(word) ? word : `'${word.replaceAll("'", "'\\''")}'`)
 	return { ...selection, explain: `cyber-agentkit instruction explain ${quoted(file)} --case ${quoted(id)}` }
 }
 

@@ -889,7 +889,7 @@ function testCommand({
 		if (!args.case?.length && !args.all && !resume && inputs && evalSet) {
 			selection = withExplain(
 				selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet)),
-				join(args.folder, 'SKILL.md'),
+				`${args.folder.replace(/\/+$/, '')}/SKILL.md`,
 			)
 			if (selection.stale.length < evalSet.cases.length) {
 				if (selection.stale.length) planned = planTest(skill, { ...planOptions, cases: selection.stale })

@@ -574,7 +574,7 @@ describe('the text each reached item covers (instruction-explain R28)', () => {
 	})
 })
 
-describe("an entry's edges add no input (skill-design/test R239)", () => {
+describe("an entry's edges add no input to a scope that reads its section (skill-design/test R239)", () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
 	const files = (annotation: string) => ({
 		'references/other.md': '<!-- ail 1.0 -->\n# Other\n\n## Part\n<!-- ail id: part -->\n\nPart text.\n',
