@@ -26,15 +26,16 @@
 | R22 | holds | 395 tests in packages/cyber-agentkit/src/instruction-language and src/instruction-design pass; gate --script pass | 2026-12-17 | 45688366a |  | packages/cyber-agentkit/.agents/spec/instruction-check/README.md#R22@afeb7576b385; packages/cyber-agentkit/.agents/spec/instruction-check/realization.md#R22@3c8f62c25e8f |
 | R23 | holds | 395 tests in packages/cyber-agentkit/src/instruction-language and src/instruction-design pass; gate --script pass | 2026-12-17 | 45688366a |  | packages/cyber-agentkit/.agents/spec/instruction-check/README.md#R23@e34d9ef63410; packages/cyber-agentkit/.agents/spec/instruction-check/realization.md#R23@cc385b41fd5e |
 | R24 | holds | 395 tests in packages/cyber-agentkit/src/instruction-language and src/instruction-design pass; gate --script pass | 2026-12-17 | 45688366a |  | packages/cyber-agentkit/.agents/spec/instruction-check/README.md#R24@7a45e1b651f7; packages/cyber-agentkit/.agents/spec/instruction-check/realization.md#R24@9826c42f2e34 |
-| R25 | holds | edges R25-E1; tests check-instruction-file E22 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R25@4e026fff59e1; instruction-check/realization.md#R25@a7ceb1867fdc |
+| R25 | holds | edges R25-E1; tests check-instruction-file E22 passed | 2026-12-22 | 3450e1242 |  | instruction-check/README.md#R25@e93f0a1b34e5; instruction-check/realization.md#R25@a7ceb1867fdc |
 | R26 | holds | edges R26-E1, E2; tests check-instruction-file E3; instruction-check.command E2 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R26@3c6726e541f9; instruction-check/realization.md#R26@7e28db1fcf43 |
-| R27 | holds | edges R27-E1, E2; tests find-section E12; instruction-check.command E18 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R27@fed1520456b9; instruction-check/realization.md#R27@a03fdc07a514 |
+| R27 | holds | edges R27-E1, E2; tests find-section E12; instruction-check.command E18, E25, E26 passed | 2026-12-22 | 3450e1242 |  | instruction-check/README.md#R27@fed1520456b9; instruction-check/realization.md#R27@baa0c37664e0 |
 | R28 | holds | edges R28-E1; tests instruction-check.command E8, E24 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R28@64e4c14a60ec; instruction-check/realization.md#R28@41072696e993 |
 | R29 | holds | edges R29-E1, E2; tests check-instruction-file E2, E24; instruction-check.command E4 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R29@a257261c4c01; instruction-check/realization.md#R29@e3c4e51809f8 |
+| R30 | holds | edges R30-E1; integration test mentions.test 'is no edge, and fails the check when it names nothing' passed | 2026-12-22 | 3450e1242 |  | instruction-check/README.md#R30@be5458b56858; instruction-check/realization.md#R30@e3ac61d1f33c |
 
 ## Readiness
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
 | instruction-check/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-check/README.md@4c1a71cea9f1 |
-| README.md | all | claude-sonnet-5-5 | 2026-12-17 | b2f59a15d | README.md@e3c6f9e514da |
+| README.md | Key terms, Criteria | claude-sonnet-5-5 (same-model) | 2026-12-22 | 3450e1242 | README.md@cc9b17644a4f |

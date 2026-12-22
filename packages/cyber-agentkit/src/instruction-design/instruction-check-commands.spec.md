@@ -45,11 +45,9 @@ its edges name, resolved relative to the file's own folder.
   different parents, and the report lists each full id path.
 - E18 (induced, instruction-check#R15, R7, R27, instruction-model#R27, R28): `check` passes a file of the always-loaded profile
   with the same bare id under two namespaces and fails an `invalid-id` for a namespace in a `SKILL.md`; `find` takes an
-  address with no namespace, prints the one section it matches (the owner's own section when the address equals its
-  full id path), and, when more than one matches, fails `section-ambiguous` listing each full id path with its
-  namespace and, when the matches differ by namespace, telling the author to add it. The `find` help states that an
-  address equal to a full id path wins over matches that differ only by namespace, and that a match under different
-  parents, or beyond the namespace, stays ambiguous.
+  address with no namespace, prints the one section it matches, and, when more than one matches, fails
+  `section-ambiguous` listing each full id path with its namespace and, when the matches differ by namespace, telling
+  the author to add it.
 - E20 (induced, instruction-model#R27, instruction-check#R7, #693): `find` prints, before the section's text, a line
   `id path: <full id path>` (the namespace on the first id, as `plugin:parent/child`, the form `check` and `explain`
   print), then a blank line; the text has no separate namespace line. In JSON, `idPath`, `sectionId` (the bare id), and `namespace`
@@ -67,3 +65,7 @@ its edges name, resolved relative to the file's own folder.
 - E24 (induced, instruction-check#R28, UC2.8; instruction-model#R66): in a file whose check fails, `find` prints the section
   or the entry an address names and exits 0, as for a file with no problem; for an entry id declared twice it prints the
   first entry.
+- E25 (induced, instruction-check#R27, instruction-model#R28): `find` of an address that equals the full id path of a
+  section prints that section, the owner's own, though namespaced sections share the bare id, and no other.
+- E26 (induced, instruction-check#R27): the `find` help states that an address equal to a full id path wins over matches
+  that differ only by namespace, and that a match under different parents, or beyond the namespace, stays ambiguous.

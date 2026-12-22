@@ -133,7 +133,7 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 ## instruction-check#R27
 
 - R27-E1 (induced, from find-section.ts) command -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E12`.
-- R27-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E18`.
+- R27-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E18`, `src/instruction-design/instruction-check.command.test.ts#E25`, `src/instruction-design/instruction-check.command.test.ts#E26`.
 
 ## instruction-check#R28
 
@@ -143,3 +143,12 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 - R29-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E2`, `src/instruction-language/check-instruction-file.test.ts#E24`.
 - R29-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E4`.
+
+
+## instruction-check#R30
+
+- R30-E1 (induced, from check-instruction-file.ts) command -> checker: integration test `src/instruction-language/mentions.test.ts` `is no edge, and fails the check when it names nothing`.
+
+## Untraced
+
+- instruction-check#R31
