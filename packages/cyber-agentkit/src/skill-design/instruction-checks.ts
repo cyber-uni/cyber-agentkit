@@ -193,25 +193,18 @@ function couplingProblems(file: string, text: string, model: InstructionModel): 
 	const source = text.replace(/\r\n/g, '\n')
 	const entries = model.entries ?? []
 	const skip = entries.map((entry) => entry.range)
-	const problems = undeclared(
-		file,
-		source,
-		file,
-		model.owned.root,
-		skip,
-		model.edges.filter((edge) => edge.section === undefined && edge.entry === undefined),
-	)
+	// A section with no id declares for the text its owner has: the nearest section with an id above it, or the root.
+	const declaredIn = (ranges: InstructionRange[]) =>
+		model.edges.filter(({ section, entry }) => {
+			const start = section === undefined ? undefined : model.sections[section]?.range.start
+			return entry === undefined && start !== undefined && ranges.some((one) => one.start <= start && start < one.end)
+		})
+	const problems = undeclared(file, source, file, model.owned.root, skip, [
+		...model.edges.filter((edge) => edge.section === undefined && edge.entry === undefined),
+		...declaredIn(model.owned.root),
+	])
 	for (const owned of model.owned.sections) {
-		problems.push(
-			...undeclared(
-				file,
-				source,
-				file,
-				owned.ranges,
-				skip,
-				model.edges.filter((edge) => edge.section === owned.section && edge.entry === undefined),
-			),
-		)
+		problems.push(...undeclared(file, source, file, owned.ranges, skip, declaredIn(owned.ranges)))
 	}
 	for (const [index, entry] of entries.entries()) {
 		problems.push(

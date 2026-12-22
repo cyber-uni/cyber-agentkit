@@ -290,3 +290,12 @@ it('E25: a tagged comment with no part that can be read is a warning that names 
 	for (const comment of ['<!-- ail -->', '<!-- toc: false -->', '<!-- ailment: x -->'])
 		expect(warned(comment), comment).toEqual([])
 })
+
+it('E26: a front matter edge that resolves to nothing fails the check, and one that resolves passes (R31)', () => {
+	const file = (depends: string) => `---\nmetadata:\n  ail: "1.0"\n  ail.depends: "${depends}"\n---\n# T\n`
+	const files = (path: string) => (path === 'there.md' ? { model: undefined } : undefined)
+	const gone = checkInstructionFile(file('there.md, gone.md'), 'S.md', files)
+	if (!gone.optedIn) throw new Error('not opted in')
+	expect(gone.failing.map((p) => [p.code, p.line])).toEqual([['unresolved-edge', 4]])
+	expect(checkInstructionFile(file('there.md'), 'S.md', files)).toEqual({ optedIn: true, failing: [], warnings: [] })
+})

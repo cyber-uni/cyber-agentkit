@@ -181,6 +181,17 @@ describe('checkInstructionLanguage', () => {
 		})
 	})
 
+	it('INL-8: the depends of a section with no id declares the links of the text it is part of (#763)', () => {
+		const files = { 'references/api.md': '# API\n' }
+		const links = '<!-- ail depends: references/api.md -->\n\nSee [api](references/api.md).\n'
+		expect(statuses({ 'SKILL.md': `${optedMd}\n## Links\n${links}`, ...files })['INL-8']).toBe('pass')
+		const nested = `${optedMd}\n## Route\n<!-- ail id: route -->\n\n### Inner\n${links}`
+		expect(statuses({ 'SKILL.md': nested, ...files })['INL-8']).toBe('pass')
+		// What a section with an id declares is its own, not the root's.
+		const elsewhere = `${optedMd}\n## Links\n\nSee [api](references/api.md).\n\n## Route\n<!-- ail id: route; depends: references/api.md -->\n`
+		expect(statuses({ 'SKILL.md': elsewhere, ...files })['INL-8']).toBe('fail')
+	})
+
 	it('INL-8: a URL, a mailto link, a fence, and inline code raise no warning', () => {
 		const md = `${optedMd}\n## Route\n<!-- ail id: route -->\n\nSee [site](https://example.com), [mail](mailto:a@b.c), and \`[api](references/api.md)\`.\n\n\`\`\`\n[api](references/api.md)\n\`\`\`\n`
 		expect(statuses({ 'SKILL.md': md })['INL-8']).toBe('pass')

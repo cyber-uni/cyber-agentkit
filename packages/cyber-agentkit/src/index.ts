@@ -83,6 +83,7 @@ export type {
 	InstructionBrokenEdge,
 	InstructionChangeRefusal,
 	InstructionCheck,
+	InstructionCheckOptions,
 	InstructionCheckProblem,
 	InstructionDelete,
 	InstructionDeleteAcross,
