@@ -61,7 +61,7 @@ the facts leave open.
 
 ## Instruction language
 
-The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
+[AIL](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) is the language that `AGENTS.md`, `SKILL.md`, and specs can opt in to. The `cyber-agentkit/instruction-language` subpath is the parser and its model, with no other package
 surface, so a bundler that only needs `parseInstructionFile` or `parseInstructionTree` can leave out the rest.
 
 ```ts
