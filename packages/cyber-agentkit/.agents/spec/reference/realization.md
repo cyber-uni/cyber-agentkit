@@ -245,6 +245,10 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 - R201-E2 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R184, R195, R200: a chosen section composed through a step keeps its id and its source's spacing after the run, canonical when the source is`.
 - R201-E3 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R180: a lower id under an upper depends and open key composes to one canonical comment, the upper values winning`.
 
+## reference#R218
+
+- R218-E1 (induced, from reference-document.ts) resolver -> composer: integration test `src/references/reference-composed-front.test.ts` `R218: two sections the layers give one id both keep it, with no warning, and format refuses the result`.
+
 ## reference#R203
 
 - R203-E1 (induced, from reference-where.ts) resolver -> where: integration test `src/references/reference-where.test.ts` `R203, R206, R207, R209: gives the repo and user files, who each reaches, the main heading paths, and the stack used`.

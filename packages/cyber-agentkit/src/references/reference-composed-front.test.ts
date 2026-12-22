@@ -1121,6 +1121,32 @@ describe('composed output is canonical (annotations R201)', () => {
 		expect(combined('Intro.\n\n')).toBe(`Intro.\n\n${notice}\n\n## A\n\nBase.\n\nMine.\n`)
 	})
 
+	it('R218: two sections the layers give one id both keep it, with no warning, and format refuses the result', () => {
+		const lower = layer(
+			'plugin',
+			{
+				[`${name}.md`]: `${optInComment}\n\n## A\n<!-- ail id: a -->\n\nbase a\n\n## B\n<!-- ail id: b -->\n\nbase b\n`,
+			},
+			'a',
+		)
+		const added = resolve(layer('repo', { [`${name}.md`]: '## C\n<!-- ail id: b -->\n\nmine\n' }), lower)
+		const annotated = resolve(layer('repo', { [`${name}.md`]: '## A\n<!-- ail id: b -->\n\nmine\n' }), lower)
+		const same = resolve(layer('repo', { [`${name}.md`]: '## A\n<!-- ail id: a -->\n\nmine\n' }), lower)
+
+		expect(added.warnings).toEqual([])
+		expect(added.content?.match(/<!-- ail id: b -->/g)).toHaveLength(2)
+		expect(added.content).toContain('## C\n\n<!-- ail id: b -->\n\nmine\n')
+		expect(formatInstructionFile(added.content ?? '', 'AGENTS.md')).toMatchObject({
+			status: 'refused',
+			problems: [{ code: 'duplicate-id' }],
+		})
+		expect(annotated.warnings).toEqual([])
+		expect(annotated.content).toContain('## A\n\n<!-- ail id: b -->\n\nmine\n\n## B\n\n<!-- ail id: b -->\n')
+		expect(formatInstructionFile(annotated.content ?? '', 'AGENTS.md')).toMatchObject({ status: 'refused' })
+		expect(same.content).toContain('## A\n\n<!-- ail id: a -->\n\nmine\n')
+		expect(same.content?.match(/<!-- ail id: a -->/g)).toHaveLength(1)
+	})
+
 	it('R183: a tool comment that opens the text of one layer joins the run another layer annotates', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\n<!-- toc: false -->\nMine.\n' }),
