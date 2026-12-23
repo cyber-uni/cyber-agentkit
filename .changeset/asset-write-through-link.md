@@ -1,0 +1,5 @@
+---
+"cyber-agentkit": patch
+---
+
+Asset commands no longer write outside their folder through a symlink. `asset create`, `update`, and `delete` stay inside the skill's `assets/` folder, and `asset select` and `create --copy` stay inside the repository when they write to the project, refusing anything else with the code `path-invalid`. Links you make in your own `~/.agents/assets` are still followed.
