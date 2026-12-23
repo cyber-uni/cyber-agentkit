@@ -120,7 +120,7 @@ describe('instruction check on asset targets (instruction-check R29)', () => {
 		const unused = write('unused.md', `<!-- ail 1.0; imports.t: asset:ak795-t.md; implements.p: gone.md -->\n${body}`)
 		expect(await run('check', unused)).toBe(1)
 		expect(printed()).toContain(
-			`${unused}:1: error missing-declared-file: the short key \`t\` stands for \`asset:ak795-t.md\`, an asset that is not there`,
+			`${unused}:1: error missing-declared-file: the short key \`t\` stands for \`asset:ak795-t.md\`, an asset that is not there, or that more than one plugin holds`,
 		)
 		expect(printed()).toContain(
 			`${unused}:1: error missing-declared-file: the short key \`p\` stands for \`gone.md\`, a file that is not there`,
@@ -134,6 +134,18 @@ describe('instruction check on asset targets (instruction-check R29)', () => {
 		expect(await run('check', inside)).toBe(0)
 		expect(await run('check', inside, join(root, 'skill/SKILL.md'))).toBe(0)
 		expect(await run('check', file('outside.md'))).toBe(1)
+	})
+
+	it('E42: finds the asset in the assets folder of the plugin that holds the file', async () => {
+		write('plug/.claude-plugin/plugin.json', '{"name":"ak795-plug"}')
+		write('plug/skills/s/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('plug/assets/ak795-shared.md', 'x\n')
+		const named = (path: string, name: string) => write(path, `<!-- ail 1.0; depends: asset:${name} -->\n${body}`)
+		for (const path of ['plug/skills/s/references/a.md', 'plug/references/r.md'])
+			for (const name of ['ak795-shared.md', 'ak795-plug/ak795-shared.md'])
+				expect([path, name, await run('check', named(path, name))]).toEqual([path, name, 0])
+		expect(await run('check', named('outside.md', 'ak795-shared.md'))).toBe(1)
+		expect(await run('check', named('plug/skills/s/references/b.md', 'ak795-gone.md'))).toBe(1)
 	})
 })
 

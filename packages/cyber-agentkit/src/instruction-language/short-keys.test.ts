@@ -265,7 +265,8 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		const keys = { 'imports.pic': 'asset:logo.png', 'imports.bad': 'https://example.com/a, https://example.com/b' }
 		each(keys, '# T\n\nSee [pic#123], [pic#a_b], [pic#a], [bad#123], [bad#Key_Terms], and [bad#setup].\n', (model) => {
 			expect(model.mentions?.map(({ target }) => target)).toEqual(['pic#a', 'bad#setup'])
-			expect(codes(model).sort()).toEqual(['invalid-declaration', 'unresolved-mention'])
+			// `pic` is an asset, which takes no address; `bad` cannot be used.
+			expect(codes(model).sort()).toEqual(['invalid-declaration', 'unresolved-mention', 'unresolved-mention'])
 		})
 	})
 
@@ -324,15 +325,15 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		expect([again.declarations?.[0]?.status, again.problems]).toEqual(['resolved', []])
 	})
 
-	it('E9: takes no address after a key for an asset in a dependency, and checks no mention of one (R9)', () => {
+	it('E9: takes no address after a key for an asset, in a dependency or in square brackets (R9)', () => {
 		const body = '# T\n<!-- ail id: t; depends: pic, pic#Fig-2.1 -->\n\nSee [pic#Fig-2.1].\n'
 		each({ 'imports.pic': 'asset:logo.png' }, body, (model) => {
-			expect(codes(model)).toEqual(['unresolved-edge'])
+			expect(codes(model)).toEqual(['unresolved-edge', 'unresolved-mention'])
 			expect(model.declarations?.[0]?.parsed).toEqual({ kind: 'asset', name: 'logo.png' })
 			expect([...model.edges, ...(model.mentions ?? [])].map(({ status }) => status)).toEqual([
 				'unchecked',
 				'unresolved',
-				'unchecked',
+				'unresolved',
 			])
 		})
 	})

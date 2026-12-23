@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { referenceSkillFiles } from '../instruction-design/instruction-explain.fixtures.js'
@@ -18,6 +18,7 @@ import {
 	optedInSkill,
 	optedInSkillFiles,
 	scopedSkill,
+	tempFolder,
 } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
@@ -603,6 +604,30 @@ describe('scopeClosures: the text each input hashes (instruction-explain R28)', 
 		expect(closures.criteria.cases).toEqual(['audit-one'])
 		expect(closures.criteria.texts).toEqual([
 			{ file: 'SKILL.md', spans: [{ start: text.indexOf('## Done when'), end: text.length }] },
+		])
+	})
+})
+
+describe('the assets a run reads (#795)', () => {
+	it("E18: reads the folders beside the references ones: managed, the developed plugin's, and the skill's own last", () => {
+		const root = tempFolder('ak-plugin-')
+		const put = (path: string, text: string) => {
+			mkdirSync(join(root, path, '..'), { recursive: true })
+			writeFileSync(join(root, path), text)
+		}
+		put('.claude-plugin/plugin.json', '{"name":"pl"}')
+		put('skills/s/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		for (const path of ['assets/shared.md', 'assets/both.md', 'skills/s/assets/both.md', 'skills/s/assets/own.md'])
+			put(path, 'x\n')
+		put('managed/assets/own.md', 'y\n')
+		const layers = { layers: [{ tier: 'managed' as const, dir: join(root, 'managed/references') }], harnesses: [] }
+		const { assetFile } = runReferenceOptions(layers as never, join(root, 'skills/s'))
+		expect(['shared.md', 'pl/shared.md', 'both.md', 'own.md', 'gone.md'].map((name) => assetFile?.(name))).toEqual([
+			join(root, 'assets/shared.md'),
+			join(root, 'assets/shared.md'),
+			join(root, 'assets/both.md'),
+			join(root, 'managed/assets/own.md'),
+			undefined,
 		])
 	})
 })

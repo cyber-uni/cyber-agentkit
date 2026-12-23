@@ -1,5 +1,6 @@
 import { isUrlAddress, parseTarget, targetMembers } from './parse-target.js'
 import { type MdNode, readMarkdown } from './read-markdown.js'
+import { parseAddress } from './section-address.js'
 
 /** One target a mention names, and the offsets of its own text: the target, one address of a group, or a range. */
 export type ReadMention = { target: string; group?: string; start: number; end: number }
@@ -67,6 +68,8 @@ function membersOf(item: string, isUrlKey: (name: string) => boolean) {
 		const hash = target.indexOf('#')
 		if (isUrlKey(target.slice(0, hash))) return isUrlAddress(target.slice(hash + 1))
 		const parsed = parseTarget(target)
+		// An asset takes no address, so one written on it is a mention that does not resolve.
+		if (parsed.kind === 'asset') return hash >= 0 && parseAddress(target.slice(hash + 1)) !== undefined
 		return (parsed.kind === 'path' || parsed.kind === 'reference') && !parsed.invalid && parsed.address !== undefined
 	})
 	return named ? members : []

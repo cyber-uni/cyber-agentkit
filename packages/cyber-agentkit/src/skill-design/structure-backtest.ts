@@ -4,7 +4,15 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parse } from 'yaml'
 import type { ReferenceLayers } from '../references/reference-layers.js'
-import { inputHashes, runFolder, runMetadata, runResolver, splitBody, splitSections } from './input-hashes.js'
+import {
+	inputHashes,
+	runAssetFile,
+	runFolder,
+	runMetadata,
+	runResolver,
+	splitBody,
+	splitSections,
+} from './input-hashes.js'
 import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
 import {
 	type CoChange,
@@ -71,10 +79,10 @@ export type Score = {
 const git = (repo: string, args: string[]) =>
 	execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 1 << 28 })
 
-/** Lays the plugin's skills, references and manifest at a revision out in a new folder, and answers the folder. */
+/** Lays the plugin's skills, references, assets and manifest at a revision out in a new folder, and answers the folder. */
 export function exportRevision(repo: string, rev: string, plugin: string): string {
 	const dest = mkdtempSync(join(tmpdir(), 'structure-backtest-'))
-	const wanted = ['skills', 'references', '.claude-plugin', 'plugin.json'].map((name) => `${plugin}/${name}`)
+	const wanted = ['skills', 'references', 'assets', '.claude-plugin', 'plugin.json'].map((name) => `${plugin}/${name}`)
 	const present = wanted.filter((path) => git(repo, ['ls-tree', '--name-only', rev, '--', path]).trim() !== '')
 	if (!present.length) return dest
 	const tar = execFileSync('git', ['-C', repo, 'archive', '--format=tar', rev, '--', ...present], {
@@ -126,7 +134,8 @@ function readRevision(repo: string, rev: string, options: BacktestOptions): Revi
 	const resolve = runResolver(layers, skill.folder)
 	const metadataOf = runMetadata(layers, skill.folder)
 	const folderOf = runFolder(layers, skill.folder)
-	const hashes = inputHashes(skill, criteria, { resolve, metadataOf, folderOf })
+	const assetFile = runAssetFile(layers, skill.folder)
+	const hashes = inputHashes(skill, criteria, { resolve, metadataOf, folderOf, assetFile })
 	if (!hashes) return { why: 'the evals cannot be read' }
 	return { root, skill, hashes, plugin: join(root, options.plugin) }
 }
@@ -148,6 +157,11 @@ export function partFile(
 	if (named) {
 		const pluginFile = `${options.plugin}/references/${named[1]}.md`
 		return exists(pluginFile) ? pluginFile : `${options.skill}/references/${named[1]}.default.md`
+	}
+	const asset = /^asset (\S+)$/.exec(part)?.[1]
+	if (asset !== undefined) {
+		const pluginFile = `${options.plugin}/assets/${asset}`
+		return exists(pluginFile) ? pluginFile : `${options.skill}/assets/${asset}`
 	}
 	return /^(references|evals|scripts|assets)\//.test(part) ? `${options.skill}/${part}` : undefined
 }
@@ -202,6 +216,7 @@ function partChanged(part: string, before: Revision, after: Revision, options: B
 			file === undefined ? undefined : partFile(part, options, (path) => existsSync(join(revision.root, path)))
 		return target === undefined ? undefined : read(revision, target)
 	}
+	if (part.startsWith('asset ')) return locate(before) !== locate(after)
 	if (named) {
 		const [old, now] = [locate(before), locate(after)]
 		if (heading !== undefined) {
@@ -253,7 +268,7 @@ export function backtest(options: BacktestOptions): Backtest {
 	const commits = commitsTouching(
 		repo,
 		rev,
-		[`${options.plugin}/skills`, `${options.plugin}/references`],
+		[`${options.plugin}/skills`, `${options.plugin}/references`, `${options.plugin}/assets`],
 		options.limit ?? 30,
 	)
 	const reports: CommitReport[] = []

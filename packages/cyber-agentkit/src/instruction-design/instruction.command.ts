@@ -530,7 +530,7 @@ export function formatText(files: readonly FormatFileResult[], status: 'passed' 
 	return `${lines.join('\n')}\n`
 }
 
-function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+function formatCommand({ writeFile, plugin }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'format',
 		description:
@@ -557,7 +557,8 @@ function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		],
 		async run(this: { format: Format }, args: { paths: string[]; check?: boolean | undefined }) {
 			const check = args.check === true
-			const files = formatInstructionPaths(args.paths, { check, writeFile })
+			const assets = await instructionAssets(plugin)
+			const files = formatInstructionPaths(args.paths, { check, writeFile, assets })
 			const status = files.some((one) => failingStatuses.includes(one.status)) ? 'failed' : 'passed'
 			// Flat records, so a failing run gives the same fields in its error details.
 			const records = files.map((one) => ({ file: one.file, status: one.status, reason: one.reason ?? null }))
@@ -1435,6 +1436,7 @@ function explainCommand({
 				shared,
 				saved: own ? undefined : savedFor(path, homedir()),
 				composed,
+				assets: (await instructionAssets(plugin))(path),
 			})
 			if ('problem' in explained)
 				return fail(

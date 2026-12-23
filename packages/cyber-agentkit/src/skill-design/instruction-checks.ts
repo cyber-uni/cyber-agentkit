@@ -327,7 +327,7 @@ export function checkInstructionLanguage(
 	)
 	const drifted: Problem[] = []
 	for (const { file, text } of files) {
-		const formatted = formatInstructionFile(text, file, lookup)
+		const formatted = formatInstructionFile(text, file, lookup, assets)
 		if (formatted.status === 'formatted')
 			drifted.push({
 				file,

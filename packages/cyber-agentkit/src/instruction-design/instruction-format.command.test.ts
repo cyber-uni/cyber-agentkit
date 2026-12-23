@@ -385,3 +385,24 @@ describe('instruction format', () => {
 		expect(await run(['format', '--check'])).toBe(2)
 	})
 })
+
+describe('instruction format on asset targets', () => {
+	const naming = '<!-- ail 1.0; imports.t: asset:ak795-t.md -->\n# T\n'
+
+	it('E12: refuses a file whose asset is not there, with and without --check, and formats one whose skill holds it', async () => {
+		const missing = write('AGENTS.md', naming)
+		for (const args of [
+			['format', missing],
+			['format', '--check', missing],
+		]) {
+			expect(await run(args)).toBe(1)
+			expect(printed()).toContain(`${missing}: refused`)
+			expect(printed()).toContain('missing-declared-file')
+		}
+		expect(read(missing)).toBe(naming)
+		write('skill/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('skill/assets/ak795-t.md', 'x\n')
+		const held = write('skill/references/a.md', naming)
+		expect(await run(['format', held])).toBe(0)
+	})
+})

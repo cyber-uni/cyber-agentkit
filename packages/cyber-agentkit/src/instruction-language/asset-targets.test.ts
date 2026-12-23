@@ -51,7 +51,7 @@ describe('asset targets (instruction-model/imports R9)', () => {
 			const model = check(`<!-- ail 1.0; ${kind}.g: asset:gone.md -->\n# T\n`)
 			expect(codes(model)).toEqual(['missing-declared-file'])
 			expect(model.problems[0]?.message).toBe(
-				'the short key `g` stands for `asset:gone.md`, an asset that is not there',
+				'the short key `g` stands for `asset:gone.md`, an asset that is not there, or that more than one plugin holds',
 			)
 			expect(model.declarations?.[0]).toMatchObject({ status: 'unresolved', reason: 'missing-reference' })
 		}
@@ -79,12 +79,22 @@ describe('asset targets (instruction-model/imports R9)', () => {
 		}
 	})
 
-	it('E7: leaves square brackets as they were: plain for a written asset, unchecked for a key', () => {
-		const model = check(
-			'<!-- ail 1.0; imports.t: asset:issue-template.md -->\n# T\n\nSee [t#R1] and [asset:gone.md#R1].\n',
-		)
-		expect(codes(model)).toEqual([])
-		expect(model.mentions?.map(({ target, status }) => [target, status])).toEqual([['t#R1', 'unchecked']])
+	it('E7: reports an address on an asset in square brackets, after a key or written out', () => {
+		const text =
+			'<!-- ail 1.0; imports.t: asset:issue-template.md -->\n# T\n\nSee [t#R1] and [asset:issue-template.md#z].\n'
+		for (const model of [check(text), resolveInstructionEdges(parse(text))]) {
+			expect(codes(model)).toEqual(['unresolved-mention', 'unresolved-mention'])
+			expect(model.mentions?.map(({ target, status, reason }) => [target, status, reason])).toEqual([
+				['t#R1', 'unresolved', 'invalid-target'],
+				['asset:issue-template.md#z', 'unresolved', 'invalid-target'],
+			])
+			expect(model.problems[0]?.message).toContain('takes no address')
+		}
+	})
+
+	it('E7: leaves square brackets plain around an asset with no address', () => {
+		const model = check('<!-- ail 1.0 -->\n# T\n\nSee [asset:gone.md], [asset:gone.md#], and [asset:gone.md#1].\n')
+		expect([codes(model), model.mentions ?? []]).toEqual([[], []])
 	})
 
 	it('E7: fails a name that is no full file name, and says to give it', () => {

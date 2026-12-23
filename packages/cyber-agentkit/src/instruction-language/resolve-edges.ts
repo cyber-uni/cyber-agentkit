@@ -63,7 +63,6 @@ function checked<Use extends InstructionEdge>(
 	lookup: InstructionFileLookup | undefined,
 	references: InstructionReferenceLookup | undefined,
 	assets: InstructionAssetLookup | undefined,
-	mention = false,
 ): Checked<Use> {
 	const same = (edge: Use): Checked<Use> => ({ edge })
 	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked<Use> => ({
@@ -71,8 +70,8 @@ function checked<Use extends InstructionEdge>(
 	})
 	if (edge.parsed.kind === 'url') return same(edge)
 	if (edge.parsed.kind === 'asset') {
-		// A mention names an id, which an asset has none of, so nothing is asked of it (mentions R11).
-		if (mention || edge.reason === 'unusable-short-key') return same(edge)
+		// A mention always has an address, which an asset takes none of, so it is reported as an edge is (mentions R1).
+		if (edge.reason === 'unusable-short-key') return same(edge)
 		if (edge.parsed.invalid) return settle('unresolved', 'invalid-target')
 		if (!assets) return same(edge)
 		return assets(edge.parsed.name) ? settle('resolved') : settle('unresolved', 'missing-reference')
@@ -142,7 +141,7 @@ function badAsset({ reason, parsed }: InstructionEdge): string | undefined {
 /** The problem of a declaration that names a file or an asset that is not there. */
 export const missingDeclaredFile = ({ key, target, parsed, line }: InstructionDeclaration): InstructionProblem => ({
 	code: 'missing-declared-file',
-	message: `the short key \`${key}\` stands for \`${target}\`, ${parsed.kind === 'asset' ? 'an asset' : 'a file'} that is not there`,
+	message: `the short key \`${key}\` stands for \`${target}\`, ${parsed.kind === 'asset' ? 'an asset that is not there, or that more than one plugin holds' : 'a file that is not there'}`,
 	line,
 })
 
@@ -185,7 +184,7 @@ export function resolveInstructionEdges(
 	assets?: InstructionAssetLookup,
 ): InstructionModel {
 	const edges = model.edges.map((edge) => checked(model, edge, lookup, references, assets))
-	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references, assets, true))
+	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references, assets))
 	const unresolved = (kind: 'edge' | 'mention', results: Checked<InstructionEdge>[]): InstructionProblem[] =>
 		results
 			.filter(({ edge }) => edge.status === 'unresolved')
