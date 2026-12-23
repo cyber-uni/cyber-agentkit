@@ -50,10 +50,11 @@ with exactly that name answers, from the highest tier that holds it. `instructio
 for an asset. An asset that is missing or that two plugins hold fails the check, whether a short key stands for it or
 `depends` names it. So does a `#` on an asset, in `depends` or in square brackets.
 
-For a file in no skill, they look where `asset load` does, with the `assets/` folder of the plugin that holds the file.
+For a file in no skill, they look where `asset load` does: your project and user folders, and the plugins that are
+enabled or that your project depends on. They also read the `assets/` folder of the plugin that holds the file.
 For a file of a skill, `check` and `format` also read the skill's own `assets/` folder, below the other tiers.
 `skill check`, `skill test`, and `explain` of a skill's file look where a test run reads, so not in your project or user
-folders. A change to the asset makes the cases that depend on it stale.
+folders, or in the other plugins that are enabled or that your project depends on. A change to the asset makes the cases that depend on it stale.
 
 ### For the whole file
 

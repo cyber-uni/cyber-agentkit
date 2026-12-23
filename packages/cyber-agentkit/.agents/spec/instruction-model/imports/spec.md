@@ -125,7 +125,7 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R7, R26 -->
 - **R34** (assumed) An asset name that more than one plugin holds, with nothing to choose between them, counts as an asset that is not there. (UC1.3)
   <!-- ail sdd.from: R9 -->
-- **R35** (assumed) For a file of a skill, the assets of that skill are among those an asset target can name, below every other. `skill check` and `skill test` look where a run of the skill does, so not in the project or user tier, while `instruction check` also looks there. (UC1)
+- **R35** (assumed) For a file of a skill, the assets of that skill are among those an asset target can name, below every other. `skill check` and `skill test` look where a run of the skill does, so not in the project or user tier, while `instruction check` also looks there, and in the other plugins that are enabled or that the project depends on. (UC1)
   <!-- ail sdd.from: R9 -->
 
 ## Open questions

@@ -548,6 +548,8 @@ Assumed in cyber-agentkit#795: the skill holds the default of an asset, as it do
 
 Assumed in cyber-agentkit#795, on a review finding: the two skill commands read what a run reads, and instruction check reads from the working folder. No change in behavior. Updated through the command: text.
 
+Assumed in cyber-agentkit#795, on a review finding: instruction check also reads the enabled plugins and those the project depends on. No change in behavior. Updated through the command: text.
+
 ## R9.3
 
 Induced from how the code is split in cyber-agentkit#795: reader calls resolve-edges.
