@@ -726,127 +726,127 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (approved, the Council "chose O2", "Every slice-1 example in the design parses, and the tests record the model it gives, reading the examples from the design document itself.")
 
-## R1-E1
+## R1.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts; imports entry parse-instruction-file.
 
-## R2-E1
+## R2.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R2-E2
+## R2.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R2-E3
+## R2.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R4-E1
+## R4.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R4-E2
+## R4.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R5-E1
+## R5.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R5-E2
+## R5.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R5-E3
+## R5.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R5-E4
+## R5.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/section-address.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-address; removed sdd.from src/instruction-language/section-address.ts; imports entry section-address.
 
-## R6-E1
+## R6.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts; imports entry resolve-edges.
 
-## R6-E2
+## R6.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R6-E3
+## R6.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R7-E1
+## R7.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R8-E1
+## R8.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R8-E2
+## R8.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R9-E1
+## R9.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R9-E2
+## R9.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R10-E1
+## R10.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts; imports entry instruction-model-schema.
 
-## R12-E1
+## R12.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R13-E1
+## R13.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/design-examples.fixture.ts)
 
@@ -854,763 +854,763 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 For cyber-agentkit#744: cited until 2026-12-23 as `design-examples-fixture`.
 
-## R14-E1
+## R14.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R14-E2
+## R14.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R14-E3
+## R14.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts.
 
-## R14-E4
+## R14.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R14-E5
+## R14.5
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R14-E6
+## R14.6
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R15-E1
+## R15.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts; imports entry find-section.
 
-## R15-E2
+## R15.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R16-E1
+## R16.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R17-E1
+## R17.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R18-E1
+## R18.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R18-E2
+## R18.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R19-E1
+## R19.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R19-E2
+## R19.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R19-E3
+## R19.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R19-E4
+## R19.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R20-E1
+## R20.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R20-E2
+## R20.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/check-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-instruction-file; removed sdd.from src/instruction-language/check-instruction-file.ts; imports entry check-instruction-file.
 
-## R21-E1
+## R21.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R21-E2
+## R21.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts.
 
-## R22-E1
+## R22.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R22-E2
+## R22.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R22-E3
+## R22.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R23-E1
+## R23.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R23-E2
+## R23.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R23-E3
+## R23.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts.
 
-## R24-E1
+## R24.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R24-E2
+## R24.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R27-E1
+## R27.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R27-E2
+## R27.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/section-address.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-address; removed sdd.from src/instruction-language/section-address.ts.
 
-## R28-E1
+## R28.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R28-E2
+## R28.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R28-E3
+## R28.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R28-E4
+## R28.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R28-E5
+## R28.5
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R28-E6
+## R28.6
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R29-E1
+## R29.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R29-E2
+## R29.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R30-E1
+## R30.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R30-E4
+## R30.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R30-E5
+## R30.5
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R30-E2
+## R30.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts.
 
-## R30-E3
+## R30.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R31-E1
+## R31.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R31-E2
+## R31.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R32-E1
+## R32.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R33-E1
+## R33.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R33-E2
+## R33.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts; imports entry dependency-closure.
 
-## R33-E3
+## R33.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/front-matter.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from front-matter; removed sdd.from src/instruction-language/front-matter.ts; imports entry front-matter.
 
-## R33-E4
+## R33.4
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts; imports entry input-hashes.
 
-## R33-E5
+## R33.5
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R34-E1
+## R34.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R34-E2
+## R34.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R34-E3
+## R34.3
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts; imports entry reference-compose.
 
-## R34-E4
+## R34.4
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts.
 
-## R34-E5
+## R34.5
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts.
 
-## R34-E6
+## R34.6
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R35-E1
+## R35.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R35-E2
+## R35.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/front-matter.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from front-matter; removed sdd.from src/instruction-language/front-matter.ts.
 
-## R35-E3
+## R35.3
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R36-E1
+## R36.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/front-matter.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from front-matter; removed sdd.from src/instruction-language/front-matter.ts.
 
-## R36-E2
+## R36.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R36-E3
+## R36.3
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R36-E4
+## R36.4
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R36-E5
+## R36.5
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R37-E1
+## R37.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/front-matter.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from front-matter; removed sdd.from src/instruction-language/front-matter.ts.
 
-## R37-E2
+## R37.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R37-E3
+## R37.3
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R37-E4
+## R37.4
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R38-E1
+## R38.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/front-matter.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from front-matter; removed sdd.from src/instruction-language/front-matter.ts.
 
-## R38-E2
+## R38.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R38-E3
+## R38.3
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R38-E4
+## R38.4
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R39-E1
+## R39.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R39-E2
+## R39.2
 
 Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts; imports entry judge-sections.
 
-## R40-E1
+## R40.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R40-E2
+## R40.2
 
 Record before 2026-12-23: (induced, from src/section-judge/judge-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from judge-sections; removed sdd.from src/section-judge/judge-sections.ts.
 
-## R40-E3
+## R40.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R40-E4
+## R40.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/check-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-instruction-file; removed sdd.from src/instruction-language/check-instruction-file.ts.
 
-## R40-E5
+## R40.5
 
 Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts; imports entry apply-enhancement.
 
-## R40-E6
+## R40.6
 
 Record before 2026-12-23: (induced, from src/section-enhance/enhance-files.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from enhance-files; removed sdd.from src/section-enhance/enhance-files.ts; imports entry enhance-files.
 
-## R40-E7
+## R40.7
 
 Record before 2026-12-23: (induced, from src/section-enhance/recognise-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from recognise-sections; removed sdd.from src/section-enhance/recognise-sections.ts; imports entry recognise-sections.
 
-## R40-E8
+## R40.8
 
 Record before 2026-12-23: (induced, from src/section-enhance/apply-enhancement.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from apply-enhancement; removed sdd.from src/section-enhance/apply-enhancement.ts.
 
-## R41-E1
+## R41.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R41-E2
+## R41.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R42-E1
+## R42.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R42-E2
+## R42.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/heading-annotation-run.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; removed sdd.from src/instruction-language/heading-annotation-run.ts; imports entry heading-annotation-run.
 
-## R43-E1
+## R43.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R43-E2
+## R43.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/check-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-instruction-file; removed sdd.from src/instruction-language/check-instruction-file.ts.
 
-## R44-E1
+## R44.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R56-E1
+## R56.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R56-E2
+## R56.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/section-address.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-address; removed sdd.from src/instruction-language/section-address.ts.
 
-## R56-E3
+## R56.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/check-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-instruction-file; removed sdd.from src/instruction-language/check-instruction-file.ts.
 
-## R46-E1
+## R46.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R47-E1
+## R47.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R48-E1
+## R48.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R48-E2
+## R48.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R49-E1
+## R49.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R50-E1
+## R50.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R50-E2
+## R50.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R51-E1
+## R51.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R51-E2
+## R51.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R52-E1
+## R52.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R53-E1
+## R53.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R55-E1
+## R55.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts.
 
-## R57-E1
+## R57.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R57-E2
+## R57.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
 
-## R57-E3
+## R57.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/section-address.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-address; removed sdd.from src/instruction-language/section-address.ts.
 
-## R57-E4
+## R57.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R58-E1
+## R58.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R58-E2
+## R58.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/heading-annotation-run.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; removed sdd.from src/instruction-language/heading-annotation-run.ts.
 
-## R59-E1
+## R59.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R59-E2
+## R59.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/section-address.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from section-address; removed sdd.from src/instruction-language/section-address.ts.
 
-## R60-E1
+## R60.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R60-E2
+## R60.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/instruction-model-schema.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model-schema; removed sdd.from src/instruction-language/instruction-model-schema.ts.
 
-## R60-E3
+## R60.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/annotations.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from annotations; removed sdd.from src/instruction-language/annotations.ts; imports entry annotations.
 
-## R61-E1
+## R61.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R61-E2
+## R61.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/heading-annotation-run.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; removed sdd.from src/instruction-language/heading-annotation-run.ts.
 
-## R62-E1
+## R62.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R62-E2
+## R62.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/check-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-instruction-file; removed sdd.from src/instruction-language/check-instruction-file.ts.
 
-## R63-E1
+## R63.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/resolve-edges.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-edges; removed sdd.from src/instruction-language/resolve-edges.ts.
 
-## R63-E2
+## R63.2
 
 Record before 2026-12-23: (induced, from src/instruction-design/lookup-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from lookup-instruction-file; removed sdd.from src/instruction-design/lookup-instruction-file.ts; imports entry lookup-instruction-file.
 
-## R64-E1
+## R64.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R65-E1
+## R65.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R65-E2
+## R65.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/check-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from check-instruction-file; removed sdd.from src/instruction-language/check-instruction-file.ts.
 
-## R66-E1
+## R66.1
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
-## R66-E2
+## R66.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
@@ -1636,10 +1636,10 @@ The Council 2026-12-22, cyber-agentkit#795: approved with the design decision D1
 
 The Council 2026-12-22, cyber-agentkit#795 P9: "ok"; and "we should work on 795", which put it before #798.
 
-## R36-E6
+## R36.6
 
 Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
 
-## R36-E7
+## R36.7
 
 Induced from how the code is split in cyber-agentkit#795: runner calls inputs.

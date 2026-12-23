@@ -22,6 +22,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today the language can point at an id only with a `depends` edge or a Markdown link a check compares to those edges. Both mean "this section needs that content". A verdict row that names R4 after R4 is gone has no language form, so nothing reports it.
 
+## Key terms
+
+- **K1** (approved) **mention**: a target with an address, in square brackets, in the text of an opted-in file, such as `[#R4]` or `[spec.md#auth]`. It refers to a declared id and is not a `depends` edge. The check resolves it as it resolves an edge: to one section or entry, or to nothing.
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and Identifier in [identifier](../identifier/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier -->
+
 ## Non-goals
 
 - **N1** (directed) Criteria as a language construct. A mention targets a section or entry id; SDD decides that the id is a criterion.
@@ -31,14 +38,7 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **N3** (induced) Changing `depends`. An edge still means the source needs the target's content.
   <!-- ail sdd.decided-by: cyber-agentkit#739 -->
 
-## Key terms
-
-- **K1** (approved) **mention**: a target with an address, in square brackets, in the text of an opted-in file, such as `[#R4]` or `[spec.md#auth]`. It refers to a declared id and is not a `depends` edge. The check resolves it as it resolves an edge: to one section or entry, or to nothing.
-  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and Identifier in [identifier](../identifier/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -67,7 +67,7 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **Entry points:** the author writes the file.
 - **Inputs:** the mention.
 - **Success:** the mention is not a `depends` edge.
-- **Extensions:** none.
+- **Extensions:** none, R3 holds for every mention.
 
 ### **UC3** (approved) — A mention follows the id it names (A2)
 <!-- ail -->
