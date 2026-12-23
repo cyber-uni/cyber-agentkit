@@ -43,6 +43,10 @@ Lists, shows, writes, and deletes the files of one skill's `assets/` folder, and
   <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
 - **E14** (induced) a link that only leads to the repository does not count.
   <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+- **E15** (induced) a skill folder reached through a link is written like any other: a folder of either name below `assets/` that no link there leads to is written.
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+- **E16** (induced) what a link at `assets/` or below leads into a tool folder, and a skill folder led into one by a link, stay refused.
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
 
 ## Decision graph
 
@@ -63,4 +67,6 @@ flowchart TD
   D -->|"E12: create below a dangling link"| PE12([refused])
   D -->|"E13: a linked path reaches a nested tool folder"| PE13([refused])
   D -->|"E14: a link leads to the repository itself"| PE14([written])
+  D -->|"E15: a link leads to the skill folder, and none at assets/ or below"| PE15([written])
+  D -->|"E16: a link at assets/ or below, or of the skill folder, leads into a tool folder"| PE16([refused])
 ```

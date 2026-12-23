@@ -61,3 +61,11 @@ Induced from src/assets/skill-assets.ts: One simple rule for tool folders at any
 ## E14
 
 Induced from src/assets/skill-assets.ts: One simple rule for tool folders at any depth.
+
+## E15
+
+Induced from src/assets/skill-assets.ts: Final round of the fix for writes through links, after a re-review.
+
+## E16
+
+Induced from src/assets/skill-assets.ts: Final round of the fix for writes through links, after a re-review.

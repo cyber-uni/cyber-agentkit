@@ -23,7 +23,7 @@ Writes and removes the selection file of a name.
   <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
 - **E4** (induced) a project selection that a link leads into a `.git` or `node_modules` folder is refused with `path-invalid`: nothing is written or removed.
   <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
-- **E5** (induced) a selection file on a dangling link whose target has no parent folder is refused with `path-invalid`, naming the link.
+- **E5** (induced) writing a selection whose folder does not exist because a link leads there is refused with `path-invalid`, naming the link.
   <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
 - **E6** (induced) a selection that reaches the `.git` or `node_modules` of the repository is refused when that folder is itself a link.
   <!-- ail sdd.from: asset#R97, src/assets/select-asset.ts -->
@@ -37,6 +37,8 @@ Writes and removes the selection file of a name.
   <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
 - **E11** (induced) a selection that a link takes to a place inside `node_modules` at any depth is refused.
   <!-- ail sdd.from: asset#R97, src/assets/select-asset.ts -->
+- **E12** (induced) a project `assets/` folder that is a link to a folder that does not exist is refused, naming the link.
+  <!-- ail sdd.from: asset#R98, src/assets/select-asset.ts -->
 
 ## Decision graph
 
@@ -47,11 +49,12 @@ flowchart TD
   D -->|"E2: a project selection file leads out of the repository through a link"| O2([refused])
   D -->|"E3: a user selection file is on a link"| O3([the link is followed])
   D -->|"E4: a link leads a project selection into .git or node_modules"| PE4([refused])
-  D -->|"E5: the selection file is on a dangling link with no parent folder"| PE5([refused])
+  D -->|"E5: writing a selection whose folder does not exist because a link leads there is refused with path-invalid, naming the link"| PE5([refused])
   D -->|"E6: the selection reaches a linked .git or node_modules"| PE6([refused])
   D -->|"E7: a nested workspace root"| PE7([the link is followed])
   D -->|"E8: the root is the home folder"| PE8([the link is followed])
   D -->|"E9: the root is a link"| PE9([the repository of its target])
   D -->|"E10: clear a dangling selection link"| PE10([the link is removed])
   D -->|"E11: a link takes the selection inside a nested node_modules"| PE11([refused])
+  D -->|"E12: the project folder is a link to a folder that does not exist"| PE12([refused])
 ```

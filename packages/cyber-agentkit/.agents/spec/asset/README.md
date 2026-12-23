@@ -35,7 +35,7 @@ permission allow/deny list, say).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N6** (assumed) Loading by name a file with no `.` in its name, such as `LICENSE`, or one whose name R90 refuses. A skill points to it by path.
   <!-- ail -->
-- **N7** (induced) Guarding against hard links, or against a link put in place of an existing file or folder between the check and the write.
+- **N7** (induced) Guarding against hard links, against a link put in place of an existing file or folder between the check and the write, or against writes into a git folder inside the repository that a `.git` file names, as `git init --separate-git-dir` makes.
   <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/link-location.ts -->
 
 ## Key terms
@@ -122,7 +122,7 @@ permission allow/deny list, say).
     <!-- ail sdd.from: cyber-agentkit#798 -->
   - **UC2.7** (induced) `select` or `create --copy` with a qualified `<plugin>/<name>`: refused, and nothing is written.
     <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/copy-asset.ts -->
-  - **UC2.8** (induced) Links lead what `select` or `create --copy` would write where it may not write (R79, R80, R97): refused, and nothing is written or removed.
+  - **UC2.8** (induced) Links lead what `select` or `create --copy` would write where it may not write (R79, R80, R97, R98): refused, and nothing is written or removed.
     <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/select-asset.ts -->
 
 ## Criteria
@@ -185,10 +185,10 @@ permission allow/deny list, say).
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 - **R96** (induced) By path, an `assets/` folder that is a link to a folder inside the repository is read and written where it leads, except as R97 says. A path through a linked folder that stays inside `assets/` is shown, created, updated, and deleted as any other path, but `list` lists no file through it. (UC1.6)
   <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/link-location.ts -->
-- **R97** (induced) A by-path write, and a project-scope `select`, `--clear`, or `create --copy`, is refused when links lead what it would write into a `.git` or `node_modules` folder: once a link in the repository (K11) is followed, a location in a folder of either name at any depth below the repository, in any case of letters, or at or below the repository's own two, wherever those lead. A link that goes by `node_modules` to a folder elsewhere in the repository is followed, and a path that no link in the repository leads there is not refused. (UC1.6, UC2.8)
+- **R97** (induced) A by-path write, and a project-scope `select`, `--clear`, or `create --copy`, is refused when links lead what it would write into a `.git` or `node_modules` folder: once such a link is followed, a location in a folder of either name at any depth below the repository (K11), in any case of letters, or at or below the repository's own two, wherever those lead. For a by-path write such a link is one at `assets/` or below, judged from the skill folder's real location, or one that leads the skill folder itself into such a folder; for the others it is any link in the repository. A link that goes by `node_modules` to a folder elsewhere in the repository is followed. It does not refuse a path when no such link was followed; R5 still applies. (UC1.6, UC2.8)
   <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/copy-asset.ts -->
-- **R98** (induced) Writing a selection through a link whose target has no parent folder is refused, naming the link, and so is a by-path `create` below a link to a folder that does not exist; clearing a selection is not. (UC1.6, UC2.8)
-  <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/link-location.ts -->
+- **R98** (induced) Writing a selection is refused, naming the link, when the folder it would land in does not exist because a link leads there; so is a by-path `create`; clearing a selection is not. (UC1.6, UC2.8)
+  <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/link-location.ts, src/assets/skill-assets.ts -->
 - **R99** (induced) In the home folder the project `assets/` folder is the user's own, so a project-scope `select`, `--clear`, or `create --copy` there follows links as the user scope does: R79, R80, and R97 refuse none of them for where they lead. (UC2.3, UC2.5)
   <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/select-asset.ts -->
 

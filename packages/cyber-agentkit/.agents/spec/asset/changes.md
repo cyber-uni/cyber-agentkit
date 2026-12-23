@@ -524,9 +524,13 @@ Second round of the fix for writes through links, after a cold review: induced f
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
 ## UC2.8
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
 
 ## R96
 
@@ -541,6 +545,8 @@ Second round of the fix for writes through links, after a cold review: induced f
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
 One simple rule for tool folders at any depth. Updated through the command: text.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
 
 ## R96.1
 
@@ -569,6 +575,10 @@ Second round of the fix for writes through links: induced from the code.
 The dangling link is found by link-location. Updated through the command: added sdd.from src/assets/link-location.ts.
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
+A by-path create follows the same rule. Updated through the command: added sdd.from src/assets/skill-assets.ts.
 
 ## R98.1
 

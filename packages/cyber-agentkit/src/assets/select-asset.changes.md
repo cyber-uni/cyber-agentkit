@@ -22,6 +22,8 @@ Induced from src/assets/select-asset.ts: the second round of the fix for writes 
 
 Induced from src/assets/select-asset.ts: the second round of the fix for writes through links.
 
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
 ## E6
 
 Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.
@@ -45,3 +47,7 @@ Induced from src/assets/select-asset.ts: Third round of the fix for writes throu
 ## E11
 
 Induced from src/assets/select-asset.ts: One simple rule for tool folders at any depth.
+
+## E12
+
+Induced from src/assets/select-asset.ts: Final round of the fix for writes through links, after a re-review.
