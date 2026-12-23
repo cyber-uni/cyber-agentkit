@@ -55,7 +55,7 @@ export function copyAsset(layers: AssetLayers, args: CopyAssetArgs): CopyAssetRe
 	}
 	const dir = args.scope === 'user' ? userAssetsDir(args.home) : projectAssetsDir(resolve(args.root))
 	const path = join(dir, source.file as string)
-	const location = tierFileLocation(path, args.scope, args.root)
+	const location = tierFileLocation(path, args.scope, args.root, args.home)
 	const taken = assetCandidateFiles(name.name, resolved.fullName)
 		.map((file) => join(dir, file))
 		.find((file) => existsSync(file))

@@ -124,3 +124,15 @@ describe('copy asset through links', () => {
 		}
 	})
 })
+
+describe('copy asset in the home folder', () => {
+	it('E8: follows links there, whose project folder is the user one', () => {
+		const { home, skill, layers } = assetSetup()
+		put(skill, 'assets/x.json', 'skill\n')
+		const outside = mkdtempSync(join(tmpdir(), 'outside-'))
+		mkdirSync(join(home, '.agents'))
+		symlinkSync(outside, join(home, '.agents/assets'))
+		copyAsset(layers, { root: home, home, name: 'x.json', scope: 'project', copy: 'default' })
+		expect(readFileSync(join(outside, 'x.json'), 'utf8')).toBe('skill\n')
+	})
+})

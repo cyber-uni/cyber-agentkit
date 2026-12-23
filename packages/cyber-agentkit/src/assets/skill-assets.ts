@@ -120,14 +120,21 @@ function guardFolder(dir: string, root: string): void {
 	}
 }
 
+/** True when the working folder is the home folder, where the project `assets/` folder is the user's own. */
+function isHome(root: string, home: string): boolean {
+	const folder = linkLocation(root)
+	return folder !== undefined && folder.real === linkLocation(home)?.real
+}
+
 /**
  * Where a write to a file of a tier's `assets/` folder lands. A project one must land inside the repository
- * root, and not be led into a `.git` or `node_modules` folder; a user one is followed wherever the person linked it.
+ * root, and not be led into a `.git` or `node_modules` folder; a user one, the project one of the home folder
+ * included, is followed wherever the person linked it.
  */
-export function tierFileLocation(path: string, scope: 'project' | 'user', root: string): LinkLocation {
+export function tierFileLocation(path: string, scope: 'project' | 'user', root: string, home: string): LinkLocation {
 	const location = linkLocation(path)
 	if (!location) throw leaves(`${path} is on links that loop.`)
-	if (scope === 'user') return location
+	if (scope === 'user' || isHome(root, home)) return location
 	const repository = repositoryLocation(root)
 	if (!repository || !within(repository.real, location.real)) {
 		throw leaves(`${path} leads out of the repository through a link.`)

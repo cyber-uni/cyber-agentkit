@@ -167,6 +167,15 @@ describe('select asset: the folders and the repository of the link checks', () =
 		expect(readFileSync(join(root, 'shared/x.json.select'), 'utf8')).toBe('plugin-a\n')
 	})
 
+	it('E8: follows links in the home folder, whose project folder is the user one', () => {
+		const { home, select } = setup()
+		const outside = mkdtempSync(join(tmpdir(), 'outside-'))
+		mkdirSync(join(home, '.agents'))
+		symlinkSync(outside, join(home, '.agents/assets'))
+		select({ root: home, home })
+		expect(readFileSync(join(outside, 'x.json.select'), 'utf8')).toBe('plugin-a\n')
+	})
+
 	it('E9: follows the links of the root before looking for the repository', () => {
 		const { root, select } = setup()
 		mkdirSync(join(root, 'sub/.agents'), { recursive: true })
