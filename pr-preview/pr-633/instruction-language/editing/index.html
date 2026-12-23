@@ -148,13 +148,43 @@ count.</p>
 </tr>
 <tr>
 <td><code dir="auto">unresolved-edge</code></td>
-<td>A <code dir="auto">depends</code> target names nothing, or more than one thing</td>
-<td>Correct it, or use a longer address</td>
+<td>A <code dir="auto">depends</code> target names nothing, or more than one thing, or a key for a URL has a <code dir="auto">#</code> part it doesn’t take</td>
+<td>Correct it, or use a longer address. Put the <code dir="auto">#</code> part in the declared URL, with its own key. For an issue, write its URL</td>
 </tr>
 <tr>
 <td><code dir="auto">unresolved-mention</code></td>
 <td>A mention names nothing, or more than one thing</td>
 <td>The same</td>
+</tr>
+<tr>
+<td><code dir="auto">duplicate-short-key</code></td>
+<td>A <a href="/cyber-agentkit/pr-preview/pr-633/instruction-language/references/#short-keys">short key</a> is declared twice. The first one counts</td>
+<td>Rename or remove one</td>
+</tr>
+<tr>
+<td><code dir="auto">repeated-declaration</code></td>
+<td>The front matter has the same <code dir="auto">ail.</code> key twice, so it can’t be read</td>
+<td>Remove one</td>
+</tr>
+<tr>
+<td><code dir="auto">invalid-short-key</code></td>
+<td>The short key is not a valid name</td>
+<td>Start with a letter; use letters, digits, and <code dir="auto">-</code></td>
+</tr>
+<tr>
+<td><code dir="auto">invalid-declaration</code></td>
+<td>A short key stands for something other than one whole target</td>
+<td>Name one file, URL, or reference, with no <code dir="auto">#id</code></td>
+</tr>
+<tr>
+<td><code dir="auto">import-version</code></td>
+<td>An <code dir="auto">imports</code> target has a version, such as <code dir="auto">@1</code></td>
+<td>Drop it, or write <code dir="auto">implements</code></td>
+</tr>
+<tr>
+<td><code dir="auto">missing-declared-file</code></td>
+<td>The file a short key stands for is not there</td>
+<td>Correct the path</td>
 </tr>
 <tr>
 <td><code dir="auto">unknown-version</code></td>
@@ -205,6 +235,14 @@ count.</p>
 <td>A mention that Markdown reads as a link, so it is not checked</td>
 </tr>
 <tr>
+<td><code dir="auto">unsupported-asset</code></td>
+<td>A short key stands for an <code dir="auto">asset:</code> target, which AIL doesn’t support yet</td>
+</tr>
+<tr>
+<td><code dir="auto">misplaced-tool-key</code></td>
+<td>Another tool’s key in the comment that opts the file in. Give it a comment of its own</td>
+</tr>
+<tr>
 <td><code dir="auto">reserved-syntax</code></td>
 <td>Syntax kept for later, such as quotes around a path</td>
 </tr>
@@ -212,7 +250,7 @@ count.</p>
 </table>
 <div class="sl-heading-wrapper level-h2"><h2 id="format">Format</h2><a class="sl-anchor-link" href="#format"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Format”</span></a></div>
 <p><code dir="auto">format</code> gives every comment one layout: one comment for each section or entry, <code dir="auto">id</code> first, then <code dir="auto">depends</code>, then other
-tools’ keys. It never changes your wording, and it refuses a file with errors.</p>
+tools’ keys. At the top of the file, another tool’s comment stays apart from the one that opts the file in. It never changes your wording, and it refuses a file with errors.</p>
 <div class="expressive-code"><figure class="frame is-terminal not-content"><figcaption class="header"><span class="title"></span><span class="sr-only">Terminal window</span></figcaption><pre data-language="sh"><code><div class="ec-line"><div class="code"><span style="--0:#82AAFF;--1:#3B61B0">cyber-agentkit</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">instruction</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">format</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">AGENTS.md</span><span style="--0:#D6DEEB;--1:#403F53"> </span><span style="--0:#ECC48D;--1:#3B61B0">docs</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="cyber-agentkit instruction format AGENTS.md docs"><div></div></button></div></figure></div>
 <p>A folder is searched for <code dir="auto">.md</code> files. Files that don’t opt in are skipped.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="restructure">Restructure</h2><a class="sl-anchor-link" href="#restructure"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Restructure”</span></a></div>

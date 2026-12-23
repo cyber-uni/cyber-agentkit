@@ -59,6 +59,44 @@ metadata:
   ail.depends: "docs/glossary.md, #setup"
 ```
 
+### Short keys
+
+When a file names the same target often, give the target a short key once, and use the key in its place:
+
+```yaml
+metadata:
+  ail: "1.0"
+  ail.imports.style: docs/style.md
+  ail.depends: "style#tone"
+```
+
+In a file without front matter, the key goes in the opt-in comment, without `ail.`:
+
+```markdown
+<!-- ail 1.0; imports.style: docs/style.md; depends: style#tone -->
+```
+
+After that, `style#tone` works in every `depends` of the file, and `[style#tone]` in its text.
+
+- A key is letters, digits, and `-`, and starts with a letter. Pick one that resembles the target's name, so a reader who
+  sees only the key can still find the file.
+- It stands for one whole file, URL, or reference: `docs/style.md`, `https://example.com/spec`, or `ref:commit.message`.
+  Put the `#id` where you use the key.
+- A key for a URL takes the name of a part of the page: `spec#Key_Terms` or `code#L10-L20`. The name starts with a letter
+  and holds letters, digits, `-`, `_`, and `.`. The URL may have a `#` part of its own; the two are kept apart. AIL
+  doesn't look for the part on the page.
+- For a part with any other name, such as `#/guide`, put it in the URL and give that URL its own key. To depend on an
+  issue, write the issue's URL. In a `depends`, `tools#123` fails the check. In square brackets it is ordinary text, so
+  `[tools#123]` can still name an issue when `tools` is a key for the repository.
+- A URL may hold a comma, as long as no space follows it. In the opt-in comment, a `;` ends the value, so write one in a
+  URL as `%3B`, or declare the key in front matter.
+- A key wins over a file of the same name. Write `./style` for the file.
+- A key works only in the file that declares it.
+- A key alone is not a dependency. An eval case re-runs for the target only when a `depends` uses the key.
+
+Write `ail.implements.<key>` in place of `ail.imports.<key>` when the file does what the target asks for, such as
+`ail.implements.recipe: ref:scaffold.recipe@1`. Only this form takes a version, `@1`.
+
 ## Mentions
 
 A mention is an address in square brackets, in ordinary text:

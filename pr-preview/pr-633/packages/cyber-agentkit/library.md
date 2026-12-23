@@ -163,7 +163,21 @@ stale. A heading, code, a comment, and a Markdown link hold no mention. Text tha
 as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
 mention as they treat a `depends` edge, and a trace marks it with `mention: true`.
 
-The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `not-found`, `ambiguous` with
+A file can give a target a short key, with `ail.imports.<key>` or `ail.implements.<key>` in its frontmatter, or `imports.<key>` or
+`implements.<key>` in its opt-in comment. The model holds each one it can use in `declarations` (type `InstructionDeclaration`). An
+edge or a mention written with a key keeps its `target` as written, and has the `key`, what it `standsFor`, and the same `path`,
+`reference`, `id`, and `parsed` as the target written out. When the key is for a URL, `standsFor` and `path` are the URL as
+declared, and the part of the page after the key is in `address`. Any other text after the `#` makes an edge unresolved, with the
+reason `invalid-url-address`, and makes a bracketed text plain. `parseInstructionFile()` does not look for a declared file:
+`checkInstructionFile` does.
+
+Frontmatter that writes one declaration twice cannot be read, so `parseInstructionFile()` and `parseInstructionTree()` answer
+`undefined` for the file, as they do for one that does not opt in. `checkInstructionFile` tells the two apart. The lookup you
+pass to it or to `resolveInstructionEdges` may answer `{ model: undefined, repeated: true }` for such a file, and an edge to
+one of its sections then has the reason `repeated-declaration`.
+
+The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `repeated-declaration` with
+the `path`, `line`, and `message` of a file whose frontmatter writes a declaration twice, `not-found`, `ambiguous` with
 the `paths` it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
 declaration than it did, it answers `broken-edge` with the file and the target, or `ambiguous`, and rewrites nothing.
 
@@ -183,7 +197,8 @@ and address name that declaration. `instruction trace <file> <id> --also <other>
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. Every other character stays as written.
 `renameInstructionIdAcross(text, path, address, nextId, others)` also rewrites every `depends` edge of each named other
-file whose path and address name that declaration. A named other file that does not opt in is left as written. When the
+file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
+frontmatter writes a declaration twice refuses the rename with `repeated-declaration`. When the
 rename is refused, no named file is rewritten.
 `instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
@@ -267,7 +282,8 @@ ref, so the CI checkout must hold the base ref's history. A shallow checkout fai
 its manifest declares, and returns one verdict per plugin section: `current`, `outdated`, `edited` (with the colliding
 sentences when the owner's change collides with the plugin's), `owner's own`, `can't tell`, or `missing`. A section
 with no history is judged against its current wording. `judgeSections({ text, path, plugins })` does the same from
-text already read. Neither writes a file. A file that does not opt in comes back `not-opted-in` with no verdicts, and a
+text already read. Neither writes a file. A file that does not opt in comes back `not-opted-in` with no verdicts, one
+whose frontmatter writes a declaration of a short key twice comes back `repeated-declaration` with its `line` and `message`, and a
 plugin section held twice or where a plugin section is not accepted, a history with entries that do not parse, and a
 section file that is no well-formed section are listed apart from the verdicts. A file or plugin that cannot be read
 throws `JudgeInputError`, which carries a stable `code`. `cyber-agentkit instruction judge <file> --root <plugin root>`
@@ -279,8 +295,9 @@ prints the same result as data; it exits 0 whenever judging ran, so a `doctor` o
 global agent instructions file, one action: `offer` (the plugin's newer wording merged with the owner's own sentences),
 `add` (a section the file lacks, for the file its front matter says it belongs in, with the plugin's coverage test beside
 it), `ask` (the owner chooses what to keep when the edits collide), `leave` (the owner's own section), `already-global`,
-`nothing`, `tell-where` (the file it belongs in does not opt in, or was not given), or `unresolved`. It reads and writes
-nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
+`nothing`, `tell-where` (the file it belongs in does not opt in, cannot be read, or was not given), or `unresolved`. It reads and writes
+nothing. A file whose frontmatter writes a declaration of a short key twice has the status `repeated-declaration` in the plan, and is
+offered nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
 matter, optionally followed by the reason in prose (`destination: global, it is personal`), which the item carries as
 `destinationReason` for the skill to show the owner; any other value is `unresolved` for a missing section and fails
 `history check` as `section-destination-invalid`, so a misspelt destination is never read as the repository. When a
@@ -288,7 +305,7 @@ section belongs in a global file that does not opt in, the `tell-where` item nam
 `alternative`, and nothing is written there unless the owner picks it (`to`, or `--to <key>=repository`). The section
 file also keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
 part of the wording. `applyEnhancement({ text, path, change })` writes one approved change to a file's text, found by
-the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in.
+the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in, or whose frontmatter writes a declaration twice.
 `enhanceInstructionFiles({ file, global, roots, approve, resolve, to })` reads the files and plugins, plans, and writes only
 the sections named in `approve`, or given the owner's chosen text in `resolve`, or whose alternative file the owner
 picked in `to`. A section the file holds carries the plugin's current wording as `text`, and `resolve` also writes a
