@@ -3,8 +3,8 @@ import type { PlannedCase, TestPlan } from './test-plan.js'
 /** The most one batch of a test may run and cost (#620): the test budget, or the ceiling `--batch-cost` and `--batch-runs` set. */
 export type BatchCeiling = { cost: number; runs: number }
 
-/** One batch: whole cases, with the runs they make and what they are estimated to cost. */
-export type TestBatch = { cases: string[]; runs: number; estimate: number | null; weight?: number }
+/** One batch: whole rounds, with the runs they make and what they are estimated to cost. */
+export type TestBatch = { cases: string[]; rounds: string[][]; runs: number; estimate: number | null }
 
 /** What a plan, split by `splitIntoBatches`, runs in each batch. */
 export type PlannedBatches = {
@@ -12,13 +12,9 @@ export type PlannedBatches = {
 	batches: TestBatch[]
 }
 
-type Priced = { id: string; weight?: number; runs: number; cost: number | null }
-
 /**
- * Splits the cases of a plan that is over `ceiling`, or that spans more than one weight, into batches (#620, #639). A
- * case is never split: its runs, and its baseline runs, stay in one batch. Cases stay in plan order, which is the
- * phase order `orderCases` set. A batch does not mix weights, so a leftover of the ceiling never starts the next
- * phase. A case bigger than the ceiling gets a batch of its own.
+ * Splits the rounds of a plan that is over `ceiling` into batches (#620, #793, R251). A round is never split, and rounds
+ * keep their order. A round over the ceiling, which holds one case, gets a batch of its own.
  *
  * `price` gives the runs and estimated cost of one planned case, `null` when no cost is known, in which case only the
  * run count bounds the batch.
@@ -27,50 +23,36 @@ export function splitIntoBatches(
 	plan: TestPlan,
 	options: {
 		ceiling: BatchCeiling
-		/** The phase weight of each case by ID; a change of weight closes the current batch. */
-		weightOf?: Record<string, number>
+		rounds: string[][]
 		price: (item: PlannedCase) => { runs: number; estimate: number | null }
 	},
 ): PlannedBatches {
-	const priced: Priced[] = plan.cases.map((item) => {
-		const { runs, estimate } = options.price(item)
-		return {
-			id: item.id,
-			...(options.weightOf && options.weightOf[item.id] !== undefined ? { weight: options.weightOf[item.id] } : {}),
-			runs,
-			cost: estimate,
-		}
-	})
 	const { ceiling } = options
-	const fits = (runs: number, cost: number, more: Priced[]): boolean =>
-		runs + more.reduce((sum, item) => sum + item.runs, 0) <= ceiling.runs &&
-		cost + more.reduce((sum, item) => sum + (item.cost ?? 0), 0) <= ceiling.cost
-	const batches: Priced[][] = []
-	let current: Priced[] = []
-	const load = () => ({
-		runs: current.reduce((sum, item) => sum + item.runs, 0),
-		cost: current.reduce((sum, item) => sum + (item.cost ?? 0), 0),
-	})
-	const close = () => {
-		if (current.length) batches.push(current)
-		current = []
+	const load = (rounds: string[][]) => {
+		const priced = plan.cases.filter((item) => rounds.flat().includes(item.id)).map(options.price)
+		const known = priced.some((item) => item.estimate !== null)
+		return {
+			runs: priced.reduce((sum, item) => sum + item.runs, 0),
+			estimate: known ? priced.reduce((sum, item) => sum + (item.estimate ?? 0), 0) : null,
+		}
 	}
-	for (const item of priced) {
-		const held = load()
-		const weightChanged = current.length > 0 && current[0]?.weight !== undefined && item.weight !== current[0].weight
-		if (current.length && (weightChanged || !fits(held.runs, held.cost, [item]))) close()
-		current.push(item)
+	const batches: string[][][] = []
+	for (const round of options.rounds) {
+		const current = batches.at(-1)
+		const next = current && load([...current, round])
+		if (current && next && next.runs <= ceiling.runs && (next.estimate ?? 0) <= ceiling.cost) current.push(round)
+		else batches.push([round])
 	}
-	close()
 	return {
 		ceiling,
-		batches: batches.map((items) => ({
-			cases: items.map((item) => item.id),
-			runs: items.reduce((sum, item) => sum + item.runs, 0),
-			estimate: items.some((item) => item.cost !== null)
-				? Math.round(items.reduce((sum, item) => sum + (item.cost ?? 0), 0) * 100) / 100
-				: null,
-			...(items[0]?.weight !== undefined ? { weight: items[0].weight } : {}),
-		})),
+		batches: batches.map((rounds) => {
+			const { runs, estimate } = load(rounds)
+			return {
+				cases: rounds.flat(),
+				rounds,
+				runs,
+				estimate: estimate === null ? null : Math.round(estimate * 100) / 100,
+			}
+		}),
 	}
 }

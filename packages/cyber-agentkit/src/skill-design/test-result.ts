@@ -5,6 +5,7 @@ import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
 import { baselineRunsLeft, type PlannedCase, type TestPlan } from './test-plan.js'
+import type { RoundsRun } from './test-rounds.js'
 import { recognizeUsageLimit } from './usage-limits.js'
 
 /**
@@ -236,6 +237,8 @@ export type ResumeOptions = {
 	runs?: number
 	/** Set when the test ran with `--no-baseline` (#551); a resume runs without a baseline again. */
 	noBaseline?: true
+	/** Set when the test ran with `--keep-going` (#793); a resume keeps going too. */
+	keepGoing?: true
 }
 
 /** The saved result of `skill test`, the shape every Verification implementation writes (`test.md`). */
@@ -429,6 +432,10 @@ export type TestResult = {
 	replies?: string
 	/** promptfoo's own ID for the run, for `promptfoo view` and `promptfoo show eval <id>`. */
 	evalId?: string
+	/** In place of `evalId` when the test made several promptfoo runs, one per round. */
+	evalIds?: string[]
+	/** How the test's rounds went (R246), when it had more than one or left some out. */
+	rounds?: RoundsRun
 	/**
 	 * In `evals/expected.json`: the passes the author attested from the skill's real use, not from a run (#323). They decide
 	 * no `changed` or `moved`. In a `test` report, each is marked `stale` when the skill changed since it was recorded.

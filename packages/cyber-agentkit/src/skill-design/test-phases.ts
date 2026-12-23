@@ -1,8 +1,8 @@
 /**
- * The order and gate of a skill-test run (#639). Phases follow category weight. corpus and acceptance share the
+ * The order and sample of a skill-test run (#639). Phases follow category weight. corpus and acceptance share the
  * heaviest phase. Inside a phase, a load-bearing case (the only scheduled case for a criterion) comes before a case
  * that repeats coverage, then stability from saved history on this harness and this model, then corpus before
- * acceptance, fire before skip, then file order. An unmarked failure in the heaviest phase stops later phases. A
+ * acceptance, fire before skip, then file order. What stops a test early is its rounds (`test-rounds.ts`). A
  * lighter phase over the budget keeps every load-bearing case, then a prefix of the rest (#640).
  */
 import { type Category, resolveCategory } from './category-score.js'
@@ -11,14 +11,9 @@ import { caseRates, type TestResult } from './test-result.js'
 
 export type StabilityShape = 'always passing' | 'always failing' | 'thin' | 'mixed'
 
-/** The weight a phase-stop treats as the gate: the heaviest of the resolved weights, 5 with the shipped defaults. */
+/** The weight that is never sampled: the heaviest of the resolved weights, 5 with the shipped defaults. */
 export function gateWeight(weights: Record<Category, number>): number {
 	return Math.max(...Object.values(weights))
-}
-
-/** Whether this case is in the heaviest phase. */
-export function isGateCase(item: PlannedCase, weights: Record<Category, number>): boolean {
-	return weights[categoryOf(item)] === gateWeight(weights)
 }
 
 /** The category a planned case scores in: the one it names, else the kind's default. */
@@ -180,19 +175,4 @@ export function sampleLighterPhases(
 		if (kept.length < phase.length) sampled.push(...kept.map((item) => item.id))
 	}
 	return { cases: selected, sampled }
-}
-
-/** An unmarked `fail` in the heaviest phase. A known failure is not `fail`, so it does not stop the run. */
-export function unmarkedGateFailure(
-	result: Pick<TestResult, 'cases'>,
-	cases: PlannedCase[],
-	weights: Record<Category, number>,
-): boolean {
-	const byId = new Map(cases.map((item) => [item.id, item]))
-	const gate = gateWeight(weights)
-	return result.cases.some((item) => {
-		if (item.status !== 'fail') return false
-		const planned = byId.get(item.case)
-		return planned !== undefined && weights[categoryOf(planned)] === gate
-	})
 }

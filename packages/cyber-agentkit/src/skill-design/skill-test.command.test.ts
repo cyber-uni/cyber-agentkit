@@ -61,6 +61,12 @@ const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
 /** Raises the batch ceiling so a test over the budget still runs whole, for the tests that are about something else (#620). */
 const whole = ['--batch-cost', '1000', '--batch-runs', '1000']
 
+/** The config of the last round, with the cases of every round so far (#793). */
+const everyRound = (before: Record<string, unknown> | undefined, now: Record<string, unknown>) => ({
+	...now,
+	tests: [...((before?.['tests'] as unknown[]) ?? []), ...(now['tests'] as unknown[])],
+})
+
 /** A fake promptfoo: every run fires and passes every check, and the config it was given is kept. */
 function fakeRun(
 	seen: { config?: Record<string, unknown>; provider?: string },
@@ -69,7 +75,7 @@ function fakeRun(
 ): PromptfooRun {
 	return async (folder, config) => {
 		const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
-		seen.config = parsed
+		seen.config = everyRound(seen.config, parsed)
 		seen.provider = readFileSync(join(folder, 'provider.mjs'), 'utf8')
 		const tests = parsed['tests'] as { description: string; vars: { kind: string; rubrics: string } }[]
 		const results = tests.flatMap((test) =>
@@ -251,7 +257,8 @@ describe('skill test', () => {
 		await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root])
 		const folder = join(root, '.agents', 'skill-design', 'results', 'release-notes')
 		const saved = JSON.parse(readFileSync(join(folder, 'latest.json'), 'utf8'))
-		expect(saved.evalId).toBe('eval-abc')
+		// one promptfoo run per round
+		expect(saved.evalIds).toEqual(['eval-abc', 'eval-abc', 'eval-abc'])
 		expect(saved.replies).toBe(`${saved.at.replace(/:/g, '-')}.replies.json`)
 		const replies = JSON.parse(readFileSync(join(folder, saved.replies), 'utf8'))
 		expect(replies.length).toBeGreaterThan(0)
@@ -265,6 +272,7 @@ describe('skill test', () => {
 		const accepted = JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8'))
 		expect(accepted).not.toHaveProperty('replies')
 		expect(accepted).not.toHaveProperty('evalId')
+		expect(accepted).not.toHaveProperty('evalIds')
 	})
 
 	it('reports a guard case that passes without the skill too as expected, and one that fails as a fail (R160)', async () => {
@@ -452,7 +460,7 @@ describe('skill test', () => {
 			// each case has an entry first: --accept records no failing case without one (#479)
 			await test(skill.folder, fakeRun({}), root)
 			const first = expectedOf(skill).entries['two-prs']
-			await test(skill.folder, fakeRun({}, false), root, '--accept', '--all')
+			await test(skill.folder, fakeRun({}, false), root, '--accept', '--keep-going', '--all')
 			const latest = JSON.parse(readFileSync(join(results(root), 'release-notes', 'latest.json'), 'utf8'))
 			const expected = expectedOf(skill)
 			expect(expected.version).toBe(2)
@@ -501,7 +509,7 @@ describe('skill test', () => {
 		it('saves the entry of a case with none whose runs pass, without an accept, and says which (R80)', async () => {
 			const skill = goodSkill()
 			const root = gitRepo()
-			expect(await test(skill.folder, fakeRun({}, false), root)).toBe(1)
+			expect(await test(skill.folder, fakeRun({}, false), root, '--keep-going')).toBe(1)
 			// the trigger cases passed and had no entry; the failing outcome case gets none
 			const first = JSON.parse(printed())
 			expect(first.expectedWritten).toEqual([{ by: 'pass', cases: triggers }])
@@ -524,7 +532,7 @@ describe('skill test', () => {
 
 			const kept = readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')
 			stdout.mockClear()
-			await test(skill.folder, fakeRun({}, false), root) // a later fail replaces no entry
+			await test(skill.folder, fakeRun({}, false), root, '--keep-going') // a later fail replaces no entry
 			expect(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).toBe(kept)
 			expect(JSON.parse(printed())).not.toHaveProperty('expectedWritten')
 		})
@@ -610,7 +618,16 @@ describe('skill test', () => {
 			const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
 				createSkillCommand({ ...offline, runPromptfoo: fakeRun({}, false) }),
 			)
-			await app.parse(['node', 'cyber-agentkit', 'skill', 'test', goodSkill().folder, '--root', gitRepo()])
+			await app.parse([
+				'node',
+				'cyber-agentkit',
+				'skill',
+				'test',
+				goodSkill().folder,
+				'--root',
+				gitRepo(),
+				'--keep-going',
+			])
 			const lines = printed().split('\n')
 			expect(lines).toContain(`no expected entry yet, and passed: saved in evals/expected.json: ${triggers.join(', ')}`)
 			expect(lines).toContain(
@@ -705,8 +722,8 @@ describe('skill test', () => {
 						const rows = (ran.output as { results: { results: Record<string, any>[] } }).results.results
 						const row = rows.find(
 							(item) => item['testCase'].description === 'two-prs' && item['provider'].label === 'with-skill',
-						) as Record<string, any>
-						row['response'].error = unavailable
+						) as Record<string, any> | undefined
+						if (row) row['response'].error = unavailable
 						return ran
 					}
 					expect(await test(skill.folder, oneErrors, root)).toBe(1)
@@ -799,7 +816,7 @@ describe('skill test', () => {
 			expect(stderr.mock.calls.join('')).toContain('no-result')
 			expect(existsSync(join(skill.folder, 'evals', 'expected.json'))).toBe(false)
 			await test(skill.folder, fakeRun({}), root)
-			await test(skill.folder, fakeRun({}, false), root, '--all')
+			await test(skill.folder, fakeRun({}, false), root, '--all', '--keep-going')
 			stdout.mockClear()
 			expect(await sub('accept', skill.folder, root, run)).toBe(0)
 			expect(run).not.toHaveBeenCalled()
@@ -812,7 +829,7 @@ describe('skill test', () => {
 			it('is not accepted by skill accept: the others are, with a warning that names it', async () => {
 				const skill = goodSkill()
 				const root = gitRepo()
-				await test(skill.folder, fakeRun({}, false), root)
+				await test(skill.folder, fakeRun({}, false), root, '--keep-going')
 				expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
 				stdout.mockClear()
 				expect(await sub('accept', skill.folder, root)).toBe(0)
@@ -851,7 +868,17 @@ describe('skill test', () => {
 				const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
 					createSkillCommand({ ...offline, runPromptfoo: fakeRun({}, false) }),
 				)
-				await app.parse(['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, '--accept'])
+				await app.parse([
+					'node',
+					'cyber-agentkit',
+					'skill',
+					'test',
+					skill.folder,
+					'--root',
+					root,
+					'--accept',
+					'--keep-going',
+				])
 				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
 				const lines = printed().split('\n')
 				expect(lines).toContain(`accepted into evals/expected.json: ${triggers.join(', ')}`)
@@ -865,7 +892,7 @@ describe('skill test', () => {
 			it('writes an entry for each case that passed and none for one that failed', async () => {
 				const skill = goodSkill()
 				const root = gitRepo()
-				expect(await test(skill.folder, fakeRun({}, false), root, '--accept-passing')).not.toBe(0)
+				expect(await test(skill.folder, fakeRun({}, false), root, '--accept-passing', '--keep-going')).not.toBe(0)
 				expect(Object.keys(expectedOf(skill).entries)).toEqual(triggers)
 				expect(expectedOf(skill).entries).not.toHaveProperty('two-prs')
 			})
@@ -885,7 +912,7 @@ describe('skill test', () => {
 			it('keeps the passing cases of a failing run, so a plain rerun runs only the failure', async () => {
 				const skill = goodSkill()
 				const root = gitRepo()
-				await test(skill.folder, fakeRun({}, false), root, '--accept-passing')
+				await test(skill.folder, fakeRun({}, false), root, '--accept-passing', '--keep-going')
 				const seen: { config?: Record<string, unknown> } = {}
 				await test(skill.folder, fakeRun(seen), root)
 				const tests = seen.config?.['tests'] as { description: string }[]
@@ -1085,6 +1112,16 @@ describe('skill test progress (UC6)', () => {
 	})
 	const pause = (ms: number) => vi.advanceTimersByTimeAsync(ms)
 
+	/** Runs `run` for the first round, and a plain passing run for the later ones. */
+	const firstRound = (run: PromptfooRun): PromptfooRun => {
+		let rounds = 0
+		return (...given) => (rounds++ ? fakeRun({}) : run)(...given)
+	}
+	/** What was written after the plan line, apart from the line that starts each round. */
+	const runLines = () =>
+		errors()
+			.slice(1)
+			.filter((line) => !line.startsWith('round '))
 	async function testWith(folder: string, run: PromptfooRun, root: string, ...extra: string[]) {
 		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'json' }).command(
 			createSkillCommand({ ...offline, runPromptfoo: run, progress: { heartbeatMs: 60, pollMs: 10 }, threads: 16 }),
@@ -1318,8 +1355,8 @@ describe('skill test progress (UC6)', () => {
 				[end('two-prs', 1, 'pass', 48_000), end('two-prs', 2, 'fail', 125_000, 'baseline')],
 				[end('trigger-1', 3, 'not run', 300_000, 'skill', 'time limit')],
 			])
-			await testWith(goodSkill().folder, run, gitRepo())
-			expect(errors().slice(1)).toEqual([
+			await testWith(goodSkill().folder, firstRound(run), gitRepo())
+			expect(runLines()).toEqual([
 				'[1/24] two-prs run 1 (with skill): pass, 48s\n',
 				'[2/24] two-prs run 2 (without skill): fail, 2m05s\n',
 				'[3/24] trigger-1 run 3 (with skill): not run: time limit, 5m00s\n',
@@ -1338,8 +1375,8 @@ describe('skill test progress (UC6)', () => {
 				appendFileSync(file, `${JSON.stringify(quiet).slice(20)}\n`)
 				return inner(folder, config, output)
 			}
-			await testWith(goodSkill().folder, run, gitRepo())
-			expect(errors().slice(1)).toEqual([
+			await testWith(goodSkill().folder, firstRound(run), gitRepo())
+			expect(runLines()).toEqual([
 				'[1/24] trigger-1 run 1 (with skill): fired, 4s\n',
 				'[2/24] trigger-4 run 1 (with skill): not fired, 3s\n',
 			])
@@ -1362,15 +1399,15 @@ describe('skill test progress (UC6)', () => {
 			const inner = reporting([])
 			await testWith(
 				goodSkill().folder,
-				async (folder, config, output) => {
+				firstRound(async (folder, config, output) => {
 					await run(folder, config, output)
 					await pause(200)
 					appendFileSync(join(folder, 'progress.jsonl'), `${JSON.stringify(end('two-prs', 1, 'pass', 66_000))}\n`)
 					return inner(folder, config, output)
-				},
+				}),
 				gitRepo(),
 			)
-			const lines = errors().slice(1)
+			const lines = runLines()
 			// 200 ms with no run ended, and a heartbeat every 60 ms: one at 60, 120, and 180
 			expect(lines).toEqual([
 				'still running: 2 runs in progress, longest 1m5s\n',
@@ -1673,7 +1710,8 @@ describe('skill test --harness and --backend (#163)', () => {
 		const root = repo()
 		// it ran no case, so the test fails (#322), but it still saves the result
 		expect(await run(goodSkill().folder, root, { runPluginEval: pluginEval }, '--backend', 'plugin-eval')).toBe(1)
-		expect(calls.length).toBe(2)
+		// one call for the outcome round, and one for each of the two rounds of trigger cases
+		expect(calls.length).toBe(3)
 		const saved = JSON.parse(printed())
 		expect(saved).toMatchObject({ version: 1, skill: 'release-notes', baseline: 'without the skill' })
 		expect(saved.cases.map((c: { status: string }) => c.status)).toContain('not-run')
@@ -2063,7 +2101,7 @@ describe('skill test and the usage limit (R162, R163)', () => {
 		(seen: { config?: Record<string, unknown> }): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
-			seen.config = parsed
+			seen.config = everyRound(seen.config, parsed)
 			const tests = parsed['tests'] as { description: string; vars: Record<string, string> }[]
 			const results = tests.flatMap((test) =>
 				(JSON.parse(test.vars['__arms'] ?? '[]') as string[]).map((arm) => {
@@ -2411,7 +2449,8 @@ describe('skill test sandbox (#302)', () => {
 			if ('problem' in base) return base
 			const rows = (base.output as { results: { results: { response: { metadata: Record<string, unknown> } }[] } })
 				.results.results
-			if (rows[0]) rows[0].response.metadata['wroteOutside'] = ['/home/someone/.bashrc']
+			if (rows[0] && (rows[0] as { testCase?: { description?: string } }).testCase?.description === 'two-prs')
+				rows[0].response.metadata['wroteOutside'] = ['/home/someone/.bashrc']
 			return base
 		}
 		expect(await test(goodSkill().folder, run, repo(), '--sandbox', 'folder-only')).toBe(0)
@@ -2529,7 +2568,7 @@ describe('skill carry (R183)', () => {
 	it('refuses a case with no entry, a missing reason, and naming both or neither, writing nothing', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()
-		await test(skill.folder, fakeRun({}, false), root) // two-prs fails, so it has no entry
+		await test(skill.folder, fakeRun({}, false), root, '--keep-going') // two-prs fails, so it has no entry
 		const before = readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')
 		expect(await carry(skill.folder, '--case', 'two-prs', '--reason', 'x')).toBe(1)
 		expect(errors()).toContain('error: no-entry: two-prs has no expected entry to carry')
@@ -2709,6 +2748,22 @@ describe('skill test runs the stale cases only (R177)', () => {
 		expect(report()).not.toHaveProperty('selected')
 	})
 
+	it('R243: probes one case of each scope a shared change made stale before the rest', async () => {
+		const skill = scopedSkill()
+		const root = gitRepo()
+		await test(skill.folder, fakeRun({}), root)
+		const path = join(skill.folder, 'SKILL.md')
+		writeFileSync(path, readFileSync(path, 'utf8').replace('\n## ', '\nName the author.\n\n## '))
+		const seen: string[][] = []
+		const run: PromptfooRun = async (folder, config, out) => {
+			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
+			seen.push((parsed['tests'] as { description: string }[]).map((item) => item.description))
+			return fakeRun({})(folder, config, out)
+		}
+		expect(await test(skill.folder, run, root)).toBe(0)
+		expect(seen).toEqual([['audit-one', 'write-two', 'overview']])
+	})
+
 	it('reads a change only to whitespace as none, and counts only the selected runs in the estimate', async () => {
 		const skill = scopedSkill()
 		const root = gitRepo()
@@ -2780,7 +2835,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 		(seen: Seen, baselinePasses = false, baselineCalls: unknown[] = [], actualModel?: string): PromptfooRun =>
 		async (folder, config) => {
 			const parsed: Record<string, unknown> = parse(readFileSync(join(folder, config), 'utf8'))
-			seen.config = parsed
+			seen.config = everyRound(seen.config, parsed)
 			const labels = (parsed['providers'] as { label: string }[]).map((provider) => provider.label)
 			const tests = parsed['tests'] as {
 				description: string
@@ -3266,7 +3321,7 @@ describe('skill test baseline reuse and --no-baseline (#551)', () => {
 					}))
 					return { output: { results: { results } } }
 				}
-				seen.config = parsed
+				seen.config = everyRound(seen.config, parsed)
 				const labels = (parsed['providers'] as { label: string }[]).map((provider) => provider.label)
 				const results = tests.flatMap((test) =>
 					labels.flatMap((label) =>
@@ -3558,8 +3613,7 @@ describe('skill test batches (#620)', () => {
 		const skill = goodSkill()
 		const { run, seen } = recording()
 		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '1000', '--batch-cost', '1000')).toBe(0)
-		expect(seen).toHaveLength(1)
-		expect(seen[0]).toEqual(['two-prs', ...triggers])
+		expect(seen).toEqual([['two-prs'], triggers.slice(0, 4), triggers.slice(4)])
 		expect(printed()).not.toContain('"batch"')
 	})
 
@@ -3695,10 +3749,14 @@ describe('skill test phases (#639)', () => {
 		const skill = goodSkill()
 		const { run, seen } = recording()
 		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '1000', '--batch-cost', '1000')).toBe(0)
-		expect(seen).toEqual([['two-prs', 'trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6']])
+		expect(seen).toEqual([
+			['two-prs'],
+			['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4'],
+			['trigger-5', 'trigger-6'],
+		])
 	})
 
-	it('stops later phases on an unmarked weight-5 failure and exits non-zero', async () => {
+	it('R244: starts no later round after an unmarked failure and exits non-zero', async () => {
 		const skill = goodSkill()
 		const { run, seen } = recording(fakeRun({}, false))
 		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '9', '--batches', 'all')).toBe(1)
@@ -3706,7 +3764,7 @@ describe('skill test phases (#639)', () => {
 		expect(seen.flat()).not.toContain('trigger-1')
 	})
 
-	it('lists an unmarked lighter-phase failure and does not fail the command', async () => {
+	it('R244: fails the command on an unmarked failure in the lightest category too', async () => {
 		const skill = goodSkill({
 			'evals/evals.yaml': goodEvals.replace(
 				'- { id: two-prs, prompt: write the notes, files: files/two-prs }',
@@ -3716,7 +3774,7 @@ describe('skill test phases (#639)', () => {
 		})
 		const root = gitRepo()
 		const { run, seen } = recording(failCases('unit-one'))
-		expect(await test(skill.folder, run, root, ...whole)).toBe(0)
+		expect(await test(skill.folder, run, root, ...whole)).toBe(1)
 		expect(seen.flat()).toEqual([
 			'two-prs',
 			'trigger-1',
@@ -3730,6 +3788,86 @@ describe('skill test phases (#639)', () => {
 		const latest = latestOf(root)
 		expect(latest.cases.find((item) => item.case === 'two-prs')?.status).toBe('pass')
 		expect(latest.cases.find((item) => item.case === 'unit-one')?.status).toBe('fail')
+	})
+
+	it('R246, R247: names what failed and what was not reached, saves what passed, and runs the failure first next time', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const failing = recording(async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if (!('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+				if (item['testCase'].description === 'trigger-2') item['response'].metadata.fired = false
+			return ran
+		})
+		expect(await test(skill.folder, failing.run, root, ...whole)).toBe(1)
+		expect(failing.seen).toEqual([['two-prs'], ['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4']])
+		const latest = latestOf(root)
+		expect(latest.rounds).toEqual({ ran: 2, of: 3, failed: ['trigger-2'], notReached: ['trigger-5', 'trigger-6'] })
+		expect(latest.cases.map((item) => item.case)).not.toContain('trigger-5')
+		expect(latest.notRun).toEqual([])
+		expect(latest.totalRuns).toBe(18)
+		const entries = Object.keys(
+			JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries,
+		).sort()
+		expect(entries).toEqual(['trigger-1', 'trigger-3', 'trigger-4', 'two-prs'])
+		const next = recording()
+		expect(await test(skill.folder, next.run, root, ...whole)).toBe(0)
+		expect(next.seen).toEqual([['trigger-2'], ['trigger-5', 'trigger-6']])
+	})
+
+	it('R248: runs every round with --keep-going, and still fails', async () => {
+		const { run, seen } = recording(fakeRun({}, false))
+		const root = gitRepo()
+		expect(await test(goodSkill().folder, run, root, '--keep-going', ...whole)).toBe(1)
+		expect(seen).toHaveLength(3)
+		expect(latestOf(root).rounds).toEqual({ ran: 3, of: 3, failed: ['two-prs'] })
+	})
+
+	it('R249: says in --estimate how many rounds the runs it prices take', async () => {
+		stdout.mockClear()
+		expect(await test(goodSkill().folder, fakeRun({}), gitRepo(), '--estimate', ...whole)).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject({ rounds: 3 })
+		stdout.mockClear()
+		expect(await test(goodSkill().folder, fakeRun({}), gitRepo(), '--estimate', '--batch-runs', '9')).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject({ rounds: 1 })
+	})
+
+	it('keeps the rounds that ran when a later one cannot run, and fails', async () => {
+		const root = gitRepo()
+		let calls = 0
+		const run: PromptfooRun = async (...given) =>
+			calls++ ? { problem: 'the network went away' } : fakeRun({})(...given)
+		expect(await test(goodSkill().folder, run, root, ...whole)).toBe(1)
+		const latest = latestOf(root)
+		expect(latest.cases.map((item) => item.case)).toEqual(['two-prs'])
+		expect(latest.rounds).toMatchObject({ ran: 1, of: 3, problem: expect.stringContaining('the network went away') })
+	})
+
+	it('R245: hands over the rounds left after the usage limit, and a resume runs them in rounds', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		let calls = 0
+		const text = "You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+		const limited = recording(async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if (!calls++ || !('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results) {
+				item['response'].error = `limit reached: ${text}`
+				item['response'].metadata.limitReached = { text, started: false }
+			}
+			return ran
+		})
+		expect(await test(skill.folder, limited.run, root, ...whole)).toBe(1)
+		const left = new Set(latestOf(root).incomplete?.left.map((item) => item.case))
+		expect([...left]).toEqual(['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6'])
+		expect(latestOf(root).rounds).not.toHaveProperty('notReached')
+		const resumed = recording()
+		await test(skill.folder, resumed.run, root, '--resume')
+		expect(resumed.seen.map((round) => [...new Set(round)])).toEqual([
+			['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4'],
+			['trigger-5', 'trigger-6'],
+		])
 	})
 
 	it('prices the prefix --estimate would run, not later phases over the budget', async () => {
@@ -3802,7 +3940,11 @@ describe('skill test spot-check (#640)', () => {
 		const skill = goodSkill()
 		const { run, seen } = recording()
 		expect(await test(skill.folder, run, gitRepo(), '--batch-runs', '18', '--batches', 'all')).toBe(0)
-		expect(seen).toEqual([['two-prs'], ['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6']])
+		expect(seen).toEqual([
+			['two-prs'],
+			['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4'],
+			['trigger-5', 'trigger-6'],
+		])
 		expect(expectedOf(skill).sort()).toEqual(
 			['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6', 'two-prs'].sort(),
 		)

@@ -52,6 +52,7 @@ import {
 	readRows,
 	type TestResult,
 } from './test-result.js'
+import { type RoundsRun, runRounds } from './test-rounds.js'
 import { type SandboxSettings, sandboxLabel } from './test-sandbox.js'
 
 /** Runs promptfoo on a config in a folder and answers its output JSON, or why it could not. */
@@ -115,6 +116,10 @@ export type TestOptions = {
 	 * `from` is its `at`, and `durationMs` how long it took.
 	 */
 	resume?: { rows: Row[]; left: RunSlot[]; from: string; durationMs?: number | undefined } | undefined
+	/** The cases of each round, in run order (R241); every case in one round when absent. */
+	rounds?: string[][] | undefined
+	/** Run every round, even after one with a failed case (R248). */
+	keepGoing?: boolean | undefined
 }
 
 /** The runs an incomplete result has left, as one slot per case and run, with the arms that run is left in. */
@@ -158,6 +163,44 @@ export function testFingerprint(plan: TestPlan, skillFolder: string): string {
 		hash.update(readFileSync(path))
 	}
 	return hash.digest('hex')
+}
+
+/** The cases of `ids` whose finished runs fall below the threshold with no mark that says so (R244). */
+export function failedCases(rows: unknown[], plan: TestPlan, ids: string[]): string[] {
+	return readPromptfooOutput(
+		{ results: { results: rows } },
+		{ ...plan, cases: plan.cases.filter((item) => ids.includes(item.id)), notRun: [] },
+		{ skill: '', at: '', verification: '', baseline: '', baselineRan: false },
+	).cases.flatMap((item) => (item.status === 'fail' ? [item.case] : []))
+}
+
+/** The plan as if the cases a stop kept from running were never planned: its result covers the others only (R246). */
+export function withoutCases(plan: TestPlan, ids: string[]): TestPlan {
+	if (!ids.length) return plan
+	const only = plan.only ?? [...plan.cases.map((item) => item.id), ...plan.notRun.map((item) => item.case)]
+	return {
+		...plan,
+		cases: plan.cases.filter((item) => !ids.includes(item.id)),
+		only: only.filter((id) => !ids.includes(id)),
+	}
+}
+
+/** What a result says of its rounds; nothing when one round ran every case. */
+export function roundsRun(
+	of: number,
+	ran: number,
+	failed: string[],
+	notReached: string[],
+	problem?: string,
+): RoundsRun | undefined {
+	if (of < 2 && !notReached.length) return undefined
+	return {
+		ran,
+		of,
+		...(failed.length ? { failed } : {}),
+		...(notReached.length ? { notReached } : {}),
+		...(problem ? { problem } : {}),
+	}
 }
 
 /** What a result run with `--no-baseline` says of its baseline (#551). */
@@ -253,22 +296,48 @@ export async function runTest(
 			warnings.push(
 				`${harness.id} has no flag to load a local plugin, so each run gets the skills of ${found.name} as project skills, without its references`,
 			)
-		const config = promptfooConfig(options.plan, {
-			harness,
-			plugin,
-			skillName: options.skillName,
-			skillFolder: options.skill.folder,
-			baselineFolder,
-			model: options.model,
-			judge: options.judge,
-			provider: './provider.mjs',
-			progress: { file: progressFile, hook: './progress-hook.mjs' },
-			limitFile: join(folder, 'usage-limit.json'),
-			slots,
-			sandbox: options.sandbox,
-			costs: options.costs,
-		})
-		writeFileSync(join(folder, 'promptfooconfig.yaml'), stringify(config))
+		const limitFile = join(folder, 'usage-limit.json')
+		const rows: Row[] = options.resume ? options.resume.rows.filter((row) => !limitReached(row)) : []
+		const outputs: unknown[] = []
+		const call = async (cases: string[]): Promise<{ rows: Row[] } | { problem: string; code?: TestProblemCode }> => {
+			const config = promptfooConfig(
+				{ ...options.plan, cases: options.plan.cases.filter((item) => cases.includes(item.id)) },
+				{
+					harness,
+					plugin,
+					skillName: options.skillName,
+					skillFolder: options.skill.folder,
+					baselineFolder,
+					model: options.model,
+					judge: options.judge,
+					provider: './provider.mjs',
+					progress: { file: progressFile, hook: './progress-hook.mjs' },
+					limitFile,
+					slots: slots?.filter((slot) => cases.includes(slot.case)),
+					sandbox: options.sandbox,
+					costs: options.costs,
+				},
+			)
+			writeFileSync(join(folder, 'promptfooconfig.yaml'), stringify(config))
+			// The answer of the round before must never be read as this one's.
+			rmSync(join(folder, 'output.json'), { force: true })
+			const ran = await options.run(folder, 'promptfooconfig.yaml', 'output.json')
+			if ('problem' in ran) return { problem: `promptfoo did not run: ${ran.problem}` }
+			const setup = setupProblem(ran.output)
+			if (setup) return setup
+			outputs.push(ran.output)
+			const fresh = readRows(ran.output)
+			if (!options.resume) return { rows: fresh }
+			// A resume's runs take the numbers of the runs they stand for, beside the runs the incomplete result finished.
+			return {
+				rows: fresh
+					.filter((row) => !row.response?.metadata?.skipped)
+					.map((row) => {
+						const run = Number(row.testCase?.vars?.__run)
+						return Number.isInteger(run) && run > 0 ? { ...row, repeatIndex: run - 1 } : row
+					}),
+			}
+		}
 		const started = Date.now()
 		const watch = options.progress
 			? watchProgress({
@@ -277,34 +346,67 @@ export async function runTest(
 					total: options.resume ? options.resume.left.length : plannedRuns(options.plan),
 				})
 			: undefined
-		let ran: Awaited<ReturnType<PromptfooRun>>
+		const planned = (options.rounds ?? [options.plan.cases.map((item) => item.id)])
+			.map((round) => (slots ? round.filter((id) => slots.some((slot) => slot.case === id)) : round))
+			.filter((round, _index, all) => round.length || all.length === 1)
+		let broken: { problem: string; code?: TestProblemCode } | undefined
+		let limited = false
+		// A round whose output cannot be read stops the rounds, and the summary below says so and keeps the runs (#401).
+		let unread: { error: unknown } | undefined
+		let ended: { ran: number; failed: string[] }
 		try {
-			ran = await options.run(folder, 'promptfooconfig.yaml', 'output.json')
+			ended = await runRounds(
+				planned,
+				async (cases, number) => {
+					if (planned.length > 1) options.progress?.write(`round ${number} of ${planned.length}: ${cases.join(', ')}`)
+					let ran: Awaited<ReturnType<typeof call>>
+					let failed: string[]
+					try {
+						ran = await call(cases)
+						if ('problem' in ran) {
+							broken = ran
+							return { failed: [], stop: true }
+						}
+						rows.push(...ran.rows)
+						failed = failedCases(rows, options.plan, cases)
+					} catch (error) {
+						if (outputs.length < number) throw error
+						unread = { error }
+						return { failed: [], stop: true }
+					}
+					// A failure decides over the limit (R245). Otherwise the rounds left are handed over at once: the provider
+					// starts nothing after the limit, and answers each of their runs as left (R162).
+					if (ran.rows.some(limitReached) && (!failed.length || options.keepGoing)) {
+						limited = true
+						const rest = planned.slice(number).flat()
+						const left = rest.length ? await call(rest) : { rows: [] }
+						if ('rows' in left) rows.push(...left.rows)
+						return { failed, stop: true }
+					}
+					return { failed }
+				},
+				options.keepGoing,
+			)
 		} finally {
 			watch?.stop()
 		}
 		const durationMs = Date.now() - started + (options.resume?.durationMs ?? 0)
-		if ('problem' in ran) return { problem: `promptfoo did not run: ${ran.problem}` }
-		const setup = setupProblem(ran.output)
-		if (setup) return setup
+		// Nothing was paid for before the first round broke; a later one keeps what the rounds before it ran.
+		if (broken && ended.ran === 1) return broken
+		if (broken) warnings.push(`round ${ended.ran} of ${planned.length} did not run: ${broken.problem}`)
+		const later = limited ? [] : planned.slice(broken ? ended.ran - 1 : ended.ran).flat()
+		const notReached = options.plan.cases
+			.map((item) => item.id)
+			.filter((id) => later.includes(id) || (!!options.resume && !rows.some((row) => row.testCase?.description === id)))
+		const plan = withoutCases(options.plan, notReached)
 		let stage = 'reading the runs'
 		try {
+			if (unread) throw unread.error
 			const dropped = options.baselineFolder !== undefined && baselineFolder === undefined
-			// A resume's runs take the numbers of the runs they stand for, beside the runs the incomplete result finished.
-			let rows = readRows(ran.output)
-			if (options.resume)
-				rows = [
-					...options.resume.rows.filter((row) => !limitReached(row)),
-					...rows
-						.filter((row) => !row.response?.metadata?.skipped)
-						.map((row) => {
-							const run = Number(row.testCase?.vars?.__run)
-							return Number.isInteger(run) && run > 0 ? { ...row, repeatIndex: run - 1 } : row
-						}),
-				]
-			const output = { results: { results: rows } }
+			const kept = rows.filter((row) => !notReached.includes(row.testCase?.description ?? ''))
+			const output = { results: { results: kept } }
 			stage = 'building the result'
-			const result = readPromptfooOutput(output, options.plan, {
+			const result = readPromptfooOutput(output, plan, {
 				skill: options.skillName,
 				at: options.at,
 				verification: options.verification,
@@ -321,28 +423,39 @@ export async function runTest(
 			const replies = readReplies(output)
 			stage = 'grading the labeled replies'
 			const agreement = await gradeLabels(options, harness, folder, warnings)
-			const evalId = (ran.output as { evalId?: unknown } | undefined)?.evalId
+			const evalIds = outputs.flatMap((item) => {
+				const id = (item as { evalId?: unknown } | undefined)?.evalId
+				return typeof id === 'string' && id ? [id] : []
+			})
+			const rounds = roundsRun(
+				planned.length,
+				broken ? ended.ran - 1 : ended.ran,
+				ended.failed,
+				notReached,
+				broken?.problem,
+			)
 			return {
 				result: {
 					...result,
 					...(agreement ? { agreement } : {}),
 					...(sandboxLabel(options.sandbox) ? { sandbox: sandboxLabel(options.sandbox) } : {}),
 					durationMs,
-					totalRuns: plannedRuns(options.plan),
-					...(typeof evalId === 'string' && evalId ? { evalId } : {}),
+					totalRuns: plannedRuns(plan),
+					...(rounds ? { rounds } : {}),
+					...(evalIds.length === 1 ? { evalId: evalIds[0] as string } : evalIds.length ? { evalIds } : {}),
 					...(options.resume ? { resumedFrom: options.resume.from } : {}),
 				},
 				replies,
-				rows,
+				rows: kept,
 				warnings,
 			}
 		} catch (error) {
 			// The runs are paid for: keep them, and say which part of the summary could not be built.
 			const message = error instanceof Error ? error.message : String(error)
-			const kept = keepRuns(options.rescueFolder, options.at, ran.output)
+			const file = keepRuns(options.rescueFolder, options.at, outputs.length === 1 ? outputs[0] : outputs)
 			return {
 				code: 'summary-failed',
-				problem: `the runs finished but ${stage} failed: ${message}${kept ? `; the runs are kept in ${kept}` : ''}`,
+				problem: `the runs finished but ${stage} failed: ${message}${file ? `; the runs are kept in ${file}` : ''}`,
 			}
 		}
 	} finally {
