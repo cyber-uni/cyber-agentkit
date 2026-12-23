@@ -8,6 +8,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R2,
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R2; added sdd.from instruction-model#K3; removed sdd.from .agents/spec/instruction-model/README.md R2; removed sdd.from .agents/spec/instruction-model/README.md K3; imports entry instruction-model.
 
+Induced from annotations.ts: a declared URL keeps its commas (cyber-agentkit#795). Updated through the command: text; added sdd.from imports#R31.
+
 ## E2
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R8)

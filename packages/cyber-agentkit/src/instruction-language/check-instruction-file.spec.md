@@ -11,6 +11,7 @@ imports:
   instruction-model: ../../.agents/spec/instruction-model/README.md
   instruction-format: ../../.agents/spec/instruction-format/README.md
   agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -61,9 +62,7 @@ files are seen only through a lookup the caller passes.
 - **E13** (induced) a failing `unresolved-edge` carries the edge's `reason`, such as `ambiguous` for an
   address that names more than one section and `missing-section` for one that names none, so a caller can tell the two apart.
   <!-- ail sdd.from: instruction-check#R2 -->
-- **E14** (induced) a prefixed key (`sdd.state`) is another tool's and is
-  never reported, on a section, on an entry, or in the file annotation; a bare key the reader does not know, an `x-` key
-  included, is the `unknown-key` warning.
+- **E14** (induced) a prefixed key (`sdd.state`) is another tool's and is never reported as unknown, on a section, on an entry, or in a comment of its own before the first heading; a bare key the reader does not know, an `x-` key included, is the `unknown-key` warning.
   <!-- ail sdd.from: instruction-check#R11, instruction-check#R12, instruction-model#R50 -->
 - **E15** (induced) the check fails two entries that would get the same
   address (in one section, or in a section with no id and the nearest ancestor with one), an entry id equal to the id of a section nested under the same parent, or carrying a namespace; the problem is the
@@ -117,3 +116,18 @@ files are seen only through a lookup the caller passes.
 - **E28** (induced) a comment in a code block or a code span, one that starts with another word, such as
   `ail-tool`, and the untagged forms from before the tag give no such warning.
   <!-- ail sdd.from: instruction-check#R42, instruction-check#R19 -->
+- **E30** (induced) An `unresolved-edge` or an `unresolved-mention` carries the reason of its own edge or mention, whether the target is written out or with a short key, and with several on one line. The reason is on the problem of the model, never read from its message.
+  <!-- ail sdd.from: instruction-check#R1, instruction-model#R26, imports#R19 -->
+- **E31** (induced) An edge to a section of a file that is there and whose front matter writes a declaration of a short key twice has the reason `repeated-declaration`, and its message says that the file cannot be read, not that it did not opt in.
+  <!-- ail sdd.from: instruction-check#R1, imports#R5 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a checked file] --> D{what holds}
+  D -->|"E30: an edge or a mention does not resolve"| O30([its own reason is carried])
+  D -->|"E31: the other file writes a declaration twice"| O31([reason repeated-declaration])
+```

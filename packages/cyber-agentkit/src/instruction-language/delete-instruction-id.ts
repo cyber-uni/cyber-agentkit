@@ -1,11 +1,12 @@
 import { droppedDeclaration, findDeclaration } from './declaration.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, replaceSpans, under, writtenAt } from './rewrite-uses.js'
 import { dependentsAcross, type InstructionTraceDependent, type InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What deleting an address in one opted-in file answers (instruction-delete R1 to R5). */
 export type InstructionDelete =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
@@ -13,7 +14,7 @@ export type InstructionDelete =
 
 /** What deleting an address after checking named files answers (instruction-delete-across-files R1 to R11). */
 export type InstructionDeleteAcross =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
@@ -21,7 +22,7 @@ export type InstructionDeleteAcross =
 
 /**
  * Deletes a declared id in an opted-in file so that address no longer names a section or an entry
- * (instruction-delete R1 to R6). Answers `not-opted-in` when the file does not opt in. The given text is not changed.
+ * (instruction-delete R1 to R6). Answers `not-opted-in` when the file does not opt in, and `repeated-declaration` when its front matter writes a declaration twice. The given text is not changed.
  */
 export function deleteInstructionId(text: string, path: string, address: string): InstructionDelete {
 	return deleteInstructionIdAcross(text, path, address)
@@ -30,7 +31,7 @@ export function deleteInstructionId(text: string, path: string, address: string)
 /**
  * Deletes a declared id in an opted-in file after checking every `depends` edge and mention of that file and of each
  * named other file (instruction-delete-across-files R1 to R11). One whose address goes through the id, such as `#a/b` for
- * `a`, is a dependent too. Answers `not-opted-in` when the deleted file does not opt in. A named other file that does not
+ * `a`, is a dependent too. Answers `not-opted-in` when the deleted file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not
  * opt in adds no dependent. When a dependent remains, no named file is rewritten. The given texts are not changed.
  */
 export function deleteInstructionIdAcross(
@@ -40,7 +41,9 @@ export function deleteInstructionIdAcross(
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionDeleteAcross {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return { status: 'not-opted-in' }
+	if (model === undefined) return whyNoModel(text, path)
+	const unread = repeatedAmong(path, others)
+	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	const dependents = dependentsAcross({ path, model }, others, (use) => writtenAt(use, found.idPath) !== undefined)

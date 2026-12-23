@@ -144,9 +144,9 @@ it("E14: a prefixed key is another tool's and never warns; an unknown bare key s
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toEqual([])
 	expect(result.warnings.map((p) => [p.code, p.message.includes('`owner`')])).toEqual([['unknown-key', true]])
-	// a prefixed key on an entry or at the top of the file says nothing either
+	// a prefixed key on an entry or in a comment of its own at the top of the file says nothing either
 	const placed = checkInstructionFile(
-		'<!-- ail 1.0; sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
+		'<!-- ail 1.0 -->\n<!-- ail sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
 		'AGENTS.md',
 	)
 	expect(placed).toEqual({ optedIn: true, failing: [], warnings: [] })
@@ -217,6 +217,30 @@ it('E19: a tagged comment that follows nothing it can describe is a warning with
 	const other = checkInstructionFile(`${head}## A\n<!-- ail id: a -->\n\nText.\n\n<!-- toc: false -->\n`, 'AGENTS.md')
 	if (!other.optedIn) throw new Error('not opted in')
 	expect(other.warnings).toEqual([])
+})
+
+it('E30: carries the reason of an edge and of a mention written with a short key, and of two on one line (instruction-model/imports R19)', () => {
+	const dup =
+		'<!-- ail 1.0 -->\n# D\n\n## A\n<!-- ail id: a -->\n\n### X\n<!-- ail id: x -->\n\n## B\n<!-- ail id: b -->\n\n### X\n<!-- ail id: x -->\n'
+	const text = '<!-- ail 1.0; imports.k: dup.md; depends: k#x, k#none -->\n# T\n\nSee [k#x] and [k#none].\n'
+	const checked = checkInstructionFile(text, 't.md', () => ({ model: parseInstructionFile(dup, 'dup.md') }))
+	expect(checked.optedIn && checked.failing.map(({ code, reason }) => [code, reason])).toEqual([
+		['unresolved-edge', 'ambiguous'],
+		['unresolved-edge', 'missing-section'],
+		['unresolved-mention', 'ambiguous'],
+		['unresolved-mention', 'missing-section'],
+	])
+})
+
+it('E31: says that another file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {
+	const checked = checkInstructionFile('<!-- ail 1.0; depends: o.md#a -->\n# T\n', 't.md', () => ({
+		model: undefined,
+		repeated: true,
+	}))
+	expect(checked).toMatchObject({
+		failing: [{ code: 'unresolved-edge', reason: 'repeated-declaration', message: expect.stringContaining('twice') }],
+	})
+	expect(JSON.stringify(checked)).not.toContain('opt in')
 })
 
 it('E23: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {

@@ -7,9 +7,11 @@ import {
 	splitItems,
 	unreadableParts,
 } from './annotations.js'
-import { effectiveFrontMatter, frontMatterBlock } from './front-matter.js'
+import { declaresShortKey } from './declaration-keys.js'
+import { effectiveFrontMatter, frontMatterAil, frontMatterBlock, repeatedDeclaration } from './front-matter.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type {
+	InstructionDeclaration,
 	InstructionEdge,
 	InstructionEntry,
 	InstructionKey,
@@ -21,10 +23,21 @@ import type {
 	InstructionSection,
 } from './instruction-model.js'
 import { readMentions } from './parse-mentions.js'
-import { parseTarget, targetMembers } from './parse-target.js'
+import { targetMembers } from './parse-target.js'
 import { type Anchor, type Comment, type Heading, readBlocks } from './read-markdown.js'
-import { normalizePath, pathFrom, resolveInstructionEdges } from './resolve-edges.js'
-import { entryIdGrammar, formatAddress, idGrammar, namespacePattern } from './section-address.js'
+import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
+import { entryIdGrammar, idGrammar, namespacePattern } from './section-address.js'
+import {
+	commentDeclarations,
+	frontMatterDeclarations,
+	isUrlKey,
+	namedBy,
+	readDeclarations,
+	referenceImplements,
+	type ShortKeys,
+	toolKeysOf,
+	type WrittenDeclaration,
+} from './short-keys.js'
 
 /** What an annotation comment annotates in the model: the file, a section, or an entry, by index into the model. */
 export type InstructionLayoutTarget =
@@ -51,13 +64,15 @@ export type InstructionLayoutComment = {
 /**
  * Where the annotation comments of a file sit, for a tool that rewrites them: every line of the file, with `\r\n` and a
  * lone `\r` each read as a line break and the byte order mark dropped, `body` the index of the line the body starts on (after front matter), each
- * heading's first and last line, and every comment of the body in file order. Line numbers index `lines`.
+ * heading's first and last line, and every comment of the body in file order. Line numbers index `lines`. `declared` is each
+ * declaration of a short key as written, one that cannot be used included.
  */
 export type InstructionLayout = {
 	lines: string[]
 	body: number
 	headings: { line: number; last: number }[]
 	comments: InstructionLayoutComment[]
+	declared: readonly WrittenDeclaration[]
 }
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
@@ -170,7 +185,8 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
  * `path` is the file's own path, which relative edge targets are resolved against. It is lenient: an annotation with an
  * unknown key is kept, a comment that is not an annotation is skipped, reserved syntax stays plain text, and a duplicate
  * id or an unresolved edge is reported in the model. Edges to other files stay `unchecked`; see
- * `resolveInstructionEdges`.
+ * `resolveInstructionEdges`. It answers `undefined` too for a file whose front matter writes a declaration of a short key
+ * twice, which may opt in and cannot be read; `checkInstructionFile` tells the two apart.
  */
 export function parseInstructionFile(
 	text: string,
@@ -198,24 +214,6 @@ export function readInstructionLayout(
 	return read && { model: read.model, layout: read.layout() }
 }
 
-/** What a target written in the file at `from` names, before anything has looked for it. */
-function namedBy(
-	target: string,
-	from: string,
-): Pick<InstructionEdge, 'target' | 'parsed' | 'path' | 'reference' | 'id' | 'status' | 'reason'> {
-	const parsed = parseTarget(target)
-	if (parsed.kind === 'url') return { target, path: target, parsed, status: 'unchecked' }
-	const reference = parsed.kind === 'reference'
-	return {
-		target,
-		parsed,
-		path: reference ? target : parsed.file === '' ? from : pathFrom(from, parsed.file),
-		...(reference && parsed.name !== '' ? { reference: parsed.name } : {}),
-		...(parsed.address === undefined || parsed.invalid ? {} : { id: formatAddress(parsed.address) }),
-		...(parsed.invalid ? { status: 'unresolved', reason: 'invalid-target' } : { status: 'unchecked' }),
-	}
-}
-
 /** The one reader behind both: the model, and the layout as a function, so a caller that wants only the model never builds it. */
 function readInstruction(
 	text: string,
@@ -236,6 +234,9 @@ function readInstruction(
 	// The opt-in is read from the effective front matter, the same one the run reads (instruction-model R36): front matter
 	// that is not a mapping, a `metadata` that is not a map, record keys (K11, R33), and no key at all (R35) count as none.
 	const effective = effectiveFrontMatter(front?.value)
+	// Front matter that writes one declaration twice cannot be read, and is not passed over for the comment form
+	// (instruction-model/imports R5).
+	if (given === undefined && own && repeatedDeclaration(own)) return undefined
 	// Most files do not opt in, and reading Markdown costs far more than this look.
 	if (effective ? !declaresVersion(effective) : !/<!--\s*ail\s/.test(source)) return undefined
 	const { headings, comments, itemEnds, labels } = readBlocks(lines, front ? front.lines : 0)
@@ -246,11 +247,28 @@ function readInstruction(
 	const entries: InstructionEntry[] = []
 	const problems: InstructionProblem[] = []
 
+	// What the file's short keys stand for, read before any target, since a comment may write `depends` first.
+	let shortKeys: ShortKeys = new Map()
+	let declarations: InstructionDeclaration[] = []
+	let declared: readonly WrittenDeclaration[] = []
+	const declare = (written: WrittenDeclaration[]) => {
+		declared = written
+		const read = readDeclarations(written, filePath)
+		shortKeys = read.keys
+		declarations = read.declarations
+		problems.push(...read.problems)
+	}
+
 	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
 		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
 		for (const item of items)
-			for (const { target, written } of targetMembers(item))
-				edges.push({ ...at, ...(written === 'target' ? {} : { group: item }), ...namedBy(target, filePath), line })
+			for (const { target, written } of targetMembers(item, (name) => isUrlKey(name, shortKeys)))
+				edges.push({
+					...at,
+					...(written === 'target' ? {} : { group: item }),
+					...namedBy(target, filePath, shortKeys),
+					line,
+				})
 	}
 
 	let version: string | undefined
@@ -477,14 +495,21 @@ function readInstruction(
 		const file = comment.end < firstHeading && (!describesEntry || annotation.version !== undefined)
 		return [{ comment, annotation, file }]
 	})
+	// The comment that opts the file in, the one that declares short keys (instruction-model K18): the first version counts.
+	const optInComment = effective
+		? undefined
+		: read.find(({ file, annotation }) => file && annotation.version !== undefined)?.comment
 	// A part of a tagged comment the reader could not read is left out, and its keys are kept: the file warns of it (R7).
-	for (const { comment, annotation } of read)
-		if (annotation.malformed !== undefined)
+	for (const { comment, annotation } of read) {
+		// One of the opt-in comment that declares a short key is a declaration, and a problem of its own.
+		const malformed = annotation.malformed?.filter((part) => comment !== optInComment || !declaresShortKey(part))
+		if (malformed?.length)
 			problems.push({
 				code: 'malformed-annotation',
-				message: `the annotation on line ${comment.start + 1} has ${annotation.malformed.length === 1 ? 'a part' : 'parts'} that cannot be read, ${annotation.malformed.map((part) => `\`${part}\``).join(', ')}, so ${annotation.malformed.length === 1 ? 'it is' : 'they are'} left out and the other keys are kept: a \`;\` separates keys, and an item cannot hold \`;\` (quoting is reserved)`,
+				message: `the annotation on line ${comment.start + 1} has ${malformed.length === 1 ? 'a part' : 'parts'} that cannot be read, ${malformed.map((part) => `\`${part}\``).join(', ')}, so ${malformed.length === 1 ? 'it is' : 'they are'} left out and the other keys are kept: a \`;\` separates keys, and an item cannot hold \`;\` (quoting is reserved)`,
 				line: comment.start + 1,
 			})
+	}
 	// A tagged comment with no part the reader can read is no annotation, so the file warns of it: nothing tagged is lost
 	// without a trace (the design's Leniency).
 	for (const comment of comments) {
@@ -520,6 +545,14 @@ function readInstruction(
 				message: `the annotation on line ${comment.start + 1} comes before the first heading of a file that opts in through its front matter, so it describes nothing and is not read: the file's version and edges go in \`metadata.ail\` and \`metadata.ail.depends\``,
 				line: comment.start + 1,
 			})
+		const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
+		const implementsLine = front.raw.split('\n').findIndex((line) => /^(["']?)implements\1\s*:/.test(line)) + 2
+		declare(
+			[
+				...frontMatterDeclarations(meta, frontMatterAil(source)?.declarations ?? [], lineAt),
+				...referenceImplements(effective, Math.max(1, implementsLine)),
+			].sort((a, b) => a.line - b.line),
+		)
 		const depends = meta['ail.depends']
 		const at = Math.max(1, front.raw.split('\n').findIndex((line) => /^\s+ail\.depends\s*:/.test(line)) + 2)
 		if (typeof depends === 'string') addEdges(splitItems(depends), undefined, at)
@@ -531,6 +564,7 @@ function readInstruction(
 			)
 		}
 	} else {
+		if (optInComment) declare(commentDeclarations(optInComment.text, optInComment.start + 1))
 		for (const { comment, annotation } of read.filter((item) => item.file)) {
 			// The first version opts the file in, and it is held to the versions this reader knows, as `metadata.ail` is.
 			if (version === undefined && annotation.version !== undefined) {
@@ -542,7 +576,16 @@ function readInstruction(
 						line: comment.start + 1,
 					})
 			}
-			noted(annotation, comment, {}, 'file')
+			if (comment === optInComment) {
+				for (const key of toolKeysOf(annotation))
+					problems.push({
+						code: 'misplaced-tool-key',
+						message: `the key \`${key}\` in the opt-in comment is a tool's: write it in a comment of its own, such as \`<!-- ail ${key}: ... -->\``,
+						line: comment.start + 1,
+					})
+				const keys = annotation.keys.filter(({ key }) => !declaresShortKey(key))
+				noted({ ...annotation, keys }, comment, {}, 'file')
+			} else noted(annotation, comment, {}, 'file')
 			targets.set(comment, { kind: 'file' })
 		}
 	}
@@ -635,7 +678,9 @@ function readInstruction(
 	const owned = ownedRanges(sections, preamble)
 	const parsedVersion = parseVersion(version)
 	// A region at the end of the file is another tool's text (R40), so its mentions are not this file's.
-	const found = readMentions(source, bodyStart, region ? (offsets[region.start] as number) : source.length)
+	const found = readMentions(source, bodyStart, region ? (offsets[region.start] as number) : source.length, (name) =>
+		isUrlKey(name, shortKeys),
+	)
 	const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
 	const sectionAt = (line: number) => {
 		const section = headings.filter((heading) => heading.line < line).length - 1
@@ -652,7 +697,7 @@ function readInstruction(
 			...sectionAt(line),
 			...(inner === undefined ? {} : { entry: inner.entry }),
 			...(group === undefined ? {} : { group }),
-			...namedBy(target, filePath),
+			...namedBy(target, filePath, shortKeys),
 			line,
 			range: { start, end, startLine: line, endLine: lineAt(end) },
 		}
@@ -673,6 +718,7 @@ function readInstruction(
 		optIn,
 		sections,
 		edges,
+		...(declarations.length > 0 ? { declarations } : {}),
 		keys,
 		...(entries.length > 0 ? { entries } : {}),
 		...(mentions.length > 0 ? { mentions } : {}),
@@ -685,6 +731,7 @@ function readInstruction(
 		lines,
 		body: bodyLine,
 		headings: headings.map(({ line, last }) => ({ line, last })),
+		declared,
 		comments: comments.map((comment) => {
 			const annotation = annotationOf.get(comment)
 			const target = targets.get(comment)

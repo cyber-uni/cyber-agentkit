@@ -117,3 +117,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R68, .agents/spec/instruction-enhance/amend/README.md R71)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R68; added sdd.from amend#R71; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R68; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R71.
+
+## E20
+
+Induced from `planEnhance` (cyber-agentkit#795).

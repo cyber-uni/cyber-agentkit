@@ -4,12 +4,14 @@ implements:
   - ../../.agents/spec/instruction-explain/README.md
 tests:
   - dependency-closure.test.ts
+  - short-key-inputs.test.ts
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
   test: ../../.agents/spec/skill-design/test/README.md
   instruction-explain: ../../.agents/spec/instruction-explain/README.md
   instruction-model: ../../.agents/spec/instruction-model/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -110,3 +112,27 @@ through the instruction model and leaves hashing and the report to its callers. 
   named by its full address, and follows the entry's own edges. A change elsewhere in its section leaves the input as it
   was.
   <!-- ail sdd.from: test#R239, instruction-explain#R40, instruction-model#K6; sdd.decided-by: cyber-agentkit#729 -->
+- **E22** (induced) An edge written with a short key reaches what the same edge reaches with the target written in the key's place: the section or entry, the file, the named reference, or the missing file, under the same input names. The name of the target (E24) is added to them.
+  <!-- ail sdd.from: test#R255 -->
+- **E23** (induced) An edge written with a short key whose target adds no input when it is written out (a URL, an asset, a file outside the skill folder, a folder, a built script, a target that cannot be used) adds only the name of the target (E24), so another target makes the scope stale. A skill that does not opt in takes no input from an edge, so it takes none here.
+  <!-- ail sdd.from: test#R255 -->
+- **E24** (induced) Each edge written with a short key names what the key stands for as an input of its own, named by the target, the use as written, and the file it is in. Pointing the key at another target then makes the scope stale when both targets are already its inputs, when two keys change places, and when two files change what a key of one name stands for, and leaves every other scope as it was. The address after a key for a URL counts through the use as written, and is not joined to the URL.
+  <!-- ail sdd.from: test#R255 -->
+- **E25** (induced) An edge to a section of a file or a named reference whose front matter writes a declaration of a short key twice is noted as unresolved, saying that it cannot be read and not that it did not opt in.
+  <!-- ail sdd.from: test#R227, imports#R5 -->
+- **E26** (induced) An edge written with a short key that reaches no text is noted as the same edge written out is: for a declaration that cannot be used, an address that a key for a URL does not take, a folder, and a file named in a reference loaded by name. A URL, an asset, a built script, and a reference no resolver looks up are not noted. The target is named as an input in every case. One that cannot be used is named as the declaration writes it.
+  <!-- ail sdd.from: test#{R227, R255} -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[an edge written with a short key] --> D{what holds}
+  D -->|"E22: the target written out adds an input"| O22([the same inputs])
+  D -->|"E23: the target written out adds none"| O23([an input named by the target])
+  D -->|"E24: a key is pointed at another target"| O24([every scope that depends through it is stale, and no other])
+  D -->|"E25: the file it names writes a declaration twice"| O25([noted as one that cannot be read])
+  D -->|"E26: the target reaches no text"| O26([its name is an input, and the reason is noted])
+```

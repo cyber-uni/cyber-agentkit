@@ -1,3 +1,5 @@
+import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
+import { commentMetadata, layMetadata } from '../instruction-language/merge-declarations.js'
 import type { WarnFn } from './reference-codes.js'
 import type { Contribution } from './reference-contribution.js'
 import { mergeDataText, mergesByKey } from './reference-data-merge.js'
@@ -168,20 +170,25 @@ const isMap = (value: unknown): value is Record<string, unknown> =>
 /**
  * Lower first, so a higher contribution wins a key both set; the keys `recordKeys` names stay out, and the trace carries
  * each as written. `metadata` merges one level deep (R174): an override's keys add or replace single keys. A `metadata`
- * that is not a map contributes no keys, and warns (R175).
+ * that is not a map contributes no keys, and warns (R175). A short key a layer declares replaces the one below it, under
+ * either word, and when the document opts in by its front matter, a layer that opts in by the comment form gives its
+ * short keys there too, since that comment is no opt-in of the document (instruction-model/imports R11).
  */
 export function composedMetadata(
 	contributions: readonly Contribution[],
 	warnAt?: (where: string) => WarnFn,
 ): Record<string, unknown> {
 	const metadata: Record<string, unknown> = Object.assign({}, ...contributions.map(({ metadata }) => metadata))
-	const inner: Record<string, unknown> = {}
+	const optsIn = contributions.some(({ metadata: one }) => isMap(one['metadata']) && 'ail' in one['metadata'])
+	let inner: Record<string, unknown> = {}
 	let held = false
 	for (const contribution of contributions) {
+		if (optsIn && !contribution.whole && effectiveFrontMatter(contribution.metadata) === undefined)
+			inner = layMetadata(inner, commentMetadata(contribution.body))
 		if (!('metadata' in contribution.metadata)) continue
 		const value = contribution.metadata['metadata']
 		if (isMap(value)) {
-			Object.assign(inner, value)
+			inner = layMetadata(inner, value)
 			held = true
 		} else {
 			warnAt?.(contribution.label)(

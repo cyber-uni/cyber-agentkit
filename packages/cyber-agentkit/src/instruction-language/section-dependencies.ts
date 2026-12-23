@@ -5,7 +5,6 @@ import type {
 	InstructionModel,
 	InstructionRange,
 } from './instruction-model.js'
-import { isUrl } from './resolve-edges.js'
 import { matchAddress } from './section-address.js'
 
 /**
@@ -24,6 +23,10 @@ export type DependencyLookup = (key: string) => InstructionModel | undefined
 export type SectionRead = {
 	/** The item as written. */
 	target: string
+	/** What the short key it is written with stands for in the file, with its address; for a URL, the URL as declared. Absent when it is written with none. */
+	standsFor?: string
+	/** The part of a page it names through a short key for a URL, which is kept beside the URL. */
+	address?: string
 	line: number
 	status: InstructionEdgeStatus
 	reason?: InstructionEdgeReason
@@ -104,7 +107,7 @@ export function sectionDependencies(
 ): SectionFacts[] {
 	const modelOf = (from: InstructionModel, key: string) => (key === from.path ? from : lookup(key))
 	const nodeOf = (from: InstructionModel, edge: InstructionEdge): Node | undefined => {
-		if (isUrl(edge.target)) return { name: edge.target }
+		if (edge.parsed.kind === 'url') return edge.status === 'unresolved' ? undefined : { name: edge.path }
 		if (edge.status !== 'resolved') return undefined
 		const key = edge.reference === undefined ? edge.path : `${referencePrefix}${edge.reference}`
 		if (edge.id === undefined) return { name: labelOf(key), key }
@@ -183,6 +186,8 @@ export function sectionDependencies(
 					const leadsTo = nodeOf(entry.model, edge)?.name
 					return {
 						target: edge.target,
+						...(edge.standsFor === undefined ? {} : { standsFor: edge.standsFor }),
+						...(edge.address === undefined ? {} : { address: edge.address }),
 						line: edge.line,
 						status: edge.status,
 						...(edge.reason === undefined ? {} : { reason: edge.reason }),

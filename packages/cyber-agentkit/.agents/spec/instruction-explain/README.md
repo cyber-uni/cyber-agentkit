@@ -9,6 +9,7 @@ imports:
   instruction-explain: ../../../src/instruction-design/instruction-explain.ts
   instruction-check: ../instruction-check/README.md
   instruction-command: ../../../src/instruction-design/instruction.command.ts
+  imports: ../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -215,6 +216,8 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   <!-- ail sdd.from: instruction-command; sdd.why: the skill and no-skill tests of the command -->
 - **R21** (induced) A file is treated as part of a skill exactly as K8 says, and any other file as part of no skill. (UC1.4, UC3.2)
   <!-- ail sdd.from: instruction-command; sdd.why: the no-skill tests of the command -->
+- **R46** (induced) A dependency written with a short key is shown as the file wrote it, together with the target the short key stands for in that file, and it counts wherever the same dependency with its target written out would count (R20). (UC1, UC2, UC4)
+  <!-- ail sdd.from: K1, imports#R19, R20 -->
 
 **Cases** (UC3)
 
@@ -259,12 +262,12 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   <!-- ail sdd.from: 866f2248b, instruction-command; sdd.why: commit 2c644de33, “Oracle's finding F1” -->
 - **R31** (induced) For a file in a case's own definition (K9), in its own skill or in a skill above that holds it, the command lists that case, named with its skill, among those a change to the file's root or any of its sections would make stale, and says the file is part of the case's own definition, not something the scope reads; a skill above the file's own skill that holds it also adds each of its cases whose scope reads the file's text, named with that skill. (UC1.10, UC1.12, UC3.10)
   <!-- ail sdd.from: 866f2248b, a084015c9, instruction-command; sdd.why: commit 2c644de33, “Oracle's finding F2” -->
-- **R33** (induced) Which scopes read an entry is decided from the text each hashed input covers, as the hashing reports it, and not from the input's name: a router row counts for the section that holds it, and the file root is the root the hashing uses. (UC1, UC2, UC3)
+- **R33** (induced) The scopes listed for an entry are those whose `skill test` inputs cover the entry's text, whatever the inputs are named: a router row counts for the section that holds it. (UC1, UC2, UC3)
   <!-- ail sdd.from: instruction-command; sdd.why: commit 866f2248b, the Oracle's findings G1 to G3 and the mutation test -->
 - **R34** (induced) For the text that holds a skill's criteria list, the command lists the cases whose entry names no criteria, with the reason, says that only a change to a criterion id makes them stale, and the case's own definition says when its rubrics follow that list. (UC1.13)
   <!-- ail sdd.from: instruction-command; sdd.why: commit 866f2248b, the Oracle's finding G5 -->
-- **R35** (induced) A front-matter key of a linked file that no scope reads is named as read by no scope; in the file a named reference resolves from, the front matter counts as read by every scope that reads the reference, since a key there can change what the reference resolves to, and the output says it may list more; when the reference opts in, every key of its composed front matter but `description` and the record keys (instruction-model K11) is an input of its own to those scopes (skill-design/test R236, R238), so editing such a key stales them, and a record key, or any key of a reference that did not opt in, stales them only through what the reference resolves to. (UC1)
-  <!-- ail sdd.from: a084015c9, c4599ca4b, 352c3e785, instruction-command, test#R236, test#R238; sdd.why: commit 866f2248b -->
+- **R35** (induced) A front-matter key of a linked file that no scope reads is named as read by no scope; in the file a named reference resolves from, the front matter counts as read by every scope that reads the reference, since a key there can change what the reference resolves to, and the output says it may list more; when the reference opts in, every key of its composed front matter but `description`, the record keys (instruction-model K11), and the declarations of short keys (instruction-model K18) is an input of its own to those scopes (skill-design/test R236, R238), so editing such a key stales them, and a record key, or any key of a reference that did not opt in, stales them only through what the reference resolves to. A declaration of a short key is shown as read by no scope when no dependency uses it, and otherwise as read by each scope a dependency that uses it belongs to. (UC1)
+  <!-- ail sdd.from: a084015c9, c4599ca4b, 352c3e785, instruction-command, test#{R236, R253}, test#R238; sdd.why: commit 866f2248b -->
 - **R36** (induced) For a file that is not part of a skill, the command also says that skills whose cases hold the file in their own files are not searched. (UC1.14)
   <!-- ail sdd.from: R32, instruction-command; sdd.why: commit a084015c9, the Oracle's re-check finding H6 -->
 - **R37** (induced) With `--case`, when the file's own skill has no case of that name, or has no evals, or its evals cannot be read, a case of a skill that holds the file answers; a name both have answers for the own skill and the output says the holding skill has one too; a name none has fails and names the cases of each. (UC3.10)

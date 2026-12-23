@@ -1,6 +1,7 @@
 import { declaresByLabel, findDeclaration, renamedDeclaration } from './declaration.js'
 import { isIdentifier } from './identifier.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
@@ -19,7 +20,7 @@ const entryIdPattern = new RegExp(`^${entryIdGrammar}$`)
 
 /** What renaming an address in one opted-in file answers (instruction-rename R1 to R6). */
 export type InstructionRename =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
@@ -32,14 +33,14 @@ export type InstructionRenameFile = {
 
 /** What renaming an address across named files answers (instruction-rename-across-files R1 to R12). */
 export type InstructionRenameAcross =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string; others: InstructionRenameFile[] }
 	| { status: 'not-found' }
 	| InstructionChangeRefusal
 
 /**
  * Renames a declared id in an opted-in file and rewrites every same-file `depends` edge and mention whose address goes
- * through it (instruction-rename R1 to R7). Answers `not-opted-in` when the file does not opt in. The given text is not
+ * through it (instruction-rename R1 to R7). Answers `not-opted-in` when the file does not opt in, and `repeated-declaration` when its front matter writes a declaration twice. The given text is not
  * changed.
  */
 export function renameInstructionId(text: string, path: string, address: string, nextId: string): InstructionRename {
@@ -49,7 +50,7 @@ export function renameInstructionId(text: string, path: string, address: string,
 /**
  * Renames a declared id in an opted-in file and rewrites every `depends` edge and mention whose address goes through it,
  * in that file and in each named other file (instruction-rename-across-files R1 to R12). Answers `not-opted-in` when the
- * renamed file does not opt in. A named other file that does not opt in is left as written. When the rename is refused,
+ * renamed file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written. When the rename is refused,
  * no named file is rewritten. The given texts are not changed.
  */
 export function renameInstructionIdAcross(
@@ -61,7 +62,9 @@ export function renameInstructionIdAcross(
 ): InstructionRenameAcross {
 	const source = normalizedText(text)
 	const model = parseInstructionFile(source, path)
-	if (model === undefined) return { status: 'not-opted-in' }
+	if (model === undefined) return whyNoModel(text, path)
+	const unread = repeatedAmong(path, others)
+	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
 	if (!validNext(found.kind, declaresByLabel(source, path, found), nextId)) return { status: 'invalid-id' }

@@ -10,6 +10,7 @@ imports:
   instruction-model: ../../.agents/spec/instruction-model/README.md
   instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
   instruction-format: ../../.agents/spec/instruction-format/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -78,3 +79,15 @@ plugins' declared sections, answering the new text with the keys it tagged, or a
   the id. A write that would leave more tagged comments of the file annotating nothing than it held is refused as
   `not-accepted`, and nothing is returned.
   <!-- ail sdd.from: amend#R88, amend#R89, instruction-model#R42, instruction-model#R61 -->
+- **E14** (induced) A file whose front matter writes a declaration of a short key twice is refused as `repeated-declaration`, with the line, and not as one that does not opt in.
+  <!-- ail sdd.from: imports#R5 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a file to opt in] --> D{what holds}
+  D -->|"E14: its front matter writes a declaration twice"| O14([refused, repeated-declaration])
+```

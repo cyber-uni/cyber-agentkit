@@ -162,6 +162,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#726 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q46 O75; removed sdd.from cyber-agentkit#738 Q30 O66; removed sdd.from cyber-agentkit#738; added sdd.decided-by cyber-agentkit#726 Q46; added sdd.decided-by cyber-agentkit#726 O75; added sdd.decided-by cyber-agentkit#738 Q30; added sdd.decided-by cyber-agentkit#738 O66; added sdd.decided-by cyber-agentkit#738.
 
+Revised by the Council 2026-12-22, cyber-agentkit#795 Q12 O37: "what about in the comment form, separate language one from the other's in different comments", then "ok" to this wording. Before, any key with a dot belonged to the tool its prefix names, which contradicted the short keys of D13. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 Q12; added sdd.decided-by cyber-agentkit#795 O37; added sdd.decided-by Council 2026-12-22.
+
 ## K15
 
 Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#726 Q45: "Before the first heading, the comment is `<!-- ail [version][; entries] -->`... The bare version is allowed only there."; "entries" there are the keys of K16, by the Council 2026-12-16, cyber-agentkit#726 Q58 O112; reworded to the outcome by the Council 2026-12-17, cyber-agentkit#738 Q28 O62: "Q28: O62.", meaning unchanged, the form left to the design)
@@ -383,6 +385,8 @@ Record before 2026-12-23: (induced, from the Council's Q8, as R35, and from .age
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve#R105; added sdd.from resolve#R175; removed sdd.from .agents/spec/reference/resolve/README.md R105; removed sdd.from .agents/spec/reference/resolve/README.md R175; imports entry resolve.
 
 For cyber-agentkit#744: no longer cites `Q8`, which names no place to look it up.
+
+Revised 2026-12-22 after the second round of the cold judge: the exception that cyber-agentkit#795 P11 makes. Updated through the command: text; added sdd.from imports/spec.md#R5.
 
 ## R37
 
@@ -1611,3 +1615,31 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts.
+
+## K17
+
+The Council 2026-12-22, cyber-agentkit#795: "ail.imports.<key>", and "ok" to the details P1 to P6.
+
+Revised 2026-12-22 after the cold judge's findings: a Markdown link is not a place a short key stands. Updated through the command: text.
+
+## K18
+
+The Council 2026-12-22, cyber-agentkit#795: `ail.implements.<key>` is reserved for the language too, and "ok" to P1 to P6.
+
+Revised 2026-12-22 after the cold judge's findings: a comment may hold other keys on the same line. Updated through the command: text.
+
+## N9
+
+The Council 2026-12-22, cyber-agentkit#795: approved with the design decision D13.
+
+## N10
+
+The Council 2026-12-22, cyber-agentkit#795 P9: "ok"; and "we should work on 795", which put it before #798.
+
+## R36-E6
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R36-E7
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.

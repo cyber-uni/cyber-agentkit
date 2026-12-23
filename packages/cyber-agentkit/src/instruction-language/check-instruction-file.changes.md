@@ -86,6 +86,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R11
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-check#R11; added sdd.from instruction-check#R12; added sdd.from instruction-model#R50; removed sdd.from .agents/spec/instruction-check/README.md R11; removed sdd.from .agents/spec/instruction-check/README.md R12; removed sdd.from .agents/spec/instruction-model/README.md R50.
 
+instruction-model/imports R16 (approved, cyber-agentkit#795) warns of a tool's key in the opt-in comment, so the file annotation is no longer among the places that say nothing; its test puts the key in a comment of its own. Updated through the command: text.
+
 ## E15
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R17, .agents/spec/instruction-check/README.md R41; .agents/spec/instruction-model/README.md R46, .agents/spec/instruction-model/README.md R47, .agents/spec/instruction-model/README.md R56)
@@ -181,3 +183,19 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 ## E29
 
 For cyber-agentkit#744: this was `E19a`; a statement ID is letters and a number, so it takes the next free number.
+
+## E30
+
+Induced from `checkInstructionFile` (cyber-agentkit#795).
+
+The check reports what the reader finds. Updated through the command: added sdd.from instruction-check#R1; removed sdd.from instruction-check#R38.
+
+A target written with a short key is covered too. Updated through the command: added sdd.from imports#R19.
+
+## E31
+
+Induced from `instructionLookup` (cyber-agentkit#795).
+
+The check reports what the reader finds. Updated through the command: added sdd.from instruction-check#R1; removed sdd.from instruction-check#R38.
+
+The message is what imports R5 asks for. Updated through the command: added sdd.from imports#R5.

@@ -2,6 +2,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js'
 import { expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
+import type { InstructionEdgeReason, InstructionProblemCode } from './instruction-model.js'
 import { instructionModelSchema } from './instruction-model-schema.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
@@ -117,4 +118,66 @@ it('E9: the schema describes an entry, its id and its edges as an addition, and 
 	const { entries: _entries, ...older } = model
 	expect(validate(older), JSON.stringify(validate.errors)).toBe(true)
 	expect(validate({ ...model, entries: [{ kind: 'paragraph' }] })).toBe(false)
+})
+
+it('E10: the schema describes the declarations of short keys and what a use stands for, and a model without them stays valid (instruction-model/imports R18)', () => {
+	const properties = instructionModelSchema.properties
+	expect(instructionModelSchema.required).not.toContain('declarations')
+	const model = parseInstructionFile(
+		'<!-- ail 1.0; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n\nSee [web#z].\n',
+		'SKILL.md',
+	)!
+	const resolved = resolveInstructionEdges(model, () => undefined)
+	const described = (one: object, schema: { properties: object }) =>
+		Object.keys(one).filter((key) => !(key in schema.properties))
+	for (const declaration of resolved.declarations ?? [])
+		expect(described(declaration, properties.declarations.items)).toEqual([])
+	for (const one of resolved.edges) expect(described(one, properties.edges.items)).toEqual([])
+	expect(resolved.mentions).toMatchObject([{ key: 'web', standsFor: 'https://x.example#y', address: 'z' }])
+	for (const one of resolved.mentions ?? []) expect(described(one, properties.mentions.items)).toEqual([])
+	// The types make each list whole: a new code or reason does not compile until it is here, and then the schema must name it.
+	const codes: Record<InstructionProblemCode, true> = {
+		'duplicate-id': true,
+		'invalid-id': true,
+		'extra-id': true,
+		'unresolved-edge': true,
+		'unresolved-mention': true,
+		'hidden-mention': true,
+		'reserved-syntax': true,
+		'trailing-text': true,
+		'unplaced-version': true,
+		'unknown-version': true,
+		'unplaced-annotation': true,
+		'malformed-annotation': true,
+		'unreadable-annotation': true,
+		'duplicate-short-key': true,
+		'invalid-short-key': true,
+		'invalid-declaration': true,
+		'import-version': true,
+		'missing-declared-file': true,
+		'repeated-declaration': true,
+		'unsupported-asset': true,
+		'misplaced-tool-key': true,
+		'excluded-region': true,
+	}
+	const reasons: Record<InstructionEdgeReason, true> = {
+		'missing-section': true,
+		ambiguous: true,
+		'missing-file': true,
+		'missing-reference': true,
+		'not-opted-in': true,
+		'repeated-declaration': true,
+		'invalid-target': true,
+		'unusable-short-key': true,
+		'invalid-url-address': true,
+	}
+	const { code, reason } = properties.problems.items.properties
+	for (const one of Object.keys(codes)) expect(code.description).toContain(one)
+	for (const one of Object.keys(reasons)) expect(properties.edges.items.properties.reason.description).toContain(one)
+	expect(reason).toMatchObject({ type: 'string' })
+	expect(resolved.declarations).toHaveLength(4)
+	for (const one of [model, resolved]) expect(validate(one), JSON.stringify(validate.errors)).toBe(true)
+	const { declarations: _declarations, ...older } = model
+	expect(validate(older), JSON.stringify(validate.errors)).toBe(true)
+	expect(validate({ ...model, declarations: [{ key: 'a' }] })).toBe(false)
 })

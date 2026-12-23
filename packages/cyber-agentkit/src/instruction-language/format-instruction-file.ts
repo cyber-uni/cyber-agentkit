@@ -1,4 +1,4 @@
-import { type Annotation, renderAnnotation } from './annotations.js'
+import { type Annotation, isPrefixedKey, renderAnnotation } from './annotations.js'
 import { checkInstructionModel, type InstructionCheckProblem } from './check-instruction-file.js'
 import { readHeadingRun } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
@@ -9,6 +9,7 @@ import {
 	readInstructionLayout,
 } from './parse-instruction-file.js'
 import { itemColumn } from './read-markdown.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
 import type { InstructionFileLookup } from './resolve-edges.js'
 
 /**
@@ -89,7 +90,18 @@ function repeatedKeys(groups: Group[], model: InstructionModel): InstructionForm
 	return problems
 }
 
-/** The annotations of each element, keyed by what they annotate, in file order. */
+/**
+ * Whether a comment before the first heading is a tool's: it holds a key with a dot and is not the one that opts the file
+ * in. It stays a comment of its own, since such a key in the opt-in comment would be read as the language's own
+ * (instruction-model/imports R16, R22).
+ */
+const isToolComment = ({ annotation, target }: InstructionLayoutComment) =>
+	target?.kind === 'file' &&
+	annotation !== undefined &&
+	annotation.version === undefined &&
+	annotation.keys.some(({ key }) => isPrefixedKey(key))
+
+/** The annotations of each element, keyed by what they annotate, in file order; a tool's file comment is one alone. */
 function groupsOf(layout: InstructionLayout): Group[] {
 	const groups = new Map<string, InstructionLayoutComment[]>()
 	for (const comment of layout.comments) {
@@ -97,7 +109,9 @@ function groupsOf(layout: InstructionLayout): Group[] {
 		if (!target) continue
 		const key =
 			target.kind === 'file'
-				? 'file'
+				? isToolComment(comment)
+					? `tool:${comment.start}`
+					: 'file'
 				: target.kind === 'section'
 					? `section:${target.section}`
 					: `entry:${target.entry}`
@@ -113,7 +127,10 @@ function groupsOf(layout: InstructionLayout): Group[] {
  */
 export function formatInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionFormat {
 	const read = readInstructionLayout(text, path)
-	if (!read) return { status: 'not-opted-in' }
+	if (!read) {
+		const repeated = findRepeatedDeclaration(text)
+		return repeated ? { status: 'refused', problems: [{ severity: 'error', ...repeated }] } : { status: 'not-opted-in' }
+	}
 	const { model, layout } = read
 	const checked = checkInstructionModel(model, lookup)
 	const groups = groupsOf(layout)
@@ -148,9 +165,21 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		for (let index = from + 1; index <= to; index++) replaced.set(index, [])
 	}
 	const comments = layout.comments
+	const toolRows = new Set<Row>()
+	const toolRow = (one: string): Row => {
+		const row = { text: one }
+		toolRows.add(row)
+		return row
+	}
 
 	for (const group of groups) {
 		if (group.key === 'file') continue
+		if (group.key.startsWith('tool:')) {
+			const [comment] = group.comments as [InstructionLayoutComment]
+			if (comment.trailing === undefined)
+				replace(comment.start, comment.end, [toolRow(renderAnnotation([comment.annotation as Annotation]))])
+			continue
+		}
 		// An annotation with text after its `-->` keeps its element's annotations as written (R26).
 		if (group.comments.some((comment) => comment.trailing !== undefined)) continue
 		const first = group.comments[0] as InstructionLayoutComment
@@ -236,9 +265,11 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 	const heading = layout.headings[0]?.line
 	const preambleEnd = heading ?? rows.length
 	let textBefore = false
+	const ofTool = (index: number) =>
+		comments.some((one) => isToolComment(one) && one.trailing === undefined && index >= one.start && index <= one.end)
 	if (fileRow) {
 		for (let index = layout.body; index < preambleEnd; index++)
-			if (!removed.has(index) && !blank(index)) textBefore = true
+			if (!removed.has(index) && !blank(index) && !ofTool(index)) textBefore = true
 	}
 	for (let index = 0; index < rows.length; index++) {
 		if (fileRow && index === layout.body && (!textBefore || heading === undefined)) {
@@ -250,6 +281,8 @@ export function formatInstructionFile(text: string, path: string, lookup?: Instr
 		// with text before the heading, the comment goes right before it, with the one blank line Prettier writes (R23)
 		if (fileRow && textBefore && heading !== undefined && index === heading) out.push(fileRow, { text: '' })
 		if (removed.has(index)) continue
+		// One blank line between a tool's comment and the heading, as after the file's own comment (R23).
+		if (index === heading && toolRows.has(out.at(-1) as Row)) out.push({ text: '' })
 		out.push(...(inserts.get(index) ?? []), ...(replaced.get(index) ?? [rows[index] as Row]))
 	}
 	// One line ending at the end of the file, and no blank line before it (R5, R22).

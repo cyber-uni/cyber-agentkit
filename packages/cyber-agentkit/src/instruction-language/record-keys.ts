@@ -14,6 +14,12 @@ export const instructionRecordKeys = [
 	'declined',
 ] as const
 
+/**
+ * What a reference's front matter key `implements` holds: an interface's id and version, such as `scaffold.recipe@1`.
+ * The instruction reader reads it as an implements declaration (instruction-model/imports R14).
+ */
+export const referenceImplementsPattern = /^([a-z0-9]+(?:[-.][a-z0-9]+)*)@(\d+)$/i
+
 const recorded = new Set<string>(instructionRecordKeys)
 
 /** A copy of `front` without its record keys. */

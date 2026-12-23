@@ -8,6 +8,7 @@ imports:
   instruction-model: ../../.agents/spec/instruction-model/README.md
   instruction-format: ../../.agents/spec/instruction-format/README.md
   amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -21,9 +22,8 @@ keys out (instruction-model#K16), and knows no placement: where the comment sits
 also writes annotations back as the one comment format writes, the single rendering format and every writer of an
 annotation share.
 
-- **E1** (induced) a tagged comment of `key: value` keys separated by `;`, each value a list of
-  items separated by `,`, reads to its keys, with each item trimmed.
-  <!-- ail sdd.from: instruction-model#R2, instruction-model#K3 -->
+- **E1** (induced) a tagged comment of `key: value` keys separated by `;`, each value a list of items separated by `,`, reads to its keys, with each item trimmed. A URL that `imports.<key>` or `implements.<key>` gives in a comment that carries a version is one item, its commas included.
+  <!-- ail sdd.from: instruction-model#R2, instruction-model#K3, imports#R31 -->
 - **E2** (induced) a comment that is not an annotation (a key that is not a name, a key with no
   value, no key at all) reads to nothing.
   <!-- ail sdd.from: instruction-model#R8 -->

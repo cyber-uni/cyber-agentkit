@@ -6,6 +6,7 @@ tests:
 imports:
   instruction-format: ../../.agents/spec/instruction-format/README.md
   heading-block: ../../.agents/spec/instruction-model/heading-block/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -27,13 +28,8 @@ them change; every other line comes out as it went in.
   the place of the element's first annotation, the others go, and a comment that is not an annotation in the run stays
   where it is, byte for byte.
   <!-- ail sdd.from: instruction-format#R1, instruction-format#R10, instruction-format#R27 -->
-- **E2** (induced) in a file that opts in with the comment form, the file annotation is
-  one comment, the version first, then `id`, then `depends`, then the other keys. With no text before the first heading,
-  it is the first line of the body; with text before the heading, it is the line right before the heading; in a file
-  with no heading, it is the first line of the body. Either way one blank line follows it. The blank lines after the
-  comment's old place go with it when it stood after a blank line, at the start of the body, or before the heading; a
-  comment between two lines of text leaves a blank line between them.
-  <!-- ail sdd.from: instruction-format#R2, instruction-format#R20, instruction-format#R23 -->
+- **E2** (induced) in a file that opts in with the comment form, the file annotation is one comment, the version first, then `id`, then `depends`, then the other keys. With no text before the first heading, it is the first line of the body; with text before the heading, it is the line right before the heading; in a file with no heading, it is the first line of the body. Either way one blank line follows it. The blank lines after the comment's old place go with it when it stood after a blank line, at the start of the body, or before the heading; a comment between two lines of text leaves a blank line between them. Another tool's comment before the first heading stays a comment of its own, as [short keys](short-keys.spec.md) E24 says.
+  <!-- ail sdd.from: instruction-format#R2, instruction-format#R20, instruction-format#R23, imports#R22 -->
 - **E3** (induced) an annotation is written with one space after `<!--`, after the tag, after `:`,
   after `;` and `,`, and before `-->`, on one line.
   <!-- ail sdd.from: instruction-format#R3 -->

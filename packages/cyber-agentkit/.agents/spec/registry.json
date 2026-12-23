@@ -1866,6 +1866,36 @@
 						}
 					]
 				},
+				"R43": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R3, R4, R5, R6, R7, R8, R13, R29}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R3",
+								".agents/spec/instruction-model/imports/spec.md#R4",
+								".agents/spec/instruction-model/imports/spec.md#R5",
+								".agents/spec/instruction-model/imports/spec.md#R6",
+								".agents/spec/instruction-model/imports/spec.md#R7",
+								".agents/spec/instruction-model/imports/spec.md#R8",
+								".agents/spec/instruction-model/imports/spec.md#R13",
+								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
+						}
+					]
+				},
+				"R44": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R9, R16}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R9",
+								".agents/spec/instruction-model/imports/spec.md#R16"
+							]
+						}
+					]
+				},
 				"UC1.1": {
 					"references": [
 						{
@@ -2609,6 +2639,15 @@
 						}
 					]
 				},
+				"R38-E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
 				"R39-E1": {
 					"references": [
 						{
@@ -2646,6 +2685,24 @@
 					]
 				},
 				"R42-E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R43-E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R44-E1": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -4307,6 +4364,22 @@
 						}
 					]
 				},
+				"R94": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "e233e62a0",
+							"resolved": []
+						}
+					]
+				},
 				"UC4.1": {
 					"references": [
 						{
@@ -5147,6 +5220,22 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#691 Q24",
+							"resolved": []
+						}
+					]
+				},
+				"R51": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "e233e62a0",
 							"resolved": []
 						}
 					]
@@ -8335,9 +8424,10 @@
 						},
 						{
 							"list": "sdd.from",
-							"item": "test#R236",
+							"item": "test#{R236, R253}",
 							"resolved": [
-								".agents/spec/skill-design/test/README.md#R236"
+								".agents/spec/skill-design/test/README.md#R236",
+								".agents/spec/skill-design/test/README.md#R253"
 							]
 						},
 						{
@@ -8530,6 +8620,31 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#707",
 							"resolved": []
+						}
+					]
+				},
+				"R46": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "K1",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#K1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R19",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R19"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R20",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R20"
+							]
 						}
 					]
 				},
@@ -9446,6 +9561,15 @@
 						}
 					]
 				},
+				"R35-E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
+							"resolved": []
+						}
+					]
+				},
 				"R36-E1": {
 					"references": [
 						{
@@ -9577,6 +9701,15 @@
 						{
 							"list": "sdd.from",
 							"item": "stored-comparisons",
+							"resolved": []
+						}
+					]
+				},
+				"R46-E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
 							"resolved": []
 						}
 					]
@@ -11252,6 +11385,28 @@
 						}
 					]
 				},
+				"R12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R2, R20}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R2",
+								".agents/spec/instruction-model/imports/spec.md#R20"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "af118d888",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "4de18653e",
+							"resolved": []
+						}
+					]
+				},
 				"UC1": {
 					"references": []
 				},
@@ -12675,6 +12830,1314 @@
 				"Q2"
 			]
 		},
+		".agents/spec/instruction-model/imports/realization.md": {
+			"statements": {
+				"R1.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R1.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "layout-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R2.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R3.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R3.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R3.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R4.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R4.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R4.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R4.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R5.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R5.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R5.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R5.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R5.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "repeated-declaration",
+							"resolved": []
+						}
+					]
+				},
+				"R5.6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "check-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R5.7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-closure",
+							"resolved": []
+						}
+					]
+				},
+				"R5.8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
+							"resolved": []
+						}
+					]
+				},
+				"R5.9": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "judge-sections",
+							"resolved": []
+						}
+					]
+				},
+				"R5.10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "plan-enhance",
+							"resolved": []
+						}
+					]
+				},
+				"R5.11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "adopt-sections",
+							"resolved": []
+						}
+					]
+				},
+				"R6.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R6.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R6.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R7.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R7.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R7.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R7.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R7.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
+							"resolved": []
+						}
+					]
+				},
+				"R8.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R8.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R8.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R9.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R9.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R10.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R11.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R12.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R12.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "layout-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R13.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R13.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R13.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R14.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R15.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R15.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "repeated-declaration",
+							"resolved": []
+						}
+					]
+				},
+				"R16.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R16.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R17.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "layout-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R17.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R18.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R18.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R19.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R19.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R19.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "check-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R19.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R20.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "init-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R21.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R22.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "format-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R23.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R23.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R24.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R24.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R25.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R26.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R27.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R27.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R28.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R29.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R29.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R30.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "repeated-declaration",
+							"resolved": []
+						}
+					]
+				},
+				"R30.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R31.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R31.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "format-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R31.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R32.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R32.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R33.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		".agents/spec/instruction-model/imports/spec.md": {
+			"statements": {
+				"R1": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R2": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P3",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R3": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P3",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R4": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P4",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R178",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R178"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P11",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R6": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P2",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R7": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {P10, Q15 O40, Q16 O42}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R8": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {P4, P8}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R9": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P9",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R10": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P3",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R11": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {Q13, O33}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R12": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R13": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R14": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R15": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P6",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R16": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {Q12, O37}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R17": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P7",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R18": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R10",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R10"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "R29",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
+						}
+					]
+				},
+				"R19": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R26",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R26"
+							]
+						}
+					]
+				},
+				"R20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R1",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-init#R4",
+							"resolved": [
+								".agents/spec/instruction-init/README.md#R4"
+							]
+						}
+					]
+				},
+				"R21": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R1",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "undeclared-links#R5",
+							"resolved": [
+								".agents/spec/skill-design/undeclared-links/README.md#R5"
+							]
+						}
+					]
+				},
+				"R22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "mentions#R10",
+							"resolved": [
+								".agents/spec/instruction-model/mentions/README.md#R10"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R16",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R16"
+							]
+						}
+					]
+				},
+				"R23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R1",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1"
+							]
+						}
+					]
+				},
+				"R24": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R10",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R10"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#N9",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#N9"
+							]
+						}
+					]
+				},
+				"R25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R14",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R14"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						}
+					]
+				},
+				"R26": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R6",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R13",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "R29",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
+						}
+					]
+				},
+				"R27": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R9",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R9"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R16",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R16"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "d7c92d95c",
+							"resolved": []
+						}
+					]
+				},
+				"R28": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "ad0f7429c",
+							"resolved": []
+						}
+					]
+				},
+				"R29": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R13",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						}
+					]
+				},
+				"R30": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "58c85e0f7",
+							"resolved": []
+						}
+					]
+				},
+				"R31": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R6",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "f2fe17e42",
+							"resolved": []
+						}
+					]
+				},
+				"R32": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R1",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R7",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R7"
+							]
+						}
+					]
+				},
+				"R33": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R7",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R7"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R26",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R26"
+							]
+						}
+					]
+				},
+				"UC1": {
+					"references": []
+				},
+				"UC1.1": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P3",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"UC1.2": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P4",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"UC1.3": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P4",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"UC1.4": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {Q13, O33}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"UC2": {
+					"references": []
+				},
+				"UC3": {
+					"references": []
+				}
+			},
+			"retired": []
+		},
+		".agents/spec/instruction-model/imports/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/labels/README.md": {
 			"statements": {
 				"G1": {
@@ -13121,6 +14584,24 @@
 						}
 					]
 				},
+				"R11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R1",
+							"resolved": [
+								".agents/spec/instruction-model/mentions/README.md#R1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R7",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R7"
+							]
+						}
+					]
+				},
 				"UC1": {
 					"references": []
 				},
@@ -13149,6 +14630,25 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/mentions/realization.md": {
+			"statements": {
+				"R11.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "parse-mentions",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
 		},
 		".agents/spec/instruction-model/merge-across-files/README.md": {
 			"statements": {
@@ -14762,6 +16262,16 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#738",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {Q12, O37}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
 						}
 					]
 				},
@@ -14796,6 +16306,34 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#738 {Q28, O62}",
+							"resolved": []
+						}
+					]
+				},
+				"K17": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"K18": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
 							"resolved": []
 						}
 					]
@@ -14901,6 +16439,34 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#738 Q24",
+							"resolved": []
+						}
+					]
+				},
+				"N9": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 Q10",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"N10": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P9",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
 							"resolved": []
 						}
 					]
@@ -15424,6 +16990,13 @@
 							"item": "resolve#R175",
 							"resolved": [
 								".agents/spec/reference/resolve/README.md#R175"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports/spec.md#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
 							]
 						}
 					]
@@ -17218,6 +18791,24 @@
 					]
 				},
 				"R36-E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R36-E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R36-E7": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -29926,6 +31517,16 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#726 {Q48, O96}",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {P5, Q12}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
 						}
 					]
 				},
@@ -29961,6 +31562,13 @@
 							"item": "UC6.34",
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#UC6.34"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
 							]
 						}
 					]
@@ -30120,6 +31728,13 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R225"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
 						}
 					]
 				},
@@ -30157,6 +31772,13 @@
 							"list": "sdd.from",
 							"item": "dependency-closure",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
 						}
 					]
 				},
@@ -30384,6 +32006,81 @@
 						}
 					]
 				},
+				"R253": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 {P5, Q17 O44}",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R254": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#795 P12",
+							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-22",
+							"resolved": []
+						}
+					]
+				},
+				"R255": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R1, R12, R7}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1",
+								".agents/spec/instruction-model/imports/spec.md#R12",
+								".agents/spec/instruction-model/imports/spec.md#R7"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#795",
+							"resolved": []
+						}
+					]
+				},
+				"R256": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
+						}
+					]
+				},
+				"R257": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R229",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R229"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
+						}
+					]
+				},
 				"UC6.1": {
 					"references": []
 				},
@@ -30539,6 +32236,51 @@
 						}
 					]
 				},
+				"R181.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "stale-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R224.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R226.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R236.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R238.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
 				"R241.1": {
 					"references": [
 						{
@@ -30679,6 +32421,78 @@
 						{
 							"list": "sdd.from",
 							"item": "phases",
+							"resolved": []
+						}
+					]
+				},
+				"R253.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R253.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "declaration-text",
+							"resolved": []
+						}
+					]
+				},
+				"R254.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R255.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-closure",
+							"resolved": []
+						}
+					]
+				},
+				"R256.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R256.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "declaration-text",
+							"resolved": []
+						}
+					]
+				},
+				"R256.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R257.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "stale-cases",
 							"resolved": []
 						}
 					]
@@ -31603,6 +33417,47 @@
 							]
 						}
 					]
+				},
+				"E38": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-check#{R43, R38}",
+							"resolved": [
+								".agents/spec/instruction-check/README.md#R43",
+								".agents/spec/instruction-check/README.md#R38"
+							]
+						}
+					]
+				},
+				"E39": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-check#R44",
+							"resolved": [
+								".agents/spec/instruction-check/README.md#R44"
+							]
+						}
+					]
+				},
+				"E40": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-check#R43",
+							"resolved": [
+								".agents/spec/instruction-check/README.md#R43"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -32475,6 +34330,47 @@
 							"resolved": []
 						}
 					]
+				},
+				"E40": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R46",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R46"
+							]
+						}
+					]
+				},
+				"E41": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R35",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R35"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "test#{R253, R255}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253",
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
+				},
+				"E42": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R46",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R46"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -32914,6 +34810,13 @@
 							"item": "instruction-model#K3",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#K3"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R31",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R31"
 							]
 						}
 					]
@@ -33576,6 +35479,102 @@
 							]
 						}
 					]
+				},
+				"E30": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-check#R1",
+							"resolved": [
+								".agents/spec/instruction-check/README.md#R1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R26",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R26"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R19",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R19"
+							]
+						}
+					]
+				},
+				"E31": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-check#R1",
+							"resolved": [
+								".agents/spec/instruction-check/README.md#R1"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/instruction-language/declaration-text.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#K18",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#K18"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R256",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R256"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R10",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R10"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R236, R254}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R236",
+								".agents/spec/skill-design/test/README.md#R254"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -33865,6 +35864,13 @@
 							"item": "instruction-format#R23",
 							"resolved": [
 								".agents/spec/instruction-format/README.md#R23"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R22",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R22"
 							]
 						}
 					]
@@ -34474,6 +36480,19 @@
 							"item": "instruction-model#R55",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R55"
+							]
+						}
+					]
+				},
+				"E10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R18, R19, R7}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R18",
+								".agents/spec/instruction-model/imports/spec.md#R19",
+								".agents/spec/instruction-model/imports/spec.md#R7"
 							]
 						}
 					]
@@ -36322,6 +38341,412 @@
 			},
 			"retired": []
 		},
+		"src/instruction-language/short-keys.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R1, R10, R19, R23, R24}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1",
+								".agents/spec/instruction-model/imports/spec.md#R10",
+								".agents/spec/instruction-model/imports/spec.md#R19",
+								".agents/spec/instruction-model/imports/spec.md#R23",
+								".agents/spec/instruction-model/imports/spec.md#R24"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#K17",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#K17"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R2",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R2"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R12, R18}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R12",
+								".agents/spec/instruction-model/imports/spec.md#R18"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#K18",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#K18"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R3",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R3"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R4",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R4"
+							]
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R6, R31}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R6",
+								".agents/spec/instruction-model/imports/spec.md#R31"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R7, R32}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R7",
+								".agents/spec/instruction-model/imports/spec.md#R32"
+							]
+						}
+					]
+				},
+				"E8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R8",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R8"
+							]
+						}
+					]
+				},
+				"E9": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R9",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R9"
+							]
+						}
+					]
+				},
+				"E10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R13",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13"
+							]
+						}
+					]
+				},
+				"E11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R14",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R14"
+							]
+						}
+					]
+				},
+				"E12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R16",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R16"
+							]
+						}
+					]
+				},
+				"E13": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R23",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R23"
+							]
+						}
+					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#R36",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#R36"
+							]
+						}
+					]
+				},
+				"E15": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						}
+					]
+				},
+				"E16": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R11, R4}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11",
+								".agents/spec/instruction-model/imports/spec.md#R4"
+							]
+						}
+					]
+				},
+				"E17": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E18": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E19": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R23",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R23"
+							]
+						}
+					]
+				},
+				"E21": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R24",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R24"
+							]
+						}
+					]
+				},
+				"E22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						}
+					]
+				},
+				"E23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						}
+					]
+				},
+				"E24": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R22",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R22"
+							]
+						}
+					]
+				},
+				"E25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R20, R1, R2}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R20",
+								".agents/spec/instruction-model/imports/spec.md#R1",
+								".agents/spec/instruction-model/imports/spec.md#R2"
+							]
+						}
+					]
+				},
+				"E26": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R18, R19, R7}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R18",
+								".agents/spec/instruction-model/imports/spec.md#R19",
+								".agents/spec/instruction-model/imports/spec.md#R7"
+							]
+						}
+					]
+				},
+				"E27": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						}
+					]
+				},
+				"E28": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R5, R15, R30}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5",
+								".agents/spec/instruction-model/imports/spec.md#R15",
+								".agents/spec/instruction-model/imports/spec.md#R30"
+							]
+						}
+					]
+				},
+				"E29": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R4, R11}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R4",
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E30": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R28",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R28"
+							]
+						}
+					]
+				},
+				"E31": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R26",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R26"
+							]
+						}
+					]
+				},
+				"E32": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R13, R29}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13",
+								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
+						}
+					]
+				},
+				"E33": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R33, R26}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R33",
+								".agents/spec/instruction-model/imports/spec.md#R26"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		"src/prose-update/classify.spec.md": {
 			"statements": {},
 			"retired": []
@@ -36614,6 +39039,17 @@
 							"item": "instruction-model#R61",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R61"
+							]
+						}
+					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
 							]
 						}
 					]
@@ -37945,6 +40381,17 @@
 							"item": "amend#UC4.5",
 							"resolved": [
 								".agents/spec/instruction-enhance/amend/README.md#UC4.5"
+							]
+						}
+					]
+				},
+				"E20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
 							]
 						}
 					]
@@ -39590,6 +42037,17 @@
 							]
 						}
 					]
+				},
+				"E23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -39894,6 +42352,69 @@
 							"resolved": []
 						}
 					]
+				},
+				"E22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R255",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
+				},
+				"E23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R255",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
+				},
+				"E24": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R255",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
+				},
+				"E25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R227",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R227"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						}
+					]
+				},
+				"E26": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R227, R255}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R227",
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -40150,6 +42671,70 @@
 							"resolved": []
 						}
 					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R224, R226, R253, R256}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R224",
+								".agents/spec/skill-design/test/README.md#R226",
+								".agents/spec/skill-design/test/README.md#R253",
+								".agents/spec/skill-design/test/README.md#R256"
+							]
+						}
+					]
+				},
+				"E15": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R236, R238, R253, R254}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R236",
+								".agents/spec/skill-design/test/README.md#R238",
+								".agents/spec/skill-design/test/README.md#R253",
+								".agents/spec/skill-design/test/README.md#R254"
+							]
+						}
+					]
+				},
+				"E16": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R35",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R35"
+							]
+						}
+					]
+				},
+				"E17": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "test#R178",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R178"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -40245,6 +42830,118 @@
 							"resolved": []
 						}
 					]
+				},
+				"E10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R3, R4, R5, R6, R13}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R3",
+								".agents/spec/instruction-model/imports/spec.md#R4",
+								".agents/spec/instruction-model/imports/spec.md#R5",
+								".agents/spec/instruction-model/imports/spec.md#R6",
+								".agents/spec/instruction-model/imports/spec.md#R13"
+							]
+						}
+					]
+				},
+				"E11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R7, R8, R17}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R7",
+								".agents/spec/instruction-model/imports/spec.md#R8",
+								".agents/spec/instruction-model/imports/spec.md#R17"
+							]
+						}
+					]
+				},
+				"E12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R21",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R21"
+							]
+						}
+					]
+				},
+				"E13": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R19",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R19"
+							]
+						}
+					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						}
+					]
+				},
+				"E15": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R27",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R27"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/skill-design/layout-checks.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R17",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R17"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R17, R12}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R17",
+								".agents/spec/instruction-model/imports/spec.md#R12"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R1, R17}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R1",
+								".agents/spec/instruction-model/imports/spec.md#R17"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -40280,6 +42977,18 @@
 							"item": "test#R227",
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R227"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R181, R257}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R181",
+								".agents/spec/skill-design/test/README.md#R257"
 							]
 						}
 					]

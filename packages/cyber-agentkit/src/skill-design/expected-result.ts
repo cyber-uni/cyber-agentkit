@@ -63,7 +63,7 @@ export type ExpectedEntry = {
 		scope: string
 		/** Set to `edges` when its scope's inputs were taken by edges (R181); left out when by the headings its text names. */
 		basis?: 'edges'
-		/** Set with `basis`: a hash of the text outside its scope's inputs (R229). */
+		/** A hash of the text outside its scope's inputs (R229), set with `basis` or when a file it reads declares a short key (R257). */
 		outside?: string
 		/** The baseline key its baseline counts were recorded against (#551); left out when it has none, or the run had no key. */
 		baseline?: string
@@ -215,7 +215,7 @@ function entryOf(result: TestResult, id: string): ExpectedEntry | undefined {
 	const caseHash = result.inputs?.cases[id]
 	const scopeHash = result.inputs?.scopes[scope]
 	const basis = result.inputs?.bases?.[scope]
-	const outside = basis ? result.inputs?.outside?.[scope] : undefined
+	const outside = result.inputs?.outside?.[scope]
 	// Only baseline counts from a run without the skill are recorded against a baseline key, to be reused (#551).
 	const baselineKey =
 		result.baseline === 'without the skill' && !result.noBaseline && item.criteria
@@ -491,7 +491,7 @@ export function carryEntries(
 			continue
 		}
 		const basis = inputs.bases?.[scope]
-		const outside = basis ? inputs.outside?.[scope] : undefined
+		const outside = inputs.outside?.[scope]
 		const baseline = entry.hashes?.baseline
 		const baselineParts = entry.hashes?.baselineParts
 		const baselineSkills = entry.hashes?.baselineSkills

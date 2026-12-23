@@ -129,3 +129,35 @@ Record before 2026-12-23: (induced, .agents/spec/skill-design/test/README.md R23
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#729; added sdd.decided-by cyber-agentkit#729.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R239; added sdd.from instruction-explain#R40; added sdd.from instruction-model#K6; removed sdd.from .agents/spec/skill-design/test/README.md R239; removed sdd.from .agents/spec/instruction-explain/README.md R40; removed sdd.from .agents/spec/instruction-model/README.md K6.
+
+## E22
+
+Induced from `follow` (cyber-agentkit#795).
+
+The key's target is named for every edge now (cyber-agentkit#795). Updated through the command: text.
+
+## E23
+
+Induced from `follow` (cyber-agentkit#795).
+
+The name is the one E24 gives every edge through a key (cyber-agentkit#795). Updated through the command: text.
+
+## E24
+
+Induced from `follow` (cyber-agentkit#795).
+
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `follow`. Updated through the command: text.
+
+## E25
+
+Induced from `skillModels` (cyber-agentkit#795).
+
+The message is what imports R5 asks for. Updated through the command: added sdd.from imports#R5.
+
+## E26
+
+Induced from `follow` (cyber-agentkit#795).
+
+Induced from dependency-closure.ts `declaredTarget` (cyber-agentkit#795). Updated through the command: text.
+
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `follow`. Updated through the command: text.

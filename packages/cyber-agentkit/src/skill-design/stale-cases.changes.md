@@ -19,3 +19,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/skill-design/test/README.md R227)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R227; removed sdd.from .agents/spec/skill-design/test/README.md R227.
+
+## E4
+
+Induced from `selectStale` in `stale-cases.ts` and `entryOf` in `expected-result.ts` (cyber-agentkit#795).

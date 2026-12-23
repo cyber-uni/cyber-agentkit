@@ -1,20 +1,26 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
 import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import { type InstructionFileLookup, isUrl, pathFrom } from '../instruction-language/resolve-edges.js'
+import { findRepeatedDeclaration, instructionLookup } from '../instruction-language/repeated-declaration.js'
+import {
+	type InstructionFileLookup,
+	isUrl,
+	missingDeclaredFile,
+	pathFrom,
+} from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
-import { isExternal, linkTargets } from './skill-text.js'
+import { isExternal, leavesFolder, linkTargets } from './skill-text.js'
 
 /** The checks of the instruction-language aspect, which a skill is checked against only when it opts in. */
 export const instructionChecks = [
 	{
 		id: 'INL-1',
 		statement:
-			'Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and every id it declares is a name.',
+			'Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, every id it declares is a name, and every short key it declares is a name, declared once, for one whole target.',
 	},
 	{
 		id: 'INL-2',
@@ -27,7 +33,8 @@ export const instructionChecks = [
 	},
 	{
 		id: 'INL-4',
-		statement: 'In a file that opts in, every edge resolves to a file, a section, an entry, or a reference.',
+		statement:
+			'In a file that opts in, every edge resolves to a file, a section, an entry, or a reference, and every file it declares a short key for is there.',
 	},
 	{
 		id: 'INL-5',
@@ -52,6 +59,16 @@ export const instructionChecks = [
 	},
 ] as const
 
+/** The problems of the ids and the short keys a file declares, which INL-1 reports. */
+const parseCodes: readonly InstructionCheckProblem['code'][] = [
+	'invalid-id',
+	'repeated-declaration',
+	'duplicate-short-key',
+	'invalid-short-key',
+	'invalid-declaration',
+	'import-version',
+]
+
 type Problem = { file: string; message: string }
 
 /** The files of a skill that can opt in: `SKILL.md`, and each Markdown file under `references/`. */
@@ -75,8 +92,10 @@ function optedIn(skill: SkillFiles) {
 	const found: { file: string; text: string }[] = []
 	for (const file of candidates(skill)) {
 		const text = textOf(skill, file)
-		if (text !== undefined && (parseInstructionFile(text, file) || (file === 'SKILL.md' && declaresOptIn(skill))))
-			found.push({ file, text })
+		if (text === undefined) continue
+		// A file that writes a declaration twice has no model though it may opt in (instruction-model/imports R5).
+		const meant = parseInstructionFile(text, file) || findRepeatedDeclaration(text)
+		if (meant || (file === 'SKILL.md' && declaresOptIn(skill))) found.push({ file, text })
 	}
 	return found
 }
@@ -131,11 +150,11 @@ function named(from: string, target: string): { path: string; id?: string } | un
 }
 
 /** Whether a `depends` item declares the link: the same file, and the section when the link names one, or the file as a whole. */
-function declares(edge: InstructionEdge, from: string, link: { path: string; id?: string }): boolean {
-	const item = named(from, edge.target)
-	if (!item || item.path !== link.path) return false
-	if (link.id === undefined) return item.id === undefined
-	return item.id === undefined || item.id === link.id
+function declares(edge: InstructionEdge, link: { path: string; id?: string }): boolean {
+	if (edge.parsed.kind !== 'path' || edge.path !== link.path) return false
+	const hash = edge.target.indexOf('#')
+	const id = hash < 0 ? undefined : edge.target.slice(hash + 1)
+	return id === undefined || (link.id !== undefined && id === link.id)
 }
 
 function textOfRanges(text: string, ranges: InstructionRange[], skip: InstructionRange[]): string {
@@ -180,7 +199,7 @@ function undeclared(
 	for (const target of linkTargets(owned)) {
 		const link = named(from, target)
 		if (!link) continue
-		if (edges.some((edge) => declares(edge, from, link))) continue
+		if (edges.some((edge) => declares(edge, link))) continue
 		problems.push({
 			file,
 			message: `${file}:${lineOf(text, ranges, target)}: link \`${target}\` is not listed in \`depends\``,
@@ -222,6 +241,22 @@ function couplingProblems(file: string, text: string, model: InstructionModel): 
 }
 
 /**
+ * Whether the declaration a problem reports names a file that is there, outside the skill's folder. A file no run loads may
+ * declare one, and SHP-8 reports the others (instruction-model/imports R17).
+ */
+function declaresOutsideFile(
+	skill: SkillFiles,
+	model: InstructionModel | undefined,
+	problem: InstructionCheckProblem,
+): boolean {
+	const path = model?.declarations?.find(
+		(one) => one.line === problem.line && problem.message === missingDeclaredFile(one).message,
+	)?.path
+	if (path === undefined) return false
+	return path.startsWith('/') ? existsSync(path) : leavesFolder(path) && existsSync(join(skill.folder, path))
+}
+
+/**
  * INL-1 to INL-8, the instruction-language aspect's script checks, for a skill that opts in. The structural problems
  * come from `checkInstructionFile`, the check behind `instruction check`; this only sorts them under the ids, and adds the
  * two things the profile requires of `SKILL.md`: a `commands` section when it routes to command files, and a
@@ -237,22 +272,22 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 	const lookup: InstructionFileLookup = (path) => {
 		if (!skill.files.includes(path)) return undefined
 		const text = textOf(skill, path)
-		return { model: text === undefined || !/\.mdx?$/i.test(path) ? undefined : parseInstructionFile(text, path) }
+		return text === undefined || !/\.mdx?$/i.test(path) ? { model: undefined } : instructionLookup(text, path)
 	}
 	const at = (file: string, problem: InstructionCheckProblem) => ({
 		file,
 		message: `${file}:${problem.line}: ${problem.message}`,
 	})
 	for (const { file, text } of files) {
-		const model = parseInstructionFile(text, file)
-		if (!model) {
+		const checked = checkInstructionFile(text, file, lookup)
+		if (!checked.optedIn) {
 			parse.push({ file, message: `${file} declares the instruction language and does not parse into a model` })
 			continue
 		}
-		const checked = checkInstructionFile(text, file, lookup)
-		if (!checked.optedIn) continue
+		const model = checked.failing.length > 0 ? parseInstructionFile(text, file) : undefined
 		for (const problem of checked.failing) {
-			if (problem.code === 'invalid-id') parse.push(at(file, problem))
+			if (parseCodes.includes(problem.code)) parse.push(at(file, problem))
+			else if (problem.code === 'missing-declared-file' && declaresOutsideFile(skill, model, problem)) continue
 			else if (problem.code === 'duplicate-id') duplicates.push(at(file, problem))
 			else if (problem.reason === 'ambiguous') ambiguous.push(at(file, problem))
 			else unresolved.push(at(file, problem))
@@ -266,9 +301,11 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 	]
 	const own = files.find(({ file }) => file === 'SKILL.md')
 	const model = own ? parseInstructionFile(own.text, 'SKILL.md') : undefined
+	const repeated = own && !model ? findRepeatedDeclaration(own.text) : undefined
+	const unread = repeated && `\`SKILL.md\` cannot be read: ${repeated.message}`
 	const has = (id: string) => model?.sections.some((item) => item.id === id) ?? false
 	const required = (id: string, needed: boolean, section: string, why: string): CheckOutcome => {
-		if (!model) return { id, status: 'skipped', message: '`SKILL.md` does not opt in' }
+		if (!model) return { id, status: 'skipped', message: unread ?? '`SKILL.md` does not opt in' }
 		if (!needed) return { id, status: 'skipped', message: why }
 		return has(section)
 			? { id, status: 'pass' }

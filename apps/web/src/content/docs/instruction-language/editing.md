@@ -41,8 +41,14 @@ count.
 | --- | --- | --- |
 | `duplicate-id` | Two sections or entries would get the same address | Rename one, or give a parent section an id |
 | `invalid-id` | The id is not a valid name | Start with a letter; use letters, digits, and `-` |
-| `unresolved-edge` | A `depends` target names nothing, or more than one thing | Correct it, or use a longer address |
+| `unresolved-edge` | A `depends` target names nothing, or more than one thing, or a key for a URL has a `#` part it doesn't take | Correct it, or use a longer address. Put the `#` part in the declared URL, with its own key. For an issue, write its URL |
 | `unresolved-mention` | A mention names nothing, or more than one thing | The same |
+| `duplicate-short-key` | A [short key](/cyber-agentkit/instruction-language/references/#short-keys) is declared twice. The first one counts | Rename or remove one |
+| `repeated-declaration` | The front matter has the same `ail.` key twice, so it can't be read | Remove one |
+| `invalid-short-key` | The short key is not a valid name | Start with a letter; use letters, digits, and `-` |
+| `invalid-declaration` | A short key stands for something other than one whole target | Name one file, URL, or reference, with no `#id` |
+| `import-version` | An `imports` target has a version, such as `@1` | Drop it, or write `implements` |
+| `missing-declared-file` | The file a short key stands for is not there | Correct the path |
 | `unknown-version` | The opt-in has a version other than `1.0` | Write `<!-- ail 1.0 -->`, or `ail: "1.0"` with quotes |
 
 ### Warnings
@@ -57,12 +63,14 @@ count.
 | `unplaced-version` | A version anywhere but the top of the file |
 | `trailing-text` | Text after `-->` on the same line |
 | `hidden-mention` | A mention that Markdown reads as a link, so it is not checked |
+| `unsupported-asset` | A short key stands for an `asset:` target, which AIL doesn't support yet |
+| `misplaced-tool-key` | Another tool's key in the comment that opts the file in. Give it a comment of its own |
 | `reserved-syntax` | Syntax kept for later, such as quotes around a path |
 
 ## Format
 
 `format` gives every comment one layout: one comment for each section or entry, `id` first, then `depends`, then other
-tools' keys. It never changes your wording, and it refuses a file with errors.
+tools' keys. At the top of the file, another tool's comment stays apart from the one that opts the file in. It never changes your wording, and it refuses a file with errors.
 
 ```sh
 cyber-agentkit instruction format AGENTS.md docs

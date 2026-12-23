@@ -8,6 +8,10 @@ imports:
   runner: ../../../../src/skill-design/skill-test.ts
   command: ../../../../src/skill-design/skill.command.ts
   skill: ../../../../skills/skill/references/test.md
+  stale-cases: ../../../../src/skill-design/stale-cases.ts
+  input-hashes: ../../../../src/skill-design/input-hashes.ts
+  declaration-text: ../../../../src/instruction-language/declaration-text.ts
+  dependency-closure: ../../../../src/skill-design/dependency-closure.ts
 metadata:
   ail: "1.0"
 ---
@@ -29,6 +33,31 @@ instructions.
 
 - **R177.1** (induced) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `runs every case the first time, then only the cases of the scope whose instructions changed, and says why`.
   <!-- ail sdd.from: command -->
+
+## R181
+
+- **R181.1** (induced) runner -> stale-cases: [stale cases intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E4`.
+  <!-- ail sdd.from: stale-cases -->
+
+## R224
+
+- **R224.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`.
+  <!-- ail sdd.from: input-hashes -->
+
+## R226
+
+- **R226.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`.
+  <!-- ail sdd.from: input-hashes -->
+
+## R236
+
+- **R236.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E15`.
+  <!-- ail sdd.from: input-hashes -->
+
+## R238
+
+- **R238.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E15`.
+  <!-- ail sdd.from: input-hashes -->
 
 ## R241
 
@@ -97,3 +126,34 @@ instructions.
 
 - **R252.1** (induced) command -> phases: integration test `src/skill-design/test-phases.test.ts` `runs every load-bearing case in a lighter phase, then a budget prefix of the rest`.
   <!-- ail sdd.from: phases -->
+
+## R253
+
+- **R253.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`, `src/skill-design/declaration-inputs.test.ts#E15`, `src/skill-design/declaration-inputs.test.ts#E16`.
+  <!-- ail sdd.from: input-hashes -->
+- **R253.2** (induced) inputs -> declaration-text: [declaration text intent](../../../../src/instruction-language/declaration-text.spec.md#intent). Tests: vitest tests `src/instruction-language/declaration-text.test.ts#E1`.
+  <!-- ail sdd.from: declaration-text -->
+
+## R254
+
+- **R254.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E15`.
+  <!-- ail sdd.from: input-hashes -->
+
+## R255
+
+- **R255.1** (induced) inputs -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/short-key-inputs.test.ts#E22`, `src/skill-design/short-key-inputs.test.ts#E23`, `src/skill-design/short-key-inputs.test.ts#E24`, `src/skill-design/short-key-inputs.test.ts#E26`.
+  <!-- ail sdd.from: dependency-closure -->
+
+## R256
+
+- **R256.1** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E14`.
+  <!-- ail sdd.from: input-hashes -->
+- **R256.2** (induced) inputs -> declaration-text: [declaration text intent](../../../../src/instruction-language/declaration-text.spec.md#intent). Tests: vitest tests `src/instruction-language/declaration-text.test.ts#E2`.
+  <!-- ail sdd.from: declaration-text -->
+- **R256.3** (induced) runner -> inputs: integration test `src/skill-design/pinned-hashes.test.ts` `R256: are the ones recorded before short keys, however the skill and its reference opt in`.
+  <!-- ail sdd.from: input-hashes -->
+
+## R257
+
+- **R257.1** (induced) runner -> stale-cases: [stale cases intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E4`.
+  <!-- ail sdd.from: stale-cases -->

@@ -222,4 +222,11 @@ describe('adopt sections', () => {
 		).text
 		expect(written).toContain(`## Commits\n\n<!-- ail id: plug:s -->\n\n<!-- toc: false -->\n\n${OLD}\n`)
 	})
+
+	it('E14: a file whose front matter writes a declaration twice is refused as one that cannot be read', () => {
+		const text = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# P\n'
+		const refused = adoptSections({ text, path: 'AGENTS.md', plugins })
+		expect(refused).toMatchObject({ status: 'refused', code: 'repeated-declaration' })
+		expect('message' in refused && refused.message).not.toContain('opt in')
+	})
 })

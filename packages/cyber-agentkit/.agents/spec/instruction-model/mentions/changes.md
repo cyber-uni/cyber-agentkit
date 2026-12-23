@@ -37,3 +37,11 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 ## UC2
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## R11
+
+Induced 2026-12-23 from the cold judge's finding: R1 reports a mention that matches no declared id, and imports R7 checks no address on a URL.
+
+## R11.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.

@@ -107,8 +107,8 @@ program does the same way every time, such as parsing or validating a file.
   it and says what it does when the name is missing.
 - **SHP-7** [script, warning] `SKILL.md` sits in its own folder, directly under a skill root: a folder named `skills`.
 - **SHP-8** [script] A skill that ships to others (its `skills` root is not inside a dot-folder such as `.agents/`)
-  links and names no file outside its folder: no `../` path that leaves it, and no repository path such as `docs/` or
-  `src/`.
+  links and names no file outside its folder: no `../` path that leaves it, no repository path such as `docs/` or
+  `src/`, and, in a file a run loads, no short key for a path outside it.
 - **SHP-9** [script] `skill.json`, when present, is a JSON object, and its `distribution`, when present, sets
   `install_via` to `package_manager` with a `package.name`.
 - **SHP-10** [script, warning] The skill folder holds no folder but `scripts/`, `references/`, `assets/`, `evals/`, and
@@ -189,10 +189,10 @@ Applies only to a skill whose `SKILL.md`, or a file under its `references/`, opt
 (`metadata.ail`): a skill that does not opt in is checked against no INL check. The checks are the
 structural ones `instruction check` makes, under IDs of their own, and the profile's coupling warning.
 
-- **INL-1** [script] Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, and every id it declares is a name.
+- **INL-1** [script] Each file of the skill that opts in to the instruction language (`SKILL.md`, and a file under `references/`) parses into a model, every id it declares is a name, and every short key it declares is a name, declared once, for one whole target.
 - **INL-2** [script] In a file that opts in, no section id is used twice under one parent, no two entries get the same address, and an entry id that equals the id of a nested section of its address is also a duplicate.
 - **INL-3** [script] In a file that opts in, no edge names an address that matches more than one section or entry.
-- **INL-4** [script] In a file that opts in, every edge resolves to a file, a section, an entry, or a reference.
+- **INL-4** [script] In a file that opts in, every edge resolves to a file, a section, an entry, or a reference, and every file it declares a short key for is there.
 - **INL-5** [script] A `SKILL.md` that opts in and routes to command files declares a section with the id `commands`.
 - **INL-6** [script] A `SKILL.md` that opts in, for a skill that has an eval suite, declares a section with the id `done-when`.
 - **INL-7** [script, warning] Each file of the skill that opts in is in canonical form, or `skill check` warns and names `instruction format`.

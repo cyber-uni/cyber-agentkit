@@ -1,5 +1,6 @@
-import { parse, parseDocument } from 'yaml'
+import { CST, Parser, parse, parseDocument } from 'yaml'
 import { splitCommas } from './annotations.js'
+import { metadataDeclarationOf } from './declaration-keys.js'
 import { withoutRecordKeys } from './record-keys.js'
 
 /**
@@ -21,7 +22,23 @@ export type FrontMatterAil = {
 	version?: FrontMatterSpan & { plain: string }
 	dependsKey?: FrontMatterSpan
 	depends: FrontMatterSpan[]
+	/** The `ail.imports.<name>` and `ail.implements.<name>` pairs, in the order of the file; absent when there is none. */
+	declarations?: FrontMatterDeclaration[]
 }
+
+/** One `ail.imports.<name>` or `ail.implements.<name>` pair of the `metadata` map (instruction-model K18). */
+export type FrontMatterDeclaration = {
+	/** The key without YAML quotes, such as `ail.imports.ctl`. */
+	key: string
+	keySpan: FrontMatterSpan
+	/** Its value when it is a scalar, without YAML quotes. */
+	value?: FrontMatterSpan & { plain: string }
+	/** The stretch of the text to cut so the pair is gone and what is left still reads. */
+	whole: { start: number; end: number }
+}
+
+/** Whether a key of the `metadata` map declares a short key (instruction-model K18). */
+export const isDeclarationKey = (key: string) => metadataDeclarationOf(key) !== undefined
 
 /**
  * The file's front-matter opt-in, with source offsets into `text`. A string `ail.depends` is split on `,` the way the
@@ -42,7 +59,19 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 	const versionKey = spanOf(raw, base, scalarOf(version?.key))
 	const dependsKey = spanOf(raw, base, scalarOf(depends?.key))
 	const dependsItems = dependsSpans(raw, base, depends?.value)
-	if (versionKey === undefined && versionScalar === undefined && dependsKey === undefined && dependsItems.length === 0)
+	const lastKept = meta.map(({ key }) => isDeclarationKey(String(scalarValue(key)))).lastIndexOf(false)
+	const inBraces = typeof metadata === 'object' && metadata !== null && 'flow' in metadata && metadata.flow === true
+	const declarations = meta.flatMap(
+		(pair, index) =>
+			declarationOf(raw, base, pair, inBraces ? (index < lastKept ? 'comma-after' : 'comma-before') : 'lines') ?? [],
+	)
+	if (
+		versionKey === undefined &&
+		versionScalar === undefined &&
+		dependsKey === undefined &&
+		dependsItems.length === 0 &&
+		declarations.length === 0
+	)
 		return undefined
 	const versionSpan = versionScalar === undefined ? undefined : scalarSpan(raw, base, versionScalar)
 	return {
@@ -50,7 +79,54 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 		...(versionSpan === undefined ? {} : { version: versionSpan }),
 		...(dependsKey === undefined ? {} : { dependsKey }),
 		depends: dependsItems,
+		...(declarations.length === 0 ? {} : { declarations }),
 	}
+}
+
+function declarationOf(raw: string, base: number, pair: YamlPair, cut: Cut): FrontMatterDeclaration | undefined {
+	const key = scalarOf(pair.key)
+	const keySpan = spanOf(raw, base, key)
+	if (key === undefined || keySpan === undefined || typeof key.value !== 'string' || !isDeclarationKey(key.value))
+		return undefined
+	const scalar = scalarOf(pair.value)
+	const value = scalar === undefined ? undefined : scalarSpan(raw, base, scalar)
+	const whole = pairExtent(raw, key.range[0], rangeEndOf(pair.value) ?? key.range[1], cut)
+	return {
+		key: key.value,
+		keySpan,
+		...(value === undefined ? {} : { value }),
+		whole: { start: base + whole.start, end: base + whole.end },
+	}
+}
+
+const rangeEndOf = (node: unknown): number | undefined => rangeOf(node)?.[1]
+
+/** Where a YAML node starts, where its value ends, and where it ends with the space and the comment after it. */
+function rangeOf(node: unknown): [number, number, number] | undefined {
+	if (typeof node !== 'object' || node === null || !('range' in node) || !Array.isArray(node.range)) return undefined
+	return node.range as [number, number, number]
+}
+
+/** What goes with a pair cut from a map: its lines, or, in a map written in braces, the comma on one side of it. */
+type Cut = 'lines' | 'comma-after' | 'comma-before'
+
+/**
+ * What to cut of `raw` to take out the pair written from `start` to `end`: the lines it stands on, without their last
+ * line break, or, in a map written in braces, the pair with one of the commas beside it. The comma after goes with a pair
+ * another one that stays follows, and the comma before with any other, so no two cuts take the same comma.
+ */
+function pairExtent(raw: string, start: number, end: number, cut: Cut): { start: number; end: number } {
+	const last = Math.max(start, start + raw.slice(start, end).trimEnd().length)
+	const lineStart = raw.lastIndexOf('\n', start - 1) + 1
+	if (cut === 'lines' && raw.slice(lineStart, start).trim() === '') {
+		const close = raw.indexOf('\n', last)
+		const lineEnd = close < 0 ? raw.length : close
+		if (/^\s*:?\s*(?:#.*)?$/.test(raw.slice(last, lineEnd))) return { start: lineStart, end: lineEnd }
+	}
+	const before = cut === 'comma-after' ? null : /,\s*$/.exec(raw.slice(0, start))
+	if (before) return { start: before.index, end: last }
+	const after = /^\s*,\s*/.exec(raw.slice(last))
+	return { start, end: last + (after?.[0].length ?? 0) }
 }
 
 type YamlScalar = { value: unknown; range: [number, number, number]; source?: string }
@@ -59,7 +135,8 @@ type YamlPair = { key: unknown; value: unknown }
 function mapPairs(node: unknown): YamlPair[] | undefined {
 	if (typeof node !== 'object' || node === null || !('pairs' in node) || typeof node.pairs !== 'function')
 		return undefined
-	return node.pairs() as YamlPair[]
+	// An iterator, which a second `find` would go on from where the first stopped.
+	return [...(node.pairs() as Iterable<YamlPair>)]
 }
 
 function scalarOf(node: unknown): YamlScalar | undefined {
@@ -139,6 +216,45 @@ export function frontMatterBlock(text: string): FrontMatterBlock | undefined {
 	}
 	const lines = match[0].split('\n').length - (match[0].endsWith('\n') ? 1 : 0)
 	return { raw, value, lines }
+}
+
+/**
+ * The declaration of a short key a front matter block writes twice in its `metadata` (instruction-model/imports R5): its
+ * key, and the line of the file the second one is on. A YAML key written twice makes the whole block unreadable, so the
+ * block has no value; `undefined` for a block that is unreadable for no such reason, or that reads.
+ */
+export function repeatedDeclaration({ raw, value }: FrontMatterBlock): { key: string; line: number } | undefined {
+	if (value !== undefined || !parseDocument(raw).errors.some(({ code }) => code === 'DUPLICATE_KEY')) return undefined
+	const seen = new Set<string>()
+	for (const { key, start } of writtenDeclarations(raw)) {
+		if (seen.has(key)) return { key, line: raw.slice(0, start).split('\n').length + 1 }
+		seen.add(key)
+	}
+	return undefined
+}
+
+/**
+ * Each declaration of a short key in the `metadata` of a front matter block, one written twice included: its key, and
+ * where its key starts and its value ends. The document the YAML reader builds holds one of two equal keys, so this
+ * reads the tokens it builds the document from.
+ */
+export function writtenDeclarations(raw: string): { key: string; start: number; end: number }[] {
+	const document = [...new Parser().parse(raw)].find((token) => token.type === 'document')
+	return writtenPairs(document?.value, raw.length)
+		.filter(({ key }) => key === 'metadata')
+		.flatMap(({ value, end }) => writtenPairs(value, end))
+		.filter(({ key }) => isDeclarationKey(key))
+}
+
+/** The pairs a map token holds whose key is a scalar; none for any other token. `end` is where the token ends. */
+function writtenPairs(token: CST.Token | null | undefined, end: number) {
+	if (token?.type !== 'block-map' && (token?.type !== 'flow-collection' || token.start.source !== '{')) return []
+	const startOf = (item: CST.CollectionItem | undefined) => item?.start[0]?.offset ?? item?.key?.offset
+	return token.items.flatMap((item, index) => {
+		const key = item.key && CST.isScalar(item.key) ? CST.resolveAsScalar(item.key)?.value : undefined
+		if (!item.key || key === undefined) return []
+		return [{ key, start: item.key.offset, value: item.value, end: startOf(token.items[index + 1]) ?? end }]
+	})
 }
 
 const isMap = (value: unknown): value is Record<string, unknown> =>

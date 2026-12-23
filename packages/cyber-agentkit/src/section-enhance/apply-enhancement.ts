@@ -1,5 +1,6 @@
 import { readHeadingRun, withHeadingComment } from '../instruction-language/heading-annotation-run.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { whyNoModel } from '../instruction-language/repeated-declaration.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { normalizeText } from '../section-history/declared-sections.js'
 import { placementProblem } from '../section-judge/judge-sections.js'
@@ -9,6 +10,7 @@ export type Enhancement = { kind: 'replace'; key: string; body: string } | { kin
 
 export type EnhanceRefusalCode =
 	| 'not-opted-in'
+	| 'repeated-declaration'
 	| 'section-not-found'
 	| 'section-exists'
 	| 'parent-missing'
@@ -71,6 +73,8 @@ export function applyEnhancement(input: { text: string; path: string; change: En
 	const eol = input.text.includes('\r\n') ? '\r\n' : '\n'
 	const text = normalizeText(input.text)
 	const model = parseInstructionFile(text, input.path)
+	const why = model ? undefined : whyNoModel(text, input.path)
+	if (why?.status === 'repeated-declaration') return refuse(why.status, `${why.path}:${why.line}: ${why.message}`)
 	if (!model)
 		return refuse(
 			'not-opted-in',

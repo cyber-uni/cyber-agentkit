@@ -32,10 +32,13 @@
 | R28 | holds | edges R28-E1; tests instruction-check.command E8, E24 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R28@64e4c14a60ec; instruction-check/realization.md#R28@41072696e993 |
 | R29 | holds | edges R29-E1, E2; tests check-instruction-file E2, E24; instruction-check.command E4 passed | 2026-12-22 | dbad1b975 |  | instruction-check/README.md#R29@a257261c4c01; instruction-check/realization.md#R29@e3c4e51809f8 |
 | R30 | holds | edges R30-E1; integration test mentions.test 'is no edge, and fails the check when it names nothing' passed | 2026-12-22 | 3450e1242 |  | instruction-check/README.md#R30@be5458b56858; instruction-check/realization.md#R30@e3ac61d1f33c |
+| R38 | holds | edges R38-E1, R38-E2; tests instruction-check.command E10, E35, E34; instruction-short-keys.command E38 passed | 2026-12-23 | 7da77306e |  | instruction-check/README.md#R38@0bbd61a1b09a; instruction-check/realization.md#R38@765cb3df0db0 |
+| R43 | holds | edges R43-E1; tests instruction-short-keys.command E38, E40 passed | 2026-12-23 | 7da77306e |  | instruction-check/README.md#R43@9aae4b687170; instruction-check/realization.md#R43@c1d2a133f0e7 |
+| R44 | holds | edges R44-E1; tests instruction-short-keys.command E39 passed | 2026-12-23 | 7da77306e |  | instruction-check/README.md#R44@136d7d4a86b8; instruction-check/realization.md#R44@6016eb5a52fc |
 
 ## Readiness
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
 | instruction-check/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-check/README.md@4c1a71cea9f1 |
-| README.md | Key terms, Criteria | claude-sonnet-5-5 (same-model) | 2026-12-22 | 3450e1242 | README.md@cc9b17644a4f |
+| README.md | all | claude-sonnet-5-6 (differs from writer's model) | 2026-12-23 | 7da77306e | README.md@139421a2e54c |

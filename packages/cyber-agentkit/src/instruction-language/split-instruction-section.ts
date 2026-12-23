@@ -1,5 +1,6 @@
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
+import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
@@ -16,7 +17,7 @@ const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 
 /** What splitting a section in one opted-in file answers (instruction-split R1 to R8). */
 export type InstructionSplit =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
@@ -50,7 +51,7 @@ export type InstructionSplitFile = {
 
 /** What splitting a section across named files answers (instruction-split-across-files R1 to R15). */
 export type InstructionSplitAcross =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string; others: InstructionSplitFile[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-split-point' }
@@ -62,7 +63,7 @@ export type InstructionSplitAcross =
 /**
  * Splits a declared section at a heading inside it and rewrites every same-file `depends` edge that
  * named the original section so it names the part the author chose (instruction-split R1 to R9).
- * Answers `not-opted-in` when the file does not opt in. The given text is not changed.
+ * Answers `not-opted-in` when the file does not opt in, and `repeated-declaration` when its front matter writes a declaration twice. The given text is not changed.
  */
 export function splitInstructionSection(
 	text: string,
@@ -76,7 +77,7 @@ export function splitInstructionSection(
 /**
  * Splits a declared section and rewrites every `depends` edge that named the original section, in that file and in
  * each named other file, so the edge names the part the author chose (instruction-split-across-files R1 to R15).
- * Answers `not-opted-in` when the split file does not opt in. A named other file that does not opt in is left as written.
+ * Answers `not-opted-in` when the split file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written.
  * When the split is refused, no named file is rewritten. The given texts are not changed.
  */
 export function splitInstructionSectionAcross(
@@ -87,7 +88,9 @@ export function splitInstructionSectionAcross(
 	others: readonly InstructionSplitOther[] = [],
 ): InstructionSplitAcross {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return { status: 'not-opted-in' }
+	if (model === undefined) return whyNoModel(text, path)
+	const unread = repeatedAmong(path, others)
+	if (unread !== undefined) return unread
 	const plan = planSplit(model, address, choice)
 	if (plan.status !== 'planned') return plan
 	const edit = (source: string) => {

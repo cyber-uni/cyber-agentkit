@@ -21,6 +21,7 @@ import {
 	targetMembers,
 } from './parse-target.js'
 import { type MdNode, readMarkdown } from './read-markdown.js'
+import { isUrlKey } from './short-keys.js'
 
 /** The AIL overlay on a Markdown node (instruction-syntax-tree R3). */
 export type InstructionTreeAil = {
@@ -83,6 +84,8 @@ export type InstructionTreeAil = {
 			ranges: InstructionRange[]
 			targets: InstructionTreeTarget[]
 		}
+		/** The `ail.imports.<key>` and `ail.implements.<key>` declarations, as written, each with the range of its key and value. */
+		declarations?: { key: string; keyRange: InstructionRange; value?: { text: string; range: InstructionRange } }[]
 	}
 }
 
@@ -92,7 +95,12 @@ export type InstructionTreeTarget = {
 	item: number
 	/** The target, whole: for the `R2` of `a.md#{R1, R2}`, `a.md#R2`. */
 	target: string
+	/** What it names; for a target written with a short key, what that key stands for with the address. */
 	parsed: InstructionTarget
+	/** The target the short key it is written with stands for, with its address; for a URL, the URL as declared. Absent when it is written with none. */
+	standsFor?: string
+	/** The part of a page it names through a short key for a URL, which is kept beside the URL. */
+	address?: string
 	/** Where it is written: the item, or, in a group, its address or the range that takes it in. */
 	range: InstructionRange
 	/** The grammar parts written there; none for one a range takes in. */
@@ -132,7 +140,8 @@ export type InstructionTree = {
 /**
  * Reads an opted-in instruction file into a syntax tree of its Markdown nodes, each with its source range, and overlays
  * the AIL nodes the model knows (instruction-syntax-tree R1 to R6). Answers `undefined` when the file
- * does not opt in.
+ * does not opt in, and for one whose front matter writes a declaration of a short key twice, which cannot be read;
+ * `checkInstructionFile` tells the two apart.
  */
 export function parseInstructionTree(
 	text: string,
@@ -145,7 +154,9 @@ export function parseInstructionTree(
 	const bodyStart = bodyOffset(source)
 	const body = source.slice(bodyStart)
 	const md = readMarkdown(body)
-	const root = convert(md, source, bodyStart)
+	const keys = new Map(model.declarations?.flatMap((one) => (one.key === undefined ? [] : [[one.key, one]])))
+	const targetsOf: TargetsOf = (index, item, base) => treeTargets(index, item, base, (name) => isUrlKey(name, keys))
+	const root = convert(md, source, bodyStart, targetsOf)
 	overlay(root, model)
 	const fileEdges = model.edges.flatMap((edge, index) =>
 		edge.section === undefined && edge.entry === undefined ? [index] : [],
@@ -153,14 +164,33 @@ export function parseInstructionTree(
 	if (fileEdges.length > 0) root.ail = { ...root.ail, edges: [...(root.ail?.edges ?? []), ...fileEdges] }
 	if (model.optIn === 'frontmatter') {
 		const declared = frontMatterAil(source)
-		if (declared !== undefined) root.ail = { ...root.ail, frontMatter: frontMatterOf(source, declared) }
+		if (declared !== undefined) root.ail = { ...root.ail, frontMatter: frontMatterOf(source, declared, targetsOf) }
 	}
+	readShortKeys(root, model)
 	return { path, root, model }
+}
+
+/** Gives each target written with a short key what the key stands for in the file (instruction-model/imports R19). */
+function readShortKeys(root: InstructionTreeNode, model: InstructionModel): void {
+	const uses = new Map(model.edges.flatMap((edge) => (edge.standsFor === undefined ? [] : [[edge.target, edge]])))
+	if (uses.size === 0) return
+	const targets = [
+		...collect(root).flatMap((node) => node.ail?.annotation?.keys ?? []),
+		...(root.ail?.frontMatter?.depends ? [root.ail.frontMatter.depends] : []),
+	].flatMap((key) => key.targets ?? [])
+	for (const target of targets) {
+		const use = uses.get(target.target)
+		if (use?.standsFor === undefined) continue
+		target.parsed = use.parsed
+		target.standsFor = use.standsFor
+		if (use.address !== undefined) target.address = use.address
+	}
 }
 
 function frontMatterOf(
 	source: string,
 	declared: NonNullable<ReturnType<typeof frontMatterAil>>,
+	targetsOf: TargetsOf,
 ): NonNullable<InstructionTreeAil['frontMatter']> {
 	const span = (start: number, end: number): InstructionRange => ({
 		start,
@@ -192,8 +222,17 @@ function frontMatterOf(
 					depends: {
 						items: depends.map((item) => item.text),
 						ranges: depends.map((item) => item.range),
-						targets: depends.flatMap((item, index) => treeTargets(index, item.text, item.range)),
+						targets: depends.flatMap((item, index) => targetsOf(index, item.text, item.range)),
 					},
+				}),
+		...(declared.declarations === undefined
+			? {}
+			: {
+					declarations: declared.declarations.map(({ key, keySpan, value }) => ({
+						key,
+						keyRange: span(keySpan.start, keySpan.end),
+						...(value === undefined ? {} : { value: { text: value.plain, range: span(value.start, value.end) } }),
+					})),
 				}),
 	}
 }
@@ -208,12 +247,13 @@ function bodyOffset(source: string): number {
 	return Math.min(at, source.length)
 }
 
-function convert(node: MdNode, source: string, bodyStart: number): InstructionTreeNode {
+function convert(node: MdNode, source: string, bodyStart: number, targetsOf: TargetsOf): InstructionTreeNode {
 	const range = rangeOf(node, source, bodyStart)
 	// A fenced code block is one node: its contents are not Markdown or AIL (instruction-syntax-tree R5).
-	const children = node.type === 'code' ? [] : (node.children ?? []).map((child) => convert(child, source, bodyStart))
+	const children =
+		node.type === 'code' ? [] : (node.children ?? []).map((child) => convert(child, source, bodyStart, targetsOf))
 	const converted: InstructionTreeNode = { kind: node.type, range, children }
-	const ail = ailOf(node, children, range)
+	const ail = ailOf(node, children, range, targetsOf)
 	if (ail !== undefined) converted.ail = ail
 	return converted
 }
@@ -236,7 +276,12 @@ function lineOf(source: string, offset: number): number {
 	return line
 }
 
-function ailOf(node: MdNode, children: InstructionTreeNode[], range: InstructionRange): InstructionTreeAil | undefined {
+function ailOf(
+	node: MdNode,
+	children: InstructionTreeNode[],
+	range: InstructionRange,
+	targetsOf: TargetsOf,
+): InstructionTreeAil | undefined {
 	const ail: InstructionTreeAil = {}
 	if (node.type === 'html' && node.value !== undefined) {
 		const comment = node.value
@@ -275,7 +320,7 @@ function ailOf(node: MdNode, children: InstructionTreeNode[], range: Instruction
 						...(key.key === 'depends'
 							? {
 									targets: key.items.flatMap((item, itemIndex) =>
-										treeTargets(
+										targetsOf(
 											itemIndex,
 											item,
 											itemRange(comment, range, span?.items[itemIndex] ?? { start: 0, end: 0 }),
@@ -316,8 +361,16 @@ function keyNameRanges(key: string, keyRange: InstructionRange): { text: string;
 	]
 }
 
-function treeTargets(index: number, item: string, base: InstructionRange): InstructionTreeTarget[] {
-	return targetMembers(item).map((member) => ({
+/** Reads the targets of one item, by its index and where it is written, as the short keys of the file make them. */
+type TargetsOf = (index: number, item: string, base: InstructionRange) => InstructionTreeTarget[]
+
+function treeTargets(
+	index: number,
+	item: string,
+	base: InstructionRange,
+	urlKey: (name: string) => boolean,
+): InstructionTreeTarget[] {
+	return targetMembers(item, urlKey).map((member) => ({
 		item: index,
 		target: member.target,
 		parsed: parseTarget(member.target),

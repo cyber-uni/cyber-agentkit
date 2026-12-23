@@ -1,14 +1,13 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkLayout } from './layout-checks.js'
-import { byId, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
+import { byId, goodSkillMd, makeSkill, tempFolder } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 
 /** A skill at `<repository>/<at>/release-notes`, in a folder that holds `.git`, with the repository files given. */
 function skillAt(at: string, files: Record<string, string>, repository: Record<string, string> = {}): SkillFiles {
-	const root = mkdtempSync(join(tmpdir(), 'layout-'))
+	const root = tempFolder('layout-')
 	mkdirSync(join(root, '.git'))
 	const write = (base: string, all: Record<string, string>) => {
 		for (const [path, text] of Object.entries(all)) {
@@ -69,6 +68,76 @@ describe('checkLayout', () => {
 		expect(outcome?.message).toContain('references/a.md points to src/index.ts')
 		expect(outcome?.message).not.toContain('../scripts/a.mjs')
 		expect(outcome?.message).not.toContain('references/a.md,')
+	})
+
+	describe('SHP-8 on declared paths (instruction-model/imports R17)', () => {
+		const declares = (target: string) => `<!-- ail 1.0; imports.up: ${target} -->\n\n# A\n`
+		const front = (target: string) =>
+			goodSkillMd.replace('description:', `metadata:\n  ail: "1.0"\n  ail.imports.up: ${target}\ndescription:`)
+		const shp8 = (files: Record<string, string>) =>
+			byId(checkLayout(skillAt('skills', files, { 'docs/guide.md': 'x', 'skills/other.md': 'x' })))['SHP-8']
+
+		it('E1: fails one in the front matter of SKILL.md, as any other path outside', () => {
+			for (const target of ['../other.md', '../../docs/guide.md', '/etc/guide.md'])
+				expect(shp8({ 'SKILL.md': front(target) })).toMatchObject({
+					status: 'fail',
+					file: 'SKILL.md',
+					message: `SKILL.md points to ${target}, outside the skill folder`,
+				})
+		})
+
+		it('E1: fails one in a file a run loads: linked, named, depended on, or loaded by name, and what that leads to', () => {
+			const outside = declares('../../other.md')
+			const leads: [string, Record<string, string>][] = [
+				[`${goodSkillMd}\nRead [a](references/a.md).\n`, { 'references/a.md': outside }],
+				[`${goodSkillMd}\nRead \`references/a.md\`.\n`, { 'references/a.md': outside }],
+				[
+					`${goodSkillMd}\nRead [b](references/b.md).\n`,
+					{ 'references/b.md': '<!-- ail 1.0; imports.x: a.md; depends: x -->\n\n# B\n', 'references/a.md': outside },
+				],
+				[
+					goodSkillMd.replace('description:', 'metadata:\n  references: demo.guide\ndescription:'),
+					{ 'references/demo.guide.default.md': outside },
+				],
+			]
+			for (const [md, files] of leads)
+				expect(shp8({ 'SKILL.md': md, ...files })?.message).toContain(
+					'points to ../../other.md, outside the skill folder',
+				)
+		})
+
+		it('E3: a dependency or a mention through a key gives what the same one written out gives, in a file no run loads', () => {
+			const lines = '\n\n# A\n'
+			for (const [target, address, points] of [
+				['../../other.md', '', '../../other.md'],
+				['../../other.md', '#x', '../../other.md'],
+				['docs/guide.md', '', 'docs/guide.md'],
+				['a.md', '', undefined],
+				['https://example.com/docs/guide.md', '', undefined],
+			] as const) {
+				const files = (text: string) => ({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': text })
+				const written = shp8(files(`<!-- ail 1.0; depends: ${target}${address} -->${lines}`))
+				expect(shp8(files(`<!-- ail 1.0; imports.k: ${target}; depends: k${address} -->${lines}`)), target).toEqual(
+					written,
+				)
+				expect(written?.message ?? '').toContain(points ?? '')
+				expect(written?.status).toBe(points === undefined ? 'pass' : 'fail')
+			}
+			const mention = `<!-- ail 1.0; imports.k: ../../other.md -->${lines}\nSee [k#x].\n`
+			expect(shp8({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': mention })).toMatchObject({ status: 'fail' })
+		})
+
+		it('E2: passes one in a file no run loads, and any path inside, a URL, and a reference', () => {
+			expect(shp8({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': declares('../../other.md') })).toMatchObject({
+				status: 'pass',
+			})
+			const loaded = `${goodSkillMd}\nRead [b](references/b.md).\n`
+			for (const target of ['a.md', '../SKILL.md', 'https://example.com/x', 'ref:other'])
+				expect(shp8({ 'SKILL.md': loaded, 'references/b.md': declares(target) })).toMatchObject({ status: 'pass' })
+			// A declaration leads to nothing by itself.
+			const keyed = { 'references/b.md': declares('a.spec.md'), 'references/a.spec.md': declares('../../other.md') }
+			expect(shp8({ 'SKILL.md': loaded, ...keyed })).toMatchObject({ status: 'pass' })
+		})
 	})
 
 	it('SHP-8 passes a repository path that does not exist, and a skill in a dot-folder root', () => {

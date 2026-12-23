@@ -40,11 +40,17 @@ Record before 2026-12-23: (induced, the Council 2026-12-14, Q3 O8; revised by th
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q43; removed sdd.from cyber-agentkit#755; removed sdd.from cyber-agentkit#738; removed sdd.from cyber-agentkit#769; added sdd.decided-by cyber-agentkit#726 Q43; added sdd.decided-by cyber-agentkit#755; added sdd.decided-by cyber-agentkit#738; added sdd.decided-by cyber-agentkit#769.
 
+Revised for cyber-agentkit#795: R43 adds the failing problems of a short key. Updated through the command: text.
+
+Revised for cyber-agentkit#795: lists R43. Updated through the command: text.
+
 ## K2
 
 Record before 2026-12-23: (induced, the Council 2026-12-14, Q3 O8; revised by the Council 2026-12-16, cyber-agentkit#726 Q46 O75; terms defined 2026-12-17 on the cold judge's finding, evidence: the parser's extra-id and trailing-text problems; named R16 and R26 on 2026-12-17 on the cold judge's finding that the list left them out (both keep those IDs); defined by what it does 2026-12-17 on the cold judge's findings, meaning unchanged, evidence — the What section; examples reworded, 166554, the session running this PR, 2026-12-22 (cyber-agentkit#738 Q33 O73), not a Council decision)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q46 O75; removed sdd.from cyber-agentkit#738 Q33 O73; added sdd.decided-by cyber-agentkit#726 Q46; added sdd.decided-by cyber-agentkit#726 O75; added sdd.decided-by cyber-agentkit#738 Q33; added sdd.decided-by cyber-agentkit#738 O73.
+
+Revised for cyber-agentkit#795: lists R44. Updated through the command: text.
 
 ## K3
 
@@ -179,6 +185,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 ## R38
 
 Record before 2026-12-23: (induced, R10; evidence: `--format json` of one file is published since 2.30.0)
+
+Revised 2026-12-22 after the cold judge's findings: decidable without an earlier version. Updated through the command: text.
 
 ## R23
 
@@ -771,3 +779,33 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
+
+## R43
+
+Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795, which instruction-model/imports holds.
+
+Revised 2026-12-22 after the second round of the cold judge: agrees with imports R7. Updated through the command: text.
+
+Revised 2026-12-22 to cover instruction-model/imports R29: the code reports a version that is not a whole number as the same kind (invalid-declaration) as a target that is not one whole target. Updated through the command: text; added sdd.from imports#R29.
+
+Revised 2026-12-23: follows imports R7 as the Council changed it, cyber-agentkit#795 Q15 O40 and Q16 O42. Updated through the command: text.
+
+Revised 2026-12-23: imports R7 reports it in a dependency only. Updated through the command: text.
+
+## R44
+
+Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795, which instruction-model/imports holds.
+
+Revised 2026-12-22 after the cold judge's findings: an asset has no other form to suggest. Updated through the command: text.
+
+## R38-E2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R43-E1
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R44-E1
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.

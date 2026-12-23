@@ -9,7 +9,8 @@ file and changes none. It compares nothing with recorded results and shows no cr
    or `--case <name>` for an eval case of the skill the file belongs to. With both, it also says whether the section is
    in the case's closure. Use `--format json` only when the author wants the file's model as data.
 3. Report the output as it prints. For each section, and the file's root:
-   - what it reads directly, each edge that does not resolve shown with its reason;
+   - what it reads directly, each edge that does not resolve shown with its reason, and one written with a short key
+     shown as written, then the target the key stands for in parentheses;
    - what it reaches through other sections and files;
    - the sections that depend on it;
    - what a change to it would make stale: the sections whose reach includes it and, in a skill, the eval scopes and
@@ -36,6 +37,8 @@ file and changes none. It compares nothing with recorded results and shows no cr
      no longer counts; front matter that holds only reference record keys (`notice`, `merge`, `extends`, and the like)
      counts as none, so the comment still opts in. A line "read by no scope: <keys> in the front matter" names front
      matter keys no scope reads.
+   - "declarations of short keys", on the file's root, lists each target the file gives a short key, with the scopes whose
+     dependencies use the key. "read by no scope" there means no dependency uses it, so a change to it stales no case.
    - A file in a case's files folder, or a case's setup script or stub, lists that case as stale because the file
      is part of the case's own definition, not something its scope reads.
 4. For `--case`, report every input the case's scope reads, each named as `skill test` names it, then the case's own

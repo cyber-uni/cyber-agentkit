@@ -55,6 +55,9 @@ keyed      = key , ws , ":" , ws , value ;
 key        = name , [ "." , name ] ;   (* a bare key has no "."; a prefixed key is its tool's name, one ".", and the key's name (D4) *)
 value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than ";" or "-->", and "," only inside "{" and "}", trimmed ? ;
+short-key-declaration = [ "ail." ] , ( "imports" | "implements" ) , "." , short-key , ws , ":" , ws , named-target ;   (* a key of the file: "ail." in front in frontmatter, none in the opt-in comment (D13) *)
+short-key  = name ;
+named-target = path | ? a URL, its "#fragment" included ? | "ref:" , ? a reference name ? , [ "@" , digit , { digit } ] | "asset:" , ? a file name with its extension ? ;   (* "@" and a version only after "implements"; no address but in a URL; one target, so no ",", except in a URL with no whitespace after it; a ";" in a URL only in frontmatter, as it ends an item of a comment *)
 version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
 
@@ -66,11 +69,12 @@ bold-identifier = "**" , identifier , "**" ;
 label-end  = ? the end of the heading or line, a space, "." , ":" , ")" , "|" , or an em dash ? ;
 declaration = bold-identifier , label-end ;   (* a heading or list item whose first phrasing is this declares the Identifier *)
 
-target     = path | [ path ] , "#" , addresses | reference ;   (* an item of "depends" *)
-mention    = "[" , ( [ path ] , "#" , addresses | "ref:" , ? a reference name ? , "#" , addresses ) , "]" ;   (* in the text of a paragraph; no space in the path or the name *)
+target     = path | [ path ] , "#" , addresses | reference | short-key , [ "#" , addresses ] ;   (* an item of "depends"; a name the file declares as a short key is that key, not a path *)
+mention    = "[" , ( [ path | short-key ] , "#" , addresses | "ref:" , ? a reference name ? , "#" , addresses ) , "]" ;   (* in the text of a paragraph; no space in the path or the name *)
 reference  = "ref:" , ? a reference name ? , [ "#" , addresses ] ;
 addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}" ;   (* a group *)
 member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
+url-address = letter , { letter | digit | "-" | "_" | "." } ;   (* in place of an address after a short key that stands for a URL (D13) *)
 section-id = [ namespace , ":" ] , name ;   (* the value of "id" after a heading; a namespace only in the always-loaded profile (D10) *)
 entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;   (* such as UC7.1 *)
 namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;   (* a plugin's name *)
@@ -88,12 +92,12 @@ An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-wh
 
 | Placement | Describes | Keys today |
 | --- | --- | --- |
-| Before the first heading, in a file without frontmatter | The file | the version, `depends` |
+| Before the first heading, in a file without frontmatter | The file | the version, `depends`, `imports.<key>`, `implements.<key>` |
 | In the run of comments under a heading | That section | `id`, `depends` |
 | On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
 | On its own indented line at the end of a list item | That list item, an entry | `depends` (the id is the bold leading label) |
 
-A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version and `ail.depends` for the file's edges (see [Opt-in](#opt-in)).
+A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version, `ail.depends` for the file's edges, and `ail.imports.<key>` and `ail.implements.<key>` for its [short keys](#short-keys) (see [Opt-in](#opt-in)).
 
 **The run of comments under a heading.** After a heading, blank lines are passed over. The comments that follow form the heading's run, and blank lines between them do not end it (decided 2026-12-22, [cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)); a comment that spans several lines counts as one. The first line that is neither blank nor a comment ends the run. Every tagged comment in the run is the section's annotation, so an annotation may follow another tool's comment, such as `<!-- toc: false -->`, which is skipped and does not end the run. Several annotations in one run all describe the section: their keys add up, the items of every `depends` all count, and an `id` after the first is not taken, which a check warns about. `instruction format` merges them into one comment. The comments after a paragraph, and those at the end of a list item, continue on consecutive lines only.
 
@@ -101,7 +105,7 @@ An annotation that follows none of these places describes nothing, and the parse
 
 **Open keys.** The grammar is closed, and the set of keys is open. A new feature adds a key and a placement rule, never new syntax ([D2](#d2-one-annotation-form-open-keys)). Every bare key belongs to the language, now and later. The parser keeps an unknown bare key in the model, and a check warns about it but does not fail ([D3](#d3-lenient-parsing)). A tool that knows only the core can read any profile's file, because a profile only adds keys and placement rules.
 
-**Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.from` or `sdd.why`: the tool's name, one `.`, and the key's name. A key with more than one `.` is not a key, so the reader leaves that part out, and a check warns of it as `malformed-annotation` when the comment has another part the reader can read. The parser keeps a prefixed key in the model, and no check calls it unknown ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
+**Prefixed keys.** A tool that is not part of the language writes its own keys with its name in front, such as `sdd.from` or `sdd.why`: the tool's name, one `.`, and the key's name. A key with more than one `.` is not a key, so the reader leaves that part out, and a check warns of it as `malformed-annotation` when the comment has another part the reader can read. The parser keeps a prefixed key in the model, and no check calls it unknown. In the comment that opts a file in, and under `ail.` in frontmatter, every key is the language's, so a check warns of a tool's key in the opt-in comment (`misplaced-tool-key`): it goes in a comment of its own ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)).
 
 **Reserved.** This is kept free for later and defined only when something needs it ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)):
 
@@ -219,6 +223,22 @@ An address is the section's id, or its id path, or a trailing part of it (see [S
 
 A file may also list edges that apply to the whole file. Where they go is set by the profile: in frontmatter the flat key `metadata.ail.depends`, and in a file without frontmatter the opt-in comment, such as `<!-- ail 1.0; depends: references/api.md -->`.
 
+### Short keys
+
+A file can give a target a short key, once, and write the key wherever a dependency or a mention writes the target ([D13](#d13-a-file-gives-a-target-a-short-key)). In frontmatter:
+
+```yaml
+metadata:
+  ail: "1.0"
+  ail.imports.ctl: references/controller.md
+  ail.implements.recipe: ref:scaffold.recipe@1
+  ail.depends: "ctl#setup"
+```
+
+In a file without frontmatter, the same keys go in the opt-in comment without `ail.`: `<!-- ail 1.0; imports.ctl: references/controller.md; depends: ctl#setup -->`. Then `[ctl#R4]` is a mention of an entry of `references/controller.md`.
+
+`imports` only names the target. `implements` also says that the file fulfils what the target asks for. Neither is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. A check warns of an `asset:` target, which is not supported yet ([cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798)).
+
 ### Mentions
 
 A mention refers to a declared id without depending on it, such as a verdict row that names a criterion, or a sentence that points at another section. It is a target with an address in square brackets, written in the text ([D12](#d12-a-mention-is-a-target-in-square-brackets)):
@@ -233,7 +253,7 @@ A move follows [#R4], and [spec.md#{UC1, UC3..UC5}] say when.
 
 - It is read in a paragraph, a list item, a table row, and a quote. A heading, code, a comment, a link, and an escaped `\[` hold none.
 - It needs an address: a whole file is a dependency or a link, not a mention.
-- It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`.
+- It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`. One through a key for a URL names a part of that page, and nothing is checked for it (D13).
 - It is not an edge, so what it names is not part of an eval case's input hash.
 - `instruction trace` lists it, `instruction delete` refuses while one is left, and `rename`, `move`, `split`, and `merge` rewrite it.
 
@@ -247,6 +267,7 @@ The parser produces one model per file, validated by a published JSON Schema:
 - the sections, with id, id path, heading text, level, and source range;
 - the entries, with id, owning section, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
+- the declarations of short keys, each with its key, its word, its target, and its line, and, on each edge and mention written with a key, the key and what it stands for;
 - the mentions, each with the section and entry it sits in, its source range, and its resolved target;
 - the annotation keys it does not know, and the prefixed keys of other tools, with where they sit, so later tools and checks can read them.
 
@@ -295,6 +316,7 @@ When a skill opts in, an eval case's input hash covers only what the case depend
 - A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no section with an id owns, and what its own edges reach. A section of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
+- The declarations of short keys count for no case, in frontmatter and in the opt-in comment alike. What a key stands for counts where a `depends` uses it.
 
 A section is named in the inputs by its full id path, such as `SKILL.md #commands/route`, never by a shorter address. The full path stays the same as the file grows; a shorter one could become ambiguous.
 
@@ -374,7 +396,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D4. Bare keys belong to the language, prefixed keys to a tool
 
-**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.from`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved. Amended 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)): `imports` and `implements` are the language's own prefixes, so no tool may take either name; `imports.ctl` declares a key and is not a key of a tool called "imports" ([D13](#d13-a-file-gives-a-target-a-short-key)).
+**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.from`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved. Amended 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)): everything under `ail.` in frontmatter, and everything in the opt-in comment, the one that carries the version, belongs to the language, with a `.` or without. So `imports.ctl` in the opt-in comment is the language's ([D13](#d13-a-file-gives-a-target-a-short-key)). A tool writes its keys in a comment of its own, and a check warns of a tool's key in the opt-in comment. In any other comment a dotted key belongs to the tool its prefix names, so a new dotted key of the language never takes a name a tool uses.
 
 **Why.**
 
@@ -508,7 +530,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
-| D13 a file gives a target a short key, with `imports` and `implements` | Decided, not built |
+| D13 a file gives a target a short key, with `imports` and `implements` | Decided, `asset:` not built |
 
 ### D12. A mention is a target in square brackets
 
@@ -522,7 +544,7 @@ Not chosen: a Markdown link such as `[R4](#R4)`, since existing links to a headi
 
 ### D13. A file gives a target a short key
 
-**Decision.** An opted-in file can give a file, a reference, an asset, or a URL a short key, and use the key wherever a target is written. Recorded 2026-12-22 from [cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795). The parser does not read it yet; the [grammar](#grammar) gains it with the code.
+**Decision.** An opted-in file can give a file, a reference, an asset, or a URL a short key, and use the key wherever a target is written. Recorded 2026-12-22 from [cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795). See [Short keys](#short-keys) for the form and the [grammar](#grammar).
 
 ```yaml
 metadata:
@@ -549,13 +571,15 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **A reference's own `implements` line counts.** The reference system's top-level `implements: scaffold.recipe@1` is read as the same relationship, so nobody writes it twice.
 - **The reference system keeps its own keys.** `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them.
 - **An asset's name is its full file name**, with the extension ([D8](#d8-an-edge-can-name-a-reference)).
-- **A value is one target**, never a list, another key, or a target with an `#address`.
-- **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter.
+- **A value is one target**, never a list, another key, or a file or reference with an `#address`. A URL may carry a `#fragment` of any form, so `imports.terms: https://example.com/spec#Key_Terms` names one place. That `#` is part of the URL and never meets the `#` of a use: `terms#other` names the part `other` of what `terms` stands for, and the two are kept apart (Q15 O40, 2026-12-23).
+- **After the `#` of a key for a URL comes a simple name:** a letter, then letters, digits, `-`, `_`, or `.`, such as `spec#Key_Terms` or `code#L10-L20`, or a group of them. Inside a group, `R1..R3` is a range as elsewhere. A part of a page with any other name, such as `#/guide` or `#123`, goes in the declared URL and gets a key of its own. In `depends` another form fails the check; in square brackets it is plain text. So `[cyber-sdd#123]` stays an issue number even when `cyber-sdd` is a key for the repository, and `#123` and `!123` stay free for a later meaning (Q16 O42, 2026-12-23). To depend on an issue, name its URL.
+- **A comma in a URL is part of it when no whitespace follows**, as in `https://example.com/map?at=1,2`. A comma with whitespace after it separates a list, and a list fails the check. In the opt-in comment a `;` ends the item, so a URL that holds one goes in frontmatter, or writes it as `%3B`.
+- **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter. A declaration with any other name fails the check, in the opt-in comment too, where another key with two dots only gives a warning.
 - **`./ctl` always names the file**, for a file whose name is also a key.
-- **A second declaration of a key fails the check,** and the first one counts.
-- **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them.
-- **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one.
-- **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it.
+- **A second declaration of a key fails the check,** and the first one counts. The same key written twice in frontmatter is not valid YAML, and that fails the check too, instead of the file silently not opting in.
+- **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them. One layer of a reference, checked by itself, has only the keys it declares. A reference composed from layers is one file here: its keys merge as other `metadata` does, and the top layer's target wins for the whole document, so a project can redirect a key a plugin's text uses. A path names no file in a reference loaded by name, however many layers it has, as in `depends` today, so there a key is useful for a `ref:` or a URL.
+- **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one. A `ref:` target goes unchecked, as a `ref:` edge does. Until the asset loader takes a full file name ([cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798)), an `asset:` target gives a warning that it is not supported yet.
+- **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it. One exception: a declaration added to an opt-in comment that already ends in a stray `;`, a form `instruction format` removes, may make that file's results stale once (Q17 O44, 2026-12-23). A reference's own top-level `implements` line belongs to the reference system and still counts, so no recorded result goes stale.
 - **A rewrite keeps the key.** Renaming an id rewrites `ctl#R4` in place. Text moved to another file uses that file's key for the target, or the target itself when it has none.
 
 **The cold test**, 2026-12-22. Haiku 5.5 and Sonnet 5.6 ran in Claude Code 2.1.357 with neither the language nor SDD loaded, three runs of each case per model. The question needed `[ctl#R4]`, and two files in `references/` declared an `R4`. All 42 runs passed:

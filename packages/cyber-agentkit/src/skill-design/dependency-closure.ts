@@ -1,10 +1,13 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse } from 'yaml'
+import { withoutDeclarationKeys, withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
-import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
+import { parseInstructionFile, readInstructionLayout } from '../instruction-language/parse-instruction-file.js'
+import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
+import type { InstructionFound } from '../instruction-language/resolve-edges.js'
+import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
 import type { SkillFiles } from './skill-files.js'
@@ -249,6 +252,12 @@ function canonical(value: unknown): string {
 	return JSON.stringify(order(value))
 }
 
+/**
+ * The front matter of a named reference a layer of which writes a declaration twice: none that reads, and no version, so
+ * the text does not opt in by its comment either (instruction-model/imports R5).
+ */
+export const repeatedFront: Record<string, unknown> = { unread: true }
+
 export function skillModels(
 	skill: SkillFiles,
 	resolve?: (name: string) => string | undefined,
@@ -262,9 +271,22 @@ export function skillModels(
 	} = {},
 ) {
 	const texts = new Map<string, string | undefined>()
+	const read = new Map<string, string | undefined>()
 	const parsed = new Map<string, InstructionModel | undefined>()
 	const resolved = new Map<string, InstructionModel | undefined>()
+	const givenOf = (path: string) =>
+		isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : where.givenOf?.(path)
+	/** The text a scope reads of a file: all of it but its declarations of short keys, which are no input (R253). */
 	const text = (path: string): string | undefined => {
+		if (!read.has(path)) {
+			const content = written(path)
+			const declares = content !== undefined && (isMarkdown(path) || isReferenceKey(path))
+			read.set(path, declares ? withoutDeclarations(content, givenOf(path)) : content)
+		}
+		return read.get(path)
+	}
+	/** The text of a file or named reference as it is written, which its model is read from. */
+	const written = (path: string): string | undefined => {
 		if (isReferenceKey(path)) {
 			// A named reference is the content a run resolves for its name (R179, R232), read as Markdown.
 			if (!texts.has(path)) {
@@ -282,35 +304,47 @@ export function skillModels(
 	}
 	const parse = (path: string) => {
 		if (!parsed.has(path)) {
-			const content = text(path)
+			const content = written(path)
 			parsed.set(
 				path,
 				content === undefined || !(isMarkdown(path) || isReferenceKey(path))
 					? undefined
-					: parseInstructionFile(
-							content,
-							path,
-							isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : where.givenOf?.(path),
-						),
+					: parseInstructionFile(content, path, givenOf(path)),
 			)
 		}
 		return parsed.get(path)
 	}
+	/** What an edge to a file or a named reference that is there finds of it. */
+	const found = (path: string): InstructionFound => {
+		const model = parse(path)
+		if (model !== undefined) return { model }
+		const repeated = isReferenceKey(path)
+			? where.metadataOf?.(path.slice('ref:'.length)) === repeatedFront
+			: isMarkdown(path) && givenOf(path) === undefined && findRepeatedDeclaration(written(path) ?? '') !== undefined
+		return { model, repeated }
+	}
 	const model = (path: string) => {
 		if (!resolved.has(path)) {
-			const found = parse(path)
+			const own = parse(path)
 			resolved.set(
 				path,
-				found &&
+				own &&
 					resolveInstructionEdges(
-						found,
+						own,
 						// A named reference does not say where it lives, so a path from it names no file.
-						(target) => (isReferenceKey(path) || text(target) === undefined ? undefined : { model: parse(target) }),
-						(name) => (text(referenceKey(name)) === undefined ? undefined : { model: parse(referenceKey(name)) }),
+						(target) => (isReferenceKey(path) || text(target) === undefined ? undefined : found(target)),
+						(name) => (text(referenceKey(name)) === undefined ? undefined : found(referenceKey(name))),
 					),
 			)
 		}
 		return resolved.get(path)
+	}
+	/** The target a file writes for a short key, as text, also when the declaration cannot be used; the first one counts. */
+	const declaredTarget = (path: string, key: string): string | undefined => {
+		const layout = readInstructionLayout(written(path) ?? '', path, givenOf(path))?.layout
+		const found = layout?.declared.find((one) => one.key === key)
+		if (found === undefined) return undefined
+		return typeof found.value === 'string' ? found.value : canonical(found.value)
 	}
 	const isFolder = (path: string) => {
 		const file = join(skill.folder, path)
@@ -325,15 +359,26 @@ export function skillModels(
 		}
 		return reached.get(key) as ReturnType<typeof walkReference>
 	}
-	// What an opted-in named reference's composed front matter adds to its inputs, apart from the description (R236).
+	// What an opted-in named reference's composed front matter adds to its inputs, apart from the description and the
+	// declarations of short keys (R236).
 	const frontOf = (path: string): string | undefined => {
 		if (!isReferenceKey(path) || !model(path)) return undefined
 		const given = givenFront(where.metadataOf?.(path.slice('ref:'.length)))
 		if (given === undefined) return undefined
-		const { description: _description, ...kept } = given
+		const { description: _description, ...kept } = withoutDeclarationKeys(given)
 		return Object.keys(kept).length > 0 ? canonical(kept) : undefined
 	}
-	return { text, model, frontOf, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
+	return {
+		text,
+		written,
+		model,
+		declaredTarget,
+		frontOf,
+		isFolder,
+		reaches,
+		folderOf: where.folderOf,
+		resolves: resolve !== undefined,
+	}
 }
 
 /**
@@ -437,17 +482,33 @@ export function closureOf(
 	}
 
 	const follow = ({ from, edge }: Seed) => {
-		if (isUrl(edge.target)) return
+		const written = edge.standsFor ?? edge.target
 		const where = isReferenceKey(from) ? labelOf(from) : from
-		const note = (why: string) => unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\` ${why}`)
+		// What a short key stands for is an input by itself, with the use it is written in, so pointing the key at another
+		// target makes the scope stale even when both targets are its inputs already (R255). A target written out is in the
+		// text, which is hashed.
+		if (edge.key !== undefined) {
+			// The model gives no target of a declaration that cannot be used, so it is read as the file writes it.
+			const unusable = edge.reason === 'unusable-short-key' ? models.declaredTarget(from, edge.key) : undefined
+			const target = unusable ?? written
+			missing.set(`${target} (target of the short key in \`${edge.target}\`, ${where})`, `(target) ${target}`)
+		}
+		const stands = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
+		const note = (why: string) =>
+			unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\`${stands} ${why}`)
+		if (edge.reason === 'unusable-short-key')
+			return void note('is written with a short key whose declaration cannot be used')
+		if (edge.reason === 'invalid-url-address') return void note('has an address that a key for a URL does not take')
+		if (edge.parsed.kind === 'url' || edge.parsed.kind === 'asset') return
 		if (edge.reason === 'invalid-target')
-			return note('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')
+			return void note('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')
 		const named = edge.reference !== undefined
 		const key = named ? referenceKey(edge.reference as string) : edge.path
 		if (!named && isReferenceKey(from) && key !== from)
-			return note('names a file, and a reference does not say where it lives')
-		if (!named && leavesFolder(key)) return note('names a file outside the skill folder')
-		if (!named && (isBuiltScript(key) || wholes.has(key))) return
+			return void note('names a file, and a reference does not say where it lives')
+		if (!named && leavesFolder(key)) return void note('names a file outside the skill folder')
+		if (!named && isBuiltScript(key)) return
+		if (!named && wholes.has(key)) return
 		if (named && wholes.has(key)) return
 		// With no resolver a reference is not looked up, so its edge stays unchecked and is not reported (R232).
 		if (named && !models.resolves) return
@@ -458,9 +519,9 @@ export function closureOf(
 				missing.set(labelOf(key), `(unresolved) ${edge.reference}`)
 				return
 			}
-			note(models.isFolder(key) ? 'names a folder, not a file' : 'names a file that is not there')
-			if (models.isFolder(key)) return
-			missing.set(`${key} (unresolved edge)`, `(unresolved) ${edge.target}`)
+			if (models.isFolder(key)) return void note('names a folder, not a file')
+			note('names a file that is not there')
+			missing.set(`${key} (unresolved edge)`, `(unresolved) ${written}`)
 			return
 		}
 		if (edge.id === undefined) return root(key)
@@ -486,7 +547,9 @@ export function closureOf(
 			const place = named ? 'reference' : 'file'
 			note(
 				!model
-					? `names a section of a ${place} that did not opt in`
+					? edge.reason === 'repeated-declaration'
+						? `names a section of a ${place} that cannot be read, as its front matter writes a declaration of a short key twice`
+						: `names a section of a ${place} that did not opt in`
 					: match?.status === 'ambiguous'
 						? `names more than one section of its ${place}: ${match.paths.map((path) => `\`${path}\``).join(', ')}`
 						: `names a section its ${place} does not declare`,

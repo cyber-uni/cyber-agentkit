@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
+import { withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { backtickedNames, loadsIn, withoutFences } from '../references/reference-loads.js'
 import { isExternal, linkTargets } from './skill-text.js'
 
@@ -43,7 +44,9 @@ export function walkReference(text: string, folder: string | undefined, declared
 			if (isExternal(target)) continue
 			const path = resolve(from, unescaped(target.split('#')[0] as string))
 			if (files.has(path) || !isFile(path)) continue
-			const content = readFileSync(path, 'utf8')
+			const raw = readFileSync(path, 'utf8')
+			// A declaration of a short key is no input, and names nothing the file reaches (skill-design/test R253).
+			const content = isMarkdownFile(path) ? withoutDeclarations(raw) : raw
 			files.set(path, content)
 			if (isMarkdownFile(path)) queue.push({ text: content, from: dirname(path) })
 		}

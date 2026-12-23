@@ -1,3 +1,4 @@
+import { referenceImplementsPattern as implementsPattern } from '../instruction-language/record-keys.js'
 import { isRecord } from '../plugins/json-file.js'
 import { parseSections, type Section } from './reference-document.js'
 
@@ -70,8 +71,6 @@ export type InterfaceCheckFailure = {
 }
 
 export const interfaceSuffix = '.interface'
-
-const implementsPattern = /^([a-z0-9]+(?:[-.][a-z0-9]+)*)@(\d+)$/i
 
 /** The interface id an interface document's name declares, or `undefined` for any other name. */
 export function interfaceIdOf(name: string): string | undefined {

@@ -81,3 +81,23 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33, .agents/spec/instruction-explain/README.md R34; .agents/spec/skill-design/test/README.md R178, .agents/spec/skill-design/test/README.md R180, .agents/spec/skill-design/test/README.md R224 to R226)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-explain#R28; added sdd.from instruction-explain#R33; added sdd.from instruction-explain#R34; added sdd.from test#R178; added sdd.from test#R180; added sdd.from test#{R224..R226}; removed sdd.from .agents/spec/instruction-explain/README.md R28; removed sdd.from .agents/spec/instruction-explain/README.md R33; removed sdd.from .agents/spec/instruction-explain/README.md R34; removed sdd.from .agents/spec/skill-design/test/README.md R178; removed sdd.from .agents/spec/skill-design/test/README.md R180; removed sdd.from .agents/spec/skill-design/test/README.md R224 to R226.
+
+## E14
+
+Induced from `scopesOf` and `readInput` in `input-hashes.ts` (cyber-agentkit#795).
+
+Pins the exception of test R253 (cyber-agentkit#795 Q17 O44), from `declaredParts` in declaration-text.ts. Updated through the command: text.
+
+Corrected after the cold judge: only a declaration written last meets the stray `;`, and removing it does the same (cyber-agentkit#795). Updated through the command: text.
+
+## E15
+
+Induced from `skillModels` in `dependency-closure.ts` and `scopesOf` in `input-hashes.ts` (cyber-agentkit#795).
+
+## E16
+
+Induced from `withoutDeclared` in `input-hashes.ts` (cyber-agentkit#795).
+
+## E17
+
+Induced from `readable`, `runMetadata` (cyber-agentkit#795).

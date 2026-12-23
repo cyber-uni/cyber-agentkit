@@ -1,12 +1,8 @@
 import { coreKeys, isPrefixedKey } from './annotations.js'
-import type {
-	InstructionEdge,
-	InstructionEdgeReason,
-	InstructionModel,
-	InstructionProblemCode,
-} from './instruction-model.js'
+import type { InstructionEdgeReason, InstructionModel, InstructionProblemCode } from './instruction-model.js'
 import { findMissedOptIn } from './missed-opt-in.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
 /** The problems that break an id or an edge; every other problem is a warning. */
@@ -16,6 +12,12 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'unresolved-edge',
 	'unresolved-mention',
 	'unknown-version',
+	'duplicate-short-key',
+	'invalid-short-key',
+	'invalid-declaration',
+	'import-version',
+	'missing-declared-file',
+	'repeated-declaration',
 ]
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
@@ -40,22 +42,6 @@ export type InstructionCheck =
 /** `strict` makes a warning fail the check too; an `info` problem asks nothing of the author, and never does. */
 export type InstructionCheckOptions = { strict?: boolean | undefined }
 
-/** Why the edge or the mention a problem reports names nothing: the unresolved one on its line that its message names. */
-function edgeReasonOf(
-	problem: { message: string; line: number },
-	edges: InstructionEdge[],
-): { reason: InstructionEdgeReason } | undefined {
-	const edge = edges.find(
-		(item) =>
-			item.status === 'unresolved' &&
-			item.reason !== undefined &&
-			item.line === problem.line &&
-			/^the (edge|mention) /.test(problem.message) &&
-			problem.message.includes(` \`${item.target}\` `),
-	)
-	return edge?.reason === undefined ? undefined : { reason: edge.reason }
-}
-
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
  * not a name, an edge or a mention of nothing, a version the reader does not know) and warnings. `lookup` finds the other files its edges name; without it an edge to
@@ -69,6 +55,8 @@ export function checkInstructionFile(
 ): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
 	if (parsed) return checkInstructionModel(parsed, lookup, options)
+	const repeated = findRepeatedDeclaration(text)
+	if (repeated) return { optedIn: true, failing: [{ severity: 'error', ...repeated }], warnings: [] }
 	const missed = findMissedOptIn(text)
 	return missed
 		? { optedIn: false, missed: { severity: 'warning', code: 'missed-opt-in', ...missed } }
@@ -84,11 +72,9 @@ export function checkInstructionModel(
 	lookup?: InstructionFileLookup,
 	{ strict = false }: InstructionCheckOptions = {},
 ): Extract<InstructionCheck, { optedIn: true }> {
-	const { problems, keys, edges, mentions = [] } = resolveInstructionEdges(parsed, lookup)
+	const { problems, keys } = resolveInstructionEdges(parsed, lookup)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({
-			...(p.code === 'unresolved-edge' ? edgeReasonOf(p, edges) : {}),
-			...(p.code === 'unresolved-mention' ? edgeReasonOf(p, mentions) : {}),
 			severity: failingCodes.includes(p.code)
 				? ('error' as const)
 				: p.code === 'excluded-region'

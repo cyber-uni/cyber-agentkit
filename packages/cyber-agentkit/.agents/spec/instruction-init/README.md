@@ -8,6 +8,7 @@ sources:
 imports:
   instruction-format: ../instruction-format/README.md
   instruction-model: ../instruction-model/README.md
+  imports: ../instruction-model/imports/spec.md
 ---
 
 # instruction-init — opt a file in to the instruction language and give its sections ids in one operation
@@ -117,6 +118,8 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 
 - **R10** (approved) The command `instruction init` prints the proposal and writes only when `--yes` is given; without `--yes` the file is unchanged. (UC1, UC1.1, UC2, UC3)
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
+- **R12** (induced) A link to a file that has the name of a short key of the file is proposed with `./` in front, so the edge names the linked file and not what the key stands for. Links of a section that give the same edge are proposed once. (UC1, UC3)
+  <!-- ail sdd.from: imports#{R2, R20}, af118d888, 4de18653e -->
 
 ## Open questions
 

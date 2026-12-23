@@ -14,6 +14,7 @@ imports:
   enhance-command: ../../../../src/section-enhance/enhance-command.spec.md
   judge: ../judge/README.md
   instruction-format: ../../instruction-format/README.md
+  imports: ../../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -176,6 +177,8 @@ parent and its children.
   <!-- ail sdd.from: R89, R90, def0c4c8c, e1ac051d6, instruction-format#R1, instruction-format#R26, instruction-format#R27; sdd.why: `src/instruction-language/heading-annotation-run.spec.md`, `src/section-enhance/apply-enhancement.spec.md` -->
 - **R93** (induced) When `enhance` is given section text to add whose own annotation already carries an `id`, it refuses that section with `not-accepted` and writes nothing for it, rather than write a second `id` beside the one it merges in. (UC4.5)
   <!-- ail sdd.from: R92, R90, instruction-format#R5; sdd.why: `src/section-enhance/apply-enhancement.spec.md`; sdd.decided-by: cyber-agentkit#660 -->
+- **R94** (induced) A file whose front matter writes a declaration of a short key twice (imports R5) is offered no opt-in and no tagging, and nothing is written to it. The plan and the adoption say that it cannot be read, with the line of the second declaration, and not that it does not opt in. The `enhance` command refuses its whole run on such a file, so it writes to no file. (UC4)
+  <!-- ail sdd.from: imports#R5, e233e62a0 -->
 
 ## Open questions
 

@@ -120,7 +120,11 @@ export function selectStale(evalSet: EvalSet, inputs: InputHashes, file: Expecte
 		if (!reasons.length && !changed.length) {
 			current++
 			const outside = inputs.outside?.[scope]
-			if (entry?.hashes?.outside && outside && entry.hashes.outside !== outside) bySection.push(item.id)
+			const recorded = entry?.hashes?.outside
+			// A scope taken by headings has text outside its inputs only where a file it reads declares a short key (R257),
+			// so one hash without the other is a change; one taken by edges lacks it only in an entry older than the hash.
+			const comparable = inputs.bases?.[scope] === undefined || (recorded !== undefined && outside !== undefined)
+			if (comparable && recorded !== outside) bySection.push(item.id)
 			continue
 		}
 		stale.push(item.id)

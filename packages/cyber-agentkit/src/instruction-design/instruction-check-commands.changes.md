@@ -189,3 +189,17 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R42, .agents/spec/instruction-check/README.md R35)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-check#R42; added sdd.from instruction-check#R35; removed sdd.from .agents/spec/instruction-check/README.md R42; removed sdd.from .agents/spec/instruction-check/README.md R35.
+
+## E38
+
+Induced from `checkOneFile`, `checkManyFiles` (cyber-agentkit#795).
+
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: the code reports the address form. Updated through the command: text.
+
+## E39
+
+Induced from `checkOneFile` (cyber-agentkit#795).
+
+## E40
+
+Induced from `readInstructionFile`, `refuseRepeatedDeclaration`, `readWording` (cyber-agentkit#795).

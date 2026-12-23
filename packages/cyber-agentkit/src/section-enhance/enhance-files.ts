@@ -1,7 +1,7 @@
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { folderSource, readDeclaredSections } from '../section-history/declared-sections.js'
-import { JudgeInputError } from '../section-judge/judge-sections.js'
+import { JudgeInputError, refuseRepeatedDeclaration } from '../section-judge/judge-sections.js'
 import { type AdoptRefusalCode, adoptSections } from './adopt-sections.js'
 import { applyEnhancement, type EnhanceRefusalCode } from './apply-enhancement.js'
 import { type EnhanceFile, type EnhancePlan, planEnhance } from './plan-enhance.js'
@@ -60,11 +60,14 @@ export function enhanceInstructionFiles(input: {
 }): EnhanceResult {
 	const read = (file: string) => {
 		const path = resolve(file)
+		let text: string
 		try {
-			return { path, text: readFileSync(path, 'utf8') }
+			text = readFileSync(path, 'utf8')
 		} catch (error) {
 			throw new JudgeInputError('file-unreadable', `${file}: ${(error as Error).message}`)
 		}
+		refuseRepeatedDeclaration(file, text)
+		return { path, text }
 	}
 	const repository = read(input.file)
 	const global = input.global === undefined ? undefined : read(input.global)

@@ -8,6 +8,7 @@ imports:
   amend: ../../.agents/spec/instruction-enhance/amend/README.md
   instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
   judge: ../../.agents/spec/instruction-enhance/judge/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -96,3 +97,15 @@ rests on `judgeSections`, unchanged but for the merged text it answers. It reads
 - **E18** (induced) a file that opts in and holds no recognised section without an id carries no `adopt`
   offer.
   <!-- ail sdd.from: amend#R68, amend#R71 -->
+- **E20** (induced) A file whose front matter writes a declaration of a short key twice has the state `repeated-declaration`, with the line and what is wrong. It is offered no opt-in and no tagging. A section that belongs in it is `tell-where`, or `already-global` when the global file carries its id, and the reason says that the file cannot be read, not that it does not opt in.
+  <!-- ail sdd.from: imports#R5 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[the files to plan for] --> D{what holds}
+  D -->|"E20: a file writes a declaration twice"| O20([nothing is offered for it, and the reason says why])
+```

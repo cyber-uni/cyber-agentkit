@@ -3,6 +3,7 @@ import { normalizeText } from '../section-history/declared-sections.js'
 import {
 	type InvalidHistory,
 	type JudgedSection,
+	type JudgeResult,
 	judgeSections,
 	type MisplacedSection,
 	sameText,
@@ -99,7 +100,13 @@ export type AdoptOffer = {
 	blocked?: string
 }
 
-export type EnhanceFileState = { status: 'judged' | 'not-opted-in' | 'not-given'; path?: string }
+export type EnhanceFileState = {
+	status: JudgeResult['status'] | 'not-given'
+	path?: string
+	/** With `repeated-declaration`, a file that cannot be read: the line of the second declaration, and what is wrong. */
+	line?: number
+	message?: string
+}
 
 export type EnhancePlan = {
 	repository: EnhanceFileState
@@ -142,14 +149,27 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 		for (const [id, section] of plugin.sections)
 			metaOf.set(`${plugin.plugin}:${id}`, { meta: section.meta ?? {}, text: normalizeText(section.text) })
 	const state = (judged: typeof repo | undefined, path: string | undefined): EnhanceFileState =>
-		judged === undefined ? { status: 'not-given' } : { status: judged.status, ...(path ? { path } : {}) }
+		judged === undefined
+			? { status: 'not-given' }
+			: {
+					status: judged.status,
+					...(path ? { path } : {}),
+					...(judged.line === undefined ? {} : { line: judged.line }),
+					...(judged.message === undefined ? {} : { message: judged.message }),
+				}
+	/** Why nothing is written to a file that is not judged. */
+	const notWritten = (judged: typeof repo) =>
+		judged.status === 'repeated-declaration'
+			? `cannot be read, so nothing is written to it: ${judged.message}`
+			: 'does not opt in to the instruction language, so nothing is written to it unless the owner approves its opt-in'
 	const adopt: AdoptOffer[] = []
 	const untagged = new Map<EnhanceFile, Set<string>>()
 	for (const [file, given, judged] of [
 		['repository', input.repository, repo],
 		['global', input.global, global],
 	] as const) {
-		if (!given || !judged) continue
+		// A file that cannot be read takes no opt-in and no id.
+		if (!given || !judged || judged.status === 'repeated-declaration') continue
 		const found = recogniseSections({ text: given.text, path: given.path, plugins: input.plugins })
 		untagged.set(file, new Set(found.recognised.map((one) => one.key)))
 		const optIn = !found.optedIn
@@ -231,21 +251,19 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 							...base,
 							action: 'tell-where',
 							file: 'repository',
-							reason:
-								'the repository file does not opt in to the instruction language, so nothing is written to it unless the owner approves its opt-in',
+							reason: `the repository file ${notWritten(repo)}`,
 						},
 			)
 		} else if (global?.status === 'judged') {
 			items.push({ ...base, action: 'add', file: 'global', verdict: 'missing', text: wording })
-		} else if (input.global && global?.status === 'not-opted-in' && holdsId(input.global.text, key)) {
-			// Reading a file is not writing it (R21): a global file that does not opt in gives no verdicts, but a section it
+		} else if (input.global && global && holdsId(input.global.text, key)) {
+			// Reading a file is not writing it (R21): a global file with no model gives no verdicts, but a section it
 			// carries under the plugin's id is still held there, so it is reported and never offered again (R44, R46).
 			items.push({
 				...base,
 				action: 'already-global',
 				file: 'global',
-				reason:
-					'the global agent instructions file holds this section by its id; it does not opt in to the instruction language, so its wording is not judged and nothing is written to it unless the owner approves its opt-in',
+				reason: `the global agent instructions file holds this section by its id, and its wording is not judged; the file ${notWritten(global)}`,
 			})
 		} else {
 			const because = declared?.meta.destinationReason === undefined ? '' : ` (${declared.meta.destinationReason})`
@@ -257,7 +275,7 @@ export function planEnhance(input: EnhanceInput): EnhancePlan {
 				...(repo.status === 'judged' ? { alternative: 'repository' as const } : {}),
 				reason: `${
 					global
-						? 'the section belongs in the global agent instructions file, which does not opt in to the instruction language, so nothing is written to it unless the owner approves its opt-in'
+						? `the section belongs in the global agent instructions file, which ${notWritten(global)}`
 						: 'the section belongs in the global agent instructions file, which was not given'
 				}${because}${repo.status === 'judged' ? "; the repository's AGENTS.md is the alternative, written only if the owner picks it" : ''}`,
 			})

@@ -241,3 +241,21 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   whose wordings the file no longer holds is listed apart, as already out of date. The JSON gives them per section as
   `comparisons` and `outdated`. For a file of a skill nothing is said of comparisons.
   <!-- ail sdd.from: instruction-explain#R45, instruction-explain#UC1.19; sdd.decided-by: cyber-agentkit#707 -->
+- **E40** (induced) A dependency written with a short key is shown as written with the target the key stands for after it, in parentheses, and in the data as `standsFor`. What it leads to, what depends on it, and the sections, scopes, and cases a change would make stale are those of the same dependency with its target written out. One that does not resolve is shown with its own problem, not with that of another dependency on the line that names it. An address on a key for a URL is shown beside the URL, and is in the data as `address`.
+  <!-- ail sdd.from: instruction-explain#R46 -->
+- **E41** (induced) For the root of a file whose readers are known, each declaration of a short key is listed with its line, its target, and the scopes a dependency that uses the key belongs to: those that read the text the dependency is in, or the entry it is in. One no such dependency uses is read by no scope. For a plugin's shared reference, the scopes are named by skill.
+  <!-- ail sdd.from: instruction-explain#R35, test#{R253, R255} -->
+- **E42** (induced) An edge of the explained file to a section of a file whose front matter writes a declaration of a short key twice is reported unresolved, saying that the file cannot be read and not that it did not opt in.
+  <!-- ail sdd.from: instruction-explain#R46 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a file that declares short keys is explained] --> D{what holds}
+  D -->|"E40: a dependency is written with a short key"| O40([shown as written and as what it stands for])
+  D -->|"E41: a file declares a short key"| O41([listed with the scopes that read it])
+  D -->|"E42: an edge names a file that writes a declaration twice"| O42([unresolved, as it cannot be read])
+```

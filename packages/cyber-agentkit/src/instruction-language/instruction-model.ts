@@ -26,7 +26,13 @@ export type InstructionEdgeReason =
 	| 'missing-file'
 	| 'missing-reference'
 	| 'not-opted-in'
+	/** Its file has no model, as its front matter writes a declaration twice (instruction-model/imports R5). */
+	| 'repeated-declaration'
 	| 'invalid-target'
+	/** Its short key is declared, and the declaration cannot be used (instruction-model/imports R6). */
+	| 'unusable-short-key'
+	/** Its short key names a URL, and what follows the `#` is no name of a part of a page (instruction-model/imports R7). */
+	| 'invalid-url-address'
 
 /** A paragraph or a list item (an entry, instruction-model K12) that carries an annotation. */
 export type InstructionEntry = {
@@ -57,7 +63,13 @@ export type InstructionEdge = {
 	target: string
 	/** The whole group as written, when the edge is one member of it. */
 	group?: string
-	/** The item read as a grammar target: a URL, a `ref:` reference, or a path with an optional address. */
+	/** The short key the target is written with (instruction-model K17). `path`, `reference`, `id`, and `parsed` are then those of the target it stands for. */
+	key?: string
+	/** The target a short key and the address after it stand for, such as `references/ctl.md#R4` for `ctl#R4`; for a URL, the URL as declared, with the address in `address`. Absent without a usable short key. */
+	standsFor?: string
+	/** The part of a page a use of a short key for a URL names, such as `Key_Terms` for `web#Key_Terms`: kept beside the URL and never looked for (instruction-model/imports R7). */
+	address?: string
+	/** The target read as the grammar's: a URL, a `ref:` reference, a path with an optional address, or the asset a short key names. */
 	parsed: InstructionTarget
 	/**
 	 * The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. A URL
@@ -82,6 +94,28 @@ export type InstructionEdge = {
 export type InstructionMention = InstructionEdge & {
 	/** Where its target is written, without the brackets; for a member of a group, its address or the range that takes it in. */
 	range: InstructionRange
+}
+
+/** A declaration of a short key (instruction-model K18): what a file imports or implements, and the key it gives it. */
+export type InstructionDeclaration = {
+	/** The short key; absent for the line the reference system reads, `implements: <id>@<version>` (instruction-model/imports R14). */
+	key?: string
+	/** `implements` also says that the file fulfils what the target asks for. */
+	kind: 'import' | 'implements'
+	/** The target as written; `ref:<id>@<version>` for the reference system's own line. */
+	target: string
+	/** The target read as the grammar's, without a version. */
+	parsed: InstructionTarget
+	/** The file it names, relative to the folder the files are read from, when it names one. */
+	path?: string
+	/** The reference it names, without its version, when it names one. */
+	reference?: string
+	/** The version of the reference an implements names, when it names one. */
+	version?: string
+	/** `unchecked` when nothing has looked for the file, or when it names a URL, a reference, or an asset. */
+	status: InstructionEdgeStatus
+	reason?: InstructionEdgeReason
+	line: number
 }
 
 /** An annotation key (one `key: value` part, instruction-model K16) the reader does not act on, kept with where it sits. */
@@ -116,6 +150,22 @@ export type InstructionProblemCode =
 	| 'malformed-annotation'
 	/** A warning: a tagged comment with no part the reader can read, so it is no annotation and is left as written (the design's Leniency). */
 	| 'unreadable-annotation'
+	/** A short key declared a second time in the file (instruction-model/imports R4). */
+	| 'duplicate-short-key'
+	/** A declaration whose name is no short key (instruction-model/imports R3). */
+	| 'invalid-short-key'
+	/** A declaration that names no one whole target (instruction-model/imports R6). */
+	| 'invalid-declaration'
+	/** An import that names a version (instruction-model/imports R13). */
+	| 'import-version'
+	/** A declared file that is not there (instruction-model/imports R8). */
+	| 'missing-declared-file'
+	/** Front matter that writes one declaration twice, so it cannot be read and the file has no model (instruction-model/imports R5). */
+	| 'repeated-declaration'
+	/** A warning: a declaration that names an asset, which is not supported yet (instruction-model/imports R9). */
+	| 'unsupported-asset'
+	/** A warning: a tool's key in the opt-in comment (instruction-model/imports R16). */
+	| 'misplaced-tool-key'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */
 	| 'excluded-region'
 
@@ -124,6 +174,8 @@ export type InstructionProblem = {
 	code: InstructionProblemCode
 	message: string
 	section?: number
+	/** For an `unresolved-edge` or an `unresolved-mention`: why it names nothing. */
+	reason?: InstructionEdgeReason
 	line: number
 }
 
@@ -153,6 +205,8 @@ export type InstructionModel = {
 	optIn: 'frontmatter' | 'comment'
 	sections: InstructionSection[]
 	edges: InstructionEdge[]
+	/** The declarations of short keys, in file order, that can be used; absent when there is none. */
+	declarations?: InstructionDeclaration[]
 	/** The annotation keys the reader does not act on (instruction-model K16), such as `toc` or another tool's `sdd.state`. */
 	keys: InstructionKey[]
 	/** The paragraphs and list items that carry an annotation (instruction-model K12); absent when there are none. */

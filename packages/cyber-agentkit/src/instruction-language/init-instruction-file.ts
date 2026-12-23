@@ -1,9 +1,11 @@
 import { formatInstructionFile } from './format-instruction-file.js'
 import { frontMatterBlock } from './front-matter.js'
 import { withHeadingComment } from './heading-annotation-run.js'
+import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { readLinks } from './read-markdown.js'
-import { isUrl } from './resolve-edges.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
+import { isUrl, pathFrom } from './resolve-edges.js'
 import { asWritten, normalizedText } from './rewrite-uses.js'
 import { idGrammar } from './section-address.js'
 
@@ -41,6 +43,8 @@ function optedSource(text: string): {
 	const plain = normalizedText(text)
 	if (parseInstructionFile(plain, 'AGENTS.md')?.version === '1.0')
 		return { source: plain, already: true, optIn: 'already' }
+	const repeated = findRepeatedDeclaration(plain)
+	if (repeated) return { source: plain, already: false, optIn: 'frontmatter', blocked: repeated.message }
 	const front = frontMatterBlock(plain)
 	if (!front) return { source: `${initOptInMarker}\n\n${plain}`, already: false, optIn: 'comment' }
 	const raw = front.raw
@@ -105,16 +109,35 @@ function parentKey(sections: { level: number }[], index: number): string {
 	return 'root'
 }
 
-/** The relative files the links on lines `from` to `to` (1-based) name, each once. */
+/** The relative files the links on lines `from` to `to` (1-based) name. */
 function linksIn(links: readonly { line: number; url: string }[], from: number, to: number): string[] {
 	const targets = links.filter(({ line }) => line + 1 >= from && line + 1 <= to).map(({ url }) => url)
-	return [...new Set(targets)].filter(
-		(url) => url !== '' && !isUrl(url) && !/^mailto:/i.test(url) && !url.startsWith('/'),
-	)
+	return targets.filter((url) => url !== '' && !isUrl(url) && !/^mailto:/i.test(url) && !url.startsWith('/'))
 }
 
-function existingDepends(model: NonNullable<ReturnType<typeof parseInstructionFile>>, section: number): string[] {
-	return model.edges.filter((edge) => edge.section === section && edge.entry === undefined).map((edge) => edge.target)
+/** The link as a dependency writes it: `./` in front when a short key has the file's name, which would be read first. */
+function linkTarget(model: InstructionModel, link: string): string {
+	const file = link.split('#')[0]
+	return model.declarations?.some(({ key }) => key === file) ? `./${link}` : link
+}
+
+/**
+ * Whether an edge of the section already covers the link: one written the same, or one written with a short key that
+ * names the link's file whole or the same address of it (instruction-model/imports R20).
+ */
+function covered(model: InstructionModel, section: number, link: string): boolean {
+	const [file = '', address] = link.split('#')
+	const path = file === '' ? model.path : pathFrom(model.path, file)
+	return model.edges.some(
+		(edge) =>
+			edge.section === section &&
+			edge.entry === undefined &&
+			((edge.key === undefined && (edge.target === link || edge.target === linkTarget(model, link))) ||
+				(edge.key !== undefined &&
+					edge.reference === undefined &&
+					edge.path === path &&
+					(edge.id === undefined || edge.id === address))),
+	)
 }
 
 /**
@@ -148,7 +171,13 @@ export function proposeInstructionInit(text: string, path: string): InstructionI
 		const end = section.range.endLine
 		const depends = prepared.already
 			? []
-			: linksIn(links, start, end).filter((target) => !existingDepends(model, index).includes(target))
+			: [
+					...new Set(
+						linksIn(links, start, end)
+							.filter((link) => !covered(model, index, link))
+							.map((link) => linkTarget(model, link)),
+					),
+				]
 		sections.push({ heading: section.heading, line: section.range.startLine, id, depends })
 	}
 	const proposal: InstructionInitProposal = { optIn: prepared.optIn, sections }

@@ -55,3 +55,31 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, cyber-agentkit#666)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#666; added sdd.decided-by cyber-agentkit#666.
+
+## E10
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E11
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+Induced from instruction-checks.ts `declaresOutsideFile` (cyber-agentkit#795). Updated through the command: text.
+
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: the check reports the address form. Updated through the command: text.
+
+## E12
+
+Induced from `declares` (cyber-agentkit#795).
+
+## E13
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E14
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E15
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).

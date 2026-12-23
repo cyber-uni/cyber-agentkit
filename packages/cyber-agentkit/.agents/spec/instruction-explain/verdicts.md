@@ -33,18 +33,19 @@
 | R30 | holds | edges R30-E1 to E3; tests passed: command E22, E28; deps E8; input-hashes E11, E12 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R30@203abb7e07df; instruction-explain/realization.md#R30@1c30f343298f |
 | R31 | holds | edges R31-E1, E2; tests passed: command E23, E29; input-hashes E9 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R31@6b9aebca51f2; instruction-explain/realization.md#R31@439e2c5c5d58 |
 | R32 | holds | edges R32-E1; tests passed: command E31, E4, E17 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R32@3f2641576e19; instruction-explain/realization.md#R32@e93fbcac6d22 |
-| R33 | holds | edges R33-E1 to E4; tests passed: command E27; mutation E26; input-hashes E12; closure E17 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R33@f95df980e607; instruction-explain/realization.md#R33@bd43c75a8259 |
+| R33 | holds | edges R33-E1, R33-E2, R33-E3, R33-E4; tests instruction-explain.command E27; instruction-explain.mutation E26; input-hashes E12; dependency-closure E17 passed | 2026-12-23 | 7da77306e |  | instruction-explain/README.md#R33@73694f687187; instruction-explain/realization.md#R33@bfb7a7b183ee |
 | R34 | holds | edges R34-E1, E2; tests passed: command E30; input-hashes E12 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R34@be71e9731caa; instruction-explain/realization.md#R34@588649f848c1 |
-| R35 | holds | edges R35-E1; tests passed: instruction-explain.command.test.ts E32 and the mutation test | 2026-12-15 | 81132d162 |  | instruction-explain/README.md#R35@55ce9b8cc557; instruction-explain/realization.md#R35@db0af3e07bc9 |
+| R35 | holds | edges R35-E1, R35-E2; tests instruction-explain.command E27, E32; instruction-explain.short-keys E41 passed | 2026-12-23 | 7da77306e |  | instruction-explain/README.md#R35@66e6399c9f59; instruction-explain/realization.md#R35@2b02416fb7a6 |
 | R36 | holds | edges R36-E1; tests passed: command E31 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R36@9bb024c6021b; instruction-explain/realization.md#R36@abfbbf744e76 |
 | R37 | holds | edges R37-E1; tests passed: command E29 | 2026-12-15 | 21897f55f |  | instruction-explain/README.md#R37@af1d799bb22c; instruction-explain/realization.md#R37@e4295d239c37 |
 | R38 | holds | edges and tests pass: R38-E1 instruction-explain.command E33 \| R38-E2 instruction-explain.layers passed \| R38-E3 instruction-explain.layers passed | 2026-12-16 | 885aeb852 |  | instruction-explain/README.md#R38@1b5d513fb2ff; instruction-explain/realization.md#R38@c9fe74d680bc |
 | R39 | holds | edges R39-E1 to E2; tests passed | 2026-12-15 | 81132d162 |  | instruction-explain/README.md#R39@e5a167456780; instruction-explain/realization.md#R39@ec4da8abda52 |
 | R40 | holds | edges and tests pass: R40-E1 instruction-explain.command E35 \| R40-E2 section-dependencies E9 \| R40-E3 dependency-closure E21 | 2026-12-16 | 885aeb852 |  | instruction-explain/README.md#R40@5363e87ecff2; instruction-explain/realization.md#R40@e1c2dec0349a |
+| R46 | holds | edges R46-E1; tests instruction-explain.short-keys E40 passed | 2026-12-23 | 7da77306e |  | instruction-explain/README.md#R46@d5e10d075b6f; instruction-explain/realization.md#R46@19baf0b5c95f |
 
 ## Readiness
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
 | instruction-explain/README.md | all |  | 2026-12-16 | bc42c7ed0 | instruction-explain/README.md@62b5a8ac6b61 |
-| README.md | all | claude-opus-5-5 (differs from writer's model) | 2026-12-17 | 8d8e1607d | README.md@583f79aa390f |
+| README.md | all | claude-sonnet-5-6 (differs from writer's model) | 2026-12-23 | 7da77306e | README.md@dfa4474ace0f |

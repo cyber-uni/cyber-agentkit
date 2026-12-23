@@ -27,10 +27,24 @@ const edge = {
 			type: 'string',
 			description: 'The group as written, such as `a.md#{R1, R2}`, when the edge is one member of it.',
 		},
+		key: {
+			type: 'string',
+			description: 'The short key the target is written with, such as `ctl` in `ctl#R4`; absent when it uses none.',
+		},
+		standsFor: {
+			type: 'string',
+			description:
+				'The target a short key and the address after it stand for, such as `references/ctl.md#R4`; for a URL, the URL as declared, with the address in `address`. Absent without a usable short key.',
+		},
+		address: {
+			type: 'string',
+			description:
+				'The part of a page a use of a short key for a URL names, such as `Key_Terms` for `web#Key_Terms`; nothing looks for it.',
+		},
 		parsed: {
 			type: 'object',
 			description:
-				'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, or a path with an optional address.',
+				'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, a path with an optional address, or the asset a short key names (`kind: asset`).',
 			additionalProperties: true,
 		},
 		path: { type: 'string' },
@@ -46,7 +60,7 @@ const edge = {
 		reason: {
 			type: 'string',
 			description:
-				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, invalid-target.',
+				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, repeated-declaration, invalid-target, unusable-short-key, invalid-url-address.',
 		},
 		line: { type: 'integer', minimum: 1 },
 	},
@@ -106,6 +120,36 @@ export const instructionModelSchema = {
 			description:
 				'The mentions in the text, such as `[#R4]`: each names a declaration as an edge does, and is not a dependency.',
 			items: { ...edge, required: [...edge.required, 'range'], properties: { ...edge.properties, range } },
+		},
+		declarations: {
+			type: 'array',
+			description:
+				'The declarations of short keys that can be used, in file order. Absent when there is none, so a model written before short keys is valid.',
+			items: {
+				type: 'object',
+				required: ['kind', 'target', 'parsed', 'status', 'line'],
+				properties: {
+					key: {
+						type: 'string',
+						description:
+							"The short key it gives the target. Absent for the reference system's own `implements` line, which gives none.",
+					},
+					kind: { type: 'string', description: 'Known values: import, implements.' },
+					target: { type: 'string', description: 'The target as written.' },
+					parsed: {
+						type: 'object',
+						description: "The target read as an edge's is, without a version (`kind`: url, reference, path, or asset).",
+						additionalProperties: true,
+					},
+					path: { type: 'string', description: 'The file it names, when it names one.' },
+					reference: { type: 'string', description: 'The reference it names, without its version, when it names one.' },
+					version: { type: 'string', description: 'The version of the reference an implements names.' },
+					status: { type: 'string', description: 'Known values: resolved, unresolved, unchecked.' },
+					reason: { type: 'string', description: 'Known values: missing-file.' },
+					line: { type: 'integer', minimum: 1 },
+				},
+				additionalProperties: true,
+			},
 		},
 		keys: {
 			type: 'array',
@@ -184,10 +228,15 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, unsupported-asset, misplaced-tool-key.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },
+					reason: {
+						type: 'string',
+						description:
+							'Why the edge or the mention of an unresolved-edge or an unresolved-mention names nothing, as the edge gives it.',
+					},
 					line: { type: 'integer', minimum: 1 },
 				},
 				additionalProperties: true,

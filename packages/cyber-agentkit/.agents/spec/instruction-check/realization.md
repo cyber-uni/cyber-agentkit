@@ -239,6 +239,8 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 
 - **R38-E1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E10`, `src/instruction-design/instruction-check.command.test.ts#E35`, `src/instruction-design/instruction-check.command.test.ts#E34`.
   <!-- ail sdd.from: instruction-command -->
+- **R38-E2** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E38`.
+  <!-- ail sdd.from: instruction-command -->
 
 ## instruction-check#R39
 
@@ -261,3 +263,17 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
   <!-- ail sdd.from: missed-opt-in -->
 - **R42-E2** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E37`.
   <!-- ail sdd.from: instruction-command -->
+
+## instruction-check#R43
+
+- **R43-E1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E38`, `src/instruction-design/instruction-short-keys.command.test.ts#E40`.
+  <!-- ail sdd.from: instruction-command -->
+
+## instruction-check#R44
+
+- **R44-E1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E39`.
+  <!-- ail sdd.from: instruction-command -->
+
+## Untraced
+
+- instruction-check#R35
