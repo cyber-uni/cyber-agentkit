@@ -357,4 +357,14 @@ describe('asset targets in a skill (instruction-check R29)', () => {
 		expect(byId(checkInstructionLanguage(skill, () => '/x/t.md'))['INL-4']).toMatchObject({ status: 'pass' })
 		expect(byId(checkInstructionLanguage(skill))['INL-4']).toMatchObject({ status: 'pass' })
 	})
+
+	it('E16: INL-4 fails a declared asset that is not there, used or not', () => {
+		const unused = optedMd.replace('  ail: "1.0"\n', '  ail: "1.0"\n  ail.imports.t: asset:t.md\n')
+		const skill = makeSkill({ 'SKILL.md': unused })
+		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-4']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('an asset that is not there'),
+		})
+		expect(byId(checkInstructionLanguage(skill, () => '/x/t.md'))['INL-4']).toMatchObject({ status: 'pass' })
+	})
 })

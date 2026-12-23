@@ -94,7 +94,7 @@ describe('an asset a `depends` names is an input of the cases that depend on it'
 			file,
 			readFileSync(file, 'utf8').replace(
 				'<!-- ail 1.0; depends',
-				'<!-- ail 1.0; imports.t: asset:template.md; depends',
+				'<!-- ail 1.0; imports.t: asset:template.md; imports.g: asset:gone.md; depends',
 			),
 		)
 		const after = read(skill.folder, runReferenceOptions({ layers: [], harnesses: [] } as never, skill.folder))

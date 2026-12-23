@@ -139,26 +139,34 @@ function badAsset({ reason, parsed }: InstructionEdge): string | undefined {
 	return name.includes('#') ? 'an asset declares no ids, so it takes no address' : noFullName(name)
 }
 
-/** The problem of a declaration that names a file that is not there. */
-export const missingDeclaredFile = ({ key, target, line }: InstructionDeclaration): InstructionProblem => ({
+/** The problem of a declaration that names a file or an asset that is not there. */
+export const missingDeclaredFile = ({ key, target, parsed, line }: InstructionDeclaration): InstructionProblem => ({
 	code: 'missing-declared-file',
-	message: `the short key \`${key}\` stands for \`${target}\`, a file that is not there`,
+	message: `the short key \`${key}\` stands for \`${target}\`, ${parsed.kind === 'asset' ? 'an asset' : 'a file'} that is not there`,
 	line,
 })
 
 /**
- * A declaration, and whether the file it names is there (instruction-model/imports R8). A reference loaded by name does
- * not say where it lives, so a path it declares names no file and is not looked for (R23).
+ * A declaration, and whether the file or asset it names is there (instruction-model/imports R8, R9). A reference loaded
+ * by name does not say where it lives, so a path it declares names no file and is not looked for (R23); an asset is
+ * found by name, so it is.
  */
 function foundDeclaration(
 	model: InstructionModel,
 	declaration: InstructionDeclaration,
 	lookup: InstructionFileLookup | undefined,
+	assets: InstructionAssetLookup | undefined,
 ): InstructionDeclaration {
-	const { path } = declaration
+	const { path, parsed } = declaration
+	const { reason: _earlier, ...rest } = declaration
+	if (parsed.kind === 'asset') {
+		if (!assets) return declaration
+		return assets(parsed.name)
+			? { ...rest, status: 'resolved' }
+			: { ...rest, status: 'unresolved', reason: 'missing-reference' }
+	}
 	if (path === undefined || model.path.startsWith('ref:')) return declaration
 	if (path !== model.path && !lookup) return declaration
-	const { reason: _earlier, ...rest } = declaration
 	return path === model.path || lookup?.(path)
 		? { ...rest, status: 'resolved' }
 		: { ...rest, status: 'unresolved', reason: 'missing-file' }
@@ -188,7 +196,7 @@ export function resolveInstructionEdges(
 				...(edge.reason === undefined ? {} : { reason: edge.reason }),
 				line: edge.line,
 			}))
-	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup))
+	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup, assets))
 	const missing = (declarations ?? []).filter(({ status }) => status === 'unresolved').map(missingDeclaredFile)
 	return {
 		...model,

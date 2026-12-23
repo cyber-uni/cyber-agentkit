@@ -31,7 +31,8 @@ describe('asset targets (instruction-model/imports R9)', () => {
 			{ target: 'asset:issue-template.md', parsed: { kind: 'asset' }, status: 'resolved' },
 			{ target: 't', standsFor: 'asset:issue-template.md', parsed: { kind: 'asset' }, status: 'resolved' },
 		])
-		expect(asked).toEqual(['issue-template.md', 'issue-template.md'])
+		// The declaration and each of the two edges ask.
+		expect(asked).toEqual(Array(3).fill('issue-template.md'))
 	})
 
 	it('E7: leaves it unchecked without a lookup of assets', () => {
@@ -39,11 +40,31 @@ describe('asset targets (instruction-model/imports R9)', () => {
 		expect([codes(model), model.edges[0]?.status]).toEqual([[], 'unchecked'])
 	})
 
-	it('E7: fails a dependency on an asset that is not there, and never a declaration alone', () => {
-		const model = check('<!-- ail 1.0; imports.g: asset:gone.md; depends: asset:gone.md, g -->\n# T\n')
-		expect(codes(model)).toEqual(['unresolved-edge', 'unresolved-edge'])
+	it('E7: fails a dependency on an asset that is not there', () => {
+		const model = check('<!-- ail 1.0; depends: asset:gone.md -->\n# T\n')
+		expect(codes(model)).toEqual(['unresolved-edge'])
 		expect(model.problems[0]).toMatchObject({ reason: 'missing-reference', message: expect.stringContaining('asset') })
-		expect(codes(check('<!-- ail 1.0; imports.g: asset:gone.md -->\n# T\n'))).toEqual([])
+	})
+
+	it('E8: fails a declared asset that is not there, used or not, as it does a declared file', () => {
+		for (const kind of ['imports', 'implements']) {
+			const model = check(`<!-- ail 1.0; ${kind}.g: asset:gone.md -->\n# T\n`)
+			expect(codes(model)).toEqual(['missing-declared-file'])
+			expect(model.problems[0]?.message).toBe(
+				'the short key `g` stands for `asset:gone.md`, an asset that is not there',
+			)
+			expect(model.declarations?.[0]).toMatchObject({ status: 'unresolved', reason: 'missing-reference' })
+		}
+		const held = check('<!-- ail 1.0; imports.t: asset:issue-template.md -->\n# T\n')
+		expect([codes(held), held.declarations?.[0]?.status]).toEqual([[], 'resolved'])
+		// Used too, it is reported as a declared file that is not there is: once for the key, and once for the use.
+		const used = check('<!-- ail 1.0; imports.g: asset:gone.md; depends: g -->\n# T\n')
+		expect(codes(used)).toEqual(['missing-declared-file', 'unresolved-edge'])
+		const path = resolveInstructionEdges(
+			parse('<!-- ail 1.0; imports.g: gone.md; depends: g -->\n# T\n'),
+			() => undefined,
+		)
+		expect(codes(path)).toEqual(codes(used))
 	})
 
 	it('E7: fails a dependency that puts an address on an asset', () => {
@@ -59,7 +80,9 @@ describe('asset targets (instruction-model/imports R9)', () => {
 	})
 
 	it('E7: leaves square brackets as they were: plain for a written asset, unchecked for a key', () => {
-		const model = check('<!-- ail 1.0; imports.t: asset:gone.md -->\n# T\n\nSee [t#R1] and [asset:gone.md#R1].\n')
+		const model = check(
+			'<!-- ail 1.0; imports.t: asset:issue-template.md -->\n# T\n\nSee [t#R1] and [asset:gone.md#R1].\n',
+		)
 		expect(codes(model)).toEqual([])
 		expect(model.mentions?.map(({ target, status }) => [target, status])).toEqual([['t#R1', 'unchecked']])
 	})

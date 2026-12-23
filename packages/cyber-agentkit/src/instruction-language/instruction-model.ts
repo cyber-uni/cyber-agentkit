@@ -158,7 +158,7 @@ export type InstructionProblemCode =
 	| 'invalid-declaration'
 	/** An import that names a version (instruction-model/imports R13). */
 	| 'import-version'
-	/** A declared file that is not there (instruction-model/imports R8). */
+	/** A declared file or asset that is not there (instruction-model/imports R8, R9). */
 	| 'missing-declared-file'
 	/** Front matter that writes one declaration twice, so it cannot be read and the file has no model (instruction-model/imports R5). */
 	| 'repeated-declaration'
