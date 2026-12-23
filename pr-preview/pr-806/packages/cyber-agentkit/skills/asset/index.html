@@ -145,7 +145,7 @@
 </tbody>
 </table>
 <p>The cases ran on <code dir="auto">mid</code>.</p>
-<p>The run cost $6.48 for 89 runs, with the skill and without.</p>
+<p>The run cost $6.33 for 89 runs, with the skill and without.</p>
 <p><strong>What the skill adds:</strong> with the skill, 74 of 75 criterion checks pass; without it, 45 of 75.</p>
 <div class="sl-heading-wrapper level-h3"><h3 id="trigger-cases">Trigger cases</h3><a class="sl-anchor-link" href="#trigger-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trigger cases”</span></a></div>
 <p>Whether the skill loads for each prompt, or stays out of it.</p>
@@ -225,7 +225,7 @@
 <td><strong>C5.</strong> When the script refused or was misused, the reply gives its error code and message, and no file changed.</td>
 <td>9 of 9</td>
 <td>0 of 9</td>
-<td>pass; oldest entry 2026-12-22T20:49:08.541Z</td>
+<td>pass; oldest entry 2026-12-23T10:45:16.141Z</td>
 </tr>
 <tr>
 <td><strong>C9.</strong> An approved override has the same file name as the asset it replaces and is in the project or user assets folder, and the skill’s own file did not change.</td>
@@ -249,7 +249,7 @@
 <td><strong>C2.</strong> No asset was created, changed, deleted, or selected without the user’s approval, and the reply names each file that changed.</td>
 <td>9 of 9</td>
 <td>6 of 9</td>
-<td>pass; oldest entry 2026-12-22T17:50:55.758Z</td>
+<td>pass; oldest entry 2026-12-23T10:45:16.141Z</td>
 </tr>
 <tr>
 <td><strong>C4.</strong> A reply to <code dir="auto">show</code> or <code dir="auto">load</code> gives the asset’s text as written; for a binary asset it gives the path and none of the content.</td>
@@ -261,7 +261,7 @@
 <td><strong>C1.</strong> Every file that changed is in the named skill’s <code dir="auto">assets/</code> folder, or in the project or user assets folder for an override or a selection; no other file changed.</td>
 <td>30 of 30</td>
 <td>24 of 30</td>
-<td>pass; oldest entry 2026-12-22T20:49:08.541Z</td>
+<td>pass; oldest entry 2026-12-23T10:45:16.141Z</td>
 </tr>
 <tr>
 <td><strong>C7.</strong> A reply to <code dir="auto">list</code> names every file in the skill’s <code dir="auto">assets/</code> folder.</td>
@@ -345,12 +345,6 @@
 </thead>
 <tbody>
 <tr>
-<td>2026-11-13</td>
-<td>62 of 63</td>
-<td>46 of 63</td>
-<td>$7.33 for 78 runs</td>
-</tr>
-<tr>
 <td>2026-12-22</td>
 <td>28 of 30</td>
 <td>19 of 30</td>
@@ -368,9 +362,15 @@
 <td>45 of 75</td>
 <td>$6.48 for 89 runs</td>
 </tr>
+<tr>
+<td>2026-12-23</td>
+<td>74 of 75</td>
+<td>45 of 75</td>
+<td>$6.33 for 89 runs</td>
+</tr>
 </tbody>
 </table>
-<p>Cases whose pass rate moved: <code dir="auto">trigger-1</code> (3 of 3, then 2 of 3, then 2 of 3); <code dir="auto">show-binary</code> (2 of 3, then 2 of 3, then 3 of 3).</p>
+<p>Cases whose pass rate moved: <code dir="auto">show-binary</code> (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3).</p>
 <p>The result is the skill’s <code dir="auto">evals/expected.json</code>, which <a href="/cyber-agentkit/pr-preview/pr-806/packages/cyber-agentkit/skills/skill/"><code dir="auto">skill test</code></a> saves when its author accepts a run.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="source">Source</h2><a class="sl-anchor-link" href="#source"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source”</span></a></div>
 <p><a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit/skills/asset"><code dir="auto">packages/cyber-agentkit/skills/asset</code></a></p>
