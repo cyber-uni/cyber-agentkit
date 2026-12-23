@@ -75,7 +75,7 @@ For a skill that opts in, `skill check` reports these under ids that start with 
 
 | Check | Fails or warns when |
 | --- | --- |
-| `INL-1` to `INL-4` | An id is not valid, is declared twice, or a dependency names nothing or more than one thing |
+| `INL-1` to `INL-4` | An id or a short key is not valid or is declared twice, or a dependency or a short key names nothing, or a dependency names more than one thing |
 | `INL-5` | The skill routes to command files and no section has the id `commands` |
 | `INL-6` | The skill has evals and no section has the id `done-when` |
 | `INL-7` (warning) | A file is not in the standard layout |
