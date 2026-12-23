@@ -146,6 +146,8 @@ Induced from src/assets/skill-assets.ts (guard, guardFolder). Updated through th
 
 Cold review of the fix for writes through links: the text said more, or less, than the code does. show and list follow a linked assets/ folder. Updated through the command: text.
 
+Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
+
 ## R3
 
 Record before 2026-12-23: (induced, UC1)
@@ -218,6 +220,8 @@ Induced from src/assets/copy-asset.ts and src/assets/skill-assets.ts (tierFileLo
 
 Cold review of the fix for writes through links: the text said more, or less, than the code does. Updated through the command: text.
 
+Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
+
 ## R11
 
 Record before 2026-12-23: (induced, UC2)
@@ -247,6 +251,10 @@ Reconcile of the fix for writes through links: induced from src/assets/select-as
 Induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/select-asset.ts.
 
 Cold review of the fix for writes through links: the text said more, or less, than the code does. Updated through the command: text.
+
+Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
+
+The dangling-link refusal moved to R98, to keep the criterion short. Updated through the command: text.
 
 ## K7
 
@@ -503,3 +511,49 @@ Induced from link-location: the edge follows how the code is split.
 ## R80.3
 
 Induced from link-location: the edge follows how the code is split.
+
+## N7
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+## UC2.8
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+## R96
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+## R97
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+## R96.1
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R97.1
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R97.2
+
+Induced from select-asset: the edge follows how the code is split.
+
+## R97.3
+
+Induced from copy-asset: the edge follows how the code is split.
+
+## R97.4
+
+Induced from link-location: the edge follows how the code is split.
+
+## R98
+
+Second round of the fix for writes through links: induced from the code.
+
+The dangling link is found by link-location. Updated through the command: added sdd.from src/assets/link-location.ts.
+
+## R98.1
+
+Induced from select-asset: the edge follows how the code is split.

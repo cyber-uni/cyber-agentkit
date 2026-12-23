@@ -95,6 +95,20 @@
 				"N6": {
 					"references": []
 				},
+				"N7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
+				},
 				"R1": {
 					"references": [
 						{
@@ -410,6 +424,48 @@
 						}
 					]
 				},
+				"R96": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
+				},
+				"R97": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"R98": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
+				},
 				"UC1.1": {
 					"references": []
 				},
@@ -471,6 +527,20 @@
 						{
 							"list": "sdd.from",
 							"item": "src/assets/copy-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"UC2.8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
 							"resolved": []
 						}
 					]
@@ -773,6 +843,60 @@
 						{
 							"list": "sdd.from",
 							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R96.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "skill-assets",
+							"resolved": []
+						}
+					]
+				},
+				"R97.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "skill-assets",
+							"resolved": []
+						}
+					]
+				},
+				"R97.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "select-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R97.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "copy-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R97.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "link-location",
+							"resolved": []
+						}
+					]
+				},
+				"R98.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "select-asset",
 							"resolved": []
 						}
 					]
@@ -34579,6 +34703,22 @@
 							"resolved": []
 						}
 					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -34618,6 +34758,22 @@
 					]
 				},
 				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E4": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -34811,6 +34967,38 @@
 							"resolved": []
 						}
 					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R79",
+							"resolved": [
+								".agents/spec/asset/README.md#R79"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R79",
+							"resolved": [
+								".agents/spec/asset/README.md#R79"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -34867,6 +35055,54 @@
 					]
 				},
 				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#UC1.6",
+							"resolved": [
+								".agents/spec/asset/README.md#UC1.6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E7": {
 					"references": [
 						{
 							"list": "sdd.from",
