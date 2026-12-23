@@ -3,7 +3,7 @@ import type { InstructionEdgeReason, InstructionModel, InstructionProblemCode } 
 import { findMissedOptIn } from './missed-opt-in.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
-import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
+import { type InstructionAssetLookup, type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
 /** The problems that break an id or an edge; every other problem is a warning. */
 const failingCodes: readonly InstructionProblemCode[] = [
@@ -40,7 +40,11 @@ export type InstructionCheck =
 	| { optedIn: true; failing: InstructionCheckProblem[]; warnings: InstructionCheckProblem[] }
 
 /** `strict` makes a warning fail the check too; an `info` problem asks nothing of the author, and never does. */
-export type InstructionCheckOptions = { strict?: boolean | undefined }
+export type InstructionCheckOptions = {
+	strict?: boolean | undefined
+	/** Without it an edge to an asset stays unchecked. */
+	assets?: InstructionAssetLookup | undefined
+}
 
 /**
  * Checks the text of an instruction file: its problems, split into failing ones (an id declared twice, an id that is
@@ -70,9 +74,9 @@ export function checkInstructionFile(
 export function checkInstructionModel(
 	parsed: InstructionModel,
 	lookup?: InstructionFileLookup,
-	{ strict = false }: InstructionCheckOptions = {},
+	{ strict = false, assets }: InstructionCheckOptions = {},
 ): Extract<InstructionCheck, { optedIn: true }> {
-	const { problems, keys } = resolveInstructionEdges(parsed, lookup)
+	const { problems, keys } = resolveInstructionEdges(parsed, lookup, undefined, assets)
 	const all: InstructionCheckProblem[] = [
 		...problems.map((p) => ({
 			severity: failingCodes.includes(p.code)

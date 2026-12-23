@@ -92,14 +92,60 @@ See [web#other] and [web#123].
 		for (const [line, code] of problems) expect(printed()).toContain(`${file}:${line}: error ${code}: `)
 	})
 
-	it('E39: warns of a tool key in the opt-in comment and of an asset, and passes unless --strict is given (R44)', async () => {
+	it('E39: warns of a tool key in the opt-in comment and of nothing for an asset that is there, and passes unless --strict is given (R44)', async () => {
+		write('SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('assets/brand.logo', 'x\n')
 		const file = write('AGENTS.md', `<!-- ail 1.0; imports.logo: asset:brand.logo; sdd.state: approved -->\n${body}`)
 		expect(await run('check', file)).toBe(0)
-		expect(printed()).toContain('warning unsupported-asset: ')
-		expect(printed()).toContain('not supported yet')
+		expect(printed()).toContain('(0 failing, 1 warnings)')
 		expect(printed()).toContain('warning misplaced-tool-key: ')
 		expect(printed()).toContain('comment of its own')
 		expect(await run('check', '--strict', file)).toBe(1)
+	})
+})
+
+describe('instruction check on asset targets (instruction-check R29)', () => {
+	const file = (name: string) => write(name, `<!-- ail 1.0; imports.t: asset:ak795-t.md; depends: t -->\n${body}`)
+
+	it('E41: fails a dependency on a missing asset, for one file and for several', async () => {
+		const one = file('AGENTS.md')
+		const two = file('docs/b.md')
+		expect(await run('check', one)).toBe(1)
+		expect(printed()).toContain(`${one}:1: error unresolved-edge: `)
+		expect(await run('check', one, two)).toBe(1)
+		expect(printed()).toContain(`${two}:1: error unresolved-edge: `)
+	})
+
+	it('E41: fails a declared asset that is not there, used or not, and reads as a declared file does', async () => {
+		const unused = write('unused.md', `<!-- ail 1.0; imports.t: asset:ak795-t.md; implements.p: gone.md -->\n${body}`)
+		expect(await run('check', unused)).toBe(1)
+		expect(printed()).toContain(
+			`${unused}:1: error missing-declared-file: the short key \`t\` stands for \`asset:ak795-t.md\`, an asset that is not there, or that more than one plugin holds`,
+		)
+		expect(printed()).toContain(
+			`${unused}:1: error missing-declared-file: the short key \`p\` stands for \`gone.md\`, a file that is not there`,
+		)
+	})
+
+	it('E41: finds the asset in the assets folder of the skill that holds the file', async () => {
+		write('skill/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('skill/assets/ak795-t.md', 'x\n')
+		const inside = file('skill/references/a.md')
+		expect(await run('check', inside)).toBe(0)
+		expect(await run('check', inside, join(root, 'skill/SKILL.md'))).toBe(0)
+		expect(await run('check', file('outside.md'))).toBe(1)
+	})
+
+	it('E42: finds the asset in the assets folder of the plugin that holds the file', async () => {
+		write('plug/.claude-plugin/plugin.json', '{"name":"ak795-plug"}')
+		write('plug/skills/s/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('plug/assets/ak795-shared.md', 'x\n')
+		const named = (path: string, name: string) => write(path, `<!-- ail 1.0; depends: asset:${name} -->\n${body}`)
+		for (const path of ['plug/skills/s/references/a.md', 'plug/references/r.md'])
+			for (const name of ['ak795-shared.md', 'ak795-plug/ak795-shared.md'])
+				expect([path, name, await run('check', named(path, name))]).toEqual([path, name, 0])
+		expect(await run('check', named('outside.md', 'ak795-shared.md'))).toBe(1)
+		expect(await run('check', named('plug/skills/s/references/b.md', 'ak795-gone.md'))).toBe(1)
 	})
 })
 

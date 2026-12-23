@@ -6,6 +6,7 @@ import type {
 	InstructionModel,
 	InstructionProblem,
 } from './instruction-model.js'
+import { noFullName } from './parse-target.js'
 import { matchAddress, namespaceHint } from './section-address.js'
 
 /**
@@ -19,6 +20,9 @@ export type InstructionFileLookup = (path: string) => InstructionFound | undefin
 
 /** What a lookup by name knows of a reference, or `undefined` when it does not resolve. */
 export type InstructionReferenceLookup = (name: string) => InstructionFound | undefined
+
+/** Whether an asset of that full file name is there: the asset loader's answer, by its own rules. */
+export type InstructionAssetLookup = (name: string) => boolean
 
 /** Whether a `depends` item is a URL, such as `https://example.com/a`: it is kept as written and never resolved. */
 export function isUrl(target: string): boolean {
@@ -58,12 +62,20 @@ function checked<Use extends InstructionEdge>(
 	edge: Use,
 	lookup: InstructionFileLookup | undefined,
 	references: InstructionReferenceLookup | undefined,
+	assets: InstructionAssetLookup | undefined,
 ): Checked<Use> {
 	const same = (edge: Use): Checked<Use> => ({ edge })
 	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked<Use> => ({
 		edge: settled(edge, status, reason),
 	})
-	if (edge.parsed.kind === 'url' || edge.parsed.kind === 'asset') return same(edge)
+	if (edge.parsed.kind === 'url') return same(edge)
+	if (edge.parsed.kind === 'asset') {
+		// A mention always has an address, which an asset takes none of, so it is reported as an edge is (mentions R1).
+		if (edge.reason === 'unusable-short-key') return same(edge)
+		if (edge.parsed.invalid) return settle('unresolved', 'invalid-target')
+		if (!assets) return same(edge)
+		return assets(edge.parsed.name) ? settle('resolved') : settle('unresolved', 'missing-reference')
+	}
 	if (edge.status === 'unresolved' && (edge.reason === 'invalid-target' || edge.reason === 'unusable-short-key'))
 		return same(edge)
 	let target: InstructionModel | undefined
@@ -113,30 +125,47 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 		'unusable-short-key': `the declaration of the short key \`${edge.key}\` cannot be used`,
 		'invalid-url-address': badUrlAddress(edge),
 	}[edge.reason ?? 'missing-file']
+	const asset = edge.parsed.kind === 'asset' ? badAsset(edge) : undefined
 	const standsFor = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
-	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${why}`
+	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${asset ?? why}`
 }
 
-/** The problem of a declaration that names a file that is not there. */
-export const missingDeclaredFile = ({ key, target, line }: InstructionDeclaration): InstructionProblem => ({
+/** Why an edge to an asset names none, when it is the asset's reason rather than a short key's. */
+function badAsset({ reason, parsed }: InstructionEdge): string | undefined {
+	const name = parsed.kind === 'asset' ? parsed.name : ''
+	if (reason === 'missing-reference') return 'it names an asset that is not there, or that more than one plugin holds'
+	if (reason !== 'invalid-target') return undefined
+	return name.includes('#') ? 'an asset declares no ids, so it takes no address' : noFullName(name)
+}
+
+/** The problem of a declaration that names a file or an asset that is not there. */
+export const missingDeclaredFile = ({ key, target, parsed, line }: InstructionDeclaration): InstructionProblem => ({
 	code: 'missing-declared-file',
-	message: `the short key \`${key}\` stands for \`${target}\`, a file that is not there`,
+	message: `the short key \`${key}\` stands for \`${target}\`, ${parsed.kind === 'asset' ? 'an asset that is not there, or that more than one plugin holds' : 'a file that is not there'}`,
 	line,
 })
 
 /**
- * A declaration, and whether the file it names is there (instruction-model/imports R8). A reference loaded by name does
- * not say where it lives, so a path it declares names no file and is not looked for (R23).
+ * A declaration, and whether the file or asset it names is there (instruction-model/imports R8, R9). A reference loaded
+ * by name does not say where it lives, so a path it declares names no file and is not looked for (R23); an asset is
+ * found by name, so it is.
  */
 function foundDeclaration(
 	model: InstructionModel,
 	declaration: InstructionDeclaration,
 	lookup: InstructionFileLookup | undefined,
+	assets: InstructionAssetLookup | undefined,
 ): InstructionDeclaration {
-	const { path } = declaration
+	const { path, parsed } = declaration
+	const { reason: _earlier, ...rest } = declaration
+	if (parsed.kind === 'asset') {
+		if (!assets) return declaration
+		return assets(parsed.name)
+			? { ...rest, status: 'resolved' }
+			: { ...rest, status: 'unresolved', reason: 'missing-reference' }
+	}
 	if (path === undefined || model.path.startsWith('ref:')) return declaration
 	if (path !== model.path && !lookup) return declaration
-	const { reason: _earlier, ...rest } = declaration
 	return path === model.path || lookup?.(path)
 		? { ...rest, status: 'resolved' }
 		: { ...rest, status: 'unresolved', reason: 'missing-file' }
@@ -145,16 +174,17 @@ function foundDeclaration(
 /**
  * Resolves the edges of a model, and its mentions the same way: an edge into the file itself against its declared ids, and, when a lookup is given,
  * an edge into another file against that file, and, when a lookup by name is given, a `ref:` edge against the reference
- * it names. A file a short key is declared for is looked for the same way. Without a lookup an edge to another file, or to a reference, stays `unchecked`. Answers a
+ * it names, and, when a lookup of assets is given, an `asset:` edge against the asset. A file a short key is declared for is looked for the same way. Without a lookup an edge to another file, or to a reference, stays `unchecked`. Answers a
  * new model, with an `unresolved-edge` or `unresolved-mention` problem for each one that names nothing; the given model is not changed.
  */
 export function resolveInstructionEdges(
 	model: InstructionModel,
 	lookup?: InstructionFileLookup,
 	references?: InstructionReferenceLookup,
+	assets?: InstructionAssetLookup,
 ): InstructionModel {
-	const edges = model.edges.map((edge) => checked(model, edge, lookup, references))
-	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references))
+	const edges = model.edges.map((edge) => checked(model, edge, lookup, references, assets))
+	const mentions = model.mentions?.map((mention) => checked(model, mention, lookup, references, assets))
 	const unresolved = (kind: 'edge' | 'mention', results: Checked<InstructionEdge>[]): InstructionProblem[] =>
 		results
 			.filter(({ edge }) => edge.status === 'unresolved')
@@ -165,7 +195,7 @@ export function resolveInstructionEdges(
 				...(edge.reason === undefined ? {} : { reason: edge.reason }),
 				line: edge.line,
 			}))
-	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup))
+	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup, assets))
 	const missing = (declarations ?? []).filter(({ status }) => status === 'unresolved').map(missingDeclaredFile)
 	return {
 		...model,

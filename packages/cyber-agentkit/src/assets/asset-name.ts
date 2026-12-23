@@ -89,3 +89,12 @@ export function parseAssetName(value: string): AssetName {
 	}
 	return notBare === undefined ? parsed : invalid(notBare)
 }
+
+/**
+ * A name taken as a full file name only, which only the file of exactly that name answers, as an `asset:` target
+ * names one; undefined when the loader takes it as none, such as a name with no extension.
+ */
+export function parseFullAssetName(value: string): AssetName | undefined {
+	const { invalid, fullName, notBare: _notBare, ...ref } = parseAssetName(value)
+	return invalid === undefined && fullName !== undefined ? { ...ref, fullName: 'always' } : undefined
+}

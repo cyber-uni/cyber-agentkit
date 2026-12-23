@@ -792,11 +792,17 @@ Revised 2026-12-23: follows imports R7 as the Council changed it, cyber-agentkit
 
 Revised 2026-12-23: imports R7 reports it in a dependency only. Updated through the command: text.
 
+Reconciled with instruction-model/imports R9: a declared asset that is not there fails the check. Updated through the command: text.
+
 ## R44
 
 Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795, which instruction-model/imports holds.
 
 Revised 2026-12-22 after the cold judge's findings: an asset has no other form to suggest. Updated through the command: text.
+
+Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
+
+imports R9 is not a source: the statement no longer names the warning it gave. Assumed in cyber-agentkit#795, on a review finding. Updated through the command: removed sdd.from imports#R9.
 
 ## R38.2
 

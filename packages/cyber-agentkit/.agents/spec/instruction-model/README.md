@@ -70,8 +70,6 @@ duplicate id or an edge to a missing section is reported in the model, for a che
   <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
 - **N9** (approved) Checking that a file fulfils what its implements declaration (K18) names. The tool that owns the target checks that.
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
-- **N10** (approved) Naming an asset with a short key, until the asset loader takes a full file name, which is [#798](https://github.com/cyber-uni/cyber-agentkit/issues/798).
-  <!-- ail sdd.decided-by: cyber-agentkit#795 P9, Council 2026-12-22 -->
 
 ## Key terms
 
@@ -90,7 +88,7 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 - **K5** (induced) **edge**: a statement that a section, entry (K12) or file depends on a file, on a section or entry of
   the same file, or on a section or entry of another opted-in file. An item that names a group of ids (design [Dependency edges](../../../../../docs/agent-instruction-language.md#dependency-edges)) is one edge for each id. A mention ([mentions](mentions/README.md) K1) refers to an id and is not an edge.
   <!-- ail sdd.from: agent-instruction-language, mentions#R3; sdd.why: R57 makes an address name a section or an entry through one matcher -->
-- **K6** (induced) **resolved, unresolved**: an edge to a file is resolved when the file exists, and an edge to a section (`#address` or `path#address`) is resolved when its address names exactly one section or entry; otherwise it is unresolved, as missing when it names none and as ambiguous when it names more than one. A reference edge (R14) is resolved or unresolved only when the caller passes a lookup by name (N7); without one it is left unchecked.
+- **K6** (induced) **resolved, unresolved**: an edge to a file is resolved when the file exists, and an edge to a section (`#address` or `path#address`) is resolved when its address names exactly one section or entry; otherwise it is unresolved, as missing when it names none and as ambiguous when it names more than one. A reference edge (R14) is resolved or unresolved only when the caller passes a lookup by name (N7); without one it is left unchecked. An asset edge is unresolved when it has an address or a name that is no full file name; otherwise it is resolved or unresolved only when the caller passes a lookup of assets, and is left unchecked without one.
   <!-- ail sdd.from: R23, agent-instruction-language; sdd.why: ../../docs/agent-instruction-language.md Dependency edges section and resolve-edges .agents/spec/skill-design/test/README.md E3; sdd.decided-by: Council 2026-12-14 P3, Council 2026-12-14 P4 -->
 - **K7** (induced) **model**: what an opted-in file is read into: its sections, their ids, and
   their edges and mentions, each with whether it resolved, plus the problems found.

@@ -66,8 +66,12 @@ in nowhere is checked against none of them, and its report has no `instruction-l
   <!-- ail sdd.from: imports#R19 -->
 - **E14** (induced) Of a file whose front matter writes a declaration twice, INL-4 says at an edge to its section that it cannot be read, and INL-5 and INL-6 are skipped with that reason when the file is `SKILL.md`. None says that the file did not opt in.
   <!-- ail sdd.from: imports#R5 -->
-- **E15** (induced) The warnings of an asset target and of a tool's key in the opt-in comment, which the check of a file gives, are in no outcome of the check of a skill.
+- **E15** (induced) The warning of a tool's key in the opt-in comment, which the check of a file gives, is in no outcome of the check of a skill.
   <!-- ail sdd.from: imports#R27 -->
+- **E16** (induced) INL-4 fails a declared asset, used or not, and a dependency on one, that a run of the skill would not find. With no way to look for assets, they stay unchecked.
+  <!-- ail sdd.from: 06318e45c -->
+- **E17** (induced) the canonical form check is given the lookup of assets, so a file with an asset that is not there is reported under `INL-4` and not as out of canonical form.
+  <!-- ail sdd.from: 1ab2e6698 -->
 
 ## Decision graph
 
@@ -81,5 +85,7 @@ flowchart TD
   D -->|"E12: a dependency covers a link through a short key"| O12([INL-8 passes])
   D -->|"E13: an address on a short key is ambiguous"| O13([INL-3 fails])
   D -->|"E14: a file writes a declaration twice"| O14([the message says it cannot be read])
-  D -->|"E15: a file has only those warnings"| O15([no outcome names them])
+  D -->|"E15: a file has only that warning"| O15([no outcome names it])
+  D -->|"E16: a dependency names an asset no run would find"| O16([INL-4 fails])
+  D -->|"E17: the canonical form check meets an asset"| O17([it is looked for])
 ```

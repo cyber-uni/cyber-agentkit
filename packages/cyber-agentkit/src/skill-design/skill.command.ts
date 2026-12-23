@@ -46,7 +46,14 @@ import {
 	recordedCosts,
 	sandboxFailedCases,
 } from './expected-result.js'
-import { builtScriptsHash, inputHashes, runInputOptions, runReferenceOptions, runResolver } from './input-hashes.js'
+import {
+	builtScriptsHash,
+	inputHashes,
+	runAssetFile,
+	runInputOptions,
+	runReferenceOptions,
+	runResolver,
+} from './input-hashes.js'
 import { agreementLines, withMovement } from './judge-agreement.js'
 import {
 	clearKnownFailure,
@@ -306,6 +313,7 @@ function checkCommand({ plugin }: SkillCommandOptions): cli.Command {
 					knownIn(skill.folder),
 					runResolver(layers, skill.folder),
 					siblingSkills(skill),
+					runAssetFile(layers, skill.folder),
 				)
 				const answer = result(report, { render: { text: textReport } })
 				if (failsPolicy(report, failOn)) answerThenFail(answer, this.format)
@@ -324,6 +332,7 @@ function checkCommand({ plugin }: SkillCommandOptions): cli.Command {
 									knownIn(folder),
 									runResolver(layers, folder),
 									siblingSkills(files),
+									runAssetFile(layers, folder),
 								),
 							},
 						]

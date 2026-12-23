@@ -35,8 +35,7 @@ is not canonical, so a CI job can fail a pull request. Every path is handled; ea
 - **E4** (induced) `--check` writes nothing, reports each opted-in file that is not
   canonical as `not-canonical`, and exits 1 when it reports one; it exits 0 when every opted-in file is canonical.
   <!-- ail sdd.from: instruction-format#R15, instruction-format#R16, instruction-format#UC2 -->
-- **E5** (induced) a refused file is reported `refused` with its problems, each with
-  its line, severity, and code as `instruction check` prints them, is left unchanged, and the run exits 1.
+- **E5** (induced) a refused file is reported `refused` with its problems, each with its line, severity, and code as `instruction check` prints them, is left unchanged, and the run exits 1. Assets are looked for as `check` looks for them, so a file that names one that is not there is refused.
   <!-- ail sdd.from: instruction-format#R17, instruction-format#UC1.3, instruction-format#UC2.2 -->
 - **E6** (assumed) a path that does not exist is reported `not-found`,
   and one that cannot be read `unreadable`, with the reason (a folder that cannot be read is one `unreadable` entry, its siblings still walked); every other path is still formatted or checked, every

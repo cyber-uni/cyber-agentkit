@@ -65,3 +65,7 @@ Induced from the design criterion R104, cyber-agentkit#807.
 ## E15
 
 Cold review of cyber-agentkit#807: induced from asset#R100.
+
+## E16
+
+Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.

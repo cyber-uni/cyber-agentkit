@@ -10,7 +10,7 @@ import {
 } from './parse-instruction-file.js'
 import { itemColumn } from './read-markdown.js'
 import { findRepeatedDeclaration } from './repeated-declaration.js'
-import type { InstructionFileLookup } from './resolve-edges.js'
+import type { InstructionAssetLookup, InstructionFileLookup } from './resolve-edges.js'
 
 /**
  * A problem that keeps format from writing a file (instruction-format K2): one `checkInstructionFile` reports, the same
@@ -123,16 +123,22 @@ function groupsOf(layout: InstructionLayout): Group[] {
 /**
  * Renders the text of an opted-in instruction file in canonical form (instruction-format K1), or says why it does not: it
  * does not opt in, or it is refused (K2) with its problems. Only annotation comments and the blank lines around them
- * change (R5, R6). `lookup` finds the other files its edges name, as `checkInstructionModel` takes it. It is pure.
+ * change (R5, R6). `lookup` finds the other files its edges name, and `assets` the assets, as `checkInstructionModel`
+ * takes them. It is pure.
  */
-export function formatInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionFormat {
+export function formatInstructionFile(
+	text: string,
+	path: string,
+	lookup?: InstructionFileLookup,
+	assets?: InstructionAssetLookup,
+): InstructionFormat {
 	const read = readInstructionLayout(text, path)
 	if (!read) {
 		const repeated = findRepeatedDeclaration(text)
 		return repeated ? { status: 'refused', problems: [{ severity: 'error', ...repeated }] } : { status: 'not-opted-in' }
 	}
 	const { model, layout } = read
-	const checked = checkInstructionModel(model, lookup)
+	const checked = checkInstructionModel(model, lookup, { assets })
 	const groups = groupsOf(layout)
 	const all = [...checked.failing, ...checked.warnings]
 	const repeated = repeatedKeys(groups, model)

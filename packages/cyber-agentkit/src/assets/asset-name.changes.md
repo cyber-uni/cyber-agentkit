@@ -21,3 +21,7 @@ Created through the command (induced), from asset#R90.
 ## E5
 
 Created through the command (induced), from asset#{R81, R85}.
+
+## E6
+
+Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.

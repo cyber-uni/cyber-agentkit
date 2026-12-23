@@ -179,6 +179,10 @@ Frontmatter that writes one declaration twice cannot be read, so `parseInstructi
 pass to it or to `resolveInstructionEdges` may answer `{ model: undefined, repeated: true }` for such a file, and an edge to
 one of its sections then has the reason `repeated-declaration`.
 
+An `asset:<file name>` edge or declaration has `parsed.kind` `asset`. It stays unchecked unless you pass `resolveInstructionEdges` a fourth
+argument, an `InstructionAssetLookup` that answers whether an asset of that file name is there, or pass the same function as
+`assets` in the options of `checkInstructionFile`. `formatInstructionFile` takes the same lookup as its fourth argument.
+
 The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `repeated-declaration` with
 the `path`, `line`, and `message` of a file whose frontmatter writes a declaration twice, `not-found`, `ambiguous` with
 the `paths` it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another

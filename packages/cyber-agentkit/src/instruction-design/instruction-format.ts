@@ -3,6 +3,7 @@ import {
 	formatInstructionFile,
 	type InstructionFormatProblem,
 } from '../instruction-language/format-instruction-file.js'
+import type { InstructionAssets } from './instruction-assets.js'
 import { findInstructionPaths } from './instruction-paths.js'
 import { lookupInstructionFile } from './lookup-instruction-file.js'
 
@@ -39,6 +40,8 @@ export type FormatPathsOptions = {
 	check?: boolean | undefined
 	/** How a file is written; tests pass one that fails. */
 	writeFile?: ((path: string, text: string) => void) | undefined
+	/** The assets the edges of each file can name, as `instruction check` looks for them. */
+	assets?: InstructionAssets | undefined
 }
 
 /** The 1-based first line format would change. Where the file ends early, it is the line format would add. */
@@ -57,7 +60,7 @@ function formatFile(path: string, file: string, options: FormatPathsOptions): Fo
 	} catch (error) {
 		return { file, status: 'unreadable', reason: (error as Error).message }
 	}
-	const formatted = formatInstructionFile(text, path, lookupInstructionFile)
+	const formatted = formatInstructionFile(text, path, lookupInstructionFile, options.assets?.(path))
 	if (formatted.status === 'not-opted-in') return { file, status: 'skipped' }
 	if (formatted.status === 'refused') return { file, status: 'refused', problems: formatted.problems }
 	if (formatted.status === 'canonical') return { file, status: 'canonical' }

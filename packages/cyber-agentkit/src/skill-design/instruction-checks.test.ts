@@ -314,14 +314,11 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 			expect(own[id]).toMatchObject({ status: 'skipped', message: expect.stringContaining('twice') })
 	})
 
-	it('E15: says nothing of an asset and of a tool key in the opt-in comment (R27)', () => {
+	it('E15: says nothing of a tool key in the opt-in comment (R27)', () => {
 		const files = { 'references/b.md': '<!-- ail 1.0; imports.pic: asset:logo.png; sdd.state: draft -->\n\n# B\n' }
 		const text = files['references/b.md']
 		const warned = checkInstructionFile(text, 'references/b.md')
-		expect(warned.optedIn && warned.warnings.map(({ code }) => code)).toEqual([
-			'unsupported-asset',
-			'misplaced-tool-key',
-		])
+		expect(warned.optedIn && warned.warnings.map(({ code }) => code)).toEqual(['misplaced-tool-key'])
 		const found = Object.values(outcomes(optedMd, files))
 		expect(found.filter(({ status }) => status === 'fail')).toEqual([])
 		expect(JSON.stringify(found)).not.toMatch(/asset|sdd\.state/)
@@ -345,5 +342,36 @@ describe('the opt-in of a skill (skill-design K19)', () => {
 			),
 		).toBe(false)
 		expect(usesInstructionLanguage(makeSkill({ 'SKILL.md': optedMd }))).toBe(true)
+	})
+})
+
+describe('asset targets in a skill (instruction-check R29)', () => {
+	const md = optedMd.replace('  ail: "1.0"\n', '  ail: "1.0"\n  ail.imports.t: asset:t.md\n  ail.depends: t\n')
+
+	it('E16: INL-4 fails a dependency on an asset that is not there, when assets are looked for', () => {
+		const skill = makeSkill({ 'SKILL.md': md })
+		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-4']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('asset'),
+		})
+		expect(byId(checkInstructionLanguage(skill, () => '/x/t.md'))['INL-4']).toMatchObject({ status: 'pass' })
+		expect(byId(checkInstructionLanguage(skill))['INL-4']).toMatchObject({ status: 'pass' })
+	})
+
+	it('E17: INL-7 leaves a file with an asset that is not there to INL-4, as format refuses it', () => {
+		const loose = `${md}\n## Extra\n<!-- ail id: extra -->\nText.\n`
+		const skill = makeSkill({ 'SKILL.md': loose })
+		expect(byId(checkInstructionLanguage(skill, () => '/x/t.md'))['INL-7']).toMatchObject({ status: 'fail' })
+		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-7']).toMatchObject({ status: 'pass' })
+	})
+
+	it('E16: INL-4 fails a declared asset that is not there, used or not', () => {
+		const unused = optedMd.replace('  ail: "1.0"\n', '  ail: "1.0"\n  ail.imports.t: asset:t.md\n')
+		const skill = makeSkill({ 'SKILL.md': unused })
+		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-4']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('an asset that is not there'),
+		})
+		expect(byId(checkInstructionLanguage(skill, () => '/x/t.md'))['INL-4']).toMatchObject({ status: 'pass' })
 	})
 })

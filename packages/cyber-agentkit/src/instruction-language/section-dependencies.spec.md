@@ -42,9 +42,7 @@ lookup answers the models of the files and references an edge leads to.
 - **E5** (induced) `stale` lists the sections and file roots, among the given files, whose
   reach includes the section: from the edges alone, through other files too.
   <!-- ail sdd.from: instruction-explain#R1, instruction-explain#R2, instruction-explain#R28, instruction-explain#K5 -->
-- **E6** (induced) a section is named `<path>#<id path>`, a section of a named reference
-  `reference <name>#<id path>`, a file by its path, and a named reference `reference <name>`, the names `skill test`
-  gives the inputs of a scope; reaching a section reaches every section under it.
+- **E6** (induced) a section is named `<path>#<id path>`, a section of a named reference `reference <name>#<id path>`, a file by its path, a named reference `reference <name>`, and an asset `asset <file name>`, the names `skill test` gives the inputs of a scope; reaching a section reaches every section under it.
   <!-- ail sdd.from: instruction-explain#R8, instruction-explain#K6 -->
 - **E7** (induced) it reads no file and changes nothing, and the same models give the same
   answer each time.

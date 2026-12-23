@@ -124,7 +124,7 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 	const properties = instructionModelSchema.properties
 	expect(instructionModelSchema.required).not.toContain('declarations')
 	const model = parseInstructionFile(
-		'<!-- ail 1.0; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n\nSee [web#z].\n',
+		'<!-- ail 1.0; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x.png; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n\nSee [web#z].\n',
 		'SKILL.md',
 	)!
 	const resolved = resolveInstructionEdges(model, () => undefined)
@@ -156,7 +156,6 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 		'import-version': true,
 		'missing-declared-file': true,
 		'repeated-declaration': true,
-		'unsupported-asset': true,
 		'misplaced-tool-key': true,
 		'excluded-region': true,
 	}

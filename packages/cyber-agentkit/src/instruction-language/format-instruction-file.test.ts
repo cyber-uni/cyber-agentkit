@@ -353,3 +353,13 @@ describe('refused files', () => {
 		})
 	})
 })
+
+describe('asset targets (instruction-format#K2)', () => {
+	it('E12: refuses a file that names an asset the lookup of assets does not find', () => {
+		const text = '<!-- ail 1.0; depends: asset:x.md -->\n# T\n'
+		const given = (held: boolean) => formatInstructionFile(text, 'AGENTS.md', undefined, () => held)
+		expect(given(false)).toMatchObject({ status: 'refused', problems: [{ code: 'unresolved-edge' }] })
+		expect(given(true).status).not.toBe('refused')
+		expect(format(text).status).not.toBe('refused')
+	})
+})

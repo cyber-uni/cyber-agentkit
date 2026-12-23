@@ -4,6 +4,7 @@ implements:
   - ../../.agents/spec/instruction-model/imports/spec.md
 tests:
   - short-keys.test.ts
+  - asset-targets.test.ts
   - repeated-declaration.test.ts
   - short-key-changes.test.ts
   - ../references/reference-short-keys.test.ts
@@ -32,13 +33,13 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R3 -->
 - **E5** (induced) a second declaration of a key, as an import or as an implements, is the problem `duplicate-short-key`, and the first one counts.
   <!-- ail sdd.from: imports#R4 -->
-- **E6** (induced) a declaration that names no one whole target is the problem `invalid-declaration`: a value that is no string, an empty one, a list, a short key of the file, or a file, reference, or asset with an address. A comma separates a list, but in a URL it does only with whitespace after it, and is part of the URL otherwise, in front matter and in the opt-in comment. A use of its key is an edge or a mention that does not resolve, with the reason `unusable-short-key`.
+- **E6** (induced) a declaration that names no one whole target is the problem `invalid-declaration`: a value that is no string, an empty one, a list, a short key of the file, a file, reference, or asset with an address, or an asset whose name is no full file name. A comma separates a list, but in a URL it does only with whitespace after it, and is part of the URL otherwise, in front matter and in the opt-in comment. A use of its key is an edge or a mention that does not resolve, with the reason `unusable-short-key`.
   <!-- ail sdd.from: imports#{R6, R31} -->
 - **E7** (induced) a declared URL may carry a fragment of any form. A use of its key names the URL as declared and keeps the address after the key beside it, in `address`, in a `depends`, in a mention, and in the syntax tree. The address is a letter, then letters, digits, `-`, `_`, or `.`, or one member of a group of them. In a group, a member with `..` is a range, and one that is no range is no address. Nothing looks for the address. In a `depends` any other address does not resolve, with the reason `invalid-url-address`, and the message says to write it in the declared URL with a key of its own, and for digits alone that an issue is named by its URL. In square brackets it is plain text, no mention and no hidden mention. A URL written in the `depends` itself is not read this way.
   <!-- ail sdd.from: imports#{R7, R32} -->
-- **E8** (induced) a declared file the lookup does not find is the problem `missing-declared-file`, whether or not its key is used. With no lookup, and for a URL and a reference by name, nothing is looked for.
-  <!-- ail sdd.from: imports#R8 -->
-- **E9** (induced) a declaration of an asset is listed, with the problem `unsupported-asset`, and a use of its key, with any address, is not checked.
+- **E8** (induced) a declared file the lookup does not find, or a declared asset the lookup of assets does not find, is the problem `missing-declared-file`, whether or not its key is used. The message says that a file is not there, or that an asset is not there or that more than one plugin holds it. With no lookup of its kind, and for a URL and a reference by name, nothing is looked for.
+  <!-- ail sdd.from: imports#{R8, R9} -->
+- **E9** (induced) a declaration of an asset by its full file name is listed, with no problem, and a use of its key names that asset.
   <!-- ail sdd.from: imports#R9 -->
 - **E10** (induced) an import of a reference by name with a version is the problem `import-version`, and cannot be used. An `@` in a path or a URL is part of it.
   <!-- ail sdd.from: imports#R13 -->
@@ -104,7 +105,7 @@ flowchart TD
   D -->|"E6: it names no one whole target"| O6([invalid-declaration])
   D -->|"E7: it names a URL"| O7([the URL as declared, with a name beside it; any other address fails, or is plain text in brackets])
   D -->|"E8: its file is not there"| O8([missing-declared-file])
-  D -->|"E9: it names an asset"| O9([unsupported-asset])
+  D -->|"E9: it names an asset"| O9([listed, and a use of its key names it])
   D -->|"E10: an import names a version"| O10([import-version])
   D -->|"E11: the reference system's line says it"| O11([an implements without a key])
   D -->|"E12: the opt-in comment holds a tool's key"| O12([misplaced-tool-key])

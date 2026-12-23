@@ -45,6 +45,8 @@ Decides whether a name is a full file name or a bare one, the only place that do
   <!-- ail sdd.from: asset#R104 -->
 - **E15** (induced) an `ambiguous` bare name offers no option whose file is empty, and suggests no `select` when every one is.
   <!-- ail sdd.from: asset#R100 -->
+- **E16** (induced) `assetTargetFile` answers the file that the resolver answers a full file name with, and nothing when the name is missing, ambiguous, or no full file name.
+  <!-- ail sdd.from: 11d0b4a32 -->
 
 ## Decision graph
 
@@ -66,4 +68,5 @@ flowchart TD
   D -->|"E13: a text file that is not valid UTF-8 is warned"| O13([done])
   D -->|"E14: the default-in-tier warning names the skill own assets folder"| O14([done])
   D -->|"E15: an ambiguous answer offers no empty option"| O15([done])
+  D -->|"E16: the file of a full file name is asked for"| O16([the answering file, or nothing])
 ```

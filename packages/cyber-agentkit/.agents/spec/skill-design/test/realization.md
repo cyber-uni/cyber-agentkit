@@ -157,3 +157,8 @@ instructions.
 
 - **R257.1** (induced) runner -> stale-cases: [stale cases intent](../../../../src/skill-design/stale-cases.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E4`.
   <!-- ail sdd.from: stale-cases -->
+
+## R258
+
+- **R258.1** (induced) inputs -> dependency-closure: [dependency closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/asset-inputs.test.ts#E27`.
+  <!-- ail sdd.from: dependency-closure -->

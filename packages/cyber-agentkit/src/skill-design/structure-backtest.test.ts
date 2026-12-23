@@ -66,6 +66,41 @@ describe('backtest (#537)', () => {
 		expect(commit?.predicted.file.scopes.length).toBeGreaterThanOrEqual(commit?.predicted.part.scopes.length ?? 0)
 	})
 
+	it('takes an asset a section depends on as a part, read from its file', () => {
+		const writing = scopedSkillFiles['references/write.md'] ?? ''
+		const repo = repoWith([
+			{
+				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "1.0"\n'),
+				'assets/note.md': 'one\n',
+				'references/write.md': `<!-- ail 1.0; depends: asset:note.md -->\n${writing}`,
+			},
+			{ 'assets/note.md': 'two\n' },
+		])
+		const [commit] = backtest({ repo, ...options, limit: 1 }).commits
+		expect(commit?.actual.scopes).toEqual(['write'])
+		expect(commit?.predicted.part.scopes).toEqual(['write'])
+		expect(partFile('asset note.md', options, () => false)).toBe(`${options.skill}/assets/note.md`)
+		expect(partFile('asset note.md', options, () => true)).toBe('pl/assets/note.md')
+		const named = { ...options, pluginName: 'pl' }
+		expect(partFile('asset pl/shared.md', named, () => false)).toBe('pl/assets/shared.md')
+		expect(partFile('asset other/shared.md', named, () => true)).toBeUndefined()
+		// An asset of the plugin, which a commit touches alone.
+		const shared = repoWith([
+			{
+				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "1.0"\n'),
+				'../../assets/shared.md': 'one\n',
+				'references/write.md': `<!-- ail 1.0; depends: asset:pl/shared.md -->\n${writing}`,
+			},
+			{ '../../assets/shared.md': 'two\n' },
+		])
+		const [alone] = backtest({ repo: shared, ...options, limit: 1 }).commits
+		expect([alone?.subject, alone?.actual.scopes, alone?.predicted.part.scopes]).toEqual([
+			'fix: edit 1',
+			['write'],
+			['write'],
+		])
+	})
+
 	it('leaves out a commit that changed no scope input, and lists the commits that touched a file', () => {
 		const repo = repoWith([{ 'notes.txt': 'unrelated\n' }])
 		const result = backtest({ repo, ...options, limit: 1 })

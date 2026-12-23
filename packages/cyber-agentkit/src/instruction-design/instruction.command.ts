@@ -40,6 +40,7 @@ import { skillTestHarness, skillTestHarnesses } from '../skill-design/skill-test
 import { plannedRuns } from '../skill-design/test-progress.js'
 import { notRunLine } from '../skill-design/test-result.js'
 import { composedReference } from './composed-reference.js'
+import { type InstructionAssets, instructionAssets } from './instruction-assets.js'
 import { defaultCasesPath, planCases, readCases } from './instruction-cases.js'
 import { type CheckFileResult, checkInstructionPaths, failingCheckStatuses } from './instruction-check.js'
 import {
@@ -382,9 +383,9 @@ function isFolder(path: string): boolean {
 }
 
 /** The answer of `instruction check` for one file named alone (instruction-check R38). */
-function checkOneFile(file: string, strict: boolean | undefined, format: Format) {
+function checkOneFile(file: string, strict: boolean | undefined, format: Format, assets: InstructionAssets) {
 	const { text, path } = readTextFile(file)
-	const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict })
+	const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict, assets: assets(path) })
 	const { optedIn } = checked
 	const line = (p: InstructionCheckProblem) => `${problemLine(file, p)}\n`
 	const records = (list: InstructionCheckProblem[]) => list.map(problemRecord)
@@ -443,8 +444,13 @@ function checkText(files: readonly CheckFileResult[], status: 'passed' | 'failed
 }
 
 /** The answer of `instruction check` for several paths or a folder (instruction-check R36, R37). */
-function checkManyFiles(paths: readonly string[], strict: boolean | undefined, format: Format) {
-	const files = checkInstructionPaths(paths, { strict })
+function checkManyFiles(
+	paths: readonly string[],
+	strict: boolean | undefined,
+	format: Format,
+	assets: InstructionAssets,
+) {
+	const files = checkInstructionPaths(paths, { strict, assets })
 	const status = files.some((one) => failingCheckStatuses.includes(one.status)) ? 'failed' : 'passed'
 	const report = checkText(files, status)
 	const records = (key: 'failing' | 'warnings') =>
@@ -467,7 +473,7 @@ function checkManyFiles(paths: readonly string[], strict: boolean | undefined, f
 	})
 }
 
-function checkCommand(): cli.Command {
+function checkCommand(plugin: ReferencePlugin | undefined): cli.Command {
 	return command({
 		name: 'check',
 		description:
@@ -489,9 +495,10 @@ function checkCommand(): cli.Command {
 		],
 		async run(this: { format: Format }, args: { paths: string[]; strict?: boolean | undefined }) {
 			const [only, ...rest] = args.paths
+			const assets = await instructionAssets(plugin)
 			return only !== undefined && rest.length === 0 && !isFolder(only)
-				? checkOneFile(only, args.strict, this.format)
-				: checkManyFiles(args.paths, args.strict, this.format)
+				? checkOneFile(only, args.strict, this.format, assets)
+				: checkManyFiles(args.paths, args.strict, this.format, assets)
 		},
 	})
 }
@@ -523,7 +530,7 @@ export function formatText(files: readonly FormatFileResult[], status: 'passed' 
 	return `${lines.join('\n')}\n`
 }
 
-function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
+function formatCommand({ writeFile, plugin }: InstructionCommandOptions): cli.Command {
 	return command({
 		name: 'format',
 		description:
@@ -550,7 +557,8 @@ function formatCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 		],
 		async run(this: { format: Format }, args: { paths: string[]; check?: boolean | undefined }) {
 			const check = args.check === true
-			const files = formatInstructionPaths(args.paths, { check, writeFile })
+			const assets = await instructionAssets(plugin)
+			const files = formatInstructionPaths(args.paths, { check, writeFile, assets })
 			const status = files.some((one) => failingStatuses.includes(one.status)) ? 'failed' : 'passed'
 			// Flat records, so a failing run gives the same fields in its error details.
 			const records = files.map((one) => ({ file: one.file, status: one.status, reason: one.reason ?? null }))
@@ -1428,6 +1436,7 @@ function explainCommand({
 				shared,
 				saved: own ? undefined : savedFor(path, homedir()),
 				composed,
+				assets: await instructionAssets(plugin),
 			})
 			if ('problem' in explained)
 				return fail(
@@ -1443,13 +1452,14 @@ function explainCommand({
 
 /** `instruction`: the commands `/instruction` runs without an agent. */
 export function createInstructionCommand(options: InstructionCommandOptions = {}): cli.Command {
+	const { plugin } = options
 	return command({
 		name: 'instruction',
 		description:
 			"Work with an always-loaded instruction, such as an AGENTS.md section: check a file for structural problems, put opted-in files in canonical form, opt a file in and give its sections ids, print a section by id, read an opted-in file as a syntax tree, trace a declared id and the depends edges and mentions that name it, set or remove one annotation key of a declared id, rename a declared id and the depends edges that name it, delete a declared id, move a declared section, split a declared section, merge two declared sections, explain what each section depends on and what a change to it would make stale, compare two wordings of it on the same cases by running them, keep and check the history of a plugin section's wordings, judge each plugin section against it, or enhance them to the plugin's newer wording.",
 		commands: [
 			compareCommand(options),
-			checkCommand(),
+			checkCommand(plugin),
 			formatCommand(options),
 			initCommand(options),
 			findCommand(),

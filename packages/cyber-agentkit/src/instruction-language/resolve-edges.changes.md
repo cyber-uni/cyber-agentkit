@@ -44,6 +44,10 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R14
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R14; removed sdd.from .agents/spec/instruction-model/README.md R14.
 
+Revised with cyber-agentkit#795: an `asset:<file name>` target is resolved. Updated through the command: text.
+
+cyber-agentkit#795, a review finding: mentions R1 reports an address that names nothing. Updated through the command: text.
+
 ## E8
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R22, .agents/spec/instruction-model/README.md R23, .agents/spec/instruction-model/README.md UC3.4)

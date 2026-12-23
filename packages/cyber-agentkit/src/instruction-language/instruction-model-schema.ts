@@ -44,7 +44,7 @@ const edge = {
 		parsed: {
 			type: 'object',
 			description:
-				'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, a path with an optional address, or the asset a short key names (`kind: asset`).',
+				'The depends item read as a target: a URL (`kind: url`), a `ref:` reference, a path with an optional address, or an `asset:` asset (`kind: asset`).',
 			additionalProperties: true,
 		},
 		path: { type: 'string' },
@@ -228,7 +228,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, unsupported-asset, misplaced-tool-key.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, misplaced-tool-key.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

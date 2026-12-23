@@ -32,6 +32,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-format/README.md R1
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format#R17; added sdd.from instruction-format#UC1.3; added sdd.from instruction-format#UC2.2; removed sdd.from .agents/spec/instruction-format/README.md R17; removed sdd.from .agents/spec/instruction-format/README.md UC1.3; removed sdd.from .agents/spec/instruction-format/README.md UC2.2.
 
+cyber-agentkit#795, a review finding: the command and the formatter look for assets. Updated through the command: text.
+
 ## E6
 
 Record before 2026-12-23: (assumed, .agents/spec/instruction-format/README.md R24, .agents/spec/instruction-format/README.md UC1.4, .agents/spec/instruction-format/README.md UC1.6, .agents/spec/instruction-format/README.md UC2.3, .agents/spec/instruction-format/README.md UC2.4)

@@ -39,6 +39,7 @@ import {
 import { criteriaItems, inSkill, readSkill, type SkillFiles } from '../skill-design/skill-files.js'
 import { pluginSkills, sharedReferencePlugin } from '../skill-design/skill-plugin.js'
 import type { ComposedReference } from './composed-reference.js'
+import type { InstructionAssets } from './instruction-assets.js'
 import type { SavedCompare } from './instruction-compare.js'
 import { type MeasuredText, measuredTexts } from './stored-comparisons.js'
 
@@ -255,6 +256,8 @@ export type ExplainRequest = {
 	saved?: SavedCompare[] | undefined
 	/** The named reference the file is a layer of, from `composedReference`, whose opt-in is the file's (R41). */
 	composed?: ComposedReference | undefined
+	/** The assets `instruction check` looks for from each file, for a file of no skill; a file of a skill reads them as a run does. */
+	assets?: InstructionAssets | undefined
 }
 
 /** The nearest folder from `folder` up, itself included, whose `SKILL.md` lists `path`; the walk stops at a repository root. */
@@ -352,6 +355,7 @@ function skillFileModels(skill: SkillFiles, inputs: InputOptions, givenOf?: Give
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
 	const models = skillModels(skill, inputs.resolve, {
 		folderOf: inputs.folderOf,
+		assetFile: inputs.assetFile,
 		declared,
 		metadataOf: inputs.metadataOf,
 		givenOf,
@@ -363,7 +367,7 @@ function skillFileModels(skill: SkillFiles, inputs: InputOptions, givenOf?: Give
 }
 
 /** The models of the files beside a file of no skill, read relative to its folder; a named reference is not looked up. */
-function folderModels(folder: string, givenOf?: GivenFront): Models {
+function folderModels(folder: string, assets: InstructionAssets | undefined, givenOf?: GivenFront): Models {
 	const parsed = new Map<string, InstructionModel | undefined>()
 	const exists = (key: string) => {
 		const file = join(folder, key)
@@ -392,7 +396,7 @@ function folderModels(folder: string, givenOf?: GivenFront): Models {
 	const model = (key: string) => {
 		if (!resolved.has(key)) {
 			const found = parse(key)
-			resolved.set(key, found && resolveInstructionEdges(found, lookup))
+			resolved.set(key, found && resolveInstructionEdges(found, lookup, undefined, assets?.(join(folder, key))))
 		}
 		return resolved.get(key)
 	}
@@ -800,7 +804,9 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 	const { skill } = request
 	const rel = skill ? inSkill(skill, request.path) : basename(request.path)
 	const read = (givenOf?: GivenFront) =>
-		skill ? skillFileModels(skill, request.inputs ?? {}, givenOf) : folderModels(dirname(request.path), givenOf)
+		skill
+			? skillFileModels(skill, request.inputs ?? {}, givenOf)
+			: folderModels(dirname(request.path), request.assets, givenOf)
 	const models = read()
 	const model = modelOf(request, models, rel, read)
 	const text = modelText(request.text)

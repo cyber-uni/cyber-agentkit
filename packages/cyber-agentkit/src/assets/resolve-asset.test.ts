@@ -1,6 +1,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
+import { assetTargetFile } from './asset-target.js'
 import { loadAsset } from './load-asset.js'
 import { resolveAsset } from './resolve-asset.js'
 
@@ -194,5 +195,15 @@ describe('resolve asset', () => {
 			status: 'ambiguous',
 			options: ['plugin-a/x.json', 'plugin-b/x.json', 'default'],
 		})
+	})
+
+	it('E16: names no file for a target that two plugins hold, is missing, or is no full file name', () => {
+		const { pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', 'a\n')
+		expect(assetTargetFile('x.json', layers)).toBe(join(pluginA, 'assets', 'x.json'))
+		put(pluginB, 'assets/x.json', 'b\n')
+		expect(assetTargetFile('x.json', layers)).toBeUndefined()
+		expect(assetTargetFile('y.json', layers)).toBeUndefined()
+		expect(assetTargetFile('x', layers)).toBeUndefined()
 	})
 })

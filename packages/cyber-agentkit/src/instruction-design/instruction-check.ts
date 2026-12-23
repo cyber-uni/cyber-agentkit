@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { checkInstructionFile, type InstructionCheckProblem } from '../instruction-language/check-instruction-file.js'
+import type { InstructionAssets } from './instruction-assets.js'
 import { findInstructionPaths } from './instruction-paths.js'
 import { lookupInstructionFile } from './lookup-instruction-file.js'
 
@@ -24,7 +25,7 @@ export const failingCheckStatuses: readonly CheckFileStatus[] = ['failed', 'not-
  */
 export function checkInstructionPaths(
 	paths: readonly string[],
-	options: { strict?: boolean | undefined } = {},
+	{ strict, assets }: { strict?: boolean | undefined; assets?: InstructionAssets | undefined } = {},
 ): CheckFileResult[] {
 	return findInstructionPaths(paths).map((found): CheckFileResult => {
 		const none = { failing: [], warnings: [] }
@@ -36,10 +37,10 @@ export function checkInstructionPaths(
 		} catch (error) {
 			return { file, status: 'unreadable', reason: (error as Error).message, ...none }
 		}
-		const checked = checkInstructionFile(text, path, lookupInstructionFile, options)
+		const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict, assets: assets?.(path) })
 		if (!checked.optedIn) {
 			const missed = checked.missed ? [checked.missed] : []
-			return options.strict && missed.length > 0
+			return strict && missed.length > 0
 				? { file, status: 'failed', failing: missed, warnings: [] }
 				: { file, status: 'not-opted-in', failing: [], warnings: missed }
 		}

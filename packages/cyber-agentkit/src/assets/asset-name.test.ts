@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatOfAssetFile, isBinaryAsset, parseAssetName } from './asset-name.js'
+import { formatOfAssetFile, isBinaryAsset, parseAssetName, parseFullAssetName } from './asset-name.js'
 
 describe('asset name', () => {
 	it('E1: a file name ending in a bare-name extension is a full file name', () => {
@@ -32,5 +32,12 @@ describe('asset name', () => {
 		expect(formatOfAssetFile('x.md')).toBe('markdown')
 		expect(isBinaryAsset(Buffer.from('text'))).toBe(false)
 		expect(isBinaryAsset(Buffer.from([1, 0]))).toBe(true)
+	})
+
+	it('E6: a name asked for as a full one has no bare name to fall back to', () => {
+		for (const name of ['x.md', 'a.b', 'plugin-a/x.json', 'x.default.md'])
+			expect(parseFullAssetName(name), name).toMatchObject({ fullName: 'always' })
+		for (const name of ['x', 'x.select', '../x.md', 'a/b/c.md', '.env', ''])
+			expect(parseFullAssetName(name), name).toBeUndefined()
 	})
 })

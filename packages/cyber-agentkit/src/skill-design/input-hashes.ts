@@ -1,6 +1,8 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
+import type { AssetLayer } from '../assets/asset-layers.js'
+import { assetTargetFile } from '../assets/asset-target.js'
 import type { HarnessId } from '../harness/harness-id.js'
 import {
 	declarationSpans,
@@ -468,6 +470,11 @@ export type InputOptions = {
 	 * resolve against it (#673). Without it, such a reference's links are not followed, only its loads by name.
 	 */
 	folderOf?: ((name: string) => string | undefined) | undefined
+	/**
+	 * The file a run reads an `asset:<file name>` target from, or undefined when it resolves none. Without it, an edge to
+	 * an asset is no input.
+	 */
+	assetFile?: ((name: string) => string | undefined) | undefined
 	/** The folders of the other skills a run loads, beyond the skills of the skill's own plugin, such as its dependencies'. */
 	otherSkills?: string[] | undefined
 }
@@ -709,6 +716,7 @@ function declarationsIn(
 /** What an input covers, without the declarations of short keys in it, which it does not hash (R253). */
 function withoutDeclared(coverage: InputCoverage, declarationsOf: (file: string) => Declared): InputCoverage {
 	const texts = coverage.texts.map((item): CoveredText => {
+		if (item.opaque) return item
 		const { spans, length } = declarationsOf(item.file)
 		if (!spans.length || item.unplaced || item.front) return item
 		return { ...item, spans: spansWithout(item.spans ?? [{ start: 0, end: length }], spans) }
@@ -731,6 +739,7 @@ function scopesOf(
 		folderOf: options.folderOf,
 		declared: new Set(declaredLoads(written.frontmatter)?.names ?? []),
 		metadataOf: options.metadataOf,
+		assetFile: options.assetFile,
 	})
 	const skillModel = models.model('SKILL.md')
 	const skill = withoutOwnDeclarations(written, skillModel)
@@ -992,7 +1001,9 @@ function scopesOf(
 	// The declarations of the files a scope reads are no input of it, so they are text outside its inputs (R253, R257).
 	for (const [scope, { covers }] of Object.entries(scopes)) {
 		if (scope === triggerScope) continue
-		const files = new Set(Object.values(covers).flatMap(({ texts }) => texts.map(({ file }) => file)))
+		const files = new Set(
+			Object.values(covers).flatMap(({ texts }) => texts.flatMap((item) => (item.opaque ? [] : [item.file]))),
+		)
 		const declared = [...files].sort().flatMap((file): [string, string][] => {
 			const { text } = declarationsOf(file)
 			return text === '' ? [] : [[`${file} declarations`, text]]
@@ -1100,15 +1111,30 @@ export function runSources(layers: ReferenceLayers, skillFolder: string): (name:
 }
 
 /**
- * How a run resolves a named reference, as the three options `inputHashes` reads it through: its content, its composed
+ * The file a run reads an `asset:<file name>` target from: the asset loader's answer over the `assets/` folders beside
+ * the `references/` folders a run reads a named reference from, the skill's own as the default.
+ */
+export function runAssetFile(layers: ReferenceLayers, skillFolder: string): (name: string) => string | undefined {
+	const read = runLayers(layers, findSkillPlugin(skillFolder), skillFolder).map((layer) => ({
+		...layer,
+		tier: layer.tier as AssetLayer['tier'],
+		dir: join(dirname(layer.dir), 'assets'),
+		warning: undefined,
+	}))
+	return (name) => assetTargetFile(name, read)
+}
+
+/**
+ * How a run resolves a named reference and an asset, as the four options `inputHashes` reads it through: its content, its composed
  * front matter, and the folder its links resolve against (#715). `skill test`, `skill check`, and `skill migrate` all
  * take them from here, so they hash a case's inputs the same way.
  */
 export function runReferenceOptions(
 	layers: ReferenceLayers,
 	skillFolder: string,
-): Required<Pick<InputOptions, 'resolve' | 'metadataOf' | 'folderOf'>> {
+): Required<Pick<InputOptions, 'resolve' | 'metadataOf' | 'folderOf' | 'assetFile'>> {
 	return {
+		assetFile: runAssetFile(layers, skillFolder),
 		resolve: runResolver(layers, skillFolder),
 		metadataOf: runMetadata(layers, skillFolder),
 		folderOf: runFolder(layers, skillFolder),

@@ -110,6 +110,8 @@ Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Dep
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md.
 
+The asset case, added in cyber-agentkit#795 on a review finding. Updated through the command: text.
+
 ## K7
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Intermediate model; mentions added 2026-12-22, evidence: .agents/spec/instruction-model/mentions/README.md R1, .agents/spec/instruction-model/mentions/README.md R9)
@@ -1631,10 +1633,6 @@ Revised 2026-12-22 after the cold judge's findings: a comment may hold other key
 ## N9
 
 The Council 2026-12-22, cyber-agentkit#795: approved with the design decision D13.
-
-## N10
-
-The Council 2026-12-22, cyber-agentkit#795 P9: "ok"; and "we should work on 795", which put it before #798.
 
 ## R36.6
 

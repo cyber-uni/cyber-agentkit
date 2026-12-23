@@ -73,8 +73,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P10, Q15 O40, Q16 O42}, Council 2026-12-22 -->
 - **R8** (approved) A declaration of a file that does not exist is reported and fails the check, whether or not the short key is used. A URL, with or without an address, and a reference by name are not checked. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P4, P8}, Council 2026-12-22 -->
-- **R9** (approved) A declaration that names an asset gets a warning that it is not supported yet, and that warning alone does not fail the check. A use of that short key is not checked and adds no problem of its own. (UC1.3)
-  <!-- ail sdd.decided-by: cyber-agentkit#795 P9, Council 2026-12-22 -->
+- **R9** (approved) An `asset:<file name>` target, in an import, an implements, or a dependency, written out or through a short key, names the asset of exactly that full file name, from the highest tier that holds one. An asset takes no address, and a name that is not a full file name names no asset. An asset that is not there fails the check, whether a declaration names it, used or not, or a dependency does, and so does a dependency that puts an address on one. (UC1.3)
+  <!-- ail sdd.decided-by: cyber-agentkit#795, Council 2026-12-23 -->
 - **R10** (approved) A short key belongs to the file that declares it in its front matter or its opt-in comment, and no other file sees it. A key written on a section, a paragraph, or an item never declares one: there it is a tool's key (parent K14). (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P3, Council 2026-12-22 -->
 - **R11** (approved) For a reference composed from layers, the composed document has one set of short keys. When two layers declare the same one, as an import or as an implements, the top layer's declaration replaces the lower one and counts for every use in the document, a lower layer's use included, and that is no second declaration (R4). (UC1.4)
@@ -91,7 +91,7 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.decided-by: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **R17** (approved) A file a skill's run loads, which is its instructions and each reference they lead to, declares no path outside the skill's folder. The check of the skill reports one as it reports any other path outside the folder; a check of the file alone does not know the skill. A file beside them that no run loads, such as a maintainer's spec of the skill, may declare one. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P7, Council 2026-12-22 -->
-- **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, R13, or R29 is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
+- **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, R13, or R29, or for a name that names no asset (R9), is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
   <!-- ail sdd.from: instruction-model#R10, 34d75f1e9, R29 -->
 - **R19** (induced) For an edge or a mention written with a short key, the model gives both the text as the author wrote it and the target it stands for, so a tool can show the one and follow the other. (UC1, UC3)
   <!-- ail sdd.from: instruction-model#R26 -->
@@ -107,10 +107,10 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R10, instruction-explain#N9 -->
 - **R25** (induced) The model reads the reference system's own line (R14) only when it is written as the name of a reference, an `@`, and a whole number, such as `scaffold.recipe@1`. Written any other way, it gives the model no declaration, and the check of the file says nothing of it. (UC2)
   <!-- ail sdd.from: R14, 34d75f1e9 -->
-- **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13, R29) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
+- **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13, R29, or a name that names no asset, R9) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
   <!-- ail sdd.from: R6, R13, 34d75f1e9, R29 -->
-- **R27** (induced) The check of a file gives the warnings of R9 and R16, and the check of a skill says nothing of them. (UC1)
-  <!-- ail sdd.from: R9, R16, d7c92d95c -->
+- **R27** (induced) The check of a file gives the warning of R16, and the check of a skill says nothing of it. (UC1)
+  <!-- ail sdd.from: R16, d7c92d95c -->
 - **R28** (induced) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A layer that replaces what is below keeps none of them. (UC1.4)
   <!-- ail sdd.from: R11, ad0f7429c -->
 - **R29** (induced) The version an implements declaration of a reference by name may carry (R13) is a whole number. Any other version, such as `@1.2` or `@latest`, is reported and fails the check. (UC1.2, UC2)
@@ -123,5 +123,9 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R1, R7 -->
 - **R33** (induced) The form of address that R7 gives holds only for a short key whose declaration names a URL and can be used. After any other short key, one whose declaration cannot be used (R26) included, square brackets hold a mention only when the address has the form it has after a path. (UC1, UC1.2)
   <!-- ail sdd.from: R7, R26 -->
+- **R34** (assumed) An asset name that more than one plugin holds, with nothing to choose between them, counts as an asset that is not there. (UC1.3)
+  <!-- ail sdd.from: R9 -->
+- **R35** (assumed) For a file of a skill, the assets of that skill are among those an asset target can name, below every other. `skill check` and `skill test` look where a run of the skill does, so not in the project or user tier, while `instruction check` also looks there, and in the other plugins that are enabled or that the project depends on. (UC1)
+  <!-- ail sdd.from: R9 -->
 
 ## Open questions

@@ -69,9 +69,10 @@ bold-identifier = "**" , identifier , "**" ;
 label-end  = ? the end of the heading or line, a space, "." , ":" , ")" , "|" , or an em dash ? ;
 declaration = bold-identifier , label-end ;   (* a heading or list item whose first phrasing is this declares the Identifier *)
 
-target     = path | [ path ] , "#" , addresses | reference | short-key , [ "#" , addresses ] ;   (* an item of "depends"; a name the file declares as a short key is that key, not a path *)
+target     = path | [ path ] , "#" , addresses | reference | asset | short-key , [ "#" , addresses ] ;   (* an item of "depends"; a name the file declares as a short key is that key, not a path; no "#" after a key for an asset *)
 mention    = "[" , ( [ path | short-key ] , "#" , addresses | "ref:" , ? a reference name ? , "#" , addresses ) , "]" ;   (* in the text of a paragraph; no space in the path or the name *)
 reference  = "ref:" , ? a reference name ? , [ "#" , addresses ] ;
+asset      = "asset:" , ? a file name with its extension ? ;   (* an asset declares no ids, so it takes no address *)
 addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}" ;   (* a group *)
 member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
 url-address = letter , { letter | digit | "-" | "_" | "." } ;   (* in place of an address after a short key that stands for a URL (D13) *)
@@ -237,7 +238,7 @@ metadata:
 
 In a file without frontmatter, the same keys go in the opt-in comment without `ail.`: `<!-- ail 1.0; imports.ctl: references/controller.md; depends: ctl#setup -->`. Then `[ctl#R4]` is a mention of an entry of `references/controller.md`.
 
-`imports` only names the target. `implements` also says that the file fulfils what the target asks for. Neither is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. A check warns of an `asset:` target, which is not supported yet ([cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798)).
+`imports` only names the target. `implements` also says that the file fulfils what the target asks for. Neither is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. An `asset:` target names the file of exactly that name ([D8](#d8-an-edge-can-name-a-reference)). One that is missing, or that two plugins hold, fails the check, whether a declaration names it or a `depends` does, and a `#` on one fails too, in `depends` or in a mention.
 
 ### Mentions
 
@@ -452,7 +453,9 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 - **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660) Q70 O143).
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
-**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<file name>`, beside `ref:<name>`. The name is the full file name with its extension, such as `asset:issue-template.md`, because `x.bat` and `x.json` are two assets. It resolves to the file with exactly that name, from the highest tier that holds one, so an override keeps the file name. The asset loader refuses most names with an extension today, so [cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798) comes before this form. An asset declares no ids, so it takes no address.
+**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<file name>`, beside `ref:<name>`. The name is the full file name with its extension, such as `asset:issue-template.md`, because `x.bat` and `x.json` are two assets. It resolves to the file with exactly that name, from the highest tier that holds one, so an override keeps the file name. An asset declares no ids, so it takes no address.
+
+**Built, 2026-12-23 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** The asset loader takes a full file name since [cyber-agentkit#806](https://github.com/cyber-uni/cyber-agentkit/pull/806), so the form works wherever `ref:<name>` does. An asset that is missing, or that two plugins hold, fails `instruction check` and `skill check`, whether an `imports`, an `implements`, or a `depends` names it, as a path that is not there does and a `ref:` does not. An address on an asset fails too, in a mention as in an edge. `instruction format` and `instruction explain` look for assets as the check does. For `skill test` the answering file is an input, a binary one by its bytes. A name with no extension, or one the loader refuses, names no asset.
 
 ### D9. Section ids are scoped to their parent
 
@@ -530,7 +533,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
-| D13 a file gives a target a short key, with `imports` and `implements` | Decided, `asset:` not built |
+| D13 a file gives a target a short key, with `imports` and `implements` | Decided |
 
 ### D12. A mention is a target in square brackets
 
@@ -578,7 +581,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **`./ctl` always names the file**, for a file whose name is also a key.
 - **A second declaration of a key fails the check,** and the first one counts. The same key written twice in frontmatter is not valid YAML, and that fails the check too, instead of the file silently not opting in.
 - **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them. One layer of a reference, checked by itself, has only the keys it declares. A reference composed from layers is one file here: its keys merge as other `metadata` does, and the top layer's target wins for the whole document, so a project can redirect a key a plugin's text uses. A path names no file in a reference loaded by name, however many layers it has, as in `depends` today, so there a key is useful for a `ref:` or a URL.
-- **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one. A `ref:` target goes unchecked, as a `ref:` edge does. Until the asset loader takes a full file name ([cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798)), an `asset:` target gives a warning that it is not supported yet.
+- **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one. A `ref:` target goes unchecked, as a `ref:` edge does. An `asset:` target is checked, as a path is; one that two plugins hold counts as not there.
 - **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it. One exception: a declaration added to an opt-in comment that already ends in a stray `;`, a form `instruction format` removes, may make that file's results stale once (Q17 O44, 2026-12-23). A reference's own top-level `implements` line belongs to the reference system and still counts, so no recorded result goes stale.
 - **A rewrite keeps the key.** Renaming an id rewrites `ctl#R4` in place. Text moved to another file uses that file's key for the target, or the target itself when it has none.
 

@@ -25,6 +25,8 @@ Reads an asset name and says which kinds it can be, without reading a file, and 
   <!-- ail sdd.from: asset#R90 -->
 - **E5** (induced) a text file with an extension of no format of its own has the format `txt`, and a file that holds a zero byte is binary.
   <!-- ail sdd.from: asset#{R81, R85} -->
+- **E6** (induced) `parseFullAssetName` takes a name as a full file name only: for one the loader takes as a full file name it answers a name that only the file of exactly that name answers, with no bare name to fall back to, and it answers nothing for any other name.
+  <!-- ail sdd.from: 11d0b4a32 -->
 
 ## Decision graph
 
@@ -36,4 +38,5 @@ flowchart TD
   D -->|"E3: a name with no ., or one ending .select, is never a full file name"| O3([done])
   D -->|"E4: a name with any other character, a deeper folder, or .. as a part is invalid"| O4([done])
   D -->|"E5: a text file with an extension of no format of its own has the format txt, and a file that holds a zero byte is binary"| O5([done])
+  D -->|"E6: a name is asked for as a full one"| O6([only the file of that name, or nothing])
 ```

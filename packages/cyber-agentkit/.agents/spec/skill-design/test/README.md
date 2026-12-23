@@ -514,6 +514,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: UC6.36; sdd.decided-by: cyber-agentkit#793 -->
 - **R252** (induced) When a test over the test budget names no cases, even one asked for every case (R177), the cases of the heaviest weight the skill configures all run, and each lighter weight that is over the ceiling of one batch is cut to a sample: each case that alone among the selected cases tests a criterion, then the others in run order until the next would pass that ceiling. The result lists the cases that ran and says it covers only them, and none of a sample's cases gets an entry.
   <!-- ail sdd.from: UC6.36, src/skill-design/test-phases.ts -->
+- **R258** (induced) For a skill that opts in, an edge to an asset (instruction-model/imports R9) makes the file a run would read the asset from an input of each scope that depends on it, a binary file by its bytes, so a change to that file makes their cases stale. An edge to an asset a run would not find is reported as an edge that did not resolve (R227). A declaration no dependency uses adds no input. (UC6.25)
+  <!-- ail sdd.from: UC6.25 -->
 
 ## Open questions
 

@@ -261,3 +261,7 @@ Induced from `declarationsRead` (cyber-agentkit#795).
 ## E42
 
 Induced from `folderModels` (cyber-agentkit#795).
+
+## E43
+
+cyber-agentkit#795, a review finding.
