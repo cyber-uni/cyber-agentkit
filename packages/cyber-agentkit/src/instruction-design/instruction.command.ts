@@ -362,17 +362,23 @@ function isFolder(path: string): boolean {
 function checkOneFile(file: string, strict: boolean | undefined, format: Format) {
 	const { text, path } = readInstructionFile(file)
 	const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict })
-	if (!checked.optedIn)
+	const { optedIn } = checked
+	const line = (p: InstructionCheckProblem) => `${problemLine(file, p)}\n`
+	const records = (list: InstructionCheckProblem[]) => list.map(problemRecord)
+	const missed = !checked.optedIn && checked.missed ? [checked.missed] : []
+	if (!checked.optedIn && !(strict && missed.length > 0))
 		return result(
-			{ file, optedIn: false, status: 'not-opted-in', failing: [], warnings: [] },
+			{ file, optedIn, status: 'not-opted-in', failing: [], warnings: records(missed) },
 			{
-				render: { text: () => `${file}: does not opt in to the instruction language, so nothing to check\n` },
+				render: {
+					text: () =>
+						`${missed.map(line).join('')}${file}: does not opt in to the instruction language, so nothing to check\n`,
+				},
 			},
 		)
-	const status = checked.failing.length > 0 ? 'failed' : 'passed'
-	const line = (p: InstructionCheckProblem) => `${problemLine(file, p)}\n`
-	const report = `${[...checked.failing, ...checked.warnings].map(line).join('')}${file}: ${status} (${checked.failing.length} failing, ${checked.warnings.length} warnings)\n`
-	const records = (list: InstructionCheckProblem[]) => list.map(problemRecord)
+	const { failing, warnings } = checked.optedIn ? checked : { failing: missed, warnings: [] }
+	const status = failing.length > 0 ? 'failed' : 'passed'
+	const report = `${[...failing, ...warnings].map(line).join('')}${file}: ${status} (${failing.length} failing, ${warnings.length} warnings)\n`
 	if (status === 'failed') {
 		// The report is given in the format asked for, and the check still exits 1.
 		if (format === 'text') {
@@ -380,23 +386,23 @@ function checkOneFile(file: string, strict: boolean | undefined, format: Format)
 			throw CliError.reported(exitCodes.error)
 		}
 		throw new CliError({
-			message: `${file}: failed (${checked.failing.length} failing, ${checked.warnings.length} warnings)`,
+			message: `${file}: failed (${failing.length} failing, ${warnings.length} warnings)`,
 			code: 'check-failed',
 			details: {
 				file,
-				optedIn: true,
+				optedIn,
 				status,
-				failing: records(checked.failing),
-				warnings: records(checked.warnings),
+				failing: records(failing),
+				warnings: records(warnings),
 			},
 		})
 	}
 	const data = {
 		file,
-		optedIn: true,
+		optedIn,
 		status,
-		failing: records(checked.failing),
-		warnings: records(checked.warnings),
+		failing: records(failing),
+		warnings: records(warnings),
 	}
 	return result(data, { render: { text: () => report } })
 }
@@ -442,7 +448,7 @@ function checkCommand(): cli.Command {
 	return command({
 		name: 'check',
 		description:
-			'Check agent instruction files, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`. A file that does not opt in is valid. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped). A path that is missing or cannot be read fails, and the others are still checked. Changes no file.',
+			'Check agent instruction files, such as an AGENTS.md or a SKILL.md, for structural problems: an id declared twice, an id that is not a name, an edge to nothing fail the check; other problems are warnings, which fail it too with `--strict`. A file that does not opt in is valid, with a warning when it holds an `ail` comment, as a file whose opt-in is misspelled does. Takes files and folders (a folder is walked for `.md` files, hidden folders, `node_modules`, and files git ignores skipped). A path that is missing or cannot be read fails, and the others are still checked. Changes no file.',
 		arguments: [{ name: 'paths', description: 'The instruction files and folders.', type: t.array(t.string()) }],
 		options: {
 			strict: {

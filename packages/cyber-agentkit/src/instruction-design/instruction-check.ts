@@ -37,7 +37,12 @@ export function checkInstructionPaths(
 			return { file, status: 'unreadable', reason: (error as Error).message, ...none }
 		}
 		const checked = checkInstructionFile(text, path, lookupInstructionFile, options)
-		if (!checked.optedIn) return { file, status: 'not-opted-in', ...none }
+		if (!checked.optedIn) {
+			const missed = checked.missed ? [checked.missed] : []
+			return options.strict && missed.length > 0
+				? { file, status: 'failed', failing: missed, warnings: [] }
+				: { file, status: 'not-opted-in', failing: [], warnings: missed }
+		}
 		const { failing, warnings } = checked
 		return { file, status: failing.length > 0 ? 'failed' : 'passed', failing, warnings }
 	})

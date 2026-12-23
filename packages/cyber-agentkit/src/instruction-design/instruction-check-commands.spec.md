@@ -84,3 +84,5 @@ folder named, and nothing else but the files their edges name, resolved relative
   line and its section.
 - E36 (induced, instruction-check#R30, R10): a mention that names nothing fails `check`, exit 1, and the report gives the
   mention's own line, not that of its section.
+- E37 (induced, instruction-check#R42, R35): `check` prints the `missed-opt-in` warning of a file that does not opt in, keeps
+  its status `not-opted-in`, and passes; with `--strict` the file is `failed`, exit 1, alone or among several.

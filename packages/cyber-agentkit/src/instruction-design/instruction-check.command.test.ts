@@ -54,6 +54,35 @@ describe('instruction check', () => {
 		expect(printed()).toMatch(/passed \(0 failing, 0 warnings\)/)
 	})
 
+	it('E37: warns of ail comments in a file that does not opt in, and passes; with --strict it fails', async () => {
+		const file = write('AGENTS.md', '<!-- ail1.0 -->\n# T\n## A\n<!-- ail depends: #gone -->\n')
+		expect(await run('check', file)).toBe(0)
+		expect(printed()).toContain(`${file}:1: warning missed-opt-in`)
+		expect(printed()).toContain(`${file}: does not opt in to the instruction language`)
+		stdout.mockClear()
+		expect(await run('check', file, '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject({
+			optedIn: false,
+			status: 'not-opted-in',
+			failing: [],
+			warnings: [{ code: 'missed-opt-in', line: 1 }],
+		})
+		stdout.mockClear()
+		expect(await run('check', '--strict', file)).toBe(1)
+		expect(printed()).toContain(`${file}: failed (1 failing, 0 warnings)`)
+	})
+
+	it('E37: over several files, counts it apart from a file with no ail comment', async () => {
+		const bad = write('BAD.md', '<!-- ail: 1.0 -->\n# T\n')
+		const plain = write('PLAIN.md', '# T\n')
+		expect(await run('check', bad, plain)).toBe(0)
+		expect(printed()).toContain(`${bad}:1: warning missed-opt-in`)
+		expect(printed()).toContain('passed (2 files: 2 not-opted-in)')
+		stdout.mockClear()
+		expect(await run('check', '--strict', bad, plain)).toBe(1)
+		expect(printed()).toContain('failed (2 files: 1 failed, 1 not-opted-in)')
+	})
+
 	it('E2: check passes a file with warnings only, and prints them', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a, b -->\n`)
 		expect(await run('check', file)).toBe(0)

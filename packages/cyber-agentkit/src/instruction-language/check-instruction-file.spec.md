@@ -3,6 +3,7 @@ implements:
   - ../../.agents/spec/instruction-check/README.md
 tests:
   - check-instruction-file.test.ts
+  - missed-opt-in.test.ts
 ---
 
 # Check an instruction file: text and path in, problems out
@@ -72,3 +73,9 @@ files are seen only through a lookup the caller passes.
   tagged comment and a comment without the tag say nothing.
 - E26 (induced, instruction-check#R31): an `ail.depends` edge in the front matter that resolves to nothing is a failing
   `unresolved-edge` with the line of the key; an edge there that resolves is no problem.
+- E27 (induced, instruction-check#R42): a file that does not opt in and has a comment that starts with `ail`, such as
+  `<!-- ail1.0 -->`, `<!-- ail: 1.0 -->`, `<!-- ail -->`, or `<!-- ail id: a -->`, is answered as not opted in, with a
+  `missed-opt-in` warning at the first such comment. The message says how the file opts in: by the comment, or, in a file
+  with front matter, by its key there.
+- E28 (induced, instruction-check#R42, R19): a comment in a code block or a code span, one that starts with another word, such as
+  `ail-tool`, and the untagged forms from before the tag give no such warning.
