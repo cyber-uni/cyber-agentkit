@@ -1,0 +1,50 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { run } from '../cli.js'
+import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
+
+const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
+const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+const reported = () => stderr.mock.calls.map(([chunk]) => String(chunk)).join('')
+
+function setup() {
+	const fixture = assetSetup()
+	vi.stubEnv('HOME', fixture.home)
+	const png = put(fixture.skill, 'assets/logo.png', binaryBytes)
+	put(fixture.skill, 'assets/x.json', '{}\n')
+	const load = (...args: string[]) =>
+		run(['node', 'cyber-agentkit', 'asset', 'load', ...args, '--root', fixture.root, '--default', fixture.skill])
+	return { png, load }
+}
+
+beforeEach(() => {
+	stdout.mockClear()
+	stderr.mockClear()
+})
+
+afterEach(() => {
+	vi.unstubAllEnvs()
+	process.exitCode = undefined
+})
+
+describe('asset load of a binary file', () => {
+	it('E1: in text prints the path on stdout, says on stderr that it is binary, and exits 0', async () => {
+		const { png, load } = setup()
+		expect(await load('logo.png', '--format', 'text')).toBe(0)
+		expect(printed().trim()).toBe(png)
+		expect(reported()).toContain('logo.png: a binary file')
+	})
+
+	it('E2: with several names carries the path in an attribute of its block', async () => {
+		const { png, load } = setup()
+		expect(await load('logo.png', 'x.json', '--format', 'text')).toBe(0)
+		expect(printed()).toContain(`<reference name="logo.png" path="${png}" />`)
+		expect(printed()).toContain('<reference name="x.json">\n{}\n</reference>')
+	})
+
+	it('E3: in structured output gives the path and no content', async () => {
+		const { png, load } = setup()
+		expect(await load('logo.png', '--format', 'json')).toBe(0)
+		expect(JSON.parse(printed())).toEqual([{ name: 'logo.png', status: 'found', path: png, format: 'binary' }])
+	})
+})

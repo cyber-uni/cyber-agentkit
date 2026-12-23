@@ -1,0 +1,79 @@
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
+import { loadAsset } from './load-asset.js'
+import { resolveAsset } from './resolve-asset.js'
+
+describe('resolve asset', () => {
+	it('E1: a full file name answers with the file of exactly that name from the highest tier, whatever its extension', () => {
+		const { root, skill, layers } = assetSetup()
+		put(skill, 'assets/x.json', 'skill json\n')
+		put(skill, 'assets/run.bat', '@echo off\n')
+		put(root, '.agents/assets/x.yaml', 'project yaml\n')
+		put(root, '.agents/assets/x.json.md', 'another file\n')
+		expect(resolveAsset('x.json', layers)).toMatchObject({ content: 'skill json\n', format: 'json', fullName: true })
+		expect(resolveAsset('run.bat', layers)).toMatchObject({ content: '@echo off\n', format: 'txt' })
+		expect(resolveAsset('x.toml', layers).status).toBe('missing')
+		put(root, '.agents/assets/x.json', '')
+		expect(resolveAsset('x.json', layers)).toMatchObject({ status: 'found', content: '' })
+	})
+
+	it('E2: a file of exactly the name, in any folder read, is chosen over one the bare name finds', () => {
+		const { root, skill, layers } = assetSetup()
+		put(root, '.agents/assets/a.b.json', 'bare\n')
+		expect(resolveAsset('a.b', layers)).toMatchObject({ content: 'bare\n' })
+		expect(resolveAsset('a.b', layers).fullName).toBeUndefined()
+		put(skill, 'assets/a.b', 'exact\n')
+		expect(resolveAsset('a.b', layers)).toMatchObject({ content: 'exact\n', fullName: true })
+	})
+
+	it('E2: for a qualified name only its plugin folder makes the name a full one', () => {
+		const { skill, pluginA, layers } = assetSetup()
+		put(skill, 'assets/a.b', 'skill exact\n')
+		put(pluginA, 'assets/a.b.json', 'plugin bare\n')
+		expect(resolveAsset('plugin-a/a.b', layers)).toMatchObject({ content: 'plugin bare\n' })
+		put(pluginA, 'assets/a.b', 'plugin exact\n')
+		expect(resolveAsset('plugin-a/a.b', layers)).toMatchObject({ content: 'plugin exact\n' })
+	})
+
+	it('E3: a bare name finds only a file with a bare-name extension, the first in their order', () => {
+		const { skill, layers } = assetSetup()
+		put(skill, 'assets/x', 'no extension\n')
+		put(skill, 'assets/x.bat', 'bat\n')
+		expect(resolveAsset('x', layers).status).toBe('missing')
+		put(skill, 'assets/x.txt', 'txt\n')
+		put(skill, 'assets/x.json', 'json\n')
+		expect(resolveAsset('x', layers)).toMatchObject({ content: 'json\n', format: 'json' })
+	})
+
+	it('E4: a selection decides only the name it is made for', () => {
+		const { root, pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', 'a\n')
+		put(pluginB, 'assets/x.json', 'b\n')
+		put(root, '.agents/assets/x.select', 'plugin-b\n')
+		expect(resolveAsset('x', layers)).toMatchObject({ content: 'b\n' })
+		expect(resolveAsset('x.json', layers)).toMatchObject({
+			status: 'ambiguous',
+			options: ['plugin-a/x.json', 'plugin-b/x.json'],
+		})
+		put(root, '.agents/assets/x.json.select', 'plugin-a\n')
+		expect(resolveAsset('x.json', layers)).toMatchObject({ content: 'a\n' })
+	})
+
+	it('E5: a binary file answers with its absolute path and no content, from loadAsset too', async () => {
+		const { skill, base } = assetSetup()
+		const png = put(skill, 'assets/logo.png', binaryBytes)
+		put(skill, 'assets/data.json', binaryBytes)
+		const loaded = await loadAsset('logo.png', base)
+		expect(loaded).toMatchObject({ status: 'found', format: 'binary', path: png })
+		expect(loaded).not.toHaveProperty('content')
+		expect(await loadAsset('data', base)).toMatchObject({ format: 'binary', path: join(skill, 'assets/data.json') })
+	})
+
+	it('E6: a name that is neither a bare name nor a held file is invalid', () => {
+		const { skill, layers } = assetSetup()
+		expect(resolveAsset('a_b.bat', layers)).toMatchObject({ status: 'invalid', code: 'reference-invalid' })
+		put(skill, 'assets/a_b.bat', 'x\n')
+		expect(resolveAsset('a_b.bat', layers).status).toBe('found')
+	})
+})

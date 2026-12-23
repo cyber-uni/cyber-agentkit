@@ -1,5 +1,13 @@
+import { basename } from 'node:path'
 import type { AssetLayer, AssetLayers, AssetTier, AssetWarning } from './asset-layers.js'
-import { type AssetStatus, assetNames, type ResolveAssetOptions, resolveAsset } from './resolve-asset.js'
+import { bareNameExtensions } from './asset-name.js'
+import {
+	type AssetStatus,
+	assetNames,
+	type ResolveAssetOptions,
+	type ResolvedAsset,
+	resolveAsset,
+} from './resolve-asset.js'
 
 /** One row per name. */
 export type AssetListRow = {
@@ -36,6 +44,16 @@ function patternMatcher(pattern: string): RegExp {
 	return new RegExp(`^${source.join('.*')}$`, 's')
 }
 
+/** The files a bare name gives: the one that answers it, or, when ambiguous, the one of each option. */
+function filesGiven(resolved: ResolvedAsset): string[] {
+	if (resolved.fullName) return []
+	if (resolved.status === 'found') return resolved.trace.contributions.map(({ path }) => basename(path))
+	if (resolved.status !== 'ambiguous') return []
+	return resolved.trace.layers.flatMap(({ file, outcome, tier }) =>
+		file && outcome === 'ambiguous' && (tier === 'plugin' || tier === 'default') ? [file] : [],
+	)
+}
+
 /**
  * One row per asset name any layer holds, and one row per name per layer holding it (the skill's own
  * `default` tier is not listed per layer). A `pattern` keeps only the names it matches exactly.
@@ -47,9 +65,21 @@ export function listAssetNames(
 	const matcher = pattern === undefined ? undefined : patternMatcher(pattern)
 	const listing: AssetListing = { references: [], layers: [], warnings: [] }
 	const seen = new Set<string>()
+	const cache = new Map<string, ResolvedAsset>()
+	const answer = (name: string): ResolvedAsset => {
+		const resolved = cache.get(name) ?? resolveAsset(name, source, resolveOptions)
+		cache.set(name, resolved)
+		return resolved
+	}
+	/** A full file name is left out when its bare name already gives that file. */
+	const covered = (name: string): boolean =>
+		bareNameExtensions.some(
+			(extension) => name.endsWith(extension) && filesGiven(answer(name.slice(0, -extension.length))).includes(name),
+		)
 	for (const name of assetNames(source)) {
 		if (matcher && !matcher.test(name)) continue
-		const resolved = resolveAsset(name, source, resolveOptions)
+		const resolved = answer(name)
+		if (resolved.fullName && covered(name)) continue
 		for (const warning of resolved.warnings) {
 			const key = `${warning.code} ${warning.message}`
 			if (!seen.has(key)) listing.warnings.push(warning)

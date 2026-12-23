@@ -41,6 +41,15 @@ function usage(message: string): never {
 	throw CliError.reported(exitCodes.usage)
 }
 
+/** The bytes `--from` names, as text; a file that cannot be read is a refusal of its own, and nothing is written. */
+function readFrom(from: string): string {
+	try {
+		return readFileSync(resolve(from), 'utf8')
+	} catch (error) {
+		throw new AssetError('from-unreadable', `--from ${from} cannot be read: ${(error as Error).message}`)
+	}
+}
+
 const pathDescription = 'Asset path inside `assets/`, such as `data/rules.json`.'
 function rootOf(args: { root: string | undefined }): string {
 	return resolve(args.root ?? process.cwd())
@@ -96,7 +105,13 @@ function writeCommand(mode: 'create' | 'update', host: AssetResolveCommandOption
 		description: create
 			? 'Add a new asset: by path in a skill from --content or --from, or, with --copy, by name in the project or user assets folder as a copy of what a plugin, the default, or another tier holds (never the managed tier). Never overwrites a file.'
 			: 'Replace an existing asset from --content or --from.',
-		arguments: [{ name: 'path', description: `${pathDescription} With --copy, the asset name.`, type: t.string() }],
+		arguments: [
+			{
+				name: 'path',
+				description: `${pathDescription} With --copy, the asset name, bare or a full file name.`,
+				type: t.string(),
+			},
+		],
 		options: {
 			skill: { ...skillOption, type: t.string().optional() },
 			root: rootOption,
@@ -106,7 +121,7 @@ function writeCommand(mode: 'create' | 'update', host: AssetResolveCommandOption
 				? {
 						default: {
 							description:
-								"With --copy, the calling skill's folder: its `assets/<name>.<ext>` is the `default` source.",
+								"With --copy, the calling skill's folder: its asset of that name in `assets/` is the `default` source.",
 							type: t.string().optional(),
 						},
 						copy: {
@@ -167,7 +182,7 @@ function writeCommand(mode: 'create' | 'update', host: AssetResolveCommandOption
 				if (!args.skill) usage('pass --skill, or --copy to create an override by name.')
 				if ((args.content === undefined) === (args.from === undefined))
 					usage('pass exactly one of --content and --from.')
-				const content = args.content ?? readFileSync(resolve(args.from as string), 'utf8')
+				const content = args.content ?? readFrom(args.from as string)
 				const file = writeAsset(mode, args.skill, rootOf(args), args.path, content)
 				return document(`${file}\n\n${create ? 'created' : 'updated'}.\n`)
 			} catch (error) {
@@ -202,7 +217,7 @@ function selectCommand(options: AssetResolveCommandOptions, path: string): cli.C
 		description:
 			'Choose which plugin, or the skill itself, answers an asset name that several hold, by writing `<name>.select` in the project or user assets folder.',
 		arguments: [
-			{ name: 'name', description: 'Asset name, without its extension.', type: t.string() },
+			{ name: 'name', description: 'Asset name, bare or a full file name.', type: t.string() },
 			{
 				name: 'option',
 				description: "A plugin name, or `default` for the skill's own file. Not used with --clear.",
@@ -212,7 +227,7 @@ function selectCommand(options: AssetResolveCommandOptions, path: string): cli.C
 		options: {
 			root: rootOption,
 			default: {
-				description: "The calling skill's folder: its `assets/<name>.<ext>` is the `default` option.",
+				description: "The calling skill's folder: its asset of that name in `assets/` is the `default` option.",
 				type: t.string().optional(),
 			},
 			scope: {

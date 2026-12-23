@@ -33,7 +33,7 @@ function options(layers: AssetLayers, name: string): string[] {
 export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectAssetResult {
 	const name = parseAssetName(args.name)
 	if (name.invalid || name.plugin !== undefined) {
-		throw new AssetError('name-invalid', name.invalid ?? 'select takes a bare name.', true)
+		throw new AssetError('name-invalid', name.invalid ?? 'select takes a name without "<plugin>/".', true)
 	}
 	if (args.scope !== undefined && args.scope !== 'project' && args.scope !== 'user') {
 		throw new AssetError('options-invalid', '--scope is project or user.', true)
@@ -44,6 +44,8 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 		if (!existsSync(path)) throw new AssetError('no-file', `${path} does not exist, so there is no selection to clear.`)
 		rmSync(path)
 	} else {
+		const current = resolveAsset(name, layers)
+		if (current.status === 'invalid') throw new AssetError('name-invalid', current.message as string, true)
 		const held = options(layers, name.name)
 		if (!args.option || !held.includes(args.option)) {
 			throw new AssetError(
