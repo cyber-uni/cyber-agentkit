@@ -430,7 +430,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 - **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660) Q70 O143).
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
-**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<name>`, beside `ref:<name>`. The issue writes the name with a file extension, `asset:issue-template.md`, but the asset loader refuses a name with one. So this design proposes `asset:issue-template`, not yet approved. It resolves to the file that answers the name, from whichever tier holds it. An asset declares no ids, so it takes no address.
+**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<file name>`, beside `ref:<name>`. The name is the full file name with its extension, such as `asset:issue-template.md`, because `x.bat` and `x.json` are two assets. It resolves to the file with exactly that name, from the highest tier that holds one, so an override keeps the file name. The asset loader refuses most names with an extension today, so [cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798) comes before this form. An asset declares no ids, so it takes no address.
 
 ### D9. Section ids are scoped to their parent
 
@@ -508,7 +508,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
-| D13 a file gives a target a short key, with `imports` and `implements` | Direction decided, not built; the word `imports` settled by the cold test; the details are open |
+| D13 a file gives a target a short key, with `imports` and `implements` | Decided, not built |
 
 ### D12. A mention is a target in square brackets
 
@@ -529,7 +529,7 @@ metadata:
   ail: "1.0"
   ail.implements.recipe: ref:scaffold.recipe@1
   ail.imports.ctl: references/controller.md
-  ail.imports.template: asset:issue-template
+  ail.imports.template: asset:issue-template.md
   ail.imports.sdd: https://github.com/cyberuni/cyber-sdd
 ```
 
@@ -538,20 +538,17 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - `imports` names a target, and says nothing else about it.
 - `implements` names a target too, and says that this file fulfils what the target asks for. Whether it does is for the tool that owns the target to check.
 
-**The rules**, as the issue proposes them:
+**The rules**, approved 2026-12-22:
 
-- **A target is a path, a URL, `ref:<name>`, or `asset:<name>`** ([D8](#d8-an-edge-can-name-a-reference)).
+- **A target is a path, a URL, `ref:<name>`, or `asset:<file name>`** ([D8](#d8-an-edge-can-name-a-reference)).
 - **A declared key wins over a path.** A key holds no `/` or `.`, so `api.md#auth` still means a file.
 - **A key is declared once in a file, across both words.**
 - **Neither word is an edge.** What a key names enters an eval case's input hash only when `depends` uses the key.
-- **A published skill still names no path outside its folder.**
+- **A published skill still names no path outside its folder.** The rule covers what a run loads: `SKILL.md` and the files reachable from it. A maintainer's file beside it that nothing links, such as SDD's `<skill-name>.spec.md`, may name a path outside the folder ([the consumer's check](https://github.com/cyber-uni/cyber-agentkit/issues/795#issuecomment-7980087092)).
 - **A version such as `@1` is allowed only in `implements`.**
 - **A reference's own `implements` line counts.** The reference system's top-level `implements: scaffold.recipe@1` is read as the same relationship, so nobody writes it twice.
-
-**Details the issue leaves open**, proposed here and not yet approved:
-
-- **The folder rule covers what a run loads**: `SKILL.md` and the files reachable from it. A maintainer's file beside it that nothing links, such as SDD's `<skill-name>.spec.md`, may name a path outside the folder ([the consumer's check](https://github.com/cyber-uni/cyber-agentkit/issues/795#issuecomment-7980087092)).
-- **An asset's name has no file extension**, unlike the issue's example ([D8](#d8-an-edge-can-name-a-reference)).
+- **The reference system keeps its own keys.** `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them.
+- **An asset's name is its full file name**, with the extension ([D8](#d8-an-edge-can-name-a-reference)).
 - **A value is one target**, never a list, another key, or a target with an `#address`.
 - **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter.
 - **`./ctl` always names the file**, for a file whose name is also a key.
