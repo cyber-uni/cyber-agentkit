@@ -31,6 +31,12 @@ Decides whether a name is a full file name or a bare one, the only place that do
   <!-- ail sdd.from: asset#R92 -->
 - **E8** (induced) a file another of its folder answers before is warned as ignored for the bare name, under the code `file-ignored`.
   <!-- ail sdd.from: asset#R92 -->
+- **E9** (induced) for `<plugin>/<name>` a project file answers over the plugin's, and the name is missing when the plugin does not hold it, even with a project file.
+  <!-- ail sdd.from: asset#R95 -->
+- **E10** (induced) a selection ignored for naming a plugin without the asset hides a lower one, and one with unreadable text does not.
+  <!-- ail sdd.from: asset#R79 -->
+- **E11** (induced) a plugin's empty file counts as held for ambiguity.
+  <!-- ail sdd.from: asset#R92 -->
 
 ## Decision graph
 
@@ -45,4 +51,7 @@ flowchart TD
   D -->|"E6: a name that is no bare name and no held file is invalid"| O6([done])
   D -->|"E7: a bare name passes over an empty file for one in a lower tier"| O7([done])
   D -->|"E8: a second file of a folder is ignored for the bare name only"| O8([done])
+  D -->|"E9: a qualified name is missing unless its plugin holds it"| O9([done])
+  D -->|"E10: an ignored selection hides a lower one only when its text reads as a name"| O10([done])
+  D -->|"E11: an empty plugin file counts as held"| O11([done])
 ```

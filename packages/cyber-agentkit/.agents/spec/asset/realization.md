@@ -27,7 +27,7 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
 
 - **R79.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E1`.
   <!-- ail sdd.from: select-asset -->
-- **R79.2** (induced) selection -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E4`.
+- **R79.2** (induced) selection -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E4`, `src/assets/resolve-asset.test.ts#E10`.
   <!-- ail sdd.from: resolve-asset -->
 
 ## R80
@@ -107,7 +107,7 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
 
 ## R92
 
-- **R92.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E3`, `src/assets/resolve-asset.test.ts#E7`, `src/assets/resolve-asset.test.ts#E8`.
+- **R92.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E3`, `src/assets/resolve-asset.test.ts#E7`, `src/assets/resolve-asset.test.ts#E8`, `src/assets/resolve-asset.test.ts#E11`.
   <!-- ail sdd.from: resolve-asset -->
 
 ## R93
@@ -121,6 +121,11 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
   <!-- ail sdd.from: resolve-asset -->
 - **R94.2** (induced) cli -> load-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E5`.
   <!-- ail sdd.from: asset-resolve-command -->
+
+## R95
+
+- **R95.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E9`.
+  <!-- ail sdd.from: resolve-asset -->
 
 ## Untraced
 

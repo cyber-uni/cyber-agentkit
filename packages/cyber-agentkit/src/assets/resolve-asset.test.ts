@@ -93,4 +93,36 @@ describe('resolve asset', () => {
 		])
 		expect(resolveAsset('x.json', layers)).toMatchObject({ status: 'found', warnings: [] })
 	})
+
+	it('E9: a project file answers over a qualified name, and a plugin without the name leaves it missing', () => {
+		const { root, skill, pluginA, layers } = assetSetup()
+		put(skill, 'assets/x.json', 'skill\n')
+		put(pluginA, 'assets/x.json', 'plugin\n')
+		put(root, '.agents/assets/x.json', 'project\n')
+		for (const name of ['x', 'x.json']) {
+			expect(resolveAsset(`plugin-a/${name}`, layers), name).toMatchObject({ content: 'project\n' })
+			expect(resolveAsset(`plugin-b/${name}`, layers).status, name).toBe('missing')
+		}
+	})
+
+	it('E10: an ignored selection hides a lower one when it names a plugin without the asset, not when unreadable', () => {
+		const { root, home, pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', 'a\n')
+		put(pluginB, 'assets/x.json', 'b\n')
+		put(home, '.agents/assets/x.select', 'plugin-a\n')
+		put(root, '.agents/assets/x.select', 'plugin-c\n')
+		expect(resolveAsset('x', layers)).toMatchObject({ status: 'ambiguous', warnings: [{ code: 'selection-invalid' }] })
+		put(root, '.agents/assets/x.select', 'not a plugin\n')
+		expect(resolveAsset('x', layers)).toMatchObject({ content: 'a\n', warnings: [{ code: 'selection-invalid' }] })
+	})
+
+	it("E11: a plugin's empty file counts as held, so two holders are ambiguous", () => {
+		const { pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', '')
+		put(pluginB, 'assets/x.json', 'b\n')
+		expect(resolveAsset('x', layers)).toMatchObject({
+			status: 'ambiguous',
+			options: ['plugin-a/x', 'plugin-b/x'],
+		})
+	})
 })

@@ -463,3 +463,7 @@ Spec judge of the final text, cyber-agentkit#798, from what the code does: a plu
 ## UC2.7
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: this path had no extension.
+
+## R95.1
+
+Induced from resolve-asset: the edge follows how the code is split.
