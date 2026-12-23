@@ -169,7 +169,9 @@ mention as they treat a `depends` edge, and a trace marks it with `mention: true
 A file can give a target a short key, with `ail.imports.<key>` or `ail.implements.<key>` in its frontmatter, or `imports.<key>` or
 `implements.<key>` in its opt-in comment. The model holds each one it can use in `declarations` (type `InstructionDeclaration`). An
 edge or a mention written with a key keeps its `target` as written, and has the `key`, what it `standsFor`, and the same `path`,
-`reference`, `id`, and `parsed` as the target written out. `parseInstructionFile()` does not look for a declared file:
+`reference`, `id`, and `parsed` as the target written out. When the key is for a URL, `standsFor` and `path` are the URL as
+declared, and the part of the page after the key is in `address`. Any other text after the `#` makes an edge unresolved, with the
+reason `invalid-url-address`, and makes a bracketed text plain. `parseInstructionFile()` does not look for a declared file:
 `checkInstructionFile` does.
 
 Frontmatter that writes one declaration twice cannot be read, so `parseInstructionFile()` and `parseInstructionTree()` answer

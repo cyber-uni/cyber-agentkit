@@ -41,7 +41,7 @@ count.
 | --- | --- | --- |
 | `duplicate-id` | Two sections or entries would get the same address | Rename one, or give a parent section an id |
 | `invalid-id` | The id is not a valid name | Start with a letter; use letters, digits, and `-` |
-| `unresolved-edge` | A `depends` target names nothing, or more than one thing | Correct it, or use a longer address |
+| `unresolved-edge` | A `depends` target names nothing, or more than one thing, or a key for a URL has a `#` part it doesn't take | Correct it, or use a longer address. Put the `#` part in the declared URL, with its own key |
 | `unresolved-mention` | A mention names nothing, or more than one thing | The same |
 | `duplicate-short-key` | A [short key](/cyber-agentkit/instruction-language/references/#short-keys) is declared twice. The first one counts | Rename or remove one |
 | `repeated-declaration` | The front matter has the same `ail.` key twice, so it can't be read | Remove one |
