@@ -1,6 +1,8 @@
 ---
 imports:
   asset-name: ../../../src/assets/asset-name.ts
+  link-location: ../../../src/assets/link-location.ts
+  skill-assets: ../../../src/assets/skill-assets.ts
   resolve-asset: ../../../src/assets/resolve-asset.ts
   asset-catalog: ../../../src/assets/asset-catalog.ts
   asset-where: ../../../src/assets/asset-where.ts
@@ -16,7 +18,14 @@ metadata:
 
 # Realization: asset
 
-The realization of the [asset](README.md) design criteria that #798 touches. The pieces are in `src/assets/`. `resolve-asset` alone decides whether a name is a full file name or a bare one; the other by-name pieces read its answer.
+The realization of the [asset](README.md) design criteria that #798 and the fix for writes through links touch. The pieces are in `src/assets/`. `resolve-asset` alone decides whether a name is a full file name or a bare one; the other by-name pieces read its answer.
+
+## R2
+
+- **R2.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E1`, `src/assets/skill-assets.test.ts#E2`, `src/assets/skill-assets.test.ts#E3`, `src/assets/skill-assets.test.ts#E4`, `src/assets/skill-assets.test.ts#E5`, `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E7`, `src/assets/skill-assets.test.ts#E8`, `src/assets/skill-assets.test.ts#E9`, `src/assets/skill-assets.test.ts#E10`, `src/assets/skill-assets.test.ts#E11`, `src/assets/skill-assets.test.ts#E12`, `src/assets/skill-assets.test.ts#E13`, `src/assets/skill-assets.test.ts#E14`, `src/assets/skill-assets.test.ts#E15`, `src/assets/skill-assets.test.ts#E16`.
+  <!-- ail sdd.from: skill-assets -->
+- **R2.2** (induced) by-path -> links: [link-location intent](../../../src/assets/link-location.spec.md#intent). Tests: vitest tests `src/assets/link-location.test.ts#E1`, `src/assets/link-location.test.ts#E2`, `src/assets/link-location.test.ts#E3`, `src/assets/link-location.test.ts#E4`.
+  <!-- ail sdd.from: link-location -->
 
 ## R6
 
@@ -25,17 +34,21 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
 
 ## R79
 
-- **R79.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E1`.
+- **R79.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E1`, `src/assets/select-asset.test.ts#E2`, `src/assets/select-asset.test.ts#E3`, `src/assets/select-asset.test.ts#E4`, `src/assets/select-asset.test.ts#E5`, `src/assets/select-asset.test.ts#E7`, `src/assets/select-asset.test.ts#E9`, `src/assets/select-asset.test.ts#E10`.
   <!-- ail sdd.from: select-asset -->
 - **R79.2** (induced) selection -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E4`, `src/assets/resolve-asset.test.ts#E10`.
   <!-- ail sdd.from: resolve-asset -->
+- **R79.3** (induced) selection -> links: [link-location intent](../../../src/assets/link-location.spec.md#intent). Tests: vitest tests `src/assets/link-location.test.ts#E1`, `src/assets/link-location.test.ts#E2`, `src/assets/link-location.test.ts#E3`, `src/assets/link-location.test.ts#E4`.
+  <!-- ail sdd.from: link-location -->
 
 ## R80
 
-- **R80.1** (induced) cli -> copier: [copy-asset intent](../../../src/assets/copy-asset.spec.md#intent). Tests: vitest tests `src/assets/copy-asset.test.ts#E1`, `src/assets/copy-asset.test.ts#E2`, `src/assets/copy-asset.test.ts#E3`.
+- **R80.1** (induced) cli -> copier: [copy-asset intent](../../../src/assets/copy-asset.spec.md#intent). Tests: vitest tests `src/assets/copy-asset.test.ts#E1`, `src/assets/copy-asset.test.ts#E2`, `src/assets/copy-asset.test.ts#E3`, `src/assets/copy-asset.test.ts#E4`, `src/assets/copy-asset.test.ts#E5`, `src/assets/copy-asset.test.ts#E6`, `src/assets/copy-asset.test.ts#E7`.
   <!-- ail sdd.from: copy-asset -->
 - **R80.2** (induced) copier -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E1`.
   <!-- ail sdd.from: resolve-asset -->
+- **R80.3** (induced) copier -> links: [link-location intent](../../../src/assets/link-location.spec.md#intent). Tests: vitest tests `src/assets/link-location.test.ts#E1`, `src/assets/link-location.test.ts#E2`, `src/assets/link-location.test.ts#E3`, `src/assets/link-location.test.ts#E4`.
+  <!-- ail sdd.from: link-location -->
 
 ## R81
 
@@ -127,10 +140,74 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
 - **R95.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E9`.
   <!-- ail sdd.from: resolve-asset -->
 
+## R96
+
+- **R96.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E7`.
+  <!-- ail sdd.from: skill-assets -->
+
+## R97
+
+- **R97.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E5`, `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E8`, `src/assets/skill-assets.test.ts#E9`, `src/assets/skill-assets.test.ts#E10`, `src/assets/skill-assets.test.ts#E13`, `src/assets/skill-assets.test.ts#E14`, `src/assets/skill-assets.test.ts#E15`, `src/assets/skill-assets.test.ts#E16`.
+  <!-- ail sdd.from: skill-assets -->
+- **R97.2** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E4`, `src/assets/select-asset.test.ts#E6`, `src/assets/select-asset.test.ts#E11`.
+  <!-- ail sdd.from: select-asset -->
+- **R97.3** (induced) cli -> copier: [copy-asset intent](../../../src/assets/copy-asset.spec.md#intent). Tests: vitest tests `src/assets/copy-asset.test.ts#E7`.
+  <!-- ail sdd.from: copy-asset -->
+- **R97.4** (induced) by-path -> links: [link-location intent](../../../src/assets/link-location.spec.md#intent). Tests: vitest tests `src/assets/link-location.test.ts#E4`.
+  <!-- ail sdd.from: link-location -->
+
+## R98
+
+- **R98.2** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E12`.
+  <!-- ail sdd.from: skill-assets -->
+- **R98.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E5`, `src/assets/select-asset.test.ts#E12`.
+  <!-- ail sdd.from: select-asset -->
+
+## R99
+
+- **R99.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E8`.
+  <!-- ail sdd.from: select-asset -->
+- **R99.2** (induced) cli -> copier: [copy-asset intent](../../../src/assets/copy-asset.spec.md#intent). Tests: vitest tests `src/assets/copy-asset.test.ts#E8`.
+  <!-- ail sdd.from: copy-asset -->
+
+## R100
+
+- **R100.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E13`.
+  <!-- ail sdd.from: select-asset -->
+- **R100.2** (induced) selection -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E7`, `src/assets/resolve-asset.test.ts#E11`, `src/assets/resolve-asset.test.ts#E15`.
+  <!-- ail sdd.from: resolve-asset -->
+- **R100.3** (induced) command -> catalog: [asset-catalog intent](../../../src/assets/asset-catalog.spec.md#intent). Tests: vitest tests `src/assets/asset-catalog.test.ts#E4`.
+  <!-- ail sdd.from: asset-catalog -->
+- **R100.4** (induced) cli -> commands: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E8`.
+  <!-- ail sdd.from: asset-resolve-command -->
+- **R100.5** (induced) names-command -> catalog: [asset-catalog intent](../../../src/assets/asset-catalog.spec.md#intent). Tests: vitest tests `src/assets/asset-catalog.test.ts#E5`.
+  <!-- ail sdd.from: asset-catalog -->
+
+## R101
+
+- **R101.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E12`.
+  <!-- ail sdd.from: resolve-asset -->
+
+## R102
+
+- **R102.1** (induced) cli -> load-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E7`.
+  <!-- ail sdd.from: asset-resolve-command -->
+- **R102.2** (induced) load-command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E13`.
+  <!-- ail sdd.from: resolve-asset -->
+
+## R103
+
+- **R103.1** (induced) cli -> select-command: [asset-command intent](../../../src/assets/asset-command.spec.md#intent). Tests: vitest tests `src/assets/asset.command.test.ts#E3`, `src/assets/asset.command.test.ts#E4`.
+  <!-- ail sdd.from: asset-command -->
+
+## R104
+
+- **R104.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E14`.
+  <!-- ail sdd.from: resolve-asset -->
+
 ## Untraced
 
 - R1
-- R2
 - R3
 - R4
 - R5

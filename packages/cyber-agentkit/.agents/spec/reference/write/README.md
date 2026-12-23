@@ -264,10 +264,7 @@ Edge IDs are in [graph.md](./graph.md).
   because the hiding contribution may change later. They warn, naming the hiding contribution. The trace shows the file
   is not applied (R9), and `where` marks it hidden.
   <!-- ail sdd.from: UC5, UC18 -->
-- **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose
-  project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of
-  the root. A link is judged by where it leads. `delete` still takes such a folder, so a file left there can be removed.
-  (UC5, UC11, UC18)
+- **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of the root. A link is judged by where it leads. `delete` still takes a folder that is a repository of its own, so a file left there can be removed; a link out of the repository refuses it (R226). (UC5, UC11, UC18)
   <!-- ail sdd.decided-by: cyber-agentkit#779 -->
 - **R114** (induced) Writing picks records as `declined` every plugin that holds the name and the stack those picks
   build leaves out, and replaces any earlier `declined`. Removing the picks removes it too.
@@ -340,3 +337,9 @@ Edge IDs are in [graph.md](./graph.md).
 - **R127** (induced) Migrate mode shows the plan, calls out each `user` row as having no git history, and runs
   `migrate --write` only once the user approves; with no user present, it writes nothing.
   <!-- ail sdd.from: UC23 -->
+- **R226** (induced) `create`, `customize`, `delete`, and `defaults` change nothing when links keep a change off any file of it, a dry run included: a file of the repository, a project section or a source folder included, whose links lead out of the repository or into a `.git` or `node_modules` folder, loop, or name nothing. The repository is the nearest folder at or above the root, its own links followed, that holds `.git`; with none, the workspace root at or above it, or else the root, as [asset](../../asset/README.md) K11 says. R225's root is narrower: a link may leave the root and stay in the repository. Links that stay inside are followed. `delete` removes a link, not the file it leads to. `defaults --check` only compares, and refuses nothing for a link. The person's own files, the `user` tier and the `repo` tier when the home folder is the project folder, are followed wherever linked; only a loop or a link to nothing refuses them. (UC5, UC11, UC18)
+  <!-- ail sdd.from: UC5, UC11, UC18 -->
+- **R227** (induced) `migrate` judges every file of its plan before it writes any. A change that links keep off its file (R226) is a manual row, saying so, and the other rows still apply. The files of one name are renamed together or not at all: one of them linked off, or being a link to a file the plan moves, keeps the whole name, whose files still take their other changes; a write through such a link is a manual row. When a name's files are left, the new name stays free for another file. Folders that lead to one place are read once, and a repository folder that only links to the user's own is read as the user's. (UC22)
+  <!-- ail sdd.from: UC22 -->
+- **R228** (induced) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder whose real location is below a plugin root is bounded as R226 says, starting from that plugin root. (UC5)
+  <!-- ail sdd.from: UC5 -->

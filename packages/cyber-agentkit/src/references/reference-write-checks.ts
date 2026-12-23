@@ -21,6 +21,7 @@ import { parseReferenceName, type ReferenceName } from './reference-name.js'
 import { gitIgnores, placeInProject } from './reference-projects.js'
 import { isGenerated } from './reference-sources.js'
 import { readAddress, stepLabel } from './reference-stack.js'
+import { guardLinks, writeBound } from './reference-write-location.js'
 import {
 	answeringFile,
 	bareName,
@@ -337,6 +338,7 @@ export function validateWrite(
 	checkNamespace(iface, target, name)
 	const template = iface ? implementationTemplate(iface) : read
 	checkFolder(target, name.name, request.root)
+	guardLinks([target.path], writeBound(target.scope, request.root, request.home), request.root)
 	const before = resolveReference(name, layers, options)
 	checkMarkdown(before, target, name)
 	const plan: WritePlan = { name, merge, target, template, before, extended: [] }
@@ -625,6 +627,11 @@ function planCustomize(
 	if (steps) checkSteps(steps, name.name, before, baseLayers(layers, target))
 
 	const files = customizeFiles(target, name.name, before)
+	if (!request.base) {
+		// Picks alone write only the file holding the frontmatter.
+		const written = requestText === undefined ? [files.holder] : [files.file, files.holder]
+		guardLinks(written, writeBound(target.scope, request.root, request.home), request.root)
+	}
 	const existing = tryRead(files.file)
 	const held = files.holder === files.file ? existing : tryRead(files.holder)
 	const heldDocument = tryParse(held)

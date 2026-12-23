@@ -1,5 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
+import { holds, linkLocation, within } from '../assets/link-location.js'
+import { gitFolder, intoToolFolder, isHome } from '../assets/project-location.js'
 import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
 import { frontmatterPattern, withoutMark } from './reference-document.js'
@@ -7,6 +10,7 @@ import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions } from './reference-format.js'
 import { consumerLoads, knownBy, skillEntry } from './reference-loads.js'
 import { withNoticeText } from './reference-notice.js'
+import { guardLinks } from './reference-write-location.js'
 
 /**
  * A folder that loads references, such as a skill, ships a copy of each plugin reference it loads, at
@@ -135,10 +139,76 @@ export type BundleOptions = {
 	pluginRoot: string
 	/** Writes the missing and stale copies. Without it, nothing is written. */
 	write: boolean
+	/** The home folder, whose own repository does not bound a link sitting in it. */
+	home?: string | undefined
 }
 
-/** Compares, and with `write` brings up to date, each copy the folder's loaded names need. */
-export function bundleDefaults({ folder, pluginRoot, write }: BundleOptions): BundleReport {
+/**
+ * Compares, and with `write` brings up to date, each copy the folder's loaded names need. No copy is
+ * written when links keep any of them off its file (`link-refused`).
+ */
+export function bundleDefaults(options: BundleOptions): BundleReport {
+	if (options.write) {
+		const written = plannedCopies(options).filter(({ state }) => state === 'missing' || state === 'stale')
+		if (written.length) guardFolder(options)
+		guardLinks(
+			written.map(({ file }) => join(options.folder, file)),
+			'project',
+			boundary(options),
+		)
+	}
+	return compareCopies(options)
+}
+
+/**
+ * The folder the copies' links are judged from: the folder itself, which finds its repository, or with
+ * no `.git` above it the plugin root it is below, so that the plugin's own shared folders count as inside.
+ */
+function boundary({ folder, pluginRoot }: BundleOptions): string {
+	const at = linkLocation(folder)
+	const plugin = linkLocation(pluginRoot)
+	const below = at && plugin && !gitFolder(at.real) && within(plugin.real, at.real)
+	return below ? pluginRoot : folder
+}
+
+/**
+ * Refuses a folder that a link sitting in a repository leads out of it, or into a `.git` or
+ * `node_modules` folder, since the copies would be judged from where it leads. A link outside any
+ * repository, or in the home folder's own, is a person's own.
+ */
+function guardFolder({ folder, home = homedir() }: BundleOptions): void {
+	const location = linkLocation(folder)
+	for (const link of location?.followed ?? []) {
+		const repository = gitFolder(dirname(link))
+		if (!location || !repository || isHome(repository, home)) continue
+		if (!within(repository, location.real) || intoToolFolder(location, repository)) {
+			throw new ReferenceFailure(
+				'link-refused',
+				`${link} is a link that leads ${folder} out of its repository or into a .git or node_modules folder. Nothing is changed.`,
+				{ details: { path: folder } },
+			)
+		}
+	}
+}
+
+/**
+ * What a write would do. A link in the folder that names nothing, or loops, cannot be read to plan
+ * it, so the write is refused (`link-refused`).
+ */
+function plannedCopies(options: BundleOptions): BundleEntry[] {
+	try {
+		return compareCopies({ ...options, write: false }).entries
+	} catch (error) {
+		const { code, path } = error as NodeJS.ErrnoException
+		if ((code === 'ENOENT' || code === 'ELOOP') && path !== undefined && holds(path)) {
+			guardFolder(options)
+			guardLinks([path], 'project', boundary(options))
+		}
+		throw error
+	}
+}
+
+function compareCopies({ folder, pluginRoot, write }: BundleOptions): BundleReport {
 	const refs = join(folder, 'references')
 	const loaded = loadedNames(folder, pluginRoot)
 	const entries: BundleEntry[] = []

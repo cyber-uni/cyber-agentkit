@@ -106,3 +106,70 @@ describe('asset names', () => {
 		})
 	})
 })
+
+describe('asset load of text that is not UTF-8', () => {
+	it('E7: shows the warning in text and in structured output, and exits 0', async () => {
+		const { root, home, skill } = assetSetup()
+		vi.stubEnv('HOME', home)
+		put(skill, 'assets/l.txt', Buffer.from('café\n', 'latin1'))
+		const load = (format: string) =>
+			run(['node', 'cyber-agentkit', 'asset', 'load', 'l.txt', '--root', root, '--default', skill, '--format', format])
+		expect(await load('text')).toBe(0)
+		expect(printed()).toContain('caf\uFFFD')
+		expect(reported()).toContain('warning: not-utf8: ')
+		stdout.mockClear()
+		expect(await load('json')).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject([{ content: 'caf\uFFFD\n', warnings: [{ code: 'not-utf8' }] }])
+	})
+})
+
+describe('asset commands on an ambiguous name that only empty files hold', () => {
+	function setupEmptyHolders() {
+		const { root, home } = assetSetup()
+		vi.stubEnv('HOME', home)
+		const dependencies: Record<string, string> = {}
+		for (const name of ['a', 'b']) {
+			dependencies[name] = '*'
+			put(root, `node_modules/${name}/assets/x.json`, '')
+			put(root, `node_modules/${name}/package.json`, `{ "name": "${name}", "version": "1.0.0" }`)
+			put(root, `node_modules/${name}/.claude-plugin/plugin.json`, `{ "name": "plugin-${name}" }`)
+		}
+		put(root, 'package.json', JSON.stringify({ dependencies }))
+		return (mode: string, format: string) =>
+			run([
+				'node',
+				'cyber-agentkit',
+				'asset',
+				mode,
+				...(mode === 'names' ? [] : ['x']),
+				'--root',
+				root,
+				'--format',
+				format,
+			])
+	}
+	const why = expect.stringContaining('every file that holds it is empty')
+
+	it('E8: load says why it offers no option in structured output', async () => {
+		const asset = setupEmptyHolders()
+		expect(await asset('load', 'json')).toBe(1)
+		expect(JSON.parse(printed())).toEqual([
+			{ name: 'x', status: 'ambiguous', code: 'reference-ambiguous', message: why },
+		])
+	})
+
+	it('E8: where says why in structured output and in text', async () => {
+		const asset = setupEmptyHolders()
+		expect(await asset('where', 'json')).toBe(0)
+		expect(JSON.parse(printed())).toMatchObject({ status: 'ambiguous', message: why })
+		stdout.mockClear()
+		expect(await asset('where', 'text')).toBe(0)
+		expect(printed()).toContain('every file that holds it is empty')
+	})
+
+	it('E8: names says why in the row of the name', async () => {
+		const asset = setupEmptyHolders()
+		expect(await asset('names', 'json')).toBe(0)
+		expect(JSON.parse(printed()).references).toContainEqual({ name: 'x', status: 'ambiguous', message: why })
+	})
+})

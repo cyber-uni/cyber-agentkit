@@ -297,7 +297,7 @@ verdicts and the plan of a file's plugin sections.
 
 ## R34
 
-- **R34.1** (induced) caller -> resolve-asset: [asset resolution intent](../../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E12`.
+- **R34.1** (induced) caller -> resolve-asset: [asset resolution intent](../../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E16`.
   <!-- ail sdd.from: asset-target -->
 
 ## R35

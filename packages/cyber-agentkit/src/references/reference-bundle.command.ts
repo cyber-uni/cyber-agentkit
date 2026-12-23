@@ -51,7 +51,7 @@ export function defaultsCommand(path = defaultReferencePath): cli.Command {
 				}
 				const pluginRoot = args.plugin ? resolve(process.cwd(), args.plugin) : pluginRootOf(folder)
 				if (!pluginRoot) throw noPluginFailure(collapseHome(home, folder))
-				const report = bundleDefaults({ folder, pluginRoot, write: !args.check })
+				const report = bundleDefaults({ folder, pluginRoot, write: !args.check, home })
 				if (args.check && !report.ok) throw outOfDateFailure({ ...report, folder: collapseHome(home, folder) })
 				return result(
 					compact({

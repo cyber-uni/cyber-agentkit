@@ -1,9 +1,9 @@
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { constants, copyFileSync, existsSync, mkdirSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { type AssetLayers, projectAssetsDir, userAssetsDir } from './asset-layers.js'
 import { parseAssetName } from './asset-name.js'
 import { assetCandidateFiles, resolveAsset } from './resolve-asset.js'
-import { AssetError } from './skill-assets.js'
+import { AssetError, tierFileLocation } from './skill-assets.js'
 
 export type CopyAssetArgs = {
 	root: string
@@ -54,14 +54,19 @@ export function copyAsset(layers: AssetLayers, args: CopyAssetArgs): CopyAssetRe
 		)
 	}
 	const dir = args.scope === 'user' ? userAssetsDir(args.home) : projectAssetsDir(resolve(args.root))
+	const path = join(dir, source.file as string)
+	const location = tierFileLocation(path, args.scope, args.root, args.home)
 	const taken = assetCandidateFiles(name.name, resolved.fullName)
 		.map((file) => join(dir, file))
-		.find((path) => existsSync(path))
+		.find((file) => existsSync(file))
 	if (taken) {
 		throw new AssetError('exists', `${taken} already exists; edit it, or delete it first.`)
 	}
-	const path = join(dir, source.file as string)
+	if (location.dangling) {
+		throw new AssetError('exists', `${path} is on a link to something that does not exist; delete the link first.`)
+	}
 	mkdirSync(dir, { recursive: true })
-	copyFileSync(source.path, path)
+	// Exclusive, so a link put there since the check is not followed.
+	copyFileSync(source.path, path, constants.COPYFILE_EXCL)
 	return { path, source: source.path, from: args.copy }
 }

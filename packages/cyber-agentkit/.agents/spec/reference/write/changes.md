@@ -196,6 +196,8 @@ Record before 2026-12-23: (induced, from the code; cyber-agentkit#779)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#779; added sdd.decided-by cyber-agentkit#779.
 
+Changed by the fix that keeps reference writes from following links elsewhere: delete no longer reaches through a folder linked out of the repository. Updated through the command: text.
+
 ## R114
 
 Record before 2026-12-23: (induced, UC9, UC18)
@@ -259,3 +261,25 @@ Record before 2026-12-23: (induced, UC22)
 ## R127
 
 Record before 2026-12-23: (induced, UC23)
+
+## R226
+
+Induced from the fix that keeps reference writes from following links elsewhere.
+
+Changed after review: defines the repository, and says what delete removes and what defaults --check does. Updated through the command: text.
+
+## R227
+
+Induced from the fix that keeps migrate from following links elsewhere. A manual row, not a refusal of the run, since R121 already leaves what migrate cannot change to a person.
+
+Changed after review: renames that links meet no longer block other files, run twice, or bring a renamed file back. Updated through the command: text.
+
+Re-review F11, F12, S12: a link to a moved file keeps its whole name; a kept name still takes its content changes; the new name stays free. Updated through the command: text.
+
+## R228
+
+Induced after review: the folder was taken as its own boundary, so a linked folder approved what it led to.
+
+Changed: a link in a home folder's own repository, such as one of dotfiles, is the person's own. Updated through the command: text.
+
+Re-review S11: name the real location and the rule that bounds it. Updated through the command: text.

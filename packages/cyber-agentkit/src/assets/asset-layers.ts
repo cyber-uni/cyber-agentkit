@@ -13,7 +13,13 @@ export type AssetTier = 'managed' | 'project' | 'user' | 'plugin' | 'default'
 
 /** A fault that never stops a name from resolving. The `code` is stable; the `message` is for a person. */
 export type AssetWarning = {
-	code: 'default-folder-missing' | 'default-in-tier' | 'file-ignored' | 'selection-invalid'
+	code:
+		| 'default-folder-missing'
+		| 'default-in-tier'
+		| 'file-ignored'
+		| 'not-utf8'
+		| 'selection-empty'
+		| 'selection-invalid'
 	message: string
 }
 

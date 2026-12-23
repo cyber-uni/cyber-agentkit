@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer'
 import { type Dirent, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import type { AssetLayer, AssetLayers, AssetTier, AssetWarning } from './asset-layers.js'
@@ -93,6 +94,8 @@ type Contribution = {
 	body: string
 	binary: boolean
 	hasBody: boolean
+	/** Set for a text file that is not valid UTF-8, so `body` holds replacement characters. */
+	notUtf8: boolean
 	format: AssetFormat
 }
 
@@ -181,6 +184,31 @@ function readSelection(layers: readonly AssetLayer[], name: string, warn: Warn):
 }
 
 /**
+ * What an ambiguous name can be answered with: each plugin, and `default`, whose file can answer it. An
+ * empty file never answers a bare name, so `select` refuses it and it is not offered.
+ */
+function offered(
+	holders: ReadonlyMap<string, Contribution>,
+	defaultContribution: Contribution | undefined,
+): { plugins: string[]; all: string[] } {
+	const plugins = [...holders].filter(([, { hasBody }]) => hasBody).map(([plugin]) => plugin)
+	return { plugins, all: [...plugins, ...(defaultContribution?.hasBody ? ['default'] : [])] }
+}
+
+/** How to settle an ambiguous name, to follow the plugins that hold it. */
+function ambiguityAdvice(
+	name: string,
+	holders: ReadonlyMap<string, Contribution>,
+	defaultContribution: Contribution | undefined,
+): string {
+	const { plugins, all } = offered(holders, defaultContribution)
+	const place = 'put the file in a project or user assets folder'
+	if (!all.length) return `, and every file that holds it is empty; ${place}, with content`
+	const ask = plugins[0] === undefined ? '' : ` ask for ${plugins[0]}/${name},`
+	return `; run "asset select ${name} <option>" (options: ${all.join(', ')}),${ask} or ${place}`
+}
+
+/**
  * The stack of an asset name: nothing extends or merges, so the highest tier holding the name answers
  * whole. Below the tiers, one plugin answers over the skill's own file; several plugins make the name
  * ambiguous unless a tier or a selection answers, or a qualified name picks one.
@@ -204,6 +232,13 @@ function plan(
 	if (tiered.some(({ hasBody }) => hasBody)) return { entries: lowest, builtBy: 'none' }
 	const chosen = readSelection(layers, ref.name, warn)
 	if (chosen !== undefined) {
+		const named = chosen === 'default' ? defaultContribution : holders.get(chosen)
+		if (named && !named.hasBody) {
+			warn(
+				'selection-empty',
+				`the selection of "${ref.name}" names ${chosen}, whose file is empty, so that file does not answer`,
+			)
+		}
 		if (chosen === 'default' && defaultContribution) return { entries: lowest, builtBy: 'selection' }
 		const held = holders.get(chosen)
 		if (held) return { entries: [...lowest, entry(chosen, held)], builtBy: 'selection' }
@@ -218,7 +253,7 @@ function plan(
 		return {
 			status: 'ambiguous',
 			cause: 'unordered',
-			message: `the plugins ${names.join(', ')} hold it; run "asset select ${ref.name} <option>" (options: ${names.join(', ')}${defaultContribution ? ', default' : ''}), ask for ${names[0]}/${ref.name}, or put the file in a project or user assets folder`,
+			message: `the plugins ${names.join(', ')} hold it${ambiguityAdvice(ref.name, holders, defaultContribution)}`,
 		}
 	}
 	const [only] = plugins
@@ -237,7 +272,10 @@ function readContribution(
 	if (layer.tier !== 'default' && !fullName) {
 		const stray = join(layer.dir, `${name}.default.md`)
 		if (stray !== without && tryRead(stray) !== undefined) {
-			warnAt(display(stray))('default-in-tier', "it is ignored: a default goes in a skill's references/ folder")
+			warnAt(display(stray))(
+				'default-in-tier',
+				"it is ignored: a skill's default asset is a file in the skill's own assets/ folder",
+			)
 		}
 	}
 	const hits = assetCandidateFiles(name, fullName).flatMap((file) => {
@@ -258,7 +296,8 @@ function readContribution(
 	if (!held) entry.empty = true
 	const format = binary ? 'binary' : formatOfAssetFile(hit.file)
 	// An empty file under a full file name is still the file of that name, so it answers.
-	return { layer, entry, label, path: hit.path, body, binary, hasBody: fullName || held, format }
+	const notUtf8 = !binary && !isUtf8(hit.bytes)
+	return { layer, entry, label, path: hit.path, body, binary, hasBody: fullName || held, notUtf8, format }
 }
 
 /**
@@ -341,10 +380,9 @@ export function resolveAsset(
 				code: 'reference-ambiguous',
 				message: decided.message,
 				cause: 'unordered',
-				options: [
-					...[...holders.keys()].map((plugin) => `${plugin}/${ref.name}`),
-					...(defaultContribution ? ['default'] : []),
-				],
+				options: offered(holders, defaultContribution).all.map((option) =>
+					option === 'default' ? option : `${option}/${ref.name}`,
+				),
 			}
 		}
 		for (const { entry } of contributions) if (entry.outcome === '') entry.outcome = 'not used (qualified name)'
@@ -397,8 +435,23 @@ export function resolveAsset(
 		return row
 	})
 	const answer = whole as Contribution
+	if (answer.notUtf8) {
+		warnAt(display(answer.path))(
+			'not-utf8',
+			'it is not valid UTF-8, so some characters were replaced with \uFFFD; save it as UTF-8',
+		)
+	}
 	const held = answer.binary ? { path: resolve(answer.path) } : { content: answer.body }
 	return { ...result, status: 'found', ...held, format: answer.format, metadata: {} }
+}
+
+/** Why an ambiguous name offers no option to choose; for any other answer, `undefined`. */
+export function noOptionReason({
+	status,
+	options,
+	message,
+}: Pick<ResolvedAsset, 'status' | 'options' | 'message'>): string | undefined {
+	return status === 'ambiguous' && !options?.length ? message : undefined
 }
 
 /** Every name a layer's files give; empty for a layer that is missing, unreadable, or skipped. */
