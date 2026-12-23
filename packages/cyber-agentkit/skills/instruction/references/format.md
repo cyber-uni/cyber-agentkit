@@ -12,7 +12,7 @@ person edits an opted-in file such as an `AGENTS.md` or a `SKILL.md`, and the ch
    - skipped: the file does not opt in to the instruction language. It is not a finding;
    - refused: the file is left unchanged and its problems are listed, because `instruction check` would fail on it (a
      duplicate or invalid id, an edge to nothing), an annotation sits where the model skips it, the same key is in two
-     annotations of one element, or the rendering would change the file's model. Say each problem; fixing it is the
+     annotations of one element, a short key is declared twice in the front matter, or the rendering would change the file's model. Say each problem; fixing it is the
      author's edit, then run `format` again;
    - a path that is missing, cannot be read, or cannot be written.
    With `--check`, name each file that is not canonical. The run fails, with a non-zero exit, when a file is refused, a
