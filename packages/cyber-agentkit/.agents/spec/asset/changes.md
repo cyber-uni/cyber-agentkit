@@ -299,3 +299,99 @@ Spec judge, cyber-agentkit#798: this path had no extension.
 ## R92
 
 Spec judge, second round, cyber-agentkit#798: from the code, `readContribution` and `candidateFiles`; it was part of R82.
+
+## R6.1
+
+Induced from asset-command by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R79.1
+
+Induced from select-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R79.2
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R80.1
+
+Induced from copy-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R80.2
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R81.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R81.2
+
+Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R82.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R82.2
+
+Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R83.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R83.2
+
+Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R84.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R85.1
+
+Induced from asset-resolve-command by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R85.2
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R85.3
+
+Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R86.1
+
+Induced from asset-catalog by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R86.2
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R87.1
+
+Induced from asset-where by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R87.2
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R88.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R89.1
+
+Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R90.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R90.2
+
+Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R92.1
+
+Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.

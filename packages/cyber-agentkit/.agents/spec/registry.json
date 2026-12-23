@@ -395,6 +395,231 @@
 			},
 			"retired": []
 		},
+		".agents/spec/asset/realization.md": {
+			"statements": {
+				"R6.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-command",
+							"resolved": []
+						}
+					]
+				},
+				"R79.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "select-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R79.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R80.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "copy-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R80.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R81.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R81.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-name",
+							"resolved": []
+						}
+					]
+				},
+				"R82.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R82.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-name",
+							"resolved": []
+						}
+					]
+				},
+				"R83.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R83.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-name",
+							"resolved": []
+						}
+					]
+				},
+				"R84.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R85.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-resolve-command",
+							"resolved": []
+						}
+					]
+				},
+				"R85.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R85.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-name",
+							"resolved": []
+						}
+					]
+				},
+				"R86.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-catalog",
+							"resolved": []
+						}
+					]
+				},
+				"R86.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R87.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-where",
+							"resolved": []
+						}
+					]
+				},
+				"R87.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R88.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R89.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-name",
+							"resolved": []
+						}
+					]
+				},
+				"R90.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R90.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-name",
+							"resolved": []
+						}
+					]
+				},
+				"R92.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		".agents/spec/asset/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/dependencies/README.md": {
 			"statements": {
 				"K1": {
@@ -33876,6 +34101,319 @@
 		},
 		".agents/spec/spec.md": {
 			"statements": {},
+			"retired": []
+		},
+		"src/assets/asset-catalog.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R86",
+							"resolved": [
+								".agents/spec/asset/README.md#R86"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R86",
+							"resolved": [
+								".agents/spec/asset/README.md#R86"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R86, R89}",
+							"resolved": [
+								".agents/spec/asset/README.md#R86",
+								".agents/spec/asset/README.md#R89"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/asset-command.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R6",
+							"resolved": [
+								".agents/spec/asset/README.md#R6"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/asset-name.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R81, R90}",
+							"resolved": [
+								".agents/spec/asset/README.md#R81",
+								".agents/spec/asset/README.md#R90"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R83, R90}",
+							"resolved": [
+								".agents/spec/asset/README.md#R83",
+								".agents/spec/asset/README.md#R90"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R89, R92}",
+							"resolved": [
+								".agents/spec/asset/README.md#R89",
+								".agents/spec/asset/README.md#R92"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R90",
+							"resolved": [
+								".agents/spec/asset/README.md#R90"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R81, R85}",
+							"resolved": [
+								".agents/spec/asset/README.md#R81",
+								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/asset-resolve-command.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R85",
+							"resolved": [
+								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R85",
+							"resolved": [
+								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R85",
+							"resolved": [
+								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/asset-where.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R87",
+							"resolved": [
+								".agents/spec/asset/README.md#R87"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R82",
+							"resolved": [
+								".agents/spec/asset/README.md#R82"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/copy-asset.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/resolve-asset.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R81",
+							"resolved": [
+								".agents/spec/asset/README.md#R81"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R83, R84}",
+							"resolved": [
+								".agents/spec/asset/README.md#R83",
+								".agents/spec/asset/README.md#R84"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R82, R92}",
+							"resolved": [
+								".agents/spec/asset/README.md#R82",
+								".agents/spec/asset/README.md#R92"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R88, R89}",
+							"resolved": [
+								".agents/spec/asset/README.md#R88",
+								".agents/spec/asset/README.md#R89"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R85",
+							"resolved": [
+								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R90",
+							"resolved": [
+								".agents/spec/asset/README.md#R90"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/select-asset.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R79, R88}",
+							"resolved": [
+								".agents/spec/asset/README.md#R79",
+								".agents/spec/asset/README.md#R88"
+							]
+						}
+					]
+				}
+			},
 			"retired": []
 		},
 		"src/instruction-design/instruction-check-commands.spec.md": {

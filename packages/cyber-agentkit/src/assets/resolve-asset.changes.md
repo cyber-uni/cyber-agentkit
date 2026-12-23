@@ -1,0 +1,27 @@
+# Changes
+
+The record of the statements of `resolve-asset.spec.md`.
+
+## E1
+
+Created through the command (induced), from asset#R81.
+
+## E2
+
+Created through the command (induced), from asset#{R83, R84}.
+
+## E3
+
+Created through the command (induced), from asset#{R82, R92}.
+
+## E4
+
+Created through the command (induced), from asset#{R88, R89}.
+
+## E5
+
+Created through the command (induced), from asset#R85.
+
+## E6
+
+Created through the command (induced), from asset#R90.
