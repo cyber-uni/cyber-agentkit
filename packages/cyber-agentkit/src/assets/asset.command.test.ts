@@ -1,9 +1,9 @@
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { run } from '../cli.js'
 import { createAssetCommand } from './asset.command.js'
-import { assetSetup, put } from './asset.fixtures.js'
+import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
 
 type Group = { commands: { name: string; examples?: { command: string; description: string }[] }[] }
 
@@ -49,6 +49,23 @@ describe('asset create and update --from', () => {
 		expect(existsSync(join(skill, 'assets/new.txt'))).toBe(false)
 		expect(readFileSync(join(skill, 'assets/kept.txt'), 'utf8')).toBe('old\n')
 		stderr.mockRestore()
+		process.exitCode = undefined
+	})
+})
+
+describe('asset create and update with a binary --from file', () => {
+	it('E2: writes the bytes unchanged', async () => {
+		const { root, skill } = assetSetup()
+		const from = put(root, 'logo.png', binaryBytes)
+		const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
+		const write = (mode: string) =>
+			run(['node', 'cyber-agentkit', 'asset', mode, 'logo.png', '--skill', skill, '--root', root, '--from', from])
+		expect(await write('create')).toBe(0)
+		expect(readFileSync(join(skill, 'assets/logo.png'))).toEqual(binaryBytes)
+		writeFileSync(join(skill, 'assets/logo.png'), 'old')
+		expect(await write('update')).toBe(0)
+		expect(readFileSync(join(skill, 'assets/logo.png'))).toEqual(binaryBytes)
+		stdout.mockRestore()
 		process.exitCode = undefined
 	})
 })

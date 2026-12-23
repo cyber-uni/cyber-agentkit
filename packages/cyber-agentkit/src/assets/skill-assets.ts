@@ -120,7 +120,7 @@ export function writeAsset(
 	skill: string,
 	root: string,
 	path: string,
-	content: string,
+	content: string | Uint8Array,
 ): string {
 	const dir = assetsDir(skill, root, true)
 	const file = assetFile(dir, path)

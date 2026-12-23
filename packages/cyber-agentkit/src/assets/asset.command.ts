@@ -41,10 +41,10 @@ function usage(message: string): never {
 	throw CliError.reported(exitCodes.usage)
 }
 
-/** The bytes `--from` names, as text; a file that cannot be read is a refusal of its own, and nothing is written. */
-function readFrom(from: string): string {
+/** The bytes `--from` names; a file that cannot be read is a refusal of its own, and nothing is written. */
+function readFrom(from: string): Buffer {
 	try {
-		return readFileSync(resolve(from), 'utf8')
+		return readFileSync(resolve(from))
 	} catch (error) {
 		throw new AssetError('from-unreadable', `--from ${from} cannot be read: ${(error as Error).message}`)
 	}

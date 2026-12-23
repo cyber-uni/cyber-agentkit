@@ -34163,6 +34163,17 @@
 							]
 						}
 					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#UC1",
+							"resolved": [
+								".agents/spec/asset/README.md#UC1"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
