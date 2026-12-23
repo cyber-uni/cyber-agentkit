@@ -35,6 +35,8 @@ Writes and removes the selection file of a name.
   <!-- ail sdd.from: asset#K11, src/assets/select-asset.ts -->
 - **E10** (induced) clearing removes a selection link that dangles.
   <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
+- **E11** (induced) a selection that a link takes to a place inside `node_modules` at any depth is refused.
+  <!-- ail sdd.from: asset#R97, src/assets/select-asset.ts -->
 
 ## Decision graph
 
@@ -51,4 +53,5 @@ flowchart TD
   D -->|"E8: the root is the home folder"| PE8([the link is followed])
   D -->|"E9: the root is a link"| PE9([the repository of its target])
   D -->|"E10: clear a dangling selection link"| PE10([the link is removed])
+  D -->|"E11: a link takes the selection inside a nested node_modules"| PE11([refused])
 ```

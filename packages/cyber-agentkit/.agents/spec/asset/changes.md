@@ -540,6 +540,8 @@ Second round of the fix for writes through links, after a cold review: induced f
 
 Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
+One simple rule for tool folders at any depth. Updated through the command: text.
+
 ## R96.1
 
 Induced from skill-assets: the edge follows how the code is split.

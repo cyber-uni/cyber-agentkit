@@ -41,3 +41,7 @@ Induced from src/assets/select-asset.ts: Third round of the fix for writes throu
 ## E10
 
 Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.
+
+## E11
+
+Induced from src/assets/select-asset.ts: One simple rule for tool folders at any depth.

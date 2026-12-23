@@ -21,7 +21,7 @@ Says where a read or a write of a path lands once every link is followed, so a c
   <!-- ail sdd.from: asset#R2, src/assets/link-location.ts -->
 - **E3** (induced) links that loop give no location.
   <!-- ail sdd.from: asset#R2, src/assets/link-location.ts -->
-- **E4** (induced) the location names which of its folders and file a link target gave.
+- **E4** (induced) the location names each link followed, where the links before it lead.
   <!-- ail sdd.from: asset#R2, src/assets/link-location.ts -->
 
 ## Decision graph
@@ -32,5 +32,5 @@ flowchart TD
   D -->|"E1: chains of links, relative targets, and linked parent folders are followed"| O1([a location])
   D -->|"E2: a dangling link gives its target and is reported as dangling"| O2([a dangling location])
   D -->|"E3: links that loop give no location"| O3([no location])
-  D -->|"E4: a link target gave part of the location"| PE4([the part is named])
+  D -->|"E4: the location names each link followed, where the links before it lead"| PE4([the part is named])
 ```

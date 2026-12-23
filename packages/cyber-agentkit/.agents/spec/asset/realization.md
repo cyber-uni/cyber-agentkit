@@ -22,7 +22,7 @@ The realization of the [asset](README.md) design criteria that #798 and the fix 
 
 ## R2
 
-- **R2.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E1`, `src/assets/skill-assets.test.ts#E2`, `src/assets/skill-assets.test.ts#E3`, `src/assets/skill-assets.test.ts#E4`, `src/assets/skill-assets.test.ts#E5`, `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E7`, `src/assets/skill-assets.test.ts#E8`, `src/assets/skill-assets.test.ts#E9`, `src/assets/skill-assets.test.ts#E10`, `src/assets/skill-assets.test.ts#E11`, `src/assets/skill-assets.test.ts#E12`.
+- **R2.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E1`, `src/assets/skill-assets.test.ts#E2`, `src/assets/skill-assets.test.ts#E3`, `src/assets/skill-assets.test.ts#E4`, `src/assets/skill-assets.test.ts#E5`, `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E7`, `src/assets/skill-assets.test.ts#E8`, `src/assets/skill-assets.test.ts#E9`, `src/assets/skill-assets.test.ts#E10`, `src/assets/skill-assets.test.ts#E11`, `src/assets/skill-assets.test.ts#E12`, `src/assets/skill-assets.test.ts#E13`, `src/assets/skill-assets.test.ts#E14`.
   <!-- ail sdd.from: skill-assets -->
 - **R2.2** (induced) by-path -> links: [link-location intent](../../../src/assets/link-location.spec.md#intent). Tests: vitest tests `src/assets/link-location.test.ts#E1`, `src/assets/link-location.test.ts#E2`, `src/assets/link-location.test.ts#E3`, `src/assets/link-location.test.ts#E4`.
   <!-- ail sdd.from: link-location -->
@@ -147,9 +147,9 @@ The realization of the [asset](README.md) design criteria that #798 and the fix 
 
 ## R97
 
-- **R97.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E5`, `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E8`, `src/assets/skill-assets.test.ts#E9`, `src/assets/skill-assets.test.ts#E10`.
+- **R97.1** (induced) cli -> by-path: [skill-assets intent](../../../src/assets/skill-assets.spec.md#intent). Tests: vitest tests `src/assets/skill-assets.test.ts#E5`, `src/assets/skill-assets.test.ts#E6`, `src/assets/skill-assets.test.ts#E8`, `src/assets/skill-assets.test.ts#E9`, `src/assets/skill-assets.test.ts#E10`, `src/assets/skill-assets.test.ts#E13`, `src/assets/skill-assets.test.ts#E14`.
   <!-- ail sdd.from: skill-assets -->
-- **R97.2** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E4`, `src/assets/select-asset.test.ts#E6`.
+- **R97.2** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E4`, `src/assets/select-asset.test.ts#E6`, `src/assets/select-asset.test.ts#E11`.
   <!-- ail sdd.from: select-asset -->
 - **R97.3** (induced) cli -> copier: [copy-asset intent](../../../src/assets/copy-asset.spec.md#intent). Tests: vitest tests `src/assets/copy-asset.test.ts#E7`.
   <!-- ail sdd.from: copy-asset -->

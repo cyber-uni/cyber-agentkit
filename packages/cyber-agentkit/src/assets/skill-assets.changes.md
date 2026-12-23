@@ -22,6 +22,8 @@ Induced from src/assets/skill-assets.ts: the fix for writes through links. Updat
 
 Induced from src/assets/skill-assets.ts: the second round of the fix for writes through links.
 
+One simple rule for tool folders at any depth. Updated through the command: text.
+
 ## E6
 
 Induced from src/assets/skill-assets.ts: the second round of the fix for writes through links.
@@ -33,6 +35,8 @@ Induced from src/assets/skill-assets.ts: the second round of the fix for writes 
 ## E8
 
 Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+One simple rule for tool folders at any depth. Updated through the command: text.
 
 ## E9
 
@@ -49,3 +53,11 @@ Induced from src/assets/skill-assets.ts: Third round of the fix for writes throu
 ## E12
 
 Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+## E13
+
+Induced from src/assets/skill-assets.ts: One simple rule for tool folders at any depth.
+
+## E14
+
+Induced from src/assets/skill-assets.ts: One simple rule for tool folders at any depth.
