@@ -1,3 +1,5 @@
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assetSetup, put } from './asset.fixtures.js'
@@ -23,5 +25,69 @@ describe('select asset', () => {
 		expect(selectAsset(layers, { root, home, name: 'x.json', option: 'default' }).after).toMatchObject({
 			content: 'skill\n',
 		})
+	})
+})
+
+describe('select asset through links', () => {
+	function setup() {
+		const made = assetSetup()
+		put(made.pluginA, 'assets/x.json', 'a\n')
+		const outside = mkdtempSync(join(tmpdir(), 'outside-'))
+		const select = (scope: 'project' | 'user', clear = false) =>
+			selectAsset(made.layers, {
+				root: made.root,
+				home: made.home,
+				name: 'x.json',
+				scope,
+				...(clear ? { clear } : { option: 'plugin-a' }),
+			})
+		return { ...made, outside, select }
+	}
+	const refused = expect.objectContaining({ code: 'path-invalid' })
+
+	it('E2: never writes a project selection through a link that leaves the repository', () => {
+		const existing = setup()
+		const target = put(existing.outside, 'kept', 'k')
+		mkdirSync(join(existing.root, '.agents/assets'), { recursive: true })
+		symlinkSync(target, join(existing.root, '.agents/assets/x.json.select'))
+		expect(() => existing.select('project')).toThrow(refused)
+		expect(readFileSync(target, 'utf8')).toBe('k')
+
+		const dangling = setup()
+		mkdirSync(join(dangling.root, '.agents/assets'), { recursive: true })
+		symlinkSync(join(dangling.outside, 'none'), join(dangling.root, '.agents/assets/x.json.select'))
+		expect(() => dangling.select('project')).toThrow(refused)
+		expect(existsSync(join(dangling.outside, 'none'))).toBe(false)
+
+		const folder = setup()
+		symlinkSync(folder.outside, join(folder.root, '.agents'))
+		expect(() => folder.select('project')).toThrow(refused)
+		expect(existsSync(join(folder.outside, 'assets'))).toBe(false)
+	})
+
+	it('E2: never clears a project selection a link leads out of the repository', () => {
+		const folder = setup()
+		const target = put(folder.outside, 'assets/x.json.select', 'plugin-a\n')
+		symlinkSync(folder.outside, join(folder.root, '.agents'))
+		expect(() => folder.select('project', true)).toThrow(refused)
+		expect(existsSync(target)).toBe(true)
+
+		const file = setup()
+		const kept = put(file.outside, 'kept', 'plugin-a\n')
+		const link = join(file.root, '.agents/assets/x.json.select')
+		mkdirSync(join(link, '..'), { recursive: true })
+		symlinkSync(kept, link)
+		expect(() => file.select('project', true)).toThrow(refused)
+		expect(lstatSync(link).isSymbolicLink()).toBe(true)
+	})
+
+	it('E3: follows a link in the user folder to wherever it leads', () => {
+		const { home, outside, select } = setup()
+		mkdirSync(join(home, '.agents/assets'), { recursive: true })
+		symlinkSync(join(outside, 'chosen'), join(home, '.agents/assets/x.json.select'))
+		select('user')
+		expect(readFileSync(join(outside, 'chosen'), 'utf8')).toBe('plugin-a\n')
+		select('user', true)
+		expect(existsSync(join(home, '.agents/assets/x.json.select'))).toBe(false)
 	})
 })

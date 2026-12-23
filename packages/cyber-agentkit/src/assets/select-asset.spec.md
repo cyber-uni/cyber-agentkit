@@ -17,6 +17,10 @@ Writes and removes the selection file of a name.
 
 - **E1** (induced) a full file name is selected among the plugins and the skill that hold a file of exactly that name, in `<name>.select`; an option that holds none is refused.
   <!-- ail sdd.from: asset#{R79, R88} -->
+- **E2** (induced) a project selection file whose real location is outside the repository root, a dangling link and a linked parent folder included, is refused with `path-invalid`: nothing is written or removed.
+  <!-- ail sdd.from: asset#R79 -->
+- **E3** (induced) in the user scope, a link is followed wherever it leads.
+  <!-- ail sdd.from: asset#R79 -->
 
 ## Decision graph
 
@@ -24,4 +28,6 @@ Writes and removes the selection file of a name.
 flowchart TD
   A[a call reaches this piece] --> D{what holds}
   D -->|"E1: a full file name is selected among the plugins and the skill that hold a file of exactly that name, in name.select; an option that holds none is refused"| O1([done])
+  D -->|"E2: a project selection file leads out of the repository through a link"| O2([refused])
+  D -->|"E3: a user selection file is on a link"| O3([the link is followed])
 ```
