@@ -5,7 +5,12 @@ import { formatInstructionFile } from '../instruction-language/format-instructio
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { findRepeatedDeclaration, instructionLookup } from '../instruction-language/repeated-declaration.js'
-import { type InstructionFileLookup, isUrl, pathFrom } from '../instruction-language/resolve-edges.js'
+import {
+	type InstructionFileLookup,
+	isUrl,
+	missingDeclaredFile,
+	pathFrom,
+} from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
 import { isExternal, leavesFolder, linkTargets } from './skill-text.js'
@@ -245,9 +250,10 @@ function declaresOutsideFile(
 	problem: InstructionCheckProblem,
 ): boolean {
 	const path = model?.declarations?.find(
-		(one) => one.line === problem.line && problem.message.includes(`\`${one.key}\` stands for`),
+		(one) => one.line === problem.line && problem.message === missingDeclaredFile(one).message,
 	)?.path
-	return path !== undefined && leavesFolder(path) && existsSync(join(skill.folder, path))
+	if (path === undefined) return false
+	return path.startsWith('/') ? existsSync(path) : leavesFolder(path) && existsSync(join(skill.folder, path))
 }
 
 /**

@@ -109,6 +109,13 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${why}`
 }
 
+/** The problem of a declaration that names a file that is not there. */
+export const missingDeclaredFile = ({ key, target, line }: InstructionDeclaration): InstructionProblem => ({
+	code: 'missing-declared-file',
+	message: `the short key \`${key}\` stands for \`${target}\`, a file that is not there`,
+	line,
+})
+
 /**
  * A declaration, and whether the file it names is there (instruction-model/imports R8). A reference loaded by name does
  * not say where it lives, so a path it declares names no file and is not looked for (R23).
@@ -151,13 +158,7 @@ export function resolveInstructionEdges(
 				line: edge.line,
 			}))
 	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup))
-	const missing = (declarations ?? [])
-		.filter(({ status }) => status === 'unresolved')
-		.map(({ key, target, line }) => ({
-			code: 'missing-declared-file' as const,
-			message: `the short key \`${key}\` stands for \`${target}\`, a file that is not there`,
-			line,
-		}))
+	const missing = (declarations ?? []).filter(({ status }) => status === 'unresolved').map(missingDeclaredFile)
 	return {
 		...model,
 		...(declarations === undefined ? {} : { declarations }),

@@ -58,7 +58,7 @@ in nowhere is checked against none of them, and its report has no `instruction-l
   <!-- ail sdd.decided-by: cyber-agentkit#666 -->
 - **E10** (induced) INL-1 fails a short key declared twice, a name that is no short key, a declaration that names no one whole target, a version in an import, and front matter that writes a declaration twice, in `SKILL.md` or in a reference.
   <!-- ail sdd.from: imports#{R3, R4, R5, R6, R13} -->
-- **E11** (induced) INL-4 fails a declared file that is not there and an address added to a URL that has a fragment. It says nothing of a declared file that is there outside the skill folder, which is SHP-8's to report.
+- **E11** (induced) INL-4 fails a declared file that is not there and an address added to a URL that has a fragment. It says nothing of a declared file that is there outside the skill folder, an absolute path included, which is SHP-8's to report.
   <!-- ail sdd.from: imports#{R7, R8, R17} -->
 - **E12** (induced) INL-8 counts a link as declared when a dependency covers it through a short key.
   <!-- ail sdd.from: imports#R21 -->

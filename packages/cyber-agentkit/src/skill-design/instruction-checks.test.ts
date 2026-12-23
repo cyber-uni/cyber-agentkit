@@ -284,6 +284,12 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 		const found = byId(checkInstructionLanguage(skill))['INL-4']
 		expect(found?.message).toContain('gone.md')
 		expect(found?.message).not.toContain('other.md')
+		const absolute = (path: string) => {
+			const files = { 'SKILL.md': optedMd, 'references/a.md': `<!-- ail 1.0; imports.up: ${path} -->\n\n# Spec\n` }
+			return byId(checkInstructionLanguage(makeSkill(files)))['INL-4']
+		}
+		expect(absolute(join(skill.folder, '..', 'other.md'))).toMatchObject({ status: 'pass' })
+		expect(absolute(join(skill.folder, '..', 'gone.md'))).toMatchObject({ status: 'fail' })
 	})
 
 	it('E13: INL-3 fails an address on a short key that names more than one section, and INL-4 does not (R19)', () => {

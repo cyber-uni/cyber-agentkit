@@ -64,6 +64,8 @@ Induced from `checkInstructionLanguage` (cyber-agentkit#795).
 
 Induced from `checkInstructionLanguage` (cyber-agentkit#795).
 
+Induced from instruction-checks.ts `declaresOutsideFile` (cyber-agentkit#795). Updated through the command: text.
+
 ## E12
 
 Induced from `declares` (cyber-agentkit#795).
