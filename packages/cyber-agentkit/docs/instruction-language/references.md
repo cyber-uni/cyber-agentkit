@@ -36,6 +36,7 @@ A target is one of these:
 | A whole file, of any kind | `scripts/tag.sh` |
 | A [reference](/cyber-agentkit/reference-system/) by name | `ref:commit.message` |
 | One section of a reference | `ref:commit.message#tone` |
+| An asset by its full file name | `asset:issue-template.md` |
 
 Paths are relative to the file you write in.
 
@@ -43,6 +44,12 @@ A dependency on a **section** covers everything under it, subsections included. 
 one item or paragraph, what is nested in it, and what it depends on.
 
 `instruction check` does not look up `ref:` targets, because what a name resolves to depends on the machine.
+
+An asset is a file an agent loads by name. Its name is the full file name, with the extension, and it has no `#id`. The file
+with exactly that name answers, from the highest tier that holds it. `instruction check` does look for an asset, where
+`asset load` does, with the `assets/` folder of the skill that holds the file below the other tiers, and fails a dependency
+on one that is missing or that two plugins hold. `skill check` and `skill test` look where a test run reads, and a change
+to the asset makes the cases that depend on it stale.
 
 ### For the whole file
 
@@ -81,8 +88,8 @@ After that, `style#tone` works in every `depends` of the file, and `[style#tone]
 
 - A key is letters, digits, and `-`, and starts with a letter. Pick one that resembles the target's name, so a reader who
   sees only the key can still find the file.
-- It stands for one whole file, URL, or reference: `docs/style.md`, `https://example.com/spec`, or `ref:commit.message`.
-  Put the `#id` where you use the key.
+- It stands for one whole file, URL, reference, or asset: `docs/style.md`, `https://example.com/spec`,
+  `ref:commit.message`, or `asset:issue-template.md`. Put the `#id` where you use the key.
 - A key for a URL takes the name of a part of the page: `spec#Key_Terms` or `code#L10-L20`. The name starts with a letter
   and holds letters, digits, `-`, `_`, and `.`. The URL may have a `#` part of its own; the two are kept apart. AIL
   doesn't look for the part on the page.
