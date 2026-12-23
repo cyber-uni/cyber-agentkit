@@ -194,6 +194,13 @@ describe('front matter that writes a declaration twice (instruction-model/import
 		expect(first.scopes['root']).not.toBe(second.scopes['root'])
 		edit(skill, 'SKILL.md', 'name: release-notes', 'name: release-notes\nlicense: MIT')
 		expect(read(skill).scopes['root']).not.toBe(first.scopes['root'])
+		// Each line of a value counts, those of the declaration the YAML reader drops included.
+		const block = (item: string) => {
+			const one = optedInSkill()
+			edit(one, 'SKILL.md', version, twice(`\n    - ${item}`))
+			return read(one).scopes['root']
+		}
+		expect(block('a.md')).not.toBe(block('c.md'))
 		// The description is still the trigger scope's alone.
 		const listed = read(skill)
 		edit(skill, 'SKILL.md', 'Write or audit', 'Draft or audit')

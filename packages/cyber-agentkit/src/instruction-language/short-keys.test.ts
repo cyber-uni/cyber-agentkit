@@ -390,3 +390,28 @@ describe('findRepeatedDeclaration', () => {
 			expect(findRepeatedDeclaration(front(lines))).toBeUndefined()
 	})
 })
+	it('E15: finds one whatever the two values are, and none written inside a value (imports R5)', () => {
+		const values = [
+			' b.md',
+			' [a.md, b.md]',
+			'\n    - a.md\n    - b.md',
+			' { ail.imports.z: 1 }',
+			'\n    a: 1\n    b: 2',
+			'',
+		]
+		for (const one of values)
+			for (const two of values) {
+				const text = front(`  ail.imports.k:${one}\n  ail.imports.k:${two}\n`)
+				const line = 5 + (one.match(/\n/g)?.length ?? 0)
+				expect(findRepeatedDeclaration(text), text).toMatchObject({ code: 'repeated-declaration', line })
+			}
+		const flow = '---\nmetadata: { ail.imports.k: [a, b], ail.imports.k: { c: d } }\n---\n\n# T\n'
+		expect(findRepeatedDeclaration(flow)).toMatchObject({ line: 2 })
+		const maps = '---\nmetadata:\n  ail.imports.k: [a]\nmetadata:\n  ail.imports.k: [b]\n---\n\n# T\n'
+		expect(findRepeatedDeclaration(maps)).toMatchObject({ line: 5 })
+		// A map that is a value of `metadata` declares no short key.
+		const inside = '  other: { ail.imports.k: a, ail.imports.k: b }\n'
+		expect(findRepeatedDeclaration(front(inside))).toBeUndefined()
+		expect(findRepeatedDeclaration(front(`  other: 1\n${inside}`))).toBeUndefined()
+	})
+

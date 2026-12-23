@@ -1,5 +1,5 @@
 import { parseDocument } from 'yaml'
-import { frontMatterBlock, repeatedDeclaration } from './front-matter.js'
+import { frontMatterBlock, repeatedDeclaration, writtenDeclarations } from './front-matter.js'
 import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { normalizePath } from './resolve-edges.js'
@@ -82,6 +82,6 @@ export function readPastRepeatedDeclaration(text: string): Record<string, unknow
 	if (!block || repeatedDeclaration(block) === undefined) return undefined
 	const value: unknown = parseDocument(block.raw).toJS()
 	const front = typeof value === 'object' && value !== null && !Array.isArray(value) ? value : {}
-	const declarations = block.raw.split('\n').filter((line) => /ail\.(?:imports|implements)\./.test(line))
+	const declarations = writtenDeclarations(block.raw).map(({ start, end }) => block.raw.slice(start, end).trimEnd())
 	return { ...front, 'declarations as written': declarations }
 }

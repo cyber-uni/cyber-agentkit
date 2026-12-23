@@ -1,4 +1,4 @@
-import { parse, parseDocument } from 'yaml'
+import { CST, Parser, parse, parseDocument } from 'yaml'
 import { splitCommas } from './annotations.js'
 import { withoutRecordKeys } from './record-keys.js'
 
@@ -217,42 +217,37 @@ export function frontMatterBlock(text: string): FrontMatterBlock | undefined {
  * block has no value; `undefined` for a block that is unreadable for no such reason, or that reads.
  */
 export function repeatedDeclaration({ raw, value }: FrontMatterBlock): { key: string; line: number } | undefined {
-	if (value !== undefined) return undefined
-	const repeated = parseDocument(raw).errors.flatMap(({ code, pos }) => (code === 'DUPLICATE_KEY' ? [pos[0]] : []))
-	if (repeated.length === 0) return undefined
-	// The reader keeps one of two equal keys. A `metadata` written twice is read once from each place it starts at, as one
-	// declaration may be in each map.
-	const starts = [0, ...repeated.filter((at) => keyAt(raw, at) === 'metadata')]
-	const found: { key: string; at: number }[] = []
-	for (const [index, start] of starts.entries()) {
-		const part = raw.slice(start, starts[index + 1])
-		const metadata = mapPairs(parseDocument(part).value)?.find((pair) => scalarValue(pair.key) === 'metadata')?.value
-		const [from, to] = [rangeOf(metadata)?.[0] ?? 0, rangeOf(metadata)?.[2] ?? 0]
-		for (const pair of mapPairs(metadata) ?? []) {
-			const key = scalarOf(pair.key)
-			if (key !== undefined && typeof key.value === 'string') found.push({ key: key.value, at: start + key.range[0] })
-		}
-		for (const at of repeated) {
-			const key = at >= start + from && at < start + to ? keyAt(raw, at) : undefined
-			if (key !== undefined) found.push({ key, at })
-		}
-	}
-	const seen = new Map<string, number>()
-	for (const { key, at } of found.sort((a, b) => a.at - b.at)) {
-		if (!isDeclarationKey(key)) continue
-		// The kept key of an equal pair may be the one an error is at, so a place counts once.
-		if (seen.has(key) && seen.get(key) !== at) return { key, line: raw.slice(0, at).split('\n').length + 1 }
-		seen.set(key, at)
+	if (value !== undefined || !parseDocument(raw).errors.some(({ code }) => code === 'DUPLICATE_KEY')) return undefined
+	const seen = new Set<string>()
+	for (const { key, start } of writtenDeclarations(raw)) {
+		if (seen.has(key)) return { key, line: raw.slice(0, start).split('\n').length + 1 }
+		seen.add(key)
 	}
 	return undefined
 }
 
-/** The key of the pair written at an offset of front matter, in a block map or in one written in braces. */
-function keyAt(raw: string, at: number): string | undefined {
-	const text = raw.slice(at)
-	const [first] = mapPairs(parseDocument(text).value) ?? mapPairs(parseDocument(`{${text}`).value) ?? []
-	const key = scalarValue(first?.key)
-	return typeof key === 'string' ? key : undefined
+/**
+ * Each declaration of a short key in the `metadata` of a front matter block, one written twice included: its key, and
+ * where its key starts and its value ends. The document the YAML reader builds holds one of two equal keys, so this
+ * reads the tokens it builds the document from.
+ */
+export function writtenDeclarations(raw: string): { key: string; start: number; end: number }[] {
+	const document = [...new Parser().parse(raw)].find((token) => token.type === 'document')
+	return writtenPairs(document?.value, raw.length)
+		.filter(({ key }) => key === 'metadata')
+		.flatMap(({ value, end }) => writtenPairs(value, end))
+		.filter(({ key }) => isDeclarationKey(key))
+}
+
+/** The pairs a map token holds whose key is a scalar; none for any other token. `end` is where the token ends. */
+function writtenPairs(token: CST.Token | null | undefined, end: number) {
+	if (token?.type !== 'block-map' && (token?.type !== 'flow-collection' || token.start.source !== '{')) return []
+	const startOf = (item: CST.CollectionItem | undefined) => item?.start[0]?.offset ?? item?.key?.offset
+	return token.items.flatMap((item, index) => {
+		const key = item.key && CST.isScalar(item.key) ? CST.resolveAsScalar(item.key)?.value : undefined
+		if (!item.key || key === undefined) return []
+		return [{ key, start: item.key.offset, value: item.value, end: startOf(token.items[index + 1]) ?? end }]
+	})
 }
 
 const isMap = (value: unknown): value is Record<string, unknown> =>
