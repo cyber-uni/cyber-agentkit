@@ -7,6 +7,7 @@ imports:
   agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   instruction-model: ../../instruction-model/README.md
   dependency-closure: ../../../../src/skill-design/dependency-closure.ts
+  imports: ../../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -375,23 +376,13 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R180** (induced) A case's own definition is its entry in the eval set, its files folder, its setup script, and the
   rubrics of the criteria it tests. A change to it makes that case stale and no other.
   <!-- ail sdd.from: UC6.25 -->
-- **R181** (induced) The expected result is kept per scope, in the scope's eval folder, as one entry per case keyed
-  by its ID. Each entry records the case's result per criterion, the portable tier or pinned model ID (R161), when it
-  was recorded, what R180 and R178 hash at that time, and which way the scope's inputs were taken (by the headings its
-  text names, or by edges, R224 to R227), so that a skill opting in or out makes its entries stale instead of reusing
-  them. Writing it changes only the entries of cases the run finished;
-  an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
+- **R181** (induced) The expected result is kept per scope, in the scope's eval folder, as one entry per case keyed by its ID. Each entry records the case's result per criterion, the portable tier or pinned model ID (R161), when it was recorded, the hash of the scope's inputs at that time (R180, with R178 or R224 to R227), and which way the scope's inputs were taken (by the headings its text names, or by edges, R224 to R227), so that a skill opting in or out makes its entries stale instead of reusing them. Writing it changes only the entries of cases the run finished; an entry of a case no longer in the eval set is dropped. The history of earlier expected results is kept per scope.
   <!-- ail sdd.from: UC6.11, UC6.12 -->
 - **R182** (induced) A criterion's result beside the expected one is computed from the entries of the cases that test it.
   When those entries were recorded at different times, the report gives the oldest.
   <!-- ail sdd.from: UC6.11 -->
-- **R224** (approved) For a skill that opts in (K19), the inputs of the
-  root scope are the front matter except the description and the argument hint, the text before the first `##` section,
-  the text that no section with an id owns, and what `metadata.ail.depends` and the edges declared in that text reach. A
-  section with an id that nothing reaches is no input of the root scope. In `SKILL.md`, an id on the `#` title owns only
-  the text before the first `##` section; a `##` section with no id of its own, and its subsections without one, stay
-  root text.
-  <!-- ail sdd.from: UC6.25, UC6.34; sdd.decided-by: cyber-agentkit#726 {Q48, O96} -->
+- **R224** (approved) For a skill that opts in (K19), the inputs of the root scope are the front matter except the description, the argument hint, and the declarations of short keys (instruction-model K18), the text before the first `##` section, the text that no section with an id owns, and what `metadata.ail.depends` and the edges declared in that text reach. A section with an id that nothing reaches is no input of the root scope. In `SKILL.md`, an id on the `#` title owns only the text before the first `##` section; a `##` section with no id of its own, and its subsections without one, stay root text.
+  <!-- ail sdd.from: UC6.25, UC6.34; sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#795 {P5, Q12}, Council 2026-12-22 -->
 - **R225** (approved) For a skill that opts in (K19), Markdown
   links and named references stay inputs even when no edge lists them, a named reference as the content a run resolves
   for it (R179). A Markdown link or a named reference that reaches a file that does not opt in counts that file whole. A
@@ -400,13 +391,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   edges reach, in turn. A section of it with an id counts only when an edge reaches it. Edges add inputs and never
   remove a link or a named reference.
   <!-- ail sdd.from: UC6.25, UC6.34 -->
-- **R226** (induced) For a skill that opts in (K19), the inputs of an instructions file's scope are that whole file, its
-  eval folder, the shared part of `SKILL.md` (the front matter except the description and the argument hint, and the
-  text before the first `##` section), the router row that links the file, what the file's own edges, file-wide and per
-  section, reach, and what the edges declared in the shared part reach (its file-wide `metadata.ail.depends` and the edges
-  in the text before the first `##`), and what each of those reaches in turn. A heading the scope's text names decides
-  nothing.
-  <!-- ail sdd.from: UC6.25, UC6.34 -->
+- **R226** (induced) For a skill that opts in (K19), the inputs of an instructions file's scope are that whole file, its eval folder, the shared part of `SKILL.md` (the front matter except the description, the argument hint, and the declarations of short keys (instruction-model K18), and the text before the first `##` section), the router row that links the file, what the file's own edges, file-wide and per section, reach, and what the edges declared in the shared part reach (its file-wide `metadata.ail.depends` and the edges in the text before the first `##`), and what each of those reaches in turn. A heading the scope's text names decides nothing.
+  <!-- ail sdd.from: UC6.25, UC6.34, R253 -->
 - **R227** (induced) An edge to a file reaches that file, counted as R225 says: whole when it does not opt in, and by
   its unowned text, its front matter except the description, and its own edges when it opts in. An edge to `#address` or
   `path#address` reaches the one section the address names and its whole subtree, subsections that have an id of their own
@@ -436,12 +422,12 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: UC6.25, UC6.34; sdd.why: “the description in the frontmatter should only affect triggering” -->
 - **R235** (approved) For a skill that opts in (K19), the test reads whether a reference loaded by name opts in from the reference's composed front matter ([reference](../../reference/README.md) K49), as `metadata.ail`; the comment form in a reference that has front matter does not make it opt in, and one with no front matter opts in with the comment form (instruction-model R33). (UC6.25, UC6.34)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
-- **R236** (assumed) For a skill that opts in (K19), a reference loaded by name that opts in adds its composed front matter, except the `description` and the record keys (instruction-model K11), to the inputs of each scope that reads the reference, as R225 says for a linked file; the text a run reads for the name has no front matter (reference K28), so the front matter is an input beside the content of R179, not part of it. A reference that does not opt in counts as R225 says. (UC6.25, UC6.34)
-  <!-- ail sdd.from: R225; sdd.why: it is the only reading under which R225 stays true without changing R225, R179, or the reference resolve outcome, and no shipped reference opts in, so no shipped case's hash changes -->
+- **R236** (assumed) For a skill that opts in (K19), a reference loaded by name that opts in adds its composed front matter, except the `description`, the record keys (instruction-model K11), and the declarations of short keys (instruction-model K18), to the inputs of each scope that reads the reference, as R225 says for a linked file; the text a run reads for the name has no front matter (reference K28), so the front matter is an input beside the content of R179, not part of it. A reference that does not opt in counts as R225 says. (UC6.25, UC6.34)
+  <!-- ail sdd.from: R225, R253; sdd.why: it is the only reading under which R225 stays true without changing R225, R179, or the reference resolve outcome, and no shipped reference opts in, so no shipped case's hash changes -->
 - **R237** (approved) For a skill that opts in (K19), a reference loaded by name whose composed front matter ([reference](../../reference/README.md) K49) holds no key counts as a reference with no front matter, so the comment form opts it in (R235); the record keys (instruction-model K11) are not part of the composed front matter, so a reference whose own files carry only record keys, such as a `notice`, is such a reference. A composed front matter that holds any other key does not let the comment opt it in (instruction-model R34). (UC6.25, UC6.34)
   <!-- ail sdd.from: R235, instruction-model#R33; sdd.decided-by: Council 2026-12-15 {Q15, O33}, Council 2026-12-15 Q17 -->
-- **R238** (induced) For a skill that opts in (K19), the composed front matter that R236 adds for a reference loaded by name is one input of each scope that reads it, named `reference <name> front matter`, and it covers the whole composed front matter except `description` and the record keys (instruction-model K11); a reference whose composed front matter holds nothing else adds no such input. (UC6.25, UC6.34)
-  <!-- ail sdd.from: dependency-closure; sdd.why: `src/skill-design/dependency-closure.ts` `frontOf`, commit 208350b20 -->
+- **R238** (induced) For a skill that opts in (K19), the composed front matter that R236 adds for a reference loaded by name is one input of each scope that reads it, named `reference <name> front matter`, and it covers the whole composed front matter except `description`, the record keys (instruction-model K11), and the declarations of short keys (instruction-model K18); a reference whose composed front matter holds nothing else adds no such input. (UC6.25, UC6.34)
+  <!-- ail sdd.from: dependency-closure, R253; sdd.why: `src/skill-design/dependency-closure.ts` `frontOf`, commit 208350b20 -->
 - **R239** (directed) For a skill that opts in (K19), an edge whose address names an entry (instruction-model K12) makes that entry alone an input, with what its own `depends` reaches, so a change elsewhere in its section leaves the case current. A scope that reads a section reads the text of its entries and does not follow their `depends`. (UC6.25, UC6.34)
   <!-- ail sdd.decided-by: cyber-agentkit#729, cyber-agentkit#726 {Q54, O102} -->
 - **R240** (directed) When a case that was current went stale, the report, and the estimate, name the command that explains what one such case reads. A case with no entry, and a run with every case current, get no hint. (UC6.25)
@@ -491,6 +477,16 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   say which count they rest on, and the expected file's own settings stay the skill's. An entry recorded at another
   count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
   <!-- ail sdd.from: UC6.33 -->
+- **R253** (approved) In a file that opts in, a declaration of a short key (instruction-model K18) is no input of any scope, whether it is in front matter or in the opt-in comment, whether or not the skill opts in, and whether the file is `SKILL.md`, a file it reaches, or a reference loaded by name. This holds wherever another criterion counts that file whole or counts its front matter. Adding, changing, or removing a declaration that no dependency uses leaves every case's result current. (UC6.25, UC6.34)
+  <!-- ail sdd.decided-by: cyber-agentkit#795 P5, Council 2026-12-22 -->
+- **R254** (approved) The reference system's own line that says what a reference implements is not a declaration of a short key: it counts as any other front matter key does. (UC6.25, UC6.34)
+  <!-- ail sdd.decided-by: cyber-agentkit#795 P12, Council 2026-12-22 -->
+- **R255** (induced) For a skill that opts in (K19), a dependency written with a short key adds the same inputs as the same dependency with the target written in the key's place, its address included. A target that adds no input when written out, such as a URL, is itself named as an input, so pointing the short key at another target makes the scopes that depend on it stale. For a skill that does not opt in, a dependency adds no input (R178), so neither does a short key. (UC6.25, UC6.34)
+  <!-- ail sdd.from: imports#{R1, R12} -->
+- **R256** (induced) R253 leaves nothing out of a file that declares no short key: its inputs are the same as if R253 did not exist. (UC6.25, UC6.28)
+  <!-- ail sdd.from: R253 -->
+- **R257** (induced) A case that stays current after an edit that changed only declarations no dependency uses is reported as fresh by section (R229). (UC6.34)
+  <!-- ail sdd.from: R229, R253 -->
 
 **Rounds and batches (UC6.35, UC6.36)**
 

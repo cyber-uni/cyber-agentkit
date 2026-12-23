@@ -348,6 +348,8 @@ Record before 2026-12-23: (induced, UC6.25)
 
 Record before 2026-12-23: (induced, UC6.11, UC6.12)
 
+Revised 2026-12-22 after the cold judge's findings: R178 is only for a skill that does not opt in. Updated through the command: text.
+
 ## R182
 
 Record before 2026-12-23: (induced, UC6.11)
@@ -360,6 +362,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 For cyber-agentkit#744: no longer cites `Q1 O2`, `F2 O2`, which names no place to look it up.
 
+The Council 2026-12-22, cyber-agentkit#795 Q12: approved the addition that lines declaring a short name do not count toward whether a result is current, which is P5. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 P5; added sdd.decided-by cyber-agentkit#795 Q12; added sdd.decided-by Council 2026-12-22.
+
 ## R225
 
 Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q2 O2 reopened; Q5 O1)
@@ -369,6 +373,8 @@ For cyber-agentkit#744: no longer cites `Q2 O2`, `Q5 O1`, which names no place t
 ## R226
 
 Record before 2026-12-23: (induced, UC6.25, UC6.34, revised by the Council 2026-12-16, #726 Q48 O96 (`metadata.ail.depends`); from the design record's Skill profile; revised on the Oracle's finding that the edges declared in the shared part of "`SKILL.md`" were never followed, so an edit to a section they reach left the command scopes fresh)
+
+Revised for cyber-agentkit#795 to agree with R253: a declaration of a short key is no input. Updated through the command: text; added sdd.from R253.
 
 ## R227
 
@@ -414,6 +420,8 @@ Record before 2026-12-23: (assumed, from the Council's Q9 O21 and R225 "whether 
 
 For cyber-agentkit#744: no longer cites `Q9 O21`, which names no place to look it up.
 
+Revised for cyber-agentkit#795 to agree with R253: a declaration of a short key is no input. Updated through the command: text; added sdd.from R253.
+
 ## R237
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter"; first induced from the code, evidence: `src/skill-design/dependency-closure.ts` `givenFront`, commit 208350b20; read with R235, .agents/spec/instruction-model/README.md R33)
@@ -425,6 +433,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, src/skill-design/dependency-closure.ts, from the code, evidence: `src/skill-design/dependency-closure.ts` `frontOf`, commit 208350b20)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts; imports entry dependency-closure.
+
+Revised for cyber-agentkit#795 to agree with R253: a declaration of a short key is no input. Updated through the command: text; added sdd.from R253.
 
 ## R239
 
@@ -629,3 +639,33 @@ Induced from how the code is split in cyber-agentkit#793: command calls batches.
 ## R252.1
 
 Induced from how the code is split in cyber-agentkit#793: command calls phases.
+
+## R253
+
+The Council 2026-12-22, cyber-agentkit#795 P5: "ok" to leaving import lines out of the eval hash.
+
+Revised 2026-12-22 after the cold judge's findings: P5 has no limit to a skill that opts in, and it holds over R178 and R225 to R227. Updated through the command: text.
+
+## R254
+
+The Council 2026-12-22, cyber-agentkit#795 P12: "ok", after examples.
+
+Revised 2026-12-22 after the cold judge's findings: decidable without an earlier version. Updated through the command: text.
+
+## R255
+
+Induced from instruction-model/imports R1 and R12.
+
+Revised 2026-12-22 after the cold judge's findings: a URL adds no content, so the target itself counts. Updated through the command: text.
+
+Revised 2026-12-22 after the second round of the cold judge: an address narrows the input, and a skill that does not opt in follows no dependency. Updated through the command: text.
+
+## R256
+
+Induced from R253: only the declaration lines leave the inputs.
+
+Revised 2026-12-22 after the cold judge's findings: decidable from the text. Updated through the command: text.
+
+## R257
+
+Induced from R229: the edited text lies outside the scope's inputs.

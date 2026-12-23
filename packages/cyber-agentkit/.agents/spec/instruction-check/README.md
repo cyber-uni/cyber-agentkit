@@ -8,6 +8,7 @@ imports:
   instruction-format: ../instruction-format/README.md
   check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
   mentions: ../instruction-model/mentions/README.md
+  imports: ../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -32,7 +33,7 @@ Reads the model of [instruction-model](../instruction-model/README.md) and repor
 
 Today the problems the reader finds in an opted-in file (an id declared twice, an edge to nothing) sit in the model, and no one acts on them: a duplicate id can stand until a tool that relies on the id picks the wrong section. A person or a CI job has no way to ask whether an `AGENTS.md` is sound.
 
-This capability reports those problems for a file of any profile. It fails on the ones that break an id, an edge, or a mention, and on a version the reader does not know, warns about the rest, and treats an ordinary Markdown file as valid. It also prints one section of an opted-in file by its address.
+This capability reports those problems for a file of any profile. It fails on the ones that break an id, an edge, a mention, or a short key, and on a version the reader does not know, warns about the rest, and treats an ordinary Markdown file as valid. It also prints one section of an opted-in file by its address.
 
 ## Non-goals
 
@@ -47,9 +48,9 @@ This capability reports those problems for a file of any profile. It fails on th
 
 Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted in are [instruction-model](../instruction-model/README.md) K7, K4, K5, and K2.
 
-- **K1** (induced) **failing problem**: a problem that breaks an id, an edge, or a mention, or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, and R41 are the kinds.
+- **K1** (induced) **failing problem**: a problem that breaks an id, an edge, a mention, or a short key (instruction-model K17), or a version the reader does not know, so it makes the check fail (R2). For example, a section depends on `#setup` and no section has that id. R14, R15, R17, R18, R24, R25, R29, R30, R31, R39, R41, and R43 are the kinds.
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q43, cyber-agentkit#755, cyber-agentkit#738, cyber-agentkit#769, Council 2026-12-14 {Q3, O8}, Council 2026-12-14 P1, Council 2026-12-14 P4, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q59, O114} -->
-- **K2** (induced) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, and R42 are the kinds.
+- **K2** (induced) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, R42, and R44 are the kinds.
   <!-- ail sdd.from: R26; sdd.why: the parser's extra-id and trailing-text problems; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}, Council 2026-12-14 {Q3, O8} -->
 - **K3** (induced) **informational**: a warning that notes what the tool did and asks nothing of the author. There is one: a trailing managed region left out of the last section's range (instruction-model R40). It is reported among the warnings and fails nothing.
   <!-- ail sdd.from: instruction-model#R40; sdd.why: the check marks only the excluded-region problem informational; sdd.decided-by: cyber-agentkit#696 -->
@@ -130,7 +131,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   <!-- ail sdd.decided-by: cyber-agentkit#774 O1, Council 2026-12-22 -->
 - **R37** (induced) A run over several files or a folder fails when a file in it fails the check, or a path is missing or cannot be read. The other files are still checked, and the report tells apart, for each, a file that passes, one that fails, one that does not opt in, a path that is missing, and one that cannot be read, with the reason for the last two. (UC1.7)
   <!-- ail sdd.from: R36, R2, R5, R23, instruction-format#R24 -->
-- **R38** (induced) A run that names one file and no folder gives the report it gave before the check took several. (UC1)
+- **R38** (induced) A run that names one file and no folder reports that file alone, in the published form of a one-file report, and not as a list of files. (UC1)
   <!-- ail sdd.from: R10; sdd.why: `--format json` of one file is published since 2.30.0 -->
 - **R23** (directed) A file that does not opt in is reported as not opted in and passes. (UC1.1)
   <!-- ail sdd.decided-by: cyber-agentkit#731 {Q8, O16}, Council 2026-12-14 {Q4, O11} -->
@@ -174,6 +175,10 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   <!-- ail sdd.from: K1, mentions#R1; sdd.why: a broken mention is a failing problem that R14, R15, R17, R18, R24, R25, and R29 do not cover; sdd.decided-by: cyber-agentkit#738 {Q33, O73} -->
 - **R31** (induced) The check fails an opted-in file when a file-wide edge its front matter declares (instruction-model R52) resolves to nothing. (UC1)
   <!-- ail sdd.from: K1, R29, R18; sdd.why: an edge written in the front matter, for the whole file, that resolves to nothing; sdd.decided-by: cyber-agentkit#738 {Q33, O73} -->
+- **R43** (induced) A problem that a short key brings is reported with its line and makes the check fail: a short key declared twice, a name that is no short key, a declaration that names no one whole target, a declared file that does not exist, a version in an import, and an address added to a short key whose URL already carries a fragment. The author can tell the kinds apart. (UC1)
+  <!-- ail sdd.from: imports#{R3, R4, R5, R6, R7, R8, R13} -->
+- **R44** (induced) A tool's key in the opt-in comment, and a declaration that names an asset, are each reported as a warning. The first says where the key goes and the second that it is not supported yet, and neither fails the check by itself. (UC1.2)
+  <!-- ail sdd.from: imports#{R9, R16} -->
 
 **Find** (UC2)
 

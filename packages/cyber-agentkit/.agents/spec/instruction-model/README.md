@@ -23,6 +23,10 @@ Syntax (opt-in forms, annotation grammar, key names) is the design's: [agent ins
 [#654](https://github.com/cyber-uni/cyber-agentkit/issues/654), issue
 [#657](https://github.com/cyber-uni/cyber-agentkit/issues/657).
 
+| Child | Skill | Loop |
+| --- | --- | --- |
+| [imports](imports/spec.md) |  | An opted-in file can give a file, a reference, or a URL a short key, and use the key wherever a target is written. |
+
 ## What
 
 - **G1** (directed) Purpose: an opted-in agent instruction file is read into a model of its sections, their ids, and their dependency edges, described by a published JSON Schema.
@@ -64,6 +68,10 @@ duplicate id or an edge to a missing section is reported in the model, for a che
   <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
 - **N8** (directed) Relative addresses. An address is a full id path or a trailing part of one, and there is no relative form (K9).
   <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
+- **N9** (approved) Checking that a file fulfils what its implements declaration (K18) names. The tool that owns the target checks that.
+  <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
+- **N10** (approved) Naming an asset with a short key, until the asset loader takes a full file name, which is [#798](https://github.com/cyber-uni/cyber-agentkit/issues/798).
+  <!-- ail sdd.decided-by: cyber-agentkit#795 P9, Council 2026-12-22 -->
 
 ## Key terms
 
@@ -99,12 +107,16 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
   <!-- ail sdd.from: labels#R1, labels#R2; sdd.decided-by: cyber-agentkit#726 {Q43, Q58, O112}, cyber-agentkit#731 {Q3, O6}, cyber-agentkit#738 {Q16, O33, Q25, O56}, cyber-agentkit#748, cyber-agentkit#753, cyber-agentkit#726 {Q47, O77} -->
 - **K13** (approved) **entry address**: the id path of the entry's section (K8) followed by the entry's id, joined as an address of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar) joins them; like a section address (K9) it may be shortened to a trailing part. An entry in a section with no id takes the id path of the nearest enclosing section that has one, or the file root (R49). An entry id may contain a dot and takes no namespace (K10), and follows the grammar of R59. For example, `#a/UC7.1`.
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q43, Q59, O114}, cyber-agentkit#738 {Q23, O53, Q30, O66}, cyber-agentkit#726 {Q47, O77}, cyber-agentkit#726 {Q57, O109} -->
-- **K14** (approved) **bare key, prefixed key**: a bare key carries no tool's prefix and belongs to the language, whether or not the reader knows it yet; a prefixed key carries a tool's name in front, in the form of the design's [D4](../../../../../docs/agent-instruction-language.md#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool), and belongs to the tool named by the prefix. For example, `sdd.from` is a prefixed key.
-  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#738 -->
+- **K14** (approved) **bare key, prefixed key**: a bare key has no dot and belongs to the language, whether or not the reader knows it yet. Everything under the language's own name in front matter, and everything in the opt-in comment, which is the file annotation (K15) that carries the version, belongs to the language too, with a dot or without. In any other annotation a key with a dot is a prefixed key: it carries a tool's name in front, in the form of the design's [D4](../../../../../docs/agent-instruction-language.md#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool), and belongs to that tool. For example, `sdd.from` is a prefixed key.
+  <!-- ail sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q30, O66}, cyber-agentkit#738, cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **K15** (approved) **file annotation**: the annotation before the first heading, which may carry a version, keys (K16), or both, the version first, in the form of the design's [Opt-in](../../../../../docs/agent-instruction-language.md#opt-in). The bare version is allowed only there. For example, `<!-- ail 1.0; depends: references/api.md -->`.
   <!-- ail sdd.from: K16; sdd.decided-by: cyber-agentkit#726 {Q45, Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
 - **K16** (approved) **key**: one part of an annotation that pairs a key's name with its value, in the form of the design's [Grammar](../../../../../docs/agent-instruction-language.md#grammar); the model field is `keys`, of type `InstructionKey`. For example, `depends: #setup`. Where earlier text called these "entries", it now says keys: "entry" is a paragraph or list item only, as K12 defines it.
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q58, O112}, cyber-agentkit#738 {Q28, O62} -->
+- **K17** (approved) **short key**: a name an opted-in file gives to one target, which stands for that target wherever the file writes one in a dependency or a mention. For example, `ctl` for `references/controller.md`, so that `[ctl#R4]` names the entry R4 of that file. It is not a key in the sense of K16.
+  <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
+- **K18** (approved) **declaration of a short key**: the key (K16), in an opted-in file's front matter or opt-in comment, that gives a target its short key (K17), in the form of the design's [D13](../../../../../docs/agent-instruction-language.md#d13-a-file-gives-a-target-a-short-key). An import names the target and says nothing else; an implements also says that the file fulfils what the target asks for.
+  <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 
 ## Actors and goals
 
@@ -121,6 +133,8 @@ Shared terms: [glossary](../glossary.md). The terms below are the design's, indu
 | A1.6 | A1 | Learn which plugin claims a section of an `AGENTS.md` |
 | A1.7 | A1 | Give a paragraph or list item an id and edges, and find it by its address |
 | A2.4 | A2 (here the owner of another tool whose own comments and keys sit in the same file; never invokes) | Keep its comments and its prefixed keys in the file without changing the file's model |
+| A2.5 | A2 | Give a file, reference, or URL a short key, and use the key wherever a target is written |
+| A2.6 | A2 | Say which file or reference a file fulfils, for the tool that owns that contract to read |
 
 Actor A1 is assumed: the Council named the use cases, not the actor.
 
@@ -279,8 +293,8 @@ Actor A1 is assumed: the Council named the use cases, not the actor.
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q45, cyber-agentkit#731 {Q4, O8}, cyber-agentkit#738 {Q13, O27}, cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 - **R35** (induced) Front matter with no keys at all (an empty block, `---` then `---`) holds no key other than a record key (K11), so it counts as no front matter, and the comment form opts the file in, both for the instruction reader and for the reader of a reference's composed front matter that a skill test run uses. (UC2, UC2.2)
   <!-- ail sdd.from: test#R237 -->
-- **R36** (induced) The instruction reader and the reader of a reference's composed front matter that a skill test run uses read the opt-in from the same effective front matter: front matter that is not valid YAML, or not a mapping, is ignored and so counts as no front matter, so the comment form opts the file in; a value that is not a map under the key that holds the opt-in (R33) contributes nothing, so it does not by itself make the front matter count; then the record-key rule of K11 and R33 applies to what is left. (UC2, UC2.2)
-  <!-- ail sdd.from: R35, resolve#R105, resolve#R175 -->
+- **R36** (induced) The instruction reader and the reader of a reference's composed front matter that a skill test run uses read the opt-in from the same effective front matter: front matter that is not valid YAML, or not a mapping, is ignored and so counts as no front matter, so the comment form opts the file in, except that front matter which writes one declaration of a short key (K18) twice is not passed over, as [imports](imports/spec.md) R5 says; a value that is not a map under the key that holds the opt-in (R33) contributes nothing, so it does not by itself make the front matter count; then the record-key rule of K11 and R33 applies to what is left. (UC2, UC2.2)
+  <!-- ail sdd.from: R35, resolve#R105, resolve#R175, imports/spec.md#R5 -->
 - **R37** (induced) The instruction reader and the reader of a reference's composed front matter that a skill test run uses accept the same front matter block: one that closes with `---` or with `...`. (UC2, UC2.2)
   <!-- ail sdd.from: R35 -->
 - **R38** (induced) An empty map under the key that holds the opt-in (R33) is a map, so it makes the front matter count and blocks the comment form's opt-in; a value there that is not a map is dropped, as R36 says. (UC2, UC2.2)

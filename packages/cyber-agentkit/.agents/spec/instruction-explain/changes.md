@@ -452,6 +452,8 @@ Record before 2026-12-23: (induced, src/instruction-design/instruction.command.t
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
 
+Revised 2026-12-22 after the cold judge's findings: states the outcome, not how it is computed. Updated through the command: text.
+
 ## R34
 
 Record before 2026-12-23: (induced, src/instruction-design/instruction.command.ts, from the code, evidence: commit 866f2248b, the Oracle's finding G5)
@@ -463,6 +465,10 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, src/instruction-design/instruction.command.ts, from the code, evidence: commit 866f2248b; revised, commit a084015c9, the Oracle's re-check; revised again, evidence — the command's reason text, commit c4599ca4b, and .agents/spec/skill-design/test/README.md R236, .agents/spec/skill-design/test/README.md R238; revised a third time, evidence — the same reason text, commit 352c3e785)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; added sdd.from test#R236; added sdd.from test#R238; removed sdd.from src/instruction-design/instruction.command.ts; removed sdd.from .agents/spec/skill-design/test/README.md R236; removed sdd.from .agents/spec/skill-design/test/README.md R238.
+
+Revised for cyber-agentkit#795 to agree with skill-design/test R253. Updated through the command: text; added sdd.from test#R253.
+
+Revised 2026-12-22 after the cold judge's findings: says how a used and an unused declaration are shown. Updated through the command: text.
 
 ## R36
 
@@ -1029,3 +1035,9 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/instruction-design/stored-comparisons.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from stored-comparisons; removed sdd.from src/instruction-design/stored-comparisons.ts; imports entry stored-comparisons.
+
+## R46
+
+Induced from K1, which shows edges as the file wrote them, and instruction-model/imports R19.
+
+Revised 2026-12-22 after the cold judge's findings: the scope of R20 holds. Updated through the command: text; added sdd.from R20.
