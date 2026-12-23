@@ -577,6 +577,17 @@ describe('customize: flag values and error order (J10, J11, C3)', () => {
 		expect(lastError().code).toBe('step-invalid')
 	})
 
+	it('R225: refuses --in a folder in a repository of its own, which load does not read, writing nothing', async () => {
+		const root = repo()
+		plugins(root, { a: { name: base } })
+		mkdirSync(join(root, 'tool/.git'), { recursive: true })
+
+		const args = { root, in: join(root, 'tool'), request: ask(root), body: draft(root) }
+		expect(await customize('name', args)).toBe(1)
+		expect(lastError().code).toBe('in-folder-unread')
+		expect(existsSync(join(root, 'tool/.agents'))).toBe(false)
+	})
+
 	it('raises pick-required before body-not-generated', async () => {
 		const root = repo()
 		plugins(root, { a: { name: base }, b: { name: base } })

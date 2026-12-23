@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, symlinkSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceCreateReport } from './reference.command.js'
@@ -435,6 +435,38 @@ describe('create', () => {
 
 			expect(await create('name', { root, in: join(root, 'vendor') })).toBe(1)
 			expect(lastError().code).toBe('in-folder-ignored')
+		})
+
+		it('R225: refuses a folder in a repository of its own, which load does not read, writing nothing', async () => {
+			const root = gitRepo()
+			mkdirSync(join(root, 'tool/src'), { recursive: true })
+			execFileSync('git', ['init', '-q'], { cwd: join(root, 'tool') })
+
+			for (const folder of ['tool', 'tool/src']) {
+				expect(await create('name', { root, in: join(root, folder) })).toBe(1)
+				expect(lastError()).toMatchObject({
+					code: 'in-folder-unread',
+					error: expect.stringMatching(/tool is a repository of its own/),
+				})
+				expect(existsSync(join(root, folder, '.agents'))).toBe(false)
+			}
+		})
+
+		it.skipIf(process.platform === 'win32')('R225: judges a linked folder by where it leads', async () => {
+			const root = gitRepo()
+			const outside = tempDir()
+			write(root, '.gitignore', 'build/\n')
+			for (const folder of ['build', 'app']) mkdirSync(join(root, folder))
+			symlinkSync(outside, join(root, 'to-outside'))
+			symlinkSync(join(root, 'build'), join(root, 'to-ignored'))
+			symlinkSync(join(root, 'app'), join(root, 'to-app'))
+
+			expect(await create('name', { root, in: join(root, 'to-outside') })).toBe(1)
+			expect(lastError().code).toBe('in-folder-unread')
+			expect(existsSync(join(outside, '.agents'))).toBe(false)
+			expect(await create('name', { root, in: join(root, 'to-ignored') })).toBe(1)
+			expect(lastError().code).toBe('in-folder-ignored')
+			expect(await create('name', { root, in: join(root, 'to-app') })).toBe(0)
 		})
 
 		it('refuses a name whose main document is not Markdown (in-not-markdown)', async () => {

@@ -213,6 +213,10 @@ Edge IDs are in [graph.md](./graph.md).
 - R26 (UC5, UC18, E28): `create` and `customize` write the file even when a `replace` or `remove` above would hide it,
   because the hiding contribution may change later. They warn, naming the hiding contribution. The trace shows the file
   is not applied (R9), and `where` marks it hidden.
+- R225 (induced, from the code; cyber-agentkit#779) `create` and `customize` refuse a folder given with `--in` whose
+  project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of
+  the root. A link is judged by where it leads. `delete` still takes such a folder, so a file left there can be removed.
+  (UC5, UC11, UC18)
 - R114 (UC9, UC18): Writing picks records as `declined` every plugin that holds the name and the stack those picks
   build leaves out, and replaces any earlier `declined`. Removing the picks removes it too.
 - R83 (UC18): picks on a target holding a body keep the body; when that body records a request, the output suggests

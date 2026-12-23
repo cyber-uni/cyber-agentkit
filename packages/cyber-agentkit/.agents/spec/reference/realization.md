@@ -379,3 +379,10 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 - R224-E3 (induced, from reference-customize.ts) resolver -> customizer: integration test `src/references/reference-byte-order-mark.test.ts` `R224: customize picks into a file with the mark, and loading reads the pick`.
 - R224-E4 (induced, from reference-bundle.ts) resolver -> bundler: integration test `src/references/reference-byte-order-mark.test.ts` `R224: a bundled copy is the same with and without the mark`.
 - R224-E5 (induced, from reference-loads.ts) resolver -> loads: integration test `src/references/reference-byte-order-mark.test.ts` `R224: a skill's declared loads are read with the mark`.
+
+## reference#R225
+
+- R225-E1 (induced, from reference-write-checks.ts) commands -> validator: integration test `src/references/reference-create.command.test.ts` `R225: refuses a folder in a repository of its own, which load does not read, writing nothing`.
+- R225-E2 (induced, from reference-write-checks.ts) commands -> validator: integration test `src/references/reference-create.command.test.ts` `R225: judges a linked folder by where it leads`.
+- R225-E3 (induced, from reference-write-checks.ts) commands -> validator: integration test `src/references/reference-customize.command.test.ts` `R225: refuses --in a folder in a repository of its own, which load does not read, writing nothing`.
+- R225-E4 (induced, from reference-write-checks.ts) commands -> validator: integration test `src/references/reference-delete.command.test.ts` `R225: deletes a file left in a folder in a repository of its own, which load does not read`.
