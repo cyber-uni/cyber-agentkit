@@ -23,6 +23,7 @@ import { hasNotice, noticeKey, referenceNotice } from './reference-notice.js'
 import { projectFolders } from './reference-projects.js'
 import { renameTable, renameTableFile } from './reference-renames.js'
 import { readAddress } from './reference-stack.js'
+import { linkRefusal, writeBound } from './reference-write-location.js'
 import { bareName, sourceFolder } from './reference-write-target.js'
 
 /** Where a migrated file sits: a tier `migrate` reads by default, or a source folder it was given. */
@@ -76,7 +77,16 @@ type Place = { tier: MigrationTier; dir: string; folder?: string | undefined }
 type Held = { name: string; path: string; suffix: string; kind: 'markdown' | 'data' | 'metadata'; folderForm: boolean }
 
 /** What applying the plan does to one file. `prune` is a folder removed once the move leaves it empty. */
-type Operation = { path: string; content?: string; moveFrom?: string; moveTo?: string; prune?: string }
+type Operation = {
+	path: string
+	content?: string
+	moveFrom?: string
+	moveTo?: string
+	prune?: string
+	/** The place it sits in, and the name it takes there: a rename moves the files of a name together. */
+	place: Place
+	name: string
+}
 
 const dataSuffixes = dataExtensions.map(({ extension }) => extension)
 
@@ -223,7 +233,7 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 			const targets = renames ? targetsOf(file.name) : []
 			if (names && !names.has(file.name) && !targets.some(({ to }) => names.has(to))) continue
 			const base = { path: file.path, tier: place.tier, ...where, name: file.name }
-			const operation: Operation = { path: file.path }
+			const operation: Operation = { path: file.path, place, name: file.name }
 			if (file.kind === 'markdown' || file.kind === 'metadata') {
 				const raw = tryRead(file.path) ?? ''
 				const { metadata, body } = parseDocument(raw, () => {})
@@ -282,9 +292,17 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 			}
 		}
 	}
+	// Every file of the plan is judged before any is written.
+	const refused = linkRefusals(operations, root, options.home)
+	for (const [index, row] of rows.entries()) {
+		const refusal = refused.get(row.path)
+		if (refusal === undefined || row.manual !== undefined) continue
+		const { to: _, ...kept } = row
+		rows[index] = { ...kept, manual: `${refusal} migrate leaves it as it is; change it by hand.` }
+	}
 	let written = false
 	if (options.write) {
-		for (const operation of operations) {
+		for (const operation of operations.filter(({ path }) => !refused.has(path))) {
 			if (operation.content !== undefined) writeFileSync(operation.path, operation.content)
 			if (operation.moveFrom !== undefined && operation.moveTo !== undefined) {
 				renameSync(operation.moveFrom, operation.moveTo)
@@ -294,6 +312,34 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 		}
 	}
 	return { rows, written, warnings: [...renameTable(layers).warnings] }
+}
+
+/**
+ * Why links keep each refused change off its file, by the file's path. A rename moves the files of a
+ * name together, so one of them refused refuses the others' moves.
+ */
+function linkRefusals(operations: readonly Operation[], root: string, home: string): Map<string, string> {
+	const refused = new Map<string, string>()
+	const renames = new Map<string, string>()
+	const key = ({ place, name }: Operation) => join(place.dir, name)
+	for (const operation of operations) {
+		const { path, moveFrom, moveTo, place } = operation
+		const bound = writeBound(place.tier, root, home)
+		for (const touched of [path, moveFrom, moveTo]) {
+			const refusal = touched === undefined ? undefined : linkRefusal(touched, bound, root)
+			if (refusal === undefined) continue
+			refused.set(path, refusal)
+			if (moveTo !== undefined) renames.set(key(operation), refusal)
+			break
+		}
+	}
+	for (const operation of operations) {
+		const refusal = renames.get(key(operation))
+		if (refusal !== undefined && operation.moveTo !== undefined && !refused.has(operation.path)) {
+			refused.set(operation.path, refusal)
+		}
+	}
+	return refused
 }
 
 function rowOf(base: Omit<MigrationRow, 'form' | 'from'>, finding: LegacyFinding): MigrationRow {
@@ -406,6 +452,8 @@ function qualifiedRow(
 	for (const other of findings) rows.push(rowOf(base, other))
 	return {
 		path: found.path,
+		place,
+		name,
 		content: editFrontmatter(raw, { ...keys, extends: [plugin] }),
 		moveFrom: found.path,
 		moveTo: join(place.dir, `${name}.md`),

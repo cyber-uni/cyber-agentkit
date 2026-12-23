@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { holds } from '../assets/link-location.js'
 import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
 import { frontmatterPattern, withoutMark } from './reference-document.js'
@@ -7,6 +8,7 @@ import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions } from './reference-format.js'
 import { consumerLoads, knownBy, skillEntry } from './reference-loads.js'
 import { withNoticeText } from './reference-notice.js'
+import { guardLinks } from './reference-write-location.js'
 
 /**
  * A folder that loads references, such as a skill, ships a copy of each plugin reference it loads, at
@@ -137,8 +139,39 @@ export type BundleOptions = {
 	write: boolean
 }
 
-/** Compares, and with `write` brings up to date, each copy the folder's loaded names need. */
-export function bundleDefaults({ folder, pluginRoot, write }: BundleOptions): BundleReport {
+/**
+ * Compares, and with `write` brings up to date, each copy the folder's loaded names need. No copy is
+ * written when links keep any of them off its file (`link-refused`).
+ */
+export function bundleDefaults(options: BundleOptions): BundleReport {
+	if (options.write) {
+		const written = plannedCopies(options).filter(({ state }) => state === 'missing' || state === 'stale')
+		guardLinks(
+			written.map(({ file }) => join(options.folder, file)),
+			'project',
+			options.folder,
+		)
+	}
+	return compareCopies(options)
+}
+
+/**
+ * What a write would do. A link in the folder that names nothing, or loops, cannot be read to plan
+ * it, so the write is refused (`link-refused`).
+ */
+function plannedCopies(options: BundleOptions): BundleEntry[] {
+	try {
+		return compareCopies({ ...options, write: false }).entries
+	} catch (error) {
+		const { code, path } = error as NodeJS.ErrnoException
+		if ((code === 'ENOENT' || code === 'ELOOP') && path !== undefined && holds(path)) {
+			guardLinks([path], 'project', options.folder)
+		}
+		throw error
+	}
+}
+
+function compareCopies({ folder, pluginRoot, write }: BundleOptions): BundleReport {
 	const refs = join(folder, 'references')
 	const loaded = loadedNames(folder, pluginRoot)
 	const entries: BundleEntry[] = []

@@ -2,9 +2,9 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync,
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { insideRepository } from '../references/reference-write.js'
 import { skillName } from '../skills/skill-folder.js'
-import { projectChain } from './asset-layers.js'
 import { isBinaryAsset } from './asset-name.js'
 import { holds, type LinkLocation, linkLocation, within } from './link-location.js'
+import { intoToolFolder, isHome, projectLocation, repositoryLocation } from './project-location.js'
 
 /** A refusal. `usage` marks a wrong invocation (exit 2) rather than a refusal (exit 1). */
 export class AssetError extends Error {
@@ -56,36 +56,6 @@ function leaves(message: string): AssetError {
 	return new AssetError('path-invalid', message, true)
 }
 
-/** Folders a tool owns: writing into one through a link could change what the tool runs. */
-const toolFolders = ['.git', 'node_modules']
-
-/**
- * True when links lead the location into a `.git` or `node_modules` folder, in any case of letters: once a
- * link in the repository was followed, one at any depth below the repository, or the repository's own,
- * wherever that folder itself leads. A link that only leads to the repository does not count.
- */
-function intoToolFolder({ real, followed }: LinkLocation, repository: string): boolean {
-	if (!followed.some((link) => within(repository, link))) return false
-	const parts = relative(repository, real).toLowerCase().split(sep)
-	return toolFolders.some((name) => {
-		const own = linkLocation(join(repository, name))?.real
-		return parts.includes(name) || (own !== undefined && within(own.toLowerCase(), real.toLowerCase()))
-	})
-}
-
-/**
- * The repository of the link checks: the nearest folder at or above `root`, its own links followed, that holds
- * `.git`, so a workspace root nested below it does not count as one. With none, the root the project tier stops at.
- */
-function repositoryLocation(root: string): LinkLocation | undefined {
-	const start = linkLocation(root)
-	if (!start) return undefined
-	for (let folder = start.real; ; folder = dirname(folder)) {
-		if (existsSync(join(folder, '.git'))) return linkLocation(folder)
-		if (folder === dirname(folder)) return linkLocation(projectChain(start.real).at(-1) as string)
-	}
-}
-
 /**
  * Refuses a by-path write that links lead into a `.git` or `node_modules` folder. Links are counted at
  * `assets/` and below, from where the skill folder really is, so a bridge to the skill folder is not one of
@@ -124,28 +94,17 @@ function guardFolder(dir: string, root: string): void {
 	}
 }
 
-/** True when the working folder is the home folder, where the project `assets/` folder is the user's own. */
-function isHome(root: string, home: string): boolean {
-	const folder = linkLocation(root)
-	return folder !== undefined && folder.real === linkLocation(home)?.real
-}
-
 /**
  * Where a write to a file of a tier's `assets/` folder lands. A project one must land inside the repository
  * root, and not be led into a `.git` or `node_modules` folder; a user one, the project one of the home folder
  * included, is followed wherever the person linked it.
  */
 export function tierFileLocation(path: string, scope: 'project' | 'user', root: string, home: string): LinkLocation {
-	const location = linkLocation(path)
-	if (!location) throw leaves(`${path} is on links that loop.`)
-	if (scope === 'user' || isHome(root, home)) return location
-	const repository = repositoryLocation(root)
-	if (!repository || !within(repository.real, location.real)) {
-		throw leaves(`${path} leads out of the repository through a link.`)
-	}
-	if (intoToolFolder(location, repository.real)) {
-		throw leaves(`${path} leads into a .git or node_modules folder through a link.`)
-	}
+	const own = scope === 'user' || isHome(root, home)
+	const location = own ? (linkLocation(path) ?? 'loops') : projectLocation(path, root)
+	if (location === 'loops') throw leaves(`${path} is on links that loop.`)
+	if (location === 'outside') throw leaves(`${path} leads out of the repository through a link.`)
+	if (location === 'tool-folder') throw leaves(`${path} leads into a .git or node_modules folder through a link.`)
 	return location
 }
 
