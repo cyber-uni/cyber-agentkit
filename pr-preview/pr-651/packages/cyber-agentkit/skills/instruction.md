@@ -135,7 +135,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 ### Trend
 
-The last 38 accepted results, oldest first.
+The last 39 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
@@ -176,6 +176,7 @@ The last 38 accepted results, oldest first.
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.10 for 239 runs |
 | 2026-12-23 | 3 of 3 | 3 of 3 | $17.24 for 252 runs |
 | 2026-12-23 | 3 of 3 | 2 of 3 | $17.24 for 252 runs |
+| 2026-12-23 | 3 of 3 | 3 of 3 | $17.23 for 252 runs |
 | 2026-12-23 | 85 of 87 | 46 of 87 | $17.23 for 252 runs |
 
 Cases whose pass rate moved: `trig-judge-2` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `trig-split-1` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
