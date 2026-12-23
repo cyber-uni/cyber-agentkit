@@ -14,4 +14,14 @@ describe('select asset', () => {
 		expect(chosen.after).toMatchObject({ content: 'a\n' })
 		expect(selectAsset(layers, { root, home, name: 'x.json', clear: true }).cleared).toBe(true)
 	})
+
+	it('E1: the skill is an option for a full file name only when it holds a file of exactly that name', () => {
+		const { root, home, skill, layers } = assetSetup()
+		put(skill, 'assets/x.yaml', 'a: 1\n')
+		expect(() => selectAsset(layers, { root, home, name: 'x.json', option: 'default' })).toThrow(/cannot be selected/)
+		put(skill, 'assets/x.json', 'skill\n')
+		expect(selectAsset(layers, { root, home, name: 'x.json', option: 'default' }).after).toMatchObject({
+			content: 'skill\n',
+		})
+	})
 })

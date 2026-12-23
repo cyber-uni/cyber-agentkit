@@ -44,8 +44,9 @@ describe('asset create and update --from', () => {
 				join(root, 'gone'),
 			])
 			expect(code, mode).toBe(1)
+			expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join(''), mode).toMatch(/^error: from-unreadable: /)
+			stderr.mockClear()
 		}
-		expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toMatch(/^error: from-unreadable: /)
 		expect(existsSync(join(skill, 'assets/new.txt'))).toBe(false)
 		expect(readFileSync(join(skill, 'assets/kept.txt'), 'utf8')).toBe('old\n')
 		stderr.mockRestore()
