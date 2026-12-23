@@ -253,7 +253,7 @@ A move follows [#R4], and [spec.md#{UC1, UC3..UC5}] say when.
 
 - It is read in a paragraph, a list item, a table row, and a quote. A heading, code, a comment, a link, and an escaped `\[` hold none.
 - It needs an address: a whole file is a dependency or a link, not a mention.
-- It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`.
+- It resolves as an edge does. One that names nothing, or more than one thing, fails `instruction check`. One through a key for a URL names a part of that page, and nothing is checked for it (D13).
 - It is not an edge, so what it names is not part of an eval case's input hash.
 - `instruction trace` lists it, `instruction delete` refuses while one is left, and `rename`, `move`, `split`, and `merge` rewrite it.
 
@@ -572,7 +572,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **The reference system keeps its own keys.** `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them.
 - **An asset's name is its full file name**, with the extension ([D8](#d8-an-edge-can-name-a-reference)).
 - **A value is one target**, never a list, another key, or a file or reference with an `#address`. A URL may carry a `#fragment` of any form, so `imports.terms: https://example.com/spec#Key_Terms` names one place. That `#` is part of the URL and never meets the `#` of a use: `terms#other` names the part `other` of what `terms` stands for, and the two are kept apart (Q15 O40, 2026-12-23).
-- **After the `#` of a key for a URL comes a simple name:** a letter, then letters, digits, `-`, `_`, or `.`, such as `spec#Key_Terms` or `code#L10-L20`, or a group of them. A part of a page with any other name, such as `#/guide` or `#123`, goes in the declared URL and gets a key of its own. In `depends` another form fails the check; in square brackets it is plain text. So `[cyber-sdd#123]` stays an issue number even when `cyber-sdd` is a key for the repository, and `#123` and `!123` stay free for a later meaning (Q16 O42, 2026-12-23). To depend on an issue, name its URL.
+- **After the `#` of a key for a URL comes a simple name:** a letter, then letters, digits, `-`, `_`, or `.`, such as `spec#Key_Terms` or `code#L10-L20`, or a group of them. Inside a group, `R1..R3` is a range as elsewhere. A part of a page with any other name, such as `#/guide` or `#123`, goes in the declared URL and gets a key of its own. In `depends` another form fails the check; in square brackets it is plain text. So `[cyber-sdd#123]` stays an issue number even when `cyber-sdd` is a key for the repository, and `#123` and `!123` stay free for a later meaning (Q16 O42, 2026-12-23). To depend on an issue, name its URL.
 - **A comma in a URL is part of it when no whitespace follows**, as in `https://example.com/map?at=1,2`. A comma with whitespace after it separates a list, and a list fails the check. In the opt-in comment a `;` ends the item, so a URL that holds one goes in frontmatter, or writes it as `%3B`.
 - **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter. A declaration with any other name fails the check, in the opt-in comment too, where another key with two dots only gives a warning.
 - **`./ctl` always names the file**, for a file whose name is also a key.

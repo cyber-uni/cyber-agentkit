@@ -493,3 +493,11 @@ Induced from how the code is split in cyber-agentkit#795: format calls short-key
 ## R31.3
 
 Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.
+
+## R32
+
+Induced 2026-12-23 from the cold judge's finding: `{R1..R3}` fits both the range of R1 and the name of R7.
+
+## R33
+
+Induced 2026-12-23 from the cold judge's finding: a list of URLs names no URL, so a use of its key could be read by either form.

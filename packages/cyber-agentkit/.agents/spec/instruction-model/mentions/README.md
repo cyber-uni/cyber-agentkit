@@ -8,6 +8,7 @@ sources:
 imports:
   instruction-model: ../README.md
   identifier: ../identifier/README.md
+  imports: ../imports/spec.md
 ---
 
 # instruction-mentions — a mention of a declared id is a reference the check can resolve
@@ -108,6 +109,8 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
 - **R10** (induced) Opting a file in proposes no mention, and formatting a file leaves each one as written. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#739, cyber-agentkit#703 -->
+- **R11** (induced) A mention through a short key for a URL names a part of that page. No declared id stands for it, so it is not resolved, and the check reports nothing for it, as [imports](../imports/spec.md) R7 says. (UC1)
+  <!-- ail sdd.from: R1, imports#R7 -->
 
 ## Open questions
 

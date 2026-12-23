@@ -790,6 +790,8 @@ Revised 2026-12-22 to cover instruction-model/imports R29: the code reports a ve
 
 Revised 2026-12-23: follows imports R7 as the Council changed it, cyber-agentkit#795 Q15 O40 and Q16 O42. Updated through the command: text.
 
+Revised 2026-12-23: imports R7 reports it in a dependency only. Updated through the command: text.
+
 ## R44
 
 Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795, which instruction-model/imports holds.

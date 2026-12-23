@@ -119,5 +119,9 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R5, R15, 58c85e0f7 -->
 - **R31** (induced) A comma in a declared URL is part of the URL unless whitespace follows it, and with whitespace it makes a list (R6). In the opt-in comment a `;` ends the declaration, so a URL that holds one is declared in front matter or written with `%3B`. (UC1, UC1.2)
   <!-- ail sdd.from: R6, f2fe17e42 -->
+- **R32** (induced) In a group after a short key for a URL, a member with `..` in it is a range, read as in any other group, and one that is no range is an address not of the form R7 gives. Outside a group, `..` is part of the name. (UC1, UC1.2)
+  <!-- ail sdd.from: R1, R7 -->
+- **R33** (induced) The form of address that R7 gives holds only for a short key whose declaration names a URL and can be used. After any other short key, one whose declaration cannot be used (R26) included, square brackets hold a mention only when the address has the form it has after a path. (UC1, UC1.2)
+  <!-- ail sdd.from: R7, R26 -->
 
 ## Open questions
