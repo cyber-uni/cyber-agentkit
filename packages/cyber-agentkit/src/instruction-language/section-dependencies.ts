@@ -23,8 +23,10 @@ export type DependencyLookup = (key: string) => InstructionModel | undefined
 export type SectionRead = {
 	/** The item as written. */
 	target: string
-	/** What the short key it is written with stands for in the file, with its address; absent when it is written with none. */
+	/** What the short key it is written with stands for in the file, with its address; for a URL, the URL as declared. Absent when it is written with none. */
 	standsFor?: string
+	/** The part of a page it names through a short key for a URL, which is kept beside the URL. */
+	address?: string
 	line: number
 	status: InstructionEdgeStatus
 	reason?: InstructionEdgeReason
@@ -185,6 +187,7 @@ export function sectionDependencies(
 					return {
 						target: edge.target,
 						...(edge.standsFor === undefined ? {} : { standsFor: edge.standsFor }),
+						...(edge.address === undefined ? {} : { address: edge.address }),
 						line: edge.line,
 						status: edge.status,
 						...(edge.reason === undefined ? {} : { reason: edge.reason }),

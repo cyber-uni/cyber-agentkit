@@ -146,6 +146,8 @@ The name is the one E24 gives every edge through a key (cyber-agentkit#795). Upd
 
 Induced from `follow` (cyber-agentkit#795).
 
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `follow`. Updated through the command: text.
+
 ## E25
 
 Induced from `skillModels` (cyber-agentkit#795).
@@ -157,3 +159,5 @@ The message is what imports R5 asks for. Updated through the command: added sdd.
 Induced from `follow` (cyber-agentkit#795).
 
 Induced from dependency-closure.ts `declaredTarget` (cyber-agentkit#795). Updated through the command: text.
+
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `follow`. Updated through the command: text.

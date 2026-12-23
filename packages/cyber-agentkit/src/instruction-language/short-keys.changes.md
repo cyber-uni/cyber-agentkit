@@ -6,6 +6,8 @@ The record of the statements of `short-keys.spec.md`.
 
 Induced from `namedBy` in `short-keys.ts` (cyber-agentkit#795).
 
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: an address on a URL is kept beside it. Updated through the command: text.
+
 ## E2
 
 Induced from `shortKeyOf` in `short-keys.ts` (cyber-agentkit#795).
@@ -33,6 +35,8 @@ R31 states the comma and the semicolon (cyber-agentkit#795). Updated through the
 ## E7
 
 Induced from `namedBy` and `takesAnyAddress` in `short-keys.ts` (cyber-agentkit#795).
+
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `partOfUrl`, `targetMembers`, and `readMentions`. Updated through the command: text; added sdd.from imports#R32.
 
 ## E8
 
@@ -122,6 +126,8 @@ Induced from init-instruction-file.ts: the proposed targets are compared as prop
 
 Induced from `readShortKeys`, `frontMatterOf` (cyber-agentkit#795).
 
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `readShortKeys` in parse-instruction-tree.ts. Updated through the command: text; added sdd.from imports#R7.
+
 ## E27
 
 Induced from `whyNoModel` (cyber-agentkit#795).
@@ -147,3 +153,7 @@ Induced from `namedBy` (cyber-agentkit#795).
 ## E32
 
 Induced from `readTarget` (cyber-agentkit#795).
+
+## E33
+
+Induced from short-keys.ts `isUrlKey` and parse-mentions.ts `membersOf` (cyber-agentkit#795).

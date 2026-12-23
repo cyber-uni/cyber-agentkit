@@ -46,7 +46,7 @@ each object stays open to added properties.
   no `entries` validates; a model with entries validates. The rename of the published `entries` to `keys` is the one
   change a model valid before does not survive.
   <!-- ail sdd.from: instruction-model#R55 -->
-- **E10** (induced) the schema describes a declaration of a short key, the `key` and `standsFor` of an edge and a mention, and the problems a short key brings, and still validates a model with no declaration.
+- **E10** (induced) the schema describes a declaration of a short key, the `key`, `standsFor`, and `address` of an edge and a mention, and the problems a short key brings, and still validates a model with no declaration.
   <!-- ail sdd.from: imports#{R18, R19} -->
 
 ## Decision graph

@@ -92,6 +92,14 @@ function checked<Use extends InstructionEdge>(
 	return settle('unresolved', 'missing-section')
 }
 
+/** Why the address on a short key for a URL is none, and where it goes (instruction-model/imports R7). */
+function badUrlAddress({ key, target }: InstructionEdge): string {
+	const address = target.slice(target.indexOf('#') + 1)
+	const form = `what follows \`${key}#\` is not a letter, then letters, digits, \`-\`, \`_\`, or \`.\`, or a group of such names`
+	const issue = /^\d+$/.test(address) ? '; an issue is named by its URL' : ''
+	return `${form}; write a part of a page with any other name in the declared URL, and give that URL a key of its own${issue}`
+}
+
 function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string[] = []): string {
 	const why = {
 		'missing-section': 'it names a section or an entry its file does not declare',
@@ -103,7 +111,7 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 			'it names a section of a file that cannot be read, as its front matter writes a declaration of a short key twice',
 		'invalid-target': 'it is not a file, `#address`, or `path#address`',
 		'unusable-short-key': `the declaration of the short key \`${edge.key}\` cannot be used`,
-		'second-fragment': `the short key \`${edge.key}\` names a URL that already has a fragment, so it takes no address`,
+		'invalid-url-address': badUrlAddress(edge),
 	}[edge.reason ?? 'missing-file']
 	const standsFor = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
 	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${why}`

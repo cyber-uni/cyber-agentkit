@@ -34,7 +34,12 @@ const edge = {
 		standsFor: {
 			type: 'string',
 			description:
-				'The target a short key and the address after it stand for, such as `references/ctl.md#R4`. Absent without a usable short key.',
+				'The target a short key and the address after it stand for, such as `references/ctl.md#R4`; for a URL, the URL as declared, with the address in `address`. Absent without a usable short key.',
+		},
+		address: {
+			type: 'string',
+			description:
+				'The part of a page a use of a short key for a URL names, such as `Key_Terms` for `web#Key_Terms`; nothing looks for it.',
 		},
 		parsed: {
 			type: 'object',
@@ -55,7 +60,7 @@ const edge = {
 		reason: {
 			type: 'string',
 			description:
-				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, repeated-declaration, invalid-target, unusable-short-key, second-fragment.',
+				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, repeated-declaration, invalid-target, unusable-short-key, invalid-url-address.',
 		},
 		line: { type: 'integer', minimum: 1 },
 	},

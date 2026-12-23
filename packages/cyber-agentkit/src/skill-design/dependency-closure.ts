@@ -490,7 +490,7 @@ export function closureOf(
 		if (edge.key !== undefined) {
 			// The model gives no target of a declaration that cannot be used, so it is read as the file writes it.
 			const unusable = edge.reason === 'unusable-short-key' ? models.declaredTarget(from, edge.key) : undefined
-			const target = unusable === undefined ? written : `${unusable}${edge.target.slice(edge.key.length)}`
+			const target = unusable ?? written
 			missing.set(`${target} (target of the short key in \`${edge.target}\`, ${where})`, `(target) ${target}`)
 		}
 		const stands = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
@@ -498,7 +498,7 @@ export function closureOf(
 			unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\`${stands} ${why}`)
 		if (edge.reason === 'unusable-short-key')
 			return void note('is written with a short key whose declaration cannot be used')
-		if (edge.reason === 'second-fragment') return void note('adds an address to a URL that already has a fragment')
+		if (edge.reason === 'invalid-url-address') return void note('has an address that a key for a URL does not take')
 		if (edge.parsed.kind === 'url' || edge.parsed.kind === 'asset') return
 		if (edge.reason === 'invalid-target')
 			return void note('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')

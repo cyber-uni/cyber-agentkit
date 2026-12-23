@@ -56,6 +56,18 @@ describe('instruction explain on short keys (instruction-explain R35, R46)', () 
 		expect(JSON.stringify(found)).toContain('guide.md#tone')
 	})
 
+	it('E40: shows an address on a key for a URL beside the URL, never joined to it (R46)', async () => {
+		const url = 'https://example.com/spec#Key_Terms'
+		const file = write('AGENTS.md', `<!-- ail 1.0; imports.web: ${url}; depends: web#other, web#123 -->\n# A\n`)
+		const text = await explain(file)
+		expect(text).toContain(`line 1: web#other (\`other\` of ${url}) (a URL, not followed)\n`)
+		expect(text).toContain(`line 1: web#123 (${url}): unresolved, `)
+		expect(text).not.toMatch(/Key_Terms#/)
+		const [read, wrong] = (await data(file)).sections[0]?.reads ?? []
+		expect(read).toMatchObject({ target: 'web#other', standsFor: url, address: 'other', leadsTo: url })
+		expect(wrong).toMatchObject({ target: 'web#123', standsFor: url, reason: 'invalid-url-address' })
+	})
+
 	it('E40: gives each unresolved dependency its own problem, when another on the line names it too (R46)', async () => {
 		const file = write('AGENTS.md', '<!-- ail 1.0; imports.k: ref:x@1; depends: k#a, k -->\n# A\n')
 		const text = await explain(file)

@@ -65,7 +65,9 @@ metadata:
 
 ## A
 
-<!-- ail id: a; depends: web#other -->
+<!-- ail id: a; depends: web#other, web#123 -->
+
+See [web#other] and [web#123].
 `,
 		)
 		const problems = [
@@ -80,6 +82,9 @@ metadata:
 		expect(await run('check', file)).toBe(1)
 		for (const [line, code] of problems) expect(printed()).toContain(`${file}:${line}: error ${code}: `)
 		expect(printed()).toContain(`${file}: failed (7 failing, 0 warnings)`)
+		expect(printed()).toContain('`web#123`')
+		expect(printed()).toContain('an issue is named by its URL')
+		expect(printed()).not.toContain('`web#other`')
 		expect(await run('check', '--format', 'json', file)).toBe(1)
 		const one = JSON.parse(printed() || errors())
 		expect(JSON.stringify(one)).not.toContain('"files"')

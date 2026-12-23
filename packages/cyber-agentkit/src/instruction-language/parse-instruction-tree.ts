@@ -96,8 +96,10 @@ export type InstructionTreeTarget = {
 	target: string
 	/** What it names; for a target written with a short key, what that key stands for with the address. */
 	parsed: InstructionTarget
-	/** The target the short key it is written with stands for, with its address; absent when it is written with none. */
+	/** The target the short key it is written with stands for, with its address; for a URL, the URL as declared. Absent when it is written with none. */
 	standsFor?: string
+	/** The part of a page it names through a short key for a URL, which is kept beside the URL. */
+	address?: string
 	/** Where it is written: the item, or, in a group, its address or the range that takes it in. */
 	range: InstructionRange
 	/** The grammar parts written there; none for one a range takes in. */
@@ -169,15 +171,23 @@ export function parseInstructionTree(
 function readShortKeys(root: InstructionTreeNode, model: InstructionModel): void {
 	const uses = new Map(model.edges.flatMap((edge) => (edge.standsFor === undefined ? [] : [[edge.target, edge]])))
 	if (uses.size === 0) return
-	const targets = [
+	const isUrlKey = (name: string) =>
+		model.declarations?.some(({ key, parsed }) => key === name && parsed.kind === 'url') ?? false
+	const lists = [
 		...collect(root).flatMap((node) => node.ail?.annotation?.keys ?? []),
 		...(root.ail?.frontMatter?.depends ? [root.ail.frontMatter.depends] : []),
-	].flatMap((key) => key.targets ?? [])
-	for (const target of targets) {
+	].filter(({ targets }) => targets !== undefined)
+	// Only the model tells which name is a key for a URL, and a group after one has members of another form (R7).
+	for (const list of lists)
+		list.targets = list.items.flatMap((item, index) =>
+			treeTargets(index, item, list.ranges[index] as InstructionRange, isUrlKey),
+		)
+	for (const target of lists.flatMap(({ targets }) => targets ?? [])) {
 		const use = uses.get(target.target)
 		if (use?.standsFor === undefined) continue
 		target.parsed = use.parsed
 		target.standsFor = use.standsFor
+		if (use.address !== undefined) target.address = use.address
 	}
 }
 
@@ -348,8 +358,13 @@ function keyNameRanges(key: string, keyRange: InstructionRange): { text: string;
 	]
 }
 
-function treeTargets(index: number, item: string, base: InstructionRange): InstructionTreeTarget[] {
-	return targetMembers(item).map((member) => ({
+function treeTargets(
+	index: number,
+	item: string,
+	base: InstructionRange,
+	isUrlKey?: (name: string) => boolean,
+): InstructionTreeTarget[] {
+	return targetMembers(item, isUrlKey).map((member) => ({
 		item: index,
 		target: member.target,
 		parsed: parseTarget(member.target),

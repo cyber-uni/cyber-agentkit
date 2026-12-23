@@ -268,13 +268,14 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 			})
 	})
 
-	it('E11: INL-4 fails a declared file that is not there and an address on a URL with a fragment (R7, R8)', () => {
+	it('E11: INL-4 fails a declared file that is not there and an address a key for a URL does not take (R7, R8)', () => {
 		expect(outcomes(declares('  ail.imports.a: references/gone.md\n'))['INL-4']).toMatchObject({
 			status: 'fail',
 			message: expect.stringContaining('references/gone.md'),
 		})
-		const url = '  ail.imports.a: https://example.com/x#y\n  ail.depends: a#z\n'
-		expect(outcomes(declares(url))['INL-4']).toMatchObject({ status: 'fail' })
+		const url = '  ail.imports.a: https://example.com/x#y\n  ail.depends: a#'
+		expect(outcomes(declares(`${url}/z\n`))['INL-4']).toMatchObject({ status: 'fail' })
+		expect(outcomes(declares(`${url}z\n`))['INL-4']).toMatchObject({ status: 'pass' })
 	})
 
 	it('E11: INL-4 says nothing of a declared file that is there, outside the skill folder (R17)', () => {

@@ -252,6 +252,8 @@ Induced from `readLine`, `sectionDependencies` (cyber-agentkit#795).
 
 Induced from instruction-explain.ts `readLine` (cyber-agentkit#795). Updated through the command: text.
 
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `readLine`. Updated through the command: text.
+
 ## E41
 
 Induced from `declarationsRead` (cyber-agentkit#795).

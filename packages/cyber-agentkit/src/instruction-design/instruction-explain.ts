@@ -1112,7 +1112,8 @@ const reasons = (items: MayListMore[]) => items.map((item) => mayListMoreWords[i
 
 /** How one edge a section declares reads: where it leads, or why it leads nowhere, with the model's own message. */
 function readLine(read: SectionRead, model: InstructionModel): string {
-	const written = `line ${read.line}: ${read.target}${read.standsFor === undefined ? '' : ` (${read.standsFor})`}`
+	const part = read.address === undefined ? '' : `\`${read.address}\` of `
+	const written = `line ${read.line}: ${read.target}${read.standsFor === undefined ? '' : ` (${part}${read.standsFor})`}`
 	if (read.leadsTo !== undefined && isUrl(read.leadsTo)) return `${written} (a URL, not followed)`
 	if (read.leadsTo !== undefined) return `${written} -> ${read.leadsTo}`
 	if (read.status === 'unchecked') return `${written}: not checked`

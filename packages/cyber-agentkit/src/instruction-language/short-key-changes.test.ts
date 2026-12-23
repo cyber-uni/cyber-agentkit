@@ -218,6 +218,31 @@ describe('the syntax tree on short keys (instruction-model/imports R18, R19)', (
 		])
 	})
 
+	it('E26: gives an address on a key for a URL beside the URL, in either place and in a group (R7)', () => {
+		const url = 'https://example.com/spec#Key_Terms'
+		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${url}\n  ail.depends: "web#a_b"\n---\n\n# T\n\n<!-- ail id: t; depends: web#{c_d, R1..R2}, web -->\n`
+		const tree = parseInstructionTree(text, 'a.md')
+		const nodes = [tree?.root, ...(tree?.root.children ?? [])]
+		const written = [
+			...(tree?.root.ail?.frontMatter?.depends?.targets ?? []),
+			...nodes.flatMap((node) => node?.ail?.annotation?.keys ?? []).flatMap(({ targets }) => targets ?? []),
+		]
+		const places = written.map(({ target, standsFor, address, parsed, range }) => [
+			target,
+			standsFor,
+			address,
+			parsed,
+			text.slice(range.start, range.end),
+		])
+		expect(places).toEqual([
+			['web#a_b', url, 'a_b', { kind: 'url' }, 'web#a_b'],
+			['web#c_d', url, 'c_d', { kind: 'url' }, 'c_d'],
+			['web#R1', url, 'R1', { kind: 'url' }, 'R1..R2'],
+			['web#R2', url, 'R2', { kind: 'url' }, 'R1..R2'],
+			['web', url, undefined, { kind: 'url' }, 'web'],
+		])
+	})
+
 	it('E26: gives a target written with a short key what the key stands for, and each declaration its place', () => {
 		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ref:controller\n  ail.depends: ctl#a\n---\n\n# T\n\n<!-- ail id: t; depends: ctl#{b, c}, x.md -->\n`
 		const tree = parseInstructionTree(text, 'a.md')

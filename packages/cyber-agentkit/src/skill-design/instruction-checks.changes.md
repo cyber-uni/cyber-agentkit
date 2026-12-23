@@ -66,6 +66,8 @@ Induced from `checkInstructionLanguage` (cyber-agentkit#795).
 
 Induced from instruction-checks.ts `declaresOutsideFile` (cyber-agentkit#795). Updated through the command: text.
 
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: the check reports the address form. Updated through the command: text.
+
 ## E12
 
 Induced from `declares` (cyber-agentkit#795).

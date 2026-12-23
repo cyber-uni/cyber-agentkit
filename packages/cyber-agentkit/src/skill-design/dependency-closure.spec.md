@@ -116,11 +116,11 @@ through the instruction model and leaves hashing and the report to its callers. 
   <!-- ail sdd.from: test#R255 -->
 - **E23** (induced) An edge written with a short key whose target adds no input when it is written out (a URL, an asset, a file outside the skill folder, a folder, a built script, a target that cannot be used) adds only the name of the target (E24), so another target makes the scope stale. A skill that does not opt in takes no input from an edge, so it takes none here.
   <!-- ail sdd.from: test#R255 -->
-- **E24** (induced) Each edge written with a short key names what the key stands for as an input of its own, named by the target, the use as written, and the file it is in. Pointing the key at another target then makes the scope stale when both targets are already its inputs, when two keys change places, and when two files change what a key of one name stands for, and leaves every other scope as it was.
+- **E24** (induced) Each edge written with a short key names what the key stands for as an input of its own, named by the target, the use as written, and the file it is in. Pointing the key at another target then makes the scope stale when both targets are already its inputs, when two keys change places, and when two files change what a key of one name stands for, and leaves every other scope as it was. The address after a key for a URL counts through the use as written, and is not joined to the URL.
   <!-- ail sdd.from: test#R255 -->
 - **E25** (induced) An edge to a section of a file or a named reference whose front matter writes a declaration of a short key twice is noted as unresolved, saying that it cannot be read and not that it did not opt in.
   <!-- ail sdd.from: test#R227, imports#R5 -->
-- **E26** (induced) An edge written with a short key that reaches no text is noted as the same edge written out is: for a declaration that cannot be used, a second fragment, a folder, and a file named in a reference loaded by name. A URL, an asset, a built script, and a reference no resolver looks up are not noted. The target is named as an input in every case. One that cannot be used is named as the declaration writes it, with the address of the use after it.
+- **E26** (induced) An edge written with a short key that reaches no text is noted as the same edge written out is: for a declaration that cannot be used, an address that a key for a URL does not take, a folder, and a file named in a reference loaded by name. A URL, an asset, a built script, and a reference no resolver looks up are not noted. The target is named as an input in every case. One that cannot be used is named as the declaration writes it.
   <!-- ail sdd.from: test#{R227, R255} -->
 
 ## Decision graph

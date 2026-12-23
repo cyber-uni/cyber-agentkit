@@ -213,23 +213,78 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			])
 	})
 
-	it('E7: takes a URL with a fragment of any form, and then no address; without one, a use adds any (R7)', () => {
-		const body = '# T\n<!-- ail id: t; depends: web#4.2-the-Rule! -->\n\nSee [web#4.2-the-Rule!] and [web#{R1, R2}].\n'
-		each({ 'imports.web': 'https://example.com/a' }, body, (model) => {
-			expect(codes(model)).toEqual([])
-			expect(model.edges[0]).toMatchObject({
-				key: 'web',
-				standsFor: 'https://example.com/a#4.2-the-Rule!',
-				parsed: { kind: 'url' },
-				status: 'unchecked',
+	const urls = ['https://example.com/spec', 'https://example.com/spec#Key_Terms', 'https://example.com/a#The%20Rule/§2']
+
+	it('E7: takes a name after a key for a URL, and keeps it beside the URL, whatever fragment the URL has (R7, R32)', () => {
+		const uses = 'web#other, web#Key_Terms, web#L10-L20, web#a..b, web#{a_b, c.d}, web#{R1..R3}'
+		const names = ['other', 'Key_Terms', 'L10-L20', 'a..b', 'a_b', 'c.d', 'R1', 'R2', 'R3']
+		const body = `# T\n<!-- ail id: t; depends: web, ${uses} -->\n\nSee [${uses.split(', w').join('], [w')}].\n`
+		for (const url of urls)
+			each({ 'imports.web': url }, body, (model) => {
+				expect(codes(model)).toEqual([])
+				const beside = { key: 'web', standsFor: url, path: url, parsed: { kind: 'url' }, status: 'unchecked' }
+				expect(model.edges[0]).toMatchObject({ ...beside, target: 'web' })
+				expect(model.edges[0]).not.toHaveProperty('address')
+				const named = names.map((address) => ({ ...beside, target: `web#${address}`, address }))
+				expect(model.edges.slice(1)).toMatchObject(named)
+				// A mention of a part of a page is not resolved, and nothing is reported (instruction-model/mentions R11).
+				expect(model.mentions).toMatchObject(named)
 			})
-			expect(model.mentions?.map(({ target }) => target)).toEqual(['web#4.2-the-Rule!', 'web#R1', 'web#R2'])
+	})
+
+	it('E7: fails any other address after a key for a URL in a dependency, and says where it goes (R7, R32)', () => {
+		const others = ['123', '/guide', '!/guide', ':~:text=a', 'a#b', 'a/b', 'a%20b', '<b>', 'a b', '', '4.2', '{a, 123}']
+		for (const url of urls)
+			for (const other of [...others, '{R3..R1}', '{a..b}', '{}'])
+				for (const kind of ['comment', 'front matter'] as const) {
+					const text =
+						kind === 'comment'
+							? `<!-- ail 1.0; imports.web: ${url}; depends: web#${other} -->\n# T\n`
+							: `---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${url}\n  ail.depends: "web#${other}"\n---\n# T\n`
+					const model = resolveInstructionEdges(parseInstructionFile(text, 'x.md') as InstructionModel)
+					expect(codes(model), `${kind} ${other}`).toEqual(['unresolved-edge'])
+					expect(model.edges).toMatchObject([{ target: `web#${other}`, standsFor: url, reason: 'invalid-url-address' }])
+					expect(model.edges[0]).not.toHaveProperty('address')
+					const message = model.problems[0]?.message ?? ''
+					expect(message).toContain('in the declared URL, and give that URL a key of its own')
+					expect(message.includes('an issue is named by its URL'), other).toBe(other === '123')
+				}
+	})
+
+	it('E7: reads any other address after a key for a URL in square brackets as plain text (R7)', () => {
+		const plain =
+			'[web#123], [web#123](https://example.com/issues/123), [web#123](note), [web!123], [web#/guide], [web#a/b], [web#{a, 123}], [web#{a..b}], [web#]'
+		for (const url of urls)
+			each({ 'imports.web': url }, `# T\n\nSee ${plain}.\n`, (model) => {
+				expect(codes(model)).toEqual([])
+				expect(model.mentions).toBeUndefined()
+			})
+	})
+
+	it('E33: takes only the address of a path in square brackets after a key for anything but a URL (R26, R33)', () => {
+		const keys = { 'imports.pic': 'asset:logo.png', 'imports.bad': 'https://example.com/a, https://example.com/b' }
+		each(keys, '# T\n\nSee [pic#123], [pic#a_b], [pic#a], [bad#123], [bad#Key_Terms], and [bad#setup].\n', (model) => {
+			expect(model.mentions?.map(({ target }) => target)).toEqual(['pic#a', 'bad#setup'])
+			expect(codes(model).sort()).toEqual(['invalid-declaration', 'unresolved-mention', 'unsupported-asset'])
 		})
+	})
+
+	it('E7: takes any URL written in a dependency itself (R7)', () => {
+		const text = '<!-- ail 1.0; depends: https://github.com/x/y/issues/123, https://example.com/a#/guide -->\n# T\n'
+		const model = parseInstructionFile(text, 'x.md') as InstructionModel
+		expect(codes(model)).toEqual([])
+		expect(model.edges.map(({ path, status }) => [path, status])).toEqual([
+			['https://github.com/x/y/issues/123', 'unchecked'],
+			['https://example.com/a#/guide', 'unchecked'],
+		])
+	})
+
+	it('E7: reads the commas and the `;` of a declared URL (R6, R31)', () => {
 		// A comma with no whitespace after it is part of a URL; one before whitespace separates a list (R6).
 		each({ 'imports.web': 'https://example.com/a,b?c=1,2' }, '# T\n<!-- ail id: t; depends: web#x -->\n', (model) => {
 			expect(codes(model)).toEqual([])
 			expect(model.declarations?.[0]?.target).toBe('https://example.com/a,b?c=1,2')
-			expect(model.edges[0]?.standsFor).toBe('https://example.com/a,b?c=1,2#x')
+			expect(model.edges[0]?.standsFor).toBe('https://example.com/a,b?c=1,2')
 		})
 		each({ 'imports.web': 'https://example.com/a, https://example.com/b' }, undefined, (model) =>
 			expect(codes(model)).toEqual(['invalid-declaration']),
@@ -246,12 +301,6 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		expect(inComment(semicolon)?.problems.map(({ code }) => code)).toEqual(['malformed-annotation'])
 		expect(inComment('https://example.com/a%3Bb')?.declarations?.[0]?.target).toBe('https://example.com/a%3Bb')
 		each({ 'imports.a': 'a.md,b.md' }, undefined, (model) => expect(codes(model)).toEqual(['invalid-declaration']))
-		const fragment = { 'imports.web': 'https://example.com/a#The%20Rule/§2' }
-		each(fragment, '# T\n<!-- ail id: t; depends: web -->\n', (model) => expect(codes(model)).toEqual([]))
-		each(fragment, '# T\n<!-- ail id: t; depends: web#x -->\n\nSee [web#x].\n', (model) => {
-			expect(codes(model)).toEqual(['unresolved-edge', 'unresolved-mention'])
-			expect(model.edges[0]?.reason).toBe('second-fragment')
-		})
 	})
 
 	it('E8: fails for a file that is not there, used or not, and checks no URL and no reference (R8)', () => {

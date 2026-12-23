@@ -38,7 +38,10 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 			mine: 'import ref:mine',
 			theirs: 'import ref:theirs',
 		})
-		expect(stands(model).sort()).toEqual(['https://example.com/new#a', 'https://example.com/new#b'])
+		expect(model?.edges.map(({ standsFor, address }) => [standsFor, address]).sort()).toEqual([
+			['https://example.com/new', 'a'],
+			['https://example.com/new', 'b'],
+		])
 		expect(codes(model)).toEqual([])
 	})
 

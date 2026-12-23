@@ -194,6 +194,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 Induced from `checkOneFile`, `checkManyFiles` (cyber-agentkit#795).
 
+Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: the code reports the address form. Updated through the command: text.
+
 ## E39
 
 Induced from `checkOneFile` (cyber-agentkit#795).

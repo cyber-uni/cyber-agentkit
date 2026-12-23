@@ -30,11 +30,11 @@ import { entryIdGrammar, idGrammar, namespacePattern } from './section-address.j
 import {
 	commentDeclarations,
 	frontMatterDeclarations,
+	isUrlKey,
 	namedBy,
 	readDeclarations,
 	referenceImplements,
 	type ShortKeys,
-	takesAnyAddress,
 	toolKeysOf,
 	type WrittenDeclaration,
 } from './short-keys.js'
@@ -262,7 +262,7 @@ function readInstruction(
 	const addEdges = (items: string[], section: number | undefined, line: number, entry?: number) => {
 		const at = { ...(section === undefined ? {} : { section }), ...(entry === undefined ? {} : { entry }) }
 		for (const item of items)
-			for (const { target, written } of targetMembers(item))
+			for (const { target, written } of targetMembers(item, (name) => isUrlKey(name, shortKeys)))
 				edges.push({
 					...at,
 					...(written === 'target' ? {} : { group: item }),
@@ -679,7 +679,7 @@ function readInstruction(
 	const parsedVersion = parseVersion(version)
 	// A region at the end of the file is another tool's text (R40), so its mentions are not this file's.
 	const found = readMentions(source, bodyStart, region ? (offsets[region.start] as number) : source.length, (name) =>
-		takesAnyAddress(name, shortKeys),
+		isUrlKey(name, shortKeys),
 	)
 	const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
 	const sectionAt = (line: number) => {

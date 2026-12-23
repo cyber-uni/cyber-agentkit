@@ -31,8 +31,8 @@ export type InstructionEdgeReason =
 	| 'invalid-target'
 	/** Its short key is declared, and the declaration cannot be used (instruction-model/imports R6). */
 	| 'unusable-short-key'
-	/** Its short key names a URL that carries a fragment already, and the use adds an address (instruction-model/imports R7). */
-	| 'second-fragment'
+	/** Its short key names a URL, and what follows the `#` is no name of a part of a page (instruction-model/imports R7). */
+	| 'invalid-url-address'
 
 /** A paragraph or a list item (an entry, instruction-model K12) that carries an annotation. */
 export type InstructionEntry = {
@@ -65,8 +65,10 @@ export type InstructionEdge = {
 	group?: string
 	/** The short key the target is written with (instruction-model K17). `path`, `reference`, `id`, and `parsed` are then those of the target it stands for. */
 	key?: string
-	/** The target a short key and the address after it stand for, such as `references/ctl.md#R4` for `ctl#R4`; absent without a usable short key. */
+	/** The target a short key and the address after it stand for, such as `references/ctl.md#R4` for `ctl#R4`; for a URL, the URL as declared, with the address in `address`. Absent without a usable short key. */
 	standsFor?: string
+	/** The part of a page a use of a short key for a URL names, such as `Key_Terms` for `web#Key_Terms`: kept beside the URL and never looked for (instruction-model/imports R7). */
+	address?: string
 	/** The target read as the grammar's: a URL, a `ref:` reference, a path with an optional address, or the asset a short key names. */
 	parsed: InstructionTarget
 	/**

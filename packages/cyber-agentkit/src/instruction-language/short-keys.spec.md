@@ -22,7 +22,7 @@ Reads the declarations of short keys an opted-in file writes in its front matter
 each target written with one names, in one place, so every reader of an edge or a mention follows the target and none
 reads the key. Whether a declared file is there is asked through the lookup the caller passes.
 
-- **E1** (induced) a target written with a short key the file declares, alone, with an address, or in a group or a range, in a `depends` or a mention, names what the target it stands for names: the edge or mention keeps the text as written, gives the key and the target it stands for, and takes its path, reference, and address from that target. A key declared nowhere in the file stands for nothing.
+- **E1** (induced) a target written with a short key the file declares, alone, with an address, or in a group or a range, in a `depends` or a mention, names what the target it stands for names: the edge or mention keeps the text as written, gives the key and the target it stands for, and takes its path, reference, and address from that target. A key declared nowhere in the file stands for nothing. For a URL, E7 says what it takes.
   <!-- ail sdd.from: imports#{R1, R10, R19, R23, R24}, instruction-model#K17 -->
 - **E2** (induced) a short key wins over a file of the same name, and a path from the file's folder, such as `./ctl`, names the file.
   <!-- ail sdd.from: imports#R2 -->
@@ -34,8 +34,8 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R4 -->
 - **E6** (induced) a declaration that names no one whole target is the problem `invalid-declaration`: a value that is no string, an empty one, a list, a short key of the file, or a file, reference, or asset with an address. A comma separates a list, but in a URL it does only with whitespace after it, and is part of the URL otherwise, in front matter and in the opt-in comment. A use of its key is an edge or a mention that does not resolve, with the reason `unusable-short-key`.
   <!-- ail sdd.from: imports#{R6, R31} -->
-- **E7** (induced) a declared URL may carry a fragment of any form. A use that adds an address to it then does not resolve, with the reason `second-fragment`. A use of a URL with no fragment takes an address of any form, in a `depends` and in a mention, and is not checked.
-  <!-- ail sdd.from: imports#R7 -->
+- **E7** (induced) a declared URL may carry a fragment of any form. A use of its key names the URL as declared and keeps the address after the key beside it, in `address`, in a `depends`, in a mention, and in the syntax tree. The address is a letter, then letters, digits, `-`, `_`, or `.`, or one member of a group of them. In a group, a member with `..` is a range, and one that is no range is no address. Nothing looks for the address. In a `depends` any other address does not resolve, with the reason `invalid-url-address`, and the message says to write it in the declared URL with a key of its own, and for digits alone that an issue is named by its URL. In square brackets it is plain text, no mention and no hidden mention. A URL written in the `depends` itself is not read this way.
+  <!-- ail sdd.from: imports#{R7, R32} -->
 - **E8** (induced) a declared file the lookup does not find is the problem `missing-declared-file`, whether or not its key is used. With no lookup, and for a URL and a reference by name, nothing is looked for.
   <!-- ail sdd.from: imports#R8 -->
 - **E9** (induced) a declaration of an asset is listed, with the problem `unsupported-asset`, and a use of its key, with any address, is not checked.
@@ -72,8 +72,8 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R22 -->
 - **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration. A link names a file and never a short key: one to a file with the name of a short key is proposed with `./` in front, and a dependency on the key covers it only when the key stands for that file. A target is proposed once, also when two links are written with it.
   <!-- ail sdd.from: imports#{R20, R1, R2} -->
-- **E26** (induced) In the syntax tree, a target written with a short key gives what the key stands for with the address, whole and split into its parts, and the front matter node gives each declaration with the ranges of its key and value.
-  <!-- ail sdd.from: imports#{R18, R19} -->
+- **E26** (induced) In the syntax tree, a target written with a short key gives what the key stands for with the address, whole and split into its parts, and the front matter node gives each declaration with the ranges of its key and value. For a URL it gives the URL as declared and the address beside it, each member of a group included.
+  <!-- ail sdd.from: imports#{R18, R19, R7} -->
 - **E27** (induced) A function that reads the declarations of a file, to find, trace, rename, move, split, merge, delete, or annotate one, or to write an approved change to a section, answers `repeated-declaration` for a file whose front matter writes a declaration twice, with the file's path, the line, and the message, and never `not-opted-in`. A proposal to opt such a file in is blocked with the same message.
   <!-- ail sdd.from: imports#R5 -->
 - **E28** (induced) A trace or a change that is given other files is refused with `repeated-declaration`, naming the first of them whose front matter writes a declaration twice, since its uses cannot be read. Another file that does not opt in is passed over.
@@ -86,6 +86,8 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R26 -->
 - **E32** (induced) The version of an implements declaration of a reference by name is a whole number. One with any other version is `invalid-declaration` and is not listed.
   <!-- ail sdd.from: imports#{R13, R29} -->
+- **E33** (induced) The address form of E7 holds only for a key whose declaration names a URL and can be used. After any other key, one that cannot be used included, square brackets hold a mention only when the address has the form a path takes, and any other text is plain.
+  <!-- ail sdd.from: imports#{R33, R26} -->
 
 ## Decision graph
 
@@ -126,4 +128,5 @@ flowchart TD
   D -->|"E30: an upper comment takes the place of a lower one"| O30([patch keeps the other keys, replace keeps none])
   D -->|"E31: a use names a key whose declaration cannot be used"| O31([both are reported])
   D -->|"E32: an implements names a version"| O32([a whole number is kept, any other is invalid-declaration])
+  D -->|"E33: a use has a key that names no usable URL"| O33([only the address of a path is read])
 ```

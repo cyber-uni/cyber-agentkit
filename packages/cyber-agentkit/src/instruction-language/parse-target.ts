@@ -27,12 +27,27 @@ const groupPattern = /^([^#{}]*#)\{([^{}]*)\}$/
 /** More ids than one range names in any real file; past it, a range is a mistake such as `R1..R10000`. */
 const longestRange = 1000
 
-/** The targets one item names: the item itself, or, for a group, one per address and one per id of a range. */
-export function targetMembers(item: string): InstructionTargetMember[] {
+/** What follows the `#` of a short key for a URL: the name of a part of a page (instruction-model/imports R7). */
+const urlAddressPattern = /^[A-Za-z][A-Za-z0-9._-]*$/
+
+/** Whether the text after the `#` of a short key for a URL is the name of a part of a page. */
+export const isUrlAddress = (address: string) => urlAddressPattern.test(address)
+
+/**
+ * The targets one item names: the item itself, or, for a group, one per address and one per id of a range. `isUrlKey`
+ * tells whether the name before the `#` is a short key for a URL, whose addresses have a form of their own.
+ */
+export function targetMembers(
+	item: string,
+	isUrlKey: (name: string) => boolean = () => false,
+): InstructionTargetMember[] {
 	const whole: InstructionTargetMember[] = [{ target: item, start: 0, end: item.length, written: 'target' }]
 	const group = groupPattern.exec(item)
 	if (group === null) return whole
 	const [, head, inside] = group as unknown as [string, string, string]
+	const isAddress = isUrlKey(head.slice(0, -1))
+		? isUrlAddress
+		: (address: string) => parseAddress(address) !== undefined
 	const members: InstructionTargetMember[] = []
 	let cursor = head.length + 1
 	for (const part of inside.split(',')) {
@@ -44,7 +59,7 @@ export function targetMembers(item: string): InstructionTargetMember[] {
 			const ids = rangeIds(text)
 			if (ids === undefined) return whole
 			members.push(...ids.map((id) => ({ target: `${head}${id}`, ...at, written: 'range' as const })))
-		} else if (parseAddress(text) === undefined) return whole
+		} else if (!isAddress(text)) return whole
 		else members.push({ target: `${head}${text}`, ...at, written: 'address' })
 	}
 	return members

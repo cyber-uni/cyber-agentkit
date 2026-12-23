@@ -2,7 +2,7 @@ import { type Annotation, annotationItemSpans, annotationMalformedSpans, splitIt
 import { declarationOf, declaresShortKey, metadataDeclarationOf } from './declaration-keys.js'
 import type { FrontMatterDeclaration } from './front-matter.js'
 import type { InstructionDeclaration, InstructionEdge, InstructionProblem } from './instruction-model.js'
-import { type InstructionTarget, parseTarget } from './parse-target.js'
+import { type InstructionTarget, isUrlAddress, parseTarget } from './parse-target.js'
 import { referenceImplementsPattern } from './record-keys.js'
 import { isUrl, pathFrom } from './resolve-edges.js'
 import { formatAddress } from './section-address.js'
@@ -187,10 +187,9 @@ export function shortKeyOf(target: string, keys: Pick<ShortKeys, 'has'>): string
 	return keys.has(name) ? name : undefined
 }
 
-/** Whether a use of the key may add an address of any form, as its target is no file and no reference (R7, R9). */
-export function takesAnyAddress(name: string, keys: ShortKeys): boolean {
-	const kind = keys.get(name)?.parsed.kind
-	return kind === 'url' || kind === 'asset'
+/** Whether the name is a short key that can be used and stands for a URL, so an address on it has the form of R7 (R33). */
+export function isUrlKey(name: string, keys: ShortKeys): boolean {
+	return keys.get(name)?.parsed.kind === 'url'
 }
 
 /** What a target written in the file at `from` names, before anything has looked for it: a short key first (R1, R2). */
@@ -200,7 +199,7 @@ export function namedBy(
 	keys: ShortKeys,
 ): Pick<
 	InstructionEdge,
-	'target' | 'key' | 'standsFor' | 'parsed' | 'path' | 'reference' | 'id' | 'status' | 'reason'
+	'target' | 'key' | 'standsFor' | 'address' | 'parsed' | 'path' | 'reference' | 'id' | 'status' | 'reason'
 > {
 	const key = shortKeyOf(target, keys)
 	if (key === undefined) return { target, ...named(target, parseTarget(target), from) }
@@ -215,13 +214,23 @@ export function namedBy(
 			reason: 'unusable-short-key',
 		}
 	const address = target.slice(key.length)
+	if (declared.parsed.kind === 'url') return { target, key, ...partOfUrl(declared, address) }
 	const standsFor = `${declared.reference === undefined ? declared.target : `ref:${declared.reference}`}${address}`
 	const parsed = declared.parsed.kind === 'asset' ? declared.parsed : parseTarget(standsFor)
-	const use = { target, key, standsFor, ...named(standsFor, parsed, from) }
-	// The URL has its fragment already, so the address would be a second one (R7).
-	return parsed.kind === 'url' && address !== '' && declared.target.includes('#')
-		? { ...use, status: 'unresolved', reason: 'second-fragment' }
-		: use
+	return { target, key, standsFor, ...named(standsFor, parsed, from) }
+}
+
+/** A use of a short key for a URL: the URL as declared, and beside it, never joined to it, the address after the key (R7). */
+function partOfUrl(
+	declared: InstructionDeclaration,
+	written: string,
+): Pick<InstructionEdge, 'standsFor' | 'parsed' | 'path' | 'address' | 'status' | 'reason'> {
+	const url = { standsFor: declared.target, parsed: declared.parsed, path: declared.target }
+	if (written === '') return { ...url, status: 'unchecked' }
+	const address = written.slice(1)
+	return isUrlAddress(address)
+		? { ...url, address, status: 'unchecked' }
+		: { ...url, status: 'unresolved', reason: 'invalid-url-address' }
 }
 
 function named(

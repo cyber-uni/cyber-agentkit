@@ -117,8 +117,9 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 		}
 		for (const [target, use, names, why] of [
 			['a.md#x', 'k', 'a.md#x', 'declaration cannot be used'],
-			['a.md, b.md', 'k#c', 'a.md, b.md#c', 'declaration cannot be used'],
-			['https://example.com/a#b', 'k#c', 'https://example.com/a#b#c', 'already has a fragment'],
+			['a.md, b.md', 'k#c', 'a.md, b.md', 'declaration cannot be used'],
+			['https://example.com/a#b', 'k#c', 'https://example.com/a#b', undefined],
+			['https://example.com/a#b', 'k#1', 'https://example.com/a#b', 'an address that a key for a URL does not take'],
 			['../assets', 'k', '../assets', undefined],
 			['..', 'k', '..', 'names a folder, not a file'],
 			['../scripts/a.mjs', 'k', '../scripts/a.mjs', undefined],
@@ -137,6 +138,14 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 				target,
 			).toEqual([])
 		}
+	})
+
+	it('E24: goes stale when the URL a key names changes and when the address on its use does (R255)', () => {
+		const hash = (url: string, use: string) => read(withDepends(`imports.web: ${url}; `, use)).scopes['write']
+		const before = hash('https://example.com/a#b', 'web#c')
+		expect(hash('https://example.com/a#b', 'web#c')).toBe(before)
+		expect(hash('https://example.com/a#d', 'web#c')).not.toBe(before)
+		expect(hash('https://example.com/a#b', 'web#d')).not.toBe(before)
 	})
 
 	it('E23: goes stale when a declaration that cannot be used names another target (R255)', () => {
