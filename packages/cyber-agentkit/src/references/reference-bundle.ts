@@ -1,7 +1,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { holds, linkLocation, within } from '../assets/link-location.js'
-import { gitFolder, intoToolFolder } from '../assets/project-location.js'
+import { gitFolder, intoToolFolder, isHome } from '../assets/project-location.js'
 import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
 import { frontmatterPattern, withoutMark } from './reference-document.js'
@@ -138,6 +139,8 @@ export type BundleOptions = {
 	pluginRoot: string
 	/** Writes the missing and stale copies. Without it, nothing is written. */
 	write: boolean
+	/** The home folder, whose own repository does not bound a link sitting in it. */
+	home?: string | undefined
 }
 
 /**
@@ -147,7 +150,7 @@ export type BundleOptions = {
 export function bundleDefaults(options: BundleOptions): BundleReport {
 	if (options.write) {
 		const written = plannedCopies(options).filter(({ state }) => state === 'missing' || state === 'stale')
-		if (written.length) guardFolder(options.folder)
+		if (written.length) guardFolder(options)
 		guardLinks(
 			written.map(({ file }) => join(options.folder, file)),
 			'project',
@@ -171,13 +174,14 @@ function boundary({ folder, pluginRoot }: BundleOptions): string {
 /**
  * Refuses a folder that a link sitting in a repository leads out of it, or into a `.git` or
  * `node_modules` folder, since the copies would be judged from where it leads. A link outside any
- * repository is a person's own.
+ * repository, or in the home folder's own, is a person's own.
  */
-function guardFolder(folder: string): void {
+function guardFolder({ folder, home = homedir() }: BundleOptions): void {
 	const location = linkLocation(folder)
 	for (const link of location?.followed ?? []) {
 		const repository = gitFolder(dirname(link))
-		if (location && repository && (!within(repository, location.real) || intoToolFolder(location, repository))) {
+		if (!location || !repository || isHome(repository, home)) continue
+		if (!within(repository, location.real) || intoToolFolder(location, repository)) {
 			throw new ReferenceFailure(
 				'link-refused',
 				`${link} is a link that leads ${folder} out of its repository or into a .git or node_modules folder. Nothing is changed.`,
@@ -197,7 +201,7 @@ function plannedCopies(options: BundleOptions): BundleEntry[] {
 	} catch (error) {
 		const { code, path } = error as NodeJS.ErrnoException
 		if ((code === 'ENOENT' || code === 'ELOOP') && path !== undefined && holds(path)) {
-			guardFolder(options.folder)
+			guardFolder(options)
 			guardLinks([path], 'project', boundary(options))
 		}
 		throw error

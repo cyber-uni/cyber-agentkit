@@ -616,6 +616,29 @@ describe('defaults and links', () => {
 		expect(existsSync(join(s.folder, 'references/a.default.md'))).toBe(true)
 	})
 
+	it('follows a link that sits in the home folder’s own repository', () => {
+		const s = arranged()
+		mkdirSync(join(s.home, '.git'))
+		const folder = link(s.folder, s.home, '.claude/skills/use')
+
+		expect(bundleDefaults({ folder, pluginRoot: s.pluginRoot, write: true, home: s.home }).ok).toBe(true)
+		expect(existsSync(join(s.folder, 'references/a.default.md'))).toBe(true)
+	})
+
+	it('refuses a link out of a clone below a home folder that is a repository', () => {
+		const s = arranged()
+		mkdirSync(join(s.home, '.git'))
+		const clone = join(s.home, 'code/clone')
+		mkdirSync(join(clone, '.git'), { recursive: true })
+		const folder = link(s.folder, clone, 'skills/use')
+		const before = snapshot(s.root)
+
+		expect(() => bundleDefaults({ folder, pluginRoot: s.pluginRoot, write: true, home: s.home })).toThrow(
+			expect.objectContaining({ code: 'link-refused' }),
+		)
+		expect(snapshot(s.root)).toEqual(before)
+	})
+
 	it('with no .git, keeps the plugin root as the boundary of a folder below it', () => {
 		const s = arranged()
 		rmSync(join(s.root, '.git'), { recursive: true })
