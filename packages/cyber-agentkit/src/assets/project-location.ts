@@ -27,9 +27,14 @@ export function intoToolFolder({ real, followed }: LinkLocation, repository: str
 export function repositoryLocation(root: string): LinkLocation | undefined {
 	const start = linkLocation(root)
 	if (!start) return undefined
-	for (let folder = start.real; ; folder = dirname(folder)) {
-		if (existsSync(join(folder, '.git'))) return linkLocation(folder)
-		if (folder === dirname(folder)) return linkLocation(projectChain(start.real).at(-1) as string)
+	return linkLocation(gitFolder(start.real) ?? (projectChain(start.real).at(-1) as string))
+}
+
+/** The nearest folder at or above `folder`, a real path, that holds `.git`. */
+export function gitFolder(folder: string): string | undefined {
+	for (let at = folder; ; at = dirname(at)) {
+		if (existsSync(join(at, '.git'))) return at
+		if (at === dirname(at)) return undefined
 	}
 }
 

@@ -5,6 +5,7 @@ import {
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
+	renameSync,
 	rmSync,
 	symlinkSync,
 	writeFileSync,
@@ -525,6 +526,57 @@ describe('defaults and links', () => {
 	it('writes nothing into a references folder linked outside', () => {
 		const s = arranged()
 		link(s.outside, s.folder, 'references')
+		expectNothingWritten(s)
+	})
+
+	it.each([
+		['the folder', 'skills/use'],
+		['the plugin', ''],
+	])('writes nothing when %s is a link in the repository to a folder outside', (_, at) => {
+		const s = arranged()
+		const linked = join(s.pluginRoot, at)
+		const away = join(s.outside, 'away')
+		renameSync(linked, away)
+		symlinkSync(away, linked)
+		expectNothingWritten(s)
+	})
+
+	it('writes nothing when a link in the repository leads the folder into node_modules', () => {
+		const s = arranged()
+		const away = join(s.pluginRoot, 'node_modules/use')
+		mkdirSync(dirname(away), { recursive: true })
+		renameSync(s.folder, away)
+		symlinkSync(away, s.folder)
+		expectNothingWritten(s)
+	})
+
+	it('writes through a bridge to the skill folder inside the repository', () => {
+		const s = arranged()
+		const folder = link(s.folder, s.root, '.claude/skills/use')
+
+		expect(bundleDefaults({ folder, pluginRoot: s.pluginRoot, write: true }).ok).toBe(true)
+		expect(existsSync(join(s.folder, 'references/a.default.md'))).toBe(true)
+	})
+
+	it('follows a person’s own link to the folder, which sits outside any repository', () => {
+		const s = arranged()
+		const folder = link(s.folder, tempDir(), 'skills/use')
+
+		expect(bundleDefaults({ folder, pluginRoot: s.pluginRoot, write: true }).ok).toBe(true)
+		expect(existsSync(join(s.folder, 'references/a.default.md'))).toBe(true)
+	})
+
+	it('with no .git, keeps the plugin root as the boundary of a folder below it', () => {
+		const s = arranged()
+		rmSync(join(s.root, '.git'), { recursive: true })
+		mkdirSync(join(s.pluginRoot, 'shared'))
+		link('../../shared', s.folder, 'references')
+
+		expect(bundleDefaults({ folder: s.folder, pluginRoot: s.pluginRoot, write: true }).ok).toBe(true)
+		expect(existsSync(join(s.pluginRoot, 'shared/a.default.md'))).toBe(true)
+
+		rmSync(join(s.folder, 'references'))
+		symlinkSync(s.outside, join(s.folder, 'references'))
 		expectNothingWritten(s)
 	})
 

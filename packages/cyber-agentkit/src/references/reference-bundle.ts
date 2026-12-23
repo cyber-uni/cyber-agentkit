@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { holds } from '../assets/link-location.js'
+import { holds, linkLocation, within } from '../assets/link-location.js'
+import { gitFolder, intoToolFolder } from '../assets/project-location.js'
 import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
 import { frontmatterPattern, withoutMark } from './reference-document.js'
@@ -146,13 +147,44 @@ export type BundleOptions = {
 export function bundleDefaults(options: BundleOptions): BundleReport {
 	if (options.write) {
 		const written = plannedCopies(options).filter(({ state }) => state === 'missing' || state === 'stale')
+		if (written.length) guardFolder(options.folder)
 		guardLinks(
 			written.map(({ file }) => join(options.folder, file)),
 			'project',
-			options.folder,
+			boundary(options),
 		)
 	}
 	return compareCopies(options)
+}
+
+/**
+ * The folder the copies' links are judged from: the folder itself, which finds its repository, or with
+ * no `.git` above it the plugin root it is below, so that the plugin's own shared folders count as inside.
+ */
+function boundary({ folder, pluginRoot }: BundleOptions): string {
+	const at = linkLocation(folder)
+	const plugin = linkLocation(pluginRoot)
+	const below = at && plugin && !gitFolder(at.real) && within(plugin.real, at.real)
+	return below ? pluginRoot : folder
+}
+
+/**
+ * Refuses a folder that a link sitting in a repository leads out of it, or into a `.git` or
+ * `node_modules` folder, since the copies would be judged from where it leads. A link outside any
+ * repository is a person's own.
+ */
+function guardFolder(folder: string): void {
+	const location = linkLocation(folder)
+	for (const link of location?.followed ?? []) {
+		const repository = gitFolder(dirname(link))
+		if (location && repository && (!within(repository, location.real) || intoToolFolder(location, repository))) {
+			throw new ReferenceFailure(
+				'link-refused',
+				`${link} is a link that leads ${folder} out of its repository or into a .git or node_modules folder. Nothing is changed.`,
+				{ details: { path: folder } },
+			)
+		}
+	}
 }
 
 /**
@@ -165,7 +197,8 @@ function plannedCopies(options: BundleOptions): BundleEntry[] {
 	} catch (error) {
 		const { code, path } = error as NodeJS.ErrnoException
 		if ((code === 'ENOENT' || code === 'ELOOP') && path !== undefined && holds(path)) {
-			guardLinks([path], 'project', options.folder)
+			guardFolder(options.folder)
+			guardLinks([path], 'project', boundary(options))
 		}
 		throw error
 	}
