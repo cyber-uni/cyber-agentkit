@@ -24,9 +24,13 @@ Induced from src/assets/skill-assets.ts: the second round of the fix for writes 
 
 One simple rule for tool folders at any depth. Updated through the command: text.
 
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
+
 ## E6
 
 Induced from src/assets/skill-assets.ts: the second round of the fix for writes through links.
+
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
 
 ## E7
 
@@ -38,17 +42,25 @@ Induced from src/assets/skill-assets.ts: Third round of the fix for writes throu
 
 One simple rule for tool folders at any depth. Updated through the command: text.
 
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
+
 ## E9
 
 Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
 
 ## E10
 
 Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
 
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
+
 ## E11
 
 Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
 
 ## E12
 
@@ -58,9 +70,13 @@ Induced from src/assets/skill-assets.ts: Third round of the fix for writes throu
 
 Induced from src/assets/skill-assets.ts: One simple rule for tool folders at any depth.
 
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
+
 ## E14
 
 Induced from src/assets/skill-assets.ts: One simple rule for tool folders at any depth.
+
+The rule moved to src/assets/project-location.ts, shared with the reference commands. Neither the text nor the behavior changed. Updated through the command: added sdd.from src/assets/project-location.ts.
 
 ## E15
 

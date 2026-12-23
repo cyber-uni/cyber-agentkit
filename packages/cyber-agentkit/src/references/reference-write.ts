@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
+import { holds } from '../assets/link-location.js'
 import { editFrontmatter, hasDescription, type Template } from './create-reference.js'
 import type { ReferenceWarning } from './reference-codes.js'
 import { parseDocument } from './reference-document.js'
@@ -9,10 +10,12 @@ import type { ReferenceLayers } from './reference-layers.js'
 import { noticeKey, referenceNotice } from './reference-notice.js'
 import { generatedFrontmatter, recordedSources, sourceCatalog } from './reference-sources.js'
 import { validateWrite } from './reference-write-checks.js'
+import { guardLinks, writeBound } from './reference-write-location.js'
 import {
 	answeringFile,
 	metadataFile,
 	type TargetArgs,
+	targetFiles,
 	type WriteScope,
 	type WriteTarget,
 } from './reference-write-target.js'
@@ -220,6 +223,12 @@ export function deleteContribution(
 	const meta = metadataFile(target, name.name)
 	const metaHeld = meta !== options.without && existsSync(meta)
 	const path = file ?? (metaHeld ? meta : undefined)
+	// With nothing to delete, a link there that names nothing, or a linked folder, is still refused.
+	const data = path !== undefined && formatOfFile(path) !== 'markdown'
+	const touched = path
+		? [path, ...(data && holds(meta) ? [meta] : [])]
+		: [...[...targetFiles(target, name.name), meta].filter(holds), target.path]
+	guardLinks(touched, writeBound(target.scope, args.root, args.home), args.root)
 	const place: Pick<DeleteResult, 'name' | 'scope' | 'folder'> = { name: name.name, scope: target.scope }
 	if (target.folder !== undefined) place.folder = target.folder
 	if (!path) {

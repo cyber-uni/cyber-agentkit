@@ -24,25 +24,25 @@ Lists, shows, writes, and deletes the files of one skill's `assets/` folder, and
 - **E4** (induced) `update` through a link that stays inside `assets/` writes to the file it links to.
   <!-- ail sdd.from: asset#UC1.6, src/assets/skill-assets.ts -->
 - **E5** (induced) a write that links lead into a `.git` or `node_modules` folder below the repository, in any case of letters, is refused with `path-invalid`.
-  <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E6** (induced) a folder of either name that no link leads to, and a link that stays inside the repository and leads to neither, are written to.
-  <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E7** (induced) a path through a linked folder that stays inside `assets/` is shown, written, and deleted as any path, and `list` lists no file through it.
   <!-- ail sdd.from: asset#UC1.6, src/assets/skill-assets.ts -->
 - **E8** (induced) once a link in the repository is followed, a location in a `.git` or `node_modules` folder at any depth, or at or below the repository's own two, is refused.
-  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E9** (induced) that holds when `.git` or `node_modules` is itself a link to another folder.
-  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E10** (induced) a link that goes by `node_modules` to a workspace folder is written through, and a worktree's git folder is refused as outside the repository.
-  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E11** (induced) the repository is the nearest folder at or above the root that holds `.git`, above a nested workspace root.
-  <!-- ail sdd.from: asset#K11, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#K11, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E12** (induced) a `create` below a dangling link that stays in bounds is refused with `path-invalid`, naming the link.
   <!-- ail sdd.from: asset#R98, src/assets/skill-assets.ts -->
 - **E13** (induced) a linked path that reaches a nested `node_modules` folder, or the `.git` folder of a submodule, is refused.
-  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E14** (induced) a link that only leads to the repository does not count.
-  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts, src/assets/project-location.ts -->
 - **E15** (induced) a skill folder reached through a link is written like any other: a folder of either name below `assets/` that no link there leads to is written.
   <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
 - **E16** (induced) what a link at `assets/` or below leads into a tool folder, and a skill folder led into one by a link, stay refused.

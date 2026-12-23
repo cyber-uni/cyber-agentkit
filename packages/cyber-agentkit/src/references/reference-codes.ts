@@ -135,6 +135,10 @@ export const referenceCodes = {
 		when: '`check --since` with a ref git cannot resolve, or outside a git repository (#474)',
 	},
 	'folder-invalid': { kind: 'refused', when: 'a `--plugin` or `--default` folder that does not qualify (R24)' },
+	'link-refused': {
+		kind: 'refused',
+		when: 'a write, rename, or delete that links keep off its file: they lead it out of the repository or into `.git` or `node_modules`, loop, or name nothing',
+	},
 	'file-exists': {
 		kind: 'refused',
 		when: '`create` on a file with a body, or where the target folder holds a file answering the name in another form (R60)',
