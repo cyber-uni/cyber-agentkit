@@ -365,3 +365,9 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
 ## reference#R217
 
 - R217-E1 (induced, from reference-project-sections.ts) resolver -> sections: integration test `src/references/reference-package-plugins.command.test.ts` `R217: records the package plugin in a folder inside its package, and not in a folder outside it`.
+
+## reference#R223
+
+- R223-E1 (induced, from reference-document.ts) resolver -> document: integration test `src/references/reference-line-endings.test.ts` `R223: composes the same whichever files have Windows line endings`.
+- R223-E2 (induced, from reference-document.ts) resolver -> document: integration test `src/references/reference-line-endings.test.ts` `R223, R201: a file with Windows line endings that opts in composes to canonical form`.
+- R223-E3 (induced, from reference-customize.ts) resolver -> customizer: integration test `src/references/reference-line-endings.test.ts` `R223: a write to a file with Windows line endings leaves its body as it was`.

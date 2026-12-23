@@ -137,6 +137,8 @@ For cyber-agentkit#743 (2026-12-22, with main merged): the words "the comments o
 
 For #732 (2026-12-22, the cold spec judge's finding F4 on cyber-agentkit#735): R201 joins the statements that do not apply to a name returned as its file wrote it. A lone contribution whose file is not in canonical form is returned as written, so R201 read as contradicting this statement. Evidence: a lone opted-in contribution with three blank lines after its heading's annotation is returned with them, and `instruction format` would change it.
 
+For cyber-agentkit#781 (2026-12-22): a file with Windows line endings is returned with plain ones, since every contribution is now read that way (resolve R223).
+
 ## R197
 
 Record before 2026-12-22: R197 (directed, the Council 2026-12-17, pod Q14 O32: "Q14: O32.", choosing "leave as today (always a blank line after such comments)", and the same choice as Council Q45 O106: "q45: why? I expect no change. explain to me", then "o106"; reason: the Council expects no change; O31, keep the source's spacing, was not chosen; R183, R190) In a section composition writes, a heading run (R192) that holds no annotation comment and belongs to the heading (R183) is written right under the heading, with no blank line between, and one blank line always stands between it and the text that follows, whatever the source had there. (UC1)
