@@ -80,6 +80,8 @@ export function listAssetNames(
 		if (matcher && !matcher.test(name)) continue
 		const resolved = answer(name)
 		if (resolved.fullName && covered(name)) continue
+		// A name that finds nothing, such as one only empty files hold, gets no row.
+		const listed = resolved.status !== 'missing'
 		for (const warning of resolved.warnings) {
 			const key = `${warning.code} ${warning.message}`
 			if (!seen.has(key)) listing.warnings.push(warning)
@@ -89,7 +91,7 @@ export function listAssetNames(
 		if (resolved.format && resolved.format !== 'markdown') row.format = resolved.format
 		// The skill's own file is not named as an option: `select` takes it as `default`.
 		if (resolved.options) row.options = resolved.options.filter((option) => option !== 'default')
-		listing.references.push(row)
+		if (listed) listing.references.push(row)
 		for (const entry of resolved.trace.layers) {
 			if (entry.file === undefined || entry.tier === 'default') continue
 			const layerRow: AssetListLayerRow = { name, tier: entry.tier, path: entry.path, outcome: entry.outcome }

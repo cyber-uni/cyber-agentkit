@@ -43,4 +43,10 @@ describe('asset names', () => {
 		put(root, '.agents/assets/x.json.select', 'default\n')
 		expect(listAssetNames(layers).references.map(({ name }) => name)).toEqual(['x'])
 	})
+
+	it('E1: a bare name that only empty files hold finds nothing and gets no row', () => {
+		const { skill, layers } = assetSetup()
+		put(skill, 'assets/x.json', '')
+		expect(listAssetNames(layers).references.map(({ name }) => name)).toEqual(['x.json'])
+	})
 })
