@@ -47,8 +47,8 @@ one item or paragraph, what is nested in it, and what it depends on.
 
 An asset is a file an agent loads by name. Its name is the full file name, with the extension, and it has no `#id`. The file
 with exactly that name answers, from the highest tier that holds it. `instruction check` does look for an asset, where
-`asset load` does, with the `assets/` folder of the skill that holds the file below the other tiers, and fails a dependency
-on one that is missing or that two plugins hold. `skill check` and `skill test` look where a test run reads, and a change
+`asset load` does, with the `assets/` folder of the skill that holds the file below the other tiers, and fails on one that
+is missing or that two plugins hold, whether a short key stands for it or `depends` names it. `skill check` and `skill test` look where a test run reads, and a change
 to the asset makes the cases that depend on it stale.
 
 ### For the whole file

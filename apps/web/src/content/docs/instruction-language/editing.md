@@ -48,7 +48,7 @@ count.
 | `invalid-short-key` | The short key is not a valid name | Start with a letter; use letters, digits, and `-` |
 | `invalid-declaration` | A short key stands for something other than one whole target | Name one file, URL, reference, or asset (by its full file name), with no `#id` |
 | `import-version` | An `imports` target has a version, such as `@1` | Drop it, or write `implements` |
-| `missing-declared-file` | The file a short key stands for is not there | Correct the path |
+| `missing-declared-file` | The file or asset a short key stands for is not there | Correct the path, or add the asset |
 | `unknown-version` | The opt-in has a version other than `1.0` | Write `<!-- ail 1.0 -->`, or `ail: "1.0"` with quotes |
 
 ### Warnings
