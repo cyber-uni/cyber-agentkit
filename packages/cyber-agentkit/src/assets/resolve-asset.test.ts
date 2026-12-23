@@ -83,4 +83,14 @@ describe('resolve asset', () => {
 		put(root, '.agents/assets/x.json', ' \n')
 		expect(resolveAsset('x', layers)).toMatchObject({ status: 'found', content: 'skill\n' })
 	})
+
+	it('E8: warns that a second file of a folder is ignored for the bare name, not for its own', () => {
+		const { skill, layers } = assetSetup()
+		put(skill, 'assets/x.md', 'md\n')
+		put(skill, 'assets/x.json', '{}\n')
+		expect(resolveAsset('x', layers).warnings).toEqual([
+			{ code: 'file-ignored', message: expect.stringContaining('it is ignored for "x": x.md answers first') },
+		])
+		expect(resolveAsset('x.json', layers)).toMatchObject({ status: 'found', warnings: [] })
+	})
 })

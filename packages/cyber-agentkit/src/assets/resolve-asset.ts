@@ -248,7 +248,7 @@ function readContribution(
 	const [hit, ...ignored] = hits
 	if (!hit) return undefined
 	for (const other of ignored) {
-		warnAt(display(other.path))('file-ignored', `it is ignored: ${hit.file} answers first in that folder`)
+		warnAt(display(other.path))('file-ignored', `it is ignored for "${name}": ${hit.file} answers first in that folder`)
 	}
 	const label = contributionLabel(layer, hit.path, display)
 	Object.assign(entry, { path: hit.path, file: hit.file, outcome: '' })
