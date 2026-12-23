@@ -6,6 +6,8 @@ import { JudgeInputError, type JudgeResult, judgeInstructionFile } from './judge
 export function judgeText(judged: JudgeResult): string {
 	if (judged.status === 'not-opted-in')
 		return `${judged.file}: not-opted-in (the file declares no instruction language, so no section is judged)\n`
+	if (judged.status === 'repeated-declaration')
+		return `${judged.file}:${judged.line}: repeated-declaration (${judged.message}, so no section is judged)\n`
 	const lines = [
 		...judged.verdicts.map((one) => `${one.key}: ${one.verdict}\n`),
 		...judged.misplaced.map((one) => `${one.key}: ${one.case} (line ${one.line}): ${one.message}\n`),

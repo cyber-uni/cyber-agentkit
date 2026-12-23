@@ -133,6 +133,35 @@ describe('plan enhance', () => {
 		expect(item(repoNot, 'plug:g')?.action).toBe('add')
 	})
 
+	it('E20: a file whose front matter writes a declaration twice is named as one that cannot be read, and is offered nothing', () => {
+		const twice = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n'
+		const plugins = [plugin({ s: shipped, g: { text: '# G\nTwo.\n', meta: { destination: 'global' } } })]
+		const plan = planEnhance({
+			repository: repo(`${twice}## Whatever\n\n${NEW}\n`),
+			global: global(twice),
+			plugins,
+		})
+		for (const state of [plan.repository, plan.global])
+			expect(state).toMatchObject({
+				status: 'repeated-declaration',
+				line: 5,
+				message: expect.stringContaining('`ail.imports.k` twice'),
+			})
+		expect(plan.adopt).toEqual([])
+		expect(item(plan)).toMatchObject({ action: 'tell-where', file: 'repository' })
+		expect(item(plan, 'plug:g')).toMatchObject({ action: 'tell-where', file: 'global' })
+		const held = planEnhance({
+			repository: repo(head),
+			global: global(`${twice}${block('plug:g', 'G', 'Two.')}`),
+			plugins,
+		})
+		expect(item(held, 'plug:g')?.action).toBe('already-global')
+		for (const { reason } of [...plan.items, item(held, 'plug:g') as (typeof plan.items)[number]]) {
+			expect(reason).toContain('twice')
+			expect(reason).not.toMatch(/opt|adopt/)
+		}
+	})
+
 	it('E9: the same inputs give the same plan, and planning changes nothing', () => {
 		const input = { repository: repo(head + block('plug:s', 'A', OLD)), plugins: [plugin({ s: shipped })] }
 		const frozen = JSON.stringify(input)

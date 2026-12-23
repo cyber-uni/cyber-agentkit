@@ -283,7 +283,8 @@ ref, so the CI checkout must hold the base ref's history. A shallow checkout fai
 its manifest declares, and returns one verdict per plugin section: `current`, `outdated`, `edited` (with the colliding
 sentences when the owner's change collides with the plugin's), `owner's own`, `can't tell`, or `missing`. A section
 with no history is judged against its current wording. `judgeSections({ text, path, plugins })` does the same from
-text already read. Neither writes a file. A file that does not opt in comes back `not-opted-in` with no verdicts, and a
+text already read. Neither writes a file. A file that does not opt in comes back `not-opted-in` with no verdicts, one
+whose frontmatter writes a declaration of a short key twice comes back `repeated-declaration` with its `line` and `message`, and a
 plugin section held twice or where a plugin section is not accepted, a history with entries that do not parse, and a
 section file that is no well-formed section are listed apart from the verdicts. A file or plugin that cannot be read
 throws `JudgeInputError`, which carries a stable `code`. `cyber-agentkit instruction judge <file> --root <plugin root>`
@@ -295,8 +296,9 @@ prints the same result as data; it exits 0 whenever judging ran, so a `doctor` o
 global agent instructions file, one action: `offer` (the plugin's newer wording merged with the owner's own sentences),
 `add` (a section the file lacks, for the file its front matter says it belongs in, with the plugin's coverage test beside
 it), `ask` (the owner chooses what to keep when the edits collide), `leave` (the owner's own section), `already-global`,
-`nothing`, `tell-where` (the file it belongs in does not opt in, or was not given), or `unresolved`. It reads and writes
-nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
+`nothing`, `tell-where` (the file it belongs in does not opt in, cannot be read, or was not given), or `unresolved`. It reads and writes
+nothing. A file whose frontmatter writes a declaration of a short key twice has the status `repeated-declaration` in the plan, and is
+offered nothing. A section file names where it belongs with `destination: global` or `destination: repository` in its front
 matter, optionally followed by the reason in prose (`destination: global, it is personal`), which the item carries as
 `destinationReason` for the skill to show the owner; any other value is `unresolved` for a missing section and fails
 `history check` as `section-destination-invalid`, so a misspelt destination is never read as the repository. When a
@@ -304,7 +306,7 @@ section belongs in a global file that does not opt in, the `tell-where` item nam
 `alternative`, and nothing is written there unless the owner picks it (`to`, or `--to <key>=repository`). The section
 file also keeps the plugin's coverage test and staleness guidance as `covered-when` and `stale-when`; none of them is
 part of the wording. `applyEnhancement({ text, path, change })` writes one approved change to a file's text, found by
-the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in.
+the section's id, so a reworded heading does not hide it, and refuses a file that does not opt in, or whose frontmatter writes a declaration twice.
 `enhanceInstructionFiles({ file, global, roots, approve, resolve, to })` reads the files and plugins, plans, and writes only
 the sections named in `approve`, or given the owner's chosen text in `resolve`, or whose alternative file the owner
 picked in `to`. A section the file holds carries the plugin's current wording as `text`, and `resolve` also writes a

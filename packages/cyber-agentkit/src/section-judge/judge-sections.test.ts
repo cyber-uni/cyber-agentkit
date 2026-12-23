@@ -4,7 +4,7 @@ import { cli } from 'clibuilder'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createInstructionCommand } from '../instruction-design/instruction.command.js'
 import { entry, manifest, put, sectionFile, tempRoot } from '../section-history/section-fixture.js'
-import { comparable, JudgeInputError, type JudgeResult, judgeInstructionFile } from './judge-sections.js'
+import { comparable, JudgeInputError, type JudgeResult, judgeInstructionFile, judgeSections } from './judge-sections.js'
 
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
@@ -144,6 +144,16 @@ describe('judge plugin sections', () => {
 		const file = agents('# Plain\n\n## A\n<!-- ail id: plug:s -->\n\ntext\n')
 		const judged = await both(file, root)
 		expect(judged).toMatchObject({ status: 'not-opted-in', verdicts: [], misplaced: [] })
+	})
+
+	it('E23: says that a file whose front matter writes a declaration twice cannot be read, not that it did not opt in', () => {
+		const text = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: [b.md]\n---\n\n# P\n'
+		expect(judgeSections({ text, path: 'AGENTS.md', plugins: [] })).toMatchObject({
+			status: 'repeated-declaration',
+			line: 5,
+			message: expect.stringContaining('`ail.imports.k` twice'),
+			verdicts: [],
+		})
 	})
 
 	it('E7: a plugin section held twice, or where the model accepts none, is reported apart and never missing', async () => {

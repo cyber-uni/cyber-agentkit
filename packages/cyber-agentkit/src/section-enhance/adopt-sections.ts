@@ -4,12 +4,13 @@ import {
 	parseInstructionFile,
 	readInstructionLayout,
 } from '../instruction-language/parse-instruction-file.js'
+import { whyNoModel } from '../instruction-language/repeated-declaration.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import type { DeclaredSections } from '../section-history/declared-sections.js'
 import { normalizeText } from '../section-history/declared-sections.js'
 import { recogniseSections, sourceOf } from './recognise-sections.js'
 
-export type AdoptRefusalCode = 'blocked' | 'unknown-confirmation' | 'not-accepted'
+export type AdoptRefusalCode = 'repeated-declaration' | 'blocked' | 'unknown-confirmation' | 'not-accepted'
 
 export type AdoptResult =
 	| {
@@ -63,6 +64,8 @@ export function adoptSections(input: {
 	const refuse = (code: AdoptRefusalCode, message: string): AdoptResult => ({ status: 'refused', code, message })
 	const bom = input.text.startsWith('\uFEFF') ? '\uFEFF' : ''
 	const eol = input.text.includes('\r\n') ? '\r\n' : '\n'
+	const why = whyNoModel(input.text, input.path)
+	if (why.status === 'repeated-declaration') return refuse(why.status, `${why.path}:${why.line}: ${why.message}`)
 	const recognition = recogniseSections(input)
 	if (recognition.blocked !== undefined)
 		return refuse('blocked', `${input.path} does not opt in and cannot be opted in: ${recognition.blocked}`)

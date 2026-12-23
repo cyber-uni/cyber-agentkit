@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { readHeadingRun } from '../instruction-language/heading-annotation-run.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
+import { findRepeatedDeclaration, whyNoModel } from '../instruction-language/repeated-declaration.js'
 import { matchSection } from '../instruction-language/section-address.js'
 import { classify } from '../prose-update/classify.js'
 import { parseHistory } from '../prose-update/history.js'
@@ -67,9 +67,15 @@ export type UnjudgedSection = {
 }
 
 export type JudgeResult = {
-	/** `not-opted-in` when the file has no instruction model: no verdicts are given. */
-	status: 'judged' | 'not-opted-in'
+	/**
+	 * `not-opted-in` when the file has no instruction model, and `repeated-declaration` when it has none because its front
+	 * matter writes a declaration of a short key twice (instruction-model/imports R5): no verdicts are given.
+	 */
+	status: 'judged' | 'not-opted-in' | 'repeated-declaration'
 	file: string
+	/** With `repeated-declaration`: the line of the second declaration, and what is wrong. */
+	line?: number
+	message?: string
 	verdicts: JudgedSection[]
 	misplaced: MisplacedSection[]
 	invalidHistory: InvalidHistory[]
@@ -235,7 +241,11 @@ export function judgeSections(input: {
 }): JudgeResult {
 	const base = { file: input.path, verdicts: [], misplaced: [], invalidHistory: [], unjudged: [] }
 	const model = parseInstructionFile(input.text, input.path)
-	if (!model) return { status: 'not-opted-in', ...base }
+	if (!model) {
+		const why = whyNoModel(input.text, input.path)
+		if (why.status === 'not-opted-in') return { status: why.status, ...base }
+		return { status: why.status, line: why.line, message: why.message, ...base }
+	}
 	const text = normalizeText(input.text)
 	const verdicts: JudgedSection[] = []
 	const misplaced: MisplacedSection[] = []
