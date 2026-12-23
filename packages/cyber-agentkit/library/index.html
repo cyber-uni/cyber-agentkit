@@ -254,6 +254,9 @@ reason <code dir="auto">invalid-url-address</code>, and makes a bracketed text p
 <code dir="auto">undefined</code> for the file, as they do for one that does not opt in. <code dir="auto">checkInstructionFile</code> tells the two apart. The lookup you
 pass to it or to <code dir="auto">resolveInstructionEdges</code> may answer <code dir="auto">{ model: undefined, repeated: true }</code> for such a file, and an edge to
 one of its sections then has the reason <code dir="auto">repeated-declaration</code>.</p>
+<p>An <code dir="auto">asset:&lt;file name&gt;</code> edge or declaration has <code dir="auto">parsed.kind</code> <code dir="auto">asset</code>. It stays unchecked unless you pass <code dir="auto">resolveInstructionEdges</code> a fourth
+argument, an <code dir="auto">InstructionAssetLookup</code> that answers whether an asset of that file name is there, or pass the same function as
+<code dir="auto">assets</code> in the options of <code dir="auto">checkInstructionFile</code>. <code dir="auto">formatInstructionFile</code> takes the same lookup as its fourth argument.</p>
 <p>The functions that take an address answer <code dir="auto">{ status }</code>: <code dir="auto">found</code> or <code dir="auto">rewritten</code>, <code dir="auto">not-opted-in</code>, <code dir="auto">repeated-declaration</code> with
 the <code dir="auto">path</code>, <code dir="auto">line</code>, and <code dir="auto">message</code> of a file whose frontmatter writes a declaration twice, <code dir="auto">not-found</code>, <code dir="auto">ambiguous</code> with
 the <code dir="auto">paths</code> it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
