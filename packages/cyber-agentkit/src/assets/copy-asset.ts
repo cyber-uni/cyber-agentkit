@@ -19,7 +19,8 @@ export type CopyAssetResult = { path: string; source: string; from: string }
 
 /**
  * Creates a file in the project or user `assets/` folder as a copy of the one another tier or plugin
- * holds under the name, with the same file name, so it can be edited as an override. The managed tier is never a source: it is policy an
+ * holds under the name, with the same file name,
+ * so it can be edited as an override. The managed tier is never a source: it is policy an
  * administrator keeps out of repositories and home folders, and a copy would show stale text as if it
  * were in effect (the managed file would still win).
  */

@@ -20,7 +20,7 @@ export type AssetTraceLayer = {
 	skill?: string
 	/** The file matched, or the folder checked when none matched. */
 	path: string
-	/** The file that answered, relative to the folder: `<name>.<ext>`. */
+	/** The file that answered, relative to the folder: the full file name, or `<name>.<ext>` for a bare one. */
 	file?: string
 	operation?: 'replace'
 	operationFrom?: 'default' | 'contribution'
