@@ -43,7 +43,8 @@ its `references/`, `scripts/`, `assets/`, or `evals/`, or a reference the skill 
    write the `Test budget:` line it prints; the report shows that line whether `test` ran or not. Within the
    budget, run [test](test.md) without asking. Over it, stop as Stops says, and keep the change. Name no case and
    pass no `--all`: `test` then runs only the cases the change made stale, unless the author asked for every case.
-4. Follow [fix](fix.md) for each failure `test` finds. A criterion worse than before is reported, not hidden.
+4. Follow [fix](fix.md) for each failure `test` finds before running a case it did not reach, then run `test` again
+   within the budget. When a failure stays, stop and report it with the cases not reached. A criterion worse than before is reported, not hidden.
 
 ## Report
 

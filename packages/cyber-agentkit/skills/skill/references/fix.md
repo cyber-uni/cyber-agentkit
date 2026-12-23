@@ -114,7 +114,8 @@ Run [check](check.md) again in full. Then pick the cases to test: the cases that
 made stale, which `skill test <skill folder> --estimate --format json` lists in `selected.stale`. Name each with
 `--case`, not every case. Estimate that run against the test budget as [test](test.md) says, and write the
 `Test budget:` line. Within the budget, run [test](test.md) without asking, so the report holds the latest result.
-Over it, stop as Stops says, keeping every repair.
+Over it, stop as Stops says, keeping every repair. When the result names cases not reached, repair the failure that
+stopped it before running them; when you cannot, stop and report it with those cases.
 
 ### A mixed pass rate
 
