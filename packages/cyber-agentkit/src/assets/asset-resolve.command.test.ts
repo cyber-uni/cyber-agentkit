@@ -1,3 +1,4 @@
+import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { run } from '../cli.js'
 import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
@@ -51,6 +52,19 @@ describe('asset load of a binary file', () => {
 		const { png, load } = setup()
 		expect(await load('logo.png', '--format', 'json')).toBe(0)
 		expect(JSON.parse(printed())).toEqual([{ name: 'logo.png', status: 'found', path: png, format: 'binary' }])
+	})
+})
+
+describe('asset load of a binary file in a folder with markup characters', () => {
+	it('E6: escapes `&`, `"`, and `<` in the path attribute', async () => {
+		const { root, home } = assetSetup()
+		vi.stubEnv('HOME', home)
+		const skill = join(root, 'a&b"c<d')
+		put(skill, 'assets/logo.png', binaryBytes)
+		put(skill, 'assets/x.json', '{}\n')
+		const args = ['asset', 'load', 'logo.png', 'x.json', '--root', root, '--default', skill, '--format', 'text']
+		expect(await run(['node', 'cyber-agentkit', ...args])).toBe(0)
+		expect(printed()).toContain(`path="${root}/a&amp;b&quot;c&lt;d/assets/logo.png" />`)
 	})
 })
 

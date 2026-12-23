@@ -25,6 +25,8 @@ The by-name commands over a resolved asset. Covers what `load` prints when the f
   <!-- ail sdd.from: asset#{R8, R86} -->
 - **E5** (induced) structured output keeps the empty `content` of an empty file.
   <!-- ail sdd.from: asset#R94 -->
+- **E6** (induced) the path in a block's attribute has `&`, `"`, and `<` escaped.
+  <!-- ail sdd.from: asset#R85 -->
 
 ## Decision graph
 
@@ -36,4 +38,5 @@ flowchart TD
   D -->|"E3: structured output gives the path of a binary file and no content"| O3([done])
   D -->|"E4: names with --default lists the skill own files too"| O4([done])
   D -->|"E5: structured output keeps the empty content of an empty file"| O5([done])
+  D -->|"E6: the path in an attribute of a block is escaped"| O6([done])
 ```

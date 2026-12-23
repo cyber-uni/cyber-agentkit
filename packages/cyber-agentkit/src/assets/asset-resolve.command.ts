@@ -162,6 +162,11 @@ const bareArray = {
 	json: (entries: AssetShowEntry[]) => encode(entries, 'json'),
 }
 
+/** A path in a block's attribute, with the characters that would end or break it escaped. */
+function attribute(value: string): string {
+	return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+}
+
 function showText(resolved: readonly ResolvedAsset[]): Answer<string> | undefined {
 	if (resolved.length === 1) {
 		const [only] = resolved as [ResolvedAsset]
@@ -169,7 +174,7 @@ function showText(resolved: readonly ResolvedAsset[]): Answer<string> | undefine
 		return text === undefined ? undefined : document(text)
 	}
 	const blocks = resolved.map((entry) => {
-		if (entry.path !== undefined) return `<reference name="${entry.name}" path="${entry.path}" />`
+		if (entry.path !== undefined) return `<reference name="${entry.name}" path="${attribute(entry.path)}" />`
 		return entry.content === undefined
 			? `<reference name="${entry.name}" status="${entry.status}" />`
 			: `<reference name="${entry.name}">\n${entry.content}</reference>`
