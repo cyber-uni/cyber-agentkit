@@ -526,4 +526,4 @@ Edge IDs are in [graph.md](./graph.md).
 
 ## Open questions
 
-- Q22: (kept open by the Council's choice, pod Q22 O47 and O122; cyberuni/cyber-sdd#289, cyber-agentkit#744) The statements' sources carry their Council quotes and history inline, where V8 allows rationale only as links; cyber-agentkit#744 moves them out once cyber-sdd#289 records a statement's state and sources in an annotation.
+None open.

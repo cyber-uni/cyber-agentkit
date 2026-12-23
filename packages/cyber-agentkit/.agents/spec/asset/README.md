@@ -27,8 +27,8 @@ permission allow/deny list, say).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N5** (approved) `extends` or any ordering of plugins. Choosing among plugins is a selection (K5), not a stack.
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N2** (assumed) Reading anything outside the skill's `assets/` folder.
-  <!-- ail -->
+- **N2** (induced) Reading anything outside an `assets/` folder: the skill's own, or for a call by name one of the folders R8 lists.
+  <!-- ail sdd.from: R8 -->
 - **N3** (approved) Parsing or validating content. Text is returned as written.
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N4** (approved) Writing to an installed copy of a skill. A write targets a skill's source folder in the repository.

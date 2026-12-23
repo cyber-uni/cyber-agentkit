@@ -31,7 +31,15 @@
 					]
 				},
 				"N2": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R8",
+							"resolved": [
+								".agents/spec/asset/README.md#R8"
+							]
+						}
+					]
 				},
 				"N3": {
 					"references": [
@@ -21635,7 +21643,13 @@
 					"references": []
 				},
 				"N10": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "../../../../src/references/reference-data-merge.ts",
+							"resolved": []
+						}
+					]
 				},
 				"N11": {
 					"references": [
@@ -21647,7 +21661,13 @@
 					]
 				},
 				"N12": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "../../../../src/references/reference-data-merge.ts",
+							"resolved": []
+						}
+					]
 				},
 				"R65": {
 					"references": [
@@ -21854,7 +21874,13 @@
 					]
 				},
 				"N18": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "../../../../src/references/reference-list.command.ts",
+							"resolved": []
+						}
+					]
 				},
 				"R34": {
 					"references": [

@@ -18,6 +18,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (assumed)
 
+Reworded for cyber-agentkit#744, evidence: a call by name reads the `assets/` folders R8 lists. It read: "Reading anything outside the skill's `assets/` folder."
+
 ## N3
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")

@@ -519,3 +519,7 @@ Record before 2026-12-23: (induced, UC19) on the line "**Success:** a load of an
 ## Section: UC21 — Scope a package's plugin to its folder (A8.2)
 
 Record before 2026-12-23: (induced, UC21) on the line "**Success:** the package's plugin answers for the name…"
+
+## Q22
+
+Removed for cyber-agentkit#744: the migration moved each statement's sources into its annotation and its history into this record, which is what the question waited for. The ID is not reused.

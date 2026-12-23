@@ -12,6 +12,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (assumed)
 
+Reworded for cyber-agentkit#744, evidence: `reference list` takes a pattern where `*` stands for any run of characters. It read: "A general pattern over names. The only wildcard is a family (K39): `*` as the last segment, matching interfaces. Plain documents and implementations are customized and listed one name at a time."
+
 ## UC6.1
 
 Record before 2026-12-23: (assumed)

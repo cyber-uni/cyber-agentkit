@@ -6,6 +6,8 @@ The record of the statements of `README.md` and `realization.md` (parent R292).
 
 Record before 2026-12-23: (assumed)
 
+Reworded for cyber-agentkit#744, evidence: `mergesByKey` in `src/references/reference-data-merge.ts` merges JSON and YAML. It read: "Merging inside a non-Markdown file. No section, key, or path is patched or combined."
+
 ## N11
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
@@ -15,6 +17,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 ## N12
 
 Record before 2026-12-23: (assumed)
+
+Reworded for cyber-agentkit#744, evidence: `parseData` in `src/references/reference-data-merge.ts` parses JSON and YAML to merge them, and `renderData` writes text. It read: "Parsing or validating the content. The file is returned as text."
 
 ## K29
 

@@ -19,9 +19,9 @@ IDs are shared across the parent and its children.
   one interface's namespace, so these would need implementations found by what a document declares. In this version
   `implements` names one interface (UC6.3).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N18** (assumed) A general pattern over names. The only wildcard is a family (K39): `*` as the last segment, matching interfaces.
-  Plain documents and implementations are customized and listed one name at a time.
-  <!-- ail -->
+- **N18** (induced) A general pattern over names in `customize`. Its only wildcard is a family (K39): `*` as the last segment, matching
+  interfaces. Plain documents and implementations are customized one name at a time; `list` takes any `*` pattern.
+  <!-- ail sdd.from: ../../../../src/references/reference-list.command.ts -->
 
 ## Use Cases
 

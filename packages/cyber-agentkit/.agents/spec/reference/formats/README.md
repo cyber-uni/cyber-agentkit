@@ -27,13 +27,13 @@ name.
 
 **Non-goals (this child):**
 
-- **N10** (assumed) Merging inside a non-Markdown file. No section, key, or path is patched or combined.
-  <!-- ail -->
+- **N10** (induced) Merging inside a TOML or text file. Only JSON and YAML files merge, key by key.
+  <!-- ail sdd.from: ../../../../src/references/reference-data-merge.ts -->
 - **N11** (approved) Creating or editing a non-Markdown reference through `create`; an author writes the file by hand, and a
   customizer generates one with `customize` (UC18).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N12** (assumed) Parsing or validating the content. The file is returned as text.
-  <!-- ail -->
+- **N12** (induced) Validating the content against a schema. A JSON or YAML file is parsed only to merge it; the answer is text.
+  <!-- ail sdd.from: ../../../../src/references/reference-data-merge.ts -->
 
 **Key terms:**
 
@@ -67,7 +67,7 @@ name.
   - **UC13.6** (assumed) The skill's default may be non-Markdown: `references/<name>.default.json`.
     <!-- ail -->
   - **UC13.7** (assumed) A customizer customizes a non-Markdown name (UC18): the generator writes a whole document in the format of
-    the one it was generated from, never a delta, since nothing merges inside the file (N10). Its picks, sources, and
+    the one it was generated from, never a delta. Its picks, sources, and
     request go in its metadata file (K31), and it goes stale as K26 says.
     <!-- ail -->
   - **UC13.8** (assumed) A non-Markdown name has no project sections (UC1.17): a Markdown project section found for it is not
