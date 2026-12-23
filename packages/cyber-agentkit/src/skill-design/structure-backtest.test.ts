@@ -81,12 +81,15 @@ describe('backtest (#537)', () => {
 		expect(commit?.predicted.part.scopes).toEqual(['write'])
 		expect(partFile('asset note.md', options, () => false)).toBe(`${options.skill}/assets/note.md`)
 		expect(partFile('asset note.md', options, () => true)).toBe('pl/assets/note.md')
+		const named = { ...options, pluginName: 'pl' }
+		expect(partFile('asset pl/shared.md', named, () => false)).toBe('pl/assets/shared.md')
+		expect(partFile('asset other/shared.md', named, () => true)).toBeUndefined()
 		// An asset of the plugin, which a commit touches alone.
 		const shared = repoWith([
 			{
 				'SKILL.md': (scopedSkillFiles['SKILL.md'] ?? '').replace('---\n', '---\nmetadata:\n  ail: "1.0"\n'),
 				'../../assets/shared.md': 'one\n',
-				'references/write.md': `<!-- ail 1.0; depends: asset:shared.md -->\n${writing}`,
+				'references/write.md': `<!-- ail 1.0; depends: asset:pl/shared.md -->\n${writing}`,
 			},
 			{ '../../assets/shared.md': 'two\n' },
 		])

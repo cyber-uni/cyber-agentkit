@@ -1191,4 +1191,16 @@ describe('asset targets (instruction-explain#R3)', () => {
 			expect(printed()).toMatch(/asset:ak795-gone\.md.*unresolved/)
 		}
 	})
+
+	it('E43: looks for the assets of each file a section leads to, from that file', async () => {
+		write('plugins/a/skills/s/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('plugins/a/skills/s/assets/ak795-t.md', 'x\n')
+		write('plugins/a/skills/s/references/r.md', `${head}# R\n\n## X\n<!-- ail id: x; depends: asset:ak795-t.md -->\n`)
+		const file = write(
+			'AGENTS.md',
+			`${head}# T\n\n## A\n<!-- ail id: a; depends: plugins/a/skills/s/references/r.md#x -->\n`,
+		)
+		expect(await run(file, '--section', 'a')).toBe(0)
+		expect(printed()).toMatch(/reaches:.*asset ak795-t\.md/)
+	})
 })

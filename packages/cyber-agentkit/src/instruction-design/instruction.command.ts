@@ -1436,7 +1436,7 @@ function explainCommand({
 				shared,
 				saved: own ? undefined : savedFor(path, homedir()),
 				composed,
-				assets: (await instructionAssets(plugin))(path),
+				assets: await instructionAssets(plugin),
 			})
 			if ('problem' in explained)
 				return fail(

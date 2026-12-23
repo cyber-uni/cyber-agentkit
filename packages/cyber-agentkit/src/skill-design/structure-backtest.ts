@@ -14,6 +14,7 @@ import {
 	splitSections,
 } from './input-hashes.js'
 import { criteriaItems, readSkill, type SkillFiles } from './skill-files.js'
+import { findSkillPlugin } from './skill-plugin.js'
 import {
 	type CoChange,
 	type Commit,
@@ -146,7 +147,7 @@ const text = (path: string) => (existsSync(path) ? readFileSync(path, 'utf8') : 
 /** The file of a part, relative to the repository, or undefined when it names none. */
 export function partFile(
 	part: string,
-	options: Pick<BacktestOptions, 'skill' | 'plugin'>,
+	options: Pick<BacktestOptions, 'skill' | 'plugin'> & { pluginName?: string | undefined },
 	exists: (file: string) => boolean,
 ): string | undefined {
 	if (/^(SKILL\.md |description$|argument-hint$)/.test(part)) return `${options.skill}/SKILL.md`
@@ -160,6 +161,10 @@ export function partFile(
 	}
 	const asset = /^asset (\S+)$/.exec(part)?.[1]
 	if (asset !== undefined) {
+		// `<plugin>/<name>` names a file of that plugin only; no other plugin's files are part of the repository's.
+		const [name, qualifier] = asset.split('/').reverse() as [string, string | undefined]
+		if (qualifier !== undefined)
+			return qualifier === options.pluginName ? `${options.plugin}/assets/${name}` : undefined
 		const pluginFile = `${options.plugin}/assets/${asset}`
 		return exists(pluginFile) ? pluginFile : `${options.skill}/assets/${asset}`
 	}
@@ -172,7 +177,12 @@ const listing = (skill: SkillFiles | undefined) => {
 }
 
 /** Whether a part's own text differs between two revisions, read from the files and not from the hashes. */
-function partChanged(part: string, before: Revision, after: Revision, options: BacktestOptions): boolean {
+function partChanged(
+	part: string,
+	before: Revision,
+	after: Revision,
+	options: BacktestOptions & { pluginName?: string | undefined },
+): boolean {
 	const file = partFile(part, options, () => false)
 	const read = (revision: Revision, path: string) => text(join(revision.root, path))
 	const sectionsOf = (content: string | undefined) => splitSections(content ?? '')
@@ -293,8 +303,9 @@ export function backtest(options: BacktestOptions): Backtest {
 			const changedFiles = new Set(commit.files)
 			const measure = measureStructure(before.hashes)
 			const exists = (path: string) => existsSync(join(before.root, path))
+			const named = { ...options, pluginName: findSkillPlugin(before.skill.folder)?.name }
 			const fileParts = measure.parts.filter((part) => {
-				const file = partFile(part.part, options, exists)
+				const file = partFile(part.part, named, exists)
 				return file !== undefined && changedFiles.has(file)
 			})
 			const actualScopes = Object.keys(after.hashes.scopes)
@@ -307,7 +318,7 @@ export function backtest(options: BacktestOptions): Backtest {
 				quiet++
 				continue
 			}
-			const fine = fileParts.filter((part) => partChanged(part.part, before, after, options))
+			const fine = fileParts.filter((part) => partChanged(part.part, before, after, named))
 			reports.push({
 				commit: commit.id,
 				subject: commit.subject,
@@ -329,8 +340,9 @@ export function backtest(options: BacktestOptions): Backtest {
 		const scopesOfFile = new Map<string, string[]>()
 		if (newest && measure) {
 			const exists = (path: string) => existsSync(join(newest?.root ?? '', path))
+			const named = { ...options, pluginName: findSkillPlugin(newest.skill.folder)?.name }
 			for (const part of measure.parts) {
-				const file = partFile(part.part, options, exists)
+				const file = partFile(part.part, named, exists)
 				if (file !== undefined && !part.global)
 					scopesOfFile.set(file, [...new Set([...(scopesOfFile.get(file) ?? []), ...part.scopes])])
 			}
