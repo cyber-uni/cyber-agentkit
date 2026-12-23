@@ -173,7 +173,13 @@ export function proposeInstructionInit(text: string, path: string): InstructionI
 		const end = section.range.endLine
 		const depends = prepared.already
 			? []
-			: linksIn(links, start, end).flatMap((link) => (covered(model, index, link) ? [] : [linkTarget(model, link)]))
+			: [
+					...new Set(
+						linksIn(links, start, end)
+							.filter((link) => !covered(model, index, link))
+							.map((link) => linkTarget(model, link)),
+					),
+				]
 		sections.push({ heading: section.heading, line: section.range.startLine, id, depends })
 	}
 	const proposal: InstructionInitProposal = { optIn: prepared.optIn, sections }

@@ -164,6 +164,13 @@ describe('init on short keys (instruction-model/imports R20)', () => {
 		expect(proposed('./ctl')).toEqual(['./ctl#a'])
 	})
 
+	it('E25: proposes one dependency for two links that name the same file (R1)', () => {
+		const text = '---\nmetadata:\n  ail.imports.ctl: x.md\n---\n\n# A\n\n[c](ctl) [d](./ctl) [e](./ctl#a) [f](ctl#a)\n'
+		expect(proposeInstructionInit(text, 'a.md')).toMatchObject({
+			proposal: { sections: [{ depends: ['./ctl', './ctl#a'] }] },
+		})
+	})
+
 	it('E25: proposes no dependency for a link one covers through a short key, and no declaration', () => {
 		const text = `---
 metadata:
