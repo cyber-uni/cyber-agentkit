@@ -104,6 +104,8 @@ aspect with its own and keeps the rest.
 - **K19** (induced) **Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.ail` (the tagged key; the old `metadata.instruction-lang` is no longer read, the Council 2026-12-16, #726 Q53).
   Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227).
   <!-- ail sdd.from: agent-instruction-language -->
+- **K20** (induced) **Category.** What an eval case is for: corpus, acceptance, trigger, unit, or edge. A case names its own; without one, an outcome case is acceptance and a trigger case is trigger. Each category has a weight, which the skill's evals may change; by default corpus and acceptance weigh the same and the most, then trigger, then unit, then edge.
+  <!-- ail sdd.from: src/skill-design/category-score.ts -->
 
 Default, implementation, extend, selection, and interface are as in [reference](../reference/README.md). Criterion is as
 in the design-spec skill.

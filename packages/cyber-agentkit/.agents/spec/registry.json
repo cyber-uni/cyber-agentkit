@@ -27900,6 +27900,15 @@
 						}
 					]
 				},
+				"K20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/category-score.ts",
+							"resolved": []
+						}
+					]
+				},
 				"R1": {
 					"references": [
 						{
@@ -30174,6 +30183,207 @@
 						}
 					]
 				},
+				"R241": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R242": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R243": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC6.25",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.25"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R244": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R245": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC6.22",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.22"
+							]
+						}
+					]
+				},
+				"R246": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R247": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R248": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R249": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R250": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R251": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.36",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.36"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R252": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.36",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.36"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-phases.ts",
+							"resolved": []
+						}
+					]
+				},
 				"UC6.1": {
 					"references": []
 				},
@@ -30275,6 +30485,24 @@
 				},
 				"UC6.34": {
 					"references": []
+				},
+				"UC6.35": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"UC6.36": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-batches.ts",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": [
