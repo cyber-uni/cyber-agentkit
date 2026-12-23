@@ -27,6 +27,10 @@ The by-name commands over a resolved asset. Covers what `load` prints when the f
   <!-- ail sdd.from: asset#R94 -->
 - **E6** (induced) the path in a block's attribute has `&`, `"`, and `<` escaped.
   <!-- ail sdd.from: asset#R85 -->
+- **E7** (induced) `load` shows the `not-utf8` warning on stderr in text and among the warnings in structured output, and exits 0.
+  <!-- ail sdd.from: asset#R102 -->
+- **E8** (induced) an ambiguous name with no option says why in the structured output of `load`, in `where`, and in its `names` row; one with options adds nothing.
+  <!-- ail sdd.from: asset#R100 -->
 
 ## Decision graph
 
@@ -39,4 +43,6 @@ flowchart TD
   D -->|"E4: names with --default lists the skill own files too"| O4([done])
   D -->|"E5: structured output keeps the empty content of an empty file"| O5([done])
   D -->|"E6: the path in an attribute of a block is escaped"| O6([done])
+  D -->|"E7: load shows the not-utf8 warning in text and structured output"| O7([done])
+  D -->|"E8: load, where, and names say why no option is offered"| O8([done])
 ```

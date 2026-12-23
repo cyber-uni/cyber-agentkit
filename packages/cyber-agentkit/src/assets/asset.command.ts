@@ -4,11 +4,13 @@ import { resolve } from 'node:path'
 import type { cli } from 'clibuilder'
 import { command, exitCodes, t } from 'clibuilder'
 import { CliError, document, isCliError, result } from 'clibuilder/axi'
+import { collapseHome } from '../command-output/collapse-home.js'
 import { assetLayers } from './asset-layers.js'
 import {
 	type AssetResolveCommandOptions,
 	createAssetResolveCommands,
 	defaultAssetPath,
+	writeWarnings,
 } from './asset-resolve.command.js'
 import { copyAsset } from './copy-asset.js'
 import { selectAsset } from './select-asset.js'
@@ -248,6 +250,7 @@ function selectCommand(options: AssetResolveCommandOptions, path: string): cli.C
 			scope: string | undefined
 			clear: boolean | undefined
 		}) {
+			const format = this.format
 			try {
 				const home = homedir()
 				const root = resolve(args.root ?? process.cwd())
@@ -259,13 +262,21 @@ function selectCommand(options: AssetResolveCommandOptions, path: string): cli.C
 					plugin: options.plugin,
 					defaultSkill: args.default,
 				})
-				const done = selectAsset(layers, { ...args, root, home })
-				const answer =
-					done.after.status === 'found'
-						? `${args.name} now answers from ${done.after.trace.stack.join(', ') || 'a tier'}.`
-						: `${args.name} is ${done.after.status}: ${done.after.message ?? ''}`
+				const display = (path: string) => collapseHome(home, path)
+				const done = selectAsset(layers, { ...args, root, home, display })
+				const { status, warnings, message: why, trace } = done.after
+				// One file answers; the stack may also name the skill's default below it.
+				const [source] = trace.contributions
+				const from = source?.plugin ?? (source?.tier === 'default' ? 'default' : `the ${source?.tier} file`)
+				const message =
+					status === 'found' ? `${args.name} now answers from ${from}.` : `${args.name} is ${status}: ${why ?? ''}`
+				if (format === 'json') {
+					const change = done.cleared ? { cleared: true } : { selected: done.selected }
+					return result({ path: done.path, ...change, message, ...(warnings.length && { warnings }) })
+				}
+				writeWarnings(warnings)
 				return document(
-					`${done.path}\n\n${done.cleared ? 'selection cleared' : `selected ${done.selected}`}. ${answer}\n`,
+					`${done.path}\n\n${done.cleared ? 'selection cleared' : `selected ${done.selected}`}. ${message}\n`,
 				)
 			} catch (error) {
 				return fail(error, 'Asset selection failed.')

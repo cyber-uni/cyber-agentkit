@@ -37,6 +37,14 @@ Decides whether a name is a full file name or a bare one, the only place that do
   <!-- ail sdd.from: asset#R79 -->
 - **E11** (induced) a plugin's empty file counts as held for ambiguity.
   <!-- ail sdd.from: asset#R92 -->
+- **E12** (induced) a selection that names an empty file still holds for a bare name, and is warned `selection-empty`.
+  <!-- ail sdd.from: asset#R101 -->
+- **E13** (induced) a text file that answers and is not valid UTF-8 is warned `not-utf8`; a binary one is not.
+  <!-- ail sdd.from: asset#R102 -->
+- **E14** (induced) the `default-in-tier` warning says that a default asset is a file in the skill’s own `assets/` folder.
+  <!-- ail sdd.from: asset#R104 -->
+- **E15** (induced) an `ambiguous` bare name offers no option whose file is empty, and suggests no `select` when every one is.
+  <!-- ail sdd.from: asset#R100 -->
 
 ## Decision graph
 
@@ -54,4 +62,8 @@ flowchart TD
   D -->|"E9: a qualified name is missing unless its plugin holds it"| O9([done])
   D -->|"E10: an ignored selection hides a lower one only when its text reads as a name"| O10([done])
   D -->|"E11: an empty plugin file counts as held"| O11([done])
+  D -->|"E12: a selection naming an empty file is warned for a bare name"| O12([done])
+  D -->|"E13: a text file that is not valid UTF-8 is warned"| O13([done])
+  D -->|"E14: the default-in-tier warning names the skill own assets folder"| O14([done])
+  D -->|"E15: an ambiguous answer offers no empty option"| O15([done])
 ```

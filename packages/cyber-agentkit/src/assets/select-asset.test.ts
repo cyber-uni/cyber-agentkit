@@ -26,6 +26,32 @@ describe('select asset', () => {
 			content: 'skill\n',
 		})
 	})
+
+	it('E13: a bare name refuses an option whose file is empty, saying so, and lists no such option', () => {
+		const { root, home, skill, pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', ' \n\t\n')
+		put(pluginB, 'assets/x.json', 'b\n')
+		put(skill, 'assets/x.json', '')
+		const select = (option: string) => () => selectAsset(layers, { root, home, name: 'x', option })
+		expect(select('plugin-a')).toThrow(
+			expect.objectContaining({
+				code: 'option-invalid',
+				message: '"plugin-a" cannot be selected for "x": its file is empty. Options: plugin-b.',
+			}),
+		)
+		expect(select('default')).toThrow(/its file is empty\. Options: plugin-b\./)
+		expect(select('plugin-c')).toThrow(/Options: plugin-b\./)
+		put(pluginB, 'assets/x.json', '')
+		expect(select('plugin-b')).toThrow(/its file is empty\. Options: none, every file that holds it is empty\./)
+	})
+
+	it('E13: a full file name still selects an empty file', () => {
+		const { root, home, pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', '')
+		put(pluginB, 'assets/x.json', 'b\n')
+		const chosen = selectAsset(layers, { root, home, name: 'x.json', option: 'plugin-a' })
+		expect(chosen.after).toMatchObject({ status: 'found', content: '', warnings: [] })
+	})
 })
 
 describe('select asset through links', () => {

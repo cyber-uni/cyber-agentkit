@@ -47,3 +47,21 @@ Created through the command (induced), from asset#R79.
 ## E11
 
 Created through the command (induced), from asset#R92.
+
+## E12
+
+Induced from the design criterion R101, cyber-agentkit#807.
+
+Cold review of cyber-agentkit#807: "answers no differently" was unclear. Updated through the command: text.
+
+## E13
+
+Induced from the design criterion R102, cyber-agentkit#807.
+
+## E14
+
+Induced from the design criterion R104, cyber-agentkit#807.
+
+## E15
+
+Cold review of cyber-agentkit#807: induced from asset#R100.

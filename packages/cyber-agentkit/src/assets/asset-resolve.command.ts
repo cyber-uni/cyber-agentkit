@@ -8,7 +8,7 @@ import { listAssetNames } from './asset-catalog.js'
 import { type AssetLayers, type AssetPlugin, type AssetWarning, assetLayers } from './asset-layers.js'
 import { parseAssetName } from './asset-name.js'
 import { whereAsset } from './asset-where.js'
-import { type AssetTrace, type ResolvedAsset, resolveAsset } from './resolve-asset.js'
+import { type AssetTrace, noOptionReason, type ResolvedAsset, resolveAsset } from './resolve-asset.js'
 
 export type AssetResolveCommandOptions = {
 	/** The plugin running the command; see `AssetLayerOptions['plugin']`. */
@@ -35,6 +35,8 @@ type AssetShowEntry =
 			format?: string
 			code?: string
 			options?: string[]
+			/** Set when the answer is ambiguous and offers no option. */
+			message?: string
 			metadata?: Record<string, unknown>
 			warnings?: AssetWarning[]
 			trace?: AssetTrace
@@ -100,7 +102,7 @@ function answerThenFail(answer: Answer<any>, format: Format): never {
 	throw CliError.reported(exitCodes.error)
 }
 
-function writeWarnings(warnings: readonly AssetWarning[]): void {
+export function writeWarnings(warnings: readonly AssetWarning[]): void {
 	for (const { code, message } of warnings) process.stderr.write(`warning: ${code}: ${message}\n`)
 }
 
@@ -148,6 +150,7 @@ function showEntry(resolved: ResolvedAsset, home: string, { metadata, trace }: S
 		format: resolved.format === 'markdown' ? undefined : resolved.format,
 		code: resolved.code,
 		options: resolved.options,
+		message: noOptionReason(resolved),
 		metadata: metadata ? resolved.metadata : undefined,
 		warnings: resolved.warnings,
 		trace: trace ? displayTrace(resolved.trace, home) : undefined,
@@ -286,6 +289,7 @@ function namesCommand(layersFor: LayersFor, path: string): cli.Command {
 									format: row.format,
 									status: row.status === 'found' ? undefined : row.status,
 									options: row.options,
+									message: row.message,
 								}),
 							)
 						: args.pattern
@@ -334,6 +338,7 @@ function whereCommand(layersFor: LayersFor, path: string): cli.Command {
 					status: report.status,
 					places: report.places.map((place) => compact(place)),
 					options: report.options,
+					message: noOptionReason(report),
 					layers: args.trace ? report.layers.map((layer) => ({ ...layer, path: display(layer.path) })) : undefined,
 					warnings: report.warnings,
 				})

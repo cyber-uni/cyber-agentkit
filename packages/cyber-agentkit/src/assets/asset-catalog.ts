@@ -4,6 +4,7 @@ import { bareNameExtensions } from './asset-name.js'
 import {
 	type AssetStatus,
 	assetNames,
+	noOptionReason,
 	type ResolveAssetOptions,
 	type ResolvedAsset,
 	resolveAsset,
@@ -16,6 +17,8 @@ export type AssetListRow = {
 	status: AssetStatus
 	/** When `ambiguous`: each `<plugin>/<name>`, and `default` when the skill has one. */
 	options?: string[]
+	/** Set when `ambiguous` with no option to choose, and why. */
+	message?: string
 }
 
 /** One row per name per tier or plugin layer holding it, with the outcome that file gets. */
@@ -49,8 +52,9 @@ function filesGiven(resolved: ResolvedAsset): string[] {
 	if (resolved.fullName) return []
 	if (resolved.status === 'found') return resolved.trace.contributions.map(({ path }) => basename(path))
 	if (resolved.status !== 'ambiguous') return []
-	return resolved.trace.layers.flatMap(({ file, outcome, tier }) =>
-		file && outcome === 'ambiguous' && (tier === 'plugin' || tier === 'default') ? [file] : [],
+	// An empty file is no option of a bare name, so its bare name does not give it.
+	return resolved.trace.layers.flatMap(({ file, outcome, tier, empty }) =>
+		file && !empty && outcome === 'ambiguous' && (tier === 'plugin' || tier === 'default') ? [file] : [],
 	)
 }
 
@@ -91,6 +95,8 @@ export function listAssetNames(
 		if (resolved.format && resolved.format !== 'markdown') row.format = resolved.format
 		// The skill's own file is not named as an option: `select` takes it as `default`.
 		if (resolved.options) row.options = resolved.options.filter((option) => option !== 'default')
+		const reason = noOptionReason(resolved)
+		if (reason) row.message = reason
 		if (listed) listing.references.push(row)
 		for (const entry of resolved.trace.layers) {
 			if (entry.file === undefined || entry.tier === 'default') continue

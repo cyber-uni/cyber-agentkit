@@ -80,6 +80,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#744 {Q6, O10}",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#807",
+							"resolved": []
 						}
 					]
 				},
@@ -494,6 +499,51 @@
 						}
 					]
 				},
+				"R100": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
+							"resolved": []
+						}
+					]
+				},
+				"R101": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
+							"resolved": []
+						}
+					]
+				},
+				"R102": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
+							"resolved": []
+						}
+					]
+				},
+				"R103": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
+							"resolved": []
+						}
+					]
+				},
+				"R104": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
+							"resolved": []
+						}
+					]
+				},
 				"UC1.1": {
 					"references": []
 				},
@@ -569,6 +619,24 @@
 						{
 							"list": "sdd.from",
 							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"UC2.9": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
+							"resolved": []
+						}
+					]
+				},
+				"UC2.10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#807",
 							"resolved": []
 						}
 					]
@@ -952,6 +1020,96 @@
 						{
 							"list": "sdd.from",
 							"item": "copy-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R100.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "select-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R100.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R100.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-catalog",
+							"resolved": []
+						}
+					]
+				},
+				"R100.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-resolve-command",
+							"resolved": []
+						}
+					]
+				},
+				"R100.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-catalog",
+							"resolved": []
+						}
+					]
+				},
+				"R101.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R102.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-resolve-command",
+							"resolved": []
+						}
+					]
+				},
+				"R102.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R103.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-command",
+							"resolved": []
+						}
+					]
+				},
+				"R104.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-asset",
 							"resolved": []
 						}
 					]
@@ -34690,6 +34848,29 @@
 							]
 						}
 					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R86, R100}",
+							"resolved": [
+								".agents/spec/asset/README.md#R86",
+								".agents/spec/asset/README.md#R100"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R100",
+							"resolved": [
+								".agents/spec/asset/README.md#R100"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -34715,6 +34896,28 @@
 							"resolved": [
 								".agents/spec/asset/README.md#UC1",
 								".agents/spec/asset/README.md#R93"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R103",
+							"resolved": [
+								".agents/spec/asset/README.md#R103"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R103",
+							"resolved": [
+								".agents/spec/asset/README.md#R103"
 							]
 						}
 					]
@@ -34851,6 +35054,28 @@
 							"item": "asset#R85",
 							"resolved": [
 								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R102",
+							"resolved": [
+								".agents/spec/asset/README.md#R102"
+							]
+						}
+					]
+				},
+				"E8": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R100",
+							"resolved": [
+								".agents/spec/asset/README.md#R100"
 							]
 						}
 					]
@@ -35198,6 +35423,50 @@
 							]
 						}
 					]
+				},
+				"E12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R101",
+							"resolved": [
+								".agents/spec/asset/README.md#R101"
+							]
+						}
+					]
+				},
+				"E13": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R102",
+							"resolved": [
+								".agents/spec/asset/README.md#R102"
+							]
+						}
+					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R104",
+							"resolved": [
+								".agents/spec/asset/README.md#R104"
+							]
+						}
+					]
+				},
+				"E15": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R100",
+							"resolved": [
+								".agents/spec/asset/README.md#R100"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -35389,6 +35658,17 @@
 							"list": "sdd.from",
 							"item": "src/assets/select-asset.ts",
 							"resolved": []
+						}
+					]
+				},
+				"E13": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R100",
+							"resolved": [
+								".agents/spec/asset/README.md#R100"
+							]
 						}
 					]
 				}

@@ -51,3 +51,7 @@ Induced from src/assets/select-asset.ts: One simple rule for tool folders at any
 ## E12
 
 Induced from src/assets/select-asset.ts: Final round of the fix for writes through links, after a re-review.
+
+## E13
+
+Induced from the design criterion R100, cyber-agentkit#807.

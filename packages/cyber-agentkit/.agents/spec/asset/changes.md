@@ -28,6 +28,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
 
+Changed on 2026-12-23 by the Council's decision (cyber-agentkit#807), relayed by the coordinating session: the Council answered "yes to all" to its proposal of this text, as an exception for the not-utf8 warning of R102. It stays approved. Updated through the command: text; added sdd.decided-by cyber-agentkit#807.
+
 ## N4
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
@@ -43,6 +45,8 @@ Record before 2026-12-23: (assumed)
 Record before 2026-12-23: (assumed)
 
 Spec judge, cyber-agentkit#798: how the resolver reads folders is not the design's to say, and `create --copy` finds its source by name too. Updated through the command: text.
+
+Cold review of cyber-agentkit#807: these warnings are not those of reference. Updated through the command: text.
 
 ## K4
 
@@ -239,6 +243,8 @@ Record before 2026-12-23: (induced, UC2.1)
 The use case it serves is written at its end, as the current layout asks. No other change. Updated through the command: text.
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: the plugins and the default are tiers too (K4). Updated through the command: text.
+
+Cold review of cyber-agentkit#807: R100 offers no empty option. Updated through the command: text.
 
 ## R79
 
@@ -605,3 +611,89 @@ Induced from select-asset: the edge follows how the code is split.
 ## R99.2
 
 Induced from copy-asset: the edge follows how the code is split.
+
+## R100
+
+cyber-agentkit#807: selecting a plugin whose file is empty was accepted, and the name then went missing.
+
+Cold review of cyber-agentkit#807: the ambiguous answer offered options `select` refuses. Updated through the command: text.
+
+## R101
+
+cyber-agentkit#807: a selection already on disk may name an empty file.
+
+Cold review of cyber-agentkit#807: "answers no differently" was unclear. Updated through the command: text.
+
+## R100.1
+
+Induced from select-asset: the edge follows how the code is split.
+
+## R100.2
+
+Induced from resolve-asset: the edge follows how the code is split.
+
+Cold review of cyber-agentkit#807: added the test of the new behavior. Updated through the command: text.
+
+## R101.1
+
+Induced from resolve-asset: the edge follows how the code is split.
+
+## R102
+
+cyber-agentkit#807: a Latin-1 file lost characters and nothing said so.
+
+Cold review of cyber-agentkit#807: cites the extension for it. Updated through the command: text.
+
+## R102.1
+
+Induced from asset-resolve-command: the edge follows how the code is split.
+
+Updated: the test file is asset-resolve.command.test.ts (cyber-agentkit#807). Updated through the command: text.
+
+## R102.2
+
+Induced from resolve-asset: the edge follows how the code is split.
+
+## R103
+
+cyber-agentkit#807: after `select`, the message named `default` while the project file answered.
+
+Cold review of cyber-agentkit#807: the message listed the whole stack and the warnings were dropped. Updated through the command: text.
+
+## R103.1
+
+Induced from asset-command: the edge follows how the code is split.
+
+Updated: the test file is asset.command.test.ts (cyber-agentkit#807). Updated through the command: text.
+
+Cold review of cyber-agentkit#807: added the test of the new behavior. Updated through the command: text.
+
+## R104
+
+cyber-agentkit#807: the `default-in-tier` warning pointed to the references folder, which no by-name asset call reads (R91).
+
+Cold review of cyber-agentkit#807: the statement did not say when the warning is raised. Updated through the command: text.
+
+## R104.1
+
+Induced from resolve-asset: the edge follows how the code is split.
+
+## UC2.9
+
+Cold review of cyber-agentkit#807: the use case had no extension for this.
+
+## UC2.10
+
+Cold review of cyber-agentkit#807: the use case had no extension for this.
+
+## R100.3
+
+Induced from asset-catalog: the edge follows how the code is split.
+
+## R100.4
+
+Induced from asset-resolve-command: the edge follows how the code is split.
+
+## R100.5
+
+Induced from asset-catalog: the edge follows how the code is split.
