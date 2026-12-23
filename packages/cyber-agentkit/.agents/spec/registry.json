@@ -186,6 +186,20 @@
 							"resolved": [
 								".agents/spec/asset/README.md#UC1.7"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC2.3",
+							"resolved": [
+								".agents/spec/asset/README.md#UC2.3"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC2.5",
+							"resolved": [
+								".agents/spec/asset/README.md#UC2.5"
+							]
 						}
 					]
 				},
@@ -372,6 +386,15 @@
 						}
 					]
 				},
+				"R95": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/resolve-asset.ts",
+							"resolved": []
+						}
+					]
+				},
 				"UC1.1": {
 					"references": []
 				},
@@ -413,6 +436,20 @@
 						{
 							"list": "sdd.from",
 							"item": "cyber-agentkit#798",
+							"resolved": []
+						}
+					]
+				},
+				"UC2.7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
 							"resolved": []
 						}
 					]

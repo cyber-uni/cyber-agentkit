@@ -68,6 +68,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Spec judge of the final text, cyber-agentkit#798, from what the code does: R5 asks this of a write only, and `list` and `show` read an installed skill. Updated through the command: text.
+
 ## UC1.2
 
 Record before 2026-12-23: (assumed)
@@ -88,9 +90,13 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+Spec judge of the final text, cyber-agentkit#798, from what the code does: a link that stays inside had two readings. Updated through the command: text.
+
 ## UC2.1
 
 Record before 2026-12-23: (assumed)
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: the plugins and the default are tiers too (K4). Updated through the command: text.
 
 ## UC2.5
 
@@ -121,6 +127,8 @@ Record before 2026-12-23: (induced, UC1)
 The use case it serves is written at its end, as the current layout asks. No other change. Updated through the command: text.
 
 Spec judge, cyber-agentkit#798: the field names are an encoding. Updated through the command: text.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: a link that stays inside `assets/` had two readings. Updated through the command: text.
 
 ## R2
 
@@ -162,6 +170,8 @@ Spec judge, cyber-agentkit#798: the exit numbers and the stream are an encoding.
 
 Spec judge, second round, cyber-agentkit#798: its trace names UC1.7, and its sources now do. Updated through the command: added sdd.from UC1.7.
 
+Spec judge of the final text, cyber-agentkit#798, from what the code does: the refusals of `select` and `create --copy` had no criterion. Updated through the command: text; added sdd.from UC2.3; added sdd.from UC2.5.
+
 ## R8
 
 Record before 2026-12-23: (induced, UC2)
@@ -178,6 +188,8 @@ Record before 2026-12-23: (induced, UC2)
 
 cyber-agentkit#798: `assets/<name>.<ext>` became the skill's own file, since a full file name finds one too. The use case is written at its end. Updated through the command: text.
 
+Spec judge of the final text, cyber-agentkit#798, from what the code does: whether `x.default` is a name had two readings. Updated through the command: text.
+
 ## R10
 
 Record before 2026-12-23: (induced, UC2)
@@ -189,6 +201,8 @@ The use case it serves is written at its end, as the current layout asks. No oth
 Record before 2026-12-23: (induced, UC2.5)
 
 cyber-agentkit#798: says what blocks a copy for each kind of name. The refusal code left the design spec: the actor needs a distinct cause, not that one word. Updated through the command: text.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: which folder is written, and the refusal of a source, were not stated. Updated through the command: text.
 
 ## R11
 
@@ -202,11 +216,17 @@ Record before 2026-12-23: (induced, UC2.1)
 
 The use case it serves is written at its end, as the current layout asks. No other change. Updated through the command: text.
 
+Spec judge of the final text, cyber-agentkit#798, from what the code does: the plugins and the default are tiers too (K4). Updated through the command: text.
+
 ## R79
 
 Record before 2026-12-23: (induced, UC2.3, UC2.4)
 
 cyber-agentkit#798: the file's name is K5's to say. The use cases are written at its end. Updated through the command: text.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: which folder is written, a selection against a file, and `--clear` were not stated. Updated through the command: text.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: an ignored selection above a valid one had two readings. Updated through the command: text.
 
 ## K7
 
@@ -219,6 +239,8 @@ From the code: the extensions the resolver tries, in their order.
 ## K9
 
 Assumed in the session on cyber-agentkit#798: the Council decided that the exact file wins (Q11 O31) and that bare names keep working; how that holds across tiers and for one plugin was not asked.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: R89 says a selection file is never one. Updated through the command: text.
 
 ## UC2.6
 
@@ -260,9 +282,13 @@ Spec judge, second round, cyber-agentkit#798: an ambiguous name, and a name such
 
 Spec judge, third round, cyber-agentkit#798: says that an ambiguous name is listed. Updated through the command: text.
 
+Spec judge of the final text, cyber-agentkit#798, from what the code does: an ambiguous full file name had two readings. Updated through the command: text.
+
 ## R87
 
 Assumed in the session on cyber-agentkit#798.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: R8 names several project folders. Updated through the command: text.
 
 ## R88
 
@@ -303,6 +329,8 @@ Spec judge, second round, cyber-agentkit#798: from the code, `readContribution` 
 Reconcile of cyber-agentkit#798 from src/assets/resolve-asset.ts: a tier file with nothing but white space gives way to a lower tier for a bare name, which the statement did not say. The behavior predates the change. Added the last sentence. Updated through the command: text.
 
 Cold review of the Reconcile: the sentence did not define empty, nor say what happens to the folder's other files or when nothing is below. From src/assets/resolve-asset.ts. Updated through the command: text.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: an empty file in one of two plugins had two readings. Updated through the command: text.
 
 ## R6.1
 
@@ -425,3 +453,13 @@ Induced from resolve-asset: the edge follows how the code is split.
 ## R94.2
 
 Induced from asset-resolve-command: the edge follows how the code is split.
+
+## R95
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: nothing said whether a tier file answers over a qualified name.
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: a plugin without the file had two readings. Updated through the command: text.
+
+## UC2.7
+
+Spec judge of the final text, cyber-agentkit#798, from what the code does: this path had no extension.

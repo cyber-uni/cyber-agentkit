@@ -58,7 +58,7 @@ permission allow/deny list, say).
   <!-- ail sdd.decided-by: cyber-agentkit#795 P1 -->
 - **K8** (induced) **bare-name extensions**: `.md`, `.json`, `.yaml`, `.yml`, `.toml`, and `.txt`, in the order they answer within one folder. A bare name finds only a file with one of these.
   <!-- ail sdd.from: src/assets/asset-name.ts -->
-- **K9** (assumed) **which kind a name is**: a name that ends in a bare-name extension (K8) is a full file name. Any other name that holds a `.`, such as `a.b`, is a full file name when a file of exactly that name is in any folder the call reads, or, for a qualified `<plugin>/a.b`, in that plugin's folder; otherwise it is a bare name. A name with no `.` is always a bare name.
+- **K9** (assumed) **which kind a name is**: a name that ends in a bare-name extension (K8) is a full file name. Any other name that holds a `.`, such as `a.b`, but for one that ends in `.select` (R89), is a full file name when a file of exactly that name is in any folder the call reads, or, for a qualified `<plugin>/a.b`, in that plugin's folder; otherwise it is a bare name. A name with no `.` is always a bare name.
   <!-- ail -->
 - **K10** (assumed) **binary file**: a file that holds a zero byte.
   <!-- ail -->
@@ -81,7 +81,7 @@ permission allow/deny list, say).
   file. `create <path>` writes a new file from `--content` or `--from <file>`. `update <path>` replaces an existing
   file. `delete <path>` removes it and any folder it leaves empty.
 - **Extensions:**
-  - **UC1.1** (assumed) The folder is not a skill folder, or sits outside the repository or inside `node_modules`: refused.
+  - **UC1.1** (assumed) The folder is not a skill folder: refused. For `create`, `update`, and `delete`, a skill folder outside the repository or inside `node_modules`: refused.
     <!-- ail -->
   - **UC1.2** (assumed) The path breaks K2: refused, and nothing is read or written.
     <!-- ail -->
@@ -91,7 +91,7 @@ permission allow/deny list, say).
     <!-- ail -->
   - **UC1.5** (assumed) `--content` and `--from` both or neither on `create` and `update`: usage error.
     <!-- ail -->
-  - **UC1.6** (assumed) A symlink under `assets/` that leaves the folder: not listed, not read, not written.
+  - **UC1.6** (assumed) A symlink under `assets/` that leaves the folder: not listed, not read, not written. One that stays inside it is not listed either; `show` and `delete` refuse it as missing, and `update` writes to the file it links to.
     <!-- ail -->
   - **UC1.7** (assumed) `create` or `update` with a `--from` file that is missing or cannot be read: refused, and nothing is written.
     <!-- ail -->
@@ -104,8 +104,7 @@ permission allow/deny list, say).
 - **Success:** `load` answers from the highest tier holding the name (managed, project, user, plugin, the skill's own
   file), with the file as written. `where` shows where an override goes; `names` lists the names held.
 - **Extensions:**
-  - **UC2.1** (assumed) Several plugins hold the name and no tier does and no selection names one: `ambiguous`, naming each
-    option. `select` (K5), a tier file, or a qualified name answers.
+  - **UC2.1** (assumed) Several plugins hold the name and no managed, project, or user file does and no selection names one: `ambiguous`, naming each option. `select` (K5), a tier file, or a qualified name answers.
     <!-- ail -->
   - **UC2.5** (assumed) `create --copy <source>` writes a copy of the file `<source>` holds, under the same file name, in the project (default) or user `assets/` folder. `<source>` is a plugin's name, `default`, `project`, or `user`. It never overwrites, and a source that holds no such asset is refused, listing what does. `managed` is refused (K6).
     <!-- ail -->
@@ -117,10 +116,12 @@ permission allow/deny list, say).
     <!-- ail -->
   - **UC2.6** (induced) The file that answers is binary: `load` says so and gives its path instead of its content.
     <!-- ail sdd.from: cyber-agentkit#798 -->
+  - **UC2.7** (induced) `select` or `create --copy` with a qualified `<plugin>/<name>`: refused, and nothing is written.
+    <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/copy-asset.ts -->
 
 ## Criteria
 
-- **R1** (induced) `list` gives the asset path and the size of every regular file under `assets/`, sorted by path; when there is none it says so. (UC1)
+- **R1** (induced) `list` gives the asset path and the size of every regular file under `assets/`, sorted by path; when there is none it says so. A symlink is never listed. (UC1)
   <!-- ail sdd.from: UC1 -->
 - **R2** (induced) No by-path operation touches a file outside `<skill folder>/assets/`, but for reading the file `--from` names. (UC1.2, UC1.6)
   <!-- ail sdd.from: UC1.2, UC1.6 -->
@@ -130,21 +131,21 @@ permission allow/deny list, say).
   <!-- ail sdd.from: UC1 -->
 - **R5** (induced) A by-path write needs a skill folder inside the repository and outside `node_modules` (N4). `select` and `create --copy` write to no skill. (UC1.1)
   <!-- ail sdd.from: UC1.1 -->
-- **R6** (induced) A refusal and a misuse are told apart from success and from each other, and each cause has a stable code. (UC1.3, UC1.4, UC1.5, UC1.7)
-  <!-- ail sdd.from: UC1.3, UC1.4, UC1.5, UC1.7 -->
+- **R6** (induced) A refusal and a misuse are told apart from success and from each other, and each cause has a stable code. (UC1.3, UC1.4, UC1.5, UC1.7, UC2.3, UC2.5, UC2.7)
+  <!-- ail sdd.from: UC1.3, UC1.4, UC1.5, UC1.7, UC2.3, UC2.5 -->
 - **R8** (induced) A by-name call reads these folders, in this order from the highest: each detected harness's managed `assets/`; `.agents/assets/` in the project folders, which are the working folder and each folder above it up to the repository root, nearest first, or the working folder alone outside a repository; `~/.agents/assets/`; the `assets/` of each enabled or dependency plugin; and the skill's own `assets/`. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R9** (induced) The skill's own file is the default; a file named `<name>.default.*` in its `assets/` is not special. (UC2)
+- **R9** (induced) The skill's own file is the default; a file named `<name>.default.*` in its `assets/` is not special. It never answers `<name>`. The bare name `<name>.default` is invalid; its full file name loads it. (UC2)
   <!-- ail sdd.from: UC2 -->
 - **R10** (induced) No `extends`, `merge`, or frontmatter applies to an asset; such text is part of the file. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R80** (induced) `create --copy` copies the bytes of the source's file to a file of the same name under `.agents/assets/` or the user's, and refuses the managed tier as a source with a cause of its own (K6). For a bare name it refuses when that folder holds a file the bare name finds; for a full file name, only when it holds a file of that name. (UC2.5)
+- **R80** (induced) `create --copy` copies the bytes of the source's file to a file of the same name under `.agents/assets/` of the working folder or the user's, and refuses the managed tier as a source with a cause of its own (K6). For a bare name it refuses when that folder holds a file the bare name finds; for a full file name, only when it holds a file of that name. A source that holds no such asset is refused, listing what does. (UC2.5, UC2.7)
   <!-- ail sdd.from: UC2.5 -->
 - **R11** (induced) `loadAsset` answers as `load` does. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R78** (induced) A name two plugins hold, with no tier file and no selection, is `ambiguous` with each option listed; a selection, a tier file, or a qualified name resolves it. (UC2.1)
+- **R78** (induced) A name two plugins hold, with no managed, project, or user file and no selection, is `ambiguous` with each option listed; a selection, a managed, project, or user file, or a qualified name resolves it. The skill's own file does not resolve it; it is one of the options, as `default`. (UC2.1)
   <!-- ail sdd.from: UC2.1 -->
-- **R79** (induced) `select` writes a one-line selection (K5) under `.agents/assets/` (project) or the user's; a selection also lets `default` answer over one plugin. An option that holds no such asset is refused, and a selection file that names none is ignored with a warning. (UC2.3, UC2.4)
+- **R79** (induced) `select` writes a one-line selection (K5) under `.agents/assets/` of the working folder (project) or the user's; a selection also lets `default` answer over one plugin. An option that holds no such asset is refused, and a selection file that names none is ignored with a warning. A selection chooses only among the plugins and `default`: a managed, project, or user file that holds the name answers over it, whichever tier the selection is in. A selection ignored because what it names holds no such asset still hides one in a lower tier; one whose text is not a plugin name or `default` does not. `--clear` removes the selection file, and is refused when there is none. (UC2.3, UC2.4, UC2.7)
   <!-- ail sdd.from: UC2.3, UC2.4 -->
 - **R81** (directed) Loading a full file name answers with the file of exactly that name, whatever its extension, from the highest tier that holds one. A file with another extension never answers it: a project's `x.yaml` does not answer `x.json`. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P1 -->
@@ -156,9 +157,9 @@ permission allow/deny list, say).
   <!-- ail -->
 - **R85** (induced) Loading a binary file by name finds it, says it is binary, and gives its path and none of its content, from the command and from `loadAsset`. (UC2.6)
   <!-- ail sdd.from: cyber-agentkit#798 -->
-- **R86** (assumed) `names` lists each bare name that finds a file, an ambiguous one included, and the full file name of each file that a full file name can load, unless its bare name gives a file of that name; for an ambiguous bare name, unless one of its options does. It lists no selection file (K5). (UC2)
+- **R86** (assumed) `names` lists each bare name that finds a file, an ambiguous one included, and the full file name of each file that a full file name can load, or would once an ambiguity is settled, unless its bare name gives a file of that name; for an ambiguous bare name, unless one of its options does. It lists no selection file (K5). (UC2)
   <!-- ail -->
-- **R87** (assumed) For a full file name, `where` gives the path of a file of exactly that name in the project and user folders. (UC2)
+- **R87** (assumed) For a full file name, `where` gives the path of a file of exactly that name in the working folder's `.agents/assets/` and in the user's. (UC2)
   <!-- ail -->
 - **R88** (assumed) A selection holds for the name it was made for only: one for `x` does not decide `x.json`. (UC2.1)
   <!-- ail -->
@@ -168,11 +169,13 @@ permission allow/deny list, say).
   <!-- ail -->
 - **R91** (assumed) No by-name call reads a `references/` folder, and no reference command reads `assets/`. (UC2)
   <!-- ail -->
-- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. An empty file is passed over for one in a lower tier. Empty means nothing but white space; the other files of its folder are passed over with it, and when no lower tier holds the name, it is missing. (UC2)
+- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. An empty file is passed over for one in a lower tier. Empty means nothing but white space; the other files of its folder are passed over with it, and when no lower tier holds the name, it is missing. A plugin's empty file still counts as held for R78. (UC2)
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 - **R93** (induced) By path, `create` and `update` write the bytes of the file `--from` names unchanged, a binary file's included. (UC1)
   <!-- ail sdd.from: UC1, src/assets/asset.command.ts -->
 - **R94** (induced) An empty file of a full file name answers it: R92 passes an empty file over for a bare name only. (UC2)
+  <!-- ail sdd.from: src/assets/resolve-asset.ts -->
+- **R95** (induced) Loading `<plugin>/<name>` looks, among the plugins, only in that one, and not at the skill's own file. A managed, project, or user file that holds `<name>` still answers over it. When that plugin does not hold `<name>`, the name is missing, whatever a managed, project, or user file holds. (UC2)
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 
 ## Open questions
