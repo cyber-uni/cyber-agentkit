@@ -250,6 +250,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 Induced from `readLine`, `sectionDependencies` (cyber-agentkit#795).
 
+Induced from instruction-explain.ts `readLine` (cyber-agentkit#795). Updated through the command: text.
+
 ## E41
 
 Induced from `declarationsRead` (cyber-agentkit#795).

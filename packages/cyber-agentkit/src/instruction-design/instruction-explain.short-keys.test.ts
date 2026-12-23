@@ -56,6 +56,13 @@ describe('instruction explain on short keys (instruction-explain R35, R46)', () 
 		expect(JSON.stringify(found)).toContain('guide.md#tone')
 	})
 
+	it('E40: gives each unresolved dependency its own problem, when another on the line names it too (R46)', async () => {
+		const file = write('AGENTS.md', '<!-- ail 1.0; imports.k: ref:x@1; depends: k#a, k -->\n# A\n')
+		const text = await explain(file)
+		expect(text).toContain('line 1: k#a: unresolved, the edge `k#a` does not resolve')
+		expect(text).toContain('line 1: k: unresolved, the edge `k` does not resolve')
+	})
+
 	it('E40: counts the scopes and cases a use reaches as the target written out does (R46)', async () => {
 		const route = (keys: string, target: string) =>
 			explainSkill({

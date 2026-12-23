@@ -1117,7 +1117,10 @@ function readLine(read: SectionRead, model: InstructionModel): string {
 	if (read.leadsTo !== undefined) return `${written} -> ${read.leadsTo}`
 	if (read.status === 'unchecked') return `${written}: not checked`
 	const problem = model.problems.find(
-		(item) => item.code === 'unresolved-edge' && item.line === read.line && item.message.includes(`\`${read.target}\``),
+		(item) =>
+			item.code === 'unresolved-edge' &&
+			item.line === read.line &&
+			item.message.startsWith(`the edge \`${read.target}\``),
 	)
 	return `${written}: unresolved, ${problem?.message ?? read.reason ?? 'it names nothing'}`
 }
