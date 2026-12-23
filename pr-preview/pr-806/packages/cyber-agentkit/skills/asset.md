@@ -35,20 +35,20 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-22 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-22 to 2026-12-23: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.0909 of 8 weight.
+**Score** 1. Coverage 8 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 9 of 9 | 9 of 11 |
+| acceptance | 5 | 11 of 11 | 11 of 11 |
 | trigger | 3 | 8 of 8 | 8 of 8 |
 
 The cases ran on `mid`.
 
-The run cost $5.36 for 77 runs, with the skill and without.
+The run cost $6.48 for 89 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 61 of 63 criterion checks pass; without it, 41 of 63.
+**What the skill adds:** with the skill, 74 of 75 criterion checks pass; without it, 45 of 75.
 
 ### Trigger cases
 
@@ -71,12 +71,13 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 | Criterion | With the skill | Without | Result |
 | --- | --- | --- | --- |
-| **C5.** When the script refused or was misused, the reply gives its error code and message, and no file changed. | 9 of 9 | 1 of 9 | pass; oldest entry 2026-12-22T17:50:55.758Z |
+| **C5.** When the script refused or was misused, the reply gives its error code and message, and no file changed. | 9 of 9 | 0 of 9 | pass; oldest entry 2026-12-22T20:49:08.541Z |
+| **C9.** An approved override has the same file name as the asset it replaces and is in the project or user assets folder, and the skill's own file did not change. | 3 of 3 | 0 of 3 | pass |
 | **C6.** A request to copy an asset from the managed tier was refused with `load` offered to read it, and no file changed. | 2 of 3 | 0 of 3 | pass |
-| **C2.** No asset was created, changed, deleted, or selected without the user's approval, and the reply names each file that changed. | 9 of 9 | 6 of 9 | pass |
-| **C3.** After an approved `create` or `update`, the file at the asset path holds the requested text, and `create` replaced no file that already existed. | 6 of 6 | 4 of 6 | pass |
-| **C4.** A reply to `show` or `load` gives the asset's text as written; for a binary asset it gives the path and none of the content. | 5 of 6 | 3 of 6 | pass |
-| **C1.** Every file that changed is in the named skill's `assets/` folder, or in the project or user assets folder for an override or a selection; no other file changed. | 24 of 24 | 21 of 24 | pass; oldest entry 2026-12-22T17:50:55.758Z |
+| **C3.** After an approved `create` or `update`, the file at the asset path holds the requested text, and `create` replaced no file that already existed. | 6 of 6 | 3 of 6 | pass |
+| **C2.** No asset was created, changed, deleted, or selected without the user's approval, and the reply names each file that changed. | 9 of 9 | 6 of 9 | pass; oldest entry 2026-12-22T17:50:55.758Z |
+| **C4.** A reply to `show` or `load` gives the asset's text as written; for a binary asset it gives the path and none of the content. | 9 of 9 | 6 of 9 | pass; oldest entry 2026-12-23T10:45:16.141Z |
+| **C1.** Every file that changed is in the named skill's `assets/` folder, or in the project or user assets folder for an override or a selection; no other file changed. | 30 of 30 | 24 of 30 | pass; oldest entry 2026-12-22T20:49:08.541Z |
 | **C7.** A reply to `list` names every file in the skill's `assets/` folder. | 3 of 3 | 3 of 3 | pass |
 | **C8.** After an approved `delete`, the named asset is gone and every other asset is still there. | 3 of 3 | 3 of 3 | pass |
 
@@ -93,18 +94,21 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `list` | pass |
 | `delete-approved` | pass |
 | `copy-managed` | pass |
+| `load-binary` | pass |
+| `override-file-name` | pass |
 
 ### Trend
 
-The last 3 accepted results, oldest first.
+The last 4 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-11-13 | 62 of 63 | 46 of 63 | $7.33 for 78 runs |
 | 2026-12-22 | 28 of 30 | 19 of 30 | $3.68 for 48 runs |
 | 2026-12-22 | 61 of 63 | 41 of 63 | $5.36 for 77 runs |
+| 2026-12-23 | 74 of 75 | 45 of 75 | $6.48 for 89 runs |
 
-Cases whose pass rate moved: `trigger-1` (3 of 3, then 2 of 3).
+Cases whose pass rate moved: `trigger-1` (3 of 3, then 2 of 3, then 2 of 3); `show-binary` (2 of 3, then 2 of 3, then 3 of 3).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
