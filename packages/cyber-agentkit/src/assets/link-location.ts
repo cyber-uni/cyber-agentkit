@@ -6,10 +6,8 @@ export type LinkLocation = {
 	real: string
 	/** The first link on the way that names something that does not exist. */
 	dangling: string | undefined
-	/** The folders and file of `real` that a link's target names, rather than the path asked for. */
-	linked: string[]
-	/** A link was followed on the way. */
-	followed: boolean
+	/** Each link followed on the way, where it is once the links before it are followed. */
+	followed: string[]
 }
 
 /** More links than the operating systems follow in one path, so past it the links loop. */
@@ -35,22 +33,16 @@ export function linkLocation(path: string): LinkLocation | undefined {
 	const full = resolve(path)
 	let real = parse(full).root
 	const parts = full.slice(real.length).split(separator)
-	let links = 0
 	let dangling: string | undefined
-	const linked: string[] = []
-	/** How many of the leading `parts` a link's target gave. */
-	let fromLink = 0
+	const followed: string[] = []
 	while (parts.length) {
 		const part = parts.shift() as string
-		const named = fromLink > 0
-		if (named) fromLink--
 		if (part === '' || part === '.') continue
 		if (part === '..') {
 			real = dirname(real)
 			continue
 		}
 		const next = join(real, part)
-		if (named) linked.push(next)
 		let target: string
 		try {
 			target = readlinkSync(next)
@@ -59,18 +51,15 @@ export function linkLocation(path: string): LinkLocation | undefined {
 			real = next
 			continue
 		}
-		if (++links > maxLinks) return undefined
+		if (followed.push(next) > maxLinks) return undefined
 		if (!existsSync(next)) dangling ??= next
 		if (isAbsolute(target)) {
 			real = parse(target).root
 			target = target.slice(real.length)
 		}
-		const given = target.split(separator)
-		parts.unshift(...given)
-		fromLink += given.length
+		parts.unshift(...target.split(separator))
 	}
-	// A `..` in a target can leave behind a part it named.
-	return { real, dangling, linked: linked.filter((path) => within(path, real)), followed: links > 0 }
+	return { real, dangling, followed }
 }
 
 /** True when `real` is the folder or is below it; both are link locations. */

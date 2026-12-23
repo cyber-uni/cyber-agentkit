@@ -198,3 +198,18 @@ describe('select asset: the folders and the repository of the link checks', () =
 		}
 	})
 })
+
+describe('select asset below a nested tool folder', () => {
+	it('E11: refuses a selection a link takes to a place inside node_modules at any depth', () => {
+		const made = assetSetup()
+		put(made.pluginA, 'assets/x.json', 'a\n')
+		const root = join(made.root, 'packages/a/node_modules/x')
+		mkdirSync(join(root, '.agents'), { recursive: true })
+		mkdirSync(join(root, 'store'))
+		symlinkSync('../store', join(root, '.agents/assets'))
+		expect(() => selectAsset(made.layers, { root, home: made.home, name: 'x.json', option: 'plugin-a' })).toThrow(
+			expect.objectContaining({ code: 'path-invalid' }),
+		)
+		expect(existsSync(join(root, 'store/x.json.select'))).toBe(false)
+	})
+})

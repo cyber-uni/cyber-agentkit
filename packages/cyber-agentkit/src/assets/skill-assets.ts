@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
-import { basename, dirname, join, resolve, sep } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { insideRepository } from '../references/reference-write.js'
 import { skillName } from '../skills/skill-folder.js'
 import { projectChain } from './asset-layers.js'
@@ -60,24 +60,17 @@ function leaves(message: string): AssetError {
 const toolFolders = ['.git', 'node_modules']
 
 /**
- * True when links lead the location into a `.git` or `node_modules` folder, in any case of letters: one a
- * link's target names below the repository root, or, once any link was followed, the repository's own,
- * wherever that folder itself leads.
+ * True when links lead the location into a `.git` or `node_modules` folder, in any case of letters: once a
+ * link in the repository was followed, one at any depth below the repository, or the repository's own,
+ * wherever that folder itself leads. A link that only leads to the repository does not count.
  */
-function intoToolFolder({ real, linked, followed }: LinkLocation, repository: string): boolean {
-	const named = linked.some(
-		(path) => path !== repository && within(repository, path) && toolFolders.includes(basename(path).toLowerCase()),
-	)
-	return (
-		named ||
-		(followed &&
-			toolFolders.some((name) => {
-				const written = join(repository, name)
-				return [written, linkLocation(written)?.real].some(
-					(folder) => folder !== undefined && within(folder.toLowerCase(), real.toLowerCase()),
-				)
-			}))
-	)
+function intoToolFolder({ real, followed }: LinkLocation, repository: string): boolean {
+	if (!followed.some((link) => within(repository, link))) return false
+	const parts = relative(repository, real).toLowerCase().split(sep)
+	return toolFolders.some((name) => {
+		const own = linkLocation(join(repository, name))?.real
+		return parts.includes(name) || (own !== undefined && within(own.toLowerCase(), real.toLowerCase()))
+	})
 }
 
 /**

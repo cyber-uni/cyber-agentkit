@@ -44,11 +44,15 @@ describe('link location', () => {
 		expect(linkLocation(join(dir, 'a'))).toBeUndefined()
 	})
 
-	it('E4: names the parts of the location that a link gave, and no other', () => {
+	it('E4: names each link followed, where the links before it lead', () => {
 		const dir = folder()
 		mkdirSync(join(dir, 'a', 'b'), { recursive: true })
-		symlinkSync('../a/b', join(dir, 'a', 'link'))
-		expect(linkLocation(join(dir, 'a', 'link', 'x'))?.linked).toEqual([join(dir, 'a'), join(dir, 'a', 'b')])
-		expect(linkLocation(join(dir, 'a', 'b', 'x'))?.linked).toEqual([])
+		symlinkSync('a', join(dir, 'first'))
+		symlinkSync('b', join(dir, 'a', 'second'))
+		expect(linkLocation(join(dir, 'first', 'second', 'x'))?.followed).toEqual([
+			join(dir, 'first'),
+			join(dir, 'a', 'second'),
+		])
+		expect(linkLocation(join(dir, 'a', 'b', 'x'))?.followed).toEqual([])
 	})
 })

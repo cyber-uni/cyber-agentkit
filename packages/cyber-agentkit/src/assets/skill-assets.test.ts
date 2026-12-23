@@ -324,3 +324,28 @@ describe('a create below a dangling link (R98)', () => {
 		}
 	})
 })
+
+describe('a tool folder nested in the repository (R97)', () => {
+	it('E13: refuses a linked path that reaches node_modules or .git at any depth', () => {
+		const { root, skill } = repo()
+		for (const file of ['packages/a/node_modules/x/i.js', 'sub/.git/config', 'sub/.GIT2/.Git/config']) {
+			mkdirSync(join(root, file, '..'), { recursive: true })
+			writeFileSync(join(root, file), 'k')
+		}
+		symlinkSync('../..', join(skill, 'assets'))
+		for (const file of ['packages/a/node_modules/x/i.js', 'sub/.git/config', 'sub/.GIT2/.Git/config']) {
+			expect(code(() => writeAsset('create', skill, root, `${file}.new`, 'x'))).toBe('path-invalid')
+			expect(code(() => writeAsset('update', skill, root, file, 'x'))).toBe('path-invalid')
+			expect(code(() => deleteAsset(skill, root, file))).toBe('path-invalid')
+			expect(readFileSync(join(root, file), 'utf8')).toBe('k')
+		}
+	})
+
+	it('E14: does not count a link that only leads to the repository', () => {
+		const { root, skill } = repo()
+		const alias = join(mkdtempSync(join(tmpdir(), 'alias-')), 'repo')
+		symlinkSync(root, alias)
+		writeAsset('create', join(alias, 'skills/demo'), alias, 'node_modules/a', 'x')
+		expect(readFileSync(join(skill, 'assets/node_modules/a'), 'utf8')).toBe('x')
+	})
+})
