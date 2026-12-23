@@ -14,7 +14,7 @@ cyber-agentkit asset select <arguments> [options]
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string | yes | Asset name, without its extension. |
+| `name` | string | yes | Asset name, bare or a full file name. |
 | `option` | string | no | A plugin name, or `default` for the skill's own file. Not used with --clear. |
 
 ## Options
@@ -22,7 +22,7 @@ cyber-agentkit asset select <arguments> [options]
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `--root` | string | no | The directory the repository is found from. Defaults to the current directory. |
-| `--default` | string | no | The calling skill's folder: its `assets/<name>.<ext>` is the `default` option. |
+| `--default` | string | no | The calling skill's folder: its asset of that name in `assets/` is the `default` option. |
 | `--scope` | string | no | Where to write: project (default), `.agents/assets/`, or user, `~/.agents/assets/`. |
 | `--clear` | boolean | no | Remove the selection. |
 

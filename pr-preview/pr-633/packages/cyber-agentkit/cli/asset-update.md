@@ -14,7 +14,7 @@ cyber-agentkit asset update <arguments> [options]
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `path` | string | yes | Asset path inside `assets/`, such as `data/rules.json`. With --copy, the asset name. |
+| `path` | string | yes | Asset path inside `assets/`, such as `data/rules.json`. With --copy, the asset name, bare or a full file name. |
 
 ## Options
 
