@@ -61,3 +61,27 @@ Induced from `repeatedDeclaration` in `front-matter.ts` (cyber-agentkit#795).
 ## E15
 
 Induced from `findRepeatedDeclaration` (cyber-agentkit#795).
+
+## E16
+
+Induced from `layMetadata` (cyber-agentkit#795).
+
+## E17
+
+Induced from `mergeOptInDeclarations` (cyber-agentkit#795).
+
+## E18
+
+Induced from `commentMetadata` (cyber-agentkit#795).
+
+## E19
+
+Induced from `mergeOptInDeclarations` (cyber-agentkit#795).
+
+## E20
+
+Induced from `namedBy`, `layMetadata` (cyber-agentkit#795).
+
+## E21
+
+Induced from `namedBy` (cyber-agentkit#795).

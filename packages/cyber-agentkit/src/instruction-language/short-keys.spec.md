@@ -49,6 +49,18 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R5, instruction-model#R36 -->
 - **E15** (induced) `findRepeatedDeclaration` answers the problem of a file whose front matter writes one declaration twice, with the line of the second one, and nothing for front matter that reads or that is unreadable for another reason. `checkInstructionFile` reports it as the only failing problem of an opted-in file, and `formatInstructionFile` refuses the file with it.
   <!-- ail sdd.from: imports#R5 -->
+- **E16** (induced) Composing a reference lays the `metadata` of an upper layer over the lower one's, and a short key the upper layer declares takes the place of the lower one's, whether either is an import or an implements. Two declarations one layer writes stay two.
+  <!-- ail sdd.from: imports#{R11, R4} -->
+- **E17** (induced) When two layers opt in with the comment form, the opt-in comment of the composed text holds the declarations of both, the upper layer's where both declare a key: the upper layer's comment when its text replaces the lower one's, and the lower layer's, which stands first, when the texts are joined.
+  <!-- ail sdd.from: imports#R11 -->
+- **E18** (induced) When the composed document opts in by its front matter, the declarations a layer writes in an opt-in comment of its own count as front matter of that layer.
+  <!-- ail sdd.from: imports#R11 -->
+- **E19** (induced) A text whose layers declare nothing is composed as it was.
+  <!-- ail sdd.from: imports#R11 -->
+- **E20** (induced) In a reference loaded by name, a use of a short key for a path is an edge that does not resolve, and an upper layer that declares the key for a reference makes the same use name that reference.
+  <!-- ail sdd.from: imports#R23 -->
+- **E21** (induced) One layer read by itself has only the short keys it declares: a use of another layer's is an edge to a file that is not there.
+  <!-- ail sdd.from: imports#R24 -->
 
 ## Decision graph
 
@@ -72,4 +84,10 @@ flowchart TD
   D -->|"E13: the file is a reference loaded by name"| O13([a path names no file])
   D -->|"E14: the front matter writes it twice"| O14([no model])
   D -->|"E15: front matter writes one declaration twice"| O15([a repeated-declaration problem on the second line])
+  D -->|"E16: two layers declare a key in front matter"| O16([the upper one alone])
+  D -->|"E17: two layers declare in the comment form"| O17([one comment with one set])
+  D -->|"E18: one layer declares in front matter and one in the comment"| O18([both count, by layer])
+  D -->|"E19: no layer declares a key"| O19([the text is unchanged])
+  D -->|"E20: a composed reference declares a key for a path"| O20([the use does not resolve])
+  D -->|"E21: one layer is read by itself"| O21([another layer's key names nothing])
 ```

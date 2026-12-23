@@ -1,6 +1,7 @@
 import { parse } from 'yaml'
 import { parseAnnotation, renderAnnotation } from '../instruction-language/annotations.js'
 import { readComment, readHeadingRun } from '../instruction-language/heading-annotation-run.js'
+import { mergeOptInDeclarations } from '../instruction-language/merge-declarations.js'
 import { isRecord } from '../plugins/json-file.js'
 import type { WarnFn } from './reference-codes.js'
 
@@ -693,13 +694,15 @@ export function applyContribution(
 	const composed: Composed = { ...base, removed: [...base.removed] }
 	const apply: Apply = { label, warn, composed, matchedOnly }
 	warnRepeats(tree.children, '', apply)
-	const preamble = matchedOnly && !base.preamble.length ? [] : trimBlank(tree.preamble)
+	const own = matchedOnly && !base.preamble.length ? [] : trimBlank(tree.preamble)
+	// The composed document has one set of short keys, the upper layer's where both declare one (instruction-model/imports R11).
+	const { below: lower, above: preamble } = mergeOptInDeclarations(base.preamble, own, operation === 'combine')
 	if (operation === 'combine') {
 		if (preamble.length && base.preamble.length) {
 			composed.joined = true
 			composed.preambleJoined = true
 		}
-		composed.preamble = join(base.preamble, preamble)
+		composed.preamble = join(lower, preamble)
 		if (preamble.length) composed.preambleSources = [...base.preambleSources, { contribution: label, operation }]
 	} else if (preamble.length) {
 		composed.preamble = preamble

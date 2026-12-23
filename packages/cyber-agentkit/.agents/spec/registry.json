@@ -37279,6 +37279,73 @@
 							]
 						}
 					]
+				},
+				"E16": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R11, R4}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11",
+								".agents/spec/instruction-model/imports/spec.md#R4"
+							]
+						}
+					]
+				},
+				"E17": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E18": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E19": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						}
+					]
+				},
+				"E20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R23",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R23"
+							]
+						}
+					]
+				},
+				"E21": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R24",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R24"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
