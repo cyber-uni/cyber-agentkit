@@ -1,18 +1,10 @@
-import {
-	existsSync,
-	lstatSync,
-	mkdirSync,
-	readdirSync,
-	readFileSync,
-	realpathSync,
-	rmdirSync,
-	rmSync,
-	writeFileSync,
-} from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve, sep } from 'node:path'
 import { insideRepository } from '../references/reference-write.js'
 import { skillName } from '../skills/skill-folder.js'
+import { projectChain } from './asset-layers.js'
 import { isBinaryAsset } from './asset-name.js'
+import { holds, linkLocation, within } from './link-location.js'
 
 /** A refusal. `usage` marks a wrong invocation (exit 2) rather than a refusal (exit 1). */
 export class AssetError extends Error {
@@ -60,19 +52,25 @@ function assetFile(dir: string, path: string): string {
 	return join(dir, ...parts)
 }
 
-/** True when the real location of an existing file or its nearest existing parent stays inside the folder. */
-function contained(dir: string, file: string): boolean {
-	if (!existsSync(dir)) return true
-	const base = realpathSync(dir)
-	let probe = file
-	while (!existsSync(probe)) probe = dirname(probe)
-	const real = realpathSync(probe)
-	return real === base || real.startsWith(base + sep)
+function leaves(message: string): AssetError {
+	return new AssetError('path-invalid', message, true)
 }
 
+/** Refuses a path whose real location, a dangling link's target included, is outside `assets/`. */
 function guard(dir: string, file: string, path: string): void {
-	if (!contained(dir, file)) {
-		throw new AssetError('path-invalid', `"${path}" leaves the assets/ folder through a link.`, true)
+	const base = linkLocation(dir)
+	const target = linkLocation(file)
+	if (!base || !target || !within(base.real, target.real)) {
+		throw leaves(`"${path}" leaves the assets/ folder through a link.`)
+	}
+}
+
+/** Refuses a write when links lead `assets/` itself out of the repository, or into an installed copy. */
+function guardFolder(dir: string, root: string): void {
+	const base = linkLocation(dir)
+	const repository = linkLocation(projectChain(root).at(-1) as string)
+	if (!base || !repository || !insideRepository(base.real, repository.real)) {
+		throw leaves(`${dir} leads out of the repository through a link; nothing is written there.`)
 	}
 }
 
@@ -124,8 +122,10 @@ export function writeAsset(
 ): string {
 	const dir = assetsDir(skill, root, true)
 	const file = assetFile(dir, path)
+	guardFolder(dir, root)
 	guard(dir, file, path)
-	const exists = existsSync(file)
+	// A link counts for create, so it never writes through one.
+	const exists = mode === 'create' ? holds(file) : existsSync(file)
 	if (mode === 'create' && exists) {
 		throw new AssetError('exists', `${path} already exists in assets/; use update to replace it.`)
 	}
@@ -133,13 +133,15 @@ export function writeAsset(
 		throw new AssetError('no-file', `${path} does not exist in assets/; use create to add it.`)
 	}
 	mkdirSync(dirname(file), { recursive: true })
-	writeFileSync(file, content)
+	// Exclusive for a new file, so a link put there since the check is not followed.
+	writeFileSync(file, content, mode === 'create' ? { flag: 'wx' } : {})
 	return file
 }
 
 export function deleteAsset(skill: string, root: string, path: string): string {
 	const dir = assetsDir(skill, root, true)
 	const file = assetFile(dir, path)
+	guardFolder(dir, root)
 	guard(dir, file, path)
 	if (!existsSync(file) || !lstatSync(file).isFile()) {
 		throw new AssetError('no-file', `${path} does not exist in assets/.`)
