@@ -39,6 +39,8 @@ Writes and removes the selection file of a name.
   <!-- ail sdd.from: asset#R97, src/assets/select-asset.ts -->
 - **E12** (induced) a project `assets/` folder that is a link to a folder that does not exist is refused, naming the link.
   <!-- ail sdd.from: asset#R98, src/assets/select-asset.ts -->
+- **E13** (induced) for a bare name, an option whose file is empty is refused, saying so, and is not listed; a full file name keeps it.
+  <!-- ail sdd.from: asset#R100 -->
 
 ## Decision graph
 
@@ -57,4 +59,5 @@ flowchart TD
   D -->|"E10: clear a dangling selection link"| PE10([the link is removed])
   D -->|"E11: a link takes the selection inside a nested node_modules"| PE11([refused])
   D -->|"E12: the project folder is a link to a folder that does not exist"| PE12([refused])
+  D -->|"E13: a bare name refuses an option whose file is empty and lists no such option"| O13([done])
 ```

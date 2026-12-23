@@ -170,6 +170,41 @@ The realization of the [asset](README.md) design criteria that #798 and the fix 
 - **R99.2** (induced) cli -> copier: [copy-asset intent](../../../src/assets/copy-asset.spec.md#intent). Tests: vitest tests `src/assets/copy-asset.test.ts#E8`.
   <!-- ail sdd.from: copy-asset -->
 
+## R100
+
+- **R100.1** (induced) cli -> selection: [select-asset intent](../../../src/assets/select-asset.spec.md#intent). Tests: vitest tests `src/assets/select-asset.test.ts#E13`.
+  <!-- ail sdd.from: select-asset -->
+- **R100.2** (induced) selection -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E7`, `src/assets/resolve-asset.test.ts#E11`, `src/assets/resolve-asset.test.ts#E15`.
+  <!-- ail sdd.from: resolve-asset -->
+- **R100.3** (induced) command -> catalog: [asset-catalog intent](../../../src/assets/asset-catalog.spec.md#intent). Tests: vitest tests `src/assets/asset-catalog.test.ts#E4`.
+  <!-- ail sdd.from: asset-catalog -->
+- **R100.4** (induced) cli -> commands: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E8`.
+  <!-- ail sdd.from: asset-resolve-command -->
+- **R100.5** (induced) names-command -> catalog: [asset-catalog intent](../../../src/assets/asset-catalog.spec.md#intent). Tests: vitest tests `src/assets/asset-catalog.test.ts#E5`.
+  <!-- ail sdd.from: asset-catalog -->
+
+## R101
+
+- **R101.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E12`.
+  <!-- ail sdd.from: resolve-asset -->
+
+## R102
+
+- **R102.1** (induced) cli -> load-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E7`.
+  <!-- ail sdd.from: asset-resolve-command -->
+- **R102.2** (induced) load-command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E13`.
+  <!-- ail sdd.from: resolve-asset -->
+
+## R103
+
+- **R103.1** (induced) cli -> select-command: [asset-command intent](../../../src/assets/asset-command.spec.md#intent). Tests: vitest tests `src/assets/asset.command.test.ts#E3`, `src/assets/asset.command.test.ts#E4`.
+  <!-- ail sdd.from: asset-command -->
+
+## R104
+
+- **R104.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E14`.
+  <!-- ail sdd.from: resolve-asset -->
+
 ## Untraced
 
 - R1

@@ -122,7 +122,77 @@ describe('resolve asset', () => {
 		put(pluginB, 'assets/x.json', 'b\n')
 		expect(resolveAsset('x', layers)).toMatchObject({
 			status: 'ambiguous',
-			options: ['plugin-a/x', 'plugin-b/x'],
+			options: ['plugin-b/x'],
+		})
+	})
+
+	it('E12: a selection that names an empty file is warned for a bare name, and answers as before', () => {
+		const { root, skill, pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', '')
+		put(pluginB, 'assets/x.json', 'b\n')
+		put(root, '.agents/assets/x.select', 'plugin-a\n')
+		expect(resolveAsset('x', layers)).toMatchObject({
+			status: 'missing',
+			warnings: [{ code: 'selection-empty', message: expect.stringContaining('plugin-a, whose file is empty') }],
+		})
+		put(skill, 'assets/x.json', 'skill\n')
+		expect(resolveAsset('x', layers)).toMatchObject({ content: 'skill\n', warnings: [{ code: 'selection-empty' }] })
+		put(skill, 'assets/x.json', '')
+		put(root, '.agents/assets/x.select', 'default\n')
+		expect(resolveAsset('x', layers)).toMatchObject({ status: 'missing', warnings: [{ code: 'selection-empty' }] })
+		put(root, '.agents/assets/x.json.select', 'plugin-a\n')
+		expect(resolveAsset('x.json', layers)).toMatchObject({ content: '', warnings: [] })
+	})
+
+	it('E13: a text file that is not valid UTF-8 answers with a warning, and a binary one does not', () => {
+		const { root, skill, layers } = assetSetup()
+		const latin1 = Buffer.from('café\n', 'latin1')
+		put(skill, 'assets/x.txt', latin1)
+		expect(resolveAsset('x', layers)).toMatchObject({
+			status: 'found',
+			content: 'caf\uFFFD\n',
+			warnings: [{ code: 'not-utf8', message: expect.stringContaining('save it as UTF-8') }],
+		})
+		expect(resolveAsset('x.txt', layers).warnings).toMatchObject([{ code: 'not-utf8' }])
+		put(root, '.agents/assets/x.txt', 'café \uFFFD\n')
+		expect(resolveAsset('x', layers).warnings).toEqual([])
+		put(skill, 'assets/y.bin', Buffer.from([0x00, 0xe9]))
+		expect(resolveAsset('y.bin', layers)).toMatchObject({ format: 'binary', warnings: [] })
+	})
+
+	it('E14: a default file in a tier folder is warned, saying a default asset is in the skill own assets folder', () => {
+		const { root, layers } = assetSetup()
+		put(root, '.agents/assets/y.default.md', 'd\n')
+		expect(resolveAsset('y', layers).warnings).toEqual([
+			{
+				code: 'default-in-tier',
+				message: expect.stringContaining("a skill's default asset is a file in the skill's own assets/ folder"),
+			},
+		])
+	})
+
+	it('E15: an ambiguous bare name offers no option whose file is empty', () => {
+		const { skill, pluginA, pluginB, layers } = assetSetup()
+		put(pluginA, 'assets/x.json', '')
+		put(pluginB, 'assets/x.json', 'b\n')
+		put(skill, 'assets/x.json', '')
+		const one = resolveAsset('x', layers)
+		expect(one).toMatchObject({ status: 'ambiguous', options: ['plugin-b/x'] })
+		expect(one.message).toContain('(options: plugin-b), ask for plugin-b/x, or put the file')
+		put(skill, 'assets/x.json', 'skill\n')
+		put(pluginB, 'assets/x.json', ' \n')
+		const skillOnly = resolveAsset('x', layers)
+		expect(skillOnly).toMatchObject({ status: 'ambiguous', options: ['default'] })
+		expect(skillOnly.message).toContain('(options: default), or put the file')
+		expect(skillOnly.message).not.toContain('ask for')
+		put(skill, 'assets/x.json', '')
+		const none = resolveAsset('x', layers)
+		expect(none).toMatchObject({ status: 'ambiguous', options: [] })
+		expect(none.message).toContain('every file that holds it is empty')
+		expect(none.message).not.toContain('asset select')
+		expect(resolveAsset('x.json', layers)).toMatchObject({
+			status: 'ambiguous',
+			options: ['plugin-a/x.json', 'plugin-b/x.json', 'default'],
 		})
 	})
 })

@@ -29,8 +29,8 @@ permission allow/deny list, say).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N2** (induced) Reading an asset from anywhere but an `assets/` folder: the skill's own, or for a call by name one of the folders R8 lists.
   <!-- ail sdd.from: R8 -->
-- **N3** (approved) Parsing or validating content. Text is returned as written.
-  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N3** (approved) Parsing or validating content. Text is returned as written, except that bytes that are not valid UTF-8 are replaced, with a warning (R102).
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10}, cyber-agentkit#807 -->
 - **N4** (approved) Writing to an installed copy of a skill. A write targets a skill's source folder in the repository.
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N6** (assumed) Loading by name a file with no `.` in its name, such as `LICENSE`, or one whose name R90 refuses. A skill points to it by path.
@@ -42,7 +42,7 @@ permission allow/deny list, say).
 
 - **K1** (assumed) **skill folder**: a folder holding `SKILL.md`.
   <!-- ail -->
-- **K3** (assumed) **by-name call**: `load`, `names`, `where`, `select`, or `create --copy`, which find an asset by name in the asset tiers (K4). Statuses and warnings are those of [reference](../reference/README.md).
+- **K3** (assumed) **by-name call**: `load`, `names`, `where`, `select`, or `create --copy`, which find an asset by name in the asset tiers (K4). Statuses and warnings are those of [reference](../reference/README.md), except the warnings R101, R102, and R104 state.
   <!-- ail -->
 - **K4** (assumed) **asset tiers**: the folders R8 names, each a tier: managed, project, user, plugin, and `default`, the skill's own.
   <!-- ail -->
@@ -106,7 +106,7 @@ permission allow/deny list, say).
 - **Entry points:** the `asset` skill, primary; the commands `asset load`, `names`, `where`, `select`, and `create --copy`; the library function `loadAsset`.
 - **Inputs:** an asset name, bare or a full file name (K7), and the folder of the skill that loads it; for `select`, an option; for `create --copy`, a source and a scope.
 - **Success:** `load` answers from the highest tier holding the name (managed, project, user, plugin, the skill's own
-  file), with the file as written. `where` shows where an override goes; `names` lists the names held.
+  file), with the file as written, except that bytes that are not valid UTF-8 are replaced, with a warning. `where` shows where an override goes; `names` lists the names held.
 - **Extensions:**
   - **UC2.1** (assumed) Several plugins hold the name and no managed, project, or user file does and no selection names one: `ambiguous`, naming each option. `select` (K5), a tier file, or a qualified name answers.
     <!-- ail -->
@@ -124,6 +124,10 @@ permission allow/deny list, say).
     <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/copy-asset.ts -->
   - **UC2.8** (induced) Links lead what `select` or `create --copy` would write where it may not write (R79, R80, R97, R98): refused, and nothing is written or removed.
     <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/select-asset.ts -->
+  - **UC2.9** (induced) A selection or a `select` option names a file that is empty, for a bare name: `select` refuses it, an `ambiguous` answer does not offer it, and loading under a selection that already names it warns.
+    <!-- ail sdd.from: cyber-agentkit#807 -->
+  - **UC2.10** (induced) The text file that answers is not valid UTF-8: it still answers, with a warning.
+    <!-- ail sdd.from: cyber-agentkit#807 -->
 
 ## Criteria
 
@@ -149,7 +153,7 @@ permission allow/deny list, say).
   <!-- ail sdd.from: UC2.5, src/assets/copy-asset.ts -->
 - **R11** (induced) `loadAsset` answers as `load` does. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R78** (induced) A name two plugins hold, with no managed, project, or user file and no selection, is `ambiguous` with each option listed; a selection, a managed, project, or user file, or a qualified name resolves it. The skill's own file does not resolve it; it is one of the options, as `default`. (UC2.1)
+- **R78** (induced) A name two plugins hold, with no managed, project, or user file and no selection, is `ambiguous` with each option listed, but for an empty one R100 leaves out; a selection, a managed, project, or user file, or a qualified name resolves it. The skill's own file does not resolve it; it is one of the options, as `default`. (UC2.1)
   <!-- ail sdd.from: UC2.1 -->
 - **R79** (induced) `select` writes a one-line selection (K5) under `.agents/assets/` of the working folder (project) or the user's; a selection also lets `default` answer over one plugin. An option that holds no such asset is refused, and a selection file that names none is ignored with a warning. A selection chooses only among the plugins and `default`: a managed, project, or user file that holds the name answers over it, whichever tier the selection is in. A selection ignored because what it names holds no such asset still hides one in a lower tier; one whose text is not a plugin name or `default` does not. `--clear` removes the selection file, and is refused when there is none; where the selection file is a link, dangling or not, it removes the link and not the file it leads to. When links lead a project selection file outside the repository (K11), writing and clearing it are refused, and nothing is written or removed; links to a user selection file are followed. A selection file on links that loop is refused. (UC2.3, UC2.4, UC2.7, UC2.8)
   <!-- ail sdd.from: UC2.3, UC2.4, src/assets/select-asset.ts -->
@@ -191,6 +195,16 @@ permission allow/deny list, say).
   <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/link-location.ts, src/assets/skill-assets.ts -->
 - **R99** (induced) In the home folder the project `assets/` folder is the user's own, so a project-scope `select`, `--clear`, or `create --copy` there follows links as the user scope does: R79, R80, and R97 refuse none of them for where they lead. (UC2.3, UC2.5)
   <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/select-asset.ts -->
+- **R100** (induced) For a bare name, an option whose file is empty is not offered, though its holder counts for ambiguity as R92 states: `select` refuses it, saying so, and an `ambiguous` answer leaves it out. When every file that holds the name is empty, that answer says so and suggests no `select`. A full file name keeps an empty option (R94). (UC2.1, UC2.3, UC2.9)
+  <!-- ail sdd.from: cyber-agentkit#807 -->
+- **R101** (induced) Where the selection of a bare name names an option whose file is empty, the selection still holds: the skill’s own file answers if it is not empty, else the name is missing, and no other plugin and no lower selection is tried. Loading warns `selection-empty` only when the selection is consulted, so not when a managed, project, or user file answers, nor for a qualified name. (UC2.4, UC2.9)
+  <!-- ail sdd.from: cyber-agentkit#807 -->
+- **R102** (induced) Loading a text file that is not valid UTF-8 still answers, and warns `not-utf8` that some characters were replaced and that the file should be saved as UTF-8. A binary file gets no such warning. (UC2.10)
+  <!-- ail sdd.from: cyber-agentkit#807 -->
+- **R103** (induced) After `select`, the command says which one file answers: a plugin’s, `default`’s, or that of the managed, project, or user tier. It gives the warnings of that answer: among the result in JSON output, and on stderr otherwise. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#807 -->
+- **R104** (induced) Loading a bare name `x` that finds a file `x.default.md` in a managed, project, user, or plugin `assets/` folder warns `default-in-tier`, whether or not another file answers: the file is ignored, and a skill’s default asset is a file in the skill’s own `assets/` folder. A full file name raises no such warning. (UC2)
+  <!-- ail sdd.from: cyber-agentkit#807 -->
 
 ## Open questions
 

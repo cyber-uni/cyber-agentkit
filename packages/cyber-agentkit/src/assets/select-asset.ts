@@ -14,17 +14,25 @@ export type SelectAssetArgs = {
 	option?: string | undefined
 	scope?: string | undefined
 	clear?: boolean | undefined
+	/** How a path is shown in a warning of the result; see `ResolveAssetOptions`. */
+	display?: ((path: string) => string) | undefined
 }
 
 export type SelectAssetResult = { path: string; selected?: string; cleared: boolean; after: ResolvedAsset }
 
-/** The options a name can be selected between: each plugin holding it, and `default` when the skill's file exists. */
-function options(layers: AssetLayers, name: string): string[] {
-	const found = resolveAsset(name, layers).trace.layers
-	return [
-		...found.filter(({ tier, file }) => tier === 'plugin' && file).map(({ plugin }) => plugin as string),
-		...(found.some(({ tier, file }) => tier === 'default' && file) ? ['default'] : []),
-	]
+/**
+ * The options a name can be selected between: each plugin holding it, and `default` when the skill's file
+ * exists. An empty file never answers a bare name, so for one its option is set apart in `empty`.
+ */
+function options(layers: AssetLayers, name: string): { held: string[]; empty: string[] } {
+	const { fullName, trace } = resolveAsset(name, layers)
+	const isEmpty = new Map<string, boolean>()
+	for (const { tier, plugin, file, empty } of trace.layers) {
+		const option = tier === 'plugin' ? plugin : tier === 'default' ? tier : undefined
+		if (option && file && !isEmpty.has(option)) isEmpty.set(option, !fullName && Boolean(empty))
+	}
+	const all = [...isEmpty.keys()]
+	return { held: all.filter((option) => !isEmpty.get(option)), empty: all.filter((option) => isEmpty.get(option)) }
 }
 
 /**
@@ -49,11 +57,13 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 	} else {
 		const current = resolveAsset(name, layers)
 		if (current.status === 'invalid') throw new AssetError('name-invalid', current.message as string, true)
-		const held = options(layers, name.name)
+		const { held, empty } = options(layers, name.name)
 		if (!args.option || !held.includes(args.option)) {
+			const why = args.option && empty.includes(args.option) ? ': its file is empty' : ''
+			const none = empty.length ? 'none, every file that holds it is empty' : 'none, no plugin or default holds it'
 			throw new AssetError(
 				'option-invalid',
-				`"${args.option ?? ''}" cannot be selected for "${name.name}". Options: ${held.join(', ') || 'none, no plugin or default holds it'}.`,
+				`"${args.option ?? ''}" cannot be selected for "${name.name}"${why}. Options: ${held.join(', ') || none}.`,
 				!args.option,
 			)
 		}
@@ -71,7 +81,10 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 	const result: SelectAssetResult = {
 		path,
 		cleared: Boolean(args.clear),
-		after: resolveAsset(name.name, layers, { without: args.clear ? path : undefined }),
+		after: resolveAsset(name.name, layers, {
+			without: args.clear ? path : undefined,
+			...(args.display && { display: args.display }),
+		}),
 	}
 	return args.clear ? result : { ...result, selected: args.option as string }
 }
