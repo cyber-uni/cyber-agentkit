@@ -223,6 +223,9 @@ Edge IDs are in [graph.md](./graph.md).
 - R49 (UC1): `remove` drops everything below, and its body is ignored with a warning. When no contribution above it (a
   managed one included) has a body, there is no main document: the name is `missing` and reported as turned off, unless
   a project section answers (R99). A managed `remove` drops the project sections too, so the name is `missing`.
+- R223 (induced, from the code; cyber-agentkit#781) A Markdown contribution reads the same whatever line endings its file
+  has: a Windows line ending is read as a plain one, so composing files that differ only in their line endings gives the
+  same text, sections, and warnings. Loading changes no file. (UC1)
 - R42 (UC1): A merge marker under a heading applies that operation to that section alone; a section with no marker
   takes its document's operation.
 - R50 (UC1): A contribution with no body changes nothing, except with `remove`.
