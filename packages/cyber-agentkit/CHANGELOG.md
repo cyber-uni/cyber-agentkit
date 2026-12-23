@@ -1,5 +1,44 @@
 # cyber-agentkit
 
+## 2.31.0
+
+### Minor Changes
+
+- 4c3ee81: `instruction check` warns when a file has `ail` comments but does not opt in, as when its opt-in comment is misspelled, and
+  fails on it with `--strict`. Before, such a file was not checked and nothing said so.
+- 3ad5bde: `instruction check` takes several files and folders, as `instruction format` does, so one command in CI can check many files. A run over several paths or a folder gives a list with one status per file; a run that names one file gives the same report as before.
+- fb7d881: `instruction format --check` names the first line of each file that is not in canonical form.
+- a30eaab: Let an instruction file give a file, a URL, or a reference a short key, and use the key wherever a dependency or a mention names it. Declare it with `ail.imports.<key>` in front matter, or `imports.<key>` in the comment that opts the file in, and write `depends: ctl#setup` or `[ctl#R4]`. `ail.implements.<key>` also says the file fulfils what the target asks for. `instruction` commands, `skill check`, and `skill test` follow the keys, and adding one re-runs no eval case.
+  
+  A key for a URL takes the name of a part of the page, as in `spec#Key_Terms`, also when the URL has a `#` part of its own. In a dependency any other text after the `#`, such as an issue number, fails the check. In square brackets it stays ordinary text, so `[tools#123]` can still name an issue.
+  
+  Front matter that writes one declaration twice cannot be read. The library functions that find, trace, or change an id answer `repeated-declaration` for such a file, with its path and line, and refuse a trace or a change when another file you name is one. `judgeSections` and `planEnhance` give it that status too, and `applyEnhancement` and `adoptSections` refuse it with that code.
+  
+  `instruction check` now warns of another tool's key in the comment that opts a file in, and `instruction format` keeps that tool's own comment apart from it.
+- 7128c47: `reference create --in` and `reference customize --in` refuse a folder that is in a repository of its own, or a link out of
+  the project, with the code `in-folder-unread`. Before, they wrote a file there that loading never reads.
+- fec1dcd: `reference where` lists only files that loading the reference reads. For a JSON, YAML, TOML, or text reference it gives a file of the same kind, not a Markdown one. A place where no file would be read, such as a folder git ignores, is under `omitted` with the reason. Asked for an older name, it gives the file under the new name. `reference customize --in` now also refuses a folder an ignore file names when its file is tracked, since loading does not read it.
+- 917c39c: `skill test` runs a skill's evals in rounds of up to four related cases and stops at the first round with a failure, so a
+  broken skill no longer pays for the rest of its suite. The cases that failed last time run first. The report says how many
+  rounds ran and which cases it did not reach, and the cases that passed are still saved. Pass `--keep-going` to run every
+  round anyway.
+  
+  A failure in any category now makes the command exit 1. Before, a failing trigger, unit, or edge case was listed and the
+  command still exited 0. Mark a failure you accept with `skill fails`.
+
+### Patch Changes
+
+- 7161b23: Add documentation pages that explain AIL, the agent instruction language. They are on the website, and `reference docs` finds them offline.
+- fd1a3d6: The `instruction` skill's `check` takes several files and folders, and explains the report over them.
+- 066a053: A reference file that starts with a byte order mark, as some Windows editors save it, is now read like any other. Before,
+  its front matter or first heading was ignored with no warning, and `reference customize` added a second front matter block.
+- 699123a: `reference list`, `reference search`, and `reference check` are several times faster when many plugins are installed: each
+  plugin's references are read once for names and aliases, not once for every row.
+- 2aa7234: A reference with Windows line endings now composes like any other. Before, customizing one section of it could drop the
+  rest of the document, or give the section twice, with no warning.
+- b020239: `/skill fix` decides the checks that need reading before its first repair, also when a check already ran in the session. Asked
+  to "check this skill, then fix what you find", it used to repair only what the script reported.
+
 ## 2.30.0
 
 ### Minor Changes
