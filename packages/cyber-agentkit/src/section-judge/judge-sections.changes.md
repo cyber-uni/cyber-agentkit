@@ -139,3 +139,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 ## E22
 
 For cyber-agentkit#744: this was `E7a`; a statement ID is letters and a number, so it takes the next free number.
+
+## E23
+
+Induced from `judgeSections` (cyber-agentkit#795).

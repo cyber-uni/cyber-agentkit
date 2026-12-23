@@ -1041,3 +1041,11 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Induced from K1, which shows edges as the file wrote them, and instruction-model/imports R19.
 
 Revised 2026-12-22 after the cold judge's findings: the scope of R20 holds. Updated through the command: text; added sdd.from R20.
+
+## R35-E2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R46-E1
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.

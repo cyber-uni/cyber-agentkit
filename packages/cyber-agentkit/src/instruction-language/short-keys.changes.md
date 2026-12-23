@@ -28,6 +28,8 @@ Induced from `readDeclarations` in `short-keys.ts` (cyber-agentkit#795).
 
 A URL may hold a comma (cyber-agentkit#795). Updated through the command: text.
 
+R31 states the comma and the semicolon (cyber-agentkit#795). Updated through the command: added sdd.from imports#R31.
+
 ## E7
 
 Induced from `namedBy` and `takesAnyAddress` in `short-keys.ts` (cyber-agentkit#795).
@@ -65,6 +67,8 @@ Induced from `repeatedDeclaration` in `front-matter.ts` (cyber-agentkit#795).
 Induced from `findRepeatedDeclaration` (cyber-agentkit#795).
 
 The key is taken from the YAML reader, so a name that is no short key counts too (cyber-agentkit#795). Updated through the command: text.
+
+A list or a map as a value hid the repeat, as the reader keeps the second pair then, so the keys are read from the tokens (cyber-agentkit#795). Updated through the command: text.
 
 ## E16
 
@@ -118,6 +122,8 @@ Induced from `whyNoModel` (cyber-agentkit#795).
 
 Induced from `repeatedAmong` (cyber-agentkit#795).
 
+R30 states what this did (cyber-agentkit#795). Updated through the command: added sdd.from imports#R30.
+
 ## E29
 
 Induced from `commentMetadata` (cyber-agentkit#795).
@@ -129,3 +135,7 @@ Induced from `mergeOptInDeclarations` (cyber-agentkit#795).
 ## E31
 
 Induced from `namedBy` (cyber-agentkit#795).
+
+## E32
+
+Induced from `readTarget` (cyber-agentkit#795).

@@ -16,6 +16,9 @@ imports:
   parse-instruction-tree: ../../../../src/instruction-language/parse-instruction-tree.ts
   init-instruction-file: ../../../../src/instruction-language/init-instruction-file.ts
   format-instruction-file: ../../../../src/instruction-language/format-instruction-file.ts
+  judge-sections: ../../../../src/section-judge/judge-sections.ts
+  plan-enhance: ../../../../src/section-enhance/plan-enhance.ts
+  adopt-sections: ../../../../src/section-enhance/adopt-sections.ts
 metadata:
   ail: "1.0"
 ---
@@ -26,7 +29,8 @@ The pieces: the short keys (`short-keys.ts`), which read the declarations of a f
 mention written with a key names, and which the file reader and the syntax tree call; the layers of a composed reference
 (`merge-declarations.ts`); the answer for a file whose front matter writes a declaration twice
 (`repeated-declaration.ts`); the check of a file (`check-instruction-file.ts`); the commands of the `instruction` group;
-and, in `src/skill-design/`, the checks and the inputs of a skill.
+in `src/skill-design/`, the checks and the inputs of a skill; and, in `src/section-judge/` and `src/section-enhance/`, the
+verdicts and the plan of a file's plugin sections.
 
 ## R1
 
@@ -78,6 +82,12 @@ and, in `src/skill-design/`, the checks and the inputs of a skill.
   <!-- ail sdd.from: dependency-closure -->
 - **R5.8** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.short-keys.test.ts#E42`.
   <!-- ail sdd.from: instruction-explain -->
+- **R5.9** (induced) caller -> judge: [judge intent](../../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E23`.
+  <!-- ail sdd.from: judge-sections -->
+- **R5.10** (induced) caller -> plan: [plan intent](../../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E20`.
+  <!-- ail sdd.from: plan-enhance -->
+- **R5.11** (induced) caller -> adopt: [adopt intent](../../../../src/section-enhance/adopt-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/adopt-sections.test.ts#E14`.
+  <!-- ail sdd.from: adopt-sections -->
 
 ## R6
 
@@ -233,3 +243,26 @@ and, in `src/skill-design/`, the checks and the inputs of a skill.
 
 - **R28.1** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E30`.
   <!-- ail sdd.from: merge-declarations -->
+
+## R29
+
+- **R29.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E32`.
+  <!-- ail sdd.from: short-keys -->
+- **R29.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E38`.
+  <!-- ail sdd.from: instruction-command -->
+
+## R30
+
+- **R30.1** (induced) commands -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/repeated-declaration.test.ts#E28`.
+  <!-- ail sdd.from: repeated-declaration -->
+- **R30.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E40`.
+  <!-- ail sdd.from: instruction-command -->
+
+## R31
+
+- **R31.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E6`, `src/instruction-language/short-keys.test.ts#E7`.
+  <!-- ail sdd.from: short-keys -->
+- **R31.2** (induced) format -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E24`.
+  <!-- ail sdd.from: format-instruction-file -->
+- **R31.3** (induced) tree -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E26`.
+  <!-- ail sdd.from: parse-instruction-tree -->

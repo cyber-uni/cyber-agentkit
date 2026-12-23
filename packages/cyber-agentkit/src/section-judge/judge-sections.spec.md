@@ -12,6 +12,7 @@ imports:
   history: ../../.agents/spec/instruction-enhance/history/README.md
   amend: ../../.agents/spec/instruction-enhance/amend/README.md
   instruction-model: ../../.agents/spec/instruction-model/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -103,3 +104,15 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   when the run holds an annotation, or comments on the line right after the heading. Another tool's comment after a
   blank line, with no annotation in its run, is the section's text. CRLF line ends are read the same.
   <!-- ail sdd.from: judge#R36, instruction-model#R42, instruction-model#R61 -->
+- **E23** (induced) A file whose front matter writes a declaration of a short key twice gives the status `repeated-declaration` with the line of the second one and what is wrong, no verdicts, and not `not-opted-in`.
+  <!-- ail sdd.from: imports#R5 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a file to judge] --> D{what holds}
+  D -->|"E23: its front matter writes a declaration twice"| O23([repeated-declaration, with the line])
+```

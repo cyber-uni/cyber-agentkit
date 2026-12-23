@@ -451,3 +451,43 @@ Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 58c85e0f7): wheth
 ## R31
 
 Induced 2026-12-22 from the code of cyber-agentkit#795 (commit f2fe17e42) and the grammar of the instruction language (named-target): a declaration names one target, so a comma in its URL does not split it, while a `;` still separates the keys of a comment.
+
+## R5.9
+
+Induced from how the code is split in cyber-agentkit#795: caller calls judge.
+
+## R5.10
+
+Induced from how the code is split in cyber-agentkit#795: caller calls plan.
+
+## R5.11
+
+Induced from how the code is split in cyber-agentkit#795: caller calls adopt.
+
+## R29.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R29.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R30.1
+
+Induced from how the code is split in cyber-agentkit#795: commands calls short-keys.
+
+## R30.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R31.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R31.2
+
+Induced from how the code is split in cyber-agentkit#795: format calls short-keys.
+
+## R31.3
+
+Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.

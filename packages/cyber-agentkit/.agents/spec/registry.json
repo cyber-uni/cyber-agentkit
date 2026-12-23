@@ -12940,6 +12940,33 @@
 						}
 					]
 				},
+				"R5.9": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "judge-sections",
+							"resolved": []
+						}
+					]
+				},
+				"R5.10": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "plan-enhance",
+							"resolved": []
+						}
+					]
+				},
+				"R5.11": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "adopt-sections",
+							"resolved": []
+						}
+					]
+				},
 				"R6.1": {
 					"references": [
 						{
@@ -13323,6 +13350,69 @@
 						{
 							"list": "sdd.from",
 							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R29.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R29.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R30.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "repeated-declaration",
+							"resolved": []
+						}
+					]
+				},
+				"R30.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R31.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R31.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "format-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R31.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
 							"resolved": []
 						}
 					]
@@ -38143,9 +38233,10 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "imports#R6",
+							"item": "imports#{R6, R31}",
 							"resolved": [
-								".agents/spec/instruction-model/imports/spec.md#R6"
+								".agents/spec/instruction-model/imports/spec.md#R6",
+								".agents/spec/instruction-model/imports/spec.md#R31"
 							]
 						}
 					]
@@ -38394,10 +38485,11 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "imports#{R5, R15}",
+							"item": "imports#{R5, R15, R30}",
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R5",
-								".agents/spec/instruction-model/imports/spec.md#R15"
+								".agents/spec/instruction-model/imports/spec.md#R15",
+								".agents/spec/instruction-model/imports/spec.md#R30"
 							]
 						}
 					]
@@ -38432,6 +38524,18 @@
 							"item": "imports#R26",
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R26"
+							]
+						}
+					]
+				},
+				"E32": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R13, R29}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13",
+								".agents/spec/instruction-model/imports/spec.md#R29"
 							]
 						}
 					]
@@ -38731,6 +38835,17 @@
 							"item": "instruction-model#R61",
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R61"
+							]
+						}
+					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
 							]
 						}
 					]
@@ -40062,6 +40177,17 @@
 							"item": "amend#UC4.5",
 							"resolved": [
 								".agents/spec/instruction-enhance/amend/README.md#UC4.5"
+							]
+						}
+					]
+				},
+				"E20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
 							]
 						}
 					]
@@ -41704,6 +41830,17 @@
 							"item": "amend#R68",
 							"resolved": [
 								".agents/spec/instruction-enhance/amend/README.md#R68"
+							]
+						}
+					]
+				},
+				"E23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
 							]
 						}
 					]

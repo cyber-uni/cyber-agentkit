@@ -793,3 +793,15 @@ Revised 2026-12-22 to cover instruction-model/imports R29: the code reports a ve
 Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795, which instruction-model/imports holds.
 
 Revised 2026-12-22 after the cold judge's findings: an asset has no other form to suggest. Updated through the command: text.
+
+## R38-E2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R43-E1
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R44-E1
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.

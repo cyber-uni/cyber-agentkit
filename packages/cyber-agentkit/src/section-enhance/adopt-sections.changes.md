@@ -79,3 +79,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R88, .agents/spec/instruction-enhance/amend/README.md R89, .agents/spec/instruction-model/README.md R42, .agents/spec/instruction-model/README.md R61)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R88; added sdd.from amend#R89; added sdd.from instruction-model#R42; added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R88; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R89; removed sdd.from .agents/spec/instruction-model/README.md R42; removed sdd.from .agents/spec/instruction-model/README.md R61.
+
+## E14
+
+Induced from `adoptSections` (cyber-agentkit#795).
