@@ -6,6 +6,8 @@ The record of the statements of `README.md` and `realization.md` (parent R292).
 
 Record before 2026-12-23: (approved, cyber-agentkit#505 "Users who wrote their own should be left alone.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#505; added sdd.decided-by cyber-agentkit#505.
+
 ## UC4.2
 
 Record before 2026-12-23: (induced, .agents/spec/prose-update/update/README.md R28)
@@ -13,6 +15,8 @@ Record before 2026-12-23: (induced, .agents/spec/prose-update/update/README.md R
 ## UC4.3
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md UC1.1; revised 2026-12-16, overriding the never-change rule of the Council 2026-12-15, cyber-agentkit#691 Q22 and Q26, by the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15 and the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q22; removed sdd.from Council 2026-12-15; removed sdd.from cyber-agentkit#696; removed sdd.from cyber-agentkit#656; removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#691 Q22; added sdd.decided-by Council 2026-12-15; added sdd.decided-by cyber-agentkit#696; added sdd.decided-by cyber-agentkit#656; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
 
 ## UC4.4
 
@@ -22,25 +26,37 @@ Record before 2026-12-23: (induced, skills/enhance/SKILL.md, enhance)
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, Q1: "`missing`: a plugin section the file does not hold. `enhance` offers it as an addition."; narrowed by the Council 2026-12-15, cyber-agentkit#691 Q16 and Q17: "A missing section is offered for the destination its front matter names." / "a section the owner already covers in their own words is not offered")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q16; added sdd.decided-by cyber-agentkit#691 Q16.
+
 ## UC4.6
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q16: "`enhance` also reads the global file, so it can report a section that is already there rather than offer it again.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q16; added sdd.decided-by cyber-agentkit#691 Q16.
 
 ## UC4.7
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q21: "when the merged text equals what the file already holds, nothing is offered. The verdict stays `edited`.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q21; added sdd.decided-by cyber-agentkit#691 Q21.
+
 ## UC4.8
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q24: "a section already in the global file ... an `outdated` or `edited` one is offered the newer wording there, under Q22's opt-in rule.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q24; added sdd.decided-by cyber-agentkit#691 Q24.
 
 ## UC4.9
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q26: "`enhance` still says the section belongs in the global file, and offers the repository's AGENTS.md as the owner's alternative, writing there only if the owner picks it. A file that does not opt in is still never written."; "reopens" Q22; revised 2026-12-16 by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files." and the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15, which overrides "never written")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q26; removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#691 Q26; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
+
 ## UC4.10
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q28 as clarified by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way."; Q28: "The skill's agent applies a section's \"Stale when\" test to a section that is present, and may offer newer wording when it is met, as buddy-agent-harness does. The verdicts still judge structure only.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-15; removed sdd.from cyber-agentkit#691 Q28; removed sdd.from cyber-agentkit#691 Q29; added sdd.decided-by Council 2026-12-15; added sdd.decided-by cyber-agentkit#691 Q28; added sdd.decided-by cyber-agentkit#691 Q29.
 
 ## UC4.11
 
@@ -54,37 +70,55 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/README.md R
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15: "When an AGENTS.md has not opted in, `enhance` offers to opt it in. With the owner's approval it adds the opt-in marker and gives an id to each existing section it recognises as a plugin's."; the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696; removed sdd.from cyber-agentkit#656; removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#696; added sdd.decided-by cyber-agentkit#656; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
+
 ## UC4.14
 
 Record before 2026-12-23: (approved, cyber-agentkit#696 "An owner who declines the opt-in keeps their AGENTS.md exactly as it was.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696; added sdd.decided-by cyber-agentkit#696.
 
 ## UC4.15
 
 Record before 2026-12-23: (approved, cyber-agentkit#696 "A section whose heading matches but whose text matches neither the current wording nor any wording in its history is tagged only after the owner confirms it is the plugin's section.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696; added sdd.decided-by cyber-agentkit#696.
+
 ## UC4.16
 
 Record before 2026-12-23: (approved, cyber-agentkit#696 "A section it does not recognise is left untouched.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696; added sdd.decided-by cyber-agentkit#696.
 
 ## UC4.17
 
 Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#696 Q31 O24: "Yes, same offer.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696 Q31 O24; added sdd.decided-by cyber-agentkit#696 Q31; added sdd.decided-by cyber-agentkit#696 O24.
+
 ## UC4.18
 
 Record before 2026-12-23: (induced, cyber-agentkit#696 agent decision P4)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696; added sdd.decided-by cyber-agentkit#696.
 
 ## UC4.20
 
 Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#696 Q33 O32: "Widen D10 in #696"; its option text: "Treat an AGENTS.md/CLAUDE.md that opts in with the front-matter key as always-loaded too, so it takes plugin ids. enhance adds the key to its front matter. This changes the language design and parser in this PR."; replaces UC4.19)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696 Q33 O32; added sdd.decided-by cyber-agentkit#696 Q33; added sdd.decided-by cyber-agentkit#696 O32.
+
 ## R17
 
 Record before 2026-12-23: (approved, cyber-agentkit#505 "Users who wrote their own should be left alone."; confirmed by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#505; removed sdd.from cyber-agentkit#691 Q29; added sdd.decided-by cyber-agentkit#505; added sdd.decided-by cyber-agentkit#691 Q29.
+
 ## R18
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, cyber-agentkit#505 comment "amending can write to a section by id")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; removed sdd.from cyber-agentkit#505; added sdd.decided-by Council 2026-12-14; added sdd.decided-by cyber-agentkit#505.
 
 ## R19
 
@@ -98,25 +132,37 @@ Record before 2026-12-23: (induced, .agents/spec/prose-update/update/README.md R
 
 Record before 2026-12-23: (induced, UC4.3; .agents/spec/instruction-model/README.md R1; extended by the Council 2026-12-15, cyber-agentkit#691 Q22 and Q26 ("A file that does not opt in is still never written."); revised 2026-12-16, overriding that rule, by the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15 and the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q22; removed sdd.from Council 2026-12-15; removed sdd.from cyber-agentkit#696; removed sdd.from cyber-agentkit#656; removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#691 Q22; added sdd.decided-by Council 2026-12-15; added sdd.decided-by cyber-agentkit#696; added sdd.decided-by cyber-agentkit#656; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
+
 ## R44
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q16: "`enhance` also reads the global file, so it can report a section that is already there rather than offer it again.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q16; added sdd.decided-by cyber-agentkit#691 Q16.
 
 ## R45
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, Q1: "`enhance` offers it as an addition"; narrowed by the Council 2026-12-15, cyber-agentkit#691 Q16 and Q17: "A missing section is offered for the destination its front matter names." / "a section the owner already covers in their own words is not offered"; replaces R22)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q16; added sdd.decided-by cyber-agentkit#691 Q16.
+
 ## R46
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q17: "Before offering a section, the skill's agent applies the plugin's coverage test to the owner's file. The verdicts still judge structure only.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q17; added sdd.decided-by cyber-agentkit#691 Q17.
 
 ## R47
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, cyber-agentkit#505 "Users who adopted the old wording should be offered the new one, with their own added sentences kept."; narrowed by the Council 2026-12-15, cyber-agentkit#691 Q21: "when the merged text equals what the file already holds, nothing is offered. The verdict stays `edited`."; replaces R16)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; removed sdd.from cyber-agentkit#505; removed sdd.from cyber-agentkit#691 Q21; added sdd.decided-by Council 2026-12-14; added sdd.decided-by cyber-agentkit#505; added sdd.decided-by cyber-agentkit#691 Q21.
+
 ## R48
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q24: "an `outdated` or `edited` one is offered the newer wording there, under Q22's opt-in rule."; revised 2026-12-16 by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.", which lets the owner opt the global file in)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q24; removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#691 Q24; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
 
 ## R51
 
@@ -134,17 +180,25 @@ Record before 2026-12-23: (induced, R18, R47; `src/section-enhance/apply-enhance
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q25: "The `enhance` skill's agent always passes the global agent instructions file it has loaded itself, as buddy-agent-harness does today. The library keeps taking the file's path and stays harness-neutral. Without this, a section already in the global file is offered again as an addition to AGENTS.md."; replaces R53)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q25; added sdd.decided-by cyber-agentkit#691 Q25.
+
 ## R56
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q26: "`enhance` still says the section belongs in the global file, and offers the repository's AGENTS.md as the owner's alternative, writing only if the owner picks it. A file that does not opt in is still never written."; Q27: "optionally followed by the reason in prose, which the skill shows the owner"; revised 2026-12-16, overriding "never written", by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#691 Q26; removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#691 Q26; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
 
 ## R57
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q28 as clarified by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way."; Q28: "The skill's agent applies a section's \"Stale when\" test to a section that is present, and may offer newer wording when it is met, as buddy-agent-harness does. The verdicts still judge structure only.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-15; removed sdd.from cyber-agentkit#691 Q28; removed sdd.from cyber-agentkit#691 Q29; added sdd.decided-by Council 2026-12-15; added sdd.decided-by cyber-agentkit#691 Q28; added sdd.decided-by cyber-agentkit#691 Q29.
+
 ## R58
 
 Record before 2026-12-23: (induced, R56; revised 2026-12-16 with R56 by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files."; `src/section-enhance/plan-enhance.spec.md` E12, E5)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#696 Q30 O23; added sdd.decided-by cyber-agentkit#696 Q30; added sdd.decided-by cyber-agentkit#696 O23.
 
 ## R59
 
@@ -281,3 +335,7 @@ Record before 2026-12-23: (induced, R92, R90; the Oracle's finding on cyber-agen
 ## Section: UC4 — Enhance the plugin sections of an AGENTS.md (A2.1, A2.2)
 
 Record before 2026-12-23: (approved, the Council 2026-12-14, #505 answer 2: "Keeps the name buddy-agent-harness users know") on the line "**Entry points:** skill `enhance` of cyber-agentkit, primary; a…"
+
+## UC4
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; added sdd.decided-by Council 2026-12-14.

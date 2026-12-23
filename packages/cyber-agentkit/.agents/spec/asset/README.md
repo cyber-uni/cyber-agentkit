@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -22,15 +24,15 @@ permission allow/deny list, say).
 - **N1** (approved) Merging or extending. Every file in an `assets/` layer is read as written, Markdown included: no frontmatter, no
   `merge`, no `extends`, no sections. The highest tier holding a name answers whole. By-path operations (UC1) have no
   tiers.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N5** (approved) `extends` or any ordering of plugins. Choosing among plugins is a selection (K5), not a stack.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N2** (assumed) Reading anything outside the skill's `assets/` folder.
   <!-- ail -->
 - **N3** (approved) Parsing or validating content. Text is returned as written.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N4** (approved) Writing to an installed copy of a skill. A write targets a skill's source folder in the repository.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms:**
 

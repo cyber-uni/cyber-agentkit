@@ -1,6 +1,8 @@
 ---
 spec-type: behavioral
 status: draft
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -15,9 +17,9 @@ Builds on [prose-update](../prose-update/README.md) (the mechanics of retiring a
 ## What
 
 - **G1** (approved) Purpose: one system holds the history of a section's wordings, so a plugin can retire a wording, a present section can be judged against that history, and a check or `doctor` can read the result.
-  <!-- ail sdd.from: cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#505 -->
 - **G2** (approved) Purpose: when a plugin rewrites a section it keeps in a user's `AGENTS.md`, a user who adopted the old wording is offered the new one with their own sentences kept, and a user who wrote their own is left alone.
-  <!-- ail sdd.from: cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#505 -->
 
 Today `enhance` lives in buddy-agent-harness: it finds each of its eight sections by heading, compares the full text, and
 reads a history file per section, and its `doctor` reads those files to say whether a section is current. Another plugin
@@ -31,15 +33,15 @@ text and history.
 ## Non-goals
 
 - **N1** (approved) Moving `enhance` beyond what #505 decides.
-  <!-- ail sdd.from: cyber-agentkit#656 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#656 -->
 - **N2** (approved) Opting in an `AGENTS.md` the owner did not approve. `enhance` may offer the opt-in and writes it only with the owner's approval (R64).
-  <!-- ail sdd.from: cyber-agentkit#656, cyber-agentkit#696, Q15 -->
+  <!-- ail sdd.from: Q15; sdd.decided-by: cyber-agentkit#656, cyber-agentkit#696 -->
 - **N3** (approved) Following a section across a renamed id.
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **N4** (approved) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **N5** (induced) Judging by meaning, in the verdicts, whether a section is already covered. The verdicts come from the sentences compared; the coverage decision before a `missing` section is offered is the skill's agent's (R46), not a verdict; so is the "Stale when" test on a present section (R57; the Council 2026-12-15, #691 Q28: "The verdicts still judge structure only.").
-  <!-- ail sdd.from: .agents/spec/prose-update/README.md N1, cyber-agentkit#691 Q17; sdd.why: "This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered." -->
+  <!-- ail sdd.from: .agents/spec/prose-update/README.md N1; sdd.decided-by: cyber-agentkit#691 Q17; sdd.why: "This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered." -->
 
 ## Key terms
 
@@ -48,9 +50,9 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 [instruction-model](../instruction-model/README.md) K4, K8, and K9.
 
 - **K1** (approved) **plugin section**: a section of a user's `AGENTS.md` whose id carries a plugin's name as a namespace ([instruction-model](../instruction-model/README.md) K10), written `<plugin>:<id>` on the first id of its id path, so the id shows which plugin claims it. A section whose id has no namespace is the owner's own.
-  <!-- ail sdd.from: cyber-agentkit#726 Q40 Q50 O83, cyber-agentkit#726 Q51 O89, Q55 O105, Council 2026-12-14, cyber-agentkit#505, ../../docs/agent-instruction-language.md D10 -->
+  <!-- ail sdd.from: Q55 O105, ../../docs/agent-instruction-language.md D10; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, Council 2026-12-14, cyber-agentkit#505 -->
 - **K2** (approved) **history key**: a plugin section's namespace plus its id path, that is, its id path with `<plugin>:` on the first id.
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **K3** (approved) **verdict**: what a plugin section is judged to be against its history, one of six:
   - `current`: the current wording, possibly with sentences the owner added.
   - `outdated`: a retired wording, unchanged.
@@ -58,17 +60,17 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
   - `owner's own`: shares no sentence with any wording the plugin shipped.
   - `can't tell`: a tied base, or an empty section. A section with no history is judged as if its history held the current wording alone.
   - `missing`: a plugin section the file does not hold. `enhance` offers it as an addition for the section's destination (K6), unless the owner already covers it (R46).
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505, Q1, cyber-agentkit#691 Q18 -->
+  <!-- ail sdd.from: Q1; sdd.decided-by: Council 2026-12-14, cyber-agentkit#505, cyber-agentkit#691 Q18 -->
 - **K4** (approved) **baseline**: an earlier state of the plugin's section text, such as the base branch in CI, that a change is compared with.
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **K5** (approved) **declared location**: where a plugin says, in its own manifest, that its section text and history are, which `enhance` reads.
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505, Q2 -->
+  <!-- ail sdd.from: Q2; sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **K6** (approved) **destination**: where a plugin section belongs, the global agent instructions file or the repository's `AGENTS.md`, named by the section file's front matter. It is one piece of metadata, the same that carries the plugin's "where it belongs" guidance, and its value may carry the reason in prose after the destination, which the skill shows the owner.
-  <!-- ail sdd.from: cyber-agentkit#691 Q16, Q23, cyber-agentkit#691 Q27 -->
+  <!-- ail sdd.from: Q23; sdd.decided-by: cyber-agentkit#691 {Q16, Q27} -->
 - **K7** (approved) **coverage test**: the plugin's own test, kept in the section file's front matter (R43), for whether an owner's file already covers a section in the owner's own words.
-  <!-- ail sdd.from: cyber-agentkit#691 Q17 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#691 Q17 -->
 - **K8** (induced) **recognised section**: a section of an `AGENTS.md` whose heading matches a plugin section and whose text the judge's own comparison ([judge](./judge/README.md) R36) calls `current` or `outdated`, taken on the section's own text or on its text with its subsections; so a section with subsections the owner added that the judge calls `current` is recognised by text, not by heading only. Revised 2026-12-16 by code-controller's commit 383d04f01. A section whose heading matches but whose text equals no wording is a heading-only match (R67).
-  <!-- ail sdd.from: cyber-agentkit#696, cyber-agentkit#656, Q15, P6; sdd.why: "It recognises a section by its heading, and confirms the match by comparing the text with the section's current wording and the wordings in its history." -->
+  <!-- ail sdd.from: Q15, P6; sdd.decided-by: cyber-agentkit#696, cyber-agentkit#656; sdd.why: "It recognises a section by its heading, and confirms the match by comparing the text with the section's current wording and the wordings in its history." -->
 
 ## Actors and goals
 
@@ -98,15 +100,15 @@ Each use case lives in the child that owns the capability.
 **Whole system** (UC*)
 
 - **R1** (approved) A plugin keeps its section text and its history; the history, the judgment, and the amendment read them from the location the plugin declared in its own manifest. (UC*)
-  <!-- ail sdd.from: Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **R2** (induced) The same section text, history, and file give the same verdicts and the same offered text on every call; the agent's decisions that the owner already covers a section (R46) and that a present section is stale (R57) are not part of what must repeat. (UC*)
-  <!-- ail sdd.from: .agents/spec/prose-update/README.md R14, cyber-agentkit#691 Q17 -->
+  <!-- ail sdd.from: .agents/spec/prose-update/README.md R14; sdd.decided-by: cyber-agentkit#691 Q17 -->
 - **R23** (approved) A plugin declares one folder in its own manifest; that folder holds each section's text and its history, and the namespace of the plugin's sections is the plugin's name from that manifest. (UC*)
-  <!-- ail sdd.from: cyber-agentkit#689 Q1 O1 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#689 {Q1, O1} -->
 - **R31** (approved) A section's file in the declared folder is `<id>.md`, marked as a section by front matter that holds only that marker and the section's metadata; its body, the heading line and prose, is the section's wording; a file in the folder without the marker is not a section; and editing the metadata is not a wording change. (UC*)
-  <!-- ail sdd.from: cyber-agentkit#689 Q8 P3 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#689 {Q8, P3} -->
 - **R32** (approved) A section's id lives in one place, its path in the declared folder, with the namespace taken from the manifest's `name`; the section's body carries no id comment; `enhance` writes the id comment when it adds or updates the section in a user's file; and the comment is structure, not wording, so histories written before it was set aside stay valid. (UC*)
-  <!-- ail sdd.from: cyber-agentkit#689 Q9 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#689 Q9 -->
 - **R33** (induced) The marker is a versioned front-matter key, `instruction-section: 1`. (UC*)
   <!-- ail sdd.from: R31 -->
 - **R34** (induced) A section file's body opens with one heading line, and no later heading outside fenced code is at the same or a higher level than it; deeper subsections are allowed. The body holds no id comment of the section's own, the tagged annotation `<!-- ail id: ... -->` that gives its heading an id; the section's id is the plugin's to give, so it is not in the file. An annotation in the body that gives a paragraph or list item an entry id (instruction-model K12) is allowed, because it is not the section's id. An id comment counts only outside fenced code and inline code spans. (UC*)
@@ -114,9 +116,9 @@ Each use case lives in the child that owns the capability.
 - **R39** (induced) A section's id path is one the retire command accepts: each segment has no whitespace, backslash or colon. The check reports a marked file whose path gives another id with its own reason, told apart from a missing entry, and does not check it as a section, so the check never requires what retire cannot do. (UC*)
   <!-- ail sdd.from: R31, R32, R24 -->
 - **R42** (approved) A section's file names its destination (K6) in its front matter, as metadata, so editing it is not a wording change (R31); the destination and the plugin's "where it belongs" guidance are one piece of metadata, one key whose value may carry the reason in prose for the owner to be shown. (UC*)
-  <!-- ail sdd.from: cyber-agentkit#691 Q16, Q23, cyber-agentkit#691 Q27 -->
+  <!-- ail sdd.from: Q23; sdd.decided-by: cyber-agentkit#691 {Q16, Q27} -->
 - **R43** (approved) A plugin's coverage test and staleness guidance for a section ("Covered when", "Stale when") are kept in that section file's front matter, as metadata, so editing them is not a wording change (R31); the skill's agent applies the "Stale when" test to a present section (R57). (UC*)
-  <!-- ail sdd.from: cyber-agentkit#691 Q19, cyber-agentkit#691 Q28 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#691 {Q19, Q28} -->
 
 ## Open questions
 
