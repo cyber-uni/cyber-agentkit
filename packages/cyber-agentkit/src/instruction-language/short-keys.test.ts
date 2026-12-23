@@ -279,7 +279,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		])
 	})
 
-	it('E7: reads the commas and the `;` of a declared URL (R6, R31)', () => {
+	it('E6: reads the commas and the `;` of a declared URL (R6, R31)', () => {
 		// A comma with no whitespace after it is part of a URL; one before whitespace separates a list (R6).
 		each({ 'imports.web': 'https://example.com/a,b?c=1,2' }, '# T\n<!-- ail id: t; depends: web#x -->\n', (model) => {
 			expect(codes(model)).toEqual([])

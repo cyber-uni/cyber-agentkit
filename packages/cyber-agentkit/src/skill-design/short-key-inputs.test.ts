@@ -117,6 +117,7 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 		}
 		for (const [target, use, names, why] of [
 			['a.md#x', 'k', 'a.md#x', 'declaration cannot be used'],
+			['https://a.example#b, https://c.example#d', 'k#x', 'https://a.example#b, https://c.example#d', 'cannot be used'],
 			['a.md, b.md', 'k#c', 'a.md, b.md', 'declaration cannot be used'],
 			['https://example.com/a#b', 'k#c', 'https://example.com/a#b', undefined],
 			['https://example.com/a#b', 'k#1', 'https://example.com/a#b', 'an address that a key for a URL does not take'],

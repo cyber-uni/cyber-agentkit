@@ -88,6 +88,8 @@ Induced from `scopesOf` and `readInput` in `input-hashes.ts` (cyber-agentkit#795
 
 Pins the exception of test R253 (cyber-agentkit#795 Q17 O44), from `declaredParts` in declaration-text.ts. Updated through the command: text.
 
+Corrected after the cold judge: only a declaration written last meets the stray `;`, and removing it does the same (cyber-agentkit#795). Updated through the command: text.
+
 ## E15
 
 Induced from `skillModels` in `dependency-closure.ts` and `scopesOf` in `input-hashes.ts` (cyber-agentkit#795).

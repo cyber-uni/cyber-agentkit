@@ -102,7 +102,7 @@ flowchart TD
   D -->|"E4: its name is no short key"| O4([invalid-short-key])
   D -->|"E5: its key is declared already"| O5([duplicate-short-key])
   D -->|"E6: it names no one whole target"| O6([invalid-declaration])
-  D -->|"E7: it names a URL"| O7([one fragment, of any form])
+  D -->|"E7: it names a URL"| O7([the URL as declared, with a name beside it; any other address fails, or is plain text in brackets])
   D -->|"E8: its file is not there"| O8([missing-declared-file])
   D -->|"E9: it names an asset"| O9([unsupported-asset])
   D -->|"E10: an import names a version"| O10([import-version])

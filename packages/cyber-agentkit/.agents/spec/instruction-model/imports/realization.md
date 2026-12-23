@@ -104,7 +104,7 @@ verdicts and the plan of a file's plugin sections.
   <!-- ail sdd.from: short-keys -->
 - **R7.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E38`.
   <!-- ail sdd.from: instruction-command -->
-- **R7.3** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E10`.
+- **R7.3** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E10`, `src/skill-design/instruction-checks.test.ts#E11`.
   <!-- ail sdd.from: instruction-checks -->
 - **R7.4** (induced) tree -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E26`.
   <!-- ail sdd.from: parse-instruction-tree -->
@@ -264,7 +264,7 @@ verdicts and the plan of a file's plugin sections.
 
 ## R31
 
-- **R31.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E6`, `src/instruction-language/short-keys.test.ts#E7`.
+- **R31.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E6`.
   <!-- ail sdd.from: short-keys -->
 - **R31.2** (induced) format -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E24`.
   <!-- ail sdd.from: format-instruction-file -->
