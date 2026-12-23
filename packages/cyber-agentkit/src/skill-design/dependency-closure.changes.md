@@ -155,3 +155,5 @@ The message is what imports R5 asks for. Updated through the command: added sdd.
 ## E26
 
 Induced from `follow` (cyber-agentkit#795).
+
+Induced from dependency-closure.ts `declaredTarget` (cyber-agentkit#795). Updated through the command: text.

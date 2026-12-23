@@ -64,13 +64,15 @@ export type InstructionLayoutComment = {
 /**
  * Where the annotation comments of a file sit, for a tool that rewrites them: every line of the file, with `\r\n` and a
  * lone `\r` each read as a line break and the byte order mark dropped, `body` the index of the line the body starts on (after front matter), each
- * heading's first and last line, and every comment of the body in file order. Line numbers index `lines`.
+ * heading's first and last line, and every comment of the body in file order. Line numbers index `lines`. `declared` is each
+ * declaration of a short key as written, one that cannot be used included.
  */
 export type InstructionLayout = {
 	lines: string[]
 	body: number
 	headings: { line: number; last: number }[]
 	comments: InstructionLayoutComment[]
+	declared: readonly WrittenDeclaration[]
 }
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
@@ -248,7 +250,9 @@ function readInstruction(
 	// What the file's short keys stand for, read before any target, since a comment may write `depends` first.
 	let shortKeys: ShortKeys = new Map()
 	let declarations: InstructionDeclaration[] = []
+	let declared: readonly WrittenDeclaration[] = []
 	const declare = (written: WrittenDeclaration[]) => {
+		declared = written
 		const read = readDeclarations(written, filePath)
 		shortKeys = read.keys
 		declarations = read.declarations
@@ -727,6 +731,7 @@ function readInstruction(
 		lines,
 		body: bodyLine,
 		headings: headings.map(({ line, last }) => ({ line, last })),
+		declared,
 		comments: comments.map((comment) => {
 			const annotation = annotationOf.get(comment)
 			const target = targets.get(comment)

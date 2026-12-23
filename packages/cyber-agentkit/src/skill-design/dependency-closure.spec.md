@@ -4,6 +4,7 @@ implements:
   - ../../.agents/spec/instruction-explain/README.md
 tests:
   - dependency-closure.test.ts
+  - short-key-inputs.test.ts
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
@@ -119,7 +120,7 @@ through the instruction model and leaves hashing and the report to its callers. 
   <!-- ail sdd.from: test#R255 -->
 - **E25** (induced) An edge to a section of a file or a named reference whose front matter writes a declaration of a short key twice is noted as unresolved, saying that it cannot be read and not that it did not opt in.
   <!-- ail sdd.from: test#R227, imports#R5 -->
-- **E26** (induced) An edge written with a short key that reaches no text is noted as the same edge written out is: for a declaration that cannot be used, a second fragment, a folder, and a file named in a reference loaded by name. A URL, an asset, a built script, and a reference no resolver looks up are not noted. The target is named as an input in every case.
+- **E26** (induced) An edge written with a short key that reaches no text is noted as the same edge written out is: for a declaration that cannot be used, a second fragment, a folder, and a file named in a reference loaded by name. A URL, an asset, a built script, and a reference no resolver looks up are not noted. The target is named as an input in every case. One that cannot be used is named as the declaration writes it, with the address of the use after it.
   <!-- ail sdd.from: test#{R227, R255} -->
 
 ## Decision graph

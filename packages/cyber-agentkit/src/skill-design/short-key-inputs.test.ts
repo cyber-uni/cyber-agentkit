@@ -116,7 +116,8 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 			return skill
 		}
 		for (const [target, use, names, why] of [
-			['a.md#x', 'k', 'k', 'declaration cannot be used'],
+			['a.md#x', 'k', 'a.md#x', 'declaration cannot be used'],
+			['a.md, b.md', 'k#c', 'a.md, b.md#c', 'declaration cannot be used'],
 			['https://example.com/a#b', 'k#c', 'https://example.com/a#b#c', 'already has a fragment'],
 			['../assets', 'k', '../assets', undefined],
 			['..', 'k', '..', 'names a folder, not a file'],
@@ -135,6 +136,21 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 				names_.filter((name) => /a\.mjs|voice\.guide/.test(name) && !name.includes('target of')),
 				target,
 			).toEqual([])
+		}
+	})
+
+	it('E23: goes stale when a declaration that cannot be used names another target (R255)', () => {
+		const front = (value: string, use = 'k') =>
+			`---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: ${value}\n  ail.depends: ${use}\n---\n# Write\n\nText.\n`
+		const hash = (value: string, use?: string) =>
+			read(optedInSkill({ 'references/write.md': front(value, use) })).scopes['write']
+		for (const [one, two] of [
+			['a.md, b.md', 'c.md, d.md'],
+			['[a.md, b.md]', '[c.md]'],
+			['ref:x@1', 'ref:x@2'],
+		] as const) {
+			expect(hash(one), one).not.toBe(hash(two))
+			expect(hash(one, 'notes.md'), one).toBe(hash(two, 'notes.md'))
 		}
 	})
 

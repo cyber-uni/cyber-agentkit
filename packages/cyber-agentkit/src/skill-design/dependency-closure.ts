@@ -4,7 +4,7 @@ import { parse } from 'yaml'
 import { withoutDeclarationKeys, withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
-import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { parseInstructionFile, readInstructionLayout } from '../instruction-language/parse-instruction-file.js'
 import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import type { InstructionFound } from '../instruction-language/resolve-edges.js'
 import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
@@ -339,6 +339,13 @@ export function skillModels(
 		}
 		return resolved.get(path)
 	}
+	/** The target a file writes for a short key, as text, also when the declaration cannot be used; the first one counts. */
+	const declaredTarget = (path: string, key: string): string | undefined => {
+		const layout = readInstructionLayout(written(path) ?? '', path, givenOf(path))?.layout
+		const found = layout?.declared.find((one) => one.key === key)
+		if (found === undefined) return undefined
+		return typeof found.value === 'string' ? found.value : canonical(found.value)
+	}
 	const isFolder = (path: string) => {
 		const file = join(skill.folder, path)
 		return existsSync(file) && statSync(file).isDirectory()
@@ -361,7 +368,17 @@ export function skillModels(
 		const { description: _description, ...kept } = withoutDeclarationKeys(given)
 		return Object.keys(kept).length > 0 ? canonical(kept) : undefined
 	}
-	return { text, written, model, frontOf, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
+	return {
+		text,
+		written,
+		model,
+		declaredTarget,
+		frontOf,
+		isFolder,
+		reaches,
+		folderOf: where.folderOf,
+		resolves: resolve !== undefined,
+	}
 }
 
 /**
@@ -470,8 +487,12 @@ export function closureOf(
 		// What a short key stands for is an input by itself, with the use it is written in, so pointing the key at another
 		// target makes the scope stale even when both targets are its inputs already (R255). A target written out is in the
 		// text, which is hashed.
-		if (edge.key !== undefined)
-			missing.set(`${written} (target of the short key in \`${edge.target}\`, ${where})`, `(target) ${written}`)
+		if (edge.key !== undefined) {
+			// The model gives no target of a declaration that cannot be used, so it is read as the file writes it.
+			const unusable = edge.reason === 'unusable-short-key' ? models.declaredTarget(from, edge.key) : undefined
+			const target = unusable === undefined ? written : `${unusable}${edge.target.slice(edge.key.length)}`
+			missing.set(`${target} (target of the short key in \`${edge.target}\`, ${where})`, `(target) ${target}`)
+		}
 		const stands = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
 		const note = (why: string) =>
 			unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\`${stands} ${why}`)
