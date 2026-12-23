@@ -57,7 +57,7 @@ value      = item , { ws , "," , ws , item } ;
 item       = ? one or more characters other than ";" or "-->", and "," only inside "{" and "}", trimmed ? ;
 short-key-declaration = [ "ail." ] , ( "imports" | "implements" ) , "." , short-key , ws , ":" , ws , named-target ;   (* a key of the file: "ail." in front in frontmatter, none in the opt-in comment (D13) *)
 short-key  = name ;
-named-target = path | ? a URL, its "#fragment" included ? | "ref:" , ? a reference name ? , [ "@" , digit , { digit } ] | "asset:" , ? a file name with its extension ? ;   (* "@" and a version only after "implements"; no address but in a URL *)
+named-target = path | ? a URL, its "#fragment" included ? | "ref:" , ? a reference name ? , [ "@" , digit , { digit } ] | "asset:" , ? a file name with its extension ? ;   (* "@" and a version only after "implements"; no address but in a URL; one target, so no ",", except in a URL with no whitespace after it; a ";" in a URL only in frontmatter, as it ends an item of a comment *)
 version    = digit , { digit } , { "." , digit , { digit } } ;   (* 1, 1.0, 1.0.0; not a trailing or empty dot *)
 name       = letter , { letter | digit | "-" } ;
 
@@ -236,7 +236,7 @@ metadata:
 
 In a file without frontmatter, the same keys go in the opt-in comment without `ail.`: `<!-- ail 1.0; imports.ctl: references/controller.md; depends: ctl#setup -->`. Then `[ctl#R4]` is a mention of an entry of `references/controller.md`.
 
-`imports` only names the target. `implements` also says that the file fulfils what the target asks for. Neither is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. It warns of an `asset:` target, which is not supported yet ([cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798)).
+`imports` only names the target. `implements` also says that the file fulfils what the target asks for. Neither is a dependency: the target counts for an eval case only when a `depends` uses the key. A declared key wins over a file of the same name, which `./ctl` still names. A check fails on a key declared twice, a name that is not a `name`, a value that is not one whole target, a version after `imports`, and a file that is not there. A comma in a URL is part of the URL unless whitespace follows it. A URL that holds a `;` goes in frontmatter, or writes it as `%3B`, because a `;` ends an item of a comment. A check warns of an `asset:` target, which is not supported yet ([cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798)).
 
 ### Mentions
 
@@ -571,6 +571,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **The reference system keeps its own keys.** `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them.
 - **An asset's name is its full file name**, with the extension ([D8](#d8-an-edge-can-name-a-reference)).
 - **A value is one target**, never a list, another key, or a file or reference with an `#address`. A URL may carry a `#fragment` of any form, so `imports.terms: https://example.com/spec#Key_Terms` names one place. A use of such a key adds no second `#`; one that does fails the check.
+- **A comma in a URL is part of it when no whitespace follows**, as in `https://example.com/map?at=1,2`. A comma with whitespace after it separates a list, and a list fails the check. In the opt-in comment a `;` ends the item, so a URL that holds one goes in frontmatter, or writes it as `%3B`.
 - **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter. A declaration with any other name fails the check, in the opt-in comment too, where another key with two dots only gives a warning.
 - **`./ctl` always names the file**, for a file whose name is also a key.
 - **A second declaration of a key fails the check,** and the first one counts. The same key written twice in frontmatter is not valid YAML, and that fails the check too, instead of the file silently not opting in.

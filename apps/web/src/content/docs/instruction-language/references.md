@@ -83,6 +83,8 @@ After that, `style#tone` works in every `depends` of the file, and `[style#tone]
   sees only the key can still find the file.
 - It stands for one whole file, URL, or reference: `docs/style.md`, `https://example.com/spec`, or `ref:commit.message`.
   Put the `#id` where you use the key.
+- A URL may hold a comma, as long as no space follows it. In the opt-in comment, a `;` ends the value, so write one in a
+  URL as `%3B`, or declare the key in front matter.
 - A key wins over a file of the same name. Write `./style` for the file.
 - A key works only in the file that declares it.
 - A key alone is not a dependency. An eval case re-runs for the target only when a `depends` uses the key.

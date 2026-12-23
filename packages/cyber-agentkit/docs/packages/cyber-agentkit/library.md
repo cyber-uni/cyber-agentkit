@@ -172,7 +172,13 @@ edge or a mention written with a key keeps its `target` as written, and has the 
 `reference`, `id`, and `parsed` as the target written out. `parseInstructionFile()` does not look for a declared file:
 `checkInstructionFile` does.
 
-The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `not-found`, `ambiguous` with
+Frontmatter that writes one declaration twice cannot be read, so `parseInstructionFile()` and `parseInstructionTree()` answer
+`undefined` for the file, as they do for one that does not opt in. `checkInstructionFile` tells the two apart. The lookup you
+pass to it or to `resolveInstructionEdges` may answer `{ model: undefined, repeated: true }` for such a file, and an edge to
+one of its sections then has the reason `repeated-declaration`.
+
+The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `repeated-declaration` with
+the `path`, `line`, and `message` of a file whose frontmatter writes a declaration twice, `not-found`, `ambiguous` with
 the `paths` it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
 declaration than it did, it answers `broken-edge` with the file and the target, or `ambiguous`, and rewrites nothing.
 
@@ -192,7 +198,8 @@ and address name that declaration. `instruction trace <file> <id> --also <other>
 `renameInstructionId(text, path, address, nextId)` renames that declaration and rewrites every same-file `depends` edge
 that named it. Every other character stays as written.
 `renameInstructionIdAcross(text, path, address, nextId, others)` also rewrites every `depends` edge of each named other
-file whose path and address name that declaration. A named other file that does not opt in is left as written. When the
+file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
+frontmatter writes a declaration twice refuses the rename with `repeated-declaration`. When the
 rename is refused, no named file is rewritten.
 `instruction rename <file> <id> <nextId>` does the same-file rewrite in place. `instruction rename <file> <id> <nextId> --also <other>` also rewrites that other file.
 
