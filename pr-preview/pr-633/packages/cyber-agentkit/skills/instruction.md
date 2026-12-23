@@ -35,9 +35,9 @@ Tested 2026-12-21 to 2026-12-23: 3 runs per case, passes at 2 of 3, against the 
 
 The cases ran on `mid`.
 
-The run cost $17.24 for 252 runs, with the skill and without.
+The run cost $17.23 for 252 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 85 of 87 criterion checks pass; without it, 47 of 87.
+**What the skill adds:** with the skill, 85 of 87 criterion checks pass; without it, 46 of 87.
 
 ### Trigger cases
 
@@ -84,11 +84,11 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | **C12.** `init` showed the opt-in, ids, and `depends` it would write, wrote nothing without `--yes`, and with `--yes` wrote only when the author asked, leaving wording inside a section as written. | 3 of 3 | 0 of 3 | pass |
 | **C16.** `delete` removed the declared id so that address no longer names a section or an entry, left every other character as written, left each named other file as written, and wrote nothing when a `depends` edge of that file or of a named other file still names the declaration. | 6 of 6 | 0 of 6 | pass |
 | **C9.** `explain` showed, for each section, what it reads, what it reaches, what depends on it, and what a change would make stale, or for `--case` the inputs the case's scope reads, the case's own definition, and each edge that did not resolve; it said apart each failure (a file that does not opt in, a file that cannot be read, no matching section, an ambiguous address, an unknown case, a skill with no cases or unreadable evals, a file of no skill), and changed no file. | 11 of 12 | 1 of 12 | pass |
+| **C11.** `format` reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; `format --check` changed no file and named each file not canonical. | 3 of 3 | 1 of 3 | pass |
 | **C13.** `tree` reported the node counts, or the tree with `--full`, said so when the file does not opt in, and changed no file. | 3 of 3 | 1 of 3 | pass |
 | **C17.** `move` placed the declared section and its subsections under the named parent, or at the file root, rewrote every `depends` edge that named a moved declaration, in that file and in each file `--also` names, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the destination is the section itself or a subsection under it. | 6 of 6 | 2 of 6 | pass |
 | **C19.** `merge` kept the first id, placed the second section under the first, dropped the second id, rewrote every same-file `depends` edge that named either section, and wrote nothing when the two sections do not share a parent. | 6 of 6 | 3 of 6 | pass |
 | **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 2 of 3 | pass |
-| **C11.** `format` reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; `format --check` changed no file and named each file not canonical. | 3 of 3 | 2 of 3 | pass |
 | **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 8 of 9 | 6 of 9 | pass; oldest entry 2026-12-21T06:02:19.061Z |
 | **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass |
 | **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 6 of 6 | pass |
@@ -135,11 +135,10 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 ### Trend
 
-The last 37 accepted results, oldest first.
+The last 38 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
-| 2026-12-21 | 3 of 3 | 1 of 3 | $12.83 for 209 runs |
 | 2026-12-21 | 3 of 3 | 3 of 3 | $12.83 for 209 runs |
 | 2026-12-21 | 3 of 3 | 0 of 3 | $12.83 for 209 runs |
 | 2026-12-21 | 3 of 3 | 0 of 3 | $12.83 for 209 runs |
@@ -175,7 +174,9 @@ The last 37 accepted results, oldest first.
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.12 for 239 runs |
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.13 for 239 runs |
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.10 for 239 runs |
-| 2026-12-23 | 85 of 87 | 47 of 87 | $17.24 for 252 runs |
+| 2026-12-23 | 3 of 3 | 3 of 3 | $17.24 for 252 runs |
+| 2026-12-23 | 3 of 3 | 2 of 3 | $17.24 for 252 runs |
+| 2026-12-23 | 85 of 87 | 46 of 87 | $17.23 for 252 runs |
 
 Cases whose pass rate moved: `trig-judge-2` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `trig-split-1` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
 
