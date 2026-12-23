@@ -33,3 +33,7 @@ For cyber-agentkit#744: cited until 2026-12-23 as `#703 UC3`.
 ## UC1.2
 
 For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## R12
+
+Induced 2026-12-23 from the code of cyber-agentkit#795 (commits af118d888 and 4de18653e): a short key is read before a file of the same name (imports R2), and two links such as `ctl` and `./ctl` give one proposed edge. R4 says which links are proposed an edge, not how the edge is written.

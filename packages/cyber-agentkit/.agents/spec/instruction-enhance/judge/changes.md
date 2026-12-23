@@ -81,3 +81,7 @@ Record before 2026-12-23: (approved, the Council 2026-12-14, #505 answer 4: "One
 ## UC3
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; added sdd.decided-by Council 2026-12-14.
+
+## R51
+
+Induced 2026-12-23 from the code of cyber-agentkit#795 (commit e233e62a0): judging answers such a file with a status of its own, the line, and what is wrong. R14 reports a file that does not opt in, which this is not.

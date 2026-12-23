@@ -443,3 +443,7 @@ Record before 2026-12-23: (approved, the Council 2026-12-14, #505 answer 2: "Kee
 ## UC4
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from Council 2026-12-14; added sdd.decided-by Council 2026-12-14.
+
+## R94
+
+Induced 2026-12-23 from the code of cyber-agentkit#795 (commit e233e62a0): the plan gives the file a state of its own and a reason, adoption refuses it, and the command reads both files first and fails on either one. R21 and R64 speak of a file that does not opt in. That a section the global file holds by id stays reported as already there is left to R44.

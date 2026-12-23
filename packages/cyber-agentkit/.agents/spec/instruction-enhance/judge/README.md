@@ -10,6 +10,7 @@ imports:
   heading-annotation-run: ../../../../src/instruction-language/heading-annotation-run.spec.md
   judge-sections: ../../../../src/section-judge/judge-sections.spec.md
   glossary: ../../glossary.md
+  imports: ../../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -56,6 +57,8 @@ parent and its children.
   <!-- ail sdd.decided-by: cyber-agentkit#691 Q24 -->
 - **R15** (induced) Judging changes no file. (UC3)
   <!-- ail sdd.from: glossary; sdd.why: examines and changes nothing -->
+- **R51** (induced) A file whose front matter writes a declaration of a short key twice (imports R5) is reported as one that cannot be read, with the line of the second declaration, and told apart from a file that does not opt in. It gets no verdict, and no plugin section of it is `missing`. (UC3)
+  <!-- ail sdd.from: imports#R5, e233e62a0 -->
 
 ## Open questions
 
