@@ -1,0 +1,73 @@
+# Changes
+
+## G1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 "AIL is waiting to read leading labels"`; `SDD decision 2026-12-20 on #753`.
+
+## N1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`.
+
+## K1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753`.
+
+## K2
+
+For cyber-agentkit#744: state was `proposed`, which is not one of the five states; now `assumed` (cyber-agentkit#744).
+
+## UC1.1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 "Bare and backticked labels do not declare"`.
+
+## UC1.3
+
+For cyber-agentkit#744: state was `proposed`, which is not one of the five states; now `assumed` (cyber-agentkit#744).
+
+## R1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753 "list item declares ID only through bold leading label"`.
+
+## R2
+
+For cyber-agentkit#744: cited until 2026-12-23 as SDD decision 2026-12-20 on #753 "item's annotation no longer carries `id`".
+
+## R3
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753 "Bare and backticked labels do not declare"`.
+
+## R4
+
+For cyber-agentkit#744: state was `proposed`, which is not one of the five states; now `assumed` (cyber-agentkit#744).
+
+## R5
+
+For cyber-agentkit#744: state was `proposed`, which is not one of the five states; now `assumed` (cyber-agentkit#744).
+
+## R7
+
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`.
+
+## N2
+
+For cyber-agentkit#744: no longer cites `the brief for this slice`, which names no place to look it up.
+
+## N3
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`; no longer cites `the instruction-model opt-in rule`, which names no place to look it up.
+
+## UC2
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## UC2.1
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## UC3
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## R6
+
+For cyber-agentkit#744: the line held `(induced; duplicate sentence corrected to match R56, the Council 2026-12-22, Q17 O19: "I tend to agree with o19")`, now its state and annotation.

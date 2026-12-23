@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+metadata:
+  ail: "1.0"
 ---
 
 # reference/skill — a skill loads the references it names, and carries on when one is not answered
@@ -16,25 +18,33 @@ IDs are shared across the parent and its children.
 - **Outcome:** the consumer takes the step the reason calls for and carries on; the agent user is told what the agent
   runs without, and what to revise.
 - **Extensions:**
-  - UC4.1 `missing`: the consumer carries on without it, and the user is told the name was not loaded. No substitute
+  - **UC4.1** (assumed) `missing`: the consumer carries on without it, and the user is told the name was not loaded. No substitute
     is searched for, and the skill does not read its own default instead: the command already included it. When a
     `remove` turned the name off, nothing is said; the trace explains it.
-  - UC4.2 `ambiguous`: with a user present, the options are listed (each `<plugin>/<name>`, and the skill's default
+    <!-- ail -->
+  - **UC4.2** (assumed) `ambiguous`: with a user present, the options are listed (each `<plugin>/<name>`, and the skill's default
     if it has one), the user picks one even when only one is left, and says whether the pick is for the repository
     (the default) or only for themselves. The pick is recorded as a customization (UC9) at that
     scope, and the name loads from it. With no user, the consumer carries on without it, and the user is told to settle
     it.
-  - UC4.3 `invalid`: the consumer carries on without it, and the user is told the skill's load line names something
+    <!-- ail -->
+  - **UC4.3** (assumed) `invalid`: the consumer carries on without it, and the user is told the skill's load line names something
     that is not a reference name, a fault to report to the skill's author.
-  - UC4.4 The command does not run: each name is read from the skill's own default, as R21 says, and the
+    <!-- ail -->
+  - **UC4.4** (assumed) The command does not run: each name is read from the skill's own default, as R21 says, and the
     user is told that no customization applied, managed contributions and project sections included, and why the
     command did not run. A name with no default contribution is not loaded.
-  - UC4.5 Every name is `found` with no warning: nothing is said.
-  - UC4.6 A generated document is stale (UC1.14): the reference is used as loaded, and the user is told which
+    <!-- ail -->
+  - **UC4.5** (assumed) Every name is `found` with no warning: nothing is said.
+    <!-- ail -->
+  - **UC4.6** (assumed) A generated document is stale (UC1.14): the reference is used as loaded, and the user is told which
     plugins changed and that Customize mode revises it from its recorded request (UC20).
-  - UC4.7 Any other warning: the reference is used as loaded, and the user is told the warning, one line each.
-  - UC4.8 A legacy form or a renamed name (`reference-legacy-format`, `reference-renamed`; [reference](../README.md) R219): the reference is used as
+    <!-- ail -->
+  - **UC4.7** (assumed) Any other warning: the reference is used as loaded, and the user is told the warning, one line each.
+    <!-- ail -->
+  - **UC4.8** (assumed) A legacy form or a renamed name (`reference-legacy-format`, `reference-renamed`; [reference](../README.md) R219): the reference is used as
     loaded, and the user is told that Migrate mode brings the files up to date (UC23).
+    <!-- ail -->
 
 ### UC12 — Wire a skill to load references (A6.1)
 
@@ -49,17 +59,22 @@ IDs are shared across the parent and its children.
   (UC4), and follows the result in order of precedence (UC17); a customizer finds the defaults with `list` (UC3) and
   customizes them (UC18), and a plugin author implements or extends them (UC15, UC7).
 - **Extensions:**
-  - UC12.1 A skill written for one harness: the line may add that harness's typed form of the skill
+  - **UC12.1** (assumed) A skill written for one harness: the line may add that harness's typed form of the skill
     (`.research/harness-detection` R4). A harness with no typed form recorded gets the words only.
-  - UC12.2 The skill uses an interface: the line names the interface ("Load the implementations of the `<id>` interface
+    <!-- ail -->
+  - **UC12.2** (assumed) The skill uses an interface: the line names the interface ("Load the implementations of the `<id>` interface
     ..."); Load lists the implementations (UC6), and the skill loads each by its `pin`: a plugin's qualified name, or a
     `repo` or `user` implementation's bare name.
-  - UC12.3 The agent cannot tell the caller's folder: the names resolve without the `default` tier, and the user is
+    <!-- ail -->
+  - **UC12.3** (assumed) The agent cannot tell the caller's folder: the names resolve without the `default` tier, and the user is
     told.
-  - UC12.4 The `reference` skill is not installed: the line names the package, so the agent tells the user what to
+    <!-- ail -->
+  - **UC12.4** (assumed) The `reference` skill is not installed: the line names the package, so the agent tells the user what to
     install.
-  - UC12.5 A skill ships its copy in the old layout: it is not read as a default. A name no other contribution holds
+    <!-- ail -->
+  - **UC12.5** (assumed) A skill ships its copy in the old layout: it is not read as a default. A name no other contribution holds
     is then `missing`, and UC4.1 tells the user.
+    <!-- ail -->
 
 ### UC17 — Follow the reference in order of precedence (A1.3)
 
@@ -74,12 +89,16 @@ IDs are shared across the parent and its children.
   folder the work is in ranks over the main document. A managed contribution needs no ranking: load already applied it
   over both (K27). The agent follows a project section whenever its work is in that folder.
 - **Extensions:**
-  - UC17.1 Nothing else applies: the resolved reference is followed as loaded.
-  - UC17.2 The work moves into a folder with a project section partway through the task: the agent follows that
+  - **UC17.1** (assumed) Nothing else applies: the resolved reference is followed as loaded.
+    <!-- ail -->
+  - **UC17.2** (assumed) The work moves into a folder with a project section partway through the task: the agent follows that
     section from then on, without loading again, and stops when the work leaves the folder.
-  - UC17.3 Nested folders both hold a section, and the work is in the inner one: the agent follows both, and the inner
+    <!-- ail -->
+  - **UC17.3** (assumed) Nested folders both hold a section, and the work is in the inner one: the agent follows both, and the inner
     one wins where they conflict.
-  - UC17.5 The command did not run (UC4.4): the default is followed in the same order.
+    <!-- ail -->
+  - **UC17.5** (assumed) The command did not run (UC4.4): the default is followed in the same order.
+    <!-- ail -->
 
 ### UC25 — Keep a skill's bundled default copies in step with its plugin (A6.1)
 
@@ -96,17 +115,22 @@ IDs are shared across the parent and its children.
   `--check`, the command writes the missing and stale copies. It never deletes an orphan copy and never renames a
   misnamed one: those are the author's decision. With `--check`, any copy not `current` or `unbundled` is a failure.
 - **Extensions:**
-  - UC25.1 No plugin manifest above the skill and no `--plugin`: refused, and nothing is written.
-  - UC25.2 A loaded name the plugin does not ship a canonical reference for: `unbundled`, reported, not a failure.
-  - UC25.3 A copy held under `<name>.md` instead of `<name>.default.md`: `misnamed`, which fails `--check`. Nothing is
+  - **UC25.1** (assumed) No plugin manifest above the skill and no `--plugin`: refused, and nothing is written.
+    <!-- ail -->
+  - **UC25.2** (assumed) A loaded name the plugin does not ship a canonical reference for: `unbundled`, reported, not a failure.
+    <!-- ail -->
+  - **UC25.3** (assumed) A copy held under `<name>.md` instead of `<name>.default.md`: `misnamed`, which fails `--check`. Nothing is
     renamed.
-  - UC25.4 A `<name>.default.md` for a name the skill no longer loads: `orphan`, which fails `--check`. Nothing is
+    <!-- ail -->
+  - **UC25.4** (assumed) A `<name>.default.md` for a name the skill no longer loads: `orphan`, which fails `--check`. Nothing is
     deleted.
-  - UC25.5 An interface the skill loads (`implementations of the <id> interface`): its copy is the plugin's
+    <!-- ail -->
+  - **UC25.5** (assumed) An interface the skill loads (`implementations of the <id> interface`): its copy is the plugin's
     `<id>.interface.md`, written as `references/<id>.interface.default.md`, the default rule (K13) applied to the name
     `<id>.interface`, with no exception. It is listed under the name `<id>.interface`. A copy held as
     `references/<id>.interface.md`, as repobuddy writes one today, is `misnamed` and fails `--check`. A skill default
     of an interface answers only when no other tier holds the interface (R14).
+    <!-- ail -->
 
 ### UC28 — Advise on what a text hard-codes, and list what it loads (A6.1)
 
@@ -123,9 +147,11 @@ IDs are shared across the parent and its children.
   bundled default ships beside it, and which tier answers it here, and the interfaces whose implementations it loads.
   Neither writes anything.
 - **Extensions:**
-  - UC28.1 A path where nothing is: a usage error, and nothing is read.
-  - UC28.2 `reference audit`, the command these replace, stays for one minor release: it runs both and says which
+  - **UC28.1** (assumed) A path where nothing is: a usage error, and nothing is read.
+    <!-- ail -->
+  - **UC28.2** (assumed) `reference audit`, the command these replace, stays for one minor release: it runs both and says which
     commands replace it.
+    <!-- ail -->
 
 ## Criteria
 
@@ -137,29 +163,37 @@ instruction, not by what an agent does.
 
 **Fallback (UC4)**
 
-- R21 (UC4, E23): The skill reads its own default of a name only when the command did not run, never for a name the
+- **R21** (induced) The skill reads its own default of a name only when the command did not run, never for a name the
   command reported, whatever its status.
-- R59 (UC4, E49): With a user present, an `ambiguous` name lists every option, the skill's default included, even when
+  <!-- ail sdd.from: UC4 -->
+- **R59** (induced) With a user present, an `ambiguous` name lists every option, the skill's default included, even when
   one is left; the pick is recorded at the scope the user chose, the repository unless they say otherwise, and the name
   loads from it. With no user, it is not loaded, and the user is told to settle it.
-- R22 (UC4, E24): Every name read from a fallback, and every name not loaded, is reported to the user with the reason,
+  <!-- ail sdd.from: UC4 -->
+- **R22** (induced) Every name read from a fallback, and every name not loaded, is reported to the user with the reason,
   except a name a `remove` turned off; nothing is reported when every name came
   from the command.
-- R23 (UC4, E25): An `invalid` name's path is never read.
-- R88 (UC4, E61): Every warning a load returns is passed on to the user, one line each. A stale warning
+  <!-- ail sdd.from: UC4 -->
+- **R23** (induced) An `invalid` name's path is never read.
+  <!-- ail sdd.from: UC4 -->
+- **R88** (induced) Every warning a load returns is passed on to the user, one line each. A stale warning
   also names the plugins that changed and says Customize mode revises the document from its recorded request. A
   `reference-legacy-format` or `reference-renamed` warning ([reference](../README.md) R219) also says Migrate mode updates the file.
+  <!-- ail sdd.from: UC4 -->
 
 **Load (UC12, UC17)**
 
-- R89 (UC12, E62): The load line names the references and "the `reference` skill of `cyber-agentkit`", or, for an
+- **R89** (induced) The load line names the references and "the `reference` skill of `cyber-agentkit`", or, for an
   interface, "the implementations of the `<id>` interface", and, for a skill that works on one artifact, "for
   `<artifact>`" (UC38); for a skill written for one harness, it may add that
   harness's typed form of the skill. When the agent cannot tell the caller's folder, Load runs without the skill's
   default and tells the user.
-- R90 (UC17, E63): With the loaded references, Load states the order to follow where instructions conflict: company and
+  <!-- ail sdd.from: UC12 -->
+- **R90** (induced) With the loaded references, Load states the order to follow where instructions conflict: company and
   team instructions, then a single feature's own document, then the resolved reference, or the default read by fallback
   (UC4.4); within it, the project section for the folder the work is in over the main document, an inner folder's
   over an outer one's, and in one folder its own section over a package plugin's (K36).
-- R91 (UC17, E64): Load tells the agent to follow a project section whenever its work is in that folder, from the moment
+  <!-- ail sdd.from: UC17 -->
+- **R91** (induced) Load tells the agent to follow a project section whenever its work is in that folder, from the moment
   the work moves there, without loading again.
+  <!-- ail sdd.from: UC17 -->

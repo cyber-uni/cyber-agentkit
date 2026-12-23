@@ -3,6 +3,11 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  instruction-model: ../README.md
+  trace: ../trace/README.md
 ---
 
 # instruction-move — moving a section under another parent keeps every same-file `depends` edge pointing at it
@@ -12,28 +17,29 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 ## What
 
 - **G1** (directed) A tool moves a declared section, with the subsections under it, under another parent in the same opted-in file, and updates every same-file `depends` edge that named a declaration in that moved text so the edge still names it.
-  <!-- ail sdd.from: #705, #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
 
 Today moving a section is a hand edit. Its id path changes, because ids are scoped to their parent, and an edge that named the old path now points at nothing or at a different section.
 
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
 - **N2** (directed) Split and merge. Those operations of [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) ask where each edge goes.
-  <!-- ail sdd.from: #705 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [move-across-files](../move-across-files/README.md) covers edges in named files.
-  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N5** (induced) Moving an entry. This slice moves a section and the subsections under it.
-  <!-- ail sdd.from: #705 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
 ## Key terms
 
 - **K1** (induced) **move**: take a section and every subsection under it, place that text under another parent of the same file, and rewrite every same-file `depends` address that named a declaration in the moved text so it names the same declaration at its new id path.
-  <!-- ail sdd.from: #705, instruction-model K8 -->
+  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
 
 ## Actors and goals
 
@@ -45,6 +51,7 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 ## Use cases
 
 ### **UC1** (directed) — A tool moves a section under another parent (A1, A2)
+<!-- ail -->
 
 - **Trigger:** a tool asks to move a section address under a destination address, or to the file root.
 - **Entry points:** library call, primary.
@@ -52,11 +59,16 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 - **Success:** the section and its subsections sit under the destination, every same-file `depends` edge that named a declaration in the moved text still names that declaration, and every section's wording is unchanged.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in is not rewritten.
+    <!-- ail -->
   - **UC1.2** (directed) An address that names no section, or more than one, is not rewritten.
-  - **UC1.3** (induced) A destination that is the section itself, or a subsection under it, is not rewritten.
-  - **UC1.4** (induced) A move that would duplicate an id under the new parent is not rewritten.
+    <!-- ail -->
+  - **UC1.3** (assumed) A destination that is the section itself, or a subsection under it, is not rewritten.
+    <!-- ail -->
+  - **UC1.4** (assumed) A move that would duplicate an id under the new parent is not rewritten.
+    <!-- ail -->
 
-### **UC2** (induced) — Look-alike text stays as written (A2)
+### **UC2** (assumed) — Look-alike text stays as written (A2)
+<!-- ail -->
 
 - **Trigger:** the file holds the old id path in prose or inside a fenced code block.
 - **Entry points:** library call, primary.
@@ -69,30 +81,30 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 **Rewrite** (UC1)
 
 - **R1** (directed) Moving a uniquely named section places that section and every subsection under it under the destination. The moved section's id path is the destination's id path, then `/`, then its own id, or its own id when the destination is the file root. (UC1)
-  <!-- ail sdd.from: #705, instruction-model K8 -->
+  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
 - **R2** (directed) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. Each rewritten edge is written as the new full id path. (UC1)
-  <!-- ail sdd.from: #705, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R3** (directed) The wording of every heading and of every section body is unchanged. (UC1)
-  <!-- ail sdd.from: #705 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R4** (directed) A file that does not opt in is not rewritten. (UC1.1)
-  <!-- ail sdd.from: instruction-model R1 -->
+  <!-- ail sdd.from: instruction-model#R1 -->
 - **R5** (directed) An address that names no section, or more than one, is not rewritten. The same holds for the destination address. (UC1.2)
-  <!-- ail sdd.from: instruction-model R48 -->
+  <!-- ail sdd.from: instruction-model#R48 -->
 - **R6** (induced) A destination that is the section itself, or a subsection under it, is not rewritten. (UC1.3)
-  <!-- ail sdd.from: #705 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 - **R7** (induced) A move that would give two sections under the new parent the same id is not rewritten. (UC1.4)
-  <!-- ail sdd.from: instruction-model duplicate-id -->
+  <!-- ail sdd.from: instruction-model -->
 - **R9** (approved) When the destination is a section, the moved subtree's heading levels are rewritten so the moved section sits one level under it, with relative depth kept. (UC1)
-  <!-- ail sdd.from: #705, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705 -->
 - **R10** (induced) At the file root, the moved section sits under no section with an id. Its heading level is raised when its own level would put it under one. (UC1)
-  <!-- ail sdd.from: #705 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
 **Look-alikes** (UC2)
 
 - **R8** (induced) Characters that match an old id path in prose or inside a fenced code block stay as written. (UC2)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R11** (induced) The change is refused, and nothing is written, when any edge or mention would name nothing, more than one declaration, or another declaration than it names now. (UC1)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 ## Open questions
 

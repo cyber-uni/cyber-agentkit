@@ -3,6 +3,12 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  instruction-model: ../README.md
+  trace: ../trace/README.md
+  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
 ---
 
 # instruction-trace-across-files — a tool lists every `depends` edge, in named files, that names a declared id
@@ -12,28 +18,29 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 ## What
 
 - **G1** (directed) A tool asks where a declared id sits and which `depends` edges, in that file and in other named files, name that declaration, so a later rename or delete can find those places without searching the raw text of every file.
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 Today a tool that needs every use of an id across files searches each file as text. The same characters in prose or in a fenced code block look like a use, and a `depends` edge written as `path#id` is easy to miss. Same-file trace already lists the edges of one file; this slice adds the edges of the other files the caller names.
 
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739, cyber-agentkit#750 -->
 - **N2** (directed) Rename, delete, and re-render across files. This trace only reads; [rename-across-files](../rename-across-files/README.md), [delete-across-files](../delete-across-files/README.md), [move-across-files](../move-across-files/README.md), [split-across-files](../split-across-files/README.md), and [merge-across-files](../merge-across-files/README.md) act on the edges in other files.
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 - **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to search.
-  <!-- ail sdd.from: #750 open question on operations across files -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
-  <!-- ail sdd.from: agent instruction language target grammar -->
+  <!-- ail sdd.from: agent-instruction-language -->
 - **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice searches.
-  <!-- ail sdd.from: agent instruction language D8 -->
+  <!-- ail sdd.from: agent-instruction-language -->
 
 ## Key terms
 
 - **K1** (induced) **across-files trace**: the same-file trace of an address, plus every `depends` edge of each named other file whose path and address name that same declaration.
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and [trace](../trace/README.md) K1.
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
 
 ## Actors and goals
 
@@ -46,6 +53,7 @@ Today a tool that needs every use of an id across files searches each file as te
 ## Use cases
 
 ### **UC1** (directed) — A tool traces a declared id across named files (A1.1, A1.2)
+<!-- ail -->
 
 - **Trigger:** a tool asks for the trace of an address in an opted-in file, and names other files to search.
 - **Entry points:** library call, primary; command `instruction trace`.
@@ -53,11 +61,16 @@ Today a tool that needs every use of an id across files searches each file as te
 - **Success:** the trace names the declaration, its source range, every same-file `depends` edge whose address names that declaration, and every `depends` edge of a named other file whose path and address name that declaration.
 - **Extensions:**
   - **UC1.1** (directed) A file that does not opt in yields no trace.
+    <!-- ail -->
   - **UC1.2** (directed) An address that names no declaration is not found.
-  - **UC1.3** (induced) An address that names more than one declaration is ambiguous, with each full id path.
-  - **UC1.4** (induced) No other file is named: the trace is the same-file trace.
+    <!-- ail -->
+  - **UC1.3** (assumed) An address that names more than one declaration is ambiguous, with each full id path.
+    <!-- ail -->
+  - **UC1.4** (assumed) No other file is named: the trace is the same-file trace.
+    <!-- ail -->
 
-### **UC2** (induced) — Text that only looks like an id is not a use (A2)
+### **UC2** (assumed) — Text that only looks like an id is not a use (A2)
+<!-- ail -->
 
 - **Trigger:** a named other file holds the same characters as the id in prose or inside a fenced code block, and no `depends` edge of that file names that id.
 - **Entry points:** library call, primary; command `instruction trace`.
@@ -70,33 +83,33 @@ Today a tool that needs every use of an id across files searches each file as te
 **Trace** (UC1)
 
 - **R1** (directed) An opted-in file yields a trace for an address that names one section or entry. The trace holds that declaration's kind, id, id path, and source range. (UC1)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R2** (directed) The trace lists every `depends` edge of the same file whose address names that declaration, each with the edge's target as written and its line. (UC1)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R3** (directed) A file that does not opt in yields no trace. (UC1.1)
-  <!-- ail sdd.from: instruction-model R1 -->
+  <!-- ail sdd.from: instruction-model#R1 -->
 - **R4** (directed) An address that names no section or entry is not found. (UC1.2)
-  <!-- ail sdd.from: instruction-model R48 -->
+  <!-- ail sdd.from: instruction-model#R48 -->
 - **R5** (induced) An address that names more than one section or entry is ambiguous, and the trace holds each match's full id path. (UC1.3)
-  <!-- ail sdd.from: instruction-model address matching -->
+  <!-- ail sdd.from: instruction-model -->
 - **R6** (directed) The trace lists every `depends` edge of each named other opted-in file whose path names the traced file and whose address names that declaration, each with the other file's path, the edge's target as written, and its line. (UC1)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R7** (induced) With no other file named, the trace lists only the same-file dependents. (UC1.4)
-  <!-- ail sdd.from: instruction-trace R2 -->
+  <!-- ail sdd.from: trace#R2 -->
 - **R8** (induced) A named other file that does not opt in adds no dependent. (UC1)
-  <!-- ail sdd.from: instruction-model R1 -->
+  <!-- ail sdd.from: instruction-model#R1 -->
 - **R9** (approved) A `depends` edge that names the traced file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
-  <!-- ail sdd.from: agent instruction language target grammar, Council 2026-12-22 -->
+  <!-- ail sdd.from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 
 - **R10** (induced) Characters that match the id in prose or inside a fenced code block of a named other file are not dependents. (UC2)
-  <!-- ail sdd.from: #750 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
 **Adapters** (UC1)
 
 - **R11** (approved) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. The caller names each file to search; neither the library nor the command walks a directory. (UC1, UC1.4)
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 ## Open questions
 

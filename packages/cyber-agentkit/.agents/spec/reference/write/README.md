@@ -1,5 +1,9 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+metadata:
+  ail: "1.0"
 ---
 
 # reference/write — contributions are created, customized, and removed without editing an installed plugin
@@ -25,12 +29,15 @@ IDs are shared across the parent and its children.
   file whose `extends` names another plugin records, in `sources`, the version of that plugin it was written against,
   so `check` can warn its author when the base moves on (UC6).
 - **Extensions:**
-  - UC5.1 The file exists with a body: error, and nothing is written. `create` never overwrites; Update edits it.
-  - UC5.4 A contribution that would hide the new file: written all the same, since the hiding contribution may change
+  - **UC5.1** (assumed) The file exists with a body: error, and nothing is written. `create` never overwrites; Update edits it.
+    <!-- ail -->
+  - **UC5.4** (assumed) A contribution that would hide the new file: written all the same, since the hiding contribution may change
     later, with a warning naming it (UC2.7).
-  - UC5.12 A plugin's file that extends another plugin, or a skill's default that extends a plugin, with
+    <!-- ail -->
+  - **UC5.12** (assumed) A plugin's file that extends another plugin, or a skill's default that extends a plugin, with
     `merge: replace`: refused, and nothing is written. The file states only the sections it changes, or, to replace the
     base entirely, is a snapshot of its own with no `extends` on that plugin.
+    <!-- ail -->
 
 ### UC18 — Customize a reference (A5.1, A8.1)
 
@@ -55,32 +62,44 @@ IDs are shared across the parent and its children.
   (K27). The frontmatter records the picks, each source with its plugin's version (K34), and the request. A body goes
   stale as K26 says. A later `load` uses it as K23 says.
 - **Extensions:**
-  - UC18.1 The customizer declines the draft: nothing is written.
-  - UC18.2 A request, and the target holds a body that records no request (written with `create` or by hand): refused,
+  - **UC18.1** (assumed) The customizer declines the draft: nothing is written.
+    <!-- ail -->
+  - **UC18.2** (assumed) A request, and the target holds a body that records no request (written with `create` or by hand): refused,
     and nothing is written, since customizing would replace it. A body that records a request is replaced.
-  - UC18.3 The name resolves to nothing (`missing`): the body is written from the request alone, with no sources, as a
+    <!-- ail -->
+  - **UC18.3** (assumed) The name resolves to nothing (`missing`): the body is written from the request alone, with no sources, as a
     whole document. Under a found interface's namespace, see UC18.12 and UC18.13.
-  - UC18.4 The name is `ambiguous`: the customizer picks first, then the request, if any, is applied.
-  - UC18.6 The command cannot run: the skill writes nothing and says so (UC4).
-  - UC18.9 Picks alone, and the target holds a body: the body is kept and only `extends` changes. A body that records a
+    <!-- ail -->
+  - **UC18.4** (assumed) The name is `ambiguous`: the customizer picks first, then the request, if any, is applied.
+    <!-- ail -->
+  - **UC18.6** (assumed) The command cannot run: the skill writes nothing and says so (UC4).
+    <!-- ail -->
+  - **UC18.9** (assumed) Picks alone, and the target holds a body: the body is kept and only `extends` changes. A body that records a
     request was written against the old stack: the output suggests customizing again with that request.
-  - UC18.10 Picks, and a managed contribution's `extends` builds the stack: the picks are written, and the command warns
+    <!-- ail -->
+  - **UC18.10** (assumed) Picks, and a managed contribution's `extends` builds the stack: the picks are written, and the command warns
     that the managed contribution decides the stack (R109).
-  - UC18.12 A name only an interface defines: no default and no plugin implements it, so the name is `missing`. The
+    <!-- ail -->
+  - **UC18.12** (assumed) A name only an interface defines: no default and no plugin implements it, so the name is `missing`. The
     customizer names the interface, as for `create`. The generator's base is the interface's stub alone (R84). The
     written document is a whole document recording the interface and its version, replacing the stack (R111).
-  - UC18.17 The interface is named for a name that is already found: allowed; the whole implementation replaces the
+    <!-- ail -->
+  - **UC18.17** (assumed) The interface is named for a name that is already found: allowed; the whole implementation replaces the
     stack, and the generator's base is the interface's stub followed by the name's current resolved reference (R84), so
     it can carry content over. On a name outside the interface's namespace: refused, and nothing is written.
-  - UC18.13 A `missing` name that falls under a found interface's namespace (R111), customized with a request and no
+    <!-- ail -->
+  - **UC18.13** (assumed) A `missing` name that falls under a found interface's namespace (R111), customized with a request and no
     interface named: refused, and nothing is written. The failure tells the customizer how to name the interface.
-  - UC18.14 An interface implemented for one project folder: a project section for that folder, written from the
+    <!-- ail -->
+  - **UC18.14** (assumed) An interface implemented for one project folder: a project section for that folder, written from the
     interface's stub plus the main document and outer sections when the name is found (R84), holding every section of
     the interface. It records no `implements` or `merge` (K24); the agent's nearer-folder rule (R90) makes it win for
     work in that folder, and with no main document it alone answers there (UC1.16). So one package of a monorepo can
     implement an interface differently from the rest.
-  - UC18.15 A `replace` or `remove` above would hide the target file: written all the same, with the warning R26 gives,
+    <!-- ail -->
+  - **UC18.15** (assumed) A `replace` or `remove` above would hide the target file: written all the same, with the warning R26 gives,
     naming the hiding contribution. A selection (UC9) is written likewise.
+    <!-- ail -->
 
 ### UC20 — Revise a stale generated document (A5.4, A7.2)
 
@@ -96,15 +115,22 @@ IDs are shared across the parent and its children.
   document itself (R84), so the request is not applied over its own earlier result. The draft replaces the stale
   document (UC18.2) and records the installed plugin versions, so load stops reporting it stale.
 - **Extensions:**
-  - UC20.1 The customizer declines the draft: nothing is written, and the document stays stale.
-  - UC20.2 A recorded source is gone (its plugin was removed): the customizer is told before generating, and picks
+  - **UC20.1** (assumed) The customizer declines the draft: nothing is written, and the document stays stale.
+    <!-- ail -->
+  - **UC20.2** (assumed) A recorded source is gone (its plugin was removed): the customizer is told before generating, and picks
     again (UC9) or goes on without it.
-  - UC20.3 The customizer changes the request while revising: that is customizing again (UC18) with the new request.
-  - UC20.4 A stale main document and stale project sections: the main document is revised first, then each project
+    <!-- ail -->
+  - **UC20.3** (assumed) The customizer changes the request while revising: that is customizing again (UC18) with the new request.
+    <!-- ail -->
+  - **UC20.4** (assumed) A stale main document and stale project sections: the main document is revised first, then each project
     section, since each records the sources of the main document it was written against (K34).
-  - UC20.5 No user is present: nothing is revised, and load keeps reporting it stale.
-  - UC20.6 A non-Markdown document: regenerated whole, and its metadata file updated (UC13.7).
-  - UC20.7 The command cannot run: nothing is written, and the skill says so (UC4.4).
+    <!-- ail -->
+  - **UC20.5** (assumed) No user is present: nothing is revised, and load keeps reporting it stale.
+    <!-- ail -->
+  - **UC20.6** (assumed) A non-Markdown document: regenerated whole, and its metadata file updated (UC13.7).
+    <!-- ail -->
+  - **UC20.7** (assumed) The command cannot run: nothing is written, and the skill says so (UC4.4).
+    <!-- ail -->
 
 ### UC9 — Pick what a name builds on (A5.3)
 
@@ -120,13 +146,17 @@ IDs are shared across the parent and its children.
   sections, each with its operation; its other sections are not used. A selection is a contribution, so `list` marks
   it and the trace explains it.
 - **Extensions:**
-  - UC9.1 A picked plugin is no longer installed: it is skipped with a warning (R55). When every step is gone, the
+  - **UC9.1** (assumed) A picked plugin is no longer installed: it is skipped with a warning (R55). When every step is gone, the
     selection counts as not written and the stack falls through; a name left ambiguous is asked again (UC4.2).
-  - UC9.3 The `repo` and `user` tiers pick differently: the `repo` one builds the stack and the `user` one's `extends`
+    <!-- ail -->
+  - **UC9.3** (assumed) The `repo` and `user` tiers pick differently: the `repo` one builds the stack and the `user` one's `extends`
     is `not used` (R8, UC7.6).
-  - UC9.8 The name is a family (K39), to pick for each of its interfaces at once: UC24.
-  - UC9.7 A plugin installed after the picks holds the name: load warns (UC1.21). The customizer adds it to the
+    <!-- ail -->
+  - **UC9.8** (assumed) The name is a family (K39), to pick for each of its interfaces at once: UC24.
+    <!-- ail -->
+  - **UC9.7** (assumed) A plugin installed after the picks holds the name: load warns (UC1.21). The customizer adds it to the
     picks, or writes the same picks again, which records it as declined; either stops the warning (R114).
+    <!-- ail -->
 
 ### UC11 — Remove a customization (A5.2)
 
@@ -139,16 +169,22 @@ IDs are shared across the parent and its children.
   with what built it. The status can be `ambiguous`, with the options, when the file held the selection that ordered
   the plugins. A name left `missing` or `ambiguous` is an answer, not a failure (R43).
 - **Extensions:**
-  - UC11.1 No contribution there: a no-op whose answer says nothing was there and what answers the name now.
+  - **UC11.1** (assumed) No contribution there: a no-op whose answer says nothing was there and what answers the name now.
     An installed plugin's, a managed, or an installed skill's contribution is never deleted.
-  - UC11.2 A qualified name: refused as a usage error, naming the bare name to use.
-  - UC11.3 A dry run prints the path and the answer afterwards, and deletes nothing.
-  - UC11.4 The file also holds a selection (`extends`): both go, and the report says the selection went too and how to
+    <!-- ail -->
+  - **UC11.2** (assumed) A qualified name: refused as a usage error, naming the bare name to use.
+    <!-- ail -->
+  - **UC11.3** (assumed) A dry run prints the path and the answer afterwards, and deletes nothing.
+    <!-- ail -->
+  - **UC11.4** (assumed) The file also holds a selection (`extends`): both go, and the report says the selection went too and how to
     restore it.
-  - UC11.5 A plugin's or skill's source folder: only that folder's file goes, and only when the folder is one the
+    <!-- ail -->
+  - **UC11.5** (assumed) A plugin's or skill's source folder: only that folder's file goes, and only when the folder is one the
     author owns in this repository.
-  - UC11.6 A non-Markdown name: its file goes, with its metadata file (K31); a selection that is a metadata file alone
+    <!-- ail -->
+  - **UC11.6** (assumed) A non-Markdown name: its file goes, with its metadata file (K31); a selection that is a metadata file alone
     goes by itself.
+    <!-- ail -->
 
 ### UC22 — Migrate legacy files (A5.5, A6.6)
 
@@ -167,26 +203,36 @@ IDs are shared across the parent and its children.
   `reference-renamed` ([reference](../README.md) R219) for a changed file. So a plugin moving to 2.0, or renaming a name, does not have to find and
   rewrite its customizers' files itself.
 - **Extensions:**
-  - UC22.1 Nothing to migrate: the empty answer, an explicit zero. It is not an error.
-  - UC22.2 `overrides` beside an `extends`: dropped when `extends` names every plugin it names; otherwise the row is
+  - **UC22.1** (assumed) Nothing to migrate: the empty answer, an explicit zero. It is not an error.
+    <!-- ail -->
+  - **UC22.2** (assumed) `overrides` beside an `extends`: dropped when `extends` names every plugin it names; otherwise the row is
     manual, with why, and the file is not changed.
-  - UC22.3 A selection in a project folder: manual. The row gives the `reference customize <name> --extends <step>...`
+    <!-- ail -->
+  - **UC22.3** (assumed) A selection in a project folder: manual. The row gives the `reference customize <name> --extends <step>...`
     that records the pick for the whole repository; the file is left for the customizer to delete.
-  - UC22.4 A legacy `merge` or `overrides` in a project section: removed, since a project section carries neither
+    <!-- ail -->
+  - **UC22.4** (assumed) A legacy `merge` or `overrides` in a project section: removed, since a project section carries neither
     (K24).
-  - UC22.5 A file under an older name whose new name already has a file in that folder, or an older name that two
+    <!-- ail -->
+  - **UC22.5** (assumed) A file under an older name whose new name already has a file in that folder, or an older name that two
     sources rename differently: manual, and nothing is moved.
-  - UC22.6 A `user` file: changed like the others with `--write`. No git history restores it, so its rows say so.
-  - UC22.7 A skill's source folder: a default in the old layout is renamed only for a name given, since the folder's
+    <!-- ail -->
+  - **UC22.6** (assumed) A `user` file: changed like the others with `--write`. No git history restores it, so its rows say so.
+    <!-- ail -->
+  - **UC22.7** (assumed) A skill's source folder: a default in the old layout is renamed only for a name given, since the folder's
     other files may be the skill's own documents, not defaults.
-  - UC22.8 A plugin's or a skill's source folder that does not qualify, or lies outside the repository (an installed
+    <!-- ail -->
+  - **UC22.8** (assumed) A plugin's or a skill's source folder that does not qualify, or lies outside the repository (an installed
     copy): refused, and nothing is written (R24).
-  - UC22.9 A qualified-name override for a plugin the plugin tier does not hold, beside a file that already answers
+    <!-- ail -->
+  - **UC22.9** (assumed) A qualified-name override for a plugin the plugin tier does not hold, beside a file that already answers
     the name, or in a project folder (which carries no `extends`, K24): manual. The row says what it would extend, and
     for a project folder gives the `reference customize <name> --extends <plugin>` that picks it for the repository.
-  - UC22.10 A `repo` or `user` file whose `extends` names a plugin for a name that moved to another plugin (UC19.11):
+    <!-- ail -->
+  - **UC22.10** (assumed) A `repo` or `user` file whose `extends` names a plugin for a name that moved to another plugin (UC19.11):
     each such step is rewritten to the new owner, shown as a rename row. A name that moved under another name is
     manual.
+    <!-- ail -->
 
 ### UC23 — Migrate from the skill (A5.5)
 
@@ -198,9 +244,12 @@ IDs are shared across the parent and its children.
 - **Outcome:** the user sees every change, with the `user` tier's rows called out, and the skill applies them only once
   the user approves, then checks the names again.
 - **Extensions:**
-  - UC23.1 The user declines: nothing is written.
-  - UC23.2 No user is present: nothing is written, and the plan is reported.
-  - UC23.3 A manual row: the skill shows why, and for a project-folder selection offers the `customize` it gives.
+  - **UC23.1** (assumed) The user declines: nothing is written.
+    <!-- ail -->
+  - **UC23.2** (assumed) No user is present: nothing is written, and the plan is reported.
+    <!-- ail -->
+  - **UC23.3** (assumed) A manual row: the skill shows why, and for a project-folder selection offers the `customize` it gives.
+    <!-- ail -->
 
 ## Criteria
 
@@ -208,67 +257,86 @@ Edge IDs are in [graph.md](./graph.md).
 
 **Writing (UC5, UC9, UC11, UC20, UC18)**
 
-- R60 (UC5, E26): `create` never overwrites a file with a body, nor a file that answers the name in another form. On a
+- **R60** (induced) `create` never overwrites a file with a body, nor a file that answers the name in another form. On a
   file holding only a selection, it adds the body and keeps the `extends`.
-- R26 (UC5, UC18, E28): `create` and `customize` write the file even when a `replace` or `remove` above would hide it,
+  <!-- ail sdd.from: UC5 -->
+- **R26** (induced) `create` and `customize` write the file even when a `replace` or `remove` above would hide it,
   because the hiding contribution may change later. They warn, naming the hiding contribution. The trace shows the file
   is not applied (R9), and `where` marks it hidden.
-- R225 (induced, from the code; cyber-agentkit#779) `create` and `customize` refuse a folder given with `--in` whose
+  <!-- ail sdd.from: UC5, UC18 -->
+- **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose
   project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of
   the root. A link is judged by where it leads. `delete` still takes such a folder, so a file left there can be removed.
   (UC5, UC11, UC18)
-- R114 (UC9, UC18): Writing picks records as `declined` every plugin that holds the name and the stack those picks
+  <!-- ail sdd.decided-by: cyber-agentkit#779 -->
+- **R114** (induced) Writing picks records as `declined` every plugin that holds the name and the stack those picks
   build leaves out, and replaces any earlier `declined`. Removing the picks removes it too.
-- R83 (UC18): picks on a target holding a body keep the body; when that body records a request, the output suggests
+  <!-- ail sdd.from: UC9, UC18 -->
+- **R83** (induced) picks on a target holding a body keep the body; when that body records a request, the output suggests
   customizing again with it.
-- R84 (UC20, UC18): the generator's input never includes the target file itself, managed text, the tier above the
+  <!-- ail sdd.from: UC18 -->
+- **R84** (induced) the generator's input never includes the target file itself, managed text, the tier above the
   target, or personal text. A managed contribution's `extends` still builds the stack, being structure. For a folder
   target, it holds the main document, the sections of the folders above, and the package plugins' sections for that
   folder (K36), whose plugins it records as sources. For a `user`
   target the stack holds only the harness's enabled plugins (R13), so a `user` document means the same in every
   repository. `customize` can print this input without writing. With an interface named, the input is the interface's
   stub, followed by the name's current resolved reference when it is found. `load` offers no way to leave tiers out.
-- R109 (UC18): picks under a managed contribution whose `extends` builds the stack (R8) are written, since the file
+  <!-- ail sdd.from: UC20, UC18 -->
+- **R109** (induced) picks under a managed contribution whose `extends` builds the stack (R8) are written, since the file
   is the customizer's, with a warning that names that managed contribution (R53).
-- R85 (UC20, UC18): Customize mode shows the draft and writes only once the customizer approves; with no user present,
+  <!-- ail sdd.from: UC18 -->
+- **R85** (induced) Customize mode shows the draft and writes only once the customizer approves; with no user present,
   it writes nothing. The written body holds no managed contribution's text. Revising (UC20), it tells the customizer of
   a recorded source that is gone before generating, and revises the main document before its project sections.
-- R107 (UC5): Create mode shows the user where each section came from and offers the full document.
-- R30 (UC11, E32): `delete` removes only the file at the place chosen, with its metadata file for a non-Markdown name
+  <!-- ail sdd.from: UC20, UC18 -->
+- **R107** (induced) Create mode shows the user where each section came from and offers the full document.
+  <!-- ail sdd.from: UC5 -->
+- **R30** (induced) `delete` removes only the file at the place chosen, with its metadata file for a non-Markdown name
   (R95), never a managed contribution or an installed copy, and reports the status and stack afterwards; when the file
   held a selection, the report says so. A name left `missing` or `ambiguous` is reported, not a failure. With no
   file there, it is a no-op saying nothing was there and what answers the name now.
-- R111 (UC18): an implementation of an interface can be written by request for a name nothing implements, or for
+  <!-- ail sdd.from: UC11 -->
+- **R111** (induced) an implementation of an interface can be written by request for a name nothing implements, or for
   one already found, whose stack the whole document then replaces. The name must fall under the interface's namespace.
   The written document is whole and records the interface and its version. A `missing` name under a found interface's
   namespace is not customized without naming the interface. Naming the interface with a project folder writes a project
   section instead (UC18.14).
+  <!-- ail sdd.from: UC18 -->
 
 **Migrating (UC22, UC23)**
 
-- R121 (UC22, E74): `migrate` without `--write` writes nothing and returns the plan, one row per change, each with its
+- **R121** (induced) `migrate` without `--write` writes nothing and returns the plan, one row per change, each with its
   path, tier, folder for a project section, form, from, and to, or `manual` with why in place of to. With `--write`,
   it applies every row that is not manual, and returns the same plan.
-- R122 (UC22): Each legacy form becomes its 2.0 form (K37): `merge: merge-sections` is removed, `merge: first-wins`
+  <!-- ail sdd.from: UC22 -->
+- **R122** (induced) Each legacy form becomes its 2.0 form (K37): `merge: merge-sections` is removed, `merge: first-wins`
   becomes `merge: replace`, `overrides` becomes `extends` with each qualified entry reduced to its plugin, and a
   default's `references/<name>.md` becomes `<name>.default.md`, and a qualified-name override moves out of its
   subfolder to `<name>.md` with `extends: [<plugin>]`. In a project section, a legacy `merge` and `overrides` are
   removed. The body and every other key are kept as written.
-- R123 (UC22, E75): By default `migrate` reads the `repo` tier, the `user` tier, and every project section below the
+  <!-- ail sdd.from: UC22 -->
+- **R123** (induced) By default `migrate` reads the `repo` tier, the `user` tier, and every project section below the
   root in a folder git does not ignore. Given a plugin's or a skill's source folder (`--plugin`, `--default`), it reads
   only that folder's `references/`, which must qualify (R24). It never reads to change a managed folder, an installed
   plugin, or an installed skill.
-- R124 (UC22): A `repo`, `user`, or project-section file filed under an older name, from a rename table (K38) of a
+  <!-- ail sdd.from: UC22 -->
+- **R124** (induced) A `repo`, `user`, or project-section file filed under an older name, from a rename table (K38) of a
   plugin the plugin tier holds or from an owner's `aliases` (K32), is renamed to the new name, with its metadata file.
   When the new name already has a file in that folder, or two sources give different new names, the row is manual.
-- R155 (UC22): In a `repo` or `user` file, each `extends` step that names a plugin for a name that moved from it
+  <!-- ail sdd.from: UC22 -->
+- **R155** (induced) In a `repo` or `user` file, each `extends` step that names a plugin for a name that moved from it
   (R154), the file's own name for a bare step or the step's `<plugin>/<name>`, is rewritten to the new owner: the new
   plugin, or `default` for a default, for a bare step; the new pin for a `<plugin>/<name>` step. The row is a rename
   row from the old steps to the new. When the name moved under another name, the row is manual and the file is not
   changed. While the old plugin still holds the name, nothing is planned.
-- R125 (UC22): Names given limit the run to the files of those names, a file under an older name of one included. A
+  <!-- ail sdd.from: UC22 -->
+- **R125** (induced) Names given limit the run to the files of those names, a file under an older name of one included. A
   default in the old layout is recognized only for a name given with `--default`.
-- R126 (UC22): After `migrate --write`, `load` of each changed name raises no `reference-legacy-format`, and no
+  <!-- ail sdd.from: UC22 -->
+- **R126** (induced) After `migrate --write`, `load` of each changed name raises no `reference-legacy-format`, and no
   `reference-renamed` ([reference](../README.md) R219) for a renamed file.
-- R127 (UC23): Migrate mode shows the plan, calls out each `user` row as having no git history, and runs
+  <!-- ail sdd.from: UC22 -->
+- **R127** (induced) Migrate mode shows the plan, calls out each `user` row as having no git history, and runs
   `migrate --write` only once the user approves; with no user present, it writes nothing.
+  <!-- ail sdd.from: UC23 -->

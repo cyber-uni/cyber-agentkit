@@ -4,6 +4,12 @@ implements:
   - ../../.agents/spec/instruction-enhance/amend/README.md
 tests:
   - recognise-sections.test.ts
+imports:
+  amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  instruction-model: ../../.agents/spec/instruction-model/README.md
+metadata:
+  ail: "1.0"
 ---
 
 # Recognise the sections of an AGENTS.md that are a plugin's
@@ -18,30 +24,40 @@ confirmation. It is the library function `recogniseSections` over the file's tex
 for a file that opts in and for one that does not. It reads and writes nothing, and rests on `comparable` and
 `sameText` of the judge.
 
-- E1 (induced, amend#R64, K8, UC4.13): a section whose heading matches a plugin section (by its current heading or one
+- **E1** (induced) a section whose heading matches a plugin section (by its current heading or one
   in its history, ignoring case and spacing) and whose text equals the current wording or a wording in its history is
   recognised by its `text`, with its key, its heading, and its line in the file as it is (the lines the opt-in adds in front are not counted, R81 N6).
-- E2 (induced, amend#R67, R66, UC4.15, UC4.16): a section whose heading matches but whose text equals no wording is a
+  <!-- ail sdd.from: amend#R64, amend#UC4.13, instruction-enhance#K8 -->
+- **E2** (induced) a section whose heading matches but whose text equals no wording is a
   `heading` match, reported apart; a section whose heading matches no plugin section is in neither list.
-- E3 (induced, amend#R68, UC4.17): a file that has opted in is read the same way; a section that already carries an id
+  <!-- ail sdd.from: amend#R67, amend#R66, amend#UC4.15, amend#UC4.16 -->
+- **E3** (induced) a file that has opted in is read the same way; a section that already carries an id
   is not recognised.
-- E4 (induced, amend#R66): a heading that more than one section of the file shares is recognised as none of them, and
+  <!-- ail sdd.from: amend#R68, amend#UC4.17 -->
+- **E4** (induced) a heading that more than one section of the file shares is recognised as none of them, and
   a section is recognised as one plugin section only.
-- E5 (induced, amend#R81, R83, R70, UC4.20): a file that opens with front matter (a closing `---` line, not a
+  <!-- ail sdd.from: amend#R66 -->
+- **E5** (induced) a file that opens with front matter (a closing `---` line, not a
   horizontal rule) is read as it would be with the key added to a block-map `metadata`, an empty `metadata:` included,
   and its `line`s are those of the file as it is. It is `blocked` with why when its front matter is no map or does not
   parse, when a parsed key (not a mention in prose) names `ail`, or when `metadata` is flow-style, has a
   quoted key, is an alias or is no map. A file that opens with a horizontal rule takes the comment marker.
-- E6 (induced, amend#R70, K1): a section of a nested id path is recognised only inside the section its parent id
+  <!-- ail sdd.from: amend#R81, amend#R83, amend#R70, amend#UC4.20 -->
+- **E6** (induced) a section of a nested id path is recognised only inside the section its parent id
   names, and records that parent.
-- E8 (induced, instruction-model#R40, amend#R68): a section held before a managed region at the end of the file is
+  <!-- ail sdd.from: amend#R70, instruction-enhance#K1 -->
+- **E8** (induced) a section held before a managed region at the end of the file is
   recognised by its text as it would be without the region.
-- E7 (induced, instruction-enhance#R2): the same input gives the same answer, and nothing in the input is changed.
-- E9 (induced, amend#R77, K8, instruction-model#R40): a section's text is compared by the judge's own comparison
+  <!-- ail sdd.from: instruction-model#R40, amend#R68 -->
+- **E7** (induced) the same input gives the same answer, and nothing in the input is changed.
+  <!-- ail sdd.from: instruction-enhance#R2 -->
+- **E9** (induced) a section's text is compared by the judge's own comparison
   (`verdictOf` of the judge: `current` or `outdated` is a text match), over its own text and over its text with its
   subsections (to the next heading of the same or a higher level, or to a trailing managed region), so a section with a
   subsection is recognised by its text at any heading level and with or without a region after it, and what is
   recognised by its text is the text the judge calls `current` or `outdated` once tagged.
-- E10 (induced, amend#R81, R83, instruction-model R35, R37): front matter is found by the parser's own reader, so an
+  <!-- ail sdd.from: amend#R77, instruction-enhance#K8, instruction-model#R40 -->
+- **E10** (induced) front matter is found by the parser's own reader, so an
   empty block and a block closed by `...` are front matter that takes the key, and their `line`s are those of the file
   as it is.
+  <!-- ail sdd.from: amend#R81, amend#R83, instruction-model#R35, instruction-model#R37 -->

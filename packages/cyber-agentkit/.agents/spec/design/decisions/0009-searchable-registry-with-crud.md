@@ -140,7 +140,7 @@ All six commands, the cached and indexed read, the skill section, and the websit
 choices:
 
 - The command group is `reference registry`; `reference register` stays an alias of `registry add` (D1, D3).
-- D9 is half done. `registry/README.md` now matches the folder (`capabilities/` appears with its first entry). No
+- Decision D9 is half done. `registry/README.md` now matches the folder (`capabilities/` appears with its first entry). No
   `github`, `gitlab`, or `jira` entry is seeded: an entry lists plugins that ship the capability reference, and none
   ships one yet. The first plugin to ship one registers it with `registry add`.
 - A change reads the live repository, never the index or the cache, and a pull request first checks that the

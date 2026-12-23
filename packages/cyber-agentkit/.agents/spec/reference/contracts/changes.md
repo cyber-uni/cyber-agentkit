@@ -1,0 +1,71 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## N24
+
+Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
+
+## N25
+
+Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
+
+## UC34.1
+
+Record before 2026-12-23: (assumed)
+
+## UC34.2
+
+Record before 2026-12-23: (assumed)
+
+## UC34.3
+
+Record before 2026-12-23: (assumed)
+
+## UC35.1
+
+Record before 2026-12-23: (assumed)
+
+## UC36.1
+
+Record before 2026-12-23: (assumed)
+
+## UC36.2
+
+Record before 2026-12-23: (assumed)
+
+## R156
+
+Record before 2026-12-23: (induced, UC34, UC34.1, E87)
+
+## R157
+
+Record before 2026-12-23: (induced, UC34.2, E87)
+
+## R158
+
+Record before 2026-12-23: (induced, UC34.3, E87)
+
+## R159
+
+Record before 2026-12-23: (induced, UC35, E88)
+
+## R160
+
+Record before 2026-12-23: (induced, UC35.1, E88)
+
+## R161
+
+Record before 2026-12-23: (induced, UC36, E89)
+
+## R162
+
+Record before 2026-12-23: (induced, UC36, UC36.1, UC36.2, E90)
+
+## R163
+
+Record before 2026-12-23: (induced, UC37, E91)

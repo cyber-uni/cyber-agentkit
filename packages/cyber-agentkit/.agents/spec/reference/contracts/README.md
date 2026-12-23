@@ -1,5 +1,9 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+metadata:
+  ail: "1.0"
 ---
 
 # reference/contracts — two parties share one exact text, and a version names it
@@ -19,8 +23,10 @@ version to one text, and a function and a command check a report's opening lines
 
 **Non-goals (this child):**
 
-- N24 Checking what a report says beyond its opening lines. Judging the work stays with the delegator.
-- N25 Comparing a contract with a published copy. The version guard compares with a git ref the caller names.
+- **N24** (approved) Checking what a report says beyond its opening lines. Judging the work stays with the delegator.
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N25** (approved) Comparing a contract with a published copy. The version guard compares with a git ref the caller names.
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms:** K45 is in the parent's [list](../README.md).
 
@@ -34,9 +40,12 @@ version to one text, and a function and a command check a report's opening lines
 - **Outcome:** `check` passes the contract when its block is well formed, its name is `<id>.contract`, each party is a
   top-level section in the listed order, and its body carries no version line of its own.
 - **Extensions:**
-  - UC34.1 The block is malformed, or the name does not match its id: `check` fails it.
-  - UC34.2 A party has no section, or the parties are out of order: `check` fails it.
-  - UC34.3 The body still carries a version line: `check` fails it; the version lives in the block.
+  - **UC34.1** (assumed) The block is malformed, or the name does not match its id: `check` fails it.
+    <!-- ail -->
+  - **UC34.2** (assumed) A party has no section, or the parties are out of order: `check` fails it.
+    <!-- ail -->
+  - **UC34.3** (assumed) The body still carries a version line: `check` fails it; the version lives in the block.
+    <!-- ail -->
 
 ### UC35 — Quote a contract in a brief (A1.4)
 
@@ -46,7 +55,8 @@ version to one text, and a function and a command check a report's opening lines
 - **Outcome:** the version line built from the block, then that party's section word for word, ready to put into the
   brief. Every skill quotes a contract the same way.
 - **Extensions:**
-  - UC35.1 The name is not a contract, or the party is not one it lists: the command refuses with a code.
+  - **UC35.1** (assumed) The name is not a contract, or the party is not one it lists: the command refuses with a code.
+    <!-- ail -->
 
 ### UC36 — Keep one version to one text (A6.9, A5.1)
 
@@ -56,8 +66,10 @@ version to one text, and a function and a command check a report's opening lines
 - **Outcome:** a customization that changes the text carries its own id or version, and an edited contract file
   carries a higher version than at the ref. Either one that does not fails `check`.
 - **Extensions:**
-  - UC36.1 The contract did not exist at the ref: it passes.
-  - UC36.2 The change is to frontmatter or trailing whitespace only: it is not a change to the text.
+  - **UC36.1** (assumed) The contract did not exist at the ref: it passes.
+    <!-- ail -->
+  - **UC36.2** (assumed) The change is to frontmatter or trailing whitespace only: it is not a change to the text.
+    <!-- ail -->
 
 ### UC37 — Check a report (A1.4)
 
@@ -73,22 +85,30 @@ version to one text, and a function and a command check a report's opening lines
 
 Edge IDs are in [graph.md](./graph.md).
 
-- R156 (UC34, UC34.1, E87): A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
+- **R156** (induced) A reference whose `contract:` is a mapping, or that is named `<id>.contract`, is checked as
   a contract; a malformed block, or a name that is not `<id>.contract`, fails `check`.
-- R157 (UC34.2, E87): A contract fails `check` when a listed party has no top-level section, or the parties are out of
+  <!-- ail sdd.from: UC34, UC34.1 -->
+- **R157** (induced) A contract fails `check` when a listed party has no top-level section, or the parties are out of
   the listed order.
-- R158 (UC34.3, E87): A contract whose body carries a `Version:` line outside a code fence fails `check`.
-- R159 (UC35, E88): `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
+  <!-- ail sdd.from: UC34.2 -->
+- **R158** (induced) A contract whose body carries a `Version:` line outside a code fence fails `check`.
+  <!-- ail sdd.from: UC34.3 -->
+- **R159** (induced) `excerpt` prints `Version: <id>-contract <version>`, a blank line, then the party's top-level
   section, heading included, exactly as the composed document holds it.
-- R160 (UC35.1, E88): `excerpt` of a name that is not a found contract, or of a party the contract does not list,
+  <!-- ail sdd.from: UC35 -->
+- **R160** (induced) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
   exits 1 with a code and prints nothing else.
-- R161 (UC36, E89): A contract whose composed text comes partly from a repo, user, managed, or project contribution,
+  <!-- ail sdd.from: UC35.1 -->
+- **R161** (induced) A contract whose composed text comes partly from a repo, user, managed, or project contribution,
   and whose id and version equal the shipped copy's, fails `check`.
-- R162 (UC36, UC36.1, UC36.2, E90): With `--since <ref>`, a contract file in the repository whose body differs from its
+  <!-- ail sdd.from: UC36 -->
+- **R162** (induced) With `--since <ref>`, a contract file in the repository whose body differs from its
   copy at the ref while its version is not higher fails `check`; a file absent at the ref passes, and frontmatter and
   trailing whitespace are not compared.
-- R163 (UC37, E91): `check-report` passes a report that opens, after blank lines, with the exact version line, then a
+  <!-- ail sdd.from: UC36, UC36.1, UC36.2 -->
+- **R163** (induced) `check-report` passes a report that opens, after blank lines, with the exact version line, then a
   `Model:` line, then `Status: done` or `Status: blocked`; otherwise it gives the first wrong line, exit 0.
+  <!-- ail sdd.from: UC37 -->
 
 ## Open questions
 

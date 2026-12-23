@@ -164,7 +164,7 @@ describe('judge plugin sections', () => {
 		}
 	})
 
-	it('E7a: an AGENTS.md that opts in through frontmatter is judged, and a section before a managed region at the end is judged as without it', async () => {
+	it('E22: an AGENTS.md that opts in through frontmatter is judged, and a section before a managed region at the end is judged as without it', async () => {
 		const root = plugin(withHistory)
 		const front = `---\nmetadata:\n  ail: "1.0"\n---\n# P\n\n${block('plug:s', 'A', OLD)}`
 		expect(verdict(await both(agents(front), root))).toBe('outdated')

@@ -26,8 +26,8 @@ of 234 runs, about $18, over the default budget of $10 or 60 runs.
 | Q3 What counts as changed | O7: inputs derived from files the skill already has | O8: inputs declared per folder (drift); O9: any change re-runs everything (today) |
 | Q4 Shared files and named references | O10: each is an input of exactly the scopes that reach it; a named reference counts as the content a run resolves | O11: anything shared selects every scope; O12: declared per folder |
 | Q5 Version | O13: computed hashes, per scope and per case, with O13a to O13d; a format number for the file's shape only | O14: a number the author bumps (forgettable); O15: both |
-| Q5 refinement | O16: a scope's inputs follow links transitively | O17: direct links only (misses real changes); O18: a case narrows its own inputs (drift) |
-| Q5 refinement | O19: a scope is an eval folder paired with the instructions file of its name; the root is `SKILL.md`'s | Tying scopes to the router table (covers one shape only) |
+| Refinement 1 of Q5 | O16: a scope's inputs follow links transitively | O17: direct links only (misses real changes); O18: a case narrows its own inputs (drift) |
+| Refinement 2 of Q5 | O19: a scope is an eval folder paired with the instructions file of its name; the root is `SKILL.md`'s | Tying scopes to the router table (covers one shape only) |
 | Q6 Partial accept | O20: the expected result is one entry per case; accept merges the cases a run finished | O21: accept only a whole scope; O22: keep refusing |
 | Q7 Migration | O23: one command that shows a plan and writes on request; carried entries marked "carried by migration" | O24: everything stale after migration (a full run); O25: by hand |
 | Q8 The `skill` skill's flows | O26: `create` splits by part when the job has several; `update` runs only stale cases and proposes moving part-specific text out of shared sections; `enhance` suggests splits | O27: `create` always starts as one file |

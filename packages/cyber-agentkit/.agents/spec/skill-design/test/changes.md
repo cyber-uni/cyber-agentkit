@@ -1,0 +1,461 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## UC6.1
+
+Record before 2026-12-23: (assumed)
+
+## UC6.2
+
+Record before 2026-12-23: (assumed)
+
+## UC6.3
+
+Record before 2026-12-23: (assumed)
+
+## UC6.4
+
+Record before 2026-12-23: (assumed)
+
+## UC6.5
+
+Record before 2026-12-23: (assumed)
+
+## UC6.6
+
+Record before 2026-12-23: (assumed)
+
+## UC6.7
+
+Record before 2026-12-23: (assumed)
+
+## UC6.8
+
+Record before 2026-12-23: (assumed)
+
+## UC6.9
+
+Record before 2026-12-23: (assumed)
+
+## UC6.10
+
+Record before 2026-12-23: (assumed)
+
+## UC6.11
+
+Record before 2026-12-23: (assumed)
+
+## UC6.12
+
+Record before 2026-12-23: (assumed)
+
+## UC6.13
+
+Record before 2026-12-23: (assumed)
+
+## UC6.14
+
+Record before 2026-12-23: (assumed)
+
+## UC6.15
+
+Record before 2026-12-23: (assumed)
+
+## UC6.16
+
+Record before 2026-12-23: (assumed)
+
+## UC6.17
+
+Record before 2026-12-23: (assumed)
+
+## UC6.18
+
+Record before 2026-12-23: (assumed)
+
+## UC6.19
+
+Record before 2026-12-23: (assumed)
+
+## UC6.20
+
+Record before 2026-12-23: (assumed)
+
+## UC6.21
+
+Record before 2026-12-23: (assumed)
+
+## UC6.22
+
+Record before 2026-12-23: (assumed)
+
+## UC6.23
+
+Record before 2026-12-23: (assumed)
+
+## UC6.24
+
+Record before 2026-12-23: (assumed)
+
+## UC6.25
+
+Record before 2026-12-23: (assumed)
+
+## UC6.26
+
+Record before 2026-12-23: (assumed)
+
+## UC6.27
+
+Record before 2026-12-23: (assumed)
+
+## UC6.28
+
+Record before 2026-12-23: (assumed)
+
+## UC6.29
+
+Record before 2026-12-23: (assumed)
+
+## UC6.30
+
+Record before 2026-12-23: (assumed)
+
+## UC6.31
+
+Record before 2026-12-23: (assumed)
+
+## UC6.32
+
+Record before 2026-12-23: (assumed)
+
+## UC6.33
+
+Record before 2026-12-23: (assumed)
+
+## UC6.34
+
+Record before 2026-12-23: (assumed)
+
+## R22
+
+Record before 2026-12-23: (induced, UC6)
+
+## R23
+
+Record before 2026-12-23: (induced, UC6)
+
+## R24
+
+Record before 2026-12-23: (induced, UC6, UC6.5)
+
+## R25
+
+Record before 2026-12-23: (induced, UC6)
+
+## R26
+
+Record before 2026-12-23: (induced, UC6, UC6.9)
+
+## R27
+
+Record before 2026-12-23: (induced, UC6)
+
+## R28
+
+Record before 2026-12-23: (induced, UC6)
+
+## R29
+
+Record before 2026-12-23: (induced, UC6)
+
+## R30
+
+Record before 2026-12-23: (induced, UC6.2)
+
+## R31
+
+Record before 2026-12-23: (induced, UC6.3)
+
+## R32
+
+Record before 2026-12-23: (induced, UC6.4)
+
+## R33
+
+Record before 2026-12-23: (induced, UC6.7)
+
+## R34
+
+Record before 2026-12-23: (induced, UC6.8)
+
+## R35
+
+Record before 2026-12-23: (induced, UC6.10)
+
+## R80
+
+Record before 2026-12-23: (induced, UC6.11, UC6.12)
+
+## R91
+
+Record before 2026-12-23: (induced, UC6.13)
+
+## R97
+
+Record before 2026-12-23: (induced, UC6)
+
+## R98
+
+Record before 2026-12-23: (induced, UC6)
+
+## R99
+
+Record before 2026-12-23: (induced, UC6)
+
+## R100
+
+Record before 2026-12-23: (induced, UC6)
+
+## R103
+
+Record before 2026-12-23: (induced, UC6)
+
+## R104
+
+Record before 2026-12-23: (induced, UC6)
+
+## R105
+
+Record before 2026-12-23: (induced, UC6.15)
+
+## R106
+
+Record before 2026-12-23: (induced, UC6.16)
+
+## R107
+
+Record before 2026-12-23: (induced, UC6)
+
+## R194
+
+Record before 2026-12-23: (induced, UC6)
+
+## R108
+
+Record before 2026-12-23: (induced, UC6)
+
+## R101
+
+Record before 2026-12-23: (induced, UC6)
+
+## R137
+
+Record before 2026-12-23: (induced, UC6.4)
+
+## R138
+
+Record before 2026-12-23: (induced, UC6)
+
+## R154
+
+Record before 2026-12-23: (induced, UC6.4)
+
+## R155
+
+Record before 2026-12-23: (induced, UC6.17)
+
+## R156
+
+Record before 2026-12-23: (induced, UC6.17)
+
+## R157
+
+Record before 2026-12-23: (induced, UC6.17)
+
+## R195
+
+Record before 2026-12-23: (induced, UC6.17)
+
+## R158
+
+Record before 2026-12-23: (induced, UC6.18)
+
+## R159
+
+Record before 2026-12-23: (induced, UC6.19)
+
+## R160
+
+Record before 2026-12-23: (induced, UC6.20)
+
+## R161
+
+Record before 2026-12-23: (induced, UC6.21)
+
+## R162
+
+Record before 2026-12-23: (induced, UC6.22)
+
+## R166
+
+Record before 2026-12-23: (induced, UC6.23; E2)
+
+## R168
+
+Record before 2026-12-23: (induced, UC6.24)
+
+## R163
+
+Record before 2026-12-23: (induced, UC6.22)
+
+## R175
+
+Record before 2026-12-23: (induced, UC6, UC6.28)
+
+## R176
+
+Record before 2026-12-23: (induced, UC6.14)
+
+## R177
+
+Record before 2026-12-23: (induced, UC6.25)
+
+## R178
+
+Record before 2026-12-23: (induced, UC6.25)
+
+## R179
+
+Record before 2026-12-23: (induced, UC6.25)
+
+## R180
+
+Record before 2026-12-23: (induced, UC6.25)
+
+## R181
+
+Record before 2026-12-23: (induced, UC6.11, UC6.12)
+
+## R182
+
+Record before 2026-12-23: (induced, UC6.11)
+
+## R224
+
+Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q1 O2; F2 O2; revised by the Council 2026-12-16, cyber-agentkit#726 Q48 O96, which names the file-wide edge key `metadata.ail.depends` in place of `metadata.depends`)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q48 O96; added sdd.decided-by cyber-agentkit#726 Q48; added sdd.decided-by cyber-agentkit#726 O96.
+
+For cyber-agentkit#744: no longer cites `Q1 O2`, `F2 O2`, which names no place to look it up.
+
+## R225
+
+Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q2 O2 reopened; Q5 O1)
+
+For cyber-agentkit#744: no longer cites `Q2 O2`, `Q5 O1`, which names no place to look it up.
+
+## R226
+
+Record before 2026-12-23: (induced, UC6.25, UC6.34, revised by the Council 2026-12-16, #726 Q48 O96 (`metadata.ail.depends`); from the design record's Skill profile; revised on the Oracle's finding that the edges declared in the shared part of "`SKILL.md`" were never followed, so an edit to a section they reach left the command scopes fresh)
+
+## R227
+
+Record before 2026-12-23: (induced, UC6.25, UC6.34, induced, from the design record's D7 and Skill profile; revised on the Oracle's review and on R225's reopening; revised by the Council 2026-12-14, P3 and P4)
+
+## R228
+
+Record before 2026-12-23: (induced, UC6.25, induced, from ../../docs/agent-instruction-language.md Skill profile)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md; imports entry agent-instruction-language.
+
+## R229
+
+Record before 2026-12-23: (induced, UC6.34, induced, from ../../docs/agent-instruction-language.md Skill profile)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md.
+
+## R232
+
+Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q6 O1; ../../docs/agent-instruction-language.md D8)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D8; removed sdd.from ../../docs/agent-instruction-language.md D8.
+
+For cyber-agentkit#744: no longer cites `Q6 O1`, which names no place to look it up.
+
+## R234
+
+Record before 2026-12-23: (approved, UC6.34, the Council 2026-12-14, P5: "Skill test names a section input by its full id path (e.g. `SKILL.md #commands/route`); a nested section under a parent with an id goes stale once when its input name gains the path")
+
+## R233
+
+Record before 2026-12-23: (induced, UC6.25, UC6.34, approved, Council this session: "the description in the frontmatter should only affect triggering")
+
+## R235
+
+Record before 2026-12-23: (approved, overridden by the Council 2026-12-16, cyber-agentkit#726 Q48 O96 and Q53 "don't need to consider backward compatibility": the key is `metadata.ail`, `metadata.instruction-lang` is no longer read; first, the Council 2026-12-15, Q9 O21 "Run reads front matter": \"A file with frontmatter declares it under `metadata`\" holds for reference files too, and `skill test` is given the reference's composed front matter to read the opt-in from. The comment stops counting in a file with front matter.)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q48 O96; added sdd.decided-by cyber-agentkit#726 Q48; added sdd.decided-by cyber-agentkit#726 O96.
+
+## R236
+
+Record before 2026-12-23: (assumed, from the Council's Q9 O21 and R225 "whether linked by path or loaded by name"; reason: it is the only reading under which R225 stays true without changing R225, R179, or the reference resolve outcome, and no shipped reference opts in, so no shipped case's hash changes)
+
+For cyber-agentkit#744: no longer cites `Q9 O21`, which names no place to look it up.
+
+## R237
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter"; first induced from the code, evidence: `src/skill-design/dependency-closure.ts` `givenFront`, commit 208350b20; read with R235, .agents/spec/instruction-model/README.md R33)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R33; removed sdd.from .agents/spec/instruction-model/README.md R33; imports entry instruction-model.
+
+## R238
+
+Record before 2026-12-23: (induced, src/skill-design/dependency-closure.ts, from the code, evidence: `src/skill-design/dependency-closure.ts` `frontOf`, commit 208350b20)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts; imports entry dependency-closure.
+
+## R239
+
+Record before 2026-12-23: (directed, cyber-agentkit#729, which the Council deferred on 2026-12-16 by cyber-agentkit#726 Q54 O102 "Model and check only")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#729; removed sdd.from cyber-agentkit#726 Q54 O102; added sdd.decided-by cyber-agentkit#729; added sdd.decided-by cyber-agentkit#726 Q54; added sdd.decided-by cyber-agentkit#726 O102.
+
+## R240
+
+Record before 2026-12-23: (directed, cyber-agentkit#709)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#709; added sdd.decided-by cyber-agentkit#709.
+
+## R183
+
+Record before 2026-12-23: (induced, UC6.26)
+
+## R184
+
+Record before 2026-12-23: (induced, UC6.27)
+
+## R185
+
+Record before 2026-12-23: (induced, UC6.27, UC6.28)
+
+## R230
+
+Record before 2026-12-23: (induced, UC6.29)
+
+## R196
+
+Record before 2026-12-23: (induced, UC6.30)
+
+## R198
+
+Record before 2026-12-23: (induced, UC6.31)
+
+## R199
+
+Record before 2026-12-23: (induced, UC6.32)
+
+## R200
+
+Record before 2026-12-23: (induced, UC6.33)

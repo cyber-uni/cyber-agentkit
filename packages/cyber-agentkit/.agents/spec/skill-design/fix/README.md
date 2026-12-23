@@ -1,6 +1,11 @@
 ---
 spec-type: behavioral
 status: draft
+imports:
+  enhance: ../enhance/README.md
+  instruction-model: ../../instruction-model/README.md
+metadata:
+  ail: "1.0"
 ---
 
 # skill-design/fix — the failures that check or test found are repaired
@@ -21,21 +26,28 @@ contract apply here; IDs are shared across the parent and its children.
 - **Success:** each failure is repaired, or reported as not repaired with the reason. Each change touches only what a
   failure named. The checks that failed are run again and pass.
 - **Extensions:**
-  - UC4.1 The skill cannot be found. `/skill` stops and names what it looked for.
-  - UC4.2 There are no failures. `/skill` says there is nothing to fix and leaves the skill unchanged.
-  - UC4.3 A repair needs a decision only the author can make, such as changing the Intent. The author is asked;
+  - **UC4.1** (assumed) The skill cannot be found. `/skill` stops and names what it looked for.
+    <!-- ail -->
+  - **UC4.2** (assumed) There are no failures. `/skill` says there is nothing to fix and leaves the skill unchanged.
+    <!-- ail -->
+  - **UC4.3** (assumed) A repair needs a decision only the author can make, such as changing the Intent. The author is asked;
     with no author present, the failure is reported as not repaired.
-  - UC4.4 A repair makes another criterion fail. With the author present, `/skill` shows both criteria and the
+    <!-- ail -->
+  - **UC4.4** (assumed) A repair makes another criterion fail. With the author present, `/skill` shows both criteria and the
     author keeps the change, undoes it, or asks for another repair. With no author present, the repair is undone and
     both criteria are reported.
-  - UC4.5 The skill came from an installed plugin. Before the first edit, `/skill` says that a plugin update will
+    <!-- ail -->
+  - **UC4.5** (assumed) The skill came from an installed plugin. Before the first edit, `/skill` says that a plugin update will
     overwrite it, then edits, and offers to file an issue with the plugin's source. With no author present, no issue is
     filed.
-  - UC4.6 The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
-  - UC4.7 The `test` result warns that a criterion passes without the skill too in some cases (UC6.30). `fix`
+    <!-- ail -->
+  - **UC4.6** (assumed) The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
+    <!-- ail -->
+  - **UC4.7** (assumed) The `test` result warns that a criterion passes without the skill too in some cases (UC6.30). `fix`
     drafts a harder case for each, one where the natural move without the skill breaks the criterion, runs it, and
     keeps it when the baseline fails and the skill passes. When the author says the behavior is meant to hold without
     the skill, the case is marked a guard instead. `test` itself drafts no case.
+    <!-- ail -->
 - **Example:** `check` fails Trigger on `release-notes` and offers `fix`. The author accepts, `fix` adds when-not-to-use
   lines to the description, and `check` then passes Trigger.
 
@@ -43,25 +55,36 @@ contract apply here; IDs are shared across the parent and its children.
 
 **Fix (UC4)**
 
-- R36 (UC4): `fix` repairs the failures in the latest `check` or `test` result of the session. With none, it runs
+- **R36** (induced) `fix` repairs the failures in the latest `check` or `test` result of the session. With none, it runs
   `check`, and runs `test` only when the author asks.
-- R37 (UC4): Each failure is repaired or reported as not repaired, with the reason.
-- R38 (UC4): No part of the skill changes that no failure named.
-- R39 (UC4): After repairing, `fix` runs the failed checks again and reports their result.
-- R193 (UC4): A test `fix` runs after repairing covers the cases that failed and the cases its repair made stale (K12),
+  <!-- ail sdd.from: UC4 -->
+- **R37** (induced) Each failure is repaired or reported as not repaired, with the reason.
+  <!-- ail sdd.from: UC4 -->
+- **R38** (induced) No part of the skill changes that no failure named.
+  <!-- ail sdd.from: UC4 -->
+- **R39** (induced) After repairing, `fix` runs the failed checks again and reports their result.
+  <!-- ail sdd.from: UC4 -->
+- **R193** (induced) A test `fix` runs after repairing covers the cases that failed and the cases its repair made stale (K12),
   not every case.
-- R40 (UC4.2): With no failures, `fix` says there is nothing to fix and leaves the skill unchanged.
-- R41 (UC4.3; E3): A repair that needs a decision only the author can make is asked, with the Stop outcome R167
+  <!-- ail sdd.from: UC4 -->
+- **R40** (induced) With no failures, `fix` says there is nothing to fix and leaves the skill unchanged.
+  <!-- ail sdd.from: UC4.2 -->
+- **R41** (induced) A repair that needs a decision only the author can make is asked, with the Stop outcome R167
   states. With no author present, the failure is reported as not repaired.
-- R42 (UC4.4, UC5.4): When a change makes another criterion fail, the author is shown both criteria and keeps the
+  <!-- ail sdd.from: UC4.3 -->
+- **R42** (induced) When a change makes another criterion fail, the author is shown both criteria and keeps the
   change, undoes it, or asks for another repair. With no author present, the change is undone and both criteria are
   reported.
-- R165 (UC4, UC5): `fix` and `enhance` never replace a load through the `reference` skill with a direct read of the
+  <!-- ail sdd.from: UC4.4 -->
+- **R165** (induced) `fix` and `enhance` never replace a load through the `reference` skill with a direct read of the
   reference's bundled default, and repair a flagged one by loading it through the `reference` skill.
-- R197 (UC4.7, UC5): `fix` and `enhance` meet each criterion a `test` result lists as passing without the skill too
+  <!-- ail sdd.from: UC4, enhance#UC5 -->
+- **R197** (induced) `fix` and `enhance` meet each criterion a `test` result lists as passing without the skill too
   with a harder case for it, added through the `case` command and kept only when its baseline runs fail and its runs
   with the skill pass, or with a guard mark when the author says so. Neither removes, weakens, or stops testing the
   criterion, or marks a guard on its own judgment. `test` drafts no case.
-- R43 (UC4.5): `fix` edits a skill that came from an installed plugin. Before the first edit it says that a plugin
+  <!-- ail sdd.from: UC4.7, enhance#UC5 -->
+- **R43** (induced) `fix` edits a skill that came from an installed plugin. Before the first edit it says that a plugin
   update will overwrite the change, and after it offers to file an issue with the plugin's source. With no author
   present, no issue is filed.
+  <!-- ail sdd.from: UC4.5 -->

@@ -1,6 +1,8 @@
 ---
 spec-type: behavioral
 status: draft
+metadata:
+  ail: "1.0"
 ---
 
 # skill-design/doctor — a skill's user knows whether its references work as installed and configured here
@@ -29,21 +31,27 @@ composes each name as `load` does here, and covering a reference's variants belo
   interface whose implementations it loads, the interface and each implementation a load may return. The report gives, per reference, the tiers that answer it,
   the file on top, and each failure or warning with what the user can do. Nothing is written.
 - **Extensions:**
-  - UC28.1 No skill is named: every skill each checked harness loads here is examined, and the report says
+  - **UC28.1** (assumed) No skill is named: every skill each checked harness loads here is examined, and the report says
     when some harness's skill folders are not verified.
-  - UC28.2 A named skill is not found, or two skills share the name: a usage error, or the folders to choose
+    <!-- ail -->
+  - **UC28.2** (assumed) A named skill is not found, or two skills share the name: a usage error, or the folders to choose
     from, and nothing is examined.
-  - UC28.3 A load line inside a fenced example, or in a file nothing the skill reads links to, such as an unlinked
+    <!-- ail -->
+  - **UC28.3** (assumed) A load line inside a fenced example, or in a file nothing the skill reads links to, such as an unlinked
     `README.md` or its `evals/`, is not a load.
-  - UC28.4 A file only one harness reads, such as one under the skill's `agents/` folder, is read only when that
+    <!-- ail -->
+  - **UC28.4** (assumed) A file only one harness reads, such as one under the skill's `agents/` folder, is read only when that
     harness is checked, and only once research verifies which harness reads it; until then it is not read, and the
     report says so. Codex's `agents/openai.yaml` is verified: when Codex is checked, the report warns where Codex
     would ignore the file or one of its icons.
-  - UC28.6 By default the harness running now is checked. When none is detected, the report says so and reads
+    <!-- ail -->
+  - **UC28.6** (assumed) By default the harness running now is checked. When none is detected, the report says so and reads
     only the harness-neutral files: `SKILL.md` and what it loads. On request, every harness detected on this machine
     is checked instead, and the report is given per harness.
-  - UC28.5 A file the skill reads from outside `references/` and `assets/` is a layout matter for `check`, which
+    <!-- ail -->
+  - **UC28.5** (assumed) A file the skill reads from outside `references/` and `assets/` is a layout matter for `check`, which
     gives pass or fail at development time: the report passes it on as a note pointing to `check`, never a failure.
+    <!-- ail -->
 - **Example:** the `issue` skill loads the tracker capabilities for the repository's host, and the repository's
   override of the GitHub one leaves out a required section. `skill doctor issue` reports that implementation as
   failed, names the repository's file, and says `reference customize` revises it.
@@ -52,15 +60,21 @@ composes each name as `load` does here, and covering a reference's variants belo
 
 **Doctor (UC28)**
 
-- R169 (UC28): `doctor` writes nothing, whatever it finds, and exits 1 only when a reference fails; a warning alone
+- **R169** (induced) `doctor` writes nothing, whatever it finds, and exits 1 only when a reference fails; a warning alone
   exits 0.
-- R170 (UC28): Each failure and warning names the file on top and an action: the command that owns the repair, or
+  <!-- ail sdd.from: UC28 -->
+- **R170** (induced) Each failure and warning names the file on top and an action: the command that owns the repair, or
   who to ask when a managed policy or a plugin answers.
-- R171 (UC28, UC28.3): Every name a load line gives in `SKILL.md`, or in a file reached from it through links, is
+  <!-- ail sdd.from: UC28 -->
+- **R171** (induced) Every name a load line gives in `SKILL.md`, or in a file reached from it through links, is
   reported, wherever the file sits; a name shown only in a fenced example, or in a file nothing reached links to, is
   never reported.
-- R172 (UC28.4, UC28.5): A layout problem, or a harness's file not read, is a note and never changes the exit value.
-- R173 (UC28.4, UC28.6): A harness's own file is examined only in the report for that harness; with no harness
+  <!-- ail sdd.from: UC28, UC28.3 -->
+- **R172** (induced) A layout problem, or a harness's file not read, is a note and never changes the exit value.
+  <!-- ail sdd.from: UC28.4, UC28.5 -->
+- **R173** (induced) A harness's own file is examined only in the report for that harness; with no harness
   detected, no harness's own file is examined.
-- R174 (UC28.6): Without the request, only the running harness is checked, even when others are installed; with it,
+  <!-- ail sdd.from: UC28.4, UC28.6 -->
+- **R174** (induced) Without the request, only the running harness is checked, even when others are installed; with it,
   each harness detected here gets a report of its own, and the exit value is 1 when any of them has a failure.
+  <!-- ail sdd.from: UC28.6 -->

@@ -1,0 +1,261 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## UC5.1
+
+Record before 2026-12-23: (assumed)
+
+## UC5.4
+
+Record before 2026-12-23: (assumed)
+
+## UC5.12
+
+Record before 2026-12-23: (assumed)
+
+## UC18.1
+
+Record before 2026-12-23: (assumed)
+
+## UC18.2
+
+Record before 2026-12-23: (assumed)
+
+## UC18.3
+
+Record before 2026-12-23: (assumed)
+
+## UC18.4
+
+Record before 2026-12-23: (assumed)
+
+## UC18.6
+
+Record before 2026-12-23: (assumed)
+
+## UC18.9
+
+Record before 2026-12-23: (assumed)
+
+## UC18.10
+
+Record before 2026-12-23: (assumed)
+
+## UC18.12
+
+Record before 2026-12-23: (assumed)
+
+## UC18.17
+
+Record before 2026-12-23: (assumed)
+
+## UC18.13
+
+Record before 2026-12-23: (assumed)
+
+## UC18.14
+
+Record before 2026-12-23: (assumed)
+
+## UC18.15
+
+Record before 2026-12-23: (assumed)
+
+## UC20.1
+
+Record before 2026-12-23: (assumed)
+
+## UC20.2
+
+Record before 2026-12-23: (assumed)
+
+## UC20.3
+
+Record before 2026-12-23: (assumed)
+
+## UC20.4
+
+Record before 2026-12-23: (assumed)
+
+## UC20.5
+
+Record before 2026-12-23: (assumed)
+
+## UC20.6
+
+Record before 2026-12-23: (assumed)
+
+## UC20.7
+
+Record before 2026-12-23: (assumed)
+
+## UC9.1
+
+Record before 2026-12-23: (assumed)
+
+## UC9.3
+
+Record before 2026-12-23: (assumed)
+
+## UC9.8
+
+Record before 2026-12-23: (assumed)
+
+## UC9.7
+
+Record before 2026-12-23: (assumed)
+
+## UC11.1
+
+Record before 2026-12-23: (assumed)
+
+## UC11.2
+
+Record before 2026-12-23: (assumed)
+
+## UC11.3
+
+Record before 2026-12-23: (assumed)
+
+## UC11.4
+
+Record before 2026-12-23: (assumed)
+
+## UC11.5
+
+Record before 2026-12-23: (assumed)
+
+## UC11.6
+
+Record before 2026-12-23: (assumed)
+
+## UC22.1
+
+Record before 2026-12-23: (assumed)
+
+## UC22.2
+
+Record before 2026-12-23: (assumed)
+
+## UC22.3
+
+Record before 2026-12-23: (assumed)
+
+## UC22.4
+
+Record before 2026-12-23: (assumed)
+
+## UC22.5
+
+Record before 2026-12-23: (assumed)
+
+## UC22.6
+
+Record before 2026-12-23: (assumed)
+
+## UC22.7
+
+Record before 2026-12-23: (assumed)
+
+## UC22.8
+
+Record before 2026-12-23: (assumed)
+
+## UC22.9
+
+Record before 2026-12-23: (assumed)
+
+## UC22.10
+
+Record before 2026-12-23: (assumed)
+
+## UC23.1
+
+Record before 2026-12-23: (assumed)
+
+## UC23.2
+
+Record before 2026-12-23: (assumed)
+
+## UC23.3
+
+Record before 2026-12-23: (assumed)
+
+## R60
+
+Record before 2026-12-23: (induced, UC5, E26)
+
+## R26
+
+Record before 2026-12-23: (induced, UC5, UC18, E28)
+
+## R225
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#779)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#779; added sdd.decided-by cyber-agentkit#779.
+
+## R114
+
+Record before 2026-12-23: (induced, UC9, UC18)
+
+## R83
+
+Record before 2026-12-23: (induced, UC18)
+
+## R84
+
+Record before 2026-12-23: (induced, UC20, UC18)
+
+## R109
+
+Record before 2026-12-23: (induced, UC18)
+
+## R85
+
+Record before 2026-12-23: (induced, UC20, UC18)
+
+## R107
+
+Record before 2026-12-23: (induced, UC5)
+
+## R30
+
+Record before 2026-12-23: (induced, UC11, E32)
+
+## R111
+
+Record before 2026-12-23: (induced, UC18)
+
+## R121
+
+Record before 2026-12-23: (induced, UC22, E74)
+
+## R122
+
+Record before 2026-12-23: (induced, UC22)
+
+## R123
+
+Record before 2026-12-23: (induced, UC22, E75)
+
+## R124
+
+Record before 2026-12-23: (induced, UC22)
+
+## R155
+
+Record before 2026-12-23: (induced, UC22)
+
+## R125
+
+Record before 2026-12-23: (induced, UC22)
+
+## R126
+
+Record before 2026-12-23: (induced, UC22)
+
+## R127
+
+Record before 2026-12-23: (induced, UC23)

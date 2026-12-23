@@ -1,6 +1,18 @@
 ---
 spec-type: behavioral
 status: draft
+imports:
+  check: check/README.md
+  fix: fix/README.md
+  test: test/README.md
+  create: create/README.md
+  skillify: skillify/README.md
+  enhance: enhance/README.md
+  customize: customize/README.md
+  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  instruction-model: ../instruction-model/README.md
+metadata:
+  ail: "1.0"
 ---
 
 # skill-design: a skill author designs a skill through aspects they can swap one at a time
@@ -43,43 +55,55 @@ aspect with its own and keeps the rest.
 
 ## Key terms
 
-- **K1. Aspect.** One step of designing a skill. Its contract is what it receives and the criteria its output meets.
+- **K1** (assumed) **Aspect.** One step of designing a skill. Its contract is what it receives and the criteria its output meets.
   A **swappable aspect** is published as the reference interface `skill-design.aspects.<aspect>`, with one
   implementation chosen: Criteria, Verification, and every open aspect. Intent, Shape, and Trigger are written into
   `/skill` itself and are not swapped. Where a criterion speaks of an aspect's implementation, it means a swappable one.
-- **K2. Core aspect.** Intent, Criteria, Shape, Trigger, or Verification. `create` walks the first four in that order,
+  <!-- ail -->
+- **K2** (assumed) **Core aspect.** Intent, Criteria, Shape, Trigger, or Verification. `create` walks the first four in that order,
   then builds the skill and runs Verification against the Criteria. **Open aspect:** any other. `enhance` reviews every
   aspect, core and open. `create` also runs one open aspect, Research, after the Intent draft and before Criteria.
-- **K3. Family.** The aspect interfaces under `skill-design.aspects`, addressed by a wildcard. No interface is named for
+  <!-- ail -->
+- **K3** (assumed) **Family.** The aspect interfaces under `skill-design.aspects`, addressed by a wildcard. No interface is named for
   the family.
-- **K4. Front door.** The `/skill` skill with the commands help, create, check, test, fix, enhance, customize, and vet. `check`
+  <!-- ail -->
+- **K4** (assumed) **Front door.** The `/skill` skill with the commands help, create, check, test, fix, enhance, customize, and vet. `check`
   reads the skill against every aspect's criteria without running it, like a linter; `test` runs the Verification
   aspect's evals, both whether the skill fires on the right requests and whether its result meets the Criteria;
   `customize` shows the `skill-design` references and hands the author's picks to the `reference` skill.
-- **K5. Skillify.** Designing a skill from a source that already exists, such as a session, existing instructions, or
+  <!-- ail -->
+- **K5** (assumed) **Skillify.** Designing a skill from a source that already exists, such as a session, existing instructions, or
   another skill, instead of from the author's answers. The source shows what the skill does, not what it should do, so
   the author still decides.
-- **K6. Rubric.** For one criterion, what a run's output is judged on, so that the run passes or fails it. The
+  <!-- ail -->
+- **K6** (assumed) **Rubric.** For one criterion, what a run's output is judged on, so that the run passes or fails it. The
   Verification aspect writes it during `create`, alongside the eval cases.
-- **K7. Autonomy.** How much a command applies on its own: `ask` proposes each item and the author decides;
+  <!-- ail -->
+- **K7** (assumed) **Autonomy.** How much a command applies on its own: `ask` proposes each item and the author decides;
   `apply-safe` applies what passes `check` and `test` with no criterion worse and asks about the rest; `apply` applies
   everything and still reports it. With no level set, a run derives one from the situation, chiefly whether an author
   is present to answer, as SDD's leash does.
-- **K8. Check script.** The part of an aspect implementation that a script runs without an agent. Its front matter
+  <!-- ail -->
+- **K8** (assumed) **Check script.** The part of an aspect implementation that a script runs without an agent. Its front matter
   names it, and the script reports which of the implementation's criteria it decides.
-- **K9. Test budget.** The most a `test` may spend without asking: a cost and a run count, set in
+  <!-- ail -->
+- **K9** (assumed) **Test budget.** The most a `test` may spend without asking: a cost and a run count, set in
   `skill-design.autonomy` beside the levels. A `test` whose estimate is over either stops before any run (E2).
+  <!-- ail -->
 
-- **K10. Instructions file.** A file under a skill's `references/` that holds the instructions for one part of what
+- **K10** (assumed) **Instructions file.** A file under a skill's `references/` that holds the instructions for one part of what
   the skill does: a command a router table links, a mode, or a step. The skill's `SKILL.md` links it.
-- **K11. Scope.** A group of a skill's eval cases that is selected, run, and accepted on its own. An eval folder named
+  <!-- ail -->
+- **K11** (assumed) **Scope.** A group of a skill's eval cases that is selected, run, and accepted on its own. An eval folder named
   for an instructions file holds that file's scope; the skill's root evals are the scope of `SKILL.md`; the trigger
   cases are the trigger scope. A skill with no instructions files has the root scope and the trigger scope only.
-- **K12. Stale.** A case is stale when it has no entry in its scope's expected result, or when its own definition, or
+  <!-- ail -->
+- **K12** (assumed) **Stale.** A case is stale when it has no entry in its scope's expected result, or when its own definition, or
   an input of its scope, differs from what its entry was recorded against.
-- **K19. Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.ail` (the tagged key; the old `metadata.instruction-lang` is no longer read, the Council 2026-12-16, #726 Q53).
-  Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227). (induced, from
-  the design record's Skill profile)
+  <!-- ail -->
+- **K19** (induced) **Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.ail` (the tagged key; the old `metadata.instruction-lang` is no longer read, the Council 2026-12-16, #726 Q53).
+  Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227).
+  <!-- ail sdd.from: agent-instruction-language -->
 
 Default, implementation, extend, selection, and interface are as in [reference](../reference/README.md). Criterion is as
 in the design-spec skill.
@@ -126,11 +150,13 @@ in the design-spec skill.
   skills with the implementation picked: `/skill check` reports a pass or the problems it found, as a linter does,
   and `/skill test` reports its results beside the default's.
 - **Extensions:**
-  - UC11.1 A new aspect is named `interface` or `default`. It is refused, because `skill-design.aspects.interface`
+  - **UC11.1** (assumed) A new aspect is named `interface` or `default`. It is refused, because `skill-design.aspects.interface`
     and `skill-design.aspects.default` would collide with the name endings the `reference` spec gives interface
     documents and defaults (its K8 and K13).
-  - UC11.2 A plugin tries to add a core aspect. It becomes an open aspect; only `cyber-agentkit` defines the core
+    <!-- ail -->
+  - **UC11.2** (assumed) A plugin tries to add a core aspect. It becomes an open aspect; only `cyber-agentkit` defines the core
     five (K2).
+    <!-- ail -->
 
 ### UC25 — Learn the commands (A1.7)
 
@@ -145,41 +171,56 @@ in the design-spec skill.
 
 **Every command (UC1 to UC6)**
 
-- R1 (UC3.1, UC4.1, UC5.1, UC6.1): When the skill named cannot be found, the command stops, names what it looked for,
+- **R1** (induced) When the skill named cannot be found, the command stops, names what it looked for,
   and writes nothing.
-- R2 (UC1.3, UC3.3, UC4.6, UC5.6, UC6.6): When an aspect's selected implementation cannot be found, the command uses
+  <!-- ail sdd.from: check#UC3.1, fix#UC4.1, test#UC6.1 -->
+- **R2** (induced) When an aspect's selected implementation cannot be found, the command uses
   that aspect's default and says which aspect fell back and which implementation was missing.
-- R3 (UC1, UC2, UC4, UC5): A skill that `create` or `skillify` writes meets the Agent Skills specification.
-- R78 (UC3, UC4, UC6): No judge runs unless the author names one.
-- R4 (UC3, UC6): In an interactive run that found failures, `check` and `test` end by offering `fix`. Nothing changes
+  <!-- ail sdd.from: create#UC1.3, check#UC3.3, test#UC6.6 -->
+- **R3** (induced) A skill that `create` or `skillify` writes meets the Agent Skills specification.
+  <!-- ail sdd.from: create#UC1, skillify#UC2, fix#UC4, enhance#UC5 -->
+- **R78** (induced) No judge runs unless the author names one.
+  <!-- ail sdd.from: check#UC3, fix#UC4, test#UC6 -->
+- **R4** (induced) In an interactive run that found failures, `check` and `test` end by offering `fix`. Nothing changes
   unless the author accepts. With no author present, no offer is made.
-- R167 (UC1, UC2, UC4, UC5, UC6; E1, E2, E3): A run stops only on the edges of the [decision graph](./graph.md), and
+  <!-- ail sdd.from: check#UC3, test#UC6 -->
+- **R167** (induced) A run stops only on the edges of the [decision graph](./graph.md), and
   every stop shows the same outcome: nothing that depends on the answer was written or run, every part written
   before the stop is kept, the reply states the run's autonomy line where the command has one and reports the work
   done so far, and it ends with the decision and its options, each lettered.
+  <!-- ail sdd.from: create#UC1, skillify#UC2, fix#UC4, enhance#UC5, test#UC6 -->
 
 **Help (UC25)**
 
-- R94 (UC25): `/skill help` lists every command `/skill` routes to, each with its arguments, what it does, when to use
+- **R94** (induced) `/skill help` lists every command `/skill` routes to, each with its arguments, what it does, when to use
   it, and an example, and names `/skillify`.
-- R95 (UC25): A bare `/skill` with no request shows the same list and asks which command the author wants.
-- R96 (UC25): `help` runs no script and changes no file.
+  <!-- ail sdd.from: UC25 -->
+- **R95** (induced) A bare `/skill` with no request shows the same list and asks which command the author wants.
+  <!-- ail sdd.from: UC25 -->
+- **R96** (induced) `help` runs no script and changes no file.
+  <!-- ail sdd.from: UC25 -->
 
 **Aspects and implementations (UC11)**
 
-- R67 (UC8, UC11): Each swappable aspect (K1) is the reference interface `skill-design.aspects.<aspect>`, and
+- **R67** (induced) Each swappable aspect (K1) is the reference interface `skill-design.aspects.<aspect>`, and
   `cyber-agentkit` ships a default for every one it defines, including the open aspects Security and Research.
-- R71 (UC11): An open aspect that an installed plugin ships is checked by `check` and reviewed by `enhance`, with no
+  <!-- ail sdd.from: customize#UC8, UC11 -->
+- **R71** (induced) An open aspect that an installed plugin ships is checked by `check` and reviewed by `enhance`, with no
   change to `/skill`.
-- R72 (UC11.1): An aspect named `interface` or `default` is refused.
-- R73 (UC11.2): An aspect a plugin marks as core is treated as open.
-- R75 (UC3, UC11): An aspect implementation names its check script (K8) in front matter, and the script run in CI
+  <!-- ail sdd.from: UC11 -->
+- **R72** (induced) An aspect named `interface` or `default` is refused.
+  <!-- ail sdd.from: UC11.1 -->
+- **R73** (induced) An aspect a plugin marks as core is treated as open.
+  <!-- ail sdd.from: UC11.2 -->
+- **R75** (induced) An aspect implementation names its check script (K8) in front matter, and the script run in CI
   runs the check script of each selected implementation. An implementation that extends another, and names none of
   its own, uses the one it extends, as the `reference` spec merges front matter.
-- R79 (UC11): `cyber-agentkit` ships sample skills as the evals of `/skill` itself: one that passes every check, and
+  <!-- ail sdd.from: check#UC3, UC11 -->
+- **R79** (induced) `cyber-agentkit` ships sample skills as the evals of `/skill` itself: one that passes every check, and
   one with known problems. Each eval case states what `check` must report on a sample, a pass or the problems it has;
   `check` saves nothing to compare with. A sample that passes keeps its expected `test` result, and with any
   implementation picked, `/skill test` on it reports that implementation's results beside the expected ones.
+  <!-- ail sdd.from: UC11 -->
 
 Where a run stops is drawn once, in this spec's [decision graph](./graph.md); every child's criteria cite its edges.
 
