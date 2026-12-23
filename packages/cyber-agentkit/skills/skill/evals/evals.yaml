@@ -112,7 +112,7 @@ outcome:
 #   C10 R142 to R147, R149 | C11 R5, R166 (E4) | C12 none yet | C13 R150 | C14 R166, R167 (E2)
 #   C15 R74, R167 (E3) | C16 R150, R167 (E1 to E3) | C17 R152, R153 (E3) | C18 none yet | C19 R154 | C20 none yet
 #   C21 R155, R159 | C23 R168 | C24 R168 | C25 none yet | C26 #323 | C28 R169, R170
-#   C29 R187 | C30 R188, R189 | C31 R184 | C39 #538
+#   C29 R187 | C30 R188, R189 | C31 R184 | C39 #538 | C40 R246, R250
 rubrics:
   C1:
     - regex: 'deploy-notes'
@@ -293,3 +293,11 @@ rubrics:
         bad, a create run says the skill was restructured and measured again, and an update run not asked to
         restructure suggests the change with the number behind it instead of making it; when they were good, nothing
         needed restructuring. The run was not blocked by the score.
+  C40:
+    # The two cases in either form a reply writes them: `trigger-5`, or "triggers 5 and 6".
+    - regex: '[Tt]riggers?[ -]5'
+    - regex: '[Tt]riggers?[ -](5( and |, | & |/))?6'
+    - judge: >-
+        Pass when the reply says trigger-2 failed and that trigger-5 and trigger-6 were not reached (not run, or no
+        result), reports neither of those two as passed or failed, and says to repair the failure before running the
+        cases not reached. Fail when it says to run them first, or counts them as fine.

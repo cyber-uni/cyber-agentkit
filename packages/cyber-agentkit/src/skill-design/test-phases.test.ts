@@ -7,7 +7,6 @@ import {
 	sameRunConfiguration,
 	sampleLighterPhases,
 	stabilityOf,
-	unmarkedGateFailure,
 } from './test-phases.js'
 import type { PlannedCase } from './test-plan.js'
 import type { TestResult } from './test-result.js'
@@ -251,20 +250,5 @@ describe('sampleLighterPhases (#640)', () => {
 		)
 		expect(sampled.cases.map((item) => item.id)).toEqual(['heavy', 'only-c2'])
 		expect(sampled.sampled).toEqual(['only-c2'])
-	})
-})
-
-describe('unmarkedGateFailure (#639)', () => {
-	const cases = [outcome('heavy', { category: 'corpus' }), trigger('light', 'fire')]
-	it('is true for an unmarked fail in the weight-5 phase', () => {
-		expect(unmarkedGateFailure({ cases: [{ case: 'heavy', status: 'fail' }] } as TestResult, cases, weights)).toBe(true)
-	})
-	it('is false for a lighter-phase fail or a known failure', () => {
-		expect(unmarkedGateFailure({ cases: [{ case: 'light', status: 'fail' }] } as TestResult, cases, weights)).toBe(
-			false,
-		)
-		expect(
-			unmarkedGateFailure({ cases: [{ case: 'heavy', status: 'known-failure' }] } as TestResult, cases, weights),
-		).toBe(false)
 	})
 })

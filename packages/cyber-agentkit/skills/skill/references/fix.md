@@ -10,12 +10,16 @@ finds nothing to repair, still opens with it.
 
 ## 2. Get the failures
 
-Use the latest `check` or `test` result in this session, or the saved `test` result (the last one `test` saved, not the expected result). With neither, run [check](check.md),
-and decide each `read` check it lists as not checked, by its ID, as its step 3 says, before the first repair: write
-one line per ID, `<ID>: pass`, `<ID>: skipped`, or `<ID>: fail` with the part that breaks it, and leave out none; a
-check you did not go through is not a pass. Decide them before any repair: this session has not yet edited the skill,
-so [check](check.md)'s hand-off to a fresh subagent does not apply, and a repair made first would leave every `read`
-failure unfound. The failures are every `script` and `read` check that failed. Each `baselinePasses` entry of that `test` result is a
+1. Use the latest `check` or `test` result in this session, or the saved `test` result (the last one `test` saved,
+   not the expected result). With neither, run [check](check.md).
+2. A `check` result, whether this run made it or it was already there, lists `read` checks as not checked: the
+   command does not decide them. Before you edit any file, decide each one as [check](check.md)'s step 3 says, and
+   write one line per ID: `<ID>: pass`, `<ID>: skipped`, or `<ID>: fail` with the part that breaks it. Leave out none.
+   This session has not edited the skill yet, so [check](check.md)'s hand-off to a fresh subagent does not apply.
+3. The failures are every `script` and `read` check that failed. A repair made before step 2 leaves the `read` failures
+   unfound.
+
+Each `baselinePasses` entry of a `test` result is a
 warning to repair too, as Verification's Fix says: a harder case, or a guard on the author's word. Run [test](test.md) only when the author asks, within the test budget as [test](test.md) says. With no failures, say there is nothing to fix and change nothing.
 
 A failure from a `test` result, a failing outcome or trigger case, needs a verdict before any repair: when this session
@@ -114,7 +118,8 @@ Run [check](check.md) again in full. Then pick the cases to test: the cases that
 made stale, which `skill test <skill folder> --estimate --format json` lists in `selected.stale`. Name each with
 `--case`, not every case. Estimate that run against the test budget as [test](test.md) says, and write the
 `Test budget:` line. Within the budget, run [test](test.md) without asking, so the report holds the latest result.
-Over it, stop as Stops says, keeping every repair.
+Over it, stop as Stops says, keeping every repair. When the result names cases not reached, repair the failure that
+stopped it before running them; when you cannot, stop and report it with those cases.
 
 ### A mixed pass rate
 

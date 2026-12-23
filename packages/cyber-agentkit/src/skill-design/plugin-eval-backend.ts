@@ -17,6 +17,7 @@ import { checkPluginsLoad, type PluginList } from './plugin-load.js'
 import { scriptSandboxPackage } from './promptfoo-config.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import { copyPlugin, copySkill, findSkillPlugin } from './skill-plugin.js'
+import { failedCases, roundsRun, withoutCases } from './skill-test.js'
 import { type SkillTestHarness, skillTestHarness, subagentTool } from './skill-test-harness.js'
 import { slashCommandOf, slashCommandPattern, slashNamesSkill } from './slash-prompt.js'
 import {
@@ -30,8 +31,18 @@ import {
 import { runsPluginPerRun } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
-import { type Reply, readPromptfooOutput, readReplies, type TestResult } from './test-result.js'
+import {
+	limitReached,
+	neverStarted,
+	type Reply,
+	type Row,
+	readPromptfooOutput,
+	readReplies,
+	type TestResult,
+} from './test-result.js'
+import { runRounds } from './test-rounds.js'
 import { type SandboxSettings, sandboxLabel } from './test-sandbox.js'
+import { recognizeUsageLimit } from './usage-limits.js'
 
 /**
  * `skill test` on Claude Code's own `claude plugin eval` (E-CC-H8). The plan becomes an eval suite in a copy of the
@@ -401,7 +412,9 @@ export function pluginEvalRows(output: unknown, plan: TestPlan, arms: { with?: s
 		for (const [arm, label] of Object.entries(arms) as [keyof NonNullable<EvalCase['arms']>, string][]) {
 			;(item.arms?.[arm] ?? []).forEach((run, index) => {
 				const graders = run.graders ?? []
-				const error = run.error && !(kind === 'trigger' && graders.length) ? run.error : undefined
+				// A trigger run that errored after its graders ran is still graded, unless the usage limit ended it (R162).
+				const graded = kind === 'trigger' && graders.length > 0
+				const error = run.error && (!graded || recognizeUsageLimit(run.error)) ? run.error : undefined
 				// A scaffold whose setup script failed (R156): `claude plugin eval` gives its stderr, lines joined by spaces
 				// (E-CC-H12), and the scaffold sends the script's stdout there too, so what comes before the marker is the
 				// script's output.
@@ -462,6 +475,10 @@ export type PluginEvalTestOptions = {
 	 * plugin copy with that set placed. Without it those cases do not run, since one copy serves every case.
 	 */
 	sequential?: boolean | undefined
+	/** The cases of each round, in run order (R241); every case in one round when absent. */
+	rounds?: string[][] | undefined
+	/** Run every round, even after one with a failed case (R248). */
+	keepGoing?: boolean | undefined
 	/** How the test gets the script sandbox a case's setup script runs in; `installScriptSandbox` when absent. */
 	scriptSandbox?: ScriptSandboxInstall | undefined
 	/**
@@ -592,7 +609,6 @@ export async function runPluginEvalTest(
 			'--json',
 			out,
 		]
-		const kinds = new Set(runnableCases(plan).map((item) => item.kind))
 		const rows: unknown[] = []
 		const started = Date.now()
 		let calls = 0
@@ -602,7 +618,7 @@ export async function runPluginEvalTest(
 			tag: 'trigger' | 'outcome',
 			ablation: string,
 			arms: Record<string, string>,
-			suitePlan: TestPlan = plan,
+			suitePlan: TestPlan,
 			unplaced?: Record<string, PlacedStub[]>,
 		) => {
 			writePluginEvalSuite(suitePlan, target, options.skillName, options.model, sandbox, unplaced)
@@ -618,48 +634,96 @@ export async function runPluginEvalTest(
 			rows.push(...pluginEvalRows(ran.output, plan, arms))
 			return undefined
 		}
-		const problems: (string | undefined)[] = []
-		if (kinds.has('trigger')) problems.push(await suite(withSkill, 'trigger', 'none', { with: 'with-skill' }))
-		if (kinds.has('outcome')) {
-			// One call per stub set, one after another; the cases with no stubs are one group, on the copy already made. With
-			// no --sequential every case left is a group of that kind (#484, R198).
-			const outcomes = runnableCases(plan).filter((item) => item.kind === 'outcome')
-			const groups = new Map<string, TestPlan['cases']>()
-			for (const item of outcomes) groups.set(stubSet(item), [...(groups.get(stubSet(item)) ?? []), item])
-			const none = stubSet({} as TestPlan['cases'][number])
-			let made = 0
-			for (const [key, cases] of groups) {
-				const groupPlan = { ...plan, cases }
-				const stubs = cases[0]?.stubs
-				const place = async (
-					target: string,
-					copy: (target: string) => void,
-					tag: 'outcome',
-					ablation: string,
-					arms: Record<string, string>,
-				) => {
-					if (key === none) return suite(target, tag, ablation, arms, groupPlan)
-					const own = join(folder, `plugin-group-${made++}`)
-					copy(own)
-					const placed = placeStubs(own, pluginName, stubs ?? {})
-					return suite(own, tag, ablation, arms, groupPlan, Object.fromEntries(cases.map((item) => [item.id, placed])))
+		let made = 0
+		/** Runs the cases of one round, and answers why it could not. */
+		const runCases = async (roundPlan: TestPlan): Promise<string | undefined> => {
+			const kinds = new Set(runnableCases(roundPlan).map((item) => item.kind))
+			const problems: (string | undefined)[] = []
+			if (kinds.has('trigger'))
+				problems.push(await suite(withSkill, 'trigger', 'none', { with: 'with-skill' }, roundPlan))
+			if (kinds.has('outcome')) {
+				// One call per stub set, one after another; the cases with no stubs are one group, on the copy already made. With
+				// no --sequential every case left is a group of that kind (#484, R198).
+				const outcomes = runnableCases(roundPlan).filter((item) => item.kind === 'outcome')
+				const groups = new Map<string, TestPlan['cases']>()
+				for (const item of outcomes) groups.set(stubSet(item), [...(groups.get(stubSet(item)) ?? []), item])
+				const none = stubSet({} as TestPlan['cases'][number])
+				for (const [key, cases] of groups) {
+					const groupPlan = { ...plan, cases }
+					const stubs = cases[0]?.stubs
+					const place = async (
+						target: string,
+						copy: (target: string) => void,
+						tag: 'outcome',
+						ablation: string,
+						arms: Record<string, string>,
+					) => {
+						if (key === none) return suite(target, tag, ablation, arms, groupPlan)
+						const own = join(folder, `plugin-group-${made++}`)
+						copy(own)
+						const placed = placeStubs(own, pluginName, stubs ?? {})
+						return suite(
+							own,
+							tag,
+							ablation,
+							arms,
+							groupPlan,
+							Object.fromEntries(cases.map((item) => [item.id, placed])),
+						)
+					}
+					problems.push(
+						await place(
+							withSkill,
+							copyWith,
+							'outcome',
+							ownArm ? 'with-without' : 'none',
+							ownArm ? { with: 'with-skill', without: 'baseline' } : { with: 'with-skill' },
+						),
+					)
+					if (baselineSuite) problems.push(await place(baseline, copyBaseline, 'outcome', 'none', { with: 'baseline' }))
 				}
-				problems.push(
-					await place(
-						withSkill,
-						copyWith,
-						'outcome',
-						ownArm ? 'with-without' : 'none',
-						ownArm ? { with: 'with-skill', without: 'baseline' } : { with: 'with-skill' },
-					),
-				)
-				if (baselineSuite) problems.push(await place(baseline, copyBaseline, 'outcome', 'none', { with: 'baseline' }))
 			}
+			return problems.find((item) => item !== undefined)
 		}
-		const problem = problems.find((item) => item !== undefined)
-		if (problem) return { problem: `claude plugin eval did not run: ${problem}` }
+		const runnable = plan.cases.map((item) => item.id)
+		const planned = (options.rounds ?? [runnable])
+			.map((round) => round.filter((id) => runnable.includes(id)))
+			.filter((round, _index, all) => round.length || all.length === 1)
+		let problem: string | undefined
+		let limited = false
+		const ended = await runRounds(
+			planned,
+			async (cases, number) => {
+				if (planned.length > 1) options.progress?.(`round ${number} of ${planned.length}: ${cases.join(', ')}`)
+				const before = rows.length
+				problem = await runCases({ ...plan, cases: plan.cases.filter((item) => cases.includes(item.id)) })
+				if (problem) {
+					rows.length = before
+					return { failed: [], stop: true }
+				}
+				const failed = failedCases(rows, plan, cases)
+				// As on promptfoo: a failure decides over the limit, else no later round starts and its runs count as left (R245).
+				const reached = (rows.slice(before) as Row[]).find(limitReached)
+				if (reached && (!failed.length || options.keepGoing)) {
+					limited = true
+					// Only the runs this backend would have made: no case it cannot grade, and no baseline when none runs.
+					const later = new Set(planned.slice(number).flat())
+					const cases = runnableCases(plan).flatMap((item) => (later.has(item.id) ? [item.id] : []))
+					rows.push(...neverStarted(dropped ? { ...plan, noBaseline: true } : plan, cases, reached))
+					return { failed, stop: true }
+				}
+				return { failed }
+			},
+			options.keepGoing,
+		)
+		if (problem && ended.ran === 1) return { problem: `claude plugin eval did not run: ${problem}` }
+		if (problem) warnings.push(`round ${ended.ran} of ${planned.length} did not run: ${problem}`)
+		const finished = problem ? ended.ran - 1 : ended.ran
+		const notReached = limited ? [] : planned.slice(finished).flat()
+		const reached = withoutCases(plan, notReached)
+		const rounds = roundsRun(planned.length, finished, ended.failed, notReached, problem)
 		const output = { results: { results: rows } }
-		const result = readPromptfooOutput(output, plan, {
+		const result = readPromptfooOutput(output, reached, {
 			skill: options.skillName,
 			at: options.at,
 			verification: options.verification,
@@ -675,7 +739,8 @@ export async function runPluginEvalTest(
 				...result,
 				...(options.sandbox && sandboxLabel(options.sandbox) ? { sandbox: sandboxLabel(options.sandbox) } : {}),
 				durationMs: Date.now() - started,
-				totalRuns: plannedRuns(plan),
+				totalRuns: plannedRuns(reached),
+				...(rounds ? { rounds } : {}),
 			},
 			// `claude plugin eval` keeps no reply in its result, so each entry carries the graders' explanations alone.
 			replies: readReplies(output),

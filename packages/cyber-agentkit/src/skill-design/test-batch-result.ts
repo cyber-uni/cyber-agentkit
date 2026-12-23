@@ -1,4 +1,5 @@
 import type { BaselinePass, CriterionResult, InputHashes, Status, TestResult } from './test-result.js'
+import type { RoundsRun } from './test-rounds.js'
 
 /**
  * One saved result for a command that ran several batches (#638). The cases stay in the order the batches ran, on the
@@ -34,6 +35,9 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		moved: _moved,
 		comparedWith: _comparedWith,
 		noPrevious: _noPrevious,
+		rounds: _rounds,
+		evalId: _evalId,
+		evalIds: _evalIds,
 		...header
 	} = last
 	const comparedWith = results.some((item) => item.comparedWith === 'expected')
@@ -45,6 +49,8 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 	const durationMs = sumOf(results.map((item) => item.durationMs))
 	const totalRuns = sumOf(results.map((item) => item.totalRuns))
 	const inputs = mergeInputs(results)
+	const rounds = mergeRounds(results)
+	const evalIds = results.flatMap((item) => item.evalIds ?? (item.evalId ? [item.evalId] : []))
 	const agreement = mergeRecords(results.map((item) => item.agreement))
 	const baselineCalls = mergeRecords(results.map((item) => item.baselineCalls))
 	const knownFailures = joinBy(results, (item) => item.knownFailures)
@@ -81,6 +87,8 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		...(cost !== undefined ? { cost: Math.round(cost * 10000) / 10000 } : {}),
 		...(durationMs !== undefined ? { durationMs } : {}),
 		...(totalRuns !== undefined ? { totalRuns } : {}),
+		rounds,
+		...(evalIds.length ? { evalIds } : {}),
 		...(inputs ? { inputs } : {}),
 		...(agreement ? { agreement } : {}),
 		...(changed ? { changed } : {}),
@@ -89,6 +97,20 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		...(moved ? { moved } : {}),
 		...(comparedWith ? { comparedWith } : {}),
 		...(comparedWith || !results.some((item) => item.noPrevious) ? {} : { noPrevious: true as const }),
+	}
+}
+
+/** The rounds of every batch as one count, a batch that records none being one round (R246). */
+export function mergeRounds(results: TestResult[]): RoundsRun {
+	const failed = joinBy(results, (item) => item.rounds?.failed)
+	const notReached = joinBy(results, (item) => item.rounds?.notReached)
+	const problem = results.find((item) => item.rounds?.problem)?.rounds?.problem
+	return {
+		ran: results.reduce((sum, item) => sum + (item.rounds?.ran ?? 1), 0),
+		of: results.reduce((sum, item) => sum + (item.rounds?.of ?? 1), 0),
+		...(failed ? { failed } : {}),
+		...(notReached ? { notReached } : {}),
+		...(problem ? { problem } : {}),
 	}
 }
 

@@ -58,8 +58,9 @@ router table is one shape of a split, not the only one: a single job split into 
 5. Estimate `test` against the test budget as [test](test.md) says. Within it, carry on into [test](test.md)
    without asking. Over it, stop as Autonomy's Stops says, with the skill kept on disk; when the answer declines the
    runs, report `test` as not run.
-6. When `test` fails, or `check` still fails, leave the skill in place, report each failing check or criterion, and
-   offer `fix`.
+6. When `test` stops at a failure, follow [fix](fix.md) for it at `create`'s level, then run `test` again for the cases
+   not reached, within the budget. When a failure stays, or `check` still fails, leave the skill in place, run no case
+   not reached, report each failing check or criterion and the cases not reached, and offer `fix`.
 
 ## Report
 

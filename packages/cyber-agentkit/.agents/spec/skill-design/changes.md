@@ -393,3 +393,9 @@ For cyber-agentkit#744: given a state, `assumed`, as it names no source.
 ## K12
 
 For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K20
+
+Induced from `src/skill-design/category-score.ts` `resolveCategory` and `defaultWeights`. The cold spec judge found on 2026-12-23 that the round criteria (cyber-agentkit#793) used the word with no definition.
+
+The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): the default order could be read as three equal weights. Updated through the command: text.

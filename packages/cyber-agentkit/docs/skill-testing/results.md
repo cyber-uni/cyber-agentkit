@@ -126,8 +126,7 @@ entry or already behind.
 
 ## Exit codes
 
-`skill test` exits 1 on an unmarked failure in the heaviest phase (corpus and acceptance), on an incomplete result, and
+`skill test` exits 1 on an unmarked failure in any category, on an incomplete result, and
 on a harness failure: a run that errored, a sandbox failure even when the other runs pass, or no finished run though
-the plan had some. A planned skip, a `not-tested` criterion, an attested pass, a known failure, and an unmarked
-failure in a lighter phase exit 0. None of them counts as a pass. A mark the runs have outgrown still exits 1
+the plan had some. A planned skip, a `not-tested` criterion, an attested pass, and a known failure exit 0. None of them counts as a pass. A mark the runs have outgrown still exits 1
 (`fixed?`).

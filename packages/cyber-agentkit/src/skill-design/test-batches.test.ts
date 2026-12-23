@@ -17,50 +17,55 @@ const planOf = (...ids: string[]): TestPlan =>
 /** Every case costs 6 runs and $1. */
 const price = () => ({ runs: 6, estimate: 1 })
 
-describe('splitIntoBatches (#620, #639)', () => {
-	it('puts whole cases in each batch, within the run ceiling, in plan order', () => {
+describe('splitIntoBatches (#620, #793)', () => {
+	const each = (...ids: string[]) => ids.map((id) => [id])
+
+	it('R251: puts whole rounds in each batch, within the run ceiling, in round order', () => {
 		const { batches } = splitIntoBatches(planOf('a', 'b', 'c', 'd', 'e'), {
-			ceiling: { runs: 12, cost: 100 },
+			ceiling: { runs: 18, cost: 100 },
+			rounds: [['a', 'b'], ['c', 'd'], ['e']],
 			price,
 		})
-		expect(batches.map((batch) => batch.cases)).toEqual([['a', 'b'], ['c', 'd'], ['e']])
-		expect(batches.map((batch) => batch.runs)).toEqual([12, 12, 6])
+		expect(batches.map((batch) => batch.rounds)).toEqual([[['a', 'b']], [['c', 'd'], ['e']]])
+		expect(batches.map((batch) => batch.cases)).toEqual([
+			['a', 'b'],
+			['c', 'd', 'e'],
+		])
+		expect(batches.map((batch) => batch.runs)).toEqual([12, 18])
+		expect(batches.map((batch) => batch.estimate)).toEqual([2, 3])
 	})
 
 	it('holds each batch to the cost ceiling, and bounds by runs alone when no cost is known', () => {
 		const costly = splitIntoBatches(planOf('a', 'b', 'c'), {
 			ceiling: { runs: 100, cost: 2 },
+			rounds: each('a', 'b', 'c'),
 			price: () => ({ runs: 6, estimate: 1.5 }),
 		})
 		expect(costly.batches.map((batch) => batch.cases)).toEqual([['a'], ['b'], ['c']])
 		const unknown = splitIntoBatches(planOf('a', 'b', 'c'), {
 			ceiling: { runs: 12, cost: 0.01 },
+			rounds: each('a', 'b', 'c'),
 			price: () => ({ runs: 6, estimate: null }),
 		})
 		expect(unknown.batches.map((batch) => batch.cases)).toEqual([['a', 'b'], ['c']])
-		expect(unknown.batches[0]?.estimate).toBeNull()
+		expect(unknown.batches.map((batch) => batch.estimate)).toEqual([null, null])
 	})
 
-	it('never splits a case, giving one bigger than the ceiling a batch of its own', () => {
+	it('R251: gives a round over the ceiling a batch of its own', () => {
 		const { batches } = splitIntoBatches(planOf('a', 'big', 'c'), {
-			ceiling: { runs: 10, cost: 100 },
+			ceiling: { runs: 12, cost: 100 },
+			rounds: each('a', 'big', 'c'),
 			price: (item) => ({ runs: item.id === 'big' ? 30 : 6, estimate: 1 }),
 		})
 		expect(batches.map((batch) => batch.cases)).toEqual([['a'], ['big'], ['c']])
 	})
 
-	it('closes a batch when the phase weight changes, even with ceiling left', () => {
-		const { batches } = splitIntoBatches(planOf('heavy', 'light-1', 'light-2'), {
+	it('answers one batch for a plan within the ceiling', () => {
+		const { batches } = splitIntoBatches(planOf('a', 'b'), {
 			ceiling: { runs: 100, cost: 100 },
-			weightOf: { heavy: 5, 'light-1': 3, 'light-2': 3 },
+			rounds: each('a', 'b'),
 			price,
 		})
-		expect(batches.map((batch) => batch.cases)).toEqual([['heavy'], ['light-1', 'light-2']])
-		expect(batches.map((batch) => batch.weight)).toEqual([5, 3])
-	})
-
-	it('makes one batch of a plan within the ceiling', () => {
-		const { batches } = splitIntoBatches(planOf('a', 'b'), { ceiling: { runs: 100, cost: 100 }, price })
 		expect(batches).toHaveLength(1)
 	})
 })

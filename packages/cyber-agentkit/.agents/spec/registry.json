@@ -27900,6 +27900,15 @@
 						}
 					]
 				},
+				"K20": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/category-score.ts",
+							"resolved": []
+						}
+					]
+				},
 				"R1": {
 					"references": [
 						{
@@ -30174,6 +30183,207 @@
 						}
 					]
 				},
+				"R241": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R242": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R243": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC6.25",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.25"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R244": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R245": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC6.22",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.22"
+							]
+						}
+					]
+				},
+				"R246": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R247": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R248": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R249": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R250": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.35",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.35"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R251": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.36",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.36"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"R252": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.36",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.36"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-phases.ts",
+							"resolved": []
+						}
+					]
+				},
 				"UC6.1": {
 					"references": []
 				},
@@ -30275,12 +30485,210 @@
 				},
 				"UC6.34": {
 					"references": []
+				},
+				"UC6.35": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#793",
+							"resolved": []
+						}
+					]
+				},
+				"UC6.36": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-batches.ts",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": [
 				"R102",
 				"R186"
 			]
+		},
+		".agents/spec/skill-design/test/realization.md": {
+			"statements": {
+				"R163.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R163.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R177.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R241.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R242.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R243.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R243.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R244.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R244.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R245.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "runner",
+							"resolved": []
+						}
+					]
+				},
+				"R246.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R246.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "runner",
+							"resolved": []
+						}
+					]
+				},
+				"R247.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R248.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R249.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R250.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "skill",
+							"resolved": []
+						}
+					]
+				},
+				"R251.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R251.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "batches",
+							"resolved": []
+						}
+					]
+				},
+				"R252.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "phases",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		".agents/spec/skill-design/test/verdicts.md": {
+			"statements": {},
+			"retired": []
 		},
 		".agents/spec/skill-design/undeclared-links/README.md": {
 			"statements": {
@@ -39878,6 +40286,135 @@
 				}
 			},
 			"retired": []
+		},
+		"src/skill-design/test-rounds.spec.md": {
+			"statements": {
+				"A1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R241",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R241"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R242",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R242"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R243",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R243"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R251",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R251"
+							]
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R244",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R244"
+							]
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R246",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R246"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R163",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R163"
+							]
+						}
+					]
+				}
+			},
+			"retired": [
+				"UC1",
+				"UC2"
+			]
 		}
 	}
 }

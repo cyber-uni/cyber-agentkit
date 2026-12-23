@@ -310,6 +310,14 @@ Record before 2026-12-23: (induced, UC6.24)
 
 Record before 2026-12-23: (induced, UC6.22)
 
+Induced from `planRounds` in `test-rounds.ts` (cyber-agentkit#793): the review found that a failure in a part of the cut-off round dropped the finished runs of the rest, so a resume finishes that round first and whole. Updated through the command: text.
+
+The second review of cyber-agentkit#793 found a resume planned its rounds anew, which split the cut-off round and lost the failed-last order. A resume now takes up the saved rounds. Updated through the command: text.
+
+The third review of cyber-agentkit#793: says what happens for a result saved before rounds were recorded, and that a resumed test told to keep going still does. Updated through the command: text.
+
+The last review of cyber-agentkit#793: names the exception to R241. Updated through the command: text.
+
 ## R175
 
 Record before 2026-12-23: (induced, UC6, UC6.28)
@@ -321,6 +329,8 @@ Record before 2026-12-23: (induced, UC6.14)
 ## R177
 
 Record before 2026-12-23: (induced, UC6.25)
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): it said every case runs, which R252 does not hold to over the budget. Updated through the command: text.
 
 ## R178
 
@@ -459,3 +469,163 @@ Record before 2026-12-23: (induced, UC6.32)
 ## R200
 
 Record before 2026-12-23: (induced, UC6.33)
+
+## UC6.35
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "Any unmarked failure stops the test, whatever its category" and "A new --keep-going flag runs every round despite failures".
+
+## R241
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "A round is at most four cases, from one command and one category." The issue adds: "a test runs in rounds whatever its size".
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): says which limits the probe round is free of; category is now K20. Updated through the command: text.
+
+## R242
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "Cases that failed last time run first ... Next ... a probe round ... The rest keep the heaviest-category-first order, grouped by command within each category."
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): says how each part is ordered, and that a case runs once. Updated through the command: text.
+
+## R243
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "if text shared by several commands changed, a probe round runs one case from each of up to four affected commands".
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): a scope with no entries has no changed input, and which cases a probe may take was undecided. Updated through the command: text.
+
+## R244
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "Any unmarked failure stops the test, whatever its category, and the command exits 1. A failure marked as known stops nothing."
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): "marked as a known failure" had two readings, since a mark is kept per criterion. Updated through the command: text.
+
+The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): how runs that did not finish count was open to two readings; worded as `statusOf` in `src/skill-design/test-result.ts` decides it. Updated through the command: text.
+
+## R245
+
+Assumed: the Council's words name failures only. Before this change such a run stopped no phase.
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): a failure and the limit in one round, and the reach of "runs left", were undecided. Updated through the command: text.
+
+## R246
+
+From cyber-agentkit#793: "The report names the failure, what ran, and what was left." That a case not reached has no result follows from it.
+
+## R247
+
+From cyber-agentkit#793: "the passing cases of finished rounds are recorded, so after a fix only the cases it made stale, and those not reached, run".
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): "the next test runs only" was not true of a test of named cases or of every case (R177). Updated through the command: text.
+
+## R248
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "A new --keep-going flag runs every round despite failures. The budget still applies."
+
+## R249
+
+From the decisions the Council approved on 2026-12-23, recorded on cyber-agentkit#793: "Rounds wait for each other, and the estimate says how many there are."
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): over the budget the estimate prices the first batch only, so the count had two readings. Updated through the command: text.
+
+## R250
+
+From cyber-agentkit#793: "update, fix, and create fix the failure before they start the next round".
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): after a fix the test is a new one, so "the rounds left" named nothing, and a failure left unfixed was undecided. Updated through the command: text.
+
+## UC6.36
+
+Induced from `src/skill-design/test-batches.ts` `splitIntoBatches` and the `drive` function of `src/skill-design/skill.command.ts`; no statement covered it.
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): "goes on with" could be read two ways; the author's choice is named. Updated through the command: text.
+
+## R251
+
+Induced from `src/skill-design/test-batches.ts` and `src/skill-design/test-batch-result.ts`, with the Council's answer on cyber-agentkit#793: "Batches stay: a batch limits what one command may spend, and rounds run inside it."
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): names who goes on, and defers to R247 on what is recorded. Updated through the command: text.
+
+The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): whether a batch may mix categories was undecided. It may: every round now stops the test on a failure, so keeping a heavier category in batches of its own protects nothing. Updated through the command: text.
+
+## R252
+
+Induced from `src/skill-design/test-phases.ts` `sampleLighterPhases`; no statement covered it.
+
+The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): when the sample applies, which limit it is counted against, and what the report says of it were undecided; checked against `sampleLighterPhases` and its call in `skill.command.ts`. Updated through the command: text.
+
+The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): which weight is heaviest, what "alone" is counted over, and how the rest are picked had two readings each; worded as `sampleLighterPhases` decides them. Updated through the command: text.
+
+## R163.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R163.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R177.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R241.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R242.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R243.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R243.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R244.1
+
+Induced from how the code is split in cyber-agentkit#793: runner calls rounds.
+
+## R244.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R245.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R246.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R246.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R247.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R248.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R249.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R250.1
+
+Induced from how the code is split in cyber-agentkit#793: skill calls skill.
+
+## R251.1
+
+Induced from how the code is split in cyber-agentkit#793: batches calls rounds.
+
+## R251.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls batches.
+
+## R252.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls phases.

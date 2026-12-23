@@ -4,7 +4,8 @@ import type { AgreementSet } from './judge-agreement.js'
 import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
-import { baselineRunsLeft, type PlannedCase, type TestPlan } from './test-plan.js'
+import { armRuns, baselineRunsLeft, caseArms, type PlannedCase, type TestPlan } from './test-plan.js'
+import type { RoundsRun } from './test-rounds.js'
 import { recognizeUsageLimit } from './usage-limits.js'
 
 /**
@@ -203,6 +204,8 @@ export type Incomplete = {
 	left: RunSlot[]
 	/** Set by `skill test` on a result it can resume (R163): what the skill and plan were, so a change refuses it. */
 	fingerprint?: string
+	/** The rounds the stopped test ran in, which a resume takes up (R163); absent in an older result. */
+	rounds?: string[][]
 	/** The options the run was made with, which a resume uses again. */
 	options?: ResumeOptions
 	/** The file beside this result holding the runs it finished, which a resume merges with its own. */
@@ -236,6 +239,8 @@ export type ResumeOptions = {
 	runs?: number
 	/** Set when the test ran with `--no-baseline` (#551); a resume runs without a baseline again. */
 	noBaseline?: true
+	/** Set when the test ran with `--keep-going` (#793); a resume keeps going too. */
+	keepGoing?: true
 }
 
 /** The saved result of `skill test`, the shape every Verification implementation writes (`test.md`). */
@@ -429,6 +434,10 @@ export type TestResult = {
 	replies?: string
 	/** promptfoo's own ID for the run, for `promptfoo view` and `promptfoo show eval <id>`. */
 	evalId?: string
+	/** In place of `evalId` when the test made several promptfoo runs, one per round. */
+	evalIds?: string[]
+	/** How the test's rounds went (R246), when it had more than one or left some out. */
+	rounds?: RoundsRun
 	/**
 	 * In `evals/expected.json`: the passes the author attested from the skill's real use, not from a run (#323). They decide
 	 * no `changed` or `moved`. In a `test` report, each is marked `stale` when the skill changed since it was recorded.
@@ -595,6 +604,32 @@ export function readRows(output: unknown): Row[] {
 			}
 		return kept
 	})
+}
+
+/**
+ * The rows of the runs the usage limit kept from starting (R162, R245): each run of `cases`, or only the ones of
+ * `slots` when a resume makes just those, carrying the limit that `reached` recorded.
+ */
+export function neverStarted(
+	plan: TestPlan,
+	cases: string[],
+	reached: Row,
+	slots: RunSlot[] = plan.cases.flatMap((item) =>
+		caseArms(plan, item).flatMap((arm) =>
+			Array.from({ length: armRuns(plan, item, arm) }, (_, index) => ({ case: item.id, arm, run: index + 1 })),
+		),
+	),
+): Row[] {
+	const limit = limitOf(reached)
+	if (!limit) return []
+	return slots
+		.filter((slot) => cases.includes(slot.case))
+		.map((slot) => ({
+			provider: { label: slot.arm === 'skill' ? 'with-skill' : 'baseline' },
+			testCase: { description: slot.case, vars: { kind: plan.cases.find((item) => item.id === slot.case)?.kind } },
+			repeatIndex: slot.run - 1,
+			response: { error: `limit reached: ${limit.text}`, metadata: { limitReached: { ...limit, started: false } } },
+		})) as Row[]
 }
 
 /** Whether a row is a run the usage limit ended or never started (R162). */

@@ -115,9 +115,10 @@ import {
 } from './stale-cases.js'
 import { measureStructure, type StructureMeasure, type StructureSources, structureSource } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
+import { mergeRounds } from './test-batch-result.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
-import { categoryOf, orderPlan, sampleLighterPhases, unmarkedGateFailure } from './test-phases.js'
+import { categoryOf, orderPlan, sampleLighterPhases } from './test-phases.js'
 import { type PlannedCase, planScripts, planTest, type TestPlan, withoutScripts, withRuns } from './test-plan.js'
 import { planLine } from './test-progress.js'
 import type {
@@ -133,6 +134,7 @@ import type {
 	TestResult,
 } from './test-result.js'
 import { caseActualModel, notRunKind, notRunLine } from './test-result.js'
+import { planRounds, roundsLeft, roundsText, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
 import {
 	defaultTemplate,
 	resolveTestSandbox,
@@ -530,6 +532,7 @@ function testText(result: TestResult, folder?: string): string {
 			`warning: incomplete: the usage limit was reached (${incomplete.text})${incomplete.resets && !incomplete.text.includes(incomplete.resets) ? `; it resets ${incomplete.resets}` : ''}; ${incomplete.left.length} ${incomplete.left.length === 1 ? 'run is' : 'runs are'} left and count toward no pass rate: ${left}`,
 		)
 	}
+	lines.push(...roundsText(result.rounds))
 	// After the warnings, so a score is not read as covering a run the sandbox or the limit left out (#637).
 	lines.push(...scoreText(resultScore(result, result.folder)))
 	const known = result.knownFailures ?? []
@@ -649,6 +652,7 @@ type TestArgs = {
 	batches?: string | undefined
 	'batch-cost'?: number | undefined
 	'batch-runs'?: number | undefined
+	'keep-going'?: boolean | undefined
 }
 
 function testCommand({
@@ -669,14 +673,15 @@ function testCommand({
 				text: () => string
 				fails: boolean
 				incomplete: boolean
-				gateFailed?: boolean
+				/** Set when a failure, or a round that could not run, stops the batches after this one (R244). */
+				stops?: boolean
 		  }
 		| { kind: 'split'; planned: PlannedBatches; sampled?: string[] }
 	/** One test of the planned cases: the whole test, or one batch of it (#620). */
 	const execute = async function (
 		this: { ui?: { displayLevel?: string } },
 		args: TestArgs,
-		batch?: { number: number; of: number; sampled?: string[] },
+		batch?: { number: number; of: number; rounds: string[][]; later: string[][]; sampled?: string[] },
 	): Promise<Executed> {
 		const skill = readSkill(args.folder)
 		if (!skill) {
@@ -704,6 +709,7 @@ function testCommand({
 					'batches',
 					'batch-cost',
 					'batch-runs',
+					'keep-going',
 				] as const
 			).filter((key) => args[key] !== undefined)
 			if (given.length) {
@@ -748,6 +754,7 @@ function testCommand({
 			args.sandbox = incomplete.options.sandbox
 			args.runs = incomplete.options.runs
 			args['no-baseline'] = incomplete.options.noBaseline
+			args['keep-going'] = incomplete.options.keepGoing
 		}
 		if (args.runs !== undefined && (!Number.isInteger(args.runs) || args.runs < 1)) {
 			process.stderr.write(`error: runs-invalid: --runs takes a whole number of at least 1, not ${args.runs}\n`)
@@ -886,11 +893,12 @@ function testCommand({
 		// With no case named, only the stale cases run (R177); a resume runs what the stopped test planned.
 		let selection: Selection | undefined
 		const evalSet = readEvalSet(skill.folder, planned.plan.criteria)
-		if (!args.case?.length && !args.all && !resume && inputs && evalSet) {
-			selection = withExplain(
-				selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet)),
-				`${args.folder.replace(/\/+$/, '')}/SKILL.md`,
-			)
+		const staleness =
+			!resume && !batch && inputs && evalSet
+				? selectStale(evalSet, inputs, readExpectedFile(skill.folder, evalSet))
+				: undefined
+		if (!args.case?.length && !args.all && staleness && evalSet) {
+			selection = withExplain(staleness, `${args.folder.replace(/\/+$/, '')}/SKILL.md`)
 			if (selection.stale.length < evalSet.cases.length) {
 				if (selection.stale.length) planned = planTest(skill, { ...planOptions, cases: selection.stale })
 				else {
@@ -1016,7 +1024,7 @@ function testCommand({
 			})
 		}
 		// A test over its budget, or over the ceiling `--batch-cost` and `--batch-runs` set, splits into batches (#620).
-		// Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the next phase (#639).
+		// A batch holds whole rounds, in their order (R251).
 		// A resume finishes the test it resumes, and a batch is one already. A lighter phase over the ceiling keeps every
 		// load-bearing case, then a budget prefix of the rest; the heaviest phase is never sampled (#640).
 		const ceiling = { cost: args['batch-cost'] ?? budget.cost, runs: args['batch-runs'] ?? budget.runs }
@@ -1040,15 +1048,42 @@ function testCommand({
 				...(sampled.sampled.length ? { only: sampled.cases.map((item) => item.id) } : {}),
 			}
 		}
+		// Cases run a few related ones at a time (#793): first those that failed last time, then a probe of text that several
+		// scopes share, then the rest. A resume takes up the stopped test's rounds (R163), and a batch brings its own.
+		const scopes = new Map(evalSet?.cases.map((item) => [item.id, inputs?.scopeOf?.[item.id] ?? item.scope]))
+		const prices = new Map(planned.plan.cases.map((item) => [item.id, priceCase(item)]))
+		const rounds =
+			batch?.rounds ??
+			(resume &&
+				roundsLeft(
+					// A result from before rounds were recorded ran every case at once, so what is left of it is one round.
+					resume.incomplete.rounds ?? [planned.plan.cases.map((item) => item.id)],
+					resume.incomplete.left,
+				)) ??
+			planRounds(planned.plan.cases, {
+				scopeOf: (id) => scopes.get(id) ?? 'root',
+				weightOf: (item) => weights[categoryOf(item)],
+				failedLast: new Set(lastSaved?.cases.flatMap((item) => (item.status === 'fail' ? [item.case] : []))),
+				probeScopes: sharedChangedScopes(staleness?.scopes ?? []),
+				fits: (cases) => {
+					const each = cases.map((item) => prices.get(item.id))
+					return (
+						each.reduce((sum, item) => sum + (item?.runs ?? 0), 0) <= ceiling.runs &&
+						each.reduce((sum, item) => sum + (item?.estimate ?? 0), 0) <= ceiling.cost
+					)
+				},
+			}).map((round) => round.cases)
+		if (!resume) {
+			const order = rounds.flat()
+			planned.plan = {
+				...planned.plan,
+				cases: [...planned.plan.cases].sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id)),
+			}
+		}
 		const split = (): PlannedBatches | undefined => {
 			if (resume || batch || planned.plan.cases.length < 2) return undefined
 			if (pricePlan(planned.plan).within) return undefined
-			const weightOf = Object.fromEntries(planned.plan.cases.map((item) => [item.id, weights[categoryOf(item)]]))
-			return splitIntoBatches(planned.plan, {
-				ceiling,
-				weightOf,
-				price: priceCase,
-			})
+			return splitIntoBatches(planned.plan, { ceiling, rounds, price: priceCase })
 		}
 		const batches = split()
 		if (args.estimate) {
@@ -1073,8 +1108,10 @@ function testCommand({
 					])
 				: undefined
 			const showBatches = batches && batches.batches.length > 1
+			const estimatedRounds = (prefix === planned.plan ? rounds : (batches?.batches[0]?.rounds ?? rounds)).length
 			const answered = {
 				...estimate,
+				rounds: estimatedRounds,
 				...(selection ? { selected: selection } : {}),
 				...(hint ? { hint } : {}),
 				...(showBatches ? { batches } : {}),
@@ -1091,7 +1128,7 @@ function testCommand({
 									.map((line) => `${line}\n`)
 									.join('')
 							: ''
-					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}${showBatches ? batchesText(batches) : ''}`,
+					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}rounds: ${estimatedRounds}, one after another${args['keep-going'] ? '' : '; a failed case stops the ones after it'}\n${showBatches ? batchesText(batches) : ''}`,
 			}
 		}
 		// Every case is current: nothing runs, and the report says so (R177).
@@ -1154,6 +1191,8 @@ function testCommand({
 			judge,
 			verification: `${verification.name} from ${verification.implementation}`,
 			at: new Date().toISOString(),
+			rounds,
+			keepGoing: args['keep-going'],
 		}
 		const ran =
 			backend === 'plugin-eval'
@@ -1205,6 +1244,7 @@ function testCommand({
 			...(args.sandbox !== undefined ? { sandbox: args.sandbox } : {}),
 			...(args.runs !== undefined ? { runs: args.runs } : {}),
 			...(args['no-baseline'] ? { noBaseline: true as const } : {}),
+			...(args['keep-going'] ? { keepGoing: true as const } : {}),
 		}
 		// The run records what its inputs hashed to, so the entries it writes say what they were recorded against (R181).
 		const before = lastResult(resultFolder, skill.folder)
@@ -1225,8 +1265,11 @@ function testCommand({
 				`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
 			)
 		}
+		// The first batch's result is the whole test's so far; `drive` adds up the batches when more than one ran.
+		const batchRounds = batch?.number === 1 && withLaterRounds(ran.result, batch.later, !!args['keep-going'])
 		const recorded: TestResult = {
 			...ran.result,
+			...(batchRounds ? { rounds: batchRounds } : {}),
 			...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
 			...(inputs
 				? {
@@ -1253,6 +1296,7 @@ function testCommand({
 							...recorded.incomplete,
 							fingerprint,
 							options,
+							rounds,
 							...(Object.keys(reuse).length ? { reuse } : {}),
 						},
 					}
@@ -1265,7 +1309,9 @@ function testCommand({
 			ran.replies && withRegradedReplies(ran.replies, regraded.replies),
 			'rows' in ran ? (ran.rows as Row[]) : undefined,
 		)
-		const gateFailed = unmarkedGateFailure(saved, planned.plan.cases, weights)
+		// Any unmarked failure fails the test, whatever its category (R244).
+		const failed = saved.cases.some((item) => item.status === 'fail')
+		const broken = !!saved.rounds?.problem
 		// A test in which no run finished is no pass (#322): every case not run.
 		const noneRan = saved.cases.length > 0 && saved.cases.every((item) => item.status === 'not-run')
 		// A planned skip is no failure, but a harness failure is (#327): a run that started and errored, a run the
@@ -1289,16 +1335,16 @@ function testCommand({
 			kind: 'done',
 			data: reported,
 			text: () => testText(reported, resultFolder),
-			fails: gateFailed || fixed || !!saved.incomplete || harnessFailed,
+			fails: failed || broken || fixed || !!saved.incomplete || harnessFailed,
 			incomplete: !!saved.incomplete,
-			gateFailed,
+			stops: broken || (failed && !args['keep-going']),
 		}
 	}
 	/**
 	 * Runs the test, or when it is over its budget its first batch, or with `--batches all` every batch one after
-	 * another, stopping at the usage limit (#620) or an unmarked failure in the heaviest phase (#639). Each batch keeps
-	 * the cases that pass, so a plain rerun runs what is left. `--batches all` then rewrites the last saved result so it
-	 * holds every case that command ran, or the prefix that finished when the limit or a gate failure stops it (#638).
+	 * another, stopping at the usage limit (#620) or a failed case (R244). Each batch keeps the cases that pass, so a
+	 * plain rerun runs what is left. `--batches all` then rewrites the last saved result so it holds every case that
+	 * command ran, or the prefix that finished when one of them stops it (#638).
 	 */
 	const drive = async function (this: { format: Format; ui?: { displayLevel?: string } }, args: TestArgs) {
 		const finish = (data: unknown, text: () => string, fails: boolean) => {
@@ -1318,7 +1364,13 @@ function testCommand({
 			const ran = await execute.call(
 				this,
 				{ ...args, case: item.cases, all: undefined, accept: undefined, 'accept-passing': true, batches: undefined },
-				{ number: index + 1, of: batches.length, ...(sampled.length ? { sampled } : {}) },
+				{
+					number: index + 1,
+					of: batches.length,
+					rounds: item.rounds,
+					later: batches.slice(index + 1).flatMap((next) => next.rounds),
+					...(sampled.length ? { sampled } : {}),
+				},
 			)
 			if (ran.kind !== 'done') break
 			done.push(ran)
@@ -1327,24 +1379,39 @@ function testCommand({
 				const reported = ran.data as TestResult
 				held.push(holdBatchResult(resultsFolder(resultsBase(args.root, homedir()), reported.skill), reported))
 			}
-			if (ran.incomplete || ran.gateFailed) break
+			if (ran.incomplete || ran.stops) break
 		}
-		if (held.length > 1) {
+		const later = batches.slice(done.length).flatMap((item) => item.rounds)
+		const lastHeld = held.at(-1)
+		if (held.length > 1 && lastHeld) {
+			const rounds = withLaterRounds(lastHeld.result, later, !!args['keep-going'])
+			if (rounds) lastHeld.result = { ...lastHeld.result, rounds }
 			const name = held[0]?.result.skill
 			if (name) saveCombinedBatches(resultsFolder(resultsBase(args.root, homedir()), name), held)
 		}
 		const last = done.at(-1)
 		const stopped = !!last?.incomplete
-		const gated = !!last?.gateFailed
+		const failed = !!last?.stops
+		const notReached = failed ? batches.slice(done.length).flatMap((item) => item.cases) : []
 		const command = `cyber-agentkit skill test ${args.folder}`
+		const allRounds = held.length > 1 ? mergeRounds(held.map((item) => item.result)) : undefined
+		const total = allRounds?.notReached
+			? `; in all batches, ran ${allRounds.ran} of ${allRounds.of} rounds, not reached: ${allRounds.notReached.join(', ')}`
+			: ''
 		const closing = stopped
-			? `batch ${done.length} of ${batches.length} stopped by the usage limit: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
-			: gated && done.length !== batches.length
-				? `batch ${done.length} of ${batches.length} stopped by an unmarked failure in the heaviest phase`
+			? `batch ${done.length} of ${batches.length} stopped by the usage limit${total}: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
+			: notReached.length || total
+				? `batch ${done.length} of ${batches.length} stopped by a failure${total}. Fix it, then run \`${command}\` again, or add --keep-going to run every round`
 				: done.length === batches.length
 					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
 					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
-		const batch = { number: done.length, of: batches.length, ...(runAll ? { all: true } : {}) }
+		const batch = {
+			number: done.length,
+			of: batches.length,
+			...(runAll ? { all: true } : {}),
+			...(notReached.length ? { notReached } : {}),
+			...(allRounds ? { rounds: { ran: allRounds.ran, of: allRounds.of } } : {}),
+		}
 		const data =
 			runAll || done.length !== 1
 				? { batches: done.map((item) => item.data), batch }
@@ -1359,7 +1426,7 @@ function testCommand({
 	return command({
 		name: 'test',
 		description:
-			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole cases within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the heaviest phase stops later phases and exits 1; an unmarked failure in a lighter phase is listed and does not fail the command. A lighter phase over the ceiling runs every load-bearing case, then a budget prefix of the rest; that sample is partial and is not written as the expected result. The heaviest phase is never sampled. `--estimate` prices the prefix this command would run. Makes model calls. Exits 1 when an unmarked heaviest-phase case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
+			"Run a skill's evals (evals/evals.yaml, and evals/<name>/evals.yaml for each instructions file's scope) on promptfoo or `claude plugin eval`, several runs per case, each in a fresh folder, beside a run without the skill, and save the result. With no --case or --all, only the stale cases run: those with no expected entry, or whose own definition or a scope input changed since their entry was recorded; the report names, per scope, what changed. When the test is over the budget (`--budget-cost`, `--budget-runs`, or `skill-design.autonomy` `## test budget`), it splits into batches of whole rounds within the ceiling (`--batch-cost`, `--batch-runs`), runs the first, saves the cases that passed, and prints the line for the next; `--batches all` runs them all, and the last saved result holds every case that command ran. Cases run in rounds of at most four, all of one scope and one category: first those that failed last time, then, when a changed input made cases of several scopes stale, one case from each of up to four of them, then the rest, heaviest category first (corpus and acceptance, then trigger, unit, and edge). A round with an unmarked failure stops the test: no later round starts, the report names the failed cases and the cases not reached, and the command exits 1; `--keep-going` runs every round. A lighter category over the ceiling runs every load-bearing case, then a budget prefix of the rest; that sample is partial and is not written as the expected result. The heaviest category is never sampled. `--estimate` prices the prefix this command would run and says how many rounds it takes. Makes model calls. Exits 1 when an unmarked case fails, a run errors or is a sandbox failure, the usage limit stops the test, or a `fixed?` mark is still set; a case the plan skips, such as one with an outside effect, is no failure.",
 		arguments: [
 			{ name: 'folder', description: 'The skill folder, holding its SKILL.md and evals/.', type: t.string() },
 		],
@@ -1451,9 +1518,14 @@ function testCommand({
 					'The most runs one batch makes, when a test over its budget is split into batches. Defaults to the budget, as --budget-runs or `skill-design.autonomy` sets it.',
 				type: t.number().optional(),
 			},
+			'keep-going': {
+				description:
+					'Run every round even after one with a failed case, to see every failure at once. The command still exits 1, and the budget still applies.',
+				type: t.boolean().optional(),
+			},
 			batches: {
 				description:
-					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit, and leave the last saved result holding every case that command ran, or the prefix that finished when the limit stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
+					'With `all`, run every batch of a test split into batches, one after another, stopping at the usage limit or a failed case, and leave the last saved result holding every case that command ran, or the prefix that finished when one of them stops it. Without it only the first batch runs: it saves the cases that passed, and prints the line that runs the next batch.',
 				type: t.string().optional(),
 			},
 			runs: {

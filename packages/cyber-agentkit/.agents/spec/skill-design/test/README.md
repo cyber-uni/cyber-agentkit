@@ -159,6 +159,10 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     stale; the cases of every other scope stay current, and the report says they stayed fresh by section, apart from
     cases that stayed fresh because nothing they could read changed.
     <!-- ail -->
+  - **UC6.35** (approved) The test runs its cases in small rounds, and a case of one round fails. No later round starts, and the report names the failure, what ran, and what was left, so the author fixes one thing and pays for few runs again. The author can ask to run every round despite failures, to see every failure at once.
+    <!-- ail sdd.decided-by: cyber-agentkit#793 -->
+  - **UC6.36** (induced) The author chooses to run a test that is over the test budget. It is split into batches, each within the budget or a ceiling the author gives. One command runs the first batch and says how to run the next, or runs every batch when asked.
+    <!-- ail sdd.from: src/skill-design/test-batches.ts -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -336,9 +340,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   result records which sandbox did not run and lists the paths outside the run's folder its shell commands changed. It
   can be accepted as the expected result like any other.
   <!-- ail sdd.from: UC6.24 -->
-- **R163** (induced) `test` asked to resume runs only the runs an incomplete result has left, and the result holds the
-  runs it had and the new ones, as one run of the whole test would. It refuses, and runs nothing, when the last result
-  is not incomplete, or when the skill or its eval cases changed since that result.
+- **R163** (induced) `test` asked to resume runs only the runs an incomplete result has left, and the result holds the runs it had and the new ones, as one run of the whole test would. It takes up the rounds of the stopped test where they stopped: every case with runs left in the round the usage limit cut off, still as that one round, then each later round that has runs left, with the same cases and in the same order. When the incomplete result records no rounds, every case with runs left is one round, whatever R241 says of a round's size, scope, and category. A failure stops these rounds, or does not, as R244 and R248 say. It refuses, and runs nothing, when the last result is not incomplete, or when the skill or its eval cases changed since that result.
   <!-- ail sdd.from: UC6.22 -->
 
 **Scopes and stale cases (UC6.11, UC6.14, UC6.25 to UC6.28)**
@@ -351,9 +353,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   result is compared with those cases' entries only. A case ID the eval set does not hold is an error, and nothing
   runs.
   <!-- ail sdd.from: UC6.14 -->
-- **R177** (induced) Given no case IDs, `test` runs exactly the stale cases (K12), and the report names, for each scope it
-  ran, the input that changed or the cases that had no entry. Given the request for every case, it runs every case.
-  The estimate and the test budget (R166) count only the runs selected.
+- **R177** (induced) Given no case IDs, `test` runs exactly the stale cases (K12), and the report names, for each scope it ran, the input that changed or the cases that had no entry. Given the request for every case, it runs every case. Over the test budget, either is cut as R252 says. The estimate and the test budget (R166) count only the runs selected.
   <!-- ail sdd.from: UC6.25 -->
 - **R178** (induced) For a skill that does not opt in (K19), the inputs of an instructions file's scope are that file, every
   file it links and every named reference it loads, what each of those reaches in turn, its eval folder, and the shared
@@ -491,6 +491,33 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   say which count they rest on, and the expected file's own settings stay the skill's. An entry recorded at another
   count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
   <!-- ail sdd.from: UC6.33 -->
+
+**Rounds and batches (UC6.35, UC6.36)**
+
+- **R241** (approved) Every test, whatever its size, runs its cases in rounds. A round holds at most four cases, all of one scope (K11) and one category (K20); only the probe round (R243) mixes scopes and categories. A round starts only when every run of the round before it has ended. A test that fits one round runs as one.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R242** (approved) Rounds run in this order: first the cases that failed in the skill's last saved result, then the probe round (R243), then the rest. Within the first and the last part, cases run heaviest category first, grouped by scope within each weight. No case runs in two rounds.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R243** (approved) When a changed input made cases of two or more scopes stale, one probe round runs one case from each of up to four of those scopes, the heaviest first, so a fault in the shared text shows before the rounds of any one scope are paid for. It takes no case that failed last time, since those run before it, and there is no probe when only one such scope has a case left. It looks at the cases the test selected, however they were selected.
+  <!-- ail sdd.from: UC6.35, UC6.25; sdd.decided-by: cyber-agentkit#793 -->
+- **R244** (approved) When a round ends with a failed case, whatever its category, no later round starts and the test is reported as failed. A failed case is one in which a criterion, or a trigger, that carries no known-failure mark passed fewer runs than the threshold, or, when that is lower, than the case's runs left after taking away those the sandbox broke, the usage limit ended, or whose setup script failed. A case with no finished run is not run, not failed. A known failure stops nothing.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R245** (assumed) A run that is not run, or that the sandbox broke, does not on its own stop the rounds. The account's usage limit does (R162), and the runs of the rounds not started, in the same batch when there are batches, count among the runs left. When one round holds both a failed case and a run at the limit, the failure decides: the later rounds are not reached, and the runs left are that round's only.
+  <!-- ail sdd.from: UC6.35, UC6.22 -->
+- **R246** (approved) When a failure stops the test, the report names each failed case, how many rounds ran out of how many, and the cases not reached. A case not reached has no result: it counts as neither failed nor not run, and its entry stays as it was.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R247** (approved) The cases that passed in the finished rounds are recorded as R80 says, even when a later round failed, apart from a sample (R252), so a case recorded this way does not run again until something makes it stale.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R248** (approved) The author can ask one test to run every round despite failures. Every round then runs, the test is still reported as failed when a case failed, and the test budget still applies.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R249** (approved) The estimate says how many rounds the runs it prices would take.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R250** (approved) When a command that changes the skill, such as create, update, or fix, runs a test that a failure stopped, it fixes that failure before it runs a case not reached. When it does not fix it, it runs no more of them and reports them.
+  <!-- ail sdd.from: UC6.35; sdd.decided-by: cyber-agentkit#793 -->
+- **R251** (induced) A test over the test budget that the author chooses to run is split into batches of whole rounds, in the order of R242, each within the budget, or within a cost and a run count the author gives. A batch takes rounds until the next does not fit, whatever their categories. Rounds are cut small enough to fit a batch; a case that does not fit one gets a batch of its own. One command runs the first batch, records the cases that passed as R247 says, and says how to run the next. Asked for all, it runs each batch in turn, stops where R244 or the usage limit stops it, and saves one result holding every case that ran.
+  <!-- ail sdd.from: UC6.36; sdd.decided-by: cyber-agentkit#793 -->
+- **R252** (induced) When a test over the test budget names no cases, even one asked for every case (R177), the cases of the heaviest weight the skill configures all run, and each lighter weight that is over the ceiling of one batch is cut to a sample: each case that alone among the selected cases tests a criterion, then the others in run order until the next would pass that ceiling. The result lists the cases that ran and says it covers only them, and none of a sample's cases gets an entry.
+  <!-- ail sdd.from: UC6.36, src/skill-design/test-phases.ts -->
 
 ## Open questions
 

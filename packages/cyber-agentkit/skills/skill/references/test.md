@@ -200,18 +200,24 @@ saves one result holding both, with `resumedFrom` naming the stopped one. It tak
 `--baseline`, `--no-baseline`, `--harness`, or `--backend`, and it refuses (`resume-changed`) when the skill or its evals changed since:
 then the whole test has to run again. Estimate a resume against the test budget like any test, by the runs left.
 
-Cases run heaviest category first: corpus and acceptance, then trigger, unit, and edge. An unmarked failure in the
-heaviest phase stops later phases and exits 1. An unmarked failure in a lighter phase is listed and does not fail the
-command. A known failure stops no phase and exits 0; a `fixed?` mark still exits 1. The heaviest phase always runs
-whole. A lighter phase that does not fit the budget runs every load-bearing case, then the prefix of the rest that
-budget can pay for; that sample is partial and is not written as the expected result. A lighter phase the budget covers
-runs whole.
+Cases run in rounds of at most four, each of one scope and one category: first the cases that failed last time, then one
+case from each of up to four scopes that a changed shared input made stale, then the rest, heaviest category first. The
+first round with an unmarked failure ends the test, whatever its category, and exits 1; the cases that passed are saved.
+`rounds` says how many ran (`ran`, `of`), what `failed`, and the cases `notReached`: these have no result, so never
+report one as passed or failed. A `problem` there says why a later round could not run. A known failure stops nothing
+and exits 0; a `fixed?` mark still exits 1. Lighter cases that do not fit the budget run every load-bearing case, then
+as many of the rest as it can pay for; that sample is partial and is not written as the expected result. Pass
+`--keep-going`, which runs every round despite failures, only when the author asks for the whole result at once.
+
+When another command ran the test and a case failed, repair that failure as [fix](fix.md) says before running any case
+in `notReached`, then run `test` again: it starts with the case that failed. When the failure cannot be repaired at the
+run's level, stop there, and report it with the cases not reached.
 
 A test over the budget splits into batches of whole cases, each within the budget or the ceiling `--batch-cost` and
-`--batch-runs` set. Batches keep phase order and never mix weights. `skill test <folder>` then runs the first batch
+`--batch-runs` set. A batch holds whole rounds, in their order. `skill test <folder>` then runs the first batch
 only, saves the cases that passed, and prints `batch 1 of 4 done` with the line that runs the next; `--batches all`
-runs every batch, stopping at the usage limit or at an unmarked heaviest-phase failure. Run the same command again for
-each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`) and prices the prefix this
+runs every batch, stopping at the usage limit or at an unmarked failure. Run the same command again for
+each next batch: it runs the cases still stale. `--estimate` lists the batches (`batches`), says how many `rounds` the runs take, and prices the prefix this
 command would run. Only a batch the limit cut off partway needs `--resume`. A request that names the runs to make is
 the answer to the budget, as before.
 
@@ -292,7 +298,7 @@ failed, or not run, with the skill and without it. Each entry has `case`, `arm` 
 (from 1), `outcome` (`pass`, `fail`, `not checked` for a run with no criterion to check, never a pass, `fired`, `not fired`, `not run`, `sandbox failure`, or `limit reached`), the whole `reply`, each
 criterion the run decided under `criteria` with the `detail` of a failure, for a run that did not run, its short
 `reason` and full `error`, and for a sandbox failure, the fault's text as its `reason`. Each entry also has `toolCalls`, the run's tool calls in order (`name`, `input` with long text cut, `error` when the call failed), for a harness that reports them (Claude Code does; Codex does not). Read it to see why a run passed or failed; `failures` keeps only the start of a failed reply. The file goes
-when its result is pruned. `evalId` is promptfoo's own ID for the run, for `promptfoo view` when its database is kept.
+when its result is pruned. `evalId` is promptfoo's own ID for the run, or `evalIds` lists one per round, for `promptfoo view` when its database is kept.
 Results saved before these fields were added lack them.
 
 ### Accept a result
@@ -350,10 +356,10 @@ writes the entries of the cases it finished only, and an entry of a case the eva
 else writes into the skill's folder. The expected result is kept in version control with the skill, so the team
 compares with the same result.
 
-`skill test` exits 1 on an unmarked heaviest-phase fail, on an incomplete result, and on a harness failure: a `failed`
+`skill test` exits 1 on an unmarked fail, on an incomplete result, and on a harness failure: a `failed`
 entry in `notRun`, a sandbox failure even when the other runs pass, or no run finished though the plan ran some case.
 A result held for sandbox failures still reports the pass rates of its finished runs. A planned skip, a `not-tested`
-criterion, an attested pass, a known failure, and an unmarked lighter-phase fail exit 0: they never count as a pass,
+criterion, an attested pass, and a known failure exit 0: they never count as a pass,
 but they are no failure of the command. A mark the run passed (`fixed?`) exits 1.
 
 When a change alters no behavior, such as a typo fix, the author can carry entries forward to the current inputs

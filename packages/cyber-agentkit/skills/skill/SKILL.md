@@ -321,3 +321,5 @@ Before reporting done, check each against the result, and report any that fails.
   structure numbers (isolation, blast radius, cohesion); a skill `create` wrote that scored badly was restructured
   before its evals were recorded, `update` restructured only when asked and otherwise suggested it, and the score
   blocked nothing.
+- **C40.** When a failure stopped a `test`, the reply named the failed case and the cases not reached, called none of
+  those passed or failed, and no case not reached ran while that failure stood.
