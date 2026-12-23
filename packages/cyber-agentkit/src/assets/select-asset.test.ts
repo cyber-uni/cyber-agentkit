@@ -109,4 +109,17 @@ describe('select asset through links', () => {
 		expect(() => select('project')).toThrow(refused)
 		expect(existsSync(join(root, '.git/hooks/x'))).toBe(false)
 	})
+
+	it('E5: refuses a dangling link whose target has no parent folder, naming the link', () => {
+		for (const at of ['.agents/assets/x.json.select', '.agents/assets']) {
+			const { home, outside, select } = setup()
+			const link = join(home, at)
+			mkdirSync(join(link, '..'), { recursive: true })
+			symlinkSync(join(outside, 'none', 'chosen'), link)
+			expect(() => select('user')).toThrow(
+				expect.objectContaining({ code: 'path-invalid', message: expect.stringContaining(link) }),
+			)
+			expect(existsSync(join(outside, 'none'))).toBe(false)
+		}
+	})
 })

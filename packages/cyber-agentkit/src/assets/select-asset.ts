@@ -41,7 +41,7 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 	}
 	const dir = args.scope === 'user' ? userAssetsDir(args.home) : projectAssetsDir(resolve(args.root))
 	const path = join(dir, `${name.name}.select`)
-	tierFileLocation(path, args.scope ?? 'project', args.root)
+	const location = tierFileLocation(path, args.scope ?? 'project', args.root)
 	if (args.clear) {
 		if (!existsSync(path)) throw new AssetError('no-file', `${path} does not exist, so there is no selection to clear.`)
 		rmSync(path)
@@ -54,6 +54,13 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 				'option-invalid',
 				`"${args.option ?? ''}" cannot be selected for "${name.name}". Options: ${held.join(', ') || 'none, no plugin or default holds it'}.`,
 				!args.option,
+			)
+		}
+		if (location.dangling && !existsSync(dirname(location.real))) {
+			throw new AssetError(
+				'path-invalid',
+				`${location.dangling} is a link into a folder that does not exist; create the folder, or delete the link.`,
+				true,
 			)
 		}
 		mkdirSync(dirname(path), { recursive: true })
