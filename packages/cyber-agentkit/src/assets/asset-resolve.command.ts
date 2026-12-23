@@ -29,6 +29,8 @@ type AssetShowEntry =
 			name: string
 			status: ResolvedAsset['status']
 			content?: string
+			/** Set when the answer is binary, in place of its content. */
+			path?: string
 			/** Set when the answer is not Markdown. */
 			format?: string
 			code?: string
@@ -42,7 +44,7 @@ type CommonArgs = { root: string | undefined }
 
 const rootOption = {
 	description:
-		'Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/references/`. Defaults to the current directory.',
+		'Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/assets/`. Defaults to the current directory.',
 	type: t.string().optional(),
 }
 
@@ -52,7 +54,7 @@ const traceOption = {
 }
 
 const defaultOption = {
-	description: "The calling skill's folder: its `references/<name>.default.md` joins as the `default` tier.",
+	description: "The calling skill's folder: the files in its `assets/` join as the `default` tier.",
 	type: t.string().optional(),
 }
 
@@ -138,10 +140,11 @@ type ShowFlags = { metadata: boolean; trace: boolean }
 function showEntry(resolved: ResolvedAsset, home: string, { metadata, trace }: ShowFlags): AssetShowEntry {
 	if (resolved.status === 'found' && !resolved.warnings.length && !metadata && !trace && resolved.format === 'markdown')
 		return resolved.content as string
-	return compact({
+	const entry = compact({
 		name: resolved.name,
 		status: resolved.status,
 		content: resolved.content,
+		path: resolved.path,
 		format: resolved.format === 'markdown' ? undefined : resolved.format,
 		code: resolved.code,
 		options: resolved.options,
@@ -149,6 +152,8 @@ function showEntry(resolved: ResolvedAsset, home: string, { metadata, trace }: S
 		warnings: resolved.warnings,
 		trace: trace ? displayTrace(resolved.trace, home) : undefined,
 	})
+	// An empty file is still an answer, so its empty content is kept.
+	return resolved.content === '' ? { ...entry, content: '' } : entry
 }
 
 /** One entry per name asked, as the array itself rather than under a `result` key. */
@@ -157,16 +162,23 @@ const bareArray = {
 	json: (entries: AssetShowEntry[]) => encode(entries, 'json'),
 }
 
+/** A path in a block's attribute, with the characters that would end or break it escaped. */
+function attribute(value: string): string {
+	return value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;')
+}
+
 function showText(resolved: readonly ResolvedAsset[]): Answer<string> | undefined {
 	if (resolved.length === 1) {
 		const [only] = resolved as [ResolvedAsset]
-		return only.content === undefined ? undefined : document(only.content)
+		const text = only.content ?? only.path
+		return text === undefined ? undefined : document(text)
 	}
-	const blocks = resolved.map((entry) =>
-		entry.content === undefined
+	const blocks = resolved.map((entry) => {
+		if (entry.path !== undefined) return `<reference name="${entry.name}" path="${attribute(entry.path)}" />`
+		return entry.content === undefined
 			? `<reference name="${entry.name}" status="${entry.status}" />`
-			: `<reference name="${entry.name}">\n${entry.content}</reference>`,
-	)
+			: `<reference name="${entry.name}">\n${entry.content}</reference>`
+	})
 	return document(blocks.join('\n\n'))
 }
 
@@ -174,11 +186,12 @@ function loadCommand(layersFor: LayersFor, path: string): cli.Command {
 	return command({
 		name: 'load',
 		description:
-			'Print one or more references, each composed from its contributions as their extends and merge declare.',
+			'Print one or more assets, each the file as written from the highest tier that holds it; a binary file gives its path instead.',
 		arguments: [
 			{
 				name: 'names',
-				description: 'Reference names, without the `.md` extension; `<plugin>/<name>` builds that plugin’s own stack.',
+				description:
+					'Asset names, bare or full file names; `<plugin>/<name>` takes that plugin’s file, unless a managed, project, or user file holds the name.',
 				type: t.array(t.string()),
 			},
 		],
@@ -204,7 +217,7 @@ function loadCommand(layersFor: LayersFor, path: string): cli.Command {
 			},
 		) {
 			const format = this.format
-			if (!args.names.length) usage('name at least one reference.')
+			if (!args.names.length) usage('name at least one asset.')
 			try {
 				const home = homedir()
 				const layers = await layersFor(args, home)
@@ -215,6 +228,8 @@ function loadCommand(layersFor: LayersFor, path: string): cli.Command {
 					for (const entry of resolved) {
 						writeWarnings(entry.warnings)
 						if (entry.status !== 'found') process.stderr.write(`error: ${entry.code}: ${errorText(entry)}\n`)
+						if (entry.path !== undefined)
+							process.stderr.write(`${entry.name}: a binary file; its path is given in place of its content\n`)
 						if (args.trace) process.stderr.write(traceText(entry, home))
 					}
 					const answer = showText(resolved)
@@ -238,7 +253,7 @@ function namesCommand(layersFor: LayersFor, path: string): cli.Command {
 	return command({
 		name: 'names',
 		description:
-			'List every reference name, one row each, with its description, and its status when not found. A pattern keeps only the names it matches exactly.',
+			'List every asset name, one row each: bare names, and the full file names no bare name gives, with the status when not found. A pattern keeps only the names it matches exactly.',
 		arguments: [
 			{
 				name: 'pattern',
@@ -249,10 +264,16 @@ function namesCommand(layersFor: LayersFor, path: string): cli.Command {
 		],
 		options: {
 			root: rootOption,
+			default: defaultOption,
 			trace: { ...traceOption, description: 'Add one row per name per layer holding it, with its outcome.' },
 		},
-		examples: [{ command: `${path} names`, description: 'List every asset name' }],
-		async run(args: CommonArgs & { pattern?: string | undefined; trace: boolean | undefined }) {
+		examples: [
+			{ command: `${path} names`, description: 'List every asset name' },
+			{ command: `${path} names --default skills/my-skill`, description: "List a skill's own files too" },
+		],
+		async run(
+			args: CommonArgs & { pattern?: string | undefined; default: string | undefined; trace: boolean | undefined },
+		) {
 			try {
 				const home = homedir()
 				const display = (path: string) => collapseHome(home, path)
@@ -285,11 +306,11 @@ function whereCommand(layersFor: LayersFor, path: string): cli.Command {
 	return command({
 		name: 'where',
 		description:
-			'Give the project and user files a customization or a selection of a reference is written to, who each reaches, and the heading paths of the document below each.',
+			'Give the project and user files an override or a selection of an asset is written to, and who each reaches.',
 		arguments: [
 			{
 				name: 'name',
-				description: 'Reference name, without the `.md` extension.',
+				description: 'Asset name, bare or a full file name.',
 				type: t.string(),
 			},
 		],
@@ -319,7 +340,7 @@ function whereCommand(layersFor: LayersFor, path: string): cli.Command {
 				if (format === 'text') writeWarnings(report.warnings)
 				const answer = result(output)
 				if (report.status !== 'invalid') return answer
-				process.stderr.write(`error: reference-invalid: ${parseAssetName(args.name).invalid}\n`)
+				process.stderr.write(`error: reference-invalid: ${report.message}\n`)
 				return answerThenFail(answer, format)
 			} catch (error) {
 				return fail(error, 'Reference placement lookup failed.')

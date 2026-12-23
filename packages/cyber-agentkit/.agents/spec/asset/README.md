@@ -6,7 +6,7 @@ metadata:
   ail: "1.0"
 ---
 
-# asset — a skill's static files are listed, read, written, and deleted by relative path
+# asset — each static file a skill uses can be kept, changed, or overridden without editing the skill's instructions
 
 Related to [reference](../reference/README.md), which it deliberately does not share tiers or merging with.
 
@@ -19,7 +19,7 @@ operations on one skill's `assets/` folder, by path, with no tiers and no mergin
 name through the tiers, so a plugin, the project, or the user can change which file a skill loads by placing its own (a JSON
 permission allow/deny list, say).
 
-**Non-goals:**
+## Non-goals
 
 - **N1** (approved) Merging or extending. Every file in an `assets/` layer is read as written, Markdown included: no frontmatter, no
   `merge`, no `extends`, no sections. The highest tier holding a name answers whole. By-path operations (UC1) have no
@@ -27,22 +27,22 @@ permission allow/deny list, say).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N5** (approved) `extends` or any ordering of plugins. Choosing among plugins is a selection (K5), not a stack.
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
-- **N2** (induced) Reading anything outside an `assets/` folder: the skill's own, or for a call by name one of the folders R8 lists.
+- **N2** (induced) Reading an asset from anywhere but an `assets/` folder: the skill's own, or for a call by name one of the folders R8 lists.
   <!-- ail sdd.from: R8 -->
 - **N3** (approved) Parsing or validating content. Text is returned as written.
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N4** (approved) Writing to an installed copy of a skill. A write targets a skill's source folder in the repository.
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
+- **N6** (assumed) Loading by name a file with no `.` in its name, such as `LICENSE`, or one whose name R90 refuses. A skill points to it by path.
+  <!-- ail -->
 
-**Key terms:**
+## Key terms
 
 - **K1** (assumed) **skill folder**: a folder holding `SKILL.md`.
   <!-- ail -->
-- **K3** (assumed) **by-name call**: `load`, `names`, `where`, or `select`. The reference engine reads `assets/` where references
-  read `references/` (K4); resolution, statuses, and warnings are those of [reference](../reference/README.md).
+- **K3** (assumed) **by-name call**: `load`, `names`, `where`, `select`, or `create --copy`, which find an asset by name in the asset tiers (K4). Statuses and warnings are those of [reference](../reference/README.md).
   <!-- ail -->
-- **K4** (assumed) **asset tiers**: the project and user tiers read `.agents/assets/`, a plugin's and a harness's managed tier
-  `assets/`, and the skill's own `assets/<name>.<ext>` is the `default` tier, with no `.default` marker.
+- **K4** (assumed) **asset tiers**: the folders R8 names, each a tier: managed, project, user, plugin, and `default`, the skill's own.
   <!-- ail -->
 - **K5** (assumed) **selection**: a one-line file `<name>.select` in the managed, project, or user `assets/` folder naming a
   plugin or `default`. The highest one wins. It is not an asset and holds nothing else.
@@ -54,17 +54,34 @@ permission allow/deny list, say).
 - **K2** (assumed) **asset path**: a relative path inside `<skill folder>/assets/`, with `/` separators, no `..`, no absolute path,
   no backslash.
   <!-- ail -->
+- **K7** (directed) **full file name**: the name of a file with its extension, such as `x.json` or `x.bat`. A name without the extension, such as `x`, is a **bare name**.
+  <!-- ail sdd.decided-by: cyber-agentkit#795 P1 -->
+- **K8** (induced) **bare-name extensions**: `.md`, `.json`, `.yaml`, `.yml`, `.toml`, and `.txt`, in the order they answer within one folder. A bare name finds only a file with one of these.
+  <!-- ail sdd.from: src/assets/asset-name.ts -->
+- **K9** (assumed) **which kind a name is**: a name that ends in a bare-name extension (K8) is a full file name. Any other name that holds a `.`, such as `a.b`, but for one that ends in `.select` (R89), is a full file name when a file of exactly that name is in any folder the call reads, or, for a qualified `<plugin>/a.b`, in that plugin's folder; otherwise it is a bare name. A name with no `.` is always a bare name.
+  <!-- ail -->
+- **K10** (assumed) **binary file**: a file that holds a zero byte.
+  <!-- ail -->
 
-## Use Cases
+## Actors and goals
 
-### UC1 — Manage a skill's assets (A1: skill author)
+| ID | Actor | Goal |
+| --- | --- | --- |
+| A1.1 | A1 skill author | List, read, add, change, and delete the files a skill keeps in `assets/` |
+| A2.1 | A2 skill author, plugin author, or person working in a project | Decide which file a skill gets when it loads an asset by name |
 
-- **Entry points:** Skill: `/asset`. Code: `asset list|show|create|update|delete --skill <skill folder>`.
-- **Outcome:** `list` gives every file under `assets/` as an asset path with its size. `show <path>` prints a text
+## Use cases
+
+### UC1 — Manage a skill's assets (A1.1)
+
+- **Trigger:** the author wants to see or change a file in a skill's `assets/` folder.
+- **Entry points:** the `asset` skill, primary; the commands `asset list`, `show`, `create`, `update`, and `delete`.
+- **Inputs:** the skill folder, and, for all but `list`, an asset path (K2); for `create` and `update`, the text, or a file whose bytes to write.
+- **Success:** `list` gives every file under `assets/` as an asset path with its size. `show <path>` prints a text
   file. `create <path>` writes a new file from `--content` or `--from <file>`. `update <path>` replaces an existing
   file. `delete <path>` removes it and any folder it leaves empty.
 - **Extensions:**
-  - **UC1.1** (assumed) The folder is not a skill folder, or sits outside the repository or inside `node_modules`: refused.
+  - **UC1.1** (assumed) The folder is not a skill folder: refused. For `create`, `update`, and `delete`, a skill folder outside the repository or inside `node_modules`: refused.
     <!-- ail -->
   - **UC1.2** (assumed) The path breaks K2: refused, and nothing is read or written.
     <!-- ail -->
@@ -74,69 +91,99 @@ permission allow/deny list, say).
     <!-- ail -->
   - **UC1.5** (assumed) `--content` and `--from` both or neither on `create` and `update`: usage error.
     <!-- ail -->
-  - **UC1.6** (assumed) A symlink under `assets/` that leaves the folder: not listed, not read, not written.
+  - **UC1.6** (assumed) A symlink under `assets/` that leaves the folder: not listed, not read, not written. One that stays inside it is not listed either; `show` and `delete` refuse it as missing, and `update` writes to the file it links to.
+    <!-- ail -->
+  - **UC1.7** (assumed) `create` or `update` with a `--from` file that is missing or cannot be read: refused, and nothing is written.
     <!-- ail -->
 
-### UC2 — Override which asset a skill loads (A2: skill author, plugin author, project or user)
+### UC2 — Override which asset a skill loads (A2.1)
 
-- **Entry points:** Skill: `/asset`. Code: `asset load <name> --default <skill folder>`; `asset names`; `asset where
-  <name>`; `asset select <name> <option> [--scope project|user] [--clear]`; `asset create <name> --copy <source>
-  [--scope project|user]`; `loadAsset(name, {defaultSkill, ...})`.
-- **Outcome:** `load` answers from the highest tier holding the name (managed, project, user, plugin, the skill's
-  own file), with the file as written. `where` shows where an override goes; `names` lists the names held.
+- **Trigger:** a skill loads an asset by name, or someone wants it to get another file.
+- **Entry points:** the `asset` skill, primary; the commands `asset load`, `names`, `where`, `select`, and `create --copy`; the library function `loadAsset`.
+- **Inputs:** an asset name, bare or a full file name (K7), and the folder of the skill that loads it; for `select`, an option; for `create --copy`, a source and a scope.
+- **Success:** `load` answers from the highest tier holding the name (managed, project, user, plugin, the skill's own
+  file), with the file as written. `where` shows where an override goes; `names` lists the names held.
 - **Extensions:**
-  - **UC2.1** (assumed) Several plugins hold the name and no tier does and no selection names one: `ambiguous`, naming each
-    option. `select` (K5), a tier file, or a qualified name answers.
+  - **UC2.1** (assumed) Several plugins hold the name and no managed, project, or user file does and no selection names one: `ambiguous`, naming each option. `select` (K5), a tier file, or a qualified name answers.
     <!-- ail -->
-  - **UC2.5** (assumed) `create --copy <source>` writes `<name>.<ext>` in the project (default) or user `assets/` folder as a copy of
-    the file `<source>` holds: a plugin's name, `default`, `project`, or `user`. It never overwrites, and a source that
-    holds no such asset is refused, listing what does. `managed` is refused (K6).
+  - **UC2.5** (assumed) `create --copy <source>` writes a copy of the file `<source>` holds, under the same file name, in the project (default) or user `assets/` folder. `<source>` is a plugin's name, `default`, `project`, or `user`. It never overwrites, and a source that holds no such asset is refused, listing what does. `managed` is refused (K6).
     <!-- ail -->
-  - **UC2.3** (assumed) `select` with an option that holds no such asset: refused, listing the options. `--clear` removes the file.
+  - **UC2.3** (assumed) `select` with an option that holds no such asset: refused, listing the options. `--clear` removes the selection file, and is refused when there is none.
     <!-- ail -->
   - **UC2.4** (assumed) A selection naming something that holds no asset: ignored with a warning.
     <!-- ail -->
-  - **UC2.2** (assumed) Missing, invalid name, or an absent skill folder: as for references.
+  - **UC2.2** (assumed) Missing, an invalid name, or an absent skill folder: as for references, except that a full file name (K7) is a valid name.
     <!-- ail -->
+  - **UC2.6** (induced) The file that answers is binary: `load` says so and gives its path instead of its content.
+    <!-- ail sdd.from: cyber-agentkit#798 -->
+  - **UC2.7** (induced) `select` or `create --copy` with a qualified `<plugin>/<name>`: refused, and nothing is written.
+    <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/copy-asset.ts -->
 
 ## Criteria
 
-- **R1** (induced) `list` returns `path` and `bytes` for every regular file under `assets/`, sorted by path; none is zero rows,
-  stated explicitly.
+- **R1** (induced) `list` gives the asset path and the size of every regular file under `assets/`, sorted by path; when there is none it says so. A symlink is never listed. (UC1)
   <!-- ail sdd.from: UC1 -->
-- **R2** (induced) No operation touches a file outside `<skill folder>/assets/`.
+- **R2** (induced) No by-path operation touches a file outside `<skill folder>/assets/`, but for reading the file `--from` names. (UC1.2, UC1.6)
   <!-- ail sdd.from: UC1.2, UC1.6 -->
-- **R3** (induced) `create` fails on an existing path; `update` fails on a missing one; each writes the folder it needs.
+- **R3** (induced) By path, `create` fails on an existing file and makes any folder the new path needs; `update` fails on a missing file. (UC1, UC1.3)
   <!-- ail sdd.from: UC1 -->
-- **R4** (induced) `delete` removes the file and the folders it leaves empty up to `assets/`, never `assets/` itself.
+- **R4** (induced) `delete` removes the file and the folders it leaves empty up to `assets/`, never `assets/` itself. (UC1)
   <!-- ail sdd.from: UC1 -->
-- **R5** (induced) A write needs a skill folder inside the repository and outside `node_modules`.
+- **R5** (induced) A by-path write needs a skill folder inside the repository and outside `node_modules` (N4). `select` and `create --copy` write to no skill. (UC1.1)
   <!-- ail sdd.from: UC1.1 -->
-- **R6** (induced) Refusals exit 1 and misuse exits 2, each with a stable code on stderr.
-  <!-- ail sdd.from: UC1.3, UC1.4, UC1.5 -->
-- R7: By-path operations read or write no tier, and no by-name call reads a `references/` folder. No reference command
-  reads `assets/`.
-- **R8** (induced) A by-name call reads `.agents/assets/` in the project folders and `~/.agents/assets/`, each enabled or
-  dependency plugin's `assets/`, each detected harness's managed `assets/`, and the skill's `assets/` as the `default`
-  tier (K4).
+- **R6** (induced) A refusal and a misuse are told apart from success and from each other, and each cause has a stable code. (UC1.3, UC1.4, UC1.5, UC1.7, UC2.3, UC2.5, UC2.7)
+  <!-- ail sdd.from: UC1.3, UC1.4, UC1.5, UC1.7, UC2.3, UC2.5 -->
+- **R8** (induced) A by-name call reads these folders, in this order from the highest: each detected harness's managed `assets/`; `.agents/assets/` in the project folders, which are the working folder and each folder above it up to the repository root, nearest first, or the working folder alone outside a repository; `~/.agents/assets/`; the `assets/` of each enabled or dependency plugin; and the skill's own `assets/`. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R9** (induced) The skill's `assets/<name>.<ext>` is the default; a `<name>.default.*` there is not special.
+- **R9** (induced) The skill's own file is the default; a file named `<name>.default.*` in its `assets/` is not special. It never answers `<name>`. The bare name `<name>.default` is invalid; its full file name loads it. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R10** (induced) No `extends`, `merge`, or frontmatter applies to an asset; such text is part of the file.
+- **R10** (induced) No `extends`, `merge`, or frontmatter applies to an asset; such text is part of the file. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R80** (induced) `create --copy` copies the bytes of the source's file to `<name>.<ext>` under `.agents/assets/` or the user's,
-  refuses an existing `<name>.*`, and refuses `managed` with `managed-copy-refused` (K6).
+- **R80** (induced) `create --copy` copies the bytes of the source's file to a file of the same name under `.agents/assets/` of the working folder or the user's, and refuses the managed tier as a source with a cause of its own (K6). For a bare name it refuses when that folder holds a file the bare name finds; for a full file name, only when it holds a file of that name. A source that holds no such asset is refused, listing what does. (UC2.5, UC2.7)
   <!-- ail sdd.from: UC2.5 -->
-- **R11** (induced) `loadAsset` answers as `load` does.
+- **R11** (induced) `loadAsset` answers as `load` does. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R78** (induced) A name two plugins hold, with no tier file and no selection, is `ambiguous` with each option listed; a
-  selection, a tier file, or a qualified name resolves it.
+- **R78** (induced) A name two plugins hold, with no managed, project, or user file and no selection, is `ambiguous` with each option listed; a selection, a managed, project, or user file, or a qualified name resolves it. The skill's own file does not resolve it; it is one of the options, as `default`. (UC2.1)
   <!-- ail sdd.from: UC2.1 -->
-- **R79** (induced) `select` writes `<name>.select` under `.agents/assets/` (project) or the user's, holding the
-  option and a newline; a selection also lets `default` answer over one plugin. A bad option is refused; a bad file is
-  ignored with a warning.
+- **R79** (induced) `select` writes a one-line selection (K5) under `.agents/assets/` of the working folder (project) or the user's; a selection also lets `default` answer over one plugin. An option that holds no such asset is refused, and a selection file that names none is ignored with a warning. A selection chooses only among the plugins and `default`: a managed, project, or user file that holds the name answers over it, whichever tier the selection is in. A selection ignored because what it names holds no such asset still hides one in a lower tier; one whose text is not a plugin name or `default` does not. `--clear` removes the selection file, and is refused when there is none. (UC2.3, UC2.4, UC2.7)
   <!-- ail sdd.from: UC2.3, UC2.4 -->
+- **R81** (directed) Loading a full file name answers with the file of exactly that name, whatever its extension, from the highest tier that holds one. A file with another extension never answers it: a project's `x.yaml` does not answer `x.json`. (UC2)
+  <!-- ail sdd.decided-by: cyber-agentkit#795 P1 -->
+- **R82** (directed) A bare name keeps working: taking full file names does not change which file it finds, which is as R92 states, except where R83 says so. (UC2)
+  <!-- ail sdd.decided-by: cyber-agentkit#795 P1 -->
+- **R83** (directed) When a file named exactly `a.b` and a file the bare name `a.b` finds, such as `a.b.json`, both exist, loading `a.b` answers with the file named exactly `a.b`. (UC2)
+  <!-- ail sdd.decided-by: cyber-agentkit#798 {Q11, O31} -->
+- **R84** (assumed) Which tier holds the exact file does not matter to that choice: with `a.b` only in the skill and `a.b.json` in the project, `a.b` answers with the skill's `a.b`. (UC2)
+  <!-- ail -->
+- **R85** (induced) Loading a binary file by name finds it, says it is binary, and gives its path and none of its content, from the command and from `loadAsset`. (UC2.6)
+  <!-- ail sdd.from: cyber-agentkit#798 -->
+- **R86** (assumed) `names` lists each bare name that finds a file, an ambiguous one included, and the full file name of each file that a full file name can load, or would once an ambiguity is settled, unless its bare name gives a file of that name; for an ambiguous bare name, unless one of its options does. It lists no selection file (K5). (UC2)
+  <!-- ail -->
+- **R87** (assumed) For a full file name, `where` gives the path of a file of exactly that name in the working folder's `.agents/assets/` and in the user's. (UC2)
+  <!-- ail -->
+- **R88** (assumed) A selection holds for the name it was made for only: one for `x` does not decide `x.json`. (UC2.1)
+  <!-- ail -->
+- **R89** (assumed) A selection file is never loaded as an asset: a name that ends in `.select` is never a full file name. (UC2)
+  <!-- ail sdd.from: K5 -->
+- **R90** (assumed) A full file name, after an optional `<plugin>/`, holds letters, digits, `-`, `_`, and `.`, and starts with a letter, a digit, or `_`. A name with any other character, a deeper folder, or `..` as a part is an invalid name, and nothing is read for it. (UC2.2)
+  <!-- ail -->
+- **R91** (assumed) No by-name call reads a `references/` folder, and no reference command reads `assets/`. (UC2)
+  <!-- ail -->
+- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. An empty file is passed over for one in a lower tier. Empty means nothing but white space; the other files of its folder are passed over with it, and when no lower tier holds the name, it is missing. A plugin's empty file still counts as held for R78. (UC2)
+  <!-- ail sdd.from: src/assets/resolve-asset.ts -->
+- **R93** (induced) By path, `create` and `update` write the bytes of the file `--from` names unchanged, a binary file's included. (UC1)
+  <!-- ail sdd.from: UC1, src/assets/asset.command.ts -->
+- **R94** (induced) An empty file of a full file name answers it: R92 passes an empty file over for a bare name only. (UC2)
+  <!-- ail sdd.from: src/assets/resolve-asset.ts -->
+- **R95** (induced) Loading `<plugin>/<name>` looks, among the plugins, only in that one, and not at the skill's own file. A managed, project, or user file that holds `<name>` still answers over it. When that plugin does not hold `<name>`, the name is missing, whatever a managed, project, or user file holds. (UC2)
+  <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 
 ## Open questions
 
 None.
+
+## References
+
+- [cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798): loading an asset by its full file name.
+- [Agent instruction language](../../../../../docs/agent-instruction-language.md) D8 and D13: `asset:<file name>`, which names an asset by its full file name.
+- Research: skipped, the harness facts R8 rests on, managed folders and enabled plugins, are held by [harness-detection](../../../../../.research/harness-detection/conclusion.md); the rest is this package's own behavior.

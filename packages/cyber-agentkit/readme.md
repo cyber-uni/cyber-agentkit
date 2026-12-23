@@ -321,7 +321,7 @@ is not installed.
 | `migrateReferences(layers, options)` | The plan `reference migrate` prints for files left in a version 1 form or under a renamed name; applies it with `write: true` |
 | `adviseReferences(options)`, `leadsIn(file, text)` | What the given files hard-code that could move into references, as leads with their lines; writes nothing |
 | `referenceUses(layers, options)`, `loadsIn(text)` | The references the given files load, whether a bundled default ships beside each, and which tiers answer it |
-| `loadAsset(name, options)` | Resolves a skill asset by name through the same tiers |
+| `loadAsset(name, options)` | Resolves a skill asset by its full file name, or its name without the extension, through the same tiers. A binary file answers with its path |
 
 ## Commands
 

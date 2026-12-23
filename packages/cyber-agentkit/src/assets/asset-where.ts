@@ -1,7 +1,7 @@
 import { join, relative } from 'node:path'
 import { type AssetLayer, type AssetLayers, type AssetWarning, projectAssetsDir } from './asset-layers.js'
-import { type AssetName, assetDataExtensions, parseAssetName } from './asset-name.js'
-import { type AssetStatus, type AssetTraceLayer, resolveAsset } from './resolve-asset.js'
+import { type AssetName, parseAssetName } from './asset-name.js'
+import { type AssetStatus, type AssetTraceLayer, assetCandidateFiles, resolveAsset } from './resolve-asset.js'
 
 /** A file an override or a selection of the name is written to. */
 export type AssetWherePlace = {
@@ -17,6 +17,8 @@ export type AssetWherePlace = {
 export type AssetWhereReport = {
 	name: string
 	status: AssetStatus
+	/** Why the name is `invalid`, `missing`, or `ambiguous`. */
+	message?: string
 	places: AssetWherePlace[]
 	/** When `ambiguous`: the options a selection written to a place chooses between. */
 	options?: string[]
@@ -53,7 +55,8 @@ export function whereAsset(
 		warnings: resolved.warnings,
 	}
 	if (resolved.options) report.options = resolved.options
-	if (name.invalid) return report
+	if (resolved.message) report.message = resolved.message
+	if (resolved.status === 'invalid') return report
 	const layers = Array.isArray(source) ? (source as readonly AssetLayer[]) : (source as AssetLayers).layers
 	const userDir = layers.find(({ tier }) => tier === 'user')?.dir
 	const targets: { scope: 'project' | 'user'; dir: string }[] = [
@@ -61,14 +64,11 @@ export function whereAsset(
 		...(userDir ? [{ scope: 'user' as const, dir: userDir }] : []),
 	]
 	for (const { scope, dir } of targets) {
-		const held = [
-			join(dir, `${name.name}.md`),
-			...assetDataExtensions.map(({ extension }) => join(dir, `${name.name}${extension}`)),
-		]
+		const held = assetCandidateFiles(name.name, resolved.fullName).map((file) => join(dir, file))
 		const entry = resolved.trace.layers.find((layer) => held.includes(layer.path))
 		report.places.push({
 			scope,
-			path: `${scope === 'project' ? relative(root, dir) : display(dir)}/${name.name}.<ext>`,
+			path: `${scope === 'project' ? relative(root, dir) : display(dir)}/${name.name}${resolved.fullName ? '' : '.<ext>'}`,
 			reaches: reaches[scope],
 			status: entry?.file ? entry.outcome : 'empty',
 			sections: [],

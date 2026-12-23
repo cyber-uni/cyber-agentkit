@@ -162,7 +162,12 @@ npx -y cyber-agentkit asset load permissions --default <skill folder>
 npx -y cyber-agentkit asset select permissions <plugin>
 ```
 
-The highest tier holding the name answers with the file as written. Nothing merges or extends, Markdown included.
+A name is a full file name, such as `permissions.json` or `run.bat`, or the name without its extension. A full file
+name finds only the file of exactly that name. A name without the extension finds a `.md`, `.json`, `.yaml`, `.yml`,
+`.toml`, or `.txt` file.
+
+The highest tier holding the name answers with the file as written. Nothing merges or extends, Markdown included. For a
+binary file, the answer is its path in place of its content.
 When two plugins hold a name, `asset select` writes a one-line `<name>.select` file naming the plugin, or `default`
 for the skill's own file. To edit one, `asset create` copies a source's
 file into a tier folder: `asset create <name> --copy <plugin|default|project|user> --scope project|user`. It never copies from the managed tier. The `reference` commands never read

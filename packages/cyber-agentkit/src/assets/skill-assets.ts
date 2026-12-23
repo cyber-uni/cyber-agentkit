@@ -12,6 +12,7 @@ import {
 import { dirname, join, resolve, sep } from 'node:path'
 import { insideRepository } from '../references/reference-write.js'
 import { skillName } from '../skills/skill-folder.js'
+import { isBinaryAsset } from './asset-name.js'
 
 /** A refusal. `usage` marks a wrong invocation (exit 2) rather than a refusal (exit 1). */
 export class AssetError extends Error {
@@ -105,7 +106,7 @@ export function showAsset(skill: string, root: string, path: string): string {
 		throw new AssetError('no-file', `${path} does not exist in assets/.`)
 	}
 	const bytes = readFileSync(file)
-	if (bytes.includes(0)) {
+	if (isBinaryAsset(bytes)) {
 		throw new AssetError(
 			'binary',
 			`${path} is binary (${bytes.length} bytes); point to it by path instead of showing it.`,
@@ -119,7 +120,7 @@ export function writeAsset(
 	skill: string,
 	root: string,
 	path: string,
-	content: string,
+	content: string | Uint8Array,
 ): string {
 	const dir = assetsDir(skill, root, true)
 	const file = assetFile(dir, path)

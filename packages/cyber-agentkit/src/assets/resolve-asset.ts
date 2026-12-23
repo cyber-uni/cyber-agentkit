@@ -1,12 +1,13 @@
-import { type Dirent, readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { type Dirent, readdirSync, readFileSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import type { AssetLayer, AssetLayers, AssetTier, AssetWarning } from './asset-layers.js'
 import {
 	type AssetFormat,
 	type AssetName,
-	assetDataExtensions,
 	assetNamePattern,
+	bareNameExtensions,
 	formatOfAssetFile,
+	isBinaryAsset,
 	parseAssetName,
 } from './asset-name.js'
 
@@ -19,7 +20,7 @@ export type AssetTraceLayer = {
 	skill?: string
 	/** The file matched, or the folder checked when none matched. */
 	path: string
-	/** The file that answered, relative to the folder: `<name>.<ext>`. */
+	/** The file that answered, relative to the folder: the full file name, or `<name>.<ext>` for a bare one. */
 	file?: string
 	operation?: 'replace'
 	operationFrom?: 'default' | 'contribution'
@@ -60,9 +61,13 @@ export type ResolvedAsset = {
 	code?: 'reference-missing' | 'reference-ambiguous' | 'reference-invalid'
 	/** Why it is not `found`, for a person. */
 	message?: string
-	/** The file as written. */
+	/** The file as written. Absent when the file is binary. */
 	content?: string
-	/** Set when `found`: `markdown`, or the format of the data file that answered. */
+	/** The absolute path of the file that answered. Set only when it is binary. */
+	path?: string
+	/** Set when the name was taken as a full file name, which only the file of exactly that name answers. */
+	fullName?: boolean
+	/** Set when `found`: `markdown`, `binary`, or the format of the text file that answered. */
 	format?: AssetFormat
 	/** Always empty: an asset has no frontmatter that composes. */
 	metadata?: Record<string, unknown>
@@ -86,6 +91,7 @@ type Contribution = {
 	label: string
 	path: string
 	body: string
+	binary: boolean
 	hasBody: boolean
 	format: AssetFormat
 }
@@ -108,9 +114,39 @@ function tryRead(path: string): string | undefined {
 	}
 }
 
-/** The files that answer a name in a layer, in the order they answer. */
-function candidateFiles(name: string): string[] {
-	return [`${name}.md`, ...assetDataExtensions.map(({ extension }) => `${name}${extension}`)]
+function tryReadBytes(path: string): Buffer | undefined {
+	try {
+		return readFileSync(path)
+	} catch {
+		return undefined
+	}
+}
+
+function isFile(path: string): boolean {
+	try {
+		return statSync(path).isFile()
+	} catch {
+		return false
+	}
+}
+
+/** The files that answer a name in a layer, in the order they answer: a full file name has only itself. */
+export function assetCandidateFiles(name: string, fullName: boolean | undefined): string[] {
+	return fullName ? [name] : bareNameExtensions.map((extension) => `${name}${extension}`)
+}
+
+/**
+ * The one place that decides whether a name is a full file name or a bare one. A qualified name is
+ * held only by its plugin's folders.
+ */
+function isFullName(ref: AssetName, layers: readonly AssetLayer[]): boolean {
+	if (ref.fullName !== 'when-held') return ref.fullName === 'always'
+	return layers.some(
+		(layer) =>
+			!layer.skipped &&
+			(ref.plugin === undefined || (layer.tier === 'plugin' && layer.plugin === ref.plugin)) &&
+			isFile(join(layer.dir, ref.name)),
+	)
 }
 
 function contributionLabel(layer: AssetLayer, path: string, display: (path: string) => string): string {
@@ -192,32 +228,37 @@ function plan(
 function readContribution(
 	layer: AssetLayer,
 	name: string,
+	fullName: boolean,
 	entry: AssetTraceLayer,
 	display: (path: string) => string,
 	without: string | undefined,
 	warnAt: (where: string) => Warn,
 ): Contribution | undefined {
-	if (layer.tier !== 'default') {
+	if (layer.tier !== 'default' && !fullName) {
 		const stray = join(layer.dir, `${name}.default.md`)
 		if (stray !== without && tryRead(stray) !== undefined) {
 			warnAt(display(stray))('default-in-tier', "it is ignored: a default goes in a skill's references/ folder")
 		}
 	}
-	const hits = candidateFiles(name).flatMap((file) => {
+	const hits = assetCandidateFiles(name, fullName).flatMap((file) => {
 		const path = join(layer.dir, file)
-		const raw = path === without ? undefined : tryRead(path)
-		return raw === undefined ? [] : [{ file, path, raw }]
+		const bytes = path === without ? undefined : tryReadBytes(path)
+		return bytes === undefined ? [] : [{ file, path, bytes }]
 	})
 	const [hit, ...ignored] = hits
 	if (!hit) return undefined
 	for (const other of ignored) {
-		warnAt(display(other.path))('file-ignored', `it is ignored: ${hit.file} answers first in that folder`)
+		warnAt(display(other.path))('file-ignored', `it is ignored for "${name}": ${hit.file} answers first in that folder`)
 	}
 	const label = contributionLabel(layer, hit.path, display)
 	Object.assign(entry, { path: hit.path, file: hit.file, outcome: '' })
-	const held = hit.raw.trim().length > 0
+	const binary = isBinaryAsset(hit.bytes)
+	const body = binary ? '' : hit.bytes.toString('utf8')
+	const held = binary || body.trim().length > 0
 	if (!held) entry.empty = true
-	return { layer, entry, label, path: hit.path, body: hit.raw, hasBody: held, format: formatOfAssetFile(hit.file) }
+	const format = binary ? 'binary' : formatOfAssetFile(hit.file)
+	// An empty file under a full file name is still the file of that name, so it answers.
+	return { layer, entry, label, path: hit.path, body, binary, hasBody: fullName || held, format }
 }
 
 /**
@@ -253,6 +294,12 @@ export function resolveAsset(
 		}
 	const warn = warnAt('')
 
+	const fullName = isFullName(ref, layers)
+	if (fullName) result.fullName = true
+	else if (ref.notBare !== undefined) {
+		return { ...result, status: 'invalid', code: 'reference-invalid', message: ref.notBare }
+	}
+
 	const contributions: Contribution[] = []
 	for (const layer of layers) {
 		if (layer.warning) warn(layer.warning.code, layer.warning.message)
@@ -264,7 +311,7 @@ export function resolveAsset(
 			entry.outcome = `not read (${layer.skipped})`
 			continue
 		}
-		const contribution = readContribution(layer, ref.name, entry, display, without, warnAt)
+		const contribution = readContribution(layer, ref.name, fullName, entry, display, without, warnAt)
 		if (contribution) contributions.push(contribution)
 		else if (layer.tier === 'default') entry.outcome = 'not read (no default)'
 	}
@@ -350,10 +397,11 @@ export function resolveAsset(
 		return row
 	})
 	const answer = whole as Contribution
-	return { ...result, status: 'found', content: answer.body, format: answer.format, metadata: {} }
+	const held = answer.binary ? { path: resolve(answer.path) } : { content: answer.body }
+	return { ...result, status: 'found', ...held, format: answer.format, metadata: {} }
 }
 
-/** Every name a layer holds; empty for a layer that is missing, unreadable, or skipped. */
+/** Every name a layer's files give; empty for a layer that is missing, unreadable, or skipped. */
 function layerNames(layer: AssetLayer): string[] {
 	if (layer.skipped) return []
 	let entries: Dirent[]
@@ -364,20 +412,19 @@ function layerNames(layer: AssetLayer): string[] {
 	}
 	const names = new Set<string>()
 	for (const entry of entries) {
-		if (
-			entry.isDirectory() ||
-			!['.md', ...assetDataExtensions.map((item) => item.extension)].some((extension) => entry.name.endsWith(extension))
-		) {
-			continue
-		}
-		const name = entry.name.slice(0, entry.name.lastIndexOf('.'))
-		if (parseAssetName(name).invalid) continue
-		names.add(name)
+		if (entry.isDirectory()) continue
+		if (parseAssetName(entry.name).fullName && isFile(join(layer.dir, entry.name))) names.add(entry.name)
+		const extension = bareNameExtensions.find((item) => entry.name.endsWith(item))
+		if (!extension) continue
+		const bare = entry.name.slice(0, -extension.length)
+		const parsed = parseAssetName(bare)
+		// A stem such as the `x.json` of `x.json.md` is a full file name, so it is no bare name.
+		if (!parsed.invalid && parsed.notBare === undefined && parsed.fullName !== 'always') names.add(bare)
 	}
 	return [...names]
 }
 
-/** Every asset name any layer holds, sorted. */
+/** Every bare name and full file name any layer's files give, sorted. */
 export function assetNames(source: Source): string[] {
 	return [...new Set(layersOf(source).layers.flatMap(layerNames))].sort((a, b) => a.localeCompare(b))
 }
