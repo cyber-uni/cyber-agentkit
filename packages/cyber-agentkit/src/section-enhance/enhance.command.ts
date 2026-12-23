@@ -19,9 +19,6 @@ export function enhanceText(done: EnhanceResult): string {
 					'the global file does not opt in to the instruction language, so nothing is written to it unless you approve its opt-in (--adopt global)\n',
 				]
 			: []),
-		...([plan.repository, plan.global] as const).flatMap((one) =>
-			one.status === 'repeated-declaration' ? [`${one.path}:${one.line}: ${one.message}\n`] : [],
-		),
 		...plan.items.map(
 			(one) =>
 				`${one.key}: ${one.action}${one.file ? ` (${one.file})` : ''}${one.alternative ? ` (alternative: ${one.alternative})` : ''}${one.reason ? `: ${one.reason}` : ''}\n`,
