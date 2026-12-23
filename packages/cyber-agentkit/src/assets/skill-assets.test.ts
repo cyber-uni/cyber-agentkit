@@ -292,3 +292,18 @@ describe('the folders a link may not lead into (R97)', () => {
 		expect(existsSync(join(gitDir, 'a'))).toBe(false)
 	})
 })
+
+describe('the repository of the link checks (K11)', () => {
+	it('E11: is the git folder above a nested workspace root', () => {
+		const { root } = repo()
+		const nested = join(root, 'nested')
+		const skill = join(nested, 'skills', 'demo')
+		mkdirSync(skill, { recursive: true })
+		writeFileSync(join(nested, 'package.json'), '{"workspaces":[]}')
+		writeFileSync(join(skill, 'SKILL.md'), '---\nname: demo\ndescription: d\n---\n')
+		mkdirSync(join(root, 'shared'))
+		symlinkSync(join(root, 'shared'), join(skill, 'assets'))
+		writeAsset('create', skill, nested, 'a', 'x')
+		expect(readFileSync(join(root, 'shared', 'a'), 'utf8')).toBe('x')
+	})
+})

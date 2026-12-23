@@ -80,8 +80,17 @@ function intoToolFolder({ real, linked, followed }: LinkLocation, repository: st
 	)
 }
 
+/**
+ * The repository of the link checks: the nearest folder at or above `root`, its own links followed, that holds
+ * `.git`, so a workspace root nested below it does not count as one. With none, the root the project tier stops at.
+ */
 function repositoryLocation(root: string): LinkLocation | undefined {
-	return linkLocation(projectChain(root).at(-1) as string)
+	const start = linkLocation(root)
+	if (!start) return undefined
+	for (let folder = start.real; ; folder = dirname(folder)) {
+		if (existsSync(join(folder, '.git'))) return linkLocation(folder)
+		if (folder === dirname(folder)) return linkLocation(projectChain(start.real).at(-1) as string)
+	}
 }
 
 /** Refuses a by-path write that links lead into a `.git` or `node_modules` folder. */

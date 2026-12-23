@@ -156,4 +156,25 @@ describe('select asset: the folders and the repository of the link checks', () =
 			expect(existsSync(target)).toBe(true)
 		}
 	})
+
+	it('E7: takes the git folder above a nested workspace root as the repository', () => {
+		const { root, select } = setup()
+		put(root, 'nested/package.json', '{"workspaces":[]}')
+		mkdirSync(join(root, 'shared'))
+		mkdirSync(join(root, 'nested/.agents'))
+		symlinkSync(join(root, 'shared'), join(root, 'nested/.agents/assets'))
+		select({ root: join(root, 'nested') })
+		expect(readFileSync(join(root, 'shared/x.json.select'), 'utf8')).toBe('plugin-a\n')
+	})
+
+	it('E9: follows the links of the root before looking for the repository', () => {
+		const { root, select } = setup()
+		mkdirSync(join(root, 'sub/.agents'), { recursive: true })
+		mkdirSync(join(root, 'shared'))
+		symlinkSync(join(root, 'shared'), join(root, 'sub/.agents/assets'))
+		const linked = join(mkdtempSync(join(tmpdir(), 'linked-')), 'sub')
+		symlinkSync(join(root, 'sub'), linked)
+		select({ root: linked })
+		expect(existsSync(join(root, 'shared/x.json.select'))).toBe(true)
+	})
 })
