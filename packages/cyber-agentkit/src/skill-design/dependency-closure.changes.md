@@ -134,6 +134,24 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 Induced from `follow` (cyber-agentkit#795).
 
+The key's target is named for every edge now (cyber-agentkit#795). Updated through the command: text.
+
 ## E23
+
+Induced from `follow` (cyber-agentkit#795).
+
+The name is the one E24 gives every edge through a key (cyber-agentkit#795). Updated through the command: text.
+
+## E24
+
+Induced from `follow` (cyber-agentkit#795).
+
+## E25
+
+Induced from `skillModels` (cyber-agentkit#795).
+
+The message is what imports R5 asks for. Updated through the command: added sdd.from imports#R5.
+
+## E26
 
 Induced from `follow` (cyber-agentkit#795).

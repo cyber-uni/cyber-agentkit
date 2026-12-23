@@ -67,3 +67,15 @@ Induced from `checkInstructionLanguage` (cyber-agentkit#795).
 ## E12
 
 Induced from `declares` (cyber-agentkit#795).
+
+## E13
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E14
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E15
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).

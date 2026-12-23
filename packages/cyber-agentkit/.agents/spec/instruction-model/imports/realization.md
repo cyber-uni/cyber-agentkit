@@ -3,11 +3,15 @@ implements:
   imports: ./spec.md
 imports:
   short-keys: ../../../../src/instruction-language/short-keys.ts
+  layout-checks: ../../../../src/skill-design/layout-checks.ts
   instruction-command: ../../../../src/instruction-design/instruction.command.ts
   instruction-checks: ../../../../src/skill-design/instruction-checks.ts
   merge-declarations: ../../../../src/instruction-language/merge-declarations.ts
   input-hashes: ../../../../src/skill-design/input-hashes.ts
-  layout-checks: ../../../../src/skill-design/layout-checks.ts
+  repeated-declaration: ../../../../src/instruction-language/repeated-declaration.ts
+  check-instruction-file: ../../../../src/instruction-language/check-instruction-file.ts
+  dependency-closure: ../../../../src/skill-design/dependency-closure.ts
+  instruction-explain: ../../../../src/instruction-design/instruction-explain.ts
   parse-instruction-file: ../../../../src/instruction-language/parse-instruction-file.ts
   parse-instruction-tree: ../../../../src/instruction-language/parse-instruction-tree.ts
   init-instruction-file: ../../../../src/instruction-language/init-instruction-file.ts
@@ -20,13 +24,16 @@ metadata:
 
 The pieces: the short keys (`short-keys.ts`), which read the declarations of a file and say what each dependency and
 mention written with a key names, and which the file reader and the syntax tree call; the layers of a composed reference
-(`merge-declarations.ts`); the commands of the `instruction` group; and, in `src/skill-design/`, the checks and the
-inputs of a skill.
+(`merge-declarations.ts`); the answer for a file whose front matter writes a declaration twice
+(`repeated-declaration.ts`); the check of a file (`check-instruction-file.ts`); the commands of the `instruction` group;
+and, in `src/skill-design/`, the checks and the inputs of a skill.
 
 ## R1
 
 - **R1.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E1`.
   <!-- ail sdd.from: short-keys -->
+- **R1.2** (induced) skill-check -> layout-checks: [layout checks intent](../../../../src/skill-design/layout-checks.spec.md#intent). Tests: vitest tests `src/skill-design/layout-checks.test.ts#E3`.
+  <!-- ail sdd.from: layout-checks -->
 
 ## R2
 
@@ -46,7 +53,7 @@ inputs of a skill.
 
 - **R4.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E5`.
   <!-- ail sdd.from: short-keys -->
-- **R4.2** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E16`.
+- **R4.2** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E16`, `src/references/reference-short-keys.test.ts#E29`.
   <!-- ail sdd.from: merge-declarations -->
 - **R4.3** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E38`.
   <!-- ail sdd.from: instruction-command -->
@@ -61,8 +68,16 @@ inputs of a skill.
   <!-- ail sdd.from: instruction-command -->
 - **R5.3** (induced) runner -> inputs: [scope inputs intent](../../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E17`.
   <!-- ail sdd.from: input-hashes -->
-- **R5.4** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E10`.
+- **R5.4** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E10`, `src/skill-design/instruction-checks.test.ts#E14`.
   <!-- ail sdd.from: instruction-checks -->
+- **R5.5** (induced) commands -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/repeated-declaration.test.ts#E27`, `src/instruction-language/repeated-declaration.test.ts#E28`.
+  <!-- ail sdd.from: repeated-declaration -->
+- **R5.6** (induced) caller -> check: [check intent](../../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E31`.
+  <!-- ail sdd.from: check-instruction-file -->
+- **R5.7** (induced) inputs -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/short-key-inputs.test.ts#E25`.
+  <!-- ail sdd.from: dependency-closure -->
+- **R5.8** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.short-keys.test.ts#E42`.
+  <!-- ail sdd.from: instruction-explain -->
 
 ## R6
 
@@ -105,7 +120,7 @@ inputs of a skill.
 
 ## R11
 
-- **R11.1** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E16`, `src/references/reference-short-keys.test.ts#E17`, `src/references/reference-short-keys.test.ts#E18`, `src/references/reference-short-keys.test.ts#E19`.
+- **R11.1** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E16`, `src/references/reference-short-keys.test.ts#E17`, `src/references/reference-short-keys.test.ts#E18`, `src/references/reference-short-keys.test.ts#E19`, `src/references/reference-short-keys.test.ts#E29`.
   <!-- ail sdd.from: merge-declarations -->
 
 ## R12
@@ -133,6 +148,8 @@ inputs of a skill.
 
 - **R15.1** (induced) commands -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E22`, `src/instruction-language/short-key-changes.test.ts#E23`.
   <!-- ail sdd.from: parse-instruction-file -->
+- **R15.2** (induced) commands -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/repeated-declaration.test.ts#E28`.
+  <!-- ail sdd.from: repeated-declaration -->
 
 ## R16
 
@@ -143,7 +160,7 @@ inputs of a skill.
 
 ## R17
 
-- **R17.1** (induced) skill-check -> layout-checks: [layout checks intent](../../../../src/skill-design/layout-checks.spec.md#intent). Tests: vitest tests `src/skill-design/layout-checks.test.ts#E1`, `src/skill-design/layout-checks.test.ts#E2`.
+- **R17.1** (induced) skill-check -> layout-checks: [layout checks intent](../../../../src/skill-design/layout-checks.spec.md#intent). Tests: vitest tests `src/skill-design/layout-checks.test.ts#E1`, `src/skill-design/layout-checks.test.ts#E2`, `src/skill-design/layout-checks.test.ts#E3`.
   <!-- ail sdd.from: layout-checks -->
 - **R17.2** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E11`.
   <!-- ail sdd.from: instruction-checks -->
@@ -161,6 +178,10 @@ inputs of a skill.
   <!-- ail sdd.from: short-keys -->
 - **R19.2** (induced) tree -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E26`.
   <!-- ail sdd.from: parse-instruction-tree -->
+- **R19.3** (induced) caller -> check: [check intent](../../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E30`.
+  <!-- ail sdd.from: check-instruction-file -->
+- **R19.4** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E13`.
+  <!-- ail sdd.from: instruction-checks -->
 
 ## R20
 
@@ -189,4 +210,26 @@ inputs of a skill.
 - **R24.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E1`.
   <!-- ail sdd.from: short-keys -->
 - **R24.2** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E21`.
+  <!-- ail sdd.from: merge-declarations -->
+
+## R25
+
+- **R25.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E11`.
+  <!-- ail sdd.from: short-keys -->
+
+## R26
+
+- **R26.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E6`, `src/instruction-language/short-keys.test.ts#E31`.
+  <!-- ail sdd.from: short-keys -->
+
+## R27
+
+- **R27.1** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E15`.
+  <!-- ail sdd.from: instruction-checks -->
+- **R27.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E39`.
+  <!-- ail sdd.from: instruction-command -->
+
+## R28
+
+- **R28.1** (induced) composer -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/references/reference-short-keys.test.ts#E30`.
   <!-- ail sdd.from: merge-declarations -->

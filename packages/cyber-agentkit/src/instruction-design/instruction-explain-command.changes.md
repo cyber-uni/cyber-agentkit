@@ -253,3 +253,7 @@ Induced from `readLine`, `sectionDependencies` (cyber-agentkit#795).
 ## E41
 
 Induced from `declarationsRead` (cyber-agentkit#795).
+
+## E42
+
+Induced from `folderModels` (cyber-agentkit#795).

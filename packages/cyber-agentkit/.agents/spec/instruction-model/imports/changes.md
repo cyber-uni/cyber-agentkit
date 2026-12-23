@@ -189,3 +189,247 @@ Reworded 2026-12-22 before readiness: the draft said that only the check of a fi
 Induced 2026-12-22 from the code of cyber-agentkit#795 (commit ad0f7429c): the composer carries the lower layer's declarations into the upper layer's comment when that comment takes the place of the lower one. R11 says which declaration wins when both declare a key, not what becomes of the others when the comment is replaced.
 
 Revised 2026-12-22 after a fresh reader's finding against the composer: a layer that replaces what is below starts from nothing, so none of the lower layer's declarations are kept; only a patching layer carries them over. Updated through the command: text.
+
+## R1.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R1.2
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls layout-checks.
+
+## R2.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R3.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R3.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R3.3
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R4.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R4.2
+
+Induced from how the code is split in cyber-agentkit#795: composer calls short-keys.
+
+## R4.3
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R4.4
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R5.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R5.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R5.3
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R5.4
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R5.5
+
+Induced from how the code is split in cyber-agentkit#795: commands calls short-keys.
+
+## R5.6
+
+Induced from how the code is split in cyber-agentkit#795: caller calls check.
+
+## R5.7
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls closure.
+
+## R5.8
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R6.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R6.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R6.3
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R7.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R7.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R7.3
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R8.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R8.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R8.3
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R9.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R9.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R10.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R11.1
+
+Induced from how the code is split in cyber-agentkit#795: composer calls short-keys.
+
+## R12.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R12.2
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls layout-checks.
+
+## R13.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R13.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R13.3
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R14.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R15.1
+
+Induced from how the code is split in cyber-agentkit#795: commands calls short-keys.
+
+## R15.2
+
+Induced from how the code is split in cyber-agentkit#795: commands calls short-keys.
+
+## R16.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R16.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R17.1
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls layout-checks.
+
+## R17.2
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R18.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R18.2
+
+Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.
+
+## R19.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R19.2
+
+Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.
+
+## R19.3
+
+Induced from how the code is split in cyber-agentkit#795: caller calls check.
+
+## R19.4
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R20.1
+
+Induced from how the code is split in cyber-agentkit#795: init calls short-keys.
+
+## R21.1
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R22.1
+
+Induced from how the code is split in cyber-agentkit#795: format calls short-keys.
+
+## R23.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R23.2
+
+Induced from how the code is split in cyber-agentkit#795: composer calls short-keys.
+
+## R24.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R24.2
+
+Induced from how the code is split in cyber-agentkit#795: composer calls short-keys.
+
+## R25.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R26.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R27.1
+
+Induced from how the code is split in cyber-agentkit#795: skill-check calls instruction-checks.
+
+## R27.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R28.1
+
+Induced from how the code is split in cyber-agentkit#795: composer calls short-keys.

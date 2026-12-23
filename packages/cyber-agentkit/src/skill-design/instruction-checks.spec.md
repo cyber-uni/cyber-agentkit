@@ -62,6 +62,12 @@ in nowhere is checked against none of them, and its report has no `instruction-l
   <!-- ail sdd.from: imports#{R7, R8, R17} -->
 - **E12** (induced) INL-8 counts a link as declared when a dependency covers it through a short key.
   <!-- ail sdd.from: imports#R21 -->
+- **E13** (induced) INL-3 fails an address on a short key that names more than one section, as it fails a written target, and INL-4 does not.
+  <!-- ail sdd.from: imports#R19 -->
+- **E14** (induced) Of a file whose front matter writes a declaration twice, INL-4 says at an edge to its section that it cannot be read, and INL-5 and INL-6 are skipped with that reason when the file is `SKILL.md`. None says that the file did not opt in.
+  <!-- ail sdd.from: imports#R5 -->
+- **E15** (induced) The warnings of an asset target and of a tool's key in the opt-in comment, which the check of a file gives, are in no outcome of the check of a skill.
+  <!-- ail sdd.from: imports#R27 -->
 
 ## Decision graph
 
@@ -73,4 +79,7 @@ flowchart TD
   D -->|"E10: a declaration cannot be used"| O10([INL-1 fails])
   D -->|"E11: a declared file is not there"| O11([INL-4 fails])
   D -->|"E12: a dependency covers a link through a short key"| O12([INL-8 passes])
+  D -->|"E13: an address on a short key is ambiguous"| O13([INL-3 fails])
+  D -->|"E14: a file writes a declaration twice"| O14([the message says it cannot be read])
+  D -->|"E15: a file has only those warnings"| O15([no outcome names them])
 ```

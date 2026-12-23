@@ -29,7 +29,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R3 -->
 - **E5** (induced) a second declaration of a key, as an import or as an implements, is the problem `duplicate-short-key`, and the first one counts.
   <!-- ail sdd.from: imports#R4 -->
-- **E6** (induced) a declaration that names no one whole target is the problem `invalid-declaration`: a value that is no string, an empty one, a list, a short key of the file, or a file, reference, or asset with an address. A use of its key is an edge or a mention that does not resolve, with the reason `unusable-short-key`.
+- **E6** (induced) a declaration that names no one whole target is the problem `invalid-declaration`: a value that is no string, an empty one, a list, a short key of the file, or a file, reference, or asset with an address. A comma separates a list, but in a URL it does only with whitespace after it, and is part of the URL otherwise, in front matter and in the opt-in comment. A use of its key is an edge or a mention that does not resolve, with the reason `unusable-short-key`.
   <!-- ail sdd.from: imports#R6 -->
 - **E7** (induced) a declared URL may carry a fragment of any form. A use that adds an address to it then does not resolve, with the reason `second-fragment`. A use of a URL with no fragment takes an address of any form, in a `depends` and in a mention, and is not checked.
   <!-- ail sdd.from: imports#R7 -->
@@ -47,7 +47,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R23 -->
 - **E14** (induced) front matter that writes one declaration twice yields no model, even beside an opt-in comment. Front matter that cannot be read for another reason counts as none.
   <!-- ail sdd.from: imports#R5, instruction-model#R36 -->
-- **E15** (induced) `findRepeatedDeclaration` answers the problem of a file whose front matter writes one declaration twice, with the line of the second one, and nothing for front matter that reads or that is unreadable for another reason. `checkInstructionFile` reports it as the only failing problem of an opted-in file, and `formatInstructionFile` refuses the file with it.
+- **E15** (induced) `findRepeatedDeclaration` answers the problem of a file whose front matter writes one declaration twice in `metadata`, with the line of the second one, whatever the name in the key is, an invalid or empty one included, and nothing for front matter that reads or that is unreadable for another reason. `checkInstructionFile` reports it as the only failing problem of an opted-in file, and `formatInstructionFile` refuses the file with it.
   <!-- ail sdd.from: imports#R5 -->
 - **E16** (induced) Composing a reference lays the `metadata` of an upper layer over the lower one's, and a short key the upper layer declares takes the place of the lower one's, whether either is an import or an implements. Two declarations one layer writes stay two.
   <!-- ail sdd.from: imports#{R11, R4} -->
@@ -71,6 +71,16 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R20 -->
 - **E26** (induced) In the syntax tree, a target written with a short key gives what the key stands for with the address, whole and split into its parts, and the front matter node gives each declaration with the ranges of its key and value.
   <!-- ail sdd.from: imports#{R18, R19} -->
+- **E27** (induced) A function that reads the declarations of a file, to find, trace, rename, move, split, merge, delete, or annotate one, or to write an approved change to a section, answers `repeated-declaration` for a file whose front matter writes a declaration twice, with the file's path, the line, and the message, and never `not-opted-in`. A proposal to opt such a file in is blocked with the same message.
+  <!-- ail sdd.from: imports#R5 -->
+- **E28** (induced) A trace or a change that is given other files is refused with `repeated-declaration`, naming the first of them whose front matter writes a declaration twice, since its uses cannot be read. Another file that does not opt in is passed over.
+  <!-- ail sdd.from: imports#{R5, R15} -->
+- **E29** (induced) When one layer's opt-in comment declares a key twice, the composed document takes the first declaration.
+  <!-- ail sdd.from: imports#{R4, R11} -->
+- **E30** (induced) When an upper layer's opt-in comment takes the place of a lower one, a layer that patches keeps each lower declaration whose key it does not declare, and a layer that replaces keeps none.
+  <!-- ail sdd.from: imports#R28 -->
+- **E31** (induced) A use of a key whose declaration cannot be used is an `unresolved-edge` or an `unresolved-mention` problem that says so, beside the problem of the declaration.
+  <!-- ail sdd.from: imports#R26 -->
 
 ## Decision graph
 
@@ -105,4 +115,9 @@ flowchart TD
   D -->|"E24: a file with short keys or a tool comment is formatted"| O24([both stay as written, apart])
   D -->|"E25: a dependency covers a link through a short key"| O25([nothing is proposed for it])
   D -->|"E26: a syntax tree is read"| O26([it gives what each key stands for])
+  D -->|"E27: a function needs the model of such a file"| O27([repeated-declaration, with the file and the line])
+  D -->|"E28: another named file is such a file"| O28([refused, naming that file])
+  D -->|"E29: one layer's comment declares a key twice"| O29([the first one])
+  D -->|"E30: an upper comment takes the place of a lower one"| O30([patch keeps the other keys, replace keeps none])
+  D -->|"E31: a use names a key whose declaration cannot be used"| O31([both are reported])
 ```

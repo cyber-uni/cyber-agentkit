@@ -141,7 +141,7 @@ instructions.
 
 ## R255
 
-- **R255.1** (induced) inputs -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/short-key-inputs.test.ts#E22`, `src/skill-design/short-key-inputs.test.ts#E23`.
+- **R255.1** (induced) inputs -> closure: [closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/short-key-inputs.test.ts#E22`, `src/skill-design/short-key-inputs.test.ts#E23`, `src/skill-design/short-key-inputs.test.ts#E24`, `src/skill-design/short-key-inputs.test.ts#E26`.
   <!-- ail sdd.from: dependency-closure -->
 
 ## R256

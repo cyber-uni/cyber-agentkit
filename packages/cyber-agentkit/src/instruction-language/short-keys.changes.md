@@ -26,6 +26,8 @@ Induced from `readDeclarations` in `short-keys.ts` (cyber-agentkit#795).
 
 Induced from `readDeclarations` in `short-keys.ts` (cyber-agentkit#795).
 
+A URL may hold a comma (cyber-agentkit#795). Updated through the command: text.
+
 ## E7
 
 Induced from `namedBy` and `takesAnyAddress` in `short-keys.ts` (cyber-agentkit#795).
@@ -61,6 +63,8 @@ Induced from `repeatedDeclaration` in `front-matter.ts` (cyber-agentkit#795).
 ## E15
 
 Induced from `findRepeatedDeclaration` (cyber-agentkit#795).
+
+The key is taken from the YAML reader, so a name that is no short key counts too (cyber-agentkit#795). Updated through the command: text.
 
 ## E16
 
@@ -105,3 +109,23 @@ Induced from `covered` (cyber-agentkit#795).
 ## E26
 
 Induced from `readShortKeys`, `frontMatterOf` (cyber-agentkit#795).
+
+## E27
+
+Induced from `whyNoModel` (cyber-agentkit#795).
+
+## E28
+
+Induced from `repeatedAmong` (cyber-agentkit#795).
+
+## E29
+
+Induced from `commentMetadata` (cyber-agentkit#795).
+
+## E30
+
+Induced from `mergeOptInDeclarations` (cyber-agentkit#795).
+
+## E31
+
+Induced from `namedBy` (cyber-agentkit#795).

@@ -671,3 +671,55 @@ Revised 2026-12-22 after the cold judge's findings: decidable from the text. Upd
 ## R257
 
 Induced from R229: the edited text lies outside the scope's inputs.
+
+## R181.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls stale-cases.
+
+## R224.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R226.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R236.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R238.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R253.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R253.2
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls declaration-text.
+
+## R254.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R255.1
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls closure.
+
+## R256.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R256.2
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls declaration-text.
+
+## R256.3
+
+Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
+
+## R257.1
+
+Induced from how the code is split in cyber-agentkit#795: runner calls stale-cases.

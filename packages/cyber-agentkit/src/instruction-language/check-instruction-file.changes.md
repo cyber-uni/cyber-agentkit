@@ -183,3 +183,19 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 ## E29
 
 For cyber-agentkit#744: this was `E19a`; a statement ID is letters and a number, so it takes the next free number.
+
+## E30
+
+Induced from `checkInstructionFile` (cyber-agentkit#795).
+
+The check reports what the reader finds. Updated through the command: added sdd.from instruction-check#R1; removed sdd.from instruction-check#R38.
+
+A target written with a short key is covered too. Updated through the command: added sdd.from imports#R19.
+
+## E31
+
+Induced from `instructionLookup` (cyber-agentkit#795).
+
+The check reports what the reader finds. Updated through the command: added sdd.from instruction-check#R1; removed sdd.from instruction-check#R38.
+
+The message is what imports R5 asks for. Updated through the command: added sdd.from imports#R5.
