@@ -139,6 +139,7 @@ export function resolveInstructionEdges(
 				code: `unresolved-${kind}` as const,
 				message: describe(kind, edge, paths),
 				...(edge.section === undefined ? {} : { section: edge.section }),
+				...(edge.reason === undefined ? {} : { reason: edge.reason }),
 				line: edge.line,
 			}))
 	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup))

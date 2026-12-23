@@ -285,6 +285,16 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 		expect(found?.message).not.toContain('other.md')
 	})
 
+	it('E13: INL-3 fails an address on a short key that names more than one section, and INL-4 does not (R19)', () => {
+		const two =
+			'<!-- ail 1.0 -->\n\n# D\n\n## A\n\n<!-- ail id: a -->\n\n### X\n\n<!-- ail id: x -->\n\n## B\n\n<!-- ail id: b -->\n\n### X\n\n<!-- ail id: x -->\n'
+		const found = outcomes(declares('  ail.imports.k: references/d.md\n  ail.depends: k#x\n'), {
+			'references/d.md': two,
+		})
+		expect(found['INL-3']).toMatchObject({ status: 'fail', message: expect.stringContaining('`k#x`') })
+		expect(found['INL-4']).toMatchObject({ status: 'pass' })
+	})
+
 	it('E12: INL-8 says nothing of a link a dependency covers through a short key (R21)', () => {
 		const section = (depends: string) =>
 			`${declares('  ail.imports.a: references/a.md\n')}\n## Extra\n\n<!-- ail id: extra${depends} -->\n\nRead [a](references/a.md).\n`

@@ -227,6 +227,11 @@ export const instructionModelSchema = {
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },
+					reason: {
+						type: 'string',
+						description:
+							'Why the edge or the mention of an unresolved-edge or an unresolved-mention names nothing, as the edge gives it.',
+					},
 					line: { type: 'integer', minimum: 1 },
 				},
 				additionalProperties: true,

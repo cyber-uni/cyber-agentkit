@@ -170,6 +170,8 @@ export type InstructionProblem = {
 	code: InstructionProblemCode
 	message: string
 	section?: number
+	/** For an `unresolved-edge` or an `unresolved-mention`: why it names nothing. */
+	reason?: InstructionEdgeReason
 	line: number
 }
 

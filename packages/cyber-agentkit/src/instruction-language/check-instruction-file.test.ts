@@ -219,6 +219,19 @@ it('E19: a tagged comment that follows nothing it can describe is a warning with
 	expect(other.warnings).toEqual([])
 })
 
+it('E30: carries the reason of an edge and of a mention written with a short key, and of two on one line (instruction-model/imports R19)', () => {
+	const dup =
+		'<!-- ail 1.0 -->\n# D\n\n## A\n<!-- ail id: a -->\n\n### X\n<!-- ail id: x -->\n\n## B\n<!-- ail id: b -->\n\n### X\n<!-- ail id: x -->\n'
+	const text = '<!-- ail 1.0; imports.k: dup.md; depends: k#x, k#none -->\n# T\n\nSee [k#x] and [k#none].\n'
+	const checked = checkInstructionFile(text, 't.md', () => ({ model: parseInstructionFile(dup, 'dup.md') }))
+	expect(checked.optedIn && checked.failing.map(({ code, reason }) => [code, reason])).toEqual([
+		['unresolved-edge', 'ambiguous'],
+		['unresolved-edge', 'missing-section'],
+		['unresolved-mention', 'ambiguous'],
+		['unresolved-mention', 'missing-section'],
+	])
+})
+
 it('E23: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
 	const text = `${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: x -->\n\n### Sub\n\nTwo.\n<!-- ail id: x -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
