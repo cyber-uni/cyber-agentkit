@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { assetTargetFile } from './asset-target.js'
 import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
+import { assetTargetFile } from './asset-target.js'
 import { loadAsset } from './load-asset.js'
 import { resolveAsset } from './resolve-asset.js'
 
