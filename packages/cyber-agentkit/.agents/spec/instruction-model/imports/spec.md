@@ -91,8 +91,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.decided-by: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **R17** (approved) A file a skill's run loads, which is its instructions and each reference they lead to, declares no path outside the skill's folder. The check of the skill reports one as it reports any other path outside the folder; a check of the file alone does not know the skill. A file beside them that no run loads, such as a maintainer's spec of the skill, may declare one. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P7, Council 2026-12-22 -->
-- **R18** (induced) The model lists each declaration with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
-  <!-- ail sdd.from: instruction-model#R10 -->
+- **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, or R13 is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
+  <!-- ail sdd.from: instruction-model#R10, 34d75f1e9 -->
 - **R19** (induced) For an edge or a mention written with a short key, the model gives both the text as the author wrote it and the target it stands for, so a tool can show the one and follow the other. (UC1, UC3)
   <!-- ail sdd.from: instruction-model#R26 -->
 - **R20** (induced) Opting a file in proposes no dependency for a link that a dependency already covers through a short key, and proposes no declaration. (UC1)
@@ -105,5 +105,13 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R1 -->
 - **R24** (induced) One layer of a reference, checked or explained by itself, has only the short keys it declares. A use of one that only another layer declares is reported there like any use of a target that does not exist. (UC1.4)
   <!-- ail sdd.from: R10, instruction-explain#N9 -->
+- **R25** (induced) The model reads the reference system's own line (R14) only when it is written as the name of a reference, an `@`, and a version number, such as `scaffold.recipe@1`. Written any other way, it gives the model no declaration, and the check of the file says nothing of it. (UC2)
+  <!-- ail sdd.from: R14, 34d75f1e9 -->
+- **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
+  <!-- ail sdd.from: R6, R13, 34d75f1e9 -->
+- **R27** (induced) The check of a file gives the warnings of R9 and R16, and the check of a skill says nothing of them. (UC1)
+  <!-- ail sdd.from: R9, R16, d7c92d95c -->
+- **R28** (induced) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A layer that replaces what is below keeps none of them. (UC1.4)
+  <!-- ail sdd.from: R11, ad0f7429c -->
 
 ## Open questions

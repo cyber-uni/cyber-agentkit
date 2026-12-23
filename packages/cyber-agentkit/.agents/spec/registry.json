@@ -2638,6 +2638,15 @@
 						}
 					]
 				},
+				"R38-E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
 				"R39-E1": {
 					"references": [
 						{
@@ -2675,6 +2684,24 @@
 					]
 				},
 				"R42-E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R43-E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R44-E1": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -9501,6 +9528,15 @@
 						}
 					]
 				},
+				"R35-E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
+							"resolved": []
+						}
+					]
+				},
 				"R36-E1": {
 					"references": [
 						{
@@ -9632,6 +9668,15 @@
 						{
 							"list": "sdd.from",
 							"item": "stored-comparisons",
+							"resolved": []
+						}
+					]
+				},
+				"R46-E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
 							"resolved": []
 						}
 					]
@@ -12730,6 +12775,443 @@
 				"Q2"
 			]
 		},
+		".agents/spec/instruction-model/imports/realization.md": {
+			"statements": {
+				"R1.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R2.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R3.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R3.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R3.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R4.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R4.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R4.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R4.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R5.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R5.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R5.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R5.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R6.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R6.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R6.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R7.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R7.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R7.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R8.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R8.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R8.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R9.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R9.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R10.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R11.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R12.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R12.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "layout-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R13.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R13.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R13.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R14.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R15.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R16.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R16.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R17.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "layout-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R17.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R18.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R18.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R19.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R19.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R20.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "init-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R21.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R22.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "format-instruction-file",
+							"resolved": []
+						}
+					]
+				},
+				"R23.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R23.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				},
+				"R24.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R24.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "merge-declarations",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		".agents/spec/instruction-model/imports/spec.md": {
 			"statements": {
 				"R1": {
@@ -12985,6 +13467,11 @@
 							"resolved": [
 								".agents/spec/instruction-model/README.md#R10"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
 						}
 					]
 				},
@@ -13086,6 +13573,84 @@
 							"resolved": [
 								".agents/spec/instruction-explain/README.md#N9"
 							]
+						}
+					]
+				},
+				"R25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R14",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R14"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						}
+					]
+				},
+				"R26": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R6",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R13",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						}
+					]
+				},
+				"R27": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R9",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R9"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R16",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R16"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "d7c92d95c",
+							"resolved": []
+						}
+					]
+				},
+				"R28": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R11",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R11"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "ad0f7429c",
+							"resolved": []
 						}
 					]
 				},
@@ -17777,6 +18342,24 @@
 					]
 				},
 				"R36-E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R36-E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R36-E7": {
 					"references": [
 						{
 							"list": "sdd.from",
@@ -31011,6 +31594,11 @@
 								".agents/spec/instruction-model/imports/spec.md#R1",
 								".agents/spec/instruction-model/imports/spec.md#R12"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#795",
+							"resolved": []
 						}
 					]
 				},
@@ -31198,6 +31786,51 @@
 						}
 					]
 				},
+				"R181.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "stale-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R224.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R226.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R236.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R238.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
 				"R241.1": {
 					"references": [
 						{
@@ -31338,6 +31971,78 @@
 						{
 							"list": "sdd.from",
 							"item": "phases",
+							"resolved": []
+						}
+					]
+				},
+				"R253.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R253.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "declaration-text",
+							"resolved": []
+						}
+					]
+				},
+				"R254.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R255.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-closure",
+							"resolved": []
+						}
+					]
+				},
+				"R256.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R256.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "declaration-text",
+							"resolved": []
+						}
+					]
+				},
+				"R256.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "input-hashes",
+							"resolved": []
+						}
+					]
+				},
+				"R257.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "stale-cases",
 							"resolved": []
 						}
 					]

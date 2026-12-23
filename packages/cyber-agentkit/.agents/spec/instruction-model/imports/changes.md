@@ -134,6 +134,8 @@ Induced from parent R10: the schema validates every model the reader returns.
 
 Revised 2026-12-22 after the cold judge's findings: covers a relationship with no short key, and one written twice. Updated through the command: text.
 
+Revised 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): the reader lists only the declarations it can use, so the statement no longer says that it lists each one. An invalid name, a second declaration of a key, and a target that names no one whole target are reported and left out; an asset (R9) and a file that is not there (R8) are still listed. Updated through the command: text; added sdd.from 34d75f1e9.
+
 ## R19
 
 Induced from parent R26, which gives an address as written.
@@ -165,3 +167,25 @@ Revised 2026-12-22 after the third round of the cold judge: one layer is no exce
 ## R24
 
 Induced from R10 and instruction-explain N9, which explains the file it is given.
+
+## R25
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): the line is matched against an id, an `@`, and digits, and any other value is passed over with no problem. R14 does not say which forms are read, and unlike an import or an implements declaration this line gives no declaration without a version.
+
+Reworded 2026-12-22 after a fresh reader's finding: "id" means a section or an entry id in this spec, so the form now says the name of a reference. Updated through the command: text.
+
+## R26
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): a use of such a key is an unresolved edge or mention with a reason of its own. R6 and R13 report the declaration only. A second declaration of a key is not this case, as the first one counts (R4).
+
+## R27
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit d7c92d95c): the check of a skill reports only the failing problems of each file, under its own checks, so an asset target and a tool's key in the opt-in comment do not show there.
+
+Reworded 2026-12-22 before readiness: the draft said that only the check of a file gives these warnings, which is more than the code shows, as a refused format lists them too. Updated through the command: text.
+
+## R28
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit ad0f7429c): the composer carries the lower layer's declarations into the upper layer's comment when that comment takes the place of the lower one. R11 says which declaration wins when both declare a key, not what becomes of the others when the comment is replaced.
+
+Revised 2026-12-22 after a fresh reader's finding against the composer: a layer that replaces what is below starts from nothing, so none of the lower layer's declarations are kept; only a patching layer carries them over. Updated through the command: text.

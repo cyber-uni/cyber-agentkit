@@ -481,8 +481,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.decided-by: cyber-agentkit#795 P5, Council 2026-12-22 -->
 - **R254** (approved) The reference system's own line that says what a reference implements is not a declaration of a short key: it counts as any other front matter key does. (UC6.25, UC6.34)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P12, Council 2026-12-22 -->
-- **R255** (induced) For a skill that opts in (K19), a dependency written with a short key adds the same inputs as the same dependency with the target written in the key's place, its address included. A target that adds no input when written out, such as a URL, is itself named as an input, so pointing the short key at another target makes the scopes that depend on it stale. For a skill that does not opt in, a dependency adds no input (R178), so neither does a short key. (UC6.25, UC6.34)
-  <!-- ail sdd.from: imports#{R1, R12} -->
+- **R255** (induced) For a skill that opts in (K19), a dependency written with a short key adds the inputs that the same dependency with the target written in the key's place adds, its address included, and also names that target, as written out, as an input, whatever it is. So pointing the short key at another target always makes the scopes that depend through the key stale, and no other scope. Renaming the key changes the file's text where the key is used, as any edit does. For a skill that does not opt in, a dependency adds no input (R178), so neither does a short key. (UC6.25, UC6.34)
+  <!-- ail sdd.from: imports#{R1, R12}, cyber-agentkit#795 -->
 - **R256** (induced) R253 leaves nothing out of a file that declares no short key: its inputs are the same as if R253 did not exist. (UC6.25, UC6.28)
   <!-- ail sdd.from: R253 -->
 - **R257** (induced) A case that stays current after an edit that changed only declarations no dependency uses is reported as fresh by section (R229). (UC6.34)

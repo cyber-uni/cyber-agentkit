@@ -660,6 +660,8 @@ Revised 2026-12-22 after the cold judge's findings: a URL adds no content, so th
 
 Revised 2026-12-22 after the second round of the cold judge: an address narrows the input, and a skill that does not opt in follows no dependency. Updated through the command: text.
 
+Revised 2026-12-22 after a cold review of cyber-agentkit#795, which showed that the statement contradicted itself. A file links x.md and y.md and declares imports.q: x.md with depends: q. Pointing q at y.md changed no input, since both targets were inputs already and R253 leaves the declaration out, so the result stayed current, while the last part said the scope goes stale, as it does with the target written out. The target is now named as an input for every dependency written with a short key, not only for one that adds no input. Updated through the command: text; added sdd.from cyber-agentkit#795.
+
 ## R256
 
 Induced from R253: only the declaration lines leave the inputs.
