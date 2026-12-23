@@ -44,6 +44,7 @@ import {
 	compareWithHistory,
 	compareWithPrevious,
 	limitReached,
+	neverStarted,
 	type Reply,
 	type Row,
 	type RunSlot,
@@ -374,13 +375,11 @@ export async function runTest(
 						unread = { error }
 						return { failed: [], stop: true }
 					}
-					// A failure decides over the limit (R245). Otherwise the rounds left are handed over at once: the provider
-					// starts nothing after the limit, and answers each of their runs as left (R162).
-					if (ran.rows.some(limitReached) && (!failed.length || options.keepGoing)) {
+					// A failure decides over the limit (R245). Otherwise no later round starts, and its runs count as left (R162).
+					const reached = ran.rows.find(limitReached)
+					if (reached && (!failed.length || options.keepGoing)) {
 						limited = true
-						const rest = planned.slice(number).flat()
-						const left = rest.length ? await call(rest) : { rows: [] }
-						if ('rows' in left) rows.push(...left.rows)
+						rows.push(...neverStarted(options.plan, planned.slice(number).flat(), reached, options.resume?.left))
 						return { failed, stop: true }
 					}
 					return { failed }

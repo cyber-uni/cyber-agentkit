@@ -65,7 +65,7 @@ flowchart TD
 
 - **E1** (induced) A round holds at most four cases, all of one scope and one category.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R241 -->
-- **E2** (induced) The cases that failed in the last result come first, then the rest, each part heaviest weight first and grouped by scope within a weight. No case is in two rounds.
+- **E2** (induced) A resume first finishes the cases the usage limit cut off partway, as one round whatever scopes they are of. Then come the cases that failed in the last result, then the rest, each part heaviest weight first and grouped by scope within a weight. No case is in two rounds.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R242 -->
 - **E3** (induced) When two or more scopes hold the same changed input and still have a case left, one round after the failed ones holds one case of each, for up to four scopes, the heaviest first. The root scope counts as holding the shared text of `SKILL.md` when its own text changed with it.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R243 -->
@@ -73,5 +73,5 @@ flowchart TD
   <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R251 -->
 - **E5** (induced) Each round starts after the one before it ended, and none starts after a round with a failed case, unless the run was told to keep going.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R244 -->
-- **E6** (induced) The report names the failed cases, how many rounds ran of how many, and the cases not reached.
+- **E6** (induced) The report names the failed cases, how many rounds ran of how many, and the cases not reached. A failure that stops a batch counts the rounds and cases of the batches after it too.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R246 -->

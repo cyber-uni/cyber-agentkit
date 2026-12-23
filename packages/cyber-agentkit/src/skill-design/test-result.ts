@@ -4,7 +4,7 @@ import type { AgreementSet } from './judge-agreement.js'
 import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import type { Selection } from './stale-cases.js'
-import { baselineRunsLeft, type PlannedCase, type TestPlan } from './test-plan.js'
+import { armRuns, baselineRunsLeft, caseArms, type PlannedCase, type TestPlan } from './test-plan.js'
 import type { RoundsRun } from './test-rounds.js'
 import { recognizeUsageLimit } from './usage-limits.js'
 
@@ -602,6 +602,32 @@ export function readRows(output: unknown): Row[] {
 			}
 		return kept
 	})
+}
+
+/**
+ * The rows of the runs the usage limit kept from starting (R162, R245): each run of `cases`, or only the ones of
+ * `slots` when a resume makes just those, carrying the limit that `reached` recorded.
+ */
+export function neverStarted(
+	plan: TestPlan,
+	cases: string[],
+	reached: Row,
+	slots: RunSlot[] = plan.cases.flatMap((item) =>
+		caseArms(plan, item).flatMap((arm) =>
+			Array.from({ length: armRuns(plan, item, arm) }, (_, index) => ({ case: item.id, arm, run: index + 1 })),
+		),
+	),
+): Row[] {
+	const limit = limitOf(reached)
+	if (!limit) return []
+	return slots
+		.filter((slot) => cases.includes(slot.case))
+		.map((slot) => ({
+			provider: { label: slot.arm === 'skill' ? 'with-skill' : 'baseline' },
+			testCase: { description: slot.case, vars: { kind: plan.cases.find((item) => item.id === slot.case)?.kind } },
+			repeatIndex: slot.run - 1,
+			response: { error: `limit reached: ${limit.text}`, metadata: { limitReached: { ...limit, started: false } } },
+		})) as Row[]
 }
 
 /** Whether a row is a run the usage limit ended or never started (R162). */

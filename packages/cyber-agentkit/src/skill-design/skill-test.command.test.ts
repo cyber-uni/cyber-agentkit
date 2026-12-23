@@ -2112,7 +2112,10 @@ describe('skill test and the usage limit (R162, R163)', () => {
 						repeatIndex: 0,
 						response: {
 							output: 'x',
-							metadata: { fired: true, checks: Object.fromEntries(ids.map((id) => [id, { pass: true }])) },
+							metadata: {
+								fired: !/commit|review|summarize/i.test(test.vars['prompt'] ?? ''),
+								checks: Object.fromEntries(ids.map((id) => [id, { pass: true }])),
+							},
 						},
 						gradingResult: { componentResults: ids.map((metric) => ({ pass: true, assertion: { metric } })) },
 					}
@@ -2142,8 +2145,8 @@ describe('skill test and the usage limit (R162, R163)', () => {
 			resets: '4:40am (America/Los_Angeles)',
 			options: { harness: 'claude-code', backend: 'promptfoo' },
 		})
-		// 6 trigger cases with the skill, 1 outcome case in both arms: one run each left
-		expect(latest.incomplete?.left).toHaveLength(8)
+		// the first round's outcome case: one run left in each arm; no later round started, so all 18 trigger runs are left
+		expect(latest.incomplete?.left).toHaveLength(20)
 		expect(latest.incomplete?.runs).toMatch(/\.runs\.json$/)
 		expect(latest).not.toHaveProperty('expectedWritten')
 		expect(await sub('accept', skill.folder, root)).toBe(1)
@@ -2154,20 +2157,20 @@ describe('skill test and the usage limit (R162, R163)', () => {
 	it('accepts the cases an incomplete result finished, and none with a run at the limit (R162)', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()
-		// only the outcome case's third runs reach the limit
-		const outcomeLimited: PromptfooRun = async (folder, config, out) => {
+		// only a case of the last round reaches the limit
+		const lastLimited: PromptfooRun = async (folder, config, out) => {
 			const ran = await fakeRun({})(folder, config, out)
 			if (!('output' in ran)) return ran
 			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
-				if (item['testCase'].description === 'two-prs' && item['repeatIndex'] === 2) {
+				if (item['testCase'].description === 'trigger-5' && item['repeatIndex'] === 2) {
 					item['response'].error = `limit reached: ${limitText}`
 					item['response'].metadata.limitReached = { text: limitText, started: false }
 				}
 			return ran
 		}
-		await test(skill.folder, outcomeLimited, root, '--accept')
+		await test(skill.folder, lastLimited, root, '--accept')
 		const entries = Object.keys(JSON.parse(readFileSync(join(skill.folder, 'evals', 'expected.json'), 'utf8')).entries)
-		expect(entries).toEqual(['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-5', 'trigger-6'])
+		expect(entries.sort()).toEqual(['trigger-1', 'trigger-2', 'trigger-3', 'trigger-4', 'trigger-6', 'two-prs'])
 	})
 
 	it('says at the top of the text report that the limit was reached, when it resets, and which runs are left', async () => {
@@ -2178,7 +2181,7 @@ describe('skill test and the usage limit (R162, R163)', () => {
 		await app.parse(['node', 'cyber-agentkit', 'skill', 'test', goodSkill().folder, '--root', root])
 		const lines = printed().split('\n')
 		expect(lines[1]).toMatch(
-			/^warning: incomplete: the usage limit was reached \(You've hit your 5-hour limit .*\); 8 runs are left and count toward no pass rate: .*two-prs \(with skill, run 3\), two-prs \(without skill, run 3\)/,
+			/^warning: incomplete: the usage limit was reached \(You've hit your 5-hour limit .*\); 20 runs are left and count toward no pass rate: .*two-prs \(with skill, run 3\), two-prs \(without skill, run 3\)/,
 		)
 		expect(printed()).toContain(
 			'incomplete: a case with a run at the limit gets no expected entry; run `skill test --resume`',
@@ -2198,7 +2201,8 @@ describe('skill test and the usage limit (R162, R163)', () => {
 			'3',
 			'["skill","baseline"]',
 		])
-		expect(tests).toHaveLength(7)
+		// one for the outcome case's third run, and three for each of the six trigger cases
+		expect(tests).toHaveLength(19)
 		expect(seen.config?.['evaluateOptions']).toMatchObject({ repeat: 1 })
 		const merged = latestOf(root)
 		expect(merged).not.toHaveProperty('incomplete')
@@ -3842,6 +3846,76 @@ describe('skill test phases (#639)', () => {
 		const latest = latestOf(root)
 		expect(latest.cases.map((item) => item.case)).toEqual(['two-prs'])
 		expect(latest.rounds).toMatchObject({ ran: 1, of: 3, problem: expect.stringContaining('the network went away') })
+	})
+
+	it('R245: lets a failure decide over the limit in the same round', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const text = "You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+		const run: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if (!('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results) {
+				if (item['testCase'].description === 'trigger-1') item['response'].metadata.fired = false
+				if (item['testCase'].description === 'trigger-2') item['response'].error = `limit reached: ${text}`
+			}
+			return ran
+		}
+		expect(await test(skill.folder, run, root, ...whole)).toBe(1)
+		const latest = latestOf(root)
+		expect(new Set(latest.incomplete?.left.map((item) => item.case))).toEqual(new Set(['trigger-2']))
+		expect(latest.rounds).toEqual({ ran: 2, of: 3, failed: ['trigger-1'], notReached: ['trigger-5', 'trigger-6'] })
+	})
+
+	it('R163: a resume finishes the cases the limit cut off before it starts the ones never run', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const limited: PromptfooRun = async (folder, config, out) => {
+			const ran = await fakeRun({})(folder, config, out)
+			if (!('output' in ran)) return ran
+			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+				if (item['testCase'].description === 'trigger-4' && item['repeatIndex'] === 2)
+					item['response'].error = "limit reached: You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+			return ran
+		}
+		await test(skill.folder, limited, root, ...whole)
+		const resumed = recording()
+		await test(skill.folder, resumed.run, root, '--resume')
+		expect(resumed.seen.map((round) => [...new Set(round)])).toEqual([['trigger-4'], ['trigger-5', 'trigger-6']])
+	})
+
+	it('R246: counts the rounds of every batch a failure stops, in the report and the saved result', async () => {
+		for (const all of [[], ['--batches', 'all']]) {
+			const root = gitRepo()
+			stdout.mockClear()
+			expect(await test(goodSkill().folder, fakeRun({}, false), root, '--batch-runs', '9', ...all)).toBe(1)
+			const rounds = latestOf(root).rounds
+			expect(rounds).toMatchObject({ ran: 1, failed: ['two-prs'] })
+			expect(rounds?.of).toBeGreaterThan(1)
+			expect([...(rounds?.notReached ?? [])].sort()).toEqual(['trigger-1', 'trigger-2', 'trigger-3'])
+		}
+	})
+
+	it('R248: does not say in --estimate that a failure stops the rounds with --keep-going', async () => {
+		const said = async (...more: string[]) => {
+			stdout.mockClear()
+			await cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' })
+				.command(createSkillCommand({ ...offline, runPromptfoo: fakeRun({}) }))
+				.parse([
+					'node',
+					'cyber-agentkit',
+					'skill',
+					'test',
+					goodSkill().folder,
+					'--root',
+					gitRepo(),
+					'--estimate',
+					...more,
+				])
+			return printed()
+		}
+		expect(await said()).toContain('a failed case stops the ones after it')
+		expect(await said('--keep-going')).not.toContain('a failed case stops')
 	})
 
 	it('R245: hands over the rounds left after the usage limit, and a resume runs them in rounds', async () => {

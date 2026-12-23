@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Category } from './category-score.js'
 import type { PlannedCase } from './test-plan.js'
-import { planRounds, roundsText, runRounds, sharedChangedScopes } from './test-rounds.js'
+import { planRounds, roundsText, runRounds, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
 
 const weights: Record<Category, number> = { corpus: 5, acceptance: 5, trigger: 3, unit: 2, edge: 1 }
 /** A case named `<scope>/<name>`, of the given category. */
@@ -40,6 +40,12 @@ describe('planRounds (#793)', () => {
 	it('E3: makes no probe when only one such scope has a case left', () => {
 		const rounds = plan([made('a/1'), made('b/1')], { failedLast: new Set(['a/1']), probeScopes: new Set(['a', 'b']) })
 		expect(rounds.map((round) => round.kind)).toEqual(['failed-last', 'scope'])
+	})
+
+	it('E2: finishes the round a usage limit cut off before any other, whatever scopes it holds', () => {
+		const cases = [made('a/1'), made('a/2'), made('b/1'), made('b/2')]
+		const rounds = plan(cases, { interrupted: new Set(['a/2', 'b/1']), failedLast: new Set(['a/2', 'b/2']) })
+		expect(ids(rounds)).toEqual([['a/2', 'b/1'], ['b/2'], ['a/1']])
 	})
 
 	it('E4: cuts a round where a batch could not hold it', () => {
@@ -92,6 +98,19 @@ describe('runRounds (#793)', () => {
 })
 
 describe('roundsText (#793)', () => {
+	it('E6: counts the rounds of the batches a failure stops, and none when they still run', () => {
+		const cases = [{ case: 'a', status: 'fail' }]
+		const later = [['b'], ['c', 'd']]
+		expect(withLaterRounds({ cases }, later, false)).toEqual({
+			ran: 1,
+			of: 3,
+			failed: ['a'],
+			notReached: ['b', 'c', 'd'],
+		})
+		expect(withLaterRounds({ cases }, later, true)).toBeUndefined()
+		expect(withLaterRounds({ cases: [{ case: 'a', status: 'pass' }] }, later, false)).toBeUndefined()
+	})
+
 	it('E6: names the failed cases, the rounds that ran, and the cases not reached', () => {
 		const text = roundsText({ ran: 2, of: 5, failed: ['b'], notReached: ['c', 'd'] }).join('\n')
 		expect(text).toContain('ran 2 of 5')

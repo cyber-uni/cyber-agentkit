@@ -18,6 +18,8 @@ Induced from `planRounds` in `test-rounds.ts` (cyber-agentkit#793).
 
 The use cases are left out, as in the specs beside this one: `instruction format` puts a blank line before a heading's annotation, and the spec check reads none there. Updated through the command: removed sdd.serves UC1.
 
+The review of cyber-agentkit#793 found a resume could drop finished runs, and a batched test left out the rounds of the batches it never started. Updated through the command: text.
+
 ## E3
 
 Induced from `sharedChangedScopes` in `test-rounds.ts` (cyber-agentkit#793).
@@ -41,3 +43,5 @@ The use cases are left out, as in the specs beside this one: `instruction format
 Induced from `roundsText` in `test-rounds.ts` (cyber-agentkit#793).
 
 The use cases are left out, as in the specs beside this one: `instruction format` puts a blank line before a heading's annotation, and the spec check reads none there. Updated through the command: removed sdd.serves UC2.
+
+The review of cyber-agentkit#793 found a resume could drop finished runs, and a batched test left out the rounds of the batches it never started. Updated through the command: text.

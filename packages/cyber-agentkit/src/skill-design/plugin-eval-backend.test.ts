@@ -626,6 +626,64 @@ describe('runPluginEvalTest', () => {
 		expect(keys(ran.result)).toEqual(keys(promptfoo.result))
 	})
 
+	describe('in rounds (#793)', () => {
+		const ids = (planned: TestPlan, kind: string) =>
+			planned.cases.filter((item) => item.kind === kind).map((item) => item.id)
+		const inRounds = async (change: (run: Record<string, any>, name: string) => void, keepGoing = false) => {
+			const skill = goodSkill()
+			const planned = plan()
+			const triggers = ids(planned, 'trigger')
+			const calls: string[][] = []
+			const run: PluginEvalRun = async (...given) => {
+				const ran = await fakePluginEval(calls)(...given)
+				if ('output' in ran)
+					for (const item of (ran.output as { cases: { name: string; arms: Record<string, any[]> }[] }).cases)
+						for (const one of item.arms['with'] ?? []) change(one, item.name)
+				return ran
+			}
+			const ran = await runPluginEvalTest({
+				plan: planned,
+				skill,
+				skillName: 'release-notes',
+				verification: 'v',
+				at: '2026-11-12T00:00:00.000Z',
+				rounds: [triggers.slice(0, 4), triggers.slice(4), ids(planned, 'outcome')],
+				keepGoing,
+				run,
+			})
+			if ('problem' in ran) throw new Error(ran.problem)
+			return { calls, result: ran.result, later: [...triggers.slice(4), ...ids(planned, 'outcome')] }
+		}
+		const failing = (run: Record<string, any>, name: string) => {
+			if (name.includes('trigger-1')) for (const grader of run['graders']) grader.passed = false
+		}
+		const limited = (run: Record<string, any>) => {
+			run['error'] = "You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+		}
+
+		it('R244: starts no round after one with a failed case, and names what was not reached', async () => {
+			const { calls, result, later } = await inRounds(failing)
+			expect(calls).toHaveLength(1)
+			expect(result.rounds).toEqual({ ran: 1, of: 3, failed: ['trigger-1'], notReached: later })
+		})
+
+		it('R248: runs every round when told to keep going', async () => {
+			const { calls, result } = await inRounds(failing, true)
+			expect(calls).toHaveLength(3)
+			expect(result.rounds).toEqual({ ran: 3, of: 3, failed: ['trigger-1'] })
+		})
+
+		it('R245: starts no round after the usage limit, and counts the runs of the later ones as left', async () => {
+			const { calls, result, later } = await inRounds(limited)
+			expect(calls).toHaveLength(1)
+			expect(result.rounds).not.toHaveProperty('notReached')
+			const left = new Set(result.incomplete?.left.map((item) => item.case))
+			for (const id of later) expect(left).toContain(id)
+			// four triggers and two more at 3 runs, and the outcome cases in both arms
+			expect(result.incomplete?.left).toHaveLength(result.totalRuns as number)
+		})
+	})
+
 	it('runs the baseline as a second suite on the plugin copy without the skill when the skill is in a plugin (R91)', async () => {
 		const skill = goodSkill()
 		const { mkdirSync, writeFileSync } = await import('node:fs')

@@ -132,8 +132,8 @@ import type {
 	Row,
 	TestResult,
 } from './test-result.js'
-import { caseActualModel, notRunKind, notRunLine } from './test-result.js'
-import { planRounds, roundsText, sharedChangedScopes } from './test-rounds.js'
+import { caseActualModel, limitReached, notRunKind, notRunLine } from './test-result.js'
+import { planRounds, roundsText, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
 import {
 	defaultTemplate,
 	resolveTestSandbox,
@@ -680,7 +680,7 @@ function testCommand({
 	const execute = async function (
 		this: { ui?: { displayLevel?: string } },
 		args: TestArgs,
-		batch?: { number: number; of: number; rounds: string[][]; sampled?: string[] },
+		batch?: { number: number; of: number; rounds: string[][]; later: string[][]; sampled?: string[] },
 	): Promise<Executed> {
 		const skill = readSkill(args.folder)
 		if (!skill) {
@@ -1059,6 +1059,13 @@ function testCommand({
 				{
 					scopeOf: (id) => scopes.get(id) ?? 'root',
 					weightOf: (item) => weights[categoryOf(item)],
+					interrupted: new Set(
+						resume?.rows.flatMap((row) =>
+							limitReached(row) || row.response?.metadata?.skipped || !row.testCase?.description
+								? []
+								: [row.testCase.description],
+						),
+					),
 					failedLast: new Set(lastSaved?.cases.flatMap((item) => (item.status === 'fail' ? [item.case] : []))),
 					probeScopes: sharedChangedScopes(staleness?.scopes ?? []),
 					fits: (cases) => {
@@ -1125,7 +1132,7 @@ function testCommand({
 									.map((line) => `${line}\n`)
 									.join('')
 							: ''
-					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}rounds: ${estimatedRounds}, one after another; a failed case stops the ones after it\n${showBatches ? batchesText(batches) : ''}`,
+					}${hint ? `hint: ${hint}\n` : ''}${estimateText(estimate)}rounds: ${estimatedRounds}, one after another${args['keep-going'] ? '' : '; a failed case stops the ones after it'}\n${showBatches ? batchesText(batches) : ''}`,
 			}
 		}
 		// Every case is current: nothing runs, and the report says so (R177).
@@ -1262,8 +1269,10 @@ function testCommand({
 				`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
 			)
 		}
+		const batchRounds = batch && withLaterRounds(ran.result, batch.later, !!args['keep-going'])
 		const recorded: TestResult = {
 			...ran.result,
+			...(batchRounds ? { rounds: batchRounds } : {}),
 			...(ran.result.agreement ? { agreement: withMovement(ran.result.agreement, before?.agreement) } : {}),
 			...(inputs
 				? {
@@ -1357,7 +1366,13 @@ function testCommand({
 			const ran = await execute.call(
 				this,
 				{ ...args, case: item.cases, all: undefined, accept: undefined, 'accept-passing': true, batches: undefined },
-				{ number: index + 1, of: batches.length, rounds: item.rounds, ...(sampled.length ? { sampled } : {}) },
+				{
+					number: index + 1,
+					of: batches.length,
+					rounds: item.rounds,
+					later: batches.slice(index + 1).flatMap((next) => next.rounds),
+					...(sampled.length ? { sampled } : {}),
+				},
 			)
 			if (ran.kind !== 'done') break
 			done.push(ran)
@@ -1380,7 +1395,7 @@ function testCommand({
 		const closing = stopped
 			? `batch ${done.length} of ${batches.length} stopped by the usage limit: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
 			: notReached.length
-				? `batch ${done.length} of ${batches.length} stopped by a failure; not reached in later batches: ${notReached.join(', ')}. Fix it, then run \`${command}\` again, or add --keep-going to run every round`
+				? `batch ${done.length} of ${batches.length} stopped by a failure. Fix it, then run \`${command}\` again, or add --keep-going to run every round`
 				: done.length === batches.length
 					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
 					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`

@@ -13,8 +13,8 @@ const sharedTextInput = 'SKILL.md shared text'
 /** The input names under which the root scope records its text, which holds the shared text. */
 const rootTextInputs: ReadonlySet<string> = new Set(['SKILL.md root text', 'SKILL.md body'])
 
-/** Why a round comes where it does: its cases failed last time, it probes shared text, or it is one of the rest. */
-export type RoundKind = 'failed-last' | 'probe' | 'scope'
+/** Why a round comes where it does: the usage limit cut its cases off partway, its cases failed last time, it probes shared text, or it is one of the rest. */
+export type RoundKind = 'interrupted' | 'failed-last' | 'probe' | 'scope'
 
 export type TestRound = {
 	kind: RoundKind
@@ -34,6 +34,8 @@ export function planRounds(
 	options: {
 		scopeOf: (id: string) => string
 		weightOf: (item: PlannedCase) => number
+		/** The cases a resume finds partly run: they finish first, as the round the limit cut off, so no finished run is lost. */
+		interrupted?: ReadonlySet<string>
 		failedLast?: ReadonlySet<string>
 		/** The scopes whose cases went stale through an input they share (`sharedChangedScopes`). */
 		probeScopes?: ReadonlySet<string>
@@ -67,8 +69,9 @@ export function planRounds(
 		}
 		return [...groups.values()].flatMap((group) => cut(group, kind, scopeOf((group[0] as PlannedCase).id)))
 	}
-	const failed = cases.filter((item) => options.failedLast?.has(item.id))
-	let rest = cases.filter((item) => !failed.includes(item))
+	const interrupted = cases.filter((item) => options.interrupted?.has(item.id))
+	const failed = cases.filter((item) => !interrupted.includes(item) && options.failedLast?.has(item.id))
+	let rest = cases.filter((item) => !interrupted.includes(item) && !failed.includes(item))
 	const probe: PlannedCase[] = []
 	for (const item of rest) {
 		const scope = scopeOf(item.id)
@@ -79,7 +82,7 @@ export function planRounds(
 	// One scope is no probe of text that several share.
 	const probes = probe.length > 1 ? cut(probe, 'probe') : []
 	if (probes.length) rest = rest.filter((item) => !probe.includes(item))
-	return [...grouped(failed, 'failed-last'), ...probes, ...grouped(rest, 'scope')]
+	return [...cut(interrupted, 'interrupted'), ...grouped(failed, 'failed-last'), ...probes, ...grouped(rest, 'scope')]
 }
 
 /** The scopes with stale cases that a changed input shared with another such scope made stale (R243). */
@@ -124,6 +127,26 @@ export async function runRounds(
 		if (ended.stop || (ended.failed.length && !keepGoing)) break
 	}
 	return { ran, failed }
+}
+
+/**
+ * A batch's rounds with those of the batches after it, when a failure or a round that could not run stops them all
+ * (R246); nothing when the later batches still run.
+ */
+export function withLaterRounds(
+	result: { rounds?: RoundsRun; cases: { case: string; status: string }[] },
+	later: string[][],
+	keepGoing: boolean,
+): RoundsRun | undefined {
+	const failed = result.cases.filter((item) => item.status === 'fail').map((item) => item.case)
+	if (!later.length || !(result.rounds?.problem || (failed.length && !keepGoing))) return undefined
+	const own = result.rounds ?? { ran: 1, of: 1 }
+	return {
+		...own,
+		of: own.of + later.length,
+		...(failed.length ? { failed } : {}),
+		notReached: [...(own.notReached ?? []), ...later.flat()],
+	}
 }
 
 /** The text report's lines for the rounds (R246): how many ran, and what stopped them with what was left. */

@@ -31,9 +31,18 @@ import {
 import { runsPluginPerRun } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
-import { type Reply, readPromptfooOutput, readReplies, type TestResult } from './test-result.js'
+import {
+	limitReached,
+	neverStarted,
+	type Reply,
+	type Row,
+	readPromptfooOutput,
+	readReplies,
+	type TestResult,
+} from './test-result.js'
 import { runRounds } from './test-rounds.js'
 import { type SandboxSettings, sandboxLabel } from './test-sandbox.js'
+import { recognizeUsageLimit } from './usage-limits.js'
 
 /**
  * `skill test` on Claude Code's own `claude plugin eval` (E-CC-H8). The plan becomes an eval suite in a copy of the
@@ -403,7 +412,9 @@ export function pluginEvalRows(output: unknown, plan: TestPlan, arms: { with?: s
 		for (const [arm, label] of Object.entries(arms) as [keyof NonNullable<EvalCase['arms']>, string][]) {
 			;(item.arms?.[arm] ?? []).forEach((run, index) => {
 				const graders = run.graders ?? []
-				const error = run.error && !(kind === 'trigger' && graders.length) ? run.error : undefined
+				// A trigger run that errored after its graders ran is still graded, unless the usage limit ended it (R162).
+				const graded = kind === 'trigger' && graders.length > 0
+				const error = run.error && (!graded || recognizeUsageLimit(run.error)) ? run.error : undefined
 				// A scaffold whose setup script failed (R156): `claude plugin eval` gives its stderr, lines joined by spaces
 				// (E-CC-H12), and the scaffold sends the script's stdout there too, so what comes before the marker is the
 				// script's output.
@@ -679,6 +690,7 @@ export async function runPluginEvalTest(
 			.map((round) => round.filter((id) => runnable.includes(id)))
 			.filter((round, _index, all) => round.length || all.length === 1)
 		let problem: string | undefined
+		let limited = false
 		const ended = await runRounds(
 			planned,
 			async (cases, number) => {
@@ -689,14 +701,22 @@ export async function runPluginEvalTest(
 					rows.length = before
 					return { failed: [], stop: true }
 				}
-				return { failed: failedCases(rows, plan, cases) }
+				const failed = failedCases(rows, plan, cases)
+				// As on promptfoo: a failure decides over the limit, else no later round starts and its runs count as left (R245).
+				const reached = (rows.slice(before) as Row[]).find(limitReached)
+				if (reached && (!failed.length || options.keepGoing)) {
+					limited = true
+					rows.push(...neverStarted(plan, planned.slice(number).flat(), reached))
+					return { failed, stop: true }
+				}
+				return { failed }
 			},
 			options.keepGoing,
 		)
 		if (problem && ended.ran === 1) return { problem: `claude plugin eval did not run: ${problem}` }
 		if (problem) warnings.push(`round ${ended.ran} of ${planned.length} did not run: ${problem}`)
 		const finished = problem ? ended.ran - 1 : ended.ran
-		const notReached = planned.slice(finished).flat()
+		const notReached = limited ? [] : planned.slice(finished).flat()
 		const reached = withoutCases(plan, notReached)
 		const rounds = roundsRun(planned.length, finished, ended.failed, notReached, problem)
 		const output = { results: { results: rows } }
