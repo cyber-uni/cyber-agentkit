@@ -93,6 +93,16 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 		expect(Object.keys(after.outside ?? {})).toEqual(['write'])
 	})
 
+	it('E14: makes the cases that read a file stale once when its opt-in comment ends in a stray `;` (R253)', () => {
+		const hashed = (opened: string) =>
+			read(optedInSkill({ 'references/write.md': `${opened}\n# Write\n\nText.\n` })).scopes['write']
+		const first = hashed('<!-- ail 1.0; imports.a: a.md; -->')
+		expect(first).not.toBe(hashed('<!-- ail 1.0; -->'))
+		// Only that once: it reads as the comment `instruction format` writes, and another declaration changes nothing.
+		expect(first).toBe(hashed('<!-- ail 1.0 -->'))
+		expect(first).toBe(hashed('<!-- ail 1.0; imports.a: a.md; imports.b: b.md; -->'))
+	})
+
 	it('E14: counts what looks like a declaration where it declares nothing (R253, R256)', () => {
 		const skill = scopedSkill({ 'references/write.md': '# Write\n\nText.\n' })
 		const before = read(skill)
