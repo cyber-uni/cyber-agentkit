@@ -2,6 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { run } from '../cli.js'
 import { assetSetup, binaryBytes, put } from './asset.fixtures.js'
 
+// The machine's own harness would add its managed folders and enabled plugins to every name.
+vi.mock('../detection/detect-harness.js', () => ({
+	detectHarness: () => ({ harness: 'unknown', evidence: [], candidates: [] }),
+}))
+
 const stdout = vi.spyOn(process.stdout, 'write').mockImplementation(() => true)
 const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
 const printed = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
@@ -46,6 +51,17 @@ describe('asset load of a binary file', () => {
 		const { png, load } = setup()
 		expect(await load('logo.png', '--format', 'json')).toBe(0)
 		expect(JSON.parse(printed())).toEqual([{ name: 'logo.png', status: 'found', path: png, format: 'binary' }])
+	})
+})
+
+describe('asset load of an empty file', () => {
+	it('E5: structured output keeps the empty content', async () => {
+		const { root, home, skill } = assetSetup()
+		vi.stubEnv('HOME', home)
+		put(skill, 'assets/e.json', '')
+		const args = ['asset', 'load', 'e.json', '--root', root, '--default', skill, '--format', 'json']
+		expect(await run(['node', 'cyber-agentkit', ...args])).toBe(0)
+		expect(JSON.parse(printed())).toEqual([{ name: 'e.json', status: 'found', content: '', format: 'json' }])
 	})
 })
 

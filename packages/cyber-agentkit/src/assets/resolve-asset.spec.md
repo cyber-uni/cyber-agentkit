@@ -16,7 +16,7 @@ Decides whether a name is a full file name or a bare one, the only place that do
 ## Criteria
 
 - **E1** (induced) a full file name is answered by the file of exactly that name from the highest tier that holds one, whatever its extension, an empty file included.
-  <!-- ail sdd.from: asset#R81 -->
+  <!-- ail sdd.from: asset#{R81, R94} -->
 - **E2** (induced) a name that can be either is a full file name when a file of exactly that name is in any folder read, or, qualified, in that plugin's folder; otherwise it is a bare name.
   <!-- ail sdd.from: asset#{R83, R84} -->
 - **E3** (induced) a bare name finds only a file with a bare-name extension, within one folder the first in their order.

@@ -302,6 +302,8 @@ Spec judge, second round, cyber-agentkit#798: from the code, `readContribution` 
 
 Reconcile of cyber-agentkit#798 from src/assets/resolve-asset.ts: a tier file with nothing but white space gives way to a lower tier for a bare name, which the statement did not say. The behavior predates the change. Added the last sentence. Updated through the command: text.
 
+Cold review of the Reconcile: the sentence did not define empty, nor say what happens to the folder's other files or when nothing is below. From src/assets/resolve-asset.ts. Updated through the command: text.
+
 ## R6.1
 
 Induced from asset-command by the Write of cyber-agentkit#798: the edge follows how the code is split.
@@ -406,6 +408,20 @@ Induced from asset-resolve-command: `asset names` reads the skill's own files th
 
 Induced from src/assets/asset.command.ts by the Reconcile of cyber-agentkit#798: the file was read as text, which corrupted a binary file.
 
+Cites the source file it was induced from. Updated through the command: added sdd.from src/assets/asset.command.ts.
+
 ## R93.1
 
 Induced from asset-command: the edge follows how the code is split.
+
+## R94
+
+Induced by the Reconcile of cyber-agentkit#798: R92 passes an empty file over, and nothing on this rung said a full file name differs. R81 is directed, so it is not edited.
+
+## R94.1
+
+Induced from resolve-asset: the edge follows how the code is split.
+
+## R94.2
+
+Induced from asset-resolve-command: the edge follows how the code is split.

@@ -76,7 +76,7 @@ permission allow/deny list, say).
 
 - **Trigger:** the author wants to see or change a file in a skill's `assets/` folder.
 - **Entry points:** the `asset` skill, primary; the commands `asset list`, `show`, `create`, `update`, and `delete`.
-- **Inputs:** the skill folder, and, for all but `list`, an asset path (K2); for `create` and `update`, the text or a file to take it from.
+- **Inputs:** the skill folder, and, for all but `list`, an asset path (K2); for `create` and `update`, the text, or a file whose bytes to write.
 - **Success:** `list` gives every file under `assets/` as an asset path with its size. `show <path>` prints a text
   file. `create <path>` writes a new file from `--content` or `--from <file>`. `update <path>` replaces an existing
   file. `delete <path>` removes it and any folder it leaves empty.
@@ -168,10 +168,12 @@ permission allow/deny list, say).
   <!-- ail -->
 - **R91** (assumed) No by-name call reads a `references/` folder, and no reference command reads `assets/`. (UC2)
   <!-- ail -->
-- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. An empty file is passed over for one in a lower tier. (UC2)
+- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. An empty file is passed over for one in a lower tier. Empty means nothing but white space; the other files of its folder are passed over with it, and when no lower tier holds the name, it is missing. (UC2)
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 - **R93** (induced) By path, `create` and `update` write the bytes of the file `--from` names unchanged, a binary file's included. (UC1)
-  <!-- ail sdd.from: UC1 -->
+  <!-- ail sdd.from: UC1, src/assets/asset.command.ts -->
+- **R94** (induced) An empty file of a full file name answers it: R92 passes an empty file over for a bare name only. (UC2)
+  <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 
 ## Open questions
 

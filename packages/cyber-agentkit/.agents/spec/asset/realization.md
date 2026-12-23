@@ -16,7 +16,7 @@ metadata:
 
 # Realization: asset
 
-The realization of the [asset](README.md) design criteria that loading by full file name (#798) touches. The pieces are in `src/assets/`. `resolve-asset` alone decides whether a name is a full file name or a bare one; the other by-name pieces read its answer.
+The realization of the [asset](README.md) design criteria that #798 touches. The pieces are in `src/assets/`. `resolve-asset` alone decides whether a name is a full file name or a bare one; the other by-name pieces read its answer.
 
 ## R6
 
@@ -114,6 +114,13 @@ The realization of the [asset](README.md) design criteria that loading by full f
 
 - **R93.1** (induced) cli -> write-command: [asset-command intent](../../../src/assets/asset-command.spec.md#intent). Tests: vitest tests `src/assets/asset.command.test.ts#E2`.
   <!-- ail sdd.from: asset-command -->
+
+## R94
+
+- **R94.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E1`.
+  <!-- ail sdd.from: resolve-asset -->
+- **R94.2** (induced) cli -> load-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E5`.
+  <!-- ail sdd.from: asset-resolve-command -->
 
 ## Untraced
 

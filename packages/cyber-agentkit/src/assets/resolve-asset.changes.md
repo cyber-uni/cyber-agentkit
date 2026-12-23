@@ -6,6 +6,8 @@ The record of the statements of `resolve-asset.spec.md`.
 
 Created through the command (induced), from asset#R81.
 
+Cites the design criterion added for the empty file. Updated through the command: added sdd.from asset#R94.
+
 ## E2
 
 Created through the command (induced), from asset#{R83, R84}.
