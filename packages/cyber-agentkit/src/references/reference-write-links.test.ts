@@ -5,6 +5,7 @@ import {
 	mkdtempSync,
 	readdirSync,
 	readFileSync,
+	readlinkSync,
 	renameSync,
 	rmSync,
 	symlinkSync,
@@ -13,10 +14,13 @@ import {
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { holds } from '../assets/link-location.js'
+import { editFrontmatter } from './create-reference.js'
 import { bundleDefaults } from './reference-bundle.js'
 import { customizeReference } from './reference-customize.js'
 import type { ReferenceLayers } from './reference-layers.js'
 import { migrateReferences } from './reference-migrate.js'
+import { referenceNotice } from './reference-notice.js'
 import { createReference, deleteReference } from './write-reference.js'
 
 function tempDir(): string {
@@ -461,12 +465,111 @@ describe('migrate and links', () => {
 		expect(existsSync(join(s.root, '.agents/references/new.md'))).toBe(true)
 	})
 
+	/**
+	 * What links, a taken name, and a second file do to the renaming of `old` to `new` (R227). `old` is a
+	 * data file and its metadata file, which holds the content change; `old2` is another such pair that
+	 * `new` is renamed from too. `k`, renamed to `k2`, is what a link to a moved file leads to.
+	 */
+	const plans = [
+		// block, new name taken, second pair, `old` moves, `old2` moves, `old`'s content is written
+		['nothing', false, false, true, false, true],
+		['nothing', false, true, true, false, true],
+		['nothing', true, false, false, false, true],
+		['nothing', true, true, false, false, true],
+		['its own file linked out', false, false, false, false, false],
+		['its own file linked out', false, true, false, true, false],
+		['its own file linked out', true, false, false, false, false],
+		['its own file linked out', true, true, false, false, false],
+		['its sibling linked out', false, false, false, false, true],
+		['its sibling linked out', false, true, false, true, true],
+		['its sibling linked out', true, false, false, false, true],
+		['its sibling linked out', true, true, false, false, true],
+		['a link to a moved file', false, false, false, false, false],
+		['a link to a moved file', false, true, false, true, false],
+		['a link to a moved file', true, false, false, false, false],
+		['a link to a moved file', true, true, false, false, false],
+	] as const
+
+	describe.each([true, false])('with a content change: %s', (change) => {
+		it.each(plans)('%s, name taken %s, second pair %s', (block, taken, second, moves, secondMoves, written) => {
+			const s = setup()
+			const dir = join(s.root, '.agents/references')
+			const current = (name: string) => editFrontmatter('', { notice: referenceNotice(name) })
+			const meta = change ? '---\ndescription: held\n---\n' : current('old')
+			write(s.home, 'acme/references/_renames.yaml', 'old: new\nold2: new\nk: k2\n')
+			const put = (file: string, text: string, linked: boolean) =>
+				linked ? link(write(s.outside, file, text), dir, file) : write(dir, file, text)
+			put('old.json', '1\n', block === 'its sibling linked out')
+			if (block === 'a link to a moved file') link(write(dir, 'k.md', meta), dir, 'old.meta.md')
+			else put('old.meta.md', meta, block === 'its own file linked out')
+			if (taken) write(dir, 'new.json', '0\n')
+			if (second) {
+				write(dir, 'old2.json', '2\n')
+				write(dir, 'old2.meta.md', current('old2'))
+			}
+			const outside = snapshot(s.outside)
+
+			const plan = migrate(s)
+			const applied = migrate(s, { write: true })
+
+			expect(applied.rows).toEqual(plan.rows)
+			expect(snapshot(s.outside)).toEqual(outside)
+			const at = (file: string) => holds(join(dir, file))
+			expect([at('old.json'), at('old.meta.md')]).toEqual([!moves, !moves])
+			expect([at('old2.json'), at('old2.meta.md')]).toEqual([second && !secondMoves, second && !secondMoves])
+			const data = moves ? '1\n' : secondMoves ? '2\n' : taken ? '0\n' : undefined
+			expect(at('new.json') ? readFileSync(join(dir, 'new.json'), 'utf8') : undefined).toBe(data)
+			// The link stays as it was for a person to fix, and there may be nothing left to read through it.
+			if (block === 'a link to a moved file') expect(readlinkSync(join(dir, 'old.meta.md'))).toBe(join(dir, 'k.md'))
+			else {
+				const held = readFileSync(join(dir, moves ? 'new.meta.md' : 'old.meta.md'), 'utf8')
+				expect(held.includes('notice:')).toBe(!change || written)
+			}
+			const renames = plan.rows.filter((row) => row.form === 'renamed' && /^old\./.test(row.from))
+			expect(renames.map((row) => row.manual === undefined)).toEqual([moves, moves])
+		})
+	})
+
+	it('gives the new name to another file when the one a link to a moved file holds stays', () => {
+		const s = setup()
+		const dir = join(s.root, '.agents/references')
+		write(s.home, 'acme/references/_renames.yaml', 'old: new\nold2: new\nk: k2\n')
+		link(write(dir, 'k.md', legacy), dir, 'old.md')
+		write(dir, 'old2.md', legacy)
+
+		const rows = migrate(s, { write: true }).rows
+		expect(rows.filter((row) => row.manual?.includes('already has'))).toEqual([])
+		expect(['old.md', 'old2.md', 'new.md', 'k2.md'].map((file) => holds(join(dir, file)))).toEqual([
+			true,
+			false,
+			true,
+			true,
+		])
+	})
+
+	it('keeps a file’s own change when a sibling linked out keeps its name from moving', () => {
+		const s = setup()
+		const dir = join(s.root, '.agents/references')
+		write(s.home, 'acme/references/_renames.yaml', 'old: new\n')
+		const own = write(dir, 'old.md', legacy)
+		link(write(s.outside, 'old.json', '{}\n'), dir, 'old.json')
+		write(dir, 'new.md', legacy)
+
+		migrate(s, { write: true })
+		expect(readFileSync(own, 'utf8')).toContain('merge: replace')
+	})
+
 	it('does not move a file onto a link to nothing', () => {
 		const s = setup()
 		write(s.home, 'acme/references/_renames.yaml', 'old: new\n')
 		const path = write(s.root, '.agents/references/old.md', legacy)
-		link(join(s.outside, 'new.md'), s.root, '.agents/references/new.md')
-		expectManual(s, path)
+		const away = link(join(s.outside, 'new.md'), s.root, '.agents/references/new.md')
+
+		const rows = migrate(s, { write: true }).rows
+		expect(rows.find((row) => row.form === 'renamed')?.manual).toMatch(/link/)
+		expect(readFileSync(path, 'utf8')).toContain('merge: replace')
+		expect(lstatSync(away).isSymbolicLink()).toBe(true)
+		expect(snapshot(s.outside)).toEqual([])
 	})
 
 	it('does not move a qualified override out of a folder linked outside', () => {
