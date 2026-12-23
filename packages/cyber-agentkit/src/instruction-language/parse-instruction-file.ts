@@ -183,7 +183,8 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
  * `path` is the file's own path, which relative edge targets are resolved against. It is lenient: an annotation with an
  * unknown key is kept, a comment that is not an annotation is skipped, reserved syntax stays plain text, and a duplicate
  * id or an unresolved edge is reported in the model. Edges to other files stay `unchecked`; see
- * `resolveInstructionEdges`.
+ * `resolveInstructionEdges`. It answers `undefined` too for a file whose front matter writes a declaration of a short key
+ * twice, which may opt in and cannot be read; `checkInstructionFile` tells the two apart.
  */
 export function parseInstructionFile(
 	text: string,

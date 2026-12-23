@@ -4,6 +4,7 @@ import { withHeadingComment } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { readLinks } from './read-markdown.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { isUrl, pathFrom } from './resolve-edges.js'
 import { asWritten, normalizedText } from './rewrite-uses.js'
 import { idGrammar } from './section-address.js'
@@ -42,6 +43,8 @@ function optedSource(text: string): {
 	const plain = normalizedText(text)
 	if (parseInstructionFile(plain, 'AGENTS.md')?.version === '1.0')
 		return { source: plain, already: true, optIn: 'already' }
+	const repeated = findRepeatedDeclaration(plain)
+	if (repeated) return { source: plain, already: false, optIn: 'frontmatter', blocked: repeated.message }
 	const front = frontMatterBlock(plain)
 	if (!front) return { source: `${initOptInMarker}\n\n${plain}`, already: false, optIn: 'comment' }
 	const raw = front.raw

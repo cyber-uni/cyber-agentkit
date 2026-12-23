@@ -20,7 +20,10 @@ import {
 	parseInstructionTree,
 } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
-import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
+import {
+	findRepeatedDeclaration,
+	type InstructionRepeatedDeclaration,
+} from '../instruction-language/repeated-declaration.js'
 import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
@@ -347,6 +350,15 @@ function readInstructionFile(file: string): { text: string; path: string } {
 	return repeated ? fail(repeated.code, `${file}:${repeated.line}: ${repeated.message}`) : read
 }
 
+/** Fails when a library function answers that a file writes a declaration twice, which `readInstructionFile` finds first. */
+function refuseRepeated<Answer extends { status: string }>(
+	answer: Answer,
+): asserts answer is Exclude<Answer, InstructionRepeatedDeclaration> {
+	if (answer.status !== 'repeated-declaration') return
+	const { path, line, message } = answer as unknown as InstructionRepeatedDeclaration
+	fail('repeated-declaration', `${path}:${line}: ${message}`)
+}
+
 /** What `check` and `format` report of a problem: the fields both kinds of problem carry. */
 type ReportedProblem = Pick<InstructionCheckProblem, 'severity' | 'message' | 'line' | 'section'> & { code: string }
 
@@ -646,6 +658,7 @@ function traceCommand(): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const traced = traceInstructionIdAcross(text, path, args.id, others)
+			refuseRepeated(traced)
 			if (traced.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -775,6 +788,7 @@ function renameCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const renamed = renameInstructionIdAcross(text, path, args.id, args.nextId, others)
+			refuseRepeated(renamed)
 			if (renamed.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -855,6 +869,7 @@ function annotateCommand({ writeFile }: InstructionCommandOptions): cli.Command 
 				return fail('invalid-value', 'give the value to set, or `--remove` with no value')
 			const { text, path } = readInstructionFile(args.file)
 			const answer = annotateInstructionId(text, path, args.id, args.key, items)
+			refuseRepeated(answer)
 			if (answer.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -939,6 +954,7 @@ function deleteCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const deleted = deleteInstructionIdAcross(text, path, args.id, others)
+			refuseRepeated(deleted)
 			if (deleted.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1011,6 +1027,7 @@ function moveCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const moved = moveInstructionSectionAcross(text, path, args.id, args.to, others)
+			refuseRepeated(moved)
 			if (moved.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1145,6 +1162,7 @@ function splitCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 				{ at: args.at, nextId: args['next-id'], edges },
 				alsoFiles.map((file) => ({ text: file.text, path: file.path, edges: otherEdges.get(file.path) ?? {} })),
 			)
+			refuseRepeated(split)
 			if (split.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1233,6 +1251,7 @@ function mergeCommand({ writeFile }: InstructionCommandOptions): cli.Command {
 			const { text, path } = readInstructionFile(args.file)
 			const others = (args.also ?? []).map((file) => readInstructionFile(file))
 			const merged = mergeInstructionSectionAcross(text, path, args.keep, args.from, others)
+			refuseRepeated(merged)
 			if (merged.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',
@@ -1310,6 +1329,7 @@ function findCommand(): cli.Command {
 		async run(this: { format: Format }, args: { file: string; id: string }) {
 			const { text, path } = readInstructionFile(args.file)
 			const found = findInstructionSection(text, path, args.id)
+			refuseRepeated(found)
 			if (found.status === 'not-opted-in')
 				return fail(
 					'not-opted-in',

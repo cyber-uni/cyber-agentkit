@@ -2,13 +2,14 @@ import { type Declaration, droppedDeclaration } from './declaration.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
 import { changeDeclarations, type InstructionChangeRefusal, replaceSpans, withoutOthers } from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What merging two sections in one opted-in file answers (instruction-merge R1 to R7). */
 export type InstructionMerge =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string }
 	| { status: 'not-found' }
 	| { status: 'invalid-merge' }
@@ -23,7 +24,7 @@ export type InstructionMergeFile = {
 
 /** What merging two sections across named files answers (instruction-merge-across-files R1 to R14). */
 export type InstructionMergeAcross =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten'; text: string; others: InstructionMergeFile[] }
 	| { status: 'not-found' }
 	| { status: 'invalid-merge' }
@@ -34,7 +35,7 @@ export type InstructionMergeAcross =
  * Merges two declared sections of the same parent: keeps the first id, places the second section
  * under the first, drops the second id, and rewrites every same-file `depends` edge that named
  * either section or a declaration under the second (instruction-merge R1 to R8).
- * Answers `not-opted-in` when the file does not opt in. The given text is not changed.
+ * Answers `not-opted-in` when the file does not opt in, and `repeated-declaration` when its front matter writes a declaration twice. The given text is not changed.
  */
 export function mergeInstructionSection(text: string, path: string, keep: string, from: string): InstructionMerge {
 	return withoutOthers(mergeInstructionSectionAcross(text, path, keep, from))
@@ -43,7 +44,7 @@ export function mergeInstructionSection(text: string, path: string, keep: string
 /**
  * Merges two declared sections of the same parent and rewrites every `depends` edge that named the dropped section,
  * or a declaration under it, in that file and in each named other file (instruction-merge-across-files R1 to R14).
- * Answers `not-opted-in` when the merged file does not opt in. A named other file that does not opt in is left as written.
+ * Answers `not-opted-in` when the merged file does not opt in. A named other file whose front matter writes a declaration twice refuses it, and one that does not opt in is left as written.
  * When the merge is refused, no named file is rewritten. The given texts are not changed.
  */
 export function mergeInstructionSectionAcross(
@@ -54,7 +55,9 @@ export function mergeInstructionSectionAcross(
 	others: readonly InstructionTraceFile[] = [],
 ): InstructionMergeAcross {
 	const model = parseInstructionFile(text, path)
-	if (model === undefined) return { status: 'not-opted-in' }
+	if (model === undefined) return whyNoModel(text, path)
+	const unread = repeatedAmong(path, others)
+	if (unread !== undefined) return unread
 	const plan = planMerge(model, keep, from)
 	if (plan.status !== 'planned') return plan
 	return changeDeclarations(text, { path, model }, others, {

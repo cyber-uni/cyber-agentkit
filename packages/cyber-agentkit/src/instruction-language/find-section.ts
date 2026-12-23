@@ -1,5 +1,6 @@
 import type { InstructionRange } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { matchAddress } from './section-address.js'
 
 /** What finding an address answers: the section or the entry it names, or why there is none. */
@@ -26,7 +27,7 @@ export type FoundSection =
 			/** The file's own text of that range, with its line ends: what an edge to the section reaches. */
 			text: string
 	  }
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'not-found' }
 	/**
 	 * The address matches more than one section or entry (under different parents or with different namespaces) and equals
@@ -49,7 +50,7 @@ export function findInstructionSection(
 	given?: Record<string, unknown>,
 ): FoundSection {
 	const model = parseInstructionFile(text, path, given)
-	if (!model) return { status: 'not-opted-in' }
+	if (!model) return given === undefined ? whyNoModel(text, path) : { status: 'not-opted-in' }
 	const match = matchAddress(model, address)
 	if (match.status === 'ambiguous') return { status: 'ambiguous', paths: match.paths }
 	if (match.status === 'none') return { status: 'not-found' }

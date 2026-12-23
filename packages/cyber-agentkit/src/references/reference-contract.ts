@@ -173,7 +173,8 @@ function topLevelSection(
 	const model = parseInstructionFile(content, path, given)
 	if (!model) return undefined
 	const found = findInstructionSection(content, path, address, given)
-	if (found.status === 'not-opted-in' || found.status === 'not-found') return undefined
+	if (found.status === 'not-opted-in' || found.status === 'repeated-declaration' || found.status === 'not-found')
+		return undefined
 	if (found.status === 'ambiguous')
 		return { problem: `${address} names more than one section: ${found.paths.join(', ')}` }
 	if (found.kind !== 'section') return { problem: `${address} names an entry, not a party's section` }

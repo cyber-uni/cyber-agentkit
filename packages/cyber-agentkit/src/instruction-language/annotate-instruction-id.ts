@@ -12,11 +12,12 @@ import { withHeadingComment } from './heading-annotation-run.js'
 import type { InstructionModel } from './instruction-model.js'
 import { type InstructionLayoutComment, readInstructionLayout } from './parse-instruction-file.js'
 import { itemColumn } from './read-markdown.js'
+import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { asWritten, normalizedText } from './rewrite-uses.js'
 
 /** What setting or removing one key of a declaration answers (instruction-annotate R1 to R7). */
 export type InstructionAnnotate =
-	| { status: 'not-opted-in' }
+	| InstructionNoModel
 	| { status: 'rewritten' | 'unchanged'; text: string }
 	| { status: 'not-found' }
 	| { status: 'ambiguous'; paths: string[] }
@@ -44,7 +45,7 @@ export function annotateInstructionId(
 ): InstructionAnnotate {
 	const source = normalizedText(text)
 	const read = readInstructionLayout(source, path)
-	if (read === undefined) return { status: 'not-opted-in' }
+	if (read === undefined) return whyNoModel(text, path)
 	if (key === 'id' || !(coreKeys.includes(key) || isPrefixedKey(key))) return { status: 'invalid-key' }
 	const found = findDeclaration(read.model, address)
 	if (found.status !== 'found') return found

@@ -1,8 +1,20 @@
 import { parseDocument } from 'yaml'
 import { frontMatterBlock, repeatedDeclaration } from './front-matter.js'
+import { normalizePath } from './resolve-edges.js'
 
 /** The problem of a file whose front matter writes a declaration twice, on the line of the second one. */
 export type RepeatedDeclaration = { code: 'repeated-declaration'; message: string; line: number }
+
+/** A file that has no model because its front matter writes a declaration twice: which file, and where. */
+export type InstructionRepeatedDeclaration = {
+	status: 'repeated-declaration'
+	path: string
+	message: string
+	line: number
+}
+
+/** Why a file has no model. */
+export type InstructionNoModel = { status: 'not-opted-in' } | InstructionRepeatedDeclaration
 
 const blockOf = (text: string) => frontMatterBlock(text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n'))
 
@@ -20,6 +32,30 @@ export function findRepeatedDeclaration(text: string): RepeatedDeclaration | und
 			line: found.line,
 		}
 	)
+}
+
+/** Why a file `parseInstructionFile` finds no model in has none (instruction-model/imports R5). */
+export function whyNoModel(text: string, path: string): InstructionNoModel {
+	const found = findRepeatedDeclaration(text)
+	return found === undefined
+		? { status: 'not-opted-in' }
+		: { status: 'repeated-declaration', path, message: found.message, line: found.line }
+}
+
+/**
+ * The first of the files beside the one at `home` that has no model because its front matter writes a declaration twice.
+ * Whether such a file uses a declaration of the home file cannot be told, so a change or a trace names it instead of
+ * passing it over as one that did not opt in (instruction-model/imports R5, R15).
+ */
+export function repeatedAmong(
+	home: string,
+	others: readonly { path: string; text: string }[],
+): InstructionRepeatedDeclaration | undefined {
+	for (const { path, text } of others) {
+		const why = normalizePath(path) === normalizePath(home) ? undefined : whyNoModel(text, path)
+		if (why?.status === 'repeated-declaration') return why
+	}
+	return undefined
 }
 
 /**

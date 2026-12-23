@@ -137,7 +137,8 @@ export type InstructionTree = {
 /**
  * Reads an opted-in instruction file into a syntax tree of its Markdown nodes, each with its source range, and overlays
  * the AIL nodes the model knows (instruction-syntax-tree R1 to R6). Answers `undefined` when the file
- * does not opt in.
+ * does not opt in, and for one whose front matter writes a declaration of a short key twice, which cannot be read;
+ * `checkInstructionFile` tells the two apart.
  */
 export function parseInstructionTree(
 	text: string,
