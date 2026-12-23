@@ -43,7 +43,8 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 	const path = join(dir, `${name.name}.select`)
 	const location = tierFileLocation(path, args.scope ?? 'project', args.root, args.home)
 	if (args.clear) {
-		if (!existsSync(path)) throw new AssetError('no-file', `${path} does not exist, so there is no selection to clear.`)
+		// A link is there to remove even when it dangles.
+		if (!holds(path)) throw new AssetError('no-file', `${path} does not exist, so there is no selection to clear.`)
 		rmSync(path)
 	} else {
 		const current = resolveAsset(name, layers)

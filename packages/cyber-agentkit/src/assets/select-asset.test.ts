@@ -186,4 +186,15 @@ describe('select asset: the folders and the repository of the link checks', () =
 		select({ root: linked })
 		expect(existsSync(join(root, 'shared/x.json.select'))).toBe(true)
 	})
+
+	it('E10: clears a selection link that dangles, and leaves what it names alone', () => {
+		for (const scope of ['project', 'user'] as const) {
+			const { root, home, select } = setup()
+			const link = join(scope === 'user' ? home : root, '.agents/assets/x.json.select')
+			mkdirSync(join(link, '..'), { recursive: true })
+			symlinkSync(join(root, 'none'), link)
+			expect(select({ scope, clear: true }).cleared).toBe(true)
+			expect(() => lstatSync(link)).toThrow()
+		}
+	})
 })
