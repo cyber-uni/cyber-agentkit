@@ -1,0 +1,27 @@
+# cyber-agentkit instruction merge
+
+> Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.
+
+Merge two declared sections of the same parent in an opted-in agent instruction file: keep the first id, place the second section under the first, drop the second id, and rewrite every depends edge and mention that named the dropped section, or a declaration under it, so it names what remains, in that file and, with `--also`, in each named other file. Writes each rewritten file in place. A file that does not opt in is not rewritten. A named other file that does not opt in is left as written. Fails when the file does not opt in, an address names nothing or more than one section, the two sections do not share a parent, an address names the same section twice, or the merge would duplicate an id or write a heading level outside 1 to 6. When the merge is refused, no named file is written. A write that fails is restored, so no named file is left changed.
+
+## Synopsis
+
+```text
+cyber-agentkit instruction merge <arguments> [options]
+```
+
+## Arguments
+
+| Argument | Type | Required | Description |
+| --- | --- | --- | --- |
+| `file` | string | yes | The instruction file. |
+| `keep` | string | yes | The address of the section to keep: an id, an id path such as `commit-discipline/references`, or a trailing part of one. |
+| `from` | string | yes | The address of the section to merge into the kept section, named the same way. |
+
+## Options
+
+| Option | Type | Required | Description |
+| --- | --- | --- | --- |
+| `--also` | string[] | no | Another file whose depends edges and mentions that named the dropped section, or a declaration under it, should follow the merge. Repeat it for more files. A file that does not opt in is left as written. |
+
+Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
