@@ -234,6 +234,17 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		each({ 'imports.web': 'https://example.com/a, https://example.com/b' }, undefined, (model) =>
 			expect(codes(model)).toEqual(['invalid-declaration']),
 		)
+		// A `;` ends an item of the comment, so a URL that holds one goes in front matter or is written with `%3B` (R31).
+		const semicolon = 'https://example.com/a;b'
+		const inFront = parseInstructionFile(
+			`---\nmetadata:\n  ail: "1.0"\n  ail.imports.web: ${semicolon}\n---\n# T\n`,
+			'x.md',
+		)
+		expect(inFront?.declarations?.[0]?.target).toBe(semicolon)
+		const inComment = (url: string) => parseInstructionFile(`<!-- ail 1.0; imports.web: ${url} -->\n# T\n`, 'x.md')
+		expect(inComment(semicolon)?.declarations?.[0]?.target).toBe('https://example.com/a')
+		expect(inComment(semicolon)?.problems.map(({ code }) => code)).toEqual(['malformed-annotation'])
+		expect(inComment('https://example.com/a%3Bb')?.declarations?.[0]?.target).toBe('https://example.com/a%3Bb')
 		each({ 'imports.a': 'a.md,b.md' }, undefined, (model) => expect(codes(model)).toEqual(['invalid-declaration']))
 		const fragment = { 'imports.web': 'https://example.com/a#The%20Rule/§2' }
 		each(fragment, '# T\n<!-- ail id: t; depends: web -->\n', (model) => expect(codes(model)).toEqual([]))
@@ -289,6 +300,18 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			['docs/b@2', undefined],
 			['https://x.example/@me', undefined],
 		])
+	})
+
+	it('E32: takes only a whole number as the version of an implements (R13, R29)', () => {
+		each({ 'implements.a': 'ref:scaffold.recipe@12' }, undefined, (model) => {
+			expect(codes(model)).toEqual([])
+			expect(model.declarations?.[0]?.version).toBe('12')
+		})
+		for (const version of ['1.2', 'latest', 'v1', '', '-1'])
+			each({ 'implements.a': `ref:scaffold.recipe@${version}` }, undefined, (model) => {
+				expect(codes(model), version).toEqual(['invalid-declaration'])
+				expect(model.declarations, version).toBeUndefined()
+			})
 	})
 
 	it("E11: lists the reference system's own line as an implements without a key (R14)", () => {
@@ -381,15 +404,6 @@ describe('findRepeatedDeclaration', () => {
 		expect(findRepeatedDeclaration(elsewhere)).toBeUndefined()
 	})
 
-	it('E15: finds none in front matter that reads, or that is unreadable for another reason (imports R4, R5)', () => {
-		for (const lines of [
-			'  ail.imports.ctl: a.md\n  ail.implements.ctl: a.md\n',
-			'  ail.imports.ctl: a.md\n  other: 1\n  other: 2\n',
-			'  ail.imports.ctl: [a.md\n',
-		])
-			expect(findRepeatedDeclaration(front(lines))).toBeUndefined()
-	})
-})
 	it('E15: finds one whatever the two values are, and none written inside a value (imports R5)', () => {
 		const values = [
 			' b.md',
@@ -415,3 +429,12 @@ describe('findRepeatedDeclaration', () => {
 		expect(findRepeatedDeclaration(front(`  other: 1\n${inside}`))).toBeUndefined()
 	})
 
+	it('E15: finds none in front matter that reads, or that is unreadable for another reason (imports R4, R5)', () => {
+		for (const lines of [
+			'  ail.imports.ctl: a.md\n  ail.implements.ctl: a.md\n',
+			'  ail.imports.ctl: a.md\n  other: 1\n  other: 2\n',
+			'  ail.imports.ctl: [a.md\n',
+		])
+			expect(findRepeatedDeclaration(front(lines))).toBeUndefined()
+	})
+})

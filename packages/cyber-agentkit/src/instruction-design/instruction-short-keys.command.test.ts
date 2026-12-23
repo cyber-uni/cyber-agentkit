@@ -59,6 +59,7 @@ metadata:
   ail.imports.gone: gone.md
   ail.imports.old: ref:recipe@1
   ail.imports.web: https://example.com/page#part
+  ail.implements.odd: ref:recipe@1.2
 ---
 # T
 
@@ -73,11 +74,12 @@ metadata:
 			[7, 'invalid-declaration'],
 			[8, 'missing-declared-file'],
 			[9, 'import-version'],
-			[16, 'unresolved-edge'],
+			[11, 'invalid-declaration'],
+			[17, 'unresolved-edge'],
 		] as const
 		expect(await run('check', file)).toBe(1)
 		for (const [line, code] of problems) expect(printed()).toContain(`${file}:${line}: error ${code}: `)
-		expect(printed()).toContain(`${file}: failed (6 failing, 0 warnings)`)
+		expect(printed()).toContain(`${file}: failed (7 failing, 0 warnings)`)
 		expect(await run('check', '--format', 'json', file)).toBe(1)
 		const one = JSON.parse(printed() || errors())
 		expect(JSON.stringify(one)).not.toContain('"files"')
@@ -108,7 +110,7 @@ describe('front matter that writes a declaration twice (instruction-model/import
 		}
 	})
 
-	it('E40: refuses it in every command that needs the model, and none says it does not opt in (R5)', async () => {
+	it('E40: refuses it in every command that needs the model, names it, writes nothing, and none says it does not opt in (R5, R30)', async () => {
 		const file = write('AGENTS.md', twice())
 		const good = write('GOOD.md', `<!-- ail 1.0 -->\n\n${body}`)
 		const plugin = dirname(write('plugin/plugin.json', '{"name":"plug"}'))
@@ -120,6 +122,10 @@ describe('front matter that writes a declaration twice (instruction-model/import
 			['rename', file, 'a', 'c'],
 			['rename', good, 'a', 'c', '--also', file],
 			['delete', file, 'a'],
+			['delete', good, 'b', '--also', file],
+			['move', good, 'a', '--to', 'b', '--also', file],
+			['merge', good, 'a', 'b', '--also', file],
+			['split', good, 'a', '--at', 'More', '--next-id', 'more', '--also', file],
 			['move', file, 'a', '--to', good],
 			['merge', file, 'a', 'b'],
 			['annotate', file, 'a', 'sdd.state', 'draft'],
@@ -133,9 +139,11 @@ describe('front matter that writes a declaration twice (instruction-model/import
 			expect(await run(...args), args.join(' ')).toBe(1)
 			const said = `${printed()}${errors()}`
 			expect(said, args.join(' ')).toContain('`ail.imports.ctl` twice')
+			expect(said, args.join(' ')).toContain('AGENTS.md:5: ')
 			expect(said, args.join(' ')).not.toMatch(/not.opt/)
 		}
 		expect(readFileSync(file, 'utf8')).toBe(twice())
+		expect(readFileSync(good, 'utf8')).toBe(`<!-- ail 1.0 -->\n\n${body}`)
 	})
 
 	it('E40: refuses it as a wording a comparison names by a section (R5)', () => {
