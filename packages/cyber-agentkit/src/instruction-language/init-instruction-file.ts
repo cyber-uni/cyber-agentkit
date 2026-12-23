@@ -109,12 +109,10 @@ function parentKey(sections: { level: number }[], index: number): string {
 	return 'root'
 }
 
-/** The relative files the links on lines `from` to `to` (1-based) name, each once. */
+/** The relative files the links on lines `from` to `to` (1-based) name. */
 function linksIn(links: readonly { line: number; url: string }[], from: number, to: number): string[] {
 	const targets = links.filter(({ line }) => line + 1 >= from && line + 1 <= to).map(({ url }) => url)
-	return [...new Set(targets)].filter(
-		(url) => url !== '' && !isUrl(url) && !/^mailto:/i.test(url) && !url.startsWith('/'),
-	)
+	return targets.filter((url) => url !== '' && !isUrl(url) && !/^mailto:/i.test(url) && !url.startsWith('/'))
 }
 
 /** The link as a dependency writes it: `./` in front when a short key has the file's name, which would be read first. */

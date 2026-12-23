@@ -116,6 +116,8 @@ Induced from `covered` (cyber-agentkit#795).
 
 Induced from init-instruction-file.ts `linkTarget` and `covered` (cyber-agentkit#795). Updated through the command: text; added sdd.from imports#R1; added sdd.from imports#R2.
 
+Induced from init-instruction-file.ts: the proposed targets are compared as proposed (cyber-agentkit#795). Updated through the command: text.
+
 ## E26
 
 Induced from `readShortKeys`, `frontMatterOf` (cyber-agentkit#795).

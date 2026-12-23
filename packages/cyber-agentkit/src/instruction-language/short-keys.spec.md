@@ -70,7 +70,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R15 -->
 - **E24** (induced) `formatInstructionFile` keeps each declaration and each use as written, and a comment before the first heading that holds a key with a dot and is not the opt-in comment stays a comment of its own, in canonical form, in its place, with one blank line between it and a heading. Any other comment there is merged into the opt-in comment.
   <!-- ail sdd.from: imports#R22 -->
-- **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration. A link names a file and never a short key: one to a file with the name of a short key is proposed with `./` in front, and a dependency on the key covers it only when the key stands for that file.
+- **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration. A link names a file and never a short key: one to a file with the name of a short key is proposed with `./` in front, and a dependency on the key covers it only when the key stands for that file. A target is proposed once, also when two links are written with it.
   <!-- ail sdd.from: imports#{R20, R1, R2} -->
 - **E26** (induced) In the syntax tree, a target written with a short key gives what the key stands for with the address, whole and split into its parts, and the front matter node gives each declaration with the ranges of its key and value.
   <!-- ail sdd.from: imports#{R18, R19} -->
