@@ -9,7 +9,7 @@ that.
 | Command | Does |
 | --- | --- |
 | `compare` | runs the same outcome cases with each wording loaded as the project instruction file, and reports per-criterion pass rates and the winner |
-| `check` | reports an instruction file's structural problems: a duplicate or invalid section id or an edge to nothing fails, other problems warn, and a file that does not opt in passes |
+| `check` | reports the structural problems of instruction files, or of the folders holding them: a duplicate or invalid section id or an edge to nothing fails, other problems warn, and a file that does not opt in passes, with a warning when it has `ail` comments |
 | `format` | rewrites opted-in files in canonical form in place, keeping wording and the form Prettier writes, skips files that do not opt in, and leaves a file `check` would fail on unchanged with its problems; `--check` writes nothing and fails on a file not canonical, for CI |
 | `init` | proposes the opt-in, section ids, and `depends` edges for an instruction file, and writes them only with `--yes` |
 | `find` | prints the section of an opted-in file that an address (an id, an id path, or its trailing part) names, found even after its heading was reworded |
