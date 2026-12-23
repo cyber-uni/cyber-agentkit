@@ -1,6 +1,8 @@
 ---
 spec-type: behavioral
 status: draft
+metadata:
+  ail: "1.0"
 ---
 
 # skill-design/check — an author knows whether a skill as written meets each aspect's criteria, without running it
@@ -22,34 +24,45 @@ contract apply here; IDs are shared across the parent and its children.
   so they can run in CI. Nothing in the skill is run or changed.
   In an interactive run with failures, it ends by offering `fix`; nothing changes unless the author accepts.
 - **Extensions:**
-  - UC3.1 (assumed) The skill cannot be found. `/skill` stops and names what it looked for.
-  - UC3.2 (assumed) The skill fails the Agent Skills specification. Those failures are reported, and the aspects are still
+  - **UC3.1** (assumed) The skill cannot be found. `/skill` stops and names what it looked for.
+    <!-- ail -->
+  - **UC3.2** (assumed) The skill fails the Agent Skills specification. Those failures are reported, and the aspects are still
     checked in the same run.
-  - UC3.3 (assumed) The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
-  - UC3.4 (assumed) A criterion can only be decided by running the skill. It is reported as not checked and pointed to
+    <!-- ail -->
+  - **UC3.3** (assumed) The selected implementation for an aspect cannot be found. The default is used, as in UC1.3.
+    <!-- ail -->
+  - **UC3.4** (assumed) A criterion can only be decided by running the skill. It is reported as not checked and pointed to
     `test`, never as a pass.
-  - UC3.5 (assumed) CI gates on the check script, blocking only on critical failures. Each failure carries its severity;
+    <!-- ail -->
+  - **UC3.5** (assumed) CI gates on the check script, blocking only on critical failures. Each failure carries its severity;
     a critical one must be fixed before a commit, and a warning is reported and let through.
-  - UC3.6 (assumed) The skill is name-only: another skill loads it by name, and no user request should match it. Its
+    <!-- ail -->
+  - **UC3.6** (assumed) The skill is name-only: another skill loads it by name, and no user request should match it. Its
     description is checked for the form that declares the kind and for carrying nothing a request could match. The
     criteria on how it is matched to requests are reported as skipped, not as failures.
-  - UC3.7 (assumed) CI checks every skill in the repository with one command. The script finds each skill under a set of
+    <!-- ail -->
+  - **UC3.7** (assumed) CI checks every skill in the repository with one command. The script finds each skill under a set of
     folders the author can change, naming several at once by glob, checks each skill once even when a symlink reaches
     it twice, and gives one summary and one exit code under the same policy.
-  - UC3.8 (assumed) The skill loads a reference by reading its bundled default file, where the `reference` skill is the way to
+    <!-- ail -->
+  - **UC3.8** (assumed) The skill loads a reference by reading its bundled default file, where the `reference` skill is the way to
     load it. The default is the fallback for when that command cannot run, and reading it directly drops the user and
     plugin override tiers. The Shape check flags it, and the author decides whether to keep it.
-  - UC3.9 (assumed) The skill's evals are grouped in scopes (K11). An eval folder named for no instructions file fails; a
+    <!-- ail -->
+  - **UC3.9** (assumed) The skill's evals are grouped in scopes (K11). An eval folder named for no instructions file fails; a
     trigger case with no ID of its own, and a stale case (K12), are warnings that name the scope and the input that
     changed.
-  - UC3.10 (assumed) The skill has no `## Done when` items. That is a warning for every skill, whoever wrote it and whether
+    <!-- ail -->
+  - **UC3.10** (assumed) The skill has no `## Done when` items. That is a warning for every skill, whoever wrote it and whether
     or not it has eval cases: it costs `skill test` the criteria it grades, not the skill its working. A done condition
     stated in prose, in any language, counts as one when the skill is read, with a warning that `skill test` cannot
     grade it.
-  - UC3.11 (assumed) The skill lacks a piece `/skill` writes but the skill does not need, such as a research record or the
+    <!-- ail -->
+  - **UC3.11** (assumed) The skill lacks a piece `/skill` writes but the skill does not need, such as a research record or the
     folder layout `/skill` itself uses. A user who checks a skill someone else wrote, or one from a repository that never
     used these conventions, sees critical failures only for what stops the skill working, makes it unsafe, or stops the
     eval cases it already has from running. The rest are warnings, whoever wrote the skill.
+    <!-- ail -->
 - **Example:** `/skill check release-notes` passes Intent, Criteria, Shape, and Security, and fails Trigger because the
   description says how the skill works instead of when to use it.
 
@@ -57,35 +70,47 @@ contract apply here; IDs are shared across the parent and its children.
 
 **Check (UC3)**
 
-- R17 (induced, UC3): Every aspect that has criteria, core or open, gets a pass, a fail, or a not checked. Each fail names the
+- **R17** (induced) Every aspect that has criteria, core or open, gets a pass, a fail, or a not checked. Each fail names the
   criterion and the part of the skill that breaks it.
-- R18 (induced, UC3): `check` changes no file and runs no part of the skill.
-- R19 (induced, UC3): The check script runs only the checks a script can decide, and each gives the same result as in
+  <!-- ail sdd.from: UC3 -->
+- **R18** (induced) `check` changes no file and runs no part of the skill.
+  <!-- ail sdd.from: UC3 -->
+- **R19** (induced) The check script runs only the checks a script can decide, and each gives the same result as in
   `/skill check`. It reports every other check as not checked, needing `/skill check`, never as a pass. By default it
   exits non-zero only when a critical check it ran fails; under a fail-on-any policy, when any check it ran fails.
-- R20 (induced, UC3.2): A skill that fails the Agent Skills specification gets those failures reported, and every aspect is
+  <!-- ail sdd.from: UC3 -->
+- **R20** (induced) A skill that fails the Agent Skills specification gets those failures reported, and every aspect is
   still checked in the same run.
-- R21 (induced, UC3.4): A criterion that only a run can decide is reported as not checked and points to `test`, never as a
+  <!-- ail sdd.from: UC3.2 -->
+- **R21** (induced) A criterion that only a run can decide is reported as not checked and points to `test`, never as a
   pass.
-- R139 (induced, UC3.5): Every check has a severity, critical or warning, and the report shows it on each failure. A check
+  <!-- ail sdd.from: UC3.4 -->
+- **R139** (induced) Every check has a severity, critical or warning, and the report shows it on each failure. A check
   that names none is critical.
-- R140 (induced, UC3.6): A name-only skill is told by its description alone. `check` fails one whose description does not take
+  <!-- ail sdd.from: UC3.5 -->
+- **R140** (induced) A name-only skill is told by its description alone. `check` fails one whose description does not take
   the allowed form or carries trigger language, and reports each criterion on how a skill is matched to requests as
   skipped, never as a fail or a pass.
-- R141 (induced, UC3.7): Given no skill, the check script checks every skill under the folders it is given, or under
+  <!-- ail sdd.from: UC3.6 -->
+- **R141** (induced) Given no skill, the check script checks every skill under the folders it is given, or under
   `skills` and `.agents/skills` by default, where a folder may be a glob. A skill reached through more than one path
   is checked once. The report gives each skill's result and a summary, and the exit follows R19's policy over every
   check of every skill. Finding no skill is an error, not a pass.
-- R186 (induced, UC3.9): An eval folder with no instructions file of its name is a critical Shape failure. A trigger case with
+  <!-- ail sdd.from: UC3.7 -->
+- **R186** (induced) An eval folder with no instructions file of its name is a critical Shape failure. A trigger case with
   no ID of its own is a warning. Each stale case is a warning naming its scope and the input that changed, or that it
   has no entry, and a carried entry (R183) is shown as carried; finding them reads only files.
-- R201 (induced, UC3.10): A skill with no done condition fails the check that it has one as a warning, never as critical. A
+  <!-- ail sdd.from: UC3.9 -->
+- **R201** (induced) A skill with no done condition fails the check that it has one as a warning, never as critical. A
   skill that states its done condition only in prose, in any language and any wording, passes that check when `check`
   reads it, with a warning that its criteria have no IDs to grade; the check script alone cannot tell prose and grades
   it as missing.
-- R231 (induced, UC3.11): A check is critical only when what it checks is needed for the skill to work, to be safe, or for
+  <!-- ail sdd.from: UC3.10 -->
+- **R231** (induced) A check is critical only when what it checks is needed for the skill to work, to be safe, or for
   `skill test` to run the eval cases the skill has. A piece only `/skill`'s own workflow uses, or one only eval cases
   would need on a skill that has none, is a warning. Whose skill it is never changes a check's severity.
-- R164 (induced, UC3.8): A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
+  <!-- ail sdd.from: UC3.11 -->
+- **R164** (induced) A skill whose body reads a reference's bundled `<name>.default.md` directly, where it should load the
   reference with the `reference` skill, gets a Shape failure that names the file and the step. Reading the default is
   not flagged when the step makes it the fallback for a command that cannot run.
+  <!-- ail sdd.from: UC3.8 -->

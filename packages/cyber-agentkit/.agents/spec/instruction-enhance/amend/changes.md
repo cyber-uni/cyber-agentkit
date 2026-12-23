@@ -1,0 +1,283 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## UC4.1
+
+Record before 2026-12-23: (approved, cyber-agentkit#505 "Users who wrote their own should be left alone.")
+
+## UC4.2
+
+Record before 2026-12-23: (induced, .agents/spec/prose-update/update/README.md R28)
+
+## UC4.3
+
+Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md UC1.1; revised 2026-12-16, overriding the never-change rule of the Council 2026-12-15, cyber-agentkit#691 Q22 and Q26, by the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15 and the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+## UC4.4
+
+Record before 2026-12-23: (induced, skills/enhance/SKILL.md, enhance)
+
+## UC4.5
+
+Record before 2026-12-23: (approved, the Council 2026-12-14, Q1: "`missing`: a plugin section the file does not hold. `enhance` offers it as an addition."; narrowed by the Council 2026-12-15, cyber-agentkit#691 Q16 and Q17: "A missing section is offered for the destination its front matter names." / "a section the owner already covers in their own words is not offered")
+
+## UC4.6
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q16: "`enhance` also reads the global file, so it can report a section that is already there rather than offer it again.")
+
+## UC4.7
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q21: "when the merged text equals what the file already holds, nothing is offered. The verdict stays `edited`.")
+
+## UC4.8
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q24: "a section already in the global file ... an `outdated` or `edited` one is offered the newer wording there, under Q22's opt-in rule.")
+
+## UC4.9
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q26: "`enhance` still says the section belongs in the global file, and offers the repository's AGENTS.md as the owner's alternative, writing there only if the owner picks it. A file that does not opt in is still never written."; "reopens" Q22; revised 2026-12-16 by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files." and the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15, which overrides "never written")
+
+## UC4.10
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q28 as clarified by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way."; Q28: "The skill's agent applies a section's \"Stale when\" test to a section that is present, and may offer newer wording when it is met, as buddy-agent-harness does. The verdicts still judge structure only.")
+
+## UC4.11
+
+Record before 2026-12-23: (induced, R55; `skills/enhance/SKILL.md`, whose case `.agents/spec/instruction-enhance/amend/enhance-skill.spec.md` E4 leaves to it)
+
+## UC4.12
+
+Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/README.md R42, .agents/spec/instruction-enhance/README.md K6; `src/section-enhance/plan-enhance.spec.md` E13)
+
+## UC4.13
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15: "When an AGENTS.md has not opted in, `enhance` offers to opt it in. With the owner's approval it adds the opt-in marker and gives an id to each existing section it recognises as a plugin's."; the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+## UC4.14
+
+Record before 2026-12-23: (approved, cyber-agentkit#696 "An owner who declines the opt-in keeps their AGENTS.md exactly as it was.")
+
+## UC4.15
+
+Record before 2026-12-23: (approved, cyber-agentkit#696 "A section whose heading matches but whose text matches neither the current wording nor any wording in its history is tagged only after the owner confirms it is the plugin's section.")
+
+## UC4.16
+
+Record before 2026-12-23: (approved, cyber-agentkit#696 "A section it does not recognise is left untouched.")
+
+## UC4.17
+
+Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#696 Q31 O24: "Yes, same offer.")
+
+## UC4.18
+
+Record before 2026-12-23: (induced, cyber-agentkit#696 agent decision P4)
+
+## UC4.20
+
+Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#696 Q33 O32: "Widen D10 in #696"; its option text: "Treat an AGENTS.md/CLAUDE.md that opts in with the front-matter key as always-loaded too, so it takes plugin ids. enhance adds the key to its front matter. This changes the language design and parser in this PR."; replaces UC4.19)
+
+## R17
+
+Record before 2026-12-23: (approved, cyber-agentkit#505 "Users who wrote their own should be left alone."; confirmed by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way.")
+
+## R18
+
+Record before 2026-12-23: (approved, the Council 2026-12-14, cyber-agentkit#505 comment "amending can write to a section by id")
+
+## R19
+
+Record before 2026-12-23: (induced, skills/enhance/SKILL.md, the Council's proposal "`enhance` writes nothing without the owner's approval"; the buddy-agent-harness `enhance` skill)
+
+## R20
+
+Record before 2026-12-23: (induced, .agents/spec/prose-update/update/README.md R28)
+
+## R21
+
+Record before 2026-12-23: (induced, UC4.3; .agents/spec/instruction-model/README.md R1; extended by the Council 2026-12-15, cyber-agentkit#691 Q22 and Q26 ("A file that does not opt in is still never written."); revised 2026-12-16, overriding that rule, by the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15 and the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+## R44
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q16: "`enhance` also reads the global file, so it can report a section that is already there rather than offer it again.")
+
+## R45
+
+Record before 2026-12-23: (approved, the Council 2026-12-14, Q1: "`enhance` offers it as an addition"; narrowed by the Council 2026-12-15, cyber-agentkit#691 Q16 and Q17: "A missing section is offered for the destination its front matter names." / "a section the owner already covers in their own words is not offered"; replaces R22)
+
+## R46
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q17: "Before offering a section, the skill's agent applies the plugin's coverage test to the owner's file. The verdicts still judge structure only.")
+
+## R47
+
+Record before 2026-12-23: (approved, the Council 2026-12-14, cyber-agentkit#505 "Users who adopted the old wording should be offered the new one, with their own added sentences kept."; narrowed by the Council 2026-12-15, cyber-agentkit#691 Q21: "when the merged text equals what the file already holds, nothing is offered. The verdict stays `edited`."; replaces R16)
+
+## R48
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q24: "an `outdated` or `edited` one is offered the newer wording there, under Q22's opt-in rule."; revised 2026-12-16 by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.", which lets the owner opt the global file in)
+
+## R51
+
+Record before 2026-12-23: (induced, K6, R45; `src/section-enhance/plan-enhance.spec.md` E5)
+
+## R52
+
+Record before 2026-12-23: (induced, R44, R47; `src/section-enhance/plan-enhance.spec.md` E1)
+
+## R54
+
+Record before 2026-12-23: (induced, R18, R47; `src/section-enhance/apply-enhancement.spec.md` E7)
+
+## R55
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q25: "The `enhance` skill's agent always passes the global agent instructions file it has loaded itself, as buddy-agent-harness does today. The library keeps taking the file's path and stays harness-neutral. Without this, a section already in the global file is offered again as an addition to AGENTS.md."; replaces R53)
+
+## R56
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q26: "`enhance` still says the section belongs in the global file, and offers the repository's AGENTS.md as the owner's alternative, writing only if the owner picks it. A file that does not opt in is still never written."; Q27: "optionally followed by the reason in prose, which the skill shows the owner"; revised 2026-12-16, overriding "never written", by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+## R57
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#691 Q28 as clarified by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way."; Q28: "The skill's agent applies a section's \"Stale when\" test to a section that is present, and may offer newer wording when it is met, as buddy-agent-harness does. The verdicts still judge structure only.")
+
+## R58
+
+Record before 2026-12-23: (induced, R56; revised 2026-12-16 with R56 by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files."; `src/section-enhance/plan-enhance.spec.md` E12, E5)
+
+## R59
+
+Record before 2026-12-23: (induced, R42, K6, R51; `src/section-enhance/plan-enhance.spec.md` E13)
+
+## R60
+
+Record before 2026-12-23: (induced, R57, R19; revised 2026-12-15 to drop the owner's own section, overriding the induction, by the Council 2026-12-15, cyber-agentkit#691 Q29: "The skill's agent applies a section's \"Stale when\" test only to sections the plugin wrote (current, outdated, edited, or already in the global file), never to the owner's own. Q28 is read that way."; `src/section-enhance/enhance-command.spec.md` E12)
+
+## R61
+
+Record before 2026-12-23: (induced, R55; `skills/enhance/SKILL.md`; narrower than R55, which covers a global file the harness loaded)
+
+## R63
+
+Record before 2026-12-23: (induced, R44, R46, R21; commit 8b8f3d5e8; `src/section-enhance/plan-enhance.spec.md` E15; `amend/enhance-skill.spec.md` E1, E6; narrower than R44 and R46, which do not say whether the global file opts in; revised 2026-12-16 for a section recognised by text, by code-controller's fixes of cyber-agentkit#696 (commits d5640fd46..9fbbea721), and overriding "never written" by the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+## R64
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, cyber-agentkit#696 and the cyber-agentkit#656 decision Q15: "When an AGENTS.md has not opted in, `enhance` offers to opt it in. With the owner's approval it adds the opt-in marker and gives an id to each existing section it recognises as a plugin's. It changes nothing without approval."; the Council 2026-12-16, cyber-agentkit#696 Q30 O23: "Both files.")
+
+## R65
+
+Record before 2026-12-23: (approved, cyber-agentkit#696 "An owner who declines the opt-in keeps their AGENTS.md exactly as it was.")
+
+## R66
+
+Record before 2026-12-23: (approved, cyber-agentkit#696 "A section it does not recognise is left untouched.")
+
+## R67
+
+Record before 2026-12-23: (approved, cyber-agentkit#696 "A section whose heading matches but whose text matches neither the current wording nor any wording in its history is tagged only after the owner confirms it is the plugin's section.")
+
+## R68
+
+Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#696 Q31 O24: "Yes, same offer.")
+
+## R69
+
+Record before 2026-12-23: (induced, cyber-agentkit#696 agent decision P1; R19)
+
+## R70
+
+Record before 2026-12-23: (induced, revised by the Council 2026-12-16, cyber-agentkit#726 Q55 O105 — the marker is `metadata.ail` or `<!-- ail 1.0 -->` and the annotation is `<!-- ail id: ... -->`; cyber-agentkit#696 agent decisions P2 and P3; R32; instruction-model)
+
+## R71
+
+Record before 2026-12-23: (induced, cyber-agentkit#696 agent decision P4)
+
+## R72
+
+Record before 2026-12-23: (induced, cyber-agentkit#696 agent decision P5; R67)
+
+## R73
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); R68, R67, UC4.5)
+
+## R75
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); K8, R66)
+
+## R76
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); R64)
+
+## R77
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); K8, .agents/spec/instruction-enhance/judge/README.md R36)
+
+## R78
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); R64, R67)
+
+## R79
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); R58)
+
+## R80
+
+Record before 2026-12-23: (induced, the build of cyber-agentkit#696 (commits dcd9ad0e2..afd325c38); R21, R64)
+
+## R81
+
+Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#696 Q33 O32: "Widen D10 in #696"; its option text: "Treat an AGENTS.md/CLAUDE.md that opts in with the front-matter key as always-loaded too, so it takes plugin ids. enhance adds the key to its front matter. This changes the language design and parser in this PR."; replaces R74)
+
+## R82
+
+Record before 2026-12-23: (induced, skills/enhance/SKILL.md, code-controller's fixes of cyber-agentkit#696 (commits d5640fd46..9fbbea721); R73, R64)
+
+## R83
+
+Record before 2026-12-23: (induced, revised by the Council 2026-12-16, cyber-agentkit#726 Q55 O105: the opt-in key is `ail`; code-controller's fixes of cyber-agentkit#696 (commits d5640fd46..9fbbea721); R81, R70; revised 2026-12-16 by code-controller's fixes of cyber-agentkit#696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); revised again 2026-12-16 by code-controller's fix 9ce35bb83)
+
+## R84
+
+Record before 2026-12-23: (induced, skills/enhance/SKILL.md, code-controller's fixes of cyber-agentkit#696 (commits d5640fd46..9fbbea721); R56, R63, K7)
+
+## R85
+
+Record before 2026-12-23: (induced, skills/enhance/SKILL.md, code-controller's fixes of cyber-agentkit#696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); R64, R82)
+
+## R86
+
+Record before 2026-12-23: (induced, skills/enhance/SKILL.md, code-controller's fixes of cyber-agentkit#696 after the Oracle's second review (commits 7d6140d7b..77d42da95, findings N1 to N6); R64, R67)
+
+## R87
+
+Record before 2026-12-23: (directed, the Council 2026-12-16, cyber-agentkit#726 Q55 O105 "Write new forms now")
+
+## R88
+
+Record before 2026-12-23: (induced, R87; the Council's cyber-agentkit#660 Q70 O143 "Reopen Q38 and Q39 now. Change the parser's placement rule and format's blank-line rule in #660, before shipping." and Q71 O146 (the fan-out goes in this PR), 2026-12-17; evidence: .agents/spec/instruction-model/README.md R42 reads a heading's annotation on the first non-blank line after it, .agents/spec/instruction-format/README.md R5 writes one blank line between a heading and its annotation and one after it, and enhance refused a section in that form while its adopt and add wrote the id comment with no blank line, so `format --check` failed after each enhance write; it revises R87's placement "after a section's heading" only in making it exact, and keeps its words)
+
+## R89
+
+Record before 2026-12-23: (induced, R88; the code of commit 7d9da682d, evidence: `src/section-enhance/adopt-sections.spec.md` E13 and `src/section-enhance/adopt-sections.unread.test.ts`, `src/instruction-language/heading-annotation-run.spec.md`)
+
+## R90
+
+Record before 2026-12-23: (induced, R88; the code of commit 7d9da682d, evidence: `src/section-enhance/apply-enhancement.spec.md` E14 and `src/section-enhance/apply-enhancement.test.ts`)
+
+## R91
+
+Record before 2026-12-23: (induced, R88; the Oracle's reconcile finding F16 for cyber-agentkit#660, 2026-12-17, evidence: `src/section-enhance/apply-enhancement.spec.md` E13; .agents/spec/instruction-format/README.md R5)
+
+## R92
+
+Record before 2026-12-23: (induced, R89, R90; commits def0c4c8c and e1ac051d6, 2026-12-17, evidence: `src/instruction-language/heading-annotation-run.spec.md`, `src/section-enhance/apply-enhancement.spec.md`; [instruction-format](../../instruction-format/README.md) R1, R26, R27)
+
+## R93
+
+Record before 2026-12-23: (induced, R92, R90; the Oracle's finding on cyber-agentkit#660, 2026-12-17, evidence: `src/section-enhance/apply-enhancement.spec.md`; [instruction-format](../../instruction-format/README.md) R5)
+
+## Section: UC4 — Enhance the plugin sections of an AGENTS.md (A2.1, A2.2)
+
+Record before 2026-12-23: (approved, the Council 2026-12-14, #505 answer 2: "Keeps the name buddy-agent-harness users know") on the line "**Entry points:** skill `enhance` of cyber-agentkit, primary; a…"

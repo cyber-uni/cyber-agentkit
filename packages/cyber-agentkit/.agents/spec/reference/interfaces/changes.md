@@ -1,0 +1,187 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## N16
+
+Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
+
+## N18
+
+Record before 2026-12-23: (assumed)
+
+## UC6.1
+
+Record before 2026-12-23: (assumed)
+
+## UC6.3
+
+Record before 2026-12-23: (assumed)
+
+## UC6.4
+
+Record before 2026-12-23: (assumed)
+
+## UC6.5
+
+Record before 2026-12-23: (assumed)
+
+## UC6.6
+
+Record before 2026-12-23: (assumed)
+
+## UC6.8
+
+Record before 2026-12-23: (assumed)
+
+## UC6.9
+
+Record before 2026-12-23: (assumed)
+
+## UC6.10
+
+Record before 2026-12-23: (assumed)
+
+## UC6.11
+
+Record before 2026-12-23: (assumed)
+
+## UC6.12
+
+Record before 2026-12-23: (assumed)
+
+## UC6.13
+
+Record before 2026-12-23: (assumed)
+
+## UC6.15
+
+Record before 2026-12-23: (assumed)
+
+## UC6.14
+
+Record before 2026-12-23: (assumed)
+
+## UC15.1
+
+Record before 2026-12-23: (assumed)
+
+## UC15.2
+
+Record before 2026-12-23: (assumed)
+
+## UC15.3
+
+Record before 2026-12-23: (assumed)
+
+## UC15.4
+
+Record before 2026-12-23: (assumed)
+
+## UC15.5
+
+Record before 2026-12-23: (assumed)
+
+## UC15.6
+
+Record before 2026-12-23: (assumed)
+
+## UC15.7
+
+Record before 2026-12-23: (assumed)
+
+## UC24.1
+
+Record before 2026-12-23: (assumed)
+
+## UC24.2
+
+Record before 2026-12-23: (assumed)
+
+## UC24.3
+
+Record before 2026-12-23: (assumed)
+
+## UC24.4
+
+Record before 2026-12-23: (assumed)
+
+## UC24.5
+
+Record before 2026-12-23: (assumed)
+
+## R64
+
+Record before 2026-12-23: (induced, UC6, E36)
+
+## R34
+
+Record before 2026-12-23: (induced, UC6, E36)
+
+## R35
+
+Record before 2026-12-23: (induced, UC6, E37)
+
+## R36
+
+Record before 2026-12-23: (induced, UC6, E38)
+
+## R37
+
+Record before 2026-12-23: (induced, UC1, UC15, E39)
+
+## R86
+
+Record before 2026-12-23: (induced, UC6, E60)
+
+## R87
+
+Record before 2026-12-23: (induced, UC15, E37)
+
+## R112
+
+Record before 2026-12-23: (induced, UC6, E68)
+
+## R116
+
+Record before 2026-12-23: (induced, UC6, E70)
+
+## R117
+
+Record before 2026-12-23: (induced, UC6, E35)
+
+## R129
+
+Record before 2026-12-23: (induced, UC6, UC24, E37)
+
+## R118
+
+Record before 2026-12-23: (induced, UC6, E71)
+
+## R130
+
+Record before 2026-12-23: (induced, UC24, E77)
+
+## R131
+
+Record before 2026-12-23: (induced, UC24, E78)
+
+## R132
+
+Record before 2026-12-23: (induced, UC24.1, E78)
+
+## R133
+
+Record before 2026-12-23: (induced, UC24.2, E78)
+
+## R134
+
+Record before 2026-12-23: (induced, UC24, E79)
+
+## R135
+
+Record before 2026-12-23: (induced, UC24.3, UC24.4, E77)
+
+## R136
+
+Record before 2026-12-23: (induced, UC24.5, E77)

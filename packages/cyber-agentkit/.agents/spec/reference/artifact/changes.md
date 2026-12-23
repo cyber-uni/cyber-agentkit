@@ -1,0 +1,95 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## UC38.1
+
+Record before 2026-12-23: (assumed)
+
+## UC38.2
+
+Record before 2026-12-23: (assumed)
+
+## UC38.3
+
+Record before 2026-12-23: (assumed)
+
+## UC38.4
+
+Record before 2026-12-23: (assumed)
+
+## UC38.5
+
+Record before 2026-12-23: (assumed)
+
+## UC38.6
+
+Record before 2026-12-23: (assumed)
+
+## UC38.7
+
+Record before 2026-12-23: (assumed)
+
+## UC38.8
+
+Record before 2026-12-23: (assumed)
+
+## UC38.9
+
+Record before 2026-12-23: (assumed)
+
+## UC39.1
+
+Record before 2026-12-23: (assumed)
+
+## UC39.2
+
+Record before 2026-12-23: (assumed)
+
+## UC39.3
+
+Record before 2026-12-23: (assumed)
+
+## UC39.4
+
+Record before 2026-12-23: (assumed)
+
+## UC39.5
+
+Record before 2026-12-23: (assumed)
+
+## R164
+
+Record before 2026-12-23: (induced, UC38, E92)
+
+## R165
+
+Record before 2026-12-23: (induced, UC38, E93)
+
+## R166
+
+Record before 2026-12-23: (induced, UC38)
+
+## R167
+
+Record before 2026-12-23: (induced, UC38)
+
+## R168
+
+Record before 2026-12-23: (induced, UC39, E94)
+
+## R169
+
+Record before 2026-12-23: (induced, UC39, E95)
+
+## Q14
+
+Record before 2026-12-23: (induced, cyber-agentkit#137 Q3)
+
+## Q15
+
+Record before 2026-12-23: (induced, issues Q2 and Q4)
+
+## Q16
+
+Record before 2026-12-23: (assumed)

@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+metadata:
+  ail: "1.0"
 ---
 
 # history — the wordings a tool has retired are read from and added to a history text
@@ -16,20 +18,26 @@ Part of [prose-update](../README.md); its terms (K3 history, K1 to K2 wordings) 
 - **Success:** the wordings parsed in order, newest first; or the history text returned with the outgoing wording added at
   the top and every other byte unchanged.
 - **Extensions:**
-  - UC3.1 (assumed) A heading or fence does not parse: that entry is reported, the others are returned.
-  - UC3.2 (assumed) The outgoing wording equals the newest retired one: nothing is added.
+  - **UC3.1** (assumed) A heading or fence does not parse: that entry is reported, the others are returned.
+    <!-- ail -->
+  - **UC3.2** (assumed) The outgoing wording equals the newest retired one: nothing is added.
+    <!-- ail -->
 
 ## Criteria
 
 **History** (UC3)
 
-- R11 (assumed) `parseHistory` takes text and returns each retired wording as text, date, reason, newest first. An entry that does
+- **R11** (assumed) `parseHistory` takes text and returns each retired wording as text, date, reason, newest first. An entry that does
   not parse is returned in `invalid` with its position; the rest are returned.
-- R12 (assumed) `retire` takes the history text, the outgoing wording, a date and a reason, and returns the history text with the
+  <!-- ail -->
+- **R12** (assumed) `retire` takes the history text, the outgoing wording, a date and a reason, and returns the history text with the
   wording, the date text exactly as given, and the reason added at the top and every other byte unchanged. The wording equal to the newest retired one changes nothing.
-- R13 (assumed) `parseHistory(retire(h, w))` returns `w` first, exactly.
-- R27 (assumed) The history text starts from the `buddy-agent-harness` shape (a dated `Superseded` heading with a reason, then the
+  <!-- ail -->
+- **R13** (assumed) `parseHistory(retire(h, w))` returns `w` first, exactly.
+  <!-- ail -->
+- **R27** (assumed) The history text starts from the `buddy-agent-harness` shape (a dated `Superseded` heading with a reason, then the
   wording in a Markdown fence); a change to it is a spec change.
+  <!-- ail -->
 
 ## Open questions
 

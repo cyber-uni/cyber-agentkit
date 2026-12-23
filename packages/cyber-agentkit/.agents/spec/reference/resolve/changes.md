@@ -1,0 +1,479 @@
+# Changes
+
+The record of the statements of `README.md` and `realization.md` (parent R292).
+
+## UC1.1
+
+Record before 2026-12-23: (assumed)
+
+## UC1.2
+
+Record before 2026-12-23: (assumed)
+
+## UC1.5
+
+Record before 2026-12-23: (assumed)
+
+## UC1.6
+
+Record before 2026-12-23: (assumed)
+
+## UC1.8
+
+Record before 2026-12-23: (assumed)
+
+## UC1.10
+
+Record before 2026-12-23: (assumed)
+
+## UC1.21
+
+Record before 2026-12-23: (assumed)
+
+## UC1.13
+
+Record before 2026-12-23: (assumed)
+
+## UC1.14
+
+Record before 2026-12-23: (assumed)
+
+## UC1.16
+
+Record before 2026-12-23: (assumed)
+
+## UC1.17
+
+Record before 2026-12-23: (assumed)
+
+## UC1.19
+
+Record before 2026-12-23: (assumed)
+
+## UC1.22
+
+Record before 2026-12-23: (assumed)
+
+## UC1.23
+
+Record before 2026-12-23: (assumed, as R105 treats malformed front matter)
+
+## UC2.5
+
+Record before 2026-12-23: (assumed)
+
+## UC2.6
+
+Record before 2026-12-23: (assumed)
+
+## UC2.7
+
+Record before 2026-12-23: (assumed)
+
+## UC2.10
+
+Record before 2026-12-23: (assumed)
+
+## UC3.1
+
+Record before 2026-12-23: (assumed)
+
+## UC3.2
+
+Record before 2026-12-23: (assumed)
+
+## UC3.3
+
+Record before 2026-12-23: (assumed)
+
+## UC3.4
+
+Record before 2026-12-23: (assumed)
+
+## UC3.5
+
+Record before 2026-12-23: (assumed)
+
+## UC7.1
+
+Record before 2026-12-23: (assumed)
+
+## UC7.2
+
+Record before 2026-12-23: (assumed)
+
+## UC7.3
+
+Record before 2026-12-23: (assumed)
+
+## UC7.4
+
+Record before 2026-12-23: (assumed)
+
+## UC7.5
+
+Record before 2026-12-23: (assumed)
+
+## UC7.6
+
+Record before 2026-12-23: (assumed)
+
+## UC10.1
+
+Record before 2026-12-23: (assumed)
+
+## UC10.2
+
+Record before 2026-12-23: (assumed)
+
+## UC10.3
+
+Record before 2026-12-23: (assumed)
+
+## UC10.4
+
+Record before 2026-12-23: (assumed)
+
+## UC19.1
+
+Record before 2026-12-23: (assumed)
+
+## UC19.2
+
+Record before 2026-12-23: (assumed)
+
+## UC19.3
+
+Record before 2026-12-23: (assumed)
+
+## UC19.4
+
+Record before 2026-12-23: (assumed)
+
+## UC19.5
+
+Record before 2026-12-23: (assumed)
+
+## UC19.6
+
+Record before 2026-12-23: (assumed)
+
+## UC19.7
+
+Record before 2026-12-23: (assumed)
+
+## UC19.8
+
+Record before 2026-12-23: (assumed)
+
+## UC19.9
+
+Record before 2026-12-23: (assumed)
+
+## UC19.10
+
+Record before 2026-12-23: (assumed)
+
+## UC19.11
+
+Record before 2026-12-23: (assumed)
+
+## UC21.1
+
+Record before 2026-12-23: (assumed)
+
+## UC21.2
+
+Record before 2026-12-23: (assumed)
+
+## UC21.3
+
+Record before 2026-12-23: (assumed)
+
+## UC21.4
+
+Record before 2026-12-23: (assumed)
+
+## UC21.5
+
+Record before 2026-12-23: (assumed)
+
+## UC21.6
+
+Record before 2026-12-23: (assumed)
+
+## UC21.7
+
+Record before 2026-12-23: (assumed)
+
+## UC21.8
+
+Record before 2026-12-23: (assumed)
+
+## R202
+
+Record before 2026-12-23: (induced, cyber-agentkit#746)
+
+## R3
+
+Record before 2026-12-23: (induced, UC1)
+
+## R100
+
+Record before 2026-12-23: (induced, UC1, UC2)
+
+## R99
+
+Record before 2026-12-23: (induced, UC1, UC10)
+
+## R110
+
+Record before 2026-12-23: (induced, UC1)
+
+## R6
+
+Record before 2026-12-23: (induced, UC1)
+
+## R5
+
+Record before 2026-12-23: (induced, UC1)
+
+## R4
+
+Record before 2026-12-23: (induced, UC1)
+
+## R49
+
+Record before 2026-12-23: (induced, UC1)
+
+## R223
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#781)
+
+## R224
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#785)
+
+## R42
+
+Record before 2026-12-23: (induced, UC1)
+
+## R50
+
+Record before 2026-12-23: (induced, UC1)
+
+## R105
+
+Record before 2026-12-23: (induced, UC1)
+
+## R7
+
+Record before 2026-12-23: (induced, UC1)
+
+## R174
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, Q11 O24 "Merge metadata by key": "The composed front matter merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer.")
+
+## R175
+
+Record before 2026-12-23: (assumed, as R105 treats malformed front matter)
+
+## R176
+
+Record before 2026-12-23: (approved, the Council 2026-12-15, Q13 O29 "Dropped": "A replace or remove layer drops the lower layers' metadata along with their text; a replacing file that wants the opt-in declares it itself. Matches how replace works for text.")
+
+## R8
+
+Record before 2026-12-23: (induced, UC1, UC7)
+
+## R53
+
+Record before 2026-12-23: (induced, UC1, UC7)
+
+## R54
+
+Record before 2026-12-23: (induced, UC1, UC7)
+
+## R55
+
+Record before 2026-12-23: (induced, UC1)
+
+## R113
+
+Record before 2026-12-23: (induced, UC1)
+
+## R106
+
+Record before 2026-12-23: (induced, UC7)
+
+## R56
+
+Record before 2026-12-23: (induced, UC1)
+
+## R9
+
+Record before 2026-12-23: (induced, UC2)
+
+## R101
+
+Record before 2026-12-23: (induced, UC1, UC2)
+
+## R203
+
+Record before 2026-12-23: (directed, cyber-agentkit#767, the owner's choice recorded there on 2026-12-22: "`reference where` lists only files that would take effect if written: the ones loading the same reference would read."; induced from the code for cyber-agentkit#747 until then)
+
+## R204
+
+Record before 2026-12-23: (directed, cyber-agentkit#767, as R203; induced from the code for cyber-agentkit#747 until then)
+
+## R205
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R206
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R207
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R208
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R209
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R210
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R211
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R212
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R213
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R220
+
+Record before 2026-12-23: (induced, R203, R204, R14, R67, R68; cyber-agentkit#767)
+
+## R119
+
+Record before 2026-12-23: (induced, UC1, E72)
+
+## R12
+
+Record before 2026-12-23: (induced, UC1)
+
+## R13
+
+Record before 2026-12-23: (induced, UC1, E15)
+
+## R115
+
+Record before 2026-12-23: (induced, UC21, E69)
+
+## R214
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R215
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747; the same order on every load from the code, 2026-12-22, for the cold spec judge's finding F2 on cyber-agentkit#735)
+
+## R216
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R217
+
+Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+## R14
+
+Record before 2026-12-23: (induced, UC1)
+
+## R15
+
+Record before 2026-12-23: (induced, UC2, E17)
+
+## R20
+
+Record before 2026-12-23: (induced, UC1, UC2, E22)
+
+## R16
+
+Record before 2026-12-23: (induced, UC3, E18)
+
+## R17
+
+Record before 2026-12-23: (induced, UC3, E19)
+
+## R18
+
+Record before 2026-12-23: (induced, UC3, E20)
+
+## R58
+
+Record before 2026-12-23: (induced, UC3, E48)
+
+## R96
+
+Record before 2026-12-23: (induced, UC19, E65)
+
+## R97
+
+Record before 2026-12-23: (induced, UC19, E65)
+
+## R98
+
+Record before 2026-12-23: (induced, UC19, E65)
+
+## R120
+
+Record before 2026-12-23: (induced, UC19, E73)
+
+## R128
+
+Record before 2026-12-23: (induced, UC19, E76)
+
+## R154
+
+Record before 2026-12-23: (induced, UC19, E65)
+
+## Section: UC1 — Resolve names (A1.1)
+
+Record before 2026-12-23: (induced, UC1) on the line "**Success:** each name asked for comes back with…"
+
+## Section: UC2 — Explain a resolution (A2.1)
+
+Record before 2026-12-23: (induced, UC2) on the line "**Success:** the person sees what an agent reads…"
+
+## Section: UC3 — List and search (A3.1)
+
+Record before 2026-12-23: (induced, UC3) on the line "**Success:** the person finds the names that exist,…"
+
+## Section: UC7 — Build on other contributions (A5.1, A6.2)
+
+Record before 2026-12-23: (induced, UC7) on the line "**Success:** a contribution builds on the ones it…"
+
+## Section: UC10 — Confirm a managed contribution is in effect (A4.1)
+
+Record before 2026-12-23: (induced, UC10) on the line "**Success:** the person sees that the managed contribution…"
+
+## Section: UC19 — Rename a name (A6.5)
+
+Record before 2026-12-23: (induced, UC19) on the line "**Success:** a load of an older name resolves…"
+
+## Section: UC21 — Scope a package's plugin to its folder (A8.2)
+
+Record before 2026-12-23: (induced, UC21) on the line "**Success:** the package's plugin answers for the name…"
