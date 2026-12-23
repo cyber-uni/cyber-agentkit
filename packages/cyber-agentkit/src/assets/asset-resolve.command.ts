@@ -185,7 +185,7 @@ function loadCommand(layersFor: LayersFor, path: string): cli.Command {
 		arguments: [
 			{
 				name: 'names',
-				description: 'Asset names, bare or full file names; `<plugin>/<name>` reads that plugin’s own file.',
+				description: 'Asset names, bare or full file names; `<plugin>/<name>` takes that plugin’s file, unless a managed, project, or user file holds the name.',
 				type: t.array(t.string()),
 			},
 		],
