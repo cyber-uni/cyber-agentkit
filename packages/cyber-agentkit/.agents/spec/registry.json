@@ -34638,6 +34638,13 @@
 							"resolved": [
 								".agents/spec/instruction-model/README.md#K3"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R31",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R31"
+							]
 						}
 					]
 				},
@@ -35684,6 +35691,13 @@
 							"item": "instruction-format#R23",
 							"resolved": [
 								".agents/spec/instruction-format/README.md#R23"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R22",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R22"
 							]
 						}
 					]
@@ -38451,9 +38465,11 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "imports#R20",
+							"item": "imports#{R20, R1, R2}",
 							"resolved": [
-								".agents/spec/instruction-model/imports/spec.md#R20"
+								".agents/spec/instruction-model/imports/spec.md#R20",
+								".agents/spec/instruction-model/imports/spec.md#R1",
+								".agents/spec/instruction-model/imports/spec.md#R2"
 							]
 						}
 					]

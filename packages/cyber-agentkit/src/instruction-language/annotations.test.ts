@@ -25,6 +25,15 @@ it('E1: reads keys split on ; and items split on , with each trimmed', () => {
 	expect(parseAnnotation('<!--\n  ail depends: a.md\n-->')).toEqual({ keys: [{ key: 'depends', items: ['a.md'] }] })
 })
 
+it('E1: reads a URL a comment that opts in declares as one item, commas included, and no other value so', () => {
+	const url = 'https://example.com/a,b?c=1,2'
+	const items = (comment: string) => parseAnnotation(comment)?.keys[0]?.items
+	expect(items(`<!-- ail 1.0; imports.web: ${url} -->`)).toEqual([url])
+	expect(items(`<!-- ail 1.0; imports.web: ${url}, x.md -->`)).toHaveLength(4)
+	expect(items(`<!-- ail 1.0; depends: ${url} -->`)).toHaveLength(3)
+	expect(items(`<!-- ail imports.web: ${url} -->`)).toHaveLength(3)
+})
+
 it('E1 spans: each item range is that item in the comment', () => {
 	const comment = '<!-- ail id: impl-notes; depends: references/api.md, #setup ,src/client.ts -->'
 	const spans = annotationItemSpans(comment)

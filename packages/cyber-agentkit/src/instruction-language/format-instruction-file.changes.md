@@ -14,6 +14,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-format/README.md R2
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format#R2; added sdd.from instruction-format#R20; added sdd.from instruction-format#R23; removed sdd.from .agents/spec/instruction-format/README.md R2; removed sdd.from .agents/spec/instruction-format/README.md R20; removed sdd.from .agents/spec/instruction-format/README.md R23.
 
+Induced from format-instruction-file.ts: a tool's comment is not merged into the file annotation (cyber-agentkit#795). Updated through the command: text; added sdd.from imports#R22.
+
 ## E3
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-format/README.md R3)
