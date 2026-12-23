@@ -40,4 +40,4 @@
 
 | Spec | Sections | Judge | Date | Commit | Inputs |
 | --- | --- | --- | --- | --- | --- |
-| spec.md | all | claude-sonnet-5-6 (differs from writer's model) | 2026-12-23 | 7da77306e | spec.md@c3d1bcd058a0 |
+| spec.md | all | claude-opus-5-6 | 2026-12-23 | 8fee4fe10 | spec.md@86bb91c59bfd |
