@@ -174,7 +174,7 @@ count.</p>
 <tr>
 <td><code dir="auto">invalid-declaration</code></td>
 <td>A short key stands for something other than one whole target</td>
-<td>Name one file, URL, or reference, with no <code dir="auto">#id</code></td>
+<td>Name one file, URL, reference, or asset (by its full file name), with no <code dir="auto">#id</code></td>
 </tr>
 <tr>
 <td><code dir="auto">import-version</code></td>
@@ -183,8 +183,8 @@ count.</p>
 </tr>
 <tr>
 <td><code dir="auto">missing-declared-file</code></td>
-<td>The file a short key stands for is not there</td>
-<td>Correct the path</td>
+<td>The file or asset a short key stands for is not there</td>
+<td>Correct the path, or add the asset</td>
 </tr>
 <tr>
 <td><code dir="auto">unknown-version</code></td>
@@ -233,10 +233,6 @@ count.</p>
 <tr>
 <td><code dir="auto">hidden-mention</code></td>
 <td>A mention that Markdown reads as a link, so it is not checked</td>
-</tr>
-<tr>
-<td><code dir="auto">unsupported-asset</code></td>
-<td>A short key stands for an <code dir="auto">asset:</code> target, which AIL doesn’t support yet</td>
 </tr>
 <tr>
 <td><code dir="auto">misplaced-tool-key</code></td>
