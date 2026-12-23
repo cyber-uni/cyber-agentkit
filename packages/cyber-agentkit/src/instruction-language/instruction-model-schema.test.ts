@@ -2,6 +2,7 @@ import { Ajv2020 } from 'ajv/dist/2020.js'
 import { expect, it } from 'vitest'
 import { designExamples } from './design-examples.fixture.js'
 import * as fixtures from './instruction-fixtures.js'
+import type { InstructionEdgeReason, InstructionProblemCode } from './instruction-model.js'
 import { instructionModelSchema } from './instruction-model-schema.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
@@ -134,13 +135,47 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 	for (const one of resolved.edges) expect(described(one, properties.edges.items)).toEqual([])
 	expect(resolved.mentions).toMatchObject([{ key: 'web', standsFor: 'https://x.example#y', address: 'z' }])
 	for (const one of resolved.mentions ?? []) expect(described(one, properties.mentions.items)).toEqual([])
-	// Every problem a short key brings, and each reason a use of one does not resolve.
-	const brought = ['duplicate-short-key', 'invalid-short-key', 'invalid-declaration', 'import-version']
-	const warned = ['missing-declared-file', 'unsupported-asset', 'misplaced-tool-key']
-	for (const code of [...brought, ...warned, ...resolved.problems.map((problem) => problem.code)])
-		expect(properties.problems.items.properties.code.description).toContain(code)
-	for (const reason of ['unusable-short-key', 'invalid-url-address'])
-		expect(properties.edges.items.properties.reason.description).toContain(reason)
+	// The types make each list whole: a new code or reason does not compile until it is here, and then the schema must name it.
+	const codes: Record<InstructionProblemCode, true> = {
+		'duplicate-id': true,
+		'invalid-id': true,
+		'extra-id': true,
+		'unresolved-edge': true,
+		'unresolved-mention': true,
+		'hidden-mention': true,
+		'reserved-syntax': true,
+		'trailing-text': true,
+		'unplaced-version': true,
+		'unknown-version': true,
+		'unplaced-annotation': true,
+		'malformed-annotation': true,
+		'unreadable-annotation': true,
+		'duplicate-short-key': true,
+		'invalid-short-key': true,
+		'invalid-declaration': true,
+		'import-version': true,
+		'missing-declared-file': true,
+		'repeated-declaration': true,
+		'unsupported-asset': true,
+		'misplaced-tool-key': true,
+		'excluded-region': true,
+	}
+	const reasons: Record<InstructionEdgeReason, true> = {
+		'missing-section': true,
+		ambiguous: true,
+		'missing-file': true,
+		'missing-reference': true,
+		'not-opted-in': true,
+		'repeated-declaration': true,
+		'invalid-target': true,
+		'unusable-short-key': true,
+		'invalid-url-address': true,
+	}
+	const { code, reason } = properties.problems.items.properties
+	for (const one of Object.keys(codes)) expect(code.description).toContain(one)
+	for (const one of Object.keys(reasons)) expect(properties.edges.items.properties.reason.description).toContain(one)
+	expect(reason).toMatchObject({ type: 'string' })
+	expect(resolved.declarations).toHaveLength(4)
 	for (const one of [model, resolved]) expect(validate(one), JSON.stringify(validate.errors)).toBe(true)
 	const { declarations: _declarations, ...older } = model
 	expect(validate(older), JSON.stringify(validate.errors)).toBe(true)
