@@ -30,6 +30,10 @@ notes.md: failed (1 failing, 1 warnings)
 An error always fails the check. A warning fails it only with `--strict`. Use `--strict` in CI: a misspelled `depnds` is
 only a warning, and without that option the dependency is lost with nothing failing.
 
+A file that doesn't opt in isn't checked, and passes. If it has a comment that starts with `ail`, its opt-in is probably
+missing or misspelled, such as `<!-- ail1.0 -->`, so you get the warning `missed-opt-in`. Examples in code blocks don't
+count.
+
 ### Errors
 
 | Problem | Means | Fix |
