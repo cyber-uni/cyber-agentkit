@@ -21,10 +21,6 @@ before the rest is paid for.
 
 ## Use cases
 
-### **UC1** (induced) — Split a test's cases into rounds (A1)
-
-<!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#UC6 -->
-
 - Trigger (induced) a test is planned.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts -->
 - Entry node (induced) `P` in the flowchart.
@@ -37,10 +33,6 @@ before the rest is paid for.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts -->
 - Extensions (induced) none, a test with no case has no round.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts -->
-
-### **UC2** (induced) — Run the rounds one after another (A1)
-
-<!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#UC6 -->
 
 - Trigger (induced) the planned test starts.
   <!-- ail sdd.from: src/skill-design/test-rounds.ts -->
@@ -72,14 +64,14 @@ flowchart TD
 ## Criteria
 
 - **E1** (induced) A round holds at most four cases, all of one scope and one category.
-  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R241, UC1 -->
+  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R241 -->
 - **E2** (induced) The cases that failed in the last result come first, then the rest, each part heaviest weight first and grouped by scope within a weight. No case is in two rounds.
-  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R242, UC1 -->
+  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R242 -->
 - **E3** (induced) When two or more scopes hold the same changed input and still have a case left, one round after the failed ones holds one case of each, for up to four scopes, the heaviest first. The root scope counts as holding the shared text of `SKILL.md` when its own text changed with it.
-  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R243, UC1 -->
+  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R243 -->
 - **E4** (induced) A round is cut where the next case would take it over a batch's ceiling. A case over the ceiling alone is a round of its own.
-  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R251, UC1 -->
+  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R251 -->
 - **E5** (induced) Each round starts after the one before it ended, and none starts after a round with a failed case, unless the run was told to keep going.
-  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R244, UC2 -->
+  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R244 -->
 - **E6** (induced) The report names the failed cases, how many rounds ran of how many, and the cases not reached.
-  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R246, UC2 -->
+  <!-- ail sdd.from: src/skill-design/test-rounds.ts; sdd.serves: test#R246 -->

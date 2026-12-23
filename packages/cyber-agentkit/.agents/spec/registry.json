@@ -30510,6 +30510,164 @@
 				"R186"
 			]
 		},
+		".agents/spec/skill-design/test/realization.md": {
+			"statements": {
+				"R177.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R241.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R242.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R243.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R243.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R244.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R244.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R245.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "runner",
+							"resolved": []
+						}
+					]
+				},
+				"R246.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R246.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "runner",
+							"resolved": []
+						}
+					]
+				},
+				"R247.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R248.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R249.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
+				"R250.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "skill",
+							"resolved": []
+						}
+					]
+				},
+				"R251.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R251.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "batches",
+							"resolved": []
+						}
+					]
+				},
+				"R252.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "phases",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		".agents/spec/skill-design/test/verdicts.md": {
 			"statements": {},
 			"retired": []
@@ -40135,13 +40293,6 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R241"
 							]
-						},
-						{
-							"list": "sdd.serves",
-							"item": "UC1",
-							"resolved": [
-								"src/skill-design/test-rounds.spec.md#UC1"
-							]
 						}
 					]
 				},
@@ -40157,13 +40308,6 @@
 							"item": "test#R242",
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R242"
-							]
-						},
-						{
-							"list": "sdd.serves",
-							"item": "UC1",
-							"resolved": [
-								"src/skill-design/test-rounds.spec.md#UC1"
 							]
 						}
 					]
@@ -40181,13 +40325,6 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R243"
 							]
-						},
-						{
-							"list": "sdd.serves",
-							"item": "UC1",
-							"resolved": [
-								"src/skill-design/test-rounds.spec.md#UC1"
-							]
 						}
 					]
 				},
@@ -40203,13 +40340,6 @@
 							"item": "test#R251",
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R251"
-							]
-						},
-						{
-							"list": "sdd.serves",
-							"item": "UC1",
-							"resolved": [
-								"src/skill-design/test-rounds.spec.md#UC1"
 							]
 						}
 					]
@@ -40227,13 +40357,6 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R244"
 							]
-						},
-						{
-							"list": "sdd.serves",
-							"item": "UC2",
-							"resolved": [
-								"src/skill-design/test-rounds.spec.md#UC2"
-							]
 						}
 					]
 				},
@@ -40250,50 +40373,14 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R246"
 							]
-						},
-						{
-							"list": "sdd.serves",
-							"item": "UC2",
-							"resolved": [
-								"src/skill-design/test-rounds.spec.md#UC2"
-							]
-						}
-					]
-				},
-				"UC1": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
-							"resolved": []
-						},
-						{
-							"list": "sdd.serves",
-							"item": "test#UC6",
-							"resolved": [
-								".agents/spec/skill-design/test/README.md#UC6"
-							]
-						}
-					]
-				},
-				"UC2": {
-					"references": [
-						{
-							"list": "sdd.from",
-							"item": "src/skill-design/test-rounds.ts",
-							"resolved": []
-						},
-						{
-							"list": "sdd.serves",
-							"item": "test#UC6",
-							"resolved": [
-								".agents/spec/skill-design/test/README.md#UC6"
-							]
 						}
 					]
 				}
 			},
-			"retired": []
+			"retired": [
+				"UC1",
+				"UC2"
+			]
 		}
 	}
 }
