@@ -1,0 +1,11 @@
+outcome:
+  - id: check-folder
+    prompt: Use /instruction to check all the instruction files under docs. Which
+      ones need my attention?
+    files: files/check-folder
+    criteria: [C6]
+    checks:
+      C6:
+        - regex: 'deploy\.md[\s\S]{0,300}\bsteps\b'
+        - regex: 'review\.md[\s\S]{0,400}(<!-- ail 1\.0 -->|opt[- ]?(s|ed)?[- ]?in|misspell)'
+        - script: test -z "$(git status --porcelain)"
