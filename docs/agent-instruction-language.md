@@ -508,7 +508,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
-| D13 a file gives a target a short key, with `imports` and `implements` | Direction decided, not built; the details, the word `imports`, and a key in the text are open |
+| D13 a file gives a target a short key, with `imports` and `implements` | Direction decided, not built; the word `imports` settled by the cold test; the details are open |
 
 ### D12. A mention is a target in square brackets
 
@@ -561,10 +561,22 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it.
 - **A rewrite keeps the key.** Renaming an id rewrites `ctl#R4` in place. Text moved to another file uses that file's key for the target, or the target itself when it has none.
 
-**Open.** Sonnet and Haiku read the forms with neither the language nor SDD loaded, and the result settles the first two points:
+**The cold test**, 2026-12-22. Haiku 5.5 and Sonnet 5.6 ran in Claude Code 2.1.357 with neither the language nor SDD loaded, three runs of each case per model. The question needed `[ctl#R4]`, and two files in `references/` declared an `R4`. All 42 runs passed:
 
-- **The word.** `imports` is preferred over `import`: it matches `depends` and `implements`, and sounds less like an order to open the file ([D5](#d5-the-edge-key-is-depends)).
-- **A key in the text.** `depends` is read by tools, but a mention such as `[ctl#R4]` is read by the agent, which may never see what `ctl` is. Claude Code loads a skill without its frontmatter (seen on 2.1.357, 2026-12-22), and it [strips block-level HTML comments from CLAUDE.md](https://code.claude.com/docs/en/memory). If an agent cannot find the target then, the check warns of a key used in the text of such a file, and the author writes the path.
+| Case | Runs | Result |
+| --- | --- | --- |
+| `imports`, the whole file read | 6 | Found the right file |
+| `imports`, loaded as a skill, so without its frontmatter | 6 | Found the right file, without seeing the declaration: `ctl` resembles `controller.md` |
+| `imports`, a question that does not need the file | 6 | Left it unopened |
+| `import`, the first and third cases again | 12 | The same |
+| `imports` with the meaningless key `kx`, as a file and as a skill | 12 | Found the right file; every skill run searched for the key and met its declaration |
+
+- **The word is `imports`.** The test found no difference, so the reasons for preferring it decide: it matches `depends` and `implements`, and sounds less like an order to open the file ([D5](#d5-the-edge-key-is-depends)).
+- **A key may be used in the text,** and the check does not warn of it. A key that resembles its target's name saves the agent a search.
+- **Not tested:** a target the agent cannot find by searching, such as a `ref:`, an `asset:`, or a URL, an agent with no search tool, and other harnesses.
+
+**Open.**
+
 - **Overlap with declared loads.** A skill can name a reference both in its list of loaded references and in `imports`. The proposal keeps both, and considers a `skill check` that compares them later.
 
 **Options considered.**
