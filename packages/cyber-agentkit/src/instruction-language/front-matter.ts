@@ -96,9 +96,12 @@ function declarationOf(raw: string, base: number, pair: YamlPair): FrontMatterDe
 	}
 }
 
-function rangeEndOf(node: unknown): number | undefined {
+const rangeEndOf = (node: unknown): number | undefined => rangeOf(node)?.[1]
+
+/** Where a YAML node starts, where its value ends, and where it ends with the space and the comment after it. */
+function rangeOf(node: unknown): [number, number, number] | undefined {
 	if (typeof node !== 'object' || node === null || !('range' in node) || !Array.isArray(node.range)) return undefined
-	return node.range[1] as number
+	return node.range as [number, number, number]
 }
 
 /**
@@ -214,20 +217,42 @@ export function frontMatterBlock(text: string): FrontMatterBlock | undefined {
  * block has no value; `undefined` for a block that is unreadable for no such reason, or that reads.
  */
 export function repeatedDeclaration({ raw, value }: FrontMatterBlock): { key: string; line: number } | undefined {
-	// Most files hold no such key, and parsing the block again costs more than this look.
-	if (value !== undefined || !/ail\.(?:imports|implements)\./.test(raw)) return undefined
-	const repeated = parseDocument(raw).errors.filter(({ code }) => code === 'DUPLICATE_KEY')
-	// The reader keeps the first of two keys only, so the second is found in the text. A `metadata` written twice may hold
-	// one declaration in each map.
-	const twice = repeated.map(({ pos }) => /^["']?([^"':\s]+)/.exec(raw.slice(pos[0]))?.[1] ?? '')
-	const seen = new Set<string>()
-	for (const match of raw.matchAll(/(?<=^|[\s{,"'])ail\.(?:imports|implements)\.[^\s:"',}]+(?=["']?\s*:)/g)) {
-		const [key] = match
-		if (seen.has(key) && (twice.includes(key) || twice.includes('metadata')))
-			return { key, line: raw.slice(0, match.index).split('\n').length + 1 }
-		seen.add(key)
+	if (value !== undefined) return undefined
+	const repeated = parseDocument(raw).errors.flatMap(({ code, pos }) => (code === 'DUPLICATE_KEY' ? [pos[0]] : []))
+	if (repeated.length === 0) return undefined
+	// The reader keeps one of two equal keys. A `metadata` written twice is read once from each place it starts at, as one
+	// declaration may be in each map.
+	const starts = [0, ...repeated.filter((at) => keyAt(raw, at) === 'metadata')]
+	const found: { key: string; at: number }[] = []
+	for (const [index, start] of starts.entries()) {
+		const part = raw.slice(start, starts[index + 1])
+		const metadata = mapPairs(parseDocument(part).value)?.find((pair) => scalarValue(pair.key) === 'metadata')?.value
+		const [from, to] = [rangeOf(metadata)?.[0] ?? 0, rangeOf(metadata)?.[2] ?? 0]
+		for (const pair of mapPairs(metadata) ?? []) {
+			const key = scalarOf(pair.key)
+			if (key !== undefined && typeof key.value === 'string') found.push({ key: key.value, at: start + key.range[0] })
+		}
+		for (const at of repeated) {
+			const key = at >= start + from && at < start + to ? keyAt(raw, at) : undefined
+			if (key !== undefined) found.push({ key, at })
+		}
+	}
+	const seen = new Map<string, number>()
+	for (const { key, at } of found.sort((a, b) => a.at - b.at)) {
+		if (!isDeclarationKey(key)) continue
+		// The kept key of an equal pair may be the one an error is at, so a place counts once.
+		if (seen.has(key) && seen.get(key) !== at) return { key, line: raw.slice(0, at).split('\n').length + 1 }
+		seen.set(key, at)
 	}
 	return undefined
+}
+
+/** The key of the pair written at an offset of front matter, in a block map or in one written in braces. */
+function keyAt(raw: string, at: number): string | undefined {
+	const text = raw.slice(at)
+	const [first] = mapPairs(parseDocument(text).value) ?? mapPairs(parseDocument(`{${text}`).value) ?? []
+	const key = scalarValue(first?.key)
+	return typeof key === 'string' ? key : undefined
 }
 
 const isMap = (value: unknown): value is Record<string, unknown> =>

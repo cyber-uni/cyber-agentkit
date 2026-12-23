@@ -328,6 +328,27 @@ describe('findRepeatedDeclaration', () => {
 			expect(findRepeatedDeclaration(one)).toMatchObject({ code: 'repeated-declaration', line: 5 })
 	})
 
+	it('E15: finds one whose name is no short key, in quotes, in braces, or empty (imports R3, R5)', () => {
+		for (const key of ['ail.imports.my key', 'ail.imports.', 'ail.implements.a:b', 'ail.imports.a,b', 'ail.imports.é'])
+			for (const [one, two] of [
+				[key, `"${key}"`],
+				[`'${key}'`, key],
+			]) {
+				const message = expect.stringContaining(`\`${key}\` twice`)
+				expect(findRepeatedDeclaration(front(`  ${one}: a.md\n  ${two}: b.md\n`)), key).toMatchObject({
+					line: 5,
+					message,
+				})
+			}
+		const braces = '---\nmetadata: { ail: "1.0", ail.imports.my key: a, "ail.imports.my key": b }\n---\n\n# T\n'
+		expect(findRepeatedDeclaration(braces)).toMatchObject({ line: 2 })
+		const maps = '---\nmetadata:\n  ail.imports.my key: a\nname: x\nmetadata:\n  ail.imports.my key: a\n---\n\n# T\n'
+		expect(findRepeatedDeclaration(maps)).toMatchObject({ line: 6 })
+		// Only the `metadata` map declares short keys.
+		const elsewhere = '---\nother:\n  ail.imports.k: a\n  ail.imports.k: b\n---\n\n# T\n'
+		expect(findRepeatedDeclaration(elsewhere)).toBeUndefined()
+	})
+
 	it('E15: finds none in front matter that reads, or that is unreadable for another reason (imports R4, R5)', () => {
 		for (const lines of [
 			'  ail.imports.ctl: a.md\n  ail.implements.ctl: a.md\n',
