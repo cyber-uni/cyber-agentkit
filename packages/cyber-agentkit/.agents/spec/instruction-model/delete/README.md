@@ -22,6 +22,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today deleting an id is a text search. The same characters in prose or in a fenced code block change too, and a `depends` edge that still names the old id is easy to miss.
 
+## Key terms
+
+- **K1** (induced) **delete**: remove a declared id from its declaration so that address no longer names a section or an entry, leaving the rest of that section or entry as written.
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of the id counts for the delete. The [mentions](../mentions/README.md) spec states the rule.
@@ -35,14 +42,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 - **N5** (induced) Removing the whole section or entry. This slice unassigns the id and leaves the heading or the list item.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
-## Key terms
-
-- **K1** (induced) **delete**: remove a declared id from its declaration so that address no longer names a section or an entry, leaving the rest of that section or entry as written.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

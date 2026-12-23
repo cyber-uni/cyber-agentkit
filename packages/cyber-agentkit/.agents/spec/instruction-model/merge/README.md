@@ -21,6 +21,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today merging two sections is a hand edit. An edge that named the dropped id now points at nothing, or still resolves to a section that no longer holds the text the edge needed.
 
+## Key terms
+
+- **K1** (induced) **merge**: take two declared sections of the same parent, keep the first section's id, place the second section's text under the first, drop the second section's id, and rewrite every same-file `depends` edge that named either section so it names the merged section.
+  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a merged declaration is rewritten with the merge. The [mentions](../mentions/README.md) spec states the rule.
@@ -36,14 +43,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **N6** (induced) Moving a section. That is [move](../move/README.md).
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
-## Key terms
-
-- **K1** (induced) **merge**: take two declared sections of the same parent, keep the first section's id, place the second section's text under the first, drop the second section's id, and rewrite every same-file `depends` edge that named either section so it names the merged section.
-  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

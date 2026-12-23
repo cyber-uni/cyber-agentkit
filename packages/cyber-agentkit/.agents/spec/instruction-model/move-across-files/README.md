@@ -23,6 +23,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a same-file move leaves a `depends` edge in another file pointing at the old id path. An agent doing the move may miss that edge, and `instruction check` can only report the damage after the fact.
 
+## Key terms
+
+- **K1** (induced) **across-files move**: the same-file move of a section, plus a rewrite of every `depends` edge of each named other file whose path names the moved file and whose address named a declaration in the moved text.
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, move in [move](../move/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, move, trace-across-files -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
@@ -38,14 +45,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **N6** (induced) Moving a section into another file. This slice moves a section inside one opted-in file and rewrites named other files' edges.
   <!-- ail sdd.from: move#N3 -->
 
-## Key terms
-
-- **K1** (induced) **across-files move**: the same-file move of a section, plus a rewrite of every `depends` edge of each named other file whose path names the moved file and whose address named a declaration in the moved text.
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, move in [move](../move/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, move, trace-across-files -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

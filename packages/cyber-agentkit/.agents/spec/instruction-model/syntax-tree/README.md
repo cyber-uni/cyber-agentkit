@@ -21,6 +21,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Before this slice, the reader walked the file line by line and returned a model of sections, entries, and edges. A tool that needs every mention of an id, or that must rewrite one node and leave the rest of the file byte for byte, had no tree to walk. The line reader also reimplemented parts of Markdown, so a construct the reimplementation missed was invisible to the model.
 
+## Key terms
+
+- **K1** (induced) **syntax tree**: the Markdown nodes of an opted-in file, each with its source range, plus the AIL nodes that overlay them: annotations, Identifiers, sections, entries, and edges.
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K2, K3, K4, K12, and Identifier in [identifier](../identifier/README.md).
+  <!-- ail sdd.from: instruction-model#K2, instruction-model#K3, instruction-model#K4, instruction-model#K12, identifier -->
+
 ## Non-goals
 
 - **N1** (directed) Trace, rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this tree first. Their API, and how they apply across files, are in [trace](../trace/README.md) and the operation specs.
@@ -32,14 +39,7 @@ Before this slice, the reader walked the file line by line and returned a model 
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
-## Key terms
-
-- **K1** (induced) **syntax tree**: the Markdown nodes of an opted-in file, each with its source range, plus the AIL nodes that overlay them: annotations, Identifiers, sections, entries, and edges.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K2, K3, K4, K12, and Identifier in [identifier](../identifier/README.md).
-  <!-- ail sdd.from: instruction-model#K2, instruction-model#K3, instruction-model#K4, instruction-model#K12, identifier -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -69,7 +69,7 @@ Before this slice, the reader walked the file line by line and returned a model 
 - **Entry points:** `parseInstructionFile`, primary.
 - **Inputs:** the same text and path.
 - **Success:** the model is a view over the same parse the tree is built from.
-- **Extensions:** where the earlier line reader and CommonMark disagreed, the model follows CommonMark. A GFM table is the one addition: it is no heading and no entry.
+- **Extensions:** none, where the earlier line reader and CommonMark disagreed, the model follows CommonMark. A GFM table is the one addition: it is no heading and no entry.
 
 ## Criteria
 

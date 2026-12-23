@@ -22,6 +22,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today format adds a blank line after a heading's annotation, and never after a comment that is not an annotation. The same two comments therefore come out with different spacing depending on which one comes last. Composition always writes a blank line after the comments. An author, and `format --check`, then see two layouts for one heading.
 
+## Key terms
+
+- **K1** (induced) **heading block**: the comments that follow a heading, as [heading-comments](../heading-comments/README.md) K1 reads them.
+  <!-- ail sdd.decided-by: cyber-agentkit#742, cyber-agentkit#743 -->
+- **K2** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1, [reference annotations](../../reference/annotations/README.md) R171.
+  <!-- ail sdd.from: instruction-format#K1, annotations#R171 -->
+
 ## Non-goals
 
 - **N1** (directed) Changing which comments describe a heading. That is [heading-comments](../heading-comments/README.md).
@@ -31,14 +38,7 @@ Today format adds a blank line after a heading's annotation, and never after a c
 - **N3** (induced) A paragraph's or a list item's annotation spacing. Those placements stay as [instruction-format](../../instruction-format/README.md) R5 says.
   <!-- ail sdd.from: instruction-format#R5 -->
 
-## Key terms
-
-- **K1** (induced) **heading block**: the comments that follow a heading, as [heading-comments](../heading-comments/README.md) K1 reads them.
-  <!-- ail sdd.decided-by: cyber-agentkit#742, cyber-agentkit#743 -->
-- **K2** (induced) Shared: [instruction-format](../../instruction-format/README.md) K1, [reference annotations](../../reference/annotations/README.md) R171.
-  <!-- ail sdd.from: instruction-format#K1, annotations#R171 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

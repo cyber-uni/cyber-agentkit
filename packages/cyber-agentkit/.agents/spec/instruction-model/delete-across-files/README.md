@@ -24,6 +24,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a same-file delete refuses only when a same-file `depends` edge still names the declaration. An edge in another file that still names the old id is easy to miss, and `instruction check` can only report the damage after the fact.
 
+## Key terms
+
+- **K1** (induced) **across-files delete**: the same-file delete of a declaration, refused when a `depends` edge of that file or of a named other file still names that declaration.
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), delete in [delete](../delete/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, delete, trace-across-files -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention counts as a dependent of the delete. The [mentions](../mentions/README.md) spec states the rule.
@@ -39,14 +46,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **N6** (induced) Removing a `depends` edge that still names the declaration. This slice refuses the delete and leaves that edge as written.
   <!-- ail sdd.from: delete#R5; sdd.decided-by: Council 2026-12-22 -->
 
-## Key terms
-
-- **K1** (induced) **across-files delete**: the same-file delete of a declaration, refused when a `depends` edge of that file or of a named other file still names that declaration.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), delete in [delete](../delete/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, delete, trace-across-files -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

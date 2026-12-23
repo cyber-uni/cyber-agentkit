@@ -22,6 +22,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today renaming an id is a text search. The same characters in prose or in a fenced code block change too, and a `depends` edge that used a trailing id path is easy to miss.
 
+## Key terms
+
+- **K1** (induced) **rename**: replace a declared id with a new id of the same kind, and rewrite every same-file `depends` address that named the old declaration so it names the new one.
+  <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
@@ -33,14 +40,7 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
-## Key terms
-
-- **K1** (induced) **rename**: replace a declared id with a new id of the same kind, and rewrite every same-file `depends` address that named the old declaration so it names the new one.
-  <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, trace -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

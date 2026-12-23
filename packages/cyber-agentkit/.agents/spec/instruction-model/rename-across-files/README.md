@@ -24,6 +24,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a same-file rename leaves a `depends` edge in another file pointing at the old id. An agent doing the rename may miss that edge, and `instruction check` can only report the damage after the fact.
 
+## Key terms
+
+- **K1** (induced) **across-files rename**: the same-file rename of a declaration, plus a rewrite of every `depends` edge of each named other file whose path and address name that same declaration.
+  <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), rename in [rename](../rename/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, rename, trace-across-files -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
@@ -37,14 +44,7 @@ Today a same-file rename leaves a `depends` edge in another file pointing at the
 - **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice rewrites.
   <!-- ail sdd.from: agent-instruction-language -->
 
-## Key terms
-
-- **K1** (induced) **across-files rename**: the same-file rename of a declaration, plus a rewrite of every `depends` edge of each named other file whose path and address name that same declaration.
-  <!-- ail sdd.decided-by: cyber-agentkit#704, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, Identifier in [identifier](../identifier/README.md), rename in [rename](../rename/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, identifier, rename, trace-across-files -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

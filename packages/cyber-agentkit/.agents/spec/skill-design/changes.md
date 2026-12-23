@@ -100,247 +100,247 @@ Record before 2026-12-23: (induced, UC3, UC11)
 
 Record before 2026-12-23: (induced, UC11)
 
-## R178-E1
+## R178.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts; imports entry input-hashes.
 
-## R181-E1
+## R181.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R181-E2
+## R181.2
 
 Record before 2026-12-23: (induced, from src/skill-design/stale-cases.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from stale-cases; removed sdd.from src/skill-design/stale-cases.ts; imports entry stale-cases.
 
-## R224-E1
+## R224.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R224-E2
+## R224.2
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R225-E1
+## R225.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R225-E2
+## R225.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts; imports entry dependency-closure.
 
-## R225-E3
+## R225.3
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R226-E1
+## R226.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R226-E2
+## R226.2
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R227-E1
+## R227.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R227-E2
+## R227.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R227-E3
+## R227.3
 
 Record before 2026-12-23: (induced, from src/skill-design/stale-cases.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from stale-cases; removed sdd.from src/skill-design/stale-cases.ts.
 
-## R227-E4
+## R227.4
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R227-E5
+## R227.5
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R228-E1
+## R228.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R229-E1
+## R229.1
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R229-E2
+## R229.2
 
 Record before 2026-12-23: (induced, from src/skill-design/stale-cases.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from stale-cases; removed sdd.from src/skill-design/stale-cases.ts.
 
-## R229-E3
+## R229.3
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R232-E1
+## R232.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R232-E2
+## R232.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R232-E3
+## R232.3
 
 Record before 2026-12-23: (induced, from src/skill-design/stale-cases.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from stale-cases; removed sdd.from src/skill-design/stale-cases.ts.
 
-## R232-E4
+## R232.4
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R232-E5
+## R232.5
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R233-E1
+## R233.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R233-E2
+## R233.2
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R234-E1
+## R234.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R234-E2
+## R234.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R235-E1
+## R235.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R235-E2
+## R235.2
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R236-E1
+## R236.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R236-E2
+## R236.2
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R237-E1
+## R237.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R237-E2
+## R237.2
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts; imports entry reference-compose.
 
-## R237-E3
+## R237.3
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts; imports entry parse-instruction-file.
 
-## R237-E4
+## R237.4
 
 Record before 2026-12-23: (induced, from src/instruction-language/record-keys.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from record-keys; removed sdd.from src/instruction-language/record-keys.ts; imports entry record-keys.
 
-## R237-E5
+## R237.5
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R237-E6
+## R237.6
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R238-E1
+## R238.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
 
-## R238-E2
+## R238.2
 
 Record before 2026-12-23: (induced, from src/skill-design/input-hashes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from input-hashes; removed sdd.from src/skill-design/input-hashes.ts.
 
-## R239-E1
+## R239.1
 
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 

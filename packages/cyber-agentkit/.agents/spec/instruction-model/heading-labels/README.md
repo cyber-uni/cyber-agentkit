@@ -23,6 +23,15 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a heading's id is read from its text in a form the reader does not share with the list-item form, so the two recognizers differ. SDD reads the leading label itself and waits for AIL to read it, so the two recognizers can become one.
 
+## Key terms
+
+- **K1** (approved) **bold leading label**: the text that opens a heading's text, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the heading, a space, `.`, `:`, `)`, `|`, or an em dash.
+  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
+- **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `UC18`. No letter prefix is fixed by the language. Same as [labels](../labels/README.md) K2.
+  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
+- **K3** (assumed) **heading**: an ATX heading, one to six `#` characters followed by a space and its text. Setext headings are read the same way as ATX headings, with the text on the line above the underline.
+  <!-- ail -->
+
 ## Non-goals
 
 - **N1** (directed) List items (the [labels](../labels/README.md) slice, already specified), table rows, paragraphs, and fenced code. Table rows wait on [cyber-sdd#307](https://github.com/cyberuni/cyber-sdd/issues/307).
@@ -34,16 +43,7 @@ Today a heading's id is read from its text in a form the reader does not share w
 - **N4** (assumed) Changing how a file opts in. The opt-in is the one instruction-model states.
   <!-- ail -->
 
-## Key terms
-
-- **K1** (approved) **bold leading label**: the text that opens a heading's text, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the heading, a space, `.`, `:`, `)`, `|`, or an em dash.
-  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `UC18`. No letter prefix is fixed by the language. Same as [labels](../labels/README.md) K2.
-  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **K3** (assumed) **heading**: an ATX heading, one to six `#` characters followed by a space and its text. Setext headings are read the same way as ATX headings, with the text on the line above the underline.
-  <!-- ail -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -85,6 +85,7 @@ Today a heading's id is read from its text in a form the reader does not share w
 - **Entry points:** library call.
 - **Inputs:** the file.
 - **Success:** no model is returned, and a bold label in a heading is plain text, as instruction-model UC1.1 says.
+- **Extensions:** none, R8 holds for every file that does not opt in.
 
 ## Criteria
 

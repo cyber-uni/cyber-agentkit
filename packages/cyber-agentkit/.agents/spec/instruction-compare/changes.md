@@ -104,91 +104,91 @@ Record before 2026-12-23: (approved, the Council 2026-12-14, Q25 O31: "ok", and 
 
 Record before 2026-12-23: (approved, the Council, P-e: "A wording named by heading keeps today's heading anchor.")
 
-## R1-E1
+## R1.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts; imports entry wording.
 
-## R1-E2
+## R1.2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R2-E1
+## R2.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R3-E1
+## R3.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R3-E2
+## R3.2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R4-E1
+## R4.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R5-E1
+## R5.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R5-E2
+## R5.2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R6-E1
+## R6.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R6-E2
+## R6.2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R7-E1
+## R7.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R8-E1
+## R8.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R8-E2
+## R8.2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts; imports entry find-section.
 
-## R9-E1
+## R9.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
-## R10-E1
+## R10.1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 

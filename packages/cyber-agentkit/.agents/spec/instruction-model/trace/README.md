@@ -21,6 +21,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a tool that needs every use of an id searches the file as text. The same characters in prose or in a fenced code block look like a use, and a real `depends` edge is easy to miss. The syntax tree already holds the declarations and the edges; this slice reads them.
 
+## Key terms
+
+- **K1** (induced) **trace**: the declaration an address names in one opted-in file, and every `depends` edge of that file whose address names the same declaration.
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and the syntax tree in [syntax-tree](../syntax-tree/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, syntax-tree -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
@@ -32,14 +39,7 @@ Today a tool that needs every use of an id searches the file as text. The same c
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
-## Key terms
-
-- **K1** (induced) **trace**: the declaration an address names in one opted-in file, and every `depends` edge of that file whose address names the same declaration.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and the syntax tree in [syntax-tree](../syntax-tree/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, syntax-tree -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
