@@ -47,3 +47,19 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 ## R1
 
 For cyber-agentkit#744: no longer cites `SDD LABEL`, which names no place to look it up.
+
+## N3
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## K2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.

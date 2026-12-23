@@ -22,6 +22,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today the design Grammar names `name` for annotation ids and still calls a bold id ordinary SDD text. SDD's `LABEL` is `[A-Z]{1,3}\d+(?:\.\d+)*`. Without one AIL production, each tool keeps its own copy of the form.
 
+## Key terms
+
+- **K1** (assumed) **Identifier**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`, `C1`. No letter prefix is fixed by the language. Same form as [labels](../labels/README.md) K2.
+  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
+- **K2** (induced) **follower**: the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash, after a bold Identifier.
+  <!-- ail sdd.from: labels#K1 -->
+
 ## Non-goals
 
 - **N1** (directed) Where an Identifier declares an entry. That is [labels](../labels/README.md) and [heading-labels](../heading-labels/README.md).
@@ -35,14 +42,7 @@ Today the design Grammar names `name` for annotation ids and still calls a bold 
 - **N5** (approved) Changing id uniqueness. Entry ids stay scoped by address prefix, as [instruction-model](../README.md) R56 says.
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#753 -->
 
-## Key terms
-
-- **K1** (assumed) **Identifier**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`, `C1`. No letter prefix is fixed by the language. Same form as [labels](../labels/README.md) K2.
-  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **K2** (induced) **follower**: the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash, after a bold Identifier.
-  <!-- ail sdd.from: labels#K1 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

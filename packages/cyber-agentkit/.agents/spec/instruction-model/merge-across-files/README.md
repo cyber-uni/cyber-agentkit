@@ -23,6 +23,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a same-file merge remaps only the `depends` edges of that file. An edge in another file that named the dropped section still names that id, even when the text the edge needed now sits under the kept section. An agent doing the merge may miss that edge, and `instruction check` can only report the damage after the fact.
 
+## Key terms
+
+- **K1** (induced) **across-files merge**: the same-file merge of two sections, plus a rewrite of every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section or a declaration under it, so that edge names the declaration that remains.
+  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, merge in [merge](../merge/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, merge, trace-across-files -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a merged declaration is rewritten with the merge. The [mentions](../mentions/README.md) spec states the rule.
@@ -38,14 +45,7 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **N6** (induced) Merging entries. This slice merges sections.
   <!-- ail sdd.from: merge#N5 -->
 
-## Key terms
-
-- **K1** (induced) **across-files merge**: the same-file merge of two sections, plus a rewrite of every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section or a declaration under it, so that edge names the declaration that remains.
-  <!-- ail sdd.decided-by: cyber-agentkit#705, cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, merge in [merge](../merge/README.md), and across-files trace in [trace-across-files](../trace-across-files/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, merge, trace-across-files -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

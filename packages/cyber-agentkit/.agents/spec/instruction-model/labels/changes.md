@@ -71,3 +71,15 @@ For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
 ## R6
 
 For cyber-agentkit#744: the line held `(induced; duplicate sentence corrected to match R56, the Council 2026-12-22, Q17 O19: "I tend to agree with o19")`, now its state and annotation.
+
+## UC1.2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R8
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.

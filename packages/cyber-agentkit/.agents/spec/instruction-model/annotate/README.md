@@ -20,6 +20,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today an agent edits the comment by hand. It can put the comment where the language does not read it, or break the keys beside the one it changes.
 
+## Key terms
+
+- **K1** (induced) **annotate**: set one key of a declaration to a list of items, in place of all it held, or remove the key.
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, K14, and K16.
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, instruction-model#K14, instruction-model#K16 -->
+
 ## Non-goals
 
 - **N1** (induced) Changing an id. [rename](../rename/README.md) and [delete](../delete/README.md) do, since other text names the id.
@@ -30,14 +37,7 @@ Today an agent edits the comment by hand. It can put the comment where the langu
 - **N3** (induced) Checking that a value names something. A tool may record a dependency on what it writes next; [check](../../instruction-check/README.md) reports an edge that leads nowhere.
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 
-## Key terms
-
-- **K1** (induced) **annotate**: set one key of a declaration to a list of items, in place of all it held, or remove the key.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, K14, and K16.
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, instruction-model#K14, instruction-model#K16 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

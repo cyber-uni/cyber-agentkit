@@ -21,6 +21,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today the comments under a heading stop at the first blank line. An annotation written after another tool's comment and a blank line is refused as unplaced, and the section gets no id.
 
+## Key terms
+
+- **K1** (induced) **heading comments**: the comments that follow a heading, after any blank lines between the heading and the first comment, and that continue across blank lines until the run ends.
+  <!-- ail sdd.decided-by: cyber-agentkit#743 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K3, R42, R58, R61.
+  <!-- ail sdd.from: instruction-model#K3, instruction-model#R42, instruction-model#R58, instruction-model#R61 -->
+
 ## Non-goals
 
 - **N1** (directed) A paragraph's or a list item's annotation. Those placements stay as [instruction-model](../README.md) R42 and R58 say.
@@ -30,14 +37,7 @@ Today the comments under a heading stop at the first blank line. An annotation w
 - **N3** (induced) Mentions. The [mentions](../mentions/README.md) spec covers them ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#739 -->
 
-## Key terms
-
-- **K1** (induced) **heading comments**: the comments that follow a heading, after any blank lines between the heading and the first comment, and that continue across blank lines until the run ends.
-  <!-- ail sdd.decided-by: cyber-agentkit#743 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K3, R42, R58, R61.
-  <!-- ail sdd.from: instruction-model#K3, instruction-model#R42, instruction-model#R58, instruction-model#R61 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

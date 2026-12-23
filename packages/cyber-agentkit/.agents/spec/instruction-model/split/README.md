@@ -21,6 +21,15 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today splitting a section is a hand edit. Edges that named the original id still resolve, but they may now reach different text, or they resolve to nothing when the original id is gone.
 
+## Key terms
+
+- **K1** (induced) **split**: take a declared section, start a second section at a heading that already sits inside it, give that second section a new id, and rewrite every same-file `depends` edge that named the original section so it names the part the author chose.
+  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
+- **K2** (induced) **split point**: the heading inside the original section at which the second section starts. That heading and every subsection under it become the second section. A heading with no id has no address, so the split point is named by that heading's text when it is unique in the original section, or by its address when it already has an id.
+  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
+- **K3** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a split declaration is rewritten with the split. The [mentions](../mentions/README.md) spec states the rule.
@@ -36,16 +45,7 @@ Today splitting a section is a hand edit. Edges that named the original id still
 - **N6** (induced) Moving a section. That is [move](../move/README.md).
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
-## Key terms
-
-- **K1** (induced) **split**: take a declared section, start a second section at a heading that already sits inside it, give that second section a new id, and rewrite every same-file `depends` edge that named the original section so it names the part the author chose.
-  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
-- **K2** (induced) **split point**: the heading inside the original section at which the second section starts. That heading and every subsection under it become the second section. A heading with no id has no address, so the split point is named by that heading's text when it is unique in the original section, or by its address when it already has an id.
-  <!-- ail sdd.decided-by: cyber-agentkit#705 -->
-- **K3** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

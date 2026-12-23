@@ -22,6 +22,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a tool that needs every use of an id across files searches each file as text. The same characters in prose or in a fenced code block look like a use, and a `depends` edge written as `path#id` is easy to miss. Same-file trace already lists the edges of one file; this slice adds the edges of the other files the caller names.
 
+## Key terms
+
+- **K1** (induced) **across-files trace**: the same-file trace of an address, plus every `depends` edge of each named other file whose path and address name that same declaration.
+  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and [trace](../trace/README.md) K1.
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
@@ -35,14 +42,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **N5** (induced) A `ref:` edge or a URL. Those name a reference or a remote target, not a file path this slice searches.
   <!-- ail sdd.from: agent-instruction-language -->
 
-## Key terms
-
-- **K1** (induced) **across-files trace**: the same-file trace of an address, plus every `depends` edge of each named other file whose path and address name that same declaration.
-  <!-- ail sdd.decided-by: cyber-agentkit#750 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and [trace](../trace/README.md) K1.
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace#K1 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

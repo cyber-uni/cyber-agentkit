@@ -21,6 +21,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today moving a section is a hand edit. Its id path changes, because ids are scoped to their parent, and an edge that named the old path now points at nothing or at a different section.
 
+## Key terms
+
+- **K1** (induced) **move**: take a section and every subsection under it, place that text under another parent of the same file, and rewrite every same-file `depends` address that named a declaration in the moved text so it names the same declaration at its new id path.
+  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
+- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
+  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
+
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
@@ -34,14 +41,7 @@ Today moving a section is a hand edit. Its id path changes, because ids are scop
 - **N5** (induced) Moving an entry. This slice moves a section and the subsections under it.
   <!-- ail sdd.decided-by: cyber-agentkit#705 -->
 
-## Key terms
-
-- **K1** (induced) **move**: take a section and every subsection under it, place that text under another parent of the same file, and rewrite every same-file `depends` address that named a declaration in the moved text so it names the same declaration at its new id path.
-  <!-- ail sdd.from: instruction-model#K8; sdd.decided-by: cyber-agentkit#705 -->
-- **K2** (induced) Shared: [instruction-model](../README.md) K4, K8, K9, K12, K13, and trace in [trace](../trace/README.md).
-  <!-- ail sdd.from: instruction-model#K4, instruction-model#K8, instruction-model#K9, instruction-model#K12, instruction-model#K13, trace -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |

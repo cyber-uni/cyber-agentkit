@@ -20,6 +20,13 @@ Child of [instruction-model](../README.md). Syntax is the design's: [agent instr
 
 Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so the label in the text is not read. SDD reads the leading label itself and waits for AIL to read it, so the two recognizers can become one.
 
+## Key terms
+
+- **K1** (approved) **bold leading label**: the text that opens a list item, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash.
+  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
+- **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`. No letter prefix is fixed by the language.
+  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
+
 ## Non-goals
 
 - **N1** (directed) Headings, table rows, paragraphs, and fenced code. Headings take the same form in the next slice; table rows wait on [cyber-sdd#307](https://github.com/cyberuni/cyber-sdd/issues/307).
@@ -29,14 +36,7 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 - **N3** (assumed) Changing how a file opts in. The opt-in is the one instruction-model states.
   <!-- ail -->
 
-## Key terms
-
-- **K1** (approved) **bold leading label**: the text that opens a list item, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash.
-  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-- **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`. No letter prefix is fixed by the language.
-  <!-- ail sdd.decided-by: cyber-agentkit#753 -->
-
-## Actors and goals
+## Actors
 
 | ID | Actor | Goal |
 | --- | --- | --- |
@@ -78,6 +78,7 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 - **Entry points:** library call.
 - **Inputs:** the file.
 - **Success:** no model is returned, and a bold label is plain text, as instruction-model UC1.1 says.
+- **Extensions:** none, R8 holds for every file that does not opt in.
 
 ## Criteria
 
