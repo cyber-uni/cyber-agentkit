@@ -292,1345 +292,1345 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `interfaces#UC6`.
 
-## R170-E1
+## R170.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts; imports entry reference-document.
 
-## R170-E2
+## R170.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R170-E3
+## R170.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R170-E4
+## R170.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R170-E5
+## R170.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E1
+## R171.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E2
+## R171.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E3
+## R171.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E4
+## R171.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E5
+## R171.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E6
+## R171.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E7
+## R171.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E8
+## R171.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E9
+## R171.9
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E10
+## R171.10
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E11
+## R171.11
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R171-E12
+## R171.12
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R172-E1
+## R172.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R172-E2
+## R172.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R172-E3
+## R172.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R172-E4
+## R172.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E1
+## R173.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E2
+## R173.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E3
+## R173.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E4
+## R173.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E5
+## R173.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E6
+## R173.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E7
+## R173.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E8
+## R173.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E9
+## R173.9
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E10
+## R173.10
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E11
+## R173.11
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E12
+## R173.12
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E13
+## R173.13
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E14
+## R173.14
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E15
+## R173.15
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R173-E16
+## R173.16
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E1
+## R180.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E2
+## R180.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E3
+## R180.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E4
+## R180.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E5
+## R180.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E6
+## R180.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E7
+## R180.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E8
+## R180.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R180-E9
+## R180.9
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R174-E1
+## R174.1
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts; imports entry reference-compose.
 
-## R174-E2
+## R174.2
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts.
 
-## R175-E1
+## R175.1
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts.
 
-## R176-E1
+## R176.1
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts.
 
-## R176-E2
+## R176.2
 
 Record before 2026-12-23: (induced, from src/references/reference-compose.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-compose; removed sdd.from src/references/reference-compose.ts.
 
-## R178-E1
+## R178.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R178-E2
+## R178.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R178-E3
+## R178.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R178-E4
+## R178.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R178-E5
+## R178.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R179-E2
+## R179.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R181-E1
+## R181.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R181-E2
+## R181.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R181-E3
+## R181.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R181-E4
+## R181.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R181-E5
+## R181.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E1
+## R182.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E2
+## R182.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E3
+## R182.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E4
+## R182.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E5
+## R182.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E6
+## R182.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E7
+## R182.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E8
+## R182.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R182-E9
+## R182.9
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R183-E5
+## R183.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R183-E1
+## R183.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R183-E2
+## R183.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R183-E3
+## R183.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R183-E4
+## R183.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E1
+## R184.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E2
+## R184.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E3
+## R184.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E4
+## R184.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E5
+## R184.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E6
+## R184.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E7
+## R184.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R184-E8
+## R184.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R185-E1
+## R185.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R185-E2
+## R185.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E1
+## R186.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E2
+## R186.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E3
+## R186.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E4
+## R186.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E5
+## R186.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E6
+## R186.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E7
+## R186.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R186-E8
+## R186.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R187-E1
+## R187.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R187-E2
+## R187.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R187-E3
+## R187.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R187-E4
+## R187.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R187-E5
+## R187.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R190-E15
+## R190.15
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R190-E16
+## R190.16
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R190-E17
+## R190.17
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R190-E18
+## R190.18
 
 Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts; imports entry resolve-reference.
 
-## R191-E1
+## R191.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R191-E2
+## R191.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R191-E3
+## R191.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R191-E4
+## R191.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E1
+## R192.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E2
+## R192.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E3
+## R192.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E4
+## R192.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E5
+## R192.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E6
+## R192.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E7
+## R192.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E8
+## R192.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R192-E9
+## R192.9
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R193-E1
+## R193.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R193-E2
+## R193.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R193-E3
+## R193.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R193-E4
+## R193.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R193-E5
+## R193.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R194-E1
+## R194.1
 
 Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts.
 
-## R194-E2
+## R194.2
 
 Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts.
 
-## R195-E1
+## R195.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E2
+## R195.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E3
+## R195.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E4
+## R195.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E5
+## R195.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E6
+## R195.6
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E7
+## R195.7
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E8
+## R195.8
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E9
+## R195.9
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E10
+## R195.10
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R195-E11
+## R195.11
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R196-E1
+## R196.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R196-E2
+## R196.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R196-E3
+## R196.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R197-E1
+## R197.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R199-E1
+## R199.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R199-E2
+## R199.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R199-E3
+## R199.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R199-E4
+## R199.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R200-E1
+## R200.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R200-E2
+## R200.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R200-E3
+## R200.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R200-E4
+## R200.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R201-E6
+## R201.6
 
 Record before 2026-12-23: (induced, from src/references/canonical-composed-text.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from canonical-composed-text; removed sdd.from src/references/canonical-composed-text.ts; imports entry canonical-composed-text.
 
-## R201-E4
+## R201.4
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R201-E5
+## R201.5
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R201-E1
+## R201.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R201-E2
+## R201.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R201-E3
+## R201.3
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R218-E1
+## R218.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R221-E1
+## R221.1
 
 Record before 2026-12-23: (induced, from src/references/resolve-reference.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve-reference; removed sdd.from src/references/resolve-reference.ts.
 
-## R221-E2
+## R221.2
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts; imports entry reference-project-sections.
 
-## R221-E3
+## R221.3
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R222-E1
+## R222.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R219-E1
+## R219.1
 
 Record before 2026-12-23: (induced, from src/references/reference-codes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-codes; removed sdd.from src/references/reference-codes.ts; imports entry reference-codes.
 
-## R219-E2
+## R219.2
 
 Record before 2026-12-23: (induced, from src/references/reference-codes.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-codes; removed sdd.from src/references/reference-codes.ts.
 
-## R203-E1
+## R203.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts; imports entry reference-where.
 
-## R203-E2
+## R203.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E3
+## R203.3
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E4
+## R203.4
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E5
+## R203.5
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E6
+## R203.6
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E7
+## R203.7
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E8
+## R203.8
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R203-E9
+## R203.9
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E1
+## R204.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E2
+## R204.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E3
+## R204.3
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E4
+## R204.4
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E5
+## R204.5
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E6
+## R204.6
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E7
+## R204.7
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E8
+## R204.8
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R204-E9
+## R204.9
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R205-E1
+## R205.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R205-E2
+## R205.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R206-E1
+## R206.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R206-E2
+## R206.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R207-E1
+## R207.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R207-E2
+## R207.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R207-E3
+## R207.3
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R208-E1
+## R208.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R208-E2
+## R208.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R209-E1
+## R209.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R209-E2
+## R209.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R210-E1
+## R210.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R210-E2
+## R210.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R211-E1
+## R211.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R211-E2
+## R211.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R212-E1
+## R212.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R212-E2
+## R212.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R212-E3
+## R212.3
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R212-E4
+## R212.4
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R213-E1
+## R213.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R213-E2
+## R213.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E1
+## R220.1
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E2
+## R220.2
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E3
+## R220.3
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E4
+## R220.4
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E5
+## R220.5
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E6
+## R220.6
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E7
+## R220.7
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R220-E8
+## R220.8
 
 Record before 2026-12-23: (induced, from src/references/reference-where.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-where; removed sdd.from src/references/reference-where.ts.
 
-## R214-E1
+## R214.1
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R215-E1
+## R215.1
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R215-E2
+## R215.2
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R216-E1
+## R216.1
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R216-E2
+## R216.2
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R217-E1
+## R217.1
 
 Record before 2026-12-23: (induced, from src/references/reference-project-sections.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-project-sections; removed sdd.from src/references/reference-project-sections.ts.
 
-## R223-E1
+## R223.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R223-E2
+## R223.2
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; removed sdd.from src/references/reference-document.ts.
 
-## R223-E3
+## R223.3
 
 Record before 2026-12-23: (induced, from src/references/reference-customize.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-customize; removed sdd.from src/references/reference-customize.ts; imports entry reference-customize.
 
-## R224-E1
+## R224.1
 
 Record before 2026-12-23: (induced, from src/references/reference-document.ts, src/references/reference-contribution.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-document; added sdd.from reference-contribution; removed sdd.from src/references/reference-document.ts; removed sdd.from src/references/reference-contribution.ts; imports entry reference-contribution.
 
-## R224-E2
+## R224.2
 
 Record before 2026-12-23: (induced, from src/references/create-reference.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from create-reference; removed sdd.from src/references/create-reference.ts; imports entry create-reference.
 
-## R224-E3
+## R224.3
 
 Record before 2026-12-23: (induced, from src/references/reference-customize.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-customize; removed sdd.from src/references/reference-customize.ts.
 
-## R224-E4
+## R224.4
 
 Record before 2026-12-23: (induced, from src/references/reference-bundle.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-bundle; removed sdd.from src/references/reference-bundle.ts; imports entry reference-bundle.
 
-## R224-E5
+## R224.5
 
 Record before 2026-12-23: (induced, from src/references/reference-loads.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-loads; removed sdd.from src/references/reference-loads.ts; imports entry reference-loads.
 
-## R225-E1
+## R225.1
 
 Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts; imports entry reference-write-checks.
 
-## R225-E2
+## R225.2
 
 Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts.
 
-## R225-E3
+## R225.3
 
 Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts.
 
-## R225-E4
+## R225.4
 
 Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
 

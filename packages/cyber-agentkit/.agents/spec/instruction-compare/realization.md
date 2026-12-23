@@ -2,6 +2,8 @@
 imports:
   wording: ../../../src/instruction-design/wording.ts
   find-section: ../../../src/instruction-language/find-section.ts
+implements:
+  instruction-compare: ./README.md
 metadata:
   ail: "1.0"
 ---
@@ -13,62 +15,62 @@ The realization of the [instruction-compare](README.md) design spec: two pieces.
 the finder in `src/instruction-language/find-section.ts`, which resolves an address as `instruction find` does. The
 `instruction compare` command calls the wording reader.
 
-## instruction-compare#R1
+## R1
 
-- **R1-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E1`, `src/instruction-design/instruction.command.test.ts#E10`.
+- **R1.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E1`, `src/instruction-design/instruction.command.test.ts#E10`.
   <!-- ail sdd.from: wording -->
-- **R1-E2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E3`.
-  <!-- ail sdd.from: wording -->
-
-## instruction-compare#R2
-
-- **R2-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E2`.
+- **R1.2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E3`.
   <!-- ail sdd.from: wording -->
 
-## instruction-compare#R3
+## R2
 
-- **R3-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E3`, `src/instruction-design/wording.test.ts#E12`, `src/instruction-design/instruction.command.test.ts#E10`.
-  <!-- ail sdd.from: wording -->
-- **R3-E2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E9`.
+- **R2.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E2`.
   <!-- ail sdd.from: wording -->
 
-## instruction-compare#R4
+## R3
 
-- **R4-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E4`.
+- **R3.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E3`, `src/instruction-design/wording.test.ts#E12`, `src/instruction-design/instruction.command.test.ts#E10`.
+  <!-- ail sdd.from: wording -->
+- **R3.2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E9`.
   <!-- ail sdd.from: wording -->
 
-## instruction-compare#R5
+## R4
 
-- **R5-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E5`.
-  <!-- ail sdd.from: wording -->
-- **R5-E2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E4`.
+- **R4.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E4`.
   <!-- ail sdd.from: wording -->
 
-## instruction-compare#R6
+## R5
 
-- **R6-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E6`.
+- **R5.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E5`.
   <!-- ail sdd.from: wording -->
-- **R6-E2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E2`.
-  <!-- ail sdd.from: wording -->
-
-## instruction-compare#R7
-
-- **R7-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E7`, `src/instruction-design/instruction.command.test.ts#E10`.
+- **R5.2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E4`.
   <!-- ail sdd.from: wording -->
 
-## instruction-compare#R8
+## R6
 
-- **R8-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E8`, `src/instruction-design/wording.test.ts#E11`, `src/instruction-design/instruction.command.test.ts#E10`.
+- **R6.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E6`.
   <!-- ail sdd.from: wording -->
-- **R8-E2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E11`, `src/instruction-language/find-section.test.ts#E12`, `src/instruction-language/find-section.test.ts#E13`.
+- **R6.2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E2`.
+  <!-- ail sdd.from: wording -->
+
+## R7
+
+- **R7.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E7`, `src/instruction-design/instruction.command.test.ts#E10`.
+  <!-- ail sdd.from: wording -->
+
+## R8
+
+- **R8.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E8`, `src/instruction-design/wording.test.ts#E11`, `src/instruction-design/instruction.command.test.ts#E10`.
+  <!-- ail sdd.from: wording -->
+- **R8.2** (induced) reader -> finder: [find intent](../../../src/instruction-language/find-section.spec.md#intent). Tests: vitest tests `src/instruction-language/find-section.test.ts#E11`, `src/instruction-language/find-section.test.ts#E12`, `src/instruction-language/find-section.test.ts#E13`.
   <!-- ail sdd.from: find-section -->
 
-## instruction-compare#R9
+## R9
 
-- **R9-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E9`.
+- **R9.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E9`.
   <!-- ail sdd.from: wording -->
 
-## instruction-compare#R10
+## R10
 
-- **R10-E1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E11`.
+- **R10.1** (induced) command -> reader: [wording intent](../../../src/instruction-design/wording.spec.md#intent). Tests: vitest tests `src/instruction-design/wording.test.ts#E11`.
   <!-- ail sdd.from: wording -->
