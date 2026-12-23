@@ -55,7 +55,7 @@ const edge = {
 		reason: {
 			type: 'string',
 			description:
-				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, invalid-target, unusable-short-key, second-fragment.',
+				'Known values: missing-section, ambiguous, missing-file, missing-reference, not-opted-in, repeated-declaration, invalid-target, unusable-short-key, second-fragment.',
 		},
 		line: { type: 'integer', minimum: 1 },
 	},

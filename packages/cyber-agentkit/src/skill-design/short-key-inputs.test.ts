@@ -73,6 +73,17 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 		}
 	})
 
+	it('E25: notes that a file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {
+		const twice = '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# B\n'
+		const skill = optedInSkill({
+			'references/write.md': '<!-- ail 1.0; depends: b.md#x -->\n# Write\n',
+			'references/b.md': twice,
+		})
+		const note = read(skill).unresolvedEdges?.find((line) => line.includes('b.md#x'))
+		expect(note).toContain('twice')
+		expect(note).not.toContain('opt in')
+	})
+
 	it('E23: adds none for a skill that does not opt in (R178, R255)', () => {
 		const skill = (target: string) =>
 			scopedSkill({

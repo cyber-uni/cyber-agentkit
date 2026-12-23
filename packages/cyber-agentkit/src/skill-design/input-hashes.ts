@@ -30,6 +30,7 @@ import {
 	outsideText,
 	type Reach,
 	referenceKey,
+	repeatedFront,
 	rootRangesOf,
 	type Span,
 	skillModels,
@@ -1071,12 +1072,11 @@ export function runMetadata(
 	return (name) => {
 		const reference = resolved(name)
 		if (reference.status !== 'found') return undefined
-		// A layer whose front matter writes a declaration twice has none that reads, and does not opt in by its comment either:
-		// front matter that names no version keeps the text from doing so (instruction-model/imports R5).
+		// A layer whose front matter writes a declaration twice has none that reads (instruction-model/imports R5).
 		const unread = reference.trace.contributions.some(({ path }) =>
 			isFile(path) ? findRepeatedDeclaration(readFileSync(path, 'utf8')) !== undefined : false,
 		)
-		return unread && givenFront(reference.metadata) === undefined ? { unread: true } : reference.metadata
+		return unread && givenFront(reference.metadata) === undefined ? repeatedFront : reference.metadata
 	}
 }
 

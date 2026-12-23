@@ -4,7 +4,7 @@ import { checkInstructionFile, type InstructionCheckProblem } from '../instructi
 import { formatInstructionFile } from '../instruction-language/format-instruction-file.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
+import { findRepeatedDeclaration, instructionLookup } from '../instruction-language/repeated-declaration.js'
 import { type InstructionFileLookup, isUrl, pathFrom } from '../instruction-language/resolve-edges.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
@@ -266,7 +266,7 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 	const lookup: InstructionFileLookup = (path) => {
 		if (!skill.files.includes(path)) return undefined
 		const text = textOf(skill, path)
-		return { model: text === undefined || !/\.mdx?$/i.test(path) ? undefined : parseInstructionFile(text, path) }
+		return text === undefined || !/\.mdx?$/i.test(path) ? { model: undefined } : instructionLookup(text, path)
 	}
 	const at = (file: string, problem: InstructionCheckProblem) => ({
 		file,
@@ -295,9 +295,11 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 	]
 	const own = files.find(({ file }) => file === 'SKILL.md')
 	const model = own ? parseInstructionFile(own.text, 'SKILL.md') : undefined
+	const repeated = own && !model ? findRepeatedDeclaration(own.text) : undefined
+	const unread = repeated && `\`SKILL.md\` cannot be read: ${repeated.message}`
 	const has = (id: string) => model?.sections.some((item) => item.id === id) ?? false
 	const required = (id: string, needed: boolean, section: string, why: string): CheckOutcome => {
-		if (!model) return { id, status: 'skipped', message: '`SKILL.md` does not opt in' }
+		if (!model) return { id, status: 'skipped', message: unread ?? '`SKILL.md` does not opt in' }
 		if (!needed) return { id, status: 'skipped', message: why }
 		return has(section)
 			? { id, status: 'pass' }

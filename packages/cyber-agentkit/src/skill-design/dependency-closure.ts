@@ -5,6 +5,8 @@ import { withoutDeclarationKeys, withoutDeclarations } from '../instruction-lang
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
+import type { InstructionFound } from '../instruction-language/resolve-edges.js'
 import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
@@ -250,6 +252,12 @@ function canonical(value: unknown): string {
 	return JSON.stringify(order(value))
 }
 
+/**
+ * The front matter of a named reference a layer of which writes a declaration twice: none that reads, and no version, so
+ * the text does not opt in by its comment either (instruction-model/imports R5).
+ */
+export const repeatedFront: Record<string, unknown> = { unread: true }
+
 export function skillModels(
 	skill: SkillFiles,
 	resolve?: (name: string) => string | undefined,
@@ -306,17 +314,26 @@ export function skillModels(
 		}
 		return parsed.get(path)
 	}
+	/** What an edge to a file or a named reference that is there finds of it. */
+	const found = (path: string): InstructionFound => {
+		const model = parse(path)
+		if (model !== undefined) return { model }
+		const repeated = isReferenceKey(path)
+			? where.metadataOf?.(path.slice('ref:'.length)) === repeatedFront
+			: isMarkdown(path) && givenOf(path) === undefined && findRepeatedDeclaration(written(path) ?? '') !== undefined
+		return { model, repeated }
+	}
 	const model = (path: string) => {
 		if (!resolved.has(path)) {
-			const found = parse(path)
+			const own = parse(path)
 			resolved.set(
 				path,
-				found &&
+				own &&
 					resolveInstructionEdges(
-						found,
+						own,
 						// A named reference does not say where it lives, so a path from it names no file.
-						(target) => (isReferenceKey(path) || text(target) === undefined ? undefined : { model: parse(target) }),
-						(name) => (text(referenceKey(name)) === undefined ? undefined : { model: parse(referenceKey(name)) }),
+						(target) => (isReferenceKey(path) || text(target) === undefined ? undefined : found(target)),
+						(name) => (text(referenceKey(name)) === undefined ? undefined : found(referenceKey(name))),
 					),
 			)
 		}
@@ -513,7 +530,9 @@ export function closureOf(
 			const place = named ? 'reference' : 'file'
 			note(
 				!model
-					? `names a section of a ${place} that did not opt in`
+					? edge.reason === 'repeated-declaration'
+						? `names a section of a ${place} that cannot be read, as its front matter writes a declaration of a short key twice`
+						: `names a section of a ${place} that did not opt in`
 					: match?.status === 'ambiguous'
 						? `names more than one section of its ${place}: ${match.paths.map((path) => `\`${path}\``).join(', ')}`
 						: `names a section its ${place} does not declare`,

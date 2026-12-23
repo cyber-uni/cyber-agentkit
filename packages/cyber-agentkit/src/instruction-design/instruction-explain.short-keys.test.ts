@@ -108,6 +108,14 @@ describe('instruction explain on short keys (instruction-explain R35, R46)', () 
 		])
 	})
 
+	it('E42: says that a file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', async () => {
+		write('o.md', '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# O\n')
+		const text = await explain(write('AGENTS.md', '<!-- ail 1.0; depends: o.md#a -->\n# A\n'))
+		expect(text).toContain('line 1: o.md#a: unresolved, ')
+		expect(text).toContain('a declaration of a short key twice')
+		expect(text).not.toContain('did not opt in')
+	})
+
 	it('E41: names the scopes of each skill of a plugin that reads the shared reference (R35)', async () => {
 		write('plugin/.claude-plugin/plugin.json', JSON.stringify({ name: 'demo', skills: './skills/' }))
 		write(

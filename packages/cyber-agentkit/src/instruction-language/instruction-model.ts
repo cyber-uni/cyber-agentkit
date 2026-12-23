@@ -26,6 +26,8 @@ export type InstructionEdgeReason =
 	| 'missing-file'
 	| 'missing-reference'
 	| 'not-opted-in'
+	/** Its file has no model, as its front matter writes a declaration twice (instruction-model/imports R5). */
+	| 'repeated-declaration'
 	| 'invalid-target'
 	/** Its short key is declared, and the declaration cannot be used (instruction-model/imports R6). */
 	| 'unusable-short-key'

@@ -1,5 +1,7 @@
 import { parseDocument } from 'yaml'
 import { frontMatterBlock, repeatedDeclaration } from './front-matter.js'
+import type { InstructionModel } from './instruction-model.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
 import { normalizePath } from './resolve-edges.js'
 
 /** The problem of a file whose front matter writes a declaration twice, on the line of the second one. */
@@ -56,6 +58,18 @@ export function repeatedAmong(
 		if (why?.status === 'repeated-declaration') return why
 	}
 	return undefined
+}
+
+/**
+ * What a lookup answers for a file that is there: its model, or that it has none because its front matter writes a
+ * declaration twice.
+ */
+export function instructionLookup(
+	text: string,
+	path: string,
+): { model: InstructionModel | undefined; repeated?: true } {
+	const model = parseInstructionFile(text, path)
+	return model === undefined && findRepeatedDeclaration(text) ? { model, repeated: true } : { model }
 }
 
 /**

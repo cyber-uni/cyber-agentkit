@@ -8,6 +8,7 @@ import type {
 } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { instructionRecordKeys } from '../instruction-language/record-keys.js'
+import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 import {
@@ -376,14 +377,22 @@ function folderModels(folder: string, givenOf?: GivenFront): Models {
 			)
 		return parsed.get(key)
 	}
+	const lookup = (key: string) => {
+		if (!exists(key)) return undefined
+		const model = parse(key)
+		return {
+			model,
+			repeated:
+				model === undefined &&
+				givenOf?.(key) === undefined &&
+				findRepeatedDeclaration(readFileSync(join(folder, key), 'utf8')) !== undefined,
+		}
+	}
 	const resolved = new Map<string, InstructionModel | undefined>()
 	const model = (key: string) => {
 		if (!resolved.has(key)) {
 			const found = parse(key)
-			resolved.set(
-				key,
-				found && resolveInstructionEdges(found, (target) => (exists(target) ? { model: parse(target) } : undefined)),
-			)
+			resolved.set(key, found && resolveInstructionEdges(found, lookup))
 		}
 		return resolved.get(key)
 	}

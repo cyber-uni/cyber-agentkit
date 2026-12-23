@@ -8,11 +8,17 @@ import type {
 } from './instruction-model.js'
 import { matchAddress, namespaceHint } from './section-address.js'
 
-/** What a lookup knows of another file: the model when the file opted in, nothing when it did not. */
-export type InstructionFileLookup = (path: string) => { model: InstructionModel | undefined } | undefined
+/**
+ * What a lookup knows of a file or a reference that is there: the model when it opted in, nothing when it did not.
+ * `repeated` says it has no model because its front matter writes a declaration of a short key twice.
+ */
+export type InstructionFound = { model: InstructionModel | undefined; repeated?: boolean }
 
-/** What a lookup by name knows of a reference: the model when its content opts in, nothing when it does not. */
-export type InstructionReferenceLookup = (name: string) => { model: InstructionModel | undefined } | undefined
+/** What a lookup knows of another file, or `undefined` when it is not there. */
+export type InstructionFileLookup = (path: string) => InstructionFound | undefined
+
+/** What a lookup by name knows of a reference, or `undefined` when it does not resolve. */
+export type InstructionReferenceLookup = (name: string) => InstructionFound | undefined
 
 /** Whether a `depends` item is a URL, such as `https://example.com/a`: it is kept as written and never resolved. */
 export function isUrl(target: string): boolean {
@@ -67,7 +73,7 @@ function checked<Use extends InstructionEdge>(
 		const found = references(edge.reference)
 		if (!found) return settle('unresolved', 'missing-reference')
 		if (edge.id === undefined) return settle('resolved')
-		if (!found.model) return settle('unresolved', 'not-opted-in')
+		if (!found.model) return settle('unresolved', found.repeated ? 'repeated-declaration' : 'not-opted-in')
 		target = found.model
 	} else if (edge.path === model.path) target = model
 	else {
@@ -75,7 +81,7 @@ function checked<Use extends InstructionEdge>(
 		const found = lookup(edge.path)
 		if (!found) return settle('unresolved', 'missing-file')
 		if (edge.id === undefined) return settle('resolved')
-		if (!found.model) return settle('unresolved', 'not-opted-in')
+		if (!found.model) return settle('unresolved', found.repeated ? 'repeated-declaration' : 'not-opted-in')
 		target = found.model
 	}
 	if (edge.id === undefined) return settle('resolved')
@@ -93,6 +99,8 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 		'missing-file': 'it names a file that is not there',
 		'missing-reference': 'it names a reference that does not resolve',
 		'not-opted-in': 'it names a section of a file that did not opt in',
+		'repeated-declaration':
+			'it names a section of a file that cannot be read, as its front matter writes a declaration of a short key twice',
 		'invalid-target': 'it is not a file, `#address`, or `path#address`',
 		'unusable-short-key': `the declaration of the short key \`${edge.key}\` cannot be used`,
 		'second-fragment': `the short key \`${edge.key}\` names a URL that already has a fragment, so it takes no address`,

@@ -232,6 +232,17 @@ it('E30: carries the reason of an edge and of a mention written with a short key
 	])
 })
 
+it('E31: says that another file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {
+	const checked = checkInstructionFile('<!-- ail 1.0; depends: o.md#a -->\n# T\n', 't.md', () => ({
+		model: undefined,
+		repeated: true,
+	}))
+	expect(checked).toMatchObject({
+		failing: [{ code: 'unresolved-edge', reason: 'repeated-declaration', message: expect.stringContaining('twice') }],
+	})
+	expect(JSON.stringify(checked)).not.toContain('opt in')
+})
+
 it('E23: two entries that would get the same address fail the check, however the section is addressed (R17, R56)', () => {
 	const text = `${head}## A\n<!-- ail id: a -->\n\nOne.\n<!-- ail id: x -->\n\n### Sub\n\nTwo.\n<!-- ail id: x -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')

@@ -295,6 +295,17 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 		expect(found['INL-4']).toMatchObject({ status: 'pass' })
 	})
 
+	it('E14: says of a file that writes a declaration twice that it cannot be read, not that it did not opt in (R5)', () => {
+		const lines = '  ail.imports.a: references/a.md\n  ail.imports.a: references/a.md\n'
+		const reference = `---\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# B\n`
+		const edge = outcomes(declares('  ail.depends: references/b.md#x\n'), { 'references/b.md': reference })['INL-4']
+		expect(edge?.message).toContain('twice')
+		expect(edge?.message).not.toContain('opt in')
+		const own = outcomes(declares(lines))
+		for (const id of ['INL-5', 'INL-6'])
+			expect(own[id]).toMatchObject({ status: 'skipped', message: expect.stringContaining('twice') })
+	})
+
 	it('E12: INL-8 says nothing of a link a dependency covers through a short key (R21)', () => {
 		const section = (depends: string) =>
 			`${declares('  ail.imports.a: references/a.md\n')}\n## Extra\n\n<!-- ail id: extra${depends} -->\n\nRead [a](references/a.md).\n`

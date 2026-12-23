@@ -198,6 +198,10 @@ describe('front matter that writes a declaration twice (instruction-model/import
 		const text = (keys: string, one: string) => `---\nmetadata:\n${keys}---\n\n${one}\n# Voice\n\nText.\n`
 		const opted = hashed(`${declaredComment}\n# Voice\n\nText.\n`)
 		const broken = hashed(text(twice('a.md'), declaredComment))
+		const skill = voiceSkill(', ref:voice.guide#tone')
+		writeFileSync(file, text(twice('a.md'), comment))
+		const note = read(skill, runReferenceOptions(layers, skill.folder)).unresolvedEdges?.join()
+		expect(note).toContain('a reference that cannot be read')
 		expect(opted['reference voice.guide']).toBeDefined()
 		expect(broken['reference voice.guide']).not.toBe(opted['reference voice.guide'])
 		expect(broken['reference voice.guide']).not.toBe(hashed(text(twice('a.md'), comment))['reference voice.guide'])
