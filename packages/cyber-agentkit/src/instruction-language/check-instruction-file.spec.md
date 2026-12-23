@@ -13,9 +13,9 @@ Reports the problems of an instruction file of any profile, split into failing p
 files are seen only through a lookup the caller passes.
 
 - E1 (induced, instruction-check#R1, R23): a file that does not opt in is answered as not opted in, with no problems.
-- E2 (induced, instruction-check#R1, R2, R29): the problems the model holds are reported, and a duplicate id, an invalid id,
+- E2 (induced, instruction-check#R1, R2, R29, R39): the problems the model holds are reported, and a duplicate id, an invalid id,
   and an unresolved edge, to the file itself or through the lookup to another, are failing.
-- E3 (induced, instruction-check#R3, R26; instruction-model#R65): an extra id, reserved syntax, and text after an annotation are warnings, and a file
+- E3 (induced, instruction-check#R3, R26, R40; instruction-model#R65): an extra id, reserved syntax, and text after an annotation are warnings, and a file
   with only warnings has no failing problem.
 - E4 (induced, instruction-check#R6): it changes nothing it is given and answers no model.
 - E5 (induced, instruction-check#R10): each problem carries its line, its section when it sits in one, and whether it
@@ -41,7 +41,7 @@ files are seen only through a lookup the caller passes.
 - E14 (induced, instruction-check#R11, R12; instruction-model#R50): a prefixed key (`sdd.state`) is another tool's and is
   never reported, on a section, on an entry, or in the file annotation; a bare key the reader does not know, an `x-` key
   included, is the `unknown-key` warning.
-- E15 (induced, instruction-check#R17; instruction-model#R46, R47, R56): the check fails two entries that would get the same
+- E15 (induced, instruction-check#R17, R41; instruction-model#R46, R47, R56): the check fails two entries that would get the same
   address (in one section, or in a section with no id and the nearest ancestor with one), an entry id equal to the id of a section nested under the same parent, or carrying a namespace; the problem is the
   model's `duplicate-id` or `invalid-id`.
 - E16 (induced, instruction-check#R18; instruction-model#R48): an edge from an entry that names nothing is a failing

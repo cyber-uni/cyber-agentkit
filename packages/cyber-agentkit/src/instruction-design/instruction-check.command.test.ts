@@ -138,7 +138,7 @@ describe('instruction check report', () => {
 		})
 	})
 
-	it('E10: a passing check gives its report as json, with where each problem is', async () => {
+	it('E35: a passing check gives its report as json, with where each problem is', async () => {
 		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a, b -->\n`)
 		expect(await run('check', file, '--format', 'json')).toBe(0)
 		expect(JSON.parse(printed())).toEqual({
@@ -148,6 +148,12 @@ describe('instruction check report', () => {
 			failing: [],
 			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 4, section: 1 }],
 		})
+	})
+
+	it('E36: a mention that names nothing fails, and the report gives its own line', async () => {
+		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n\nText.\n\nSee [#gone].\n`)
+		expect(await run('check', file)).toBe(1)
+		expect(printed()).toContain(`${file}:8: error unresolved-mention`)
 	})
 
 	it('E11: a SKILL.md that opts in through frontmatter is checked and its problems reported', async () => {
