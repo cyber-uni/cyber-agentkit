@@ -127,11 +127,11 @@ folder named, and nothing else but the files their edges name, resolved relative
   <!-- ail sdd.from: instruction-check#R42, instruction-check#R35 -->
 - **E38** (induced) `check` fails on each problem a short key brings, on its own line and with a code of its own: `duplicate-short-key`, `invalid-short-key`, `invalid-declaration`, `missing-declared-file`, `import-version`, and `unresolved-edge` for an address that a key for a URL does not take, in a dependency only. A run of one file reports them in the one-file form.
   <!-- ail sdd.from: instruction-check#{R43, R38} -->
-- **E39** (induced) `check` warns `misplaced-tool-key` for a tool's key in the opt-in comment, saying it goes in a comment of its own, and says nothing of a declaration that names an asset. It does not fail the check without `--strict`.
+- **E39** (induced) `check` warns `misplaced-tool-key` for a tool's key in the opt-in comment, saying it goes in a comment of its own, and says nothing of a declaration that names an asset that is there. It does not fail the check without `--strict`.
   <!-- ail sdd.from: instruction-check#R44 -->
 - **E40** (induced) A file whose front matter writes a declaration twice fails `check` with `repeated-declaration`, also when it holds an opt-in comment, and every other `instruction` command that reads the file for its model, `--also` files included, stops with that code and line, writes nothing, and does not say that the file does not opt in.
   <!-- ail sdd.from: imports#R5, instruction-check#R43 -->
-- **E41** (induced) `check`, for one path and for several, looks for each asset an edge names where `asset load` does from the working folder, with the `assets/` folder of the nearest skill that holds the file as its default.
+- **E41** (induced) `check`, for one path and for several, looks for each asset a declaration or an edge names where `asset load` does from the working folder, with the `assets/` folder of the nearest skill that holds the file as its default.
   <!-- ail sdd.from: 06318e45c -->
 
 ## Decision graph

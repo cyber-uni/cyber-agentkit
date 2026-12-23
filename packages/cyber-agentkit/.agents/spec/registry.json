@@ -14047,6 +14047,51 @@
 						}
 					]
 				},
+				"R9.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "resolve-edges",
+							"resolved": []
+						}
+					]
+				},
+				"R9.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-closure",
+							"resolved": []
+						}
+					]
+				},
+				"R9.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-checks",
+							"resolved": []
+						}
+					]
+				},
+				"R9.6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
+				},
+				"R9.7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
 				"R10.1": {
 					"references": [
 						{
@@ -14424,6 +14469,33 @@
 							"resolved": []
 						}
 					]
+				},
+				"R34.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-target",
+							"resolved": []
+						}
+					]
+				},
+				"R35.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-closure",
+							"resolved": []
+						}
+					]
+				},
+				"R35.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-command",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -14558,7 +14630,7 @@
 						},
 						{
 							"list": "sdd.decided-by",
-							"item": "Council 2026-12-23",
+							"item": "Council 2026-12-22",
 							"resolved": []
 						}
 					]
@@ -33855,6 +33927,15 @@
 						{
 							"list": "sdd.from",
 							"item": "stale-cases",
+							"resolved": []
+						}
+					]
+				},
+				"R258.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "dependency-closure",
 							"resolved": []
 						}
 					]

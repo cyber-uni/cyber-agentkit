@@ -84,9 +84,7 @@ The Council 2026-12-22, cyber-agentkit#795 P9: "ok".
 
 Revised 2026-12-22 after the cold judge's findings: says what a use does. Updated through the command: text.
 
-The Council 2026-12-23, cyber-agentkit#795: asked for this piece to be built now. D8 and D13 set the "not supported yet" warning as temporary until the asset loader took full file names, which cyber-agentkit#806 did. Directed, not approved. Text changed from: "A declaration that names an asset gets a warning that it is not supported yet, and that warning alone does not fail the check. A use of that short key is not checked and adds no problem of its own. (UC1.3)" Updated through the command: state approved to directed; text.
-
-The annotation names the decision of 2026-12-23 in place of P9 of 2026-12-22, which set the warning. Updated through the command: added sdd.decided-by cyber-agentkit#795; added sdd.decided-by Council 2026-12-23; removed sdd.decided-by cyber-agentkit#795 P9; removed sdd.decided-by Council 2026-12-22.
+Revised for cyber-agentkit#795. Source: the amendment of D8 and D13 of the design, the Council 2026-12-22. D8 and D13 set the "not supported yet" warning as temporary until the asset loader took full file names, which cyber-agentkit#806 did, and D13 has a target that is not there fail the check, with exceptions only for a URL and a `ref:`. Directed, not approved: an agent wrote this wording from those decisions, and the Council has not seen it. Text changed from: "A declaration that names an asset gets a warning that it is not supported yet, and that warning alone does not fail the check. A use of that short key is not checked and adds no problem of its own. (UC1.3)"
 
 ## R10
 
@@ -146,6 +144,8 @@ Revised 2026-12-22: a declaration with a version that is not a whole number (R29
 
 Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
 
+Reconciled with R9: a declaration of an asset that is not there is listed, as one of a file that is not there is. Updated through the command: text.
+
 ## R19
 
 Induced from parent R26, which gives an address as written.
@@ -193,6 +193,8 @@ Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): a use
 Revised 2026-12-22: a use of a key whose declaration carries a version that is not a whole number (R29) is reported too. Updated through the command: text; added sdd.from R29.
 
 Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
+
+Reconciled with R9: only a name that names no asset makes a declaration of one unusable. Updated through the command: text.
 
 ## R27
 
@@ -536,6 +538,8 @@ Induced from how the code is split in cyber-agentkit#795: reader calls short-key
 
 Assumed in cyber-agentkit#795, following how a reference by name is treated: a target alone never fails the check.
 
+Rewritten: it said that a declared asset alone is not looked for, which contradicted UC1.3, and UC1.3 wins. It now holds the one point R9 does not take from the amendment, what an ambiguous name is. Assumed in cyber-agentkit#795. Updated through the command: text.
+
 ## R35
 
 Assumed in cyber-agentkit#795: the skill holds the default of an asset, as it does of a reference.
@@ -543,6 +547,8 @@ Assumed in cyber-agentkit#795: the skill holds the default of an asset, as it do
 ## R9.3
 
 Induced from how the code is split in cyber-agentkit#795: reader calls resolve-edges.
+
+Updated through the command: why.
 
 ## R9.4
 
@@ -558,7 +564,7 @@ Induced from how the code is split in cyber-agentkit#795: caller calls commands.
 
 ## R34.1
 
-Induced from how the code is split in cyber-agentkit#795: reader calls resolve-edges.
+Induced from how the code is split in cyber-agentkit#795: caller calls resolve-asset, which decides whether a name two plugins hold has a file.
 
 ## R35.1
 
@@ -567,3 +573,9 @@ Induced from how the code is split in cyber-agentkit#795: inputs calls dependenc
 ## R35.2
 
 Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R9.7
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys, for a declared asset.
+
+Updated through the command: why.

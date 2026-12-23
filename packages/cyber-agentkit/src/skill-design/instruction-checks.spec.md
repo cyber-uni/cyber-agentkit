@@ -68,7 +68,7 @@ in nowhere is checked against none of them, and its report has no `instruction-l
   <!-- ail sdd.from: imports#R5 -->
 - **E15** (induced) The warning of a tool's key in the opt-in comment, which the check of a file gives, is in no outcome of the check of a skill.
   <!-- ail sdd.from: imports#R27 -->
-- **E16** (induced) INL-4 fails a dependency on an asset that a run of the skill would not find. With no way to look for assets, it stays unchecked.
+- **E16** (induced) INL-4 fails a declared asset, used or not, and a dependency on one, that a run of the skill would not find. With no way to look for assets, they stay unchecked.
   <!-- ail sdd.from: 06318e45c -->
 
 ## Decision graph

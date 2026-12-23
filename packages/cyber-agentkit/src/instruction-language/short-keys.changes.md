@@ -44,6 +44,8 @@ Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `partOfUrl`, `targetMe
 
 Induced from `resolveInstructionEdges` in `resolve-edges.ts` (cyber-agentkit#795).
 
+Revised for cyber-agentkit#795: a declared asset that is not there fails the check, as UC1.3 has a target that is not there fail it. Updated through the command: text.
+
 ## E9
 
 Induced from `readDeclarations` in `short-keys.ts` (cyber-agentkit#795).

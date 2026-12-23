@@ -4,6 +4,7 @@ implements:
   - ../../.agents/spec/instruction-model/imports/spec.md
 tests:
   - short-keys.test.ts
+  - asset-targets.test.ts
   - repeated-declaration.test.ts
   - short-key-changes.test.ts
   - ../references/reference-short-keys.test.ts
@@ -36,7 +37,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#{R6, R31} -->
 - **E7** (induced) a declared URL may carry a fragment of any form. A use of its key names the URL as declared and keeps the address after the key beside it, in `address`, in a `depends`, in a mention, and in the syntax tree. The address is a letter, then letters, digits, `-`, `_`, or `.`, or one member of a group of them. In a group, a member with `..` is a range, and one that is no range is no address. Nothing looks for the address. In a `depends` any other address does not resolve, with the reason `invalid-url-address`, and the message says to write it in the declared URL with a key of its own, and for digits alone that an issue is named by its URL. In square brackets it is plain text, no mention and no hidden mention. A URL written in the `depends` itself is not read this way.
   <!-- ail sdd.from: imports#{R7, R32} -->
-- **E8** (induced) a declared file the lookup does not find is the problem `missing-declared-file`, whether or not its key is used. With no lookup, and for a URL and a reference by name, nothing is looked for.
+- **E8** (induced) a declared file the lookup does not find, or a declared asset the lookup of assets does not find, is the problem `missing-declared-file`, whether or not its key is used, and the message says whether a file or an asset is not there. With no lookup of its kind, and for a URL and a reference by name, nothing is looked for.
   <!-- ail sdd.from: imports#R8 -->
 - **E9** (induced) a declaration of an asset by its full file name is listed, with no problem, and a use of its key names that asset, with any address after it.
   <!-- ail sdd.from: imports#R9 -->

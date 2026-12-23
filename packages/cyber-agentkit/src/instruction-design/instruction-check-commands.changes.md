@@ -202,6 +202,8 @@ Induced from `checkOneFile` (cyber-agentkit#795).
 
 Revised with cyber-agentkit#795: an `asset:<file name>` target is resolved. Updated through the command: text.
 
+Revised for cyber-agentkit#795: a declared asset that is not there fails the check, as UC1.3 has a target that is not there fail it. Updated through the command: text.
+
 ## E40
 
 Induced from `readInstructionFile`, `refuseRepeatedDeclaration`, `readWording` (cyber-agentkit#795).
@@ -209,3 +211,5 @@ Induced from `readInstructionFile`, `refuseRepeatedDeclaration`, `readWording` (
 ## E41
 
 Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.
+
+Revised for cyber-agentkit#795: a declared asset that is not there fails the check, as UC1.3 has a target that is not there fail it. Updated through the command: text.
