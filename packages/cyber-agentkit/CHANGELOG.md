@@ -1,5 +1,17 @@
 # cyber-agentkit
 
+## 2.32.0
+
+### Minor Changes
+
+- 3fe312f: `asset load`, `names`, `where`, `select`, `create --copy`, and `loadAsset` take an asset's full file name, such as `permissions.json` or `run.bat`, and answer with the file of exactly that name. A name without the extension finds the same files as before, unless a file is named exactly that. A binary file now answers with its `path` and no `content`, with the format `binary`. `asset create` and `asset update` refuse a `--from` file they cannot read with the code `from-unreadable`. `asset names` takes `--default <skill folder>`, so it lists the skill's own files too. `asset create` and `asset update` write the bytes of a `--from` file unchanged, so a binary file is no longer corrupted.
+
+### Patch Changes
+
+- 5c738e2: Assets now say what really happened. When you give a name without its extension, an empty file is no longer offered: `asset select` refuses a plugin or `default` whose file is empty, an ambiguous name leaves it out of its options and says why when none is left, and `asset names` lists such a file under its full name. Loading such a name warns `selection-empty` if an earlier selection points at an empty file. Loading a text file that is not valid UTF-8 warns `not-utf8`, because some of its characters were replaced. After `asset select`, the message names the one file that answers, the command shows that answer's warnings, and with `--format json` it returns a structured result. The `default-in-tier` warning now says that a skill's default asset belongs in the skill's own `assets/` folder.
+- ad6fa1d: Asset commands no longer write outside their folder through a symlink. `asset create`, `update`, and `delete` stay inside the skill's `assets/` folder, and `asset select` and `create --copy` stay inside the repository when they write to the project, refusing anything else with the code `path-invalid`. `create --copy` never writes through a link to a file that does not exist; it answers `exists`. A symlink also cannot lead these writes into a `.git` or `node_modules` folder. Links you make in your own `~/.agents/assets` are still followed.
+- 8558ce0: Reference commands no longer write outside the repository through a symlink. `reference create`, `customize`, `delete`, and `defaults` refuse with the code `link-refused` when a link would take the change out of the repository or into a `.git` or `node_modules` folder, or when the link loops or names nothing, and `--dry-run` answers the same. `reference migrate` shows such a file as a `manual` row and changes the rest. Links that stay inside the repository still work, and links you make in your own `~/.agents/references` are still followed. It also no longer lets one data file overwrite another when two older names are renamed to the same new name.
+
 ## 2.31.0
 
 ### Minor Changes
