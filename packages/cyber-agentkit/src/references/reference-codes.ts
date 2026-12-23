@@ -181,6 +181,10 @@ export const referenceCodes = {
 		kind: 'refused',
 		when: '`--in` on `create`, `customize`, or `delete` naming a folder git ignores (J8)',
 	},
+	'in-folder-unread': {
+		kind: 'refused',
+		when: '`--in` on `create` or `customize` naming a folder in a repository of its own, or a link out of the root (R225)',
+	},
 	'no-file': { kind: 'notice', when: '`delete` with no file there: a no-op (R30)' },
 	'name-missing': { kind: 'usage', when: 'a command that needs a name, given none (UC1.7)' },
 	'name-invalid': {

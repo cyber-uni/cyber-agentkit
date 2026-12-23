@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import type { ReferenceDeleteReport } from './reference.command.js'
@@ -151,6 +151,15 @@ describe('delete', () => {
 		stdout.mockClear()
 		expect(await remove('name', { root, in: join(root, 'packages/app') })).toBe(0)
 		expect(written()).toMatch(/no-file: .*there is no project section for packages\/app of "name" to delete/)
+	})
+
+	it('R225: deletes a file left in a folder in a repository of its own, which load does not read', async () => {
+		const root = repo()
+		mkdirSync(join(root, 'tool/.git'), { recursive: true })
+		const path = write(root, 'tool/.agents/references/name.md', 'left\n')
+
+		expect(await remove('name', { root, in: join(root, 'tool') })).toBe(0)
+		expect(existsSync(path)).toBe(false)
 	})
 
 	it('reports the project sections that still answer', async () => {

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, relative } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import {
 	capabilityReferenceTemplate,
@@ -18,7 +18,7 @@ import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-
 import { fitsName, type ReferenceInterface } from './reference-interface.js'
 import { isDirectory, type ReferenceLayers } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName } from './reference-name.js'
-import { gitIgnores } from './reference-projects.js'
+import { gitIgnores, placeInProject } from './reference-projects.js'
 import { isGenerated } from './reference-sources.js'
 import { readAddress, stepLabel } from './reference-stack.js'
 import {
@@ -314,7 +314,7 @@ export function validateWrite(
 	if (request.command === 'customize') return planCustomize(request, usage, layers, options)
 	const target = writeTarget(name, request)
 	if (request.command === 'delete') {
-		checkFolder(target, name.name)
+		checkFolder(target, name.name, request.root, { deleting: true })
 		return { name, merge, target, before: resolveReference(name, layers, options), extended: [] }
 	}
 
@@ -336,7 +336,7 @@ export function validateWrite(
 	const iface = request.implements === undefined ? undefined : lookUpInterface(request.implements, layers, options)
 	checkNamespace(iface, target, name)
 	const template = iface ? implementationTemplate(iface) : read
-	checkFolder(target, name.name)
+	checkFolder(target, name.name, request.root)
 	const before = resolveReference(name, layers, options)
 	checkMarkdown(before, target, name)
 	const plan: WritePlan = { name, merge, target, template, before, extended: [] }
@@ -388,15 +388,25 @@ function selectingSidecar(target: WriteTarget, name: string): string | undefined
 	return held && held.metadata['extends'] !== undefined ? path : undefined
 }
 
-/** `--in`'s folder must exist and be one git does not ignore (J8), since nothing would read the file. */
-function checkFolder(target: WriteTarget, name: string): void {
+/**
+ * `--in`'s folder must exist and be one load reads: git does not ignore it (J8), and it is in this repository, wherever a
+ * link leads (R225). A delete may still name a folder load does not read, to remove a file left there.
+ */
+function checkFolder(target: WriteTarget, name: string, root: string, { deleting = false } = {}): void {
 	if (target.scope !== 'project' || target.folderPath === undefined || target.folder === undefined) return
 	if (!isDirectory(target.folderPath)) {
 		throw new ReferenceFailure('in-folder-missing', `--in names ${target.folderPath}, which does not exist.`, {
 			details: { folder: target.folder },
 		})
 	}
-	if (gitIgnores(target.folderPath, target.path)) {
+	const place = placeInProject(root, target.folder)
+	if ('reason' in place && !deleting) {
+		throw new ReferenceFailure('in-folder-unread', `load would never read a project section there: ${place.reason}.`, {
+			details: { folder: target.folder },
+		})
+	}
+	const folder = 'path' in place ? place.path : target.folderPath
+	if (gitIgnores(folder, join(folder, relative(target.folderPath, target.path)))) {
 		throw new ReferenceFailure(
 			'in-folder-ignored',
 			`git ignores ${target.folder}/.agents/references/${name}.md, so load would never read a project section there.`,
@@ -608,7 +618,7 @@ function planCustomize(
 	const picks = request.extendsFile === undefined ? usage.picks : readExtendsFile(request.extendsFile)
 	const named = request.implements === undefined ? undefined : lookUpInterface(request.implements, layers, options)
 	checkNamespace(named, target, name)
-	checkFolder(target, name.name)
+	checkFolder(target, name.name, request.root)
 	const before = resolveReference(name, layers, options)
 	checkMarkdown(before, target, name)
 	const steps = stepsOf(picks)
