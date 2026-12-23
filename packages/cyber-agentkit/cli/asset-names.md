@@ -1,8 +1,8 @@
 # cyber-agentkit asset names
 
-> List every reference name, one row each, with its description, and its status when not found. A pattern keeps only the names it matches exactly.
+> List every asset name, one row each: bare names, and the full file names no bare name gives, with the status when not found. A pattern keeps only the names it matches exactly.
 
-List every reference name, one row each, with its description, and its status when not found. A pattern keeps only the names it matches exactly.
+List every asset name, one row each: bare names, and the full file names no bare name gives, with the status when not found. A pattern keeps only the names it matches exactly.
 
 ## Synopsis
 
@@ -20,7 +20,8 @@ cyber-agentkit asset names [arguments] [options]
 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--root` | string | no | Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/references/`. Defaults to the current directory. |
+| `--root` | string | no | Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/assets/`. Defaults to the current directory. |
+| `--default` | string | no | The calling skill's folder: the files in its `assets/` join as the `default` tier. |
 | `--trace` | boolean | no | Add one row per name per layer holding it, with its outcome. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).

@@ -1,8 +1,8 @@
 # cyber-agentkit asset where
 
-> Give the project and user files a customization or a selection of a reference is written to, who each reaches, and the heading paths of the document below each.
+> Give the project and user files an override or a selection of an asset is written to, and who each reaches.
 
-Give the project and user files a customization or a selection of a reference is written to, who each reaches, and the heading paths of the document below each.
+Give the project and user files an override or a selection of an asset is written to, and who each reaches.
 
 ## Synopsis
 
@@ -14,14 +14,14 @@ cyber-agentkit asset where <arguments> [options]
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `name` | string | yes | Reference name, without the `.md` extension. |
+| `name` | string | yes | Asset name, bare or a full file name. |
 
 ## Options
 
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
-| `--root` | string | no | Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/references/`. Defaults to the current directory. |
-| `--default` | string | no | The calling skill's folder: its `references/<name>.default.md` joins as the `default` tier. |
+| `--root` | string | no | Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/assets/`. Defaults to the current directory. |
+| `--default` | string | no | The calling skill's folder: the files in its `assets/` join as the `default` tier. |
 | `--trace` | boolean | no | Add every layer checked, with its outcome. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
