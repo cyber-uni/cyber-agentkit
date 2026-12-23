@@ -1,5 +1,6 @@
 import { CST, Parser, parse, parseDocument } from 'yaml'
 import { splitCommas } from './annotations.js'
+import { metadataDeclarationOf } from './declaration-keys.js'
 import { withoutRecordKeys } from './record-keys.js'
 
 /**
@@ -36,11 +37,8 @@ export type FrontMatterDeclaration = {
 	whole: { start: number; end: number }
 }
 
-/** A `metadata` key that declares a short key, whatever its name is. */
-const declarationKey = /^ail\.(?:imports|implements)\./
-
 /** Whether a key of the `metadata` map declares a short key (instruction-model K18). */
-export const isDeclarationKey = (key: string) => declarationKey.test(key)
+export const isDeclarationKey = (key: string) => metadataDeclarationOf(key) !== undefined
 
 /**
  * The file's front-matter opt-in, with source offsets into `text`. A string `ail.depends` is split on `,` the way the

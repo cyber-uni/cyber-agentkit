@@ -1,4 +1,5 @@
 import { type Annotation, annotationItemSpans, annotationMalformedSpans, splitItems } from './annotations.js'
+import { declarationOf, metadataDeclarationOf, partDeclarationOf } from './declaration-keys.js'
 import type { FrontMatterDeclaration } from './front-matter.js'
 import type { InstructionDeclaration, InstructionEdge, InstructionProblem } from './instruction-model.js'
 import { type InstructionTarget, parseTarget } from './parse-target.js'
@@ -25,13 +26,6 @@ export type WrittenDeclaration = {
 /** What a file's short keys stand for: each usable declaration by its key, and nothing for one that cannot be used. */
 export type ShortKeys = ReadonlyMap<string, InstructionDeclaration | undefined>
 
-/** The declaration a key writes, `imports.<key>` or `implements.<key>`, or `undefined` when it is another key. */
-function declarationOf(key: string): (Pick<WrittenDeclaration, 'kind'> & { key: string }) | undefined {
-	const match = /^(imports|implements)\.(.*)$/s.exec(key)
-	if (match === null) return undefined
-	return { kind: match[1] === 'imports' ? 'import' : 'implements', key: match[2] as string }
-}
-
 /**
  * The declarations in the `metadata` map of front matter, in its order. `spans` are where the text writes them, for
  * their lines: `lineAt` answers the line of an offset. One the text does not write, as in front matter given from outside
@@ -43,7 +37,7 @@ export function frontMatterDeclarations(
 	lineAt: (offset: number) => number,
 ): WrittenDeclaration[] {
 	return Object.entries(metadata).flatMap(([written, value]) => {
-		const found = written.startsWith('ail.') ? declarationOf(written.slice('ail.'.length)) : undefined
+		const found = metadataDeclarationOf(written)
 		if (found === undefined) return []
 		const span = spans.find(({ key }) => key === written)
 		return [{ ...found, written, value, line: span === undefined ? 1 : lineAt(span.keySpan.start) }]
@@ -51,7 +45,7 @@ export function frontMatterDeclarations(
 }
 
 /** Whether a part of an opt-in comment declares a short key: `imports.` or `implements.`, whatever follows the dot. */
-export const declaresShortKey = (part: string) => declarationOf(part) !== undefined
+export const declaresShortKey = (part: string) => partDeclarationOf(part) !== undefined
 
 /** The declarations in an opt-in comment that starts on `line`, in its order, those whose key the language cannot read included. */
 export function commentDeclarations(comment: string, line: number): WrittenDeclaration[] {

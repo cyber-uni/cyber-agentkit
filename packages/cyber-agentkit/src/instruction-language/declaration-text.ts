@@ -1,13 +1,10 @@
 import { annotationFrameSpans } from './annotations.js'
+import { mayDeclare, partDeclarationOf } from './declaration-keys.js'
 import { frontMatterAil, isDeclarationKey } from './front-matter.js'
 import { type InstructionLayoutComment, readInstructionLayout } from './parse-instruction-file.js'
-import { declaresShortKey } from './short-keys.js'
 
 /** A stretch of a text as character offsets, the end excluded. */
 type TextSpan = { start: number; end: number }
-
-/** The quick look: a text that holds none of these declares nothing. */
-const mayDeclare = /(?:imports|implements)\./
 
 /** The comment that opts a file in: the first one before the first heading that carries a version (instruction-model R51). */
 export function optInComment(comments: readonly InstructionLayoutComment[]): InstructionLayoutComment | undefined {
@@ -22,7 +19,7 @@ function declaredParts(comment: string): TextSpan[] {
 	const parts = ends.map((end, index) => {
 		const start = index === 0 ? frame.open.end : (frame.semicolons[index - 1] as TextSpan).end
 		const part = comment.slice(start, end).trim()
-		return { start, end, blank: part === '', declares: declaresShortKey(part) }
+		return { start, end, blank: part === '', declares: partDeclarationOf(part) !== undefined }
 	})
 	const lastKept = parts.map(({ blank, declares }) => !blank && !declares).lastIndexOf(true)
 	const endsDeclaring = parts.slice(lastKept + 1).some(({ declares }) => declares)
@@ -41,7 +38,7 @@ function declaredParts(comment: string): TextSpan[] {
  * matter to read in place of the text's own, as `parseInstructionFile` takes it.
  */
 export function declarationSpans(text: string, given?: Record<string, unknown>): TextSpan[] {
-	if (!mayDeclare.test(text)) return []
+	if (!mayDeclare(text)) return []
 	const source = text.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n')
 	const read = readInstructionLayout(source, '', given)
 	if (read === undefined) return []

@@ -1,0 +1,18 @@
+import type { InstructionDeclaration } from './instruction-model.js'
+
+/** The declaration a key writes, `imports.<key>` or `implements.<key>`, or `undefined` when it is another key. */
+export function declarationOf(key: string): { kind: InstructionDeclaration['kind']; key: string } | undefined {
+	const match = /^(imports|implements)\.(.*)$/s.exec(key)
+	if (match === null) return undefined
+	return { kind: match[1] === 'imports' ? 'import' : 'implements', key: match[2] as string }
+}
+
+/** The declaration a key of the `metadata` map writes, `ail.imports.<key>` or `ail.implements.<key>` (instruction-model K18). */
+export const metadataDeclarationOf = (key: string) =>
+	key.startsWith('ail.') ? declarationOf(key.slice('ail.'.length)) : undefined
+
+/** The declaration a part of an opt-in comment writes, `imports.<key>: <target>`, one with no `:` included. */
+export const partDeclarationOf = (part: string) => declarationOf((part.split(':')[0] as string).trim())
+
+/** The quick look: a text this is false for declares nothing. */
+export const mayDeclare = (text: string) => /(?:imports|implements)\./.test(text)
