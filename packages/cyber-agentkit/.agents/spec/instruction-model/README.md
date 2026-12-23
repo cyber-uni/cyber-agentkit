@@ -70,8 +70,6 @@ duplicate id or an edge to a missing section is reported in the model, for a che
   <!-- ail sdd.decided-by: cyber-agentkit#738 Q24 -->
 - **N9** (approved) Checking that a file fulfils what its implements declaration (K18) names. The tool that owns the target checks that.
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
-- **N10** (approved) Naming an asset with a short key, until the asset loader takes a full file name, which is [#798](https://github.com/cyber-uni/cyber-agentkit/issues/798).
-  <!-- ail sdd.decided-by: cyber-agentkit#795 P9, Council 2026-12-22 -->
 
 ## Key terms
 

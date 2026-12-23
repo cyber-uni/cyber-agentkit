@@ -1634,10 +1634,6 @@ Revised 2026-12-22 after the cold judge's findings: a comment may hold other key
 
 The Council 2026-12-22, cyber-agentkit#795: approved with the design decision D13.
 
-## N10
-
-The Council 2026-12-22, cyber-agentkit#795 P9: "ok"; and "we should work on 795", which put it before #798.
-
 ## R36.6
 
 Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.

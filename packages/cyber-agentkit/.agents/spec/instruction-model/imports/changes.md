@@ -86,6 +86,8 @@ Revised 2026-12-22 after the cold judge's findings: says what a use does. Update
 
 Revised for cyber-agentkit#795. Source: the amendment of D8 and D13 of the design, the Council 2026-12-22. D8 and D13 set the "not supported yet" warning as temporary until the asset loader took full file names, which cyber-agentkit#806 did, and D13 has a target that is not there fail the check, with exceptions only for a URL and a `ref:`. Directed, not approved: an agent wrote this wording from those decisions, and the Council has not seen it. Text changed from: "A declaration that names an asset gets a warning that it is not supported yet, and that warning alone does not fail the check. A use of that short key is not checked and adds no problem of its own. (UC1.3)"
 
+Approved 2026-12-23, cyber-agentkit#795: the Council was shown the full text, as it stands, and accepted it with "yes to all", as relayed by the coordinating session. The text is unchanged. Updated through the command: state directed to approved; added sdd.decided-by Council 2026-12-23; removed sdd.decided-by Council 2026-12-22.
+
 ## R10
 
 The Council 2026-12-22, cyber-agentkit#795 P3: "ok".

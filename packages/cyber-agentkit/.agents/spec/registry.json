@@ -14629,7 +14629,7 @@
 						},
 						{
 							"list": "sdd.decided-by",
-							"item": "Council 2026-12-22",
+							"item": "Council 2026-12-23",
 							"resolved": []
 						}
 					]
@@ -17456,20 +17456,6 @@
 						}
 					]
 				},
-				"N10": {
-					"references": [
-						{
-							"list": "sdd.decided-by",
-							"item": "cyber-agentkit#795 P9",
-							"resolved": []
-						},
-						{
-							"list": "sdd.decided-by",
-							"item": "Council 2026-12-22",
-							"resolved": []
-						}
-					]
-				},
 				"R1": {
 					"references": [
 						{
@@ -19020,7 +19006,9 @@
 					]
 				}
 			},
-			"retired": []
+			"retired": [
+				"N10"
+			]
 		},
 		".agents/spec/instruction-model/realization.md": {
 			"statements": {
