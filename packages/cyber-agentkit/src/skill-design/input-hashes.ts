@@ -9,6 +9,7 @@ import {
 } from '../instruction-language/declaration-text.js'
 import type { InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
+import { findRepeatedDeclaration, readPastRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import type { InstalledPlugin } from '../plugins/installed-plugins.js'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
@@ -653,6 +654,17 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	}
 }
 
+/**
+ * The skill with front matter to hash when its `SKILL.md` writes a declaration twice, which no reader takes: its inputs
+ * are still those of a skill that does not opt in, with every declaration counted (instruction-model/imports R5, R178).
+ */
+function readable(skill: SkillFiles): SkillFiles {
+	if (skill.frontmatter !== undefined) return skill
+	const file = join(skill.folder, 'SKILL.md')
+	const frontmatter = isFile(file) ? readPastRepeatedDeclaration(readFileSync(file, 'utf8')) : undefined
+	return frontmatter === undefined ? skill : { ...skill, frontmatter }
+}
+
 /** The skill without the declarations of short keys its `SKILL.md` writes (R253); the same object when it writes none. */
 function withoutOwnDeclarations(skill: SkillFiles, model: InstructionModel | undefined): SkillFiles {
 	if (model?.optIn === 'frontmatter' && skill.frontmatter)
@@ -708,11 +720,12 @@ function withoutDeclared(coverage: InputCoverage, declarationsOf: (file: string)
  * and `scopeClosures` names, so the two never drift apart.
  */
 function scopesOf(
-	written: SkillFiles,
+	onDisk: SkillFiles,
 	suite: EvalSuite,
 	all: SuiteCase[],
 	options: InputOptions,
 ): { scopes: Record<string, ScopeInputs>; bases: Record<string, 'edges'>; outside: Record<string, string> } {
+	const written = readable(onDisk)
 	const models = skillModels(written, options.resolve, {
 		folderOf: options.folderOf,
 		declared: new Set(declaredLoads(written.frontmatter)?.names ?? []),
@@ -1057,7 +1070,13 @@ export function runMetadata(
 	const resolved = runResolved(layers, skillFolder)
 	return (name) => {
 		const reference = resolved(name)
-		return reference.status === 'found' ? reference.metadata : undefined
+		if (reference.status !== 'found') return undefined
+		// A layer whose front matter writes a declaration twice has none that reads, and does not opt in by its comment either:
+		// front matter that names no version keeps the text from doing so (instruction-model/imports R5).
+		const unread = reference.trace.contributions.some(({ path }) =>
+			isFile(path) ? findRepeatedDeclaration(readFileSync(path, 'utf8')) !== undefined : false,
+		)
+		return unread && givenFront(reference.metadata) === undefined ? { unread: true } : reference.metadata
 	}
 }
 

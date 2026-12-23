@@ -7,6 +7,7 @@ import type {
 } from './instruction-model.js'
 import { findMissedOptIn } from './missed-opt-in.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
 /** The problems that break an id or an edge; every other problem is a warning. */
@@ -75,6 +76,8 @@ export function checkInstructionFile(
 ): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
 	if (parsed) return checkInstructionModel(parsed, lookup, options)
+	const repeated = findRepeatedDeclaration(text)
+	if (repeated) return { optedIn: true, failing: [{ severity: 'error', ...repeated }], warnings: [] }
 	const missed = findMissedOptIn(text)
 	return missed
 		? { optedIn: false, missed: { severity: 'warning', code: 'missed-opt-in', ...missed } }

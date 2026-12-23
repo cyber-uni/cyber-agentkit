@@ -8,6 +8,7 @@ sources:
 imports:
   instruction-check: ../../.agents/spec/instruction-check/README.md
   instruction-model: ../../.agents/spec/instruction-model/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -124,3 +125,21 @@ folder named, and nothing else but the files their edges name, resolved relative
 - **E37** (induced) `check` prints the `missed-opt-in` warning of a file that does not opt in, keeps
   its status `not-opted-in`, and passes; with `--strict` the file is `failed`, exit 1, alone or among several.
   <!-- ail sdd.from: instruction-check#R42, instruction-check#R35 -->
+- **E38** (induced) `check` fails on each problem a short key brings, on its own line and with a code of its own: `duplicate-short-key`, `invalid-short-key`, `invalid-declaration`, `missing-declared-file`, `import-version`, and `unresolved-edge` for an address added to a URL that has a fragment. A run of one file reports them in the one-file form.
+  <!-- ail sdd.from: instruction-check#{R43, R38} -->
+- **E39** (induced) `check` warns `misplaced-tool-key` for a tool's key in the opt-in comment, saying it goes in a comment of its own, and `unsupported-asset` for a declaration that names an asset, saying it is not supported yet. Neither fails the check without `--strict`.
+  <!-- ail sdd.from: instruction-check#R44 -->
+- **E40** (induced) A file whose front matter writes a declaration twice fails `check` with `repeated-declaration`, also when it holds an opt-in comment, and every other `instruction` command that reads the file for its model, `--also` files included, stops with that code and line, writes nothing, and does not say that the file does not opt in.
+  <!-- ail sdd.from: imports#R5, instruction-check#R43 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a file with short keys is given to a command] --> D{what holds}
+  D -->|"E38: a short key brings a problem"| O38([the check fails with its code and line])
+  D -->|"E39: a tool key or an asset is declared"| O39([a warning])
+  D -->|"E40: front matter writes a declaration twice"| O40([each command says so])
+```

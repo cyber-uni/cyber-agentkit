@@ -10,6 +10,7 @@ imports:
   agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   skill-design: ../../.agents/spec/skill-design/README.md
   instruction-model: ../../.agents/spec/instruction-model/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -55,3 +56,21 @@ in nowhere is checked against none of them, and its report has no `instruction-l
   A `depends` on a file declares a link to a section of it; a `depends` on a section does not declare a link to the file
   as a whole. A URL, a `mailto` link, and a link inside a fence or inline code raise no warning.
   <!-- ail sdd.decided-by: cyber-agentkit#666 -->
+- **E10** (induced) INL-1 fails a short key declared twice, a name that is no short key, a declaration that names no one whole target, a version in an import, and front matter that writes a declaration twice, in `SKILL.md` or in a reference.
+  <!-- ail sdd.from: imports#{R3, R4, R5, R6, R13} -->
+- **E11** (induced) INL-4 fails a declared file that is not there and an address added to a URL that has a fragment. It says nothing of a declared file that is there outside the skill folder, which is SHP-8's to report.
+  <!-- ail sdd.from: imports#{R7, R8, R17} -->
+- **E12** (induced) INL-8 counts a link as declared when a dependency covers it through a short key.
+  <!-- ail sdd.from: imports#R21 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a file of the skill declares short keys] --> D{what holds}
+  D -->|"E10: a declaration cannot be used"| O10([INL-1 fails])
+  D -->|"E11: a declared file is not there"| O11([INL-4 fails])
+  D -->|"E12: a dependency covers a link through a short key"| O12([INL-8 passes])
+```

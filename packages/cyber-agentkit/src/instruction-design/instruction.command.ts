@@ -20,6 +20,7 @@ import {
 	parseInstructionTree,
 } from '../instruction-language/parse-instruction-tree.js'
 import { renameInstructionIdAcross } from '../instruction-language/rename-instruction-id.js'
+import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import type { InstructionBrokenEdge } from '../instruction-language/rewrite-uses.js'
 import { namespaceHint } from '../instruction-language/section-address.js'
 import { splitInstructionSectionAcross } from '../instruction-language/split-instruction-section.js'
@@ -327,13 +328,23 @@ function writeRewritten(
 	return undefined
 }
 
-function readInstructionFile(file: string): { text: string; path: string } {
+function readTextFile(file: string): { text: string; path: string } {
 	const path = resolve(file)
 	try {
 		return { text: readFileSync(path, 'utf8'), path }
 	} catch (error) {
 		return fail('file-unreadable', `${file} cannot be read: ${(error as Error).message}`)
 	}
+}
+
+/**
+ * Reads a file for a command that needs its model. One whose front matter writes a declaration twice has none, and the
+ * command says so instead of saying that the file does not opt in (instruction-model/imports R5).
+ */
+function readInstructionFile(file: string): { text: string; path: string } {
+	const read = readTextFile(file)
+	const repeated = findRepeatedDeclaration(read.text)
+	return repeated ? fail(repeated.code, `${file}:${repeated.line}: ${repeated.message}`) : read
 }
 
 /** What `check` and `format` report of a problem: the fields both kinds of problem carry. */
@@ -360,7 +371,7 @@ function isFolder(path: string): boolean {
 
 /** The answer of `instruction check` for one file named alone (instruction-check R38). */
 function checkOneFile(file: string, strict: boolean | undefined, format: Format) {
-	const { text, path } = readInstructionFile(file)
+	const { text, path } = readTextFile(file)
 	const checked = checkInstructionFile(text, path, lookupInstructionFile, { strict })
 	const { optedIn } = checked
 	const line = (p: InstructionCheckProblem) => `${problemLine(file, p)}\n`

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { resolveInstructionEdges } from './resolve-edges.js'
 
 const files: Record<string, string> = {
@@ -315,5 +316,24 @@ describe('front matter that writes one declaration twice (instruction-model R36,
 			expect(parseInstructionFile(file(lines), 'x.md')).toBeUndefined()
 		// Front matter that is unreadable for another reason still counts as none (R36).
 		expect(parseInstructionFile(file('  b: 1\n  b: 2\n  ail.imports.a: a.md\n'), 'x.md')?.optIn).toBe('comment')
+	})
+})
+
+describe('findRepeatedDeclaration', () => {
+	const front = (lines: string) => `---\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# T\n`
+
+	it('E15: finds the second of two equal declarations and its line, whatever the line ends (imports R5)', () => {
+		const text = front('  ail.imports.ctl: a.md\n  "ail.imports.ctl": b.md\n')
+		for (const one of [text, text.replaceAll('\n', '\r\n'), `\uFEFF${text}`])
+			expect(findRepeatedDeclaration(one)).toMatchObject({ code: 'repeated-declaration', line: 5 })
+	})
+
+	it('E15: finds none in front matter that reads, or that is unreadable for another reason (imports R4, R5)', () => {
+		for (const lines of [
+			'  ail.imports.ctl: a.md\n  ail.implements.ctl: a.md\n',
+			'  ail.imports.ctl: a.md\n  other: 1\n  other: 2\n',
+			'  ail.imports.ctl: [a.md\n',
+		])
+			expect(findRepeatedDeclaration(front(lines))).toBeUndefined()
 	})
 })

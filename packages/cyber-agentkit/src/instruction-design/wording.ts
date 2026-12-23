@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, extname, resolve } from 'node:path'
 import { findInstructionSection } from '../instruction-language/find-section.js'
+import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
 import { namespaceHint, splitNamespace } from '../instruction-language/section-address.js'
 
 /** One wording `instruction compare` measures: a whole file, or one section of it. */
@@ -20,7 +21,10 @@ export type Wording = {
 	text: string
 }
 
-export type WordingProblem = { code: 'wording-missing' | 'section-missing' | 'section-ambiguous'; problem: string }
+export type WordingProblem = {
+	code: 'wording-missing' | 'section-missing' | 'section-ambiguous' | 'repeated-declaration'
+	problem: string
+}
 
 type Heading = { line: number; level: number; title: string }
 
@@ -84,6 +88,8 @@ export function readWording(source: string, cwd: string): Wording | WordingProbl
 	if (hash < 0 || source.slice(hash + 1).trim() === '') return { source, path, text: readFileSync(path, 'utf8') }
 	const name = source.slice(hash + 1)
 	const fileText = readFileSync(path, 'utf8')
+	const repeated = findRepeatedDeclaration(fileText)
+	if (repeated) return { code: repeated.code, problem: `${file}:${repeated.line}: ${repeated.message}` }
 	const addressed = findInstructionSection(fileText, path, name.trim())
 	if (addressed.status === 'found')
 		return {

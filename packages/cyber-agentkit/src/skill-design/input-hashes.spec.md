@@ -11,6 +11,7 @@ sources:
 imports:
   test: ../../.agents/spec/skill-design/test/README.md
   instruction-explain: ../../.agents/spec/instruction-explain/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
 ---
@@ -92,6 +93,8 @@ name.
   <!-- ail sdd.from: test#{R236, R238, R253, R254} -->
 - **E16** (induced) the text `scopeClosures` says an input covers holds no declaration of a short key.
   <!-- ail sdd.from: test#R253, instruction-explain#R35 -->
+- **E17** (induced) A file whose front matter writes a declaration of a short key twice is hashed as one that does not opt in, with each of its declarations counted: a skill by its `SKILL.md` through the headings its text names (its front matter read past the problem), and a reference loaded by name without the opt-in of its comment.
+  <!-- ail sdd.from: imports#R5, test#R178 -->
 
 ## Decision graph
 
@@ -103,4 +106,5 @@ flowchart TD
   D -->|"E14: it declares a short key"| O14([the declaration is outside the inputs])
   D -->|"E15: a reference loaded by name declares it"| O15([no input, but its implements line is])
   D -->|"E16: an input's text is asked for"| O16([the spans without declarations])
+  D -->|"E17: front matter writes a declaration twice"| O17([hashed as not opted in, declarations counted])
 ```

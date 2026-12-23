@@ -3,7 +3,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type ExpectedFile, readEvalSet } from './expected-result.js'
-import { type InputOptions, inputHashes, type ScopeClosures, scopeClosures } from './input-hashes.js'
+import {
+	type InputOptions,
+	inputHashes,
+	runReferenceOptions,
+	type ScopeClosures,
+	scopeClosures,
+} from './input-hashes.js'
 import {
 	optedInSkill,
 	recordExpected,
@@ -141,6 +147,61 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 			expect(read).not.toContain('imports.ctl')
 			expect(read).not.toContain('implements.rec')
 		}
+	})
+})
+
+describe('front matter that writes a declaration twice (instruction-model/imports R5)', () => {
+	const twice = (first: string, second = 'b.md') =>
+		`  ail: "1.0"\n  ail.imports.ctl: ${first}\n  ail.imports.ctl: ${second}\n`
+
+	it('E17: hashes a file as one that does not opt in, with every declaration in it counted (R5)', () => {
+		const guide = (keys: string) =>
+			optedInSkill({ 'references/guide.md': `---\nmetadata:\n${keys}---\n\n# Guide\n\nText.\n` })
+		const before = read(guide(twice('a.md')))
+		for (const other of [twice('c.md'), twice('a.md', 'c.md')])
+			expect(read(guide(other)).scopes['root']).not.toBe(before.scopes['root'])
+	})
+
+	it('E17: hashes a skill by its SKILL.md as R178 says, each of the two declarations and the other keys counted (R5)', () => {
+		const skill = optedInSkill()
+		edit(skill, 'SKILL.md', version, twice('a.md'))
+		const before = read(skill)
+		expect(before.bases).toBeUndefined()
+		edit(skill, 'SKILL.md', 'imports.ctl: b.md', 'imports.ctl: c.md')
+		const second = read(skill)
+		expect(second.scopes['root']).not.toBe(before.scopes['root'])
+		edit(skill, 'SKILL.md', 'imports.ctl: a.md', 'imports.ctl: c.md')
+		const first = read(skill)
+		expect(first.scopes['root']).not.toBe(second.scopes['root'])
+		edit(skill, 'SKILL.md', 'name: release-notes', 'name: release-notes\nlicense: MIT')
+		expect(read(skill).scopes['root']).not.toBe(first.scopes['root'])
+		// The description is still the trigger scope's alone.
+		const listed = read(skill)
+		edit(skill, 'SKILL.md', 'Write or audit', 'Draft or audit')
+		expect(read(skill).scopes['root']).toBe(listed.scopes['root'])
+		expect(read(skill).scopes['trigger']).not.toBe(listed.scopes['trigger'])
+	})
+
+	it('E17: does not opt a reference loaded by name in by its comment, and counts its declarations (R5)', () => {
+		const plugin = mkdtempSync(join(tmpdir(), 'repeated-'))
+		mkdirSync(join(plugin, 'references'))
+		const file = join(plugin, 'references', 'voice.guide.md')
+		const layers = {
+			layers: [{ tier: 'plugin' as const, origin: 'host' as const, plugin: 'demo', dir: join(plugin, 'references') }],
+			harnesses: [],
+		}
+		const hashed = (text: string) => {
+			writeFileSync(file, text)
+			const skill = voiceSkill(', ref:voice.guide')
+			return read(skill, runReferenceOptions(layers, skill.folder)).inputs?.['root'] ?? {}
+		}
+		const text = (keys: string, one: string) => `---\nmetadata:\n${keys}---\n\n${one}\n# Voice\n\nText.\n`
+		const opted = hashed(`${declaredComment}\n# Voice\n\nText.\n`)
+		const broken = hashed(text(twice('a.md'), declaredComment))
+		expect(opted['reference voice.guide']).toBeDefined()
+		expect(broken['reference voice.guide']).not.toBe(opted['reference voice.guide'])
+		expect(broken['reference voice.guide']).not.toBe(hashed(text(twice('a.md'), comment))['reference voice.guide'])
+		expect(hashed(`${comment}\n# Voice\n\nText.\n`)['reference voice.guide']).toBe(opted['reference voice.guide'])
 	})
 })
 

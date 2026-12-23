@@ -47,6 +47,8 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R23 -->
 - **E14** (induced) front matter that writes one declaration twice yields no model, even beside an opt-in comment. Front matter that cannot be read for another reason counts as none.
   <!-- ail sdd.from: imports#R5, instruction-model#R36 -->
+- **E15** (induced) `findRepeatedDeclaration` answers the problem of a file whose front matter writes one declaration twice, with the line of the second one, and nothing for front matter that reads or that is unreadable for another reason. `checkInstructionFile` reports it as the only failing problem of an opted-in file, and `formatInstructionFile` refuses the file with it.
+  <!-- ail sdd.from: imports#R5 -->
 
 ## Decision graph
 
@@ -69,4 +71,5 @@ flowchart TD
   D -->|"E12: the opt-in comment holds a tool's key"| O12([misplaced-tool-key])
   D -->|"E13: the file is a reference loaded by name"| O13([a path names no file])
   D -->|"E14: the front matter writes it twice"| O14([no model])
+  D -->|"E15: front matter writes one declaration twice"| O15([a repeated-declaration problem on the second line])
 ```

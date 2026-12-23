@@ -1,3 +1,5 @@
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkInstructionLanguage, usesInstructionLanguage } from './instruction-checks.js'
 import { byId, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
@@ -230,6 +232,64 @@ describe('checkInstructionLanguage', () => {
 			file: 'references/a.md',
 			message: expect.stringContaining('b.md'),
 		})
+	})
+})
+
+describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R21)', () => {
+	const declares = (lines: string) => optedMd.replace('  ail: "1.0"\n', `  ail: "1.0"\n${lines}`)
+	const outcomes = (md: string, files: Record<string, string> = {}) =>
+		byId(checkInstructionLanguage(makeSkill({ 'SKILL.md': md, 'references/a.md': '# A\n', ...files })))
+
+	it('E10: INL-1 fails a declaration that cannot be used, and says why (R3, R4, R6, R13)', () => {
+		for (const [lines, why] of [
+			['  ail.imports.a: references/a.md\n  ail.implements.a: ref:other\n', 'already declared'],
+			['  ail.imports.a.b: references/a.md\n', 'declares no short key'],
+			['  ail.imports.a: references/a.md, references/b.md\n', 'names a list'],
+			['  ail.imports.a: ref:recipe@1\n', 'version'],
+		] as const) {
+			const found = outcomes(declares(lines))
+			expect(found['INL-1']).toMatchObject({ status: 'fail', message: expect.stringContaining(why) })
+			expect(found['INL-4']).toMatchObject({ status: 'pass' })
+		}
+	})
+
+	it('E10: INL-1 fails front matter that writes a declaration twice, in SKILL.md and in a reference (R5)', () => {
+		const lines = '  ail.imports.a: references/a.md\n  ail.imports.a: references/b.md\n'
+		const reference = `---\nmetadata:\n  ail: "1.0"\n${lines}---\n\n# B\n`
+		for (const [file, found] of [
+			['SKILL.md', outcomes(declares(lines))],
+			['references/b.md', outcomes(goodSkillMd, { 'references/b.md': reference })],
+		] as const)
+			expect(found['INL-1']).toMatchObject({
+				status: 'fail',
+				file,
+				message: expect.stringContaining('`ail.imports.a` twice'),
+			})
+	})
+
+	it('E11: INL-4 fails a declared file that is not there and an address on a URL with a fragment (R7, R8)', () => {
+		expect(outcomes(declares('  ail.imports.a: references/gone.md\n'))['INL-4']).toMatchObject({
+			status: 'fail',
+			message: expect.stringContaining('references/gone.md'),
+		})
+		const url = '  ail.imports.a: https://example.com/x#y\n  ail.depends: a#z\n'
+		expect(outcomes(declares(url))['INL-4']).toMatchObject({ status: 'fail' })
+	})
+
+	it('E11: INL-4 says nothing of a declared file that is there, outside the skill folder (R17)', () => {
+		const spec = '<!-- ail 1.0; imports.up: ../../other.md; imports.gone: ../../gone.md -->\n\n# Spec\n'
+		const skill = makeSkill({ 'SKILL.md': optedMd, 'references/a.md': spec })
+		writeFileSync(join(skill.folder, '..', 'other.md'), '# Other\n')
+		const found = byId(checkInstructionLanguage(skill))['INL-4']
+		expect(found?.message).toContain('gone.md')
+		expect(found?.message).not.toContain('other.md')
+	})
+
+	it('E12: INL-8 says nothing of a link a dependency covers through a short key (R21)', () => {
+		const section = (depends: string) =>
+			`${declares('  ail.imports.a: references/a.md\n')}\n## Extra\n\n<!-- ail id: extra${depends} -->\n\nRead [a](references/a.md).\n`
+		expect(outcomes(section('; depends: a'))['INL-8']).toMatchObject({ status: 'pass' })
+		expect(outcomes(section(''))['INL-8']).toMatchObject({ status: 'fail' })
 	})
 })
 

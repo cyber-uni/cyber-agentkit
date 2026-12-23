@@ -93,3 +93,7 @@ Induced from `skillModels` in `dependency-closure.ts` and `scopesOf` in `input-h
 ## E16
 
 Induced from `withoutDeclared` in `input-hashes.ts` (cyber-agentkit#795).
+
+## E17
+
+Induced from `readable`, `runMetadata` (cyber-agentkit#795).

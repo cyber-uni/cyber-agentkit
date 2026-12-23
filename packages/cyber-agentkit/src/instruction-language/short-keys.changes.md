@@ -57,3 +57,7 @@ Induced from `resolveInstructionEdges` in `resolve-edges.ts` (cyber-agentkit#795
 ## E14
 
 Induced from `repeatedDeclaration` in `front-matter.ts` (cyber-agentkit#795).
+
+## E15
+
+Induced from `findRepeatedDeclaration` (cyber-agentkit#795).

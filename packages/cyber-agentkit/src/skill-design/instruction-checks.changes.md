@@ -55,3 +55,15 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, cyber-agentkit#666)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#666; added sdd.decided-by cyber-agentkit#666.
+
+## E10
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E11
+
+Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+## E12
+
+Induced from `declares` (cyber-agentkit#795).

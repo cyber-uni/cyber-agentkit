@@ -9,6 +9,7 @@ import {
 	readInstructionLayout,
 } from './parse-instruction-file.js'
 import { itemColumn } from './read-markdown.js'
+import { findRepeatedDeclaration } from './repeated-declaration.js'
 import type { InstructionFileLookup } from './resolve-edges.js'
 
 /**
@@ -113,7 +114,10 @@ function groupsOf(layout: InstructionLayout): Group[] {
  */
 export function formatInstructionFile(text: string, path: string, lookup?: InstructionFileLookup): InstructionFormat {
 	const read = readInstructionLayout(text, path)
-	if (!read) return { status: 'not-opted-in' }
+	if (!read) {
+		const repeated = findRepeatedDeclaration(text)
+		return repeated ? { status: 'refused', problems: [{ severity: 'error', ...repeated }] } : { status: 'not-opted-in' }
+	}
 	const { model, layout } = read
 	const checked = checkInstructionModel(model, lookup)
 	const groups = groupsOf(layout)
