@@ -21,6 +21,8 @@ export function readMentions(
 	source: string,
 	from: number,
 	to: number,
+	/** Whether the name before a `#` is a short key that takes an address of any form, as one for a URL does (instruction-model/imports R7). */
+	anyAddress: (name: string) => boolean = () => false,
 ): { mentions: ReadMention[]; hidden: HiddenMention[] } {
 	const body = source.slice(from, to)
 	const mentions: ReadMention[] = []
@@ -33,7 +35,7 @@ export function readMentions(
 		if (node.type === 'definition' || node.type === 'link') {
 			const label = /^\[([^[\]]*#[^[\]]*)\]/.exec(body.slice(start, end))
 			// A real link target has one of these; `note` in `[#R4](note)` is a word of the sentence.
-			if (label && !/[./#:]/.test(node.url ?? '') && membersOf(label[1] as string).length > 0)
+			if (label && !/[./#:]/.test(node.url ?? '') && membersOf(label[1] as string, anyAddress).length > 0)
 				hidden.push({ text: label[0], start: from + start })
 		}
 		if (node.type === 'paragraph') {
@@ -42,7 +44,7 @@ export function readMentions(
 				if (/(^|[^\\])(\\\\)*\\$/.test(text.slice(0, match.index))) continue
 				const item = match[1] as string
 				const at = from + start + match.index + 1
-				for (const { target, written, ...span } of membersOf(item))
+				for (const { target, written, ...span } of membersOf(item, anyAddress))
 					mentions.push({
 						target,
 						...(written === 'target' ? {} : { group: item }),
@@ -58,11 +60,14 @@ export function readMentions(
 }
 
 /** The targets a bracketed text names; none when any of them is no address, so the text is plain text. */
-function membersOf(item: string) {
+function membersOf(item: string, anyAddress: (name: string) => boolean) {
 	const members = targetMembers(item)
 	const named = members.every(({ target }) => {
+		if (/\s/.test(target)) return false
+		const hash = target.indexOf('#')
+		if (anyAddress(target.slice(0, hash))) return hash < target.length - 1
 		const parsed = parseTarget(target)
-		return parsed.kind !== 'url' && !parsed.invalid && parsed.address !== undefined && !/\s/.test(target)
+		return (parsed.kind === 'path' || parsed.kind === 'reference') && !parsed.invalid && parsed.address !== undefined
 	})
 	return named ? members : []
 }

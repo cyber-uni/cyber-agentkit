@@ -2,9 +2,13 @@ import { formatIdentifier, parseIdentifier } from './identifier.js'
 import { isUrl } from './resolve-edges.js'
 import { type InstructionAddress, parseAddress } from './section-address.js'
 
-/** A `depends` item as the grammar's `target`: a URL, a reference, or a path with an optional address. */
+/**
+ * A `depends` item as the grammar's `target`: a URL, a reference, or a path with an optional address. An asset is what
+ * only a declaration of a short key names (instruction-model/imports R9), so `parseTarget` never answers one.
+ */
 export type InstructionTarget =
 	| { kind: 'url' }
+	| { kind: 'asset'; name: string }
 	| { kind: 'reference'; name: string; address?: InstructionAddress; invalid: boolean }
 	| { kind: 'path'; file: string; address?: InstructionAddress; invalid: boolean }
 

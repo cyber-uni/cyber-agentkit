@@ -1,0 +1,72 @@
+---
+implements:
+  - ../../.agents/spec/instruction-model/README.md
+  - ../../.agents/spec/instruction-model/imports/spec.md
+tests:
+  - short-keys.test.ts
+imports:
+  instruction-model: ../../.agents/spec/instruction-model/README.md
+  imports: ../../.agents/spec/instruction-model/imports/spec.md
+metadata:
+  ail: "1.0"
+---
+
+# Short keys: declarations in, what each key stands for out
+
+## Intent
+
+Reads the declarations of short keys an opted-in file writes in its front matter or its opt-in comment, and gives what
+each target written with one names, in one place, so every reader of an edge or a mention follows the target and none
+reads the key. Whether a declared file is there is asked through the lookup the caller passes.
+
+- **E1** (induced) a target written with a short key the file declares, alone, with an address, or in a group or a range, in a `depends` or a mention, names what the target it stands for names: the edge or mention keeps the text as written, gives the key and the target it stands for, and takes its path, reference, and address from that target. A key declared nowhere in the file stands for nothing.
+  <!-- ail sdd.from: imports#{R1, R10, R19, R23, R24}, instruction-model#K17 -->
+- **E2** (induced) a short key wins over a file of the same name, and a path from the file's folder, such as `./ctl`, names the file.
+  <!-- ail sdd.from: imports#R2 -->
+- **E3** (induced) the model lists each declaration that can be used, in file order, with its key, its kind, its target as written, what the target names, the version of an implements, and the line it is written on. A declaration is no edge and no annotation key. A file that declares nothing has no such list.
+  <!-- ail sdd.from: imports#{R12, R18}, instruction-model#K18 -->
+- **E4** (induced) a declaration whose name is not letters, digits, and `-` that start with a letter is the problem `invalid-short-key`, in front matter and in the opt-in comment alike, and is not listed.
+  <!-- ail sdd.from: imports#R3 -->
+- **E5** (induced) a second declaration of a key, as an import or as an implements, is the problem `duplicate-short-key`, and the first one counts.
+  <!-- ail sdd.from: imports#R4 -->
+- **E6** (induced) a declaration that names no one whole target is the problem `invalid-declaration`: a value that is no string, an empty one, a list, a short key of the file, or a file, reference, or asset with an address. A use of its key is an edge or a mention that does not resolve, with the reason `unusable-short-key`.
+  <!-- ail sdd.from: imports#R6 -->
+- **E7** (induced) a declared URL may carry a fragment of any form. A use that adds an address to it then does not resolve, with the reason `second-fragment`. A use of a URL with no fragment takes an address of any form, in a `depends` and in a mention, and is not checked.
+  <!-- ail sdd.from: imports#R7 -->
+- **E8** (induced) a declared file the lookup does not find is the problem `missing-declared-file`, whether or not its key is used. With no lookup, and for a URL and a reference by name, nothing is looked for.
+  <!-- ail sdd.from: imports#R8 -->
+- **E9** (induced) a declaration of an asset is listed, with the problem `unsupported-asset`, and a use of its key, with any address, is not checked.
+  <!-- ail sdd.from: imports#R9 -->
+- **E10** (induced) an import of a reference by name with a version is the problem `import-version`, and cannot be used. An `@` in a path or a URL is part of it.
+  <!-- ail sdd.from: imports#R13 -->
+- **E11** (induced) in a file that opts in through its front matter, the reference system's own `implements: <id>@<version>` is listed as an implements of `ref:<id>@<version>` with no key. Another value of that name is another tool's and is not read.
+  <!-- ail sdd.from: imports#R14 -->
+- **E12** (induced) a key with a dot in the opt-in comment that declares no short key is the problem `misplaced-tool-key`, which says to write it in a comment of its own, and is kept as a key.
+  <!-- ail sdd.from: imports#R16 -->
+- **E13** (induced) in a reference loaded by name, a path a short key stands for names no file: a use of it does not resolve, the declaration itself is not looked for, and a use of a key for a URL or a reference works.
+  <!-- ail sdd.from: imports#R23 -->
+- **E14** (induced) front matter that writes one declaration twice yields no model, even beside an opt-in comment. Front matter that cannot be read for another reason counts as none.
+  <!-- ail sdd.from: imports#R5, instruction-model#R36 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a declaration, or a target of an opted-in file] --> D{what holds}
+  D -->|"E1: a target's name is a declared key"| O1([what the declared target names])
+  D -->|"E2: a file has the key's name"| O2([the key wins])
+  D -->|"E3: a declaration can be used"| O3([listed in the model])
+  D -->|"E4: its name is no short key"| O4([invalid-short-key])
+  D -->|"E5: its key is declared already"| O5([duplicate-short-key])
+  D -->|"E6: it names no one whole target"| O6([invalid-declaration])
+  D -->|"E7: it names a URL"| O7([one fragment, of any form])
+  D -->|"E8: its file is not there"| O8([missing-declared-file])
+  D -->|"E9: it names an asset"| O9([unsupported-asset])
+  D -->|"E10: an import names a version"| O10([import-version])
+  D -->|"E11: the reference system's line says it"| O11([an implements without a key])
+  D -->|"E12: the opt-in comment holds a tool's key"| O12([misplaced-tool-key])
+  D -->|"E13: the file is a reference loaded by name"| O13([a path names no file])
+  D -->|"E14: the front matter writes it twice"| O14([no model])
+```

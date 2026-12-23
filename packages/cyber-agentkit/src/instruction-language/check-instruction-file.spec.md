@@ -61,9 +61,7 @@ files are seen only through a lookup the caller passes.
 - **E13** (induced) a failing `unresolved-edge` carries the edge's `reason`, such as `ambiguous` for an
   address that names more than one section and `missing-section` for one that names none, so a caller can tell the two apart.
   <!-- ail sdd.from: instruction-check#R2 -->
-- **E14** (induced) a prefixed key (`sdd.state`) is another tool's and is
-  never reported, on a section, on an entry, or in the file annotation; a bare key the reader does not know, an `x-` key
-  included, is the `unknown-key` warning.
+- **E14** (induced) a prefixed key (`sdd.state`) is another tool's and is never reported as unknown, on a section, on an entry, or in a comment of its own before the first heading; a bare key the reader does not know, an `x-` key included, is the `unknown-key` warning.
   <!-- ail sdd.from: instruction-check#R11, instruction-check#R12, instruction-model#R50 -->
 - **E15** (induced) the check fails two entries that would get the same
   address (in one section, or in a section with no id and the nearest ancestor with one), an entry id equal to the id of a section nested under the same parent, or carrying a namespace; the problem is the

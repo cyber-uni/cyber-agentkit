@@ -18,6 +18,7 @@ export {
 export type { InstructionInit, InstructionInitProposal, InstructionInitSection } from './init-instruction-file.js'
 export { proposeInstructionInit } from './init-instruction-file.js'
 export type {
+	InstructionDeclaration,
 	InstructionEdge,
 	InstructionEdgeReason,
 	InstructionEdgeStatus,

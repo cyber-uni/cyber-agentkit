@@ -16,6 +16,12 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'unresolved-edge',
 	'unresolved-mention',
 	'unknown-version',
+	'duplicate-short-key',
+	'invalid-short-key',
+	'invalid-declaration',
+	'import-version',
+	'missing-declared-file',
+	'repeated-declaration',
 ]
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */

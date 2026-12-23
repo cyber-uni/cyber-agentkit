@@ -144,9 +144,9 @@ it("E14: a prefixed key is another tool's and never warns; an unknown bare key s
 	if (!result.optedIn) throw new Error('not opted in')
 	expect(result.failing).toEqual([])
 	expect(result.warnings.map((p) => [p.code, p.message.includes('`owner`')])).toEqual([['unknown-key', true]])
-	// a prefixed key on an entry or at the top of the file says nothing either
+	// a prefixed key on an entry or in a comment of its own at the top of the file says nothing either
 	const placed = checkInstructionFile(
-		'<!-- ail 1.0; sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
+		'<!-- ail 1.0 -->\n<!-- ail sdd.state: ready -->\n# T\n\nText.\n<!-- ail sdd.x: 1 -->\n',
 		'AGENTS.md',
 	)
 	expect(placed).toEqual({ optedIn: true, failing: [], warnings: [] })

@@ -1,4 +1,5 @@
 import type {
+	InstructionDeclaration,
 	InstructionEdge,
 	InstructionEdgeReason,
 	InstructionEdgeStatus,
@@ -56,7 +57,8 @@ function checked<Use extends InstructionEdge>(
 	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked<Use> => ({
 		edge: settled(edge, status, reason),
 	})
-	if (edge.parsed.kind === 'url' || (edge.status === 'unresolved' && edge.reason === 'invalid-target'))
+	if (edge.parsed.kind === 'url' || edge.parsed.kind === 'asset') return same(edge)
+	if (edge.status === 'unresolved' && (edge.reason === 'invalid-target' || edge.reason === 'unusable-short-key'))
 		return same(edge)
 	let target: InstructionModel | undefined
 	if (edge.reference !== undefined) {
@@ -92,14 +94,35 @@ function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string
 		'missing-reference': 'it names a reference that does not resolve',
 		'not-opted-in': 'it names a section of a file that did not opt in',
 		'invalid-target': 'it is not a file, `#address`, or `path#address`',
+		'unusable-short-key': `the declaration of the short key \`${edge.key}\` cannot be used`,
+		'second-fragment': `the short key \`${edge.key}\` names a URL that already has a fragment, so it takes no address`,
 	}[edge.reason ?? 'missing-file']
-	return `the ${kind} \`${edge.target}\` does not resolve: ${why}`
+	const standsFor = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
+	return `the ${kind} \`${edge.target}\`${standsFor} does not resolve: ${why}`
+}
+
+/**
+ * A declaration, and whether the file it names is there (instruction-model/imports R8). A reference loaded by name does
+ * not say where it lives, so a path it declares names no file and is not looked for (R23).
+ */
+function foundDeclaration(
+	model: InstructionModel,
+	declaration: InstructionDeclaration,
+	lookup: InstructionFileLookup | undefined,
+): InstructionDeclaration {
+	const { path } = declaration
+	if (path === undefined || model.path.startsWith('ref:')) return declaration
+	if (path !== model.path && !lookup) return declaration
+	const { reason: _earlier, ...rest } = declaration
+	return path === model.path || lookup?.(path)
+		? { ...rest, status: 'resolved' }
+		: { ...rest, status: 'unresolved', reason: 'missing-file' }
 }
 
 /**
  * Resolves the edges of a model, and its mentions the same way: an edge into the file itself against its declared ids, and, when a lookup is given,
  * an edge into another file against that file, and, when a lookup by name is given, a `ref:` edge against the reference
- * it names. Without a lookup an edge to another file, or to a reference, stays `unchecked`. Answers a
+ * it names. A file a short key is declared for is looked for the same way. Without a lookup an edge to another file, or to a reference, stays `unchecked`. Answers a
  * new model, with an `unresolved-edge` or `unresolved-mention` problem for each one that names nothing; the given model is not changed.
  */
 export function resolveInstructionEdges(
@@ -118,12 +141,24 @@ export function resolveInstructionEdges(
 				...(edge.section === undefined ? {} : { section: edge.section }),
 				line: edge.line,
 			}))
+	const declarations = model.declarations?.map((one) => foundDeclaration(model, one, lookup))
+	const missing = (declarations ?? [])
+		.filter(({ status }) => status === 'unresolved')
+		.map(({ key, target, line }) => ({
+			code: 'missing-declared-file' as const,
+			message: `the short key \`${key}\` stands for \`${target}\`, a file that is not there`,
+			line,
+		}))
 	return {
 		...model,
+		...(declarations === undefined ? {} : { declarations }),
 		edges: edges.map(({ edge }) => edge),
 		...(mentions === undefined ? {} : { mentions: mentions.map(({ edge }) => edge) }),
 		problems: [
-			...model.problems.filter(({ code }) => code !== 'unresolved-edge' && code !== 'unresolved-mention'),
+			...model.problems.filter(
+				({ code }) => code !== 'unresolved-edge' && code !== 'unresolved-mention' && code !== 'missing-declared-file',
+			),
+			...missing,
 			...unresolved('edge', edges),
 			...unresolved('mention', mentions ?? []),
 		],

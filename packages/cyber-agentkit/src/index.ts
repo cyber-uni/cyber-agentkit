@@ -85,6 +85,7 @@ export type {
 	InstructionCheck,
 	InstructionCheckOptions,
 	InstructionCheckProblem,
+	InstructionDeclaration,
 	InstructionDelete,
 	InstructionDeleteAcross,
 	InstructionEdge,

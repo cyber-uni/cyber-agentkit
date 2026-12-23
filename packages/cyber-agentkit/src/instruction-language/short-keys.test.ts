@@ -1,0 +1,319 @@
+import { describe, expect, it } from 'vitest'
+import type { InstructionModel } from './instruction-model.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import { resolveInstructionEdges } from './resolve-edges.js'
+
+const files: Record<string, string> = {
+	'references/controller.md':
+		'<!-- ail 1.0 -->\n# C\n\n## Setup\n<!-- ail id: setup -->\n\n- **R1** one\n- **R2** two\n',
+	'references/plain.md': '# Plain\n',
+	ctl: 'a file with the name of a short key\n',
+}
+const lookup = (path: string) => {
+	const text = files[path]
+	return text === undefined ? undefined : { model: parseInstructionFile(text, path) }
+}
+/** The model of an opted-in file, in the front matter form and in the comment form, with the edges resolved. */
+const forms = (
+	keys: Record<string, string>,
+	body = '# T\n',
+): { front: InstructionModel; comment: InstructionModel } => {
+	const front = Object.entries(keys).map(([key, value]) => `  "ail.${key}": ${JSON.stringify(value)}\n`)
+	const comment = Object.entries(keys).map(([key, value]) => `; ${key}: ${value}`)
+	const read = (text: string) =>
+		resolveInstructionEdges(parseInstructionFile(text, 'SKILL.md') as InstructionModel, lookup)
+	return {
+		front: read(`---\nmetadata:\n  ail: "1.0"\n${front.join('')}---\n${body}`),
+		comment: read(`<!-- ail 1.0${comment.join('')} -->\n${body}`),
+	}
+}
+const each = (keys: Record<string, string>, body: string | undefined, check: (model: InstructionModel) => void) => {
+	const { front, comment } = forms(keys, body)
+	check(front)
+	check(comment)
+}
+const codes = (model: InstructionModel) => model.problems.map(({ code }) => code)
+const ctl = { 'imports.ctl': 'references/controller.md' }
+
+describe('a short key stands for its target (instruction-model K17, imports R1, R2, R19)', () => {
+	it('E1: in a dependency, bare or with an address, a group, and a range (R1, R19)', () => {
+		each(
+			ctl,
+			'# T\n<!-- ail id: t; depends: ctl, ctl#setup, ctl#{setup, setup/R1}, ctl#{R1..R2} -->\n',
+			({ edges, problems }) => {
+				expect(problems).toEqual([])
+				expect(
+					edges.map(({ target, key, standsFor, path, id, status }) => [target, key, standsFor, path, id, status]),
+				).toEqual(
+					[
+						['ctl', undefined],
+						['ctl#setup', 'setup'],
+						['ctl#setup', 'setup'],
+						['ctl#setup/R1', 'setup/R1'],
+						['ctl#R1', 'R1'],
+						['ctl#R2', 'R2'],
+					].map(([target, id]) => [
+						target,
+						'ctl',
+						`references/controller.md${id === undefined ? '' : `#${id}`}`,
+						'references/controller.md',
+						id,
+						'resolved',
+					]),
+				)
+			},
+		)
+	})
+
+	it('E1: in a mention, and never in the target of a Markdown link (R1, R19)', () => {
+		each(ctl, '# T\n\nSee [ctl#R1] and [ctl#{R1..R2}], not [this](ctl#gone).\n', ({ mentions, problems }) => {
+			expect(problems).toEqual([])
+			expect(mentions?.map(({ target, key, standsFor, status }) => [target, key, standsFor, status])).toEqual(
+				['R1', 'R1', 'R2'].map((id) => [`ctl#${id}`, 'ctl', `references/controller.md#${id}`, 'resolved']),
+			)
+		})
+	})
+
+	it('E1: whatever order the comment writes its keys in, and for a reference by name (R1)', () => {
+		const model = parseInstructionFile(
+			'<!-- ail 1.0; depends: ctl#setup, voice#tone; imports.ctl: references/controller.md; implements.voice: ref:voice.guide@2 -->\n# T\n',
+			'SKILL.md',
+		)
+		expect(model?.edges.map(({ standsFor, path, reference, id }) => [standsFor, path, reference, id])).toEqual([
+			['references/controller.md#setup', 'references/controller.md', undefined, 'setup'],
+			['ref:voice.guide#tone', 'ref:voice.guide#tone', 'voice.guide', 'tone'],
+		])
+	})
+
+	it('E2: wins over a file of its name, which `./` still names (R2)', () => {
+		each(ctl, '# T\n<!-- ail id: t; depends: ctl, ./ctl -->\n', ({ edges }) => {
+			expect(edges.map(({ key, path, status }) => [key, path, status])).toEqual([
+				['ctl', 'references/controller.md', 'resolved'],
+				[undefined, 'ctl', 'resolved'],
+			])
+		})
+	})
+
+	it('E1: starts from the folder a dependency starts from, in a file read by its path (R23)', () => {
+		const model = parseInstructionFile(
+			'<!-- ail 1.0; imports.ctl: controller.md; depends: ctl#setup, controller.md#setup -->\n# T\n',
+			'references/write.md',
+		) as InstructionModel
+		const { edges, declarations } = resolveInstructionEdges(model, lookup)
+		expect(edges.map(({ path, status }) => [path, status])).toEqual([
+			['references/controller.md', 'resolved'],
+			['references/controller.md', 'resolved'],
+		])
+		expect(declarations?.[0]).toMatchObject({ path: 'references/controller.md', status: 'resolved' })
+	})
+
+	it('E1: is seen by no other file, and declared by no key elsewhere in the file (R10, R24)', () => {
+		const model = resolveInstructionEdges(
+			parseInstructionFile(
+				'<!-- ail 1.0 -->\n<!-- ail imports.b: references/plain.md -->\n# T\n<!-- ail id: t; imports.ctl: references/controller.md; depends: ctl#setup, b -->\n',
+				'SKILL.md',
+			) as InstructionModel,
+			(path) => (path === 'ctl' || path === 'b' ? undefined : lookup(path)),
+		)
+		expect(model.declarations).toBeUndefined()
+		expect(model.edges.map(({ key, reason }) => [key, reason])).toEqual([
+			[undefined, 'missing-file'],
+			[undefined, 'missing-file'],
+		])
+		expect(model.keys.map(({ key, section }) => [key, section])).toEqual([
+			['imports.b', undefined],
+			['imports.ctl', 0],
+		])
+	})
+})
+
+describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R18)', () => {
+	it('E3: is listed with its key, kind, target, and line, and is no dependency (R12, R18)', () => {
+		const { front, comment } = forms({
+			...ctl,
+			'implements.rec': 'ref:scaffold.recipe@1',
+			'implements.also': 'ref:scaffold.recipe@1',
+			'imports.web': 'https://example.com/a@2',
+		})
+		const listed = [
+			{ key: 'ctl', kind: 'import', target: 'references/controller.md', path: 'references/controller.md' },
+			{ key: 'rec', kind: 'implements', target: 'ref:scaffold.recipe@1', reference: 'scaffold.recipe', version: '1' },
+			{ key: 'also', kind: 'implements', target: 'ref:scaffold.recipe@1', reference: 'scaffold.recipe', version: '1' },
+			{ key: 'web', kind: 'import', target: 'https://example.com/a@2' },
+		]
+		expect(front.declarations).toMatchObject(listed)
+		expect(front.declarations?.map(({ line }) => line)).toEqual([4, 5, 6, 7])
+		expect(comment.declarations).toMatchObject(listed)
+		for (const model of [front, comment]) {
+			expect(model.edges).toEqual([])
+			expect(model.keys).toEqual([])
+			expect(model.problems).toEqual([])
+		}
+	})
+
+	it('E3: carries the line it is on in a comment of several lines (R18)', () => {
+		const model = parseInstructionFile('<!-- ail 1.0;\n  imports.a: a.md;\n  imports.1b: b.md -->\n# T\n', 'x.md')
+		expect(model?.declarations?.map(({ line }) => line)).toEqual([2])
+		expect(model?.problems).toMatchObject([{ code: 'invalid-short-key', line: 3 }])
+	})
+
+	it('E4: fails for a name that is no short key (R3)', () => {
+		for (const name of ['1a', 'a.b', 'a/b', 'a_b', '-a', ''])
+			each({ [`imports.${name}`]: 'references/plain.md' }, undefined, (model) => {
+				expect([name, codes(model)]).toEqual([name, ['invalid-short-key']])
+				expect(model.declarations).toBeUndefined()
+			})
+		each({ 'imports.a-1': 'references/plain.md' }, undefined, (model) => expect(codes(model)).toEqual([]))
+	})
+
+	it('E5: fails for a key declared again, as either kind, and the first counts (R4)', () => {
+		each({ ...ctl, 'implements.ctl': 'references/plain.md' }, '# T\n<!-- ail id: t; depends: ctl -->\n', (model) => {
+			expect(codes(model)).toEqual(['duplicate-short-key'])
+			expect(model.edges[0]?.path).toBe('references/controller.md')
+		})
+		const twice = parseInstructionFile('<!-- ail 1.0; imports.a: a.md; imports.a: b.md -->\n# T\n', 'x.md')
+		expect(twice?.problems).toMatchObject([{ code: 'duplicate-short-key', line: 1 }])
+	})
+
+	it('E6: fails unless it names one whole target, and a use of its key then names nothing (R6)', () => {
+		const targets = ['a.md, b.md', 'other', 'a.md#x', 'a.md#', 'ref:a#x', 'ref:', 'asset:a#x', 'asset:', 'ref:a@x']
+		for (const target of targets) {
+			const keys = { 'implements.ctl': target, 'imports.other': 'references/plain.md' }
+			each(keys, '# T\n<!-- ail id: t; depends: ctl#x -->\n', (model) => {
+				expect([target, codes(model)]).toEqual([target, ['invalid-declaration', 'unresolved-edge']])
+				expect(model.edges[0]).toMatchObject({ key: 'ctl', reason: 'unusable-short-key' })
+				expect(model.declarations?.map(({ key }) => key)).toEqual(['other'])
+			})
+		}
+		for (const value of ['', '[a.md, b.md]', '1', '{ a: b }', '""']) {
+			const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ${value}\n---\n# T\n`
+			expect(parseInstructionFile(text, 'x.md')?.problems).toMatchObject([{ code: 'invalid-declaration', line: 4 }])
+		}
+		for (const part of ['imports.ctl', 'imports.ctl:'])
+			expect(codes(parseInstructionFile(`<!-- ail 1.0; ${part} -->\n# T\n`, 'x.md') as InstructionModel)).toEqual([
+				'invalid-declaration',
+			])
+	})
+
+	it('E7: takes a URL with a fragment of any form, and then no address; without one, a use adds any (R7)', () => {
+		const body = '# T\n<!-- ail id: t; depends: web#4.2-the-Rule! -->\n\nSee [web#4.2-the-Rule!] and [web#{R1, R2}].\n'
+		each({ 'imports.web': 'https://example.com/a' }, body, (model) => {
+			expect(codes(model)).toEqual([])
+			expect(model.edges[0]).toMatchObject({
+				key: 'web',
+				standsFor: 'https://example.com/a#4.2-the-Rule!',
+				parsed: { kind: 'url' },
+				status: 'unchecked',
+			})
+			expect(model.mentions?.map(({ target }) => target)).toEqual(['web#4.2-the-Rule!', 'web#R1', 'web#R2'])
+		})
+		const fragment = { 'imports.web': 'https://example.com/a#The%20Rule/§2' }
+		each(fragment, '# T\n<!-- ail id: t; depends: web -->\n', (model) => expect(codes(model)).toEqual([]))
+		each(fragment, '# T\n<!-- ail id: t; depends: web#x -->\n\nSee [web#x].\n', (model) => {
+			expect(codes(model)).toEqual(['unresolved-edge', 'unresolved-mention'])
+			expect(model.edges[0]?.reason).toBe('second-fragment')
+		})
+	})
+
+	it('E8: fails for a file that is not there, used or not, and checks no URL and no reference (R8)', () => {
+		each(
+			{ 'imports.a': 'gone.md', 'imports.b': 'https://gone.example', 'imports.c': 'ref:gone' },
+			undefined,
+			(model) => {
+				expect(model.problems).toMatchObject([
+					{ code: 'missing-declared-file', message: expect.stringContaining('`gone.md`') },
+				])
+				expect(model.declarations?.map(({ status }) => status)).toEqual(['unresolved', 'unchecked', 'unchecked'])
+			},
+		)
+		const unchecked = parseInstructionFile('<!-- ail 1.0; imports.a: gone.md -->\n# T\n', 'x.md') as InstructionModel
+		expect([unchecked.declarations?.[0]?.status, unchecked.problems]).toEqual(['unchecked', []])
+		// Resolved a second time, with the file there, it is a problem no more.
+		const again = resolveInstructionEdges(
+			resolveInstructionEdges(unchecked, () => undefined),
+			() => ({ model: undefined }),
+		)
+		expect([again.declarations?.[0]?.status, again.problems]).toEqual(['resolved', []])
+	})
+
+	it('E9: warns of an asset, and checks no use of its key (R9)', () => {
+		const body = '# T\n<!-- ail id: t; depends: pic, pic#Fig-2.1 -->\n\nSee [pic#Fig-2.1].\n'
+		each({ 'imports.pic': 'asset:logo' }, body, (model) => {
+			expect(codes(model)).toEqual(['unsupported-asset'])
+			expect(model.declarations?.[0]?.parsed).toEqual({ kind: 'asset', name: 'logo' })
+			expect([...model.edges, ...(model.mentions ?? [])].map(({ status }) => status)).toEqual(
+				Array(3).fill('unchecked'),
+			)
+		})
+	})
+
+	it('E10: fails for a version in an import, and keeps the `@` of a path and a URL (R13)', () => {
+		each({ 'imports.a': 'ref:scaffold.recipe@1' }, undefined, (model) =>
+			expect(codes(model)).toEqual(['import-version']),
+		)
+		const model = parseInstructionFile(
+			'<!-- ail 1.0; imports.a: docs/a@1.md; implements.b: docs/b@2; imports.c: https://x.example/@me -->\n# T\n',
+			'x.md',
+		)
+		expect(model?.problems).toEqual([])
+		expect(model?.declarations?.map(({ target, version }) => [target, version])).toEqual([
+			['docs/a@1.md', undefined],
+			['docs/b@2', undefined],
+			['https://x.example/@me', undefined],
+		])
+	})
+
+	it("E11: lists the reference system's own line as an implements without a key (R14)", () => {
+		const read = (line: string) =>
+			parseInstructionFile(`---\n${line}\nmetadata:\n  ail: "1.0"\n---\n# T\n`, 'scaffold.recipe.md')
+		expect(read('implements: scaffold.recipe@1')?.declarations).toEqual([
+			{
+				kind: 'implements',
+				target: 'ref:scaffold.recipe@1',
+				parsed: { kind: 'reference', name: 'scaffold.recipe', invalid: false },
+				reference: 'scaffold.recipe',
+				version: '1',
+				status: 'unchecked',
+				line: 2,
+			},
+		])
+		// Another tool's record of the same name is its own.
+		for (const line of ['implements:\n  - ../spec.md', 'implements: ../spec.md', 'implements:\n  test: ./README.md'])
+			expect(read(line)?.declarations).toBeUndefined()
+	})
+
+	it("E12: warns of a tool's key in the opt-in comment, and of none in a comment of its own (R16)", () => {
+		const read = (text: string) => parseInstructionFile(text, 'x.md') as InstructionModel
+		const model = read('<!-- ail 1.0; sdd.state: ready; imports.a: a.md -->\n# T\n')
+		expect(model.problems).toMatchObject([
+			{ code: 'misplaced-tool-key', message: expect.stringMatching(/`sdd\.state`.*comment of its own/) },
+		])
+		expect(model.keys.map(({ key }) => key)).toEqual(['sdd.state'])
+		expect(read('<!-- ail 1.0 -->\n<!-- ail sdd.state: ready -->\n# T\n<!-- ail sdd.x: y -->\n').problems).toEqual([])
+	})
+
+	it('E13: is not looked for in a reference loaded by name, where a use that names a file does not resolve (R23)', () => {
+		const text = '<!-- ail 1.0; imports.a: a.md; imports.web: https://x.example; depends: a#x, web#y -->\n# T\n'
+		const model = resolveInstructionEdges(
+			parseInstructionFile(text, 'ref:voice.guide') as InstructionModel,
+			() => undefined,
+			() => undefined,
+		)
+		expect(codes(model)).toEqual(['unresolved-edge'])
+		expect(model.edges.map(({ status }) => status)).toEqual(['unresolved', 'unchecked'])
+	})
+})
+
+describe('front matter that writes one declaration twice (instruction-model R36, imports R5)', () => {
+	it('E14: yields no model, even beside an opt-in comment', () => {
+		const file = (lines: string) => `---\nmetadata:\n${lines}---\n<!-- ail 1.0 -->\n# T\n`
+		for (const lines of [
+			'  ail: "1.0"\n  ail.imports.a: a.md\n  ail.imports.a: b.md\n',
+			'  ail.implements.a: a.md\n  "ail.implements.a": a.md\n',
+			'  ail.imports.a: a.md\nmetadata:\n  ail.imports.a: a.md\n',
+		])
+			expect(parseInstructionFile(file(lines), 'x.md')).toBeUndefined()
+		// Front matter that is unreadable for another reason still counts as none (R36).
+		expect(parseInstructionFile(file('  b: 1\n  b: 2\n  ail.imports.a: a.md\n'), 'x.md')?.optIn).toBe('comment')
+	})
+})

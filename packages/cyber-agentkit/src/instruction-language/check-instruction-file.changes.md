@@ -86,6 +86,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R11
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-check#R11; added sdd.from instruction-check#R12; added sdd.from instruction-model#R50; removed sdd.from .agents/spec/instruction-check/README.md R11; removed sdd.from .agents/spec/instruction-check/README.md R12; removed sdd.from .agents/spec/instruction-model/README.md R50.
 
+instruction-model/imports R16 (approved, cyber-agentkit#795) warns of a tool's key in the opt-in comment, so the file annotation is no longer among the places that say nothing; its test puts the key in a comment of its own. Updated through the command: text.
+
 ## E15
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R17, .agents/spec/instruction-check/README.md R41; .agents/spec/instruction-model/README.md R46, .agents/spec/instruction-model/README.md R47, .agents/spec/instruction-model/README.md R56)

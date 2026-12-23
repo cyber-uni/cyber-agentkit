@@ -208,6 +208,28 @@ export function frontMatterBlock(text: string): FrontMatterBlock | undefined {
 	return { raw, value, lines }
 }
 
+/**
+ * The declaration of a short key a front matter block writes twice in its `metadata` (instruction-model/imports R5): its
+ * key, and the line of the file the second one is on. A YAML key written twice makes the whole block unreadable, so the
+ * block has no value; `undefined` for a block that is unreadable for no such reason, or that reads.
+ */
+export function repeatedDeclaration({ raw, value }: FrontMatterBlock): { key: string; line: number } | undefined {
+	// Most files hold no such key, and parsing the block again costs more than this look.
+	if (value !== undefined || !/ail\.(?:imports|implements)\./.test(raw)) return undefined
+	const repeated = parseDocument(raw).errors.filter(({ code }) => code === 'DUPLICATE_KEY')
+	// The reader keeps the first of two keys only, so the second is found in the text. A `metadata` written twice may hold
+	// one declaration in each map.
+	const twice = repeated.map(({ pos }) => /^["']?([^"':\s]+)/.exec(raw.slice(pos[0]))?.[1] ?? '')
+	const seen = new Set<string>()
+	for (const match of raw.matchAll(/(?<=^|[\s{,"'])ail\.(?:imports|implements)\.[^\s:"',}]+(?=["']?\s*:)/g)) {
+		const [key] = match
+		if (seen.has(key) && (twice.includes(key) || twice.includes('metadata')))
+			return { key, line: raw.slice(0, match.index).split('\n').length + 1 }
+		seen.add(key)
+	}
+	return undefined
+}
+
 const isMap = (value: unknown): value is Record<string, unknown> =>
 	typeof value === 'object' && value !== null && !Array.isArray(value)
 
