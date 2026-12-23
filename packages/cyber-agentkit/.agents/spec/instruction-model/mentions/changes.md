@@ -45,3 +45,59 @@ Induced 2026-12-23 from the cold judge's finding: R1 reports a mention that matc
 ## R11.1
 
 Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## G1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## N1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## N3
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## K2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC1.1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC1.2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC3
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC3.1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## UC3.2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R1
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R2
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R5
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
+
+## R10
+
+Recorded from the text as it stood when the spec was brought to the SDD 0.6.0 layout.
