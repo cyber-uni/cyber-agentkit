@@ -508,7 +508,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
-| D13 a file gives a target a short key, with `imports` and `implements` | Decided, not built; the word `imports` and a key in the text wait for the cold test |
+| D13 a file gives a target a short key, with `imports` and `implements` | Direction decided, not built; the details, the word `imports`, and a key in the text are open |
 
 ### D12. A mention is a target in square brackets
 
@@ -522,7 +522,7 @@ Not chosen: a Markdown link such as `[R4](#R4)`, since existing links to a headi
 
 ### D13. A file gives a target a short key
 
-**Decision.** An opted-in file can give a file, a reference, an asset, or a URL a short key, and use the key wherever a target is written. Decided 2026-12-22, [cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795). The parser does not read it yet; the [grammar](#grammar) gains it with the code.
+**Decision.** An opted-in file can give a file, a reference, an asset, or a URL a short key, and use the key wherever a target is written. Recorded 2026-12-22 from [cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795). The parser does not read it yet; the [grammar](#grammar) gains it with the code.
 
 ```yaml
 metadata:
@@ -538,24 +538,32 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - `imports` names a target, and says nothing else about it.
 - `implements` names a target too, and says that this file fulfils what the target asks for. Whether it does is for the tool that owns the target to check.
 
-**The rules.**
+**The rules**, from the issue:
 
-- **One target per key.** The value is one path, URL, `ref:<name>`, or `asset:<name>`, never a list, another key, or a target with an `#address`.
-- **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter. It holds no `/` or `.`.
-- **A declared key wins over a path.** `ctl` names the import when the file declares one, and a file called `ctl` when it does not. `./ctl` always names the file.
-- **A key is declared once in a file, across both words.** A second declaration fails the check, and the first one counts.
+- **A target is a path, a URL, `ref:<name>`, or `asset:<name>`** ([D8](#d8-an-edge-can-name-a-reference)).
+- **A declared key wins over a path.** A key holds no `/` or `.`, so `api.md#auth` still means a file.
+- **A key is declared once in a file, across both words.**
+- **Neither word is an edge.** What a key names enters an eval case's input hash only when `depends` uses the key.
+- **A published skill still names no path outside its folder.**
+- **A version such as `@1` is allowed only in `implements`.**
+- **A reference's own `implements` line counts.** The reference system's top-level `implements: scaffold.recipe@1` is read as the same relationship, so nobody writes it twice.
+
+**Details the issue leaves open**, proposed here and not yet approved:
+
+- **A value is one target**, never a list, another key, or a target with an `#address`.
+- **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter.
+- **`./ctl` always names the file**, for a file whose name is also a key.
+- **A second declaration of a key fails the check,** and the first one counts.
 - **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them.
 - **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one.
-- **A version such as `@1` is allowed only in `implements`.** An import takes the version that resolves.
-- **A key is not an edge.** What it names enters an eval case's input hash only when `depends` uses the key. The declaration itself is frontmatter text and counts as that text does.
-- **A published skill still names no path outside its folder.** It names what lies outside by `ref:`, `asset:`, or a URL.
-- **A reference's own `implements` line counts.** The reference system's top-level `implements: scaffold.recipe@1` is read as the same relationship, without a key, so nobody writes it twice.
+- **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it.
 - **A rewrite keeps the key.** Renaming an id rewrites `ctl#R4` in place. Text moved to another file uses that file's key for the target, or the target itself when it has none.
 
-**Open until the cold test.** Sonnet and Haiku read the forms with neither the language nor SDD loaded, and the result settles two points:
+**Open.** Sonnet and Haiku read the forms with neither the language nor SDD loaded, and the result settles the first two points:
 
 - **The word.** `imports` is preferred over `import`: it matches `depends` and `implements`, and sounds less like an order to open the file ([D5](#d5-the-edge-key-is-depends)).
 - **A key in the text.** `depends` is read by tools, but a mention such as `[ctl#R4]` is read by the agent, which may never see what `ctl` is. Claude Code loads a skill without its frontmatter (seen on 2.1.357, 2026-12-22), and it [strips block-level HTML comments from CLAUDE.md](https://code.claude.com/docs/en/memory). If an agent cannot find the target then, the check warns of a key used in the text of such a file, and the author writes the path.
+- **Overlap with declared loads.** A skill can name a reference both in its list of loaded references and in `imports`. The proposal keeps both, and considers a `skill check` that compares them later.
 
 **Options considered.**
 
