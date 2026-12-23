@@ -433,7 +433,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R233** (induced) For a skill that opts in (K19), the `description` in the front matter of a reached file, a reference
   included, is no input of any scope but the trigger scope, and it is an input of that scope only where R178 already
   makes it one.
-  <!-- ail sdd.from: UC6.25, UC6.34; sdd.why: 'the description in the frontmatter should only affect triggering' -->
+  <!-- ail sdd.from: UC6.25, UC6.34; sdd.why: “the description in the frontmatter should only affect triggering” -->
 - **R235** (approved) For a skill that opts in (K19), the test reads whether a reference loaded by name opts in from the reference's composed front matter ([reference](../../reference/README.md) K49), as `metadata.ail`; the comment form in a reference that has front matter does not make it opt in, and one with no front matter opts in with the comment form (instruction-model R33). (UC6.25, UC6.34)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q48, O96}, cyber-agentkit#726 Q53, Council 2026-12-15 {Q9, O21} -->
 - **R236** (assumed) For a skill that opts in (K19), a reference loaded by name that opts in adds its composed front matter, except the `description` and the record keys (instruction-model K11), to the inputs of each scope that reads the reference, as R225 says for a linked file; the text a run reads for the name has no front matter (reference K28), so the front matter is an input beside the content of R179, not part of it. A reference that does not opt in counts as R225 says. (UC6.25, UC6.34)

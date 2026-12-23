@@ -114,9 +114,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
   - **UC1.8** (induced) The file is part of a skill whose evals cannot be read: the command says the evals cannot be read and shows no scope or case.
     <!-- ail sdd.from: instruction-explain; sdd.why: the unreadable-evals tests of the command -->
   - **UC1.9** (induced) The file is the one a named reference of the skill resolves from, in a default run of `skill test`: it counts as that reference, so a change to one of its sections or its root lists what reads the reference's section or root.
-    <!-- ail sdd.from: instruction-explain; sdd.why: commit 2c644de33, "Oracle's finding F1" -->
+    <!-- ail sdd.from: instruction-explain; sdd.why: commit 2c644de33, “Oracle's finding F1” -->
   - **UC1.10** (induced) The file is part of a case's own definition (K9): a change to its root or any of its sections lists that case, and the command says the file is part of the case's own definition, not something the scope reads.
-    <!-- ail sdd.from: instruction-explain; sdd.why: commit 2c644de33, "Oracle's finding F2" -->
+    <!-- ail sdd.from: instruction-explain; sdd.why: commit 2c644de33, “Oracle's finding F2” -->
   - **UC1.11** (directed) The file is not part of a skill: the command says plainly that skills which load it by a reference name are not searched, and never prints that a change makes nothing stale as if that were known.
     <!-- ail sdd.decided-by: Council 2026-12-15 {Q7, O16} -->
   - **UC1.12** (induced) A skill above the file's own skill holds it: each of that skill's cases whose own definition holds the file, or whose scope reads the file's text, is also listed, named with that skill.
@@ -244,7 +244,7 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 - **R26** (directed) After the scope's inputs, `--case` names the case's own definition (K9), and this adds to what R7 prints and does not replace it. (UC3.9)
   <!-- ail sdd.decided-by: Council 2026-12-14 {Q6, O14} -->
 - **R29** (induced) The `--case` listing marks as read whole each input whose hashed text is a whole file or reference, which includes a named reference with no second-level section and a file that a reference which does not opt in links, and marks as read at its root only an opted-in file or reference read outside its sections with an id, the root being the text before its first second-level heading and the text that no second-level or deeper section with an id owns, so a section on the title is part of it; the listing says so, and says that `--section` tells whether a given section is read. It keeps each input's name as `skill test` gives it. (UC3)
-  <!-- ail sdd.from: 866f2248b, a084015c9, instruction-command; sdd.why: commit 2c644de33, "Oracle's finding F4" -->
+  <!-- ail sdd.from: 866f2248b, a084015c9, instruction-command; sdd.why: commit 2c644de33, “Oracle's finding F4” -->
 
 **Data** (UC4)
 
@@ -256,9 +256,9 @@ Actors are assumed: the Council named the use cases of A1.1 and A2.1 in #661, an
 - **R28** (assumed) For an edit that adds, removes, or changes no id, edge, link, router row, or heading, what the command says a change would make stale lists every case whose hash the edit changes: the cases of each scope whose hashed inputs cover some of the entry's own text, the cases whose own definition holds the file, in its skill or in a skill that holds it, and the cases whose rubrics follow a criteria list the entry holds. Where a list can hold more than a single edit makes stale, the output says so and why. An edit that changes what an input is, such as a new link, a router row's target, or a heading the criteria list is read from, is outside the lists, and the output says what the lists are for. The output also says what it does not cover: the other skills whose trigger scopes read a skill's description, skills that load a file outside any skill by a reference name, and cases of other skills that hold a file outside any skill in their own files. (UC1, UC2, UC3)
   <!-- ail sdd.from: 866f2248b, a084015c9 -->
 - **R30** (induced) In a skill, the file a named reference resolves from in a default run of `skill test` also counts as that reference: a change to one of its sections or its root lists the scopes whose reference inputs cover that text, and the sections and cases that read it; where that text cannot be placed in the file, it counts as read anywhere in the file, and the output says it may list more. (UC1.9)
-  <!-- ail sdd.from: 866f2248b, instruction-command; sdd.why: commit 2c644de33, "Oracle's finding F1" -->
+  <!-- ail sdd.from: 866f2248b, instruction-command; sdd.why: commit 2c644de33, “Oracle's finding F1” -->
 - **R31** (induced) For a file in a case's own definition (K9), in its own skill or in a skill above that holds it, the command lists that case, named with its skill, among those a change to the file's root or any of its sections would make stale, and says the file is part of the case's own definition, not something the scope reads; a skill above the file's own skill that holds it also adds each of its cases whose scope reads the file's text, named with that skill. (UC1.10, UC1.12, UC3.10)
-  <!-- ail sdd.from: 866f2248b, a084015c9, instruction-command; sdd.why: commit 2c644de33, "Oracle's finding F2" -->
+  <!-- ail sdd.from: 866f2248b, a084015c9, instruction-command; sdd.why: commit 2c644de33, “Oracle's finding F2” -->
 - **R33** (induced) Which scopes read an entry is decided from the text each hashed input covers, as the hashing reports it, and not from the input's name: a router row counts for the section that holds it, and the file root is the root the hashing uses. (UC1, UC2, UC3)
   <!-- ail sdd.from: instruction-command; sdd.why: commit 866f2248b, the Oracle's findings G1 to G3 and the mutation test -->
 - **R34** (induced) For the text that holds a skill's criteria list, the command lists the cases whose entry names no criteria, with the reason, says that only a change to a criterion id makes them stale, and the case's own definition says when its rubrics follow that list. (UC1.13)

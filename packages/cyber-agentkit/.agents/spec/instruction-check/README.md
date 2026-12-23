@@ -121,7 +121,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R2** (directed) The check fails when the file has a failing problem. (UC1)
   <!-- ail sdd.decided-by: Council 2026-12-14 {Q3, O8} -->
 - **R25** (induced) A version in the opt-in, in front matter or in the comment form, that the reader does not know (instruction-model R62) is a failing problem. (UC1)
-  <!-- ail sdd.from: instruction-model#R62; sdd.why: "approve"; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q33, O73}, Council 2026-12-22 {Q12, O8} -->
+  <!-- ail sdd.from: instruction-model#R62; sdd.why: “approve”; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q33, O73}, Council 2026-12-22 {Q12, O8} -->
 - **R3** (directed) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
   <!-- ail sdd.decided-by: Council 2026-12-14 {Q3, O8} -->
 - **R35** (directed) A caller can ask for a strict check. It fails also when the file has a warning, and names each warning that made it fail. A file that does not opt in passes a strict check, except as R42 says, and so does one with only informational problems (K3), which ask nothing of the author. (UC1.6)
@@ -147,7 +147,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   <!-- ail sdd.from: UC1; sdd.why: each reported problem names its file, line, and section, and says failing or warning -->
 
 - **R11** (induced) The check reports a bare annotation key the reader does not know as a warning, and a prefixed key (instruction-model K14) not at all, and that warning alone does not fail the check. (UC1.2)
-  <!-- ail sdd.from: agent-instruction-language#D3, instruction-model#R7; sdd.why: "A check passes a prefixed key and warns about an unknown bare key"; sdd.decided-by: cyber-agentkit#726 {Q46, O75} -->
+  <!-- ail sdd.from: agent-instruction-language#D3, instruction-model#R7; sdd.why: “A check passes a prefixed key and warns about an unknown bare key”; sdd.decided-by: cyber-agentkit#726 {Q46, O75} -->
 
 - **R12** (induced) A key (instruction-model K16) the language defines is never reported as an unknown annotation key, and syntax the design reserves gets only the reserved-syntax warning, not also an unknown-key one. (UC1.2)
   <!-- ail sdd.from: R11; sdd.decided-by: cyber-agentkit#726 {Q46, O75} -->
@@ -204,7 +204,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R22** (approved) The find command takes an address that names an entry and prints the file's own text of the entry, with its source range; an address that is ambiguous for an edge is ambiguous for find, and the command tells it apart as R8 says. (UC2, UC2.5, UC2.6)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#731 {Q11, O22} -->
 - **R27** (induced) In the always-loaded profile, the find command takes an address that leaves out a namespace: with one match it prints the section; with more than one, and no section whose full id path equals the address (instruction-model R28), it ends as ambiguous as R7 says, and the full id it lists for each match includes the namespace. An address that equals exactly one section's full id path means that section, however many others match once their namespace is left out. (UC2.4)
-  <!-- ail sdd.from: UC2.4, R7, R22; sdd.why: "Q18: O37." ("add only the missing criteria for K1, K2, and UC2.4"); sdd.decided-by: cyber-agentkit#738 {Q18, O37}, Council 2026-12-17, Council 2026-12-22 {Q13, O10} -->
+  <!-- ail sdd.from: UC2.4, R7, R22; sdd.why: “Q18: O37.” (“add only the missing criteria for K1, K2, and UC2.4”); sdd.decided-by: cyber-agentkit#738 {Q18, O37}, Council 2026-12-17, Council 2026-12-22 {Q13, O10} -->
 - **R28** (directed) A failing problem (K1) in the file does not stop the find command: for an address that names one section or entry, it prints that section's or entry's text and ends as it does for a file with no problem. For a duplicate id, that is the first section or entry that declares it (instruction-model R19, R66). (UC2.8)
   <!-- ail sdd.decided-by: cyber-agentkit#738 {Q27, O61} -->
 

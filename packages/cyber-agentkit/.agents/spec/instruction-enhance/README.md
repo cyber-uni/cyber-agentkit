@@ -45,7 +45,7 @@ text and history.
 - **N4** (approved) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
   <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **N5** (induced) Judging by meaning, in the verdicts, whether a section is already covered. The verdicts come from the sentences compared; the coverage decision before a `missing` section is offered is the skill's agent's (R46), not a verdict; so is the "Stale when" test on a present section (R57; the Council 2026-12-15, #691 Q28: "The verdicts still judge structure only.").
-  <!-- ail sdd.from: prose-update#N1; sdd.why: "This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered."; sdd.decided-by: cyber-agentkit#691 Q17 -->
+  <!-- ail sdd.from: prose-update#N1; sdd.why: “This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered.”; sdd.decided-by: cyber-agentkit#691 Q17 -->
 
 ## Key terms
 
@@ -75,7 +75,7 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 - **K7** (approved) **coverage test**: the plugin's own test, kept in the section file's front matter (R43), for whether an owner's file already covers a section in the owner's own words.
   <!-- ail sdd.decided-by: cyber-agentkit#691 Q17 -->
 - **K8** (induced) **recognised section**: a section of an `AGENTS.md` whose heading matches a plugin section and whose text the judge's own comparison ([judge](./judge/README.md) R36) calls `current` or `outdated`, taken on the section's own text or on its text with its subsections; so a section with subsections the owner added that the judge calls `current` is recognised by text, not by heading only. Revised 2026-12-16 by code-controller's commit 383d04f01. A section whose heading matches but whose text equals no wording is a heading-only match (R67).
-  <!-- ail sdd.why: "It recognises a section by its heading, and confirms the match by comparing the text with the section's current wording and the wordings in its history."; sdd.decided-by: cyber-agentkit#696, cyber-agentkit#656, cyber-agentkit#656 Q15, cyber-agentkit#696 P6 -->
+  <!-- ail sdd.why: “It recognises a section by its heading, and confirms the match by comparing the text with the section's current wording and the wordings in its history.”; sdd.decided-by: cyber-agentkit#696, cyber-agentkit#656, cyber-agentkit#656 Q15, cyber-agentkit#696 P6 -->
 
 ## Actors and goals
 
