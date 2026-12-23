@@ -90,4 +90,23 @@ describe('select asset through links', () => {
 		select('user', true)
 		expect(existsSync(join(home, '.agents/assets/x.json.select'))).toBe(false)
 	})
+
+	it('E4: never writes or clears a project selection a link leads into .git or node_modules', () => {
+		for (const to of ['.git', 'node_modules/pkg']) {
+			const { root, select } = setup()
+			const target = put(root, `${to}/x.json.select`, 'plugin-a\n')
+			mkdirSync(join(root, '.agents'))
+			symlinkSync(join(root, to), join(root, '.agents/assets'))
+			expect(() => select('project', true)).toThrow(refused)
+			expect(existsSync(target)).toBe(true)
+			expect(() => select('project')).toThrow(refused)
+		}
+
+		const { root, select } = setup()
+		mkdirSync(join(root, '.git/hooks'), { recursive: true })
+		mkdirSync(join(root, '.agents/assets'), { recursive: true })
+		symlinkSync(join(root, '.git/hooks/x'), join(root, '.agents/assets/x.json.select'))
+		expect(() => select('project')).toThrow(refused)
+		expect(existsSync(join(root, '.git/hooks/x'))).toBe(false)
+	})
 })

@@ -4,8 +4,10 @@ import { dirname, isAbsolute, join, parse, relative, resolve, sep } from 'node:p
 export type LinkLocation = {
 	/** Where a read or a write of the path lands, with every link followed. It need not exist. */
 	real: string
-	/** A link on the way names something that does not exist. */
-	dangling: boolean
+	/** The first link on the way that names something that does not exist. */
+	dangling: string | undefined
+	/** The folders and file of `real` that a link's target names, rather than the path asked for. */
+	linked: string[]
 }
 
 /** More links than the operating systems follow in one path, so past it the links loop. */
@@ -32,15 +34,21 @@ export function linkLocation(path: string): LinkLocation | undefined {
 	let real = parse(full).root
 	const parts = full.slice(real.length).split(separator)
 	let links = 0
-	let dangling = false
+	let dangling: string | undefined
+	const linked: string[] = []
+	/** How many of the leading `parts` a link's target gave. */
+	let fromLink = 0
 	while (parts.length) {
 		const part = parts.shift() as string
+		const named = fromLink > 0
+		if (named) fromLink--
 		if (part === '' || part === '.') continue
 		if (part === '..') {
 			real = dirname(real)
 			continue
 		}
 		const next = join(real, part)
+		if (named) linked.push(next)
 		let target: string
 		try {
 			target = readlinkSync(next)
@@ -50,14 +58,17 @@ export function linkLocation(path: string): LinkLocation | undefined {
 			continue
 		}
 		if (++links > maxLinks) return undefined
-		if (!existsSync(next)) dangling = true
+		if (!existsSync(next)) dangling ??= next
 		if (isAbsolute(target)) {
 			real = parse(target).root
 			target = target.slice(real.length)
 		}
-		parts.unshift(...target.split(separator))
+		const given = target.split(separator)
+		parts.unshift(...given)
+		fromLink += given.length
 	}
-	return { real, dangling }
+	// A `..` in a target can leave behind a part it named.
+	return { real, dangling, linked: linked.filter((path) => within(path, real)) }
 }
 
 /** True when `real` is the folder or is below it; both are link locations. */

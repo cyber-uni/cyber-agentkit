@@ -16,10 +16,10 @@ describe('link location', () => {
 		symlinkSync('real', join(dir, 'linked'))
 		symlinkSync('linked/file', join(dir, 'one'))
 		symlinkSync('one', join(dir, 'two'))
-		expect(linkLocation(join(dir, 'two'))).toEqual({ real: join(dir, 'real', 'file'), dangling: false })
-		expect(linkLocation(join(dir, 'linked', 'none', 'x'))).toEqual({
+		expect(linkLocation(join(dir, 'two'))).toMatchObject({ real: join(dir, 'real', 'file'), dangling: undefined })
+		expect(linkLocation(join(dir, 'linked', 'none', 'x'))).toMatchObject({
 			real: join(dir, 'real', 'none', 'x'),
-			dangling: false,
+			dangling: undefined,
 		})
 	})
 
@@ -27,10 +27,13 @@ describe('link location', () => {
 		const dir = folder()
 		mkdirSync(join(dir, 'sub'))
 		symlinkSync('../none/deeper', join(dir, 'sub', 'link'))
-		expect(linkLocation(join(dir, 'sub', 'link'))).toEqual({ real: join(dir, 'none', 'deeper'), dangling: true })
-		expect(linkLocation(join(dir, 'sub', 'link', 'x'))).toEqual({
+		expect(linkLocation(join(dir, 'sub', 'link'))).toMatchObject({
+			real: join(dir, 'none', 'deeper'),
+			dangling: join(dir, 'sub', 'link'),
+		})
+		expect(linkLocation(join(dir, 'sub', 'link', 'x'))).toMatchObject({
 			real: join(dir, 'none', 'deeper', 'x'),
-			dangling: true,
+			dangling: join(dir, 'sub', 'link'),
 		})
 	})
 
@@ -39,5 +42,13 @@ describe('link location', () => {
 		symlinkSync('b', join(dir, 'a'))
 		symlinkSync('a', join(dir, 'b'))
 		expect(linkLocation(join(dir, 'a'))).toBeUndefined()
+	})
+
+	it('E4: names the parts of the location that a link gave, and no other', () => {
+		const dir = folder()
+		mkdirSync(join(dir, 'a', 'b'), { recursive: true })
+		symlinkSync('../a/b', join(dir, 'a', 'link'))
+		expect(linkLocation(join(dir, 'a', 'link', 'x'))?.linked).toEqual([join(dir, 'a'), join(dir, 'a', 'b')])
+		expect(linkLocation(join(dir, 'a', 'b', 'x'))?.linked).toEqual([])
 	})
 })

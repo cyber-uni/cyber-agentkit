@@ -1,5 +1,5 @@
 import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve, sep } from 'node:path'
+import { basename, dirname, join, resolve, sep } from 'node:path'
 import { insideRepository } from '../references/reference-write.js'
 import { skillName } from '../skills/skill-folder.js'
 import { projectChain } from './asset-layers.js'
@@ -56,6 +56,27 @@ function leaves(message: string): AssetError {
 	return new AssetError('path-invalid', message, true)
 }
 
+/** Folders a tool owns: writing into one through a link could change what the tool runs. */
+const toolFolders = /^(\.git|node_modules)$/i
+
+/** True when a link leads the location into a `.git` or `node_modules` folder below the repository root. */
+function intoToolFolder({ linked }: LinkLocation, repository: string): boolean {
+	return linked.some((path) => path !== repository && within(repository, path) && toolFolders.test(basename(path)))
+}
+
+function repositoryLocation(root: string): LinkLocation | undefined {
+	return linkLocation(projectChain(root).at(-1) as string)
+}
+
+/** Refuses a by-path write that links lead into a `.git` or `node_modules` folder. */
+function guardTools(file: string, root: string, path: string): void {
+	const target = linkLocation(file)
+	const repository = repositoryLocation(root)
+	if (!target || !repository || intoToolFolder(target, repository.real)) {
+		throw leaves(`"${path}" leads into a .git or node_modules folder through a link; nothing is written there.`)
+	}
+}
+
 /** Refuses a path whose real location, a dangling link's target included, is outside `assets/`. */
 function guard(dir: string, file: string, path: string): void {
 	const base = linkLocation(dir)
@@ -68,7 +89,7 @@ function guard(dir: string, file: string, path: string): void {
 /** Refuses a write when links lead `assets/` itself out of the repository, or into an installed copy. */
 function guardFolder(dir: string, root: string): void {
 	const base = linkLocation(dir)
-	const repository = linkLocation(projectChain(root).at(-1) as string)
+	const repository = repositoryLocation(root)
 	if (!base || !repository || !insideRepository(base.real, repository.real)) {
 		throw leaves(`${dir} leads out of the repository through a link; nothing is written there.`)
 	}
@@ -76,15 +97,18 @@ function guardFolder(dir: string, root: string): void {
 
 /**
  * Where a write to a file of a tier's `assets/` folder lands. A project one must land inside the repository
- * root; a user one is followed wherever the person linked it.
+ * root, and not be led into a `.git` or `node_modules` folder; a user one is followed wherever the person linked it.
  */
 export function tierFileLocation(path: string, scope: 'project' | 'user', root: string): LinkLocation {
 	const location = linkLocation(path)
 	if (!location) throw leaves(`${path} is on links that loop.`)
 	if (scope === 'user') return location
-	const repository = linkLocation(projectChain(root).at(-1) as string)
+	const repository = repositoryLocation(root)
 	if (!repository || !within(repository.real, location.real)) {
 		throw leaves(`${path} leads out of the repository through a link.`)
+	}
+	if (intoToolFolder(location, repository.real)) {
+		throw leaves(`${path} leads into a .git or node_modules folder through a link.`)
 	}
 	return location
 }
@@ -139,6 +163,7 @@ export function writeAsset(
 	const file = assetFile(dir, path)
 	guardFolder(dir, root)
 	guard(dir, file, path)
+	guardTools(file, root, path)
 	// A link counts for create, so it never writes through one.
 	const exists = mode === 'create' ? holds(file) : existsSync(file)
 	if (mode === 'create' && exists) {
@@ -158,6 +183,7 @@ export function deleteAsset(skill: string, root: string, path: string): string {
 	const file = assetFile(dir, path)
 	guardFolder(dir, root)
 	guard(dir, file, path)
+	guardTools(file, root, path)
 	if (!existsSync(file) || !lstatSync(file).isFile()) {
 		throw new AssetError('no-file', `${path} does not exist in assets/.`)
 	}

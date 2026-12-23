@@ -106,4 +106,21 @@ describe('copy asset through links', () => {
 		copyAsset(layers, { root: sub, home, name: 'x.json', scope: 'project', copy: 'default' })
 		expect(readFileSync(join(root, 'shared/x.json'), 'utf8')).toBe('skill\n')
 	})
+
+	it('E7: refuses a project destination a link leads into .git or node_modules', () => {
+		for (const [at, to] of [
+			['.agents/assets', '.git'],
+			['.agents/assets/x.json', '.git/hooks/x'],
+			['.agents', 'node_modules/pkg'],
+		] as const) {
+			const { root, copy } = setup()
+			mkdirSync(join(root, to, '..'), { recursive: true })
+			if (at !== '.agents/assets/x.json') mkdirSync(join(root, to), { recursive: true })
+			mkdirSync(join(root, at, '..'), { recursive: true })
+			symlinkSync(join(root, to), join(root, at))
+			expect(() => copy('project')).toThrow(refused('path-invalid'))
+			expect(existsSync(join(root, to, 'x.json'))).toBe(false)
+			expect(existsSync(join(root, to, 'assets'))).toBe(false)
+		}
+	})
 })

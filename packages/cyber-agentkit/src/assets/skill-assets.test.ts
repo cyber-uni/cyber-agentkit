@@ -151,3 +151,58 @@ describe('a link under assets/ (R2)', () => {
 		expect(readFileSync(join(assets, 'target'), 'utf8')).toBe('new')
 	})
 })
+
+describe('a link into .git or node_modules (R2)', () => {
+	it('E5: refuses every write when assets/ links into .git or node_modules, in any case of letters', () => {
+		for (const name of ['.git/kept', '.GIT', 'vendor/Node_Modules/pkg']) {
+			const { root, skill } = repo()
+			const folder = join(root, name)
+			mkdirSync(folder, { recursive: true })
+			writeFileSync(join(folder, 'config'), 'k')
+			symlinkSync(folder, join(skill, 'assets'))
+			expect(code(() => writeAsset('create', skill, root, 'new', 'x'))).toBe('path-invalid')
+			expect(code(() => writeAsset('update', skill, root, 'config', 'x'))).toBe('path-invalid')
+			expect(code(() => deleteAsset(skill, root, 'config'))).toBe('path-invalid')
+			expect(existsSync(join(folder, 'new'))).toBe(false)
+			expect(readFileSync(join(folder, 'config'), 'utf8')).toBe('k')
+		}
+	})
+
+	it('E5: refuses a file link into .git', () => {
+		const { root, skill } = repo()
+		mkdirSync(join(root, '.git', 'hooks'))
+		mkdirSync(join(skill, 'assets'))
+		symlinkSync(join(root, '.git', 'hooks', 'x'), join(skill, 'assets', 'a'))
+		expect(code(() => writeAsset('create', skill, root, 'a', 'x'))).toBe('path-invalid')
+		expect(existsSync(join(root, '.git', 'hooks', 'x'))).toBe(false)
+	})
+
+	it('E6: writes to a folder of either name that no link leads to', () => {
+		const { root, skill } = repo()
+		writeAsset('create', skill, root, 'node_modules/a', 'x')
+		writeAsset('create', skill, root, '.git/a', 'x')
+		writeAsset('update', skill, root, 'node_modules/a', 'y')
+		expect(readFileSync(join(skill, 'assets', 'node_modules', 'a'), 'utf8')).toBe('y')
+	})
+
+	it('E6: follows a link that stays inside the repository and leads to neither', () => {
+		const { root, skill } = repo()
+		mkdirSync(join(root, 'shared'))
+		symlinkSync(join(root, 'shared'), join(skill, 'assets'))
+		writeAsset('create', skill, root, 'a', 'x')
+		expect(readFileSync(join(root, 'shared', 'a'), 'utf8')).toBe('x')
+	})
+
+	it('E7: serves a path through a linked folder that stays inside assets/, and lists none of it', () => {
+		const { root, skill } = repo()
+		const assets = join(skill, 'assets')
+		mkdirSync(join(assets, 'real'), { recursive: true })
+		symlinkSync('real', join(assets, 'linked'))
+		writeAsset('create', skill, root, 'linked/a', 'x')
+		writeAsset('update', skill, root, 'linked/a', 'y')
+		expect(showAsset(skill, root, 'linked/a')).toBe('y')
+		expect(listAssets(skill, root)).toEqual([{ path: 'real/a', bytes: 1 }])
+		deleteAsset(skill, root, 'linked/a')
+		expect(listAssets(skill, root)).toEqual([])
+	})
+})
