@@ -196,6 +196,8 @@ Record before 2026-12-23: (induced, from the code; cyber-agentkit#779)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#779; added sdd.decided-by cyber-agentkit#779.
 
+Changed by the fix that keeps reference writes from following links elsewhere: delete no longer reaches through a folder linked out of the repository. Updated through the command: text.
+
 ## R114
 
 Record before 2026-12-23: (induced, UC9, UC18)
@@ -259,3 +261,11 @@ Record before 2026-12-23: (induced, UC22)
 ## R127
 
 Record before 2026-12-23: (induced, UC23)
+
+## R226
+
+Induced from the fix that keeps reference writes from following links elsewhere.
+
+## R227
+
+Induced from the fix that keeps migrate from following links elsewhere. A manual row, not a refusal of the run, since R121 already leaves what migrate cannot change to a person.

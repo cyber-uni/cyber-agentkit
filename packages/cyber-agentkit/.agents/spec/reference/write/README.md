@@ -264,10 +264,7 @@ Edge IDs are in [graph.md](./graph.md).
   because the hiding contribution may change later. They warn, naming the hiding contribution. The trace shows the file
   is not applied (R9), and `where` marks it hidden.
   <!-- ail sdd.from: UC5, UC18 -->
-- **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose
-  project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of
-  the root. A link is judged by where it leads. `delete` still takes such a folder, so a file left there can be removed.
-  (UC5, UC11, UC18)
+- **R225** (induced) `create` and `customize` refuse a folder given with `--in` whose project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of the root. A link is judged by where it leads. `delete` still takes a folder that is a repository of its own, so a file left there can be removed; a link out of the repository refuses it (R226). (UC5, UC11, UC18)
   <!-- ail sdd.decided-by: cyber-agentkit#779 -->
 - **R114** (induced) Writing picks records as `declined` every plugin that holds the name and the stack those picks
   build leaves out, and replaces any earlier `declined`. Removing the picks removes it too.
@@ -340,3 +337,7 @@ Edge IDs are in [graph.md](./graph.md).
 - **R127** (induced) Migrate mode shows the plan, calls out each `user` row as having no git history, and runs
   `migrate --write` only once the user approves; with no user present, it writes nothing.
   <!-- ail sdd.from: UC23 -->
+- **R226** (induced) `create`, `customize`, `delete`, and `defaults` change nothing when links keep a change off any file of it, a dry run included: a file of the repository, a project section or a source folder included, whose links lead out of the repository or into a `.git` or `node_modules` folder, loop, or name nothing. Links that stay inside are followed. The person's own files, the `user` tier and the `repo` tier when the home folder is the project folder, are followed wherever linked; only a loop or a link to nothing refuses them. (UC5, UC11, UC18)
+  <!-- ail sdd.from: UC5, UC11, UC18 -->
+- **R227** (induced) `migrate` judges every file of its plan before it writes any. A change that links keep off its file (R226) is a manual row, saying so, and the other rows still apply; the files of one name are renamed together or not at all. (UC22)
+  <!-- ail sdd.from: UC22 -->

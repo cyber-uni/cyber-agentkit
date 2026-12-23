@@ -27622,6 +27622,87 @@
 							"resolved": []
 						}
 					]
+				},
+				"R226.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-write-location",
+							"resolved": []
+						}
+					]
+				},
+				"R226.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-write",
+							"resolved": []
+						}
+					]
+				},
+				"R226.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-write-location",
+							"resolved": []
+						}
+					]
+				},
+				"R226.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-bundle",
+							"resolved": []
+						}
+					]
+				},
+				"R226.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-write",
+							"resolved": []
+						}
+					]
+				},
+				"R226.6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-write-location",
+							"resolved": []
+						}
+					]
+				},
+				"R227.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-migrate",
+							"resolved": []
+						}
+					]
+				},
+				"R227.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-migrate",
+							"resolved": []
+						}
+					]
+				},
+				"R227.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-migrate",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": [
@@ -29272,6 +29353,42 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#779",
 							"resolved": []
+						}
+					]
+				},
+				"R226": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC5",
+							"resolved": [
+								".agents/spec/reference/write/README.md#UC5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC11",
+							"resolved": [
+								".agents/spec/reference/write/README.md#UC11"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "UC18",
+							"resolved": [
+								".agents/spec/reference/write/README.md#UC18"
+							]
+						}
+					]
+				},
+				"R227": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC22",
+							"resolved": [
+								".agents/spec/reference/write/README.md#UC22"
+							]
 						}
 					]
 				},
@@ -35266,6 +35383,11 @@
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -35281,6 +35403,11 @@
 						{
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
 							"resolved": []
 						}
 					]
@@ -35314,6 +35441,11 @@
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -35329,6 +35461,11 @@
 						{
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
 							"resolved": []
 						}
 					]
@@ -35346,6 +35483,11 @@
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -35361,6 +35503,11 @@
 						{
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
 							"resolved": []
 						}
 					]
@@ -35394,6 +35541,11 @@
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -35409,6 +35561,11 @@
 						{
 							"list": "sdd.from",
 							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/project-location.ts",
 							"resolved": []
 						}
 					]

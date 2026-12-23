@@ -1635,3 +1635,39 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/references/reference-write-checks.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from reference-write-checks; removed sdd.from src/references/reference-write-checks.ts.
+
+## R226.1
+
+Induced from reference-write-location: the edge follows how the code is split.
+
+## R226.2
+
+Induced from reference-write: the edge follows how the code is split.
+
+## R226.3
+
+Induced from reference-write-location: the edge follows how the code is split.
+
+## R226.4
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R226.5
+
+Induced from reference-write: the edge follows how the code is split.
+
+## R226.6
+
+Induced from reference-write-location: the edge follows how the code is split.
+
+## R227.1
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.2
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.3
+
+Induced from reference-migrate: the edge follows how the code is split.
