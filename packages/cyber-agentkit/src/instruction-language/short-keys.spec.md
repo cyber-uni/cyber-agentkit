@@ -4,6 +4,9 @@ implements:
   - ../../.agents/spec/instruction-model/imports/spec.md
 tests:
   - short-keys.test.ts
+  - repeated-declaration.test.ts
+  - short-key-changes.test.ts
+  - ../references/reference-short-keys.test.ts
 imports:
   instruction-model: ../../.agents/spec/instruction-model/README.md
   imports: ../../.agents/spec/instruction-model/imports/spec.md
@@ -39,7 +42,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R9 -->
 - **E10** (induced) an import of a reference by name with a version is the problem `import-version`, and cannot be used. An `@` in a path or a URL is part of it.
   <!-- ail sdd.from: imports#R13 -->
-- **E11** (induced) in a file that opts in through its front matter, the reference system's own `implements: <id>@<version>` is listed as an implements of `ref:<id>@<version>` with no key. Another value of that name is another tool's and is not read.
+- **E11** (induced) in a file that opts in through its front matter, the reference system's own `implements: <id>@<version>` with the key in quotes or not, is listed on its own line as an implements of `ref:<id>@<version>` with no key. Another value of that name is another tool's and is not read.
   <!-- ail sdd.from: imports#R14 -->
 - **E12** (induced) a key with a dot in the opt-in comment that declares no short key is the problem `misplaced-tool-key`, which says to write it in a comment of its own, and is kept as a key.
   <!-- ail sdd.from: imports#R16 -->
@@ -55,7 +58,7 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R11 -->
 - **E18** (induced) When the composed document opts in by its front matter, the declarations a layer writes in an opt-in comment of its own count as front matter of that layer.
   <!-- ail sdd.from: imports#R11 -->
-- **E19** (induced) A text whose layers declare nothing is composed as it was.
+- **E19** (induced) A text whose layers declare nothing is composed as it was, also when its prose holds `imports.` or `implements.`.
   <!-- ail sdd.from: imports#R11 -->
 - **E20** (induced) In a reference loaded by name, a use of a short key for a path is an edge that does not resolve, and an upper layer that declares the key for a reference makes the same use name that reference.
   <!-- ail sdd.from: imports#R23 -->
@@ -67,8 +70,8 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R15 -->
 - **E24** (induced) `formatInstructionFile` keeps each declaration and each use as written, and a comment before the first heading that holds a key with a dot and is not the opt-in comment stays a comment of its own, in canonical form, in its place, with one blank line between it and a heading. Any other comment there is merged into the opt-in comment.
   <!-- ail sdd.from: imports#R22 -->
-- **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration.
-  <!-- ail sdd.from: imports#R20 -->
+- **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration. A link names a file and never a short key: one to a file with the name of a short key is proposed with `./` in front, and a dependency on the key covers it only when the key stands for that file.
+  <!-- ail sdd.from: imports#{R20, R1, R2} -->
 - **E26** (induced) In the syntax tree, a target written with a short key gives what the key stands for with the address, whole and split into its parts, and the front matter node gives each declaration with the ranges of its key and value.
   <!-- ail sdd.from: imports#{R18, R19} -->
 - **E27** (induced) A function that reads the declarations of a file, to find, trace, rename, move, split, merge, delete, or annotate one, or to write an approved change to a section, answers `repeated-declaration` for a file whose front matter writes a declaration twice, with the file's path, the line, and the message, and never `not-opted-in`. A proposal to opt such a file in is blocked with the same message.

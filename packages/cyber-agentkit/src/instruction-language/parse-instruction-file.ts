@@ -542,7 +542,7 @@ function readInstruction(
 				line: comment.start + 1,
 			})
 		const lineAt = (offset: number) => offsets.filter((start) => start <= offset).length
-		const implementsLine = front.raw.split('\n').findIndex((line) => /^implements\s*:/.test(line)) + 2
+		const implementsLine = front.raw.split('\n').findIndex((line) => /^(["']?)implements\1\s*:/.test(line)) + 2
 		declare(
 			[
 				...frontMatterDeclarations(meta, frontMatterAil(source)?.declarations ?? [], lineAt),

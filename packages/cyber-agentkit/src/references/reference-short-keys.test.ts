@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { mergeOptInDeclarations } from '../instruction-language/merge-declarations.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { givenFront } from '../skill-design/dependency-closure.js'
@@ -107,6 +108,10 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 			'<!-- ail 1.0;  depends: a.md -->\n\nBase.\n',
 		)
 		expect(content).toBe('Mine.\n\n<!-- ail 1.0 -->\n\n## A\n\nText.\n')
+		// Prose may hold the words; only a declaration changes the comment that opts in.
+		const below = ['<!--ail 1.0;depends: a.md-->', 'We like ES imports. Yes.']
+		const above = ['<!-- ail 1.0;', 'depends: b.md -->']
+		for (const joined of [true, false]) expect(mergeOptInDeclarations(below, above, joined)).toEqual({ below, above })
 	})
 
 	it('E20: gives a path no file, and lets an upper layer redirect the key to a reference (R23)', () => {

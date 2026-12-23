@@ -1,7 +1,7 @@
 import { annotationFrameSpans } from './annotations.js'
 import { optInComment } from './declaration-text.js'
 import { readInstructionLayout } from './parse-instruction-file.js'
-import { commentDeclarations } from './short-keys.js'
+import { commentDeclarations, declaresShortKey } from './short-keys.js'
 
 /** The short key a front matter key of `metadata` declares, whichever of the two words declares it. */
 const shortKeyIn = (key: string) => /^ail\.(?:imports|implements)\.(.*)$/s.exec(key)?.[1]
@@ -39,6 +39,13 @@ export function commentMetadata(body: string): Record<string, unknown> {
 		.reduce((all, { written, value }) => layMetadata(all, { [`ail.${written}`]: value }), {})
 }
 
+/** The name after the first dot of a part that declares a short key, which a part with no value ends with. */
+const declaredName = (part: string) =>
+	part
+		.slice(part.indexOf('.') + 1)
+		.split(':')[0]
+		?.trim() ?? ''
+
 /** A part of an annotation comment as written, and the short key it declares. */
 type Part = { text: string; key?: string }
 
@@ -47,8 +54,8 @@ function partsOf(comment: string): { open: string; parts: Part[]; close: string 
 	if (frame === undefined) return undefined
 	const inner = comment.slice(frame.open.end, frame.close.start)
 	const parts = inner.split(';').map((text): Part => {
-		const key = /^\s*(?:imports|implements)\.([^:]*):/.exec(text)?.[1]?.trim()
-		return { text: text.trim(), ...(key === undefined ? {} : { key }) }
+		const part = text.trim()
+		return { text: part, ...(declaresShortKey(part) ? { key: declaredName(part) } : {}) }
 	})
 	return { open: comment.slice(0, frame.open.end), parts, close: comment.slice(frame.close.start) }
 }
@@ -70,6 +77,7 @@ export function mergeOptInDeclarations(
 	const [lower, upper] = texts.map(optInOf)
 	const [lowerParts, upperParts] = [lower && partsOf(lower.text), upper && partsOf(upper.text)]
 	if (!lower || !upper || !lowerParts || !upperParts) return same
+	if (![...lowerParts.parts, ...upperParts.parts].some(({ key }) => key !== undefined)) return same
 	const over = upperParts.parts.filter(({ key }) => key !== undefined)
 	const kept = lowerParts.parts.filter(({ key }) => key === undefined || !over.some((one) => one.key === key))
 	const written = (lines: readonly string[], at: typeof lower, open: string, parts: readonly Part[], close: string) => {

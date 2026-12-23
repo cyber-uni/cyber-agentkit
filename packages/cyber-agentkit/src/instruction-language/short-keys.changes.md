@@ -50,6 +50,8 @@ Induced from `readDeclarations` in `short-keys.ts` (cyber-agentkit#795).
 
 Induced from `referenceImplements` in `short-keys.ts` (cyber-agentkit#795).
 
+Induced from parse-instruction-file.ts: the line of a quoted `implements` key (cyber-agentkit#795). Updated through the command: text.
+
 ## E12
 
 Induced from `toolKeysOf` in `short-keys.ts` (cyber-agentkit#795).
@@ -86,6 +88,8 @@ Induced from `commentMetadata` (cyber-agentkit#795).
 
 Induced from `mergeOptInDeclarations` (cyber-agentkit#795).
 
+Induced from merge-declarations.ts `mergeOptInDeclarations` (cyber-agentkit#795). Updated through the command: text.
+
 ## E20
 
 Induced from `namedBy`, `layMetadata` (cyber-agentkit#795).
@@ -109,6 +113,8 @@ Induced from `isToolComment`, `formatInstructionFile` (cyber-agentkit#795).
 ## E25
 
 Induced from `covered` (cyber-agentkit#795).
+
+Induced from init-instruction-file.ts `linkTarget` and `covered` (cyber-agentkit#795). Updated through the command: text; added sdd.from imports#R1; added sdd.from imports#R2.
 
 ## E26
 

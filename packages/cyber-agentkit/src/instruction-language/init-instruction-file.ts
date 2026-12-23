@@ -117,6 +117,12 @@ function linksIn(links: readonly { line: number; url: string }[], from: number, 
 	)
 }
 
+/** The link as a dependency writes it: `./` in front when a short key has the file's name, which would be read first. */
+function linkTarget(model: InstructionModel, link: string): string {
+	const file = link.split('#')[0]
+	return model.declarations?.some(({ key }) => key === file) ? `./${link}` : link
+}
+
 /**
  * Whether an edge of the section already covers the link: one written the same, or one written with a short key that
  * names the link's file whole or the same address of it (instruction-model/imports R20).
@@ -128,7 +134,7 @@ function covered(model: InstructionModel, section: number, link: string): boolea
 		(edge) =>
 			edge.section === section &&
 			edge.entry === undefined &&
-			(edge.target === link ||
+			((edge.key === undefined && (edge.target === link || edge.target === linkTarget(model, link))) ||
 				(edge.key !== undefined &&
 					edge.reference === undefined &&
 					edge.path === path &&
@@ -167,7 +173,7 @@ export function proposeInstructionInit(text: string, path: string): InstructionI
 		const end = section.range.endLine
 		const depends = prepared.already
 			? []
-			: linksIn(links, start, end).filter((target) => !covered(model, index, target))
+			: linksIn(links, start, end).flatMap((link) => (covered(model, index, link) ? [] : [linkTarget(model, link)]))
 		sections.push({ heading: section.heading, line: section.range.startLine, id, depends })
 	}
 	const proposal: InstructionInitProposal = { optIn: prepared.optIn, sections }

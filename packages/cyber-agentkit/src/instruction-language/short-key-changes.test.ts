@@ -154,6 +154,16 @@ describe('format on short keys (instruction-model/imports R22)', () => {
 })
 
 describe('init on short keys (instruction-model/imports R20)', () => {
+	it('E25: takes a link for the file it names, also when a short key has that name (R1, R2)', () => {
+		const proposed = (depends: string) => {
+			const text = `---\nmetadata:\n  ail.imports.ctl: other.md\n---\n\n# T\n\n## Part\n\n<!-- ail depends: ${depends} -->\n\nSee [x](ctl) and [y](ctl#a).\n`
+			const answer = proposeInstructionInit(text, 'a.md')
+			return answer.status === 'proposed' ? answer.proposal.sections.at(-1)?.depends : answer
+		}
+		for (const depends of ['other.md', 'ctl']) expect(proposed(depends), depends).toEqual(['./ctl', './ctl#a'])
+		expect(proposed('./ctl')).toEqual(['./ctl#a'])
+	})
+
 	it('E25: proposes no dependency for a link one covers through a short key, and no declaration', () => {
 		const text = `---
 metadata:

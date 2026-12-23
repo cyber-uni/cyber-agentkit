@@ -328,6 +328,9 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 				line: 2,
 			},
 		])
+		expect(read('"implements": scaffold.recipe@1')?.declarations?.[0]?.line).toBe(2)
+		const after = `---\nname: x\n'implements': scaffold.recipe@1\nmetadata:\n  ail: "1.0"\n---\n# T\n`
+		expect(parseInstructionFile(after, 'x.md')?.declarations?.[0]?.line).toBe(3)
 		// A line of any other form gives no declaration and no problem (R25).
 		for (const value of ['scaffold.recipe', 'scaffold.recipe@', 'scaffold.recipe@v1', '"@1"', 'scaffold.recipe@1.2']) {
 			const model = read(`implements: ${value}`)
