@@ -243,7 +243,19 @@ edge holds, and the source range of its target. It resolves as an edge does, and
 stale. A heading, code, a comment, and a Markdown link hold no mention. Text that reads as a mention and that Markdown takes
 as a link, such as <code dir="auto">[#R4](note)</code>, is a <code dir="auto">hidden-mention</code> warning. Below, trace, delete, and the rewriting functions treat a
 mention as they treat a <code dir="auto">depends</code> edge, and a trace marks it with <code dir="auto">mention: true</code>.</p>
-<p>The functions that take an address answer <code dir="auto">{ status }</code>: <code dir="auto">found</code> or <code dir="auto">rewritten</code>, <code dir="auto">not-opted-in</code>, <code dir="auto">not-found</code>, <code dir="auto">ambiguous</code> with
+<p>A file can give a target a short key, with <code dir="auto">ail.imports.&lt;key&gt;</code> or <code dir="auto">ail.implements.&lt;key&gt;</code> in its frontmatter, or <code dir="auto">imports.&lt;key&gt;</code> or
+<code dir="auto">implements.&lt;key&gt;</code> in its opt-in comment. The model holds each one it can use in <code dir="auto">declarations</code> (type <code dir="auto">InstructionDeclaration</code>). An
+edge or a mention written with a key keeps its <code dir="auto">target</code> as written, and has the <code dir="auto">key</code>, what it <code dir="auto">standsFor</code>, and the same <code dir="auto">path</code>,
+<code dir="auto">reference</code>, <code dir="auto">id</code>, and <code dir="auto">parsed</code> as the target written out. When the key is for a URL, <code dir="auto">standsFor</code> and <code dir="auto">path</code> are the URL as
+declared, and the part of the page after the key is in <code dir="auto">address</code>. Any other text after the <code dir="auto">#</code> makes an edge unresolved, with the
+reason <code dir="auto">invalid-url-address</code>, and makes a bracketed text plain. <code dir="auto">parseInstructionFile()</code> does not look for a declared file:
+<code dir="auto">checkInstructionFile</code> does.</p>
+<p>Frontmatter that writes one declaration twice cannot be read, so <code dir="auto">parseInstructionFile()</code> and <code dir="auto">parseInstructionTree()</code> answer
+<code dir="auto">undefined</code> for the file, as they do for one that does not opt in. <code dir="auto">checkInstructionFile</code> tells the two apart. The lookup you
+pass to it or to <code dir="auto">resolveInstructionEdges</code> may answer <code dir="auto">{ model: undefined, repeated: true }</code> for such a file, and an edge to
+one of its sections then has the reason <code dir="auto">repeated-declaration</code>.</p>
+<p>The functions that take an address answer <code dir="auto">{ status }</code>: <code dir="auto">found</code> or <code dir="auto">rewritten</code>, <code dir="auto">not-opted-in</code>, <code dir="auto">repeated-declaration</code> with
+the <code dir="auto">path</code>, <code dir="auto">line</code>, and <code dir="auto">message</code> of a file whose frontmatter writes a declaration twice, <code dir="auto">not-found</code>, <code dir="auto">ambiguous</code> with
 the <code dir="auto">paths</code> it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
 declaration than it did, it answers <code dir="auto">broken-edge</code> with the file and the target, or <code dir="auto">ambiguous</code>, and rewrites nothing.</p>
 <p><code dir="auto">parseInstructionTree(text, path)</code> reads the same opted-in file into a syntax tree of its Markdown nodes, each with its
@@ -259,7 +271,8 @@ and address name that declaration. <code dir="auto">instruction trace &lt;file&g
 <p><code dir="auto">renameInstructionId(text, path, address, nextId)</code> renames that declaration and rewrites every same-file <code dir="auto">depends</code> edge
 that named it. Every other character stays as written.
 <code dir="auto">renameInstructionIdAcross(text, path, address, nextId, others)</code> also rewrites every <code dir="auto">depends</code> edge of each named other
-file whose path and address name that declaration. A named other file that does not opt in is left as written. When the
+file whose path and address name that declaration. A named other file that does not opt in is left as written, and one whose
+frontmatter writes a declaration twice refuses the rename with <code dir="auto">repeated-declaration</code>. When the
 rename is refused, no named file is rewritten.
 <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt;</code> does the same-file rewrite in place. <code dir="auto">instruction rename &lt;file&gt; &lt;id&gt; &lt;nextId&gt; --also &lt;other&gt;</code> also rewrites that other file.</p>
 <p><code dir="auto">annotateInstructionId(text, path, address, key, items)</code> sets one key of a declaration’s annotation, such as <code dir="auto">sdd.state</code> or
@@ -318,7 +331,8 @@ ref, so the CI checkout must hold the base ref’s history. A shallow checkout f
 its manifest declares, and returns one verdict per plugin section: <code dir="auto">current</code>, <code dir="auto">outdated</code>, <code dir="auto">edited</code> (with the colliding
 sentences when the owner’s change collides with the plugin’s), <code dir="auto">owner's own</code>, <code dir="auto">can't tell</code>, or <code dir="auto">missing</code>. A section
 with no history is judged against its current wording. <code dir="auto">judgeSections({ text, path, plugins })</code> does the same from
-text already read. Neither writes a file. A file that does not opt in comes back <code dir="auto">not-opted-in</code> with no verdicts, and a
+text already read. Neither writes a file. A file that does not opt in comes back <code dir="auto">not-opted-in</code> with no verdicts, one
+whose frontmatter writes a declaration of a short key twice comes back <code dir="auto">repeated-declaration</code> with its <code dir="auto">line</code> and <code dir="auto">message</code>, and a
 plugin section held twice or where a plugin section is not accepted, a history with entries that do not parse, and a
 section file that is no well-formed section are listed apart from the verdicts. A file or plugin that cannot be read
 throws <code dir="auto">JudgeInputError</code>, which carries a stable <code dir="auto">code</code>. <code dir="auto">cyber-agentkit instruction judge &lt;file&gt; --root &lt;plugin root&gt;</code>
@@ -328,8 +342,9 @@ prints the same result as data; it exits 0 whenever judging ran, so a <code dir=
 global agent instructions file, one action: <code dir="auto">offer</code> (the plugin’s newer wording merged with the owner’s own sentences),
 <code dir="auto">add</code> (a section the file lacks, for the file its front matter says it belongs in, with the plugin’s coverage test beside
 it), <code dir="auto">ask</code> (the owner chooses what to keep when the edits collide), <code dir="auto">leave</code> (the owner’s own section), <code dir="auto">already-global</code>,
-<code dir="auto">nothing</code>, <code dir="auto">tell-where</code> (the file it belongs in does not opt in, or was not given), or <code dir="auto">unresolved</code>. It reads and writes
-nothing. A section file names where it belongs with <code dir="auto">destination: global</code> or <code dir="auto">destination: repository</code> in its front
+<code dir="auto">nothing</code>, <code dir="auto">tell-where</code> (the file it belongs in does not opt in, cannot be read, or was not given), or <code dir="auto">unresolved</code>. It reads and writes
+nothing. A file whose frontmatter writes a declaration of a short key twice has the status <code dir="auto">repeated-declaration</code> in the plan, and is
+offered nothing. A section file names where it belongs with <code dir="auto">destination: global</code> or <code dir="auto">destination: repository</code> in its front
 matter, optionally followed by the reason in prose (<code dir="auto">destination: global, it is personal</code>), which the item carries as
 <code dir="auto">destinationReason</code> for the skill to show the owner; any other value is <code dir="auto">unresolved</code> for a missing section and fails
 <code dir="auto">history check</code> as <code dir="auto">section-destination-invalid</code>, so a misspelt destination is never read as the repository. When a
@@ -337,7 +352,7 @@ section belongs in a global file that does not opt in, the <code dir="auto">tell
 <code dir="auto">alternative</code>, and nothing is written there unless the owner picks it (<code dir="auto">to</code>, or <code dir="auto">--to &lt;key&gt;=repository</code>). The section
 file also keeps the plugin’s coverage test and staleness guidance as <code dir="auto">covered-when</code> and <code dir="auto">stale-when</code>; none of them is
 part of the wording. <code dir="auto">applyEnhancement({ text, path, change })</code> writes one approved change to a file’s text, found by
-the section’s id, so a reworded heading does not hide it, and refuses a file that does not opt in.
+the section’s id, so a reworded heading does not hide it, and refuses a file that does not opt in, or whose frontmatter writes a declaration twice.
 <code dir="auto">enhanceInstructionFiles({ file, global, roots, approve, resolve, to })</code> reads the files and plugins, plans, and writes only
 the sections named in <code dir="auto">approve</code>, or given the owner’s chosen text in <code dir="auto">resolve</code>, or whose alternative file the owner
 picked in <code dir="auto">to</code>. A section the file holds carries the plugin’s current wording as <code dir="auto">text</code>, and <code dir="auto">resolve</code> also writes a
