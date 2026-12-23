@@ -3,6 +3,7 @@ implements:
   - ../../.agents/spec/instruction-model/README.md
 tests:
   - resolve-edges.test.ts
+  - asset-targets.test.ts
 imports:
   instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
@@ -33,9 +34,7 @@ It answers a new model and leaves the given one as it was.
 - **E6** (induced) an edge whose target is a URL stays `unchecked`, with or without a lookup and
   with no problem; a resolved edge carries no `reason`, not even an empty one.
   <!-- ail sdd.from: instruction-model#R4 -->
-- **E7** (induced) a `ref:` edge is never looked up by path. Without a lookup by name it stays
-  `unchecked`; with one it resolves against the reference's model, and is `missing-reference` when the lookup does not
-  know the name, `not-opted-in` for a section of one that did not opt in, and `missing-section` for an id it does not declare.
+- **E7** (induced) a `ref:` edge is never looked up by path. Without a lookup by name it stays `unchecked`; with one it resolves against the reference's model, and is `missing-reference` when the lookup does not know the name, `not-opted-in` for a section of one that did not opt in, and `missing-section` for an id it does not declare. An edge to an asset, written as `asset:<file name>` or through a short key, is `invalid-target` with an address or with a name that is no full file name, and the message says which; otherwise it stays `unchecked` without a lookup of assets, is resolved when that lookup finds the name, and is `missing-reference` when it does not. A mention written with a key for an asset is not checked.
   <!-- ail sdd.from: instruction-model#R14 -->
 - **E8** (induced) an address that matches more than one section is unresolved as
   `ambiguous` with an `unresolved-edge` problem whose message lists the full id path of each match; an address that

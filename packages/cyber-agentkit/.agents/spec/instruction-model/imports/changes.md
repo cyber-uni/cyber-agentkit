@@ -84,6 +84,10 @@ The Council 2026-12-22, cyber-agentkit#795 P9: "ok".
 
 Revised 2026-12-22 after the cold judge's findings: says what a use does. Updated through the command: text.
 
+The Council 2026-12-23, cyber-agentkit#795: asked for this piece to be built now. D8 and D13 set the "not supported yet" warning as temporary until the asset loader took full file names, which cyber-agentkit#806 did. Directed, not approved. Text changed from: "A declaration that names an asset gets a warning that it is not supported yet, and that warning alone does not fail the check. A use of that short key is not checked and adds no problem of its own. (UC1.3)" Updated through the command: state approved to directed; text.
+
+The annotation names the decision of 2026-12-23 in place of P9 of 2026-12-22, which set the warning. Updated through the command: added sdd.decided-by cyber-agentkit#795; added sdd.decided-by Council 2026-12-23; removed sdd.decided-by cyber-agentkit#795 P9; removed sdd.decided-by Council 2026-12-22.
+
 ## R10
 
 The Council 2026-12-22, cyber-agentkit#795 P3: "ok".
@@ -140,6 +144,8 @@ Revised 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): the r
 
 Revised 2026-12-22: a declaration with a version that is not a whole number (R29) is left out of the model too. Updated through the command: text; added sdd.from R29.
 
+Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
+
 ## R19
 
 Induced from parent R26, which gives an address as written.
@@ -186,11 +192,15 @@ Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): a use
 
 Revised 2026-12-22: a use of a key whose declaration carries a version that is not a whole number (R29) is reported too. Updated through the command: text; added sdd.from R29.
 
+Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
+
 ## R27
 
 Induced 2026-12-22 from the code of cyber-agentkit#795 (commit d7c92d95c): the check of a skill reports only the failing problems of each file, under its own checks, so an asset target and a tool's key in the opt-in comment do not show there.
 
 Reworded 2026-12-22 before readiness: the draft said that only the check of a file gives these warnings, which is more than the code shows, as a refused format lists them too. Updated through the command: text.
+
+Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
 
 ## R28
 
@@ -521,3 +531,11 @@ Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.
 ## R33.1
 
 Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R34
+
+Assumed in cyber-agentkit#795, following how a reference by name is treated: a target alone never fails the check.
+
+## R35
+
+Assumed in cyber-agentkit#795: the skill holds the default of an asset, as it does of a reference.

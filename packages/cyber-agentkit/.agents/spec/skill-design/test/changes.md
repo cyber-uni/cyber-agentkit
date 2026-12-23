@@ -729,3 +729,7 @@ Induced from how the code is split in cyber-agentkit#795: runner calls inputs.
 ## R257.1
 
 Induced from how the code is split in cyber-agentkit#795: runner calls stale-cases.
+
+## R258
+
+Induced for cyber-agentkit#795: an asset a section depends on counts as a reference it depends on does (R232).

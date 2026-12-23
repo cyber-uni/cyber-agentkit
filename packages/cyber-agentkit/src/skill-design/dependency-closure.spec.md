@@ -5,6 +5,7 @@ implements:
 tests:
   - dependency-closure.test.ts
   - short-key-inputs.test.ts
+  - asset-inputs.test.ts
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
@@ -122,6 +123,8 @@ through the instruction model and leaves hashing and the report to its callers. 
   <!-- ail sdd.from: test#R227, imports#R5 -->
 - **E26** (induced) An edge written with a short key that reaches no text is noted as the same edge written out is: for a declaration that cannot be used, an address that a key for a URL does not take, a folder, and a file named in a reference loaded by name. A URL, an asset, a built script, and a reference no resolver looks up are not noted. The target is named as an input in every case. One that cannot be used is named as the declaration writes it.
   <!-- ail sdd.from: test#{R227, R255} -->
+- **E27** (induced) An edge to an asset makes the file that answers it an input of the scope, named `asset <file name>`: a text file as it is written, a binary file by its bytes. A name the lookup does not answer is noted and is an input, so the file's arrival stales the scope. An edge with an address or with no full file name is noted. Without a lookup of assets, the edge adds nothing.
+  <!-- ail sdd.from: 11d0b4a32 -->
 
 ## Decision graph
 
@@ -135,4 +138,5 @@ flowchart TD
   D -->|"E24: a key is pointed at another target"| O24([every scope that depends through it is stale, and no other])
   D -->|"E25: the file it names writes a declaration twice"| O25([noted as one that cannot be read])
   D -->|"E26: the target reaches no text"| O26([its name is an input, and the reason is noted])
+  D -->|"E27: an edge names an asset"| O{n}([its file is an input, or it is noted])
 ```

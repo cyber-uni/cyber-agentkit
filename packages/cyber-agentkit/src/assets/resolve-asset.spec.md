@@ -37,6 +37,8 @@ Decides whether a name is a full file name or a bare one, the only place that do
   <!-- ail sdd.from: asset#R79 -->
 - **E11** (induced) a plugin's empty file counts as held for ambiguity.
   <!-- ail sdd.from: asset#R92 -->
+- **E12** (induced) `assetTargetFile` answers the file that the resolver answers a full file name with, and nothing when the name is missing, ambiguous, or no full file name.
+  <!-- ail sdd.from: 11d0b4a32 -->
 
 ## Decision graph
 
@@ -54,4 +56,5 @@ flowchart TD
   D -->|"E9: a qualified name is missing unless its plugin holds it"| O9([done])
   D -->|"E10: an ignored selection hides a lower one only when its text reads as a name"| O10([done])
   D -->|"E11: an empty plugin file counts as held"| O11([done])
+  D -->|"E12: the file of a full file name is asked for"| O{n}([the answering file, or nothing])
 ```

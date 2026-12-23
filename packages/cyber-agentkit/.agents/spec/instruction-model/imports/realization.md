@@ -3,6 +3,7 @@ implements:
   imports: ./spec.md
 imports:
   short-keys: ../../../../src/instruction-language/short-keys.ts
+  resolve-edges: ../../../../src/instruction-language/resolve-edges.ts
   layout-checks: ../../../../src/skill-design/layout-checks.ts
   instruction-command: ../../../../src/instruction-design/instruction.command.ts
   instruction-checks: ../../../../src/skill-design/instruction-checks.ts
@@ -125,6 +126,14 @@ verdicts and the plan of a file's plugin sections.
 - **R9.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E9`.
   <!-- ail sdd.from: short-keys -->
 - **R9.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E39`.
+  <!-- ail sdd.from: instruction-command -->
+- **R9.3** (induced) reader -> resolve-edges: [resolve edges intent](../../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/asset-targets.test.ts#E7`.
+  <!-- ail sdd.from: resolve-edges -->
+- **R9.4** (induced) inputs -> dependency-closure: [dependency closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/asset-inputs.test.ts#E27`.
+  <!-- ail sdd.from: dependency-closure -->
+- **R9.5** (induced) caller -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E16`.
+  <!-- ail sdd.from: instruction-checks -->
+- **R9.6** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E41`.
   <!-- ail sdd.from: instruction-command -->
 
 ## R10
@@ -282,3 +291,16 @@ verdicts and the plan of a file's plugin sections.
 
 - **R33.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E33`.
   <!-- ail sdd.from: short-keys -->
+
+## R34
+
+- **R34.1** (induced) reader -> resolve-edges: [resolve edges intent](../../../../src/instruction-language/resolve-edges.spec.md#intent). Tests: vitest tests `src/instruction-language/asset-targets.test.ts#E7`.
+  <!-- ail sdd.from: resolve-edges -->
+
+## R35
+
+- **R35.1** (induced) inputs -> dependency-closure: [dependency closure intent](../../../../src/skill-design/dependency-closure.spec.md#intent). Tests: vitest tests `src/skill-design/asset-inputs.test.ts#E27`.
+  <!-- ail sdd.from: dependency-closure -->
+- **R35.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E41`.
+  <!-- ail sdd.from: instruction-command -->
+

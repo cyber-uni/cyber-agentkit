@@ -798,6 +798,8 @@ Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795,
 
 Revised 2026-12-22 after the cold judge's findings: an asset has no other form to suggest. Updated through the command: text.
 
+Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
+
 ## R38.2
 
 Induced from how the code is split in cyber-agentkit#795: caller calls commands.

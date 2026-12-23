@@ -105,7 +105,7 @@ See [web#other] and [web#123].
 describe('instruction check on asset targets (instruction-check R29)', () => {
 	const file = (name: string) => write(name, `<!-- ail 1.0; imports.t: asset:ak795-t.md; depends: t -->\n${body}`)
 
-	it('fails a dependency on a missing asset, for one file and for several', async () => {
+	it('E41: fails a dependency on a missing asset, for one file and for several', async () => {
 		const one = file('AGENTS.md')
 		const two = file('docs/b.md')
 		expect(await run('check', one)).toBe(1)
@@ -114,7 +114,7 @@ describe('instruction check on asset targets (instruction-check R29)', () => {
 		expect(printed()).toContain(`${two}:1: error unresolved-edge: `)
 	})
 
-	it('finds the asset in the assets folder of the skill that holds the file', async () => {
+	it('E41: finds the asset in the assets folder of the skill that holds the file', async () => {
 		write('skill/SKILL.md', '---\nname: s\ndescription: d\n---\n')
 		write('skill/assets/ak795-t.md', 'x\n')
 		const inside = file('skill/references/a.md')

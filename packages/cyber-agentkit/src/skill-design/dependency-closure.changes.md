@@ -161,3 +161,7 @@ Induced from `follow` (cyber-agentkit#795).
 Induced from dependency-closure.ts `declaredTarget` (cyber-agentkit#795). Updated through the command: text.
 
 Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: from `follow`. Updated through the command: text.
+
+## E27
+
+Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.

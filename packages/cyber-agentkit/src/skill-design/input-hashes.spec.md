@@ -73,10 +73,7 @@ name.
   the skill's plugin depends on, found among the `--plugin` folders, then the installed plugins. `skill test` and
   `instruction explain` both take their options from it.
   <!-- ail sdd.from: instruction-explain#R22, test#R179 -->
-- **E13** (induced) `runReferenceOptions` gives the three options that resolve a named reference as
-  a run does: its content, its composed front matter, and the folder its links resolve against. `skill test`,
-  `skill check` (the stale-case check), and `skill migrate` take them from it, so the three hash a case's inputs the
-  same way, the files a reference that does not opt in links included.
+- **E13** (induced) `runReferenceOptions` gives the options that resolve a named reference and an asset as a run does: a reference's content, its composed front matter, the folder its links resolve against, and the file an asset is read from. `skill test`, `skill check` (the stale-case check), and `skill migrate` take them from it, so the three hash a case's inputs the same way, the files a reference that does not opt in links included.
   <!-- ail sdd.from: test#R179; sdd.decided-by: cyber-agentkit#715 -->
 - **E12** (induced) `scopeClosures` gives each input of
   each scope the text it hashes, from the pass that hashes it: the file (a path in the skill, `ref:<name>` for a named
@@ -95,6 +92,8 @@ name.
   <!-- ail sdd.from: test#R253, instruction-explain#R35 -->
 - **E17** (induced) A file whose front matter writes a declaration of a short key twice is hashed as one that does not opt in, with each of its declarations counted: a skill by its `SKILL.md` through the headings its text names (its front matter read past the problem), and a reference loaded by name without the opt-in of its comment.
   <!-- ail sdd.from: imports#R5, test#R178 -->
+- **E18** (induced) A run reads an asset from the `assets/` folders beside the `references/` folders it reads a named reference from, with the skill's own as the default.
+  <!-- ail sdd.from: 11d0b4a32 -->
 
 ## Decision graph
 
@@ -107,4 +106,5 @@ flowchart TD
   D -->|"E15: a reference loaded by name declares it"| O15([no input, but its implements line is])
   D -->|"E16: an input's text is asked for"| O16([the spans without declarations])
   D -->|"E17: front matter writes a declaration twice"| O17([hashed as not opted in, declarations counted])
+  D -->|"E18: a run reads an asset"| O{n}([the folders beside the references ones])
 ```

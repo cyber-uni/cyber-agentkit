@@ -14553,12 +14553,12 @@
 					"references": [
 						{
 							"list": "sdd.decided-by",
-							"item": "cyber-agentkit#795 P9",
+							"item": "cyber-agentkit#795",
 							"resolved": []
 						},
 						{
 							"list": "sdd.decided-by",
-							"item": "Council 2026-12-22",
+							"item": "Council 2026-12-23",
 							"resolved": []
 						}
 					]
@@ -14971,6 +14971,28 @@
 							"item": "R26",
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R26"
+							]
+						}
+					]
+				},
+				"R34": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R9",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R9"
+							]
+						}
+					]
+				},
+				"R35": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R9",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R9"
 							]
 						}
 					]
@@ -33410,6 +33432,17 @@
 						}
 					]
 				},
+				"R258": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC6.25",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#UC6.25"
+							]
+						}
+					]
+				},
 				"UC6.1": {
 					"references": []
 				},
@@ -34337,6 +34370,15 @@
 							]
 						}
 					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "11d0b4a32",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -34602,6 +34644,15 @@
 							"resolved": [
 								".agents/spec/asset/README.md#R92"
 							]
+						}
+					]
+				},
+				"E12": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "11d0b4a32",
+							"resolved": []
 						}
 					]
 				}
@@ -35200,6 +35251,15 @@
 							"resolved": [
 								".agents/spec/instruction-check/README.md#R43"
 							]
+						}
+					]
+				},
+				"E41": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "06318e45c",
+							"resolved": []
 						}
 					]
 				}
@@ -44159,6 +44219,15 @@
 							]
 						}
 					]
+				},
+				"E27": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "11d0b4a32",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -44479,6 +44548,15 @@
 							]
 						}
 					]
+				},
+				"E18": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "11d0b4a32",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -44644,6 +44722,15 @@
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R27"
 							]
+						}
+					]
+				},
+				"E16": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "06318e45c",
+							"resolved": []
 						}
 					]
 				}

@@ -76,6 +76,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R179; removed sdd.from .agents/spec/skill-design/test/README.md R179.
 
+Revised with cyber-agentkit#795: an `asset:<file name>` target is resolved. Updated through the command: text.
+
 ## E12
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33, .agents/spec/instruction-explain/README.md R34; .agents/spec/skill-design/test/README.md R178, .agents/spec/skill-design/test/README.md R180, .agents/spec/skill-design/test/README.md R224 to R226)
@@ -101,3 +103,7 @@ Induced from `withoutDeclared` in `input-hashes.ts` (cyber-agentkit#795).
 ## E17
 
 Induced from `readable`, `runMetadata` (cyber-agentkit#795).
+
+## E18
+
+Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.

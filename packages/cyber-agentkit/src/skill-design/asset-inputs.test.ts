@@ -35,7 +35,7 @@ function setup(target: string, declarations = '') {
 }
 
 describe('an asset a `depends` names is an input of the cases that depend on it', () => {
-	it('stales the scope when the answering file changes, by the name or by a short key', () => {
+	it('E27: stales the scope when the answering file changes, by the name or by a short key', () => {
 		for (const [target, declarations] of [
 			['asset:template.md', ''],
 			['t', 'imports.t: asset:template.md; '],
@@ -51,7 +51,7 @@ describe('an asset a `depends` names is an input of the cases that depend on it'
 		}
 	})
 
-	it('hashes the file of the highest tier that holds the exact name', () => {
+	it('E27: hashes the file of the highest tier that holds the exact name', () => {
 		const { folder, managed, run } = setup('asset:template.md')
 		write(folder, 'assets/template.md', 'skill\n')
 		write(folder, 'assets/template.json', '{}\n')
@@ -66,7 +66,7 @@ describe('an asset a `depends` names is an input of the cases that depend on it'
 		expect(run().scopes).toEqual(overridden.scopes)
 	})
 
-	it('counts a binary asset by its bytes', () => {
+	it('E27: counts a binary asset by its bytes', () => {
 		const { folder, run } = setup('asset:logo.png')
 		write(folder, 'assets/logo.png', new Uint8Array([0, 0xff, 1]))
 		const before = run()
@@ -75,7 +75,7 @@ describe('an asset a `depends` names is an input of the cases that depend on it'
 		expect(run().scopes['write']).not.toBe(before.scopes['write'])
 	})
 
-	it('reports an asset that is not there, and takes it up when it is', () => {
+	it('E27: reports an asset that is not there, and takes it up when it is', () => {
 		const { folder, run } = setup('asset:template.md')
 		const before = run()
 		expect(unresolvedAssets(before)).toEqual([expect.stringContaining('asset that does not resolve')])
@@ -85,7 +85,7 @@ describe('an asset a `depends` names is an input of the cases that depend on it'
 		expect(after.scopes['write']).not.toBe(before.scopes['write'])
 	})
 
-	it('adds nothing for a key no `depends` uses', () => {
+	it('E27: adds nothing for a key no `depends` uses', () => {
 		const skill = optedInSkill()
 		const before = read(skill.folder, runReferenceOptions({ layers: [], harnesses: [] } as never, skill.folder))
 		write(skill.folder, 'assets/template.md', 'one\n')

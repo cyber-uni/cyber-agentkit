@@ -200,6 +200,12 @@ Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: the code reports the addres
 
 Induced from `checkOneFile` (cyber-agentkit#795).
 
+Revised with cyber-agentkit#795: an `asset:<file name>` target is resolved. Updated through the command: text.
+
 ## E40
 
 Induced from `readInstructionFile`, `refuseRepeatedDeclaration`, `readWording` (cyber-agentkit#795).
+
+## E41
+
+Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.

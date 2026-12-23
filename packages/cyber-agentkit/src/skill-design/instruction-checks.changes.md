@@ -83,3 +83,9 @@ Induced from `checkInstructionLanguage` (cyber-agentkit#795).
 ## E15
 
 Induced from `checkInstructionLanguage` (cyber-agentkit#795).
+
+Revised with cyber-agentkit#795: an `asset:<file name>` target is resolved. Updated through the command: text.
+
+## E16
+
+Induced from the code of cyber-agentkit#795, the `asset:<file name>` target.

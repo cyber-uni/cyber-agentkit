@@ -348,7 +348,7 @@ describe('the opt-in of a skill (skill-design K19)', () => {
 describe('asset targets in a skill (instruction-check R29)', () => {
 	const md = optedMd.replace('  ail: "1.0"\n', '  ail: "1.0"\n  ail.imports.t: asset:t.md\n  ail.depends: t\n')
 
-	it('INL-4 fails a dependency on an asset that is not there, when assets are looked for', () => {
+	it('E16: INL-4 fails a dependency on an asset that is not there, when assets are looked for', () => {
 		const skill = makeSkill({ 'SKILL.md': md })
 		expect(byId(checkInstructionLanguage(skill, () => undefined))['INL-4']).toMatchObject({
 			status: 'fail',
