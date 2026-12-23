@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, extname, join, relative } from 'node:path'
 import { withoutDeclarations } from '../instruction-language/declaration-text.js'
+import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { declaredOutside } from './declared-paths.js'
 import { evalFolderNames } from './eval-suite.js'
 import type { CheckOutcome } from './skill-check-types.js'
@@ -54,6 +55,14 @@ function ships(skill: SkillFiles): boolean {
 	return basename(root) === 'skills' && !basename(dirname(root)).startsWith('.')
 }
 
+/** What each dependency and mention written with a short key stands for: the path it names, as if it were written out. */
+function usedTargets(text: string, file: string): string {
+	const model = parseInstructionFile(text, file)
+	return [...(model?.edges ?? []), ...(model?.mentions ?? [])]
+		.flatMap(({ parsed, standsFor }) => (parsed.kind === 'path' && standsFor !== undefined ? [standsFor] : []))
+		.join('\n')
+}
+
 /**
  * SHP-8: a skill that ships links and names no file outside its folder. A declaration of a short key is no such name by
  * itself, and counts in a file a run loads only (instruction-model/imports R17).
@@ -84,7 +93,7 @@ function checkContained(skill: SkillFiles): CheckOutcome {
 			const path = written.split('#')[0] as string
 			if (path && !isExternal(path) && leavesFolder(resolveIn(from, decodeURI(path)))) outside.add(path)
 		}
-		for (const path of plainPaths(text)) {
+		for (const path of [...plainPaths(text), ...plainPaths(usedTargets(written(file) ?? '', file))]) {
 			if (path.startsWith('../') && leavesFolder(resolveIn(from, path))) outside.add(path)
 			else if (repository && repositoryFolders.some((prefix) => path.startsWith(prefix))) {
 				const inRepository = join(repository, path)

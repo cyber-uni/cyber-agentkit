@@ -106,6 +106,27 @@ describe('checkLayout', () => {
 				)
 		})
 
+		it('E3: a dependency or a mention through a key gives what the same one written out gives, in a file no run loads', () => {
+			const lines = '\n\n# A\n'
+			for (const [target, address, points] of [
+				['../../other.md', '', '../../other.md'],
+				['../../other.md', '#x', '../../other.md'],
+				['docs/guide.md', '', 'docs/guide.md'],
+				['a.md', '', undefined],
+				['https://example.com/docs/guide.md', '', undefined],
+			] as const) {
+				const files = (text: string) => ({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': text })
+				const written = shp8(files(`<!-- ail 1.0; depends: ${target}${address} -->${lines}`))
+				expect(shp8(files(`<!-- ail 1.0; imports.k: ${target}; depends: k${address} -->${lines}`)), target).toEqual(
+					written,
+				)
+				expect(written?.message ?? '').toContain(points ?? '')
+				expect(written?.status).toBe(points === undefined ? 'pass' : 'fail')
+			}
+			const mention = `<!-- ail 1.0; imports.k: ../../other.md -->${lines}\nSee [k#x].\n`
+			expect(shp8({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': mention })).toMatchObject({ status: 'fail' })
+		})
+
 		it('E2: passes one in a file no run loads, and any path inside, a URL, and a reference', () => {
 			expect(shp8({ 'SKILL.md': goodSkillMd, 'references/a.spec.md': declares('../../other.md') })).toMatchObject({
 				status: 'pass',
