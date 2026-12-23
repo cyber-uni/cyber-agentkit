@@ -265,7 +265,8 @@ export type InputHashes = {
 	bases?: Record<string, 'edges'>
 	/**
 	 * For a scope taken by edges, a hash of the text of the skill's files that lies outside its inputs (R229), by scope,
-	 * so a later run tells a case fresh because an edit lay outside its inputs from one with nothing changed.
+	 * so a later run tells a case fresh because an edit lay outside its inputs from one with nothing changed. A scope
+	 * taken by headings has one only when a file it reads declares a short key, of those declarations (R257).
 	 */
 	outside?: Record<string, string>
 	/** The edges of an opted-in skill that did not resolve (R227), one line each, for the report. */

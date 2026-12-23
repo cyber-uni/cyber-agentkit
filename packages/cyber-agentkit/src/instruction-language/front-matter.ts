@@ -21,7 +21,26 @@ export type FrontMatterAil = {
 	version?: FrontMatterSpan & { plain: string }
 	dependsKey?: FrontMatterSpan
 	depends: FrontMatterSpan[]
+	/** The `ail.imports.<name>` and `ail.implements.<name>` pairs, in the order of the file; absent when there is none. */
+	declarations?: FrontMatterDeclaration[]
 }
+
+/** One `ail.imports.<name>` or `ail.implements.<name>` pair of the `metadata` map (instruction-model K18). */
+export type FrontMatterDeclaration = {
+	/** The key without YAML quotes, such as `ail.imports.ctl`. */
+	key: string
+	keySpan: FrontMatterSpan
+	/** Its value when it is a scalar, without YAML quotes. */
+	value?: FrontMatterSpan & { plain: string }
+	/** The stretch of the text to cut so the pair is gone and what is left still reads. */
+	whole: { start: number; end: number }
+}
+
+/** A `metadata` key that declares a short key, whatever its name is. */
+const declarationKey = /^ail\.(?:imports|implements)\./
+
+/** Whether a key of the `metadata` map declares a short key (instruction-model K18). */
+export const isDeclarationKey = (key: string) => declarationKey.test(key)
 
 /**
  * The file's front-matter opt-in, with source offsets into `text`. A string `ail.depends` is split on `,` the way the
@@ -42,7 +61,14 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 	const versionKey = spanOf(raw, base, scalarOf(version?.key))
 	const dependsKey = spanOf(raw, base, scalarOf(depends?.key))
 	const dependsItems = dependsSpans(raw, base, depends?.value)
-	if (versionKey === undefined && versionScalar === undefined && dependsKey === undefined && dependsItems.length === 0)
+	const declarations = meta.flatMap((pair) => declarationOf(raw, base, pair) ?? [])
+	if (
+		versionKey === undefined &&
+		versionScalar === undefined &&
+		dependsKey === undefined &&
+		dependsItems.length === 0 &&
+		declarations.length === 0
+	)
 		return undefined
 	const versionSpan = versionScalar === undefined ? undefined : scalarSpan(raw, base, versionScalar)
 	return {
@@ -50,7 +76,47 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 		...(versionSpan === undefined ? {} : { version: versionSpan }),
 		...(dependsKey === undefined ? {} : { dependsKey }),
 		depends: dependsItems,
+		...(declarations.length === 0 ? {} : { declarations }),
 	}
+}
+
+function declarationOf(raw: string, base: number, pair: YamlPair): FrontMatterDeclaration | undefined {
+	const key = scalarOf(pair.key)
+	const keySpan = spanOf(raw, base, key)
+	if (key === undefined || keySpan === undefined || typeof key.value !== 'string' || !isDeclarationKey(key.value))
+		return undefined
+	const scalar = scalarOf(pair.value)
+	const value = scalar === undefined ? undefined : scalarSpan(raw, base, scalar)
+	const whole = pairExtent(raw, key.range[0], rangeEndOf(pair.value) ?? key.range[1])
+	return {
+		key: key.value,
+		keySpan,
+		...(value === undefined ? {} : { value }),
+		whole: { start: base + whole.start, end: base + whole.end },
+	}
+}
+
+function rangeEndOf(node: unknown): number | undefined {
+	if (typeof node !== 'object' || node === null || !('range' in node) || !Array.isArray(node.range)) return undefined
+	return node.range[1] as number
+}
+
+/**
+ * What to cut of `raw` to take out the pair written from `start` to `end`: the lines it stands on, without their last
+ * line break, or, in a map written in braces, the pair with one of the commas beside it.
+ */
+function pairExtent(raw: string, start: number, end: number): { start: number; end: number } {
+	const last = Math.max(start, start + raw.slice(start, end).trimEnd().length)
+	const lineStart = raw.lastIndexOf('\n', start - 1) + 1
+	if (raw.slice(lineStart, start).trim() === '') {
+		const close = raw.indexOf('\n', last)
+		const lineEnd = close < 0 ? raw.length : close
+		if (/^\s*:?\s*(?:#.*)?$/.test(raw.slice(last, lineEnd))) return { start: lineStart, end: lineEnd }
+	}
+	const before = /,\s*$/.exec(raw.slice(0, start))
+	if (before) return { start: before.index, end: last }
+	const after = /^\s*,\s*/.exec(raw.slice(last))
+	return { start, end: last + (after?.[0].length ?? 0) }
 }
 
 type YamlScalar = { value: unknown; range: [number, number, number]; source?: string }
@@ -59,7 +125,8 @@ type YamlPair = { key: unknown; value: unknown }
 function mapPairs(node: unknown): YamlPair[] | undefined {
 	if (typeof node !== 'object' || node === null || !('pairs' in node) || typeof node.pairs !== 'function')
 		return undefined
-	return node.pairs() as YamlPair[]
+	// An iterator, which a second `find` would go on from where the first stopped.
+	return [...(node.pairs() as Iterable<YamlPair>)]
 }
 
 function scalarOf(node: unknown): YamlScalar | undefined {

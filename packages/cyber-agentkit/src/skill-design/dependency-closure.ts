@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse } from 'yaml'
+import { withoutDeclarationKeys, withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
@@ -262,9 +263,22 @@ export function skillModels(
 	} = {},
 ) {
 	const texts = new Map<string, string | undefined>()
+	const read = new Map<string, string | undefined>()
 	const parsed = new Map<string, InstructionModel | undefined>()
 	const resolved = new Map<string, InstructionModel | undefined>()
+	const givenOf = (path: string) =>
+		isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : where.givenOf?.(path)
+	/** The text a scope reads of a file: all of it but its declarations of short keys, which are no input (R253). */
 	const text = (path: string): string | undefined => {
+		if (!read.has(path)) {
+			const content = written(path)
+			const declares = content !== undefined && (isMarkdown(path) || isReferenceKey(path))
+			read.set(path, declares ? withoutDeclarations(content, givenOf(path)) : content)
+		}
+		return read.get(path)
+	}
+	/** The text of a file or named reference as it is written, which its model is read from. */
+	const written = (path: string): string | undefined => {
 		if (isReferenceKey(path)) {
 			// A named reference is the content a run resolves for its name (R179, R232), read as Markdown.
 			if (!texts.has(path)) {
@@ -282,16 +296,12 @@ export function skillModels(
 	}
 	const parse = (path: string) => {
 		if (!parsed.has(path)) {
-			const content = text(path)
+			const content = written(path)
 			parsed.set(
 				path,
 				content === undefined || !(isMarkdown(path) || isReferenceKey(path))
 					? undefined
-					: parseInstructionFile(
-							content,
-							path,
-							isReferenceKey(path) ? givenFront(where.metadataOf?.(path.slice('ref:'.length))) : where.givenOf?.(path),
-						),
+					: parseInstructionFile(content, path, givenOf(path)),
 			)
 		}
 		return parsed.get(path)
@@ -325,15 +335,16 @@ export function skillModels(
 		}
 		return reached.get(key) as ReturnType<typeof walkReference>
 	}
-	// What an opted-in named reference's composed front matter adds to its inputs, apart from the description (R236).
+	// What an opted-in named reference's composed front matter adds to its inputs, apart from the description and the
+	// declarations of short keys (R236).
 	const frontOf = (path: string): string | undefined => {
 		if (!isReferenceKey(path) || !model(path)) return undefined
 		const given = givenFront(where.metadataOf?.(path.slice('ref:'.length)))
 		if (given === undefined) return undefined
-		const { description: _description, ...kept } = given
+		const { description: _description, ...kept } = withoutDeclarationKeys(given)
 		return Object.keys(kept).length > 0 ? canonical(kept) : undefined
 	}
-	return { text, model, frontOf, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
+	return { text, written, model, frontOf, isFolder, reaches, folderOf: where.folderOf, resolves: resolve !== undefined }
 }
 
 /**

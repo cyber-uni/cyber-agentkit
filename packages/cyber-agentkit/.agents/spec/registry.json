@@ -13157,6 +13157,10 @@
 			},
 			"retired": []
 		},
+		".agents/spec/instruction-model/imports/verdicts.md": {
+			"statements": {},
+			"retired": []
+		},
 		".agents/spec/instruction-model/labels/README.md": {
 			"statements": {
 				"G1": {
@@ -34235,6 +34239,59 @@
 			},
 			"retired": []
 		},
+		"src/instruction-language/declaration-text.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-model#K18",
+							"resolved": [
+								".agents/spec/instruction-model/README.md#K18"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R256",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R256"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "imports#R10",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R10"
+							]
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R236, R254}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R236",
+								".agents/spec/skill-design/test/README.md#R254"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		"src/instruction-language/find-section.spec.md": {
 			"statements": {
 				"E1": {
@@ -40805,6 +40862,52 @@
 							"resolved": []
 						}
 					]
+				},
+				"E14": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R224, R226, R253, R256}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R224",
+								".agents/spec/skill-design/test/README.md#R226",
+								".agents/spec/skill-design/test/README.md#R253",
+								".agents/spec/skill-design/test/README.md#R256"
+							]
+						}
+					]
+				},
+				"E15": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R236, R238, R253, R254}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R236",
+								".agents/spec/skill-design/test/README.md#R238",
+								".agents/spec/skill-design/test/README.md#R253",
+								".agents/spec/skill-design/test/README.md#R254"
+							]
+						}
+					]
+				},
+				"E16": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R253",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R35",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R35"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -40935,6 +41038,18 @@
 							"item": "test#R227",
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R227"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#{R181, R257}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R181",
+								".agents/spec/skill-design/test/README.md#R257"
 							]
 						}
 					]

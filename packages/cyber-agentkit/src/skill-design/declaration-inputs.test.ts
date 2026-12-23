@@ -1,0 +1,178 @@
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { type ExpectedFile, readEvalSet } from './expected-result.js'
+import { type InputOptions, inputHashes, type ScopeClosures, scopeClosures } from './input-hashes.js'
+import {
+	optedInSkill,
+	recordExpected,
+	runReference,
+	scopedSkill,
+	voiceGuide,
+	voiceSkill,
+} from './skill-design.fixtures.js'
+import { readSkill, type SkillFiles } from './skill-files.js'
+import { readExpectedFile } from './skill-test.js'
+import { selectStale } from './stale-cases.js'
+import type { InputHashes } from './test-result.js'
+
+const criteria = ['C1', 'C2', 'C3']
+const read = (skill: { folder: string }, options: InputOptions = {}): InputHashes =>
+	inputHashes(readSkill(skill.folder) as SkillFiles, criteria, options) as InputHashes
+const edit = (skill: { folder: string }, path: string, from: string, to: string) => {
+	const file = join(skill.folder, path)
+	const text = readFileSync(file, 'utf8')
+	expect(text).toContain(from)
+	writeFileSync(file, text.replace(from, to))
+}
+const version = '  ail: "1.0"\n'
+const declared = `${version}  ail.imports.ctl: references/audit.md\n  ail.implements.rec: ref:other@1\n`
+const comment = '<!-- ail 1.0 -->'
+const declaredComment = '<!-- ail 1.0; imports.ctl: audit.md; implements.rec: ref:other@1 -->'
+
+describe('declarations of short keys are no input (skill-design/test R224, R226, R236, R238, R253 to R257)', () => {
+	it('E14: leaves the scopes of a skill that opts in as they were, for a declaration in SKILL.md (R224, R226, R253)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'SKILL.md', version, declared)
+		const after = read(skill)
+		expect(after.scopes).toEqual(before.scopes)
+		expect(after.outside).not.toEqual(before.outside)
+	})
+
+	it('E14: leaves them for a declaration in the opt-in comment of a file read at its root or whole (R225, R226, R253)', () => {
+		const skill = optedInSkill()
+		const before = read(skill)
+		edit(skill, 'references/guide.md', comment, declaredComment)
+		edit(skill, 'references/write.md', '<!-- ail 1.0; depends', '<!-- ail 1.0; imports.ctl: audit.md; depends')
+		const after = read(skill)
+		expect(after.scopes).toEqual(before.scopes)
+		expect(after.outside?.['root']).not.toBe(before.outside?.['root'])
+		expect(after.outside?.['write']).not.toBe(before.outside?.['write'])
+	})
+
+	it('E14: leaves them when the skill does not opt in and a file it reads does, whole or in an eval folder (R253)', () => {
+		const file = (declares: string) => `---\nmetadata:\n${declares}---\n\n# Write\n\nFollow [the guide](style.md).\n`
+		const skill = scopedSkill({
+			'references/write.md': file(version),
+			'evals/write/shared.md': `${comment}\n# Shared\n`,
+		})
+		const before = read(skill)
+		expect(before.outside).toBeUndefined()
+		// The path it declares is no plain path either, so the scope does not reach the file through it.
+		edit(skill, 'references/write.md', version, declared)
+		edit(skill, 'evals/write/shared.md', comment, declaredComment)
+		const after = read(skill)
+		expect(after.scopes).toEqual(before.scopes)
+		expect(Object.keys(after.outside ?? {})).toEqual(['write'])
+	})
+
+	it('E14: counts what looks like a declaration where it declares nothing (R253, R256)', () => {
+		const skill = scopedSkill({ 'references/write.md': '# Write\n\nText.\n' })
+		const before = read(skill)
+		edit(skill, 'references/write.md', '# Write', '<!-- ail imports.ctl: audit.md -->\n# Write')
+		expect(read(skill).scopes['write']).not.toBe(before.scopes['write'])
+	})
+
+	it('E15: leaves the declarations of a reference loaded by name out, in its front matter and its comment (R236, R238, R253)', () => {
+		const hashed = (depends: string, guide: string) =>
+			read(
+				voiceSkill(depends),
+				runReference('voice.guide', () => guide),
+			)
+		const withDeclaration = voiceGuide.replace(version, declared)
+		for (const depends of [', ref:voice.guide', ', ref:voice.guide#tone']) {
+			const before = hashed(depends, voiceGuide)
+			const after = hashed(depends, withDeclaration)
+			expect(after.scopes).toEqual(before.scopes)
+			expect(after.outside).not.toEqual(before.outside)
+		}
+		const inComment = (one: string) => voiceGuide.replace(/^---[\s\S]*?---\n\n/, `${one}\n`)
+		expect(hashed(', ref:voice.guide', inComment(declaredComment)).scopes).toEqual(
+			hashed(', ref:voice.guide', inComment(comment)).scopes,
+		)
+	})
+
+	it('E15: counts the line that says what a reference implements (R254)', () => {
+		const hashed = (guide: string) =>
+			read(
+				voiceSkill(', ref:voice.guide'),
+				runReference('voice.guide', () => guide),
+			)
+		const line = voiceGuide.replace('name: voice.guide\n', 'name: voice.guide\nimplements: voice.contract@1\n')
+		expect(hashed(line).inputs?.['root']?.['reference voice.guide front matter']).not.toBe(
+			hashed(voiceGuide).inputs?.['root']?.['reference voice.guide front matter'],
+		)
+	})
+
+	it('E14: leaves the declarations of a file a reference links out (R253)', () => {
+		const folder = join(mkdtempSync(join(tmpdir(), 'declared-')), 'references')
+		mkdirSync(folder)
+		const options: InputOptions = {
+			...runReference('voice.guide', () => '# Voice\n\nSee [linked](linked.md).\n'),
+			folderOf: () => folder,
+		}
+		const skill = voiceSkill(', ref:voice.guide')
+		writeFileSync(join(folder, 'linked.md'), `${comment}\n# Linked\n`)
+		const before = read(skill, options)
+		writeFileSync(join(folder, 'linked.md'), `${declaredComment}\n# Linked\n`)
+		const after = read(skill, options)
+		expect(before.inputs?.['root']).toHaveProperty('reference voice.guide -> linked.md')
+		expect(after.scopes).toEqual(before.scopes)
+		expect(after.outside).not.toEqual(before.outside)
+	})
+
+	it('E16: covers no text of a declaration (R253)', () => {
+		const skill = optedInSkill()
+		edit(skill, 'SKILL.md', version, declared)
+		edit(skill, 'references/guide.md', comment, declaredComment)
+		const closures = scopeClosures(readSkill(skill.folder) as SkillFiles, {}, criteria) as ScopeClosures
+		for (const path of ['SKILL.md', 'references/guide.md']) {
+			const text = readFileSync(join(skill.folder, path), 'utf8')
+			const read = Object.values(closures.scopes['root']?.covers ?? {})
+				.flatMap(({ texts }) => texts)
+				.filter(({ file }) => file === path)
+				.flatMap(({ spans = [{ start: 0, end: text.length }] }) =>
+					spans.map(({ start, end }) => text.slice(start, end)),
+				)
+				.join('')
+			expect(read).toContain('ail')
+			expect(read).not.toContain('imports.ctl')
+			expect(read).not.toContain('implements.rec')
+		}
+	})
+})
+
+describe('a case after an edit to declarations alone (skill-design/test R181, R253, R257)', () => {
+	const selected = (skill: SkillFiles, change: () => void) => {
+		const recorded = recordExpected(skill)
+		const evalSet = readEvalSet(recorded.folder, criteria) as NonNullable<ReturnType<typeof readEvalSet>>
+		const file = readExpectedFile(recorded.folder, evalSet) as ExpectedFile
+		change()
+		return selectStale(evalSet, read(recorded), file)
+	}
+
+	it('E4: stays current and is listed fresh by section, when the skill opts in (R257)', () => {
+		const skill = optedInSkill()
+		const selection = selected(skill, () => edit(skill, 'SKILL.md', version, declared))
+		expect(selection.stale).toEqual([])
+		expect(selection.freshBySection).toEqual(['overview', 'audit-one', 'write-two'])
+	})
+
+	it('E4: stays current and is listed fresh by section, when only a file it reads opts in (R257)', () => {
+		const files = (line: string) => ({ 'references/audit.md': `---\nmetadata:\n${line}---\n\n# Audit\n` })
+		const added = scopedSkill(files(version))
+		const removed = scopedSkill(files(declared))
+		for (const [skill, change] of [
+			[added, () => edit(added, 'references/audit.md', version, declared)],
+			[removed, () => edit(removed, 'references/audit.md', declared, version)],
+		] as const) {
+			const selection = selected(skill, change)
+			expect(selection.stale).toEqual([])
+			expect(selection.freshBySection).toContain('audit-one')
+			expect(selection.freshBySection).not.toContain('write-two')
+		}
+		expect(selected(added, () => {}).freshBySection).toBeUndefined()
+	})
+})

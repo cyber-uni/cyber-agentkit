@@ -383,7 +383,7 @@ export function recordExpected(
 			Object.keys(inputs.cases).map((id) => {
 				const scope = inputs.scopeOf?.[id] as string
 				const basis = inputs.bases?.[scope]
-				const outside = basis ? inputs.outside?.[scope] : undefined
+				const outside = inputs.outside?.[scope]
 				const hashes = {
 					case: inputs.cases[id] as string,
 					scope: inputs.scopes[scope] as string,

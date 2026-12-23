@@ -4,6 +4,8 @@ implements:
   - ../../.agents/spec/instruction-explain/README.md
 tests:
   - input-hashes.test.ts
+  - declaration-inputs.test.ts
+  - pinned-hashes.test.ts
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
@@ -84,3 +86,21 @@ name.
   rubrics follow the skill's criteria list, as their entry names no criteria and the evals hold rubrics, and where the
   list's `## Done when` sections lie. No hash changes.
   <!-- ail sdd.from: instruction-explain#R28, instruction-explain#R33, instruction-explain#R34, test#R178, test#R180, test#{R224, R225, R226} -->
+- **E14** (induced) a declaration of a short key in `SKILL.md`, in a file a scope reaches, in a Markdown file of an eval folder, or in a file a reference links is no input of any scope and names no file the scope reaches, whether or not the skill opts in, so adding, changing, or removing one no dependency uses changes no scope's hash. It is part of the hash of the text outside the scope's inputs. A file that declares none is hashed as it is.
+  <!-- ail sdd.from: test#{R224, R226, R253, R256} -->
+- **E15** (induced) a declaration of a reference loaded by name, in its composed front matter or its opt-in comment, is no input either, and the reference system's own line that says what the reference implements is.
+  <!-- ail sdd.from: test#{R236, R238, R253, R254} -->
+- **E16** (induced) the text `scopeClosures` says an input covers holds no declaration of a short key.
+  <!-- ail sdd.from: test#R253, instruction-explain#R35 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[a file a scope reads] --> D{what holds}
+  D -->|"E14: it declares a short key"| O14([the declaration is outside the inputs])
+  D -->|"E15: a reference loaded by name declares it"| O15([no input, but its implements line is])
+  D -->|"E16: an input's text is asked for"| O16([the spans without declarations])
+```

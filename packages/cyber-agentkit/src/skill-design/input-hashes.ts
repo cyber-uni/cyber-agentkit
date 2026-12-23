@@ -2,7 +2,12 @@ import { createHash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, join, relative, resolve } from 'node:path'
 import type { HarnessId } from '../harness/harness-id.js'
-import type { InstructionRange } from '../instruction-language/instruction-model.js'
+import {
+	declarationSpans,
+	withoutDeclarationKeys,
+	withoutDeclarations,
+} from '../instruction-language/declaration-text.js'
+import type { InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import type { InstalledPlugin } from '../plugins/installed-plugins.js'
 import { defaultLayer, type ReferenceLayer, type ReferenceLayers } from '../references/reference-layers.js'
@@ -103,6 +108,13 @@ function filesUnder(folder: string): string[] {
 }
 
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
+const isMarkdown = (path: string) => /\.mdx?$/i.test(path)
+
+/** A file's text as a scope reads it: a Markdown file that opts in without its declarations of short keys (R253). */
+const readInput = (path: string) => {
+	const text = readFileSync(path, 'utf8')
+	return isMarkdown(path) ? withoutDeclarations(text) : text
+}
 
 export { isBuiltScript }
 
@@ -251,10 +263,7 @@ export function reachOf(
 		if (path.startsWith('evals/') || isBuiltScript(path)) return
 		files.add(path)
 		// A walk of its own reads the files it reaches, and only the text of them it counts (R225), so it asks for no more.
-		if (!shallow && /\.mdx?$/i.test(path)) {
-			const text = readFileSync(join(skill.folder, path), 'utf8')
-			queue.push({ text, from: dirname(path) })
-		}
+		if (!shallow && isMarkdown(path)) queue.push({ text: readInput(join(skill.folder, path)), from: dirname(path) })
 	}
 	while (queue.length) {
 		const { text, from } = queue.shift() as { text: string; from: string }
@@ -436,7 +445,7 @@ function folderInputs(folder: string, under: string, owned: string[], skip: (pat
 	for (const path of filesUnder(folder)) {
 		if (path === 'evals.yaml' || isResultFile(path) || skip(path)) continue
 		if (owned.some((own) => path === own || path.startsWith(`${own}/`))) continue
-		inputs[`${under}/${path}`] = hashText(readFileSync(join(folder, path), 'utf8'))
+		inputs[`${under}/${path}`] = hashText(readInput(join(folder, path)))
 	}
 	return inputs
 }
@@ -638,9 +647,60 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 		caseRuns,
 		scopeOf,
 		inputs,
-		...(Object.keys(read.bases).length ? { bases: read.bases, outside: read.outside } : {}),
+		...(Object.keys(read.bases).length ? { bases: read.bases } : {}),
+		...(Object.keys(read.outside).length ? { outside: read.outside } : {}),
 		...(unresolvedEdges.size ? { unresolvedEdges: [...unresolvedEdges].sort() } : {}),
 	}
+}
+
+/** The skill without the declarations of short keys its `SKILL.md` writes (R253); the same object when it writes none. */
+function withoutOwnDeclarations(skill: SkillFiles, model: InstructionModel | undefined): SkillFiles {
+	if (model?.optIn === 'frontmatter' && skill.frontmatter)
+		return { ...skill, frontmatter: withoutDeclarationKeys(skill.frontmatter) }
+	return model?.optIn === 'comment' ? { ...skill, body: withoutDeclarations(skill.body, {}) } : skill
+}
+
+/** The declarations of short keys one file writes: where, in its model text, and what they say. */
+type Declared = { spans: Span[]; text: string; length: number }
+
+/** Finds the declarations of a file an input covers, named as `CoveredText` names it. */
+function declarationsIn(
+	models: ReturnType<typeof skillModels>,
+	folder: string,
+	options: InputOptions,
+): (file: string) => Declared {
+	const found = new Map<string, Declared>()
+	const read = (file: string): Declared => {
+		const reference = file.startsWith(referenceKey('')) ? file.slice(referenceKey('').length) : undefined
+		if (reference === undefined && !isMarkdown(file)) return { spans: [], text: '', length: 0 }
+		const path = resolve(folder, file)
+		// A file under `evals/` is no file of the skill's walk, and one a reference links is outside the skill.
+		const text = models.written(file) ?? (reference === undefined && isFile(path) ? readFileSync(path, 'utf8') : '')
+		const front = reference === undefined ? undefined : givenFront(options.metadataOf?.(reference))
+		const spans = declarationSpans(text, front)
+		const kept = front && withoutDeclarationKeys(front)
+		const composed = front === kept ? '' : JSON.stringify(front?.['metadata'])
+		const source = modelText(text)
+		return {
+			spans,
+			text: `${spans.map(({ start, end }) => source.slice(start, end)).join('\n')}${composed}`,
+			length: source.length,
+		}
+	}
+	return (file) => {
+		if (!found.has(file)) found.set(file, read(file))
+		return found.get(file) as Declared
+	}
+}
+
+/** What an input covers, without the declarations of short keys in it, which it does not hash (R253). */
+function withoutDeclared(coverage: InputCoverage, declarationsOf: (file: string) => Declared): InputCoverage {
+	const texts = coverage.texts.map((item): CoveredText => {
+		const { spans, length } = declarationsOf(item.file)
+		if (!spans.length || item.unplaced || item.front) return item
+		return { ...item, spans: spansWithout(item.spans ?? [{ start: 0, end: length }], spans) }
+	})
+	return { ...coverage, texts }
 }
 
 /**
@@ -648,19 +708,26 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
  * and `scopeClosures` names, so the two never drift apart.
  */
 function scopesOf(
-	skill: SkillFiles,
+	written: SkillFiles,
 	suite: EvalSuite,
 	all: SuiteCase[],
 	options: InputOptions,
 ): { scopes: Record<string, ScopeInputs>; bases: Record<string, 'edges'>; outside: Record<string, string> } {
+	const models = skillModels(written, options.resolve, {
+		folderOf: options.folderOf,
+		declared: new Set(declaredLoads(written.frontmatter)?.names ?? []),
+		metadataOf: options.metadataOf,
+	})
+	const skillModel = models.model('SKILL.md')
+	const skill = withoutOwnDeclarations(written, skillModel)
 	const evalsFolder = join(skill.folder, 'evals')
 	const unresolvedOf: Record<string, string[]> = {}
 	// The files of an eval folder are inputs read whole.
 	const folderFiles = (inputs: Record<string, string>) => each(inputs, (name) => wholeOf(name))
 	const declared = new Set(declaredLoads(skill.frontmatter)?.names ?? [])
 	const named = (reach: Reach, texts: string[]): Covered => {
-		const files = reach.files.filter((path) => /\.mdx?$/i.test(path))
-		const read = [...texts, ...files.map((path) => readFileSync(join(skill.folder, path), 'utf8'))].join('\n')
+		const files = reach.files.filter(isMarkdown)
+		const read = [...texts, ...files.map((path) => readInput(join(skill.folder, path)))].join('\n')
 		const out: Covered = { inputs: {}, covers: {} }
 		// A reference that does not opt in reads on into what it links and loads, and those in turn (#673).
 		const seen = new Set<string>()
@@ -670,14 +737,11 @@ function scopesOf(
 			if (seen.has(name)) continue
 			seen.add(name)
 			const content = options.resolve?.(name)
-			const found = referenceInputs(name, content, read)
+			const front = givenFront(options.metadataOf?.(name))
+			const found = referenceInputs(name, content === undefined ? undefined : withoutDeclarations(content, front), read)
 			Object.assign(out.inputs, found.inputs)
 			Object.assign(out.covers, found.covers)
-			if (
-				content === undefined ||
-				parseInstructionFile(modelText(content), `ref:${name}`, givenFront(options.metadataOf?.(name)))
-			)
-				continue
+			if (content === undefined || parseInstructionFile(modelText(content), `ref:${name}`, front)) continue
 			const folder = options.folderOf?.(name)
 			const walked = walkReference(content, folder, declared)
 			for (const file of walked.files) {
@@ -690,20 +754,13 @@ function scopesOf(
 		return out
 	}
 	const fileInputs = (reach: Reach) =>
-		each(
-			Object.fromEntries(reach.files.map((path) => [path, hashText(readFileSync(join(skill.folder, path), 'utf8'))])),
-			(name) => wholeOf(name),
+		each(Object.fromEntries(reach.files.map((path) => [path, hashText(readInput(join(skill.folder, path)))])), (name) =>
+			wholeOf(name),
 		)
 	const settings = each({ 'evals/evals.yaml settings': hashText(sharedSettings(suite.root)) }, () => ({
 		read: 'part',
 		texts: [{ file: 'evals/evals.yaml' }],
 	}))
-	const models = skillModels(skill, options.resolve, {
-		folderOf: options.folderOf,
-		declared,
-		metadataOf: options.metadataOf,
-	})
-	const skillModel = models.model('SKILL.md')
 	// Where the text each input of `SKILL.md` hashes lies in it, as the instruction model reads the file (R28).
 	const skillText = models.text('SKILL.md') ?? ''
 	const bodyAt = skillText.endsWith(skill.body) ? skillText.length - skill.body.length : undefined
@@ -756,7 +813,7 @@ function scopesOf(
 	)
 	const scopeFolders = new Set(suite.folders.map((folder) => folder.name))
 	const bases: Record<string, 'edges'> = {}
-	const outside: Record<string, string> = {}
+	const unread: Record<string, [string, string][]> = {}
 	if (skillModel) {
 		const bodyStart = bodyStartOf(skillText)
 		const line = (start: number, end: number): InstructionRange => ({ start, end, startLine: 1, endLine: 1 })
@@ -771,12 +828,12 @@ function scopesOf(
 				.split('\n')
 				.filter((text) => !skip(text))
 				.join('\n')
-			outside[scope] = hashOf([
+			unread[scope] = [
 				['SKILL.md', kept],
 				...closure.partial
 					.filter((item) => item.path !== 'SKILL.md')
 					.map((item): [string, string] => [item.path, outsideText(item.text, item.included)]),
-			])
+			]
 			// Each file and named reference reached, whole or in part, is an input by its name (R225, R232).
 			const items = [
 				...closure.wholes.map((item) => ({ item, read: 'whole' as const })),
@@ -882,9 +939,7 @@ function scopesOf(
 				settle()
 				const read = [
 					...own,
-					...reach.files
-						.filter((path) => /\.mdx?$/i.test(path))
-						.map((path) => readFileSync(join(skill.folder, path), 'utf8')),
+					...reach.files.filter(isMarkdown).map((path) => readInput(join(skill.folder, path))),
 				].join('\n')
 				const before = used.size
 				sharedParts.sections.forEach((section, index) => {
@@ -919,9 +974,24 @@ function scopesOf(
 			)
 		}
 	}
+	const declarationsOf = declarationsIn(models, skill.folder, options)
+	// The declarations of the files a scope reads are no input of it, so they are text outside its inputs (R253, R257).
+	for (const [scope, { covers }] of Object.entries(scopes)) {
+		if (scope === triggerScope) continue
+		const files = new Set(Object.values(covers).flatMap(({ texts }) => texts.map(({ file }) => file)))
+		const declared = [...files].sort().flatMap((file): [string, string][] => {
+			const { text } = declarationsOf(file)
+			return text === '' ? [] : [[`${file} declarations`, text]]
+		})
+		if (declared.length) unread[scope] = [...(unread[scope] ?? []), ...declared]
+	}
+	const outside = Object.fromEntries(Object.entries(unread).map(([scope, parts]) => [scope, hashOf(parts)]))
 	return {
 		scopes: Object.fromEntries(
-			Object.entries(scopes).map(([scope, { inputs, covers }]): [string, ScopeInputs] => {
+			Object.entries(scopes).map(([scope, { inputs, covers: all }]): [string, ScopeInputs] => {
+				const covers = Object.fromEntries(
+					Object.entries(all).map(([name, coverage]) => [name, withoutDeclared(coverage, declarationsOf)]),
+				)
 				const names = Object.keys(inputs)
 				const read = (how: InputCoverage['read']) => names.filter((name) => covers[name]?.read === how).sort()
 				return [
