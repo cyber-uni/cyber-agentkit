@@ -7,6 +7,7 @@ import {
 	splitItems,
 	unreadableParts,
 } from './annotations.js'
+import { declaresShortKey } from './declaration-keys.js'
 import { effectiveFrontMatter, frontMatterAil, frontMatterBlock, repeatedDeclaration } from './front-matter.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type {
@@ -28,7 +29,6 @@ import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
 import { entryIdGrammar, idGrammar, namespacePattern } from './section-address.js'
 import {
 	commentDeclarations,
-	declaresShortKey,
 	frontMatterDeclarations,
 	namedBy,
 	readDeclarations,

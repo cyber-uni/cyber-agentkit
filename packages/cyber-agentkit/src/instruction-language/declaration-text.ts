@@ -1,5 +1,5 @@
 import { annotationFrameSpans } from './annotations.js'
-import { mayDeclare, partDeclarationOf } from './declaration-keys.js'
+import { declaresShortKey, mayDeclare } from './declaration-keys.js'
 import { frontMatterAil, isDeclarationKey } from './front-matter.js'
 import { type InstructionLayoutComment, readInstructionLayout } from './parse-instruction-file.js'
 
@@ -19,7 +19,7 @@ function declaredParts(comment: string): TextSpan[] {
 	const parts = ends.map((end, index) => {
 		const start = index === 0 ? frame.open.end : (frame.semicolons[index - 1] as TextSpan).end
 		const part = comment.slice(start, end).trim()
-		return { start, end, blank: part === '', declares: partDeclarationOf(part) !== undefined }
+		return { start, end, blank: part === '', declares: declaresShortKey(part) }
 	})
 	const lastKept = parts.map(({ blank, declares }) => !blank && !declares).lastIndexOf(true)
 	const endsDeclaring = parts.slice(lastKept + 1).some(({ declares }) => declares)

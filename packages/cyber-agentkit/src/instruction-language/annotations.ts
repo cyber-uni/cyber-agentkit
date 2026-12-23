@@ -1,3 +1,5 @@
+import { declaresShortKey } from './declaration-keys.js'
+
 /** A bare name, or exactly one `<tool>.<key>` (grammar `key`, instruction-model K14). */
 const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)?$/
 /** One URL: no comma in it has whitespace after it. */
@@ -158,7 +160,7 @@ function locateAnnotation(comment: string): Located | undefined {
 		const value = part.text.slice(colon + 1)
 		// A declaration of a short key names one target, so a comma in its URL is part of it, unless whitespace follows (instruction-
 		// model/imports R6). Only the comment that carries the version declares one.
-		const oneUrl = version !== undefined && /^(?:imports|implements)\./.test(key) && oneUrlPattern.test(value.trim())
+		const oneUrl = version !== undefined && declaresShortKey(key) && oneUrlPattern.test(value.trim())
 		const commas = (oneUrl ? [] : commaOffsets(value)).map((at) => {
 			const start = part.start + colon + 1 + at
 			return { text: ',', start, end: start + 1 }

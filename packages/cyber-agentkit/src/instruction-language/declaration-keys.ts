@@ -14,5 +14,8 @@ export const metadataDeclarationOf = (key: string) =>
 /** The declaration a part of an opt-in comment writes, `imports.<key>: <target>`, one with no `:` included. */
 export const partDeclarationOf = (part: string) => declarationOf((part.split(':')[0] as string).trim())
 
+/** Whether a part of an opt-in comment declares a short key: `imports.` or `implements.`, whatever follows the dot. */
+export const declaresShortKey = (part: string) => partDeclarationOf(part) !== undefined
+
 /** The quick look: a text this is false for declares nothing. */
 export const mayDeclare = (text: string) => /(?:imports|implements)\./.test(text)

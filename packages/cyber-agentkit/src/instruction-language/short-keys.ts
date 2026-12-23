@@ -1,5 +1,5 @@
 import { type Annotation, annotationItemSpans, annotationMalformedSpans, splitItems } from './annotations.js'
-import { declarationOf, metadataDeclarationOf, partDeclarationOf } from './declaration-keys.js'
+import { declarationOf, declaresShortKey, metadataDeclarationOf } from './declaration-keys.js'
 import type { FrontMatterDeclaration } from './front-matter.js'
 import type { InstructionDeclaration, InstructionEdge, InstructionProblem } from './instruction-model.js'
 import { type InstructionTarget, parseTarget } from './parse-target.js'
@@ -43,9 +43,6 @@ export function frontMatterDeclarations(
 		return [{ ...found, written, value, line: span === undefined ? 1 : lineAt(span.keySpan.start) }]
 	})
 }
-
-/** Whether a part of an opt-in comment declares a short key: `imports.` or `implements.`, whatever follows the dot. */
-export const declaresShortKey = (part: string) => partDeclarationOf(part) !== undefined
 
 /** The declarations in an opt-in comment that starts on `line`, in its order, those whose key the language cannot read included. */
 export function commentDeclarations(comment: string, line: number): WrittenDeclaration[] {

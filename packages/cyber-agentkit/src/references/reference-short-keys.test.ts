@@ -114,6 +114,13 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 		for (const joined of [true, false]) expect(mergeOptInDeclarations(below, above, joined)).toEqual({ below, above })
 	})
 
+	it('E17: keeps the key of the layer below when the upper one has a space in its name, which is another, invalid name (R3, R11)', () => {
+		const joined = (above: string) =>
+			mergeOptInDeclarations(['<!-- ail 1.0; imports.x: ref:low -->'], [`<!-- ail 1.0; ${above} -->`], true).below
+		expect(joined('imports. x: ref:up')).toEqual(['<!-- ail 1.0; imports.x: ref:low; imports. x: ref:up -->'])
+		expect(joined('imports.x : ref:up')).toEqual(['<!-- ail 1.0; imports.x : ref:up -->'])
+	})
+
 	it('E20: gives a path no file, and lets an upper layer redirect the key to a reference (R23)', () => {
 		const lower = front('  ail.imports.ctl: controller.md\n', use('Base', 'ctl#setup'))
 		const path = composed(use('Mine', 'ref:x'), lower).model
