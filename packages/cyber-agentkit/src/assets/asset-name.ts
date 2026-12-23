@@ -51,7 +51,7 @@ const fileNamePattern = /^[a-z0-9_][a-z0-9_.-]*$/i
 const defaultSuffix = '.default'
 
 /** A selection file is never an asset, so no name of one is a full file name. */
-const selectionFile = /\.select$/i
+const selectionFile = /\.select$/
 
 /** Why `name` is no bare name, when it is none. */
 function bareNameError(value: string, name: string): string | undefined {

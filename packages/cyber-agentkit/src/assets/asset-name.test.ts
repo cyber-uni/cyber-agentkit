@@ -16,8 +16,9 @@ describe('asset name', () => {
 	})
 
 	it('E3: a name with no dot, or ending .select, is never a full file name', () => {
-		for (const name of ['x', 'x.select', 'x.json.select', 'x.SELECT'])
-			expect(parseAssetName(name).fullName, name).toBeUndefined()
+		for (const name of ['x', 'x.select', 'x.json.select']) expect(parseAssetName(name).fullName, name).toBeUndefined()
+		// Only `.select` names a selection file, so another case of it is a file name like any other.
+		expect(parseAssetName('x.SELECT').fullName).toBe('when-held')
 	})
 
 	it('E4: any other character, a deeper folder, or `..` as a part is an invalid name', () => {
