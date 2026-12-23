@@ -7,6 +7,7 @@ import { listReferences, searchReferences } from './reference-catalog.js'
 import { capabilitiesInterface, recipeInterface } from './reference-interface.fixtures.js'
 import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
 import { resolveReference } from './resolve-reference.js'
+import { withDefault } from './skill-defaults.js'
 
 function tempDir(): string {
 	return mkdtempSync(join(tmpdir(), 'reference-aliases-'))
@@ -341,5 +342,33 @@ describe('an interface keeping the name of the plain reference it replaces (UC19
 		expect(listReferences(layers).references.map(({ name }) => name)).toEqual([
 			'project-tracker.capabilities.interface',
 		])
+	})
+})
+
+describe('reading the owners once per run (#780)', () => {
+	const older = (index: ReturnType<typeof aliasIndex>) => [...index.byAlias.keys()].sort()
+
+	it('reads a plugin once for every set of layers made from the same run, and again for a new run', () => {
+		const a = plugin('a', { 'new-name.md': renamed })
+		const skill = tempDir()
+		write(skill, 'references/own.default.md', '---\naliases: [own-older]\n---\n\n## O\n')
+		const run: ReferenceLayers = { layers: [a], harnesses: [], projects: new Map() }
+		expect(older(aliasIndex(run))).toEqual(['old-name'])
+
+		write(a.dir, 'new-name.md', renamed.replace('old-name', 'changed'))
+
+		// The skill's default is read, and the plugin is not read again.
+		expect(older(aliasIndex(withDefault(run, skill)))).toEqual(['old-name', 'own-older'])
+		// A command that reads again after it writes starts a new run.
+		expect(older(aliasIndex({ ...run, projects: new Map() }))).toEqual(['changed'])
+	})
+
+	it('reads layers that belong to no run each time', () => {
+		const a = plugin('a', { 'new-name.md': renamed })
+		expect(older(aliasIndex([a]))).toEqual(['old-name'])
+
+		write(a.dir, 'new-name.md', renamed.replace('old-name', 'changed'))
+
+		expect(older(aliasIndex([a]))).toEqual(['changed'])
 	})
 })

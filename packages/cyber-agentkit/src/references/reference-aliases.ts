@@ -4,6 +4,7 @@ import { type Contribution, layerNames, readContribution } from './reference-con
 import { interfaceIdOf, interfaceSuffix } from './reference-interface.js'
 import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName } from './reference-name.js'
+import type { ProjectFolderCache } from './reference-projects.js'
 import type { ReferenceTraceLayer } from './resolve-reference.js'
 
 /** The owner's contribution of a name that lists an older name in `aliases` (R96): a plugin's or a default's. */
@@ -45,7 +46,17 @@ export type AliasIndex = {
 
 type Source = ReferenceLayers | readonly ReferenceLayer[]
 
+/** A name a plugin's or a default's layer holds, as the index needs it. */
+type OwnedName = { owner: AliasOwner; metadata: Record<string, unknown> }
+
 const cache = new WeakMap<ReferenceLayers, AliasIndex>()
+
+/**
+ * What each plugin's and default's layer holds, kept for the run, so that the layers `withDefault` makes for each skill do
+ * not read every plugin again. A run is known by its `projects` cache: a set of layers made from another shares it, and a
+ * command that reads again after it writes replaces it.
+ */
+const ownedInRun = new WeakMap<ProjectFolderCache, Map<string, readonly OwnedName[]>>()
 
 const quiet = () => () => {}
 
@@ -65,10 +76,33 @@ function listed(value: unknown): unknown[] {
 	return Array.isArray(value) ? value : [value]
 }
 
+function readOwned(layer: ReferenceLayer, tier: AliasOwner['tier']): OwnedName[] {
+	return layerNames(layer).flatMap((name) => {
+		const entry: ReferenceTraceLayer = { tier, path: layer.dir, outcome: '' }
+		const read = readContribution(layer, name, entry, { display: (path) => path, without: undefined, warnAt: quiet })
+		if (!read) return []
+		const owner: AliasOwner = { name, tier, path: aliasFile(read) }
+		if (layer.plugin !== undefined) owner.plugin = layer.plugin
+		if (layer.skill !== undefined) owner.skill = layer.skill
+		return [{ owner, metadata: read.metadata }]
+	})
+}
+
+/** The names a layer holds, read once per run when the layers belong to one. */
+function ownedNames(layer: ReferenceLayer, tier: AliasOwner['tier'], run: ProjectFolderCache | undefined) {
+	if (!run) return readOwned(layer, tier)
+	const known = ownedInRun.get(run) ?? new Map<string, readonly OwnedName[]>()
+	ownedInRun.set(run, known)
+	const key = JSON.stringify([tier, layer.dir, layer.plugin, layer.skill])
+	const names = known.get(key) ?? readOwned(layer, tier)
+	known.set(key, names)
+	return names
+}
+
 /**
  * Reads the aliases every plugin and default lists. Only an owner renames a name, so the tier
- * folders are never read here. A set of layers a command built is read once; a plain list of layers,
- * which a caller may change between calls, is read each time.
+ * folders are never read here. A set of layers a command built is read once, and each layer it shares with another set
+ * of the same run too; a plain list of layers, which a caller may change between calls, is read each time.
  */
 export function aliasIndex(source: Source): AliasIndex {
 	const keyed = Array.isArray(source) ? undefined : (source as ReferenceLayers)
@@ -84,17 +118,12 @@ export function aliasIndex(source: Source): AliasIndex {
 	const held = new Set<string>()
 	for (const layer of layers) {
 		if ((layer.tier !== 'plugin' && layer.tier !== 'default') || layer.skipped) continue
-		for (const name of layerNames(layer)) {
-			const entry: ReferenceTraceLayer = { tier: layer.tier, path: layer.dir, outcome: '' }
-			const read = readContribution(layer, name, entry, { display: (path) => path, without: undefined, warnAt: quiet })
-			if (!read) continue
-			const owner: AliasOwner = { name, tier: layer.tier, path: aliasFile(read) }
-			if (layer.plugin !== undefined) owner.plugin = layer.plugin
-			if (layer.skill !== undefined) owner.skill = layer.skill
+		for (const { owner, metadata } of ownedNames(layer, layer.tier, keyed?.projects)) {
+			const { name } = owner
 			push(owned, name, ownerLabel(owner))
 			if (layer.plugin !== undefined) held.add(`${layer.plugin}/${name}`)
 			const id = interfaceIdOf(name)
-			for (const value of listed(read.metadata['aliases'])) {
+			for (const value of listed(metadata['aliases'])) {
 				const alias = typeof value === 'string' ? value.trim() : undefined
 				const parsed = alias === undefined ? undefined : parseReferenceName(alias)
 				// A qualified alias names the plugin a name moved from (R154): never the owner's own plugin, nor on an interface document.
@@ -116,7 +145,7 @@ export function aliasIndex(source: Source): AliasIndex {
 					continue
 				}
 				if (id !== undefined) push(interfaces, id, { alias, owner })
-				for (const older of id === undefined ? [alias] : documentNames(alias, read.metadata)) {
+				for (const older of id === undefined ? [alias] : documentNames(alias, metadata)) {
 					push(byAlias, older, owner)
 					const known = byName.get(name) ?? []
 					if (!known.includes(older)) byName.set(name, [...known, older])
