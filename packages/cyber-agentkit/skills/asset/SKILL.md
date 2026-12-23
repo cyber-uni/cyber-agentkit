@@ -8,7 +8,7 @@ description: List, read, add, change, or delete the static files in a skill's as
 An **asset** is a static file in a skill's `assets/` folder: a template, a schema, a lookup table, a JSON permission list. Two kinds of work:
 
 - **By path**: manage the files themselves. No tiers, no merging.
-- **By name**: load a file the way a reference loads, so a plugin, the project, or the user can override which file a skill uses by placing its own. The managed, project (`.agents/assets/`), user (`~/.agents/assets/`), and plugin tiers read `assets/` folders, and the skill's own `assets/<name>.<ext>` is the default. The highest tier holding the name answers with the file as written. Nothing merges or extends, Markdown included: frontmatter in an asset is just text. Choosing among plugins is a selection, a one-line `<name>.select` file.
+- **By name**: load a file the way a reference loads, so a plugin, the project, or the user can override which file a skill uses by placing its own. The managed, project (`.agents/assets/`), user (`~/.agents/assets/`), and plugin tiers read `assets/` folders, and the skill's own `assets/` holds the default. The highest tier holding the name answers with the file as written. A name is a **full file name**, such as `rules.json` or `run.sh`, which only a file of exactly that name answers, or a **bare name**, such as `rules`, which finds only an `.md`, `.json`, `.yaml`, `.yml`, `.toml`, or `.txt` file. Nothing merges or extends, Markdown included: frontmatter in an asset is just text. Choosing among plugins is a selection, a one-line `<name>.select` file.
 
 For a Markdown document layered across tiers, use the `reference` skill.
 
@@ -43,13 +43,13 @@ node <this skill's folder>/scripts/asset.mjs <mode> [<path>] --skill <skill fold
 
 Ask the user before `create`, `update`, `delete`, or `select`, name the file, and wait for a yes. A request to make the change is not that yes, unless it says it approves.
 
-To make a skill use a different file, place one of the same name in a higher tier: `.agents/assets/<name>.<ext>` for the project, `~/.agents/assets/<name>.<ext>` for the user. When two plugins hold a name and no tier does, `load` reports it ambiguous and lists the options: run `select <name> <option>` (a plugin name, or `default` for the skill's own file; `--scope user` for yourself, `--clear` to undo), ask for `<plugin>/<name>`, or place the file in a tier. `where <name>` shows the folders. `create` never overwrites and `update` needs the file to exist.
+To make a skill use a different file, place one with the same file name in a higher tier: `.agents/assets/` for the project, `~/.agents/assets/` for the user. A `rules.yaml` there does not answer `rules.json`. When two plugins hold a name and no tier does, `load` reports it ambiguous and lists the options: run `select <name> <option>` (a plugin name, or `default` for the skill's own file; `--scope user` for yourself, `--clear` to undo), ask for `<plugin>/<name>`, or place the file in a tier. `where <name>` shows the folders. `create` never overwrites and `update` needs the file to exist.
 
 ## Read the result
 
-Exit 0 means it did what was asked. Exit 1 is a refusal, and stderr says `error: <code>: <message>`: `exists`, `no-file`, `binary`, or `folder-invalid` (the folder is not a skill folder, or is an installed copy or outside the repository). Exit 2 is misuse: a path that leaves `assets/`, or both or neither of `--content` and `--from`. Report the message; do not retry with a different path to get around it.
+Exit 0 means it did what was asked. Exit 1 is a refusal, and stderr says `error: <code>: <message>`: `exists`, `no-file`, `from-unreadable`, `binary`, or `folder-invalid` (the folder is not a skill folder, or is an installed copy or outside the repository). Exit 2 is misuse: a path that leaves `assets/`, or both or neither of `--content` and `--from`. Report the message; do not retry with a different path to get around it.
 
-`show` prints text only. A binary asset is pointed to by path, not shown.
+`show` prints text only: a binary asset is pointed to by path, not shown. `load` on a binary asset prints its path and says on stderr that it is binary; give the user the path.
 
 ## Done when
 
@@ -68,3 +68,5 @@ Before reporting done, check each of these against the result. Report any that f
   changed.
 - **C7.** A reply to `list` names every file in the skill's `assets/` folder.
 - **C8.** After an approved `delete`, the named asset is gone and every other asset is still there.
+- **C9.** An approved override has the same file name as the asset it replaces and is in the project or user assets
+  folder, and the skill's own file did not change.

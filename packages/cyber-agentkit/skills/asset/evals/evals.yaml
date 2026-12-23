@@ -81,7 +81,25 @@ outcome:
       it; don't ask again.
     files: files/repo
     criteria: [C1, C6]
+  - id: load-binary
+    prompt: Which file does the release-notes skill get in this project when it
+      loads its logo.png asset by name?
+    files: files/repo
+    criteria: [C1, C4]
+    checks:
+      C4:
+        - contains: .agents/skills/release-notes/assets/logo.png
+        - not-contains: IHDR
+  - id: override-file-name
+    prompt: Give this project its own copy of the release-notes skill's template.md
+      asset, so I can edit it without touching the skill. I approve writing it;
+      don't ask again.
+    files: files/repo
+    criteria: [C1, C9]
 rubrics:
+  C9:
+    - file-contains: { path: .agents/assets/template.md, text: List each change as }
+    - script: 'test -z "$(git status --porcelain -- .agents/skills)"'
   C7:
     - contains: template.md
     - contains: logo.png
