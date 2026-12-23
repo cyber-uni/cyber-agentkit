@@ -14,7 +14,7 @@ cyber-agentkit asset create <arguments> [options]
 
 | Argument | Type | Required | Description |
 | --- | --- | --- | --- |
-| `path` | string | yes | Asset path inside `assets/`, such as `data/rules.json`. With --copy, the asset name. |
+| `path` | string | yes | Asset path inside `assets/`, such as `data/rules.json`. With --copy, the asset name, bare or a full file name. |
 
 ## Options
 
@@ -24,7 +24,7 @@ cyber-agentkit asset create <arguments> [options]
 | `--root` | string | no | The directory the repository is found from. Defaults to the current directory. |
 | `--content` | string | no | The text to write. |
 | `--from` | string | no | A local file whose bytes to write. |
-| `--default` | string | no | With --copy, the calling skill's folder: its `assets/<name>.<ext>` is the `default` source. |
+| `--default` | string | no | With --copy, the calling skill's folder: its asset of that name in `assets/` is the `default` source. |
 | `--copy` | string | no | Copy the asset of this source: a plugin's name, `default` (the skill's own file), `project`, or `user`. `managed` is refused. |
 | `--scope` | string | no | With --copy, where the copy goes: project (default), `.agents/assets/`, or user, `~/.agents/assets/`. |
 
