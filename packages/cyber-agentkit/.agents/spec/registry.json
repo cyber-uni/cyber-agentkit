@@ -34389,6 +34389,17 @@
 							]
 						}
 					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R85",
+							"resolved": [
+								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
@@ -34531,6 +34542,17 @@
 					]
 				},
 				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R92",
+							"resolved": [
+								".agents/spec/asset/README.md#R92"
+							]
+						}
+					]
+				},
+				"E8": {
 					"references": [
 						{
 							"list": "sdd.from",

@@ -65,7 +65,7 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
 
 ## R85
 
-- **R85.1** (induced) cli -> load-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E1`, `src/assets/asset-resolve.command.test.ts#E2`, `src/assets/asset-resolve.command.test.ts#E3`.
+- **R85.1** (induced) cli -> load-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E1`, `src/assets/asset-resolve.command.test.ts#E2`, `src/assets/asset-resolve.command.test.ts#E3`, `src/assets/asset-resolve.command.test.ts#E6`.
   <!-- ail sdd.from: asset-resolve-command -->
 - **R85.2** (induced) load-command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E5`.
   <!-- ail sdd.from: resolve-asset -->
@@ -107,7 +107,7 @@ The realization of the [asset](README.md) design criteria that #798 touches. The
 
 ## R92
 
-- **R92.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E3`, `src/assets/resolve-asset.test.ts#E7`.
+- **R92.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E3`, `src/assets/resolve-asset.test.ts#E7`, `src/assets/resolve-asset.test.ts#E8`.
   <!-- ail sdd.from: resolve-asset -->
 
 ## R93
