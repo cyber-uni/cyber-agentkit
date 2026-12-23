@@ -5,6 +5,7 @@ import type {
 	InstructionModel,
 	InstructionProblemCode,
 } from './instruction-model.js'
+import { findMissedOptIn } from './missed-opt-in.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 
@@ -20,8 +21,8 @@ const failingCodes: readonly InstructionProblemCode[] = [
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */
 export type InstructionCheckProblem = {
 	severity: 'error' | 'warning' | 'info'
-	/** A problem the model holds, `unknown-key` for an annotation key the reader does not know, or `unplaced-key` for a core key where it has no effect. */
-	code: InstructionProblemCode | 'unknown-key' | 'unplaced-key'
+	/** A problem the model holds, `unknown-key` for an annotation key the reader does not know, or `unplaced-key` for a core key where it has no effect, or `missed-opt-in` for `ail` comments in a file that does not opt in. */
+	code: InstructionProblemCode | 'unknown-key' | 'unplaced-key' | 'missed-opt-in'
 	message: string
 	/** The index in the model's `sections` of the section it sits in; absent for one of the whole file. */
 	section?: number
@@ -31,9 +32,9 @@ export type InstructionCheckProblem = {
 	line: number
 }
 
-/** What checking a file answers. A file that does not opt in has no problems to report. */
+/** What checking a file answers. A file that does not opt in is not checked; `missed` warns when its `ail` comments show it was meant to. */
 export type InstructionCheck =
-	| { optedIn: false }
+	| { optedIn: false; missed?: InstructionCheckProblem }
 	| { optedIn: true; failing: InstructionCheckProblem[]; warnings: InstructionCheckProblem[] }
 
 /** `strict` makes a warning fail the check too; an `info` problem asks nothing of the author, and never does. */
@@ -67,7 +68,11 @@ export function checkInstructionFile(
 	options?: InstructionCheckOptions,
 ): InstructionCheck {
 	const parsed = parseInstructionFile(text, path)
-	return parsed ? checkInstructionModel(parsed, lookup, options) : { optedIn: false }
+	if (parsed) return checkInstructionModel(parsed, lookup, options)
+	const missed = findMissedOptIn(text)
+	return missed
+		? { optedIn: false, missed: { severity: 'warning', code: 'missed-opt-in', ...missed } }
+		: { optedIn: false }
 }
 
 /**

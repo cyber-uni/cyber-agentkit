@@ -6,7 +6,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 const head = '<!-- ail 1.0 -->\n# T\n'
 
 it('E1: a file that does not opt in is not opted in', () => {
-	expect(checkInstructionFile('# Plain\n\n## A\n<!-- ail id: a -->\n', 'AGENTS.md')).toEqual({ optedIn: false })
+	expect(checkInstructionFile('# Plain\n\n## A\n', 'AGENTS.md')).toEqual({ optedIn: false })
 })
 
 it('E2: a duplicate id, an invalid id, and an unresolved edge are failing', () => {

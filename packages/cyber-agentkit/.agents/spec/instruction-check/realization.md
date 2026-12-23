@@ -177,3 +177,8 @@ the pieces that carry it out: the checker and the finder in `src/instruction-lan
 ## instruction-check#R41
 
 - R41-E1 (induced, from check-instruction-file.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E15`.
+
+## instruction-check#R42
+
+- R42-E1 (induced, from missed-opt-in.ts) command -> checker: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/missed-opt-in.test.ts#E27`, `src/instruction-language/missed-opt-in.test.ts#E28`.
+- R42-E2 (induced, from instruction.command.ts) caller -> commands: [commands intent](../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-check.command.test.ts#E37`.
