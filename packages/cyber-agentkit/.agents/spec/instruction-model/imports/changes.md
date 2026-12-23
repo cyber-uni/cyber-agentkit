@@ -501,3 +501,23 @@ Induced 2026-12-23 from the cold judge's finding: `{R1..R3}` fits both the range
 ## R33
 
 Induced 2026-12-23 from the cold judge's finding: a list of URLs names no URL, so a use of its key could be read by either form.
+
+## R7.4
+
+Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.
+
+## R7.5
+
+Induced from how the code is split in cyber-agentkit#795: explain calls commands.
+
+## R32.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.
+
+## R32.2
+
+Induced from how the code is split in cyber-agentkit#795: tree calls short-keys.
+
+## R33.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls short-keys.

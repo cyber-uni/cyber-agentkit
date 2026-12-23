@@ -106,6 +106,10 @@ verdicts and the plan of a file's plugin sections.
   <!-- ail sdd.from: instruction-command -->
 - **R7.3** (induced) skill-check -> instruction-checks: [instruction checks intent](../../../../src/skill-design/instruction-checks.spec.md#intent). Tests: vitest tests `src/skill-design/instruction-checks.test.ts#E10`.
   <!-- ail sdd.from: instruction-checks -->
+- **R7.4** (induced) tree -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E26`.
+  <!-- ail sdd.from: parse-instruction-tree -->
+- **R7.5** (induced) explain -> commands: [explain intent](../../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.short-keys.test.ts#E40`.
+  <!-- ail sdd.from: instruction-explain -->
 
 ## R8
 
@@ -266,3 +270,15 @@ verdicts and the plan of a file's plugin sections.
   <!-- ail sdd.from: format-instruction-file -->
 - **R31.3** (induced) tree -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E26`.
   <!-- ail sdd.from: parse-instruction-tree -->
+
+## R32
+
+- **R32.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E7`.
+  <!-- ail sdd.from: short-keys -->
+- **R32.2** (induced) tree -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-key-changes.test.ts#E26`.
+  <!-- ail sdd.from: parse-instruction-tree -->
+
+## R33
+
+- **R33.1** (induced) reader -> short-keys: [short keys intent](../../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E33`.
+  <!-- ail sdd.from: short-keys -->

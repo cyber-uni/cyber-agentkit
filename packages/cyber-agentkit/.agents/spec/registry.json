@@ -13075,6 +13075,24 @@
 						}
 					]
 				},
+				"R7.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R7.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain",
+							"resolved": []
+						}
+					]
+				},
 				"R8.1": {
 					"references": [
 						{
@@ -13467,6 +13485,33 @@
 						{
 							"list": "sdd.from",
 							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R32.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						}
+					]
+				},
+				"R32.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "parse-instruction-tree",
+							"resolved": []
+						}
+					]
+				},
+				"R33.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
 							"resolved": []
 						}
 					]
@@ -14585,6 +14630,25 @@
 				"Q3",
 				"Q4"
 			]
+		},
+		".agents/spec/instruction-model/mentions/realization.md": {
+			"statements": {
+				"R11.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "short-keys",
+							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "parse-mentions",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
 		},
 		".agents/spec/instruction-model/merge-across-files/README.md": {
 			"statements": {
@@ -38367,9 +38431,10 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "imports#R7",
+							"item": "imports#{R7, R32}",
 							"resolved": [
-								".agents/spec/instruction-model/imports/spec.md#R7"
+								".agents/spec/instruction-model/imports/spec.md#R7",
+								".agents/spec/instruction-model/imports/spec.md#R32"
 							]
 						}
 					]
@@ -38586,10 +38651,11 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "imports#{R18, R19}",
+							"item": "imports#{R18, R19, R7}",
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R18",
-								".agents/spec/instruction-model/imports/spec.md#R19"
+								".agents/spec/instruction-model/imports/spec.md#R19",
+								".agents/spec/instruction-model/imports/spec.md#R7"
 							]
 						}
 					]
@@ -38660,6 +38726,18 @@
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R13",
 								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
+						}
+					]
+				},
+				"E33": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R33, R26}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R33",
+								".agents/spec/instruction-model/imports/spec.md#R26"
 							]
 						}
 					]
