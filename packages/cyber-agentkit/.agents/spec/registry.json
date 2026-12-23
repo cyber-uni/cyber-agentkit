@@ -27703,6 +27703,60 @@
 							"resolved": []
 						}
 					]
+				},
+				"R227.4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-migrate",
+							"resolved": []
+						}
+					]
+				},
+				"R227.5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-migrate",
+							"resolved": []
+						}
+					]
+				},
+				"R227.6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-migrate",
+							"resolved": []
+						}
+					]
+				},
+				"R228.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-bundle",
+							"resolved": []
+						}
+					]
+				},
+				"R228.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-bundle",
+							"resolved": []
+						}
+					]
+				},
+				"R228.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "reference-bundle",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": [
@@ -29388,6 +29442,17 @@
 							"item": "UC22",
 							"resolved": [
 								".agents/spec/reference/write/README.md#UC22"
+							]
+						}
+					]
+				},
+				"R228": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC5",
+							"resolved": [
+								".agents/spec/reference/write/README.md#UC5"
 							]
 						}
 					]

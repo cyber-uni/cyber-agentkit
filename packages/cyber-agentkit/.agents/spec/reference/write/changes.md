@@ -266,6 +266,14 @@ Record before 2026-12-23: (induced, UC23)
 
 Induced from the fix that keeps reference writes from following links elsewhere.
 
+Changed after review: defines the repository, and says what delete removes and what defaults --check does. Updated through the command: text.
+
 ## R227
 
 Induced from the fix that keeps migrate from following links elsewhere. A manual row, not a refusal of the run, since R121 already leaves what migrate cannot change to a person.
+
+Changed after review: renames that links meet no longer block other files, run twice, or bring a renamed file back. Updated through the command: text.
+
+## R228
+
+Induced after review: the folder was taken as its own boundary, so a linked folder approved what it led to.

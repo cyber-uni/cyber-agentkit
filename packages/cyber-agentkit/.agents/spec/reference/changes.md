@@ -1671,3 +1671,27 @@ Induced from reference-migrate: the edge follows how the code is split.
 ## R227.3
 
 Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.4
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.5
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R227.6
+
+Induced from reference-migrate: the edge follows how the code is split.
+
+## R228.1
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R228.2
+
+Induced from reference-bundle: the edge follows how the code is split.
+
+## R228.3
+
+Induced from reference-bundle: the edge follows how the code is split.
