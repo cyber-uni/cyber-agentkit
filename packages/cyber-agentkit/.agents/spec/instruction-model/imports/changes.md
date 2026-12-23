@@ -539,3 +539,31 @@ Assumed in cyber-agentkit#795, following how a reference by name is treated: a t
 ## R35
 
 Assumed in cyber-agentkit#795: the skill holds the default of an asset, as it does of a reference.
+
+## R9.3
+
+Induced from how the code is split in cyber-agentkit#795: reader calls resolve-edges.
+
+## R9.4
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls dependency-closure.
+
+## R9.5
+
+Induced from how the code is split in cyber-agentkit#795: caller calls instruction-checks.
+
+## R9.6
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.
+
+## R34.1
+
+Induced from how the code is split in cyber-agentkit#795: reader calls resolve-edges.
+
+## R35.1
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls dependency-closure.
+
+## R35.2
+
+Induced from how the code is split in cyber-agentkit#795: caller calls commands.

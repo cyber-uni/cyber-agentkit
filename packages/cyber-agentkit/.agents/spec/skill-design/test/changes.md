@@ -733,3 +733,7 @@ Induced from how the code is split in cyber-agentkit#795: runner calls stale-cas
 ## R258
 
 Induced for cyber-agentkit#795: an asset a section depends on counts as a reference it depends on does (R232).
+
+## R258.1
+
+Induced from how the code is split in cyber-agentkit#795: inputs calls dependency-closure.
