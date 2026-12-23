@@ -245,3 +245,11 @@ Record before 2026-12-23: (directed, [cyber-agentkit#707](https://github.com/cyb
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#707; added sdd.decided-by cyber-agentkit#707.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-explain#R45; added sdd.from instruction-explain#UC1.19; removed sdd.from .agents/spec/instruction-explain/README.md R45; removed sdd.from .agents/spec/instruction-explain/README.md UC1.19.
+
+## E40
+
+Induced from `readLine`, `sectionDependencies` (cyber-agentkit#795).
+
+## E41
+
+Induced from `declarationsRead` (cyber-agentkit#795).

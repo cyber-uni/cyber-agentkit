@@ -23,6 +23,8 @@ export type DependencyLookup = (key: string) => InstructionModel | undefined
 export type SectionRead = {
 	/** The item as written. */
 	target: string
+	/** What the short key it is written with stands for in the file, with its address; absent when it is written with none. */
+	standsFor?: string
 	line: number
 	status: InstructionEdgeStatus
 	reason?: InstructionEdgeReason
@@ -182,6 +184,7 @@ export function sectionDependencies(
 					const leadsTo = nodeOf(entry.model, edge)?.name
 					return {
 						target: edge.target,
+						...(edge.standsFor === undefined ? {} : { standsFor: edge.standsFor }),
 						line: edge.line,
 						status: edge.status,
 						...(edge.reason === undefined ? {} : { reason: edge.reason }),

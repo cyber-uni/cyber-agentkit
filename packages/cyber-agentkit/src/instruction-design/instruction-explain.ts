@@ -1,7 +1,11 @@
 import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { effectiveFrontMatter, frontMatterBlock } from '../instruction-language/front-matter.js'
-import type { InstructionModel } from '../instruction-language/instruction-model.js'
+import type {
+	InstructionDeclaration,
+	InstructionEdge,
+	InstructionModel,
+} from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { instructionRecordKeys } from '../instruction-language/record-keys.js'
 import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
@@ -100,10 +104,22 @@ export type StaleFacts = {
 	parts?: ReadPart[]
 	/** The keys of the file's front matter that no scope reads, for the file root. */
 	unread?: string[]
+	/** For the root of a file that declares short keys, each declaration with the scopes that read it (R35). */
+	declarations?: ReadDeclaration[]
 	/** What else reads the entry and is not listed, each as a sentence. */
 	notListed?: string[]
 	/** Why the lists can hold more than one edit stales; absent when they are exact for any edit to the entry's text. */
 	mayListMore?: MayListMore[]
+}
+
+/**
+ * A declaration of a short key, and the scopes a dependency that uses the key belongs to: a change to it makes those
+ * stale, and no scope when no dependency uses it (R35). `key` is absent for what a reference implements by its own line.
+ */
+export type ReadDeclaration = Pick<InstructionDeclaration, 'key' | 'kind' | 'target' | 'line'> & {
+	scopes: string[]
+	/** For a plugin's shared reference, the scopes of each skill of the plugin (R42). */
+	loadedBy?: { skill: string; scopes: string[] }[]
 }
 
 /** A criterion of the skill as the skill tools read it, with its line in its file, from 1; one with no `C<n>` has no id (R43). */
@@ -807,11 +823,13 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 	const held = skill ? heldCriteria(skill, (file) => (file === rel ? model : models.model(file))) : []
 	const measured = skill || !request.saved ? undefined : measuredTexts(request.path, text, model, request.saved)
 	const sectionByName = new Map(facts.map((item) => [item.name, item.section]))
+	const declarations = declarationsRead(model, text, reader, loaders)
 	const regionIn = (name: string) => (sectionByName.has(name) ? regionOf(model, text, sectionByName.get(name)) : [])
 	const sections = facts
 		.filter((item) => only === undefined || item.section === only)
 		.map(({ stale, staleByEntry, ...item }): ExplainedSection => {
 			const byEntry = staleByEntry ? { byEntry: staleByEntry } : {}
+			const declared = item.section === undefined && declarations.length ? { declarations } : {}
 			const section = item.section === undefined ? undefined : model.sections[item.section]
 			const heading = section?.heading
 			const criteria = held.filter(({ at }) => at === item.name).map(({ at: _at, ...criterion }) => criterion)
@@ -852,6 +870,7 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 						sections: stale,
 						...byEntry,
 						...(loadedBy.length ? { loadedBy } : {}),
+						...declared,
 						...(mayListMore.length ? { mayListMore } : {}),
 						...(outer.length ? { enclosing: outer, ...(outerParts ? { mayListMore: ['parts' as const] } : {}) } : {}),
 					},
@@ -880,6 +899,7 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 					...(outer.length ? { enclosing: outer } : {}),
 					...(isRoot || mayListMore.includes('parts') || found.parts.length > 1 ? { parts: found.parts } : {}),
 					...(unread.length ? { unread } : {}),
+					...declared,
 					...(description
 						? {
 								notListed: [
@@ -905,6 +925,60 @@ export function explainInstruction(request: ExplainRequest): SectionsExplanation
 		model,
 		sections,
 	}
+}
+
+/**
+ * The scopes of a skill a dependency written with the short key belongs to: those that read the text the dependency is
+ * in, or, for one of an entry, that read that entry (skill-design/test R239). A skill that does not opt in takes no input
+ * from a dependency (R178), so none of its scopes reads what the key stands for.
+ */
+function scopesUsing(reader: Reader, model: InstructionModel, text: string, key: string): string[] {
+	const opted = parseInstructionFile(readFileSync(join(reader.skill.folder, 'SKILL.md'), 'utf8'), 'SKILL.md')
+	if (opted === undefined) return []
+	const lines = text.split('\n')
+	const startOf = (line: number) => lines.slice(0, line - 1).reduce((at, one) => at + one.length + 1, 0)
+	const uses = model.edges.filter((edge) => edge.key === key)
+	const ofThisFile = (scope: ScopeInputs, input: string) =>
+		(scope.covers[input]?.texts ?? []).some((covered) => reader.place(covered) !== undefined)
+	const reads = (scope: ScopeInputs, edge: InstructionEdge) => {
+		if (edge.entry === undefined) {
+			const start = startOf(edge.line)
+			return readsOf(reader, scope, [{ start, end: start + (lines[edge.line - 1]?.length ?? 0) }]).inputs.length > 0
+		}
+		const at = model.entries?.[edge.entry]?.range.start ?? -1
+		const holding = (model.entries ?? []).filter(({ range }) => at >= range.start && at < range.end)
+		return Object.keys(scope.covers).some((input) =>
+			holding.some(({ idPath }) => idPath !== undefined && input.endsWith(`#${idPath}`) && ofThisFile(scope, input)),
+		)
+	}
+	return Object.entries(reader.closures.scopes)
+		.filter(([, scope]) => uses.some((edge) => reads(scope, edge)))
+		.map(([name]) => name)
+		.sort()
+}
+
+/** Each declaration of the file with the scopes that read it, when some skill's scopes are known; none otherwise (R35). */
+function declarationsRead(
+	model: InstructionModel,
+	text: string,
+	own: Reader | undefined,
+	loaders: Reader[],
+): ReadDeclaration[] {
+	if (!own && !loaders.length) return []
+	return (model.declarations ?? []).map(({ key, kind, target, line }) => {
+		const scopesOf = (reader: Reader) => (key === undefined ? [] : scopesUsing(reader, model, text, key))
+		const loadedBy = loaders
+			.map((other) => ({ skill: other.skill.folderName, scopes: scopesOf(other) }))
+			.filter(({ scopes }) => scopes.length > 0)
+		return {
+			...(key === undefined ? {} : { key }),
+			kind,
+			target,
+			line,
+			scopes: own ? scopesOf(own) : [],
+			...(loadedBy.length ? { loadedBy } : {}),
+		}
+	})
 }
 
 /** Whether some input of some scope hashes text in the spans. */
@@ -1020,7 +1094,7 @@ const mayListMoreWords: Record<MayListMore, string> = {
 	'criteria-ids': 'a change that keeps every criterion id stales none of the cases that follow the criteria list',
 	unplaced: "a named reference's text could not be placed in the file, so it counts as read anywhere in it",
 	'reference-front-matter':
-		'the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description` and the record keys (' +
+		'the front matter counts as read by every scope that reads the named reference this file resolves: when the reference opts in, any key of it but `description`, the declarations of short keys, and the record keys (' +
 		instructionRecordKeys.map((key) => `\`${key}\``).join(', ') +
 		') is an input of its own, and a record key, or any key of one that did not opt in, stales them only through what the reference resolves to',
 }
@@ -1029,19 +1103,29 @@ const reasons = (items: MayListMore[]) => items.map((item) => mayListMoreWords[i
 
 /** How one edge a section declares reads: where it leads, or why it leads nowhere, with the model's own message. */
 function readLine(read: SectionRead, model: InstructionModel): string {
-	if (read.leadsTo !== undefined && isUrl(read.leadsTo))
-		return `line ${read.line}: ${read.target} (a URL, not followed)`
-	if (read.leadsTo !== undefined) return `line ${read.line}: ${read.target} -> ${read.leadsTo}`
-	if (read.status === 'unchecked') return `line ${read.line}: ${read.target}: not checked`
+	const written = `line ${read.line}: ${read.target}${read.standsFor === undefined ? '' : ` (${read.standsFor})`}`
+	if (read.leadsTo !== undefined && isUrl(read.leadsTo)) return `${written} (a URL, not followed)`
+	if (read.leadsTo !== undefined) return `${written} -> ${read.leadsTo}`
+	if (read.status === 'unchecked') return `${written}: not checked`
 	const problem = model.problems.find(
 		(item) => item.code === 'unresolved-edge' && item.line === read.line && item.message.includes(`\`${read.target}\``),
 	)
-	return `line ${read.line}: ${read.target}: unresolved, ${problem?.message ?? read.reason ?? 'it names nothing'}`
+	return `${written}: unresolved, ${problem?.message ?? read.reason ?? 'it names nothing'}`
 }
 
 /** A stored comparison in the text report: its name, what it found, and why a change here reaches it. */
 const comparisonWords = ({ name, winner, at, through }: StaleComparison) =>
 	`${name} (winner ${winner}, saved ${at}${through ? `, measures ${through.join(', ')}, which depends on this` : ''})`
+
+/** One declaration of a short key, with the scopes that read it. */
+function declarationLine({ key, kind, target, line, scopes, loadedBy }: ReadDeclaration): string {
+	const readBy = [
+		...(scopes.length ? [scopes.join(', ')] : []),
+		...(loadedBy ?? []).map((other) => `${other.scopes.join(', ')} of the skill ${other.skill}`),
+	]
+	const what = key === undefined ? `implements ${target}` : `${key} (${kind}) ${target}`
+	return `      line ${line}: ${what}: ${readBy.length ? `read by ${readBy.join('; ')}` : 'read by no scope'}`
+}
 
 function sectionText(
 	item: ExplainedSection,
@@ -1061,6 +1145,7 @@ function sectionText(
 		loadedBy,
 		parts,
 		unread,
+		declarations,
 		notListed,
 		mayListMore,
 	} = item.stale
@@ -1116,6 +1201,7 @@ function sectionText(
 				]
 			: []),
 		...(unread?.length ? [`    read by no scope: ${unread.join(', ')} in the front matter`] : []),
+		...(declarations?.length ? ['    declarations of short keys:', ...declarations.map(declarationLine)] : []),
 	]
 	const here = searched === undefined ? 'no section here' : `no section here, and no case of the plugin ${searched}`
 	const none = unknown ? `${here}; not searched: ${unsearched(searched)}` : 'nothing'

@@ -33175,6 +33175,36 @@
 							"resolved": []
 						}
 					]
+				},
+				"E40": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R46",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R46"
+							]
+						}
+					]
+				},
+				"E41": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "instruction-explain#R35",
+							"resolved": [
+								".agents/spec/instruction-explain/README.md#R35"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "test#{R253, R255}",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R253",
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
