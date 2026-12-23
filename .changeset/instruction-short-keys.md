@@ -1,0 +1,7 @@
+---
+"cyber-agentkit": minor
+---
+
+Let an instruction file give a file, a URL, or a reference a short key, and use the key wherever a dependency or a mention names it. Declare it with `ail.imports.<key>` in front matter, or `imports.<key>` in the comment that opts the file in, and write `depends: ctl#setup` or `[ctl#R4]`. `ail.implements.<key>` also says the file fulfils what the target asks for. `instruction` commands, `skill check`, and `skill test` follow the keys, and adding one re-runs no eval case.
+
+`instruction check` now warns of another tool's key in the comment that opts a file in, and `instruction format` keeps that tool's own comment apart from it.

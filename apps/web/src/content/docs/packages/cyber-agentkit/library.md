@@ -166,6 +166,12 @@ stale. A heading, code, a comment, and a Markdown link hold no mention. Text tha
 as a link, such as `[#R4](note)`, is a `hidden-mention` warning. Below, trace, delete, and the rewriting functions treat a
 mention as they treat a `depends` edge, and a trace marks it with `mention: true`.
 
+A file can give a target a short key, with `ail.imports.<key>` or `ail.implements.<key>` in its frontmatter, or `imports.<key>` or
+`implements.<key>` in its opt-in comment. The model holds each one it can use in `declarations` (type `InstructionDeclaration`). An
+edge or a mention written with a key keeps its `target` as written, and has the `key`, what it `standsFor`, and the same `path`,
+`reference`, `id`, and `parsed` as the target written out. `parseInstructionFile()` does not look for a declared file:
+`checkInstructionFile` does.
+
 The functions that take an address answer `{ status }`: `found` or `rewritten`, `not-opted-in`, `not-found`, `ambiguous` with
 the `paths` it matches, or a refusal of their own. A rewriting function reads its result back before it answers. When an edge or a mention would name nothing, or another
 declaration than it did, it answers `broken-edge` with the file and the target, or `ambiguous`, and rewrites nothing.
