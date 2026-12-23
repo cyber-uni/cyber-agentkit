@@ -664,6 +664,10 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-migrate -->
 - **R227.6** (induced) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `reads as the user’s own a folder the repository only links to`.
   <!-- ail sdd.from: reference-migrate -->
+- **R227.7** (induced) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `gives the new name to another file when the one a link to a moved file holds stays`.
+  <!-- ail sdd.from: reference-migrate -->
+- **R227.8** (induced) commands -> migrator: integration test `src/references/reference-write-links.test.ts` `keeps a file’s own change when a sibling linked out keeps its name from moving`.
+  <!-- ail sdd.from: reference-migrate -->
 
 ## R228
 
