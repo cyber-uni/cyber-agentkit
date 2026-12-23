@@ -411,6 +411,56 @@ describe('migrate and links', () => {
 		expectManual(s, data)
 	})
 
+	it('moves a file to a name that a file linked outside does not take', () => {
+		const s = setup()
+		write(s.home, 'acme/references/_renames.yaml', 'old1: new\nold2: new\n')
+		link(write(s.outside, 'old1.md', legacy), s.root, '.agents/references/old1.md')
+		const own = write(s.root, '.agents/references/old2.md', legacy)
+
+		const rows = migrate(s, { write: true }).rows.filter((row) => row.path === own)
+		expect(rows.filter((row) => row.manual !== undefined)).toEqual([])
+		expect(readFileSync(join(s.root, '.agents/references/new.md'), 'utf8')).toContain('merge: replace')
+	})
+
+	it('reads once a folder that two places lead to', () => {
+		const s = setup()
+		write(s.home, 'acme/references/_renames.yaml', 'old: new\n')
+		write(s.root, '.agents/references/old.md', legacy)
+		link(join(s.root, '.agents/references'), s.root, 'pkg/.agents/references')
+		write(s.root, 'pkg/package.json', '{}')
+
+		const plan = migrate(s, { write: true })
+		expect(plan.rows.filter((row) => row.form === 'renamed')).toHaveLength(1)
+		expect(existsSync(join(s.root, '.agents/references/new.md'))).toBe(true)
+	})
+
+	it('reads as the user’s own a folder the repository only links to', () => {
+		const s = setup()
+		const own = write(s.home, '.agents/references/name.md', legacy)
+		link(dirname(own), s.root, '.agents/references')
+
+		const plan = migrate(s, { write: true })
+		expect(plan.rows.filter((row) => row.manual !== undefined)).toEqual([])
+		expect(readFileSync(own, 'utf8')).toContain('merge: replace')
+	})
+
+	it.each([
+		['a file', 'old.md', 'old.md'],
+		['a link', 'old.md', 'shared.md'],
+	])('leaves to a person a link that leads by %s the plan moves', (_, first, last) => {
+		const s = setup()
+		write(s.home, 'acme/references/_renames.yaml', 'old: new\n')
+		const file = write(s.root, `.agents/references/${last}`, legacy)
+		if (first !== last) link(file, s.root, `.agents/references/${first}`)
+		const via = link(join(s.root, '.agents/references', first), s.root, '.agents/references/z.md')
+
+		const rows = migrate(s, { write: true }).rows.filter((row) => row.path === via)
+		expect(rows.length).toBeGreaterThan(0)
+		expect(rows.every((row) => row.manual !== undefined)).toBe(true)
+		expect(existsSync(join(s.root, '.agents/references/old.md'))).toBe(false)
+		expect(existsSync(join(s.root, '.agents/references/new.md'))).toBe(true)
+	})
+
 	it('does not move a file onto a link to nothing', () => {
 		const s = setup()
 		write(s.home, 'acme/references/_renames.yaml', 'old: new\n')

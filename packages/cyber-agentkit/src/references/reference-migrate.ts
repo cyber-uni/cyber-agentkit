@@ -1,5 +1,6 @@
 import { type Dirent, existsSync, readdirSync, renameSync, rmdirSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
+import { linkLocation, within } from '../assets/link-location.js'
 import { isRecord } from '../plugins/json-file.js'
 import { editFrontmatter } from './create-reference.js'
 import { type AliasIndex, aliasIndex, movedOwner, movedPin } from './reference-aliases.js'
@@ -86,6 +87,8 @@ type Operation = {
 	/** The place it sits in, and the name it takes there: a rename moves the files of a name together. */
 	place: Place
 	name: string
+	/** Why links keep the files of its name from being renamed: none of them is changed. */
+	blocked?: string | undefined
 }
 
 const dataSuffixes = dataExtensions.map(({ extension }) => extension)
@@ -165,10 +168,15 @@ function placesOf(layers: ReferenceLayers, root: string, options: MigrateOptions
 			folder,
 		})),
 	]
+	// Folders that lead to one place are read once. A repository folder that only links to the user's own
+	// is left out, so the user tier reads it as the person's.
+	const where = (dir: string) => linkLocation(dir)?.real ?? resolve(dir)
+	const own = where(userReferencesDir(options.home))
 	const seen = new Set<string>()
-	return places.filter(({ dir }) => {
-		const key = resolve(dir)
-		if (seen.has(key)) return false
+	return places.filter(({ tier, dir }) => {
+		const key = where(dir)
+		const borrowed = tier !== 'user' && key === own && linkRefusal(dir, writeBound(tier, root, options.home), root)
+		if (seen.has(key) || borrowed) return false
 		seen.add(key)
 		return true
 	})
@@ -229,11 +237,23 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 		const claimed = new Set<string>()
 		const held = heldFiles(place)
 		if (place.tier === 'default') held.push(...oldDefaults(place, names, held))
+		/** The names whose files links keep from being renamed, so none claims the new name. */
+		const blocked = new Map<string, string>()
+		for (const file of renames ? held : []) {
+			const [target, ...others] = targetsOf(file.name)
+			if (!target || others.length) continue
+			const bound = writeBound(place.tier, root, options.home)
+			const move = movePaths(place, file, target.to)
+			const refusal = [file.path, move.moveFrom, move.moveTo]
+				.map((path) => linkRefusal(path, bound, root))
+				.find((found) => found !== undefined)
+			if (refusal !== undefined) blocked.set(file.name, refusal)
+		}
 		for (const file of held) {
 			const targets = renames ? targetsOf(file.name) : []
 			if (names && !names.has(file.name) && !targets.some(({ to }) => names.has(to))) continue
 			const base = { path: file.path, tier: place.tier, ...where, name: file.name }
-			const operation: Operation = { path: file.path, place, name: file.name }
+			const operation: Operation = { path: file.path, place, name: file.name, blocked: blocked.get(file.name) }
 			if (file.kind === 'markdown' || file.kind === 'metadata') {
 				const raw = tryRead(file.path) ?? ''
 				const { metadata, body } = parseDocument(raw, () => {})
@@ -280,7 +300,7 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 					Object.assign(operation, { moveFrom: file.path, moveTo: to })
 				}
 			}
-			if (targets.length) renameRow(place, file, targets, claimed, base, rows, operation)
+			if (targets.length) renameRow(place, file, targets, blocked.get(file.name), claimed, base, rows, operation)
 			if (operation.content !== undefined || operation.moveTo !== undefined) operations.push(operation)
 		}
 		if (renames) {
@@ -298,7 +318,7 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 		const refusal = refused.get(row.path)
 		if (refusal === undefined || row.manual !== undefined) continue
 		const { to: _, ...kept } = row
-		rows[index] = { ...kept, manual: `${refusal} migrate leaves it as it is; change it by hand.` }
+		rows[index] = { ...kept, manual: leftAlone(refusal) }
 	}
 	let written = false
 	if (options.write) {
@@ -314,30 +334,37 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 	return { rows, written, warnings: [...renameTable(layers).warnings] }
 }
 
-/**
- * Why links keep each refused change off its file, by the file's path. A rename moves the files of a
- * name together, so one of them refused refuses the others' moves.
- */
+/** Why links keep each refused change off its file, by the file's path. */
 function linkRefusals(operations: readonly Operation[], root: string, home: string): Map<string, string> {
 	const refused = new Map<string, string>()
-	const renames = new Map<string, string>()
-	const key = ({ place, name }: Operation) => join(place.dir, name)
-	for (const operation of operations) {
-		const { path, moveFrom, moveTo, place } = operation
+	for (const { path, moveFrom, moveTo, place, blocked } of operations) {
+		if (blocked !== undefined) {
+			refused.set(path, blocked)
+			continue
+		}
 		const bound = writeBound(place.tier, root, home)
 		for (const touched of [path, moveFrom, moveTo]) {
 			const refusal = touched === undefined ? undefined : linkRefusal(touched, bound, root)
 			if (refusal === undefined) continue
 			refused.set(path, refusal)
-			if (moveTo !== undefined) renames.set(key(operation), refusal)
 			break
 		}
 	}
+	// A write through a link to a file the plan moves would bring the old file back.
+	const moved = operations.flatMap((operation) => {
+		const { path, moveFrom } = operation
+		if (moveFrom === undefined || refused.has(path)) return []
+		// A rename moves a link itself, not what it leads to.
+		const folder = linkLocation(dirname(moveFrom))?.real
+		return folder === undefined ? [] : [{ operation, entry: join(folder, basename(moveFrom)) }]
+	})
 	for (const operation of operations) {
-		const refusal = renames.get(key(operation))
-		if (refusal !== undefined && operation.moveTo !== undefined && !refused.has(operation.path)) {
-			refused.set(operation.path, refusal)
-		}
+		const { path, content } = operation
+		const location = content === undefined || refused.has(path) ? undefined : linkLocation(path)
+		if (!location?.followed.length) continue
+		const passes = [...location.followed, location.real]
+		const gone = moved.some((move) => move.operation !== operation && passes.some((at) => within(move.entry, at)))
+		if (gone) refused.set(path, `${path} is a link to a file this run renames.`)
 	}
 	return refused
 }
@@ -369,6 +396,7 @@ function renameRow(
 	place: Place,
 	file: Held,
 	targets: readonly { to: string; by: string }[],
+	refusal: string | undefined,
 	claimed: Set<string>,
 	base: Omit<MigrationRow, 'form' | 'from'>,
 	rows: MigrationRow[],
@@ -384,6 +412,10 @@ function renameRow(
 		return
 	}
 	const { to } = targets[0] as { to: string }
+	if (refusal !== undefined) {
+		rows.push({ ...row, manual: leftAlone(refusal) })
+		return
+	}
 	// A metadata file moves with its data file; only one of a name's files claims the new name.
 	const companion = file.kind === 'metadata' || file.kind === 'data'
 	if ((holdsName(place, to) && !claimed.has(to)) || (claimed.has(to) && !companion)) {
@@ -396,8 +428,19 @@ function renameRow(
 	claimed.add(to)
 	const into = file.folderForm ? `${to}/` : `${to}${file.suffix}`
 	rows.push({ ...row, to: into })
-	const moveFrom = file.folderForm ? dirname(file.path) : file.path
-	Object.assign(operation, { moveFrom, moveTo: join(place.dir, file.folderForm ? to : `${to}${file.suffix}`) })
+	Object.assign(operation, movePaths(place, file, to))
+}
+
+/** What renaming a file to `to` moves, and where. */
+function movePaths(place: Place, file: Held, to: string): { moveFrom: string; moveTo: string } {
+	return {
+		moveFrom: file.folderForm ? dirname(file.path) : file.path,
+		moveTo: join(place.dir, file.folderForm ? to : `${to}${file.suffix}`),
+	}
+}
+
+function leftAlone(refusal: string): string {
+	return `${refusal} migrate leaves it as it is; change it by hand.`
 }
 
 function pruneEmpty(dir: string): void {
