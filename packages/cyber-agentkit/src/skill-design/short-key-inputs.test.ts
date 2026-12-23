@@ -36,7 +36,11 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 	it('E22: adds the same inputs as the target written out, a section, a file, and a missing one included (R255)', () => {
 		const keys = 'imports.own: ../SKILL.md; imports.shared: shared.md; imports.gone: missing.md; imports.x: extra.md; '
 		const short = withDepends(keys, 'own#voice, notes.md, shared#a, gone, x#nope')
-		expect(reached(inputsOf(short))).toEqual(reached(inputsOf(withDepends('', depends))))
+		const named = Object.keys(inputsOf(short)).filter((name) => name.includes('target of the short key'))
+		expect(named).toHaveLength(4)
+		expect(
+			Object.fromEntries(Object.entries(reached(inputsOf(short))).filter(([name]) => !named.includes(name))),
+		).toEqual(reached(inputsOf(withDepends('', depends))))
 		expect(reached(inputsOf(short))).toHaveProperty('references/shared.md#a')
 	})
 
@@ -71,6 +75,37 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 				read(withDepends(`imports.web: ${two}; `, 'notes.md')).scopes['write'],
 			)
 		}
+	})
+
+	it('E24: goes stale when a key is pointed at another target the scope reads already, and no other scope does (R255)', () => {
+		const x = '<!-- ail 1.0 -->\n# X\n\n## S\n<!-- ail id: s -->\n\nX.\n'
+		const files = (q: string, use: string) => ({
+			'references/x.md': x,
+			'references/y.md': x.replace('# X', '# Y'),
+			'references/write.md': `<!-- ail 1.0; imports.q: ${q}; depends: ${use} -->\n# Write\n\nRead [x](x.md#s) and [y](y.md#s).\n`,
+		})
+		for (const use of ['q', 'q#s']) {
+			const all = (q: string) => read(optedInSkill(files(q, `x.md, y.md, x.md#s, y.md#s, ${use}`))).scopes
+			const { write: before, root: _before, ...rest } = all('x.md')
+			const { write: after, root: _after, ...others } = all('y.md')
+			expect(after, use).not.toBe(before)
+			expect(others).toEqual(rest)
+		}
+	})
+
+	it("E24: goes stale when two keys change places, or two files point a key of one name at each other's target (R255)", () => {
+		const pair = (p: string, q: string) =>
+			read(withDepends(`imports.p: ${p}; imports.q: ${q}; `, 'p, q')).scopes['write']
+		expect(pair('notes.md', 'shared.md')).not.toBe(pair('shared.md', 'notes.md'))
+		const files = (one: string, two: string) =>
+			read(
+				optedInSkill({
+					'references/write.md': '<!-- ail 1.0; depends: one.md, two.md -->\n# Write\n',
+					'references/one.md': `<!-- ail 1.0; imports.k: ${one}; depends: k -->\n# One\n`,
+					'references/two.md': `<!-- ail 1.0; imports.k: ${two}; depends: k -->\n# Two\n`,
+				}),
+			).scopes['write']
+		expect(files('notes.md', 'shared.md')).not.toBe(files('shared.md', 'notes.md'))
 	})
 
 	it('E25: notes that a file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {
