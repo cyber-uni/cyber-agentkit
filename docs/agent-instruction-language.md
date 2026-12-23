@@ -550,6 +550,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 
 **Details the issue leaves open**, proposed here and not yet approved:
 
+- **The folder rule covers what a run loads**: `SKILL.md` and the files reachable from it. A maintainer's file beside it that nothing links, such as SDD's `<skill-name>.spec.md`, may name a path outside the folder ([the consumer's check](https://github.com/cyber-uni/cyber-agentkit/issues/795#issuecomment-7980087092)).
 - **An asset's name has no file extension**, unlike the issue's example ([D8](#d8-an-edge-can-name-a-reference)).
 - **A value is one target**, never a list, another key, or a target with an `#address`.
 - **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter.
