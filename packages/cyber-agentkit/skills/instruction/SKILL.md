@@ -1,7 +1,7 @@
 ---
 name: instruction
 description: Compare, check, format, find, explain, or judge an AGENTS.md or other instruction file. Compares AGENTS.md wordings by running both, checks a file for structural problems, rewrites an opted-in file in canonical form, prints a section, opts a file in and gives its sections ids, reads a syntax tree, traces a declared id, renames, deletes, moves, splits, or merges a section, shows what a change makes stale, keeps retired wordings, and tells whether a section a plugin added is current, outdated, or edited. For an AGENTS.md, CLAUDE.md, or global rule, as in "which wording of Commit Discipline works better", "check AGENTS.md for duplicate section ids", "format this opted-in file to canonical form", "make CI fail on non-canonical instruction files", "opt AGENTS.md in and give its sections ids", "rename the section id notes to impl-notes", "which plugin sections are out of date", "did I edit the section this plugin added", "retire the old wording before I reword it", or "why did my edit make this eval case stale".
-argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check <file> | format [--check] <path>... | init [--yes] <file> | find <file> <address> | tree <file> [--full] | trace <file> <address> [--also <file>]... | rename <file> <address> <next-id> [--also <file>]... | delete <file> <address> [--also <file>]... | move <file> <address> [--to <address>] [--also <file>]... | split <file> <address> --at <heading> --next-id <id> [--edge <dependent>=<part>]... [--also <file>]... | merge <file> <keep> <from> [--also <file>]... | explain <file> [--section <address>] [--case <name>] | history retire <id> --reason <text> | history check --base <ref> | judge <file> [--root <plugin root>]..."
+argument-hint: "compare <wording A> <wording B> [--cases <file>] [--runs <n>] | check [--strict] <path>... | format [--check] <path>... | init [--yes] <file> | find <file> <address> | tree <file> [--full] | trace <file> <address> [--also <file>]... | rename <file> <address> <next-id> [--also <file>]... | delete <file> <address> [--also <file>]... | move <file> <address> [--to <address>] [--also <file>]... | split <file> <address> --at <heading> --next-id <id> [--edge <dependent>=<part>]... [--also <file>]... | merge <file> <keep> <from> [--also <file>]... | explain <file> [--section <address>] [--case <name>] | history retire <id> --reason <text> | history check --base <ref> | judge <file> [--root <plugin root>]..."
 ---
 
 # Instruction
@@ -13,7 +13,7 @@ Route the request to one command, load that command's file from this skill's fol
 | Command | Use it when | Instructions |
 | --- | --- | --- |
 | `compare <wording A> <wording B> [--cases <file>] [--runs <n>]` | the author wants to know which of two wordings of an instruction serves the repository better | [references/compare.md](references/compare.md) |
-| `check <file>` | the author wants to know whether an instruction file has structural problems, such as a duplicate or invalid section id or an edge to nothing or to several sections | [references/check.md](references/check.md) |
+| `check [--strict] <path>...` | the author wants to know whether instruction files, or the folders holding them, have structural problems, such as a duplicate or invalid section id or an edge to nothing or to several sections | [references/check.md](references/check.md) |
 | `format [--check] <path>...` | the author wants opted-in instruction files, or the folders holding them, rewritten in canonical form, or wants to know whether they are canonical, as an agent does after it edits one or CI does to fail a pull request | [references/format.md](references/format.md) |
 | `init [--yes] <file>` | the author wants a file opted in to the instruction language and its sections given ids | [references/init.md](references/init.md) |
 | `find <file> <address>` | the author wants the section of an opted-in instruction file that an address names | [references/find.md](references/find.md) |
@@ -29,7 +29,7 @@ Route the request to one command, load that command's file from this skill's fol
 | `judge <file> [--root <plugin root>]...` | the author wants to know whether the plugin sections of an AGENTS.md are current, outdated, edited, the owner's own, can't tell, or missing | [references/judge.md](references/judge.md) |
 
 A wording is a file, or one section of a file named as `<file>#<id>` (a section address, in a file that opts in) or `<file>#<heading>`, such as `AGENTS.md#commits` or `AGENTS.md#Commit Discipline`. Prefer the id: it still finds the section after its heading is reworded, and the cases and results go under the id path. With
-no command named, the request is a `compare`. `check`, `find`, `tree`, `explain`, and `judge` read one file, and `trace`, `rename`, `delete`, and `move` read that file and each file `--also` names. A file that does not opt in to the
+no command named, the request is a `compare`. `find`, `tree`, `explain`, and `judge` read one file, `check` reads each file and folder named, and `trace`, `rename`, `delete`, and `move` read that file and each file `--also` names. A file that does not opt in to the
 instruction language has no sections with ids.
 
 ## Run the command
