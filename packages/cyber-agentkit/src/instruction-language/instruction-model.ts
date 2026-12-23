@@ -69,7 +69,7 @@ export type InstructionEdge = {
 	standsFor?: string
 	/** The part of a page a use of a short key for a URL names, such as `Key_Terms` for `web#Key_Terms`: kept beside the URL and never looked for (instruction-model/imports R7). */
 	address?: string
-	/** The target read as the grammar's: a URL, a `ref:` reference, a path with an optional address, or the asset a short key names. */
+	/** The target read as the grammar's: a URL, a `ref:` reference, a path with an optional address, or an `asset:` asset. */
 	parsed: InstructionTarget
 	/**
 	 * The file it names, relative to the folder the files are read from; the file's own path for a `#id` target. A URL
@@ -162,8 +162,6 @@ export type InstructionProblemCode =
 	| 'missing-declared-file'
 	/** Front matter that writes one declaration twice, so it cannot be read and the file has no model (instruction-model/imports R5). */
 	| 'repeated-declaration'
-	/** A warning: a declaration that names an asset, which is not supported yet (instruction-model/imports R9). */
-	| 'unsupported-asset'
 	/** A warning: a tool's key in the opt-in comment (instruction-model/imports R16). */
 	| 'misplaced-tool-key'
 	/** An `info`: a managed region at the end of the file is part of no section (instruction-model R40). */

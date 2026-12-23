@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import type { InstructionModel } from './instruction-model.js'
+import { parseInstructionFile } from './parse-instruction-file.js'
+import { resolveInstructionEdges } from './resolve-edges.js'
+
+const parse = (text: string) => parseInstructionFile(text, 'x.md') as InstructionModel
+const codes = (model: InstructionModel) => model.problems.map(({ code }) => code)
+const asked: string[] = []
+const held = (name: string) => {
+	asked.push(name)
+	return name === 'issue-template.md'
+}
+const check = (text: string) => resolveInstructionEdges(parse(text), undefined, undefined, held)
+
+describe('asset targets (instruction-model/imports R9)', () => {
+	it('warns of nothing and lists an asset a short key names', () => {
+		const model = parse('<!-- ail 1.0; imports.t: asset:issue-template.md -->\n# T\n')
+		expect(codes(model)).toEqual([])
+		expect(model.declarations).toMatchObject([{ parsed: { kind: 'asset', name: 'issue-template.md' } }])
+	})
+
+	it('resolves a dependency that names an asset, directly or by a key', () => {
+		asked.length = 0
+		const model = check(
+			'<!-- ail 1.0; imports.t: asset:issue-template.md; depends: asset:issue-template.md, t -->\n# T\n',
+		)
+		expect(codes(model)).toEqual([])
+		expect(model.edges).toMatchObject([
+			{ target: 'asset:issue-template.md', parsed: { kind: 'asset' }, status: 'resolved' },
+			{ target: 't', standsFor: 'asset:issue-template.md', parsed: { kind: 'asset' }, status: 'resolved' },
+		])
+		expect(asked).toEqual(['issue-template.md', 'issue-template.md'])
+	})
+
+	it('leaves it unchecked without a lookup of assets', () => {
+		const model = parse('<!-- ail 1.0; depends: asset:gone.md -->\n# T\n')
+		expect([codes(model), model.edges[0]?.status]).toEqual([[], 'unchecked'])
+	})
+
+	it('fails a dependency on an asset that is not there, and never a declaration alone', () => {
+		const model = check('<!-- ail 1.0; imports.g: asset:gone.md; depends: asset:gone.md, g -->\n# T\n')
+		expect(codes(model)).toEqual(['unresolved-edge', 'unresolved-edge'])
+		expect(model.problems[0]).toMatchObject({ reason: 'missing-reference', message: expect.stringContaining('asset') })
+		expect(codes(check('<!-- ail 1.0; imports.g: asset:gone.md -->\n# T\n'))).toEqual([])
+	})
+
+	it('fails a dependency that puts an address on an asset', () => {
+		for (const target of ['asset:issue-template.md#R1', 't#R1', 'asset:issue-template.md#', 't#{R1, R2}']) {
+			const text = `<!-- ail 1.0; imports.t: asset:issue-template.md; depends: ${target} -->\n# T\n`
+			const model = parse(text)
+			expect([target, ...new Set(codes(model))]).toEqual([target, 'unresolved-edge'])
+			expect(model.problems[0]).toMatchObject({
+				reason: 'invalid-target',
+				message: expect.stringContaining('takes no address'),
+			})
+		}
+	})
+
+	it('leaves square brackets as they were: plain for a written asset, unchecked for a key', () => {
+		const model = check('<!-- ail 1.0; imports.t: asset:gone.md -->\n# T\n\nSee [t#R1] and [asset:gone.md#R1].\n')
+		expect(codes(model)).toEqual([])
+		expect(model.mentions?.map(({ target, status }) => [target, status])).toEqual([['t#R1', 'unchecked']])
+	})
+
+	it('fails a name that is no full file name, and says to give it', () => {
+		for (const name of ['logo', 'LICENSE', '.env', 'a/b/c.md', '../x.md', 'x.select', '']) {
+			const edge = parse(`<!-- ail 1.0; depends: asset:${name} -->\n# T\n`)
+			expect([name, ...codes(edge)]).toEqual([name, 'unresolved-edge'])
+			expect(edge.problems[0]?.message).toContain('full file name')
+			const declared = parse(`<!-- ail 1.0; imports.a: asset:${name} -->\n# T\n`)
+			expect([name, ...codes(declared)]).toEqual([name, 'invalid-declaration'])
+			if (name !== '') expect(declared.problems[0]?.message).toContain('full file name')
+		}
+	})
+
+	it('takes any full file name the loader takes, a plugin before it included', () => {
+		for (const name of ['x.bat', 'x.json', 'issue-template.md', 'x.default.md', 'buddy/x.md', 'a.b'])
+			expect([name, codes(parse(`<!-- ail 1.0; imports.a: asset:${name} -->\n# T\n`))]).toEqual([name, []])
+	})
+})

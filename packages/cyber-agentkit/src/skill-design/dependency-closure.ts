@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, join, resolve as resolvePath } from 'node:path'
 import { parse } from 'yaml'
+import { isBinaryAsset } from '../assets/asset-name.js'
 import { withoutDeclarationKeys, withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
@@ -35,7 +36,8 @@ export type Span = { start: number; end: number }
  * not be given, so the input counts as reading all of the file. `front` marks the composed front matter of the named
  * reference `file` names (R238), which lies in the front matter of each file that supplies the reference.
  */
-export type CoveredText = { file: string; spans?: Span[]; unplaced?: true; front?: true }
+/** `opaque` marks a file that holds no declaration, whatever it is named: an asset. */
+export type CoveredText = { file: string; spans?: Span[]; unplaced?: true; front?: true; opaque?: true }
 
 /**
  * What one input of a scope reads: how, `whole` for a file or reference read whole, `root` for an opted-in one read at
@@ -63,7 +65,8 @@ export type Closure = {
 	slices: Slice[]
 	/**
 	 * The files a reference that does not opt in links, and what those link in turn, each as the input
-	 * `reference <name> -> <path relative to the reference's folder>` (#673).
+	 * `reference <name> -> <path relative to the reference's folder>` (#673). Each asset an edge names is one too, as
+	 * `asset <file name>`.
 	 */
 	linked: Slice[]
 	/** Each edge that did not resolve (R227), as a line for the report. */
@@ -268,6 +271,8 @@ export function skillModels(
 		metadataOf?: ((name: string) => Record<string, unknown> | undefined) | undefined
 		/** The front matter to read a file with in place of its own, by its path; none reads its own. */
 		givenOf?: ((path: string) => Record<string, unknown> | undefined) | undefined
+		/** The file a run reads an `asset:<file name>` target from. */
+		assetFile?: ((name: string) => string | undefined) | undefined
 	} = {},
 ) {
 	const texts = new Map<string, string | undefined>()
@@ -334,6 +339,7 @@ export function skillModels(
 						// A named reference does not say where it lives, so a path from it names no file.
 						(target) => (isReferenceKey(path) || text(target) === undefined ? undefined : found(target)),
 						(name) => (text(referenceKey(name)) === undefined ? undefined : found(referenceKey(name))),
+						where.assetFile && ((name) => where.assetFile?.(name) !== undefined),
 					),
 			)
 		}
@@ -377,6 +383,7 @@ export function skillModels(
 		isFolder,
 		reaches,
 		folderOf: where.folderOf,
+		assetFile: where.assetFile,
 		resolves: resolve !== undefined,
 	}
 }
@@ -406,6 +413,7 @@ export function closureOf(
 	const partial = new Map<string, PartialFile>()
 	const linked = new Map<string, { text: string; covers: CoveredText[] }>()
 	const loaded: string[] = []
+	const assets = new Map<string, { text: string; covers: CoveredText[] }>()
 	const read: { text: string; from: string }[] = []
 	const queue = [...seeds]
 	// `SKILL.md` keeps neither its description nor its argument hint: they are the trigger scope's (#526).
@@ -481,6 +489,23 @@ export function closureOf(
 		if (!isReferenceKey(key)) read.push({ text: walkedText(slice), from: dirname(key) })
 	}
 
+	// The file an asset target names is an input as it is: text as written, and a binary file by its bytes.
+	const asset = (edge: InstructionEdge, name: string, written: string, note: (why: string) => void) => {
+		if (edge.parsed.kind === 'asset' && edge.parsed.invalid)
+			return void note('is not `asset:<file name>` with a full file name and no address')
+		// With no resolver an asset is not looked up, as a reference is not (R232).
+		if (!models.assetFile) return
+		const file = models.assetFile(name)
+		if (file === undefined) {
+			note('names an asset that does not resolve')
+			missing.set(`asset ${name}`, `(unresolved) ${written}`)
+			return
+		}
+		const bytes = readFileSync(file)
+		const text = isBinaryAsset(bytes) ? `(binary) ${bytes.toString('base64')}` : modelText(bytes.toString('utf8'))
+		assets.set(`asset ${name}`, { text, covers: [{ file, opaque: true }] })
+	}
+
 	const follow = ({ from, edge }: Seed) => {
 		const written = edge.standsFor ?? edge.target
 		const where = isReferenceKey(from) ? labelOf(from) : from
@@ -499,7 +524,8 @@ export function closureOf(
 		if (edge.reason === 'unusable-short-key')
 			return void note('is written with a short key whose declaration cannot be used')
 		if (edge.reason === 'invalid-url-address') return void note('has an address that a key for a URL does not take')
-		if (edge.parsed.kind === 'url' || edge.parsed.kind === 'asset') return
+		if (edge.parsed.kind === 'url') return
+		if (edge.parsed.kind === 'asset') return asset(edge, edge.parsed.name, written, note)
 		if (edge.reason === 'invalid-target')
 			return void note('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')
 		const named = edge.reference !== undefined
@@ -609,7 +635,7 @@ export function closureOf(
 		slices: [...slices]
 			.filter(([, item]) => !inWhole(item.key))
 			.map(([name, item]) => ({ name, text: item.text, covers: item.covers })),
-		linked: [...linked].map(([name, item]) => ({ name, text: item.text, covers: item.covers })),
+		linked: [...linked, ...assets].map(([name, item]) => ({ name, text: item.text, covers: item.covers })),
 		unresolved: [...unresolved].sort(),
 		// A file that is not there covers no text.
 		missing: [...missing].map(([name, text]) => ({ name, text, covers: [] })),

@@ -92,11 +92,10 @@ See [web#other] and [web#123].
 		for (const [line, code] of problems) expect(printed()).toContain(`${file}:${line}: error ${code}: `)
 	})
 
-	it('E39: warns of a tool key in the opt-in comment and of an asset, and passes unless --strict is given (R44)', async () => {
+	it('E39: warns of a tool key in the opt-in comment and of nothing for an asset, and passes unless --strict is given (R44)', async () => {
 		const file = write('AGENTS.md', `<!-- ail 1.0; imports.logo: asset:brand.logo; sdd.state: approved -->\n${body}`)
 		expect(await run('check', file)).toBe(0)
-		expect(printed()).toContain('warning unsupported-asset: ')
-		expect(printed()).toContain('not supported yet')
+		expect(printed()).toContain('(0 failing, 1 warnings)')
 		expect(printed()).toContain('warning misplaced-tool-key: ')
 		expect(printed()).toContain('comment of its own')
 		expect(await run('check', '--strict', file)).toBe(1)

@@ -80,6 +80,7 @@ export type {
 	FoundSection,
 	InstructionAddress,
 	InstructionAnnotate,
+	InstructionAssetLookup,
 	InstructionBrokenEdge,
 	InstructionChangeRefusal,
 	InstructionCheck,

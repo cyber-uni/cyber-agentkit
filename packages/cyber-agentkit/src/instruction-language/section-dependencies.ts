@@ -109,6 +109,7 @@ export function sectionDependencies(
 	const nodeOf = (from: InstructionModel, edge: InstructionEdge): Node | undefined => {
 		if (edge.parsed.kind === 'url') return edge.status === 'unresolved' ? undefined : { name: edge.path }
 		if (edge.status !== 'resolved') return undefined
+		if (edge.parsed.kind === 'asset') return { name: `asset ${edge.parsed.name}` }
 		const key = edge.reference === undefined ? edge.path : `${referencePrefix}${edge.reference}`
 		if (edge.id === undefined) return { name: labelOf(key), key }
 		const target = modelOf(from, key)

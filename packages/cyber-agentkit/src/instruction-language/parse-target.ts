@@ -1,14 +1,15 @@
+import { parseFullAssetName } from '../assets/asset-name.js'
 import { formatIdentifier, parseIdentifier } from './identifier.js'
 import { isUrl } from './resolve-edges.js'
 import { type InstructionAddress, parseAddress } from './section-address.js'
 
 /**
- * A `depends` item as the grammar's `target`: a URL, a reference, or a path with an optional address. An asset is what
- * only a declaration of a short key names (instruction-model/imports R9), so `parseTarget` never answers one.
+ * A `depends` item as the grammar's `target`: a URL, a reference, an asset, or a path with an optional address. An
+ * asset declares no ids, so an address after one makes it invalid (instruction-model/imports R9).
  */
 export type InstructionTarget =
 	| { kind: 'url' }
-	| { kind: 'asset'; name: string }
+	| { kind: 'asset'; name: string; invalid?: true }
 	| { kind: 'reference'; name: string; address?: InstructionAddress; invalid: boolean }
 	| { kind: 'path'; file: string; address?: InstructionAddress; invalid: boolean }
 
@@ -23,12 +24,17 @@ export type InstructionTargetMember = {
 	written: 'target' | 'address' | 'range'
 }
 
+const assetPrefix = 'asset:'
 const groupPattern = /^([^#{}]*#)\{([^{}]*)\}$/
 /** More ids than one range names in any real file; past it, a range is a mistake such as `R1..R10000`. */
 const longestRange = 1000
 
 /** What follows the `#` of a short key for a URL: the name of a part of a page (instruction-model/imports R7). */
 const urlAddressPattern = /^[A-Za-z][A-Za-z0-9._-]*$/
+
+/** Why the name after `asset:` names no asset. */
+export const noFullName = (name: string) =>
+	`\`${name}\` is no full file name of an asset; give the full file name, with its extension`
 
 /** Whether the text after the `#` of a short key for a URL is the name of a part of a page. */
 export const isUrlAddress = (address: string) => urlAddressPattern.test(address)
@@ -101,6 +107,7 @@ export type InstructionTargetOffsets = {
 export function targetPartOffsets(target: string): InstructionTargetOffsets {
 	if (isUrl(target)) return { names: [], slashes: [], idDots: [], idSegments: [] }
 	if (target.startsWith('ref:')) return located(target, 4, true)
+	if (target.startsWith(assetPrefix)) return located(target, assetPrefix.length, true)
 	return located(target, 0, false)
 }
 
@@ -123,7 +130,7 @@ function located(target: string, nameAt: number, prefixed: boolean): Instruction
 			? { names: [], slashes: [], idDots: [], idSegments: [] }
 			: { address: { start: addressAt, end: target.length }, ...addressOffsets(address, addressAt) }
 	return {
-		...(prefixed ? { prefix: { start: 0, end: 4 } } : {}),
+		...(prefixed ? { prefix: { start: 0, end: nameAt } } : {}),
 		...(nameEnd > nameAt ? { name: { start: nameAt, end: nameEnd } } : {}),
 		...(hash < 0 ? {} : { hash: { start: nameAt + hash, end: nameAt + hash + 1 } }),
 		...addressParts,
@@ -175,6 +182,12 @@ function addressOffsets(
 /** Reads one target. An item that is a group names several: see `targetMembers`. `invalid` is an empty reference name, an empty item, or an address the grammar rejects. */
 export function parseTarget(target: string): InstructionTarget {
 	if (isUrl(target)) return { kind: 'url' }
+	if (target.startsWith(assetPrefix)) {
+		const name = target.slice(assetPrefix.length)
+		return parseFullAssetName(name) === undefined || name.includes('#')
+			? { kind: 'asset', name, invalid: true }
+			: { kind: 'asset', name }
+	}
 	if (target.startsWith('ref:')) {
 		const rest = target.slice('ref:'.length)
 		const hash = rest.indexOf('#')

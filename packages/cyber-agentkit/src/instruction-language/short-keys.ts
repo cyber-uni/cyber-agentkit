@@ -2,7 +2,7 @@ import { type Annotation, annotationItemSpans, annotationMalformedSpans, splitIt
 import { declarationOf, declaresShortKey, metadataDeclarationOf } from './declaration-keys.js'
 import type { FrontMatterDeclaration } from './front-matter.js'
 import type { InstructionDeclaration, InstructionEdge, InstructionProblem } from './instruction-model.js'
-import { type InstructionTarget, isUrlAddress, parseTarget } from './parse-target.js'
+import { type InstructionTarget, isUrlAddress, noFullName, parseTarget } from './parse-target.js'
 import { referenceImplementsPattern } from './record-keys.js'
 import { isUrl, pathFrom } from './resolve-edges.js'
 import { formatAddress } from './section-address.js'
@@ -94,8 +94,10 @@ function readTarget(
 	if (target.startsWith(assetPrefix)) {
 		const name = target.slice(assetPrefix.length)
 		if (name === '') return { why: 'it names no asset' }
-		if (name.includes('#')) return { why: 'it has an address, which goes where the short key is used' }
-		return { target, parsed: { kind: 'asset', name }, status: 'unchecked' }
+		if (name.includes('#')) return { why: 'it has an address, and an asset takes none' }
+		const parsed = parseTarget(target)
+		if (parsed.kind === 'asset' && parsed.invalid) return { why: noFullName(name) }
+		return { target, parsed, status: 'unchecked' }
 	}
 	const parsed = parseTarget(target)
 	// A fragment is part of a URL, whatever its form (R7).
@@ -168,11 +170,6 @@ export function readDeclarations(
 			if (key !== undefined) keys.set(key, undefined)
 			continue
 		}
-		if (target.parsed.kind === 'asset')
-			problem(
-				'unsupported-asset',
-				`\`${one.written}\` names the asset \`${target.parsed.name}\`, and an asset is not supported yet, so nothing checks it or a use of it`,
-			)
 		const declaration: InstructionDeclaration = { ...(key === undefined ? {} : { key }), kind, ...target, line }
 		declarations.push(declaration)
 		if (key !== undefined) keys.set(key, declaration)
@@ -216,8 +213,7 @@ export function namedBy(
 	const address = target.slice(key.length)
 	if (declared.parsed.kind === 'url') return { target, key, ...partOfUrl(declared, address) }
 	const standsFor = `${declared.reference === undefined ? declared.target : `ref:${declared.reference}`}${address}`
-	const parsed = declared.parsed.kind === 'asset' ? declared.parsed : parseTarget(standsFor)
-	return { target, key, standsFor, ...named(standsFor, parsed, from) }
+	return { target, key, standsFor, ...named(standsFor, parseTarget(standsFor), from) }
 }
 
 /** A use of a short key for a URL: the URL as declared, and beside it, never joined to it, the address after the key (R7). */
@@ -238,6 +234,7 @@ function named(
 	parsed: InstructionTarget,
 	from: string,
 ): Pick<InstructionEdge, 'parsed' | 'path' | 'reference' | 'id' | 'status' | 'reason'> {
+	// Whether an asset target is one is judged of an edge alone, as `resolveInstructionEdges` reads it.
 	if (parsed.kind === 'url' || parsed.kind === 'asset') return { path: target, parsed, status: 'unchecked' }
 	const reference = parsed.kind === 'reference'
 	return {

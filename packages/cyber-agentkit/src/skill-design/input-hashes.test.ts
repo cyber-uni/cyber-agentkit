@@ -518,7 +518,7 @@ describe('runInputOptions (instruction-explain R22)', () => {
 		const skill = makeSkill(referenceSkillFiles(true), 'reference-demo')
 		const shared = runReferenceOptions(layers, skill.folder)
 		const run = await runInputOptions(layers, skill.folder, { harness: 'codex', installed: async () => [] })
-		expect(Object.keys(shared).sort()).toEqual(['folderOf', 'metadataOf', 'resolve'])
+		expect(Object.keys(shared).sort()).toEqual(['assetFile', 'folderOf', 'metadataOf', 'resolve'])
 		expect(shared.folderOf('demo.links')).toBe(run.folderOf?.('demo.links'))
 		expect(shared.folderOf('demo.links')).toBeTypeOf('string')
 		expect(shared.folderOf('no.such')).toBeUndefined()
