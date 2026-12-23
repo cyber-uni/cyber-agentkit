@@ -430,7 +430,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 - **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660) Q70 O143).
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
 
-**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<name>`, beside `ref:<name>`. The name is the one the asset is loaded by, so it has no file extension: `asset:issue-template`, not `asset:issue-template.md`. It resolves to the file that answers the name, from whichever tier holds it. An asset declares no ids, so it takes no address.
+**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<name>`, beside `ref:<name>`. The issue writes the name with a file extension, `asset:issue-template.md`, but the asset loader refuses a name with one. So this design proposes `asset:issue-template`, not yet approved. It resolves to the file that answers the name, from whichever tier holds it. An asset declares no ids, so it takes no address.
 
 ### D9. Section ids are scoped to their parent
 
@@ -538,7 +538,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 - `imports` names a target, and says nothing else about it.
 - `implements` names a target too, and says that this file fulfils what the target asks for. Whether it does is for the tool that owns the target to check.
 
-**The rules**, from the issue:
+**The rules**, as the issue proposes them:
 
 - **A target is a path, a URL, `ref:<name>`, or `asset:<name>`** ([D8](#d8-an-edge-can-name-a-reference)).
 - **A declared key wins over a path.** A key holds no `/` or `.`, so `api.md#auth` still means a file.
@@ -550,6 +550,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 
 **Details the issue leaves open**, proposed here and not yet approved:
 
+- **An asset's name has no file extension**, unlike the issue's example ([D8](#d8-an-edge-can-name-a-reference)).
 - **A value is one target**, never a list, another key, or a target with an `#address`.
 - **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter.
 - **`./ctl` always names the file**, for a file whose name is also a key.
