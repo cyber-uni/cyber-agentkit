@@ -28,6 +28,13 @@ describe('the text of a file without its declarations (skill-design/test R253, R
 		const flow = (map: string) => `---\nmetadata: ${map}\n---\n# Title\n`
 		cuts(flow('{ ail: "1.0", ail.imports.ctl: a.md, x: y }'), flow('{ ail: "1.0", x: y }'))
 		cuts(flow('{ail.imports.ctl: a.md, ail: "1.0"}'), flow('{ail: "1.0"}'))
+		cuts(flow('{ail.imports.a: a.md, ail.imports.b: b.md, ail: "1.0"}'), flow('{ail: "1.0"}'))
+		cuts(flow('{ail: "1.0", ail.imports.a: a.md, ail.imports.b: b.md}'), flow('{ail: "1.0"}'))
+		cuts(
+			flow('{ail.imports.a: a.md, ail: "1.0", ail.imports.b: b.md, ail.imports.c: c.md, x: y, ail.imports.d: d.md}'),
+			flow('{ail: "1.0", x: y}'),
+		)
+		cuts(flow('{\n  ail: "1.0",\n  ail.imports.a: a.md,\n  ail.imports.b: b.md\n}'), flow('{\n  ail: "1.0"\n}'))
 	})
 
 	it('E1: cuts each declaration of the opt-in comment, whatever its place', () => {
@@ -36,11 +43,14 @@ describe('the text of a file without its declarations (skill-design/test R253, R
 		cuts(file('<!-- ail 1.0; imports.ctl: a.md; depends: #x -->'), file('<!-- ail 1.0; depends: #x -->'))
 		cuts(file('<!-- ail 1.0;imports.ctl: a.md;depends: #x-->'), file('<!-- ail 1.0;depends: #x-->'))
 		cuts(file('<!-- ail 1.0; imports.a: a.md; implements.b: ref:b -->'), file('<!-- ail 1.0 -->'))
-		cuts(file('<!-- ail 1.0; imports.a.b: a.md; imports.1: b.md; -->'), file('<!-- ail 1.0; -->'))
+		cuts(file('<!-- ail 1.0; imports.a.b: a.md; imports.1: b.md; -->'), file('<!-- ail 1.0 -->'))
+		cuts(file('<!-- ail 1.0; imports.k; depends: a.md; implements. -->'), file('<!-- ail 1.0; depends: a.md -->'))
 		cuts(
 			file('<!-- toc: false -->\n<!-- ail 1.0;\n  imports.a: a.md;\n  depends: a#x\n-->'),
 			file('<!-- toc: false -->\n<!-- ail 1.0;\n  depends: a#x\n-->'),
 		)
+		cuts(file('<!-- ail 1.0;\n  imports.a: a.md;\n-->'), file('<!-- ail 1.0\n-->'))
+		cuts(file('<!-- ail 1.0; imports.a: a.md; depends: a#x; -->'), file('<!-- ail 1.0; depends: a#x; -->'))
 	})
 
 	it('E2: answers the very text of a file that declares nothing', () => {

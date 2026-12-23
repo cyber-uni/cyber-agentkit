@@ -18,7 +18,7 @@ metadata:
 Finds where an opted-in file writes its declarations of short keys, and gives its text or its front matter without
 them, so a reader of the text, such as the hashes of `skill test`, does not see an edit to them. It reads no file.
 
-- **E1** (induced) each `ail.imports.<key>` and `ail.implements.<key>` pair of the front matter of a file that opts in there, and each `imports.<key>` and `implements.<key>` part of the opt-in comment of one that opts in there, is cut, whatever follows the first dot. What is left reads, with any run of whitespace as one space, as the file does without them, and the text after the line a cut ends on keeps its place.
+- **E1** (induced) each `ail.imports.<key>` and `ail.implements.<key>` pair of the front matter of a file that opts in there, and each `imports.<key>` and `implements.<key>` part of the opt-in comment of one that opts in there, is cut, whatever follows the first dot. What is left reads, with any run of whitespace as one space, as the file does without them, and the text after the line a cut ends on keeps its place. In a map written in braces one comma goes with each pair, and in a comment one `;` with each part, a `;` that ends the comment after the last declaration included.
   <!-- ail sdd.from: test#R253, instruction-model#K18 -->
 - **E2** (induced) a text that declares nothing is answered as it is given, byte for byte: one that does not opt in, one with such a key on a section or in another comment, and one whose reference says what it implements in the reference system's own line.
   <!-- ail sdd.from: test#R256, imports#R10 -->

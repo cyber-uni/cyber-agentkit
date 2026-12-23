@@ -1,6 +1,7 @@
 import { annotationFrameSpans } from './annotations.js'
 import { frontMatterAil, isDeclarationKey } from './front-matter.js'
 import { type InstructionLayoutComment, readInstructionLayout } from './parse-instruction-file.js'
+import { declaresShortKey } from './short-keys.js'
 
 /** A stretch of a text as character offsets, the end excluded. */
 type TextSpan = { start: number; end: number }
@@ -20,11 +21,14 @@ function declaredParts(comment: string): TextSpan[] {
 	const ends = [...frame.semicolons.map(({ start }) => start), frame.close.start]
 	const parts = ends.map((end, index) => {
 		const start = index === 0 ? frame.open.end : (frame.semicolons[index - 1] as TextSpan).end
-		return { start, end, declares: /^\s*(?:imports|implements)\.[^:]*:/.test(comment.slice(start, end)) }
+		const part = comment.slice(start, end).trim()
+		return { start, end, blank: part === '', declares: declaresShortKey(part) }
 	})
-	const lastKept = parts.map((part) => part.declares).lastIndexOf(false)
-	return parts.flatMap(({ start, end, declares }, index) => {
-		if (!declares) return []
+	const lastKept = parts.map(({ blank, declares }) => !blank && !declares).lastIndexOf(true)
+	const endsDeclaring = parts.slice(lastKept + 1).some(({ declares }) => declares)
+	return parts.flatMap(({ start, end, blank, declares }, index) => {
+		// A `;` that ends the comment after a declaration goes with it.
+		if (!declares && !(blank && endsDeclaring && index > lastKept)) return []
 		if (index < lastKept) return [{ start, end: end + 1 }]
 		// After the last part that stays, the `;` before the part goes with it.
 		return [{ start: start - 1, end: start + comment.slice(start, end).trimEnd().length }]

@@ -61,7 +61,12 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 	const versionKey = spanOf(raw, base, scalarOf(version?.key))
 	const dependsKey = spanOf(raw, base, scalarOf(depends?.key))
 	const dependsItems = dependsSpans(raw, base, depends?.value)
-	const declarations = meta.flatMap((pair) => declarationOf(raw, base, pair) ?? [])
+	const lastKept = meta.map(({ key }) => isDeclarationKey(String(scalarValue(key)))).lastIndexOf(false)
+	const inBraces = typeof metadata === 'object' && metadata !== null && 'flow' in metadata && metadata.flow === true
+	const declarations = meta.flatMap(
+		(pair, index) =>
+			declarationOf(raw, base, pair, inBraces ? (index < lastKept ? 'comma-after' : 'comma-before') : 'lines') ?? [],
+	)
 	if (
 		versionKey === undefined &&
 		versionScalar === undefined &&
@@ -80,14 +85,14 @@ export function frontMatterAil(text: string): FrontMatterAil | undefined {
 	}
 }
 
-function declarationOf(raw: string, base: number, pair: YamlPair): FrontMatterDeclaration | undefined {
+function declarationOf(raw: string, base: number, pair: YamlPair, cut: Cut): FrontMatterDeclaration | undefined {
 	const key = scalarOf(pair.key)
 	const keySpan = spanOf(raw, base, key)
 	if (key === undefined || keySpan === undefined || typeof key.value !== 'string' || !isDeclarationKey(key.value))
 		return undefined
 	const scalar = scalarOf(pair.value)
 	const value = scalar === undefined ? undefined : scalarSpan(raw, base, scalar)
-	const whole = pairExtent(raw, key.range[0], rangeEndOf(pair.value) ?? key.range[1])
+	const whole = pairExtent(raw, key.range[0], rangeEndOf(pair.value) ?? key.range[1], cut)
 	return {
 		key: key.value,
 		keySpan,
@@ -104,19 +109,23 @@ function rangeOf(node: unknown): [number, number, number] | undefined {
 	return node.range as [number, number, number]
 }
 
+/** What goes with a pair cut from a map: its lines, or, in a map written in braces, the comma on one side of it. */
+type Cut = 'lines' | 'comma-after' | 'comma-before'
+
 /**
  * What to cut of `raw` to take out the pair written from `start` to `end`: the lines it stands on, without their last
- * line break, or, in a map written in braces, the pair with one of the commas beside it.
+ * line break, or, in a map written in braces, the pair with one of the commas beside it. The comma after goes with a pair
+ * another one that stays follows, and the comma before with any other, so no two cuts take the same comma.
  */
-function pairExtent(raw: string, start: number, end: number): { start: number; end: number } {
+function pairExtent(raw: string, start: number, end: number, cut: Cut): { start: number; end: number } {
 	const last = Math.max(start, start + raw.slice(start, end).trimEnd().length)
 	const lineStart = raw.lastIndexOf('\n', start - 1) + 1
-	if (raw.slice(lineStart, start).trim() === '') {
+	if (cut === 'lines' && raw.slice(lineStart, start).trim() === '') {
 		const close = raw.indexOf('\n', last)
 		const lineEnd = close < 0 ? raw.length : close
 		if (/^\s*:?\s*(?:#.*)?$/.test(raw.slice(last, lineEnd))) return { start: lineStart, end: lineEnd }
 	}
-	const before = /,\s*$/.exec(raw.slice(0, start))
+	const before = cut === 'comma-after' ? null : /,\s*$/.exec(raw.slice(0, start))
 	if (before) return { start: before.index, end: last }
 	const after = /^\s*,\s*/.exec(raw.slice(last))
 	return { start, end: last + (after?.[0].length ?? 0) }
