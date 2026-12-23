@@ -4,7 +4,7 @@ import { insideRepository } from '../references/reference-write.js'
 import { skillName } from '../skills/skill-folder.js'
 import { projectChain } from './asset-layers.js'
 import { isBinaryAsset } from './asset-name.js'
-import { holds, linkLocation, within } from './link-location.js'
+import { holds, type LinkLocation, linkLocation, within } from './link-location.js'
 
 /** A refusal. `usage` marks a wrong invocation (exit 2) rather than a refusal (exit 1). */
 export class AssetError extends Error {
@@ -72,6 +72,21 @@ function guardFolder(dir: string, root: string): void {
 	if (!base || !repository || !insideRepository(base.real, repository.real)) {
 		throw leaves(`${dir} leads out of the repository through a link; nothing is written there.`)
 	}
+}
+
+/**
+ * Where a write to a file of a tier's `assets/` folder lands. A project one must land inside the repository
+ * root; a user one is followed wherever the person linked it.
+ */
+export function tierFileLocation(path: string, scope: 'project' | 'user', root: string): LinkLocation {
+	const location = linkLocation(path)
+	if (!location) throw leaves(`${path} is on links that loop.`)
+	if (scope === 'user') return location
+	const repository = linkLocation(projectChain(root).at(-1) as string)
+	if (!repository || !within(repository.real, location.real)) {
+		throw leaves(`${path} leads out of the repository through a link.`)
+	}
+	return location
 }
 
 export function listAssets(skill: string, root: string): AssetEntry[] {
