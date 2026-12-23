@@ -1,5 +1,4 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type ExpectedFile, readEvalSet } from './expected-result.js'
@@ -15,6 +14,7 @@ import {
 	recordExpected,
 	runReference,
 	scopedSkill,
+	tempFolder,
 	voiceGuide,
 	voiceSkill,
 } from './skill-design.fixtures.js'
@@ -113,7 +113,7 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 	})
 
 	it('E14: leaves the declarations of a file a reference links out (R253)', () => {
-		const folder = join(mkdtempSync(join(tmpdir(), 'declared-')), 'references')
+		const folder = join(tempFolder('declared-'), 'references')
 		mkdirSync(folder)
 		const options: InputOptions = {
 			...runReference('voice.guide', () => '# Voice\n\nSee [linked](linked.md).\n'),
@@ -183,7 +183,7 @@ describe('front matter that writes a declaration twice (instruction-model/import
 	})
 
 	it('E17: does not opt a reference loaded by name in by its comment, and counts its declarations (R5)', () => {
-		const plugin = mkdtempSync(join(tmpdir(), 'repeated-'))
+		const plugin = tempFolder('repeated-')
 		mkdirSync(join(plugin, 'references'))
 		const file = join(plugin, 'references', 'voice.guide.md')
 		const layers = {

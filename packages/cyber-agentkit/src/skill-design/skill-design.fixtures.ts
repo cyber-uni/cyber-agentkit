@@ -1,6 +1,7 @@
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { afterAll } from 'vitest'
 import { parse } from 'yaml'
 import type { ExpectedFile } from './expected-result.js'
 import { type InputOptions, inputHashes } from './input-hashes.js'
@@ -117,9 +118,21 @@ export const namedEvals = (() => {
 	)
 })()
 
+const made: string[] = []
+afterAll(() => {
+	for (const folder of made.splice(0)) rmSync(folder, { recursive: true, force: true })
+})
+
+/** A new temp folder, removed when the test file that asked for it ends. */
+export function tempFolder(prefix: string): string {
+	const folder = mkdtempSync(join(tmpdir(), prefix))
+	made.push(folder)
+	return folder
+}
+
 /** Writes a skill folder named after the `name` it holds, in a `skills` root, with the given files, and reads it. */
 export function makeSkill(files: Record<string, string>, folderName = 'release-notes'): SkillFiles {
-	const folder = join(mkdtempSync(join(tmpdir(), 'skill-design-')), 'skills', folderName)
+	const folder = join(tempFolder('skill-design-'), 'skills', folderName)
 	for (const [path, text] of Object.entries(files)) {
 		mkdirSync(dirname(join(folder, path)), { recursive: true })
 		writeFileSync(join(folder, path), text)

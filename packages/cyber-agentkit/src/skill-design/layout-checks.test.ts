@@ -1,14 +1,13 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { checkLayout } from './layout-checks.js'
-import { byId, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
+import { byId, goodSkillMd, makeSkill, tempFolder } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 
 /** A skill at `<repository>/<at>/release-notes`, in a folder that holds `.git`, with the repository files given. */
 function skillAt(at: string, files: Record<string, string>, repository: Record<string, string> = {}): SkillFiles {
-	const root = mkdtempSync(join(tmpdir(), 'layout-'))
+	const root = tempFolder('layout-')
 	mkdirSync(join(root, '.git'))
 	const write = (base: string, all: Record<string, string>) => {
 		for (const [path, text] of Object.entries(all)) {

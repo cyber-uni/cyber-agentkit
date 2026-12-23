@@ -1,9 +1,8 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type InputOptions, inputHashes } from './input-hashes.js'
-import { makeSkill, runReference } from './skill-design.fixtures.js'
+import { makeSkill, runReference, tempFolder } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
 import type { InputHashes } from './test-result.js'
 
@@ -80,7 +79,7 @@ const hashed = (front: keyof typeof skillFront, reference: keyof typeof voice) =
 		'evals/write/shared.md': '<!-- ail 1.0 -->\n# In the eval folder\n',
 	})
 	// The folder a run resolves the reference from, whose linked file opts in.
-	const folder = join(mkdtempSync(join(tmpdir(), 'pinned-')), 'references')
+	const folder = join(tempFolder('pinned-'), 'references')
 	mkdirSync(dirname(join(folder, 'linked.md')), { recursive: true })
 	writeFileSync(join(folder, 'linked.md'), '---\nmetadata:\n  ail: "1.0"\n---\n# Linked\n')
 	const options: InputOptions = {

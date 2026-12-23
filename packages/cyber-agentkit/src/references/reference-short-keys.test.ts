@@ -1,16 +1,16 @@
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { givenFront } from '../skill-design/dependency-closure.js'
+import { tempFolder } from '../skill-design/skill-design.fixtures.js'
 import { resolveReference } from './resolve-reference.js'
 
 /** The model of `guide` composed from an upper and a lower layer, as a run reads it: no path in it names a file. */
 function composed(upper: string, lower: string) {
 	const layers = ([['repo', upper] as const, ['plugin', lower] as const] as const).map(([tier, text]) => {
-		const dir = mkdtempSync(join(tmpdir(), 'reference-short-keys-'))
+		const dir = tempFolder('reference-short-keys-')
 		writeFileSync(join(dir, 'guide.md'), text)
 		return { tier, dir, ...(tier === 'plugin' ? { plugin: 'a' } : {}) }
 	})
