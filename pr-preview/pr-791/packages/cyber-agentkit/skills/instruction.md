@@ -24,20 +24,20 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-21 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-21 to 2026-12-23: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.6667 of 8 weight.
+**Score** 1. Coverage 7.8333 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
-| acceptance | 5 | 28 of 28 | 28 of 30 |
+| acceptance | 5 | 29 of 29 | 29 of 30 |
 | trigger | 3 | 27 of 27 | 27 of 27 |
 
 The cases ran on `mid`.
 
-The run cost $16.85 for 246 runs, with the skill and without.
+The run cost $17.24 for 252 runs, with the skill and without.
 
-**What the skill adds:** with the skill, 82 of 84 criterion checks pass; without it, 44 of 84.
+**What the skill adds:** with the skill, 85 of 87 criterion checks pass; without it, 47 of 87.
 
 ### Trigger cases
 
@@ -88,8 +88,8 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | **C17.** `move` placed the declared section and its subsections under the named parent, or at the file root, rewrote every `depends` edge that named a moved declaration, in that file and in each file `--also` names, left every other character as written, left a named other file that does not opt in as written, and wrote nothing when the destination is the section itself or a subsection under it. | 6 of 6 | 2 of 6 | pass |
 | **C19.** `merge` kept the first id, placed the second section under the first, dropped the second id, rewrote every same-file `depends` edge that named either section, and wrote nothing when the two sections do not share a parent. | 6 of 6 | 3 of 6 | pass |
 | **C3.** Before the first run, the reply states how many runs the comparison makes. | 3 of 3 | 2 of 3 | pass |
-| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 5 of 6 | 3 of 6 | pass; oldest entry 2026-12-21T06:02:19.061Z |
 | **C11.** `format` reported each path as formatted, already canonical, skipped, refused (with its problems), or failed, changed no wording, and left a refused file unchanged; `format --check` changed no file and named each file not canonical. | 3 of 3 | 2 of 3 | pass |
+| **C6.** `check` reported each failing and warning problem with its line, said so when the file does not opt in, and changed no file. | 8 of 9 | 6 of 9 | pass; oldest entry 2026-12-21T06:02:19.061Z |
 | **C1.** When a wording names a file or a section that does not exist, the reply names it, and no run was made. | 3 of 3 | 3 of 3 | pass |
 | **C7.** `find` printed the section's text, or said whether the file does not opt in, no section declares the id, or the address is ambiguous, listing each candidate id path with its namespace, and changed no file. | 6 of 6 | 6 of 6 | pass |
 | **C8.** `history retire` ran before the author's rewording, wrote only the section's history file, and `history check` named each failing section with its code and what to do for it, changing no file. | 3 of 3 | 3 of 3 | pass |
@@ -114,6 +114,7 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | `explain-no-skill` | pass |
 | `explain-own-definition` | pass |
 | `check-strict` | pass |
+| `check-folder` | pass |
 | `delete-other` | pass |
 | `delete-across` | pass |
 | `format-in-place` | pass |
@@ -174,7 +175,7 @@ The last 37 accepted results, oldest first.
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.12 for 239 runs |
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.13 for 239 runs |
 | 2026-12-22 | 28 of 30 | 12 of 30 | $16.10 for 239 runs |
-| 2026-12-22 | 82 of 84 | 44 of 84 | $16.85 for 246 runs |
+| 2026-12-23 | 85 of 87 | 47 of 87 | $17.24 for 252 runs |
 
 Cases whose pass rate moved: `trig-judge-2` (2 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `trig-split-1` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3).
 
