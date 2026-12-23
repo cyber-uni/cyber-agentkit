@@ -144,6 +144,8 @@ Reconcile of the fix for writes through links: induced from src/assets/skill-ass
 
 Induced from src/assets/skill-assets.ts (guard, guardFolder). Updated through the command: added sdd.from src/assets/skill-assets.ts.
 
+Cold review of the fix for writes through links: the text said more, or less, than the code does. show and list follow a linked assets/ folder. Updated through the command: text.
+
 ## R3
 
 Record before 2026-12-23: (induced, UC1)
@@ -214,6 +216,8 @@ Reconcile of the fix for writes through links: induced from src/assets/copy-asse
 
 Induced from src/assets/copy-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/copy-asset.ts.
 
+Cold review of the fix for writes through links: the text said more, or less, than the code does. Updated through the command: text.
+
 ## R11
 
 Record before 2026-12-23: (induced, UC2)
@@ -241,6 +245,8 @@ Spec judge of the final text, cyber-agentkit#798, from what the code does: an ig
 Reconcile of the fix for writes through links: induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation): links on the way to the selection file. Updated through the command: text.
 
 Induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/select-asset.ts.
+
+Cold review of the fix for writes through links: the text said more, or less, than the code does. Updated through the command: text.
 
 ## K7
 

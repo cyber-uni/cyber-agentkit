@@ -23,9 +23,9 @@ Copies the file a source holds under a name into the project or user `assets/` f
   <!-- ail sdd.from: asset#R80 -->
 - **E4** (induced) a project destination whose real location is outside the repository root, a dangling link and a linked parent folder included, is refused with `path-invalid`, and nothing is written.
   <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
-- **E5** (induced) nothing is written through a dangling link in either scope: it is refused with `exists`.
+- **E5** (induced) a destination that E4 does not refuse, on a dangling link in either scope, is refused with `exists`: nothing is written through it.
   <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
-- **E6** (induced) in the user scope, a link is followed wherever it leads.
+- **E6** (induced) in the user scope, a linked folder on the way to the destination is followed wherever it leads.
   <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
 
 ## Decision graph
@@ -38,5 +38,5 @@ flowchart TD
   D -->|"E3: the managed tier is refused as a source with the cause managed-copy-refused"| O3([done])
   D -->|"E4: a project destination leads out of the repository through a link"| O4([refused])
   D -->|"E5: the destination is on a dangling link"| O5([refused])
-  D -->|"E6: a user destination is on a link to something there"| O6([the linked file is written])
+  D -->|"E6: a user destination is in a linked folder"| O6([the linked file is written])
 ```
