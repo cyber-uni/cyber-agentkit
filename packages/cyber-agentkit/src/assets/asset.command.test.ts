@@ -26,9 +26,12 @@ describe('asset create and update --from', () => {
 		const { root, skill } = assetSetup()
 		put(skill, 'assets/kept.txt', 'old\n')
 		const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
-		for (const [mode, path] of [
-			['create', 'new.txt'],
-			['update', 'kept.txt'],
+		// A missing file, then a directory, which is there and cannot be read.
+		for (const [mode, path, from] of [
+			['create', 'new.txt', 'gone'],
+			['update', 'kept.txt', 'gone'],
+			['create', 'new.txt', 'skills'],
+			['update', 'kept.txt', 'skills'],
 		] as const) {
 			const code = await run([
 				'node',
@@ -41,7 +44,7 @@ describe('asset create and update --from', () => {
 				'--root',
 				root,
 				'--from',
-				join(root, 'gone'),
+				join(root, from),
 			])
 			expect(code, mode).toBe(1)
 			expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join(''), mode).toMatch(/^error: from-unreadable: /)
