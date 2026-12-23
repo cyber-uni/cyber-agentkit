@@ -73,7 +73,7 @@ space, one of `.` `:` `)` `|`, a long dash, or the end of the line.
 | `docs/spec.md` | A whole file. Only in `depends` |
 | `ref:style` | A reference by name. Only in `depends` |
 | `ref:style#tone` | One section of a reference |
-| `asset:issue-template.md` | An asset by its full file name. It has no `#id`. Only in `depends` |
+| `asset:issue-template.md` | An asset by its full file name. It has no `#id`, so one in square brackets fails the check. Only in `depends` |
 
 ## Mentions
 

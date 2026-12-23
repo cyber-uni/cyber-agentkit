@@ -204,6 +204,8 @@ Reworded 2026-12-22 before readiness: the draft said that only the check of a fi
 
 Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
 
+R9 is not a source: it says nothing of the warning R16 gives. Assumed in cyber-agentkit#795, on a review finding. Updated through the command: removed sdd.from R9.
+
 ## R28
 
 Induced 2026-12-22 from the code of cyber-agentkit#795 (commit ad0f7429c): the composer carries the lower layer's declarations into the upper layer's comment when that comment takes the place of the lower one. R11 says which declaration wins when both declare a key, not what becomes of the others when the comment is replaced.
@@ -543,6 +545,8 @@ Rewritten: it said that a declared asset alone is not looked for, which contradi
 ## R35
 
 Assumed in cyber-agentkit#795: the skill holds the default of an asset, as it does of a reference.
+
+Assumed in cyber-agentkit#795, on a review finding: the two skill commands read what a run reads, and instruction check reads from the working folder. No change in behavior. Updated through the command: text.
 
 ## R9.3
 

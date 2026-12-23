@@ -73,10 +73,7 @@ them change; every other line comes out as it went in.
 - **E11** (induced) a file that does not opt in, one that declares only the untagged form
   included, answers `not-opted-in` and no text.
   <!-- ail sdd.from: instruction-format#R8, instruction-format#UC1.5 -->
-- **E12** (induced) a file whose model reports an error the check fails on (a duplicate id, an invalid id, an unresolved edge), that holds
-  a tagged comment the model skips, or that holds the same key (the version included) in two annotations of one element
-  answers `refused` with those problems, as `checkInstructionFile` reports them (a repeated key as `repeated-key`), and
-  no text. Any error `checkInstructionFile` fails on refuses the file, an invalid id included; a malformed tagged comment such as `<!-- ail id -->` is not a skipped one and does not refuse it (R30).
+- **E12** (induced) a file whose model reports an error the check fails on (a duplicate id, an invalid id, an unresolved edge), that holds a tagged comment the model skips, or that holds the same key (the version included) in two annotations of one element answers `refused` with those problems, as `checkInstructionFile` reports them (a repeated key as `repeated-key`), and no text. Any error `checkInstructionFile` fails on refuses the file, an invalid id included; a malformed tagged comment such as `<!-- ail id -->` is not a skipped one and does not refuse it (R30). An asset is looked for only with a lookup of assets, and one it does not find is such an error.
   <!-- ail sdd.from: instruction-format#R17, instruction-format#K2 -->
 - **E13** (induced) a file already in canonical form answers `canonical` with its own text; one
   that changes answers `formatted` with the new text; the same text gives the same answer each time.

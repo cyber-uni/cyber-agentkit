@@ -133,6 +133,8 @@ folder named, and nothing else but the files their edges name, resolved relative
   <!-- ail sdd.from: imports#R5, instruction-check#R43 -->
 - **E41** (induced) `check`, for one path and for several, looks for each asset a declaration or an edge names where `asset load` does from the working folder, with the `assets/` folder of the nearest skill that holds the file as its default.
   <!-- ail sdd.from: 06318e45c -->
+- **E42** (induced) `check` looks in the `assets/` folder of the plugin that holds a file, at the plugin tier and in place of an installed copy of that plugin, by the bare name and by `<plugin>/<name>`.
+  <!-- ail sdd.from: 1ab2e6698 -->
 
 ## Decision graph
 
@@ -144,5 +146,6 @@ flowchart TD
   D -->|"E38: a short key brings a problem"| O38([the check fails with its code and line])
   D -->|"E39: a tool key is declared"| O39([a warning])
   D -->|"E40: front matter writes a declaration twice"| O40([each command says so])
-  D -->|"E41: a checked edge names an asset"| O{n}([it is looked for])
+  D -->|"E41: a checked edge names an asset"| O41([it is looked for])
+  D -->|"E42: the file is in a plugin"| O42([its assets are read])
 ```

@@ -247,6 +247,8 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   <!-- ail sdd.from: instruction-explain#R35, test#{R253, R255} -->
 - **E42** (induced) An edge of the explained file to a section of a file whose front matter writes a declaration of a short key twice is reported unresolved, saying that the file cannot be read and not that it did not opt in.
   <!-- ail sdd.from: instruction-explain#R46 -->
+- **E43** (induced) an asset is looked for: for a file of a skill where a run of the skill looks, and for a file of no skill where `instruction check` looks. An asset that is there is in what the section reaches, and one that is not is shown unresolved.
+  <!-- ail sdd.from: 1ab2e6698 -->
 
 ## Decision graph
 
@@ -258,4 +260,5 @@ flowchart TD
   D -->|"E40: a dependency is written with a short key"| O40([shown as written and as what it stands for])
   D -->|"E41: a file declares a short key"| O41([listed with the scopes that read it])
   D -->|"E42: an edge names a file that writes a declaration twice"| O42([unresolved, as it cannot be read])
+  D -->|"E43: a section names an asset"| O43([it is looked for])
 ```

@@ -38,5 +38,5 @@ flowchart TD
   D -->|"E3: a name with no ., or one ending .select, is never a full file name"| O3([done])
   D -->|"E4: a name with any other character, a deeper folder, or .. as a part is invalid"| O4([done])
   D -->|"E5: a text file with an extension of no format of its own has the format txt, and a file that holds a zero byte is binary"| O5([done])
-  D -->|"E6: a name is asked for as a full one"| O{n}([only the file of that name, or nothing])
+  D -->|"E6: a name is asked for as a full one"| O6([only the file of that name, or nothing])
 ```

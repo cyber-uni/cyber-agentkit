@@ -56,5 +56,5 @@ flowchart TD
   D -->|"E9: a qualified name is missing unless its plugin holds it"| O9([done])
   D -->|"E10: an ignored selection hides a lower one only when its text reads as a name"| O10([done])
   D -->|"E11: an empty plugin file counts as held"| O11([done])
-  D -->|"E12: the file of a full file name is asked for"| O{n}([the answering file, or nothing])
+  D -->|"E12: the file of a full file name is asked for"| O12([the answering file, or nothing])
 ```

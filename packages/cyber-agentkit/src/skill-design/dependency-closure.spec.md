@@ -138,5 +138,5 @@ flowchart TD
   D -->|"E24: a key is pointed at another target"| O24([every scope that depends through it is stale, and no other])
   D -->|"E25: the file it names writes a declaration twice"| O25([noted as one that cannot be read])
   D -->|"E26: the target reaches no text"| O26([its name is an input, and the reason is noted])
-  D -->|"E27: an edge names an asset"| O{n}([its file is an input, or it is noted])
+  D -->|"E27: an edge names an asset"| O27([its file is an input, or it is noted])
 ```

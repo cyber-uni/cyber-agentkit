@@ -110,6 +110,8 @@ Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Dep
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md.
 
+The asset case, added in cyber-agentkit#795 on a review finding. Updated through the command: text.
+
 ## K7
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Intermediate model; mentions added 2026-12-22, evidence: .agents/spec/instruction-model/mentions/README.md R1, .agents/spec/instruction-model/mentions/README.md R9)

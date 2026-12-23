@@ -110,7 +110,7 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 - **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13, R29, or a name that names no asset, R9) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
   <!-- ail sdd.from: R6, R13, 34d75f1e9, R29 -->
 - **R27** (induced) The check of a file gives the warning of R16, and the check of a skill says nothing of it. (UC1)
-  <!-- ail sdd.from: R9, R16, d7c92d95c -->
+  <!-- ail sdd.from: R16, d7c92d95c -->
 - **R28** (induced) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A layer that replaces what is below keeps none of them. (UC1.4)
   <!-- ail sdd.from: R11, ad0f7429c -->
 - **R29** (induced) The version an implements declaration of a reference by name may carry (R13) is a whole number. Any other version, such as `@1.2` or `@latest`, is reported and fails the check. (UC1.2, UC2)
@@ -125,7 +125,7 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R7, R26 -->
 - **R34** (assumed) An asset name that more than one plugin holds, with nothing to choose between them, counts as an asset that is not there. (UC1.3)
   <!-- ail sdd.from: R9 -->
-- **R35** (assumed) For a file of a skill, the assets of that skill are among those an asset target can name, below every other. (UC1)
+- **R35** (assumed) For a file of a skill, the assets of that skill are among those an asset target can name, below every other. `skill check` and `skill test` look where a run of the skill does, so not in the project or user tier, while `instruction check` also looks there. (UC1)
   <!-- ail sdd.from: R9 -->
 
 ## Open questions

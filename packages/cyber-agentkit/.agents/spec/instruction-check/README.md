@@ -178,7 +178,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R43** (induced) A problem that a short key brings is reported with its line and makes the check fail: a short key declared twice, a name that is no short key, a declaration whose target cannot be used, because it is not one whole target or its version is not a whole number, a declared file or asset that does not exist, a version in an import, and an address that a dependency adds to a short key for a URL and that has not the form imports R7 gives. The author can tell the kinds apart. (UC1)
   <!-- ail sdd.from: imports#{R3, R4, R5, R6, R7, R8, R13, R29} -->
 - **R44** (induced) A tool's key in the opt-in comment is reported as a warning that says where the key goes, and it does not fail the check by itself. (UC1.2)
-  <!-- ail sdd.from: imports#{R9, R16} -->
+  <!-- ail sdd.from: imports#R16 -->
 
 **Find** (UC2)
 

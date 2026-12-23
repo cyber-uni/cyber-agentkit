@@ -106,5 +106,5 @@ flowchart TD
   D -->|"E15: a reference loaded by name declares it"| O15([no input, but its implements line is])
   D -->|"E16: an input's text is asked for"| O16([the spans without declarations])
   D -->|"E17: front matter writes a declaration twice"| O17([hashed as not opted in, declarations counted])
-  D -->|"E18: a run reads an asset"| O{n}([the folders beside the references ones])
+  D -->|"E18: a run reads an asset"| O18([the folders beside the references ones])
 ```

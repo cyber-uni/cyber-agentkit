@@ -802,6 +802,8 @@ Revised 2026-12-22 after the cold judge's findings: an asset has no other form t
 
 Reconciled with R9 as revised for cyber-agentkit#795: an asset target is no longer 'not supported yet'. Updated through the command: text.
 
+imports R9 is not a source: the statement no longer names the warning it gave. Assumed in cyber-agentkit#795, on a review finding. Updated through the command: removed sdd.from imports#R9.
+
 ## R38.2
 
 Induced from how the code is split in cyber-agentkit#795: caller calls commands.
