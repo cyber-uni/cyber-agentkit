@@ -19,6 +19,7 @@ imports:
   heading-annotation-run: ../../../src/instruction-language/heading-annotation-run.ts
   annotations: ../../../src/instruction-language/annotations.ts
   lookup-instruction-file: ../../../src/instruction-design/lookup-instruction-file.ts
+  short-keys: ../../../src/instruction-language/short-keys.ts
 metadata:
   ail: "1.0"
 ---
@@ -297,6 +298,10 @@ compose real reference files on disk and compare with `instruction explain <file
 - **R36-E4** (induced) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R36, R37, R38, only layer`.
   <!-- ail sdd.from: input-hashes -->
 - **R36-E5** (induced) hasher -> reader: integration test `src/instruction-design/instruction-explain.layers.test.ts` `R33, R34, R36, R37, R38, top layer`.
+  <!-- ail sdd.from: input-hashes -->
+- **R36-E6** (induced) reader -> short-keys: [short keys intent](../../../src/instruction-language/short-keys.spec.md#intent). Tests: vitest tests `src/instruction-language/short-keys.test.ts#E14`.
+  <!-- ail sdd.from: short-keys -->
+- **R36-E7** (induced) runner -> inputs: [scope inputs intent](../../../src/skill-design/input-hashes.spec.md#intent). Tests: vitest tests `src/skill-design/declaration-inputs.test.ts#E17`.
   <!-- ail sdd.from: input-hashes -->
 
 ## instruction-model#R37

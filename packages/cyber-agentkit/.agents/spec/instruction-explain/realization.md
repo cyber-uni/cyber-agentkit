@@ -255,6 +255,8 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 
 - **R35-E1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.command.test.ts#E27`, `src/instruction-design/instruction-explain.command.test.ts#E32`.
   <!-- ail sdd.from: instruction-command -->
+- **R35-E2** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.short-keys.test.ts#E41`.
+  <!-- ail sdd.from: instruction-explain -->
 
 ## instruction-explain#R36
 
@@ -315,3 +317,8 @@ closure in `src/skill-design/dependency-closure.ts` gives for what the edges rea
 
 - **R45-E1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/stored-comparisons.test.ts#E39`.
   <!-- ail sdd.from: stored-comparisons -->
+
+## instruction-explain#R46
+
+- **R46-E1** (induced) caller -> commands: [commands intent](../../../src/instruction-design/instruction-explain-command.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-explain.short-keys.test.ts#E40`.
+  <!-- ail sdd.from: instruction-explain -->
