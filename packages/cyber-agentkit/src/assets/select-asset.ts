@@ -2,8 +2,9 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { type AssetLayers, projectAssetsDir, userAssetsDir } from './asset-layers.js'
 import { parseAssetName } from './asset-name.js'
+import { holds } from './link-location.js'
 import { type ResolvedAsset, resolveAsset } from './resolve-asset.js'
-import { AssetError } from './skill-assets.js'
+import { AssetError, tierFileLocation } from './skill-assets.js'
 
 export type SelectAssetArgs = {
 	root: string
@@ -40,8 +41,10 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 	}
 	const dir = args.scope === 'user' ? userAssetsDir(args.home) : projectAssetsDir(resolve(args.root))
 	const path = join(dir, `${name.name}.select`)
+	const location = tierFileLocation(path, args.scope ?? 'project', args.root, args.home)
 	if (args.clear) {
-		if (!existsSync(path)) throw new AssetError('no-file', `${path} does not exist, so there is no selection to clear.`)
+		// A link is there to remove even when it dangles.
+		if (!holds(path)) throw new AssetError('no-file', `${path} does not exist, so there is no selection to clear.`)
 		rmSync(path)
 	} else {
 		const current = resolveAsset(name, layers)
@@ -54,8 +57,16 @@ export function selectAsset(layers: AssetLayers, args: SelectAssetArgs): SelectA
 				!args.option,
 			)
 		}
+		if (location.dangling && !existsSync(dirname(location.real))) {
+			throw new AssetError(
+				'path-invalid',
+				`${location.dangling} is a link into a folder that does not exist; create the folder, or delete the link.`,
+				true,
+			)
+		}
 		mkdirSync(dirname(path), { recursive: true })
-		writeFileSync(path, `${args.option}\n`)
+		// Exclusive for a new file, so a link put there since the check is not followed.
+		writeFileSync(path, `${args.option}\n`, holds(path) ? {} : { flag: 'wx' })
 	}
 	const result: SelectAssetResult = {
 		path,

@@ -35,6 +35,8 @@ permission allow/deny list, say).
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N6** (assumed) Loading by name a file with no `.` in its name, such as `LICENSE`, or one whose name R90 refuses. A skill points to it by path.
   <!-- ail -->
+- **N7** (induced) Guarding against hard links, against a link put in place of an existing file or folder between the check and the write, or against writes into a git folder inside the repository that a `.git` file names, as `git init --separate-git-dir` makes.
+  <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/link-location.ts -->
 
 ## Key terms
 
@@ -62,6 +64,8 @@ permission allow/deny list, say).
   <!-- ail -->
 - **K10** (assumed) **binary file**: a file that holds a zero byte.
   <!-- ail -->
+- **K11** (induced) **repository**, for the checks on links: the nearest folder at or above the working folder, its own links followed, that holds `.git`; with none, the workspace root at or above it, or else the working folder.
+  <!-- ail sdd.from: src/assets/skill-assets.ts -->
 
 ## Actors and goals
 
@@ -91,8 +95,8 @@ permission allow/deny list, say).
     <!-- ail -->
   - **UC1.5** (assumed) `--content` and `--from` both or neither on `create` and `update`: usage error.
     <!-- ail -->
-  - **UC1.6** (assumed) A symlink under `assets/` that leaves the folder: not listed, not read, not written. One that stays inside it is not listed either; `show` and `delete` refuse it as missing, and `update` writes to the file it links to.
-    <!-- ail -->
+  - **UC1.6** (induced) A symlink under `assets/` that leaves the folder, one whose target does not exist included: not listed, not read, not written. Nothing is written by path when `assets/` itself leads out of the repository. A symlink that stays inside `assets/` is not listed either; `show` and `delete` refuse it as missing, `create` never writes through it, and `update` writes to the file it links to.
+    <!-- ail sdd.from: src/assets/skill-assets.ts -->
   - **UC1.7** (assumed) `create` or `update` with a `--from` file that is missing or cannot be read: refused, and nothing is written.
     <!-- ail -->
 
@@ -118,13 +122,15 @@ permission allow/deny list, say).
     <!-- ail sdd.from: cyber-agentkit#798 -->
   - **UC2.7** (induced) `select` or `create --copy` with a qualified `<plugin>/<name>`: refused, and nothing is written.
     <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/copy-asset.ts -->
+  - **UC2.8** (induced) Links lead what `select` or `create --copy` would write where it may not write (R79, R80, R97, R98): refused, and nothing is written or removed.
+    <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/select-asset.ts -->
 
 ## Criteria
 
 - **R1** (induced) `list` gives the asset path and the size of every regular file under `assets/`, sorted by path; when there is none it says so. A symlink is never listed. (UC1)
   <!-- ail sdd.from: UC1 -->
-- **R2** (induced) No by-path operation touches a file outside `<skill folder>/assets/`, but for reading the file `--from` names. (UC1.2, UC1.6)
-  <!-- ail sdd.from: UC1.2, UC1.6 -->
+- **R2** (induced) By path, nothing is written or removed outside `<skill folder>/assets/`, whatever links lead there, a link to something that does not exist included, and `create`, `update`, and `delete` change nothing when `assets/` itself leads out of the repository (K11). `show` reads no file through a link under `assets/` that leaves it; an `assets/` folder that is itself a link is read where it leads. No by-path operation reads any other file outside `assets/`, but the one `--from` names. A path on links that loop is refused. (UC1.2, UC1.6)
+  <!-- ail sdd.from: UC1.2, UC1.6, src/assets/skill-assets.ts -->
 - **R3** (induced) By path, `create` fails on an existing file and makes any folder the new path needs; `update` fails on a missing file. (UC1, UC1.3)
   <!-- ail sdd.from: UC1 -->
 - **R4** (induced) `delete` removes the file and the folders it leaves empty up to `assets/`, never `assets/` itself. (UC1)
@@ -139,14 +145,14 @@ permission allow/deny list, say).
   <!-- ail sdd.from: UC2 -->
 - **R10** (induced) No `extends`, `merge`, or frontmatter applies to an asset; such text is part of the file. (UC2)
   <!-- ail sdd.from: UC2 -->
-- **R80** (induced) `create --copy` copies the bytes of the source's file to a file of the same name under `.agents/assets/` of the working folder or the user's, and refuses the managed tier as a source with a cause of its own (K6). For a bare name it refuses when that folder holds a file the bare name finds; for a full file name, only when it holds a file of that name. A source that holds no such asset is refused, listing what does. (UC2.5, UC2.7)
-  <!-- ail sdd.from: UC2.5 -->
+- **R80** (induced) `create --copy` copies the bytes of the source's file to a file of the same name under `.agents/assets/` of the working folder or the user's, and refuses the managed tier as a source with a cause of its own (K6). For a bare name it refuses when that folder holds a file the bare name finds; for a full file name, only when it holds a file of that name. A source that holds no such asset is refused, listing what does. When links lead a project destination outside the repository (K11), it is refused, and nothing is written. It never writes through a link to something that does not exist; a user folder that is a link to a folder is followed. A destination on links that loop is refused. (UC2.5, UC2.7, UC2.8)
+  <!-- ail sdd.from: UC2.5, src/assets/copy-asset.ts -->
 - **R11** (induced) `loadAsset` answers as `load` does. (UC2)
   <!-- ail sdd.from: UC2 -->
 - **R78** (induced) A name two plugins hold, with no managed, project, or user file and no selection, is `ambiguous` with each option listed; a selection, a managed, project, or user file, or a qualified name resolves it. The skill's own file does not resolve it; it is one of the options, as `default`. (UC2.1)
   <!-- ail sdd.from: UC2.1 -->
-- **R79** (induced) `select` writes a one-line selection (K5) under `.agents/assets/` of the working folder (project) or the user's; a selection also lets `default` answer over one plugin. An option that holds no such asset is refused, and a selection file that names none is ignored with a warning. A selection chooses only among the plugins and `default`: a managed, project, or user file that holds the name answers over it, whichever tier the selection is in. A selection ignored because what it names holds no such asset still hides one in a lower tier; one whose text is not a plugin name or `default` does not. `--clear` removes the selection file, and is refused when there is none. (UC2.3, UC2.4, UC2.7)
-  <!-- ail sdd.from: UC2.3, UC2.4 -->
+- **R79** (induced) `select` writes a one-line selection (K5) under `.agents/assets/` of the working folder (project) or the user's; a selection also lets `default` answer over one plugin. An option that holds no such asset is refused, and a selection file that names none is ignored with a warning. A selection chooses only among the plugins and `default`: a managed, project, or user file that holds the name answers over it, whichever tier the selection is in. A selection ignored because what it names holds no such asset still hides one in a lower tier; one whose text is not a plugin name or `default` does not. `--clear` removes the selection file, and is refused when there is none; where the selection file is a link, dangling or not, it removes the link and not the file it leads to. When links lead a project selection file outside the repository (K11), writing and clearing it are refused, and nothing is written or removed; links to a user selection file are followed. A selection file on links that loop is refused. (UC2.3, UC2.4, UC2.7, UC2.8)
+  <!-- ail sdd.from: UC2.3, UC2.4, src/assets/select-asset.ts -->
 - **R81** (directed) Loading a full file name answers with the file of exactly that name, whatever its extension, from the highest tier that holds one. A file with another extension never answers it: a project's `x.yaml` does not answer `x.json`. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P1 -->
 - **R82** (directed) A bare name keeps working: taking full file names does not change which file it finds, which is as R92 states, except where R83 says so. (UC2)
@@ -177,6 +183,14 @@ permission allow/deny list, say).
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
 - **R95** (induced) Loading `<plugin>/<name>` looks, among the plugins, only in that one, and not at the skill's own file. A managed, project, or user file that holds `<name>` still answers over it. When that plugin does not hold `<name>`, the name is missing, whatever a managed, project, or user file holds. (UC2)
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
+- **R96** (induced) By path, an `assets/` folder that is a link to a folder inside the repository is read and written where it leads, except as R97 says. A path through a linked folder that stays inside `assets/` is shown, created, updated, and deleted as any other path, but `list` lists no file through it. (UC1.6)
+  <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/link-location.ts -->
+- **R97** (induced) A by-path write, and a project-scope `select`, `--clear`, or `create --copy`, is refused when links lead what it would write into a `.git` or `node_modules` folder: once such a link is followed, a location in a folder of either name at any depth below the repository (K11), in any case of letters, or at or below the repository's own two, wherever those lead. For a by-path write such a link is one at `assets/` or below, judged from the skill folder's real location, or one that leads the skill folder itself into such a folder; for the others it is any link in the repository. A link that goes by `node_modules` to a folder elsewhere in the repository is followed. It does not refuse a path when no such link was followed; R5 still applies. (UC1.6, UC2.8)
+  <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/copy-asset.ts -->
+- **R98** (induced) Writing a selection is refused, naming the link, when the folder it would land in does not exist because a link leads there; so is a by-path `create`; clearing a selection is not. (UC1.6, UC2.8)
+  <!-- ail sdd.from: src/assets/select-asset.ts, src/assets/link-location.ts, src/assets/skill-assets.ts -->
+- **R99** (induced) In the home folder the project `assets/` folder is the user's own, so a project-scope `select`, `--clear`, or `create --copy` there follows links as the user scope does: R79, R80, and R97 refuse none of them for where they lead. (UC2.3, UC2.5)
+  <!-- ail sdd.from: src/assets/skill-assets.ts, src/assets/select-asset.ts -->
 
 ## Open questions
 

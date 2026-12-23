@@ -92,6 +92,8 @@ Record before 2026-12-23: (assumed)
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: a link that stays inside had two readings. Updated through the command: text.
 
+Reconcile of the fix for writes through links, induced from src/assets/skill-assets.ts (writeAsset, deleteAsset): dangling targets, assets/ leading out of the repository, and create through a link. Updated through the command: state assumed to induced; text; added sdd.from src/assets/skill-assets.ts.
+
 ## UC2.1
 
 Record before 2026-12-23: (assumed)
@@ -137,6 +139,16 @@ Record before 2026-12-23: (induced, UC1.2, UC1.6)
 The use case it serves is written at its end, as the current layout asks. No other change. Updated through the command: text.
 
 Spec judge, cyber-agentkit#798: `select` and `create --copy` write the project or user folder. Updated through the command: text.
+
+Reconcile of the fix for writes through links: induced from src/assets/skill-assets.ts (guard, guardFolder). Updated through the command: text.
+
+Induced from src/assets/skill-assets.ts (guard, guardFolder). Updated through the command: added sdd.from src/assets/skill-assets.ts.
+
+Cold review of the fix for writes through links: the text said more, or less, than the code does. show and list follow a linked assets/ folder. Updated through the command: text.
+
+Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
 ## R3
 
@@ -204,6 +216,16 @@ cyber-agentkit#798: says what blocks a copy for each kind of name. The refusal c
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: which folder is written, and the refusal of a source, were not stated. Updated through the command: text.
 
+Reconcile of the fix for writes through links: induced from src/assets/copy-asset.ts and src/assets/skill-assets.ts (tierFileLocation): links on the way to the destination. Updated through the command: text.
+
+Induced from src/assets/copy-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/copy-asset.ts.
+
+Cold review of the fix for writes through links: the text said more, or less, than the code does. Updated through the command: text.
+
+Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
 ## R11
 
 Record before 2026-12-23: (induced, UC2)
@@ -227,6 +249,18 @@ cyber-agentkit#798: the file's name is K5's to say. The use cases are written at
 Spec judge of the final text, cyber-agentkit#798, from what the code does: which folder is written, a selection against a file, and `--clear` were not stated. Updated through the command: text.
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: an ignored selection above a valid one had two readings. Updated through the command: text.
+
+Reconcile of the fix for writes through links: induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation): links on the way to the selection file. Updated through the command: text.
+
+Induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/select-asset.ts.
+
+Cold review of the fix for writes through links: the text said more, or less, than the code does. Updated through the command: text.
+
+Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
+
+The dangling-link refusal moved to R98, to keep the criterion short. Updated through the command: text.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
 ## K7
 
@@ -467,3 +501,107 @@ Spec judge of the final text, cyber-agentkit#798, from what the code does: this 
 ## R95.1
 
 Induced from resolve-asset: the edge follows how the code is split.
+
+## R2.1
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R2.2
+
+Induced from link-location: the edge follows how the code is split.
+
+## R79.3
+
+Induced from link-location: the edge follows how the code is split.
+
+## R80.3
+
+Induced from link-location: the edge follows how the code is split.
+
+## N7
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
+## UC2.8
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
+## R96
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+## R97
+
+Second round of the fix for writes through links, after a cold review: induced from the code.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+One simple rule for tool folders at any depth. Updated through the command: text.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
+## R96.1
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R97.1
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R97.2
+
+Induced from select-asset: the edge follows how the code is split.
+
+## R97.3
+
+Induced from copy-asset: the edge follows how the code is split.
+
+## R97.4
+
+Induced from link-location: the edge follows how the code is split.
+
+## R98
+
+Second round of the fix for writes through links: induced from the code.
+
+The dangling link is found by link-location. Updated through the command: added sdd.from src/assets/link-location.ts.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
+Final round of the fix for writes through links, after a re-review. Updated through the command: text.
+
+A by-path create follows the same rule. Updated through the command: added sdd.from src/assets/skill-assets.ts.
+
+## R98.1
+
+Induced from select-asset: the edge follows how the code is split.
+
+## K11
+
+Third round of the fix for writes through links, after a cold review.
+
+## R99
+
+Third round of the fix for writes through links, after a cold review.
+
+The selection follows the same rule. Updated through the command: added sdd.from src/assets/select-asset.ts.
+
+## R98.2
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R99.1
+
+Induced from select-asset: the edge follows how the code is split.
+
+## R99.2
+
+Induced from copy-asset: the edge follows how the code is split.
