@@ -86,11 +86,22 @@ function repositoryLocation(root: string): LinkLocation | undefined {
 	}
 }
 
-/** Refuses a by-path write that links lead into a `.git` or `node_modules` folder. */
-function guardTools(file: string, root: string, path: string): void {
-	const target = linkLocation(file)
+/**
+ * Refuses a by-path write that links lead into a `.git` or `node_modules` folder. Links are counted at
+ * `assets/` and below, from where the skill folder really is, so a bridge to the skill folder is not one of
+ * them; a link that leads the skill folder itself into such a folder still refuses it.
+ */
+function guardTools(dir: string, file: string, root: string, path: string): void {
+	const skill = linkLocation(dirname(dir))
+	const target = skill && linkLocation(join(skill.real, relative(dirname(dir), file)))
 	const repository = repositoryLocation(root)
-	if (!target || !repository || intoToolFolder(target, repository.real)) {
+	if (
+		!skill ||
+		!target ||
+		!repository ||
+		intoToolFolder(skill, repository.real) ||
+		intoToolFolder(target, repository.real)
+	) {
 		throw leaves(`"${path}" leads into a .git or node_modules folder through a link; nothing is written there.`)
 	}
 }
@@ -188,7 +199,7 @@ export function writeAsset(
 	const file = assetFile(dir, path)
 	guardFolder(dir, root)
 	guard(dir, file, path)
-	guardTools(file, root, path)
+	guardTools(dir, file, root, path)
 	// A link counts for create, so it never writes through one.
 	const exists = mode === 'create' ? holds(file) : existsSync(file)
 	if (mode === 'create' && exists) {
@@ -212,7 +223,7 @@ export function deleteAsset(skill: string, root: string, path: string): string {
 	const file = assetFile(dir, path)
 	guardFolder(dir, root)
 	guard(dir, file, path)
-	guardTools(file, root, path)
+	guardTools(dir, file, root, path)
 	if (!existsSync(file) || !lstatSync(file).isFile()) {
 		throw new AssetError('no-file', `${path} does not exist in assets/.`)
 	}

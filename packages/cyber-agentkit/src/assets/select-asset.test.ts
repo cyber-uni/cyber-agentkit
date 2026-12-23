@@ -122,6 +122,19 @@ describe('select asset through links', () => {
 			expect(existsSync(join(outside, 'none'))).toBe(false)
 		}
 	})
+
+	it('E12: refuses a project folder that is a link to a folder that does not exist', () => {
+		const { root, select } = setup()
+		mkdirSync(join(root, '.agents'))
+		symlinkSync('../shared', join(root, '.agents/assets'))
+		expect(() => select('project')).toThrow(
+			expect.objectContaining({
+				code: 'path-invalid',
+				message: expect.stringContaining(join(root, '.agents/assets')),
+			}),
+		)
+		expect(existsSync(join(root, 'shared'))).toBe(false)
+	})
 })
 
 describe('select asset: the folders and the repository of the link checks', () => {

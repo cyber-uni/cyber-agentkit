@@ -349,3 +349,37 @@ describe('a tool folder nested in the repository (R97)', () => {
 		expect(readFileSync(join(skill, 'assets/node_modules/a'), 'utf8')).toBe('x')
 	})
 })
+
+describe('a skill folder reached through a link (R97)', () => {
+	function bridged(to: string) {
+		const { root } = repo()
+		const real = join(root, to)
+		mkdirSync(real, { recursive: true })
+		writeFileSync(join(real, 'SKILL.md'), '---\nname: demo\ndescription: d\n---\n')
+		mkdirSync(join(root, '.claude/skills'), { recursive: true })
+		symlinkSync(`../../${to}`, join(root, '.claude/skills/demo'))
+		return { root, real, skill: join(root, '.claude/skills/demo') }
+	}
+
+	it('E15: writes a folder of either name below assets/ that no link there leads to', () => {
+		const { root, real, skill } = bridged('skills/demo')
+		writeAsset('create', skill, root, 'node_modules/d/f', 'x')
+		writeAsset('update', skill, root, 'node_modules/d/f', 'y')
+		expect(readFileSync(join(real, 'assets/node_modules/d/f'), 'utf8')).toBe('y')
+		deleteAsset(skill, root, 'node_modules/d/f')
+		expect(existsSync(join(real, 'assets/node_modules/d/f'))).toBe(false)
+	})
+
+	it('E16: still refuses what a link at assets/ or below leads into a tool folder, and a skill led into one', () => {
+		const linked = bridged('skills/demo')
+		symlinkSync('../..', join(linked.real, 'assets'))
+		expect(code(() => writeAsset('create', linked.skill, linked.root, '.git/new', 'x'))).toBe('path-invalid')
+		expect(code(() => writeAsset('create', linked.skill, linked.root, 'a/node_modules/new', 'x'))).toBe('path-invalid')
+
+		for (const to of ['.git/demo', 'node_modules/demo']) {
+			const { root, real, skill } = bridged(to)
+			expect(code(() => writeAsset('create', skill, root, 'a', 'x'))).toMatch(/^(path|folder)-invalid$/)
+			expect(existsSync(join(real, 'assets'))).toBe(false)
+		}
+	})
+})
