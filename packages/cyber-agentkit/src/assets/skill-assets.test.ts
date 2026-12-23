@@ -307,3 +307,20 @@ describe('the repository of the link checks (K11)', () => {
 		expect(readFileSync(join(root, 'shared', 'a'), 'utf8')).toBe('x')
 	})
 })
+
+describe('a create below a dangling link (R98)', () => {
+	it('E12: is refused, naming the link, when assets/ or a folder inside it dangles in bounds', () => {
+		for (const [at, to, path] of [
+			['assets', '../../shared', 'a'],
+			['assets/folder', 'none', 'folder/a'],
+		] as const) {
+			const { root, skill } = repo()
+			const link = join(skill, at)
+			mkdirSync(join(link, '..'), { recursive: true })
+			symlinkSync(to, link)
+			expect(() => writeAsset('create', skill, root, path, 'x')).toThrow(
+				expect.objectContaining({ code: 'path-invalid', message: expect.stringContaining(link) }),
+			)
+		}
+	})
+})

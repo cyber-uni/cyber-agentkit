@@ -204,6 +204,10 @@ export function writeAsset(
 	if (mode === 'update' && !exists) {
 		throw new AssetError('no-file', `${path} does not exist in assets/; use create to add it.`)
 	}
+	const dangling = mode === 'create' ? linkLocation(file)?.dangling : undefined
+	if (dangling) {
+		throw leaves(`${dangling} is a link to a folder that does not exist; create the folder, or delete the link.`)
+	}
 	mkdirSync(dirname(file), { recursive: true })
 	// Exclusive for a new file, so a link put there since the check is not followed.
 	writeFileSync(file, content, mode === 'create' ? { flag: 'wx' } : {})
