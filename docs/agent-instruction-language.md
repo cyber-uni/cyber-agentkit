@@ -374,7 +374,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D4. Bare keys belong to the language, prefixed keys to a tool
 
-**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.from`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved.
+**Decision.** A bare key has no `.` and belongs to the language, whether or not the reader knows it yet. A prefixed key is `<tool>.<key>`, such as `sdd.from`, and belongs to the tool its prefix names. The parser keeps a prefixed key in the model, and a check passes it. A check warns about an unknown bare key. The reserved `x-` form is dropped: an `x-` key is an unknown bare key. Quoting an item stays reserved, and until a consumer needs it the parser treats it as plain text and a check warns that it is reserved. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): this defines the dotted keys the design reserved. Amended 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)): `imports` and `implements` are the language's own prefixes, so no tool may take either name; `imports.ctl` declares a key and is not a key of a tool called "imports" ([D13](#d13-a-file-gives-a-target-a-short-key)).
 
 **Why.**
 
@@ -429,6 +429,8 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 - **Q9, the opt-in comes from the composed frontmatter.** A run reads whether a named reference opts in from its composed frontmatter, record keys left out, so it reads a reference held in one file as `instruction explain` reads that file. A layer that adds other frontmatter over a layer that opts in with the comment switches the comment off, unless the composed `metadata` sets `ail` (Q16). `instruction explain` reads each layer on its own (Q14). What its frontmatter adds to a case's hash is that composed frontmatter, except the description.
 - **Q10, section ids survive composition.** A section keeps its tagged id comment on the first non-blank line after its heading in the composed reference ([D1](#d1-an-annotation-goes-after-what-it-describes)), so a layered reference is read by its sections. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660) Q70 O143).
 - **Q11, `metadata` merges by key.** The composed frontmatter merges `metadata` one level deep: an upper tier's `metadata` adds or replaces single keys, so the opt-in stays unless the upper tier sets it.
+
+**Amendment, 2026-12-22 ([cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795)).** An asset loaded by name can be named too, as `asset:<file name>`, beside `ref:<name>`. The name is the full file name with its extension, such as `asset:issue-template.md`, because `x.bat` and `x.json` are two assets. It resolves to the file with exactly that name, from the highest tier that holds one, so an override keeps the file name. The asset loader refuses most names with an extension today, so [cyber-agentkit#798](https://github.com/cyber-uni/cyber-agentkit/issues/798) comes before this form. An asset declares no ids, so it takes no address.
 
 ### D9. Section ids are scoped to their parent
 
@@ -506,6 +508,7 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D10 a plugin namespace on an always-loaded section id | Decided |
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
+| D13 a file gives a target a short key, with `imports` and `implements` | Decided, not built |
 
 ### D12. A mention is a target in square brackets
 
@@ -516,6 +519,77 @@ The order is explain, then format, then init, then rename. `instruction explain`
 - **Markdown leaves it alone.** CommonMark, GitHub, and Prettier keep it as text in a paragraph, a list item, a table cell, and bold or italic text (tested 2026-12-22). The two forms Markdown takes over, a `(` or a line-start `:` right after the bracket, get a warning.
 
 Not chosen: a Markdown link such as `[R4](#R4)`, since existing links to a heading's anchor would be reported as mentions of nothing; and an annotation key such as `refs: #R4`, which is hidden, repeats what the text says, and has no place in a table row.
+
+### D13. A file gives a target a short key
+
+**Decision.** An opted-in file can give a file, a reference, an asset, or a URL a short key, and use the key wherever a target is written. Recorded 2026-12-22 from [cyber-agentkit#795](https://github.com/cyber-uni/cyber-agentkit/issues/795). The parser does not read it yet; the [grammar](#grammar) gains it with the code.
+
+```yaml
+metadata:
+  ail: "1.0"
+  ail.implements.recipe: ref:scaffold.recipe@1
+  ail.imports.ctl: references/controller.md
+  ail.imports.template: asset:issue-template.md
+  ail.imports.sdd: https://github.com/cyberuni/cyber-sdd
+```
+
+A file without frontmatter declares the same keys in its opt-in comment: `<!-- ail 1.0; imports.ctl: references/controller.md -->`. After that, `depends: ctl#setup` and the mention `[ctl#R4]` name a section and an entry of `references/controller.md`.
+
+- `imports` names a target, and says nothing else about it.
+- `implements` names a target too, and says that this file fulfils what the target asks for. Whether it does is for the tool that owns the target to check.
+
+**The rules**, approved 2026-12-22:
+
+- **A target is a path, a URL, `ref:<name>`, or `asset:<file name>`** ([D8](#d8-an-edge-can-name-a-reference)).
+- **A declared key wins over a path.** A key holds no `/` or `.`, so `api.md#auth` still means a file.
+- **A key is declared once in a file, across both words.**
+- **Neither word is an edge.** What a key names enters an eval case's input hash only when `depends` uses the key.
+- **A published skill still names no path outside its folder.** The rule covers what a run loads: `SKILL.md` and the files reachable from it. A maintainer's file beside it that nothing links, such as SDD's `<skill-name>.spec.md`, may name a path outside the folder ([the consumer's check](https://github.com/cyber-uni/cyber-agentkit/issues/795#issuecomment-7980087092)).
+- **A version such as `@1` is allowed only in `implements`.**
+- **A reference's own `implements` line counts.** The reference system's top-level `implements: scaffold.recipe@1` is read as the same relationship, so nobody writes it twice.
+- **The reference system keeps its own keys.** `extends`, `merge`, `aliases`, `overrides`, `declined`, `sources`, `request`, and `notice` stay top-level keys of a reference, and the language does not read them.
+- **An asset's name is its full file name**, with the extension ([D8](#d8-an-edge-can-name-a-reference)).
+- **A value is one target**, never a list, another key, or a target with an `#address`.
+- **A key is a `name`** of the grammar: letters, digits, and `-`, starting with a letter.
+- **`./ctl` always names the file**, for a file whose name is also a key.
+- **A second declaration of a key fails the check,** and the first one counts.
+- **Keys belong to the file.** They are declared in its frontmatter or its opt-in comment, never on a section, and another file does not see them.
+- **A target that is not there fails the check,** as an edge to nothing does. A URL is never checked, nor is an address used on one.
+- **The declaration line leaves the hash.** A scope's hash counts the frontmatter today, so adding an import would make results stale; the lines of both words are left out of it.
+- **A rewrite keeps the key.** Renaming an id rewrites `ctl#R4` in place. Text moved to another file uses that file's key for the target, or the target itself when it has none.
+
+**The cold test**, 2026-12-22. Haiku 5.5 and Sonnet 5.6 ran in Claude Code 2.1.357 with neither the language nor SDD loaded, three runs of each case per model. The question needed `[ctl#R4]`, and two files in `references/` declared an `R4`. All 42 runs passed:
+
+| Case | Runs | Result |
+| --- | --- | --- |
+| `imports`, the whole file read | 6 | Found the right file |
+| `imports`, loaded as a skill, so without its frontmatter | 6 | Found the right file, without seeing the declaration: `ctl` resembles `controller.md` |
+| `imports`, a question that does not need the file | 6 | Left it unopened |
+| `import`, the first and third cases again | 12 | The same |
+| `imports` with the meaningless key `kx`, as a file and as a skill | 12 | Found the right file; every skill run searched for the key and met its declaration |
+
+- **The word is `imports`.** The test found no difference, so the reasons for preferring it decide: it matches `depends` and `implements`, and sounds less like an order to open the file ([D5](#d5-the-edge-key-is-depends)).
+- **A key may be used in the text,** and the check does not warn of it. A key that resembles its target's name saves the agent a search.
+- **Not tested:** a target the agent cannot find by searching, such as a `ref:`, an `asset:`, or a URL, an agent with no search tool, and other harnesses.
+
+**Open.**
+
+- **Overlap with declared loads.** A skill can name a reference both in its list of loaded references and in `imports`. The proposal keeps both, and considers a `skill check` that compares them later.
+
+**Options considered.**
+
+| Option | Why not chosen |
+| --- | --- |
+| One comma-separated string, `ail.imports: ctl=references/controller.md, ...` | It needs a syntax of its own inside the value. One flat key per target needs none, and Agent Skills allows only text values under `metadata`. |
+| A nested map under `metadata.ail` | Agent Skills `metadata` maps strings to strings ([D6](#d6-the-opt-in-key-and-its-form)). |
+| A third word, `sources` | An import can name where a decision is recorded, and in the reference system the word means what a file was built from. |
+| A type beside the target, as in `with { type: 'json' }` | The owner's research found that Sonnet and Haiku, without SDD or the language loaded, do not take to it. |
+
+**Why.**
+
+- **A tool should not have to invent it.** SDD wrote its own top-level `imports`, `implements`, and `sources`, which only SDD can read and a skill's frontmatter does not allow.
+- **It adds no syntax to a target.** A key stands where a path stands, so edges, mentions, groups, and ranges all take one.
+- **Each system keeps its part.** The language owns naming a target and the plain relationship, the reference and asset systems own finding and layering it, and SDD owns what its own keys mean.
 
 ## Compatibility and migration
 
