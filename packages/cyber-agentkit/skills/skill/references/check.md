@@ -23,6 +23,10 @@ fails. To check every skill in the repository, run `check --format json` with no
 when a symlink reaches it twice, and adds a summary; its exit follows the same policy over every skill. Then decide
 step 3 for each skill in turn. When no form of the command can run, decide the `script` checks yourself by reading the files. The same command runs in CI.
 
+What the command reports is half of the check: its `read` checks are still undecided. When the request also asks to
+repair what the check finds, edit nothing yet. Decide every `read` check first, as step 3 says, and write each ID with
+its decision; then load [fix](fix.md) and follow it with the failures of both halves.
+
 ## 3. Decide the rest
 
 For each aspect, core and open, decide each `read` check by reading the skill: go through every ID the script listed as
