@@ -57,11 +57,27 @@ function leaves(message: string): AssetError {
 }
 
 /** Folders a tool owns: writing into one through a link could change what the tool runs. */
-const toolFolders = /^(\.git|node_modules)$/i
+const toolFolders = ['.git', 'node_modules']
 
-/** True when a link leads the location into a `.git` or `node_modules` folder below the repository root. */
-function intoToolFolder({ linked }: LinkLocation, repository: string): boolean {
-	return linked.some((path) => path !== repository && within(repository, path) && toolFolders.test(basename(path)))
+/**
+ * True when links lead the location into a `.git` or `node_modules` folder, in any case of letters: one a
+ * link's target names below the repository root, or, once any link was followed, the repository's own,
+ * wherever that folder itself leads.
+ */
+function intoToolFolder({ real, linked, followed }: LinkLocation, repository: string): boolean {
+	const named = linked.some(
+		(path) => path !== repository && within(repository, path) && toolFolders.includes(basename(path).toLowerCase()),
+	)
+	return (
+		named ||
+		(followed &&
+			toolFolders.some((name) => {
+				const written = join(repository, name)
+				return [written, linkLocation(written)?.real].some(
+					(folder) => folder !== undefined && within(folder.toLowerCase(), real.toLowerCase()),
+				)
+			}))
+	)
 }
 
 function repositoryLocation(root: string): LinkLocation | undefined {

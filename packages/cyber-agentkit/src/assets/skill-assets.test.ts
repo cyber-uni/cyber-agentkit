@@ -1,4 +1,14 @@
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs'
+import {
+	existsSync,
+	lstatSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	renameSync,
+	rmdirSync,
+	symlinkSync,
+	writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -204,5 +214,81 @@ describe('a link into .git or node_modules (R2)', () => {
 		expect(listAssets(skill, root)).toEqual([{ path: 'real/a', bytes: 1 }])
 		deleteAsset(skill, root, 'linked/a')
 		expect(listAssets(skill, root)).toEqual([])
+	})
+})
+
+describe('the folders a link may not lead into (R97)', () => {
+	/** A repository whose `.git` and `node_modules` each hold a file, with a way to see that nothing wrote there. */
+	function tools() {
+		const made = repo()
+		for (const file of ['.git/config', 'node_modules/pkg/i.js']) {
+			mkdirSync(join(made.root, file, '..'), { recursive: true })
+			writeFileSync(join(made.root, file), 'k')
+		}
+		const refuses = (create: string, held: string) => {
+			expect(code(() => writeAsset('create', made.skill, made.root, create, 'x'))).toBe('path-invalid')
+			expect(code(() => writeAsset('update', made.skill, made.root, held, 'x'))).toBe('path-invalid')
+			expect(code(() => deleteAsset(made.skill, made.root, held))).toBe('path-invalid')
+		}
+		return { ...made, refuses }
+	}
+
+	it('E8: refuses a path below a linked assets/ that reaches .git or node_modules', () => {
+		const { root, skill, refuses } = tools()
+		symlinkSync('../..', join(skill, 'assets'))
+		refuses('.git/hooks/pre-commit', '.git/config')
+		refuses('.GIT/new', '.git/config')
+		refuses('node_modules/new', 'node_modules/pkg/i.js')
+		expect(existsSync(join(root, '.git/hooks'))).toBe(false)
+		expect(readFileSync(join(root, '.git/config'), 'utf8')).toBe('k')
+		expect(readFileSync(join(root, 'node_modules/pkg/i.js'), 'utf8')).toBe('k')
+	})
+
+	it('E9: refuses them when .git or node_modules is itself a link to another folder of the repository', () => {
+		for (const [name, real] of [
+			['.git', '.gd'],
+			['node_modules', '.cache/nm'],
+		] as const) {
+			const { root, skill, refuses } = linkedTool(name, real)
+			symlinkSync(`../../${name}`, join(skill, 'assets'))
+			refuses('new', 'held')
+			expect(existsSync(join(root, real, 'new'))).toBe(false)
+			expect(readFileSync(join(root, real, 'held'), 'utf8')).toBe('k')
+		}
+	})
+
+	function linkedTool(name: string, real: string) {
+		const made = repo()
+		renameSync(join(made.root, '.git'), join(made.root, '.kept'))
+		if (name !== '.git') renameSync(join(made.root, '.kept'), join(made.root, '.git'))
+		mkdirSync(join(made.root, real), { recursive: true })
+		writeFileSync(join(made.root, real, 'held'), 'k')
+		symlinkSync(real, join(made.root, name))
+		const refuses = (create: string, held: string) => {
+			expect(code(() => writeAsset('create', made.skill, made.root, create, 'x'))).toBe('path-invalid')
+			expect(code(() => writeAsset('update', made.skill, made.root, held, 'x'))).toBe('path-invalid')
+			expect(code(() => deleteAsset(made.skill, made.root, held))).toBe('path-invalid')
+		}
+		return { ...made, refuses }
+	}
+
+	it('E10: writes through a link that goes by node_modules to a workspace folder', () => {
+		const { root, skill } = repo()
+		mkdirSync(join(root, 'packages/p'), { recursive: true })
+		mkdirSync(join(root, 'node_modules'))
+		symlinkSync('../packages/p', join(root, 'node_modules/p'))
+		symlinkSync('../../node_modules/p', join(skill, 'assets'))
+		writeAsset('create', skill, root, 'a', 'x')
+		expect(readFileSync(join(root, 'packages/p/a'), 'utf8')).toBe('x')
+	})
+
+	it("E10: refuses a worktree's git folder, which is outside the repository", () => {
+		const { root, skill } = repo()
+		const gitDir = mkdtempSync(join(tmpdir(), 'gitdir-'))
+		rmdirSync(join(root, '.git'))
+		writeFileSync(join(root, '.git'), `gitdir: ${gitDir}\n`)
+		symlinkSync(gitDir, join(skill, 'assets'))
+		expect(code(() => writeAsset('create', skill, root, 'a', 'x'))).toBe('path-invalid')
+		expect(existsSync(join(gitDir, 'a'))).toBe(false)
 	})
 })

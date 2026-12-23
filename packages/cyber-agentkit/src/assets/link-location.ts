@@ -8,6 +8,8 @@ export type LinkLocation = {
 	dangling: string | undefined
 	/** The folders and file of `real` that a link's target names, rather than the path asked for. */
 	linked: string[]
+	/** A link was followed on the way. */
+	followed: boolean
 }
 
 /** More links than the operating systems follow in one path, so past it the links loop. */
@@ -68,7 +70,7 @@ export function linkLocation(path: string): LinkLocation | undefined {
 		fromLink += given.length
 	}
 	// A `..` in a target can leave behind a part it named.
-	return { real, dangling, linked: linked.filter((path) => within(path, real)) }
+	return { real, dangling, linked: linked.filter((path) => within(path, real)), followed: links > 0 }
 }
 
 /** True when `real` is the folder or is below it; both are link locations. */

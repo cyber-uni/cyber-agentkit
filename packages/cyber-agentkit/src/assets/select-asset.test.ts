@@ -1,4 +1,4 @@
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, rmdirSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -120,6 +120,40 @@ describe('select asset through links', () => {
 				expect.objectContaining({ code: 'path-invalid', message: expect.stringContaining(link) }),
 			)
 			expect(existsSync(join(outside, 'none'))).toBe(false)
+		}
+	})
+})
+
+describe('select asset: the folders and the repository of the link checks', () => {
+	function setup() {
+		const made = assetSetup()
+		put(made.pluginA, 'assets/x.json', 'a\n')
+		const select = (args: { root?: string; home?: string; scope?: 'project' | 'user'; clear?: boolean } = {}) =>
+			selectAsset(made.layers, {
+				root: args.root ?? made.root,
+				home: args.home ?? made.home,
+				name: 'x.json',
+				scope: args.scope ?? 'project',
+				...(args.clear ? { clear: true } : { option: 'plugin-a' }),
+			})
+		return { ...made, select }
+	}
+	const refused = expect.objectContaining({ code: 'path-invalid' })
+
+	it('E6: refuses a selection that reaches .git or node_modules when that folder is a link', () => {
+		for (const [name, real] of [
+			['.git', '.gd'],
+			['node_modules', '.cache/nm'],
+		] as const) {
+			const { root, select } = setup()
+			if (name === '.git') rmdirSync(join(root, '.git'))
+			const target = put(root, `${real}/x.json.select`, 'plugin-a\n')
+			symlinkSync(real, join(root, name))
+			mkdirSync(join(root, '.agents'))
+			symlinkSync(`../${name}`, join(root, '.agents/assets'))
+			expect(() => select({ clear: true })).toThrow(refused)
+			expect(() => select()).toThrow(refused)
+			expect(existsSync(target)).toBe(true)
 		}
 	})
 })
