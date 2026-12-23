@@ -17,46 +17,46 @@ as before. What each scope reads is also answered by name, without a hash of its
 and which spans of it, from the same pass, so what reads a piece of text is told by the text and not by the input's
 name.
 
-- E1 (induced, skill-design#R224): for a skill that opts in, the root scope's inputs are the front matter but the
+- E1 (induced, .agents/spec/skill-design/test/README.md R224): for a skill that opts in, the root scope's inputs are the front matter but the
   description and the argument hint, the text before the first `##` section, the text no section with an id owns, and
   what the edges declared there reach; a section with an id that nothing reaches is no input. An id on the `#` title owns only the text before the first `##`.
-- E2 (induced, skill-design#R225): for a skill that opts in, a Markdown link and a named reference stay inputs, a file
+- E2 (induced, .agents/spec/skill-design/test/README.md R225): for a skill that opts in, a Markdown link and a named reference stay inputs, a file
   that does not opt in as a whole file and one that does as the root scope counts `SKILL.md`: its unowned text and the
   sections an edge reaches, and not a section with an id that nothing reaches. A named reference is the content the
   resolver gives, and a `ref:` edge reaches it (R232).
-- E3 (induced, skill-design#R226): for a skill that opts in, an instructions file's scope reads the whole file, its
+- E3 (induced, .agents/spec/skill-design/test/README.md R226): for a skill that opts in, an instructions file's scope reads the whole file, its
   eval folder, the shared part of `SKILL.md` (its front matter and the text before the first `##`) with the edges declared there, its router row, and what the file's edges reach; a heading the scope's text names
   decides nothing.
-- E4 (induced, skill-design#R228): the trigger scope and every case's hash are the same as for a skill that does not
+- E4 (induced, .agents/spec/skill-design/test/README.md R228): the trigger scope and every case's hash are the same as for a skill that does not
   opt in.
-- E5 (induced, skill-design#R181, skill-design#R229): for a skill that opts in, each scope reports its basis, `edges`,
+- E5 (induced, .agents/spec/skill-design/test/README.md R181, .agents/spec/skill-design/test/README.md R229): for a skill that opts in, each scope reports its basis, `edges`,
   and a hash of the skill's text outside its inputs; a skill that does not opt in reports neither.
-- E6 (induced, skill-design#R178): a skill that does not opt in reports no basis, and a scope that names a section
+- E6 (induced, .agents/spec/skill-design/test/README.md R178): a skill that does not opt in reports no basis, and a scope that names a section
   reads it by its heading.
-- E7 (induced, skill-design#R233): for a skill that opts in, the description in the front matter of a reached file or
+- E7 (induced, .agents/spec/skill-design/test/README.md R233): for a skill that opts in, the description in the front matter of a reached file or
   reference is no input of any scope but the trigger scope's, which reads the description of `SKILL.md` as before.
-- E8 (induced, skill-design#R229): the outside hash of a scope of a skill that opts in also covers the text of the
+- E8 (induced, .agents/spec/skill-design/test/README.md R229): the outside hash of a scope of a skill that opts in also covers the text of the
   reached files and references that the scope does not read, so an edit there is reported fresh by section.
-- E9 (induced, instruction-explain#R8, R13, R29, R31; skill-design#R178, R224 to R227): `scopeClosures` answers, for each
+- E9 (induced, .agents/spec/instruction-explain/README.md R8, .agents/spec/instruction-explain/README.md R13, .agents/spec/instruction-explain/README.md R29, .agents/spec/instruction-explain/README.md R31; .agents/spec/skill-design/test/README.md R178, .agents/spec/skill-design/test/README.md R224 to R227): `scopeClosures` answers, for each
   scope, the inputs `inputHashes` hashes for it with the same options, from the one walk both use; the inputs it reads
   whole, the files of an eval folder included, and, in a scope taken by headings, each file it reaches, each named
   reference with no `##` section, and each file a reference that does not opt in links; the opted-in files and
   references it reads at their root only; each edge it walked that did not resolve; the scope of each case; and the
   paths each case owns (its files folder, setup script, and stub files and folders). It answers why the evals cannot be
   read when they cannot.
-- E10 (induced, instruction-explain#R7, R26; skill-design#R180): `scopeClosures` also names each case's own definition from
+- E10 (induced, .agents/spec/instruction-explain/README.md R7, .agents/spec/instruction-explain/README.md R26; .agents/spec/skill-design/test/README.md R180): `scopeClosures` also names each case's own definition from
   the pass that hashes it: the eval file that holds its entry, the rubrics it tests, and its files folder, setup script,
   and stubs when it has them, with paths relative to the skill.
-- E11 (induced, instruction-explain#R22; skill-design#R179): `runInputOptions` gives the options a run of `skill test`
+- E11 (induced, .agents/spec/instruction-explain/README.md R22; .agents/spec/skill-design/test/README.md R179): `runInputOptions` gives the options a run of `skill test`
   hashes with: named references resolved as the run resolves them, with the composed front matter each resolves with
   (reference K49), which the content does not hold, and, on Claude Code only, the skills of the plugins
   the skill's plugin depends on, found among the `--plugin` folders, then the installed plugins. `skill test` and
   `instruction explain` both take their options from it.
-- E13 (induced, skill-design#R179; #715): `runReferenceOptions` gives the three options that resolve a named reference as
+- E13 (induced, .agents/spec/skill-design/test/README.md R179; cyber-agentkit#715): `runReferenceOptions` gives the three options that resolve a named reference as
   a run does: its content, its composed front matter, and the folder its links resolve against. `skill test`,
   `skill check` (the stale-case check), and `skill migrate` take them from it, so the three hash a case's inputs the
   same way, the files a reference that does not opt in links included.
-- E12 (induced, instruction-explain#R28, R33, R34; skill-design#R178, R180, R224 to R226): `scopeClosures` gives each input of
+- E12 (induced, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33, .agents/spec/instruction-explain/README.md R34; .agents/spec/skill-design/test/README.md R178, .agents/spec/skill-design/test/README.md R180, .agents/spec/skill-design/test/README.md R224 to R226): `scopeClosures` gives each input of
   each scope the text it hashes, from the pass that hashes it: the file (a path in the skill, `ref:<name>` for a named
   reference's resolved text, or an absolute path for a file outside the skill) and the spans of its model text, or all
   of it. A router row is its line, the description and the argument hint their front matter keys, the root and shared

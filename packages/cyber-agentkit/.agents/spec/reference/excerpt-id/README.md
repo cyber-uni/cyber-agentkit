@@ -92,7 +92,7 @@ Today `excerpt` finds a party's section by matching the heading text to the part
 
 ## Open questions
 
-- **Q1** (directed, #664) When the contract opts in, may the caller still name the listed party, or only the declared id. Recommendation: accept the declared id, and also the listed party name while the heading still matches, so a brief written before the contract opted in keeps working until the heading is reworded.
+- **Q1** (directed, cyber-agentkit#664) When the contract opts in, may the caller still name the listed party, or only the declared id. Recommendation: accept the declared id, and also the listed party name while the heading still matches, so a brief written before the contract opted in keeps working until the heading is reworded.
 - **Q2** (induced) When the argument matches both a declared id and a different party's heading. Recommendation: the declared id wins, because an opted-in file addresses a section by id.
 
 This spec is not ready until Q1 and Q2 are answered.

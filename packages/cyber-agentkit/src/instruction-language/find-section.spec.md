@@ -12,40 +12,40 @@ tests:
 Finds the section of an instruction file that declares a given id, and answers its heading, its range, and its text, or
 why there is none. It is pure: it reads no file.
 
-- E1 (induced, instruction-model#R15): a file with no frontmatter that opts in with the comment before its first
+- E1 (induced, .agents/spec/instruction-model/README.md R15): a file with no frontmatter that opts in with the comment before its first
   heading gets sections with ids, so a section of it is found by id.
-- E2 (induced, instruction-model#R16): the answer holds the heading, the range, and the text of the section's reach:
+- E2 (induced, .agents/spec/instruction-model/README.md R16): the answer holds the heading, the range, and the text of the section's reach:
   its own text and its subsections, which is what an edge to it reaches.
-- E3 (induced, instruction-model#R17): the same id finds the same section after its heading is reworded.
-- E4 (induced, instruction-model#R18): an id no section declares answers `not-found`, a status apart from a found
+- E3 (induced, .agents/spec/instruction-model/README.md R17): the same id finds the same section after its heading is reworded.
+- E4 (induced, .agents/spec/instruction-model/README.md R18): an id no section declares answers `not-found`, a status apart from a found
   section with empty text; a file that does not opt in answers `not-opted-in`.
-- E5 (induced, instruction-model#R19): an id declared twice under one parent is on the first section only, so the
+- E5 (induced, .agents/spec/instruction-model/README.md R19): an id declared twice under one parent is on the first section only, so the
   address finds the first, and the model still reports the duplicate.
-- E6 (induced, instruction-model#R15): a `CLAUDE.md` with no frontmatter that opts in with the comment before its first
+- E6 (induced, .agents/spec/instruction-model/README.md R15): a `CLAUDE.md` with no frontmatter that opts in with the comment before its first
   heading gets a model, and the sections that declare ids are found.
-- E7 (induced, instruction-model#R16, instruction-check#R7): the range and the text are of the file as it is: a file with
+- E7 (induced, .agents/spec/instruction-model/README.md R16, .agents/spec/instruction-check/README.md R7): the range and the text are of the file as it is: a file with
   a BOM or `\r\n` line ends answers its own text, with its line ends, and offsets in its own characters. The model's
   own ranges stay on the normalized text.
-- E8 (induced, instruction-model#R18, K9): an address is an id, an id path, or a trailing part of one, and finds the one
+- E8 (induced, .agents/spec/instruction-model/README.md R18, .agents/spec/instruction-model/README.md K9): an address is an id, an id path, or a trailing part of one, and finds the one
   section it names.
-- E9 (induced, instruction-model#R24, instruction-check#R7, UC6.4): an address that matches sections under different
+- E9 (induced, .agents/spec/instruction-model/README.md R24, .agents/spec/instruction-check/README.md R7, .agents/spec/instruction-check/README.md UC6.4): an address that matches sections under different
   parents answers `ambiguous` with the full id path of each match, and finds no section.
-- E10 (induced, instruction-model#R19, R5, R66): a duplicate under one parent is not a second match: the first section is
+- E10 (induced, .agents/spec/instruction-model/README.md R19, .agents/spec/instruction-model/README.md R5, .agents/spec/instruction-model/README.md R66): a duplicate under one parent is not a second match: the first section is
   found, and so is the first of two entries that would get the same address.
-- E11 (induced, instruction-compare#R8): a found section also answers the id it declares and its full id path;
+- E11 (induced, .agents/spec/instruction-compare/README.md R8): a found section also answers the id it declares and its full id path;
   `instruction compare` names a comparison's cases and results by that full id path.
-- E12 (induced, instruction-model#R28, UC6): an address with no namespace finds the one section that matches among
+- E12 (induced, .agents/spec/instruction-model/README.md R28, .agents/spec/instruction-model/README.md UC6): an address with no namespace finds the one section that matches among
   sections with and without namespaces, and answers `ambiguous` with each full id path, namespace included, when more
   than one matches; an address with the namespace finds that section alone. An address equal to one section's full id
   path finds that section when the other matches differ from it only by namespace, so `delegation` finds the owner's
   own `delegation` and not `plugin:delegation`.
-- E13 (induced, instruction-model#R27): a found section also answers the namespace it declares, when it declares one.
-- E14 (induced, instruction-model#R30): a file with no namespaces is found exactly as before namespaces: each
+- E13 (induced, .agents/spec/instruction-model/README.md R27): a found section also answers the namespace it declares, when it declares one.
+- E14 (induced, .agents/spec/instruction-model/README.md R30): a file with no namespaces is found exactly as before namespaces: each
   address finds the same section, with the same id path and no namespace, and an address under different parents stays
   ambiguous.
-- E15 (induced, instruction-model#R57, UC9.6): an address that names an entry finds it like a section: its range (the
+- E15 (induced, .agents/spec/instruction-model/README.md R57, .agents/spec/instruction-model/README.md UC9.6): an address that names an entry finds it like a section: its range (the
   paragraph's lines to its annotation, or the whole list item) and its text, as the file holds them, with `kind`
   `entry`, the heading of the section it sits in, and its id and full address.
-- E16 (induced, instruction-model#R57, UC9.7): the address matches among the sections and the entries together, by the
+- E16 (induced, .agents/spec/instruction-model/README.md R57, .agents/spec/instruction-model/README.md UC9.7): the address matches among the sections and the entries together, by the
   matcher an edge uses, so an address ambiguous for an edge answers `ambiguous` with each full address, and one nothing
   matches answers `not-found`.

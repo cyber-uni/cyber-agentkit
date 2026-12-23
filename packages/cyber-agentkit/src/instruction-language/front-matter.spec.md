@@ -14,12 +14,12 @@ matter both readers of the opt-in read: `parseInstructionFile`, for a file read 
 `givenFront`, for a named reference's composed front matter. One rule in one place, so the two never disagree on
 whether a file opts in. It is pure, and never throws on the content.
 
-- E1 (induced, instruction-model#R37, R35): a block opens with `---` and closes with `---` or `...`, with `\n` or `\r\n`
+- E1 (induced, .agents/spec/instruction-model/README.md R37, .agents/spec/instruction-model/README.md R35): a block opens with `---` and closes with `---` or `...`, with `\n` or `\r\n`
   line ends, and may hold no YAML at all; it gives the YAML as written, what it parses to (nothing when it is not valid
   YAML), and how many lines it takes. A text that does not open with `---` has none.
-- E2 (induced, instruction-model#R36): front matter that is not a YAML mapping (nothing, invalid YAML, a list, a bare
+- E2 (induced, .agents/spec/instruction-model/README.md R36): front matter that is not a YAML mapping (nothing, invalid YAML, a list, a bare
   value) reads as none.
-- E3 (induced, instruction-model#R36): a `metadata` that is not a map is left out, so it never by itself makes front
+- E3 (induced, .agents/spec/instruction-model/README.md R36): a `metadata` that is not a map is left out, so it never by itself makes front
   matter count; a `metadata` map, an empty one included, is kept.
-- E4 (induced, instruction-model#R33, R35, K11): the record keys are left out, and front matter left with no key reads
+- E4 (induced, .agents/spec/instruction-model/README.md R33, .agents/spec/instruction-model/README.md R35, .agents/spec/instruction-model/README.md K11): the record keys are left out, and front matter left with no key reads
   as none; any other key, `description` for one, is kept.

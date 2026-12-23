@@ -26,50 +26,50 @@ says so. An edit that changes what an input is, such as a new link, a router row
 list is read from, is outside the lists, and the output says what they are for. The text output is plain,
 sorted, and names no absolute path; `--format json` gives the same facts beside the file's model. It changes no file.
 
-- E1 (induced, instruction-explain#R1, R28): for each section with an id, and for the file's root, the command prints what
+- E1 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R28): for each section with an id, and for the file's root, the command prints what
   it reads directly, what it reaches, what depends on it, and what a change to it would make stale: the sections whose
   reach includes it and, in a skill, the scopes whose hashed inputs cover some of its own text, and their cases.
-- E2 (induced, instruction-explain#R2): the output is the same whatever results of `skill test` the skill has recorded.
-- E3 (induced, instruction-explain#R3): an edge that does not resolve, or whose address is ambiguous, is printed with
+- E2 (induced, .agents/spec/instruction-explain/README.md R2): the output is the same whatever results of `skill test` the skill has recorded.
+- E3 (induced, .agents/spec/instruction-explain/README.md R3): an edge that does not resolve, or whose address is ambiguous, is printed with
   the model's own message, the full id paths of an ambiguous address included, among what the section reads directly.
-- E4 (induced, instruction-explain#R4, R32, UC1.4): for a file of no skill, the command prints each section and what
+- E4 (induced, .agents/spec/instruction-explain/README.md R4, .agents/spec/instruction-explain/README.md R32, .agents/spec/instruction-explain/README.md UC1.4): for a file of no skill, the command prints each section and what
   depends on it, and no scope or case.
-- E5 (induced, instruction-explain#R5): `--section` takes an address as `instruction find` does and prints that
+- E5 (induced, .agents/spec/instruction-explain/README.md R5): `--section` takes an address as `instruction find` does and prints that
   section's facts; a file that does not opt in fails `not-opted-in`, an address no section matches `section-not-found`,
   and an ambiguous one `section-ambiguous`, listing each full id path.
-- E6 (induced, instruction-explain#R6, UC1.2): a file that does not opt in fails `not-opted-in`, saying it has no model
+- E6 (induced, .agents/spec/instruction-explain/README.md R6, .agents/spec/instruction-explain/README.md UC1.2): a file that does not opt in fails `not-opted-in`, saying it has no model
   to explain; a file that cannot be read fails `file-unreadable`; neither prints a report.
-- E7 (induced, instruction-explain#R7, R8, R22): `--case` prints every input the case's scope reads, the input names
+- E7 (induced, .agents/spec/instruction-explain/README.md R7, .agents/spec/instruction-explain/README.md R8, .agents/spec/instruction-explain/README.md R22): `--case` prints every input the case's scope reads, the input names
   `skill test` hashes for that scope (a section by its file and full id path), and each edge that scope walked that did
   not resolve; the options it hashes with come from `runInputOptions` for a default run (Claude Code, no `--plugin`),
   the function `skill test` takes its own from.
-- E8 (induced, instruction-explain#R9): for a fixture skill, the text printed for a case, for every section, and for
+- E8 (induced, .agents/spec/instruction-explain/README.md R9): for a fixture skill, the text printed for a case, for every section, and for
   one section is the same on every run and is pinned by a test.
-- E9 (induced, instruction-explain#R10): `--case` on a file of no skill fails `no-skill`, saying the file belongs to no
+- E9 (induced, .agents/spec/instruction-explain/README.md R10): `--case` on a file of no skill fails `no-skill`, saying the file belongs to no
   skill.
-- E10 (induced, instruction-explain#R11): a case the skill does not have fails `unknown-case`, naming the cases it has.
-- E11 (induced, instruction-explain#R12, R28): for a file that opts in, with `--case` and `--section`, the command prints
+- E10 (induced, .agents/spec/instruction-explain/README.md R11): a case the skill does not have fails `unknown-case`, naming the cases it has.
+- E11 (induced, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R28): for a file that opts in, with `--case` and `--section`, the command prints
   the case's closure and whether the section is in it: in it when an input of the case's scope hashes some of the
   section's own text, naming those inputs. It says so when the file is part of the case's own definition, when the
   section holds the criteria list the case's rubrics follow, and, with the reason, when the inputs read only a part of
   the section.
-- E12 (induced, instruction-explain#R13, R24): for a skill that does not opt in, `--case` prints the inputs `skill test`
+- E12 (induced, .agents/spec/instruction-explain/README.md R13, .agents/spec/instruction-explain/README.md R24): for a skill that does not opt in, `--case` prints the inputs `skill test`
   hashes for such a skill. `--section` with `--case` fails `not-opted-in` when the file does not opt in, whatever the
   skill does: an opted-in file of a skill that does not opt in answers it.
-- E13 (induced, instruction-explain#R14): `--format json` gives the file's model, which the published schema
+- E13 (induced, .agents/spec/instruction-explain/README.md R14): `--format json` gives the file's model, which the published schema
   validates, beside the same facts the text shows: per section what it reads directly, what it reaches, what depends on
   it, and what a change to it makes stale; with `--case`, the closure and the model when the file opts in.
-- E14 (induced, instruction-explain#R15): the command changes no file.
-- E15 (directed, [#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); instruction-explain#R43, UC1.18; instruction-model#N1): each section, and the file root,
+- E14 (induced, .agents/spec/instruction-explain/README.md R15): the command changes no file.
+- E15 (directed, [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); .agents/spec/instruction-explain/README.md R43, .agents/spec/instruction-explain/README.md UC1.18; .agents/spec/instruction-model/README.md N1): each section, and the file root,
   lists the criteria its own text holds, each by its id and line, read through `criteriaItems`, the reader `skill check`
   and `skill test` share; the JSON gives them as the section's `criteria`. The model in the JSON lists none.
-- E16 (induced, instruction-explain#R17): an explanation given, a file that does not opt in, a file that cannot be read,
+- E16 (induced, .agents/spec/instruction-explain/README.md R17): an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.
-- E17 (induced, instruction-explain#R1, R27, R32, UC1.5): a section or file root of a skill with no edge, that nothing
+- E17 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R27, .agents/spec/instruction-explain/README.md R32, .agents/spec/instruction-explain/README.md UC1.5): a section or file root of a skill with no edge, that nothing
   depends on and whose change would stale nothing, is printed as such; one that a scope or case would go stale for is
   printed with its facts, never with that line. In a file of no skill it is never printed, as E31 says.
-- E18 (induced, instruction-explain#R18, R28): edges that belong to no section with an id are printed under an entry for
+- E18 (induced, .agents/spec/instruction-explain/README.md R18, .agents/spec/instruction-explain/README.md R28): edges that belong to no section with an id are printed under an entry for
   the file root. What a change to the file root would make stale is the union over its parts: each input whose hashed
   text covers some of the root (its front matter, the text before the first heading, and the text no section with an id
   owns), such as `description`, `argument-hint`, `SKILL.md front matter`, `SKILL.md shared text`, `SKILL.md root text`,
@@ -77,15 +77,15 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   description and the argument hint. A router row under a section with an id is that section's part, not the root's.
   The front matter keys no scope reads are named, except in the file a named reference resolves from, whose front
   matter counts as read by the scopes that read the reference (E32).
-- E19 (induced, instruction-explain#R20): in a skill, the sections counted as depending on a section come from every
+- E19 (induced, .agents/spec/instruction-explain/README.md R20): in a skill, the sections counted as depending on a section come from every
   opted-in Markdown file of the skill outside its evals; for a file of no skill, from that file alone.
-- E20 (induced, instruction-explain#R21, R25): a file is part of a skill when the nearest folder above it with a
+- E20 (induced, .agents/spec/instruction-explain/README.md R21, .agents/spec/instruction-explain/README.md R25): a file is part of a skill when the nearest folder above it with a
   `SKILL.md` lists it; any other file, such as one under the skill's `node_modules`, is part of no skill, and `--case`
   on it fails `no-skill` before its opt-in status is looked at.
-- E21 (induced, instruction-explain#R23): for a skill whose evals cannot be read, `--case` fails with the eval reader's
+- E21 (induced, .agents/spec/instruction-explain/README.md R23): for a skill whose evals cannot be read, `--case` fails with the eval reader's
   code, told apart from `unknown-case`, and the command without `--case` says the evals cannot be read and prints no
   scope or case.
-- E22 (induced, instruction-explain#R1, R12, R28, R30): the file a named reference resolves from, in the run `skill test` makes,
+- E22 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R30): the file a named reference resolves from, in the run `skill test` makes,
   also goes by `reference <name>`: its sections count the sections that depend on the reference's sections, and an
   input of the reference counts where the reference's text lies in the file, in what a change would make stale and in
   the `--case` with `--section` answer. In a skill that does not opt in, a scope that reads the reference by its `##`
@@ -94,22 +94,22 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   in the file, and the output says it may list more. A run reads a reference's sections only when its file has no
   front matter: the resolver leaves the front matter out, and with it an opt-in the front matter makes, so a reference
   file with front matter is read whole and its sections are matched only as parts of that whole.
-- E23 (induced, instruction-explain#R1, R28, R31, skill-design/test R180): for a file in a case's own definition (its files
+- E23 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R31, .agents/spec/skill-design/test/README.md R180): for a file in a case's own definition (its files
   folder, setup script, or stub), the root and every section list that case among the cases a change would make stale,
   and say that the file is part of the case's own definition, which skill test hashes with the case, not something its
   scope reads; the JSON names those cases in `ownDefinition`. Such a file's edits stale those cases whatever part they
   are in.
-- E24 (induced, instruction-explain#R8, R29): the `--case` listing marks `[whole]` each input whose hashed text is a file
+- E24 (induced, .agents/spec/instruction-explain/README.md R8, .agents/spec/instruction-explain/README.md R29): the `--case` listing marks `[whole]` each input whose hashed text is a file
   or reference whole, among them, in a skill that does not opt in, a reference with no `##` section and a file a
   reference that does not opt in links, and `[root only]` each opted-in file or reference read at its root only, the
   names kept as the hashing gives them; the JSON carries `whole` and `rootOnly`. The legend says what the root is, as
   the hashing takes it: the text before the first `##` heading and the text no `##` or deeper section with an id owns,
   so a section on the title is in it; and it says that `--section` tells whether a given section is read.
-- E25 (induced, instruction-explain#R7, R26, skill-design/test R180): after the scope's inputs, `--case` names the case's
+- E25 (induced, .agents/spec/instruction-explain/README.md R7, .agents/spec/instruction-explain/README.md R26, .agents/spec/skill-design/test/README.md R180): after the scope's inputs, `--case` names the case's
   own definition as the hashing of the case takes it: its entry and the eval file that holds it, the rubrics it tests,
   and its files folder, setup script, and stubs when it has them, with no hash; the JSON carries it as `definition`. It
   says when the rubrics follow the skill's criteria list, as the entry names no criteria (`followsCriteria`).
-- E26 (induced, instruction-explain#R28, R33): in fixture skills of every shape the command meets (a router row under a
+- E26 (induced, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33): in fixture skills of every shape the command meets (a router row under a
   section with an id, a title with an id, a linked file of `#` sections only, named references opted in or not, read by
   headings or by edges, a reference that links a file, every kind of file a case owns, a criteria list in a section with
   an id, and a skill inside another skill's case), an edit to one place of an opted-in file (each entry's own text, the
@@ -119,17 +119,17 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   that holds it; where it lists a case the edit did not stale, the entry says it may list more. Every opted-in file of
   each fixture is explained, an explanation that fails fails the test, and the number of edits checked in each fixture
   is pinned, so none is skipped.
-- E27 (induced, instruction-explain#R1, R12, R18, R28, R33, R35): a scope reads a section or the file root when one of its inputs
+- E27 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R18, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33, .agents/spec/instruction-explain/README.md R35): a scope reads a section or the file root when one of its inputs
   hashes some of its own text. A router row under a section with an id stales the row's scope through that section; a
   title with an id stales the scopes that read the text before the first `##`; a linked file of `#` sections only,
   whose root as the hashing reads it is all of it, stales the scope through each of its sections. When the inputs that
   read an entry's text do not each read all of it with the same scopes, the entry lists them by part and says a change
   stales only the scopes that read the part it is in.
-- E28 (induced, instruction-explain#R1, R13, R28, R29, R30): in a skill that does not opt in, a named reference with no `##`
+- E28 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R13, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R29, .agents/spec/instruction-explain/README.md R30): in a skill that does not opt in, a named reference with no `##`
   section and a file a reference that does not opt in links are read whole: each section of them lists the scope, and
   `--case` marks them `[whole]`. In a skill that opts in, a reference loaded by name is marked `[root only]`, and the
   root of the file it resolves from lists the scopes that read it.
-- E29 (induced, instruction-explain#R1, R12, R28, R31, R37): a skill above the file's own skill that holds the file, such as one
+- E29 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R31, .agents/spec/instruction-explain/README.md R37): a skill above the file's own skill that holds the file, such as one
   whose case's files folder holds a whole skill, adds to what a change would make stale each of its cases whose own
   definition holds the file or whose scope reads its text, named with that skill, and the reason for those of its own
   definition; the file's own skill is still the one it is explained in. `--case` with a case of such a skill that the
@@ -137,10 +137,10 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   in that skill. A case name both have answers for the file's own skill, and the output says in one line which holding
   skills also have it (`alsoIn` in the JSON). A case none of them has fails `unknown-case`, naming the cases of the
   file's own skill, or why its evals cannot be read, and the cases of each skill that holds it.
-- E30 (induced, instruction-explain#R1, R26, R28, R34): the text that holds the skill's criteria list (a `## Done when` section)
+- E30 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R26, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R34): the text that holds the skill's criteria list (a `## Done when` section)
   lists among what a change would make stale every case whose rubrics follow the list, as its entry names no criteria,
   with the reason, and says it may list more, since only a change to a criterion id stales them.
-- E31 (induced, instruction-explain#R1, R4, R18, R28, R32, R36): every explanation of sections says once, in one line, that
+- E31 (induced, .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R4, .agents/spec/instruction-explain/README.md R18, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R32, .agents/spec/instruction-explain/README.md R36): every explanation of sections says once, in one line, that
   what a change would make stale is for an edit that adds, removes, or changes no id, edge, link, router row, or
   heading. The root of a skill's `SKILL.md` says that the trigger scopes of the other skills that run beside it read
   its description and are not listed. A file of no skill, wherever it sits, says once that skills that load it by a
@@ -149,7 +149,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   section here would and that those skills are not searched; where sections would, it lists them and says beside them
   that those skills are not searched. The command's help says the same of the lists, names the `[whole]` and
   `[root only]` marks with the root they mean, the case's own definition, and the cases listed for it.
-- E32 (induced, instruction-explain#R28, R30, R35): in the file a named reference resolves from, the front matter counts
+- E32 (induced, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R30, .agents/spec/instruction-explain/README.md R35): in the file a named reference resolves from, the front matter counts
   as read by every scope that reads an input of the reference, as a key there, such as `merge`, can change what the
   reference resolves to; the root lists those scopes and their cases, says it may list more, as most keys change
   nothing, and calls no key of it read by no scope. A reference that opts in has its composed front matter, but
@@ -157,7 +157,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   by-part list names `reference <name> front matter` where a scope reads it, and the reason says that any key but
   `description` and the record keys, which it names, stales it, so it never says that editing `notice` does, while for a
   reference that does not opt in only a key that changes what it resolves to does.
-- E33 (induced, instruction-explain#R38, R39, UC1.15): the command reads a file that is not composed (E36) by its own front matter:
+- E33 (induced, .agents/spec/instruction-explain/README.md R38, .agents/spec/instruction-explain/README.md R39, .agents/spec/instruction-explain/README.md UC1.15): the command reads a file that is not composed (E36) by its own front matter:
   a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
   `metadata.ail` there, so a reference file with such front matter and only the comment form ends in the
   failure of a file that does not opt in, and a file with none, or with record keys only, opts in with the comment form. A named reference in a case's closure opts in from its composed front matter, as `skill test` reads it,
@@ -166,29 +166,29 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   only layer, or its top layer over a default with no front matter, whatever its front matter: none, an empty block,
   record keys only, `description`, `metadata.ail`, front matter that is not a YAML mapping, a `metadata`
   that is not a map, a block closed by `...`, CRLF line ends, or a byte-order mark (instruction-model R33 to R37).
-- E34 (induced, instruction-explain#N10; instruction-model#N5): an entry, its id, and its edges are in no read, reach, or
+- E34 (induced, .agents/spec/instruction-explain/README.md N10; .agents/spec/instruction-model/README.md N5): an entry, its id, and its edges are in no read, reach, or
   stale output of the command: a file whose entries no edge names explains as the same file without them.
-- E35 (induced, instruction-explain#R3, R5, R40; instruction-model#K6, R57): an edge whose address names an entry is shown
+- E35 (induced, .agents/spec/instruction-explain/README.md R3, .agents/spec/instruction-explain/README.md R5, .agents/spec/instruction-explain/README.md R40; .agents/spec/instruction-model/README.md K6, .agents/spec/instruction-model/README.md R57): an edge whose address names an entry is shown
   as resolved and names the entry (`-> <file>#<entry address>`), and the section reaches the entry; the section that
   holds the entry says the reader goes stale only when that entry changes; `--section` matches an address among sections and entries as `instruction find` does, so an
   address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section with an id that holds it (the one its address borrows, instruction-model#R49), or is not found when the entry sits in no such section.
-- E36 (directed, [#712](https://github.com/cyber-uni/cyber-agentkit/issues/712); instruction-explain#R41, UC1.16): a file that is one of two or more layers in use of a
+- E36 (directed, [cyber-agentkit#712](https://github.com/cyber-uni/cyber-agentkit/issues/712); .agents/spec/instruction-explain/README.md R41, .agents/spec/instruction-explain/README.md UC1.16): a file that is one of two or more layers in use of a
   named reference opts in when the composed reference does: from its composed front matter, or, when that holds nothing
   but record keys, from the comment form in its composed text. A note names the reference, its layers from the lowest
   up, and the layer whose front matter gave the opt-in; the JSON gives the same as `composed`. When the composed
   reference does not opt in, the `not-opted-in` failure names them too, even for a file that would opt in by itself.
   Only the opt-in comes from the other layers: the sections, ids, and edges are the file's own.
-- E37 (directed, [#711](https://github.com/cyber-uni/cyber-agentkit/issues/711); instruction-explain#R42, UC1.17): for a file in the `references/` folder at the root of a
+- E37 (directed, [cyber-agentkit#711](https://github.com/cyber-uni/cyber-agentkit/issues/711); .agents/spec/instruction-explain/README.md R42, .agents/spec/instruction-explain/README.md UC1.17): for a file in the `references/` folder at the root of a
   plugin, each section and the root list, per skill of that plugin, the scopes whose hashed inputs cover some of its
   text and their cases, `loadedBy` in the JSON, with the reasons the lists may hold more. The heading line and the note
   name the plugin searched (`searched` in the JSON), and say that any other skill is not searched; a skill whose evals
   cannot be read is named in a note, and a skill with no evals has no case to list. A file in no such folder reads as
   E31 says.
-- E38 (directed, [#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); instruction-explain#R44, UC3.11): `--case` lists, after the rubrics of the case's own
+- E38 (directed, [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708); .agents/spec/instruction-explain/README.md R44, .agents/spec/instruction-explain/README.md UC3.11): `--case` lists, after the rubrics of the case's own
   definition, each criterion the case's entry names, with the section with an id that holds it, or the file, and its
   line; one the skill's list does not hold is said not to be in it. The JSON gives them as `criteria`. A case that names
   none follows the skill's list, as E25 says, and lists none here.
-- E39 (directed, [#707](https://github.com/cyber-uni/cyber-agentkit/issues/707); instruction-explain#R45, UC1.19): for a file of no skill, each section and the root say
+- E39 (directed, [cyber-agentkit#707](https://github.com/cyber-uni/cyber-agentkit/issues/707); .agents/spec/instruction-explain/README.md R45, .agents/spec/instruction-explain/README.md UC1.19): for a file of no skill, each section and the root say
   which stored comparisons of the file a change would make stale, each with its winner and when it was saved, and, for
   one reached only through an edge, the section it measures that depends on this one; or `none`. A result is matched to
   a section by the hash of the text it measured, so one kept under a name of the author's own is found. A comparison

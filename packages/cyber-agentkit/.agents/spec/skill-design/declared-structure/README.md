@@ -93,7 +93,7 @@ Today `skill structure` measures isolation and blast radius from the inputs each
 
 ## Open questions
 
-- **Q1** (directed, #663) Whether structure walks the declared edges itself, or measures the inputs `skill test` already hashes. Recommendation: measure those hashed inputs, because #662 already takes them from the declared edges, and a second walk could drift from the hashes that decide staleness.
+- **Q1** (directed, cyber-agentkit#663) Whether structure walks the declared edges itself, or measures the inputs `skill test` already hashes. Recommendation: measure those hashed inputs, because #662 already takes them from the declared edges, and a second walk could drift from the hashes that decide staleness.
 - **Q2** (induced) How the report names the source. Recommendation: one line `source: declared edges` when every scope other than trigger was taken by edges; `source: guessed headings and links` when none was; when some scopes used edges and some did not, name each scope's source.
 - **Q3** (induced) Whether a mixed skill, where `SKILL.md` opts in and a linked file does not, still counts as declared edges. Recommendation: yes for each scope whose inputs were taken by edges, which is what hashing already records; a scope left on guessed headings names that source.
 - **Q4** (induced) Whether isolation uses the same inputs as blast radius. Recommendation: yes, because both numbers are computed from the recorded scope inputs, and the issue asks for both to come from the declared edges.

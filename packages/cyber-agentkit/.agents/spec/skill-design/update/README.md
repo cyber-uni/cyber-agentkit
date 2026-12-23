@@ -21,25 +21,25 @@ contract apply here; IDs are shared across the parent and its children.
   part it changes. `check` passes, and `test` runs only the cases the change made stale (K12). The report says which
   scopes ran and why, and which stayed current.
 - **Extensions:**
-  - UC29.1 The change asks for a different job from the skill's Intent. Nothing changes, and the run stops with
+  - UC29.1 (assumed) The change asks for a different job from the skill's Intent. Nothing changes, and the run stops with
     the options of changing the Intent or creating a new skill.
-  - UC29.2 The change lands in a shared section of `SKILL.md` but concerns only some parts. `update` proposes
+  - UC29.2 (assumed) The change lands in a shared section of `SKILL.md` but concerns only some parts. `update` proposes
     moving that text into those parts' instructions files, so a later change to it selects only them.
-  - UC29.3 The stale cases are over the test budget. The run stops as E2 says, and the change is kept.
-  - UC29.4 The skill came from an installed plugin. Before the first edit, the author is told that a plugin
+  - UC29.3 (assumed) The stale cases are over the test budget. The run stops as E2 says, and the change is kept.
+  - UC29.4 (assumed) The skill came from an installed plugin. Before the first edit, the author is told that a plugin
     update will overwrite it.
 
 ## Criteria
 
 **Update (UC29)**
 
-- R188 (UC29): `update` changes only what the work names, and adds a case for each behavior it adds or alters, with
+- R188 (induced, UC29): `update` changes only what the work names, and adds a case for each behavior it adds or alters, with
   an ID, in the scope of the part it changes.
-- R189 (UC29): After the change, `update` runs `check`, then `test` on the stale cases only, and its report names
+- R189 (induced, UC29): After the change, `update` runs `check`, then `test` on the stale cases only, and its report names
   each scope that ran with the input that changed, and the scopes that stayed current.
-- R190 (UC29.2; E1): When an edit to a shared section concerns only some parts, `update` proposes moving that text
+- R190 (induced, UC29.2; E1): When an edit to a shared section concerns only some parts, `update` proposes moving that text
   into their instructions files, and applies the move only as the autonomy level allows.
-- R191 (UC29.1; E3): When the change asks for a different job from the skill's Intent, `update` changes nothing and
+- R191 (induced, UC29.1; E3): When the change asks for a different job from the skill's Intent, `update` changes nothing and
   stops with the Stop outcome R167 states.
 
 UC29.3 is R166 with R177's selection, and UC29.4 is R43's rule; neither is restated here.

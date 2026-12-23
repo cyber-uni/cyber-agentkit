@@ -16,41 +16,41 @@ by its heading when the owner confirmed it. It is the library function `adoptSec
 plugins' declared sections, answering the new text with the keys it tagged, or a refusal with its code. It rests on
 `recogniseSections` and decides nothing about what to offer.
 
-- E1 (induced, amend#R64, R70, R72, UC4.13): a file that does not opt in and has no front matter is returned with the
+- E1 (induced, .agents/spec/instruction-enhance/amend/README.md R64, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md R72, .agents/spec/instruction-enhance/amend/README.md UC4.13): a file that does not opt in and has no front matter is returned with the
   tagged comment form `<!-- ail 1.0 -->` of the opt-in marker in front, and each section recognised by its text with a tagged id comment, `<!-- ail id: ... -->`, below its heading (E12): the
   plugin's namespace and the id on a top-level section. The file parses afterwards and each tagged section is found
   by its key.
-- E2 (induced, amend#R67, UC4.15): a section that matches by heading only is tagged only when its key is in
+- E2 (induced, .agents/spec/instruction-enhance/amend/README.md R67, .agents/spec/instruction-enhance/amend/README.md UC4.15): a section that matches by heading only is tagged only when its key is in
   `confirm`; a key in `confirm` that is no heading-only match is refused as `unknown-confirmation`, and nothing is
   returned.
-- E3 (induced, amend#R66, UC4.16): a section that is not recognised, and every other byte of the file, stay as they
+- E3 (induced, .agents/spec/instruction-enhance/amend/README.md R66, .agents/spec/instruction-enhance/amend/README.md UC4.16): a section that is not recognised, and every other byte of the file, stay as they
   were.
-- E4 (induced, amend#R71, UC4.18): with no section recognised, the marker alone is added.
-- E5 (induced, amend#R68, UC4.17): a file that already opts in gets no marker, only the ids; one with nothing to tag
+- E4 (induced, .agents/spec/instruction-enhance/amend/README.md R71, .agents/spec/instruction-enhance/amend/README.md UC4.18): with no section recognised, the marker alone is added.
+- E5 (induced, .agents/spec/instruction-enhance/amend/README.md R68, .agents/spec/instruction-enhance/amend/README.md UC4.17): a file that already opts in gets no marker, only the ids; one with nothing to tag
   comes back as it was.
-- E6 (induced, instruction-enhance#R26): a leading BOM and CRLF line endings are kept.
-- E7 (induced, amend#R81, R83, R70, UC4.20): a file that opens with front matter gets the key `ail: "1.0"`
+- E6 (induced, .agents/spec/instruction-enhance/history/README.md R26): a leading BOM and CRLF line endings are kept.
+- E7 (induced, .agents/spec/instruction-enhance/amend/README.md R81, .agents/spec/instruction-enhance/amend/README.md R83, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md UC4.20): a file that opens with front matter gets the key `ail: "1.0"`
   under its block-map `metadata` (an empty `metadata:` too; added, in the indentation of the map's first key, comment and blank lines skipped), every other
   byte of the front matter kept, and no comment marker; one whose front matter cannot take the key (E5 of
   `recognise-sections.spec.md`) is refused as `blocked` and nothing is returned. A file that opens with a horizontal
   rule is no front matter and takes the comment marker.
-- E8 (induced, amend#R70, instruction-model#R1): a section of a nested id path takes its last id, and only under a
+- E8 (induced, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-model/README.md R1): a section of a nested id path takes its last id, and only under a
   parent that is tagged in the same approval or already holds its id; a file that would not be read as a tagged,
   opted-in file after the write is refused as `not-accepted`.
-- E9 (induced, instruction-enhance#R2): a setext heading takes its id after its underline, and the same input gives
+- E9 (induced, .agents/spec/instruction-enhance/README.md R2): a setext heading takes its id after its underline, and the same input gives
   the same result.
-- E10 (induced, amend#R81, R83, R70, UC4.20; instruction-model R35, R37): the front matter is found and read by the
+- E10 (induced, .agents/spec/instruction-enhance/amend/README.md R81, .agents/spec/instruction-enhance/amend/README.md R83, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md UC4.20; .agents/spec/instruction-model/README.md R35, .agents/spec/instruction-model/README.md R37): the front matter is found and read by the
   parser's own functions, so an empty block (`---` then `---`) takes the key inside it as `metadata` with
   `ail: "1.0"`, a block closed by `...` takes it before its closer, and the closer and the line endings
   (CRLF too) are kept; the file is then read as opted in through front matter, with its sections and ids. Front matter
   that is no map or does not parse is refused as `blocked`, and is never turned into body text under a comment marker.
-- E11 (induced, amend#R87, R70): the text it writes holds only the tagged forms: `<!-- ail 1.0 -->` before the first
+- E11 (induced, .agents/spec/instruction-enhance/amend/README.md R87, .agents/spec/instruction-enhance/amend/README.md R70): the text it writes holds only the tagged forms: `<!-- ail 1.0 -->` before the first
   heading, `metadata.ail` in front matter, and `<!-- ail id: ... -->` under a heading; never the untagged comment, a
   `metadata.instruction-lang` key, or an untagged id comment.
-- E12 (induced, amend#R88, instruction-format#R5): each id comment it writes stands in the canonical form of
+- E12 (induced, .agents/spec/instruction-enhance/amend/README.md R88, .agents/spec/instruction-format/README.md R5): each id comment it writes stands in the canonical form of
   instruction-format R5, one blank line between the heading and the id comment and one after it, so a file whose other
   text format leaves as it is comes back canonical.
-- E13 (induced, amend#R88, R89, instruction-model#R42, R61): the id is written into the run of comments under the
+- E13 (induced, .agents/spec/instruction-enhance/amend/README.md R88, .agents/spec/instruction-enhance/amend/README.md R89, .agents/spec/instruction-model/README.md R42, .agents/spec/instruction-model/README.md R61): the id is written into the run of comments under the
   heading (`heading-annotation-run.spec.md` E4): into the annotation already there, as one `ail` comment with `id` first,
   in format's canonical form, or as the run's first line when the run holds none, so an annotation after a blank line or
   a comment without the tag, or over several lines, with CRLF line ends too, is still read and the file passes `format

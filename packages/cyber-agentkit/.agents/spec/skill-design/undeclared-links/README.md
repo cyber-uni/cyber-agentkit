@@ -75,7 +75,7 @@ Declared edges help only when they are complete. Today `skill check` reports an 
 
 ## Open questions
 
-- **Q1** (directed, #666) Which links count. Recommendation: a Markdown link whose target is a relative file path, a `#address` in the same file, or `path#address`; not an `http`, `https`, or `mailto` URL, not an absolute path, and not a link inside a fenced code block or inline code.
+- **Q1** (directed, cyber-agentkit#666) Which links count. Recommendation: a Markdown link whose target is a relative file path, a `#address` in the same file, or `path#address`; not an `http`, `https`, or `mailto` URL, not an absolute path, and not a link inside a fenced code block or inline code.
 - **Q2** (induced) Whose `depends` must list the link. Recommendation: the section that owns the text the link sits in, which is the nearest section with an id at or above that text; a link in the preamble, or in a section with no id and no such ancestor, is owned by the file, whose `depends` are `metadata.ail.depends`.
 - **Q3** (induced) Whether a `depends` on a file covers a link to a section of that file. Recommendation: yes, because depending on the file already records a read of it; a `depends` that names only a section does not cover a link to the file as a whole.
 - **Q4** (induced) Whether an entry's `depends` counts. Recommendation: an entry's own coupling links are checked against that entry's `depends`; a section's `depends` does not declare a link that sits in an entry of that section.
