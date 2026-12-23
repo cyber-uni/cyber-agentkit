@@ -175,8 +175,8 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   <!-- ail sdd.from: K1, mentions#R1; sdd.why: a broken mention is a failing problem that R14, R15, R17, R18, R24, R25, and R29 do not cover; sdd.decided-by: cyber-agentkit#738 {Q33, O73} -->
 - **R31** (induced) The check fails an opted-in file when a file-wide edge its front matter declares (instruction-model R52) resolves to nothing. (UC1)
   <!-- ail sdd.from: K1, R29, R18; sdd.why: an edge written in the front matter, for the whole file, that resolves to nothing; sdd.decided-by: cyber-agentkit#738 {Q33, O73} -->
-- **R43** (induced) A problem that a short key brings is reported with its line and makes the check fail: a short key declared twice, a name that is no short key, a declaration that names no one whole target, a declared file that does not exist, a version in an import, and an address added to a short key whose URL already carries a fragment. The author can tell the kinds apart. (UC1)
-  <!-- ail sdd.from: imports#{R3, R4, R5, R6, R7, R8, R13} -->
+- **R43** (induced) A problem that a short key brings is reported with its line and makes the check fail: a short key declared twice, a name that is no short key, a declaration whose target cannot be used, because it is not one whole target or its version is not a whole number, a declared file that does not exist, a version in an import, and an address added to a short key whose URL already carries a fragment. The author can tell the kinds apart. (UC1)
+  <!-- ail sdd.from: imports#{R3, R4, R5, R6, R7, R8, R13, R29} -->
 - **R44** (induced) A tool's key in the opt-in comment, and a declaration that names an asset, are each reported as a warning. The first says where the key goes and the second that it is not supported yet, and neither fails the check by itself. (UC1.2)
   <!-- ail sdd.from: imports#{R9, R16} -->
 
