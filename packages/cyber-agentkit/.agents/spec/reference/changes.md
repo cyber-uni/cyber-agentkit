@@ -256,6 +256,8 @@ Record before 2026-12-23: (induced, UC1, UC6, UC8, E12)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC6; removed sdd.from UC6; imports entry instruction-model.
 
+For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `interfaces#UC6`.
+
 ## R44
 
 Record before 2026-12-23: (induced, UC1)
@@ -269,6 +271,8 @@ Record before 2026-12-23: (induced, UC1, E1)
 Record before 2026-12-23: (induced, UC1, UC7, E2)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC7; removed sdd.from UC7.
+
+For cyber-agentkit#744: `instruction-model#UC7` was the migration's wrong reading of `UC7`, which is `resolve#UC7`.
 
 ## R39
 
@@ -285,6 +289,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, UC1–UC3, UC6, UC22, E21)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC6; removed sdd.from UC6.
+
+For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `interfaces#UC6`.
 
 ## R170-E1
 

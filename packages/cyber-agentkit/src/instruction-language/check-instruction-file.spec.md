@@ -10,7 +10,7 @@ imports:
   instruction-check: ../../.agents/spec/instruction-check/README.md
   instruction-model: ../../.agents/spec/instruction-model/README.md
   instruction-format: ../../.agents/spec/instruction-format/README.md
-  agent-instruction-language: https://github.com/cyberuni/cyber-sdd/blob/main/docs/agent-instruction-language.md
+  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
 metadata:
   ail: "1.0"
 ---
@@ -23,13 +23,13 @@ Reports the problems of an instruction file of any profile, split into failing p
 files are seen only through a lookup the caller passes.
 
 - **E1** (induced) a file that does not opt in is answered as not opted in, with no problems.
-  <!-- ail sdd.from: instruction-check#{R1, R23} -->
+  <!-- ail sdd.from: instruction-check#R1, instruction-check#R23 -->
 - **E2** (induced) the problems the model holds are reported, and a duplicate id, an invalid id,
   and an unresolved edge, to the file itself or through the lookup to another, are failing.
-  <!-- ail sdd.from: instruction-check#{R1, R2, R29, R39} -->
+  <!-- ail sdd.from: instruction-check#R1, instruction-check#R2, instruction-check#R29, instruction-check#R39 -->
 - **E3** (induced) an extra id, reserved syntax, and text after an annotation are warnings, and a file
   with only warnings has no failing problem.
-  <!-- ail sdd.from: instruction-check#{R3, R26, R40}, instruction-model#R65 -->
+  <!-- ail sdd.from: instruction-check#R3, instruction-check#R26, instruction-check#R40, instruction-model#R65 -->
 - **E4** (induced) it changes nothing it is given and answers no model.
   <!-- ail sdd.from: instruction-check#R6 -->
 - **E5** (induced) each problem carries its line, its section when it sits in one, and whether it
@@ -64,11 +64,11 @@ files are seen only through a lookup the caller passes.
 - **E14** (induced) a prefixed key (`sdd.state`) is another tool's and is
   never reported, on a section, on an entry, or in the file annotation; a bare key the reader does not know, an `x-` key
   included, is the `unknown-key` warning.
-  <!-- ail sdd.from: instruction-check#{R11, R12}, instruction-model#R50 -->
+  <!-- ail sdd.from: instruction-check#R11, instruction-check#R12, instruction-model#R50 -->
 - **E15** (induced) the check fails two entries that would get the same
   address (in one section, or in a section with no id and the nearest ancestor with one), an entry id equal to the id of a section nested under the same parent, or carrying a namespace; the problem is the
   model's `duplicate-id` or `invalid-id`.
-  <!-- ail sdd.from: instruction-check#{R17, R41}, instruction-model#{R46, R47, R56} -->
+  <!-- ail sdd.from: instruction-check#R17, instruction-check#R41, instruction-model#R46, instruction-model#R47, instruction-model#R56 -->
 - **E16** (induced) an edge from an entry that names nothing is a failing
   `unresolved-edge`, and one that names more than one section or entry is `ambiguous`, as for a section's edge; an edge
   to a declared entry resolves.
@@ -82,7 +82,7 @@ files are seen only through a lookup the caller passes.
 - **E19** (induced) a tagged comment that follows nothing it can describe is an
   `unplaced-annotation` warning with its line, which does not fail the check; a comment without the tag says nothing.
   <!-- ail sdd.from: instruction-check#R21, instruction-model#R43 -->
-- (induced) E19a: a `;` inside an annotation value leaves a part that cannot be
+- **E29** (induced) a `;` inside an annotation value leaves a part that cannot be
   read; the check warns `malformed-annotation` with its line, keeps the entry and its keys, and fails nothing.
   <!-- ail sdd.from: instruction-check#R21, instruction-model#R7 -->
 - **E20** (induced) a tagged comment before the first heading of a file that opts in
@@ -91,7 +91,7 @@ files are seen only through a lookup the caller passes.
 - **E21** (induced) `checkInstructionModel` checks a model already read,
   as `checkInstructionFile` checks text, and answers the same problems in the same split for the text that gave the
   model, so a caller that has read the text does not read it twice.
-  <!-- ail sdd.from: instruction-format#R17, instruction-check#{R1, R2} -->
+  <!-- ail sdd.from: instruction-format#R17, instruction-check#R1, instruction-check#R2 -->
 - **E22** (induced) `metadata.ail` that is not the string `"1.0"`
   is a failing `unknown-version` problem.
   <!-- ail sdd.from: instruction-check#R25, instruction-model#R62; sdd.decided-by: cyber-agentkit#755 -->
@@ -101,7 +101,7 @@ files are seen only through a lookup the caller passes.
   <!-- ail sdd.from: instruction-check#R17, instruction-model#R56 -->
 - **E24** (induced) a reference edge (`ref:<name>`), from a section or from an entry, goes
   unchecked: it is no problem, though no such reference exists.
-  <!-- ail sdd.from: instruction-check#{R29, R18, N4} -->
+  <!-- ail sdd.from: instruction-check#R29, instruction-check#R18, instruction-check#N4 -->
 - **E25** (induced) a tagged comment with no part the reader can read
   (`<!-- ail a.b.c: x -->`, `<!-- ail id -->`) is an `unreadable-annotation` warning with its line and fails nothing; an empty
   tagged comment and a comment without the tag say nothing.
@@ -116,4 +116,4 @@ files are seen only through a lookup the caller passes.
   <!-- ail sdd.from: instruction-check#R42 -->
 - **E28** (induced) a comment in a code block or a code span, one that starts with another word, such as
   `ail-tool`, and the untagged forms from before the tag give no such warning.
-  <!-- ail sdd.from: instruction-check#{R42, R19} -->
+  <!-- ail sdd.from: instruction-check#R42, instruction-check#R19 -->

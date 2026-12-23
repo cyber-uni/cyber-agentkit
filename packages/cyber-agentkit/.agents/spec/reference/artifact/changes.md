@@ -92,6 +92,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (induced, issues Q2 and Q4)
 
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`; no longer cites `Q4`, which names no place to look it up.
+
 ## Q16
 
 Record before 2026-12-23: (assumed)

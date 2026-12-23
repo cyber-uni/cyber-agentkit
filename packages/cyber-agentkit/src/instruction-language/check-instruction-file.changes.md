@@ -177,3 +177,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-check/README.md R21, .agents/spec/instruction-model/README.md R7) on the line "E19a: a `;` inside an annotation value leaves…"
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-check#R21; added sdd.from instruction-model#R7; removed sdd.from .agents/spec/instruction-check/README.md R21; removed sdd.from .agents/spec/instruction-model/README.md R7.
+
+## E29
+
+For cyber-agentkit#744: this was `E19a`; a statement ID is letters and a number, so it takes the next free number.

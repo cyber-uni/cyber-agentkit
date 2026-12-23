@@ -180,6 +180,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-15, Q18 O40 "Own set re
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153.
 
+For cyber-agentkit#744: no longer cites `R171 to R193`, which names no place to look it up.
+
 ## R180
 
 Record before 2026-12-23: (induced, from the Council's Q18 O40 through R173, revised within the Council's cyber-agentkit#660 Q74 O153 and reconciled with R171 for cyber-agentkit#732, revised 2026-12-17 for "Ready judge's finding F4" on cyber-agentkit#732 so the form has one home in R190, and for the last two judges' findings F1 and F2 on cyber-agentkit#732 from the code, which replaces the lower set under an annotation-only `patch`)
@@ -191,6 +193,8 @@ For #732 (finding F2): the key order and the passing of `instruction format --ch
 For #732 (the second judge's finding J3): says where a carried lower `id` goes when R191 writes the upper layer's comments as they were: as its own `ail` comment before them, as the composer writes it.
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q74 O153; removed sdd.from cyber-agentkit#732; added sdd.decided-by cyber-agentkit#660 Q74; added sdd.decided-by cyber-agentkit#660 O153; added sdd.decided-by cyber-agentkit#732.
+
+For cyber-agentkit#744: no longer cites `Q18 O40`, which names no place to look it up.
 
 ## R181
 

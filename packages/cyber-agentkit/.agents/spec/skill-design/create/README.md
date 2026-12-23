@@ -3,6 +3,8 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
+imports:
+  skillify: ../skillify/README.md
 ---
 
 # skill-design/create — an author gets a working skill from a described job
@@ -50,17 +52,17 @@ contract apply here; IDs are shared across the parent and its children.
   the skill, then runs `test`.
   <!-- ail sdd.from: UC1 -->
 - **R6** (induced) At `ask`, no aspect's output is written before the author approves it.
-  <!-- ail sdd.from: UC1, UC2 -->
+  <!-- ail sdd.from: UC1, skillify#UC2 -->
 - **R7** (induced) When a skill with that name exists at the chosen location, the command stops, leaves it unchanged,
   and points to `check`, `fix`, and `enhance`.
-  <!-- ail sdd.from: UC1.1, UC2.4 -->
+  <!-- ail sdd.from: UC1.1, skillify#UC2.4 -->
 - **R8** (induced) When the author rejects an aspect's draft, that aspect is redrafted, and every aspect after it in K2's
   order that was approved is reopened.
   <!-- ail sdd.from: UC1.2 -->
 - **R9** (induced) When the last step's `test` fails, the skill stays in place and the failing criteria are reported.
-  <!-- ail sdd.from: UC1.4, UC2.4 -->
+  <!-- ail sdd.from: UC1.4, skillify#UC2.4 -->
 - **R10** (induced) When the author stops partway, every aspect already approved stays on disk.
-  <!-- ail sdd.from: UC1.5, UC2.4 -->
+  <!-- ail sdd.from: UC1.5, skillify#UC2.4 -->
 - **R152** (induced) Before Criteria is drafted, the skill's research is recorded: a linked research record, a quick
   prior-art search, or a skip with its reason, through a Research implementation a team can swap.
   <!-- ail sdd.from: UC1 -->

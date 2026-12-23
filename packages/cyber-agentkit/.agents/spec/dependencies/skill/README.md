@@ -2,6 +2,8 @@
 spec-type: behavioral
 metadata:
   ail: "1.0"
+imports:
+  dependencies: ../README.md
 ---
 
 # dependencies/skill — a user asks `/dependency doctor` and learns what a plugin needs, without anything changing
@@ -33,9 +35,9 @@ parent and this child. The skill's eval cases hold the functional detail.
 - **R24** (induced) The report carries every dependency's state and every problem's code as the command gave them.
   <!-- ail sdd.from: UC4 -->
 - **R25** (induced) The skill runs none of the steps, and gives no install command the command did not print.
-  <!-- ail sdd.from: UC4, UC4.3, N1 -->
+  <!-- ail sdd.from: UC4, UC4.3, dependencies#N1 -->
 - **R26** (induced) No plugin, settings, or install-record file changes.
-  <!-- ail sdd.from: UC4, R22 -->
+  <!-- ail sdd.from: UC4, dependencies#R22 -->
 - **R27** (induced) A harness the user names is the one examined.
   <!-- ail sdd.from: UC4 -->
 - **R28** (induced) With no harness detected or named, the skill asks for one instead of guessing.

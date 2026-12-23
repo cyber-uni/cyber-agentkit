@@ -1,5 +1,6 @@
 ---
 imports:
+  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
   section-address: ../../../src/instruction-language/section-address.ts
   resolve-edges: ../../../src/instruction-language/resolve-edges.ts
@@ -103,7 +104,7 @@ compose real reference files on disk and compare with `instruction explain <file
 ## instruction-model#R13
 
 - **R13-E1** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E16`, `src/instruction-language/instruction-model-schema.test.ts#E5`.
-  <!-- ail sdd.from: design-examples-fixture -->
+  <!-- ail sdd.from: agent-instruction-language -->
 
 ## instruction-model#R14
 
@@ -324,16 +325,16 @@ compose real reference files on disk and compare with `instruction explain <file
 
 - **R39-E1** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E31`.
   <!-- ail sdd.from: parse-instruction-file -->
-- **R39-E2** (induced) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+- **R39-E2** (induced) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E22`.
   <!-- ail sdd.from: judge-sections -->
 
 ## instruction-model#R40
 
 - **R40-E1** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E39`.
   <!-- ail sdd.from: parse-instruction-file -->
-- **R40-E2** (induced) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+- **R40-E2** (induced) caller -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E22`.
   <!-- ail sdd.from: judge-sections -->
-- **R40-E3** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E39a`, `src/instruction-language/parse-instruction-file.test.ts#E39c`.
+- **R40-E3** (induced) reader -> reader: [parse intent](../../../src/instruction-language/parse-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/parse-instruction-file.test.ts#E69`, `src/instruction-language/parse-instruction-file.test.ts#E70`.
   <!-- ail sdd.from: parse-instruction-file -->
 - **R40-E4** (induced) caller -> check: [check intent](../../../src/instruction-language/check-instruction-file.spec.md#intent). Tests: vitest tests `src/instruction-language/check-instruction-file.test.ts#E12`.
   <!-- ail sdd.from: check-instruction-file -->

@@ -53,9 +53,9 @@ names no section is it a heading, as before.
   <!-- ail sdd.from: instruction-compare#R9 -->
 - **E10** (induced) `instruction compare` takes the same names, and with `--plan` resolves
   by id, fails on an ambiguous or missing section, and makes no model call.
-  <!-- ail sdd.from: instruction-compare#{R1, R3, R7} -->
+  <!-- ail sdd.from: instruction-compare#R1, instruction-compare#R3, instruction-compare#R7 -->
 - **E11** (induced) a section read by id has the text a heading read of it has (trimmed, one
   trailing newline), so the same section hashes the same by either name.
-  <!-- ail sdd.from: instruction-compare#{R6, R8} -->
+  <!-- ail sdd.from: instruction-compare#R6, instruction-compare#R8 -->
 - **E12** (induced) the `section-ambiguous` problem names the address as trimmed.
   <!-- ail sdd.from: instruction-compare#R3 -->

@@ -68,11 +68,15 @@ Record before 2026-12-23: (induced, UC4, UC5)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC5; removed sdd.from UC5; imports entry instruction-model.
 
+For cyber-agentkit#744: `instruction-model#UC5` was the migration's wrong reading of `UC5`, which is `enhance#UC5`.
+
 ## R197
 
 Record before 2026-12-23: (induced, UC4.7, UC5)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC5; removed sdd.from UC5.
+
+For cyber-agentkit#744: `instruction-model#UC5` was the migration's wrong reading of `UC5`, which is `enhance#UC5`.
 
 ## R43
 

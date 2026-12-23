@@ -52,7 +52,7 @@ through the instruction model and leaves hashing and the report to its callers. 
 - **E8** (induced) a `ref:` edge whose name does not resolve is reported and counts
   the input `reference <name>` as `(unresolved) <name>`, as an unresolved named reference does; one whose id the
   reference does not declare, or that did not opt in, is reported and counts the reference whole.
-  <!-- ail sdd.from: test#{R232, R227} -->
+  <!-- ail sdd.from: test#R232, test#R227 -->
 - **E9** (induced) the `description` in the front matter of every reached Markdown file (by its
   `.md` or `.mdx` extension) or reference that opts in, whether read whole or by its root, is no input; a reference that
   does not opt in is read whole as it is, since it may be YAML, not Markdown; `SKILL.md` also leaves out its argument hint. Another key still is.
@@ -69,7 +69,7 @@ through the instruction model and leaves hashing and the report to its callers. 
   <!-- ail sdd.from: test#R229 -->
 - **E13** (induced) an edge `#address` or `path#address` reaches the one section its address names,
   as a slice named `<path>#<id path>` by the section's full id path, and never the other section of the same id.
-  <!-- ail sdd.from: test#{R227, R234} -->
+  <!-- ail sdd.from: test#R227, test#R234 -->
 - **E14** (induced) `ref:<name>#<address>` reaches the one section of the reference its address names, as
   the input `reference <name>#<id path>`.
   <!-- ail sdd.from: test#R232 -->
@@ -85,7 +85,7 @@ through the instruction model and leaves hashing and the report to its callers. 
   file its front matter but the keys left out and its root ranges, a file read whole all of it but the front matter keys
   left out, a file a reference that does not opt in links all of it by its absolute path, and a file that is not there
   nothing. A named reference's text is given by `ref:<name>`, as the resolver gives it.
-  <!-- ail sdd.from: instruction-explain#{R28, R33} -->
+  <!-- ail sdd.from: instruction-explain#R28, instruction-explain#R33 -->
 - **E18** (induced) a named reference opts in from the composed front matter the
   caller gives for its name, as `metadata.ail`, as the resolved text holds no front matter. A reference
   that has front matter and only the comment form does not opt in, and so counts whole; one with no front matter opts
@@ -104,7 +104,7 @@ through the instruction model and leaves hashing and the report to its callers. 
 - **E20** (induced) an entry's `depends` (a paragraph or list item)
   adds no input to a scope that reads its section: the walk follows the edges of sections and of the file only, so the inputs, and what an
   unresolved edge reports, are as without the entry's annotation.
-  <!-- ail sdd.from: test#{R239, R224, R226}, instruction-model#N5 -->
+  <!-- ail sdd.from: test#R239, test#R224, test#R226, instruction-model#N5 -->
 - **E21** (induced) an edge whose
   address names an entry of an opted-in file or reference reads that entry alone, with what is nested in it, as an input
   named by its full address, and follows the entry's own edges. A change elsewhere in its section leaves the input as it

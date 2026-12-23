@@ -257,7 +257,7 @@ it('E21: checking a model read already answers what checking its text answers (i
 	}
 })
 
-it('E19a: a `;` inside an annotation value warns malformed-annotation with its line, and keeps the entry and its keys', () => {
+it('E29: a `;` inside an annotation value warns malformed-annotation with its line, and keeps the entry and its keys', () => {
 	const text = `${head}## A\n<!-- ail id: a; oops -->\n\nFirst paragraph.\n<!-- ail id: b; sdd.from: F1: x; y -->\n`
 	const result = checkInstructionFile(text, 'AGENTS.md')
 	expect(result.optedIn && result.failing).toEqual([])

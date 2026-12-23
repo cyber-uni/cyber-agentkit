@@ -54,6 +54,8 @@ Record before 2026-12-23: (induced, R13; R31; R34; revised 2026-12-17 by the cod
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from heading-annotation-run; added sdd.from judge-sections#E21; added sdd.from instruction-model#G4; removed sdd.from src/instruction-language/heading-annotation-run.spec.md; removed sdd.from `src/section-judge/judge-sections.spec.md` E21; removed sdd.from G4; imports entry heading-annotation-run; imports entry judge-sections.
 
+For cyber-agentkit#744: `instruction-model#G4` was the migration's wrong reading of `G4`, a goal this spec does not have; no longer cites `G3`, which names no place to look it up.
+
 ## R14
 
 Record before 2026-12-23: (induced, UC3.1, UC3.2; revised 2026-12-15, cyber-agentkit#690 "Oracle F2" and code-controller: the ambiguous address cannot occur for a plugin section, while a duplicated or misplaced one went unreported)

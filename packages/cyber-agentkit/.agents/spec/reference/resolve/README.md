@@ -3,6 +3,7 @@ spec-type: behavioral
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
+  formats: ../formats/README.md
   skill-design: ../../skill-design/README.md
 metadata:
   ail: "1.0"
@@ -317,11 +318,11 @@ Edge IDs are in [graph.md](./graph.md).
   that matches nothing does not warn. A document repeating a heading warns, and the first is matched.
   <!-- ail sdd.from: UC1 -->
 - **R174** (approved) The composed front matter (K49) merges `metadata` one level deep: an override's `metadata` adds or replaces single keys, and the opt-in stays unless the override sets it. This changes what `reference load --metadata` prints for any layered reference that has `metadata` in more than one layer. (UC1)
-  <!-- ail sdd.from: Q11 O24 -->
+  <!-- ail sdd.decided-by: Council 2026-12-15 {Q11, O24} -->
 - **R175** (assumed) A layer whose `metadata` is not a map contributes no `metadata` keys and warns, and its other front matter and its text are used as before. (UC1.23)
   <!-- ail sdd.from: R105 -->
 - **R176** (approved) A contribution with `merge: replace` or `merge: remove` composes over nothing, so the `metadata` keys of the layers below it are not in the composed front matter. (UC1)
-  <!-- ail sdd.from: Q13 O29 -->
+  <!-- ail sdd.decided-by: Council 2026-12-15 {Q13, O29} -->
 
 **Stack**
 
@@ -412,7 +413,7 @@ Edge IDs are in [graph.md](./graph.md).
   R204's cases, that is a `repo` or `user` folder where a Markdown file whose text is not used answers a name whose main
   document is not Markdown, since a data file beside it is not read either, and one above the document that answers an
   interface (R14). A file a contribution above hides is not left out: R212 marks it. (UC2)
-  <!-- ail sdd.from: R203, R204, R14, skill-design#R67; sdd.decided-by: cyber-agentkit#767 -->
+  <!-- ail sdd.from: R203, R204, R14, formats#R67; sdd.decided-by: cyber-agentkit#767 -->
 
 **Legacy forms (UC1.22)**
 
@@ -526,4 +527,3 @@ Edge IDs are in [graph.md](./graph.md).
 ## Open questions
 
 - Q22: (kept open by the Council's choice, pod Q22 O47 and O122; cyberuni/cyber-sdd#289, cyber-agentkit#744) The statements' sources carry their Council quotes and history inline, where V8 allows rationale only as links; cyber-agentkit#744 moves them out once cyber-sdd#289 records a statement's state and sources in an annotation.
-

@@ -3,7 +3,7 @@ spec-type: behavioral
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
-  agent-instruction-language: https://github.com/cyberuni/cyber-sdd/blob/main/docs/agent-instruction-language.md
+  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   instruction-model: ../instruction-model/README.md
 metadata:
   ail: "1.0"
@@ -49,9 +49,9 @@ The capability renders an opted-in file in one canonical form, through the model
 Shared terms: [glossary](../glossary.md); opted in, annotation, entry, key, and file annotation: [instruction-model](../instruction-model/README.md) K2, K3, K12, K16, and K15.
 
 - **K1** (induced) **canonical form**: the one shape of an opted-in file in which every annotation is written as the Canonical form criteria say, and the whitespace around each annotation is as R5 says. A file in canonical form is unchanged by format.
-  <!-- ail sdd.from: Q36, Q38, Q39; sdd.decided-by: cyber-agentkit#660 Q35 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#660 Q35, cyber-agentkit#660 Q36, cyber-agentkit#660 Q38, cyber-agentkit#660 Q39 -->
 - **K2** (induced) **refused file**: an opted-in file for which the model reports any error `instruction check` would fail on, or in which format finds one of three more: a tagged comment the model skips, the same key (a version included) in two comments it would merge, or a rendering whose model would differ from the input's (R25). Format refuses for a skipped tagged comment where `instruction check` only warns.
-  <!-- ail sdd.from: instruction-model#{K1, R43}; sdd.decided-by: cyber-agentkit#660 {Q62, O122}; sdd.why: R17's words "a file the model reports errors in ... as `instruction check` would" cover every error `instruction check` fails on, an invalid id included, which the earlier closed list left out -->
+  <!-- ail sdd.from: instruction-model#K1, instruction-model#R43; sdd.why: R17's words "a file the model reports errors in ... as `instruction check` would" cover every error `instruction check` fails on, an invalid id included, which the earlier closed list left out; sdd.decided-by: cyber-agentkit#660 {Q62, O122} -->
 
 ## Actors and goals
 
@@ -139,7 +139,7 @@ Actors assumed: the reviewer who reads the diff gains from A1.1 and is not a sep
 - **R19** (assumed) For any opted-in file that is not refused, formatting twice gives the same bytes as formatting once, and the formatted file's model equals the input's. (UC1, UC1.2)
   <!-- ail sdd.from: R13 -->
 - **R20** (assumed) An entry's annotation takes the form R1 gives a section's, on the entry's own line as R7 says. A file annotation with keys keeps the version first, then `id` and `depends` as R1 says. (UC1)
-  <!-- ail sdd.from: R1, R2, instruction-model#{K12, K15} -->
+  <!-- ail sdd.from: R1, R2, instruction-model#K12, instruction-model#K15 -->
 - **R21** (assumed) A folder is walked for Markdown files (`.md`); hidden folders and `node_modules` are skipped, inside a git repository a file git ignores is skipped, a hidden `.md` file is included, and a symbolic link is not followed; a file named directly is still read, and a file is considered only when it opts in. (UC1, UC2) Revised 2026-12-16, evidence: the build's tests; revised 2026-12-17, #660 Q69 O140, evidence: `instruction format --check .` walked the gitignored build output under apps/web/dist.
   <!-- ail sdd.from: UC1, R34 -->
 - **R22** (assumed) The blank-line rules of R5 apply only at an annotation: a blank line elsewhere in a body is not touched. The one newline at the end of the file reaches every opted-in file that format writes. After a heading's last comment, format keeps a blank line when the source had one, whatever follows it, a heading included, and writes none when the source had none ([heading-block](../instruction-model/heading-block/README.md) R2). (UC1) Revised 2026-12-17, #660 Q70 O143, evidence: spike c2. Revised 2026-12-21, #742.

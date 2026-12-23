@@ -348,9 +348,13 @@ Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q1 O2
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q48 O96; added sdd.decided-by cyber-agentkit#726 Q48; added sdd.decided-by cyber-agentkit#726 O96.
 
+For cyber-agentkit#744: no longer cites `Q1 O2`, `F2 O2`, which names no place to look it up.
+
 ## R225
 
 Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q2 O2 reopened; Q5 O1)
+
+For cyber-agentkit#744: no longer cites `Q2 O2`, `Q5 O1`, which names no place to look it up.
 
 ## R226
 
@@ -378,6 +382,8 @@ Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q6 O1
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D8; removed sdd.from ../../docs/agent-instruction-language.md D8.
 
+For cyber-agentkit#744: no longer cites `Q6 O1`, which names no place to look it up.
+
 ## R234
 
 Record before 2026-12-23: (approved, UC6.34, the Council 2026-12-14, P5: "Skill test names a section input by its full id path (e.g. `SKILL.md #commands/route`); a nested section under a parent with an id goes stale once when its input name gains the path")
@@ -395,6 +401,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 ## R236
 
 Record before 2026-12-23: (assumed, from the Council's Q9 O21 and R225 "whether linked by path or loaded by name"; reason: it is the only reading under which R225 stays true without changing R225, R179, or the reference resolve outcome, and no shipped reference opts in, so no shipped case's hash changes)
+
+For cyber-agentkit#744: no longer cites `Q9 O21`, which names no place to look it up.
 
 ## R237
 

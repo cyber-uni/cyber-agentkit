@@ -2,6 +2,7 @@
 spec-type: behavioral
 status: draft
 imports:
+  enhance: ../enhance/README.md
   instruction-model: ../../instruction-model/README.md
 metadata:
   ail: "1.0"
@@ -77,12 +78,12 @@ contract apply here; IDs are shared across the parent and its children.
   <!-- ail sdd.from: UC4.4 -->
 - **R165** (induced) `fix` and `enhance` never replace a load through the `reference` skill with a direct read of the
   reference's bundled default, and repair a flagged one by loading it through the `reference` skill.
-  <!-- ail sdd.from: UC4, instruction-model#UC5 -->
+  <!-- ail sdd.from: UC4, enhance#UC5 -->
 - **R197** (induced) `fix` and `enhance` meet each criterion a `test` result lists as passing without the skill too
   with a harder case for it, added through the `case` command and kept only when its baseline runs fail and its runs
   with the skill pass, or with a guard mark when the author says so. Neither removes, weakens, or stops testing the
   criterion, or marks a guard on its own judgment. `test` drafts no case.
-  <!-- ail sdd.from: UC4.7, instruction-model#UC5 -->
+  <!-- ail sdd.from: UC4.7, enhance#UC5 -->
 - **R43** (induced) `fix` edits a skill that came from an installed plugin. Before the first edit it says that a plugin
   update will overwrite the change, and after it offers to file an issue with the plugin's source. With no author
   present, no issue is filed.

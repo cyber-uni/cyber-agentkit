@@ -32,7 +32,7 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   wording, `edited` for any other `update` and for `conflict`, `owner's own` for `owners` and for a text that shares no sentence with the wording (E16), `can't tell` for
   `undetermined`, and `missing` for a section the file does not
   hold.
-  <!-- ail sdd.from: judge#{R10, R11, R12, UC3} -->
+  <!-- ail sdd.from: judge#R10, judge#R11, judge#R12, judge#UC3 -->
 - **E2** (induced) a section whose history holds no retired wording is judged with its current
   wording as the only history entry.
   <!-- ail sdd.from: judge#R12, instruction-enhance#K3; sdd.decided-by: cyber-agentkit#691 Q18 -->
@@ -46,14 +46,14 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   of a subsection with an id.
   <!-- ail sdd.from: judge#R36 -->
 - **E6** (induced) a file that does not opt in answers status `not-opted-in` with no verdicts.
-  <!-- ail sdd.from: judge#{R14, UC3.1} -->
+  <!-- ail sdd.from: judge#R14, judge#UC3.1 -->
 - **E7** (induced) a plugin section the file holds twice (`held-twice`), or holds under the owner's own
   section (`not-accepted`), as the model reports `duplicate-id` and
   `invalid-id`, is listed under `misplaced` with its case and line, has no verdict, and is never `missing`.
-  <!-- ail sdd.from: judge#{R14, UC3.2} -->
+  <!-- ail sdd.from: judge#R14, judge#UC3.2 -->
 - **E8** (induced) a plugin's section file that lost its marker, is malformed, or has an
   id `retire` refuses is listed under `unjudged` with its code, and never judged.
-  <!-- ail sdd.from: instruction-enhance#{R34, R39}, history#R35 -->
+  <!-- ail sdd.from: instruction-enhance#R34, instruction-enhance#R39, history#R35 -->
 - **E9** (induced) judging changes no file, and the same inputs give the same result.
   <!-- ail sdd.from: judge#R15, instruction-enhance#R2 -->
 - **E10** (induced) a file or a plugin that cannot be read fails with the code of the problem (`file-unreadable`
@@ -74,13 +74,13 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   <!-- ail sdd.from: instruction-enhance#K3, judge#R12 -->
 - **E15** (induced) each plugin's sections and histories are read from the folder its manifest
   declares, whatever it is named.
-  <!-- ail sdd.from: instruction-enhance#{R1, R23} -->
+  <!-- ail sdd.from: instruction-enhance#R1, instruction-enhance#R23 -->
 - **E16** (induced) a found text with sentences, none of which is a sentence of the current wording or of a
   retired one (headings apart), is `owner's own`, whatever subsections the wording has; `classify` is not asked.
   <!-- ail sdd.from: judge#R12, instruction-enhance#K3 -->
 - **E17** (induced) the model's ancestors of a duplicated id are walked as the model walks them, lowering
   the level at each ancestor with no id, so an owner's duplicate elsewhere is not taken for a plugin section held twice.
-  <!-- ail sdd.from: judge#{R14, UC3.2} -->
+  <!-- ail sdd.from: judge#R14, judge#UC3.2 -->
 - **E18** (induced) a section the file holds answers its own text without the heading line (`found`);
   an `outdated` section, and an `edited` one whose edits merge, also answer `merged`: that text with the plugin's
   newer wording taken and the owner's sentences kept, the owner's added subsections after it. A section with
@@ -89,10 +89,10 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
 - **E19** (induced) the text of the global agent instructions file is judged as any instruction file is, with
   the same six verdicts.
   <!-- ail sdd.from: judge#R50 -->
-- (induced) E7a: an `AGENTS.md` that opts in through frontmatter is
+- **E22** (induced) an `AGENTS.md` that opts in through frontmatter is
   judged as one that opts in with the comment form, and the last section before a managed region at the end of the
   file is judged on the text it has without the region.
-  <!-- ail sdd.from: instruction-model#{R39, R40}, amend#R68 -->
+  <!-- ail sdd.from: instruction-model#R39, instruction-model#R40, amend#R68 -->
 - **E20** (induced) a section's found text leaves out the comments on the first non-blank
   line after its heading and the lines right after it, so a section in the canonical form of instruction-format R5, a
   blank line between the heading and its id comment, is judged as the same section without that blank line.
@@ -102,4 +102,4 @@ current wording and history through `classify` of `prose-update`, unchanged. It 
   run whole, another tool's comment and a comment over several lines in it too, including a comment after a blank line
   when the run holds an annotation, or comments on the line right after the heading. Another tool's comment after a
   blank line, with no annotation in its run, is the section's text. CRLF line ends are read the same.
-  <!-- ail sdd.from: judge#R36, instruction-model#{R42, R61} -->
+  <!-- ail sdd.from: judge#R36, instruction-model#R42, instruction-model#R61 -->

@@ -135,3 +135,7 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R39, .agents/spec/instruction-model/README.md R40, .agents/spec/instruction-enhance/amend/README.md R68) on the line "E7a: an `AGENTS.md` that opts in through frontmatter…"
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R39; added sdd.from instruction-model#R40; added sdd.from amend#R68; removed sdd.from .agents/spec/instruction-model/README.md R39; removed sdd.from .agents/spec/instruction-model/README.md R40; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R68.
+
+## E22
+
+For cyber-agentkit#744: this was `E7a`; a statement ID is letters and a number, so it takes the next free number.

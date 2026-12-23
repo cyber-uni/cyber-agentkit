@@ -32,19 +32,25 @@ one harness's model names; the harness in use resolves them.
 
 ## Key terms
 
-- **K13. Role.** The part a subagent plays in one hand-off: `writer`, `read-checker`, `triager`, `judge`, or `runs`.
+- **K13** (assumed) **Role.** The part a subagent plays in one hand-off: `writer`, `read-checker`, `triager`, `judge`, or `runs`.
   Each command names the role it hands work to.
-- **K14. Effort.** How hard a model thinks, apart from its tier: `low`, `medium`, `high`, `xhigh`, or `max`. "extra
+  <!-- ail -->
+- **K14** (assumed) **Effort.** How hard a model thinks, apart from its tier: `low`, `medium`, `high`, `xhigh`, or `max`. "extra
   high" and "extra-high" are accepted as `xhigh`. A role may carry no effort, which leaves the harness's own.
-- **K15. Role list.** The reference `skill-design.roles`: one entry per role, each with a tier and an optional effort.
+  <!-- ail -->
+- **K15** (assumed) **Role list.** The reference `skill-design.roles`: one entry per role, each with a tier and an optional effort.
   It is a named reference, so repository and user tiers customize it as they do `skill-design.autonomy`.
-- **K17. Run declaration.** The `tier`, `effort`, or list of tiers an eval case or eval file states for the runs of
+  <!-- ail -->
+- **K17** (assumed) **Run declaration.** The `tier`, `effort`, or list of tiers an eval case or eval file states for the runs of
   its cases. It uses the names of the roles (K13, K14) and extends the `runs` role for that case. The existing
   `model` a case may name (a model, not a tier) is the same kind of declaration and wins over the tier.
-- **K18. Run row.** One run, result, and report row of one case on one tier. A case with a list of tiers has one
+  <!-- ail -->
+- **K18** (assumed) **Run row.** One run, result, and report row of one case on one tier. A case with a list of tiers has one
   row per entry; a case with one tier has one row.
-- **K16. Fallback.** A role that could not run as listed: the harness cannot express its effort, cannot resolve its
+  <!-- ail -->
+- **K16** (assumed) **Fallback.** A role that could not run as listed: the harness cannot express its effort, cannot resolve its
   tier, or cannot start a subagent. The role runs as close as it can, and the report says what changed.
+  <!-- ail -->
 
 ## Actors and goals
 

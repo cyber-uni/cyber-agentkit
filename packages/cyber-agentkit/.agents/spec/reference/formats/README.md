@@ -3,6 +3,8 @@ spec-type: behavioral
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
+  resolve: ../resolve/README.md
+  write: ../write/README.md
   skill-design: ../../skill-design/README.md
 metadata:
   ail: "1.0"
@@ -83,7 +85,7 @@ name.
 - **R66** (induced) A result reports its `format` (K29).
   <!-- ail sdd.from: UC13 -->
 - **R67** (induced) Two files for a name in one folder: one answers, the other is warned about.
-  <!-- ail sdd.from: UC1.6, UC13.1 -->
+  <!-- ail sdd.from: resolve#UC1.6, UC13.1 -->
 - **R68** (induced) The highest non-Markdown contribution replaces all below it. A Markdown contribution above it
   is not used and is warned about, unless it is `merge: remove`.
   <!-- ail sdd.from: UC13.2, UC13.3 -->
@@ -91,7 +93,7 @@ name.
   records its picks, sources with installed versions, and request in the metadata file. It goes stale as usual (K26).
   <!-- ail sdd.from: UC13.7 -->
 - **R95** (induced) `delete` on a non-Markdown name leaves no orphan metadata file behind.
-  <!-- ail sdd.from: UC13, skill-design#UC11 -->
+  <!-- ail sdd.from: UC13, write#UC11 -->
 - **R71** (induced) Markdown output is unchanged for every name that no non-Markdown file answers.
   <!-- ail sdd.from: UC13 -->
 - **R72** (induced) No reference command reads an `assets/` folder or accepts a path.

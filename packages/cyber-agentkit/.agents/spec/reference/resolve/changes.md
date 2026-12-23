@@ -398,6 +398,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-design#R67; removed sdd.from R67; imports entry skill-design.
 
+For cyber-agentkit#744: `skill-design#R67` was the migration's wrong reading of `R67`, which is `formats#R67`.
+
 ## R119
 
 Record before 2026-12-23: (induced, UC1, E72)

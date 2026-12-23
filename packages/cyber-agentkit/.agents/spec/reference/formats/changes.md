@@ -82,6 +82,8 @@ Record before 2026-12-23: (induced, UC11, UC13)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-design#UC11; removed sdd.from UC11; imports entry skill-design.
 
+For cyber-agentkit#744: `skill-design#UC11` was the migration's wrong reading of `UC11`, which is `write#UC11`.
+
 ## R71
 
 Record before 2026-12-23: (induced, UC13)

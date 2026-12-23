@@ -50,9 +50,9 @@ parent and its children.
   - **UC2.3** (induced) The baseline cannot be read: the check fails and says why, told apart from a missing entry.
     <!-- ail sdd.from: instruction-check#UC1.3 -->
   - **UC2.4** (induced) The baseline holds no plugin manifest, or a manifest that declares no sections folder, or declares a folder the baseline does not hold: it holds no sections, so every section counts as new and nothing is required.
-    <!-- ail sdd.from: UC2.1, section-history-command; sdd.decided-by: cyber-agentkit#689; sdd.why: a baseline with no sections folder declared failed as unreadable, so the first pull request to declare one could not pass -->
+    <!-- ail sdd.from: UC2.1, section-history-command; sdd.why: a baseline with no sections folder declared failed as unreadable, so the first pull request to declare one could not pass; sdd.decided-by: cyber-agentkit#689 -->
   - **UC2.5** (induced) A section's front matter names a destination that is neither the global agent instructions file nor the repository: the check fails and names the value, told apart from a missing entry.
-    <!-- ail sdd.from: instruction-enhance#{R42, K6}, check-history#E17 -->
+    <!-- ail sdd.from: instruction-enhance#R42, instruction-enhance#K6, check-history#E17 -->
 
 ## Criteria
 
@@ -82,15 +82,15 @@ parent and its children.
 - **R8** (induced) A baseline whose ref cannot be read, or whose manifest cannot be read (such as an unknown ref, or a manifest that does not parse), fails the check with a reason told apart from a missing entry; a baseline that holds no manifest, no sections declaration, or a declared folder it lacks is not unreadable (R28). (UC2.3)
   <!-- ail sdd.from: UC2.3, instruction-check#R5; sdd.decided-by: cyber-agentkit#689 -->
 - **R26** (induced) A section's wording, for deciding that it changed and for R25's equality, is its body (R31) with the front matter and a leading byte-order mark and leading blank lines stripped, line endings read as LF (CRLF is LF), and trailing whitespace trimmed; a change of line-ending style, trailing whitespace alone, or of the front matter alone is no change. Both sides of R25's equality, the wording at the baseline and the history's newest entry, are taken as wording the same way, so blank lines or trailing whitespace inside an entry's fence do not make it differ. (UC2)
-  <!-- ail sdd.from: section-history-command; sdd.decided-by: cyber-agentkit#689 {Q8, P3}; sdd.why: a section's wording is its body only -->
+  <!-- ail sdd.from: section-history-command; sdd.why: a section's wording is its body only; sdd.decided-by: cyber-agentkit#689 {Q8, P3} -->
 - **R27** (induced) A section with no history has an empty history; a history with no section beside it is not a section, so the check requires nothing of it. (UC2)
   <!-- ail sdd.from: section-history-command -->
 - **R28** (induced) A baseline that holds no plugin manifest, whose manifest declares no sections folder, or that lacks the folder its manifest declares, holds no sections: the check counts every section as new, requires nothing, and passes; this is told apart from R8's unreadable baseline. (UC2.4)
-  <!-- ail sdd.from: UC2.4, section-history-command; sdd.decided-by: cyber-agentkit#689; sdd.why: a baseline whose manifest declared no sections folder failed as unreadable, so the pull request that first adds the declaration, or repairs a declared folder the baseline lacks, failed CI with no way to pass, against UC2.1 -->
+  <!-- ail sdd.from: UC2.4, section-history-command; sdd.why: a baseline whose manifest declared no sections folder failed as unreadable, so the pull request that first adds the declaration, or repairs a declared folder the baseline lacks, failed CI with no way to pass, against UC2.1; sdd.decided-by: cyber-agentkit#689 -->
 - **R41** (approved) A file that lacks the marker at the baseline is not a section there, so a change that adds markers to such files counts each of them as a new section and the check requires nothing of it; this is told apart from R8's unreadable baseline. (UC2.4)
   <!-- ail sdd.decided-by: cyber-agentkit#689 Q12 -->
 - **R62** (induced) The check fails a section of the current tree whose destination is neither the global agent instructions file nor the repository, names the value, and tells it apart from a missing entry; a destination invalid only at the baseline does not fail it. (UC2.5)
-  <!-- ail sdd.from: R42, K6, check-history#E17, section-history-commands#E24 -->
+  <!-- ail sdd.from: instruction-enhance#R42, instruction-enhance#K6, check-history#E17, section-history-commands#E24 -->
 - **R37** (approved) R25 decides the check: a changed section passes when its history's newest entry equals its wording at the baseline, even when that entry predates the baseline, and R6's "no new history entry" does not fail it. (UC2)
   <!-- ail sdd.decided-by: cyber-agentkit#689 Q6 -->
 - **R35** (approved) A history file whose section file lacks the marker fails the check, with a reason told apart from a missing entry, so a section that lost its marker is not silently dropped (R27); failing it changes no file. (UC2)

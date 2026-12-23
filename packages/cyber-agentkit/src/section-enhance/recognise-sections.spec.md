@@ -27,13 +27,13 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
 - **E1** (induced) a section whose heading matches a plugin section (by its current heading or one
   in its history, ignoring case and spacing) and whose text equals the current wording or a wording in its history is
   recognised by its `text`, with its key, its heading, and its line in the file as it is (the lines the opt-in adds in front are not counted, R81 N6).
-  <!-- ail sdd.from: amend#{R64, UC4.13}, instruction-enhance#K8 -->
+  <!-- ail sdd.from: amend#R64, amend#UC4.13, instruction-enhance#K8 -->
 - **E2** (induced) a section whose heading matches but whose text equals no wording is a
   `heading` match, reported apart; a section whose heading matches no plugin section is in neither list.
-  <!-- ail sdd.from: amend#{R67, R66, UC4.15, UC4.16} -->
+  <!-- ail sdd.from: amend#R67, amend#R66, amend#UC4.15, amend#UC4.16 -->
 - **E3** (induced) a file that has opted in is read the same way; a section that already carries an id
   is not recognised.
-  <!-- ail sdd.from: amend#{R68, UC4.17} -->
+  <!-- ail sdd.from: amend#R68, amend#UC4.17 -->
 - **E4** (induced) a heading that more than one section of the file shares is recognised as none of them, and
   a section is recognised as one plugin section only.
   <!-- ail sdd.from: amend#R66 -->
@@ -42,7 +42,7 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
   and its `line`s are those of the file as it is. It is `blocked` with why when its front matter is no map or does not
   parse, when a parsed key (not a mention in prose) names `ail`, or when `metadata` is flow-style, has a
   quoted key, is an alias or is no map. A file that opens with a horizontal rule takes the comment marker.
-  <!-- ail sdd.from: amend#{R81, R83, R70, UC4.20} -->
+  <!-- ail sdd.from: amend#R81, amend#R83, amend#R70, amend#UC4.20 -->
 - **E6** (induced) a section of a nested id path is recognised only inside the section its parent id
   names, and records that parent.
   <!-- ail sdd.from: amend#R70, instruction-enhance#K1 -->
@@ -60,4 +60,4 @@ for a file that opts in and for one that does not. It reads and writes nothing, 
 - **E10** (induced) front matter is found by the parser's own reader, so an
   empty block and a block closed by `...` are front matter that takes the key, and their `line`s are those of the file
   as it is.
-  <!-- ail sdd.from: amend#{R81, R83}, instruction-model#{R35, R37} -->
+  <!-- ail sdd.from: amend#R81, amend#R83, instruction-model#R35, instruction-model#R37 -->

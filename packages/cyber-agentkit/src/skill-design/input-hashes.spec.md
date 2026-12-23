@@ -42,7 +42,7 @@ name.
   <!-- ail sdd.from: test#R228 -->
 - **E5** (induced) for a skill that opts in, each scope reports its basis, `edges`,
   and a hash of the skill's text outside its inputs; a skill that does not opt in reports neither.
-  <!-- ail sdd.from: test#{R181, R229} -->
+  <!-- ail sdd.from: test#R181, test#R229 -->
 - **E6** (induced) a skill that does not opt in reports no basis, and a scope that names a section
   reads it by its heading.
   <!-- ail sdd.from: test#R178 -->
@@ -59,11 +59,11 @@ name.
   references it reads at their root only; each edge it walked that did not resolve; the scope of each case; and the
   paths each case owns (its files folder, setup script, and stub files and folders). It answers why the evals cannot be
   read when they cannot.
-  <!-- ail sdd.from: instruction-explain#{R8, R13, R29, R31}, test#{R178, R224..R227} -->
+  <!-- ail sdd.from: instruction-explain#R8, instruction-explain#R13, instruction-explain#R29, instruction-explain#R31, test#R178, test#{R224, R225, R226, R227} -->
 - **E10** (induced) `scopeClosures` also names each case's own definition from
   the pass that hashes it: the eval file that holds its entry, the rubrics it tests, and its files folder, setup script,
   and stubs when it has them, with paths relative to the skill.
-  <!-- ail sdd.from: instruction-explain#{R7, R26}, test#R180 -->
+  <!-- ail sdd.from: instruction-explain#R7, instruction-explain#R26, test#R180 -->
 - **E11** (induced) `runInputOptions` gives the options a run of `skill test`
   hashes with: named references resolved as the run resolves them, with the composed front matter each resolves with
   (reference K49), which the content does not hold, and, on Claude Code only, the skills of the plugins
@@ -83,4 +83,4 @@ name.
   its lines; a span that cannot be placed is marked so and counts as all of the file. It also names the cases whose
   rubrics follow the skill's criteria list, as their entry names no criteria and the evals hold rubrics, and where the
   list's `## Done when` sections lie. No hash changes.
-  <!-- ail sdd.from: instruction-explain#{R28, R33, R34}, test#{R178, R180, R224..R226} -->
+  <!-- ail sdd.from: instruction-explain#R28, instruction-explain#R33, instruction-explain#R34, test#R178, test#R180, test#{R224, R225, R226} -->

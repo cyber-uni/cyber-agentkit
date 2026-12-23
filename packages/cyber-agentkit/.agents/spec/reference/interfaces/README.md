@@ -4,6 +4,8 @@ sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
+imports:
+  resolve: ../resolve/README.md
 ---
 
 # reference/interfaces — an implementation is known to meet the interface it declares
@@ -171,7 +173,7 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC6 -->
 - **R37** (induced) `load` prints a document that fails its interface check, with a warning naming the failed
   check.
-  <!-- ail sdd.from: UC1, UC15 -->
+  <!-- ail sdd.from: resolve#UC1, UC15 -->
 - **R86** (induced) `check` warns when a plugin or default file extends another plugin and the version it recorded
   differs from that plugin's installed version, and the check still passes. `load` gives no such warning.
   <!-- ail sdd.from: UC6 -->

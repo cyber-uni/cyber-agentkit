@@ -116,14 +116,14 @@ Edge IDs are in [graph.md](./graph.md).
   holds well, and the issue already puts them there; added text is prose with headings, which YAML holds badly, and
   naming the section keeps the artifact's own layout free.
   <!-- ail sdd.decided-by: cyber-agentkit#137 Q3 -->
-- **Q15** (induced) How load knows a section must not be waived. Load cannot tell on its own which criterion
+- **Q15** (assumed) How load knows a section must not be waived. Load cannot tell on its own which criterion
   judges the artifact itself, and nothing can lock a section today. Options: (a) a section marker that any contribution
   below the artifact may place, which makes a waiver of that section, or a section under it, not applied, with a
   warning; (b) a frontmatter key on a contribution that turns waivers off for the whole name; (c) no lock in this issue,
   leaving self-reference to the consuming skill. Recommended: (a). One checklist mixes criteria an artifact may set
   aside with ones that judge the artifact itself, such as a spec-quality check; the author of such a criterion locks
   it, and a repository locks a rule it must keep. The lock binds only waivers, not the tiers that patch it.
-  <!-- ail sdd.from: Q4 -->
+  <!-- ail -->
 - **Q16** (assumed) How the artifact's text ranks against the reference where they conflict (R90). Today R90 ranks a single
   feature's own document over the resolved reference, managed text included, so a spec could set a criterion aside in
   its prose without a waiver, and above the managed tier. Options: (a) keep R90, and rank the artifact contribution

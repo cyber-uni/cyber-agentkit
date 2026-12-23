@@ -41,13 +41,13 @@ why there is none. It is pure: it reads no file.
   <!-- ail sdd.from: instruction-model#R16, instruction-check#R7 -->
 - **E8** (induced) an address is an id, an id path, or a trailing part of one, and finds the one
   section it names.
-  <!-- ail sdd.from: instruction-model#{R18, K9} -->
+  <!-- ail sdd.from: instruction-model#R18, instruction-model#K9 -->
 - **E9** (induced) an address that matches sections under different
   parents answers `ambiguous` with the full id path of each match, and finds no section.
   <!-- ail sdd.from: instruction-model#R24, instruction-check#R7 -->
 - **E10** (induced) a duplicate under one parent is not a second match: the first section is
   found, and so is the first of two entries that would get the same address.
-  <!-- ail sdd.from: instruction-model#{R19, R5, R66} -->
+  <!-- ail sdd.from: instruction-model#R19, instruction-model#R5, instruction-model#R66 -->
 - **E11** (induced) a found section also answers the id it declares and its full id path;
   `instruction compare` names a comparison's cases and results by that full id path.
   <!-- ail sdd.from: instruction-compare#R8 -->
@@ -56,7 +56,7 @@ why there is none. It is pure: it reads no file.
   than one matches; an address with the namespace finds that section alone. An address equal to one section's full id
   path finds that section when the other matches differ from it only by namespace, so `delegation` finds the owner's
   own `delegation` and not `plugin:delegation`.
-  <!-- ail sdd.from: instruction-model#{R28, UC6} -->
+  <!-- ail sdd.from: instruction-model#R28, instruction-model#UC6 -->
 - **E13** (induced) a found section also answers the namespace it declares, when it declares one.
   <!-- ail sdd.from: instruction-model#R27 -->
 - **E14** (induced) a file with no namespaces is found exactly as before namespaces: each
@@ -66,8 +66,8 @@ why there is none. It is pure: it reads no file.
 - **E15** (induced) an address that names an entry finds it like a section: its range (the
   paragraph's lines to its annotation, or the whole list item) and its text, as the file holds them, with `kind`
   `entry`, the heading of the section it sits in, and its id and full address.
-  <!-- ail sdd.from: instruction-model#{R57, UC9.6} -->
+  <!-- ail sdd.from: instruction-model#R57, instruction-model#UC9.6 -->
 - **E16** (induced) the address matches among the sections and the entries together, by the
   matcher an edge uses, so an address ambiguous for an edge answers `ambiguous` with each full address, and one nothing
   matches answers `not-found`.
-  <!-- ail sdd.from: instruction-model#{R57, UC9.7} -->
+  <!-- ail sdd.from: instruction-model#R57, instruction-model#UC9.7 -->

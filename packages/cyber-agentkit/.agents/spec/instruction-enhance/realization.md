@@ -534,7 +534,7 @@ history key, and `retire` of `prose-update`, unchanged. The judge child is reali
   <!-- ail sdd.from: enhance -->
 - **R68-E6** (induced) caller -> plan: [plan intent](../../../src/section-enhance/plan-enhance.spec.md#intent). Tests: vitest tests `src/section-enhance/plan-enhance.test.ts#E19`.
   <!-- ail sdd.from: plan-enhance -->
-- **R68-E7** (induced) plan -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E7a`.
+- **R68-E7** (induced) plan -> judge: [judge intent](../../../src/section-judge/judge-sections.spec.md#intent). Tests: vitest tests `src/section-judge/judge-sections.test.ts#E22`.
   <!-- ail sdd.from: judge-sections -->
 - **R68-E8** (induced) plan -> recognise: [recognise intent](../../../src/section-enhance/recognise-sections.spec.md#intent). Tests: vitest tests `src/section-enhance/recognise-sections.test.ts#E8`.
   <!-- ail sdd.from: recognise-sections -->

@@ -74,6 +74,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/READM
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R56; added sdd.from amend#R64; added sdd.from amend#UC4.9; added sdd.from instruction-enhance#K6; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R56; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R64; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.9; removed sdd.from .agents/spec/instruction-enhance/README.md K6.
 
+For cyber-agentkit#744: no longer cites `Q27`, which names no place to look it up.
+
 ## E13
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/README.md R42, .agents/spec/instruction-enhance/README.md K6)

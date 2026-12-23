@@ -358,6 +358,8 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R64
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R64; added sdd.from agent-instruction-language#D1; removed sdd.from .agents/spec/instruction-model/README.md R64; removed sdd.from ../../docs/agent-instruction-language.md D1.
 
+For cyber-agentkit#744: no longer cites `D2`, which names no place to look it up.
+
 ## E68
 
 Record before 2026-12-23: (induced, instruction-heading-labels#R1, K2)
@@ -371,3 +373,11 @@ Record before 2026-12-23: (induced, .agents/spec/instruction-model/README.md R40
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R40; removed sdd.from .agents/spec/instruction-model/README.md R40.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R40; removed sdd.from .agents/spec/instruction-model/README.md R40.
+
+## E69
+
+For cyber-agentkit#744: this was `E39a`; a statement ID is letters and a number, so it takes the next free number.
+
+## E70
+
+For cyber-agentkit#744: this was `E39c`; a statement ID is letters and a number, so it takes the next free number.

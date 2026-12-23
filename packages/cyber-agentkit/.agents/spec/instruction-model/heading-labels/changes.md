@@ -1,0 +1,77 @@
+# Changes
+
+## G1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753 "same rule applies to headings at any level"`.
+
+## G2
+
+For cyber-agentkit#744: cited until 2026-12-23 as SDD decision 2026-12-20 on #753 "bare `### UC18` declares nothing".
+
+## N1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`.
+
+## K1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753`.
+
+## K2
+
+For cyber-agentkit#744: state was `proposed`, which is not one of the five states; now `assumed` (cyber-agentkit#744).
+
+## UC1.1
+
+For cyber-agentkit#744: cited until 2026-12-23 as SDD decision 2026-12-20 on #753 "bare `### UC18` declares nothing".
+
+## UC1.2
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753 "Bare and backticked labels do not declare"`.
+
+## R1
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753 "same rule applies to headings at any level"`.
+
+## R2
+
+For cyber-agentkit#744: cited until 2026-12-23 as SDD decision 2026-12-20 on #753 "bare `### UC18` declares nothing".
+
+## R3
+
+For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753 "Bare and backticked labels do not declare"`.
+
+## R7
+
+For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`.
+
+## N2
+
+For cyber-agentkit#744: no longer cites `the brief for this slice`, which names no place to look it up.
+
+## N3
+
+For cyber-agentkit#744: no longer cites `the brief for this slice`, which names no place to look it up.
+
+## N4
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`; no longer cites `the instruction-model opt-in rule`, which names no place to look it up.
+
+## K3
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`; no longer cites `Markdown heading syntax`, which names no place to look it up.
+
+## UC2
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## UC2.1
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## UC3
+
+For cyber-agentkit#744: was `induced` with no source named; now `assumed`.
+
+## R6
+
+For cyber-agentkit#744: the line held `(induced; duplicate sentence corrected to match R56, the Council 2026-12-22, Q17 O19: "I tend to agree with o19")`, now its state and annotation.

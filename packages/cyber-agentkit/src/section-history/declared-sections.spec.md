@@ -23,13 +23,13 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
   plugin (`plugin.json` at the root, then each harness's own folder), declares one folder, relative to the plugin root,
   at `extensions["org.cyberuni.cyber-agentkit"].sections`; the sections are read from that folder, whatever it is
   named.
-  <!-- ail sdd.from: instruction-enhance#{R1, R23, K5} -->
+  <!-- ail sdd.from: instruction-enhance#R1, instruction-enhance#R23, instruction-enhance#K5 -->
 - **E2** (induced) the namespace of the sections is the manifest's `name`.
-  <!-- ail sdd.from: instruction-enhance#{R23, K2} -->
+  <!-- ail sdd.from: instruction-enhance#R23, instruction-enhance#K2 -->
 - **E3** (induced) a section `<id>.md` has its history `<id>.history.md` beside it; an id path `a/b` is
   `a/b.md` and `a/b.history.md` in nested folders. A section with no history file has an empty history. The id comes
   only from the path (instruction-enhance#R32).
-  <!-- ail sdd.from: history#{R3, R27} -->
+  <!-- ail sdd.from: history#R3, history#R27 -->
 - **E4** (induced) a history file with no section text beside it is not a section.
   <!-- ail sdd.from: history#R3 -->
 - **E5** (induced) a manifest the plugin does not have fails `manifest-missing`; one with no declaration,
@@ -42,18 +42,18 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
   counts as new and nothing is required (history#UC2.1, UC2.4, R28), so the first adoption of the declaration passes.
   Only these absences mean no sections; a manifest the ref holds that does not parse, a folder outside the root, or a
   git read that fails for another reason is `baseline-unreadable` (E7).
-  <!-- ail sdd.from: history#{R8, UC2.3, R28} -->
+  <!-- ail sdd.from: history#R8, history#UC2.3, history#R28 -->
 - **E7** (induced) a ref git cannot resolve, a git read that fails after the ref resolves (a folder
   or file git cannot read, as opposed to one the ref lacks), or a manifest the ref holds that does not parse fails
   `baseline-unreadable`, with git's reason when git gave one, apart from every problem of the sections.
-  <!-- ail sdd.from: history#{R8, UC2.3} -->
+  <!-- ail sdd.from: history#R8, history#UC2.3 -->
 - **E8** (induced) reading changes no file.
   <!-- ail sdd.from: history#R9 -->
 - **E9** (induced) only a file whose front matter holds
   `instruction-section: 1` is a section; its text is the body after the front matter, so the metadata is not part of it.
   Any other `.md` file in the folder is not a section. A history file beside an `<id>.md` that lacks the marker is
   answered as a lost marker of that id (`lostMarkers`), so the check can report it.
-  <!-- ail sdd.from: instruction-enhance#{R31, R33, R34}, history#{R26, R35} -->
+  <!-- ail sdd.from: instruction-enhance#R31, instruction-enhance#R33, instruction-enhance#R34, history#R26, history#R35 -->
 - **E10** (induced) a section whose body, after leading blank lines, does not begin with an ATX
   heading line (`#` to `######` and a space), or whose body holds the section's own id comment (the tagged `<!-- ail id: ... -->` in the lead right after the heading,
   never an untagged one, outside a fenced block; an id annotation on a paragraph or list item further down is an entry's
@@ -75,10 +75,10 @@ is a file `<id>.md` whose front matter holds the marker `instruction-section: 1`
   the marker, as `meta`: `destination` (`global` or `repository`, the one key that is also the plugin's "where it
   belongs" guidance), `covered-when` (the coverage test), and `stale-when`, each absent when the front matter has none.
   The metadata is no part of the section's text, so editing it changes no wording (instruction-enhance#R31).
-  <!-- ail sdd.from: instruction-enhance#{R42, R43, K6, K7} -->
+  <!-- ail sdd.from: instruction-enhance#R42, instruction-enhance#R43, instruction-enhance#K6, instruction-enhance#K7 -->
 - **E15** (induced) the value of `destination` is `global` or `repository`, optionally
   followed by the reason in prose (after whitespace, `:`, `,`, `;`, or a dash), which the section answers as
   `destinationReason`. A value that is neither (`elsewhere`, `globally`, a non-string) is answered as
   `invalidDestination` with the value as written and listed in `invalidDestinations` under its id; it is no
   `destination`, and the section is still read.
-  <!-- ail sdd.from: Q27, instruction-enhance#{R42, K6} -->
+  <!-- ail sdd.from: instruction-enhance#R42, instruction-enhance#K6 -->

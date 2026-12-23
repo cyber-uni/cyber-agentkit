@@ -153,3 +153,27 @@ Record before 2026-12-23: (induced, UC30)
 ## R214
 
 Record before 2026-12-23: (induced, UC30.1, UC30.2, UC30.3)
+
+## K13
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K14
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K15
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K17
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K18
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K16
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.

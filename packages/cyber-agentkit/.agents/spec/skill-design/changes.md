@@ -22,11 +22,15 @@ Record before 2026-12-23: (induced, UC3.1, UC4.1, UC5.1, UC6.1)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC4.1; added sdd.from instruction-model#UC6.1; removed sdd.from UC4.1; removed sdd.from UC6.1; imports entry instruction-model.
 
+For cyber-agentkit#744: `instruction-model#UC4.1` was the migration's wrong reading of `UC4.1`, which is `fix#UC4.1`; `instruction-model#UC6.1` was the migration's wrong reading of `UC6.1`, which is `test#UC6.1`.
+
 ## R2
 
 Record before 2026-12-23: (induced, UC1.3, UC3.3, UC4.6, UC5.6, UC6.6)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC6.6; removed sdd.from UC6.6.
+
+For cyber-agentkit#744: `instruction-model#UC6.6` was the migration's wrong reading of `UC6.6`, which is `test#UC6.6`.
 
 ## R3
 
@@ -34,11 +38,15 @@ Record before 2026-12-23: (induced, UC1, UC2, UC4, UC5)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC5; removed sdd.from UC5.
 
+For cyber-agentkit#744: `instruction-model#UC5` was the migration's wrong reading of `UC5`, which is `enhance#UC5`.
+
 ## R78
 
 Record before 2026-12-23: (induced, UC3, UC4, UC6)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC6; removed sdd.from UC6.
+
+For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `test#UC6`.
 
 ## R4
 
@@ -46,11 +54,15 @@ Record before 2026-12-23: (induced, UC3, UC6)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC6; removed sdd.from UC6.
 
+For cyber-agentkit#744: `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `test#UC6`.
+
 ## R167
 
 Record before 2026-12-23: (induced, UC1, UC2, UC4, UC5, UC6; E1, E2, E3)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC5; added sdd.from instruction-model#UC6; removed sdd.from UC5; removed sdd.from UC6.
+
+For cyber-agentkit#744: `instruction-model#UC5` was the migration's wrong reading of `UC5`, which is `enhance#UC5`; `instruction-model#UC6` was the migration's wrong reading of `UC6`, which is `test#UC6`.
 
 ## R94
 
@@ -333,3 +345,51 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/skill-design/dependency-closure.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts.
+
+## K1
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K2
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K3
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K4
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K5
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K6
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K7
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K8
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K9
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K10
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K11
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.
+
+## K12
+
+For cyber-agentkit#744: given a state, `assumed`, as it names no source.

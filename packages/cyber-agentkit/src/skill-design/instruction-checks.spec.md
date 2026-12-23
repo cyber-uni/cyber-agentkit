@@ -7,7 +7,7 @@ tests:
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
-  agent-instruction-language: https://github.com/cyberuni/cyber-sdd/blob/main/docs/agent-instruction-language.md
+  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
   skill-design: ../../.agents/spec/skill-design/README.md
   instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:

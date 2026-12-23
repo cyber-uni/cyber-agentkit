@@ -23,9 +23,9 @@ of a present section can share it.
   <!-- ail sdd.from: instruction-enhance#K2, history#R3 -->
 - **E2** (induced) the same id path under two plugins gives two keys, and a plugin with the
   same name as an owner's section never shares its history.
-  <!-- ail sdd.from: instruction-enhance#{K2, K1} -->
+  <!-- ail sdd.from: instruction-enhance#K2, instruction-enhance#K1 -->
 - **E3** (induced) a renamed id gives a different key, so the new key shares nothing with the old one.
-  <!-- ail sdd.from: history#{R4, UC1.2} -->
+  <!-- ail sdd.from: history#R4, history#UC1.2 -->
 - **E4** (induced) `isSectionIdPath` is the one id-path rule `retire` and the reader share: `/`-joined
   segments, none empty, `.` or `..`, none holding whitespace, `\` or `:`.
   <!-- ail sdd.from: instruction-enhance#R39 -->

@@ -3,6 +3,8 @@ spec-type: behavioral
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 imports:
+  resolve: resolve/README.md
+  interfaces: interfaces/README.md
   instruction-model: ../instruction-model/README.md
 metadata:
   ail: "1.0"
@@ -192,7 +194,7 @@ what can be found, and every fault is reported as a warning.
   contribution wrote one, is part of it (annotations R171); no contribution's front matter is.
   <!-- ail -->
 - **K49** (assumed) **composed front matter**: the front matter of a name's main document (K23), composed from its contributions bottom first in the order K23 gives, with the seven record keys of instruction-model K11 left out; its `metadata` merges by key (resolve R174). `skill test` reads a reference's opt-in from it (skill-design/test R235, R237, instruction-model R33). What `reference load --metadata` prints beside the content is that front matter with `aliases` and `declined` kept when present: it leaves out only `merge`, `extends`, `sources`, `request`, and `notice`, so its output is unchanged.
-  <!-- ail sdd.decided-by: cyber-agentkit#661; sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form -->
+  <!-- ail sdd.why: commit 16625887e reads the opt-in with all seven record keys left out, while `reference load --metadata` leaves out five, so R237 of skill-design/test read untrue of the printed form; sdd.decided-by: cyber-agentkit#661 -->
 - **K46** (assumed) **artifact**: the one file a skill works on, such as one feature's spec, that a load names by its path. It is a
   Markdown file inside the root, and it is read only for its contributions.
   <!-- ail -->
@@ -341,24 +343,24 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - **R43** (induced) Exit values follow clibuilder's `axi` contract. Exit 0: the command did what was asked or
   answered, a no-op and an empty answer included; a name not `found` is a status in the answer, not a failure. Exit 1:
   the command was called correctly but could not complete. Exit 2: it was called incorrectly, and retrying cannot help.
-  <!-- ail sdd.from: UC1, UC8, instruction-model#UC6 -->
+  <!-- ail sdd.from: resolve#UC1, UC8, interfaces#UC6 -->
 - **R44** (induced) In text, one name prints its resolved reference; several print each in the order asked, each marked with
   its name; a name not `found` prints its message in its place, with its options when `ambiguous`. Each project section
   follows the main document as `<project folder="...">...</project>`, in path order. The wrapper, not a heading, marks
   where a section starts and ends, so its own headings keep their levels. The `folder` is the section's path relative
   to the root. The artifact contribution follows the project sections as `<artifact path="...">...</artifact>`, its
   path relative to the root.
-  <!-- ail sdd.from: UC1 -->
+  <!-- ail sdd.from: resolve#UC1 -->
 
 **Names**
 
 - **R1** (induced) A name is never a path (N3). A name that is not valid is `invalid`, nothing is read for it, and the
   other names still resolve.
-  <!-- ail sdd.from: UC1 -->
+  <!-- ail sdd.from: resolve#UC1 -->
 - **R2** (induced) `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the
   `user` and `repo` contributions still apply over it, as K23 orders them, and the managed one over the result (K27);
   its project sections still follow it.
-  <!-- ail sdd.from: UC1, instruction-model#UC7 -->
+  <!-- ail sdd.from: resolve#UC1, resolve#UC7 -->
 
 **Consumers (UC8)**
 
@@ -377,7 +379,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - **R19** (induced) `load`, `where`, `list`, `search`, `check`, `implementations`, and `migrate` without
   `--write` create, change, or delete no file. Only `create`, `customize`, `delete`, and `migrate --write` write; none
   writes in the managed tier or an installed copy of a plugin or skill.
-  <!-- ail sdd.from: instruction-model#UC6 -->
+  <!-- ail sdd.from: interfaces#UC6 -->
 
 ## Open questions
 

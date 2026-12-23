@@ -2,6 +2,8 @@
 spec-type: behavioral
 status: draft
 imports:
+  skillify: ../skillify/README.md
+  fix: ../fix/README.md
   instruction-model: ../../instruction-model/README.md
   skill-design: ../README.md
 metadata:
@@ -82,7 +84,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R74** (induced) A decision only the author can make (R13, R41, or removing or weakening a criterion) stops
   the run at every level, whatever else the level applies on its own, with the Stop outcome R167 states. With no
   author present, nothing that depends on it is applied, and the run reports the work done so far and the decision.
-  <!-- ail sdd.from: UC2, UC10, instruction-model#UC4.3 -->
+  <!-- ail sdd.from: skillify#UC2, UC10, fix#UC4.3 -->
 - **R63** (induced) A level set for `check` or `test` has no effect, and `/skill` says so.
   <!-- ail sdd.from: UC10.1 -->
 - **R64** (induced) A level that names no known value leaves that command to derive its level, and `/skill` says so.

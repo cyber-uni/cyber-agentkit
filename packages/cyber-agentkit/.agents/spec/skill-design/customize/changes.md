@@ -32,6 +32,8 @@ Record before 2026-12-23: (induced, UC2, UC4.3, UC10; E3)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC4.3; removed sdd.from UC4.3; imports entry instruction-model.
 
+For cyber-agentkit#744: `instruction-model#UC4.3` was the migration's wrong reading of `UC4.3`, which is `fix#UC4.3`.
+
 ## R63
 
 Record before 2026-12-23: (induced, UC10.1)

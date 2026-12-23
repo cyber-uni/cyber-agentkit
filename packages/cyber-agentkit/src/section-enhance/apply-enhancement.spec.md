@@ -24,9 +24,9 @@ answering the new text or a refusal with its code. It decides nothing about what
 
 - **E1** (induced) a rewrite reaches the section by its key, so it still reaches a section whose heading
   the owner reworded; the heading line, the id comment, and every other part of the file stay as they were.
-  <!-- ail sdd.from: amend#{R18, UC4} -->
+  <!-- ail sdd.from: amend#R18, amend#UC4 -->
 - **E2** (induced) a file that does not opt in is refused as `not-opted-in`, and no text is returned.
-  <!-- ail sdd.from: amend#{R21, UC4.3} -->
+  <!-- ail sdd.from: amend#R21, amend#UC4.3 -->
 - **E3** (induced) an addition writes the section's heading, an id comment for its key
   (the whole key on a top-level section, its last id on a nested one), and its text, at the end of the file; the section
   is found by its key afterwards.
@@ -49,7 +49,7 @@ answering the new text or a refusal with its code. It decides nothing about what
 - **E9** (induced) a rewrite that replaces the owner's subsections without an id
   keeps the section's heading line and its id comment, and the subsection with an id stays after the new text. An owner's subsection without an id that sat after a subsection
   with an id, and that the new text still ends with, stays after that subsection, in the owner's original order.
-  <!-- ail sdd.from: amend#{R54, R18, R47, UC4} -->
+  <!-- ail sdd.from: amend#R54, amend#R18, amend#R47, amend#UC4 -->
 - **E10** (induced) a top-level addition to an `AGENTS.md` or `CLAUDE.md` that ends in a
   managed region goes before the region, so the region stays last and no section absorbs it; elsewhere it goes at the
   end of the file.
@@ -66,19 +66,19 @@ answering the new text or a refusal with its code. It decides nothing about what
   reads as the heading's (`heading-annotation-run.spec.md`), another tool's comment and a comment over several lines in it
   too, and replaces everything after it: a comment after a blank line below the run, or one indented as code, is the
   section's text. CRLF line ends are read the same.
-  <!-- ail sdd.from: amend#R88, instruction-model#{R42, R61} -->
+  <!-- ail sdd.from: amend#R88, instruction-model#R42, instruction-model#R61 -->
 - **E14** (induced) an addition writes the id into the run of comments the
   section holds under its heading (`heading-annotation-run.spec.md` E4): into the annotation there, as one `ail` comment
   with `id` first, or as the run's first line when the run holds none, so each annotation is still read and a file
   canonical before is canonical after; it changes only the run and the blank lines around it, and the blank lines in the
   rest of the section, a code block's included, stay as written.
-  <!-- ail sdd.from: amend#{R88, R90}, instruction-format#{R1, R5, R27} -->
+  <!-- ail sdd.from: amend#R88, amend#R90, instruction-format#R1, instruction-format#R5, instruction-format#R27 -->
 - **E15** (induced) a rewrite writes one blank line between the run under the heading
   and the new text, and, for the last section of the file, one line break after the new text and none more, whatever
   blank lines the offered text opens or closes with and whether the run ends the file with a line break or not; before
   a later section the blank lines after the old text stay as they were.
-  <!-- ail sdd.from: amend#R91, instruction-format#{R5, R22} -->
+  <!-- ail sdd.from: amend#R91, instruction-format#R5, instruction-format#R22 -->
 - **E16** (induced) an addition of a section whose own annotation under its heading already
   carries an `id` is refused as `not-accepted`, and nothing is written, so the file never holds a second id for a
   section.
-  <!-- ail sdd.from: amend#{R93, R92} -->
+  <!-- ail sdd.from: amend#R93, amend#R92 -->

@@ -832,7 +832,7 @@ describe('managed regions at the end of an always-loaded file', () => {
 		return { model, text: source.slice(range.start, range.end).trimEnd() }
 	}
 
-	it('E39a: every consecutive trailing region is excluded, whitespace inside either comment is free, and each is named by an info problem', () => {
+	it('E69: every consecutive trailing region is excluded, whitespace inside either comment is free, and each is named by an info problem', () => {
 		const regions = '\n<!--x:begin-->\nA.\n<!--  x:end  -->\n\n<!-- y:begin -->\nB.\n<!-- y:end -->\n'
 		const { model, text } = lastText(body + regions)
 		expect(text).toBe(lastText(body).text)
@@ -847,14 +847,14 @@ describe('managed regions at the end of an always-loaded file', () => {
 		expect(apart.model?.problems).toHaveLength(1)
 	})
 
-	it('E39b: a last section whose own body is a comment pair is cut, and the info problem says so', () => {
+	it('E69: a last section whose own body is a comment pair is cut, and the info problem says so', () => {
 		const { text, model } = lastText(`${body}\n<!-- list:begin -->\n- a\n- b\n<!-- list:end -->\n`)
 		expect(text).not.toContain('- a\n')
 		expect(model?.problems[0]).toMatchObject({ code: 'excluded-region' })
 		expect(model?.problems[0]?.message).toContain('list:begin')
 	})
 
-	it('E39c: a file that is not in the always-loaded profile keeps the region in its section', () => {
+	it('E70: a file that is not in the always-loaded profile keeps the region in its section', () => {
 		const source = `${body.replace('plug:last', 'last')}\n<!-- x:begin -->\nA.\n<!-- x:end -->\n`
 		const reference = parseInstructionFile(source, 'references/notes.md')
 		const range = reference?.sections[1]?.range as { start: number; end: number }

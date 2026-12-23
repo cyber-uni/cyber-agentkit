@@ -91,3 +91,5 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/README.md R42, .agents/spec/instruction-enhance/README.md K6, Q27)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-enhance#R42; added sdd.from instruction-enhance#K6; removed sdd.from .agents/spec/instruction-enhance/README.md R42; removed sdd.from .agents/spec/instruction-enhance/README.md K6.
+
+For cyber-agentkit#744: no longer cites `Q27`, which names no place to look it up.

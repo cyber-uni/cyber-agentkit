@@ -102,6 +102,8 @@ Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Dep
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; added sdd.from mentions#R3; removed sdd.from ../../docs/agent-instruction-language.md; removed sdd.from .agents/spec/instruction-model/mentions/README.md R3; imports entry mentions.
 
+For cyber-agentkit#744: no longer cites `D12`, which names no place to look it up.
+
 ## K6
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md Dependency edges; revised on the Oracle review, evidence: ../../docs/agent-instruction-language.md Dependency edges section and resolve-edges .agents/spec/skill-design/test/README.md E3; revised by the Council 2026-12-14, P3 and P4; revised, the Oracle's second-round finding F30, evidence — R57 and R23, one matcher for sections and entries; the reference edge sentence revised 2026-12-17 on the cold judge's finding, evidence — the edge resolver leaves a reference edge unchecked when no lookup is given)
@@ -354,6 +356,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D1; removed sdd.from ../../docs/agent-instruction-language.md D1.
 
+For cyber-agentkit#744: no longer cites `D2`, which names no place to look it up.
+
 ## R32
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, Q9 O21 "Run reads front matter", words as in R33)
@@ -370,15 +374,21 @@ Record before 2026-12-23: (induced, from the Council's Q8, which asked that `ins
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R237; removed sdd.from .agents/spec/skill-design/test/README.md R237; imports entry test.
 
+For cyber-agentkit#744: no longer cites `Q8`, which names no place to look it up.
+
 ## R36
 
 Record before 2026-12-23: (induced, from the Council's Q8, as R35, and from .agents/spec/reference/resolve/README.md R105, .agents/spec/reference/resolve/README.md R175; was assumed, relabelled 2026-12-17 on the cold judge's finding that it names its source; first an agent decision for cyber-agentkit#661, "beside" R33 and R35; evidence — `---` then `a: [unclosed` then `---` then `<!-- ail 1.0 -->` makes `instruction explain` say not opted in while the run reads the file by sections, and the same for a block that is a list, a bare string, `metadata:` with no value, or `metadata: x`; the Council's Q8 asked that both readers read a file alike; .agents/spec/reference/resolve/README.md R105, .agents/spec/reference/resolve/README.md R175 already ignore such front matter and such a `metadata`; wording fixed 2026-12-17, the cold judge's finding — the two readers named, evidence — R35's source, Q8; key name left to the design 2026-12-17 on the fourth cold judge's finding (V7), as R33 after cyber-agentkit#738 Q13 O27, meaning unchanged; readers named by what they are 2026-12-17 on the seventh cold review (cyber-agentkit#738), evidence — N4 and N5 put `instruction explain` and `skill test` out of scope, meaning unchanged)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from resolve#R105; added sdd.from resolve#R175; removed sdd.from .agents/spec/reference/resolve/README.md R105; removed sdd.from .agents/spec/reference/resolve/README.md R175; imports entry resolve.
 
+For cyber-agentkit#744: no longer cites `Q8`, which names no place to look it up.
+
 ## R37
 
 Record before 2026-12-23: (induced, from the Council's Q8, as R35, and from the reference parser's reading of front matter; was assumed, relabelled 2026-12-17 on the cold judge's finding that it names its source; first an agent decision for cyber-agentkit#661, "beside" R33 and R35; evidence — `---`, `description: d`, `...`, then `<!-- ail 1.0 -->` makes `instruction explain` opt the file in while the run reads it whole; the reference parser closes front matter with `---` or `...`; wording fixed 2026-12-17, the cold judge's finding — the two readers named, evidence — R35's source, Q8; readers named by what they are 2026-12-17 on the seventh cold review (cyber-agentkit#738), evidence — N4 and N5 put `instruction explain` and `skill test` out of scope, meaning unchanged)
+
+For cyber-agentkit#744: no longer cites `Q8`, which names no place to look it up.
 
 ## R38
 
@@ -837,6 +847,8 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Record before 2026-12-23: (induced, from src/instruction-language/design-examples.fixture.ts)
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from design-examples-fixture; removed sdd.from src/instruction-language/design-examples.fixture.ts; imports entry design-examples-fixture.
+
+For cyber-agentkit#744: cited until 2026-12-23 as `design-examples-fixture`.
 
 ## R14-E1
 

@@ -318,6 +318,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R56; added sdd.from instruction-model#R46; added sdd.from instruction-model#R47; added sdd.from instruction-model#R59; removed sdd.from .agents/spec/instruction-model/README.md R56; removed sdd.from .agents/spec/instruction-model/README.md R46; removed sdd.from .agents/spec/instruction-model/README.md R47; removed sdd.from .agents/spec/instruction-model/README.md R59.
 
+For cyber-agentkit#744: no longer cites `R45 to R56`, which names no place to look it up.
+
 ## R41
 
 Record before 2026-12-23: (induced, K1; split from R17 for cyber-agentkit#769, meaning unchanged)

@@ -15,7 +15,7 @@ Reads the model of [instruction-model](../instruction-model/README.md); the way 
 ## What
 
 - **G1** (approved) Purpose: an author compares two wordings of an always-loaded instruction by running the same outcome cases with each wording, several runs per case, and saving each criterion's pass rate per wording and the winner. **This node specifies only how a wording is named.** The rest of compare (the cases, the runs, the threshold, the winner) is not yet specified here.
-  <!-- ail sdd.from: Q24 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 
 Today a wording is a whole file or `<file>#<heading>`. A heading is how a section is rendered, not its identity: when it is reworded, the name no longer finds the section, and the cases and results saved under it no longer belong to it.
 
@@ -24,16 +24,16 @@ This capability lets the author name a section of an opted-in file by its id, so
 ## Non-goals
 
 - **N1** (approved) The cases, the runs per case, the threshold, the winner, and reusing a measured result. They are not specified here yet.
-  <!-- ail sdd.from: Q24, G1 -->
+  <!-- ail sdd.from: G1; sdd.decided-by: Council 2026-12-14 Q24 -->
 
 ## Key terms
 
 Shared terms: [glossary](../glossary.md); opted in, section id, id path, and address are [instruction-model](../instruction-model/README.md) K2, K4, K8, and K9.
 
 - **K1** (approved) **wording**: the text of an instruction that a comparison runs: a whole file, or one section of a file.
-  <!-- ail sdd.from: Q24 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 - **K2** (approved) **name**: what the author gives to say which wording: a file path, or a file path, `#`, and a part after it.
-  <!-- ail sdd.from: Q24 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 
 ## Actors and goals
 
@@ -106,7 +106,7 @@ Actors are assumed: the Council named the change, not the actors.
 **Cases and results** (UC2)
 
 - **R8** (approved) When a wording is named by id, the default cases file and the saved results go under the section's full id path as nested folders (for example `commits/refs.yaml` and `results/commits/refs/`), so the place is unique within the file and a reworded heading keeps the same cases and results. When the section's id carries a namespace (instruction-model K10), the folder name holds the bare id and the namespace becomes a top folder `@<plugin>` ahead of the path (for example `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`), so no folder name holds a `:`, and the place never collides with a section of the owner named after the plugin. (UC2)
-  <!-- ail sdd.from: Q25 O31 -->
+  <!-- ail sdd.decided-by: Council 2026-12-14 {Q25, O31} -->
 - **R9** (approved) A wording named by heading keeps its cases and results under the heading anchor. (UC2.1)
   <!-- ail -->
 
