@@ -92,6 +92,8 @@ Record before 2026-12-23: (assumed)
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: a link that stays inside had two readings. Updated through the command: text.
 
+Reconcile of the fix for writes through links, induced from src/assets/skill-assets.ts (writeAsset, deleteAsset): dangling targets, assets/ leading out of the repository, and create through a link. Updated through the command: state assumed to induced; text; added sdd.from src/assets/skill-assets.ts.
+
 ## UC2.1
 
 Record before 2026-12-23: (assumed)
@@ -137,6 +139,10 @@ Record before 2026-12-23: (induced, UC1.2, UC1.6)
 The use case it serves is written at its end, as the current layout asks. No other change. Updated through the command: text.
 
 Spec judge, cyber-agentkit#798: `select` and `create --copy` write the project or user folder. Updated through the command: text.
+
+Reconcile of the fix for writes through links: induced from src/assets/skill-assets.ts (guard, guardFolder). Updated through the command: text.
+
+Induced from src/assets/skill-assets.ts (guard, guardFolder). Updated through the command: added sdd.from src/assets/skill-assets.ts.
 
 ## R3
 
@@ -204,6 +210,10 @@ cyber-agentkit#798: says what blocks a copy for each kind of name. The refusal c
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: which folder is written, and the refusal of a source, were not stated. Updated through the command: text.
 
+Reconcile of the fix for writes through links: induced from src/assets/copy-asset.ts and src/assets/skill-assets.ts (tierFileLocation): links on the way to the destination. Updated through the command: text.
+
+Induced from src/assets/copy-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/copy-asset.ts.
+
 ## R11
 
 Record before 2026-12-23: (induced, UC2)
@@ -227,6 +237,10 @@ cyber-agentkit#798: the file's name is K5's to say. The use cases are written at
 Spec judge of the final text, cyber-agentkit#798, from what the code does: which folder is written, a selection against a file, and `--clear` were not stated. Updated through the command: text.
 
 Spec judge of the final text, cyber-agentkit#798, from what the code does: an ignored selection above a valid one had two readings. Updated through the command: text.
+
+Reconcile of the fix for writes through links: induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation): links on the way to the selection file. Updated through the command: text.
+
+Induced from src/assets/select-asset.ts and src/assets/skill-assets.ts (tierFileLocation). Updated through the command: added sdd.from src/assets/select-asset.ts.
 
 ## K7
 
@@ -467,3 +481,19 @@ Spec judge of the final text, cyber-agentkit#798, from what the code does: this 
 ## R95.1
 
 Induced from resolve-asset: the edge follows how the code is split.
+
+## R2.1
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R2.2
+
+Induced from link-location: the edge follows how the code is split.
+
+## R79.3
+
+Induced from link-location: the edge follows how the code is split.
+
+## R80.3
+
+Induced from link-location: the edge follows how the code is split.

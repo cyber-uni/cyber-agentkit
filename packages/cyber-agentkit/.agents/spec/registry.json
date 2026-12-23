@@ -121,6 +121,11 @@
 							"resolved": [
 								".agents/spec/asset/README.md#UC1.6"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -273,6 +278,11 @@
 							"resolved": [
 								".agents/spec/asset/README.md#UC2.4"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -284,6 +294,11 @@
 							"resolved": [
 								".agents/spec/asset/README.md#UC2.5"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
+							"resolved": []
 						}
 					]
 				},
@@ -411,7 +426,13 @@
 					"references": []
 				},
 				"UC1.6": {
-					"references": []
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
 				},
 				"UC1.7": {
 					"references": []
@@ -459,6 +480,24 @@
 		},
 		".agents/spec/asset/realization.md": {
 			"statements": {
+				"R2.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "skill-assets",
+							"resolved": []
+						}
+					]
+				},
+				"R2.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "link-location",
+							"resolved": []
+						}
+					]
+				},
 				"R6.1": {
 					"references": [
 						{
@@ -486,6 +525,15 @@
 						}
 					]
 				},
+				"R79.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "link-location",
+							"resolved": []
+						}
+					]
+				},
 				"R80.1": {
 					"references": [
 						{
@@ -500,6 +548,15 @@
 						{
 							"list": "sdd.from",
 							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R80.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "link-location",
 							"resolved": []
 						}
 					]
@@ -34474,6 +34531,107 @@
 							]
 						}
 					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E5": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E6": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R80",
+							"resolved": [
+								".agents/spec/asset/README.md#R80"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/copy-asset.ts",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/link-location.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/link-location.ts",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -34619,6 +34777,108 @@
 								".agents/spec/asset/README.md#R79",
 								".agents/spec/asset/README.md#R88"
 							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R79",
+							"resolved": [
+								".agents/spec/asset/README.md#R79"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R79",
+							"resolved": [
+								".agents/spec/asset/README.md#R79"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/select-asset.ts",
+							"resolved": []
+						}
+					]
+				}
+			},
+			"retired": []
+		},
+		"src/assets/skill-assets.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R2, UC1.6}",
+							"resolved": [
+								".agents/spec/asset/README.md#R2",
+								".agents/spec/asset/README.md#UC1.6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R2",
+							"resolved": [
+								".agents/spec/asset/README.md#R2"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#UC1.6",
+							"resolved": [
+								".agents/spec/asset/README.md#UC1.6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "src/assets/skill-assets.ts",
+							"resolved": []
 						}
 					]
 				}

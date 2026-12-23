@@ -18,9 +18,9 @@ Writes and removes the selection file of a name.
 - **E1** (induced) a full file name is selected among the plugins and the skill that hold a file of exactly that name, in `<name>.select`; an option that holds none is refused.
   <!-- ail sdd.from: asset#{R79, R88} -->
 - **E2** (induced) a project selection file whose real location is outside the repository root, a dangling link and a linked parent folder included, is refused with `path-invalid`: nothing is written or removed.
-  <!-- ail sdd.from: asset#R79 -->
+  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
 - **E3** (induced) in the user scope, a link is followed wherever it leads.
-  <!-- ail sdd.from: asset#R79 -->
+  <!-- ail sdd.from: asset#R79, src/assets/select-asset.ts -->
 
 ## Decision graph
 

@@ -22,11 +22,11 @@ Copies the file a source holds under a name into the project or user `assets/` f
 - **E3** (induced) the managed tier is refused as a source with the cause `managed-copy-refused`.
   <!-- ail sdd.from: asset#R80 -->
 - **E4** (induced) a project destination whose real location is outside the repository root, a dangling link and a linked parent folder included, is refused with `path-invalid`, and nothing is written.
-  <!-- ail sdd.from: asset#R80 -->
+  <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
 - **E5** (induced) nothing is written through a dangling link in either scope: it is refused with `exists`.
-  <!-- ail sdd.from: asset#R80 -->
+  <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
 - **E6** (induced) in the user scope, a link is followed wherever it leads.
-  <!-- ail sdd.from: asset#R80 -->
+  <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
 
 ## Decision graph
 

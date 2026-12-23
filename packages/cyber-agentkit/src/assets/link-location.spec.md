@@ -16,11 +16,11 @@ Says where a read or a write of a path lands once every link is followed, so a c
 ## Criteria
 
 - **E1** (induced) chains of links, relative targets, and linked parent folders are followed, to a path that need not exist.
-  <!-- ail sdd.from: asset#R2 -->
+  <!-- ail sdd.from: asset#R2, src/assets/link-location.ts -->
 - **E2** (induced) a dangling link gives its target, with the parents that do not exist, and is reported as dangling.
-  <!-- ail sdd.from: asset#R2 -->
+  <!-- ail sdd.from: asset#R2, src/assets/link-location.ts -->
 - **E3** (induced) links that loop give no location.
-  <!-- ail sdd.from: asset#R2 -->
+  <!-- ail sdd.from: asset#R2, src/assets/link-location.ts -->
 
 ## Decision graph
 

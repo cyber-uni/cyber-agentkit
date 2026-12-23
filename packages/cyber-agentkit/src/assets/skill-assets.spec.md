@@ -16,13 +16,13 @@ Lists, shows, writes, and deletes the files of one skill's `assets/` folder, and
 ## Criteria
 
 - **E1** (induced) a path whose real location, a dangling link's target included, is outside `assets/` is refused with `path-invalid` before anything is written; links that loop are refused too.
-  <!-- ail sdd.from: asset#{R2, UC1.6} -->
+  <!-- ail sdd.from: asset#{R2, UC1.6}, src/assets/skill-assets.ts -->
 - **E2** (induced) `create`, `update`, and `delete` are refused with `path-invalid` when the real location of `assets/` is outside the repository.
-  <!-- ail sdd.from: asset#R2 -->
+  <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts -->
 - **E3** (induced) `create` at a path that holds a link, dangling or not, is refused and writes nothing through it.
-  <!-- ail sdd.from: asset#R2 -->
+  <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts -->
 - **E4** (induced) `update` through a link that stays inside `assets/` writes to the file it links to.
-  <!-- ail sdd.from: asset#UC1.6 -->
+  <!-- ail sdd.from: asset#UC1.6, src/assets/skill-assets.ts -->
 
 ## Decision graph
 
