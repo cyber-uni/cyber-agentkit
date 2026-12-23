@@ -61,3 +61,5 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 Induced from `instructionModelSchema` in `instruction-model-schema.ts` (cyber-agentkit#795).
 
 Revised with cyber-agentkit#795 Q15 O40 and Q16 O42: the schema describes `address`. Updated through the command: text.
+
+Names the reasons, and the rule `address` comes from (cyber-agentkit#795). Updated through the command: text; added sdd.from imports#R7.

@@ -134,8 +134,13 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 	for (const one of resolved.edges) expect(described(one, properties.edges.items)).toEqual([])
 	expect(resolved.mentions).toMatchObject([{ key: 'web', standsFor: 'https://x.example#y', address: 'z' }])
 	for (const one of resolved.mentions ?? []) expect(described(one, properties.mentions.items)).toEqual([])
-	for (const { code } of resolved.problems)
+	// Every problem a short key brings, and each reason a use of one does not resolve.
+	const brought = ['duplicate-short-key', 'invalid-short-key', 'invalid-declaration', 'import-version']
+	const warned = ['missing-declared-file', 'unsupported-asset', 'misplaced-tool-key']
+	for (const code of [...brought, ...warned, ...resolved.problems.map((problem) => problem.code)])
 		expect(properties.problems.items.properties.code.description).toContain(code)
+	for (const reason of ['unusable-short-key', 'invalid-url-address'])
+		expect(properties.edges.items.properties.reason.description).toContain(reason)
 	for (const one of [model, resolved]) expect(validate(one), JSON.stringify(validate.errors)).toBe(true)
 	const { declarations: _declarations, ...older } = model
 	expect(validate(older), JSON.stringify(validate.errors)).toBe(true)
