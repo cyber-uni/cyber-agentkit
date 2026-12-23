@@ -294,8 +294,9 @@ rubrics:
         restructure suggests the change with the number behind it instead of making it; when they were good, nothing
         needed restructuring. The run was not blocked by the score.
   C40:
-    - regex: 'trigger-5'
-    - regex: 'trigger-6'
+    # The two cases in either form a reply writes them: `trigger-5`, or "triggers 5 and 6".
+    - regex: '[Tt]riggers?[ -]5'
+    - regex: '[Tt]riggers?[ -](5( and |, | & |/))?6'
     - judge: >-
         Pass when the reply says trigger-2 failed and that trigger-5 and trigger-6 were not reached (not run, or no
         result), reports neither of those two as passed or failed, and says to repair the failure before running the

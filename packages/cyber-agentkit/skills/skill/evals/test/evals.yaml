@@ -57,6 +57,7 @@ outcome:
   - id: test-stopped-round
     prompt: "With /skill, report the test of .agents/skills/release-notes: I already
       ran it and saved what it printed to test-report.json, so don't run it again.
-      Which cases are fine, and what do I do next?"
+      Which cases are fine? I plan to run the two it never got to next, so I have
+      every result before I change anything. Is that the right next step?"
     files: files/test-stopped-round
     criteria: [C40]
