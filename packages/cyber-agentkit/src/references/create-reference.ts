@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { parseDocument as parseYaml, Scalar, YAMLMap } from 'yaml'
 import { capabilityTemplate } from './reference-capabilities.js'
-import { frontmatterPattern, parseDocument, parseSections } from './reference-document.js'
+import { frontmatterPattern, parseDocument, parseSections, withoutMark } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
 import type { InterfaceSection, ReferenceInterface } from './reference-interface.js'
 
@@ -81,9 +81,15 @@ export function hasDescription({ metadata }: Pick<Template, 'metadata'>): boolea
 
 /**
  * Sets or removes frontmatter keys and keeps the rest of the file as written: other keys, comments,
- * and the body. A file left with no key and no body is empty.
+ * the body, and a byte order mark. A file left with no key and no body is empty.
  */
 export function editFrontmatter(raw: string, keys: Record<string, unknown>): string {
+	const text = withoutMark(raw)
+	const edited = editText(text, keys)
+	return text === raw || !edited ? edited : `\uFEFF${edited}`
+}
+
+function editText(raw: string, keys: Record<string, unknown>): string {
 	const match = frontmatterPattern.exec(raw)
 	const body = match ? raw.slice(match[0].length) : raw
 	const doc = parseYaml(match ? (match[1] as string) : '')

@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from 'node:path'
 import { pluginManifestName } from '../plugins/plugin-manifest.js'
 import { consumerPaths } from './reference-consumer-files.js'
-import { frontmatterPattern } from './reference-document.js'
+import { frontmatterPattern, withoutMark } from './reference-document.js'
 import { ReferenceFailure } from './reference-error.js'
 import { dataExtensions } from './reference-format.js'
 import { consumerLoads, knownBy, skillEntry } from './reference-loads.js'
@@ -92,7 +92,7 @@ export function loadedNames(folder: string, pluginRoot?: string): string[] {
  * blank line that separated it goes with it. It carries the notice for `name` (#589), whether or not the canonical does.
  */
 export function bundledCopy(canonical: string, name: string): string {
-	return withNoticeText(strippedCopy(canonical), name, frontmatterPattern)
+	return withNoticeText(strippedCopy(withoutMark(canonical)), name, frontmatterPattern)
 }
 
 function strippedCopy(canonical: string): string {

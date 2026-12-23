@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parse } from 'yaml'
-import { frontmatterPattern } from './reference-document.js'
+import { frontmatterPattern, withoutMark } from './reference-document.js'
 import { interfaceSuffix } from './reference-interface.js'
 import { namePattern } from './reference-name.js'
 
@@ -123,7 +123,7 @@ function words(value: unknown): string[] {
 
 /** The `SKILL.md` front matter, or `undefined` when it has none or it is not a YAML mapping. */
 export function skillFrontmatter(raw: string): Record<string, unknown> | undefined {
-	const match = frontmatterPattern.exec(raw.replace(/\r\n/g, '\n'))
+	const match = frontmatterPattern.exec(withoutMark(raw).replace(/\r\n/g, '\n'))
 	if (!match) return undefined
 	try {
 		const value: unknown = parse(match[1] as string)
