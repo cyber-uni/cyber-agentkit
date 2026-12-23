@@ -41402,6 +41402,34 @@
 			},
 			"retired": []
 		},
+		"src/skill-design/layout-checks.spec.md": {
+			"statements": {
+				"E1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R17",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R17"
+							]
+						}
+					]
+				},
+				"E2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R17, R12}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R17",
+								".agents/spec/instruction-model/imports/spec.md#R12"
+							]
+						}
+					]
+				}
+			},
+			"retired": []
+		},
 		"src/skill-design/stale-cases.spec.md": {
 			"statements": {
 				"E1": {

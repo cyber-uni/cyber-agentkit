@@ -88,7 +88,7 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				how: 'script',
 				severity: 'critical',
 				statement:
-					'A skill that ships to others (its `skills` root is not inside a dot-folder such as `.agents/`) links and names no file outside its folder: no `../` path that leaves it, and no repository path such as `docs/` or `src/`.',
+					'A skill that ships to others (its `skills` root is not inside a dot-folder such as `.agents/`) links and names no file outside its folder: no `../` path that leaves it, no repository path such as `docs/` or `src/`, and, in a file a run loads, no short key for a path outside it.',
 			},
 			{
 				id: 'SHP-9',

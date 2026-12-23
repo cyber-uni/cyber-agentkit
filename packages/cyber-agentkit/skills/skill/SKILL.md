@@ -107,8 +107,8 @@ program does the same way every time, such as parsing or validating a file.
   it and says what it does when the name is missing.
 - **SHP-7** [script, warning] `SKILL.md` sits in its own folder, directly under a skill root: a folder named `skills`.
 - **SHP-8** [script] A skill that ships to others (its `skills` root is not inside a dot-folder such as `.agents/`)
-  links and names no file outside its folder: no `../` path that leaves it, and no repository path such as `docs/` or
-  `src/`.
+  links and names no file outside its folder: no `../` path that leaves it, no repository path such as `docs/` or
+  `src/`, and, in a file a run loads, no short key for a path outside it.
 - **SHP-9** [script] `skill.json`, when present, is a JSON object, and its `distribution`, when present, sets
   `install_via` to `package_manager` with a `package.name`.
 - **SHP-10** [script, warning] The skill folder holds no folder but `scripts/`, `references/`, `assets/`, `evals/`, and
