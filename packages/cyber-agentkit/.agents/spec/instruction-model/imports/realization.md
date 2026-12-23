@@ -303,4 +303,3 @@ verdicts and the plan of a file's plugin sections.
   <!-- ail sdd.from: dependency-closure -->
 - **R35.2** (induced) caller -> commands: [commands intent](../../../../src/instruction-design/instruction-check-commands.spec.md#intent). Tests: vitest tests `src/instruction-design/instruction-short-keys.command.test.ts#E41`.
   <!-- ail sdd.from: instruction-command -->
-
