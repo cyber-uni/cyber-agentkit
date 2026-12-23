@@ -127,7 +127,7 @@ another model than the result's is left out of this score. A known failure, and 
 verdict.
 
 The category also sets run order: corpus and acceptance run first, then trigger, unit, and edge. That order, the
-heaviest-phase gate, and how `--estimate` prices a budget prefix are in
+rounds a test runs in, and how `--estimate` prices a budget prefix are in
 [How a test runs](https://cyber-uni.github.io/cyber-agentkit/skill-testing/runs/#order). Load-bearing coverage changes that order only; it does
 not change the category rate.
 

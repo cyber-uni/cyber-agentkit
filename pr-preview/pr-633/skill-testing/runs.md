@@ -111,28 +111,43 @@ that saved entries for the cases it finished: it plans each case's baseline as t
 
 ### Order
 
-Cases run heaviest category first: corpus and acceptance together, then trigger, unit, and edge. Inside a phase, a
+Cases run heaviest category first: corpus and acceptance together, then trigger, unit, and edge. Inside a category, a
 load-bearing case (the only scheduled case for a criterion) comes before one that repeats coverage, then a stable
 history on this harness and this model, then corpus before acceptance, and fire before skip. A budget stop is a prefix
-of that order: the next phase does not start. `--estimate` prices that prefix.
+of that order. `--estimate` prices that prefix.
 
-The heaviest phase always runs whole. A lighter phase that does not fit the budget runs every load-bearing case, then
-the prefix of the rest that the budget left for that phase can pay for. That sample is the prefix of the phase's own
-order, not a random sample. The result is partial, and those cases are not written as the expected result. A run whose
-budget covers the whole lighter phase runs it whole.
+Cases of the heaviest weight always all run, unless a failure stops the test. Lighter cases that do not fit the budget
+run every load-bearing case, then the prefix of the rest that the budget left can pay for. That sample is the prefix of
+their own order, not a random sample. The result is partial, and those cases are not written as the expected result. A
+budget that covers all the lighter cases runs them all.
 
-An unmarked failure in the heaviest phase (corpus and acceptance) stops later phases and exits 1. An unmarked failure
-in a lighter phase is listed and does not fail the command. A known failure stays out of the pass rate, stops no
-phase, and exits 0. A mark the runs have outgrown still exits 1 (`fixed?`).
+### Rounds
+
+Every test runs its cases in rounds, and stops at the first round with a failure, so a broken skill does not pay for the
+rest of its suite. A round holds at most four cases, all of one scope and one category, and starts only when the round
+before it has ended. Rounds run in this order:
+
+1. The cases that failed in the last saved result.
+2. One probe round, when a changed input made two or more scopes stale: one case from each of up to four of them. A fault
+   in shared text shows here first.
+3. The rest, heaviest category first and grouped by scope.
+
+An unmarked failure stops the test whatever its category, and the command exits 1. The cases that passed are still saved
+as expected. The report names what failed, how many rounds ran (`rounds`: `ran` and `of`), and the cases it did not
+reach (`notReached`). Fix the failure, then run the same command again: it starts with the case that failed. A known
+failure stays out of the pass rate, stops nothing, and exits 0. A mark the runs have outgrown still exits 1 (`fixed?`).
+
+`--keep-going` runs every round despite failures, for when you want the whole picture at once. The budget still applies.
+`--estimate` says how many rounds the runs it prices take, before any failure stops them.
 
 ### Batches
 
 A test that is over the budget is split into batches, each within it. `--batch-cost` and `--batch-runs` set another
-ceiling for a batch. Batches keep phase order and never mix weights, so a leftover of the ceiling never starts the
-next phase. The test runs the first batch, saves the cases of that batch that passed, as `--accept-passing` does,
+ceiling for a batch. A batch is made of whole rounds, in their order, and may hold more than one category. The test runs
+the first batch, saves the cases of that batch that passed, as `--accept-passing` does,
 stops, and prints the line that runs the next one, such as `batch 1 of 4 done`. Run it again and it runs the cases
-still stale. `--batches all` runs every batch one after another, and stops at the usage limit or at an unmarked
-failure in the heaviest phase. The last saved result then holds every case that command ran, or the prefix that
+still stale. `--batches all` runs every batch one after another, and stops at the usage limit or, without
+`--keep-going`, at an unmarked failure. The last saved result then holds every case that command ran, or the prefix that
 finished when the limit or that failure stops it. Each batch still saves the cases that passed, so a later run runs
 only the cases still left.
 
