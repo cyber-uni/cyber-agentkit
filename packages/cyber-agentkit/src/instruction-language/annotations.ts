@@ -1,5 +1,7 @@
 /** A bare name, or exactly one `<tool>.<key>` (grammar `key`, instruction-model K14). */
 const keyPattern = /^[A-Za-z][A-Za-z0-9-]*(?:\.[A-Za-z][A-Za-z0-9-]*)?$/
+/** One URL: no comma in it has whitespace after it. */
+const oneUrlPattern = /^[a-z][a-z0-9+.-]*:\/\/(?!.*,\s)/is
 const versionPattern = /^\d+(?:\.\d+)*$/
 
 /** A version as the grammar writes it: dotted numbers, so `1.0.0` is `1`, `0`, and `0`. */
@@ -154,11 +156,14 @@ function locateAnnotation(comment: string): Located | undefined {
 		const key = rawKey.trim()
 		const keySpan = { text: key, start: part.start + keyLead, end: part.start + keyLead + key.length }
 		const value = part.text.slice(colon + 1)
-		const commas = commaOffsets(value).map((at) => {
+		// A declaration of a short key names one target, so a comma in its URL is part of it, unless whitespace follows (instruction-
+		// model/imports R6). Only the comment that carries the version declares one.
+		const oneUrl = version !== undefined && /^(?:imports|implements)\./.test(key) && oneUrlPattern.test(value.trim())
+		const commas = (oneUrl ? [] : commaOffsets(value)).map((at) => {
 			const start = part.start + colon + 1 + at
 			return { text: ',', start, end: start + 1 }
 		})
-		const items = splitCommas(value)
+		const items = (oneUrl ? [{ text: value, start: 0 }] : splitCommas(value))
 			.map((item) => ({ text: item.text, start: part.start + colon + 1 + item.start }))
 			.map((item) => {
 				const lead = item.text.length - item.text.trimStart().length

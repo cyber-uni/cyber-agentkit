@@ -208,6 +208,16 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 			})
 			expect(model.mentions?.map(({ target }) => target)).toEqual(['web#4.2-the-Rule!', 'web#R1', 'web#R2'])
 		})
+		// A comma with no whitespace after it is part of a URL; one before whitespace separates a list (R6).
+		each({ 'imports.web': 'https://example.com/a,b?c=1,2' }, '# T\n<!-- ail id: t; depends: web#x -->\n', (model) => {
+			expect(codes(model)).toEqual([])
+			expect(model.declarations?.[0]?.target).toBe('https://example.com/a,b?c=1,2')
+			expect(model.edges[0]?.standsFor).toBe('https://example.com/a,b?c=1,2#x')
+		})
+		each({ 'imports.web': 'https://example.com/a, https://example.com/b' }, undefined, (model) =>
+			expect(codes(model)).toEqual(['invalid-declaration']),
+		)
+		each({ 'imports.a': 'a.md,b.md' }, undefined, (model) => expect(codes(model)).toEqual(['invalid-declaration']))
 		const fragment = { 'imports.web': 'https://example.com/a#The%20Rule/§2' }
 		each(fragment, '# T\n<!-- ail id: t; depends: web -->\n', (model) => expect(codes(model)).toEqual([]))
 		each(fragment, '# T\n<!-- ail id: t; depends: web#x -->\n\nSee [web#x].\n', (model) => {

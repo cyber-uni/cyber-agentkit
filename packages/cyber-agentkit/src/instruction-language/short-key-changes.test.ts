@@ -130,7 +130,7 @@ describe('format on short keys (instruction-model/imports R22)', () => {
 
 	it('E24: keeps each declaration and each use as written, in both forms', () => {
 		const comment =
-			'<!-- ail 1.0; depends: ctl#{x, y}, web; imports.ctl: ref:controller; implements.web: https://example.com/a#b -->'
+			'<!-- ail 1.0; depends: ctl#{x, y}, web; imports.ctl: ref:controller; implements.web: https://example.com/a,b?c=1,2#b -->'
 		expect(formatted(`${comment}${rest}`)).toMatchObject({ status: 'canonical' })
 		const front = `---\nmetadata:\n  ail.imports.ctl:   'ref:controller'\n  ail: "1.0"\n---\n\n# T\n\n## A\n\n<!--   ail depends: ctl#x -->\n`
 		expect(formatted(front)).toEqual({ status: 'formatted', text: front.replace('<!--   ail', '<!-- ail') })
@@ -190,6 +190,17 @@ See [the part](ctl.md#a), [the file](ctl.md), and [another](x.md).
 })
 
 describe('the syntax tree on short keys (instruction-model/imports R18, R19)', () => {
+	it('E26: gives a URL with a comma as one target, with no separator in it (R6)', () => {
+		const url = 'https://example.com/a,b?c=1,2'
+		const tree = parseInstructionTree(`<!-- ail 1.0; imports.web: ${url}; depends: x.md, web -->\n# T\n`, 'a.md')
+		const nodes = [tree?.root, ...(tree?.root.children ?? [])]
+		const keys = nodes.flatMap((node) => node?.ail?.annotation?.keys ?? [])
+		expect(keys.map(({ commas, items }) => [commas.length, items])).toEqual([
+			[0, [url]],
+			[1, ['x.md', 'web']],
+		])
+	})
+
 	it('E26: gives a target written with a short key what the key stands for, and each declaration its place', () => {
 		const text = `---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ref:controller\n  ail.depends: ctl#a\n---\n\n# T\n\n<!-- ail id: t; depends: ctl#{b, c}, x.md -->\n`
 		const tree = parseInstructionTree(text, 'a.md')

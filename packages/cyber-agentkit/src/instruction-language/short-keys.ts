@@ -3,7 +3,7 @@ import type { FrontMatterDeclaration } from './front-matter.js'
 import type { InstructionDeclaration, InstructionEdge, InstructionProblem } from './instruction-model.js'
 import { type InstructionTarget, parseTarget } from './parse-target.js'
 import { referenceImplementsPattern } from './record-keys.js'
-import { pathFrom } from './resolve-edges.js'
+import { isUrl, pathFrom } from './resolve-edges.js'
 import { formatAddress } from './section-address.js'
 
 /** A short key: letters, digits, and `-`, starting with a letter, so a name with a `.` or a `/` is always a path. */
@@ -97,7 +97,9 @@ function readTarget(
 	if (typeof value !== 'string') return { why: 'its value is not one target written as a string' }
 	const target = value.trim()
 	if (target === '') return { why: 'it names no target' }
-	if (splitItems(target).length > 1) return { why: 'it names a list, and a short key stands for one target' }
+	// In a URL a comma with no whitespace after it is part of the URL.
+	if (isUrl(target) ? /,\s/.test(target) : splitItems(target).length > 1)
+		return { why: 'it names a list, and a short key stands for one target' }
 	if (target.startsWith(assetPrefix)) {
 		const name = target.slice(assetPrefix.length)
 		if (name === '') return { why: 'it names no asset' }
