@@ -1695,3 +1695,7 @@ Induced from reference-bundle: the edge follows how the code is split.
 ## R228.3
 
 Induced from reference-bundle: the edge follows how the code is split.
+
+## R228.4
+
+Induced from reference-bundle: the edge follows how the code is split.

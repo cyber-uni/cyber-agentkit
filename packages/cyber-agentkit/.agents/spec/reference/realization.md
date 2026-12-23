@@ -673,4 +673,6 @@ The `where` criteria R203 to R213 and the package plugin criteria R214 to R217 (
   <!-- ail sdd.from: reference-bundle -->
 - **R228.3** (induced) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `with no .git, keeps the plugin root as the boundary of a folder below it`.
   <!-- ail sdd.from: reference-bundle -->
+- **R228.4** (induced) commands -> bundler: integration test `src/references/reference-write-links.test.ts` `refuses a link out of a clone below a home folder that is a repository`.
+  <!-- ail sdd.from: reference-bundle -->
 

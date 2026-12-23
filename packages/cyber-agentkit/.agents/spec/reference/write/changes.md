@@ -277,3 +277,5 @@ Changed after review: renames that links meet no longer block other files, run t
 ## R228
 
 Induced after review: the folder was taken as its own boundary, so a linked folder approved what it led to.
+
+Changed: a link in a home folder's own repository, such as one of dotfiles, is the person's own. Updated through the command: text.

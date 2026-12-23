@@ -341,5 +341,5 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC5, UC11, UC18 -->
 - **R227** (induced) `migrate` judges every file of its plan before it writes any. A change that links keep off its file (R226) is a manual row, saying so, and the other rows still apply; the files of one name are renamed together or not at all, and a name left so is taken from no other file. A write through a link to a file the plan renames is a manual row too. Folders that lead to one place are read once, and a repository folder that only links to the user's own is read as the user's. (UC22)
   <!-- ail sdd.from: UC22 -->
-- **R228** (induced) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository is the person's own and is followed. With no `.git` above it, a folder below a plugin root is bounded by that root. (UC5)
+- **R228** (induced) `defaults` writes no copy when a link sitting in a repository leads its folder out of that repository, or into a `.git` or `node_modules` folder; a link outside any repository, or one whose repository is the home folder itself, is the person's own and is followed. With no `.git` above it, a folder below a plugin root is bounded by that root. (UC5)
   <!-- ail sdd.from: UC5 -->
