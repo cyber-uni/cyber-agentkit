@@ -1,6 +1,9 @@
 ---
 spec-type: behavioral
 status: draft
+imports:
+  instruction-model: ../../instruction-model/README.md
+  skill-design: ../README.md
 metadata:
   ail: "1.0"
 ---
@@ -79,7 +82,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R74** (induced) A decision only the author can make (R13, R41, or removing or weakening a criterion) stops
   the run at every level, whatever else the level applies on its own, with the Stop outcome R167 states. With no
   author present, nothing that depends on it is applied, and the run reports the work done so far and the decision.
-  <!-- ail sdd.from: UC2, UC4.3, UC10 -->
+  <!-- ail sdd.from: UC2, UC10, instruction-model#UC4.3 -->
 - **R63** (induced) A level set for `check` or `test` has no effect, and `/skill` says so.
   <!-- ail sdd.from: UC10.1 -->
 - **R64** (induced) A level that names no known value leaves that command to derive its level, and `/skill` says so.
@@ -103,7 +106,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 
 - **R68** (induced) After a pick for one aspect, the next command uses it for that aspect, and every other aspect behaves as
   before.
-  <!-- ail sdd.from: UC8, UC11 -->
+  <!-- ail sdd.from: UC8, skill-design#UC11 -->
 - **R69** (induced) One `customize` on `skill-design.aspects.*` writes a pick for every aspect it matches, and one
   `implementations` on it lists each aspect with the implementation it uses and the ones available.
   <!-- ail sdd.from: UC9 -->

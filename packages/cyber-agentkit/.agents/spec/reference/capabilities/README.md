@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -24,17 +26,17 @@ reference by name.
 
 - **N19** (approved) Comparing a system's version or tier with a reference when a name is loaded, or running any command at load. A
   step that fails leads to a report (UC33); the comparison runs only when someone asks for it (UC32).
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N20** (approved) Capability references for a harness. Harness facts live in this package's code, each citing research.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N21** (approved) Assembling a blueprint from independent pieces with declared constraints between them. A blueprint is one whole
   solution; a choice its author knows is independent is its own reference, loaded by name (K41).
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N22** (approved) Warning on the age of a capability reference's verification. No threshold is evidence-based.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N23** (approved) Enforcing what a capability reference holds beyond its shape. Linking the system's docs for general behavior and
   holding what they do not say is guidance for authors, never a check.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms:** K40 to K44 are in the parent's [list](../README.md).
 

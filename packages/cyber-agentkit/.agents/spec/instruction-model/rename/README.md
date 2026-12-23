@@ -19,11 +19,11 @@ Today renaming an id is a text search. The same characters in prose or in a fenc
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of the id is rewritten with it. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Delete, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are later slices.
   <!-- ail sdd.from: #750 -->
 - **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [rename-across-files](../rename-across-files/README.md) covers edges in named files.
-  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750 open question on operations across files; sdd.decided-by: Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 

@@ -1,5 +1,9 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  skill-design: ../../skill-design/README.md
 metadata:
   ail: "1.0"
 ---
@@ -25,7 +29,7 @@ name.
   <!-- ail -->
 - **N11** (approved) Creating or editing a non-Markdown reference through `create`; an author writes the file by hand, and a
   customizer generates one with `customize` (UC18).
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N12** (assumed) Parsing or validating the content. The file is returned as text.
   <!-- ail -->
 
@@ -87,7 +91,7 @@ name.
   records its picks, sources with installed versions, and request in the metadata file. It goes stale as usual (K26).
   <!-- ail sdd.from: UC13.7 -->
 - **R95** (induced) `delete` on a non-Markdown name leaves no orphan metadata file behind.
-  <!-- ail sdd.from: UC11, UC13 -->
+  <!-- ail sdd.from: UC13, skill-design#UC11 -->
 - **R71** (induced) Markdown output is unchanged for every name that no non-Markdown file answers.
   <!-- ail sdd.from: UC13 -->
 - **R72** (induced) No reference command reads an `assets/` folder or accepts a path.

@@ -7,6 +7,12 @@ tests:
   - instruction-explain.mutation.test.ts
   - instruction-explain.shared.test.ts
   - stored-comparisons.test.ts
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  instruction-explain: ../../.agents/spec/instruction-explain/README.md
+  instruction-model: ../../.agents/spec/instruction-model/README.md
+  test: ../../.agents/spec/skill-design/test/README.md
 metadata:
   ail: "1.0"
 ---
@@ -31,63 +37,63 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
 - **E1** (induced) for each section with an id, and for the file's root, the command prints what
   it reads directly, what it reaches, what depends on it, and what a change to it would make stale: the sections whose
   reach includes it and, in a skill, the scopes whose hashed inputs cover some of its own text, and their cases.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R28 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R28} -->
 - **E2** (induced) the output is the same whatever results of `skill test` the skill has recorded.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R2 -->
+  <!-- ail sdd.from: instruction-explain#R2 -->
 - **E3** (induced) an edge that does not resolve, or whose address is ambiguous, is printed with
   the model's own message, the full id paths of an ambiguous address included, among what the section reads directly.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R3 -->
+  <!-- ail sdd.from: instruction-explain#R3 -->
 - **E4** (induced) for a file of no skill, the command prints each section and what
   depends on it, and no scope or case.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R4, .agents/spec/instruction-explain/README.md R32, .agents/spec/instruction-explain/README.md UC1.4 -->
+  <!-- ail sdd.from: instruction-explain#{R4, R32, UC1.4} -->
 - **E5** (induced) `--section` takes an address as `instruction find` does and prints that
   section's facts; a file that does not opt in fails `not-opted-in`, an address no section matches `section-not-found`,
   and an ambiguous one `section-ambiguous`, listing each full id path.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R5 -->
+  <!-- ail sdd.from: instruction-explain#R5 -->
 - **E6** (induced) a file that does not opt in fails `not-opted-in`, saying it has no model
   to explain; a file that cannot be read fails `file-unreadable`; neither prints a report.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R6, .agents/spec/instruction-explain/README.md UC1.2 -->
+  <!-- ail sdd.from: instruction-explain#{R6, UC1.2} -->
 - **E7** (induced) `--case` prints every input the case's scope reads, the input names
   `skill test` hashes for that scope (a section by its file and full id path), and each edge that scope walked that did
   not resolve; the options it hashes with come from `runInputOptions` for a default run (Claude Code, no `--plugin`),
   the function `skill test` takes its own from.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R7, .agents/spec/instruction-explain/README.md R8, .agents/spec/instruction-explain/README.md R22 -->
+  <!-- ail sdd.from: instruction-explain#{R7, R8, R22} -->
 - **E8** (induced) for a fixture skill, the text printed for a case, for every section, and for
   one section is the same on every run and is pinned by a test.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R9 -->
+  <!-- ail sdd.from: instruction-explain#R9 -->
 - **E9** (induced) `--case` on a file of no skill fails `no-skill`, saying the file belongs to no
   skill.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R10 -->
+  <!-- ail sdd.from: instruction-explain#R10 -->
 - **E10** (induced) a case the skill does not have fails `unknown-case`, naming the cases it has.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R11 -->
+  <!-- ail sdd.from: instruction-explain#R11 -->
 - **E11** (induced) for a file that opts in, with `--case` and `--section`, the command prints
   the case's closure and whether the section is in it: in it when an input of the case's scope hashes some of the
   section's own text, naming those inputs. It says so when the file is part of the case's own definition, when the
   section holds the criteria list the case's rubrics follow, and, with the reason, when the inputs read only a part of
   the section.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R28 -->
+  <!-- ail sdd.from: instruction-explain#{R12, R28} -->
 - **E12** (induced) for a skill that does not opt in, `--case` prints the inputs `skill test`
   hashes for such a skill. `--section` with `--case` fails `not-opted-in` when the file does not opt in, whatever the
   skill does: an opted-in file of a skill that does not opt in answers it.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R13, .agents/spec/instruction-explain/README.md R24 -->
+  <!-- ail sdd.from: instruction-explain#{R13, R24} -->
 - **E13** (induced) `--format json` gives the file's model, which the published schema
   validates, beside the same facts the text shows: per section what it reads directly, what it reaches, what depends on
   it, and what a change to it makes stale; with `--case`, the closure and the model when the file opts in.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R14 -->
+  <!-- ail sdd.from: instruction-explain#R14 -->
 - **E14** (induced) the command changes no file.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R15 -->
+  <!-- ail sdd.from: instruction-explain#R15 -->
 - **E15** (directed) each section, and the file root,
   lists the criteria its own text holds, each by its id and line, read through `criteriaItems`, the reader `skill check`
   and `skill test` share; the JSON gives them as the section's `criteria`. The model in the JSON lists none.
-  <!-- ail sdd.from: cyber-agentkit#708, .agents/spec/instruction-explain/README.md R43, .agents/spec/instruction-explain/README.md UC1.18, .agents/spec/instruction-model/README.md N1 -->
+  <!-- ail sdd.from: instruction-explain#{R43, UC1.18}, instruction-model#N1; sdd.decided-by: cyber-agentkit#708 -->
 - **E16** (induced) an explanation given, a file that does not opt in, a file that cannot be read,
   an address no section matches, an ambiguous address, a case that does not exist, and a file of no skill each end
   differently, each failure with its own code, and the same file gives the same answer each time.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R17 -->
+  <!-- ail sdd.from: instruction-explain#R17 -->
 - **E17** (induced) a section or file root of a skill with no edge, that nothing
   depends on and whose change would stale nothing, is printed as such; one that a scope or case would go stale for is
   printed with its facts, never with that line. In a file of no skill it is never printed, as E31 says.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R27, .agents/spec/instruction-explain/README.md R32, .agents/spec/instruction-explain/README.md UC1.5 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R27, R32, UC1.5} -->
 - **E18** (induced) edges that belong to no section with an id are printed under an entry for
   the file root. What a change to the file root would make stale is the union over its parts: each input whose hashed
   text covers some of the root (its front matter, the text before the first heading, and the text no section with an id
@@ -96,18 +102,18 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   description and the argument hint. A router row under a section with an id is that section's part, not the root's.
   The front matter keys no scope reads are named, except in the file a named reference resolves from, whose front
   matter counts as read by the scopes that read the reference (E32).
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R18, .agents/spec/instruction-explain/README.md R28 -->
+  <!-- ail sdd.from: instruction-explain#{R18, R28} -->
 - **E19** (induced) in a skill, the sections counted as depending on a section come from every
   opted-in Markdown file of the skill outside its evals; for a file of no skill, from that file alone.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R20 -->
+  <!-- ail sdd.from: instruction-explain#R20 -->
 - **E20** (induced) a file is part of a skill when the nearest folder above it with a
   `SKILL.md` lists it; any other file, such as one under the skill's `node_modules`, is part of no skill, and `--case`
   on it fails `no-skill` before its opt-in status is looked at.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R21, .agents/spec/instruction-explain/README.md R25 -->
+  <!-- ail sdd.from: instruction-explain#{R21, R25} -->
 - **E21** (induced) for a skill whose evals cannot be read, `--case` fails with the eval reader's
   code, told apart from `unknown-case`, and the command without `--case` says the evals cannot be read and prints no
   scope or case.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R23 -->
+  <!-- ail sdd.from: instruction-explain#R23 -->
 - **E22** (induced) the file a named reference resolves from, in the run `skill test` makes,
   also goes by `reference <name>`: its sections count the sections that depend on the reference's sections, and an
   input of the reference counts where the reference's text lies in the file, in what a change would make stale and in
@@ -117,25 +123,25 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   in the file, and the output says it may list more. A run reads a reference's sections only when its file has no
   front matter: the resolver leaves the front matter out, and with it an opt-in the front matter makes, so a reference
   file with front matter is read whole and its sections are matched only as parts of that whole.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R30 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R12, R28, R30} -->
 - **E23** (induced) for a file in a case's own definition (its files
   folder, setup script, or stub), the root and every section list that case among the cases a change would make stale,
   and say that the file is part of the case's own definition, which skill test hashes with the case, not something its
   scope reads; the JSON names those cases in `ownDefinition`. Such a file's edits stale those cases whatever part they
   are in.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R31, .agents/spec/skill-design/test/README.md R180 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R28, R31}, test#R180 -->
 - **E24** (induced) the `--case` listing marks `[whole]` each input whose hashed text is a file
   or reference whole, among them, in a skill that does not opt in, a reference with no `##` section and a file a
   reference that does not opt in links, and `[root only]` each opted-in file or reference read at its root only, the
   names kept as the hashing gives them; the JSON carries `whole` and `rootOnly`. The legend says what the root is, as
   the hashing takes it: the text before the first `##` heading and the text no `##` or deeper section with an id owns,
   so a section on the title is in it; and it says that `--section` tells whether a given section is read.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R8, .agents/spec/instruction-explain/README.md R29 -->
+  <!-- ail sdd.from: instruction-explain#{R8, R29} -->
 - **E25** (induced) after the scope's inputs, `--case` names the case's
   own definition as the hashing of the case takes it: its entry and the eval file that holds it, the rubrics it tests,
   and its files folder, setup script, and stubs when it has them, with no hash; the JSON carries it as `definition`. It
   says when the rubrics follow the skill's criteria list, as the entry names no criteria (`followsCriteria`).
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R7, .agents/spec/instruction-explain/README.md R26, .agents/spec/skill-design/test/README.md R180 -->
+  <!-- ail sdd.from: instruction-explain#{R7, R26}, test#R180 -->
 - **E26** (induced) in fixture skills of every shape the command meets (a router row under a
   section with an id, a title with an id, a linked file of `#` sections only, named references opted in or not, read by
   headings or by edges, a reference that links a file, every kind of file a case owns, a criteria list in a section with
@@ -146,19 +152,19 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   that holds it; where it lists a case the edit did not stale, the entry says it may list more. Every opted-in file of
   each fixture is explained, an explanation that fails fails the test, and the number of edits checked in each fixture
   is pinned, so none is skipped.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33 -->
+  <!-- ail sdd.from: instruction-explain#{R28, R33} -->
 - **E27** (induced) a scope reads a section or the file root when one of its inputs
   hashes some of its own text. A router row under a section with an id stales the row's scope through that section; a
   title with an id stales the scopes that read the text before the first `##`; a linked file of `#` sections only,
   whose root as the hashing reads it is all of it, stales the scope through each of its sections. When the inputs that
   read an entry's text do not each read all of it with the same scopes, the entry lists them by part and says a change
   stales only the scopes that read the part it is in.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R18, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R33, .agents/spec/instruction-explain/README.md R35 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R12, R18, R28, R33, R35} -->
 - **E28** (induced) in a skill that does not opt in, a named reference with no `##`
   section and a file a reference that does not opt in links are read whole: each section of them lists the scope, and
   `--case` marks them `[whole]`. In a skill that opts in, a reference loaded by name is marked `[root only]`, and the
   root of the file it resolves from lists the scopes that read it.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R13, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R29, .agents/spec/instruction-explain/README.md R30 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R13, R28, R29, R30} -->
 - **E29** (induced) a skill above the file's own skill that holds the file, such as one
   whose case's files folder holds a whole skill, adds to what a change would make stale each of its cases whose own
   definition holds the file or whose scope reads its text, named with that skill, and the reason for those of its own
@@ -167,11 +173,11 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   in that skill. A case name both have answers for the file's own skill, and the output says in one line which holding
   skills also have it (`alsoIn` in the JSON). A case none of them has fails `unknown-case`, naming the cases of the
   file's own skill, or why its evals cannot be read, and the cases of each skill that holds it.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R12, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R31, .agents/spec/instruction-explain/README.md R37 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R12, R28, R31, R37} -->
 - **E30** (induced) the text that holds the skill's criteria list (a `## Done when` section)
   lists among what a change would make stale every case whose rubrics follow the list, as its entry names no criteria,
   with the reason, and says it may list more, since only a change to a criterion id stales them.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R26, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R34 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R26, R28, R34} -->
 - **E31** (induced) every explanation of sections says once, in one line, that
   what a change would make stale is for an edit that adds, removes, or changes no id, edge, link, router row, or
   heading. The root of a skill's `SKILL.md` says that the trigger scopes of the other skills that run beside it read
@@ -181,7 +187,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   section here would and that those skills are not searched; where sections would, it lists them and says beside them
   that those skills are not searched. The command's help says the same of the lists, names the `[whole]` and
   `[root only]` marks with the root they mean, the case's own definition, and the cases listed for it.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R1, .agents/spec/instruction-explain/README.md R4, .agents/spec/instruction-explain/README.md R18, .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R32, .agents/spec/instruction-explain/README.md R36 -->
+  <!-- ail sdd.from: instruction-explain#{R1, R4, R18, R28, R32, R36} -->
 - **E32** (induced) in the file a named reference resolves from, the front matter counts
   as read by every scope that reads an input of the reference, as a key there, such as `merge`, can change what the
   reference resolves to; the root lists those scopes and their cases, says it may list more, as most keys change
@@ -190,7 +196,7 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   by-part list names `reference <name> front matter` where a scope reads it, and the reason says that any key but
   `description` and the record keys, which it names, stales it, so it never says that editing `notice` does, while for a
   reference that does not opt in only a key that changes what it resolves to does.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R28, .agents/spec/instruction-explain/README.md R30, .agents/spec/instruction-explain/README.md R35 -->
+  <!-- ail sdd.from: instruction-explain#{R28, R30, R35} -->
 - **E33** (induced) the command reads a file that is not composed (E36) by its own front matter:
   a file with front matter holding a key that is not a record key (instruction-model K11) opts in only through
   `metadata.ail` there, so a reference file with such front matter and only the comment form ends in the
@@ -200,38 +206,38 @@ sorted, and names no absolute path; `--format json` gives the same facts beside 
   only layer, or its top layer over a default with no front matter, whatever its front matter: none, an empty block,
   record keys only, `description`, `metadata.ail`, front matter that is not a YAML mapping, a `metadata`
   that is not a map, a block closed by `...`, CRLF line ends, or a byte-order mark (instruction-model R33 to R37).
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R38, .agents/spec/instruction-explain/README.md R39, .agents/spec/instruction-explain/README.md UC1.15 -->
+  <!-- ail sdd.from: instruction-explain#{R38, R39, UC1.15} -->
 - **E34** (induced) an entry, its id, and its edges are in no read, reach, or
   stale output of the command: a file whose entries no edge names explains as the same file without them.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md N10, .agents/spec/instruction-model/README.md N5 -->
+  <!-- ail sdd.from: instruction-explain#N10, instruction-model#N5 -->
 - **E35** (induced) an edge whose address names an entry is shown
   as resolved and names the entry (`-> <file>#<entry address>`), and the section reaches the entry; the section that
   holds the entry says the reader goes stale only when that entry changes; `--section` matches an address among sections and entries as `instruction find` does, so an
   address that is ambiguous for find is ambiguous here, and an address that names an entry shows the section with an id that holds it (the one its address borrows, instruction-model#R49), or is not found when the entry sits in no such section.
-  <!-- ail sdd.from: .agents/spec/instruction-explain/README.md R3, .agents/spec/instruction-explain/README.md R5, .agents/spec/instruction-explain/README.md R40, .agents/spec/instruction-model/README.md K6, .agents/spec/instruction-model/README.md R57 -->
+  <!-- ail sdd.from: instruction-explain#{R3, R5, R40}, instruction-model#{K6, R57} -->
 - **E36** (directed) a file that is one of two or more layers in use of a
   named reference opts in when the composed reference does: from its composed front matter, or, when that holds nothing
   but record keys, from the comment form in its composed text. A note names the reference, its layers from the lowest
   up, and the layer whose front matter gave the opt-in; the JSON gives the same as `composed`. When the composed
   reference does not opt in, the `not-opted-in` failure names them too, even for a file that would opt in by itself.
   Only the opt-in comes from the other layers: the sections, ids, and edges are the file's own.
-  <!-- ail sdd.from: cyber-agentkit#712, .agents/spec/instruction-explain/README.md R41, .agents/spec/instruction-explain/README.md UC1.16 -->
+  <!-- ail sdd.from: instruction-explain#{R41, UC1.16}; sdd.decided-by: cyber-agentkit#712 -->
 - **E37** (directed) for a file in the `references/` folder at the root of a
   plugin, each section and the root list, per skill of that plugin, the scopes whose hashed inputs cover some of its
   text and their cases, `loadedBy` in the JSON, with the reasons the lists may hold more. The heading line and the note
   name the plugin searched (`searched` in the JSON), and say that any other skill is not searched; a skill whose evals
   cannot be read is named in a note, and a skill with no evals has no case to list. A file in no such folder reads as
   E31 says.
-  <!-- ail sdd.from: cyber-agentkit#711, .agents/spec/instruction-explain/README.md R42, .agents/spec/instruction-explain/README.md UC1.17 -->
+  <!-- ail sdd.from: instruction-explain#{R42, UC1.17}; sdd.decided-by: cyber-agentkit#711 -->
 - **E38** (directed) `--case` lists, after the rubrics of the case's own
   definition, each criterion the case's entry names, with the section with an id that holds it, or the file, and its
   line; one the skill's list does not hold is said not to be in it. The JSON gives them as `criteria`. A case that names
   none follows the skill's list, as E25 says, and lists none here.
-  <!-- ail sdd.from: cyber-agentkit#708, .agents/spec/instruction-explain/README.md R44, .agents/spec/instruction-explain/README.md UC3.11 -->
+  <!-- ail sdd.from: instruction-explain#{R44, UC3.11}; sdd.decided-by: cyber-agentkit#708 -->
 - **E39** (directed) for a file of no skill, each section and the root say
   which stored comparisons of the file a change would make stale, each with its winner and when it was saved, and, for
   one reached only through an edge, the section it measures that depends on this one; or `none`. A result is matched to
   a section by the hash of the text it measured, so one kept under a name of the author's own is found. A comparison
   whose wordings the file no longer holds is listed apart, as already out of date. The JSON gives them per section as
   `comparisons` and `outdated`. For a file of a skill nothing is said of comparisons.
-  <!-- ail sdd.from: cyber-agentkit#707, .agents/spec/instruction-explain/README.md R45, .agents/spec/instruction-explain/README.md UC1.19 -->
+  <!-- ail sdd.from: instruction-explain#{R45, UC1.19}; sdd.decided-by: cyber-agentkit#707 -->

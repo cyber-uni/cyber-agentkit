@@ -30,6 +30,8 @@ Record before 2026-12-23: (induced, UC10; E1, E4)
 
 Record before 2026-12-23: (induced, UC2, UC4.3, UC10; E3)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#UC4.3; removed sdd.from UC4.3; imports entry instruction-model.
+
 ## R63
 
 Record before 2026-12-23: (induced, UC10.1)
@@ -61,6 +63,8 @@ Record before 2026-12-23: (induced, UC8, UC9, UC10)
 ## R68
 
 Record before 2026-12-23: (induced, UC8, UC11)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-design#UC11; removed sdd.from UC11; imports entry skill-design.
 
 ## R69
 

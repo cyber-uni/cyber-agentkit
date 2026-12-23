@@ -19,11 +19,11 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a merged declaration is rewritten with the merge. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Split. That operation of [#705](https://github.com/cyber-uni/cyber-agentkit/issues/705) is [split](../split/README.md).
   <!-- ail sdd.from: #705 -->
 - **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [merge-across-files](../merge-across-files/README.md) covers edges in named files.
-  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750 open question on operations across files; sdd.decided-by: Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 - **N5** (induced) Merging entries. This slice merges sections.
@@ -71,7 +71,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 **Rewrite** (UC1)
 
 - **R1** (directed) Merging two uniquely named sections of the same parent keeps the first section's id and places the second section's text under the first. The second heading stays, as a subsection of the first, and its id is dropped. (UC1)
-  <!-- ail sdd.from: #705, instruction-model K8, Council 2026-12-22 -->
+  <!-- ail sdd.from: #705, instruction-model K8; sdd.decided-by: Council 2026-12-22 -->
 - **R2** (directed) Every same-file `depends` edge that named either section names the kept section after the rewrite, and one that named a declaration under the dropped section names that declaration by its new id path. (UC1)
   <!-- ail sdd.from: #705 -->
 - **R3** (directed) The wording of every remaining heading and of every section body is unchanged. (UC1)
@@ -85,7 +85,7 @@ Today merging two sections is a hand edit. An edge that named the dropped id now
 - **R7** (induced) An address that names the same section twice is not rewritten. (UC1.4)
   <!-- ail sdd.from: #705 -->
 - **R9** (approved) The second subtree's heading levels are rewritten so the second heading sits one level under the first, with relative depth kept. (UC1)
-  <!-- ail sdd.from: #705, Council 2026-12-22 -->
+  <!-- ail sdd.from: #705; sdd.decided-by: Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 

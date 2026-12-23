@@ -1,5 +1,9 @@
 ---
 spec-type: behavioral
+imports:
+  instruction-compare: ../../../src/instruction-design/instruction-compare.ts
+  instruction-model: ../instruction-model/README.md
+  wording: ../../../src/instruction-design/wording.ts
 metadata:
   ail: "1.0"
 ---
@@ -76,7 +80,7 @@ Actors are assumed: the Council named the change, not the actors.
   - **UC2.3** (assumed) An existing comparison is switched from its heading name to its id: the earlier cases and results stay under the heading anchor, and the id path starts with none.
     <!-- ail -->
   - **UC2.4** (induced) The author gives an explicit name for the comparison (the `--name` option): that name is used in place of the default name taken from the id path or the heading.
-    <!-- ail sdd.from: src/instruction-design/instruction-compare.ts -->
+    <!-- ail sdd.from: instruction-compare -->
 
 ## Criteria
 
@@ -93,11 +97,11 @@ Actors are assumed: the Council named the change, not the actors.
 - **R5** (assumed) In a file that does not opt in, the part after `#` is looked up as a heading, by its text or its GitHub anchor, ignoring case, as before. (UC1.5)
   <!-- ail -->
 - **R6** (assumed) A wording named by id is the section and every subsection under it. (UC1.1)
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R12 -->
+  <!-- ail sdd.from: instruction-model#R12 -->
 - **R7** (assumed) A name that matches nothing fails naming and says so, told apart from an ambiguous address. (UC1.6)
   <!-- ail -->
 - **R10** (induced) A section named by id gives the same wording text as the same section named by heading, so one section has the same text, and the same hash, under either name. (UC1.1, UC1.2)
-  <!-- ail sdd.from: src/instruction-design/wording.ts; sdd.serves: R6, R8 -->
+  <!-- ail sdd.from: wording; sdd.serves: R6, R8 -->
 
 **Cases and results** (UC2)
 

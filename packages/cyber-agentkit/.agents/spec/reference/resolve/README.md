@@ -1,5 +1,9 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  skill-design: ../../skill-design/README.md
 metadata:
   ail: "1.0"
 ---
@@ -259,7 +263,7 @@ Edge IDs are in [graph.md](./graph.md).
 
 - **R202** (induced) Composition carries each section's annotation comments and reads its merge
   marker as [annotations](../annotations/README.md) says. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#746 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#746 -->
 - **R3** (induced) The stack applies bottom first in K17 order, each contribution over the result of everything below it with
   its own operation; the `user` and `repo` contributions then apply over it in the order K23 gives, and the managed one
   over the result (K27), each with its own operation. With no `merge` written anywhere, every contribution patches.
@@ -296,11 +300,11 @@ Edge IDs are in [graph.md](./graph.md).
 - **R223** (induced) A Markdown contribution reads the same whatever line endings its file
   has: a Windows line ending is read as a plain one, so composing files that differ only in their line endings gives the
   same text, sections, and warnings. Loading changes no file. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#781 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#781 -->
 - **R224** (induced) A reference reads the same with and without a byte order mark at the
   start of its files, in Markdown and in the other formats. A command that edits a file's front matter changes the block
   that is there, and keeps the mark first. A bundled copy holds no mark. (UC1)
-  <!-- ail sdd.from: cyber-agentkit#785 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#785 -->
 - **R42** (induced) A merge marker under a heading applies that operation to that section alone; a section with no marker
   takes its document's operation.
   <!-- ail sdd.from: UC1 -->
@@ -375,40 +379,40 @@ Edge IDs are in [graph.md](./graph.md).
   written to: the file that answers the name there now, or else the file a write creates. For a name whose main document is not Markdown,
   that is a file of the document's own extension. Loading the name reads the file once it is written, unless a contribution above hides it (R212). Asked for
   an older name, it gives the file under the name that resolves (R98). (UC2)
-  <!-- ail sdd.from: cyber-agentkit#767, cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#767, cyber-agentkit#747 -->
 - **R204** (directed) Given a folder strictly below the root, `where` also gives that folder's project section file, always Markdown (R99). It gives none where loading delivers no project section: for a name whose main document is not Markdown (R99), an
   interface, or an `ambiguous` name, and in a folder that is in another repository or leads outside the root, or whose
   file git ignores. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#767, R203, cyber-agentkit#747 -->
+  <!-- ail sdd.from: R203; sdd.decided-by: cyber-agentkit#767, cyber-agentkit#747 -->
 - **R205** (induced) Given the root itself, or a folder outside it, as that folder, `where` fails as a usage error (R43) and
   gives no file. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R206** (induced) Each file `where` gives says who a file there reaches: everyone working in the repository, only the user
   in every repository, or everyone working in the folder. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R207** (induced) `where` gives the heading paths of the main document, which a section operation can target. A name that
   is not `found`, or whose main document is not Markdown, gets none. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R208** (induced) `where` never offers a plugin's or a default's file as a place to write. (UC2.6)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R209** (induced) `where` reports the plugins and `default` the stack uses, bottom first, as read-only. (UC2, UC2.6)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R210** (induced) An `ambiguous` name is an answer of `where`, not a failure: it gives each option (R8) and still gives the
   files a selection is written to. (UC2.5)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R211** (induced) For a name that is not valid, `where` answers `invalid` and gives no file. (UC2)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R212** (induced) `where` marks a `repo` or `user` file hidden when a `replace` with a body, or a `remove`, above it would
   drop it, file there or not, and names the hiding contribution. (UC2.10)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R213** (induced) Only a managed contribution hides a project section file: a managed `replace` with a body, or a managed
   `remove`. (UC2.10)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R220** (induced) `where` leaves out a place whose file loading would not read, and says why. Besides
   R204's cases, that is a `repo` or `user` folder where a Markdown file whose text is not used answers a name whose main
   document is not Markdown, since a data file beside it is not read either, and one above the document that answers an
   interface (R14). A file a contribution above hides is not left out: R212 marks it. (UC2)
-  <!-- ail sdd.from: R203, R204, R14, R67, cyber-agentkit#767 -->
+  <!-- ail sdd.from: R203, R204, R14, skill-design#R67; sdd.decided-by: cyber-agentkit#767 -->
 
 **Legacy forms (UC1.22)**
 
@@ -440,16 +444,16 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC21 -->
 - **R214** (induced) Each package plugin one package declares that holds the name adds its own project section for that
   package's folder. (UC21.4)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R215** (induced) Within one folder, a package plugin's section follows those of the plugins its own `extends` names;
   otherwise the sections are in the order of the plugins' names. A cycle among them does not fail the load, and gives the same order on every load. (UC21.4)
-  <!-- ail sdd.from: cyber-agentkit#747, cyber-agentkit#735 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747, cyber-agentkit#735 -->
 - **R216** (induced) A declared package that is not a plugin, or a package plugin that ships no Markdown contribution of the
   name, adds no section and raises no warning. (UC21.6)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R217** (induced) A generated project section records, as one of its sources, the package plugin whose section reaches its
   folder. (UC21.7)
-  <!-- ail sdd.from: cyber-agentkit#747 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#747 -->
 - **R14** (induced) An interface document is never composed: `extends` and `merge` on it are ignored with a warning, a higher
   contribution of it is ignored with a warning, and the lowest answers; two plugins holding it make it `ambiguous`.
   A skill's default of an interface (`<id>.interface.default.md`, K13) is the lowest only when no plugin and no other

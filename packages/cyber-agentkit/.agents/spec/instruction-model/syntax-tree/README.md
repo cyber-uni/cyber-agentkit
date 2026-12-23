@@ -19,11 +19,11 @@ Before this slice, the reader walked the file line by line and returned a model 
 ## Non-goals
 
 - **N1** (directed) Trace, rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this tree first. Their API, and how they apply across files, are in [trace](../trace/README.md) and the operation specs.
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Mention syntax. The [mentions](../mentions/README.md) spec covers it ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N3** (approved) Removing `parseInstructionFile`. The model stays the published view, and is read from the same Markdown parse as the tree.
-  <!-- ail sdd.from: #750 open question on the model, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750 open question on the model; sdd.decided-by: Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.from: #750 -->
 

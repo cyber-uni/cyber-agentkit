@@ -6,50 +6,76 @@ The record of the statements of `adopt-sections.spec.md` (parent R292).
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R64, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md R72, .agents/spec/instruction-enhance/amend/README.md UC4.13)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R64; added sdd.from amend#R70; added sdd.from amend#R72; added sdd.from amend#UC4.13; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R64; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R72; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.13; imports entry amend.
+
 ## E2
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R67, .agents/spec/instruction-enhance/amend/README.md UC4.15)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R67; added sdd.from amend#UC4.15; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R67; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.15.
 
 ## E3
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R66, .agents/spec/instruction-enhance/amend/README.md UC4.16)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R66; added sdd.from amend#UC4.16; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R66; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.16.
+
 ## E4
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R71, .agents/spec/instruction-enhance/amend/README.md UC4.18)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R71; added sdd.from amend#UC4.18; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R71; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.18.
 
 ## E5
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R68, .agents/spec/instruction-enhance/amend/README.md UC4.17)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R68; added sdd.from amend#UC4.17; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R68; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.17.
+
 ## E6
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/history/README.md R26)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from history#R26; removed sdd.from .agents/spec/instruction-enhance/history/README.md R26; imports entry history.
 
 ## E7
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R81, .agents/spec/instruction-enhance/amend/README.md R83, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md UC4.20)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R81; added sdd.from amend#R83; added sdd.from amend#R70; added sdd.from amend#UC4.20; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R81; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R83; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.20.
+
 ## E8
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-model/README.md R1)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R70; added sdd.from instruction-model#R1; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-model/README.md R1; imports entry instruction-model.
 
 ## E9
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/README.md R2)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-enhance#R2; removed sdd.from .agents/spec/instruction-enhance/README.md R2; imports entry instruction-enhance.
+
 ## E10
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R81, .agents/spec/instruction-enhance/amend/README.md R83, .agents/spec/instruction-enhance/amend/README.md R70, .agents/spec/instruction-enhance/amend/README.md UC4.20; .agents/spec/instruction-model/README.md R35, .agents/spec/instruction-model/README.md R37)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R81; added sdd.from amend#R83; added sdd.from amend#R70; added sdd.from amend#UC4.20; added sdd.from instruction-model#R35; added sdd.from instruction-model#R37; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R81; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R83; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md UC4.20; removed sdd.from .agents/spec/instruction-model/README.md R35; removed sdd.from .agents/spec/instruction-model/README.md R37.
 
 ## E11
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R87, .agents/spec/instruction-enhance/amend/README.md R70)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R87; added sdd.from amend#R70; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R87; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R70.
+
 ## E12
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R88, .agents/spec/instruction-format/README.md R5)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R88; added sdd.from instruction-format#R5; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R88; removed sdd.from .agents/spec/instruction-format/README.md R5; imports entry instruction-format.
+
 ## E13
 
 Record before 2026-12-23: (induced, .agents/spec/instruction-enhance/amend/README.md R88, .agents/spec/instruction-enhance/amend/README.md R89, .agents/spec/instruction-model/README.md R42, .agents/spec/instruction-model/README.md R61)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from amend#R88; added sdd.from amend#R89; added sdd.from instruction-model#R42; added sdd.from instruction-model#R61; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R88; removed sdd.from .agents/spec/instruction-enhance/amend/README.md R89; removed sdd.from .agents/spec/instruction-model/README.md R42; removed sdd.from .agents/spec/instruction-model/README.md R61.

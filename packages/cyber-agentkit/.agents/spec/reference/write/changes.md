@@ -194,6 +194,8 @@ Record before 2026-12-23: (induced, UC5, UC18, E28)
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#779)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#779; added sdd.decided-by cyber-agentkit#779.
+
 ## R114
 
 Record before 2026-12-23: (induced, UC9, UC18)

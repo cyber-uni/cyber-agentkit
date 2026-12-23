@@ -19,9 +19,9 @@ Today a tool that needs every use of an id across files searches each file as te
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Rename, delete, and re-render across files. This trace only reads; [rename-across-files](../rename-across-files/README.md), [delete-across-files](../delete-across-files/README.md), [move-across-files](../move-across-files/README.md), [split-across-files](../split-across-files/README.md), and [merge-across-files](../merge-across-files/README.md) act on the edges in other files.
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750; sdd.decided-by: Council 2026-12-22 -->
 - **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to search.
   <!-- ail sdd.from: #750 open question on operations across files -->
 - **N4** (induced) A `depends` edge that names a file as a whole, with no address. That edge depends on the file, not on one section or entry.
@@ -86,7 +86,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **R8** (induced) A named other file that does not opt in adds no dependent. (UC1)
   <!-- ail sdd.from: instruction-model R1 -->
 - **R9** (approved) A `depends` edge that names the traced file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
-  <!-- ail sdd.from: agent instruction language target grammar, Council 2026-12-22 -->
+  <!-- ail sdd.from: agent instruction language target grammar; sdd.decided-by: Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 
@@ -96,7 +96,7 @@ Today a tool that needs every use of an id across files searches each file as te
 **Adapters** (UC1)
 
 - **R11** (approved) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. The caller names each file to search; neither the library nor the command walks a directory. (UC1, UC1.4)
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750; sdd.decided-by: Council 2026-12-22 -->
 
 ## Open questions
 

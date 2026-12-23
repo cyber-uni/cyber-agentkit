@@ -21,14 +21,14 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **N1** (directed) Criteria as a language construct. A mention targets a section or entry id; SDD decides that the id is a criterion.
   <!-- ail sdd.from: #731, #739 -->
 - **N2** (approved) A mention of a whole file. A target with no address is a dependency or a link.
-  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739; sdd.decided-by: Council 2026-12-22 -->
 - **N3** (induced) Changing `depends`. An edge still means the source needs the target's content.
   <!-- ail sdd.from: #739 -->
 
 ## Key terms
 
 - **K1** (approved) **mention**: a target with an address, in square brackets, in the text of an opted-in file, such as `[#R4]` or `[spec.md#auth]`. It refers to a declared id and is not a `depends` edge. The check resolves it as it resolves an edge: to one section or entry, or to nothing.
-  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739; sdd.decided-by: Council 2026-12-22 -->
 - **K2** (induced) Shared: [instruction-model](../README.md) K4, K9, K12, K13, and Identifier in [identifier](../identifier/README.md).
 
 ## Actors and goals
@@ -77,22 +77,22 @@ Today the language can point at an id only with a `depends` edge or a Markdown l
 - **R2** (directed) A mention into another opted-in file is resolved against that file's declared ids. A mention into a file that did not opt in is unresolved. (UC1.2)
   <!-- ail sdd.from: #739, instruction-model R6 -->
 - **R3** (approved) A mention is not a `depends` edge, and what it names does not count toward an eval case's input hash. (UC2)
-  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739; sdd.decided-by: Council 2026-12-22 -->
 - **R4** (approved) A mention is read in a paragraph, a list item, and a table cell. A heading, a code block, inline code, a comment, and a Markdown link hold none. (UC1, UC2)
-  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739; sdd.decided-by: Council 2026-12-22 -->
 - **R5** (induced) Text that is written as a mention and that Markdown reads as a link or a link definition gets a warning that says so. (UC1)
   <!-- ail sdd.from: #739 -->
 
 **Change** (UC3)
 
 - **R6** (approved) A trace of a declaration lists each mention of it, in the file and in each named other file, and tells it from an edge. (UC3)
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **R7** (approved) A delete is refused while a mention of the declaration is left in the file or in a named other file. (UC3.1)
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **R8** (approved) A rename, a move, a split, and a merge rewrite each mention wherever they rewrite an edge, and stop where they stop for an edge. (UC3, UC3.2)
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **R9** (approved) The syntax tree holds each mention on the paragraph it sits in, and the model holds its source range. (UC3)
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **R10** (induced) Opting a file in proposes no mention, and formatting a file leaves each one as written. (UC2)
   <!-- ail sdd.from: #739, #703 -->
 

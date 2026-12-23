@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -14,7 +16,7 @@ IDs are shared across the parent and its children.
 - **N16** (approved) Interface composition: an interface that includes others, or a document that implements several. A name fits
   one interface's namespace, so these would need implementations found by what a document declares. In this version
   `implements` names one interface (UC6.3).
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N18** (assumed) A general pattern over names. The only wildcard is a family (K39): `*` as the last segment, matching interfaces.
   Plain documents and implementations are customized and listed one name at a time.
   <!-- ail -->

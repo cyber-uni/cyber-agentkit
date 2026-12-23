@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -22,9 +24,9 @@ version to one text, and a function and a command check a report's opening lines
 **Non-goals (this child):**
 
 - **N24** (approved) Checking what a report says beyond its opening lines. Judging the work stays with the delegator.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N25** (approved) Comparing a contract with a published copy. The version guard compares with a git ref the caller names.
-  <!-- ail sdd.from: cyber-agentkit#744 Q6 O10 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms:** K45 is in the parent's [list](../README.md).
 

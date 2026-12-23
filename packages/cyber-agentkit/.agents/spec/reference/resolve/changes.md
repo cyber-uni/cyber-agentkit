@@ -214,6 +214,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (induced, cyber-agentkit#746)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#746; added sdd.decided-by cyber-agentkit#746.
+
 ## R3
 
 Record before 2026-12-23: (induced, UC1)
@@ -250,9 +252,13 @@ Record before 2026-12-23: (induced, UC1)
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#781)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#781; added sdd.decided-by cyber-agentkit#781.
+
 ## R224
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#785)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#785; added sdd.decided-by cyber-agentkit#785.
 
 ## R42
 
@@ -322,49 +328,75 @@ Record before 2026-12-23: (induced, UC1, UC2)
 
 Record before 2026-12-23: (directed, cyber-agentkit#767, the owner's choice recorded there on 2026-12-22: "`reference where` lists only files that would take effect if written: the ones loading the same reference would read."; induced from the code for cyber-agentkit#747 until then)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#767; removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#767; added sdd.decided-by cyber-agentkit#747.
+
 ## R204
 
 Record before 2026-12-23: (directed, cyber-agentkit#767, as R203; induced from the code for cyber-agentkit#747 until then)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#767; removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#767; added sdd.decided-by cyber-agentkit#747.
 
 ## R205
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R206
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
 
 ## R207
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R208
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
 
 ## R209
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R210
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
 
 ## R211
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R212
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
 
 ## R213
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R220
 
 Record before 2026-12-23: (induced, R203, R204, R14, R67, R68; cyber-agentkit#767)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#767; added sdd.decided-by cyber-agentkit#767.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-design#R67; removed sdd.from R67; imports entry skill-design.
 
 ## R119
 
@@ -386,17 +418,25 @@ Record before 2026-12-23: (induced, UC21, E69)
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R215
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747; the same order on every load from the code, 2026-12-22, for the cold spec judge's finding F2 on cyber-agentkit#735)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; removed sdd.from cyber-agentkit#735; added sdd.decided-by cyber-agentkit#747; added sdd.decided-by cyber-agentkit#735.
 
 ## R216
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
 ## R217
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
 
 ## R14
 

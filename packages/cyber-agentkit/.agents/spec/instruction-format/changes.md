@@ -6,25 +6,37 @@ The record of the statements of `README.md` and `realization.md` (parent R292).
 
 Record before 2026-12-23: (approved, the Council, cyber-agentkit#660 issue: "People and agents both edit instruction files, and each leaves id and `depends` comments, criterion items, and spacing in slightly different shape. Wanted: an operation that renders an opted-in file in canonical form through the model, never changing wording inside a section, and a check that reports a file not in canonical form.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660; added sdd.decided-by cyber-agentkit#660.
+
 ## G2
 
 Record before 2026-12-23: (approved, the Council, cyber-agentkit#660 issue: "After an agent edits a skill, formatting gives a diff of only the agent's real change.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660; added sdd.decided-by cyber-agentkit#660.
 
 ## G3
 
 Record before 2026-12-23: (approved, the Council, cyber-agentkit#660 issue: "CI fails a pull request whose opted-in files are not in canonical form.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660; added sdd.decided-by cyber-agentkit#660.
+
 ## N1
 
 Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#660 Q38: "Everything else (blank lines around headings, trailing spaces, line wrapping) is left to the repository's Markdown formatter.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q38; added sdd.decided-by cyber-agentkit#660 Q38.
 
 ## N2
 
 Record before 2026-12-23: (approved, the Council 2026-12-17, cyber-agentkit#660 Q63: "Criterion-marker comes from SDD, not part of ail"; replaces Q37, which had format rewrite `* **C1** x` to `- **C1.** x`)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q63; added sdd.decided-by cyber-agentkit#660 Q63.
+
 ## N3
 
 Record before 2026-12-23: (approved, the Council 2026-12-16, cyber-agentkit#660 Q53: "no backward compatibility")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q53; added sdd.decided-by cyber-agentkit#660 Q53.
 
 ## N4
 
@@ -38,17 +50,27 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (induced, ../../docs/agent-instruction-language.md D11, which plans the other operations as commands of their own)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D11; removed sdd.from ../../docs/agent-instruction-language.md D11; imports entry agent-instruction-language.
+
 ## K1
 
 Record before 2026-12-23: (induced, cyber-agentkit#660 Q35, Q36, Q38, Q39)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q35; added sdd.decided-by cyber-agentkit#660 Q35.
 
 ## K2
 
 Record before 2026-12-23: (induced, cyber-agentkit#660 Q62 O122, .agents/spec/instruction-model/README.md K1, .agents/spec/instruction-model/README.md R43; revised 2026-12-16 by evidence: R17's words "a file the model reports errors in ... as `instruction check` would" cover every error `instruction check` fails on, an invalid id included, which the earlier closed list left out)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q62 O122; added sdd.decided-by cyber-agentkit#660 Q62; added sdd.decided-by cyber-agentkit#660 O122.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#K1; added sdd.from instruction-model#R43; removed sdd.from .agents/spec/instruction-model/README.md K1; removed sdd.from .agents/spec/instruction-model/README.md R43; imports entry instruction-model.
+
 ## UC1.1
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q61 O119: "skips files that don't opt in")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q61 O119; added sdd.decided-by cyber-agentkit#660 Q61; added sdd.decided-by cyber-agentkit#660 O119.
 
 ## UC1.2
 
@@ -58,6 +80,8 @@ Record before 2026-12-23: (induced, G2, R13)
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q62 O122: "Leaves the file unchanged and reports its errors, as `instruction check` would.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q62 O122; added sdd.decided-by cyber-agentkit#660 Q62; added sdd.decided-by cyber-agentkit#660 O122.
+
 ## UC1.4
 
 Record before 2026-12-23: (assumed)
@@ -65,6 +89,8 @@ Record before 2026-12-23: (assumed)
 ## UC1.5
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q53: "no backward compatibility")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q53; added sdd.decided-by cyber-agentkit#660 Q53.
 
 ## UC1.6
 
@@ -81,6 +107,8 @@ Record before 2026-12-23: (assumed)
 ## UC2.1
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q61 O119)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q61 O119; added sdd.decided-by cyber-agentkit#660 Q61; added sdd.decided-by cyber-agentkit#660 O119.
 
 ## UC2.2
 
@@ -102,37 +130,55 @@ Record before 2026-12-23: (assumed, UC1.6)
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q35: "a section's annotations become one `ail` comment on the line right after its heading: `id` first, then `depends`, then other keys in the order written. Two comments `<!-- depends: #setup -->` and `<!-- id: impl-notes -->` become `<!-- ail id: impl-notes; depends: #setup -->`.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q35; added sdd.decided-by cyber-agentkit#660 Q35.
+
 ## R2
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q35: "The file's own comment `<!-- ail 1.0 -->` goes before the first heading in a file without front matter.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q35; added sdd.decided-by cyber-agentkit#660 Q35.
 
 ## R3
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q36: "one space after `<!--`, after the tag, after `:`, after `;` and `,`, and before `-->`")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q36; added sdd.decided-by cyber-agentkit#660 Q36.
+
 ## R4
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q36: "`depends` items keep the author's order and are not deduplicated, since order may carry meaning.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q36; added sdd.decided-by cyber-agentkit#660 Q36.
 
 ## R5
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q38: "format owns only the whitespace around annotations: no blank line between an element and its annotation, one blank line after a section's annotation before the body, and one newline at the end of the file.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q38; added sdd.decided-by cyber-agentkit#660 Q38.
+
 ## R6
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q38: "Format never touches a line inside a section except an annotation.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q38; added sdd.decided-by cyber-agentkit#660 Q38.
 
 ## R7
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q39: an annotation stays after the element it describes, "the entries #726 shipped")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q39; added sdd.decided-by cyber-agentkit#660 Q39.
+
 ## R8
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q53: "no backward compatibility. The untagged form is not read, and there is no rewrite of it.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q53; added sdd.decided-by cyber-agentkit#660 Q53.
+
 ## R9
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q63: "Criterion-marker comes from SDD, not part of ail"; N2)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q63; added sdd.decided-by cyber-agentkit#660 Q63.
 
 ## R10
 
@@ -150,6 +196,8 @@ Record before 2026-12-23: (assumed, UC1)
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 issue: "formatting the design's example is idempotent and leaves the model unchanged")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660; added sdd.decided-by cyber-agentkit#660.
+
 ## R19
 
 Record before 2026-12-23: (assumed, R13)
@@ -157,6 +205,8 @@ Record before 2026-12-23: (assumed, R13)
 ## R20
 
 Record before 2026-12-23: (assumed, R1, R2, .agents/spec/instruction-model/README.md K12, .agents/spec/instruction-model/README.md K15)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#K12; added sdd.from instruction-model#K15; removed sdd.from .agents/spec/instruction-model/README.md K12; removed sdd.from .agents/spec/instruction-model/README.md K15.
 
 ## R21
 
@@ -173,6 +223,8 @@ Record before 2026-12-23: (assumed, R2)
 ## R41
 
 Record before 2026-12-23: (induced, cyber-agentkit#660 Q70 O143 and the Oracle's spikes of Prettier 3.10.3 (c1 to c5); answers Q1)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q70 O143; added sdd.decided-by cyber-agentkit#660 Q70; added sdd.decided-by cyber-agentkit#660 O143.
 
 ## R25
 
@@ -214,25 +266,37 @@ Record before 2026-12-23: (induced, R5; evidence: the build's tests)
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q61 O119: "Takes one or more files or folders, rewrites each opted-in file in place, and skips files that don't opt in.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q61 O119; added sdd.decided-by cyber-agentkit#660 Q61; added sdd.decided-by cyber-agentkit#660 O119.
+
 ## R15
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q61 O119: "`--check` writes nothing, lists each non-canonical file, and fails.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q61 O119; added sdd.decided-by cyber-agentkit#660 Q61; added sdd.decided-by cyber-agentkit#660 O119.
 
 ## R16
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 issue: "CI fails a pull request whose opted-in files are not in canonical form"; "the check fails on a fixture that is not canonical")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660; added sdd.decided-by cyber-agentkit#660.
+
 ## R44
 
 Record before 2026-12-23: (directed, cyber-agentkit#774 Acceptance: "leaves an opted-in file out of canonical form fails CI, and the message names the file and line")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#774; added sdd.decided-by cyber-agentkit#774.
 
 ## R17
 
 Record before 2026-12-23: (approved, cyber-agentkit#660 Q62 O122: "Leaves the file unchanged and reports its errors, as `instruction check` would. Format never risks dropping a comment it can't place.")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q62 O122; added sdd.decided-by cyber-agentkit#660 Q62; added sdd.decided-by cyber-agentkit#660 O122.
+
 ## R34
 
 Record before 2026-12-23: (approved, the user 2026-12-17, cyber-agentkit#660 Q69 O140: "Inside a git repo, a folder walk skips files git ignores, so `format --check .` in CI reads only source. A file named directly is still read.")
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#660 Q69 O140; added sdd.decided-by cyber-agentkit#660 Q69; added sdd.decided-by cyber-agentkit#660 O140.
 
 ## R24
 
@@ -274,234 +338,352 @@ Record before 2026-12-23: (induced, UC1.8, UC2.5, R14; evidence: the build's tes
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts; imports entry instruction-command.
+
 ## R1-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts; imports entry format-instruction-file.
 
 ## R1-E3
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts; imports entry parse-instruction-file.
+
 ## R2-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R2-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
+
 ## R3-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R4-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R5-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R5-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
+
 ## R6-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R7-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R7-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
 ## R8-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
+
 ## R8-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R9-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R10-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R11-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R11-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
 
 ## R12-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R13-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
 
 ## R13-E2
 
 Record before 2026-12-23: (induced, from src/instruction-design/lookup-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from lookup-instruction-file; removed sdd.from src/instruction-design/lookup-instruction-file.ts; imports entry lookup-instruction-file.
+
 ## R13-E3
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R14-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
+
 ## R15-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
 
 ## R16-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
+
 ## R17-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
 
 ## R17-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R17-E3
 
 Record before 2026-12-23: (induced, from src/instruction-design/lookup-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from lookup-instruction-file; removed sdd.from src/instruction-design/lookup-instruction-file.ts.
 
 ## R17-E4
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R18-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
 
 ## R18-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R19-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R20-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R21-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts; imports entry instruction-format.
 
 ## R22-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R23-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R24-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
+
 ## R25-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R26-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R27-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R27-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
+
 ## R28-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R29-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R30-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R31-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
+
 ## R32-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R34-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
+
 ## R35-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
 
 ## R36-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
+
 ## R37-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
 
 ## R38-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
+
 ## R39-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R40-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction.command.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-command; removed sdd.from src/instruction-design/instruction.command.ts.
+
 ## R41-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R41-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
+
 ## R42-E1
 
 Record before 2026-12-23: (induced, from src/instruction-language/format-instruction-file.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from format-instruction-file; removed sdd.from src/instruction-language/format-instruction-file.ts.
 
 ## R42-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/parse-instruction-file.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from parse-instruction-file; removed sdd.from src/instruction-language/parse-instruction-file.ts.
+
 ## R43-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.
+
 ## R44-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/instruction-format.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-format; removed sdd.from src/instruction-design/instruction-format.ts.

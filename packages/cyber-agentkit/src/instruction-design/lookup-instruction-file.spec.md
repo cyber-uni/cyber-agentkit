@@ -4,6 +4,9 @@ implements:
   - ../../.agents/spec/instruction-model/README.md
 tests:
   - lookup-instruction-file.test.ts
+imports:
+  instruction-format: ../../.agents/spec/instruction-format/README.md
+  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
 ---
@@ -18,4 +21,4 @@ reported unresolved.
 
 - **E1** (induced) a path to a file gives that file's model, parsed as `instruction check` parses
   it; a folder, a missing path, or a file that cannot be read gives nothing.
-  <!-- ail sdd.from: .agents/spec/instruction-format/README.md R17, .agents/spec/instruction-model/README.md R63 -->
+  <!-- ail sdd.from: instruction-format#R17, instruction-model#R63 -->

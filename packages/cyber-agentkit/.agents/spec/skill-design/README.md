@@ -1,6 +1,9 @@
 ---
 spec-type: behavioral
 status: draft
+imports:
+  agent-instruction-language: https://github.com/cyberuni/cyber-sdd/blob/main/docs/agent-instruction-language.md
+  instruction-model: ../instruction-model/README.md
 metadata:
   ail: "1.0"
 ---
@@ -81,7 +84,7 @@ aspect with its own and keeps the rest.
   an input of its scope, differs from what its entry was recorded against.
 - **K19** (induced) **Opt-in.** A skill opts in to the instruction language when its `SKILL.md` declares `metadata.ail` (the tagged key; the old `metadata.instruction-lang` is no longer read, the Council 2026-12-16, #726 Q53).
   Its sections can carry ids and dependency edges, and its scopes are read through them (R224 to R227).
-  <!-- ail sdd.from: ../../docs/agent-instruction-language.md -->
+  <!-- ail sdd.from: agent-instruction-language -->
 
 Default, implementation, extend, selection, and interface are as in [reference](../reference/README.md). Criterion is as
 in the design-spec skill.
@@ -151,22 +154,22 @@ in the design-spec skill.
 
 - **R1** (induced) When the skill named cannot be found, the command stops, names what it looked for,
   and writes nothing.
-  <!-- ail sdd.from: UC3.1, UC4.1, UC6.1 -->
+  <!-- ail sdd.from: UC3.1, instruction-model#{UC4.1, UC6.1} -->
 - **R2** (induced) When an aspect's selected implementation cannot be found, the command uses
   that aspect's default and says which aspect fell back and which implementation was missing.
-  <!-- ail sdd.from: UC1.3, UC3.3, UC6.6 -->
+  <!-- ail sdd.from: UC1.3, UC3.3, instruction-model#UC6.6 -->
 - **R3** (induced) A skill that `create` or `skillify` writes meets the Agent Skills specification.
-  <!-- ail sdd.from: UC1, UC2, UC4, UC5 -->
+  <!-- ail sdd.from: UC1, UC2, UC4, instruction-model#UC5 -->
 - **R78** (induced) No judge runs unless the author names one.
-  <!-- ail sdd.from: UC3, UC4, UC6 -->
+  <!-- ail sdd.from: UC3, UC4, instruction-model#UC6 -->
 - **R4** (induced) In an interactive run that found failures, `check` and `test` end by offering `fix`. Nothing changes
   unless the author accepts. With no author present, no offer is made.
-  <!-- ail sdd.from: UC3, UC6 -->
+  <!-- ail sdd.from: UC3, instruction-model#UC6 -->
 - **R167** (induced) A run stops only on the edges of the [decision graph](./graph.md), and
   every stop shows the same outcome: nothing that depends on the answer was written or run, every part written
   before the stop is kept, the reply states the run's autonomy line where the command has one and reports the work
   done so far, and it ends with the decision and its options, each lettered.
-  <!-- ail sdd.from: UC1, UC2, UC4, UC5, UC6 -->
+  <!-- ail sdd.from: UC1, UC2, UC4, instruction-model#{UC5, UC6} -->
 
 **Help (UC25)**
 

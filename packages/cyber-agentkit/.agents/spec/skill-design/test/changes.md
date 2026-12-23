@@ -346,6 +346,8 @@ Record before 2026-12-23: (induced, UC6.11)
 
 Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q1 O2; F2 O2; revised by the Council 2026-12-16, cyber-agentkit#726 Q48 O96, which names the file-wide edge key `metadata.ail.depends` in place of `metadata.depends`)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q48 O96; added sdd.decided-by cyber-agentkit#726 Q48; added sdd.decided-by cyber-agentkit#726 O96.
+
 ## R225
 
 Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q2 O2 reopened; Q5 O1)
@@ -362,13 +364,19 @@ Record before 2026-12-23: (induced, UC6.25, UC6.34, induced, from the design rec
 
 Record before 2026-12-23: (induced, UC6.25, induced, from ../../docs/agent-instruction-language.md Skill profile)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md; imports entry agent-instruction-language.
+
 ## R229
 
 Record before 2026-12-23: (induced, UC6.34, induced, from ../../docs/agent-instruction-language.md Skill profile)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language; removed sdd.from ../../docs/agent-instruction-language.md.
+
 ## R232
 
 Record before 2026-12-23: (approved, UC6.25, UC6.34, Council this session, Q6 O1; ../../docs/agent-instruction-language.md D8)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from agent-instruction-language#D8; removed sdd.from ../../docs/agent-instruction-language.md D8.
 
 ## R234
 
@@ -382,6 +390,8 @@ Record before 2026-12-23: (induced, UC6.25, UC6.34, approved, Council this sessi
 
 Record before 2026-12-23: (approved, overridden by the Council 2026-12-16, cyber-agentkit#726 Q48 O96 and Q53 "don't need to consider backward compatibility": the key is `metadata.ail`, `metadata.instruction-lang` is no longer read; first, the Council 2026-12-15, Q9 O21 "Run reads front matter": \"A file with frontmatter declares it under `metadata`\" holds for reference files too, and `skill test` is given the reference's composed front matter to read the opt-in from. The comment stops counting in a file with front matter.)
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#726 Q48 O96; added sdd.decided-by cyber-agentkit#726 Q48; added sdd.decided-by cyber-agentkit#726 O96.
+
 ## R236
 
 Record before 2026-12-23: (assumed, from the Council's Q9 O21 and R225 "whether linked by path or loaded by name"; reason: it is the only reading under which R225 stays true without changing R225, R179, or the reference resolve outcome, and no shipped reference opts in, so no shipped case's hash changes)
@@ -390,17 +400,25 @@ Record before 2026-12-23: (assumed, from the Council's Q9 O21 and R225 "whether 
 
 Record before 2026-12-23: (approved, the Council 2026-12-15, Q15 O33 "Record keys don't count" and Q17: "For those that should be in frontmatter, keep them in frontmatter"; first induced from the code, evidence: `src/skill-design/dependency-closure.ts` `givenFront`, commit 208350b20; read with R235, .agents/spec/instruction-model/README.md R33)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R33; removed sdd.from .agents/spec/instruction-model/README.md R33; imports entry instruction-model.
+
 ## R238
 
 Record before 2026-12-23: (induced, src/skill-design/dependency-closure.ts, from the code, evidence: `src/skill-design/dependency-closure.ts` `frontOf`, commit 208350b20)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from dependency-closure; removed sdd.from src/skill-design/dependency-closure.ts; imports entry dependency-closure.
 
 ## R239
 
 Record before 2026-12-23: (directed, cyber-agentkit#729, which the Council deferred on 2026-12-16 by cyber-agentkit#726 Q54 O102 "Model and check only")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#729; removed sdd.from cyber-agentkit#726 Q54 O102; added sdd.decided-by cyber-agentkit#729; added sdd.decided-by cyber-agentkit#726 Q54; added sdd.decided-by cyber-agentkit#726 O102.
+
 ## R240
 
 Record before 2026-12-23: (directed, cyber-agentkit#709)
+
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#709; added sdd.decided-by cyber-agentkit#709.
 
 ## R183
 

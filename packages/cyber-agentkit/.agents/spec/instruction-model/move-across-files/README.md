@@ -19,7 +19,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of a moved declaration is rewritten with its id path. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Split and merge across files. Those operations need their own later slices.
   <!-- ail sdd.from: #750 -->
 - **N3** (induced) Walking a directory for files the caller did not name. The caller names the files to update.
@@ -77,7 +77,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R2** (directed) Every same-file `depends` edge whose address named a declaration in the moved text names that declaration at its new id path after the rewrite, as [move](../move/README.md) R2 says. (UC1)
   <!-- ail sdd.from: #705, #750 -->
 - **R3** (directed) Every `depends` edge of each named other opted-in file whose path names the moved file and whose address named a declaration in the moved text names that declaration at its new id path after the rewrite. The rewritten edge is written as the new full id path. (UC1)
-  <!-- ail sdd.from: #705, instruction-move R2, Council 2026-12-22 -->
+  <!-- ail sdd.from: #705, instruction-move R2; sdd.decided-by: Council 2026-12-22 -->
 - **R4** (directed) Every character outside the moved section text and those edges is unchanged, in the moved file and in each named other file. The wording of every heading and of every section body is unchanged. (UC1)
   <!-- ail sdd.from: #705, #750 -->
 - **R5** (directed) A file that does not opt in is not rewritten. (UC1.1)
@@ -91,7 +91,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R9** (induced) With no other file named, the rewrite is the same-file move. (UC1.5)
   <!-- ail sdd.from: instruction-move R1 -->
 - **R10** (approved) A named other file that does not opt in is left as written. It does not stop the move. (UC1.6)
-  <!-- ail sdd.from: instruction-model R1, Council 2026-12-22 -->
+  <!-- ail sdd.from: instruction-model R1; sdd.decided-by: Council 2026-12-22 -->
 - **R11** (induced) A `depends` edge that names the moved file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent instruction language target grammar -->
 - **R12** (induced) When the move is refused, no named file is rewritten. (UC1.1, UC1.2, UC1.3, UC1.4)
@@ -105,7 +105,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 **Adapters** (UC1)
 
 - **R14** (approved) The command `instruction move` with no other file named writes as the same-file move does. With other files named, it writes each rewritten named file, and writes none of them when the move is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
-  <!-- ail sdd.from: #705, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #705, #750; sdd.decided-by: Council 2026-12-22 -->
 
 ## Open questions
 

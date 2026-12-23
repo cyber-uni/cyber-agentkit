@@ -6,6 +6,8 @@ The record of the statements of `README.md` and `realization.md` (parent R292).
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
+
 ## N18
 
 Record before 2026-12-23: (assumed)

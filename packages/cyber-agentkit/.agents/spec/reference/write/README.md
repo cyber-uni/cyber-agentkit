@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -266,7 +268,7 @@ Edge IDs are in [graph.md](./graph.md).
   project section load would never read, and write nothing: one in a repository of its own, or a link that leads out of
   the root. A link is judged by where it leads. `delete` still takes such a folder, so a file left there can be removed.
   (UC5, UC11, UC18)
-  <!-- ail sdd.from: cyber-agentkit#779 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#779 -->
 - **R114** (induced) Writing picks records as `declined` every plugin that holds the name and the stack those picks
   build leaves out, and replaces any earlier `declined`. Removing the picks removes it too.
   <!-- ail sdd.from: UC9, UC18 -->

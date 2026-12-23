@@ -3,6 +3,9 @@ spec-type: behavioral
 status: draft
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  prose-update: ../prose-update/README.md
+  agent-instruction-language: https://github.com/cyberuni/cyber-sdd/blob/main/docs/agent-instruction-language.md
 metadata:
   ail: "1.0"
 ---
@@ -41,7 +44,7 @@ text and history.
 - **N4** (approved) Changing `prose-update`. Its facts, history text shape, and `retire` are used as they are. Where answer 1 says "unchanged", it holds for `prose-update` only; `instruction-model` gains the namespace statements (the Council 2026-12-14, #505 follow-up Q2: "'Unchanged' holds for prose-update only. instruction-model gets the namespace statements.").
   <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **N5** (induced) Judging by meaning, in the verdicts, whether a section is already covered. The verdicts come from the sentences compared; the coverage decision before a `missing` section is offered is the skill's agent's (R46), not a verdict; so is the "Stale when" test on a present section (R57; the Council 2026-12-15, #691 Q28: "The verdicts still judge structure only.").
-  <!-- ail sdd.from: .agents/spec/prose-update/README.md N1; sdd.decided-by: cyber-agentkit#691 Q17; sdd.why: "This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered." -->
+  <!-- ail sdd.from: prose-update#N1; sdd.decided-by: cyber-agentkit#691 Q17; sdd.why: "This narrows the rule that a missing section is always offered: a section the owner already covers in their own words is not offered." -->
 
 ## Key terms
 
@@ -50,7 +53,7 @@ and history are [prose-update](../prose-update/README.md) K1 to K3; section id, 
 [instruction-model](../instruction-model/README.md) K4, K8, and K9.
 
 - **K1** (approved) **plugin section**: a section of a user's `AGENTS.md` whose id carries a plugin's name as a namespace ([instruction-model](../instruction-model/README.md) K10), written `<plugin>:<id>` on the first id of its id path, so the id shows which plugin claims it. A section whose id has no namespace is the owner's own.
-  <!-- ail sdd.from: Q55 O105, ../../docs/agent-instruction-language.md D10; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, Council 2026-12-14, cyber-agentkit#505 -->
+  <!-- ail sdd.from: Q55 O105, agent-instruction-language#D10; sdd.decided-by: cyber-agentkit#726 {Q40, Q50, O83, Q51, O89}, Council 2026-12-14, cyber-agentkit#505 -->
 - **K2** (approved) **history key**: a plugin section's namespace plus its id path, that is, its id path with `<plugin>:` on the first id.
   <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **K3** (approved) **verdict**: what a plugin section is judged to be against its history, one of six:
@@ -102,7 +105,7 @@ Each use case lives in the child that owns the capability.
 - **R1** (approved) A plugin keeps its section text and its history; the history, the judgment, and the amendment read them from the location the plugin declared in its own manifest. (UC*)
   <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **R2** (induced) The same section text, history, and file give the same verdicts and the same offered text on every call; the agent's decisions that the owner already covers a section (R46) and that a present section is stale (R57) are not part of what must repeat. (UC*)
-  <!-- ail sdd.from: .agents/spec/prose-update/README.md R14; sdd.decided-by: cyber-agentkit#691 Q17 -->
+  <!-- ail sdd.from: prose-update#R14; sdd.decided-by: cyber-agentkit#691 Q17 -->
 - **R23** (approved) A plugin declares one folder in its own manifest; that folder holds each section's text and its history, and the namespace of the plugin's sections is the plugin's name from that manifest. (UC*)
   <!-- ail sdd.decided-by: cyber-agentkit#689 {Q1, O1} -->
 - **R31** (approved) A section's file in the declared folder is `<id>.md`, marked as a section by front matter that holds only that marker and the section's metadata; its body, the heading line and prose, is the section's wording; a file in the folder without the marker is not a section; and editing the metadata is not a wording change. (UC*)

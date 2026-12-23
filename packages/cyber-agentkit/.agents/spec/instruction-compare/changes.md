@@ -58,6 +58,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (induced, src/instruction-design/instruction-compare.ts, from the code of `instruction compare`)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-compare; removed sdd.from src/instruction-design/instruction-compare.ts; imports entry instruction-compare.
+
 ## R1
 
 Record before 2026-12-23: (approved, the Council, P-a: "Done when `instruction compare AGENTS.md#<id> ...` resolves the section id.")
@@ -82,6 +84,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed, .agents/spec/instruction-model/README.md R12)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from instruction-model#R12; removed sdd.from .agents/spec/instruction-model/README.md R12; imports entry instruction-model.
+
 ## R7
 
 Record before 2026-12-23: (assumed)
@@ -89,6 +93,8 @@ Record before 2026-12-23: (assumed)
 ## R10
 
 Record before 2026-12-23: (induced, src/instruction-design/wording.ts, from the code of `instruction compare`; serves R6 and R8)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts; imports entry wording.
 
 ## R8
 
@@ -102,58 +108,88 @@ Record before 2026-12-23: (approved, the Council, P-e: "A wording named by headi
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts; imports entry wording.
+
 ## R1-E2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
 ## R2-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
+
 ## R3-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
 ## R3-E2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
+
 ## R4-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
 ## R5-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
+
 ## R5-E2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
 ## R6-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
+
 ## R6-E2
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
 ## R7-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
+
 ## R8-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
 
 ## R8-E2
 
 Record before 2026-12-23: (induced, from src/instruction-language/find-section.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from find-section; removed sdd.from src/instruction-language/find-section.ts; imports entry find-section.
+
 ## R9-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.
+
 ## R10-E1
 
 Record before 2026-12-23: (induced, from src/instruction-design/wording.ts)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from wording; removed sdd.from src/instruction-design/wording.ts.

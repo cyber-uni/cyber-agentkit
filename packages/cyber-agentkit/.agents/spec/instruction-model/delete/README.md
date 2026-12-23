@@ -19,15 +19,15 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention of the id counts for the delete. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Rename, move, and split. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) are other slices.
   <!-- ail sdd.from: #750 -->
 - **N3** (induced) An edge in another file. This slice rewrites one opted-in file; [delete-across-files](../delete-across-files/README.md) covers edges in named files.
-  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750 open question on operations across files; sdd.decided-by: Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library rewrite.
   <!-- ail sdd.from: #750 -->
 - **N5** (induced) Removing the whole section or entry. This slice unassigns the id and leaves the heading or the list item.
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750; sdd.decided-by: Council 2026-12-22 -->
 
 ## Key terms
 
@@ -78,7 +78,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 - **R5** (induced) When a same-file `depends` edge still names the declaration, the file is not rewritten. (UC1.3)
   <!-- ail sdd.from: #750 -->
 - **R7** (approved) When the removed `id` was the only key of its annotation, the comment is removed, not left as an empty tagged comment. (UC1)
-  <!-- ail sdd.from: #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750; sdd.decided-by: Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
 

@@ -19,11 +19,11 @@ Today a tool that needs every use of an id searches the file as text. The same c
 ## Non-goals
 
 - **N1** (directed) Mentions. A mention counts as a use in the trace. The [mentions](../mentions/README.md) spec states the rule.
-  <!-- ail sdd.from: #739, #750, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739, #750; sdd.decided-by: Council 2026-12-22 -->
 - **N2** (directed) Rename, delete, and re-render. Those operations of [#750](https://github.com/cyber-uni/cyber-agentkit/issues/750) need this trace first.
   <!-- ail sdd.from: #750 -->
 - **N3** (induced) An edge into another file. This slice traces one opted-in file; [trace-across-files](../trace-across-files/README.md) lists the edges of named files.
-  <!-- ail sdd.from: #750 open question on operations across files, Council 2026-12-22 -->
+  <!-- ail sdd.from: #750 open question on operations across files; sdd.decided-by: Council 2026-12-22 -->
 - **N4** (induced) A CLI command. This slice is the library read.
   <!-- ail sdd.from: #750 -->
 

@@ -10,6 +10,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (approved, the Council 2026-12-23, cyber-agentkit#744 Q6 O10: "for the 39 non-goals, review them and mark as approved if they are still valid")
 
+Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#744 Q6 O10; added sdd.decided-by cyber-agentkit#744 Q6; added sdd.decided-by cyber-agentkit#744 O10.
+
 ## N12
 
 Record before 2026-12-23: (assumed)
@@ -77,6 +79,8 @@ Record before 2026-12-23: (induced, UC13.7)
 ## R95
 
 Record before 2026-12-23: (induced, UC11, UC13)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from skill-design#UC11; removed sdd.from UC11; imports entry skill-design.
 
 ## R71
 

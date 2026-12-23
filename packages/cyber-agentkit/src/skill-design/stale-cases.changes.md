@@ -6,10 +6,16 @@ The record of the statements of `stale-cases.spec.md` (parent R292).
 
 Record before 2026-12-23: (induced, .agents/spec/skill-design/test/README.md R181)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R181; removed sdd.from .agents/spec/skill-design/test/README.md R181; imports entry test.
+
 ## E2
 
 Record before 2026-12-23: (induced, .agents/spec/skill-design/test/README.md R229)
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R229; removed sdd.from .agents/spec/skill-design/test/README.md R229.
+
 ## E3
 
 Record before 2026-12-23: (induced, .agents/spec/skill-design/test/README.md R227)
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R227; removed sdd.from .agents/spec/skill-design/test/README.md R227.

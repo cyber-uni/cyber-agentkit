@@ -2,6 +2,12 @@
 spec-type: behavioral
 sources:
   cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+imports:
+  agent-instruction-language: https://github.com/cyberuni/cyber-sdd/blob/main/docs/agent-instruction-language.md
+  instruction-model: ../instruction-model/README.md
+  instruction-format: ../instruction-format/README.md
+  check-instruction-file: ../../../src/instruction-language/check-instruction-file.ts
+  mentions: ../instruction-model/mentions/README.md
 metadata:
   ail: "1.0"
 ---
@@ -33,7 +39,7 @@ This capability reports those problems for a file of any profile. It fails on th
 - **N1** (directed) Showing or rewriting the model. The check reports problems only.
   <!-- ail sdd.from: Q2 O5 -->
 - **N2** (induced) Checks a profile adds, such as required sections. They come with their profile's slices.
-  <!-- ail sdd.from: ../../docs/agent-instruction-language.md, .agents/spec/instruction-model/README.md N1 -->
+  <!-- ail sdd.from: agent-instruction-language, instruction-model#N1 -->
 - **N4** (directed) Checking a reference edge. A `ref:` edge goes unchecked: `depends: ref:missing` passes.
   <!-- ail sdd.decided-by: cyber-agentkit#738 Q17 -->
 
@@ -46,7 +52,7 @@ Shared terms: [glossary](../glossary.md); the model, section id, edge, and opted
 - **K2** (induced) **warning**: any other problem: it is reported and does not make the check fail (R3). For example, an annotation has the key `depnds`, which the reader does not know. R11, R12, R13, R16, R20, R21, R26, R40, and R42 are the kinds.
   <!-- ail sdd.from: Q3 O8, R26; sdd.decided-by: cyber-agentkit#726 {Q46, O75}, cyber-agentkit#738 {Q33, O73}; sdd.why: the parser's extra-id and trailing-text problems -->
 - **K3** (induced) **informational**: a warning that notes what the tool did and asks nothing of the author. There is one: a trailing managed region left out of the last section's range (instruction-model R40). It is reported among the warnings and fails nothing.
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R40; sdd.decided-by: cyber-agentkit#696; sdd.why: the check marks only the excluded-region problem informational -->
+  <!-- ail sdd.from: instruction-model#R40; sdd.decided-by: cyber-agentkit#696; sdd.why: the check marks only the excluded-region problem informational -->
 
 ## Actors and goals
 
@@ -78,9 +84,9 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   - **UC1.3** (induced) The file cannot be read: the check fails and says why, and that outcome is told apart from a problem of the file.
     <!-- ail sdd.from: G1; sdd.why: learning whether a file has problems needs the file read -->
   - **UC1.4** (directed) An always-loaded file has the same bare id under different namespaces under one parent: the check passes, with no duplicate reported.
-    <!-- ail sdd.from: .agents/spec/instruction-model/README.md UC7; sdd.decided-by: cyber-agentkit#688 -->
+    <!-- ail sdd.from: instruction-model#UC7; sdd.decided-by: cyber-agentkit#688 -->
   - **UC1.5** (induced) A file of another profile has an id with a namespace: the check fails and reports an id that is not valid.
-    <!-- ail sdd.from: .agents/spec/instruction-model/README.md UC7.2, .agents/spec/instruction-model/README.md R29 -->
+    <!-- ail sdd.from: instruction-model#{UC7.2, R29} -->
 
 ### UC2 — Print a section or entry by its address (A2.1)
 
@@ -90,13 +96,13 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **Success:** the section's text is printed. The command prints the file's own text of the section, not the model.
 - **Extensions:**
   - **UC2.1** (induced) The file does not opt in: the command says so and fails, and prints nothing as a section.
-    <!-- ail sdd.from: .agents/spec/instruction-model/README.md UC6.1; sdd.why: find fails when the file does not opt in -->
+    <!-- ail sdd.from: instruction-model#UC6.1; sdd.why: find fails when the file does not opt in -->
   - **UC2.2** (induced) No section matches the address: the command says so and fails, and that outcome is told apart from an empty section.
-    <!-- ail sdd.from: .agents/spec/instruction-model/README.md UC6.2 -->
+    <!-- ail sdd.from: instruction-model#UC6.2 -->
   - **UC2.3** (approved) The address matches sections under different parents: the command says it is ambiguous and fails, lists the full id path of each match, and prints no section.
     <!-- ail sdd.from: P4 -->
   - **UC2.4** (directed) In the always-loaded profile, the address leaves out a namespace: with one match the section is printed; with more than one, and no full-id match, the command says it is ambiguous and fails, lists the full id of each match, namespace included, and prints no section.
-    <!-- ail sdd.from: .agents/spec/instruction-model/README.md UC6.5, .agents/spec/instruction-model/README.md UC6.6; sdd.decided-by: cyber-agentkit#688 -->
+    <!-- ail sdd.from: instruction-model#{UC6.5, UC6.6}; sdd.decided-by: cyber-agentkit#688 -->
   - **UC2.5** (approved) The address names an entry of the file: the command prints the entry's text and its source range (the paragraph's lines, or the whole list item), as for a section.
     <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109} -->
   - **UC2.6** (approved) The address matches more than one section or entry by the matching rules of [instruction-model](../instruction-model/README.md) R57 (sections and entries) and R28 (a namespace left out): the command says it is ambiguous and fails, lists each match's full address, and prints nothing.
@@ -115,7 +121,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R2** (directed) The check fails when the file has a failing problem. (UC1)
   <!-- ail sdd.from: Q3 O8 -->
 - **R25** (induced) A version in the opt-in, in front matter or in the comment form, that the reader does not know (instruction-model R62) is a failing problem. (UC1)
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R62, Q12 O8; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q33, O73}; sdd.why: "approve" -->
+  <!-- ail sdd.from: Q12 O8, instruction-model#R62; sdd.decided-by: cyber-agentkit#755, cyber-agentkit#738 {Q33, O73}; sdd.why: "approve" -->
 - **R3** (directed) A warning is reported, and the check passes when the file has no failing problem. (UC1.2)
   <!-- ail sdd.from: Q3 O8 -->
 - **R35** (directed) A caller can ask for a strict check. It fails also when the file has a warning, and names each warning that made it fail. A file that does not opt in passes a strict check, except as R42 says, and so does one with only informational problems (K3), which ask nothing of the author. (UC1.6)
@@ -123,7 +129,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R36** (directed) The check takes one or more files or folders. It finds the files of a folder as format does ([instruction-format](../instruction-format/README.md) R21, R34, R35, R36, R43), and checks each. (UC1.7)
   <!-- ail sdd.decided-by: cyber-agentkit#774 O1, Council 2026-12-22 -->
 - **R37** (induced) A run over several files or a folder fails when a file in it fails the check, or a path is missing or cannot be read. The other files are still checked, and the report tells apart, for each, a file that passes, one that fails, one that does not opt in, a path that is missing, and one that cannot be read, with the reason for the last two. (UC1.7)
-  <!-- ail sdd.from: R36, R2, R5, R23, .agents/spec/instruction-format/README.md R24 -->
+  <!-- ail sdd.from: R36, R2, R5, R23, instruction-format#R24 -->
 - **R38** (induced) A run that names one file and no folder gives the report it gave before the check took several. (UC1)
   <!-- ail sdd.from: R10; sdd.why: `--format json` of one file is published since 2.30.0 -->
 - **R23** (directed) A file that does not opt in is reported as not opted in and passes. (UC1.1)
@@ -141,19 +147,19 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
   <!-- ail sdd.from: UC1; sdd.why: each reported problem names its file, line, and section, and says failing or warning -->
 
 - **R11** (induced) The check reports a bare annotation key the reader does not know as a warning, and a prefixed key (instruction-model K14) not at all, and that warning alone does not fail the check. (UC1.2)
-  <!-- ail sdd.from: ../../docs/agent-instruction-language.md D3, .agents/spec/instruction-model/README.md R7; sdd.decided-by: cyber-agentkit#726 {Q46, O75}; sdd.why: "A check passes a prefixed key and warns about an unknown bare key" -->
+  <!-- ail sdd.from: agent-instruction-language#D3, instruction-model#R7; sdd.decided-by: cyber-agentkit#726 {Q46, O75}; sdd.why: "A check passes a prefixed key and warns about an unknown bare key" -->
 
 - **R12** (induced) A key (instruction-model K16) the language defines is never reported as an unknown annotation key, and syntax the design reserves gets only the reserved-syntax warning, not also an unknown-key one. (UC1.2)
   <!-- ail sdd.from: R11; sdd.decided-by: cyber-agentkit#726 {Q46, O75} -->
 
 - **R13** (induced) A key the language defines that sits where it has no effect, such as an id outside any section or the language key inside a section, is reported as a warning that it has no effect, not as an unknown key, and that warning alone does not fail the check. (UC1.2)
-  <!-- ail sdd.from: src/instruction-language/check-instruction-file.ts, a333d2709, R11, R12 -->
+  <!-- ail sdd.from: a333d2709, R11, R12, check-instruction-file -->
 
 - **R14** (approved) The check reports an edge whose address matches more than one section as a failing problem, and the report lists each match's full id path. (UC1)
   <!-- ail sdd.from: P4; sdd.decided-by: cyber-agentkit#738 {Q29, O64} -->
 
 - **R15** (approved) In the always-loaded profile a section id with a namespace is a valid id, and two sections are a duplicate only when they share the namespace and the bare id under one parent; in any other profile a section id with a namespace fails the check as an id that is not valid. (UC1, UC1.4, UC1.5)
-  <!-- ail sdd.from: Q1, ../../docs/agent-instruction-language.md D10, .agents/spec/instruction-model/README.md R27, .agents/spec/instruction-model/README.md R29, R39; sdd.decided-by: cyber-agentkit#731 {Q10, O19}, cyber-agentkit#738 {Q21, O46} -->
+  <!-- ail sdd.from: Q1, R39, agent-instruction-language#D10, instruction-model#{R27, R29}; sdd.decided-by: cyber-agentkit#731 {Q10, O19}, cyber-agentkit#738 {Q21, O46} -->
 
 - **R29** (induced) The check fails an opted-in file with an edge from a section that resolves to nothing. A reference edge (instruction-model R14) is not such an edge: it goes unchecked and fails nothing, as N4 says. (UC1)
   <!-- ail sdd.from: K1, R25, R39; sdd.decided-by: cyber-agentkit#738 {Q18, O37}, Council 2026-12-17, cyber-agentkit#755, cyber-agentkit#769; sdd.why: the failing problems R14, R15, R17, R18, and R24 do not yet cover -->
@@ -165,7 +171,7 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R40** (induced) The check reports as a warning text on an annotation's line after the annotation ends, since it is not read (instruction-model R65), and that warning alone does not fail the check. (UC1.2)
   <!-- ail sdd.from: K2, R26; sdd.decided-by: cyber-agentkit#769 -->
 - **R30** (induced) The check fails an opted-in file with a mention (instruction-model mentions R1) that names no section or entry. As for every problem, the report gives its line (R10). (UC1)
-  <!-- ail sdd.from: K1, `.agents/spec/instruction-model/mentions/README.md` R1; sdd.decided-by: cyber-agentkit#738 {Q33, O73}; sdd.why: a broken mention is a failing problem that R14, R15, R17, R18, R24, R25, and R29 do not cover -->
+  <!-- ail sdd.from: K1, mentions#R1; sdd.decided-by: cyber-agentkit#738 {Q33, O73}; sdd.why: a broken mention is a failing problem that R14, R15, R17, R18, R24, R25, and R29 do not cover -->
 - **R31** (induced) The check fails an opted-in file when a file-wide edge its front matter declares (instruction-model R52) resolves to nothing. (UC1)
   <!-- ail sdd.from: K1, R29, R18; sdd.decided-by: cyber-agentkit#738 {Q33, O73}; sdd.why: an edge written in the front matter, for the whole file, that resolves to nothing -->
 
@@ -181,20 +187,20 @@ Actors are assumed: the Council named the commands, not the actors. A2.1's goal 
 - **R9** (induced) Each command's answer tells its caller which outcome it reached: for the check, R2 or R3; for find, one of those R8 names. (UC1, UC2)
   <!-- ail sdd.from: P4; sdd.decided-by: cyber-agentkit#748; sdd.why: the outcomes are cited, and "gives the same file the same answer each time" is dropped, since no case could show it failing -->
 - **R16** (induced) The check reports the informational problem (K3), a trailing managed region left out of the last section's range (instruction-model R40), among the warnings, with its file, line, and section as R10 says, and it never makes the check fail. (UC1.2)
-  <!-- ail sdd.from: src/instruction-language/check-instruction-file.ts, R3, R10, K3; sdd.decided-by: cyber-agentkit#696 -->
+  <!-- ail sdd.from: R3, R10, K3, check-instruction-file; sdd.decided-by: cyber-agentkit#696 -->
 
 - **R17** (induced) The check fails a file where an entry would get the same address as another entry, or as a section nested under the same parent (instruction-model R56). (UC1)
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R56, .agents/spec/instruction-model/README.md R46, .agents/spec/instruction-model/README.md R47, .agents/spec/instruction-model/README.md R59, R45 to R56, R41; sdd.decided-by: cyber-agentkit#726 {Q59, O114}, cyber-agentkit#769; sdd.why: .agents/spec/instruction-model/README.md K1 is the instruction file, and this spec's K1 names "R17" a failing problem -->
+  <!-- ail sdd.from: R45 to R56, R41, instruction-model#{R56, R46, R47, R59}; sdd.decided-by: cyber-agentkit#726 {Q59, O114}, cyber-agentkit#769; sdd.why: .agents/spec/instruction-model/README.md K1 is the instruction file, and this spec's K1 names "R17" a failing problem -->
 - **R41** (induced) The check fails a file with an entry id that is not a valid id. One that carries a namespace is not valid (instruction-model R59). (UC1)
   <!-- ail sdd.from: K1, R17; sdd.decided-by: cyber-agentkit#769 -->
 - **R18** (induced) The check fails an edge from an entry that R29 or R14 would fail from a section. It also fails an edge, from either, that is ambiguous with an entry among its matches (instruction-model K6, R57). A reference edge (instruction-model R14) from an entry goes unchecked and fails nothing, as N4 says. (UC1)
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R48, .agents/spec/instruction-model/README.md K6, .agents/spec/instruction-model/README.md R57, R14, R29; sdd.decided-by: cyber-agentkit#748; sdd.why: .agents/spec/instruction-model/README.md K1 is the instruction file, and this spec's K1 names "R18" a failing problem -->
+  <!-- ail sdd.from: R14, R29, instruction-model#{R48, K6, R57}; sdd.decided-by: cyber-agentkit#748; sdd.why: .agents/spec/instruction-model/README.md K1 is the instruction file, and this spec's K1 names "R18" a failing problem -->
 - **R19** (directed) A file that declares only the untagged opt-in forms that came before the tag (instruction-model R53) is reported as not opted in and passes, with no warning that the old forms are deprecated. (UC1.1)
   <!-- ail sdd.decided-by: cyber-agentkit#726 Q53, cyber-agentkit#738 {Q26, O58} -->
 - **R20** (induced) A bare version (instruction-model K15) after a heading or an entry, where the language reads none, is reported as a warning that it has no effect, and that warning alone does not fail the check. (UC1.2)
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R51; sdd.why: .agents/spec/instruction-model/README.md R13 is about ../../docs/agent-instruction-language.md examples, and this spec's R13 is the no-effect warning "R20" extends -->
+  <!-- ail sdd.from: instruction-model#R51; sdd.why: .agents/spec/instruction-model/README.md R13 is about ../../docs/agent-instruction-language.md examples, and this spec's R13 is the no-effect warning "R20" extends -->
 - **R21** (induced) The check reports, as a warning with its line, each tagged comment (an annotation, instruction-model K3) that follows nothing it can describe (instruction-model R42, R58), and that warning alone does not fail the check. This covers a tagged comment before the first heading of a file that opts in through front matter (instruction-model R33, R43; second-round finding F31). (UC1.2)
-  <!-- ail sdd.from: .agents/spec/instruction-model/README.md R43; sdd.why: a tagged comment is ours, so dropping it unseen hides a misplaced `depends` -->
+  <!-- ail sdd.from: instruction-model#R43; sdd.why: a tagged comment is ours, so dropping it unseen hides a misplaced `depends` -->
 - **R22** (approved) The find command takes an address that names an entry and prints the file's own text of the entry, with its source range; an address that is ambiguous for an edge is ambiguous for find, and the command tells it apart as R8 says. (UC2, UC2.5, UC2.6)
   <!-- ail sdd.decided-by: cyber-agentkit#726 {Q57, O109}, cyber-agentkit#731 {Q11, O22} -->
 - **R27** (induced) In the always-loaded profile, the find command takes an address that leaves out a namespace: with one match it prints the section; with more than one, and no section whose full id path equals the address (instruction-model R28), it ends as ambiguous as R7 says, and the full id it lists for each match includes the namespace. An address that equals exactly one section's full id path means that section, however many others match once their namespace is left out. (UC2.4)

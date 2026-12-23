@@ -1,5 +1,7 @@
 ---
 spec-type: behavioral
+sources:
+  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 metadata:
   ail: "1.0"
 ---
@@ -113,7 +115,7 @@ Edge IDs are in [graph.md](./graph.md).
   heading path; (c) a reserved heading in the body. Recommended: (b). Waivers are records with fields, which frontmatter
   holds well, and the issue already puts them there; added text is prose with headings, which YAML holds badly, and
   naming the section keeps the artifact's own layout free.
-  <!-- ail sdd.from: cyber-agentkit#137 Q3 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#137 Q3 -->
 - **Q15** (induced) How load knows a section must not be waived. Load cannot tell on its own which criterion
   judges the artifact itself, and nothing can lock a section today. Options: (a) a section marker that any contribution
   below the artifact may place, which makes a waiver of that section, or a section under it, not applied, with a

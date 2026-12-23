@@ -21,7 +21,7 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **N1** (directed) Changing the wording inside a section. Init adds the declaration, ids, and edges; it does not rewrite prose.
   <!-- ail sdd.from: #703 -->
 - **N2** (directed) Mentions. The [mentions](../instruction-model/mentions/README.md) spec covers them ([#739](https://github.com/cyber-uni/cyber-agentkit/issues/739)).
-  <!-- ail sdd.from: #739, Council 2026-12-22 -->
+  <!-- ail sdd.from: #739; sdd.decided-by: Council 2026-12-22 -->
 - **N3** (induced) Renaming an id a section already declares. Init leaves a declared id as written.
   <!-- ail sdd.from: #703 UC3, #704 -->
 - **N4** (induced) Format as a separate step. Init writes the file in canonical form; it does not replace `instruction format` for a file that already opts in and already has its ids.
@@ -81,9 +81,9 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
 - **R2** (directed) A file with frontmatter that does not opt in is proposed `metadata.ail` as the string `"1.0"`. A file without frontmatter is proposed the comment `<!-- ail 1.0 -->` before the first heading, and does not gain frontmatter. (UC1, UC2)
   <!-- ail sdd.from: #703, instruction-model K2 -->
 - **R3** (directed) Each section that lacks an id is proposed one. A section that already declares an id keeps it. Ids are proposed for sections only: a paragraph or a list item keeps the id it already declares and is proposed none. (UC1, UC3)
-  <!-- ail sdd.from: #703, Council 2026-12-22 -->
+  <!-- ail sdd.from: #703; sdd.decided-by: Council 2026-12-22 -->
 - **R4** (directed) Each section is proposed a `depends` edge for a link it already has to another file or section, when that edge is not already declared. The link is a Markdown link to a relative file path, a `#address` in the same file, or `path#address`; an `http`, `https`, or `mailto` URL, or a link inside a fenced code block, adds no edge. (UC1)
-  <!-- ail sdd.from: #703, Council 2026-12-22 -->
+  <!-- ail sdd.from: #703; sdd.decided-by: Council 2026-12-22 -->
 - **R5** (directed) The wording inside every section stays as written. (UC1, N1)
   <!-- ail sdd.from: #703 -->
 
@@ -99,12 +99,12 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
   <!-- ail sdd.from: #703 -->
 
 - **R11** (approved) The id proposed for a heading is its text in lowercase, with each run of characters other than letters and digits as one hyphen, and no hyphen at either end. When that does not start with a letter, it gets the prefix `section-`; when nothing is left, it is `section`. When the id is already used under the same parent, it gets `-2`, `-3`, and so on. (UC1, UC3)
-  <!-- ail sdd.from: #703, Council 2026-12-22 -->
+  <!-- ail sdd.from: #703; sdd.decided-by: Council 2026-12-22 -->
 
 **Adapters** (UC1, UC2, UC3)
 
 - **R10** (approved) The command `instruction init` prints the proposal and writes only when `--yes` is given; without `--yes` the file is unchanged. (UC1, UC1.1, UC2, UC3)
-  <!-- ail sdd.from: #703, Council 2026-12-22 -->
+  <!-- ail sdd.from: #703; sdd.decided-by: Council 2026-12-22 -->
 
 ## Open questions
 
