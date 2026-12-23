@@ -102,6 +102,28 @@ See [web#other] and [web#123].
 	})
 })
 
+describe('instruction check on asset targets (instruction-check R29)', () => {
+	const file = (name: string) => write(name, `<!-- ail 1.0; imports.t: asset:ak795-t.md; depends: t -->\n${body}`)
+
+	it('fails a dependency on a missing asset, for one file and for several', async () => {
+		const one = file('AGENTS.md')
+		const two = file('docs/b.md')
+		expect(await run('check', one)).toBe(1)
+		expect(printed()).toContain(`${one}:1: error unresolved-edge: `)
+		expect(await run('check', one, two)).toBe(1)
+		expect(printed()).toContain(`${two}:1: error unresolved-edge: `)
+	})
+
+	it('finds the asset in the assets folder of the skill that holds the file', async () => {
+		write('skill/SKILL.md', '---\nname: s\ndescription: d\n---\n')
+		write('skill/assets/ak795-t.md', 'x\n')
+		const inside = file('skill/references/a.md')
+		expect(await run('check', inside)).toBe(0)
+		expect(await run('check', inside, join(root, 'skill/SKILL.md'))).toBe(0)
+		expect(await run('check', file('outside.md'))).toBe(1)
+	})
+})
+
 describe('front matter that writes a declaration twice (instruction-model/imports R5)', () => {
 	it('E40: fails the check and says why, though the file also holds an opt-in comment (R5, R43)', async () => {
 		for (const text of [twice(), twice(`<!-- ail 1.0 -->\n${body}`)]) {

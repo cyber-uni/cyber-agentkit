@@ -263,7 +263,12 @@ function declaresOutsideFile(
  * `done-when` section when the skill has an eval suite. INL-7 warns when an opted-in file is not in canonical form.
  * INL-8 warns when a coupling link is not listed in `depends`.
  */
-export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
+export function checkInstructionLanguage(
+	skill: SkillFiles,
+	/** The file a run reads an `asset:` target from; without it an edge to an asset stays unchecked. */
+	assetFile?: (name: string) => string | undefined,
+): CheckOutcome[] {
+	const assets = assetFile && ((name: string) => assetFile(name) !== undefined)
 	const files = optedIn(skill)
 	const parse: Problem[] = []
 	const duplicates: Problem[] = []
@@ -279,7 +284,7 @@ export function checkInstructionLanguage(skill: SkillFiles): CheckOutcome[] {
 		message: `${file}:${problem.line}: ${problem.message}`,
 	})
 	for (const { file, text } of files) {
-		const checked = checkInstructionFile(text, file, lookup)
+		const checked = checkInstructionFile(text, file, lookup, { assets })
 		if (!checked.optedIn) {
 			parse.push({ file, message: `${file} declares the instruction language and does not parse into a model` })
 			continue

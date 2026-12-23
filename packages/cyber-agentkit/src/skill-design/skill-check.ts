@@ -22,6 +22,7 @@ const builtInCode: Record<
 		known?: KnownName,
 		resolve?: (name: string) => string | undefined,
 		siblings?: SkillFiles[],
+		assetFile?: (name: string) => string | undefined,
 	) => AspectToCheck['reported']
 > = {
 	specification: checkSpec,
@@ -35,12 +36,12 @@ const builtInCode: Record<
 		checkRepeatedGuidance(skill, siblings),
 	],
 	trigger: checkTrigger,
-	'instruction-language': checkInstructionLanguage,
+	'instruction-language': (skill, _known, _resolve, _siblings, assetFile) => checkInstructionLanguage(skill, assetFile),
 }
 
 /**
  * Checks a skill against the built-in aspects and every swappable one, running each one's check script. `known`
- * says which names resolve to a reference where the skill is checked, for SHP-20; `resolve` gives a named reference's content, for SHP-22; `siblings` are the other skills beside it, for SHP-25.
+ * says which names resolve to a reference where the skill is checked, for SHP-20; `resolve` gives a named reference's content, for SHP-22; `assetFile` the file of an `asset:` target; `siblings` are the other skills beside it, for SHP-25.
  */
 export function checkSkill(
 	skill: SkillFiles,
@@ -49,6 +50,7 @@ export function checkSkill(
 	known?: KnownName,
 	resolve?: (name: string) => string | undefined,
 	siblings?: SkillFiles[],
+	assetFile?: (name: string) => string | undefined,
 ): SkillCheckReport {
 	const kind = isNameOnly(skill) ? 'name-only' : 'matched'
 	// A skill that does not opt in to the instruction language gets no check of it, so its report is as it was before.
@@ -65,7 +67,7 @@ export function checkSkill(
 				aspect,
 				implementation: 'built in',
 				checks: checks.map(({ appliesTo: _, ...check }) => check),
-				reported: builtInCode[aspect]?.(skill, known, resolve, siblings),
+				reported: builtInCode[aspect]?.(skill, known, resolve, siblings, assetFile),
 				...(Object.keys(skipped).length ? { skipped } : {}),
 			}
 		})
