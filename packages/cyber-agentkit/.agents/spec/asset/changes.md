@@ -300,6 +300,8 @@ Spec judge, cyber-agentkit#798: this path had no extension.
 
 Spec judge, second round, cyber-agentkit#798: from the code, `readContribution` and `candidateFiles`; it was part of R82.
 
+Reconcile of cyber-agentkit#798 from src/assets/resolve-asset.ts: a tier file with nothing but white space gives way to a lower tier for a bare name, which the statement did not say. The behavior predates the change. Added the last sentence. Updated through the command: text.
+
 ## R6.1
 
 Induced from asset-command by the Write of cyber-agentkit#798: the edge follows how the code is split.
@@ -399,3 +401,11 @@ Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows 
 ## R86.3
 
 Induced from asset-resolve-command: `asset names` reads the skill's own files through `--default`.
+
+## R93
+
+Induced from src/assets/asset.command.ts by the Reconcile of cyber-agentkit#798: the file was read as text, which corrupted a binary file.
+
+## R93.1
+
+Induced from asset-command: the edge follows how the code is split.

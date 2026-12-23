@@ -18,7 +18,7 @@ The `create` and `update` commands. Covers what they take from a `--from` file, 
 - **E1** (induced) a `--from` file that is missing or cannot be read is refused with the code `from-unreadable`, and nothing is written.
   <!-- ail sdd.from: asset#R6 -->
 - **E2** (induced) the bytes of a `--from` file are written unchanged.
-  <!-- ail sdd.from: asset#UC1 -->
+  <!-- ail sdd.from: asset#{UC1, R93} -->
 
 ## Decision graph
 

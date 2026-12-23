@@ -347,6 +347,17 @@
 						}
 					]
 				},
+				"R93": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/asset/README.md#UC1"
+							]
+						}
+					]
+				},
 				"UC1.1": {
 					"references": []
 				},
@@ -618,6 +629,15 @@
 						{
 							"list": "sdd.from",
 							"item": "resolve-asset",
+							"resolved": []
+						}
+					]
+				},
+				"R93.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-command",
 							"resolved": []
 						}
 					]
@@ -34168,9 +34188,10 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "asset#UC1",
+							"item": "asset#{UC1, R93}",
 							"resolved": [
-								".agents/spec/asset/README.md#UC1"
+								".agents/spec/asset/README.md#UC1",
+								".agents/spec/asset/README.md#R93"
 							]
 						}
 					]
@@ -34424,6 +34445,17 @@
 							"item": "asset#R90",
 							"resolved": [
 								".agents/spec/asset/README.md#R90"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#R92",
+							"resolved": [
+								".agents/spec/asset/README.md#R92"
 							]
 						}
 					]

@@ -168,8 +168,10 @@ permission allow/deny list, say).
   <!-- ail -->
 - **R91** (assumed) No by-name call reads a `references/` folder, and no reference command reads `assets/`. (UC2)
   <!-- ail -->
-- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. (UC2)
+- **R92** (induced) Loading a bare name `x` answers from the highest tier that holds a file `x` with a bare-name extension (K8), and within one folder with the first in K8's order. No other file answers it, not `x.bat` and not a file named only `x`. An empty file is passed over for one in a lower tier. (UC2)
   <!-- ail sdd.from: src/assets/resolve-asset.ts -->
+- **R93** (induced) By path, `create` and `update` write the bytes of the file `--from` names unchanged, a binary file's included. (UC1)
+  <!-- ail sdd.from: UC1 -->
 
 ## Open questions
 

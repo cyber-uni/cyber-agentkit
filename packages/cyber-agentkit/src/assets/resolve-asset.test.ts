@@ -76,4 +76,11 @@ describe('resolve asset', () => {
 		put(skill, 'assets/a_b.bat', 'x\n')
 		expect(resolveAsset('a_b.bat', layers).status).toBe('found')
 	})
+
+	it('E7: a bare name passes over an empty file for one in a lower tier', () => {
+		const { root, skill, layers } = assetSetup()
+		put(skill, 'assets/x.json', 'skill\n')
+		put(root, '.agents/assets/x.json', ' \n')
+		expect(resolveAsset('x', layers)).toMatchObject({ status: 'found', content: 'skill\n' })
+	})
 })

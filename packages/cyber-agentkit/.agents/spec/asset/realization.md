@@ -107,8 +107,13 @@ The realization of the [asset](README.md) design criteria that loading by full f
 
 ## R92
 
-- **R92.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E3`.
+- **R92.1** (induced) command -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E3`, `src/assets/resolve-asset.test.ts#E7`.
   <!-- ail sdd.from: resolve-asset -->
+
+## R93
+
+- **R93.1** (induced) cli -> write-command: [asset-command intent](../../../src/assets/asset-command.spec.md#intent). Tests: vitest tests `src/assets/asset.command.test.ts#E2`.
+  <!-- ail sdd.from: asset-command -->
 
 ## Untraced
 
