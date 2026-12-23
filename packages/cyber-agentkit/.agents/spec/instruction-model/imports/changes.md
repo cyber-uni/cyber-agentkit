@@ -136,6 +136,8 @@ Revised 2026-12-22 after the cold judge's findings: covers a relationship with n
 
 Revised 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): the reader lists only the declarations it can use, so the statement no longer says that it lists each one. An invalid name, a second declaration of a key, and a target that names no one whole target are reported and left out; an asset (R9) and a file that is not there (R8) are still listed. Updated through the command: text; added sdd.from 34d75f1e9.
 
+Revised 2026-12-22: a declaration with a version that is not a whole number (R29) is left out of the model too. Updated through the command: text; added sdd.from R29.
+
 ## R19
 
 Induced from parent R26, which gives an address as written.
@@ -174,9 +176,13 @@ Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): the l
 
 Reworded 2026-12-22 after a fresh reader's finding: "id" means a section or an entry id in this spec, so the form now says the name of a reference. Updated through the command: text.
 
+Reworded 2026-12-22 after the review fixes of cyber-agentkit#795: the version is a whole number, as in the grammar of the instruction language. Updated through the command: text.
+
 ## R26
 
 Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9): a use of such a key is an unresolved edge or mention with a reason of its own. R6 and R13 report the declaration only. A second declaration of a key is not this case, as the first one counts (R4).
+
+Revised 2026-12-22: a use of a key whose declaration carries a version that is not a whole number (R29) is reported too. Updated through the command: text; added sdd.from R29.
 
 ## R27
 
@@ -433,3 +439,15 @@ Induced from how the code is split in cyber-agentkit#795: caller calls commands.
 ## R28.1
 
 Induced from how the code is split in cyber-agentkit#795: composer calls short-keys.
+
+## R29
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 34d75f1e9) and the grammar of the instruction language (named-target in docs/agent-instruction-language.md), which gives the version as digits only. R13 says that a version may be named, not what a version is.
+
+## R30
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit 58c85e0f7): whether such a file uses a declaration of the home file cannot be told, so it is named instead of being passed over as one that did not opt in. R5 speaks of the file a command reads, not of the other files given to it.
+
+## R31
+
+Induced 2026-12-22 from the code of cyber-agentkit#795 (commit f2fe17e42) and the grammar of the instruction language (named-target): a declaration names one target, so a comma in its URL does not split it, while a `;` still separates the keys of a comment.

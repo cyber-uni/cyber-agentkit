@@ -91,8 +91,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.decided-by: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **R17** (approved) A file a skill's run loads, which is its instructions and each reference they lead to, declares no path outside the skill's folder. The check of the skill reports one as it reports any other path outside the folder; a check of the file alone does not know the skill. A file beside them that no run loads, such as a maintainer's spec of the skill, may declare one. (UC1)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P7, Council 2026-12-22 -->
-- **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, or R13 is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
-  <!-- ail sdd.from: instruction-model#R10, 34d75f1e9 -->
+- **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, R13, or R29 is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
+  <!-- ail sdd.from: instruction-model#R10, 34d75f1e9, R29 -->
 - **R19** (induced) For an edge or a mention written with a short key, the model gives both the text as the author wrote it and the target it stands for, so a tool can show the one and follow the other. (UC1, UC3)
   <!-- ail sdd.from: instruction-model#R26 -->
 - **R20** (induced) Opting a file in proposes no dependency for a link that a dependency already covers through a short key, and proposes no declaration. (UC1)
@@ -105,13 +105,19 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: R1 -->
 - **R24** (induced) One layer of a reference, checked or explained by itself, has only the short keys it declares. A use of one that only another layer declares is reported there like any use of a target that does not exist. (UC1.4)
   <!-- ail sdd.from: R10, instruction-explain#N9 -->
-- **R25** (induced) The model reads the reference system's own line (R14) only when it is written as the name of a reference, an `@`, and a version number, such as `scaffold.recipe@1`. Written any other way, it gives the model no declaration, and the check of the file says nothing of it. (UC2)
+- **R25** (induced) The model reads the reference system's own line (R14) only when it is written as the name of a reference, an `@`, and a whole number, such as `scaffold.recipe@1`. Written any other way, it gives the model no declaration, and the check of the file says nothing of it. (UC2)
   <!-- ail sdd.from: R14, 34d75f1e9 -->
-- **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
-  <!-- ail sdd.from: R6, R13, 34d75f1e9 -->
+- **R26** (induced) A use of a short key whose declaration cannot be used (R6, R13, R29) names nothing. The check reports the use too, saying that the declaration cannot be used, so a bad declaration and each use of it are both reported. (UC1.2)
+  <!-- ail sdd.from: R6, R13, 34d75f1e9, R29 -->
 - **R27** (induced) The check of a file gives the warnings of R9 and R16, and the check of a skill says nothing of them. (UC1)
   <!-- ail sdd.from: R9, R16, d7c92d95c -->
 - **R28** (induced) For a reference composed from layers, when the opt-in comment of an upper layer that patches what is below takes the place of the lower one, the composed document keeps each declaration of the lower one whose short key the upper one does not declare. A layer that replaces what is below keeps none of them. (UC1.4)
   <!-- ail sdd.from: R11, ad0f7429c -->
+- **R29** (induced) The version an implements declaration of a reference by name may carry (R13) is a whole number. Any other version, such as `@1.2` or `@latest`, is reported and fails the check. (UC1.2, UC2)
+  <!-- ail sdd.from: R13, 34d75f1e9 -->
+- **R30** (induced) A command or a library call that traces or changes an id across files is refused as a whole when the front matter of another file it is given writes a declaration twice (R5). It names that file, and nothing is written. (UC3)
+  <!-- ail sdd.from: R5, R15, 58c85e0f7 -->
+- **R31** (induced) A comma in a declared URL is part of the URL unless whitespace follows it, and with whitespace it makes a list (R6). In the opt-in comment a `;` ends the declaration, so a URL that holds one is declared in front matter or written with `%3B`. (UC1, UC1.2)
+  <!-- ail sdd.from: R6, f2fe17e42 -->
 
 ## Open questions

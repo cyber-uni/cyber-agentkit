@@ -13589,6 +13589,13 @@
 							"list": "sdd.from",
 							"item": "34d75f1e9",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "R29",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
 						}
 					]
 				},
@@ -13729,6 +13736,13 @@
 							"list": "sdd.from",
 							"item": "34d75f1e9",
 							"resolved": []
+						},
+						{
+							"list": "sdd.from",
+							"item": "R29",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R29"
+							]
 						}
 					]
 				},
@@ -13767,6 +13781,61 @@
 						{
 							"list": "sdd.from",
 							"item": "ad0f7429c",
+							"resolved": []
+						}
+					]
+				},
+				"R29": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R13",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R13"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "34d75f1e9",
+							"resolved": []
+						}
+					]
+				},
+				"R30": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R5",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R5"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "58c85e0f7",
+							"resolved": []
+						}
+					]
+				},
+				"R31": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "R6",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R6"
+							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "f2fe17e42",
 							"resolved": []
 						}
 					]
