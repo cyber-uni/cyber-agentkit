@@ -131,11 +131,11 @@ function named(from: string, target: string): { path: string; id?: string } | un
 }
 
 /** Whether a `depends` item declares the link: the same file, and the section when the link names one, or the file as a whole. */
-function declares(edge: InstructionEdge, from: string, link: { path: string; id?: string }): boolean {
-	const item = named(from, edge.target)
-	if (!item || item.path !== link.path) return false
-	if (link.id === undefined) return item.id === undefined
-	return item.id === undefined || item.id === link.id
+function declares(edge: InstructionEdge, link: { path: string; id?: string }): boolean {
+	if (edge.parsed.kind !== 'path' || edge.path !== link.path) return false
+	const hash = edge.target.indexOf('#')
+	const id = hash < 0 ? undefined : edge.target.slice(hash + 1)
+	return id === undefined || (link.id !== undefined && id === link.id)
 }
 
 function textOfRanges(text: string, ranges: InstructionRange[], skip: InstructionRange[]): string {
@@ -180,7 +180,7 @@ function undeclared(
 	for (const target of linkTargets(owned)) {
 		const link = named(from, target)
 		if (!link) continue
-		if (edges.some((edge) => declares(edge, from, link))) continue
+		if (edges.some((edge) => declares(edge, link))) continue
 		problems.push({
 			file,
 			message: `${file}:${lineOf(text, ranges, target)}: link \`${target}\` is not listed in \`depends\``,

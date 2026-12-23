@@ -5,7 +5,6 @@ import type {
 	InstructionModel,
 	InstructionRange,
 } from './instruction-model.js'
-import { isUrl } from './resolve-edges.js'
 import { matchAddress } from './section-address.js'
 
 /**
@@ -104,7 +103,7 @@ export function sectionDependencies(
 ): SectionFacts[] {
 	const modelOf = (from: InstructionModel, key: string) => (key === from.path ? from : lookup(key))
 	const nodeOf = (from: InstructionModel, edge: InstructionEdge): Node | undefined => {
-		if (isUrl(edge.target)) return { name: edge.target }
+		if (edge.parsed.kind === 'url') return { name: edge.path }
 		if (edge.status !== 'resolved') return undefined
 		const key = edge.reference === undefined ? edge.path : `${referencePrefix}${edge.reference}`
 		if (edge.id === undefined) return { name: labelOf(key), key }

@@ -4,7 +4,7 @@ import { parse } from 'yaml'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
-import { isUrl, resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
+import { resolveInstructionEdges } from '../instruction-language/resolve-edges.js'
 import { matchAddress } from '../instruction-language/section-address.js'
 import { walkReference } from './reference-walk.js'
 import type { SkillFiles } from './skill-files.js'
@@ -437,7 +437,7 @@ export function closureOf(
 	}
 
 	const follow = ({ from, edge }: Seed) => {
-		if (isUrl(edge.target)) return
+		if (edge.parsed.kind === 'url') return
 		const where = isReferenceKey(from) ? labelOf(from) : from
 		const note = (why: string) => unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\` ${why}`)
 		if (edge.reason === 'invalid-target')

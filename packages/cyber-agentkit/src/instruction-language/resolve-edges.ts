@@ -56,7 +56,8 @@ function checked<Use extends InstructionEdge>(
 	const settle = (status: InstructionEdgeStatus, reason?: InstructionEdgeReason): Checked<Use> => ({
 		edge: settled(edge, status, reason),
 	})
-	if (isUrl(edge.target) || (edge.status === 'unresolved' && edge.reason === 'invalid-target')) return same(edge)
+	if (edge.parsed.kind === 'url' || (edge.status === 'unresolved' && edge.reason === 'invalid-target'))
+		return same(edge)
 	let target: InstructionModel | undefined
 	if (edge.reference !== undefined) {
 		// A reference is found by name, never by path; with no lookup by name it stays unchecked.
