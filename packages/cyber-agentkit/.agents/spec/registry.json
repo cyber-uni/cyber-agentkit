@@ -32038,10 +32038,11 @@
 					"references": [
 						{
 							"list": "sdd.from",
-							"item": "imports#{R1, R12}",
+							"item": "imports#{R1, R12, R7}",
 							"resolved": [
 								".agents/spec/instruction-model/imports/spec.md#R1",
-								".agents/spec/instruction-model/imports/spec.md#R12"
+								".agents/spec/instruction-model/imports/spec.md#R12",
+								".agents/spec/instruction-model/imports/spec.md#R7"
 							]
 						},
 						{

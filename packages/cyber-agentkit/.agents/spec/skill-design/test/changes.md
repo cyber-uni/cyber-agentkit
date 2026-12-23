@@ -648,6 +648,8 @@ Revised 2026-12-22 after the cold judge's findings: P5 has no limit to a skill t
 
 Revised 2026-12-23 by the Council: accepts the one exception. With the declaration cut, a comment that had a last `;` and one that had none read the same, and R256 keeps the hash of a file that declares nothing. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 Q17 O44.
 
+Revised 2026-12-23: removing the last declaration is the same case read backward, within the exception the Council accepted (cyber-agentkit#795 Q17 O44). Updated through the command: text.
+
 ## R254
 
 The Council 2026-12-22, cyber-agentkit#795 P12: "ok", after examples.
@@ -663,6 +665,8 @@ Revised 2026-12-22 after the cold judge's findings: a URL adds no content, so th
 Revised 2026-12-22 after the second round of the cold judge: an address narrows the input, and a skill that does not opt in follows no dependency. Updated through the command: text.
 
 Revised 2026-12-22 after a cold review of cyber-agentkit#795, which showed that the statement contradicted itself. A file links x.md and y.md and declares imports.q: x.md with depends: q. Pointing q at y.md changed no input, since both targets were inputs already and R253 leaves the declaration out, so the result stayed current, while the last part said the scope goes stale, as it does with the target written out. The target is now named as an input for every dependency written with a short key, not only for one that adds no input. Updated through the command: text; added sdd.from cyber-agentkit#795.
+
+Revised 2026-12-23: the address used on a URL is kept beside the URL (imports R7 as the Council changed it), so the two are not one written-out target. Updated through the command: text; added sdd.from imports#R7.
 
 ## R256
 
