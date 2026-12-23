@@ -78,6 +78,8 @@ The realization of the [asset](README.md) design criteria that loading by full f
   <!-- ail sdd.from: asset-catalog -->
 - **R86.2** (induced) catalog -> resolver: [resolve-asset intent](../../../src/assets/resolve-asset.spec.md#intent). Tests: vitest tests `src/assets/resolve-asset.test.ts#E2`.
   <!-- ail sdd.from: resolve-asset -->
+- **R86.3** (induced) cli -> names-command: [asset-resolve-command intent](../../../src/assets/asset-resolve-command.spec.md#intent). Tests: vitest tests `src/assets/asset-resolve.command.test.ts#E4`.
+  <!-- ail sdd.from: asset-resolve-command -->
 
 ## R87
 

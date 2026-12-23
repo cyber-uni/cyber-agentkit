@@ -7,11 +7,11 @@ metadata:
   ail: "1.0"
 ---
 
-# What `asset load` prints for a binary file
+# What the by-name asset commands read and print
 
 ## Intent
 
-The command over a resolved asset. Covers what it prints when the file that answers is binary.
+The by-name commands over a resolved asset. Covers what `load` prints when the file that answers is binary, and the skill's own files in `names`.
 
 ## Criteria
 
@@ -21,6 +21,8 @@ The command over a resolved asset. Covers what it prints when the file that answ
   <!-- ail sdd.from: asset#R85 -->
 - **E3** (induced) structured output gives the `path` of a binary file and no `content`.
   <!-- ail sdd.from: asset#R85 -->
+- **E4** (induced) `names` with `--default` lists the skill's own files too.
+  <!-- ail sdd.from: asset#{R8, R86} -->
 
 ## Decision graph
 
@@ -30,4 +32,5 @@ flowchart TD
   D -->|"E1: in text, one binary name prints its path on stdout, says on stderr that the file is binary, and exits 0"| O1([done])
   D -->|"E2: with several names, the block of a binary one carries the path in an attribute"| O2([done])
   D -->|"E3: structured output gives the path of a binary file and no content"| O3([done])
+  D -->|"E4: names with --default lists the skill own files too"| O4([done])
 ```

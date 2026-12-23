@@ -48,3 +48,31 @@ describe('asset load of a binary file', () => {
 		expect(JSON.parse(printed())).toEqual([{ name: 'logo.png', status: 'found', path: png, format: 'binary' }])
 	})
 })
+
+describe('asset names', () => {
+	it("E4: with --default lists the skill's own files", async () => {
+		const { root, home, skill } = assetSetup()
+		vi.stubEnv('HOME', home)
+		put(skill, 'assets/x.json', '{}\n')
+		put(skill, 'assets/run.bat', 'x\n')
+		const code = await run([
+			'node',
+			'cyber-agentkit',
+			'asset',
+			'names',
+			'--root',
+			root,
+			'--default',
+			skill,
+			'--format',
+			'json',
+		])
+		expect(code).toBe(0)
+		expect(JSON.parse(printed())).toEqual({
+			references: [
+				{ name: 'run.bat', format: 'txt' },
+				{ name: 'x', format: 'json' },
+			],
+		})
+	})
+})

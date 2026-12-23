@@ -550,6 +550,15 @@
 						}
 					]
 				},
+				"R86.3": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset-resolve-command",
+							"resolved": []
+						}
+					]
+				},
 				"R87.1": {
 					"references": [
 						{
@@ -34253,6 +34262,18 @@
 							"item": "asset#R85",
 							"resolved": [
 								".agents/spec/asset/README.md#R85"
+							]
+						}
+					]
+				},
+				"E4": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "asset#{R8, R86}",
+							"resolved": [
+								".agents/spec/asset/README.md#R8",
+								".agents/spec/asset/README.md#R86"
 							]
 						}
 					]

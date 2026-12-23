@@ -395,3 +395,7 @@ Induced from asset-name by the Write of cyber-agentkit#798: the edge follows how
 ## R92.1
 
 Induced from resolve-asset by the Write of cyber-agentkit#798: the edge follows how the code is split.
+
+## R86.3
+
+Induced from asset-resolve-command: `asset names` reads the skill's own files through `--default`.

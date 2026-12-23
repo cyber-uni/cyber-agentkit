@@ -44,7 +44,7 @@ type CommonArgs = { root: string | undefined }
 
 const rootOption = {
 	description:
-		'Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/references/`. Defaults to the current directory.',
+		'Directory the project tier is read from, and each folder above it up to the repository root; a project write goes to its `.agents/assets/`. Defaults to the current directory.',
 	type: t.string().optional(),
 }
 
@@ -54,7 +54,7 @@ const traceOption = {
 }
 
 const defaultOption = {
-	description: "The calling skill's folder: its `references/<name>.default.md` joins as the `default` tier.",
+	description: "The calling skill's folder: the files in its `assets/` join as the `default` tier.",
 	type: t.string().optional(),
 }
 
@@ -258,10 +258,16 @@ function namesCommand(layersFor: LayersFor, path: string): cli.Command {
 		],
 		options: {
 			root: rootOption,
+			default: defaultOption,
 			trace: { ...traceOption, description: 'Add one row per name per layer holding it, with its outcome.' },
 		},
-		examples: [{ command: `${path} names`, description: 'List every asset name' }],
-		async run(args: CommonArgs & { pattern?: string | undefined; trace: boolean | undefined }) {
+		examples: [
+			{ command: `${path} names`, description: 'List every asset name' },
+			{ command: `${path} names --default skills/my-skill`, description: "List a skill's own files too" },
+		],
+		async run(
+			args: CommonArgs & { pattern?: string | undefined; default: string | undefined; trace: boolean | undefined },
+		) {
 			try {
 				const home = homedir()
 				const display = (path: string) => collapseHome(home, path)
