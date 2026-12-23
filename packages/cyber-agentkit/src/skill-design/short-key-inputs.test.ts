@@ -1,0 +1,83 @@
+import { readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { type InputOptions, inputHashes } from './input-hashes.js'
+import {
+	optedInSkill,
+	optedInSkillFiles,
+	runReference,
+	scopedSkill,
+	voiceGuide,
+	voiceSkill,
+} from './skill-design.fixtures.js'
+import { readSkill, type SkillFiles } from './skill-files.js'
+import type { InputHashes } from './test-result.js'
+
+const criteria = ['C1', 'C2', 'C3']
+const read = (skill: { folder: string }, options: InputOptions = {}): InputHashes =>
+	inputHashes(readSkill(skill.folder) as SkillFiles, criteria, options) as InputHashes
+const edit = (skill: { folder: string }, path: string, from: string, to: string) => {
+	const file = join(skill.folder, path)
+	const text = readFileSync(file, 'utf8')
+	expect(text).toContain(from)
+	writeFileSync(file, text.replace(from, to))
+}
+const version = '  ail: "1.0"\n'
+
+describe('a dependency written with a short key adds what it stands for (skill-design/test R255)', () => {
+	const writeMd = optedInSkillFiles['references/write.md'] as string
+	const depends = '../SKILL.md#voice, notes.md, shared.md#a, missing.md, extra.md#nope'
+	const withDepends = (keys: string, items: string) =>
+		optedInSkill({ 'references/write.md': writeMd.replace(`depends: ${depends}`, `${keys}depends: ${items}`) })
+	const inputsOf = (skill: SkillFiles, scope = 'write') => read(skill).inputs?.[scope] ?? {}
+	// The file that writes the edges holds the text of them, so its own input differs.
+	const reached = ({ 'references/write.md': _own, ...inputs }: Record<string, string>) => inputs
+
+	it('E22: adds the same inputs as the target written out, a section, a file, and a missing one included (R255)', () => {
+		const keys = 'imports.own: ../SKILL.md; imports.shared: shared.md; imports.gone: missing.md; imports.x: extra.md; '
+		const short = withDepends(keys, 'own#voice, notes.md, shared#a, gone, x#nope')
+		expect(reached(inputsOf(short))).toEqual(reached(inputsOf(withDepends('', depends))))
+		expect(reached(inputsOf(short))).toHaveProperty('references/shared.md#a')
+	})
+
+	it('E22: follows a short key to a named reference and its section (R255)', () => {
+		const hashed = (declares: string, items: string) => {
+			const skill = voiceSkill(items)
+			edit(skill, 'SKILL.md', version, `${version}${declares}`)
+			const inputs = read(
+				skill,
+				runReference('voice.guide', () => voiceGuide),
+			).inputs?.['root']
+			return Object.fromEntries(Object.entries(inputs ?? {}).filter(([name]) => name.startsWith('reference ')))
+		}
+		expect(hashed('  ail.imports.voice: ref:voice.guide\n', ', voice#tone')).toEqual(
+			hashed('', ', ref:voice.guide#tone'),
+		)
+	})
+
+	it('E23: names a target that adds no input when written out, so another target makes the scope stale (R255)', () => {
+		const pairs = [
+			['https://example.com/a', 'https://example.com/b'],
+			['asset:one', 'asset:two'],
+			['../../outside/a.md', '../../outside/b.md'],
+		] as const
+		for (const [one, two] of pairs) {
+			const first = withDepends(`imports.web: ${one}; `, 'web')
+			const second = withDepends(`imports.web: ${two}; `, 'web')
+			expect(Object.keys(inputsOf(first)).join('\n')).toContain(one)
+			expect(read(first).scopes['write']).not.toBe(read(second).scopes['write'])
+			// The declaration alone names nothing.
+			expect(read(withDepends(`imports.web: ${one}; `, 'notes.md')).scopes['write']).toBe(
+				read(withDepends(`imports.web: ${two}; `, 'notes.md')).scopes['write'],
+			)
+		}
+	})
+
+	it('E23: adds none for a skill that does not opt in (R178, R255)', () => {
+		const skill = (target: string) =>
+			scopedSkill({
+				'references/write.md': `<!-- ail 1.0; imports.web: ${target}; depends: web -->\n# Write\n\nText.\n`,
+			})
+		expect(read(skill('https://example.com/a')).scopes).toEqual(read(skill('https://example.com/b')).scopes)
+	})
+})

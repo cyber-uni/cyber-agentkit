@@ -129,3 +129,11 @@ Record before 2026-12-23: (induced, .agents/spec/skill-design/test/README.md R23
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#729; added sdd.decided-by cyber-agentkit#729.
 
 Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test#R239; added sdd.from instruction-explain#R40; added sdd.from instruction-model#K6; removed sdd.from .agents/spec/skill-design/test/README.md R239; removed sdd.from .agents/spec/instruction-explain/README.md R40; removed sdd.from .agents/spec/instruction-model/README.md K6.
+
+## E22
+
+Induced from `follow` (cyber-agentkit#795).
+
+## E23
+
+Induced from `follow` (cyber-agentkit#795).

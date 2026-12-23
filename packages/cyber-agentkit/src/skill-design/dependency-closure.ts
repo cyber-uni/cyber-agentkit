@@ -448,20 +448,36 @@ export function closureOf(
 	}
 
 	const follow = ({ from, edge }: Seed) => {
-		if (edge.parsed.kind === 'url') return
+		// A short key whose target adds no input when it is written out is still an input by what it stands for, so pointing
+		// the key at another target makes the scope stale (R255). A target written out is in the text, which is hashed.
+		const written = edge.standsFor ?? edge.target
+		const nameTarget = () => {
+			if (edge.key !== undefined) missing.set(`${written} (target of a short key)`, `(target) ${written}`)
+		}
 		const where = isReferenceKey(from) ? labelOf(from) : from
-		const note = (why: string) => unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\` ${why}`)
+		const stands = edge.standsFor === undefined ? '' : `, which stands for \`${edge.standsFor}\`,`
+		const note = (why: string) =>
+			unresolved.add(`${where} line ${edge.line}: the edge \`${edge.target}\`${stands} ${why}`)
+		const noInput = (why: string) => {
+			note(why)
+			nameTarget()
+		}
+		if (edge.reason === 'unusable-short-key')
+			return noInput('is written with a short key whose declaration cannot be used')
+		if (edge.reason === 'second-fragment') return noInput('adds an address to a URL that already has a fragment')
+		if (edge.parsed.kind === 'url' || edge.parsed.kind === 'asset') return nameTarget()
 		if (edge.reason === 'invalid-target')
-			return note('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')
+			return noInput('is not a file, `#id`, `path#id`, or `ref:<name>` with an optional `#id`')
 		const named = edge.reference !== undefined
 		const key = named ? referenceKey(edge.reference as string) : edge.path
 		if (!named && isReferenceKey(from) && key !== from)
-			return note('names a file, and a reference does not say where it lives')
-		if (!named && leavesFolder(key)) return note('names a file outside the skill folder')
-		if (!named && (isBuiltScript(key) || wholes.has(key))) return
+			return noInput('names a file, and a reference does not say where it lives')
+		if (!named && leavesFolder(key)) return noInput('names a file outside the skill folder')
+		if (!named && isBuiltScript(key)) return nameTarget()
+		if (!named && wholes.has(key)) return
 		if (named && wholes.has(key)) return
 		// With no resolver a reference is not looked up, so its edge stays unchecked and is not reported (R232).
-		if (named && !models.resolves) return
+		if (named && !models.resolves) return nameTarget()
 		const text = models.text(key)
 		if (text === undefined) {
 			if (named) {
@@ -469,9 +485,9 @@ export function closureOf(
 				missing.set(labelOf(key), `(unresolved) ${edge.reference}`)
 				return
 			}
-			note(models.isFolder(key) ? 'names a folder, not a file' : 'names a file that is not there')
-			if (models.isFolder(key)) return
-			missing.set(`${key} (unresolved edge)`, `(unresolved) ${edge.target}`)
+			if (models.isFolder(key)) return noInput('names a folder, not a file')
+			note('names a file that is not there')
+			missing.set(`${key} (unresolved edge)`, `(unresolved) ${written}`)
 			return
 		}
 		if (edge.id === undefined) return root(key)

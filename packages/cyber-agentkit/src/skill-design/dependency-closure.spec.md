@@ -110,3 +110,18 @@ through the instruction model and leaves hashing and the report to its callers. 
   named by its full address, and follows the entry's own edges. A change elsewhere in its section leaves the input as it
   was.
   <!-- ail sdd.from: test#R239, instruction-explain#R40, instruction-model#K6; sdd.decided-by: cyber-agentkit#729 -->
+- **E22** (induced) An edge written with a short key reaches what the same edge reaches with the target written in the key's place: the section or entry, the file, the named reference, or the missing file, under the same input names.
+  <!-- ail sdd.from: test#R255 -->
+- **E23** (induced) An edge written with a short key whose target adds no input when it is written out (a URL, an asset, a file outside the skill folder, a folder, a built script, a target that cannot be used) adds one named by the target, `<target> (target of a short key)`, so another target makes the scope stale. A skill that does not opt in takes no input from an edge, so it takes none here.
+  <!-- ail sdd.from: test#R255 -->
+
+## Decision graph
+
+The graph shows the statements about short keys.
+
+```mermaid
+flowchart TD
+  A[an edge written with a short key] --> D{what holds}
+  D -->|"E22: the target written out adds an input"| O22([the same inputs])
+  D -->|"E23: the target written out adds none"| O23([an input named by the target])
+```

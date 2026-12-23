@@ -40803,6 +40803,28 @@
 							"resolved": []
 						}
 					]
+				},
+				"E22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R255",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
+				},
+				"E23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "test#R255",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R255"
+							]
+						}
+					]
 				}
 			},
 			"retired": []
