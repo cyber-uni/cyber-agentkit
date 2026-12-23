@@ -21,3 +21,23 @@ Induced from src/assets/select-asset.ts: the second round of the fix for writes 
 ## E5
 
 Induced from src/assets/select-asset.ts: the second round of the fix for writes through links.
+
+## E6
+
+Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.
+
+## E7
+
+Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.
+
+## E8
+
+Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.
+
+## E9
+
+Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.
+
+## E10
+
+Induced from src/assets/select-asset.ts: Third round of the fix for writes through links, after a cold review.

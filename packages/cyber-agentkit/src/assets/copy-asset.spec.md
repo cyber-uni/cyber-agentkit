@@ -29,6 +29,8 @@ Copies the file a source holds under a name into the project or user `assets/` f
   <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
 - **E7** (induced) a project destination that a link leads into a `.git` or `node_modules` folder is refused with `path-invalid`, and nothing is written.
   <!-- ail sdd.from: asset#R80, src/assets/copy-asset.ts -->
+- **E8** (induced) in the home folder, links under the project `assets/` folder are followed.
+  <!-- ail sdd.from: asset#R99, src/assets/copy-asset.ts -->
 
 ## Decision graph
 
@@ -42,4 +44,5 @@ flowchart TD
   D -->|"E5: the destination is on a dangling link"| O5([refused])
   D -->|"E6: a user destination is in a linked folder"| O6([the linked file is written])
   D -->|"E7: a link leads a project destination into .git or node_modules"| PE7([refused])
+  D -->|"E8: the root is the home folder"| PE8([the link is followed])
 ```

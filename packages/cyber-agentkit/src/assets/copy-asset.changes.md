@@ -33,3 +33,7 @@ Cold review of the fix for writes through links: the text said more, or less, th
 ## E7
 
 Induced from src/assets/copy-asset.ts: the second round of the fix for writes through links.
+
+## E8
+
+Induced from src/assets/copy-asset.ts: Third round of the fix for writes through links, after a cold review.

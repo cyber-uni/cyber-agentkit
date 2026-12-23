@@ -148,6 +148,8 @@ Cold review of the fix for writes through links: the text said more, or less, th
 
 Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
 
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
 ## R3
 
 Record before 2026-12-23: (induced, UC1)
@@ -222,6 +224,8 @@ Cold review of the fix for writes through links: the text said more, or less, th
 
 Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
 
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
 ## R11
 
 Record before 2026-12-23: (induced, UC2)
@@ -255,6 +259,8 @@ Cold review of the fix for writes through links: the text said more, or less, th
 Second round of the fix for writes through links: refusals of looping links and dangling selection links. Updated through the command: text.
 
 The dangling-link refusal moved to R98, to keep the criterion short. Updated through the command: text.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
 ## K7
 
@@ -516,6 +522,8 @@ Induced from link-location: the edge follows how the code is split.
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
 
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
 ## UC2.8
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
@@ -524,9 +532,13 @@ Second round of the fix for writes through links, after a cold review: induced f
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
 
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
 ## R97
 
 Second round of the fix for writes through links, after a cold review: induced from the code.
+
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
 
 ## R96.1
 
@@ -554,6 +566,30 @@ Second round of the fix for writes through links: induced from the code.
 
 The dangling link is found by link-location. Updated through the command: added sdd.from src/assets/link-location.ts.
 
+Third round of the fix for writes through links, after a cold review. Updated through the command: text.
+
 ## R98.1
 
 Induced from select-asset: the edge follows how the code is split.
+
+## K11
+
+Third round of the fix for writes through links, after a cold review.
+
+## R99
+
+Third round of the fix for writes through links, after a cold review.
+
+The selection follows the same rule. Updated through the command: added sdd.from src/assets/select-asset.ts.
+
+## R98.2
+
+Induced from skill-assets: the edge follows how the code is split.
+
+## R99.1
+
+Induced from select-asset: the edge follows how the code is split.
+
+## R99.2
+
+Induced from copy-asset: the edge follows how the code is split.

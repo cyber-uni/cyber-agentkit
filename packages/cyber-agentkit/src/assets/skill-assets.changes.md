@@ -29,3 +29,23 @@ Induced from src/assets/skill-assets.ts: the second round of the fix for writes 
 ## E7
 
 Induced from src/assets/skill-assets.ts: the second round of the fix for writes through links.
+
+## E8
+
+Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+## E9
+
+Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+## E10
+
+Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+## E11
+
+Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.
+
+## E12
+
+Induced from src/assets/skill-assets.ts: Third round of the fix for writes through links, after a cold review.

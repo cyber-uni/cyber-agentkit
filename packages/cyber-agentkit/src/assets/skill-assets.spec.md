@@ -29,6 +29,16 @@ Lists, shows, writes, and deletes the files of one skill's `assets/` folder, and
   <!-- ail sdd.from: asset#R2, src/assets/skill-assets.ts -->
 - **E7** (induced) a path through a linked folder that stays inside `assets/` is shown, written, and deleted as any path, and `list` lists no file through it.
   <!-- ail sdd.from: asset#UC1.6, src/assets/skill-assets.ts -->
+- **E8** (induced) once any link is followed, a location at or below the repository's `.git` or `node_modules` is refused, in any case of letters.
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+- **E9** (induced) that holds when `.git` or `node_modules` is itself a link to another folder.
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+- **E10** (induced) a link that goes by `node_modules` to a workspace folder is written through, and a worktree's git folder is refused as outside the repository.
+  <!-- ail sdd.from: asset#R97, src/assets/skill-assets.ts -->
+- **E11** (induced) the repository is the nearest folder at or above the root that holds `.git`, above a nested workspace root.
+  <!-- ail sdd.from: asset#K11, src/assets/skill-assets.ts -->
+- **E12** (induced) a `create` below a dangling link that stays in bounds is refused with `path-invalid`, naming the link.
+  <!-- ail sdd.from: asset#R98, src/assets/skill-assets.ts -->
 
 ## Decision graph
 
@@ -42,4 +52,9 @@ flowchart TD
   D -->|"E5: a link leads a write into .git or node_modules"| PE5([refused])
   D -->|"E6: a folder of either name that no link leads to, or a link that leads to neither"| PE6([written])
   D -->|"E7: a path through a linked folder that stays inside"| PE7([served])
+  D -->|"E8: a linked path reaches .git or node_modules of the repository"| PE8([refused])
+  D -->|"E9: .git or node_modules is itself a link"| PE9([refused])
+  D -->|"E10: a link goes by node_modules to a workspace folder, or to the git folder of a worktree"| PE10([written or refused])
+  D -->|"E11: a workspace root is nested below the git folder"| PE11([the git folder is the repository])
+  D -->|"E12: create below a dangling link"| PE12([refused])
 ```
