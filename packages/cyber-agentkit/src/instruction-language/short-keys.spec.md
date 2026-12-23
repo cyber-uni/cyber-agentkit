@@ -61,6 +61,16 @@ reads the key. Whether a declared file is there is asked through the lookup the 
   <!-- ail sdd.from: imports#R23 -->
 - **E21** (induced) One layer read by itself has only the short keys it declares: a use of another layer's is an edge to a file that is not there.
   <!-- ail sdd.from: imports#R24 -->
+- **E22** (induced) Renaming, moving, splitting, or merging a declaration changes the address of each use written with a short key that names it, in the file and in each named file, in either form of declaration, and keeps the short key as written.
+  <!-- ail sdd.from: imports#R15 -->
+- **E23** (induced) Deleting a declaration is refused while a use written with a short key names it, and tracing it lists each such use as written, with its file and line. A key of the same name that a file declares for another target is no use of it.
+  <!-- ail sdd.from: imports#R15 -->
+- **E24** (induced) `formatInstructionFile` keeps each declaration and each use as written, and a comment before the first heading that holds a key with a dot and is not the opt-in comment stays a comment of its own, in canonical form, in its place, with one blank line between it and a heading. Any other comment there is merged into the opt-in comment.
+  <!-- ail sdd.from: imports#R22 -->
+- **E25** (induced) `proposeInstructionInit` proposes no dependency for a link when a dependency of the section names the link's file as a whole, or the same address of it, through a short key, and never proposes a declaration.
+  <!-- ail sdd.from: imports#R20 -->
+- **E26** (induced) In the syntax tree, a target written with a short key gives what the key stands for with the address, whole and split into its parts, and the front matter node gives each declaration with the ranges of its key and value.
+  <!-- ail sdd.from: imports#{R18, R19} -->
 
 ## Decision graph
 
@@ -90,4 +100,9 @@ flowchart TD
   D -->|"E19: no layer declares a key"| O19([the text is unchanged])
   D -->|"E20: a composed reference declares a key for a path"| O20([the use does not resolve])
   D -->|"E21: one layer is read by itself"| O21([another layer's key names nothing])
+  D -->|"E22: a declaration a use names is changed"| O22([the address changes and the key stays])
+  D -->|"E23: a declaration a use names is deleted or traced"| O23([each use is listed])
+  D -->|"E24: a file with short keys or a tool comment is formatted"| O24([both stay as written, apart])
+  D -->|"E25: a dependency covers a link through a short key"| O25([nothing is proposed for it])
+  D -->|"E26: a syntax tree is read"| O26([it gives what each key stands for])
 ```

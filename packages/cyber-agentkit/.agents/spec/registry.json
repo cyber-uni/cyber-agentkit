@@ -37346,6 +37346,62 @@
 							]
 						}
 					]
+				},
+				"E22": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						}
+					]
+				},
+				"E23": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R15",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R15"
+							]
+						}
+					]
+				},
+				"E24": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R22",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R22"
+							]
+						}
+					]
+				},
+				"E25": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#R20",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R20"
+							]
+						}
+					]
+				},
+				"E26": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "imports#{R18, R19}",
+							"resolved": [
+								".agents/spec/instruction-model/imports/spec.md#R18",
+								".agents/spec/instruction-model/imports/spec.md#R19"
+							]
+						}
+					]
 				}
 			},
 			"retired": []

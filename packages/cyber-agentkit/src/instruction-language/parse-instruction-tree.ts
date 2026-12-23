@@ -83,6 +83,8 @@ export type InstructionTreeAil = {
 			ranges: InstructionRange[]
 			targets: InstructionTreeTarget[]
 		}
+		/** The `ail.imports.<key>` and `ail.implements.<key>` declarations, as written, each with the range of its key and value. */
+		declarations?: { key: string; keyRange: InstructionRange; value?: { text: string; range: InstructionRange } }[]
 	}
 }
 
@@ -92,7 +94,10 @@ export type InstructionTreeTarget = {
 	item: number
 	/** The target, whole: for the `R2` of `a.md#{R1, R2}`, `a.md#R2`. */
 	target: string
+	/** What it names; for a target written with a short key, what that key stands for with the address. */
 	parsed: InstructionTarget
+	/** The target the short key it is written with stands for, with its address; absent when it is written with none. */
+	standsFor?: string
 	/** Where it is written: the item, or, in a group, its address or the range that takes it in. */
 	range: InstructionRange
 	/** The grammar parts written there; none for one a range takes in. */
@@ -155,7 +160,24 @@ export function parseInstructionTree(
 		const declared = frontMatterAil(source)
 		if (declared !== undefined) root.ail = { ...root.ail, frontMatter: frontMatterOf(source, declared) }
 	}
+	readShortKeys(root, model)
 	return { path, root, model }
+}
+
+/** Gives each target written with a short key what the key stands for in the file (instruction-model/imports R19). */
+function readShortKeys(root: InstructionTreeNode, model: InstructionModel): void {
+	const uses = new Map(model.edges.flatMap((edge) => (edge.standsFor === undefined ? [] : [[edge.target, edge]])))
+	if (uses.size === 0) return
+	const targets = [
+		...collect(root).flatMap((node) => node.ail?.annotation?.keys ?? []),
+		...(root.ail?.frontMatter?.depends ? [root.ail.frontMatter.depends] : []),
+	].flatMap((key) => key.targets ?? [])
+	for (const target of targets) {
+		const use = uses.get(target.target)
+		if (use?.standsFor === undefined) continue
+		target.parsed = use.parsed
+		target.standsFor = use.standsFor
+	}
 }
 
 function frontMatterOf(
@@ -194,6 +216,15 @@ function frontMatterOf(
 						ranges: depends.map((item) => item.range),
 						targets: depends.flatMap((item, index) => treeTargets(index, item.text, item.range)),
 					},
+				}),
+		...(declared.declarations === undefined
+			? {}
+			: {
+					declarations: declared.declarations.map(({ key, keySpan, value }) => ({
+						key,
+						keyRange: span(keySpan.start, keySpan.end),
+						...(value === undefined ? {} : { value: { text: value.plain, range: span(value.start, value.end) } }),
+					})),
 				}),
 	}
 }

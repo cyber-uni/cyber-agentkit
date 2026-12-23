@@ -85,3 +85,23 @@ Induced from `namedBy`, `layMetadata` (cyber-agentkit#795).
 ## E21
 
 Induced from `namedBy` (cyber-agentkit#795).
+
+## E22
+
+Induced from `usesOf`, `rewriteUses` (cyber-agentkit#795).
+
+## E23
+
+Induced from `dependentsAcross` (cyber-agentkit#795).
+
+## E24
+
+Induced from `isToolComment`, `formatInstructionFile` (cyber-agentkit#795).
+
+## E25
+
+Induced from `covered` (cyber-agentkit#795).
+
+## E26
+
+Induced from `readShortKeys`, `frontMatterOf` (cyber-agentkit#795).
