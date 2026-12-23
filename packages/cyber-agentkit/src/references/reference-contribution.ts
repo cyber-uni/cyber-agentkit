@@ -1,7 +1,7 @@
 import { type Dirent, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { WarnFn } from './reference-codes.js'
-import { hasBody, type MergeOperation, parseDocument, readMergeOperation } from './reference-document.js'
+import { hasBody, type MergeOperation, parseDocument, readMergeOperation, withoutMark } from './reference-document.js'
 import { dataExtensions, formatOfFile, type ReferenceFormat } from './reference-format.js'
 import type { ReferenceLayer } from './reference-layers.js'
 import {
@@ -117,7 +117,7 @@ export function readContribution(
 			label,
 			path: hit.path,
 			metadata,
-			body: hit.raw,
+			body: withoutMark(hit.raw),
 			hasBody: held,
 			whole: true,
 			format: format as ReferenceFormat,

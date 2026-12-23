@@ -22,13 +22,18 @@ export type ParsedDocument = { metadata: Record<string, unknown>; body: string }
 
 export const frontmatterPattern: RegExp = /^---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/
 
+/** The text without the byte order mark some editors put first, which would hide its front matter or its first heading (R224). */
+export function withoutMark(text: string): string {
+	return text.startsWith('\uFEFF') ? text.slice(1) : text
+}
+
 /**
  * Frontmatter that is not a YAML mapping is dropped with a warning, never passed off as body text. A Windows line ending
  * is read as `\n`, so a heading or a marker is found whatever line endings the file has (R223). A command that writes
  * edits the file's own text, not this body.
  */
 export function parseDocument(raw: string, warn: WarnFn): ParsedDocument {
-	const text = raw.replaceAll('\r\n', '\n')
+	const text = withoutMark(raw).replaceAll('\r\n', '\n')
 	const match = frontmatterPattern.exec(text)
 	if (!match) return { metadata: {}, body: text }
 	const body = text.slice(match[0].length)

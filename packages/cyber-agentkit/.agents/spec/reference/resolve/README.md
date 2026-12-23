@@ -226,6 +226,9 @@ Edge IDs are in [graph.md](./graph.md).
 - R223 (induced, from the code; cyber-agentkit#781) A Markdown contribution reads the same whatever line endings its file
   has: a Windows line ending is read as a plain one, so composing files that differ only in their line endings gives the
   same text, sections, and warnings. Loading changes no file. (UC1)
+- R224 (induced, from the code; cyber-agentkit#785) A reference reads the same with and without a byte order mark at the
+  start of its files, in Markdown and in the other formats. A command that edits a file's front matter changes the block
+  that is there, and keeps the mark first. A bundled copy holds no mark. (UC1)
 - R42 (UC1): A merge marker under a heading applies that operation to that section alone; a section with no marker
   takes its document's operation.
 - R50 (UC1): A contribution with no body changes nothing, except with `remove`.
