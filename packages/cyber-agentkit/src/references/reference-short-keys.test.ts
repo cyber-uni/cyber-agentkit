@@ -80,6 +80,20 @@ describe('short keys of a composed reference (instruction-model/imports R11, R23
 		}
 	})
 
+	it('E29: takes the first of two declarations of a key one layer writes in its comment (R4, R11)', () => {
+		const lower = `<!-- ail 1.0; imports.docs: ref:first; implements.docs: ref:second -->\n\n${use('Base', 'docs')}`
+		const { model } = composed(front('  ail.imports.mine: ref:mine\n', use('Mine', 'mine')), lower)
+		expect(declared(model)).toEqual({ docs: 'import ref:first', mine: 'import ref:mine' })
+	})
+
+	it('E30: keeps the declarations of a lower comment under a layer that patches it, and none under one that replaces it (R28)', () => {
+		const lower = `<!-- ail 1.0; imports.docs: ref:old; imports.theirs: ref:theirs -->\n\n${use('Base', 'theirs')}`
+		const upper = `<!-- ail 1.0; imports.docs: ref:new -->\n\n${use('Mine', 'docs')}`
+		const merged = (merge: string) => declared(composed(`---\nmerge: ${merge}\n---\n\n${upper}`, lower).model)
+		expect(merged('patch')).toEqual({ docs: 'import ref:new', theirs: 'import ref:theirs' })
+		expect(merged('replace')).toEqual({ docs: 'import ref:new' })
+	})
+
 	it('E18: takes the declarations of a comment-form layer when another layer opts in by front matter (R11)', () => {
 		const comment = (target: string) => `<!-- ail 1.0; imports.docs: ${target} -->\n\n${use('Own', 'docs')}`
 		const opted = (target: string) => front(`  ail.imports.docs: ${target}\n`, use('Other', 'docs'))

@@ -95,6 +95,23 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 		})
 	})
 
+	it('E1: is what precedes a `#` with an address, so `[web#]` is no mention (R1, R7)', () => {
+		each({ 'imports.web': 'https://example.com/a' }, '# T\n\nSee [web#] and [web#x].\n', (model) =>
+			expect(model.mentions?.map(({ target }) => target)).toEqual(['web#x']),
+		)
+	})
+
+	it('E31: a use of a key whose declaration cannot be used is reported beside the declaration, and says so (R26)', () => {
+		for (const [target, code] of [
+			['a.md#x', 'invalid-declaration'],
+			['ref:recipe@1', 'import-version'],
+		] as const)
+			each({ 'imports.k': target }, '# T\n<!-- ail id: t; depends: k -->\n\nSee [k#R1].\n', (model) => {
+				expect(codes(model)).toEqual([code, 'unresolved-edge', 'unresolved-mention'])
+				for (const { message } of model.problems.slice(1)) expect(message).toContain('`k` cannot be used')
+			})
+	})
+
 	it('E1: starts from the folder a dependency starts from, in a file read by its path (R23)', () => {
 		const model = parseInstructionFile(
 			'<!-- ail 1.0; imports.ctl: controller.md; depends: ctl#setup, controller.md#setup -->\n# T\n',
@@ -288,6 +305,11 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 				line: 2,
 			},
 		])
+		// A line of any other form gives no declaration and no problem (R25).
+		for (const value of ['scaffold.recipe', 'scaffold.recipe@', 'scaffold.recipe@v1', '"@1"', 'scaffold.recipe@1.2']) {
+			const model = read(`implements: ${value}`)
+			expect([value, model?.declarations, model?.problems]).toEqual([value, undefined, []])
+		}
 		// Another tool's record of the same name is its own.
 		for (const line of ['implements:\n  - ../spec.md', 'implements: ../spec.md', 'implements:\n  test: ./README.md'])
 			expect(read(line)?.declarations).toBeUndefined()

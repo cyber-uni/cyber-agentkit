@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { type InputOptions, inputHashes } from './input-hashes.js'
@@ -106,6 +106,49 @@ describe('a dependency written with a short key adds what it stands for (skill-d
 				}),
 			).scopes['write']
 		expect(files('notes.md', 'shared.md')).not.toBe(files('shared.md', 'notes.md'))
+	})
+
+	it('E26: names the target of a key, whatever it is, and says why the use reaches nothing (R255)', () => {
+		const withScript = (keys: string, items: string) => {
+			const skill = withDepends(keys, items)
+			mkdirSync(join(skill.folder, 'scripts'), { recursive: true })
+			writeFileSync(join(skill.folder, 'scripts/a.mjs'), 'one')
+			return skill
+		}
+		for (const [target, use, names, why] of [
+			['a.md#x', 'k', 'k', 'declaration cannot be used'],
+			['https://example.com/a#b', 'k#c', 'https://example.com/a#b#c', 'already has a fragment'],
+			['../assets', 'k', '../assets', undefined],
+			['..', 'k', '..', 'names a folder, not a file'],
+			['../scripts/a.mjs', 'k', '../scripts/a.mjs', undefined],
+			['ref:voice.guide', 'k#tone', 'ref:voice.guide#tone', undefined],
+		] as const) {
+			const skill = withScript(`imports.k: ${target}; `, use)
+			const found = read(skill)
+			const notes = (found.unresolvedEdges ?? []).filter((line) => line.includes(`\`${use}\``))
+			const names_ = Object.keys(found.inputs?.['write'] ?? {})
+			expect(names_, target).toContain(`${names} (target of the short key in \`${use}\`, references/write.md)`)
+			if (why !== undefined) expect(notes.join(), target).toContain(why)
+			else if (target !== '../assets') expect(notes, target).toEqual([])
+			// A script is its tests' to cover, and a reference no resolver answers for is not looked up: neither is an input.
+			expect(
+				names_.filter((name) => /a\.mjs|voice\.guide/.test(name) && !name.includes('target of')),
+				target,
+			).toEqual([])
+		}
+	})
+
+	it('E26: names the file a reference loaded by name points a key at, which it cannot say where to find (R255)', () => {
+		const guide = (target: string) =>
+			voiceGuide.replace('metadata:\n', `metadata:\n  ail.imports.k: ${target}\n  ail.depends: k\n`)
+		const hashed = (target: string) =>
+			read(
+				voiceSkill(', ref:voice.guide'),
+				runReference('voice.guide', () => guide(target)),
+			)
+		const found = hashed('a.md')
+		expect(found.unresolvedEdges?.join()).toContain('a reference does not say where it lives')
+		expect(found.scopes['root']).not.toBe(hashed('b.md').scopes['root'])
 	})
 
 	it('E25: notes that a file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', () => {

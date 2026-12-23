@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { checkInstructionFile } from '../instruction-language/check-instruction-file.js'
 import { checkInstructionLanguage, usesInstructionLanguage } from './instruction-checks.js'
 import { byId, goodSkillMd, makeSkill } from './skill-design.fixtures.js'
 
@@ -304,6 +305,19 @@ describe('short keys in a skill (instruction-model/imports R3 to R7, R13, R17, R
 		const own = outcomes(declares(lines))
 		for (const id of ['INL-5', 'INL-6'])
 			expect(own[id]).toMatchObject({ status: 'skipped', message: expect.stringContaining('twice') })
+	})
+
+	it('E15: says nothing of an asset and of a tool key in the opt-in comment (R27)', () => {
+		const files = { 'references/b.md': '<!-- ail 1.0; imports.pic: asset:logo.png; sdd.state: draft -->\n\n# B\n' }
+		const text = files['references/b.md']
+		const warned = checkInstructionFile(text, 'references/b.md')
+		expect(warned.optedIn && warned.warnings.map(({ code }) => code)).toEqual([
+			'unsupported-asset',
+			'misplaced-tool-key',
+		])
+		const found = Object.values(outcomes(optedMd, files))
+		expect(found.filter(({ status }) => status === 'fail')).toEqual([])
+		expect(JSON.stringify(found)).not.toMatch(/asset|sdd\.state/)
 	})
 
 	it('E12: INL-8 says nothing of a link a dependency covers through a short key (R21)', () => {

@@ -108,6 +108,18 @@ describe('instruction explain on short keys (instruction-explain R35, R46)', () 
 		])
 	})
 
+	it('E41: reads one in no scope for a skill that does not opt in (R35, skill-design/test R178)', async () => {
+		const files = (version: string) =>
+			explainSkill({
+				'SKILL.md': (explainSkillFiles['SKILL.md'] as string).replace('  ail: "1.0"\n', version),
+				'references/route.md': '<!-- ail 1.0; imports.mine: notes.md; depends: mine -->\n# Route\n',
+			})
+		const scopes = async (version: string) =>
+			(await data(join(files(version).folder, 'references/route.md'))).sections[0]?.stale.declarations
+		expect(await scopes('')).toMatchObject([{ key: 'mine', scopes: [] }])
+		expect(await scopes('  ail: "1.0"\n')).toMatchObject([{ key: 'mine', scopes: ['root', 'route'] }])
+	})
+
 	it('E42: says that a file cannot be read when its front matter writes a declaration twice (instruction-model/imports R5)', async () => {
 		write('o.md', '---\nmetadata:\n  ail: "1.0"\n  ail.imports.k: a.md\n  ail.imports.k: a.md\n---\n\n# O\n')
 		const text = await explain(write('AGENTS.md', '<!-- ail 1.0; depends: o.md#a -->\n# A\n'))

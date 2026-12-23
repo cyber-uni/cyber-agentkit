@@ -58,6 +58,25 @@ describe('declarations of short keys are no input (skill-design/test R224, R226,
 		expect(after.outside?.['write']).not.toBe(before.outside?.['write'])
 	})
 
+	it('E14: leaves them for a declaration in the opt-in comment of a SKILL.md with no front matter (R224, R253)', () => {
+		const skill = optedInSkill()
+		const file = join(skill.folder, 'SKILL.md')
+		const body = readFileSync(file, 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '')
+		// The body alone, as a skill whose front matter does not read is given.
+		const hashed = (opened: string) => {
+			writeFileSync(file, `${opened}\n${body}`)
+			const read = { ...skill, frontmatter: undefined, body: `${opened}\n${body}` }
+			// Where the text lies in the file is told as well, which an edit is matched by (instruction-explain R28).
+			const closures = scopeClosures(read) as ScopeClosures
+			expect(closures.scopes['root']?.covers['SKILL.md root text']?.texts).toMatchObject([{ spans: expect.any(Array) }])
+			return inputHashes(read, criteria) as InputHashes
+		}
+		const before = hashed(comment)
+		const after = hashed('<!-- ail 1.0; imports.ctl: references/audit.md -->')
+		expect(Object.keys(before.scopes)).toContain('root')
+		expect(after.scopes).toEqual(before.scopes)
+	})
+
 	it('E14: leaves them when the skill does not opt in and a file it reads does, whole or in an eval folder (R253)', () => {
 		const file = (declares: string) => `---\nmetadata:\n${declares}---\n\n# Write\n\nFollow [the guide](style.md).\n`
 		const skill = scopedSkill({
