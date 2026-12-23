@@ -1169,6 +1169,37 @@ describe('composed output is canonical (annotations R201)', () => {
 		expect(same.content?.match(/<!-- ail id: a -->/g)).toHaveLength(1)
 	})
 
+	const optInFront = '---\nmetadata:\n  ail: "1.0"\n---\n'
+
+	it.each([
+		['front matter', optInFront],
+		['a comment', `${optInComment}\n\n`],
+	])('R221: an opt-in only a middle layer holds puts the composed text in canonical form: %s', (_, optIn) => {
+		const resolved = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n<!-- merge: combine -->\n\nMine.\n' }),
+			layer('user', { [`${name}.md`]: `${optIn}## B\n\nUser.\n` }),
+			layer(
+				'plugin',
+				{ [`${name}.md`]: '## A\n\n- **R1** item\n\n  <!--ail depends: #b-->\n\n## B\n<!-- ail id: b -->\n\nEnd.\n' },
+				'a',
+			),
+		)
+
+		expect(resolved.content).toContain('- **R1** item\n  <!-- ail depends: #b -->\n')
+	})
+
+	it('R222: a text format refuses is given as composed, with the notice after the opt-in comment', () => {
+		const notice = 'Where these sections conflict, the later text wins.'
+		const twice = '## A\n<!-- ail id: b -->\n\nBase.\n\n## B\n<!-- ail id: b -->\n\nEnd.\n'
+		const { content = '' } = resolve(
+			layer('repo', { [`${name}.md`]: '## A\n<!-- merge: combine -->\n\nMine.\n' }),
+			layer('plugin', { [`${name}.md`]: `Intro.\n\n${optInComment}\n\n${twice}` }, 'a'),
+		)
+
+		expect(formatInstructionFile(content, 'AGENTS.md')).toMatchObject({ status: 'refused' })
+		expect(content.startsWith(`Intro.\n\n${optInComment}\n\n${notice}\n\n## A\n`)).toBe(true)
+	})
+
 	it('R183: a tool comment that opens the text of one layer joins the run another layer annotates', () => {
 		const resolved = resolve(
 			layer('repo', { [`${name}.md`]: '## A\n\n<!-- toc: false -->\nMine.\n' }),
