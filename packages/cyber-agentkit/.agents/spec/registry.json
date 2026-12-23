@@ -30512,6 +30512,24 @@
 		},
 		".agents/spec/skill-design/test/realization.md": {
 			"statements": {
+				"R163.1": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "rounds",
+							"resolved": []
+						}
+					]
+				},
+				"R163.2": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "command",
+							"resolved": []
+						}
+					]
+				},
 				"R177.1": {
 					"references": [
 						{
@@ -40372,6 +40390,22 @@
 							"item": "test#R246",
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#R246"
+							]
+						}
+					]
+				},
+				"E7": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "src/skill-design/test-rounds.ts",
+							"resolved": []
+						},
+						{
+							"list": "sdd.serves",
+							"item": "test#R163",
+							"resolved": [
+								".agents/spec/skill-design/test/README.md#R163"
 							]
 						}
 					]

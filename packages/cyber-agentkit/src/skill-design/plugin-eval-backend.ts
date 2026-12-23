@@ -706,7 +706,10 @@ export async function runPluginEvalTest(
 				const reached = (rows.slice(before) as Row[]).find(limitReached)
 				if (reached && (!failed.length || options.keepGoing)) {
 					limited = true
-					rows.push(...neverStarted(plan, planned.slice(number).flat(), reached))
+					// Only the runs this backend would have made: no case it cannot grade, and no baseline when none runs.
+					const later = new Set(planned.slice(number).flat())
+					const cases = runnableCases(plan).flatMap((item) => (later.has(item.id) ? [item.id] : []))
+					rows.push(...neverStarted(dropped ? { ...plan, noBaseline: true } : plan, cases, reached))
 					return { failed, stop: true }
 				}
 				return { failed }

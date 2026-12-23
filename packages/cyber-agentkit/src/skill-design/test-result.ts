@@ -204,6 +204,8 @@ export type Incomplete = {
 	left: RunSlot[]
 	/** Set by `skill test` on a result it can resume (R163): what the skill and plan were, so a change refuses it. */
 	fingerprint?: string
+	/** The rounds the stopped test ran in, which a resume takes up (R163); absent in an older result. */
+	rounds?: string[][]
 	/** The options the run was made with, which a resume uses again. */
 	options?: ResumeOptions
 	/** The file beside this result holding the runs it finished, which a resume merges with its own. */

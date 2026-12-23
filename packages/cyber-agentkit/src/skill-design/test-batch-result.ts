@@ -101,7 +101,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 }
 
 /** The rounds of every batch as one count, a batch that records none being one round (R246). */
-function mergeRounds(results: TestResult[]): RoundsRun {
+export function mergeRounds(results: TestResult[]): RoundsRun {
 	const failed = joinBy(results, (item) => item.rounds?.failed)
 	const notReached = joinBy(results, (item) => item.rounds?.notReached)
 	const problem = results.find((item) => item.rounds?.problem)?.rounds?.problem

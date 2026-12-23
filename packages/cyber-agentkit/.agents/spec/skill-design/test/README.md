@@ -340,9 +340,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   result records which sandbox did not run and lists the paths outside the run's folder its shell commands changed. It
   can be accepted as the expected result like any other.
   <!-- ail sdd.from: UC6.24 -->
-- **R163** (induced) `test` asked to resume runs only the runs an incomplete result has left, and the result holds the
-  runs it had and the new ones, as one run of the whole test would. It refuses, and runs nothing, when the last result
-  is not incomplete, or when the skill or its eval cases changed since that result.
+- **R163** (induced) `test` asked to resume runs only the runs an incomplete result has left, and the result holds the runs it had and the new ones, as one run of the whole test would. It takes up the rounds of the stopped test where they stopped: every case with runs left in the round the usage limit cut off, still as that one round, then each later round that has runs left, with the same cases and in the same order. When the incomplete result records no rounds, every case with runs left is one round, whatever R241 says of a round's size, scope, and category. A failure stops these rounds, or does not, as R244 and R248 say. It refuses, and runs nothing, when the last result is not incomplete, or when the skill or its eval cases changed since that result.
   <!-- ail sdd.from: UC6.22 -->
 
 **Scopes and stale cases (UC6.11, UC6.14, UC6.25 to UC6.28)**

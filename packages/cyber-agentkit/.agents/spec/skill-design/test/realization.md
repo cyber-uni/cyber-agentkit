@@ -18,6 +18,13 @@ The pieces, in `src/skill-design/`: the rounds (`test-rounds.ts`), the batches (
 sample (`test-phases.ts`), the runner (`skill-test.ts`), and the command (`skill.command.ts`); and the `skill` skill's
 instructions.
 
+## R163
+
+- **R163.1** (induced) command -> rounds: [rounds intent](../../../../src/skill-design/test-rounds.spec.md#intent). Tests: vitest tests `src/skill-design/test-rounds.test.ts#E7`.
+  <!-- ail sdd.from: rounds -->
+- **R163.2** (induced) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `R163: a resume takes up the rounds where the limit stopped them, failed-last order included`.
+  <!-- ail sdd.from: command -->
+
 ## R177
 
 - **R177.1** (induced) command -> runner: integration test `src/skill-design/skill-test.command.test.ts` `runs every case the first time, then only the cases of the scope whose instructions changed, and says why`.

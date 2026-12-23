@@ -13,8 +13,8 @@ const sharedTextInput = 'SKILL.md shared text'
 /** The input names under which the root scope records its text, which holds the shared text. */
 const rootTextInputs: ReadonlySet<string> = new Set(['SKILL.md root text', 'SKILL.md body'])
 
-/** Why a round comes where it does: the usage limit cut its cases off partway, its cases failed last time, it probes shared text, or it is one of the rest. */
-export type RoundKind = 'interrupted' | 'failed-last' | 'probe' | 'scope'
+/** Why a round comes where it does: its cases failed last time, it probes shared text, or it is one of the rest. */
+export type RoundKind = 'failed-last' | 'probe' | 'scope'
 
 export type TestRound = {
 	kind: RoundKind
@@ -34,8 +34,6 @@ export function planRounds(
 	options: {
 		scopeOf: (id: string) => string
 		weightOf: (item: PlannedCase) => number
-		/** The cases a resume finds partly run: they finish first, as the round the limit cut off, so no finished run is lost. */
-		interrupted?: ReadonlySet<string>
 		failedLast?: ReadonlySet<string>
 		/** The scopes whose cases went stale through an input they share (`sharedChangedScopes`). */
 		probeScopes?: ReadonlySet<string>
@@ -69,9 +67,8 @@ export function planRounds(
 		}
 		return [...groups.values()].flatMap((group) => cut(group, kind, scopeOf((group[0] as PlannedCase).id)))
 	}
-	const interrupted = cases.filter((item) => options.interrupted?.has(item.id))
-	const failed = cases.filter((item) => !interrupted.includes(item) && options.failedLast?.has(item.id))
-	let rest = cases.filter((item) => !interrupted.includes(item) && !failed.includes(item))
+	const failed = cases.filter((item) => options.failedLast?.has(item.id))
+	let rest = cases.filter((item) => !failed.includes(item))
 	const probe: PlannedCase[] = []
 	for (const item of rest) {
 		const scope = scopeOf(item.id)
@@ -82,7 +79,16 @@ export function planRounds(
 	// One scope is no probe of text that several share.
 	const probes = probe.length > 1 ? cut(probe, 'probe') : []
 	if (probes.length) rest = rest.filter((item) => !probe.includes(item))
-	return [...cut(interrupted, 'interrupted'), ...grouped(failed, 'failed-last'), ...probes, ...grouped(rest, 'scope')]
+	return [...grouped(failed, 'failed-last'), ...probes, ...grouped(rest, 'scope')]
+}
+
+/**
+ * The rounds a resume takes up (R163): those of the stopped test that still have runs left, in their order, each cut to
+ * its cases with runs left. The first is the rest of the round the usage limit cut off.
+ */
+export function roundsLeft(rounds: string[][], left: { case: string }[]): string[][] {
+	const cases = new Set(left.map((item) => item.case))
+	return rounds.map((round) => round.filter((id) => cases.has(id))).filter((round) => round.length)
 }
 
 /** The scopes with stale cases that a changed input shared with another such scope made stale (R243). */

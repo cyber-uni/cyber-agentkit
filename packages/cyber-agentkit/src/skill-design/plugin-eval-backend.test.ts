@@ -629,7 +629,7 @@ describe('runPluginEvalTest', () => {
 	describe('in rounds (#793)', () => {
 		const ids = (planned: TestPlan, kind: string) =>
 			planned.cases.filter((item) => item.kind === kind).map((item) => item.id)
-		const inRounds = async (change: (run: Record<string, any>, name: string) => void, keepGoing = false) => {
+		const inRounds = async (change: (run: Record<string, any>, name: string) => void, keepGoing = false, more = {}) => {
 			const skill = goodSkill()
 			const planned = plan()
 			const triggers = ids(planned, 'trigger')
@@ -650,6 +650,7 @@ describe('runPluginEvalTest', () => {
 				rounds: [triggers.slice(0, 4), triggers.slice(4), ids(planned, 'outcome')],
 				keepGoing,
 				run,
+				...more,
 			})
 			if ('problem' in ran) throw new Error(ran.problem)
 			return { calls, result: ran.result, later: [...triggers.slice(4), ...ids(planned, 'outcome')] }
@@ -681,6 +682,12 @@ describe('runPluginEvalTest', () => {
 			for (const id of later) expect(left).toContain(id)
 			// four triggers and two more at 3 runs, and the outcome cases in both arms
 			expect(result.incomplete?.left).toHaveLength(result.totalRuns as number)
+		})
+
+		it('R245: counts no baseline run as left when the baseline folder holds no skill', async () => {
+			const { result } = await inRounds(limited, false, { baselineFolder: '/no-such-skill' })
+			expect(result.incomplete?.left.length).toBeGreaterThan(0)
+			expect(result.incomplete?.left.filter((item) => item.arm === 'baseline')).toEqual([])
 		})
 	})
 

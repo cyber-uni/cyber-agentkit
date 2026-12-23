@@ -115,6 +115,7 @@ import {
 } from './stale-cases.js'
 import { measureStructure, type StructureMeasure, type StructureSources, structureSource } from './structure-measure.js'
 import { sequentialPlan, testBackend, testBackends } from './test-backends.js'
+import { mergeRounds } from './test-batch-result.js'
 import { type PlannedBatches, splitIntoBatches } from './test-batches.js'
 import { defaultTestBudget, estimateTest, estimateText, parseTestBudget } from './test-estimate.js'
 import { categoryOf, orderPlan, sampleLighterPhases } from './test-phases.js'
@@ -132,8 +133,8 @@ import type {
 	Row,
 	TestResult,
 } from './test-result.js'
-import { caseActualModel, limitReached, notRunKind, notRunLine } from './test-result.js'
-import { planRounds, roundsText, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
+import { caseActualModel, notRunKind, notRunLine } from './test-result.js'
+import { planRounds, roundsLeft, roundsText, sharedChangedScopes, withLaterRounds } from './test-rounds.js'
 import {
 	defaultTemplate,
 	resolveTestSandbox,
@@ -1048,35 +1049,30 @@ function testCommand({
 			}
 		}
 		// Cases run a few related ones at a time (#793): first those that failed last time, then a probe of text that several
-		// scopes share, then the rest. A resume rounds up the cases with runs left, and a batch brings its rounds.
+		// scopes share, then the rest. A resume takes up the stopped test's rounds (R163), and a batch brings its own.
 		const scopes = new Map(evalSet?.cases.map((item) => [item.id, inputs?.scopeOf?.[item.id] ?? item.scope]))
 		const prices = new Map(planned.plan.cases.map((item) => [item.id, priceCase(item)]))
-		const leftCases = resume && new Set(resume.incomplete.left.map((item) => item.case))
 		const rounds =
 			batch?.rounds ??
-			planRounds(
-				planned.plan.cases.filter((item) => !leftCases || leftCases.has(item.id)),
-				{
-					scopeOf: (id) => scopes.get(id) ?? 'root',
-					weightOf: (item) => weights[categoryOf(item)],
-					interrupted: new Set(
-						resume?.rows.flatMap((row) =>
-							limitReached(row) || row.response?.metadata?.skipped || !row.testCase?.description
-								? []
-								: [row.testCase.description],
-						),
-					),
-					failedLast: new Set(lastSaved?.cases.flatMap((item) => (item.status === 'fail' ? [item.case] : []))),
-					probeScopes: sharedChangedScopes(staleness?.scopes ?? []),
-					fits: (cases) => {
-						const each = cases.map((item) => prices.get(item.id))
-						return (
-							each.reduce((sum, item) => sum + (item?.runs ?? 0), 0) <= ceiling.runs &&
-							each.reduce((sum, item) => sum + (item?.estimate ?? 0), 0) <= ceiling.cost
-						)
-					},
+			(resume &&
+				roundsLeft(
+					// A result from before rounds were recorded ran every case at once, so what is left of it is one round.
+					resume.incomplete.rounds ?? [planned.plan.cases.map((item) => item.id)],
+					resume.incomplete.left,
+				)) ??
+			planRounds(planned.plan.cases, {
+				scopeOf: (id) => scopes.get(id) ?? 'root',
+				weightOf: (item) => weights[categoryOf(item)],
+				failedLast: new Set(lastSaved?.cases.flatMap((item) => (item.status === 'fail' ? [item.case] : []))),
+				probeScopes: sharedChangedScopes(staleness?.scopes ?? []),
+				fits: (cases) => {
+					const each = cases.map((item) => prices.get(item.id))
+					return (
+						each.reduce((sum, item) => sum + (item?.runs ?? 0), 0) <= ceiling.runs &&
+						each.reduce((sum, item) => sum + (item?.estimate ?? 0), 0) <= ceiling.cost
+					)
 				},
-			).map((round) => round.cases)
+			}).map((round) => round.cases)
 		if (!resume) {
 			const order = rounds.flat()
 			planned.plan = {
@@ -1269,7 +1265,8 @@ function testCommand({
 				`warning: baseline-keys-failed: the result is saved without baseline keys, so no later test reuses its baselines: ${error instanceof Error ? error.message : String(error)}\n`,
 			)
 		}
-		const batchRounds = batch && withLaterRounds(ran.result, batch.later, !!args['keep-going'])
+		// The first batch's result is the whole test's so far; `drive` adds up the batches when more than one ran.
+		const batchRounds = batch?.number === 1 && withLaterRounds(ran.result, batch.later, !!args['keep-going'])
 		const recorded: TestResult = {
 			...ran.result,
 			...(batchRounds ? { rounds: batchRounds } : {}),
@@ -1299,6 +1296,7 @@ function testCommand({
 							...recorded.incomplete,
 							fingerprint,
 							options,
+							rounds,
 							...(Object.keys(reuse).length ? { reuse } : {}),
 						},
 					}
@@ -1383,7 +1381,11 @@ function testCommand({
 			}
 			if (ran.incomplete || ran.stops) break
 		}
-		if (held.length > 1) {
+		const later = batches.slice(done.length).flatMap((item) => item.rounds)
+		const lastHeld = held.at(-1)
+		if (held.length > 1 && lastHeld) {
+			const rounds = withLaterRounds(lastHeld.result, later, !!args['keep-going'])
+			if (rounds) lastHeld.result = { ...lastHeld.result, rounds }
 			const name = held[0]?.result.skill
 			if (name) saveCombinedBatches(resultsFolder(resultsBase(args.root, homedir()), name), held)
 		}
@@ -1392,10 +1394,14 @@ function testCommand({
 		const failed = !!last?.stops
 		const notReached = failed ? batches.slice(done.length).flatMap((item) => item.cases) : []
 		const command = `cyber-agentkit skill test ${args.folder}`
+		const allRounds = held.length > 1 ? mergeRounds(held.map((item) => item.result)) : undefined
+		const total = allRounds?.notReached
+			? `; in all batches, ran ${allRounds.ran} of ${allRounds.of} rounds, not reached: ${allRounds.notReached.join(', ')}`
+			: ''
 		const closing = stopped
-			? `batch ${done.length} of ${batches.length} stopped by the usage limit: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
-			: notReached.length
-				? `batch ${done.length} of ${batches.length} stopped by a failure. Fix it, then run \`${command}\` again, or add --keep-going to run every round`
+			? `batch ${done.length} of ${batches.length} stopped by the usage limit${total}: run \`${command} --resume\` after the limit resets to finish it, then \`${command}\` for the next batch`
+			: notReached.length || total
+				? `batch ${done.length} of ${batches.length} stopped by a failure${total}. Fix it, then run \`${command}\` again, or add --keep-going to run every round`
 				: done.length === batches.length
 					? `ran ${batches.length === 1 ? 'the 1 batch' : `all ${batches.length} batches`}`
 					: `batch ${done.length} of ${batches.length} done, and its passing cases are saved: run \`${command}\` for the next batch, or add --batches all to run the rest`
@@ -1404,6 +1410,7 @@ function testCommand({
 			of: batches.length,
 			...(runAll ? { all: true } : {}),
 			...(notReached.length ? { notReached } : {}),
+			...(allRounds ? { rounds: { ran: allRounds.ran, of: allRounds.of } } : {}),
 		}
 		const data =
 			runAll || done.length !== 1

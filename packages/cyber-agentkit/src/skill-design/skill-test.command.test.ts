@@ -3867,21 +3867,58 @@ describe('skill test phases (#639)', () => {
 		expect(latest.rounds).toEqual({ ran: 2, of: 3, failed: ['trigger-1'], notReached: ['trigger-5', 'trigger-6'] })
 	})
 
-	it('R163: a resume finishes the cases the limit cut off before it starts the ones never run', async () => {
+	it('R163: a resume takes up the rounds where the limit stopped them, failed-last order included', async () => {
+		const skill = goodSkill()
+		const root = gitRepo()
+		const change =
+			(edit: (id: string, row: Record<string, any>) => void): PromptfooRun =>
+			async (folder, config, out) => {
+				const ran = await fakeRun({})(folder, config, out)
+				if (!('output' in ran)) return ran
+				for (const row of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+					edit(row['testCase'].description, row)
+				return ran
+			}
+		const failing = change((id, row) => {
+			if (id === 'trigger-2' || id === 'trigger-3' || id === 'trigger-6')
+				row['response'].metadata.fired = !row['response'].metadata.fired
+		})
+		await test(skill.folder, failing, root, '--keep-going', ...whole)
+		// the failed-last round holds the three; the limit cuts trigger-2 after two runs, and the others before any
+		const limited = change((id, row) => {
+			if (id !== 'trigger-2' || row['repeatIndex'] === 2)
+				row['response'].error = "limit reached: You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+		})
+		await test(skill.folder, limited, root, '--all', ...whole)
+		const resumed = recording()
+		await test(skill.folder, resumed.run, root, '--resume')
+		expect(resumed.seen.map((round) => [...new Set(round)])).toEqual([
+			['trigger-2', 'trigger-3', 'trigger-6'],
+			['two-prs'],
+			['trigger-1', 'trigger-4', 'trigger-5'],
+		])
+	})
+
+	it('R163: a resume of a result that records no rounds runs what is left as one round', async () => {
 		const skill = goodSkill()
 		const root = gitRepo()
 		const limited: PromptfooRun = async (folder, config, out) => {
 			const ran = await fakeRun({})(folder, config, out)
-			if (!('output' in ran)) return ran
-			for (const item of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
-				if (item['testCase'].description === 'trigger-4' && item['repeatIndex'] === 2)
-					item['response'].error = "limit reached: You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
+			if ('output' in ran)
+				for (const row of (ran.output as { results: { results: Record<string, any>[] } }).results.results)
+					if (row['repeatIndex'] === 2)
+						row['response'].error = "limit reached: You've hit your 5-hour limit · resets 4:40am (America/Los_Angeles)"
 			return ran
 		}
 		await test(skill.folder, limited, root, ...whole)
+		const file = join(root, '.agents', 'skill-design', 'results', 'release-notes', 'latest.json')
+		const saved = JSON.parse(readFileSync(file, 'utf8'))
+		delete saved.incomplete.rounds
+		writeFileSync(file, JSON.stringify(saved))
 		const resumed = recording()
 		await test(skill.folder, resumed.run, root, '--resume')
-		expect(resumed.seen.map((round) => [...new Set(round)])).toEqual([['trigger-4'], ['trigger-5', 'trigger-6']])
+		expect(resumed.seen).toHaveLength(1)
+		expect(new Set(resumed.seen[0])).toEqual(new Set(['two-prs', ...[1, 2, 3, 4, 5, 6].map((n) => `trigger-${n}`)]))
 	})
 
 	it('R246: counts the rounds of every batch a failure stops, in the report and the saved result', async () => {
@@ -3894,6 +3931,49 @@ describe('skill test phases (#639)', () => {
 			expect(rounds?.of).toBeGreaterThan(1)
 			expect([...(rounds?.notReached ?? [])].sort()).toEqual(['trigger-1', 'trigger-2', 'trigger-3'])
 		}
+	})
+
+	it('R246: gives the rounds of all batches when a later one fails', async () => {
+		const skill = goodSkill({
+			'evals/evals.yaml': goodEvals.replace(
+				'rubrics:',
+				['o2', 'o3'].map((id) => `  - { id: ${id}, prompt: write ${id}, files: files/two-prs }\n`).join('') +
+					'rubrics:',
+			),
+		})
+		const run: PromptfooRun = async (folder, config, out) => {
+			const seen = readFileSync(join(folder, config), 'utf8')
+			return fakeRun({}, !seen.includes('description: o2'))(folder, config, out)
+		}
+		const root = gitRepo()
+		const argv = ['--case', 'two-prs', '--case', 'o2', '--case', 'o3', '--batch-runs', '6', '--batches', 'all']
+		stdout.mockClear()
+		expect(await test(skill.folder, run, root, ...argv)).toBe(1)
+		const report = JSON.parse(printed()) as { batch: object }
+		expect(report.batch).toMatchObject({ rounds: { ran: 2, of: 3 }, notReached: ['o3'] })
+		expect(latestOf(root).rounds).toEqual({ ran: 2, of: 3, failed: ['o2'], notReached: ['o3'] })
+	})
+
+	it('R246: gives the rounds of all batches when a failure leaves only a round of the last one', async () => {
+		const added = [
+			['o2', 'acceptance'],
+			['o3', 'unit'],
+			['o4', 'edge'],
+		].map(([id, category]) => `  - { id: ${id}, prompt: write ${id}, files: files/two-prs, category: ${category} }\n`)
+		const skill = goodSkill({ 'evals/evals.yaml': goodEvals.replace('rubrics:', `${added.join('')}rubrics:`) })
+		const run: PromptfooRun = async (folder, config, out) =>
+			fakeRun({}, !readFileSync(join(folder, config), 'utf8').includes('description: o3'))(folder, config, out)
+		const root = gitRepo()
+		const named = ['two-prs', 'o2', 'o3', 'o4'].flatMap((id) => ['--case', id])
+		stdout.mockClear()
+		await cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' })
+			.command(createSkillCommand({ ...offline, runPromptfoo: run }))
+			.parse([
+				...['node', 'cyber-agentkit', 'skill', 'test', skill.folder, '--root', root, ...named],
+				...['--batch-runs', '12', '--batches', 'all'],
+			])
+		expect(latestOf(root).rounds).toEqual({ ran: 2, of: 3, failed: ['o3'], notReached: ['o4'] })
+		expect(printed()).toContain('batch 2 of 2 stopped by a failure; in all batches, ran 2 of 3 rounds, not reached: o4')
 	})
 
 	it('R248: does not say in --estimate that a failure stops the rounds with --keep-going', async () => {

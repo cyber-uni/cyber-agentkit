@@ -310,6 +310,14 @@ Record before 2026-12-23: (induced, UC6.24)
 
 Record before 2026-12-23: (induced, UC6.22)
 
+Induced from `planRounds` in `test-rounds.ts` (cyber-agentkit#793): the review found that a failure in a part of the cut-off round dropped the finished runs of the rest, so a resume finishes that round first and whole. Updated through the command: text.
+
+The second review of cyber-agentkit#793 found a resume planned its rounds anew, which split the cut-off round and lost the failed-last order. A resume now takes up the saved rounds. Updated through the command: text.
+
+The third review of cyber-agentkit#793: says what happens for a result saved before rounds were recorded, and that a resumed test told to keep going still does. Updated through the command: text.
+
+The last review of cyber-agentkit#793: names the exception to R241. Updated through the command: text.
+
 ## R175
 
 Record before 2026-12-23: (induced, UC6, UC6.28)
@@ -545,3 +553,79 @@ Induced from `src/skill-design/test-phases.ts` `sampleLighterPhases`; no stateme
 The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): when the sample applies, which limit it is counted against, and what the report says of it were undecided; checked against `sampleLighterPhases` and its call in `skill.command.ts`. Updated through the command: text.
 
 The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): which weight is heaviest, what "alone" is counted over, and how the rest are picked had two readings each; worded as `sampleLighterPhases` decides them. Updated through the command: text.
+
+## R163.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R163.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R177.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R241.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R242.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R243.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R243.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R244.1
+
+Induced from how the code is split in cyber-agentkit#793: runner calls rounds.
+
+## R244.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R245.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R246.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R246.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R247.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R248.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls runner.
+
+## R249.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls rounds.
+
+## R250.1
+
+Induced from how the code is split in cyber-agentkit#793: skill calls skill.
+
+## R251.1
+
+Induced from how the code is split in cyber-agentkit#793: batches calls rounds.
+
+## R251.2
+
+Induced from how the code is split in cyber-agentkit#793: command calls batches.
+
+## R252.1
+
+Induced from how the code is split in cyber-agentkit#793: command calls phases.
