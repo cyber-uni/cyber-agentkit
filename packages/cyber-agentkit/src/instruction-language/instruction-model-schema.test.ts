@@ -123,7 +123,7 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 	const properties = instructionModelSchema.properties
 	expect(instructionModelSchema.required).not.toContain('declarations')
 	const model = parseInstructionFile(
-		'<!-- ail 1.0; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n',
+		'<!-- ail 1.0; imports.ctl: a.md; implements.rec: ref:a.b@1; imports.pic: asset:x; imports.web: https://x.example#y; depends: ctl#x, web#z, pic -->\n# T\n\nSee [web#z].\n',
 		'SKILL.md',
 	)!
 	const resolved = resolveInstructionEdges(model, () => undefined)
@@ -132,6 +132,8 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 	for (const declaration of resolved.declarations ?? [])
 		expect(described(declaration, properties.declarations.items)).toEqual([])
 	for (const one of resolved.edges) expect(described(one, properties.edges.items)).toEqual([])
+	expect(resolved.mentions).toMatchObject([{ key: 'web', standsFor: 'https://x.example#y', address: 'z' }])
+	for (const one of resolved.mentions ?? []) expect(described(one, properties.mentions.items)).toEqual([])
 	for (const { code } of resolved.problems)
 		expect(properties.problems.items.properties.code.description).toContain(code)
 	for (const one of [model, resolved]) expect(validate(one), JSON.stringify(validate.errors)).toBe(true)
