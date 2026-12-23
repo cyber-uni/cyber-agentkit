@@ -788,6 +788,8 @@ Revised 2026-12-22 after the second round of the cold judge: agrees with imports
 
 Revised 2026-12-22 to cover instruction-model/imports R29: the code reports a version that is not a whole number as the same kind (invalid-declaration) as a target that is not one whole target. Updated through the command: text; added sdd.from imports#R29.
 
+Revised 2026-12-23: follows imports R7 as the Council changed it, cyber-agentkit#795 Q15 O40 and Q16 O42. Updated through the command: text.
+
 ## R44
 
 Induced from the rules the Council approved on 2026-12-22 in cyber-agentkit#795, which instruction-model/imports holds.

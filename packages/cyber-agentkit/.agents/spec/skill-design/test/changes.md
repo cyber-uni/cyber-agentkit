@@ -646,6 +646,8 @@ The Council 2026-12-22, cyber-agentkit#795 P5: "ok" to leaving import lines out 
 
 Revised 2026-12-22 after the cold judge's findings: P5 has no limit to a skill that opts in, and it holds over R178 and R225 to R227. Updated through the command: text.
 
+Revised 2026-12-23 by the Council: accepts the one exception. With the declaration cut, a comment that had a last `;` and one that had none read the same, and R256 keeps the hash of a file that declares nothing. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 Q17 O44.
+
 ## R254
 
 The Council 2026-12-22, cyber-agentkit#795 P12: "ok", after examples.

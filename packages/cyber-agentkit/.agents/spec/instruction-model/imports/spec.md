@@ -69,8 +69,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail sdd.from: test#R178; sdd.decided-by: cyber-agentkit#795 P11, Council 2026-12-22 -->
 - **R6** (approved) A declaration names one whole target: a file, a URL, a reference by name, or an asset by name (R9). A list, another short key, or a file, reference, or asset with an address is reported and fails the check. (UC1.2)
   <!-- ail sdd.decided-by: cyber-agentkit#795 P2, Council 2026-12-22 -->
-- **R7** (approved) A URL a declaration names may carry a fragment of any form. When it does, a use of that short key that adds an address is reported and fails the check. When it does not, a use may add an address of any form. (UC1, UC1.2)
-  <!-- ail sdd.decided-by: cyber-agentkit#795 P10, Council 2026-12-22 -->
+- **R7** (approved) The URL a declaration names may carry a fragment of any form. A use of a short key that names a URL may add an address, whether or not the URL has a fragment. The address is kept beside the URL, not joined to it, and is not checked against the page. It is one letter followed by letters, digits, `-`, `_`, or `.`, or a group of such addresses. In a dependency any other address is reported and fails the check. In square brackets any other address leaves the text plain, so `[cyber-sdd#123]` can still name an issue when `cyber-sdd` is a short key for a repository's URL. (UC1, UC1.2)
+  <!-- ail sdd.decided-by: cyber-agentkit#795 {P10, Q15 O40, Q16 O42}, Council 2026-12-22 -->
 - **R8** (approved) A declaration of a file that does not exist is reported and fails the check, whether or not the short key is used. A URL, with or without an address, and a reference by name are not checked. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P4, P8}, Council 2026-12-22 -->
 - **R9** (approved) A declaration that names an asset gets a warning that it is not supported yet, and that warning alone does not fail the check. A use of that short key is not checked and adds no problem of its own. (UC1.3)

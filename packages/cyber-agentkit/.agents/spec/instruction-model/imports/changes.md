@@ -72,6 +72,8 @@ The Council 2026-12-22, cyber-agentkit#795 P10: "I can imagine people can use UR
 
 Revised 2026-12-22 after the cold judge's findings: the failure is only for a second fragment. Updated through the command: text.
 
+Revised 2026-12-23 by the Council: a declared URL is URL syntax and a use is the syntax of the language, so the two do not mix. Before, a use could not add an address to a URL with a fragment, and could add one of any form to any other URL, which read an issue number as a section and clashed with `,` and `;`. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 Q15 O40; added sdd.decided-by cyber-agentkit#795 Q16 O42.
+
 ## R8
 
 The Council 2026-12-22, cyber-agentkit#795 P4, P8: "ok".
