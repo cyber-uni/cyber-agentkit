@@ -12,6 +12,16 @@
 	"license": "MIT",
 	"author": "unional <homawong@gmail.com>",
 	"type": "module",
+	"keywords": [
+		"textmate",
+		"grammar",
+		"markdown",
+		"shiki",
+		"agent instruction language"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
 	"exports": {
 		".": {
 			"types": "./src/index.d.ts",

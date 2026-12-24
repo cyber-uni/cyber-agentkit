@@ -3,7 +3,7 @@
 TextMate grammars that add the [agent instruction language][design] (AIL) to Markdown. They inject into the Markdown
 grammar an editor already has, so ordinary Markdown keeps its colors.
 
-This package is private and is not published.
+This package is not published on npm yet.
 
 ## What is colored
 
@@ -23,7 +23,7 @@ The scope names are standard ones, such as `keyword.control`, so each theme colo
 VS Code loads the two files in `syntaxes/` through `contributes.grammars`; see
 [`vscode-ail`](https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/vscode-ail).
 
-Shiki loads the same two files:
+Shiki loads the same two files. Inside this repository, add `ail-textmate` as a `workspace:*` dependency:
 
 ```js
 import { createHighlighter } from 'shiki'
