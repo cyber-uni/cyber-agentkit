@@ -211,7 +211,7 @@ const withEntries = [
 	'',
 ].join('\n')
 
-it("E15: an address that names an entry finds it with its own range and text, as a section's is found (R57, UC9.6)", () => {
+it("E15: an address that names an entry finds it with its own range and text, as a section's is found (R57, instruction-model#UC9.6)", () => {
 	const paragraph = findInstructionSection(withEntries, 'AGENTS.md', 'use-cases/UC7.1')
 	if (paragraph.status !== 'found') throw new Error('not found')
 	expect(paragraph).toMatchObject({
@@ -239,7 +239,7 @@ it("E15: an entry's range is of the file as it is, with a BOM and CRLF line ends
 	expect(crlf.slice(found.range.start, found.range.end)).toBe(found.text)
 })
 
-it('E16: an address ambiguous for an edge is ambiguous for find, and one nothing matches finds nothing (R57, UC9.7)', () => {
+it('E16: an address ambiguous for an edge is ambiguous for find, and one nothing matches finds nothing (R57, instruction-model#UC9.7)', () => {
 	const text = '<!-- ail 1.0 -->\n# T\n\n## **X1** X\n\n## A\n\n**X1** Text.\n'
 	const model = parseInstructionFile(text, 'AGENTS.md')
 	expect(model?.entries?.map((entry) => entry.idPath)).toEqual(['t/a/X1'])

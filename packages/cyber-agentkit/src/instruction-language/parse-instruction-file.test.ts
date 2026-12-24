@@ -575,18 +575,18 @@ it('E19: a comment ends at its first `-->`, and text after an annotation there i
 	expect(model('## A\n<!-- note --> text\n')?.problems).toEqual([])
 })
 
-it('E20: a backtick fence whose info string holds a backtick is inline code, not a fence', () => {
+it('a backtick fence whose info string holds a backtick is inline code, not a fence', () => {
 	const model = parseInstructionFile('<!-- ail 1.0 -->\n```npm i``` installs it\n## Later\n<!-- c -->\n', skill)
 	expect(model?.sections.map((s) => [s.heading, s.id])).toEqual([['Later', 'later']])
 })
 
-it('E21: reads frontmatter after a byte order mark, and with spaces after its `---` lines', () => {
+it('reads frontmatter after a byte order mark, and with spaces after its `---` lines', () => {
 	const body = 'metadata:\n  ail: "1.0"\n'
 	expect(parseInstructionFile(`﻿---\n${body}---\n## A\n<!-- c -->\n`, skill)?.sections[0]?.id).toBe('a')
 	expect(parseInstructionFile(`--- \n${body}---\t\n## A\n<!-- c -->\n`, skill)?.sections[0]?.id).toBe('a')
 })
 
-it('E22: a `ref:` depends item is a reference edge that names no file, and an invalid id is an invalid target', () => {
+it('a `ref:` depends item is a reference edge that names no file, and an invalid id is an invalid target', () => {
 	const model = parseInstructionFile(
 		'<!-- ail 1.0; depends: ref:style, ref:api#auth, ref:api#123, ref:, x.md -->\n# T\n',
 		'skills/s/references/a.md',
@@ -861,7 +861,7 @@ describe('managed regions at the end of an always-loaded file', () => {
 	})
 })
 
-describe('front matter given from outside the text (R32, R33, UC2.2)', () => {
+describe('front matter given from outside the text (R32, R33, instruction-model#UC2.2)', () => {
 	const body = '# Guide\n\nRoot.\n\n## Tone\n<!-- c -->\n\nTone text.\n'
 	const ref = 'ref:voice.guide'
 
@@ -1217,7 +1217,7 @@ describe('where an annotation describes, and what an entry id may be', () => {
 	const unplaced = (model: ReturnType<typeof read>) =>
 		model?.problems.filter((problem) => problem.code === 'unplaced-annotation').map((problem) => problem.line)
 
-	it('E53: an annotation after a table, a code block, an HTML block, or a quote describes nothing (R58, UC9.8)', () => {
+	it('E53: an annotation after a table, a code block, an HTML block, or a quote describes nothing (R58, instruction-model#UC9.8)', () => {
 		const cases: [string, string][] = [
 			['a table', '| a | b |\n| - | - |\n| 1 | 2 |\n<!-- ail id: t -->\n'],
 			['indented code', '    code\n<!-- ail id: t -->\n'],
@@ -1265,7 +1265,7 @@ describe('where an annotation describes, and what an entry id may be', () => {
 		}
 	})
 
-	it('E55: entries that would get the same address are a duplicate, and those of two subsections are not (R56, R49, UC9.5)', () => {
+	it('E55: entries that would get the same address are a duplicate, and those of two subsections are not (R56, R49, instruction-model#UC9.5)', () => {
 		const same = read('**X1** One.\n\n**X1** Two.\n')
 		expect(same?.problems.map((problem) => problem.code)).toEqual(['duplicate-id'])
 		// a subsection gives its own prefix, so the same id is no duplicate
@@ -1286,7 +1286,7 @@ describe('where an annotation describes, and what an entry id may be', () => {
 		expect(model?.entries?.[0]).not.toHaveProperty('key')
 	})
 
-	it('E57: a loose list item takes its own indented last line after a blank line, and a paragraph takes none (R58, UC9.8)', () => {
+	it('E57: a loose list item takes its own indented last line after a blank line, and a paragraph takes none (R58, instruction-model#UC9.8)', () => {
 		const loose = read(
 			'- **E1** one\n\n  more of one\n\n  <!-- ail depends: #a -->\n\n- **E2** two\n\n  <!-- ail depends: #b -->\n',
 		)
@@ -1410,7 +1410,7 @@ describe('a list item declares its id by a bold leading label (instruction-model
 	const head = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- c -->\n\n'
 	const read = (body: string) => parseInstructionFile(`${head}${body}`, skill)
 
-	it('E62: `- **E65** (induced) text` declares E65, with no id in its annotation (labels R1, R2, UC1)', () => {
+	it('`- **E65** (induced) text` declares E65, with no id in its annotation (labels R1, R2, UC1)', () => {
 		const model = read('- **E65** (induced) text\n  <!-- ail depends: #a -->\n')
 		expect(model?.entries).toEqual([
 			expect.objectContaining({ kind: 'list-item', section: 1, id: 'E65', idPath: 't/a/E65' }),
@@ -1423,24 +1423,24 @@ describe('a list item declares its id by a bold leading label (instruction-model
 		expect(keyed?.problems).toMatchObject([{ code: 'removed-id-key', section: 1 }])
 	})
 
-	it('E63: a bare label and a backticked label declare nothing (labels UC1.1, UC1.2)', () => {
+	it('a bare label and a backticked label declare nothing (labels UC1.1, UC1.2)', () => {
 		expect(read('- E65 text\n')?.entries).toBeUndefined()
 		expect(read('- `E65` text\n')?.entries).toBeUndefined()
 	})
 
-	it('E64: a bold label followed by a comma or a semicolon declares nothing, and one followed by a space does (labels R4, UC1.3)', () => {
+	it('a bold label followed by a comma or a semicolon declares nothing, and one followed by a space does (labels R4, UC1.3)', () => {
 		expect(read('- **E25**, cited here\n')?.entries).toBeUndefined()
 		expect(read('- **E25**; cited here\n')?.entries).toBeUndefined()
 		expect(read('- **E25** cited here\n')?.entries?.[0]).toMatchObject({ id: 'E25' })
 	})
 
-	it('E65: bold text that is not a label declares nothing (labels R5, K2)', () => {
+	it('bold text that is not a label declares nothing (labels R5, K2)', () => {
 		expect(read('- **Note** text\n')?.entries).toBeUndefined()
 		expect(read('- **note1** text\n')?.entries).toBeUndefined()
 		expect(read('- **ABCD1** text\n')?.entries).toBeUndefined()
 	})
 
-	it('E66: a label declared twice under one parent is a duplicate, and the second item takes no id (labels R6, R56)', () => {
+	it('a label declared twice under one parent is a duplicate, and the second item takes no id (labels R6, R56)', () => {
 		const model = read('- **E1** first\n- **E1** second\n')
 		expect(model?.entries?.map((entry) => [entry.id, entry.line])).toEqual([
 			['E1', 7],
@@ -1466,7 +1466,7 @@ describe('a heading declares its id by a bold leading label at any level (instru
 		expect(read('### `UC18` — title\n')?.sections[1]?.id).toBe('uc18--title')
 	})
 
-	it('R4: a bold label followed by a comma or a semicolon declares nothing (UC1.3)', () => {
+	it('R4: a bold label followed by a comma or a semicolon declares nothing (heading-labels#UC1.3)', () => {
 		expect(read('### **UC18**, cited here\n')?.sections[1]?.id).toBe('uc18-cited-here')
 		expect(read('### **UC18**; cited here\n')?.sections[1]?.id).toBe('uc18-cited-here')
 	})

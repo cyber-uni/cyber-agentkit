@@ -142,10 +142,10 @@ it('E8: paths that differ only by namespace are told apart from paths that diffe
 
 it('E10: the last name of an address may be an entry id, which holds `.`, and entries match with sections by id path', () => {
 	expect(addressPattern.test('a/UC7.1')).toBe(true)
-	expect(addressPattern.test('UC7.1')).toBe(true)
+	expect('UC7.1').toMatch(addressPattern)
 	expect(addressPattern.test('plug:a/UC7.1')).toBe(true)
 	// a heading's bold label may hold a `.` too, so an address may pass through one
-	expect(addressPattern.test('UC3.2/R1')).toBe(true)
+	expect('UC3.2/R1').toMatch(addressPattern)
 	expect(addressPattern.test('a/UC7.1/b')).toBe(true)
 	expect(addressPattern.test('a./b')).toBe(false)
 	expect(addressPattern.test('a/.x')).toBe(false)
@@ -155,7 +155,7 @@ it('E10: the last name of an address may be an entry id, which holds `.`, and en
 	expect(matchSection(items, 'UC7.1')).toEqual({ status: 'ambiguous', paths: ['a/UC7.1', 'b/UC7.1'] })
 })
 
-it('E11: one matcher names a section or an entry, and is ambiguous when both match (R57, UC9.7)', () => {
+it('E11: one matcher names a section or an entry, and is ambiguous when both match (R57, instruction-model#UC9.7)', () => {
 	const model = {
 		sections: [{ idPath: 'x' }, { idPath: 'a' }],
 		entries: [{ idPath: 'a/x' }, { idPath: 'a/UC7.1' }],
