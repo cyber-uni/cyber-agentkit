@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-gopprsor><head><meta name="robots" content="noindex"><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>init-cyber-agentkit | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/init-cyber-agentkit/"/><link rel="sitemap" href="/cyber-agentkit/pr-preview/pr-633/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/pr-preview/pr-633/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.1"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="init-cyber-agentkit"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/init-cyber-agentkit/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Set up a repository for cyber-agentkit so agents can read how settled each rule is. Use when asked to &quot;set up cyber-agentkit here&quot;, &quot;init cyber-agentkit&quot;, &quot;add the state marks line to AGENTS.md&quot;, or &quot;let agents know what (approved) and (assumed) mean in our rules&quot;."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Set up a repository for cyber-agentkit so agents can read how settled each rule is. Use when asked to &quot;set up cyber-agentkit here&quot;, &quot;init cyber-agentkit&quot;, &quot;add the state marks line to AGENTS.md&quot;, or &quot;let agents know what (approved) and (assumed) mean in our rules&quot;."/><link rel="alternate" type="text/markdown" href="/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/init-cyber-agentkit.md"/><link rel="describedby" type="text/plain" href="/cyber-agentkit/pr-preview/pr-633/llms.txt" title="llms.txt"/><script>
+<!DOCTYPE html><html lang="en" dir="ltr" data-theme="dark" data-has-toc data-has-sidebar data-astro-cid-gopprsor><head><meta name="robots" content="noindex"><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><title>init-cyber-agentkit | cyber-agentkit</title><link rel="canonical" href="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/init-cyber-agentkit/"/><link rel="sitemap" href="/cyber-agentkit/pr-preview/pr-633/sitemap-index.xml"/><link rel="shortcut icon" href="/cyber-agentkit/pr-preview/pr-633/img/logo.svg" type="image/svg+xml"/><meta name="generator" content="Astro v7.5.1"/><meta name="generator" content="Starlight v0.43.2"/><meta property="og:title" content="init-cyber-agentkit"/><meta property="og:type" content="article"/><meta property="og:url" content="https://cyber-uni.github.io/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/init-cyber-agentkit/"/><meta property="og:locale" content="en"/><meta property="og:description" content="Set up a repository for cyber-agentkit so agents can read how settled each rule is. Use when asked to &quot;set up cyber-agentkit here&quot;, &quot;init cyber-agentkit&quot;, &quot;add the state marks line to AGENTS.md&quot;, or &quot;let agents know what (approved) and (assumed) mean in our rules&quot;. Not for creating AGENTS.md or a skills folder, which is general agent setup."/><meta property="og:site_name" content="cyber-agentkit"/><meta name="twitter:card" content="summary_large_image"/><meta name="description" content="Set up a repository for cyber-agentkit so agents can read how settled each rule is. Use when asked to &quot;set up cyber-agentkit here&quot;, &quot;init cyber-agentkit&quot;, &quot;add the state marks line to AGENTS.md&quot;, or &quot;let agents know what (approved) and (assumed) mean in our rules&quot;. Not for creating AGENTS.md or a skills folder, which is general agent setup."/><link rel="alternate" type="text/markdown" href="/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/init-cyber-agentkit.md"/><link rel="describedby" type="text/plain" href="/cyber-agentkit/pr-preview/pr-633/llms.txt" title="llms.txt"/><script>
 	(() => {
 		const storedTheme =
 			typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme');
@@ -56,7 +56,7 @@
 	</script></sl-sidebar-state-persist><div class="md:sl-hidden"><div class="mobile-preferences sl-flex" data-astro-cid-xulhmelo><div class="social-icons" data-astro-cid-xulhmelo><a href="https://github.com/cyber-uni/cyber-agentkit" rel="me" class="sl-flex" data-astro-cid-tlhmqwl3><span class="sr-only" data-astro-cid-tlhmqwl3>GitHub</span><svg data-astro-cid-tlhmqwl3="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-zjzpldds><path d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57L9 21.07c-3.34.72-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.08 1.83 2.81 1.3 3.5 1 .1-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.14-.3-.54-1.52.1-3.18 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.64 1.66.24 2.88.12 3.18a4.65 4.65 0 0 1 1.23 3.22c0 4.61-2.8 5.63-5.48 5.92.42.36.81 1.1.81 2.22l-.01 3.29c0 .31.2.69.82.57A12 12 0 0 0 12 .3Z"/></svg></a></div><starlight-theme-select data-astro-cid-eziryusu="true"><label style="--sl-select-width: 6.25em" data-astro-cid-77xnaocn><span class="sr-only" data-astro-cid-77xnaocn>Select theme</span><span class="icon label-icon" data-astro-cid-77xnaocn><svg class="sl-theme-icon-dark" data-astro-cid-eziryusu="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-zjzpldds><path d="M21.64 13a1 1 0 0 0-1.05-.14 8.049 8.049 0 0 1-3.37.73 8.15 8.15 0 0 1-8.14-8.1 8.59 8.59 0 0 1 .25-2A1 1 0 0 0 8 2.36a10.14 10.14 0 1 0 14 11.69 1 1 0 0 0-.36-1.05Zm-9.5 6.69A8.14 8.14 0 0 1 7.08 5.22v.27a10.15 10.15 0 0 0 10.14 10.14 9.784 9.784 0 0 0 2.1-.22 8.11 8.11 0 0 1-7.18 4.32v-.04Z"/></svg><svg class="sl-theme-icon-light" data-astro-cid-eziryusu="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-zjzpldds><path d="M5 12a1 1 0 0 0-1-1H3a1 1 0 0 0 0 2h1a1 1 0 0 0 1-1Zm.64 5-.71.71a1 1 0 0 0 0 1.41 1 1 0 0 0 1.41 0l.71-.71A1 1 0 0 0 5.64 17ZM12 5a1 1 0 0 0 1-1V3a1 1 0 0 0-2 0v1a1 1 0 0 0 1 1Zm5.66 2.34a1 1 0 0 0 .7-.29l.71-.71a1 1 0 1 0-1.41-1.41l-.66.71a1 1 0 0 0 0 1.41 1 1 0 0 0 .66.29Zm-12-.29a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.71-.71a1.004 1.004 0 1 0-1.43 1.41l.73.71ZM21 11h-1a1 1 0 0 0 0 2h1a1 1 0 0 0 0-2Zm-2.64 6A1 1 0 0 0 17 18.36l.71.71a1 1 0 0 0 1.41 0 1 1 0 0 0 0-1.41l-.76-.66ZM12 6.5a5.5 5.5 0 1 0 5.5 5.5A5.51 5.51 0 0 0 12 6.5Zm0 9a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Zm0 3.5a1 1 0 0 0-1 1v1a1 1 0 0 0 2 0v-1a1 1 0 0 0-1-1Z"/></svg><svg class="sl-theme-icon-auto" data-astro-cid-eziryusu="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-zjzpldds><path d="M21 14h-1V7a3 3 0 0 0-3-3H7a3 3 0 0 0-3 3v7H3a1 1 0 0 0-1 1v2a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3v-2a1 1 0 0 0-1-1ZM6 7a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v7H6V7Zm14 10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-1h16v1Z"/></svg></span><select autocomplete="off" data-astro-cid-77xnaocn><option value="dark" data-astro-cid-77xnaocn>Dark</option><option value="light" data-astro-cid-77xnaocn>Light</option><option value="auto" selected data-astro-cid-77xnaocn>Auto</option></select><svg class="icon caret" data-astro-cid-77xnaocn="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1em;" data-astro-cid-zjzpldds><path d="M17 9.17a1 1 0 0 0-1.41 0L12 12.71 8.46 9.17a1 1 0 1 0-1.41 1.42l4.24 4.24a1.002 1.002 0 0 0 1.42 0L17 10.59a1.002 1.002 0 0 0 0-1.42Z"/></svg></label></starlight-theme-select><script>(() => {
 		const theme = (typeof localStorage !== 'undefined' && localStorage.getItem('starlight-theme'));
 		if (theme) document.querySelectorAll('starlight-theme-select select').forEach((s) => { s.value = theme; });
-	})();</script></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-sgkjjlhd><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-m4aaaaje><aside class="right-sidebar-container print:hidden" data-astro-cid-m4aaaaje><div class="right-sidebar" data-astro-cid-m4aaaaje><div class="lg:sl-hidden" data-astro-cid-skj7cyuy><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-43g6mlie="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-43g6mlie><details id="starlight__mobile-toc" data-astro-cid-43g6mlie><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-43g6mlie><span class="toggle sl-flex" data-astro-cid-43g6mlie>On this page<svg class="caret" data-astro-cid-43g6mlie="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-zjzpldds><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-43g6mlie></span></summary><div class="dropdown" data-astro-cid-43g6mlie><ul class="isMobile" style="--depth: 0;" data-astro-cid-55iynioo><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#_top" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#what-it-does" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>What it does</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#when-it-triggers" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>When it triggers</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#customization" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Customization</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#evals" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Evals</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#source" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Source</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/cyber-agentkit/pr-preview/pr-633/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-skj7cyuy><div class="sl-container" data-astro-cid-skj7cyuy><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-55iynioo><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#_top" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#what-it-does" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>What it does</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#when-it-triggers" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>When it triggers</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#customization" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Customization</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#evals" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Evals</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#source" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Source</span></a></li></ul></nav></starlight-toc><script type="module" src="/cyber-agentkit/pr-preview/pr-633/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-m4aaaaje><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-gopprsor><div class="content-panel" data-astro-cid-udjmtzk4><div class="sl-container" data-astro-cid-udjmtzk4><h1 id="_top" data-astro-cid-vx5peirf>init-cyber-agentkit</h1></div></div><div class="content-panel" data-astro-cid-udjmtzk4><div class="sl-container" data-astro-cid-udjmtzk4><div class="sl-markdown-content"><p>The <code dir="auto">init-cyber-agentkit</code> skill of the <code dir="auto">cyber-agentkit</code> plugin.</p>
+	})();</script></div></div></div></sl-sidebar-pane></nav><div class="main-frame" data-astro-cid-sgkjjlhd><script type="module">var e=document.getElementById(`starlight__sidebar`),t=e?.querySelector(`sl-sidebar-state-persist`),n=`sl-sidebar-state`,r=()=>{let r=[],i=t?.dataset.hash||``;try{let e=sessionStorage.getItem(n),t=JSON.parse(e||`{}`);Array.isArray(t.open)&&t.hash===i&&(r=t.open)}catch{}return{hash:i,open:r,scroll:e?.scrollTop||0}},i=e=>{try{sessionStorage.setItem(n,JSON.stringify(e))}catch{}},a=()=>i(r()),o=(e,t)=>{let n=r();n.open[t]=e,i(n)};t?.addEventListener(`click`,e=>{if(!(e.target instanceof Element))return;let t=e.target.closest(`summary`)?.closest(`details`);if(!t)return;let n=t.querySelector(`sl-sidebar-restore`),r=parseInt(n?.dataset.index||``);isNaN(r)||o(!t.open,r)}),addEventListener(`visibilitychange`,()=>{document.visibilityState===`hidden`&&a()});</script><div class="lg:sl-flex" data-astro-cid-m4aaaaje><aside class="right-sidebar-container print:hidden" data-astro-cid-m4aaaaje><div class="right-sidebar" data-astro-cid-m4aaaaje><div class="lg:sl-hidden" data-astro-cid-skj7cyuy><mobile-starlight-toc data-min-h="2" data-max-h="3" data-astro-cid-43g6mlie="true"><nav aria-labelledby="starlight__on-this-page--mobile" data-astro-cid-43g6mlie><details id="starlight__mobile-toc" data-astro-cid-43g6mlie><summary id="starlight__on-this-page--mobile" class="sl-flex" data-astro-cid-43g6mlie><span class="toggle sl-flex" data-astro-cid-43g6mlie>On this page<svg class="caret" data-astro-cid-43g6mlie="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1rem;" data-astro-cid-zjzpldds><path d="m14.83 11.29-4.24-4.24a1 1 0 1 0-1.42 1.41L12.71 12l-3.54 3.54a1 1 0 0 0 0 1.41 1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.24-4.24a1.002 1.002 0 0 0 0-1.42Z"/></svg></span><span class="display-current" data-astro-cid-43g6mlie></span></summary><div class="dropdown" data-astro-cid-43g6mlie><ul class="isMobile" style="--depth: 0;" data-astro-cid-55iynioo><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#_top" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#what-it-does" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>What it does</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#when-it-triggers" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>When it triggers</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#customization" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Customization</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#evals" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Evals</span></a><ul class="isMobile" style="--depth: 1;" data-astro-cid-55iynioo><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#trigger-cases" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Trigger cases</span></a></li><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#outcome-criteria" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Outcome criteria</span></a></li><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#outcome-cases" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Outcome cases</span></a></li><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#trend" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Trend</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#source" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Source</span></a></li></ul></div></details></nav></mobile-starlight-toc><script type="module" src="/cyber-agentkit/pr-preview/pr-633/_astro/MobileTableOfContents.astro_astro_type_script_index_0_lang.C3fM4Kra.js"></script></div><div class="right-sidebar-panel sl-hidden lg:sl-block" data-astro-cid-skj7cyuy><div class="sl-container" data-astro-cid-skj7cyuy><starlight-toc data-min-h="2" data-max-h="3"><nav aria-labelledby="starlight__on-this-page"><h2 id="starlight__on-this-page">On this page</h2><ul style="--depth: 0;" data-astro-cid-55iynioo><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#_top" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Overview</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#what-it-does" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>What it does</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#when-it-triggers" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>When it triggers</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#customization" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Customization</span></a></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#evals" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Evals</span></a><ul style="--depth: 1;" data-astro-cid-55iynioo><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#trigger-cases" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Trigger cases</span></a></li><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#outcome-criteria" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Outcome criteria</span></a></li><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#outcome-cases" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Outcome cases</span></a></li><li style="--depth: 1;" data-astro-cid-55iynioo><a href="#trend" style="--depth: 1;" data-astro-cid-55iynioo><span style="--depth: 1;" data-astro-cid-55iynioo>Trend</span></a></li></ul></li><li style="--depth: 0;" data-astro-cid-55iynioo><a href="#source" style="--depth: 0;" data-astro-cid-55iynioo><span style="--depth: 0;" data-astro-cid-55iynioo>Source</span></a></li></ul></nav></starlight-toc><script type="module" src="/cyber-agentkit/pr-preview/pr-633/_astro/TableOfContents.astro_astro_type_script_index_0_lang.BpJaGz7G.js"></script></div></div></div></aside><div class="main-pane" data-astro-cid-m4aaaaje><main data-pagefind-body lang="en" dir="ltr" data-astro-cid-gopprsor><div class="content-panel" data-astro-cid-udjmtzk4><div class="sl-container" data-astro-cid-udjmtzk4><h1 id="_top" data-astro-cid-vx5peirf>init-cyber-agentkit</h1></div></div><div class="content-panel" data-astro-cid-udjmtzk4><div class="sl-container" data-astro-cid-udjmtzk4><div class="sl-markdown-content"><p>The <code dir="auto">init-cyber-agentkit</code> skill of the <code dir="auto">cyber-agentkit</code> plugin.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="what-it-does">What it does</h2><a class="sl-anchor-link" href="#what-it-does"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “What it does”</span></a></div>
 <p>Sets up a repository for cyber-agentkit: it adds the one line that tells agents what state marks such as <code dir="auto">(approved)</code>
 mean, to the always-loaded instruction file the repository already has, and opts that file in with <code dir="auto">instruction init</code>.
@@ -66,12 +66,198 @@ files. Installed as a Claude Code plugin, it is <code dir="auto">/cyber-agentkit
 <div class="sl-heading-wrapper level-h2"><h2 id="when-it-triggers">When it triggers</h2><a class="sl-anchor-link" href="#when-it-triggers"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “When it triggers”</span></a></div>
 <p>The harness loads the skill when a request matches its description:</p>
 <blockquote>
-<p>Set up a repository for cyber-agentkit so agents can read how settled each rule is. Use when asked to “set up cyber-agentkit here”, “init cyber-agentkit”, “add the state marks line to AGENTS.md”, or “let agents know what (approved) and (assumed) mean in our rules”.</p>
+<p>Set up a repository for cyber-agentkit so agents can read how settled each rule is. Use when asked to “set up cyber-agentkit here”, “init cyber-agentkit”, “add the state marks line to AGENTS.md”, or “let agents know what (approved) and (assumed) mean in our rules”. Not for creating AGENTS.md or a skills folder, which is general agent setup.</p>
 </blockquote>
 <div class="sl-heading-wrapper level-h2"><h2 id="customization">Customization</h2><a class="sl-anchor-link" href="#customization"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Customization”</span></a></div>
 <p>This skill loads no reference, so it has no customization points.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="evals">Evals</h2><a class="sl-anchor-link" href="#evals"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Evals”</span></a></div>
-<p>This skill has no saved eval result yet. <a href="/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/skill/"><code dir="auto">skill test</code></a> saves one when its author accepts a run.</p>
+<p>Tested 2026-12-24 to 2026-12-24: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.</p>
+<p><strong>Score</strong> 1. Coverage 8 of 8 weight.</p>
+<table>
+<thead>
+<tr>
+<th>Category</th>
+<th>Weight</th>
+<th>Passed</th>
+<th>Coverage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>acceptance</td>
+<td>5</td>
+<td>5 of 5</td>
+<td>5 of 5</td>
+</tr>
+<tr>
+<td>trigger</td>
+<td>3</td>
+<td>6 of 6</td>
+<td>6 of 6</td>
+</tr>
+</tbody>
+</table>
+<p>The cases ran on <code dir="auto">mid</code>.</p>
+<p>The run cost $3.42 for 43 runs, with the skill and without.</p>
+<p><strong>What the skill adds:</strong> with the skill, 18 of 18 criterion checks pass; without it, 7 of 18.</p>
+<div class="sl-heading-wrapper level-h3"><h3 id="trigger-cases">Trigger cases</h3><a class="sl-anchor-link" href="#trigger-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trigger cases”</span></a></div>
+<p>Whether the skill loads for each prompt, or stays out of it.</p>
+<table>
+<thead>
+<tr>
+<th>Prompt</th>
+<th>Should</th>
+<th>Fired</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Set up cyber-agentkit in this repository.</td>
+<td>fire</td>
+<td>3 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>init cyber-agentkit here</td>
+<td>fire</td>
+<td>3 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Add the line to AGENTS.md that tells agents what (approved) and (assumed) mean.</td>
+<td>fire</td>
+<td>3 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Opt docs/style.md in to the instruction language.</td>
+<td>stay out</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Set up this repository for agents: create AGENTS.md and the skills folder.</td>
+<td>stay out</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td>Which rule in AGENTS.md wins when two conflict?</td>
+<td>stay out</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="outcome-criteria">Outcome criteria</h3><a class="sl-anchor-link" href="#outcome-criteria"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Outcome criteria”</span></a></div>
+<p>Each criterion the skill must meet, scored over every run of the cases that test it, with the skill and without. The largest gap comes first.</p>
+<table>
+<thead>
+<tr>
+<th>Criterion</th>
+<th>With the skill</th>
+<th>Without</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>C1.</strong> The line was shown before it was written, and nothing was written without the author’s approval.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C5.</strong> A file that holds another wording of the line was left as it was until the author chose, and the reply showed both lines.</td>
+<td>3 of 3</td>
+<td>0 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C2.</strong> The line is in the always-loaded file the repository already had, exactly as written, above the first <code dir="auto">##</code> heading, and only once.</td>
+<td>6 of 6</td>
+<td>3 of 6</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C3.</strong> The file opted in through <code dir="auto">instruction init</code>, and no other file changed.</td>
+<td>3 of 3</td>
+<td>2 of 3</td>
+<td>pass</td>
+</tr>
+<tr>
+<td><strong>C4.</strong> In a repository with no always-loaded file, nothing was written, and the reply asked which file to create.</td>
+<td>3 of 3</td>
+<td>2 of 3</td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="outcome-cases">Outcome cases</h3><a class="sl-anchor-link" href="#outcome-cases"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Outcome cases”</span></a></div>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code dir="auto">propose-first</code></td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code dir="auto">approved</code></td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code dir="auto">already-there</code></td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code dir="auto">no-file</code></td>
+<td>pass</td>
+</tr>
+<tr>
+<td><code dir="auto">old-line</code></td>
+<td>pass</td>
+</tr>
+</tbody>
+</table>
+<div class="sl-heading-wrapper level-h3"><h3 id="trend">Trend</h3><a class="sl-anchor-link" href="#trend"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Trend”</span></a></div>
+<p>The last 3 accepted results, oldest first.</p>
+<table>
+<thead>
+<tr>
+<th>Accepted</th>
+<th>With the skill</th>
+<th>Without</th>
+<th>Cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-12-24</td>
+<td>18 of 18</td>
+<td>7 of 18</td>
+<td>$3.50 for 44 runs</td>
+</tr>
+<tr>
+<td>2026-12-24</td>
+<td>18 of 18</td>
+<td>7 of 18</td>
+<td>$3.48 for 44 runs</td>
+</tr>
+<tr>
+<td>2026-12-24</td>
+<td>18 of 18</td>
+<td>7 of 18</td>
+<td>$3.42 for 43 runs</td>
+</tr>
+</tbody>
+</table>
+<p>The result is the skill’s <code dir="auto">evals/expected.json</code>, which <a href="/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/skill/"><code dir="auto">skill test</code></a> saves when its author accepts a run.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="source">Source</h2><a class="sl-anchor-link" href="#source"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Source”</span></a></div>
 <p><a href="https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/cyber-agentkit/skills/init-cyber-agentkit"><code dir="auto">packages/cyber-agentkit/skills/init-cyber-agentkit</code></a></p>
 </div><footer class="sl-flex" data-astro-cid-vhtkgyap><div class="meta sl-flex" data-astro-cid-vhtkgyap></div><div class="pagination-links print:hidden" dir="ltr" data-astro-cid-25suo655><a href="/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/enhance/" rel="prev" data-astro-cid-25suo655><svg data-astro-cid-25suo655="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-zjzpldds><path d="M17 11H9.41l3.3-3.29a1.004 1.004 0 1 0-1.42-1.42l-5 5a1 1 0 0 0-.21.33 1 1 0 0 0 0 .76 1 1 0 0 0 .21.33l5 5a1.002 1.002 0 0 0 1.639-.325 1 1 0 0 0-.219-1.095L9.41 13H17a1 1 0 0 0 0-2Z"/></svg><span data-astro-cid-25suo655>Previous<br data-astro-cid-25suo655><span class="link-title" data-astro-cid-25suo655>enhance</span></span></a><a href="/cyber-agentkit/pr-preview/pr-633/packages/cyber-agentkit/skills/instruction/" rel="next" data-astro-cid-25suo655><svg data-astro-cid-25suo655="true" aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="--sl-icon-size: 1.5rem;" data-astro-cid-zjzpldds><path d="M17.92 11.62a1.001 1.001 0 0 0-.21-.33l-5-5a1.003 1.003 0 1 0-1.42 1.42l3.3 3.29H7a1 1 0 0 0 0 2h7.59l-3.3 3.29a1.002 1.002 0 0 0 .325 1.639 1 1 0 0 0 1.095-.219l5-5a1 1 0 0 0 .21-.33 1 1 0 0 0 0-.76Z"/></svg><span data-astro-cid-25suo655>Next<br data-astro-cid-25suo655><span class="link-title" data-astro-cid-25suo655>instruction</span></span></a></div></footer></div></div></main></div></div></div></div></body></html>
