@@ -458,16 +458,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   case is judged on its own runs, so an easy case is named even when a harder case tests the same criterion. The list
   is a warning: it fails nothing and changes no exit code. A baseline of another version of the skill lists nothing.
   <!-- ail sdd.from: UC6.30 -->
-- **R198** (induced) A case may name, for each skill it stubs, a file holding the reply. In each run, in both arms, the
-  skill of that name that the run loads, from its arm's plugin, a plugin that one depends on, or the project's skills,
-  is replaced by a stub of the same name and description that does no work and replies with the file's text; a skill
-  the run would not load is added as a project skill. A call to a stub is logged under the name called. Neither the
-  stub nor the copy it lives in is a change the run made, and no plugin outside the run is changed. A case that stubs
-  the skill under test is invalid. Each engine declares whether every run gets a plugin copy of its own; one that does
-  not, or declares nothing, runs no case with stubs and reports each as not run with the reason, naming the option
-  that runs them sequentially: one call of the engine per set of stubs, each on a plugin copy with those stubs in
-  place. With that option, an engine that copies the plugin per run starts one run at a time.
-  <!-- ail sdd.from: UC6.31 -->
+- **R198** (induced) A case may name, for each skill it stubs, a file holding the reply. In each run, in both arms, the skill of that name that the run loads, from its arm's plugin, a plugin that one depends on, or the project's skills, is replaced by a stub of the same name and description that does no work and replies with the file's text; a skill the run would not load is added as a project skill. A call to a stub is logged under the name called. Where a run logs its skill calls, a call the stub's reply script answers with no skill call, such as one made from a shell, is logged under the stub's own name, so each call is logged once however it is made. Neither the stub nor the copy it lives in is a change the run made, and no plugin outside the run is changed. A case that stubs the skill under test is invalid. Each engine declares whether every run gets a plugin copy of its own; one that does not, or declares nothing, runs no case with stubs and reports each as not run with the reason, naming the option that runs them sequentially: one call of the engine per set of stubs, each on a plugin copy with those stubs in place. With that option, an engine that copies the plugin per run starts one run at a time.
+  <!-- ail sdd.from: UC6.31, cyber-agentkit#727 -->
 - **R199** (induced) Grading saved replies again runs no skill and writes no result and no expected entry. It grades each
   criterion whose checks are all `judge`, with the current rubrics and judge, and lists each run whose verdict differs
   from the saved one. A criterion with another kind of check keeps its saved verdict.

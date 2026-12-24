@@ -98,9 +98,10 @@ exports.loadApiProvider = async (_id, { options }) => ({
     // A stub with replies (#588): each call goes through the Skill hook, as the SDK's would, then runs the stub's script.
     report.stubReplies = []
     for (const call of JSON.parse(process.env.FAKE_STUB_CALLS ?? '[]')) {
-      for (const entry of options.config.hooks.PreToolUse) if (entry.matcher === 'Skill') for (const hook of entry.hooks) await hook({ tool_name: 'Skill', tool_input: { skill: call.skill, args: call.args } })
+      // tool: false is a call straight from Bash, with no Skill call.
+      if (call.tool !== false) for (const entry of options.config.hooks.PreToolUse) if (entry.matcher === 'Skill') for (const hook of entry.hooks) await hook({ tool_name: 'Skill', tool_input: { skill: call.skill, args: call.args } })
       const command = /^(node "[^"]*")/m.exec(fs.readFileSync(loaded[0].path + '/skills/' + call.skill.split(':').pop() + '/SKILL.md', 'utf8'))[1]
-      report.stubReplies.push(execFileSync('/bin/sh', ['-c', command + ' </dev/null'], { cwd: dir, encoding: 'utf8' }))
+      report.stubReplies.push(execFileSync('/bin/sh', ['-c', command], { cwd: dir, encoding: 'utf8', input: call.stdin ?? '' }))
     }
     return { output: JSON.stringify(report), metadata: {} }
   },
@@ -123,6 +124,7 @@ function runProvider(
 		stubs,
 		stubObjects,
 		stubCalls,
+		rubrics = {},
 		dependencyNames,
 		pluginFiles,
 		caseFiles,
@@ -132,8 +134,10 @@ function runProvider(
 		stubs?: Record<string, string>
 		/** Stubs by skill name, each a stub object passed as written (#588). */
 		stubObjects?: Record<string, unknown>
-		/** Skill calls the fake inner provider makes to a stub with replies, each running the stub's script. */
-		stubCalls?: { skill: string; args: string }[]
+		/** Calls the fake inner provider makes to a stub with replies, each running the stub's script. */
+		stubCalls?: { skill: string; args: string; tool?: boolean; stdin?: string }[]
+		/** The case's rubrics; the report's `metadata` holds what each decided. */
+		rubrics?: Record<string, unknown[]>
 		dependencyNames?: string[]
 		/** Files added to the plugin the run copies, by path in it. */
 		pluginFiles?: Record<string, string>
@@ -185,8 +189,8 @@ function runProvider(
 		`${platform ? `Object.defineProperty(process, 'platform', { value: ${JSON.stringify(platform)} })\n` : ''}const { default: Provider } = await import('./provider.mjs')
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {}, ${unsandboxed ? `sandbox: ${folderBox}, ` : ''}${box ? `sandbox: ${JSON.stringify(box)}, ` : ''}${instruction === undefined ? '' : `instruction: ${JSON.stringify(instruction)}, `}${withSkill ? `skillDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${plugin ? ` pluginName: 'kit', pluginDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${dependencies ? ` dependencyDirs: ${JSON.stringify(dependencies)},` : ''}${dependencyNames ? ` dependencyNames: ${JSON.stringify(dependencyNames)},` : ''} } })
 let response
-for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: '{}'${stubs || stubObjects ? `, stubs: ${JSON.stringify(JSON.stringify({ ...stubFiles, ...stubObjects }))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
-console.log(response.output)
+for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: ${JSON.stringify(JSON.stringify(rubrics))}${stubs || stubObjects ? `, stubs: ${JSON.stringify(JSON.stringify({ ...stubFiles, ...stubObjects }))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
+console.log(JSON.stringify({ ...JSON.parse(response.output), metadata: response.metadata }))
 `,
 	)
 	return JSON.parse(
@@ -208,7 +212,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 6, hash: 'b1595b23918336421a69c6028739e7b2ca629969f4b606fbae845c86aa86d044' }
+		const pinned = { version: 7, hash: '076a56497a1a3e84745369c9ec9b65a930f6f7eef2b39003dbb6ad8f185d758d' }
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
 	})
@@ -2060,6 +2064,28 @@ describe('promptfooProviderSource stubs (#484, R198)', () => {
 		expect(report.trees.plugin).toEqual(['spec/SKILL.md', 'spec/scripts/stub-reply.mjs'])
 		expect(report.pluginStatus).toBe('')
 		expect(report.stubReplies).toEqual(['WROTE\n', 'ASKED\n', 'WROTE AGAIN\n', 'WROTE\n', 'ARCHIVED\n', 'OTHER\n'])
+	})
+
+	it('counts a call to a stub however it is made: by the Skill tool once, and straight from Bash (#727)', () => {
+		const report = runProvider(false, {
+			plugin: true,
+			unsandboxed: true,
+			pluginFiles: { 'skills/spec/SKILL.md': spec('Writes a spec.') },
+			stubObjects: { 'kit:spec': { replies: [{ with: 'Write', reply: 'WROTE' }], reply: 'OTHER' } },
+			stubCalls: [
+				{ skill: 'kit:spec', args: 'Write it', stdin: 'Write it\n' },
+				{ skill: 'kit:spec', args: 'Write it', stdin: 'Write it\n', tool: false },
+				{ skill: 'kit:spec', args: 'Ask', stdin: 'Ask\n', tool: false },
+			],
+			rubrics: {
+				all: [{ 'skill-called': { skill: 'kit:spec', count: 3 } }],
+				same: [{ 'skill-called': { skill: 'spec', with: 'Write it', count: 2 } }],
+				bash: [{ 'skill-called': { skill: 'kit:spec', with: 'Ask' } }],
+			},
+		})
+		expect(report.metadata.checks).toEqual({ all: { pass: true }, same: { pass: true }, bash: { pass: true } })
+		expect(report.metadata.skillCalls).toEqual(['kit:spec', 'spec', 'spec'])
+		expect(report.pluginStatus).toBe('')
 	})
 
 	it('keeps a folded description as written', () => {
