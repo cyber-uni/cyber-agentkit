@@ -318,6 +318,11 @@ other file that does not opt in is left as written. When the move is refused, no
 <p><code dir="auto">mergeInstructionSection(text, path, keep, from)</code> merges the section <code dir="auto">from</code> into the section <code dir="auto">keep</code> of the same parent, keeps both headings, and rewrites every same-file <code dir="auto">depends</code> edge that named <code dir="auto">from</code> so it names <code dir="auto">keep</code>.
 <code dir="auto">mergeInstructionSectionAcross(text, path, keep, from, others)</code> also rewrites every <code dir="auto">depends</code> edge of each named other file whose path names the merged file and whose address named the dropped section, or a declaration under it. An edge that named the dropped section names the kept section. An edge that named a declaration under the dropped section names that declaration at its new id path. A named other file that does not opt in is left as written. When the merge is refused, no named file is rewritten.
 <code dir="auto">instruction merge &lt;file&gt; &lt;keep&gt; &lt;from&gt;</code> does the same-file rewrite in place. <code dir="auto">instruction merge &lt;file&gt; &lt;keep&gt; &lt;from&gt; --also &lt;other&gt;</code> also rewrites that other file.</p>
+<p>When a move, a split, or a merge makes two items of one <code dir="auto">depends</code> list name the same declaration, the first stays and
+the others are taken out, in the changed file and in each named other file. A mention is never taken out.</p>
+<p>Each of the <code dir="auto">…Across</code> functions takes <code dir="auto">realPath</code> as an optional last argument: a function that gives a path with its
+symlinks followed. Two paths with the same real path are then one file, answered once, and a reference that reaches the
+changed file through a symlink counts. The library reads no file, so without <code dir="auto">realPath</code> each path is a file of its own.</p>
 <p>Only an <code dir="auto">AGENTS.md</code> or <code dir="auto">CLAUDE.md</code> that opts in, with the comment form or with the <code dir="auto">ail</code> key in its frontmatter, takes a plugin’s claim:
 <code dir="auto">&lt;!-- ail plugin: buddy-agent-harness:delegation --&gt;</code> under a heading. A claim in any other
 file, such as a skill or a reference file, is an

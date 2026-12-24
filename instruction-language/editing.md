@@ -17,8 +17,8 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 | `annotate` | Sets or removes one key, such as `depends` | Yes |
 | `rename`, `delete` | Rewords a heading or changes an id, or removes one | Yes |
 | `move`, `split`, `merge` | Restructures sections | Yes |
-| `source` | Prints a state and where it came from | No |
-| `seal` | Records the text a settled state covers | Yes |
+| `state` | Prints a state and where it came from | No |
+| `seal` | Records the text a settled state covers | With `--yes` |
 
 ## Check
 
@@ -116,10 +116,16 @@ $ cyber-agentkit instruction delete spec.md UC2/R1 --format text
 error: has-dependents: UC2/R1 is still named: spec.md:9: #UC2/R1
 ```
 
+When a `move`, a `split`, or a `merge` leaves a `depends` list naming one target twice, the target is kept once, in the
+place of the first. Mentions in the text are not taken out.
+
 A command that would leave a reference broken, or pointing at another section, writes nothing and says why.
 
 **Only the files you name are searched.** A reference in a file you don't pass to `--also` is not updated. Run `check`
 on the files that refer to this one afterward.
+
+A symlink and the file it points to count as one file. A reference that reaches the file through a symlink is updated,
+with its path as written, and the symlink stays.
 
 ## In CI
 
