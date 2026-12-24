@@ -1,17 +1,38 @@
+import { writeFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { scopeClosures } from './input-hashes.js'
+import { inputHashes } from './input-hashes.js'
 import { makeSkill } from './skill-design.fixtures.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
+import type { InputHashes } from './test-result.js'
+
+const shared = (branches = 'Name them.', other = 'More.') =>
+	`<!-- ail 1.0 -->\n\n# Shared\n\n## Branches\n\n${branches}\n\n## Other\n\n${other}\n`
+
+/** The root scope's hash of a skill whose only edge is `target`, as it is and after each of the two edits. */
+function hashes(target: string) {
+	const skill = makeSkill({
+		'SKILL.md': `---\nname: s\ndescription: S.\nmetadata:\n  ail: "1.0"\n  ail.depends: ${target}\n---\n\n# S\n`,
+		'references/shared.md': shared(),
+		'evals/evals.yaml': 'outcome:\n  - { id: one, prompt: go }\n',
+	})
+	const after = (text: string) => {
+		writeFileSync(join(skill.folder, 'references/shared.md'), text)
+		return (inputHashes(readSkill(skill.folder) as SkillFiles, []) as InputHashes).scopes['root']
+	}
+	return { before: after(shared()), branches: after(shared('Changed.')), other: after(shared(undefined, 'Changed.')) }
+}
 
 describe('a depends on an anchor in another file (D15)', () => {
-	it('reads that section alone, not the whole file', () => {
-		const skill = makeSkill({
-			'SKILL.md':
-				'---\nname: s\ndescription: S.\nmetadata:\n  ail: "1.0"\n  ail.depends: references/shared.md#a\n---\n\n# S\n',
-			'references/shared.md': '<!-- ail 1.0 -->\n\n# Shared\n\n## A\n\nText.\n\n## B\n\nMore.\n',
-			'evals/evals.yaml': 'outcome:\n  - { id: one, prompt: go }\n',
-		})
-		const inputs = scopeClosures(readSkill(skill.folder) as SkillFiles)
-		expect(JSON.stringify(inputs)).toContain('references/shared.md#')
+	it('counts that section alone', () => {
+		const { before, branches, other } = hashes('references/shared.md#branches')
+		expect(other).toBe(before)
+		expect(branches).not.toBe(before)
+	})
+
+	it('counts both plain headings when the depends names the file only', () => {
+		const { before, branches, other } = hashes('references/shared.md')
+		expect(other).not.toBe(before)
+		expect(branches).not.toBe(before)
 	})
 })
