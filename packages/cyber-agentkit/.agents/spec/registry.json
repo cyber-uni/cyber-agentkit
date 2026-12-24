@@ -5595,6 +5595,15 @@
 							"resolved": []
 						}
 					]
+				},
+				"UC4.21": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-14",
+							"resolved": []
+						}
+					]
 				}
 			},
 			"retired": []
@@ -6210,6 +6219,15 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "Council 2026-12-14 Q1",
+							"resolved": []
+						}
+					]
+				},
+				"UC3.20": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "Council 2026-12-14",
 							"resolved": []
 						}
 					]
@@ -29026,6 +29044,22 @@
 					"references": [
 						{
 							"list": "sdd.from",
+							"item": "cyber-agentkit#805",
+							"resolved": []
+						}
+					]
+				},
+				"R233": {
+					"references": [
+						{
+							"list": "sdd.serves",
+							"item": "UC1",
+							"resolved": [
+								".agents/spec/reference/resolve/README.md#UC1"
+							]
+						},
+						{
+							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#805",
 							"resolved": []
 						}

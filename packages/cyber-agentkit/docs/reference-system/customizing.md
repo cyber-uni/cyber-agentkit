@@ -133,6 +133,11 @@ The file goes in the git folder of the clone, such as `.git/cyber-agentkit/refer
 It applies over the repository's file. Outside a git repository there is no local tier: loading passes over it, and
 `--scope local` fails with `local-outside-repository`.
 
+One reference is never read from this tier: `skill-design.test.sandbox`, and its templates, which decide how `skill test`
+contains the commands it runs. An agent may be able to write in the git folder, and git would not show you the change.
+`skill test` warns with `sandbox-not-chosen` when it finds one there. Choose the sandbox with `--sandbox`, or in the
+repository's or your own user tier.
+
 ## Remove a section
 
 A marker on the line after a heading applies one operation to that section only:

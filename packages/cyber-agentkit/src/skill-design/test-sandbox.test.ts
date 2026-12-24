@@ -102,8 +102,8 @@ describe('resolveTestSandbox (#302)', () => {
 		})
 	})
 
-	it('takes the template a managed, local, repo, or user document extends', () => {
-		for (const name of ['managed', 'local', 'repo', 'user'] as const)
+	it('takes the template a managed, repo, or user document extends', () => {
+		for (const name of ['managed', 'repo', 'user'] as const)
 			expect(resolve([tier(name, { '': 'extends: skill-design.test.sandbox.folder-only\n' }), own()])).toMatchObject({
 				settings: folderOnly,
 				templates: ['folder-only'],
@@ -208,6 +208,20 @@ describe('resolveTestSandbox (#302)', () => {
 			expect.stringContaining('sandbox-not-chosen: skill-design.test.sandbox from plugin loose'),
 			expect.stringContaining('sandbox-not-chosen: skill-design.test.sandbox.claude-code from plugin loose'),
 		])
+	})
+
+	it('never reads a local file, whether it chooses a template or changes one, and says so (#805)', () => {
+		const off = chosen('local', 'cyber-agentkit/skill-design.test.sandbox.folder-only')
+		const loosened = tier('local', { 'claude-code': 'hook: false\n' })
+		const result = resolve([off, loosened, own()])
+		expect(result).toMatchObject({ settings: claudeCode, from: 'plugin' })
+		expect('warnings' in result && result.warnings).toEqual([
+			expect.stringContaining('sandbox-not-chosen: skill-design.test.sandbox from the local tier'),
+			expect.stringContaining('sandbox-not-chosen: skill-design.test.sandbox.claude-code from the local tier'),
+		])
+		expect(resolve([loosened, own()], 'claude-code')).toMatchObject({ settings: claudeCode })
+		const repo = chosen('repo', 'cyber-agentkit/skill-design.test.sandbox.folder-only')
+		expect(resolve([loosened, repo, own()])).toMatchObject({ settings: folderOnly, from: 'repo' })
 	})
 
 	it('never reads a skill’s default or a project section', () => {

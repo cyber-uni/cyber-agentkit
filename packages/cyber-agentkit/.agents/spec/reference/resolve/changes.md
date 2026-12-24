@@ -583,3 +583,7 @@ Renumbered through the command from R227 to R231.
 Induced from cyber-agentkit#805's settled place, a clone's git folder: with no clone there is nowhere to keep the tier.
 
 Renumbered through the command from R228 to R232.
+
+## R233
+
+The user answered "yes, ignore local for the sandbox" (Q55) on 2026-12-24. An agent in a sandbox may be able to write in the git folder, and git shows no change there, so such a file could turn the sandbox off for every worktree unseen.

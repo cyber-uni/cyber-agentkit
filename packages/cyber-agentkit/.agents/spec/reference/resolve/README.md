@@ -485,6 +485,8 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.decided-by: cyber-agentkit#805 -->
 - **R232** (induced) Outside a git repository there is no `local` tier: loading passes over it with no warning, `where` gives no file for it, and a write to it is refused, says why, and writes nothing. (UC1, UC2)
   <!-- ail sdd.from: cyber-agentkit#805 -->
+- **R233** (directed) A `local` contribution never sets how `skill test` contains the commands it runs: the test passes over a `skill-design.test.sandbox` or a sandbox template there, and says so. Every other reference is read from the tier.
+  <!-- ail sdd.decided-by: cyber-agentkit#805; sdd.serves: UC1 -->
 
 ## Open questions
 
