@@ -3,8 +3,8 @@
 > AIL, the agent instruction language, adds ids and dependencies to an AGENTS.md or a SKILL.md so tools can check, find, and restructure it. What it adds, what it leaves alone, and where to read next.
 
 AIL, the agent instruction language, is a small set of additions to Markdown for the files agents read, such as
-`AGENTS.md` and `SKILL.md`. It gives a section or a rule a name, and it records what each one depends on. The file stays
-ordinary Markdown.
+`AGENTS.md` and `SKILL.md`. It lets you point at a section or a rule by name, record what each one depends on, and say how
+settled it is. The file stays ordinary Markdown.
 
 ```markdown title="AGENTS.md"
 <!-- ail 1.0 -->
@@ -13,22 +13,20 @@ ordinary Markdown.
 
 ## Commit discipline
 
-<!-- ail id: commits; depends: docs/style.md -->
+<!-- ail depends: docs/style.md -->
 
 Commit each unit of work.
 
 ## Releases
 
-<!-- ail id: releases -->
-
-Follow [#commits] before you tag a release.
+Follow [#commit-discipline] before you tag a release.
 ```
 
 Three things are new here:
 
 - `<!-- ail 1.0 -->` opts the file in.
-- `id: commits` names a section, and `depends:` says what it relies on.
-- `[#commits]` mentions that section from the text.
+- `depends:` says what a section relies on.
+- `[#commit-discipline]` mentions that section from the text, by its heading's anchor.
 
 An agent reads this file as it reads any other. The comments don't show on a rendered page.
 
@@ -39,8 +37,8 @@ AIL is **experimental**. The syntax, the model, and the `instruction` commands m
 An instruction file grows, and its parts start to rely on each other. "Follow the commit rules above" works until
 someone renames that heading or moves it to another file. Nothing reports the break, and the agent has to guess.
 
-A heading is a poor name for a section, because people reword headings. An AIL id is declared apart from the heading, so
-the heading can change and every reference still holds. When a reference does break, a command says so.
+A section is named by its heading's anchor, or by a bold label such as `**S1**` that stays when the heading is reworded.
+When a reference breaks, a command says so, and a command rewords a heading along with its references.
 
 ## What you get
 
@@ -70,11 +68,12 @@ when other files refer to them, or when a skill has evals.
 | Page | Answers |
 | --- | --- |
 | [Getting started](https://cyber-uni.github.io/cyber-agentkit/instruction-language/start/) | How to opt a file in, and what to check afterward |
-| [Ids and addresses](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/) | How to name a section or a rule, and how to point at it |
+| [Ids and addresses](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/) | How a section gets its id, how to name a rule, and how to point at either |
+| [States](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) | How to say how settled a statement is |
 | [Dependencies and mentions](https://cyber-uni.github.io/cyber-agentkit/instruction-language/references/) | When to write `depends`, and when to write `[#id]` |
 | [AIL in skills and AGENTS.md](https://cyber-uni.github.io/cyber-agentkit/instruction-language/files/) | What changes for each kind of file |
 | [Checking and editing](https://cyber-uni.github.io/cyber-agentkit/instruction-language/editing/) | The commands, and what each check problem means |
 | [Syntax reference](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/) | Every form the language reads, in tables |
 
 The [`instruction` skill](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/instruction/) runs the commands for you. Ask it
-to "check AGENTS.md" or "rename the section with id commits".
+to "check AGENTS.md" or "rename the Commit discipline section".
