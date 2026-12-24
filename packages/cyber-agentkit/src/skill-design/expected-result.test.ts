@@ -457,3 +457,26 @@ describe('a stale entry a rerun is no worse than (#458)', () => {
 		expect(noWorseThanEntry(now(2), 'fire-1', entry)).toBe(false)
 	})
 })
+
+describe('the states a result ran with (D14)', () => {
+	const stated = (state: string) => ({ ...inputs, states: { root: { 'SKILL.md#Style': state } } })
+	const recorded = () =>
+		mergeEntries(
+			undefined,
+			run('2026-11-20T00:00:00.000Z', [outcome('one-pr', 'pass', 3, 3)], { inputs: stated('assumed') }),
+			['one-pr'],
+			evalSet,
+		).file
+
+	it('keeps them in the entry of each case', () => {
+		expect(recorded().entries['one-pr']?.hashes?.states).toEqual({ 'SKILL.md#Style': 'assumed' })
+	})
+
+	it('takes the states of now for an entry carried forward', () => {
+		const { file } = carryEntries(recorded(), ['one-pr'], stated('decided'), {
+			reason: 'r',
+			at: '2026-11-21T00:00:00.000Z',
+		})
+		expect(file.entries['one-pr']?.hashes?.states).toEqual({ 'SKILL.md#Style': 'decided' })
+	})
+})

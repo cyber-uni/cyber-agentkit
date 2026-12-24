@@ -232,3 +232,10 @@ describe('looking up where a statement came from (D14)', () => {
 		expect(findStatementSource('# T\n', path, 'a').status).toBe('not-opted-in')
 	})
 })
+
+describe('a subsection with a state of its own (D14)', () => {
+	it('is left out of what the section above seals', () => {
+		const text = file('## A\n\n(approved)\n\nKept.\n\n### Plain\n\n(assumed)\n\nIts own.')
+		expect(section(text, 'a')?.covered).toBe(fingerprint('## A\nKept.'))
+	})
+})
