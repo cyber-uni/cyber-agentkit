@@ -89,10 +89,11 @@ export function splitInstructionSectionAcross(
 	choice: InstructionSplitChoice,
 	others: readonly InstructionSplitOther[] = [],
 	realPath?: InstructionRealPath,
+	cites: readonly string[] = [],
 ): InstructionSplitAcross {
 	const model = parseInstructionFile(text, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath)
+	const home = instructionHome(path, model, others, realPath, normalizedText(text), cites)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const plan = planSplit(model, address, choice)

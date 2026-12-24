@@ -1,3 +1,5 @@
+import { citationsOf, type InstructionCitation } from './cited-uses.js'
+import { isIdentifier } from './identifier.js'
 import type { InstructionHome } from './instruction-home.js'
 import type { InstructionEdge, InstructionMention, InstructionModel } from './instruction-model.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
@@ -18,6 +20,8 @@ export type InstructionUse = {
 	kind: 'section' | 'entry'
 	/** The full id path of the declaration it names. */
 	idPath: string
+	/** Set on an item of a cited key, which is no edge and no mention. */
+	cite?: Pick<InstructionCitation, 'key' | 'written' | 'place'>
 }
 
 /** One file a rewrite reads or answers. */
@@ -71,8 +75,8 @@ export function replaceSpans(source: string, spans: readonly Span[]): string {
 		.reduce((next, span) => `${next.slice(0, span.start)}${span.text}${next.slice(span.end)}`, source)
 }
 
-/** Every use, in the file `model` was read from, of a declaration of `home`. */
-export function usesOf(model: InstructionModel, home: InstructionHome): InstructionUse[] {
+/** Every use, in the file `model` was read from `source`, of a declaration of `home`: edges, mentions, cited items. */
+export function usesOf(source: string, model: InstructionModel, home: InstructionHome): InstructionUse[] {
 	const homeFile = home.fileOf(home.path)
 	const names = home.otherNames(model.path)
 	// A relative path is read from each name the file was given by, as `check` reads it there.
@@ -81,14 +85,20 @@ export function usesOf(model: InstructionModel, home: InstructionHome): Instruct
 		(parsed.kind === 'path' &&
 			parsed.file !== '' &&
 			names.some((name) => home.fileOf(pathFrom(name, parsed.file)) === homeFile))
-	return [...model.edges, ...(model.mentions ?? [])].flatMap((edge) => {
+	const used = (edge: InstructionEdge | InstructionMention): InstructionUse[] => {
 		if (edge.id === undefined || edge.reference !== undefined || !reaches(edge)) return []
 		const match = matchAddress(home.model, edge.id)
 		if (match.status !== 'found') return []
 		const declared = match.kind === 'section' ? home.model.sections[match.index] : home.model.entries?.[match.index]
 		if (declared?.idPath === undefined) return []
 		return [{ edge, address: edge.id, kind: match.kind, idPath: declared.idPath }]
-	})
+	}
+	return [
+		...[...model.edges, ...(model.mentions ?? [])].flatMap(used),
+		...citationsOf(source, model.path, home.cites).flatMap(({ edge, ...cite }) =>
+			used(edge).map((use) => ({ ...use, cite })),
+		),
+	]
 }
 
 /** Whether an id path is the one of a declaration, or of something in it. */
@@ -187,6 +197,25 @@ type UseChange = {
 	/** The id path of what a use names now, after the change. */
 	idPath: (use: InstructionUse) => string
 	once: boolean
+	bare: BareItem
+}
+
+/**
+ * What a change makes of a bare item of a cited key, such as `R4`: a rename writes the new id bare, and any other change
+ * leaves it while its id is the same, or writes `#` and the address.
+ */
+type BareItem = 'renamed' | 'moved'
+
+/** The text of a cited item once its address is `next`, or nothing to leave it. */
+function citedText({ address, cite }: InstructionUse, next: string, bare: BareItem): string | undefined {
+	const written = cite?.written as string
+	const head = written.slice(0, written.length - address.length)
+	if (head !== '') return `${head}${next}`
+	// In a group only the address is written.
+	if (cite?.place.written === 'address') return next
+	if (isIdentifier(next) && (bare === 'renamed' || next === address)) return next
+	if (bare === 'moved' && next.slice(next.lastIndexOf('/') + 1) === address) return undefined
+	return `#${next}`
 }
 
 /**
@@ -197,13 +226,18 @@ function rewriteUses(
 	source: string,
 	path: string,
 	home: InstructionHome,
-	{ address, idPath, once }: UseChange,
+	{ address, idPath, once, bare }: UseChange,
 ): { text: string; removed: ReadonlySet<number> } | InstructionUnlocatedEdge {
 	const tree = parseInstructionTree(source, path)
 	if (tree === undefined) return { text: source, removed: new Set() }
 	const used = new Set<string>()
-	const placed = usesOf(tree.model, home).map((use, index) => {
-		const place = 'range' in use.edge ? undefined : dependsTargetRange(tree, use.edge.line, use.edge.target, used)
+	const placed = usesOf(source, tree.model, home).map((use, index) => {
+		const place =
+			use.cite !== undefined
+				? use.cite.place
+				: 'range' in use.edge
+					? undefined
+					: dependsTargetRange(tree, use.edge.line, use.edge.target, used)
 		return { use, index, place, next: shortened(use, address(use)) }
 	})
 	const listed = placed.flatMap(({ use, index, place, next }): ListedUse[] => {
@@ -219,6 +253,18 @@ function rewriteUses(
 		const { target } = use.edge
 		const range = 'range' in use.edge ? use.edge.range : place
 		if (removed.has(index) || next === undefined || next === use.address) continue
+		if (use.cite !== undefined) {
+			const { written } = use.cite
+			const text = citedText(use, next, bare)
+			if (text === undefined) continue
+			// A range writes its ends only, so no one id of it can be changed.
+			if (use.cite.place.written === 'range' || !written.endsWith(use.address))
+				return { status: 'unlocated-edge', path, target, key: use.cite.key }
+			if (range === undefined || source.slice(range.start, range.end) !== written)
+				return { status: 'unlocated-edge', path, target, key: use.cite.key }
+			spans.push({ start: range.start, end: range.end, text })
+			continue
+		}
 		// In a group only the address is written. A range names the ids between its ends, so no one of them can be changed.
 		const head = use.edge.group === undefined ? target.slice(0, target.lastIndexOf('#') + 1) : ''
 		if (range === undefined || source.slice(range.start, range.end) !== `${head}${use.address}`)
@@ -240,7 +286,13 @@ export function otherFiles<File extends InstructionFileText>(home: InstructionHo
 }
 
 /** A use that a change would leave naming nothing, or another declaration than it names now. */
-export type InstructionBrokenEdge = { status: 'broken-edge'; path: string; target: string }
+export type InstructionBrokenEdge = {
+	status: 'broken-edge'
+	path: string
+	target: string
+	/** The cited key that holds it, for a cited use. */
+	key?: string
+}
 
 /** Why a change to the declarations of a file writes nothing. */
 export type InstructionChangeRefusal =
@@ -258,6 +310,8 @@ export type InstructionChange<File, Refusal> = {
 	idPath: (use: InstructionUse, file?: File) => string
 	/** Whether the change can make two items of a `depends` list name one target, so it writes that target once. */
 	once?: boolean
+	/** What it makes of a bare cited item; `moved` when it gives none. */
+	bare?: BareItem
 	/** Changes the declarations in the home file, whose uses are rewritten. Finds each by its place, not its address. */
 	edit: (source: string) => string | Refusal
 }
@@ -271,10 +325,10 @@ export function changeDeclarations<File extends InstructionFileText, Refusal ext
 	text: string,
 	home: InstructionHome,
 	others: readonly File[],
-	{ address, idPath, once = false, edit }: InstructionChange<File, Refusal>,
+	{ address, idPath, once = false, bare = 'moved', edit }: InstructionChange<File, Refusal>,
 ): { status: 'rewritten'; text: string; others: InstructionFileText[] } | InstructionChangeRefusal | Refusal {
 	const source = normalizedText(text)
-	const own: UseChange = { address: (use) => address(use), idPath: (use) => idPath(use), once }
+	const own: UseChange = { address: (use) => address(use), idPath: (use) => idPath(use), once, bare }
 	const rewritten = rewriteUses(source, home.path, home, own)
 	if ('status' in rewritten) return rewritten
 	const next = edit(rewritten.text)
@@ -285,18 +339,25 @@ export function changeDeclarations<File extends InstructionFileText, Refusal ext
 		const count = (model: InstructionModel) => model.problems.filter(({ code }) => code === status).length
 		if (count(after) > count(home.model)) return { status }
 	}
-	const wrong = wrongUse(home.model, after, home, after, own.idPath, rewritten.removed)
+	const wrong = wrongUse(
+		{ text: source, model: home.model },
+		{ text: next, model: after },
+		home,
+		after,
+		own.idPath,
+		rewritten.removed,
+	)
 	if (wrong !== undefined) return wrong
 	const changed: InstructionFileText[] = []
 	for (const file of otherFiles(home, others)) {
 		const before = normalizedText(file.text)
-		const change: UseChange = { address: (use) => address(use, file), idPath: (use) => idPath(use, file), once }
+		const change: UseChange = { address: (use) => address(use, file), idPath: (use) => idPath(use, file), once, bare }
 		const written = rewriteUses(before, file.path, home, change)
 		if ('status' in written) return written
 		const [was, now] = [before, written.text].map((one) => parseInstructionFile(one, file.path) as InstructionModel)
 		const broken = wrongUse(
-			was as InstructionModel,
-			now as InstructionModel,
+			{ text: before, model: was as InstructionModel },
+			{ text: written.text, model: now as InstructionModel },
 			home,
 			after,
 			change.idPath,
@@ -310,20 +371,23 @@ export function changeDeclarations<File extends InstructionFileText, Refusal ext
 
 /** The first use in one file, but for the ones taken out, that does not name, after a change, the declaration it named before. */
 function wrongUse(
-	was: InstructionModel,
-	now: InstructionModel,
+	before: { text: string; model: InstructionModel },
+	next: { text: string; model: InstructionModel },
 	home: InstructionHome,
 	after: InstructionModel,
 	idPath: (use: InstructionUse) => string,
 	removed: ReadonlySet<number>,
 ): InstructionBrokenEdge | { status: 'ambiguous'; paths: string[] } | undefined {
-	const nameOf = (kind: string, path: string) => `${kind} ${path}`
+	const nameOf = (kind: string, path: string, key = '') => `${kind} ${path} ${key}`
+	const [was, now] = [before.model, next.model]
 	// A move changes the order of the uses, so they are matched by what they name.
-	const named = usesOf(now, { ...home, model: after }).map((use) => nameOf(use.kind, use.idPath))
-	for (const [index, use] of usesOf(was, home).entries()) {
+	const named = usesOf(next.text, now, { ...home, model: after }).map((use) =>
+		nameOf(use.kind, use.idPath, use.cite?.key),
+	)
+	for (const [index, use] of usesOf(before.text, was, home).entries()) {
 		if (removed.has(index)) continue
 		const expected = idPath(use)
-		const at = named.indexOf(nameOf(use.kind, expected))
+		const at = named.indexOf(nameOf(use.kind, expected, use.cite?.key))
 		if (at >= 0) {
 			named.splice(at, 1)
 			continue
@@ -333,7 +397,12 @@ function wrongUse(
 			return match?.status === 'ambiguous' && match.paths.includes(expected) ? [match.paths] : []
 		})[0]
 		return paths === undefined
-			? { status: 'broken-edge', path: was.path, target: use.edge.target }
+			? {
+					status: 'broken-edge',
+					path: was.path,
+					target: use.edge.target,
+					...(use.cite === undefined ? {} : { key: use.cite.key }),
+				}
 			: { status: 'ambiguous', paths }
 	}
 	return undefined

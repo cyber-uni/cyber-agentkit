@@ -429,7 +429,13 @@ function itemRange(comment: string, node: InstructionRange, item: { start: numbe
 }
 
 /** A `depends` edge that names a rewritten declaration, but whose text could not be found as written in its file. */
-export type InstructionUnlocatedEdge = { status: 'unlocated-edge'; path: string; target: string }
+export type InstructionUnlocatedEdge = {
+	status: 'unlocated-edge'
+	path: string
+	target: string
+	/** The cited key that holds it, for a cited use. */
+	key?: string
+}
 
 /** The source range of one annotation item on `line`, such as an `id`. */
 export function annotationItemRange(

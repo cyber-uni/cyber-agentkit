@@ -165,6 +165,19 @@ function scalarSpan(raw: string, base: number, scalar: YamlScalar): (FrontMatter
 	return { ...span, plain }
 }
 
+/**
+ * The items `metadata.<key>` holds, split as `ail.depends` is, each with its offsets into `text`, which has `\n` line
+ * breaks. None when the block has no such key.
+ */
+export function metadataItems(text: string, key: string): FrontMatterSpan[] {
+	const match = blockPattern.exec(text)
+	if (match === null || match[1] === undefined) return []
+	const raw = match[1]
+	const metadata = mapPairs(parseDocument(raw).value)?.find((pair) => scalarValue(pair.key) === 'metadata')?.value
+	const value = mapPairs(metadata)?.find((pair) => scalarValue(pair.key) === key)?.value
+	return dependsSpans(raw, match[0].indexOf('\n') + 1, value)
+}
+
 function dependsSpans(raw: string, base: number, node: unknown): FrontMatterSpan[] {
 	const scalar = scalarOf(node)
 	if (scalar !== undefined) {

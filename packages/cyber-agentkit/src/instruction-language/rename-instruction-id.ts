@@ -61,11 +61,12 @@ export function renameInstructionIdAcross(
 	nextId: string,
 	others: readonly InstructionTraceFile[] = [],
 	realPath?: InstructionRealPath,
+	cites: readonly string[] = [],
 ): InstructionRenameAcross {
 	const source = normalizedText(text)
 	const model = parseInstructionFile(source, path)
 	if (model === undefined) return whyNoModel(text, path)
-	const home = instructionHome(path, model, others, realPath)
+	const home = instructionHome(path, model, others, realPath, source, cites)
 	const unread = repeatedAmong(home, others)
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
@@ -80,6 +81,7 @@ export function renameInstructionIdAcross(
 	if ([...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === nextPath))
 		return { status: 'duplicate-id' }
 	return changeDeclarations(text, home, others, {
+		bare: 'renamed',
 		address: (use) => renamedAddress(use, found.idPath, nextSegment),
 		idPath: (use) =>
 			under(use.idPath, found.idPath) ? `${nextPath}${use.idPath.slice(found.idPath.length)}` : use.idPath,
