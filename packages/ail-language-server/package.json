@@ -1,0 +1,51 @@
+{
+	"name": "ail-language-server",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Language server for the agent instruction language (AIL): semantic tokens and check errors for files that opt in.",
+	"homepage": "https://github.com/cyber-uni/cyber-agentkit/tree/main/packages/ail-language-server",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/cyber-uni/cyber-agentkit.git",
+		"directory": "packages/ail-language-server"
+	},
+	"license": "MIT",
+	"author": "unional <homawong@gmail.com>",
+	"type": "module",
+	"keywords": [
+		"language-server",
+		"lsp",
+		"markdown",
+		"agent instruction language"
+	],
+	"bin": {
+		"ail-language-server": "bin/ail-language-server.mjs"
+	},
+	"files": [
+		"LICENSE",
+		"bin",
+		"dist"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json --noCheck",
+		"lint": "biome check .",
+		"test": "vitest run",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"cyber-agentkit": "workspace:*",
+		"vscode-languageserver": "11.0.2"
+	},
+	"devDependencies": {
+		"@types/node": "^24.10.1",
+		"ail-textmate": "workspace:*",
+		"typescript": "^7.0.2",
+		"vitest": "^5.1.2"
+	},
+	"engines": {
+		"node": "^22.12 || >=24"
+	}
+}

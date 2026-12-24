@@ -1,0 +1,116 @@
+// Test helper: starts the built server as an editor does and talks to it over the protocol.
+import { type ChildProcess, spawn } from 'node:child_process'
+import { fileURLToPath, pathToFileURL } from 'node:url'
+import {
+	createProtocolConnection,
+	type Diagnostic,
+	DidChangeTextDocumentNotification,
+	DidCloseTextDocumentNotification,
+	DidOpenTextDocumentNotification,
+	DidSaveTextDocumentNotification,
+	ExitNotification,
+	InitializeRequest,
+	type InitializeResult,
+	PublishDiagnosticsNotification,
+	SemanticTokensRequest,
+	ShutdownRequest,
+	StreamMessageReader,
+	StreamMessageWriter,
+} from 'vscode-languageserver/node'
+
+const bin = fileURLToPath(new URL('../bin/ail-language-server.mjs', import.meta.url))
+
+/** A token as `[text, type]`, with its position and whether it declares. */
+export type ReadToken = { text: string; type: string; line: number; character: number; declaration: boolean }
+
+export async function startClient(root: string) {
+	const child: ChildProcess = spawn(process.execPath, [bin, '--stdio'], { stdio: ['pipe', 'pipe', 'inherit'] })
+	const connection = createProtocolConnection(
+		new StreamMessageReader(child.stdout as NodeJS.ReadableStream),
+		new StreamMessageWriter(child.stdin as NodeJS.WritableStream),
+	)
+	const published: { uri: string; diagnostics: Diagnostic[] }[] = []
+	const waiting: (() => void)[] = []
+	connection.onNotification(PublishDiagnosticsNotification.type, (one) => {
+		published.push(one)
+		for (const wake of waiting.splice(0)) wake()
+	})
+	connection.listen()
+	const uriOf = (path: string) => pathToFileURL(path).href
+	const initialized: InitializeResult = await connection.sendRequest(InitializeRequest.type, {
+		processId: process.pid,
+		rootUri: uriOf(root),
+		workspaceFolders: [{ uri: uriOf(root), name: 'root' }],
+		capabilities: {},
+	})
+	const legend = initialized.capabilities.semanticTokensProvider as {
+		legend: { tokenTypes: string[]; tokenModifiers: string[] }
+	}
+	const texts = new Map<string, string>()
+	let version = 1
+
+	return {
+		legend: legend.legend,
+		capabilities: initialized.capabilities,
+		published,
+		uriOf,
+		async open(uri: string, text: string) {
+			texts.set(uri, text)
+			await connection.sendNotification(DidOpenTextDocumentNotification.type, {
+				textDocument: { uri, languageId: 'markdown', version: version++, text },
+			})
+		},
+		async change(uri: string, text: string) {
+			texts.set(uri, text)
+			await connection.sendNotification(DidChangeTextDocumentNotification.type, {
+				textDocument: { uri, version: version++ },
+				contentChanges: [{ text }],
+			})
+		},
+		save: (uri: string) => connection.sendNotification(DidSaveTextDocumentNotification.type, { textDocument: { uri } }),
+		close: (uri: string) =>
+			connection.sendNotification(DidCloseTextDocumentNotification.type, { textDocument: { uri } }),
+		/** The next diagnostics of `uri` after the `seen` first notifications. */
+		async diagnosticsAfter(seen: number, uri: string): Promise<Diagnostic[]> {
+			for (;;) {
+				const found = published.slice(seen).find((one) => one.uri === uri)
+				if (found) return found.diagnostics
+				await new Promise<void>((wake) => waiting.push(wake))
+			}
+		},
+		async rawTokens(uri: string) {
+			return connection.sendRequest(SemanticTokensRequest.type, { textDocument: { uri } })
+		},
+		async tokens(uri: string): Promise<ReadToken[] | null> {
+			const answer = await connection.sendRequest(SemanticTokensRequest.type, { textDocument: { uri } })
+			if (answer === null) return null
+			const lines = (texts.get(uri) ?? '').split(/\r\n|\r|\n/)
+			const found: ReadToken[] = []
+			let line = 0
+			let character = 0
+			for (let i = 0; i < answer.data.length; i += 5) {
+				const [down = 0, along = 0, length = 0, type = 0, modifiers = 0] = answer.data.slice(i, i + 5)
+				line += down
+				character = down === 0 ? character + along : along
+				found.push({
+					text: (lines[line] ?? '').slice(character, character + length),
+					type: legend.legend.tokenTypes[type] as string,
+					line,
+					character,
+					declaration: modifiers === 1,
+				})
+			}
+			return found
+		},
+		async stop() {
+			await connection.sendRequest(ShutdownRequest.type)
+			const exited = new Promise<number | null>((done) => child.once('exit', done))
+			await connection.sendNotification(ExitNotification.type)
+			const code = await exited
+			connection.dispose()
+			return code
+		},
+	}
+}
+
+export type Client = Awaited<ReturnType<typeof startClient>>

@@ -1,0 +1,11 @@
+{
+	"$schema": "https://turbo.build/schema.json",
+	"extends": ["//"],
+	"tasks": {
+		// `cyber-agentkit#test` builds its `dist` again, emptying it first, so anything here that reads it waits.
+		// The build does not read it: `--noCheck` emits without the library's types.
+		// The package has no `verify` script for the same reason: `cyber-agentkit`'s runs its tests once more.
+		"typecheck": { "dependsOn": ["build", "cyber-agentkit#test"] },
+		"test": { "dependsOn": ["build", "cyber-agentkit#test"] }
+	}
+}
