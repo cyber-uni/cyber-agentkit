@@ -140,7 +140,7 @@ A rubric is a list of checks under a criterion's ID. A run passes the criterion 
 | `contains`, `not-contains`, `regex`, `not-regex` | The run's reply |
 | `file-exists`, `file-contains` | The run's folder; `file-contains` takes `{path, text}` |
 | `tool-called`, `tool-not-called`, `tool-before` | The run's ordered tool calls, with no model call. They fail on a harness that reports none |
-| `skill-called`, `skill-not-called`, `skill-before` | The run's skill-call log, `.skill-test/skill-calls.jsonl`, with no model call |
+| `skill-called`, `skill-not-called`, `skill-before` | The run's skill-call log, `.skill-test/skill-calls.jsonl`, with no model call. It holds each call to a [stub](#stubs) |
 | `script` | A command run in the run's folder that exits 0 to pass |
 | `judge` | A statement a model decides |
 
@@ -195,6 +195,10 @@ stubs:
 An entry holds for a call that matches its `matches` or `with`, and the first one that holds answers. `nth` holds
 only for that call number. A reply may also carry the file changes the real skill would make, as a `patch` applied with
 `git apply` or a `files` folder copied over the run's folder. A case may not stub the skill under test.
+
+A call to a stub counts for a skill check however the model makes it. A model that already holds the stub's text may
+run the stub's reply script again from a shell, with no skill call. The log records that call under the stub's name
+without the plugin prefix, and a call made with the skill tool is still counted once.
 
 ## Eval folders
 
