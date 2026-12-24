@@ -4,6 +4,8 @@ packages:
 allowBuilds:
   esbuild: true
   sharp: true
+  # Under `@vscode/vsce`. Its postinstall fetches the signing binary, which packaging a .vsix does not use.
+  '@vscode/vsce-sign': false
 
 # Supply-chain soak: no dependency may be installed until it has been on the registry
 # for 24h. This is the control that stops a compromised release from being pulled into
