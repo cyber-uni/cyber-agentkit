@@ -8,5 +8,6 @@
 	"access": "public",
 	"baseBranch": "main",
 	"updateInternalDependencies": "patch",
-	"ignore": ["web"]
+	"ignore": ["web", "ail-textmate", "ail-language-server"],
+	"privatePackages": { "version": true, "tag": true }
 }

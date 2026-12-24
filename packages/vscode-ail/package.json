@@ -44,6 +44,7 @@
 		]
 	},
 	"files": [
+		"CHANGELOG.md",
 		"LICENSE",
 		"README.md",
 		"images/icon.png",
