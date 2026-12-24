@@ -28,12 +28,14 @@
 			"default": "./src/index.js"
 		},
 		"./syntaxes/*": "./syntaxes/*",
+		"./samples.json": "./samples/samples.json",
 		"./package.json": "./package.json"
 	},
 	"files": [
 		"LICENSE",
 		"src/index.js",
 		"src/index.d.ts",
+		"samples",
 		"syntaxes"
 	],
 	"scripts": {

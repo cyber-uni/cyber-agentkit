@@ -31,6 +31,8 @@ export type InstructionSection = {
 	name?: string
 	/** The state written under the heading. */
 	state?: StatementState
+	/** Where the state word sits, without its parentheses; present with `state`. */
+	stateRange?: InstructionRange
 	/** Who or what the state came from (the key `from`). */
 	from?: string
 	/** The fingerprint of the text its settled state covers (the key `seal`). */
@@ -69,6 +71,8 @@ export type InstructionEntry = {
 	name?: string
 	/** The state written after its bold Identifier. */
 	state?: StatementState
+	/** Where the state word sits, without its parentheses; present with `state`. */
+	stateRange?: InstructionRange
 	/** Who or what the state came from (the key `from`). */
 	from?: string
 	/** The index in `sections` of the section it sits in; absent for an entry before the first heading. */

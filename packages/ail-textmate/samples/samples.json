@@ -1,0 +1,349 @@
+[
+	{
+		"name": "the opt-in comment",
+		"source": "<!-- ail 1.0 -->\n# AGENTS.md",
+		"tokens": [["ail", "keyword"], ["1.0", "number"]]
+	},
+	{
+		"name": "a comment with several keys",
+		"source": "<!-- ail 1.0; depends: references/api.md, #setup -->\n\n## Setup",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["depends", "property"],
+			["references/api.md", "string"],
+			["setup", "type"]
+		]
+	},
+	{
+		"name": "a comment over several lines",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: a.md,\n  b.md;\n  sdd.from: R5\n-->\n\nplain text",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["a.md", "string"],
+			["b.md", "string"],
+			["sdd.from", "property"],
+			["R5", "string"]
+		]
+	},
+	{
+		"name": "a comment whose tag is on a later line",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!--\n\n  ail depends: a.md\n-->",
+		"tokens": [["ail", "keyword"], ["1.0", "number"], ["ail", "keyword"], ["depends", "property"], ["a.md", "string"]]
+	},
+	{
+		"name": "a comment at the end of a list item",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n- item\n  <!-- ail depends: #title -->",
+		"tokens": [["ail", "keyword"], ["1.0", "number"], ["ail", "keyword"], ["depends", "property"], ["title", "type"]]
+	},
+	{
+		"name": "a record",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail seal: 3f9a1c; from: owner 2026-12-23 -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["seal", "property"],
+			["3f9a1c", "string"],
+			["from", "property"],
+			["owner", "string"],
+			["2026-12-23", "string"]
+		]
+	},
+	{
+		"name": "a path",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: src/client.ts -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["src/client.ts", "string"]
+		]
+	},
+	{
+		"name": "a path with an address",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: spec.md#R4 -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["spec.md", "string"],
+			["R4", "type"]
+		]
+	},
+	{
+		"name": "an id path",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: #skills/references -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["skills/references", "type"]
+		]
+	},
+	{
+		"name": "a claimed section",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: #buddy-agent-harness:delegation -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["buddy-agent-harness:delegation", "type"]
+		]
+	},
+	{
+		"name": "a URL",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: https://example.com/a#b -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["https://example.com/a#b", "string"]
+		]
+	},
+	{
+		"name": "two URLs",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: https://a.dev,https://b.dev -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["https://a.dev", "string"],
+			["https://b.dev", "string"]
+		]
+	},
+	{
+		"name": "a reference",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: ref:plugin-dependencies#setup -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["ref:", "keyword"],
+			["plugin-dependencies", "string"],
+			["setup", "type"]
+		]
+	},
+	{
+		"name": "an asset",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: asset:issue-template.md -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["asset:", "keyword"],
+			["issue-template.md", "string"]
+		]
+	},
+	{
+		"name": "a group",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: spec.md#{R1, R4} -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["spec.md", "string"],
+			["R1", "type"],
+			["R4", "type"]
+		]
+	},
+	{
+		"name": "a range",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## A\n\n<!-- ail depends: spec.md#{R1..R4, UC2} -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["ail", "keyword"],
+			["depends", "property"],
+			["spec.md", "string"],
+			["R1", "type"],
+			["..", "operator"],
+			["R4", "type"],
+			["UC2", "type"]
+		]
+	},
+	{
+		"name": "a short key of imports",
+		"source": "<!-- ail 1.0; imports.ctl: references/controller.md -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["imports", "property"],
+			["ctl", "variable"],
+			["references/controller.md", "string"]
+		]
+	},
+	{
+		"name": "a short key of implements",
+		"source": "<!-- ail 1.0; implements.ctl: references/controller.md -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["implements", "property"],
+			["ctl", "variable"],
+			["references/controller.md", "string"]
+		]
+	},
+	{
+		"name": "a reference with a version",
+		"source": "<!-- ail 1.0; implements.recipe: ref:scaffold.recipe@1 -->",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["implements", "property"],
+			["recipe", "variable"],
+			["ref:", "keyword"],
+			["scaffold.recipe", "string"],
+			["1", "number"]
+		]
+	},
+	{
+		"name": "bold ids",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## **S1** Testing\n\n- **R1** text\n  - **R2**: text\n\n**UC7.1**. text",
+		"tokens": [["ail", "keyword"], ["1.0", "number"], ["S1", "type"], ["R1", "type"], ["R2", "type"], ["UC7.1", "type"]]
+	},
+	{
+		"name": "the state approved",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(approved)\n\nKeep it small.\n\n- **R2** (approved) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["approved", "enumMember"],
+			["R2", "type"],
+			["approved", "enumMember"]
+		]
+	},
+	{
+		"name": "the state decided",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(decided)\n\nKeep it small.\n\n- **R2** (decided) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["decided", "enumMember"],
+			["R2", "type"],
+			["decided", "enumMember"]
+		]
+	},
+	{
+		"name": "the state accepted",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(accepted)\n\nKeep it small.\n\n- **R2** (accepted) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["accepted", "enumMember"],
+			["R2", "type"],
+			["accepted", "enumMember"]
+		]
+	},
+	{
+		"name": "the state tentative",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(tentative)\n\nKeep it small.\n\n- **R2** (tentative) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["tentative", "enumMember"],
+			["R2", "type"],
+			["tentative", "enumMember"]
+		]
+	},
+	{
+		"name": "the state derived",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(derived)\n\nKeep it small.\n\n- **R2** (derived) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["derived", "enumMember"],
+			["R2", "type"],
+			["derived", "enumMember"]
+		]
+	},
+	{
+		"name": "the state borrowed",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(borrowed)\n\nKeep it small.\n\n- **R2** (borrowed) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["borrowed", "enumMember"],
+			["R2", "type"],
+			["borrowed", "enumMember"]
+		]
+	},
+	{
+		"name": "the state assumed",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n## Testing\n\n(assumed)\n\nKeep it small.\n\n- **R2** (assumed) Name files.",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["assumed", "enumMember"],
+			["R2", "type"],
+			["assumed", "enumMember"]
+		]
+	},
+	{
+		"name": "text that is no id and no state",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\n**Note** text (approved) by the team\n\n(optional)\n\n**r1** text",
+		"tokens": [["ail", "keyword"], ["1.0", "number"]]
+	},
+	{
+		"name": "mentions",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\nA move follows [#R4] and [spec.md#auth] here.\n\n- as [ref:recipe#setup] says\n\n| Criterion |\n| --- |\n| [spec.md#{UC1, UC3..UC5}] |",
+		"tokens": [
+			["ail", "keyword"],
+			["1.0", "number"],
+			["R4", "type"],
+			["spec.md", "string"],
+			["auth", "type"],
+			["ref:", "keyword"],
+			["recipe", "string"],
+			["setup", "type"],
+			["spec.md", "string"],
+			["UC1", "type"],
+			["UC3", "type"],
+			["..", "operator"],
+			["UC5", "type"]
+		]
+	},
+	{
+		"name": "text that is no mention",
+		"source": "<!-- ail 1.0 -->\n\n# Title\n\nan issue [cyber-agentkit#222] number, a link [#R4](note), code `[#R4]`, no address [spec.md] here",
+		"tokens": [["ail", "keyword"], ["1.0", "number"]]
+	},
+	{
+		"name": "the front matter",
+		"source": "---\nname: x\nmetadata:\n  ail: \"1.0\"\n  ail.depends: \"ctl#setup, ref:a, b.md\"  # why\n  ail.imports.ctl: references/controller.md\n  ail.implements.recipe: 'ref:scaffold.recipe@1'\n---\n# Title\n\n- **R1** text",
+		"tokens": [
+			["ail", "property"],
+			["1.0", "number"],
+			["ail", "property"],
+			["depends", "property"],
+			["ctl", "string"],
+			["setup", "type"],
+			["ref:", "keyword"],
+			["a", "string"],
+			["b.md", "string"],
+			["ail", "property"],
+			["imports", "property"],
+			["ctl", "variable"],
+			["references/controller.md", "string"],
+			["ail", "property"],
+			["implements", "property"],
+			["recipe", "variable"],
+			["ref:", "keyword"],
+			["scaffold.recipe", "string"],
+			["1", "number"],
+			["R1", "type"]
+		]
+	}
+]

@@ -126,6 +126,10 @@ export const instructionModelSchema = {
 						type: 'string',
 						description: 'Known values: approved, decided, accepted, tentative, derived, borrowed, assumed.',
 					},
+					stateRange: {
+						...range,
+						description: 'Where the state word sits, without its parentheses; present with `state`.',
+					},
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					idPath: {
 						type: 'string',
@@ -229,6 +233,10 @@ export const instructionModelSchema = {
 					state: {
 						type: 'string',
 						description: 'Known values: approved, decided, accepted, tentative, derived, borrowed, assumed.',
+					},
+					stateRange: {
+						...range,
+						description: 'Where the state word sits, without its parentheses; present with `state`.',
 					},
 					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					section: { type: 'integer', minimum: 0 },

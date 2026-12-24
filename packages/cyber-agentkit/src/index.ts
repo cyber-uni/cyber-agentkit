@@ -76,6 +76,8 @@ export type {
 	ModelTier,
 } from './headless/headless-invocation.js'
 export { headlessCommand, headlessInvocation } from './headless/headless-invocation.js'
+export type { InstructionAssets } from './instruction-design/instruction-assets.js'
+export { instructionAssets } from './instruction-design/instruction-assets.js'
 export type {
 	FoundSection,
 	InstructionAddress,

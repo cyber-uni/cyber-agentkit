@@ -1,0 +1,108 @@
+import { dirname, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { type InstructionAssets, instructionAssets } from 'cyber-agentkit'
+import {
+	createConnection,
+	SemanticTokensBuilder,
+	StreamMessageReader,
+	StreamMessageWriter,
+	TextDocumentSyncKind,
+} from 'vscode-languageserver/node'
+import { diagnostics } from './diagnostics.js'
+import { fileLookup } from './files.js'
+import { semanticTokens } from './semantic-tokens.js'
+import { tokenModifiers, tokenTypes } from './token-types.js'
+
+const pathOf = (uri: string) => (uri.startsWith('file:') ? resolve(fileURLToPath(uri)) : undefined)
+
+/** Serves LSP over the two streams until the client asks it to exit or closes them. */
+export function startServer(input: NodeJS.ReadableStream, output: NodeJS.WritableStream): void {
+	const connection = createConnection(new StreamMessageReader(input), new StreamMessageWriter(output))
+	/** The text of each open document, by its URI. */
+	const open = new Map<string, string>()
+	/** The diagnostics on show by URI, so a client is told only of a change, and nothing of a clean document. */
+	const shown = new Map<string, string>()
+	const assetsByFolder = new Map<string, Promise<InstructionAssets | undefined>>()
+	let folders: string[] = []
+
+	const lookup = fileLookup((path) => [...open].find(([uri]) => pathOf(uri) === path)?.[1])
+
+	/** The assets are read from the workspace folder that holds the file, else from the file's own folder. */
+	const assetsFor = (path: string) => {
+		const root =
+			folders.filter((folder) => path.startsWith(folder + sep)).sort((a, b) => b.length - a.length)[0] ?? dirname(path)
+		let assets = assetsByFolder.get(root)
+		if (!assets) {
+			assets = instructionAssets(undefined, root).catch((error: unknown) => {
+				connection.console.error(`assets are not checked: ${(error as Error).message}`)
+				return undefined
+			})
+			assetsByFolder.set(root, assets)
+		}
+		return assets
+	}
+
+	const check = async (uri: string) => {
+		const path = pathOf(uri)
+		const assets = path === undefined ? undefined : await assetsFor(path)
+		// Read after the wait, so the answer is for the text the editor holds now.
+		const text = open.get(uri)
+		if (text === undefined) return
+		const found = diagnostics(text, path, lookup, path === undefined ? undefined : assets?.(path))
+		const now = found.length === 0 ? undefined : JSON.stringify(found)
+		if (now === shown.get(uri)) return
+		if (now === undefined) shown.delete(uri)
+		else shown.set(uri, now)
+		await connection.sendDiagnostics({ uri, diagnostics: found })
+	}
+
+	// An edit to one file can fix or break an edge in another, so every open one is checked again.
+	const checkAll = () => {
+		for (const uri of open.keys())
+			check(uri).catch((error: unknown) => connection.console.error(`${uri}: ${(error as Error).message}`))
+	}
+
+	connection.onInitialize(({ workspaceFolders, rootUri }) => {
+		const uris = workspaceFolders?.map((folder) => folder.uri) ?? (rootUri ? [rootUri] : [])
+		folders = uris.flatMap((uri) => pathOf(uri) ?? [])
+		return {
+			capabilities: {
+				textDocumentSync: { openClose: true, change: TextDocumentSyncKind.Full, save: true },
+				semanticTokensProvider: {
+					legend: { tokenTypes: [...tokenTypes], tokenModifiers: [...tokenModifiers] },
+					full: true,
+				},
+			},
+			serverInfo: { name: 'ail-language-server' },
+		}
+	})
+
+	connection.onDidOpenTextDocument(({ textDocument }) => {
+		open.set(textDocument.uri, textDocument.text)
+		checkAll()
+	})
+	connection.onDidChangeTextDocument(({ textDocument, contentChanges }) => {
+		const text = contentChanges.at(-1)?.text
+		if (text !== undefined) open.set(textDocument.uri, text)
+		checkAll()
+	})
+	connection.onDidSaveTextDocument(checkAll)
+	connection.onDidCloseTextDocument(({ textDocument: { uri } }) => {
+		open.delete(uri)
+		if (shown.delete(uri)) connection.sendDiagnostics({ uri, diagnostics: [] })
+		checkAll()
+	})
+
+	connection.languages.semanticTokens.on(({ textDocument: { uri } }) => {
+		const text = open.get(uri)
+		const tokens = text === undefined ? null : semanticTokens(text, pathOf(uri) ?? 'untitled.md')
+		// The protocol lets the answer be `null`; the builder's type does not say so.
+		if (tokens === null) return null as never
+		const builder = new SemanticTokensBuilder()
+		for (const { line, character, length, type, declaration } of tokens)
+			builder.push(line, character, length, tokenTypes.indexOf(type), declaration ? 1 : 0)
+		return builder.build()
+	})
+
+	connection.listen()
+}

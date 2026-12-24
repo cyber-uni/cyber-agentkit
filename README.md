@@ -88,6 +88,7 @@ and Warp are left out because none has a verified signal. See
 | Path | Contents |
 | --- | --- |
 | `packages/cyber-agentkit` | The published library |
+| [`packages/ail-language-server`](packages/ail-language-server/README.md) | A language server for the agent instruction language, with [setup steps per editor](packages/ail-language-server/README.md#editors) |
 | `.research/` | Vendor findings, each claim recorded with a source URL |
 | `apps/web` | The documentation site |
 

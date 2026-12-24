@@ -1,0 +1,169 @@
+# ail-language-server
+
+A language server for the [agent instruction language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/)
+(AIL). In any editor that speaks the Language Server Protocol, it gives a Markdown file that opts in:
+
+- semantic tokens for comments, keys, targets, IDs, states, mentions, and the `ail` keys in front matter, using
+  standard LSP token types only
+- the problems `cyber-agentkit instruction check` reports, on the same lines, as you type
+
+A file that does not opt in gets no tokens (`null`, so another server's colors still show) and no problems. That
+includes the check's `missed-opt-in` warning.
+
+## Get the server
+
+The package is not published to npm yet, so build it from the repository:
+
+```sh
+git clone https://github.com/cyber-uni/cyber-agentkit
+cd cyber-agentkit
+pnpm install
+pnpm build
+```
+
+The server is then started with:
+
+```sh
+node /path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs --stdio
+```
+
+It needs Node 22.12 or later. In the steps below, replace `/path/to/cyber-agentkit` with your clone, and `node` with its
+full path if your editor does not find it.
+
+## Editors
+
+Only an editor marked **run** is supported. Each was run on Linux with a file that opts in and has one error, and with a
+Markdown file that does not opt in, which got nothing from the server.
+
+| Editor | Run | Version run | Seen |
+| --- | --- | --- | --- |
+| [Neovim](#neovim) | yes | 0.13.0, beside marksman 2026-12-18 | colors and errors |
+| [Vim](#vim) | yes | 9.2 (patch 1584), yegappan/lsp `f3651dfd` | colors and errors |
+| [Emacs](#emacs) | yes, in a terminal | 30.2, eglot 1.27 | colors and errors |
+| [Emacs](#emacs) with its bundled eglot | yes, in a terminal | 30.2, eglot 1.17.30 | errors only |
+| [Sublime Text](#sublime-text) | yes | build 4215, LSP 2.16.0 | colors and errors |
+| [JetBrains IDEs](#jetbrains-ides) | **no** | none | untested |
+
+Which token types get a color of their own is up to your color scheme.
+
+### Neovim
+
+```lua
+vim.lsp.config('ail', {
+  cmd = { 'node', '/path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs', '--stdio' },
+  filetypes = { 'markdown' },
+  root_markers = { '.git' },
+})
+vim.lsp.enable('ail')
+```
+
+No plugin is needed. Under the default color scheme, comments, the `ail` tag, keys, and paths are colored, but IDs,
+states, and mentioned IDs look like plain text. To color them, link their groups, for example:
+
+```lua
+vim.api.nvim_set_hl(0, '@lsp.type.type.markdown', { link = 'Function' })
+vim.api.nvim_set_hl(0, '@lsp.type.enumMember.markdown', { link = 'Special' })
+```
+
+(The two groups were checked to resolve to a color under the default scheme.) marksman also sends tokens for a mention
+such as `[#R1]`, at the same priority, so a color scheme may show its color there. A [recorded
+run](docs/neovim-run.md) shows both servers together.
+
+### Vim
+
+With [yegappan/lsp](https://github.com/yegappan/lsp) installed as `~/.vim/pack/downloads/opt/lsp`:
+
+```vim
+filetype plugin on
+syntax on
+packadd lsp
+autocmd User LspSetup call LspOptionsSet(#{semanticHighlight: v:true})
+autocmd User LspSetup call LspAddServer([#{
+      \ name: 'ail',
+      \ filetype: 'markdown',
+      \ path: 'node',
+      \ args: ['/path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs', '--stdio']
+      \ }])
+```
+
+`semanticHighlight` is off by default in this plugin, so that line is required. `:LspDiag show` lists the errors. Other
+LSP clients for Vim were not run.
+
+### Emacs
+
+Eglot shows semantic tokens from version 1.20. The one bundled with Emacs 30.2 is older and shows errors only. To
+upgrade it, and get `markdown-mode`, evaluate:
+
+```elisp
+(require 'package)
+(setq package-install-upgrade-built-in t)
+(package-initialize)
+(package-refresh-contents)
+(package-install (cadr (assq 'eglot package-archive-contents)))
+(package-install 'markdown-mode)
+```
+
+Then in your init file:
+
+```elisp
+(with-eval-after-load 'eglot
+  (add-to-list 'eglot-server-programs
+               '(markdown-mode . ("node" "/path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs" "--stdio"))))
+(add-hook 'markdown-mode-hook #'eglot-ensure)
+```
+
+Eglot runs one server per buffer, so this entry replaces its default Markdown server, such as marksman. lsp-mode,
+graphical Emacs, and Emacs 31 were not run.
+
+### Sublime Text
+
+1. Run **Tools > Install Package Control**, then **Package Control: Install Package** and pick **LSP**. Unpacking LSP into
+   `Packages` by hand fails, since its libraries come with Package Control.
+2. Put this in `Packages/User/LSP.sublime-settings`:
+
+   ```json
+   {
+       "semantic_highlighting": true,
+       "clients": {
+           "ail": {
+               "enabled": true,
+               "command": ["node", "/path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs", "--stdio"],
+               "selector": "text.html.markdown"
+           }
+       }
+   }
+   ```
+
+   The run gave the full path of `node`. Without `semantic_highlighting`, errors show and colors do not.
+3. The default color scheme, Mariana, needs nothing more. A custom color scheme without a rule for semantic tokens shows
+   errors only; add this to its `rules`:
+
+   ```json
+   {"scope": "meta.semantic-token", "background": "#00000001"}
+   ```
+
+### JetBrains IDEs
+
+**Not run, so not supported.** The open-source PyCharm 2026.3.2 build asks on first start to accept the JetBrains
+open-source build terms, which also cover IntelliJ IDEA, and that was not done. The steps below follow the
+[LSP4IJ documentation](https://github.com/redhat-developer/lsp4ij/blob/0.31.1/docs/UserDefinedLanguageServer.md) and
+have never been tried with this server.
+
+1. Install the **LSP4IJ** plugin.
+2. In **Settings > Languages & Frameworks > Language Servers**, press **+**.
+3. On the **Server** tab, name it `ail` and set the command to
+   `node /path/to/cyber-agentkit/packages/ail-language-server/bin/ail-language-server.mjs --stdio`.
+4. On the **Mappings** tab, add the file name pattern `*.md` with the language ID `markdown`.
+
+## What it does not do
+
+- No completion, renaming, go to definition, or quick fixes.
+- An edge to another file is checked against the text your editor holds when that file is open, saved or not, and
+  against the file on disk otherwise. So it can differ from `instruction check`, which reads saved files, until you
+  save. A change made outside the editor shows at your next edit or save.
+- `asset:` targets are looked for from the workspace folder that holds the file, or the file's folder when there is
+  none, as `instruction check` looks from the folder it runs in. A plugin's assets are found only when the editor's
+  environment names the harness, which it usually does not.
+- A comment with text after its `-->` is reported but not colored.
+- In VS Code, a server can add color but not remove what the
+  [grammar](../ail-textmate/README.md) colors. No VS Code client is included here.
