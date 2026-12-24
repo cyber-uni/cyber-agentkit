@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import { isCurrentCopy, pluginRootOf } from '../references/reference-bundle.js'
 import { skillsIn } from '../skills/skill-folder.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
@@ -30,11 +31,15 @@ export type RepeatedPassage = { sibling: string; file: string; siblingFile: stri
 /**
  * The passages of `skill` that a sibling skill repeats word for word, ignoring line breaks and case: each run of at
  * least `passageWords` words that both carry (#499). A skill that links a shared reference carries none of it, so it
- * never matches.
+ * never matches. Nor does a current copy `reference defaults` writes of a reference the skill's plugin owns: it is that
+ * shared reference (#784). A passage the skill writes itself still matches one in a sibling's copy.
  */
 export function repeatedPassages(skill: SkillFiles, siblings: SkillFiles[]): RepeatedPassage[] {
 	const found: RepeatedPassage[] = []
-	const mine = loadedText(skill).map((item) => ({ ...item, words: wordsOf(item.text) }))
+	const pluginRoot = pluginRootOf(skill.folder)
+	const mine = loadedText(skill)
+		.filter(({ file }) => pluginRoot === undefined || !isCurrentCopy(skill.folder, file, pluginRoot))
+		.map((item) => ({ ...item, words: wordsOf(item.text) }))
 	for (const sibling of siblings) {
 		const name =
 			typeof sibling.frontmatter?.['name'] === 'string' ? (sibling.frontmatter['name'] as string) : sibling.folderName
