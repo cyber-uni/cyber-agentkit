@@ -11,7 +11,7 @@ trigger:
   - {
       prompt: "Add tracer@acme to my plugin's declared dependencies.",
       expect: skip,
-      fails: 'No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).',
+      beside: [files/universal-plugin.md],
     }
 # Each run's HOME is empty, so Claude Code reports no plugin installed: every named dependency is missing.
 outcome:

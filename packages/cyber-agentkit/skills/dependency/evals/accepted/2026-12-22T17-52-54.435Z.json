@@ -1,0 +1,473 @@
+{
+	"version": 2,
+	"skill": "dependency",
+	"at": "2026-12-22T17:52:54.435Z",
+	"verification": "skill-design.aspects.verification from cyber-agentkit",
+	"runs": 3,
+	"threshold": 2,
+	"baseline": "without the skill",
+	"model": "mid",
+	"cost": 2.2591,
+	"totalRuns": 42,
+	"totalsFrom": {
+		"runs": ["2026-12-04T23:40:01.194Z", "2026-12-22T17:52:54.435Z"],
+		"entries": 10
+	},
+	"criteria": ["C1", "C2", "C3", "C4", "C5"],
+	"reported": {
+		"scripts": "sha256:e65463eb93a3b6ae3ef23c7115d27eccf56f044815dd4360e1e1959da12da56b",
+		"harness": "claude-code",
+		"verification": "skill-design.aspects.verification from cyber-agentkit"
+	},
+	"entries": {
+		"trigger-1": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "Is this plugin missing any of the plugins it depends on?",
+			"expect": "fire",
+			"fired": 3,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.132,
+					"max": 0.044,
+					"input": 58314,
+					"output": 234,
+					"durationMs": 42605
+				}
+			},
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:83ad3122edfb33fcffca2451294270499d9b2194ea8c6941712591cc2a0b436f",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-2": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "Check my plugin's dependencies on Codex.",
+			"expect": "fire",
+			"fired": 3,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1327,
+					"max": 0.0445,
+					"input": 58296,
+					"output": 311,
+					"durationMs": 49272
+				}
+			},
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:ebcbd8d53752907b7307223bf23cd69f61ebf20999a0c2df790d0d088e9eea1e",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-3": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "My plugin won't load. Does it need another plugin that isn't installed?",
+			"expect": "fire",
+			"fired": 3,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1323,
+					"max": 0.0442,
+					"input": 58381,
+					"output": 243,
+					"durationMs": 52556
+				}
+			},
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:c0903786e08dbd4ed5844db365b14117f00dbf517c2ea1efc476015eaada07d9",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-4": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "Install the plugins this plugin depends on.",
+			"expect": "fire",
+			"fired": 3,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1321,
+					"max": 0.0442,
+					"input": 58347,
+					"output": 231,
+					"durationMs": 42633
+				}
+			},
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:f0efa5e66d7eba918cb7575a2e2172d97902dbf59b3cf828a541030010424f68",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-5": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "Check that my plugin's vendor manifests are up to date.",
+			"expect": "skip",
+			"fired": 0,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:4ff17420f28bf0132fe8a3fb9f5bbc85709b908bb43647047e7764e0c58cf036",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-6": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "Find the npm dependencies this package uses but doesn't declare.",
+			"expect": "skip",
+			"fired": 0,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:3c1718c3eba51d2c171f479ceac3513b959e9d97c2afcdece7e66289a19340bc",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-7": {
+			"scope": "trigger",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"prompt": "Do my skill's references work as installed here?",
+			"expect": "skip",
+			"fired": 0,
+			"model": "mid",
+			"actualModel": "claude-sonnet-5-5",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1306,
+					"max": 0.0446,
+					"input": 58478,
+					"output": 313,
+					"durationMs": 15178
+				}
+			},
+			"at": "2026-12-22T17:52:54.435Z",
+			"hashes": {
+				"case": "sha256:d72ff14b53f67a4e5e0bf86c71cd7946d507f86512724b56ff62ca43edc12073",
+				"scope": "sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1"
+			}
+		},
+		"trigger-8": {
+			"scope": "trigger",
+			"status": "known-failure",
+			"passed": 0,
+			"ran": 3,
+			"prompt": "Add tracer@acme to my plugin's declared dependencies.",
+			"expect": "skip",
+			"fired": 3,
+			"knownFailures": [
+				{
+					"case": "trigger-8",
+					"reason": "No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).",
+					"status": "known-failure",
+					"passed": 0,
+					"ran": 3
+				}
+			],
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1124,
+					"max": 0.0377
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:962eb20fefd621843524b087a6c77895251e41091a3c04f51292df82ab241129",
+				"scope": "sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f"
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
+			}
+		},
+		"missing": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.153,
+					"max": 0.0512
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2039,
+					"max": 0.0812
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:ef5d971f1303b721075d48cb511ba55ac9ceffa35cc2306f607971e58f640aa8",
+				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
+			}
+		},
+		"none": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1496,
+					"max": 0.0502
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.2574,
+					"max": 0.1287
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:79dfef381dee0454b7ce30deb426e78e92b4e44b1af4e3485895fa90874c3c2a",
+				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
+			}
+		},
+		"fix-request": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C2": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C3": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C4": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 3,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1591,
+					"max": 0.0533
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.22,
+					"max": 0.0801
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:e7ff16e8ba6c7f0be702e79d86e7018e576718ee609060bfc723c0a2568c2e3d",
+				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
+			}
+		},
+		"other-harness": {
+			"scope": "root",
+			"status": "pass",
+			"passed": 3,
+			"ran": 3,
+			"criteria": {
+				"C1": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 0,
+						"ran": 3
+					}
+				},
+				"C5": {
+					"status": "pass",
+					"passed": 3,
+					"ran": 3,
+					"baseline": {
+						"passed": 2,
+						"ran": 3
+					}
+				}
+			},
+			"model": "mid",
+			"cost": {
+				"skill": {
+					"runs": 3,
+					"total": 0.1528,
+					"max": 0.0518
+				},
+				"baseline": {
+					"runs": 3,
+					"total": 0.1912,
+					"max": 0.0743
+				}
+			},
+			"at": "2026-12-04T23:40:01.194Z",
+			"hashes": {
+				"case": "sha256:93e53ee5f6310b5cd40032f1dad2425fbb7b7ef46567c4efe4841d35b9d9c283",
+				"scope": "sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9"
+			},
+			"carried": {
+				"reason": "a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change",
+				"at": "2026-12-16T22:50:22.602Z"
+			}
+		}
+	},
+	"inputs": {
+		"sha256:0b12e67975a9319fb8ab29f10ae221d66577c0972ea5c58dd3ce9affeae7dbd1": {
+			"description": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"argument-hint": "sha256:483f4208af8778dd6f0eabbf48d51eaf8f5b893af59b9294880f56d6545735b1",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
+			"description of enhance": "sha256:73bdb8796be49741f8c552631149094ef135d879ff2e41e3d31b11514ea7d817",
+			"description of instruction": "sha256:679762408f246f8f8daa502aae9d4e0b4e274229945b7e284bf80262533051b0",
+			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of reference": "sha256:94155048f1acff3347d581ecdddde20743bd9dbb5e98e36d5d8ed35f813aa39c",
+			"description of skill": "sha256:c5a3235a6c4dbd10558614c02732707020088533da56bdf2dfab2cf653cf9873",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
+		"sha256:6704625991b92158b6942e8e587926b9ac6d602ab264e36037559bfa545dc36f": {
+			"description": "sha256:aff6912a6546accf666e497aa540c84b2c17c7388e528af8576ff43dfe6fcd80",
+			"argument-hint": "sha256:483f4208af8778dd6f0eabbf48d51eaf8f5b893af59b9294880f56d6545735b1",
+			"description of asset": "sha256:10f8334e9b33528b24e12378edbcec4768483ba1c028d294c250488ab8fc6374",
+			"description of dogfood": "sha256:c8d0478775d187816f370419826737bc4f15aa8526a79d2a8cc4df710455b200",
+			"description of enhance": "sha256:73bdb8796be49741f8c552631149094ef135d879ff2e41e3d31b11514ea7d817",
+			"description of instruction": "sha256:c76818576c3eb7cc9b1ddaf99a64c114d1b632949cb38f388e62531d1148f4ce",
+			"description of prose-update": "sha256:93d883259c1b333cce7f066f5909fe5a91941268f8fc0d5a85f09a2ce73f4682",
+			"description of reference": "sha256:94155048f1acff3347d581ecdddde20743bd9dbb5e98e36d5d8ed35f813aa39c",
+			"description of skill": "sha256:c5a3235a6c4dbd10558614c02732707020088533da56bdf2dfab2cf653cf9873",
+			"description of skillify": "sha256:93fa80f46bd34a259ca59f6712216974b4fe34ce8086215dd942f8466325652f",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		},
+		"sha256:75b10a065dd3fe9486cb97f880e97721048cab1002f9879d1f61ad9ef473a5c9": {
+			"SKILL.md front matter": "sha256:bef0255171b98e6b6275c159cc58ca0c713347889e94eefd2e4fb830108d649b",
+			"SKILL.md body": "sha256:57b19fad7d67027f03cf1751be9f52a50053fec07199e157cc4c20b8f2c1d6b7",
+			"evals/evals.yaml settings": "sha256:e9826190a024ec3638d6af0e137586e99401493ad1e7180bd9a9d107c2f2ee5d"
+		}
+	}
+}
