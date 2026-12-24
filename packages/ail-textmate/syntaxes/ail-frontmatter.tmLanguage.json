@@ -1,0 +1,114 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "ail-frontmatter",
+	"scopeName": "ail.frontmatter.injection.markdown",
+	"injectTo": ["text.html.markdown"],
+	"injectionSelector": "L:meta.embedded.block.frontmatter - comment - string.quoted - string.unquoted.block",
+	"patterns": [
+		{
+			"include": "#version"
+		},
+		{
+			"include": "#depends"
+		},
+		{
+			"include": "#declaration"
+		}
+	],
+	"repository": {
+		"version": {
+			"begin": "^(\\s+)(ail)\\s*(:)(?=\\s|$)",
+			"beginCaptures": {
+				"2": {
+					"name": "support.type.property-name.ail"
+				},
+				"3": {
+					"name": "punctuation.separator.key-value.ail"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"match": "[\"\\']",
+					"name": "punctuation.definition.string.ail"
+				},
+				{
+					"match": "(?<=\\s)#.*$",
+					"name": "comment.line.number-sign.yaml"
+				},
+				{
+					"match": "\\d+(?:\\.\\d+)*",
+					"name": "constant.numeric.version.ail"
+				}
+			]
+		},
+		"depends": {
+			"begin": "^(\\s+)(ail)(\\.)(depends)\\s*(:)",
+			"beginCaptures": {
+				"2": {
+					"name": "support.type.property-name.ail"
+				},
+				"3": {
+					"name": "punctuation.accessor.ail"
+				},
+				"4": {
+					"name": "support.type.property-name.ail"
+				},
+				"5": {
+					"name": "punctuation.separator.key-value.ail"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"match": "[\"\\']",
+					"name": "punctuation.definition.string.ail"
+				},
+				{
+					"match": "(?<=\\s)#.*$",
+					"name": "comment.line.number-sign.yaml"
+				},
+				{
+					"include": "ail.injection.markdown#depends-target"
+				}
+			]
+		},
+		"declaration": {
+			"begin": "^(\\s+)(ail)(\\.)(imports|implements)(\\.)([A-Za-z][A-Za-z0-9-]*)\\s*(:)",
+			"beginCaptures": {
+				"2": {
+					"name": "support.type.property-name.ail"
+				},
+				"3": {
+					"name": "punctuation.accessor.ail"
+				},
+				"4": {
+					"name": "support.type.property-name.ail"
+				},
+				"5": {
+					"name": "punctuation.accessor.ail"
+				},
+				"6": {
+					"name": "variable.other.short-key.ail"
+				},
+				"7": {
+					"name": "punctuation.separator.key-value.ail"
+				}
+			},
+			"end": "$",
+			"patterns": [
+				{
+					"match": "[\"\\']",
+					"name": "punctuation.definition.string.ail"
+				},
+				{
+					"match": "(?<=\\s)#.*$",
+					"name": "comment.line.number-sign.yaml"
+				},
+				{
+					"include": "ail.injection.markdown#declared-target"
+				}
+			]
+		}
+	}
+}
