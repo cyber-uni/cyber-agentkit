@@ -187,7 +187,7 @@ A list item or a top-level paragraph declares an entry id through a bold leading
 **R7** Keep one public type per file.
 ```
 
-A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. An entry takes no namespace. It is addressed like a nested section: `#implementation-notes/UC7.1`, or any trailing part of that path. An entry id repeated in the same section, or equal to the id of a section nested there, is a duplicate.
+A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. A table row declares nothing either: it cites an id with a [mention](#mentions) ([D15](#d15-every-id-is-visible)). An entry takes no namespace. It is addressed like a nested section: `#implementation-notes/UC7.1`, or any trailing part of that path. An entry id repeated in the same section, or equal to the id of a section nested there, is a duplicate.
 
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)). An edge to an entry reaches that entry alone, with what is nested in it and what its own edges reach ([cyber-agentkit#729](https://github.com/cyber-uni/cyber-agentkit/issues/729)).
 
@@ -723,6 +723,7 @@ The wording was revised on these cases until it passed, so they do not show how 
 - **A section's id is its heading's Markdown anchor,** such as `#commit-discipline`. A heading that repeats is told apart by its id path ([D9](#d9-section-ids-are-scoped-to-their-parent)), such as `#commit-discipline/references`. A repeat under the same parent is reported only when something refers to it. GitHub's `-1` suffix is not used, because it depends on the order of the headings.
 - **A bold ID in the heading replaces the anchor,** as in `## **S1** Testing`, for a section whose id must survive a new heading text.
 - **A paragraph takes a bold ID at its start,** as a list item does: `**R7** (assumed) Keep one public type per file.`
+- **A table row cites an id and never declares one.** The statement, such as `- **E46** ...`, declares the id and holds the full rule. The row names it as `[#E46]` and summarizes it. The table may come before or after the statements it cites. Decided 2026-12-24, [cyber-agentkit#753](https://github.com/cyber-uni/cyber-agentkit/issues/753).
 - **The key `id` is dropped,** for sections and paragraphs alike.
 - **A plugin claims its section with the built-in key `plugin`,** `<!-- ail plugin: buddy-agent-harness:delegation -->`: the plugin's name, and its own name for the section. It is a record for the plugin's tools. `[#buddy-agent-harness:delegation]` still names the section, also after its heading is reworded, so what [D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace) gives a plugin stays.
 - **An anchor alone does not narrow an eval case.** Every heading has one now, so `skill test` must not treat each section as declared, or an edit could wrongly leave a result current.
@@ -732,6 +733,8 @@ The wording was revised on these cases until it passed, so they do not show how 
 - **An agent has to name what it sees.** One that has only the loaded file cannot look up or cite an id that was removed with its comment.
 - **Most declared ids repeated the heading.** Of 68 section ids in this repository's Markdown files, 60 equalled the heading's anchor (counted 2026-12-23).
 - **The cost is that rewording a heading breaks references to it.** The check reports them, a rename rewrites them, and a bold ID avoids it.
+- **A table row cannot hold what an id needs.** Its annotation has no good place: a comment on a line of its own between two rows ends the table, and one inside a cell does not say whether it describes the cell or the row. One entry can also span several rows, and Markdown cannot say which rows belong together, so a tool could not tell what text the id covers.
+- **An id has one owner.** A decision table often repeats ids that a list declares. If its rows declared too, each would be a duplicate.
 
 **The grammar separates declaring from referring.** `#` belongs to a reference, never to an id: `**S1**` declares, `#S1` refers.
 

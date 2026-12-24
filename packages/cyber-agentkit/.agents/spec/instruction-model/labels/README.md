@@ -30,7 +30,7 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 
 ## Non-goals
 
-- **N1** (directed) Headings, table rows, paragraphs, and fenced code. Headings take the same form in the next slice; table rows wait on [cyber-sdd#307](https://github.com/cyberuni/cyber-sdd/issues/307).
+- **N1** (directed) Headings, table rows, paragraphs, and fenced code. Headings take the same form in the next slice; table rows never declare an id ([D15](../../../../../../docs/agent-instruction-language.md#d15-every-id-is-visible)).
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **N2** (directed) Issue [#755](https://github.com/cyber-uni/cyber-agentkit/issues/755) is not specified here.
   <!-- ail -->
