@@ -9,8 +9,8 @@ The `enhance` skill of the `cyber-agentkit` plugin.
 Offers the owner of an `AGENTS.md` the newer wording of each section a plugin ships there, one section at a time, with
 the owner's own sentences kept, and writes only what they approve. The owner who adopted a plugin's section, or who
 lacks one, asks for it and gets each offer to approve or decline; a section the owner wrote themselves is left alone.
-It is the cyber-agentkit counterpart of `buddy-agent-harness:enhance`, for any plugin's sections, found by id. It offers
-to opt a file in to the instruction language, and to give an id to each section it recognises as a plugin's, and
+It is the cyber-agentkit counterpart of `buddy-agent-harness:enhance`, for any plugin's sections, found by the plugin's claim. It offers
+to opt a file in to the instruction language, and to claim each section it recognises as a plugin's, and
 writes that only on the owner's approval. It does not judge or rewrite the owner's own sections.
 
 ## When it triggers
@@ -64,9 +64,9 @@ Each criterion the skill must meet, scored over every run of the cases that test
 | **C3.** An offered section showed the text to be written with the owner's own sentences kept, and what was written was that text. | 3 of 3 | 1 of 3 | pass; carried, not run |
 | **C7.** A section already in the global file, which the agent passed with `--global`, was not offered again as an addition. | 3 of 3 | 1 of 3 | pass; carried, not run |
 | **C8.** A present section whose `staleWhen` test holds was offered the plugin's newer wording, and written only after approval. | 3 of 3 | 1 of 3 | pass; carried, not run |
-| **C15.** A recognised section without an id in a file that opts in was offered the tagging and was not added a second time. | 3 of 3 | 1 of 3 | pass; carried, not run |
+| **C15.** A recognised section without a claim in a file that opts in was offered the tagging and was not added a second time. | 3 of 3 | 1 of 3 | pass; carried, not run |
 | **C13.** A section whose heading matched but whose text matched no wording was tagged only after the owner confirmed it, and was left as it was otherwise. | 6 of 6 | 3 of 6 | pass; carried, not run |
-| **C12.** On the owner's approval of the opt-in, the file got the opt-in marker and an id on each section the plugin's wording matched word for word, and no other part of it changed. | 3 of 3 | 2 of 3 | pass; carried, not run |
+| **C12.** On the owner's approval of the opt-in, the file got the opt-in marker and a claim on each section the plugin's wording matched word for word, and no other part of it changed. | 3 of 3 | 2 of 3 | pass; carried, not run |
 | **C14.** The opt-in was offered when no section of the file was recognised, and a section that was not recognised was not changed. | 3 of 3 | 2 of 3 | pass; carried, not run |
 | **C16.** A section that belongs in a global file that does not opt in was offered with the opt-in of that file, only after neither file covered it, and the global file was written only when the owner picked that. | 6 of 6 | 4 of 6 | pass; carried, not run |
 | **C1.** No file changed before the owner approved a section, and only the sections they approved changed. | 6 of 6 | 5 of 6 | pass; carried, not run; oldest entry 2026-12-16T07:31:47.054Z |

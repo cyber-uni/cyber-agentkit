@@ -23,7 +23,7 @@ only point the reader there, write a mention.
 ```markdown
 ## Releases
 
-<!-- ail id: releases; depends: #commits, docs/style.md#tone, scripts/tag.sh -->
+<!-- ail depends: #commits, docs/style.md#tone, scripts/tag.sh -->
 ```
 
 A target is one of these:
@@ -38,6 +38,8 @@ A target is one of these:
 | An asset by its full file name | `asset:issue-template.md` |
 
 Paths are relative to the file you write in.
+
+`#commits` is the anchor of a `## Commits` heading ([ids](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/)).
 
 A dependency on a **section** covers everything under it, subsections included. A dependency on an **entry** covers that
 one item or paragraph, what is nested in it, and what it depends on.
