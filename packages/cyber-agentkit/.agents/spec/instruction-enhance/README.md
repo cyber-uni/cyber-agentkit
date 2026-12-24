@@ -1,14 +1,12 @@
 ---
 spec-type: behavioral
 status: draft
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  history: history/README.md
-  prose-update: ../prose-update/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
 metadata:
   ail: "1.0"
+  ail.imports.history: history/README.md
+  ail.imports.prose-update: ../prose-update/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-enhance — a user's plugin-written AGENTS.md sections are brought to a plugin's newer wording, judged against the history of that section's wordings

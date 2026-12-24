@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  contracts: ../contracts/README.md
-  instruction-model: ../../instruction-model/README.md
+  ail.imports.contracts: ../contracts/README.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # reference-excerpt-id — an opted-in contract is excerpted by a declared section id

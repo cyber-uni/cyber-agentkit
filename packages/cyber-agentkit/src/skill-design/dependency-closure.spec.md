@@ -1,20 +1,15 @@
 ---
-implements:
-  - ../../.agents/spec/skill-design/test/README.md
-  - ../../.agents/spec/instruction-explain/README.md
 tests:
   - dependency-closure.test.ts
   - short-key-inputs.test.ts
   - asset-inputs.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  test: ../../.agents/spec/skill-design/test/README.md
-  instruction-explain: ../../.agents/spec/instruction-explain/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.test: ../../.agents/spec/skill-design/test/README.md
+  ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Dependency closure: what the edges of an opted-in skill reach

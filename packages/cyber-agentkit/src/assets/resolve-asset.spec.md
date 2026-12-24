@@ -1,10 +1,9 @@
 ---
-implements:
-  asset: ../../.agents/spec/asset/README.md
 tests:
   - resolve-asset.test.ts
 metadata:
   ail: "1.0"
+  ail.implements.asset: ../../.agents/spec/asset/README.md
 ---
 
 # Which file answers an asset name

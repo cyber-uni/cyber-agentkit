@@ -3,12 +3,10 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  identifier: ../identifier/README.md
-  imports: ../imports/spec.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.identifier: ../identifier/README.md
+  ail.imports.imports: ../imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-mentions — a mention of a declared id is a reference the check can resolve

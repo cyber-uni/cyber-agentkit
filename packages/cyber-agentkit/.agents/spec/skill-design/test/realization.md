@@ -1,19 +1,17 @@
 ---
-implements:
-  test: ./README.md
-imports:
-  rounds: ../../../../src/skill-design/test-rounds.ts
-  batches: ../../../../src/skill-design/test-batches.ts
-  phases: ../../../../src/skill-design/test-phases.ts
-  runner: ../../../../src/skill-design/skill-test.ts
-  command: ../../../../src/skill-design/skill.command.ts
-  skill: ../../../../skills/skill/references/test.md
-  stale-cases: ../../../../src/skill-design/stale-cases.ts
-  input-hashes: ../../../../src/skill-design/input-hashes.ts
-  declaration-text: ../../../../src/instruction-language/declaration-text.ts
-  dependency-closure: ../../../../src/skill-design/dependency-closure.ts
 metadata:
   ail: "1.0"
+  ail.implements.test: ./README.md
+  ail.imports.rounds: ../../../../src/skill-design/test-rounds.ts
+  ail.imports.batches: ../../../../src/skill-design/test-batches.ts
+  ail.imports.phases: ../../../../src/skill-design/test-phases.ts
+  ail.imports.runner: ../../../../src/skill-design/skill-test.ts
+  ail.imports.command: ../../../../src/skill-design/skill.command.ts
+  ail.imports.skill: ../../../../skills/skill/references/test.md
+  ail.imports.stale-cases: ../../../../src/skill-design/stale-cases.ts
+  ail.imports.input-hashes: ../../../../src/skill-design/input-hashes.ts
+  ail.imports.declaration-text: ../../../../src/instruction-language/declaration-text.ts
+  ail.imports.dependency-closure: ../../../../src/skill-design/dependency-closure.ts
 ---
 
 # Realization: skill-design test

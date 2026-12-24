@@ -1,19 +1,14 @@
 ---
-implements:
-  - ../../.agents/spec/skill-design/test/README.md
-  - ../../.agents/spec/instruction-explain/README.md
 tests:
   - input-hashes.test.ts
   - declaration-inputs.test.ts
   - pinned-hashes.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  test: ../../.agents/spec/skill-design/test/README.md
-  instruction-explain: ../../.agents/spec/instruction-explain/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.test: ../../.agents/spec/skill-design/test/README.md
+  ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Input hashes: each scope's inputs by name, taken by headings or by edges

@@ -1,15 +1,15 @@
 ---
 spec-type: behavioral
 status: draft
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  instruction-model: ../../instruction-model/README.md
-  dependency-closure: ../../../../src/skill-design/dependency-closure.ts
-  imports: ../../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.dependency-closure: ../../../../src/skill-design/dependency-closure.ts
+  ail.imports.imports: ../../instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
+  ail.imports.test-batches: ../../../../src/skill-design/test-batches.ts
+  ail.imports.test-phases: ../../../../src/skill-design/test-phases.ts
 ---
 
 # skill-design/test — an author knows whether a skill fires on the right requests and gives a result that meets its Criteria
@@ -164,7 +164,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail from: cyber-agentkit#793 -->
     <!-- ail sdd.decided-by: cyber-agentkit#793 -->
   - **UC6.36** (induced) The author chooses to run a test that is over the test budget. It is split into batches, each within the budget or a ceiling the author gives. One command runs the first batch and says how to run the next, or runs every batch when asked.
-    <!-- ail sdd.from: src/skill-design/test-batches.ts -->
+    <!-- ail sdd.from: test-batches -->
   - **UC6.37** (induced) A request belongs to another plugin's skill. A trigger case lists that skill beside it, so each run offers the agent both, and the author sees which one takes the request, or that neither does.
     <!-- ail sdd.from: cyber-agentkit#803 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
@@ -479,8 +479,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
   <!-- ail sdd.from: UC6.33 -->
 - **R253** (approved) In a file that opts in, a declaration of a short key (instruction-model K18) is no input of any scope, whether it is in front matter or in the opt-in comment, whether or not the skill opts in, and whether the file is `SKILL.md`, a file it reaches, or a reference loaded by name. This holds wherever another criterion counts that file whole or counts its front matter. Adding, changing, or removing a declaration that no dependency uses leaves every case's result current, except that a declaration added to, or removed from, an opt-in comment that ends in a stray `;` may make the cases that read the file stale once. (UC6.25, UC6.34)
-  <!-- ail from: cyber-agentkit#795 {P5, Q17 O44}, Council 2026-12-22 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#795 {P5, Q17 O44}, Council 2026-12-22 -->
+  <!-- ail from: cyber-agentkit#795 {P5, Q17, O44}, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#795 {P5, Q17, O44}, Council 2026-12-22 -->
 - **R254** (approved) The reference system's own line that says what a reference implements is not a declaration of a short key: it counts as any other front matter key does. (UC6.25, UC6.34)
   <!-- ail from: cyber-agentkit#795 P12, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P12, Council 2026-12-22 -->
@@ -525,7 +525,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **R251** (induced) A test over the test budget that the author chooses to run is split into batches of whole rounds, in the order of R242, each within the budget, or within a cost and a run count the author gives. A batch takes rounds until the next does not fit, whatever their categories. Rounds are cut small enough to fit a batch; a case that does not fit one gets a batch of its own. One command runs the first batch, records the cases that passed as R247 says, and says how to run the next. Asked for all, it runs each batch in turn, stops where R244 or the usage limit stops it, and saves one result holding every case that ran.
   <!-- ail sdd.from: UC6.36; sdd.decided-by: cyber-agentkit#793 -->
 - **R252** (induced) When a test over the test budget names no cases, even one asked for every case (R177), the cases of the heaviest weight the skill configures all run, and each lighter weight that is over the ceiling of one batch is cut to a sample: each case that alone among the selected cases tests a criterion, then the others in run order until the next would pass that ceiling. The result lists the cases that ran and says it covers only them, and none of a sample's cases gets an entry.
-  <!-- ail sdd.from: UC6.36, src/skill-design/test-phases.ts -->
+  <!-- ail sdd.from: UC6.36, test-phases -->
 - **R258** (induced) For a skill that opts in, an edge to an asset (instruction-model/imports R9) makes the file a run would read the asset from an input of each scope that depends on it, a binary file by its bytes, so a change to that file makes their cases stale. An edge to an asset a run would not find is reported as an edge that did not resolve (R227). A declaration no dependency uses adds no input. (UC6.25)
   <!-- ail sdd.from: UC6.25 -->
 - **R259** (induced) A trigger case may list, as `beside`, files relative to the eval file, each a saved copy of another skill's `name` and `description`, the name with or without a plugin prefix. In each run of that case the agent is offered, beside the skill under test, a skill of that name, without the prefix, and that description, which does no work. No installed plugin is read for it, so a result does not depend on the computer. (UC6.37)

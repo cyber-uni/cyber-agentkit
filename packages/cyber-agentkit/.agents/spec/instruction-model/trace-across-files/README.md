@@ -3,12 +3,10 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  trace: ../trace/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.trace: ../trace/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-trace-across-files — a tool lists every `depends` edge, in named files, that names a declared id

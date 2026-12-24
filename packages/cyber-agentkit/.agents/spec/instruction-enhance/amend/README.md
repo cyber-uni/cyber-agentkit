@@ -1,22 +1,20 @@
 ---
 spec-type: behavioral
 status: draft
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  update: ../../prose-update/update/README.md
-  instruction-model: ../../instruction-model/README.md
-  enhance: ../../../../skills/enhance/SKILL.md
-  enhance-skill: ./enhance-skill.spec.md
-  instruction-enhance: ../README.md
-  plan-enhance: ../../../../src/section-enhance/plan-enhance.spec.md
-  apply-enhancement: ../../../../src/section-enhance/apply-enhancement.spec.md
-  enhance-command: ../../../../src/section-enhance/enhance-command.spec.md
-  judge: ../judge/README.md
-  instruction-format: ../../instruction-format/README.md
-  imports: ../../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.imports.update: ../../prose-update/update/README.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.enhance: ../../../../skills/enhance/SKILL.md
+  ail.imports.enhance-skill: ./enhance-skill.spec.md
+  ail.imports.instruction-enhance: ../README.md
+  ail.imports.plan-enhance: ../../../../src/section-enhance/plan-enhance.spec.md
+  ail.imports.apply-enhancement: ../../../../src/section-enhance/apply-enhancement.spec.md
+  ail.imports.enhance-command: ../../../../src/section-enhance/enhance-command.spec.md
+  ail.imports.judge: ../judge/README.md
+  ail.imports.instruction-format: ../../instruction-format/README.md
+  ail.imports.imports: ../../instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # amend — an owner approves, one section at a time, the newer wording of a plugin's section in their AGENTS.md

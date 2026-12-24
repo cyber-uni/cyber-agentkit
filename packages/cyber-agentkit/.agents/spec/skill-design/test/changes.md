@@ -550,6 +550,8 @@ Induced from `src/skill-design/test-batches.ts` `splitIntoBatches` and the `driv
 
 The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): "goes on with" could be read two ways; the author's choice is named. Updated through the command: text.
 
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test-batches; removed sdd.from src/skill-design/test-batches.ts; imports entry test-batches.
+
 ## R251
 
 Induced from `src/skill-design/test-batches.ts` and `src/skill-design/test-batch-result.ts`, with the Council's answer on cyber-agentkit#793: "Batches stay: a batch limits what one command may spend, and rounds run inside it."
@@ -565,6 +567,8 @@ Induced from `src/skill-design/test-phases.ts` `sampleLighterPhases`; no stateme
 The cold spec judge's round of 2026-12-23 (cyber-agentkit#793): when the sample applies, which limit it is counted against, and what the report says of it were undecided; checked against `sampleLighterPhases` and its call in `skill.command.ts`. Updated through the command: text.
 
 The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): which weight is heaviest, what "alone" is counted over, and how the rest are picked had two readings each; worded as `sampleLighterPhases` decides them. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from test-phases; removed sdd.from src/skill-design/test-phases.ts; imports entry test-phases.
 
 ## R163.1
 
@@ -651,6 +655,8 @@ Revised 2026-12-22 after the cold judge's findings: P5 has no limit to a skill t
 Revised 2026-12-23 by the Council: accepts the one exception. With the declaration cut, a comment that had a last `;` and one that had none read the same, and R256 keeps the hash of a file that declares nothing. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 Q17 O44.
 
 Revised 2026-12-23: removing the last declaration is the same case read backward, within the exception the Council accepted (cyber-agentkit#795 Q17 O44). Updated through the command: text.
+
+The labels of the decision are separated by commas, the form SDD 0.8.0 reads; the decision cited is the same. Updated through the command: added sdd.decided-by cyber-agentkit#795 Q17; added sdd.decided-by cyber-agentkit#795 O44; removed sdd.decided-by cyber-agentkit#795 Q17 O44.
 
 ## R254
 

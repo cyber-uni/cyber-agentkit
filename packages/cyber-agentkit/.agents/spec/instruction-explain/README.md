@@ -1,17 +1,15 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  agents: ../../../AGENTS.md
-  instruction-model: ../instruction-model/README.md
-  test: ../skill-design/test/README.md
-  instruction-explain: ../../../src/instruction-design/instruction-explain.ts
-  instruction-check: ../instruction-check/README.md
-  instruction-command: ../../../src/instruction-design/instruction.command.ts
-  imports: ../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.imports.agents: ../../../AGENTS.md
+  ail.imports.instruction-model: ../instruction-model/README.md
+  ail.imports.test: ../skill-design/test/README.md
+  ail.imports.instruction-explain: ../../../src/instruction-design/instruction-explain.ts
+  ail.imports.instruction-check: ../instruction-check/README.md
+  ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
+  ail.imports.imports: ../instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-explain — an author or reviewer sees what a section of an opted-in instruction file depends on, and what depends on it

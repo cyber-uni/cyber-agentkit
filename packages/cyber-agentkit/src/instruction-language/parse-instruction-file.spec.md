@@ -1,20 +1,15 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
-  - ../../.agents/spec/instruction-format/README.md
 tests:
   - parse-instruction-file.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  heading-comments: ../../.agents/spec/instruction-model/heading-comments/README.md
-  heading-labels: ../../.agents/spec/instruction-model/heading-labels/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
-  instruction-check: ../../.agents/spec/instruction-check/README.md
-  instruction-format: ../../.agents/spec/instruction-format/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.imports.heading-comments: ../../.agents/spec/instruction-model/heading-comments/README.md
+  ail.imports.heading-labels: ../../.agents/spec/instruction-model/heading-labels/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-check: ../../.agents/spec/instruction-check/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # Parse an instruction file: text and path in, model out

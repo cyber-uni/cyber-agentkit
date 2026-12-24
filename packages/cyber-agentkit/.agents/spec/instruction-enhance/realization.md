@@ -1,22 +1,20 @@
 ---
-imports:
-  section-history-command: ../../../src/section-history/section-history.command.ts
-  judge-sections: ../../../src/section-judge/judge-sections.ts
-  check-history: ../../../src/section-history/check-history.ts
-  declared-sections: ../../../src/section-history/declared-sections.ts
-  history-key: ../../../src/section-history/history-key.ts
-  plan-enhance: ../../../src/section-enhance/plan-enhance.ts
-  enhance: ../../../skills/enhance/SKILL.md
-  enhance-files: ../../../src/section-enhance/enhance-files.ts
-  apply-enhancement: ../../../src/section-enhance/apply-enhancement.ts
-  adopt-sections: ../../../src/section-enhance/adopt-sections.ts
-  recognise-sections: ../../../src/section-enhance/recognise-sections.ts
-  parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
-  heading-annotation-run: ../../../src/instruction-language/heading-annotation-run.ts
-implements:
-  instruction-enhance: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ./README.md
+  ail.imports.section-history-command: ../../../src/section-history/section-history.command.ts
+  ail.imports.judge-sections: ../../../src/section-judge/judge-sections.ts
+  ail.imports.check-history: ../../../src/section-history/check-history.ts
+  ail.imports.declared-sections: ../../../src/section-history/declared-sections.ts
+  ail.imports.history-key: ../../../src/section-history/history-key.ts
+  ail.imports.plan-enhance: ../../../src/section-enhance/plan-enhance.ts
+  ail.imports.enhance: ../../../skills/enhance/SKILL.md
+  ail.imports.enhance-files: ../../../src/section-enhance/enhance-files.ts
+  ail.imports.apply-enhancement: ../../../src/section-enhance/apply-enhancement.ts
+  ail.imports.adopt-sections: ../../../src/section-enhance/adopt-sections.ts
+  ail.imports.recognise-sections: ../../../src/section-enhance/recognise-sections.ts
+  ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.heading-annotation-run: ../../../src/instruction-language/heading-annotation-run.ts
 ---
 
 # Realization: instruction-enhance (the wording history)

@@ -1,13 +1,12 @@
 ---
 spec-type: behavioral
 status: draft
-imports:
-  skillify: ../skillify/README.md
-  fix: ../fix/README.md
-  instruction-model: ../../instruction-model/README.md
-  skill-design: ../README.md
 metadata:
   ail: "1.0"
+  ail.imports.skillify: ../skillify/README.md
+  ail.imports.fix: ../fix/README.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.skill-design: ../README.md
 ---
 
 # skill-design/customize — a team chooses each aspect's implementation and how much each command applies on its own

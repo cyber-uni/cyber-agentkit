@@ -1,13 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
 tests:
   - resolve-edges.test.ts
   - asset-targets.test.ts
-imports:
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---
 
 # Resolve edges: against the file's own ids and, through a lookup, other files

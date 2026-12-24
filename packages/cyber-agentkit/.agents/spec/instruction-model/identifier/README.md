@@ -3,12 +3,10 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  labels: ../labels/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.labels: ../labels/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-identifier — an Identifier is the label form AIL reads as a declared id

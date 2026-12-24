@@ -1,11 +1,9 @@
 ---
-imports:
-  wording: ../../../src/instruction-design/wording.ts
-  find-section: ../../../src/instruction-language/find-section.ts
-implements:
-  instruction-compare: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-compare: ./README.md
+  ail.imports.wording: ../../../src/instruction-design/wording.ts
+  ail.imports.find-section: ../../../src/instruction-language/find-section.ts
 ---
 
 # Realization: instruction-compare

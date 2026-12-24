@@ -1,10 +1,9 @@
 ---
-implements:
-  asset: ../../.agents/spec/asset/README.md
 tests:
   - asset-catalog.test.ts
 metadata:
   ail: "1.0"
+  ail.implements.asset: ../../.agents/spec/asset/README.md
 ---
 
 # The names the asset folders hold

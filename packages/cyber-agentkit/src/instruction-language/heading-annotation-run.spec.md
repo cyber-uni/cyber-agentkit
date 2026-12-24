@@ -1,21 +1,14 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
-  - ../../.agents/spec/instruction-format/README.md
-  - ../../.agents/spec/reference/annotations/README.md
-  - ../../.agents/spec/instruction-enhance/amend/README.md
-  - ../../.agents/spec/instruction-enhance/judge/README.md
 tests:
   - heading-annotation-run.test.ts
-imports:
-  heading-comments: ../../.agents/spec/instruction-model/heading-comments/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  annotations: ../../.agents/spec/reference/annotations/README.md
-  judge: ../../.agents/spec/instruction-enhance/judge/README.md
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  instruction-format: ../../.agents/spec/instruction-format/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
+  ail.implements.annotations: ../../.agents/spec/reference/annotations/README.md
+  ail.implements.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.implements.judge: ../../.agents/spec/instruction-enhance/judge/README.md
+  ail.imports.heading-comments: ../../.agents/spec/instruction-model/heading-comments/README.md
 ---
 
 # Read and write the run of comments under a heading

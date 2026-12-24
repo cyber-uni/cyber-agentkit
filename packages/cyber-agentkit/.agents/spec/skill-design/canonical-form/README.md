@@ -3,10 +3,8 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-format: ../../instruction-format/README.md
+  ail.imports.instruction-format: ../../instruction-format/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # skill-design/canonical-form — skill check warns when an opted-in skill file is not in canonical form

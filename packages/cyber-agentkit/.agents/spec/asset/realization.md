@@ -1,19 +1,17 @@
 ---
-imports:
-  asset-name: ../../../src/assets/asset-name.ts
-  link-location: ../../../src/assets/link-location.ts
-  skill-assets: ../../../src/assets/skill-assets.ts
-  resolve-asset: ../../../src/assets/resolve-asset.ts
-  asset-catalog: ../../../src/assets/asset-catalog.ts
-  asset-where: ../../../src/assets/asset-where.ts
-  select-asset: ../../../src/assets/select-asset.ts
-  copy-asset: ../../../src/assets/copy-asset.ts
-  asset-resolve-command: ../../../src/assets/asset-resolve.command.ts
-  asset-command: ../../../src/assets/asset.command.ts
-implements:
-  asset: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.asset: ./README.md
+  ail.imports.asset-name: ../../../src/assets/asset-name.ts
+  ail.imports.link-location: ../../../src/assets/link-location.ts
+  ail.imports.skill-assets: ../../../src/assets/skill-assets.ts
+  ail.imports.resolve-asset: ../../../src/assets/resolve-asset.ts
+  ail.imports.asset-catalog: ../../../src/assets/asset-catalog.ts
+  ail.imports.asset-where: ../../../src/assets/asset-where.ts
+  ail.imports.select-asset: ../../../src/assets/select-asset.ts
+  ail.imports.copy-asset: ../../../src/assets/copy-asset.ts
+  ail.imports.asset-resolve-command: ../../../src/assets/asset-resolve.command.ts
+  ail.imports.asset-command: ../../../src/assets/asset.command.ts
 ---
 
 # Realization: asset

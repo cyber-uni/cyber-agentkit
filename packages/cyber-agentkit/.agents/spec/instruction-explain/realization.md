@@ -1,16 +1,14 @@
 ---
-imports:
-  instruction-command: ../../../src/instruction-design/instruction.command.ts
-  instruction-explain: ../../../src/instruction-design/instruction-explain.ts
-  skill-command: ../../../src/skill-design/skill.command.ts
-  input-hashes: ../../../src/skill-design/input-hashes.ts
-  instruction-explain-mutation-test: ../../../src/instruction-design/instruction-explain.mutation.test.ts
-  composed-reference: ../../../src/instruction-design/composed-reference.ts
-  stored-comparisons: ../../../src/instruction-design/stored-comparisons.ts
-implements:
-  explain: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.explain: ./README.md
+  ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
+  ail.imports.instruction-explain: ../../../src/instruction-design/instruction-explain.ts
+  ail.imports.skill-command: ../../../src/skill-design/skill.command.ts
+  ail.imports.input-hashes: ../../../src/skill-design/input-hashes.ts
+  ail.imports.instruction-explain-mutation-test: ../../../src/instruction-design/instruction-explain.mutation.test.ts
+  ail.imports.composed-reference: ../../../src/instruction-design/composed-reference.ts
+  ail.imports.stored-comparisons: ../../../src/instruction-design/stored-comparisons.ts
 ---
 
 # Realization: instruction-explain

@@ -1,14 +1,12 @@
 ---
-imports:
-  instruction-command: ../../../src/instruction-design/instruction.command.ts
-  format-instruction-file: ../../../src/instruction-language/format-instruction-file.ts
-  parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
-  lookup-instruction-file: ../../../src/instruction-design/lookup-instruction-file.ts
-  instruction-format: ../../../src/instruction-design/instruction-format.ts
-implements:
-  instruction-format-spec: ./README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-format-spec: ./README.md
+  ail.imports.instruction-command: ../../../src/instruction-design/instruction.command.ts
+  ail.imports.format-instruction-file: ../../../src/instruction-language/format-instruction-file.ts
+  ail.imports.parse-instruction-file: ../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.lookup-instruction-file: ../../../src/instruction-design/lookup-instruction-file.ts
+  ail.imports.instruction-format: ../../../src/instruction-design/instruction-format.ts
 ---
 
 # Realization: instruction-format

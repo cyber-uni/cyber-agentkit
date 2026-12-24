@@ -1,12 +1,9 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/imports/spec.md
 tests:
   - layout-checks.test.ts
-imports:
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # Layout checks: the paths a skill's short keys name

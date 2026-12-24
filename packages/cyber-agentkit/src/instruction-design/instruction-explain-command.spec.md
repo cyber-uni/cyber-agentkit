@@ -1,20 +1,16 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-explain/README.md
 tests:
   - instruction-explain.command.test.ts
   - instruction-explain.layers.test.ts
   - instruction-explain.mutation.test.ts
   - instruction-explain.shared.test.ts
   - stored-comparisons.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-explain: ../../.agents/spec/instruction-explain/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  test: ../../.agents/spec/skill-design/test/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-explain: ../../.agents/spec/instruction-explain/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.test: ../../.agents/spec/skill-design/test/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # The `instruction explain` command

@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../../instruction-model/README.md
-  canonical-form: ../canonical-form/README.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.canonical-form: ../canonical-form/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # skill-design/undeclared-links — skill check warns when a section links to a file or section its depends does not list

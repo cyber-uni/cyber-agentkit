@@ -1,15 +1,12 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-enhance/README.md
-  - ../../.agents/spec/instruction-enhance/amend/README.md
 tests:
   - enhance.command.test.ts
-imports:
-  amend: ../../.agents/spec/instruction-enhance/amend/README.md
-  judge-sections: ../section-judge/judge-sections.spec.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-enhance: ../../.agents/spec/instruction-enhance/README.md
+  ail.implements.amend: ../../.agents/spec/instruction-enhance/amend/README.md
+  ail.imports.judge-sections: ../section-judge/judge-sections.spec.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
 ---
 
 # `instruction enhance`: plan, and write what the owner approved

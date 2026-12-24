@@ -1,13 +1,11 @@
 ---
 spec-type: behavioral
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  resolve: resolve/README.md
-  interfaces: interfaces/README.md
-  instruction-model: ../instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.imports.resolve: resolve/README.md
+  ail.imports.interfaces: interfaces/README.md
+  ail.imports.instruction-model: ../instruction-model/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # reference — an agent gets the instructions that apply wherever it works, however many places customize them

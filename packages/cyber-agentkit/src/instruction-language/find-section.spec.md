@@ -1,14 +1,11 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
 tests:
   - find-section.test.ts
-imports:
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  instruction-check: ../../.agents/spec/instruction-check/README.md
-  instruction-compare: ../../.agents/spec/instruction-compare/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.instruction-check: ../../.agents/spec/instruction-check/README.md
+  ail.imports.instruction-compare: ../../.agents/spec/instruction-compare/README.md
 ---
 
 # Find a section by id: text, path, and id in, the section out

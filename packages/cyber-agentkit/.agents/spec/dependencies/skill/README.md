@@ -2,8 +2,7 @@
 spec-type: behavioral
 metadata:
   ail: "1.0"
-imports:
-  dependencies: ../README.md
+  ail.imports.dependencies: ../README.md
 ---
 
 # dependencies/skill — a user asks `/dependency doctor` and learns what a plugin needs, without anything changing

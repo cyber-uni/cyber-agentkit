@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-format: ../../instruction-format/README.md
-  instruction-model: ../README.md
+  ail.imports.instruction-format: ../../instruction-format/README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-heading-comments — a heading's comments continue across blank lines

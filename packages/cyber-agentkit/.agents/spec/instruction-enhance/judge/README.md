@@ -1,18 +1,16 @@
 ---
 spec-type: behavioral
 status: draft
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-enhance: ../README.md
-  instruction-model: ../../instruction-model/README.md
-  update: ../../prose-update/update/README.md
-  heading-annotation-run: ../../../../src/instruction-language/heading-annotation-run.spec.md
-  judge-sections: ../../../../src/section-judge/judge-sections.spec.md
-  glossary: ../../glossary.md
-  imports: ../../instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.imports.instruction-enhance: ../README.md
+  ail.imports.instruction-model: ../../instruction-model/README.md
+  ail.imports.update: ../../prose-update/update/README.md
+  ail.imports.heading-annotation-run: ../../../../src/instruction-language/heading-annotation-run.spec.md
+  ail.imports.judge-sections: ../../../../src/section-judge/judge-sections.spec.md
+  ail.imports.glossary: ../../glossary.md
+  ail.imports.imports: ../../instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # judge — a check or doctor learns what each plugin section in a user's AGENTS.md is, against its history

@@ -3,11 +3,9 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  test: ../test/README.md
-  skill-design: ../README.md
+  ail.imports.test: ../test/README.md
+  ail.imports.skill-design: ../README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # skill-design/declared-structure — skill structure measures an opted-in skill from its declared edges and names that source

@@ -1,11 +1,10 @@
 ---
 spec-type: behavioral
-imports:
-  instruction-compare: ../../../src/instruction-design/instruction-compare.ts
-  instruction-model: ../instruction-model/README.md
-  wording: ../../../src/instruction-design/wording.ts
 metadata:
   ail: "1.0"
+  ail.imports.instruction-compare: ../../../src/instruction-design/instruction-compare.ts
+  ail.imports.instruction-model: ../instruction-model/README.md
+  ail.imports.wording: ../../../src/instruction-design/wording.ts
 ---
 
 # instruction-compare — an author names a wording of an instruction by a section id, so a comparison survives a reworded heading

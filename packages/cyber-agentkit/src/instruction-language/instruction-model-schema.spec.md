@@ -1,13 +1,10 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-model/README.md
 tests:
   - instruction-model-schema.test.ts
-imports:
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
 ---
 
 # The instruction model's JSON Schema

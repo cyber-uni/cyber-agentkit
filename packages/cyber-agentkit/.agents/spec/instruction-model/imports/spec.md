@@ -1,15 +1,13 @@
 ---
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-model: ../README.md
-  instruction-init: ../../instruction-init/README.md
-  undeclared-links: ../../skill-design/undeclared-links/README.md
-  mentions: ../mentions/README.md
-  instruction-explain: ../../instruction-explain/README.md
-  test: ../../skill-design/test/README.md
 metadata:
   ail: "1.0"
+  ail.imports.instruction-model: ../README.md
+  ail.imports.instruction-init: ../../instruction-init/README.md
+  ail.imports.undeclared-links: ../../skill-design/undeclared-links/README.md
+  ail.imports.mentions: ../mentions/README.md
+  ail.imports.instruction-explain: ../../instruction-explain/README.md
+  ail.imports.test: ../../skill-design/test/README.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # imports — a target has a short key a file can use in its place
@@ -80,8 +78,8 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
   <!-- ail from: cyber-agentkit#795 P2, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P2, Council 2026-12-22 -->
 - **R7** (approved) The URL a declaration names may carry a fragment of any form. A use of a short key that names a URL may add an address, whether or not the URL has a fragment. The address is kept beside the URL, not joined to it, and is not checked against the page. It is one letter followed by letters, digits, `-`, `_`, or `.`, or a group of such addresses. In a dependency any other address is reported and fails the check. In square brackets any other address leaves the text plain, so `[cyber-sdd#123]` can still name an issue when `cyber-sdd` is a short key for a repository's URL. (UC1, UC1.2)
-  <!-- ail from: cyber-agentkit#795 {P10, Q15 O40, Q16 O42}, Council 2026-12-22 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#795 {P10, Q15 O40, Q16 O42}, Council 2026-12-22 -->
+  <!-- ail from: cyber-agentkit#795 {P10, Q15, O40, Q16, O42}, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#795 {P10, Q15, O40, Q16, O42}, Council 2026-12-22 -->
 - **R8** (approved) A declaration of a file that does not exist is reported and fails the check, whether or not the short key is used. A URL, with or without an address, and a reference by name are not checked. (UC1.3)
   <!-- ail from: cyber-agentkit#795 {P4, P8}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P4, P8}, Council 2026-12-22 -->

@@ -1,12 +1,9 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-format/README.md
 tests:
   - instruction-format.command.test.ts
-imports:
-  instruction-format: ../../.agents/spec/instruction-format/README.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-format: ../../.agents/spec/instruction-format/README.md
 ---
 
 # The `instruction format` command

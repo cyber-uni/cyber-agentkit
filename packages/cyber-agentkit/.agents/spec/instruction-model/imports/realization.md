@@ -1,28 +1,26 @@
 ---
-implements:
-  imports: ./spec.md
-imports:
-  short-keys: ../../../../src/instruction-language/short-keys.ts
-  asset-target: ../../../../src/assets/asset-target.ts
-  resolve-edges: ../../../../src/instruction-language/resolve-edges.ts
-  layout-checks: ../../../../src/skill-design/layout-checks.ts
-  instruction-command: ../../../../src/instruction-design/instruction.command.ts
-  instruction-checks: ../../../../src/skill-design/instruction-checks.ts
-  merge-declarations: ../../../../src/instruction-language/merge-declarations.ts
-  input-hashes: ../../../../src/skill-design/input-hashes.ts
-  repeated-declaration: ../../../../src/instruction-language/repeated-declaration.ts
-  check-instruction-file: ../../../../src/instruction-language/check-instruction-file.ts
-  dependency-closure: ../../../../src/skill-design/dependency-closure.ts
-  instruction-explain: ../../../../src/instruction-design/instruction-explain.ts
-  parse-instruction-file: ../../../../src/instruction-language/parse-instruction-file.ts
-  parse-instruction-tree: ../../../../src/instruction-language/parse-instruction-tree.ts
-  init-instruction-file: ../../../../src/instruction-language/init-instruction-file.ts
-  format-instruction-file: ../../../../src/instruction-language/format-instruction-file.ts
-  judge-sections: ../../../../src/section-judge/judge-sections.ts
-  plan-enhance: ../../../../src/section-enhance/plan-enhance.ts
-  adopt-sections: ../../../../src/section-enhance/adopt-sections.ts
 metadata:
   ail: "1.0"
+  ail.implements.imports: ./spec.md
+  ail.imports.short-keys: ../../../../src/instruction-language/short-keys.ts
+  ail.imports.asset-target: ../../../../src/assets/asset-target.ts
+  ail.imports.resolve-edges: ../../../../src/instruction-language/resolve-edges.ts
+  ail.imports.layout-checks: ../../../../src/skill-design/layout-checks.ts
+  ail.imports.instruction-command: ../../../../src/instruction-design/instruction.command.ts
+  ail.imports.instruction-checks: ../../../../src/skill-design/instruction-checks.ts
+  ail.imports.merge-declarations: ../../../../src/instruction-language/merge-declarations.ts
+  ail.imports.input-hashes: ../../../../src/skill-design/input-hashes.ts
+  ail.imports.repeated-declaration: ../../../../src/instruction-language/repeated-declaration.ts
+  ail.imports.check-instruction-file: ../../../../src/instruction-language/check-instruction-file.ts
+  ail.imports.dependency-closure: ../../../../src/skill-design/dependency-closure.ts
+  ail.imports.instruction-explain: ../../../../src/instruction-design/instruction-explain.ts
+  ail.imports.parse-instruction-file: ../../../../src/instruction-language/parse-instruction-file.ts
+  ail.imports.parse-instruction-tree: ../../../../src/instruction-language/parse-instruction-tree.ts
+  ail.imports.init-instruction-file: ../../../../src/instruction-language/init-instruction-file.ts
+  ail.imports.format-instruction-file: ../../../../src/instruction-language/format-instruction-file.ts
+  ail.imports.judge-sections: ../../../../src/section-judge/judge-sections.ts
+  ail.imports.plan-enhance: ../../../../src/section-enhance/plan-enhance.ts
+  ail.imports.adopt-sections: ../../../../src/section-enhance/adopt-sections.ts
 ---
 
 # Realization: instruction-model imports

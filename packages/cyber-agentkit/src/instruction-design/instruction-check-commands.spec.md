@@ -1,16 +1,12 @@
 ---
-implements:
-  - ../../.agents/spec/instruction-check/README.md
 tests:
   - instruction-check.command.test.ts
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  instruction-check: ../../.agents/spec/instruction-check/README.md
-  instruction-model: ../../.agents/spec/instruction-model/README.md
-  imports: ../../.agents/spec/instruction-model/imports/spec.md
 metadata:
   ail: "1.0"
+  ail.implements.instruction-check: ../../.agents/spec/instruction-check/README.md
+  ail.imports.instruction-model: ../../.agents/spec/instruction-model/README.md
+  ail.imports.imports: ../../.agents/spec/instruction-model/imports/spec.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # The `instruction check` and `instruction find` commands

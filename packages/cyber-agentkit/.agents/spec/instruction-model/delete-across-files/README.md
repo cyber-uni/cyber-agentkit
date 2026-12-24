@@ -3,14 +3,12 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-sources:
-  cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
-imports:
-  delete: ../delete/README.md
-  instruction-model: ../README.md
-  identifier: ../identifier/README.md
-  trace-across-files: ../trace-across-files/README.md
-  agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.delete: ../delete/README.md
+  ail.imports.instruction-model: ../README.md
+  ail.imports.identifier: ../identifier/README.md
+  ail.imports.trace-across-files: ../trace-across-files/README.md
+  ail.imports.agent-instruction-language: https://github.com/cyber-uni/cyber-agentkit/blob/main/docs/agent-instruction-language.md
+  ail.imports.cyber-agentkit: https://github.com/cyber-uni/cyber-agentkit
 ---
 
 # instruction-delete-across-files — deleting a declared id refuses when a `depends` edge, in a named file, still names it

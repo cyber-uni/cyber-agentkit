@@ -3,8 +3,7 @@ spec-type: behavioral
 status: draft
 metadata:
   ail: "1.0"
-imports:
-  skillify: ../skillify/README.md
+  ail.imports.skillify: ../skillify/README.md
 ---
 
 # skill-design/create — an author gets a working skill from a described job

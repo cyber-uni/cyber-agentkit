@@ -399,3 +399,5 @@ For cyber-agentkit#744: given a state, `assumed`, as it names no source.
 Induced from `src/skill-design/category-score.ts` `resolveCategory` and `defaultWeights`. The cold spec judge found on 2026-12-23 that the round criteria (cyber-agentkit#793) used the word with no definition.
 
 The cold spec judge's second round of 2026-12-23 (cyber-agentkit#793): the default order could be read as three equal weights. Updated through the command: text.
+
+Spec-integrity unit 8d, the references are written as keyed items. Updated through the command: added sdd.from category-score; removed sdd.from src/skill-design/category-score.ts; imports entry category-score.
