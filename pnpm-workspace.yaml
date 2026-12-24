@@ -47,5 +47,6 @@ overrides:
   # sandbox-runtime 0.0.84 asks for zod 3, and imports only `zod/v3`, which zod 4 still ships.
   '@anthropic-ai/sandbox-runtime>zod': ^4.6.6
   # `@vscode/vsce` 4.1.1, also under ovsx, asks for minimatch 10, which GHSA-g3hv-75wg-m249 and
-  # GHSA-c859-jr93-m5j4 cover in full. It calls only the `minimatch` function, unchanged in 11.
+  # GHSA-c859-jr93-m5j4 cover in full. It calls only the `minimatch` function, unchanged in 11. Remove when
+  # `@vscode/vsce` asks for minimatch 11.0.8 or later itself.
   '@vscode/vsce>minimatch': ^11.0.8
