@@ -159,3 +159,60 @@ it('a cited use is never an edge, so it enters no dependency closure', () => {
 	expect(model?.edges).toEqual([])
 	expect(model?.mentions ?? []).toEqual([])
 })
+
+describe('a cited use in a named other file refuses the whole change', () => {
+	const file = (items: string) => [
+		{ path: other, text: `<!-- ail 1.0 -->\n# Notes\n\n## Row\n<!-- ail sdd.from: ${items} -->\n` },
+	]
+	const refused = (target: string) => ({ status: 'unlocated-edge', path: other, target, key: 'sdd.from' })
+	// A range writes only its ends, so an id inside it cannot be changed where it is written.
+	const range = file('README.md#{R4..R5}')
+
+	it('delete, while it names the id', () => {
+		const free = home.replace('from: #R4; ', '').replace('sdd.from: R4, ', 'sdd.from: ')
+		const plain = free.replace('sdd.why: #R4', 'sdd.why: x')
+		expect(deleteInstructionIdAcross(plain, spec, 'R4', file('README.md#R4'), undefined, cites)).toEqual({
+			status: 'has-dependents',
+			dependents: [{ target: 'README.md#R4', line: 5, file: other, key: 'sdd.from' }],
+		})
+	})
+
+	it('move', () => {
+		const moved = moveInstructionSectionAcross(sections, spec, 'S2', 'S1', file('README.md#{S2..S3}'), undefined, cites)
+		expect(moved).toEqual(refused('README.md#S2'))
+	})
+
+	it('merge', () => {
+		const merged = mergeInstructionSectionAcross(
+			sections,
+			spec,
+			'S1',
+			'S2',
+			file('README.md#{S2..S3}'),
+			undefined,
+			cites,
+		)
+		expect(merged).toEqual(refused('README.md#S2'))
+	})
+
+	it('split, without a chosen part', () => {
+		const choice = { at: 'T1', nextId: 'T1', edges: { S3: 'T1' } }
+		const others = file('README.md#S2').map((one) => ({ ...one, edges: {} }))
+		expect(splitInstructionSectionAcross(sections, spec, 'S2', choice, others, undefined, cites)).toMatchObject({
+			status: 'missing-edge',
+			uses: [{ file: other, target: 'README.md#S2', key: 'sdd.from' }],
+		})
+	})
+
+	it('split, for a range it cannot rewrite', () => {
+		const choice = { at: 'T1', nextId: 'T1', edges: { S3: 'T1' } }
+		const others = file('README.md#{S2..S3}').map((one) => ({ ...one, edges: { Row: 'T1', row: 'T1' } }))
+		expect(splitInstructionSectionAcross(sections, spec, 'S2', choice, others, undefined, cites)).toEqual(
+			refused('README.md#S2'),
+		)
+	})
+
+	it('rename', () => {
+		expect(renameInstructionIdAcross(home, spec, 'R4', 'R6', range, undefined, cites)).toEqual(refused('README.md#R4'))
+	})
+})
