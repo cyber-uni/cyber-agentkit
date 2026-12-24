@@ -12,11 +12,13 @@ Each command below is `cyber-agentkit instruction <command>`. Add `--format text
 | `trace` | Lists what refers to one section or entry | No |
 | `explain` | Shows what a section depends on, and what a change to it affects | No |
 | `tree` | Prints the file as a syntax tree, for tools | No |
-| `init` | Opts a file in and proposes ids | With `--yes` |
+| `init` | Opts a file in and proposes dependencies | With `--yes` |
 | `format` | Puts the comments in the standard layout | Unless `--check` |
 | `annotate` | Sets or removes one key, such as `depends` | Yes |
-| `rename`, `delete` | Changes or removes one id | Yes |
+| `rename`, `delete` | Rewords a heading or changes an id, or removes one | Yes |
 | `move`, `split`, `merge` | Restructures sections | Yes |
+| `source` | Prints a state and where it came from | No |
+| `seal` | Records the text a settled state covers | Yes |
 
 ## Check
 
@@ -38,8 +40,13 @@ count.
 
 | Problem | Means | Fix |
 | --- | --- | --- |
-| `duplicate-id` | Two sections or entries would get the same address | Rename one, or give a parent section an id |
-| `invalid-id` | The id is not a valid name | Start with a letter; use letters, digits, and `-` |
+| `duplicate-id` | A bold ID or a plugin's claim is repeated under one parent | Rename one |
+| `invalid-id` | A `plugin` claim isn't `<plugin>:<name>`, or is not in an `AGENTS.md` or `CLAUDE.md` | Correct it |
+| `conflicting-annotation` | Two comments on one block give different `from`, `seal`, `plugin`, or version | Keep one |
+| `state-without-id` | A [state](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) is on text with no id | Write it after a bold ID, or alone under a heading |
+| `missing-state` | Something with a bold ID under a section with a state has none | Give it a state |
+| `missing-source` | A `derived` or `borrowed` state has no `from` | Add `from` |
+| `broken-seal` | The text a settled state covers changed | The owner confirms it, or the new text gets its own id and state |
 | `unresolved-edge` | A `depends` target names nothing, or more than one thing, or a key for a URL has a `#` part it doesn't take | Correct it, or use a longer address. Put the `#` part in the declared URL, with its own key. For an issue, write its URL |
 | `unresolved-mention` | A mention names nothing, or more than one thing | The same |
 | `duplicate-short-key` | A [short key](https://cyber-uni.github.io/cyber-agentkit/instruction-language/references/#short-keys) is declared twice. The first one counts | Rename or remove one |
@@ -55,7 +62,11 @@ count.
 | Problem | Means |
 | --- | --- |
 | `unknown-key` | A key AIL doesn't know, most often a typo |
-| `extra-id` | A second id for one section. The first one counts |
+| `removed-id-key` | The comment has the key `id`, which is no longer read. `format` takes it out |
+| `multiple-comments` | One block has two `ail` comments. `format` merges them |
+| `joined-state` | A state with text on the next line, so it doesn't count |
+| `unrecorded-source` | An `approved`, `decided`, or `accepted` state has no `from` |
+| `unsealed-section` | A section with a settled state has no `seal` |
 | `malformed-annotation` | Part of a comment can't be read, such as text after a stray `;`. The rest still counts |
 | `unreadable-annotation` | Nothing in the comment can be read, such as `<!-- ail id -->` |
 | `unplaced-annotation` | The comment follows nothing it can describe, so it is ignored |
@@ -67,8 +78,11 @@ count.
 
 ## Format
 
-`format` gives every comment one layout: one comment for each section or entry, `id` first, then `depends`, then other
-tools' keys. At the top of the file, another tool's comment stays apart from the one that opts the file in. It never changes your wording, and it refuses a file with errors.
+`format` gives every comment one layout: one comment for each section or entry, `depends` first, then `plugin`, `seal`,
+`from`, then other keys. It merges two comments of one block, and leaves a comment that holds only another tool's keys on
+its own. It takes the key `id` out of a file that still has it (see
+[ids](https://cyber-uni.github.io/cyber-agentkit/instruction-language/ids/#files-written-with-id)). It never changes your wording, and it refuses a
+file with errors, apart from those about states.
 
 ```sh
 cyber-agentkit instruction format AGENTS.md docs
@@ -78,7 +92,7 @@ A folder is searched for `.md` files. Files that don't opt in are skipped.
 
 ## Restructure
 
-Each of these rewrites the ids and every reference to them, in the file and in each file you name with `--also`:
+Each of these rewrites the file and every reference to what it moved, in the file and in each file you name with `--also`:
 
 ```sh
 cyber-agentkit instruction rename spec.md UC2/R1 R3 --also verdicts.md
@@ -87,16 +101,19 @@ cyber-agentkit instruction split AGENTS.md setup --at Configure --next-id config
 cyber-agentkit instruction merge AGENTS.md setup configure
 ```
 
-- **`rename`** gives an id a new name.
-- **`move`** puts a section, and all under it, below another section. Leave out `--to` to move it to the top level.
-- **`split`** cuts a section in two at a heading inside it. For each reference to the old section, `--edge` says which
-  half it means. The command lists the ones you left out.
-- **`merge`** puts the second section under the first and drops the second id.
-- **`delete`** removes an id, and leaves the text. It refuses while something still refers to it:
+- **`rename`** rewords a section's heading, or puts a bold ID in front of it, as in
+  `rename AGENTS.md commit-discipline 'Commit rules'`. It gives a bold ID a new one.
+- **`move`** puts a section, and all under it, below another section. Leave out `--to` to move it to the top level. A
+  plugin's claim stays with its section.
+- **`split`** cuts a section in two at a heading inside it. `--next-id` is that heading's anchor, or a bold ID to put on
+  it. For each reference to the old section, `--edge` says which half it means. The command lists the ones you left out.
+- **`merge`** puts the second section under the first and points its references at the first. Both headings stay.
+- **`delete`** removes a bold ID or a plugin's claim, and leaves the text. A section named only by its heading anchor has
+  nothing to delete. It refuses while something still refers to the id:
 
 ```text
-$ cyber-agentkit instruction delete AGENTS.md commit-discipline --format text
-error: has-dependents: commit-discipline is still named: AGENTS.md:21: #commit-discipline
+$ cyber-agentkit instruction delete spec.md UC2/R1 --format text
+error: has-dependents: UC2/R1 is still named: spec.md:9: #UC2/R1
 ```
 
 A command that would leave a reference broken, or pointing at another section, writes nothing and says why.
