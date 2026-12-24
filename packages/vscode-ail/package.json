@@ -1,6 +1,6 @@
 {
 	"name": "vscode-ail",
-	"displayName": "Agent Instruction Language",
+	"displayName": "Agent Instruction Language (AIL)",
 	"description": "Syntax highlighter for the Agent Instruction Language (AIL) in Markdown files.",
 	"version": "0.1.0",
 	"type": "module",
