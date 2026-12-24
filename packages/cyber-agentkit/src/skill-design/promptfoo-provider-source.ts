@@ -14,9 +14,17 @@ import {
  * run's result. Bump it with a change to how a run's folder, plugin copy, home, setup, sandbox, prompt, turns, or time
  * limit is made, to what the run's harness is given, or to how a rubric check is decided or a Skill call is recorded.
  * Leave it for a change to logging, progress lines, cost or usage-limit handling, error wording, or a refactor that runs
- * the same way. Its test pins the source's hash, so each change to the source makes that call.
+ * the same way. A change that can alter only the runs of a case whose stubs run the reply script bumps
+ * `stubReplyScriptVersion` instead. Its test pins the source's hash, so each change to the source makes that call.
  */
-export const promptfooProviderVersion = 7
+export const promptfooProviderVersion = 6
+
+/**
+ * The version of the reply script a stub runs (`stubReplyScript`: a stub with `replies`, `patch`, or `files`), and of
+ * how the provider places it. It is part of the baseline key of a case with such a stub only (#727), so bump it, and
+ * not `promptfooProviderVersion`, for a change that alters no other case's run: every other baseline stays reusable.
+ */
+export const stubReplyScriptVersion = 1
 
 /**
  * How a run of a harness is held apart from the user's setup: `isolatedEnv(isolation, home)`, the provider's, which

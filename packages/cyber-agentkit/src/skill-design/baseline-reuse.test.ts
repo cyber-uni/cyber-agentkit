@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -223,6 +224,30 @@ describe('baselineKeys (#551)', () => {
 		const of = (judge: string) =>
 			baselineKeys({ ...plan, judge, cases: [ungraded] }, inputs, context).keys['two-prs'] as string
 		expect(of('claude-opus-5-5')).toBe(of('claude-sonnet-5-5'))
+	})
+})
+
+describe("baselineKeys' provider part (#727)", () => {
+	const provider = (stubs?: PlannedCase['stubs']) =>
+		baselineKeys({ ...plan, cases: [{ ...outcome, ...(stubs ? { stubs } : {}) }] }, inputs, context).parts['two-prs']
+			?.provider
+	// The part every baseline recorded at provider version 6 holds.
+	const recorded = createHash('sha256').update('6').digest('hex').slice(0, 16)
+
+	it('keeps its recorded value for a case with no stub that runs a reply script', () => {
+		expect(provider()).toBe(recorded)
+		expect(provider({ spec: '/evals/stubs/spec.md' })).toBe(recorded)
+		expect(provider({ spec: { reply: 'done' }, code: { 'reply-file': '/evals/stubs/code.md' } })).toBe(recorded)
+		expect(provider({ spec: { replies: [], reply: 'done' } })).toBe(recorded)
+	})
+
+	it('has another value for a case with a stub that runs a reply script: replies, patch, or files', () => {
+		for (const scripted of [
+			{ replies: [{ with: 'fix', reply: 'Fixed' }] },
+			{ reply: 'Fixed', patch: '/evals/stubs/fix.diff' },
+			{ reply: 'Done', files: '/evals/stubs/after' },
+		])
+			expect(provider({ plain: '/evals/stubs/spec.md', spec: scripted }), JSON.stringify(scripted)).not.toBe(recorded)
 	})
 })
 

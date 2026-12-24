@@ -15,7 +15,12 @@ import { homedir, tmpdir } from 'node:os'
 import { delimiter, dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { headlessInvocation } from '../headless/headless-invocation.js'
-import { promptfooHookSource, promptfooProviderSource, promptfooProviderVersion } from './promptfoo-provider-source.js'
+import {
+	promptfooHookSource,
+	promptfooProviderSource,
+	promptfooProviderVersion,
+	stubReplyScriptVersion,
+} from './promptfoo-provider-source.js'
 import { sandboxFaults } from './sandbox-faults.js'
 import { shippedSandbox } from './skill-design.fixtures.js'
 import { copyPlugin } from './skill-plugin.js'
@@ -209,12 +214,18 @@ console.log(JSON.stringify({ ...JSON.parse(response.output), metadata: response.
 describe('promptfooProviderVersion (#562)', () => {
 	it('is decided at each change to the provider source', () => {
 		// The provider source changed. If the change can alter a run's result (see promptfooProviderVersion), bump the
-		// version, which voids every recorded baseline; either way, record the source's new hash here and its version.
+		// version, which voids every recorded baseline, or, when it alters only the runs of cases whose stubs run the
+		// reply script, bump stubReplyScriptVersion, which voids theirs alone; either way, record the source's new hash
+		// here and both versions.
 		// The source embeds a compiled function's text, so an upgrade of the build tool can move the hash too: that
 		// changes no run, so record the hash and leave the version.
-		const pinned = { version: 7, hash: '076a56497a1a3e84745369c9ec9b65a930f6f7eef2b39003dbb6ad8f185d758d' }
+		const pinned = {
+			version: 6,
+			stubReplyScript: 1,
+			hash: '076a56497a1a3e84745369c9ec9b65a930f6f7eef2b39003dbb6ad8f185d758d',
+		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
-		expect({ version: promptfooProviderVersion, hash }).toEqual(pinned)
+		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
 	})
 })
 
