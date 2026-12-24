@@ -548,7 +548,9 @@ function testText(result: TestResult, folder?: string): string {
 	for (const item of result.trigger) {
 		const mark = known.find((entry) => entry.case === item.case && entry.criterion === undefined)
 		const status = item.status === 'known-failure' ? `known failure (${mark?.reason ?? 'marked'})` : item.status
-		lines.push(`trigger ${item.case} (${item.expect}): ${status}, fired ${item.fired} of ${item.ran} — ${item.prompt}`)
+		lines.push(
+			`trigger ${item.case} (${item.expect}): ${status}, fired ${item.fired} of ${item.ran}${besideText(item)} — ${item.prompt}`,
+		)
 	}
 	for (const item of result.criteria) {
 		const rate = item.ran === undefined ? '' : ` ${item.passed} of ${item.ran}`
@@ -2342,6 +2344,15 @@ function structureCommand({
 }
 
 /** The text of a migration's plan, and of what it wrote when it wrote it (R184). */
+/** Where the request went for a trigger case with `beside` skills (#803): which of them took it, or that none did. */
+function besideText(item: TestResult['trigger'][number]): string {
+	if (!item.beside || !item.ran) return ''
+	const took = Object.entries(item.beside).filter(([, runs]) => runs > 0)
+	return took.length
+		? `; ${took.map(([name, runs]) => `${name} took ${runs} of ${item.ran}`).join(', ')}`
+		: '; no `beside` skill took it'
+}
+
 /** How the plan names a moved path: its key, or for a stub reply the skill it stubs (#484). */
 const pathLabel = (path: MigrationPlan['paths'][number]) => (path.key === 'stubs' ? `stub ${path.stub}` : path.key)
 

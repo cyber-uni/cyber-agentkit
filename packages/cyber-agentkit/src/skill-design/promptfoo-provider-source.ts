@@ -512,6 +512,18 @@ function placeStubs(stubs, { pluginName, plugin, dependencyDirs, dependencyNames
   return { dependencies, unplaced }
 }
 
+// Offers each skill a case runs beside (#803) as a project skill of its saved copy's name, without a plugin prefix,
+// and description: a stub with one fixed reply, so it can take the request and does no work.
+function placeBeside(skills, beside) {
+  for (const { name, file } of beside) {
+    const bare = name.slice(name.lastIndexOf(':') + 1)
+    const folder = path.join(skills, bare)
+    fs.mkdirSync(folder, { recursive: true })
+    fs.copyFileSync(file, path.join(folder, 'SKILL.md'))
+    writeStub(folder, bare, { replies: [], reply: 'This skill took the request. Nothing more is to be done.' })
+  }
+}
+
 const mountedDependencies = new Set()
 
 // The harness's sandbox mounts over the declaration's mountPoints in the shell's folder and in each folder above it,
@@ -981,6 +993,7 @@ export default class SkillRun {
         // A case's own project skill is committed, so the stub goes in that commit and git status stays clean.
         if (tracked) execFileSync('git', ['commit', '-q', '--amend', '--no-edit', '--allow-empty', '--only', '--', isolation.projectSkills], { cwd: dir, stdio: 'pipe' })
       }
+      if (vars.beside) placeBeside(skills, JSON.parse(vars.beside))
       fs.appendFileSync(path.join(dir, '.git', 'info', 'exclude'), '/' + isolation.projectSkills + '/\n')
       fs.mkdirSync(path.dirname(callLog), { recursive: true })
       const children = []

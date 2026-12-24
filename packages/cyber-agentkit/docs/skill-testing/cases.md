@@ -51,6 +51,38 @@ npx -y cyber-agentkit skill case add skills/release-notes changelog-v2 --prompt 
 - A trigger case's `id` is optional. One with none is `trigger-<n>`, its place in the list, so adding a case renames the
   ones after it. `skill check` warns about each one without an `id`.
 
+### Run a case beside the skill that should take it
+
+A request that belongs to another plugin's skill has nowhere to go in a test, so the agent may pick the nearest skill
+it sees. List that skill in the case's `beside`, as a saved copy of its front matter:
+
+```yaml
+trigger:
+  - id: add-a-dependency
+    prompt: Add tracer@acme to my plugin's declared dependencies.
+    expect: skip
+    beside: [files/universal-plugin.md]
+```
+
+```markdown
+---
+name: universal-plugin:init-universal-plugin
+description: The other skill's description, copied as it is.
+---
+```
+
+- Each path is relative to the eval file. The copy holds `name` and `description`. It is a copy, not the installed
+  plugin, so a result does not depend on the computer. Update it when the other skill's description changes.
+- Each run of the case offers the agent a skill of that name and description that does no work. It is offered without
+  the plugin prefix, which only names it in the result.
+- `expect` keeps its meaning: `skip` passes when the skill under test does not fire. The result also says which
+  `beside` skill took the request, as `universal-plugin:init-universal-plugin took 3 of 3`, or that none did.
+- A change to a copy makes its case stale, and no other case.
+- A copy may not take the name of the skill under test, of another skill the test loads, or of another copy of the case.
+  A missing file, or one with no `name` or `description`, stops the test before any run.
+- An outcome case takes no `beside`; it replaces a skill it calls with [`stubs`](#stubs).
+- The `plugin-eval` backend reports such a case as not run. Run it on the default backend.
+
 ## Outcome cases
 
 An outcome case is a request and the files it works on. Put the files under `evals/files/<case id>/`, small and made
@@ -82,7 +114,7 @@ first is hashed:
 
 | Kind | Fields | Editing one |
 | --- | --- | --- |
-| Behavioral | `id`, `prompt`, `expect`, `model`, `files`, `setup`, `stubs`, `criteria`, `checks`, `effects`, `network`, `subagents`, `guard` | Stales the case |
+| Behavioral | `id`, `prompt`, `expect`, `model`, `files`, `setup`, `stubs`, `beside`, `criteria`, `checks`, `effects`, `network`, `subagents`, `guard` | Stales the case |
 | Run bound | `costCap`, `turnCap` | Leaves the case current; a cap bounds a run and changes no result |
 | Annotation | `fails`, `notes`, `comment`, `priority`, `edges`, `category` | Leaves the case current; no rerun and no `skill carry` |
 

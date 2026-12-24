@@ -474,6 +474,32 @@ describe('runPluginEvalTest', () => {
 		}
 		const base = { skillName: 'release-notes', verification: 'v', at: '2026-11-15T00:00:00.000Z' }
 
+		it('does not run a case with `beside`, with --sequential too, and says why (#803)', async () => {
+			const { skill, plan } = stubbed()
+			const beside = [{ name: 'other', file: '/nowhere' }]
+			const seen: Seen[] = []
+			const ran = await runPluginEvalTest({
+				...base,
+				plan: {
+					...plan,
+					cases: plan.cases.map((item) => (item.id === 'plain' ? { ...item, beside } : item)),
+				},
+				skill,
+				run: watching(seen),
+				sequential: true,
+				sandbox: shippedSandbox('folder-only'),
+			})
+			if (!('result' in ran)) throw new Error('expected a result')
+			expect(seen.flatMap((call) => call.cases)).not.toContain('plain')
+			expect(ran.result.notRun).toContainEqual({
+				case: 'plain',
+				kind: 'skipped',
+				reason:
+					'beside-unsupported: plugin-eval cannot offer a skill beside the one under test for one case; use a backend that can, such as promptfoo',
+			})
+			expect(ran.warnings).toContain('beside-unsupported: plain not run; run them on promptfoo')
+		})
+
 		it('without --sequential, does not run the cases with stubs, reports them not run with the reason, and runs the rest', async () => {
 			const { skill, plan } = stubbed()
 			const seen: Seen[] = []

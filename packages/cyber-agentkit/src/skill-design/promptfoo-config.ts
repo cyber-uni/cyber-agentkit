@@ -227,6 +227,8 @@ export function promptfooConfig(plan: TestPlan, options: ConfigOptions): Record<
 				...(item.setup ? { setup: item.setup } : {}),
 				// The skills the case stubs, by name, each with the file holding the stub's reply (#484, R198).
 				...(item.stubs && Object.keys(item.stubs).length ? { stubs: JSON.stringify(item.stubs) } : {}),
+				// The skills offered beside the skill under test (#803), each by name with its saved copy.
+				...(item.beside?.length ? { beside: JSON.stringify(item.beside) } : {}),
 				...(item.network?.length ? { network: JSON.stringify(item.network) } : {}),
 				// The harness's subagent tool, for a case that hands a step to a fresh subagent; both arms get it (#439).
 				...(tool ? { subagentTool: tool } : {}),

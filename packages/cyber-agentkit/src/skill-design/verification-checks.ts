@@ -2,6 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { parse } from 'yaml'
 import { readAttestations, skillFingerprint } from './attestation.js'
+import { besideProblems } from './beside-skills.js'
 import { type Category, categories } from './category-score.js'
 import { evalFolderNames } from './eval-suite.js'
 import { isNameOnly } from './name-only-skills.js'
@@ -53,6 +54,8 @@ export type EvalsFile = {
 		costCap?: number
 		fails?: string
 		notes?: string | Record<string, string>
+		/** Saved copies of other skills' front matter, offered beside the skill under test in each run (#803). */
+		beside?: string[]
 		/** The category the result's score weighs this case in (#637). A trigger case is `trigger` when this is left out. */
 		category?: Category
 	}[]
@@ -329,6 +332,12 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 				if (isRecord(item)) {
 					problems.push(...notesProblems(item, `trigger case ${index + 1}`))
 					problems.push(...categoryProblems(item, `trigger case ${index + 1}`))
+					const beside = item['beside']
+					if (
+						beside !== undefined &&
+						!(Array.isArray(beside) && beside.length && beside.every((path) => typeof path === 'string' && path !== ''))
+					)
+						problems.push(`trigger case ${index + 1}: \`beside\` is not a list of paths`)
 				}
 				if (isRecord(item) && item['id'] !== undefined) {
 					const id = item['id']
@@ -358,6 +367,10 @@ export function evalsProblems(value: unknown, own: string[] = []): string[] {
 				if (item['setup'] !== undefined && (typeof item['setup'] !== 'string' || item['setup'] === ''))
 					problems.push(`${where}: \`setup\` is not a path`)
 				if (item['stubs'] !== undefined) problems.push(...stubsProblems(item['stubs'], where, own))
+				if (item['beside'] !== undefined)
+					problems.push(
+						`${where}: \`beside\` is a key of trigger cases only; an outcome case replaces a skill it calls with \`stubs\``,
+					)
 				const criteria = item['criteria']
 				if (criteria !== undefined && !(Array.isArray(criteria) && criteria.every((id) => typeof id === 'string')))
 					problems.push(`${where}: \`criteria\` is not a list of IDs`)
@@ -633,6 +646,12 @@ function withEvals(skill: SkillFiles): CheckOutcome[] {
 	]
 	if (problems.length) return blocked(problems.join('; '))
 	const evals = value as EvalsFile
+	const beside = besideProblems(
+		skill.folder,
+		(evals.trigger ?? []).map((item, index) => ({ id: triggerCaseId(item, index), beside: item.beside })),
+		join(skill.folder, 'evals'),
+	)
+	if (beside.length) return blocked(beside.join('; '))
 	// Each eval folder holds its scope's outcome cases (K11); one named for no instructions file is SHP-21's to report.
 	const scoped = scopedEvals(
 		skill,

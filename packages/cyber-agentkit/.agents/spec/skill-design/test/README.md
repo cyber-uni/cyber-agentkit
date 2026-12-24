@@ -164,6 +164,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
     <!-- ail sdd.decided-by: cyber-agentkit#793 -->
   - **UC6.36** (induced) The author chooses to run a test that is over the test budget. It is split into batches, each within the budget or a ceiling the author gives. One command runs the first batch and says how to run the next, or runs every batch when asked.
     <!-- ail sdd.from: src/skill-design/test-batches.ts -->
+  - **UC6.37** (induced) A request belongs to another plugin's skill. A trigger case lists that skill beside it, so each run offers the agent both, and the author sees which one takes the request, or that neither does.
+    <!-- ail sdd.from: cyber-agentkit#803 -->
 - **Example:** `/skill test release-notes`. All five trigger cases behave as expected. The "no merge commits"
   criterion passes 2 of 5 runs against a threshold of 4, while the run without the skill passes 0 of 5; the report shows
   the merge commit that appeared, and `/skill` offers `fix`.
@@ -508,6 +510,16 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   <!-- ail sdd.from: UC6.36, src/skill-design/test-phases.ts -->
 - **R258** (induced) For a skill that opts in, an edge to an asset (instruction-model/imports R9) makes the file a run would read the asset from an input of each scope that depends on it, a binary file by its bytes, so a change to that file makes their cases stale. An edge to an asset a run would not find is reported as an edge that did not resolve (R227). A declaration no dependency uses adds no input. (UC6.25)
   <!-- ail sdd.from: UC6.25 -->
+- **R259** (induced) A trigger case may list, as `beside`, files relative to the eval file, each a saved copy of another skill's `name` and `description`, the name with or without a plugin prefix. In each run of that case the agent is offered, beside the skill under test, a skill of that name, without the prefix, and that description, which does no work. No installed plugin is read for it, so a result does not depend on the computer. (UC6.37)
+  <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
+- **R260** (induced) A trigger case with `beside` keeps what `expect` means: `skip` passes when the skill under test does not fire. Its result also records, and the test prints, how many of its runs each listed skill took, meaning the run's first skill call named it, or that none took one. (UC6.37)
+  <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
+- **R261** (induced) A file a case lists in `beside` is an input of that case alone: a change to it makes that case stale and no other case or scope. A case without `beside` keeps the hashes, the plan, and the run it has without the key. (UC6.37)
+  <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
+- **R262** (induced) A `beside` file that is missing, or has no `name` or `description`, or a name equal, without plugin prefixes, to that of the skill under test, of another skill the run loads, or of another file of the same case, is invalid and is reported before any run. `beside` on an outcome case is invalid, and the message points to `stubs`. (UC6.37)
+  <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
+- **R263** (induced) Each engine declares whether it can offer a case's `beside` skills and say which one took the request; one that does not, or declares nothing, reports each case that lists any as not run with the reason. (UC6.37)
+  <!-- ail sdd.from: UC6.37, cyber-agentkit#803 -->
 
 ## Open questions
 

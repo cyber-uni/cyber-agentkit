@@ -14,6 +14,7 @@ export const behavioralFields = [
 	'files',
 	'setup',
 	'stubs',
+	'beside',
 	'criteria',
 	'checks',
 	'effects',

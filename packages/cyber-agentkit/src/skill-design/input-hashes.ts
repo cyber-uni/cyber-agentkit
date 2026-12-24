@@ -367,6 +367,7 @@ export type CaseDefinitionParts = { rubrics: string[]; files?: string; setup?: s
  */
 function caseHash(
 	item: SuiteCase,
+	evalsFolder: string,
 	rubrics: NonNullable<EvalsFile['rubrics']>,
 	criteria: string[],
 ): { definition: string; run: string; of: CaseDefinitionParts } {
@@ -378,6 +379,11 @@ function caseHash(
 	const parts: [string, string][] = [['case', JSON.stringify(definition)]]
 	const graded: [string, string][] = []
 	const runParts: [string, string][] = [['case', JSON.stringify(seen)]]
+	// A saved copy a trigger case runs beside is an input of that case alone (#803).
+	for (const file of besideFiles(item)) {
+		const path = resolve(item.kind === 'outcome' ? item.folder : evalsFolder, file)
+		if (isFile(path)) runParts.push([`beside/${file}`, readFileSync(path, 'utf8')])
+	}
 	if (item.kind === 'outcome') {
 		for (const id of item.item.criteria ?? criteria)
 			if (rubrics[id]) {
@@ -427,20 +433,32 @@ function caseHash(
  * The paths one case owns, hashed with the case's own definition (R180): its files folder, setup script, and stub files
  * and folders, relative to the folder of the eval file that lists it.
  */
-function ownedBy(item: SuiteCase): string[] {
-	if (item.kind !== 'outcome') return []
+function ownedBy(item: SuiteCase, evalsFolder: string): string[] {
+	const owner = item.kind === 'outcome' ? item.folder : evalsFolder
+	const relativeToOwner = (path: string) => relative(owner, resolve(owner, path)).split('\\').join('/')
+	if (item.kind !== 'outcome') return besideFiles(item).map(relativeToOwner)
 	return [
 		item.item.files,
 		item.item.setup,
 		...Object.values(item.item.stubs ?? {}).flatMap((stub) => [...stubFiles(stub), ...stubFolders(stub)]),
 	]
 		.filter((path): path is string => typeof path === 'string')
-		.map((path) => relative(item.folder, resolve(item.folder, path)).split('\\').join('/'))
+		.map(relativeToOwner)
 }
 
-/** The paths under `folder` that a case owns, its files folder, setup script, and stub files, relative to `folder`. */
-function ownedPaths(cases: SuiteCase[], folder: string): string[] {
-	return cases.flatMap((item) => (item.kind === 'outcome' && item.folder === folder ? ownedBy(item) : []))
+/** The saved copies a trigger case lists in `beside`, as written. */
+function besideFiles(item: SuiteCase): string[] {
+	return item.kind === 'trigger' && Array.isArray(item.item.beside) ? item.item.beside : []
+}
+
+/**
+ * The paths under `folder` that a case owns, relative to `folder`: an outcome case's files folder, setup script, and stub
+ * files, or a trigger case's `beside` files, `evalsFolder` being the folder of the file that lists trigger cases.
+ */
+function ownedPaths(cases: SuiteCase[], folder: string, evalsFolder: string): string[] {
+	return cases.flatMap((item) =>
+		(item.kind === 'outcome' ? item.folder : evalsFolder) === folder ? ownedBy(item, evalsFolder) : [],
+	)
 }
 
 /** The files of an eval folder no case owns, as inputs, each named by its path in the skill. */
@@ -578,7 +596,7 @@ export function scopeClosures(
 	const inSkill = (path: string) => relative(skill.folder, path).split('\\').join('/')
 	const definitions = Object.fromEntries(
 		all.map((item): [string, CaseDefinition] => {
-			const { of } = caseHash(item, suite.root.rubrics ?? {}, criteria)
+			const { of } = caseHash(item, evalsFolder, suite.root.rubrics ?? {}, criteria)
 			return [
 				item.id,
 				{
@@ -607,11 +625,11 @@ export function scopeClosures(
 		scopes: scopesOf(skill, suite, all, options).scopes,
 		scopeOf: Object.fromEntries(all.map((item) => [item.id, item.scope])),
 		owned: Object.fromEntries(
-			all.flatMap((item) =>
-				item.kind === 'outcome' && ownedBy(item).length
-					? [[item.id, ownedBy(item).map((path) => resolve(item.folder, path))]]
-					: [],
-			),
+			all.flatMap((item) => {
+				const owner = item.kind === 'outcome' ? item.folder : evalsFolder
+				const owned = ownedBy(item, evalsFolder)
+				return owned.length ? [[item.id, owned.map((path) => resolve(owner, path))]] : []
+			}),
 		),
 	}
 }
@@ -641,7 +659,7 @@ function hashesOf(skill: SkillFiles, suite: EvalSuite, criteria: string[], optio
 	const caseRuns: Record<string, string> = {}
 	const scopeOf: Record<string, string> = {}
 	for (const item of all) {
-		const hashed = caseHash(item, rubrics, criteria)
+		const hashed = caseHash(item, join(skill.folder, 'evals'), rubrics, criteria)
 		cases[item.id] = hashed.definition
 		caseRuns[item.id] = hashed.run
 		scopeOf[item.id] = item.scope
@@ -889,7 +907,7 @@ function scopesOf(
 			),
 			closed(rootScope, rootClosure, rootRanges, () => false),
 			folderFiles(
-				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
+				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder, evalsFolder), (path) =>
 					scopeFolders.has(path.split('/')[0] as string),
 				),
 			),
@@ -920,7 +938,9 @@ function scopesOf(
 				),
 				routerRow(folder.name, instructions),
 				closed(folder.name, closure, [preamble], (text) => rowLines.has(text.trim())),
-				folderFiles(folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false)),
+				folderFiles(
+					folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder, evalsFolder), () => false),
+				),
 				settings,
 			)
 		}
@@ -932,7 +952,7 @@ function scopesOf(
 			fileInputs(rootReach),
 			named(rootReach, [shared]),
 			folderFiles(
-				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder), (path) =>
+				folderInputs(evalsFolder, 'evals', ownedPaths(all, evalsFolder, evalsFolder), (path) =>
 					scopeFolders.has(path.split('/')[0] as string),
 				),
 			),
@@ -992,7 +1012,9 @@ function scopesOf(
 				routerRow(folder.name, instructions),
 				fileInputs(reach),
 				named(reach, [usedText, own.join('\n')]),
-				folderFiles(folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder), () => false)),
+				folderFiles(
+					folderInputs(folder.folder, `evals/${folder.name}`, ownedPaths(all, folder.folder, evalsFolder), () => false),
+				),
 				settings,
 			)
 		}

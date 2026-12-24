@@ -134,7 +134,10 @@ function runProvider(
 		pluginFiles,
 		caseFiles,
 		read,
+		beside,
 	}: {
+		/** Saved copies a case runs beside (#803), each by the name it gives and its text. */
+		beside?: Record<string, string>
 		/** Stubs by skill name, each the reply text the run's stub file holds (#484). */
 		stubs?: Record<string, string>
 		/** Stubs by skill name, each a stub object passed as written (#588). */
@@ -188,13 +191,18 @@ function runProvider(
 		stubFiles[name] = join(root, 'stubs', `${name.replace(/\W/g, '-')}.md`)
 		writeFileSync(stubFiles[name], reply)
 	}
+	const besideFiles = Object.entries(beside ?? {}).map(([name, text], index) => {
+		const file = join(root, 'stubs', `beside-${index}.md`)
+		writeFileSync(file, text)
+		return { name, file }
+	})
 	writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
 	writeFileSync(
 		join(root, 'run.mjs'),
 		`${platform ? `Object.defineProperty(process, 'platform', { value: ${JSON.stringify(platform)} })\n` : ''}const { default: Provider } = await import('./provider.mjs')
 const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: 'skill', skillName: 'demo', isolation: ${isolation}, inner: {}, ${unsandboxed ? `sandbox: ${folderBox}, ` : ''}${box ? `sandbox: ${JSON.stringify(box)}, ` : ''}${instruction === undefined ? '' : `instruction: ${JSON.stringify(instruction)}, `}${withSkill ? `skillDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${plugin ? ` pluginName: 'kit', pluginDir: ${JSON.stringify(join(root, 'skill'))},` : ''}${dependencies ? ` dependencyDirs: ${JSON.stringify(dependencies)},` : ''}${dependencyNames ? ` dependencyNames: ${JSON.stringify(dependencyNames)},` : ''} } })
 let response
-for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: ${JSON.stringify(JSON.stringify(rubrics))}${stubs || stubObjects ? `, stubs: ${JSON.stringify(JSON.stringify({ ...stubFiles, ...stubObjects }))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
+for (let run = 0; run < ${runs}; run++) response = await provider.callApi('hi', { vars: { kind: 'outcome', files: ${JSON.stringify(join(root, 'files'))}, rubrics: ${JSON.stringify(JSON.stringify(rubrics))}${stubs || stubObjects ? `, stubs: ${JSON.stringify(JSON.stringify({ ...stubFiles, ...stubObjects }))}` : ''}${beside ? `, beside: ${JSON.stringify(JSON.stringify(besideFiles))}` : ''}${network ? `, network: ${JSON.stringify(JSON.stringify(network))}` : ''} } })
 console.log(JSON.stringify({ ...JSON.parse(response.output), metadata: response.metadata }))
 `,
 	)
@@ -222,10 +230,33 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '076a56497a1a3e84745369c9ec9b65a930f6f7eef2b39003dbb6ad8f185d758d',
+			hash: '99d9282c7becfce8764e354b1c17bb22c82445c42e8ec3bebd2bc4e4f4beb073',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
+	})
+})
+
+describe('promptfooProviderSource beside skills (#803)', () => {
+	const copy = '---\nname: kit:manifest\ndescription: |\n  Edits the plugin manifest.\n  Adds dependencies.\n---\n'
+
+	it('offers each saved copy as a project skill of its bare name that does no work, leaving the plugin as it was', () => {
+		const report = runProvider(true, {
+			plugin: true,
+			beside: { 'kit:manifest': copy },
+			read: ['project|manifest/SKILL.md'],
+		})
+		expect(report['trees'].project).toContain('manifest/SKILL.md')
+		expect(report['trees'].plugin ?? []).not.toContain('manifest/SKILL.md')
+		const placed = report['files']['project|manifest/SKILL.md']
+		expect(placed).toContain('name: manifest\ndescription: |\n  Edits the plugin manifest.\n  Adds dependencies.')
+		expect(placed).toContain('Do no work')
+		expect(report['status']).toBe('')
+		expect(report['pluginStatus']).toBe('')
+	})
+
+	it('places no skill for a case that lists none', () => {
+		expect(runProvider(false, {})['trees'].project).toEqual([])
 	})
 })
 

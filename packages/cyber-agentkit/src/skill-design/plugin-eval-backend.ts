@@ -28,7 +28,7 @@ import {
 	stubReplyScript,
 	stubSkillText,
 } from './stub-skill.js'
-import { runsPluginPerRun } from './test-backends.js'
+import { offersBesideSkills, runsPluginPerRun } from './test-backends.js'
 import type { TestPlan } from './test-plan.js'
 import { plannedRuns } from './test-progress.js'
 import {
@@ -530,6 +530,17 @@ export async function runPluginEvalTest(
 		"claude plugin eval runs each case itself, so skill test does not contain it: a run may read outside its folder, a case's `network` list does not apply, and the result lists nothing as blocked",
 	)
 	let plan = pluginEvalPlan(options.plan)
+	const besides = plan.cases.filter((item) => item.beside?.length)
+	if (besides.length && !offersBesideSkills('plugin-eval')) {
+		const reason =
+			'beside-unsupported: plugin-eval cannot offer a skill beside the one under test for one case; use a backend that can, such as promptfoo'
+		plan = {
+			...plan,
+			cases: plan.cases.filter((item) => !besides.includes(item)),
+			notRun: [...plan.notRun, ...besides.map((item) => ({ case: item.id, reason, kind: 'skipped' as const }))],
+		}
+		warnings.push(`beside-unsupported: ${besides.map((item) => item.id).join(', ')} not run; run them on promptfoo`)
+	}
 	// One plugin copy serves every case of a call, so a case with stubs runs only under --sequential, which gives each
 	// stub set its own call. Otherwise it is not run, and the result says so (#484, R198).
 	if (!options.sequential && !runsPluginPerRun('plugin-eval')) {
