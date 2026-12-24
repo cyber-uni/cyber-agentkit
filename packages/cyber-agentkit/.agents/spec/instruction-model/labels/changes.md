@@ -8,6 +8,8 @@ For cyber-agentkit#744: cited until 2026-12-23 as `#753 "AIL is waiting to read 
 
 For cyber-agentkit#744: cited until 2026-12-23 as `#753 slice boundary`.
 
+The Council, 2026-12-24, cyber-agentkit#753 Q11: table rows cite an id and never declare one. The line said until then that they wait on cyber-sdd#307.
+
 ## K1
 
 For cyber-agentkit#744: cited until 2026-12-23 as `SDD decision 2026-12-20 on #753`.
