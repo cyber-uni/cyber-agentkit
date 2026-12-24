@@ -1,5 +1,6 @@
 import { availableParallelism } from 'node:os'
 import { join, resolve } from 'node:path'
+import { besideProblems, readBesideSkill } from './beside-skills.js'
 import { unclassifiedFields } from './case-fields.js'
 import { type Category, resolveCategory } from './category-score.js'
 import { mergedEvals, readEvalSuite } from './eval-suite.js'
@@ -42,6 +43,11 @@ export type PlannedCase = {
 	 * stub's reply (#484, R198), or a stub object whose files are absolute paths (#588).
 	 */
 	stubs?: Record<string, Stub>
+	/**
+	 * For a trigger case: the skills offered beside the skill under test (#803), each by the name its saved copy gives
+	 * and the copy's absolute path.
+	 */
+	beside?: { name: string; file: string }[]
 	/** For an outcome case: the hosts its runs may reach; none by default (R107). */
 	network?: string[]
 	/** For an outcome case: set when its runs, in both arms, get the harness's subagent tool (#439). */
@@ -241,6 +247,13 @@ export function planTest(
 	if ('problem' in suite) return suite
 	const evalsFolder = join(skill.folder, 'evals')
 	const evals = mergedEvals(suite, evalsFolder)
+	// A `beside` file that cannot be offered is reported before any run (#803).
+	const beside = besideProblems(
+		skill.folder,
+		(evals.trigger ?? []).map((item, index) => ({ id: triggerCaseId(item, index), beside: item.beside })),
+		evalsFolder,
+	)
+	if (beside.length) return { code: 'evals-invalid', problem: `evals/evals.yaml: ${beside.join('; ')}` }
 	if (!evals.trigger?.length && !evals.outcome?.length)
 		return { code: 'no-cases', problem: 'evals/evals.yaml lists no case' }
 	return planEvals(evals, {
@@ -333,6 +346,15 @@ export function planEvals(
 			...(item.model ? { model: item.model } : {}),
 			...(item.costCap ? { costCap: item.costCap } : {}),
 			...(item.fails !== undefined ? { fails: item.fails } : {}),
+			...(item.beside?.length
+				? {
+						beside: item.beside.map((path) => {
+							const file = resolve(folder, path)
+							const read = readBesideSkill(file)
+							return { name: 'name' in read ? read.name : path, file }
+						}),
+					}
+				: {}),
 			rubrics: {},
 			judged: {},
 		})

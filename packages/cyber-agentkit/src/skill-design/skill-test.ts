@@ -16,6 +16,7 @@ import { basename, dirname, isAbsolute, join, relative, resolve } from 'node:pat
 import { stringify } from 'yaml'
 import { writeJsonFile } from '../repository-format/write-json-file.js'
 import { readAttestations } from './attestation.js'
+import { besideProblems } from './beside-skills.js'
 import { evalFolderNames, rootScope, triggerScope } from './eval-suite.js'
 import {
 	type EvalSet,
@@ -34,7 +35,7 @@ import { promptfooHookSource, promptfooProviderSource } from './promptfoo-provid
 import type { CaseCost } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
 import { readSkill, type SkillFiles } from './skill-files.js'
-import { copyPlugin, evalFolders, findSkillPlugin } from './skill-plugin.js'
+import { copyPlugin, evalFolders, findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { type SkillTestHarness, skillTestHarness, subagentsWarning } from './skill-test-harness.js'
 import { slashNamesSkill } from './slash-prompt.js'
 import { combineBatchResults } from './test-batch-result.js'
@@ -208,7 +209,13 @@ export function roundsRun(
 export const noBaselineLabel = 'not run: the test ran with --no-baseline'
 
 /** Why a test stopped before any run: a cause every run would share. */
-export type TestProblemCode = 'login' | 'sandbox' | 'dependency-missing' | 'plugin-load' | 'summary-failed'
+export type TestProblemCode =
+	| 'evals-invalid'
+	| 'login'
+	| 'sandbox'
+	| 'dependency-missing'
+	| 'plugin-load'
+	| 'summary-failed'
 
 /** Runs a plan and reads the result; the baseline falls back to a run without the skill when its folder holds no skill (R35). */
 export async function runTest(
@@ -265,6 +272,14 @@ export async function runTest(
 			})
 			plugin.dependencies = dependencies.map((dependency) => dependency.path)
 			plugin.dependencyNames = dependencies.map((dependency) => dependency.name)
+			// A `beside` skill may not take the name of a dependency's skill either (#803).
+			const taken = besideProblems(
+				options.skill.folder,
+				options.plan.cases.map((item) => ({ id: item.id, beside: item.beside?.map(({ file }) => file) })),
+				join(options.skill.folder, 'evals'),
+				dependencies.flatMap((dependency) => pluginSkills(dependency.path)),
+			)
+			if (taken.length) return { code: 'evals-invalid', problem: taken.join('; ') }
 			if (options.listPlugins)
 				for (const path of [plugin.withSkill, plugin.baseline]) {
 					const checked = await checkPluginsLoad([{ name: found.name, path }, ...dependencies], options.listPlugins)

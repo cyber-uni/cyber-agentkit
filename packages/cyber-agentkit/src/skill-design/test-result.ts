@@ -1,5 +1,6 @@
 import type { AttestationView } from './attestation.js'
 import type { BaselineParts } from './baseline-reuse.js'
+import { bareName } from './beside-skills.js'
 import type { AgreementSet } from './judge-agreement.js'
 import { addArmCost, armCost, type CaseCost, type RunUsage } from './run-cost.js'
 import { recognizeSandboxFault } from './sandbox-faults.js'
@@ -35,6 +36,11 @@ export type TriggerResult = {
 	fired: number
 	ran: number
 	status: Status
+	/**
+	 * For a case with `beside` skills (#803): the runs each one took, by the name its saved copy gives, 0 when it took
+	 * none. A run whose first skill call named it is one it took.
+	 */
+	beside?: Record<string, number>
 }
 export type Failure = { case: string; run: number; output: string }
 export type CriterionResult = {
@@ -760,6 +766,7 @@ export function readPromptfooOutput(
 				expect: item.expect as 'fire' | 'skip',
 				fired,
 				ran: runs.length,
+				...(item.beside ? { beside: tookBy(item.beside, runs) } : {}),
 				status:
 					typeof item.fails === 'string'
 						? judgeMark(status, { case: item.id, reason: item.fails }, right, runs.length)
@@ -1084,6 +1091,15 @@ export function readReplies(
 		replies.push(entry)
 	}
 	return replies
+}
+
+/** The runs each `beside` skill took (#803): those whose first skill call named it, with or without a plugin prefix. */
+function tookBy(beside: { name: string }[], runs: Row[]): Record<string, number> {
+	const first = runs.map((row) => {
+		const call = (row.response?.metadata?.skillCalls ?? []).flatMap(skillCallName)[0]
+		return call === undefined ? undefined : bareName(call.trim())
+	})
+	return Object.fromEntries(beside.map(({ name }) => [name, first.filter((call) => call === bareName(name)).length]))
 }
 
 /** How many of a trigger case's runs went the way it expects. */

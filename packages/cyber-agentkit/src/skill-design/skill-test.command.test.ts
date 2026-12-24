@@ -329,6 +329,58 @@ describe('skill test', () => {
 		expect(readFileSync(join(folder, 'SKILL.md'), 'utf8')).toContain('name: release-notes')
 	})
 
+	describe('a trigger case with `beside` (#803)', () => {
+		const copy = (name: string) => `---\nname: ${name}\ndescription: Edits the manifest.\n---\n`
+		const skill = (name: string) =>
+			goodSkill({
+				'evals/evals.yaml': goodEvals.replace(
+					'{ prompt: review my diff, expect: skip }',
+					'{ prompt: review my diff, expect: skip, beside: [files/other.md] }',
+				),
+				'evals/files/other.md': copy(name),
+			})
+		const text = () => stdout.mock.calls.map(([chunk]) => String(chunk)).join('')
+
+		/** `skill test` of the one case, in the text form a person reads. */
+		const printedText = async (folder: string, run: PromptfooRun) => {
+			const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x' }).command(
+				createSkillCommand({ ...offline, runPromptfoo: run }),
+			)
+			const argv = ['node', 'cyber-agentkit', 'skill', 'test', folder, '--root', repo(), '--case', 'trigger-5']
+			await app.parse<number | undefined>([...argv, '--format', 'text'])
+			return text()
+		}
+
+		it('records which skill took the request, and prints it', async () => {
+			const run: PromptfooRun = async (dir, config, output) => {
+				const answer = await fakeRun({})(dir, config, output)
+				if ('problem' in answer) return answer
+				const rows = (answer.output as { results: { results: any[] } }).results.results
+				for (const row of rows) row.response.metadata.skillCalls = ['reviewer']
+				return answer
+			}
+			expect(await printedText(skill('kit:reviewer').folder, run)).toContain(
+				'fired 0 of 3; kit:reviewer took 3 of 3 — review my diff',
+			)
+		})
+
+		it('prints that none took it', async () => {
+			expect(await printedText(skill('reviewer').folder, fakeRun({}))).toContain(
+				'fired 0 of 3; no `beside` skill took it — review my diff',
+			)
+		})
+
+		it('stops before any run when a saved copy is missing', async () => {
+			const broken = goodSkill({
+				'evals/evals.yaml': goodEvals.replace('expect: skip }', 'expect: skip, beside: [files/gone.md] }'),
+			})
+			const run = vi.fn()
+			expect(await test(broken.folder, run, repo())).toBe(1)
+			expect(run).not.toHaveBeenCalled()
+			expect(stderr.mock.calls.map(([chunk]) => String(chunk)).join('')).toContain('files/gone.md does not exist')
+		})
+	})
+
 	describe('a plugin that declares dependencies (#231)', () => {
 		/** The skill moved into a plugin `kit` that depends on `cyber-agentkit`; answers the skill's folder. */
 		async function inKit(): Promise<string> {
@@ -376,6 +428,23 @@ describe('skill test', () => {
 			expect(providers.map((p) => p.config.dependencyDirs?.length)).toEqual([1, 1])
 			expect(providers[0]?.config.dependencyDirs).toEqual(providers[1]?.config.dependencyDirs)
 			expect(seen.loaded).toEqual([true, true])
+		})
+
+		it("stops before any run when a `beside` skill takes the name of a dependency's skill (#803)", async () => {
+			const folder = await inKit()
+			const evals = join(folder, 'evals', 'evals.yaml')
+			writeFileSync(
+				evals,
+				readFileSync(evals, 'utf8').replace('expect: skip }', 'expect: skip, beside: [files/other.md] }'),
+			)
+			writeFileSync(join(folder, 'evals', 'files', 'other.md'), '---\nname: helper\ndescription: d\n---\n')
+			const dependency = agentkit()
+			mkdirSync(join(dependency, 'skills', 'helper'), { recursive: true })
+			writeFileSync(join(dependency, 'skills', 'helper', 'SKILL.md'), '---\nname: helper\ndescription: d\n---\n')
+			const run = vi.fn()
+			expect(await testWithOptions({ runPromptfoo: run }, folder, repo(), '--plugin', dependency)).toBe(1)
+			expect(run).not.toHaveBeenCalled()
+			expect(errors()).toContain('names helper, a skill the run already loads')
 		})
 
 		it('loads a dependency from a folder passed with --plugin', async () => {
