@@ -6,6 +6,9 @@ import { splitNamespace } from './section-address.js'
 /** A replacement of the characters `start` to `end` of one line. */
 type LineEdit = { line: number; start: number; end: number; text: string }
 
+/** An `#address` another file may write that names nothing after a migration, and what names it now, if anything. */
+export type RenamedAddress = { line: number; from: string; to: string | undefined }
+
 /** What one section was named by the key `id`, and what names it now. */
 type Former = { section: number; path: string[]; chain: number[] }
 
@@ -16,13 +19,13 @@ type Former = { section: number; path: string[]; chain: number[] }
  * id is not rewritten. Takes and answers text whose line breaks are `\n`. Answers `undefined` when a paragraph's id is
  * named and is no Identifier, so nothing can take its place.
  */
-export function migrateIdKeys(source: string, path: string): string | undefined {
+export function migrateIdKeys(source: string, path: string): { text: string; renamed: RenamedAddress[] } | undefined {
 	const read = readInstructionLayout(source, path)
-	if (!read) return source
+	if (!read) return { text: source, renamed: [] }
 	const { model, layout } = read
 	const idOf = (comment: InstructionLayoutComment) => comment.annotation?.keys.find(({ key }) => key === 'id')?.items[0]
 	const holding = layout.comments.filter((comment) => idOf(comment) !== undefined && comment.target)
-	if (holding.length === 0) return source
+	if (holding.length === 0) return { text: source, renamed: [] }
 
 	const parentOf = (index: number) => {
 		const level = model.sections[index]?.level ?? 1
@@ -72,6 +75,14 @@ export function migrateIdKeys(source: string, path: string): string | undefined 
 		return model.sections[section]?.id ?? ''
 	}
 
+	const renamedOutside: RenamedAddress[] = []
+	for (const [section, value] of written) {
+		const { namespace, rest } = splitNamespace(value)
+		// A claim keeps the address `plugin:id`.
+		if (namespace !== undefined || claims.has(section)) continue
+		if (rest !== newId(section))
+			renamedOutside.push({ line: (layout.headings[section]?.line ?? 0) + 1, from: rest, to: newId(section) })
+	}
 	/** The address that names now what `address` named by ids, or `address` when it did not go through one. */
 	const renamed = (address: string) => {
 		const { namespace, rest } = splitNamespace(address)
@@ -117,6 +128,7 @@ export function migrateIdKeys(source: string, path: string): string | undefined 
 		if (entry?.kind !== 'paragraph' || entry.id !== undefined) continue
 		if (isIdentifier(value)) insert(entry.line - 1, 0, `**${value}** `)
 		else if ([...named].some((address) => address === value || address.endsWith(`/${value}`))) return undefined
+		else renamedOutside.push({ line: entry.line, from: value, to: undefined })
 	}
 
 	const lines = [...layout.lines]
@@ -166,5 +178,8 @@ export function migrateIdKeys(source: string, path: string): string | undefined 
 		const before = first === 0 || lines[first - 1]?.trim() === ''
 		if (before && !replaced.has(line + 1) && lines[line + 1]?.trim() === '') replaced.add(line + 1)
 	}
-	return [...front, ...lines.slice(layout.body)].filter((_, line) => !replaced.has(line)).join('\n')
+	return {
+		text: [...front, ...lines.slice(layout.body)].filter((_, line) => !replaced.has(line)).join('\n'),
+		renamed: renamedOutside.sort((a, b) => a.line - b.line),
+	}
 }

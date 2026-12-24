@@ -225,3 +225,17 @@ describe('deleting a bold ID (D15)', () => {
 		expect(deleted).toMatchObject({ text: expect.stringContaining('\n## Other\n') })
 	})
 })
+
+describe('a reference from another file after a migration (D15)', () => {
+	it('is warned of by format, with the address to use', () => {
+		const formatted = formatInstructionFile(
+			'<!-- ail 1.0 -->\n\n# T\n\n## Commit Discipline\n\n<!-- ail id: commits -->\n\nText.\n',
+			'AGENTS.md',
+		)
+		expect(formatted).toMatchObject({
+			problems: [
+				{ code: 'renamed-address', message: expect.stringContaining('`#commits` is now `#commit-discipline`') },
+			],
+		})
+	})
+})

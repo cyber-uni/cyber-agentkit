@@ -103,4 +103,4 @@ the range must exist.
 Earlier versions declared an id in the comment, as in `<!-- ail id: commits -->`. That key is no longer read, and the
 check warns of it. `instruction format` takes it out and keeps your references working: it writes a plugin's id as
 `plugin:`, an Identifier as a bold label, and points the file's own references to any other id at the heading's anchor.
-It doesn't update other files that used a removed id, so run `instruction check` on them afterward.
+It doesn't update other files that used a removed id. It warns with the old and new address (`renamed-address`), and `instruction check` fails on each reference that no longer resolves.

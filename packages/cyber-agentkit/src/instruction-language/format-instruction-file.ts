@@ -19,14 +19,15 @@ import { asWritten, normalizedText } from './rewrite-uses.js'
  * key in two annotations of one element (`repeated-key`), or a rendering that would change the model (`unsafe-format`).
  */
 export type InstructionFormatProblem = Omit<InstructionCheckProblem, 'code'> & {
-	code: InstructionCheckProblem['code'] | 'repeated-key' | 'unsafe-format'
+	code: InstructionCheckProblem['code'] | 'repeated-key' | 'unsafe-format' | 'renamed-address'
 }
 
 /** What formatting a file answers. `canonical` carries the text unchanged; `formatted` carries the new text. */
 export type InstructionFormat =
 	| { status: 'not-opted-in' }
 	| { status: 'refused'; problems: InstructionFormatProblem[] }
-	| { status: 'canonical' | 'formatted'; text: string }
+	/** `problems` warns of each address a migration renamed, which another file may still write. */
+	| { status: 'canonical' | 'formatted'; text: string; problems?: InstructionFormatProblem[] }
 
 /** The warning that refuses a file besides every error the check fails on (K2): a tagged comment the model skips. */
 const refusingWarnings: readonly string[] = ['unplaced-annotation', 'malformed-annotation']
@@ -163,10 +164,23 @@ export function formatInstructionFile(
 				},
 			],
 		}
-	const next = asWritten(text, migrated)
+	const next = asWritten(text, migrated.text)
 	const formatted = formatRead(next, path, lookup, assets)
 	if (formatted.status === 'refused' || formatted.status === 'not-opted-in') return formatted
-	return { status: formatted.text === text ? 'canonical' : 'formatted', text: formatted.text }
+	const problems = migrated.renamed.map(({ line, from, to }): InstructionFormatProblem => {
+		const now = to === undefined ? 'names nothing now: give that paragraph a bold ID' : `is now \`#${to}\``
+		return {
+			severity: 'warning',
+			code: 'renamed-address',
+			message: `\`#${from}\` ${now}; change each reference to it in other files`,
+			line,
+		}
+	})
+	return {
+		status: formatted.text === text ? 'canonical' : 'formatted',
+		text: formatted.text,
+		...(problems.length ? { problems } : {}),
+	}
 }
 
 function formatRead(

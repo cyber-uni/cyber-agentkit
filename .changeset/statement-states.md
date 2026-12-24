@@ -14,7 +14,7 @@ The agent instruction language records how settled each statement is, and every 
 **Breaking: the annotation key `id` is no longer read.**
 
 - Run `instruction format` on each opted-in file. It drops ids that match the heading, turns `id: plugin:name` into `plugin: plugin:name`, and rewrites references in the same file.
-- References from other files to a dropped id are not rewritten. Point them at the heading anchor; `instruction check` names each one.
+- References from other files to a dropped id are not rewritten. `instruction format` warns with the old and new address, and `instruction check` fails on each reference that no longer resolves.
 - A section is named by its heading anchor or a bold ID in the heading, so an id path now includes every heading above it.
 - An anchor alone does not narrow an eval case. To narrow one, give the section a bold ID, or name it in a `depends` of the same file.
 - Eval results recorded for skills that used `id` go out of date once.

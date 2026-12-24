@@ -64,10 +64,12 @@ function formatFile(path: string, file: string, options: FormatPathsOptions): Fo
 	if (formatted.status === 'not-opted-in') return { file, status: 'skipped' }
 	if (formatted.status === 'refused') return { file, status: 'refused', problems: formatted.problems }
 	if (formatted.status === 'canonical') return { file, status: 'canonical' }
+	const warned = formatted.problems ? { problems: formatted.problems } : {}
 	if (options.check)
 		return {
 			file,
 			status: 'not-canonical',
+			...warned,
 			reason: `line ${firstChangedLine(text, formatted.text)} is not in canonical form`,
 		}
 	try {
@@ -76,7 +78,7 @@ function formatFile(path: string, file: string, options: FormatPathsOptions): Fo
 	} catch (error) {
 		return { file, status: 'unwritable', reason: (error as Error).message }
 	}
-	return { file, status: 'formatted' }
+	return { file, status: 'formatted', ...warned }
 }
 
 /**

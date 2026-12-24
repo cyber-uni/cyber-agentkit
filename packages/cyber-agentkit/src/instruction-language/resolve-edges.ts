@@ -114,7 +114,8 @@ function badUrlAddress({ key, target }: InstructionEdge): string {
 
 function describe(kind: 'edge' | 'mention', edge: InstructionEdge, paths: string[] = []): string {
 	const why = {
-		'missing-section': 'it names a section or an entry its file does not declare',
+		'missing-section':
+			'it names a section or an entry its file does not declare; name a section by its heading anchor, such as `#commit-discipline`, or by a bold ID in its heading (the key `id` is no longer read)',
 		ambiguous: `it names more than one section or entry: ${paths.map((path) => `\`${path}\``).join(', ')}; name one by a longer id path${namespaceHint(paths)}`,
 		'missing-file': 'it names a file that is not there',
 		'missing-reference': 'it names a reference that does not resolve',
