@@ -177,11 +177,14 @@ it("E6: a dotted key is a prefixed key, another tool's, and a bare key belongs t
 	expect(parseAnnotation('<!-- ail a.b.c: x -->')).toBeUndefined()
 })
 
-it('E7: writes annotations as one comment, the version, id, and depends first, then the rest as written', () => {
+it('E7: writes annotations as one comment: the version, depends, plugin, seal, from, then the rest as written', () => {
 	const read = (comment: string) => parseAnnotation(comment) as NonNullable<ReturnType<typeof parseAnnotation>>
 	expect(
-		renderAnnotation([read('<!-- ail owner: me; depends: #b, #c -->'), read('<!-- ail x.tool: y; id: a -->')]),
-	).toBe('<!-- ail id: a; depends: #b, #c; owner: me; x.tool: y -->')
+		renderAnnotation([
+			read('<!-- ail owner: me; from: x; depends: #b -->'),
+			read('<!-- ail x.tool: y; seal: 1; plugin: p:a; depends: #c; from: x -->'),
+		]),
+	).toBe('<!-- ail depends: #b, #c; plugin: p:a; seal: 1; from: x; owner: me; x.tool: y -->')
 	expect(renderAnnotation([read('<!-- ail depends: a.md -->'), read('<!-- ail 1.0 -->')])).toBe(
 		'<!-- ail 1.0; depends: a.md -->',
 	)

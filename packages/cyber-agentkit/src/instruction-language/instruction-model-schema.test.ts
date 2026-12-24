@@ -43,8 +43,7 @@ it('E3: leaves additionalProperties open on every object', () => {
 
 it('E4: validates the models the resolver returns', () => {
 	const plain = parseInstructionFile('<!-- ail 1.0 -->\n# T\n', 'skills/s/references/plain.md')
-	const text =
-		'<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail id: a; depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
+	const text = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail depends: gone.md, plain.md#x, plain.md, #nope, ok.md -->\n'
 	const model = parseInstructionFile(text, 'skills/s/references/api.md')!
 	const lookup: InstructionFileLookup = (path) =>
 		path.endsWith('gone.md')
@@ -72,7 +71,7 @@ it('E5: validates the model of each design example', () => {
 })
 
 it('E6: validates a model with reference edges, resolved or not', () => {
-	const model = parseInstructionFile('<!-- ail 1.0; depends: ref:a#x, ref:b, ref:c#Bad_Id -->\n# T\n', 'A.md')!
+	const model = parseInstructionFile('<!-- ail 1.0; depends: ref:a#x, ref:b, ref:c#123 -->\n# T\n', 'A.md')!
 	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
 	const resolved = resolveInstructionEdges(model, undefined, () => undefined)
 	expect(resolved.edges.map((edge) => edge.reason)).toEqual([
@@ -85,7 +84,7 @@ it('E6: validates a model with reference edges, resolved or not', () => {
 
 it('E7: validates the id path of a section and an ambiguous edge, and a model with no id path stays valid', () => {
 	const model = parseInstructionFile(
-		'<!-- ail 1.0 -->\n## A\n<!-- ail id: a -->\n### R\n<!-- ail id: r -->\n## B\n<!-- ail id: b; depends: #r -->\n### R\n<!-- ail id: r -->\n',
+		'<!-- ail 1.0 -->\n## A\n<!-- c -->\n### R\n<!-- c -->\n## B\n<!-- ail depends: #r -->\n### R\n<!-- c -->\n',
 		'A.md',
 	)!
 	expect(model.sections.map((section) => section.idPath)).toEqual(['a', 'a/r', 'b', 'b/r'])
@@ -109,7 +108,7 @@ it('E9: the schema describes an entry, its id and its edges as an addition, and 
 	expect(properties).toHaveProperty('entries')
 	expect(instructionModelSchema.required).not.toContain('entries')
 	const model = parseInstructionFile(fixtures.entriesFile, 'SKILL.md')!
-	expect(model.entries?.map((entry) => entry.idPath)).toEqual(['use-cases/UC7.1', 'use-cases/UC7.2'])
+	expect(model.entries?.map((entry) => entry.idPath)).toEqual(['title/use-cases/UC7.1', 'title/use-cases/UC7.2'])
 	expect(model.edges.map((edge) => edge.entry)).toEqual([0, 0])
 	expect(validate(model), JSON.stringify(validate.errors)).toBe(true)
 	const resolved = resolveInstructionEdges(model)
@@ -158,6 +157,16 @@ it('E10: the schema describes the declarations of short keys and what a use stan
 		'repeated-declaration': true,
 		'misplaced-tool-key': true,
 		'excluded-region': true,
+		'removed-id-key': true,
+		'multiple-comments': true,
+		'conflicting-annotation': true,
+		'state-without-id': true,
+		'missing-state': true,
+		'joined-state': true,
+		'missing-source': true,
+		'unrecorded-source': true,
+		'broken-seal': true,
+		'unsealed-section': true,
 	}
 	const reasons: Record<InstructionEdgeReason, true> = {
 		'missing-section': true,

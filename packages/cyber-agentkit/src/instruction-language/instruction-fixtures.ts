@@ -1,7 +1,7 @@
 // Fixtures for the instruction language: files that combine features, and the negative cases. The design document's
 // own examples are read from the document by `design-examples.fixture.ts`, not copied here.
 
-/** A skill with frontmatter opt-in and file-level `metadata.ail.depends`, with sections that carry ids and edges. */
+/** A skill with frontmatter opt-in and file-level `metadata.ail.depends`, with sections and their edges. */
 export const skillWithFrontmatter = `---
 name: example-skill
 description: ...
@@ -12,10 +12,9 @@ metadata:
 # Example
 
 ## Implementation notes
-<!-- ail id: impl-notes; depends: references/api.md, #setup, src/client.ts -->
+<!-- ail depends: references/api.md, #setup, src/client.ts -->
 
 ## Setup
-<!-- ail id: setup -->
 `
 
 /** A reference file under a skill, opted in with the comment form, with file-level edges in the opt-in comment. */
@@ -23,7 +22,6 @@ export const referenceFile = `<!-- ail 1.0; depends: ../SKILL.md#intent -->
 # API reference
 
 ## Endpoints
-<!-- ail id: endpoints -->
 `
 
 export const notOptedIn = `---
@@ -41,38 +39,38 @@ export const nonAnnotationComment = `<!-- ail 1.0 -->
 
 ## Notes
 <!-- note to self, not an annotation -->
-<!-- ail id: notes -->
+<!-- ail sdd.note: kept -->
 `
 
 export const unknownKey = `<!-- ail 1.0 -->
 # Title
 
 ## Notes
-<!-- ail id: notes; owner: team-a, team-b -->
+<!-- ail owner: team-a, team-b -->
 `
 
 export const reservedSyntax = `<!-- ail 1.0 -->
 # Title
 
 ## Notes
-<!-- ail id: notes; depends: "my file.md"; x-tool: on; vendor.key: 1 -->
+<!-- ail depends: "my file.md"; x-tool: on; vendor.key: 1 -->
 `
 
 export const duplicateId = `<!-- ail 1.0 -->
 # Title
 
-## One
-<!-- ail id: same -->
+## **S1** One
 
-## Two
-<!-- ail id: same -->
+Text.
+
+## **S1** Two
 `
 
 export const unresolvedEdge = `<!-- ail 1.0 -->
 # Title
 
 ## One
-<!-- ail id: one; depends: #missing -->
+<!-- ail depends: #missing -->
 `
 
 export const fencedAnnotation = `<!-- ail 1.0 -->
@@ -80,7 +78,7 @@ export const fencedAnnotation = `<!-- ail 1.0 -->
 
 \`\`\`markdown
 ## Not a heading
-<!-- ail id: not-read -->
+<!-- ail depends: #not-read -->
 \`\`\`
 `
 
@@ -89,27 +87,25 @@ export const namespacedAgents = `<!-- ail 1.0 -->
 # Agents
 
 ## Delegation
-<!-- ail id: buddy-agent-harness:delegation -->
+<!-- ail plugin: buddy-agent-harness:delegation -->
 
 ### Rules
-<!-- ail id: rules -->
 
 ## Delegation
-<!-- ail id: other-plugin:delegation -->
+<!-- ail plugin: other-plugin:delegation -->
 
 ## Delegation
-<!-- ail id: delegation -->
 `
 
-/** A file whose paragraphs and list items carry ids (a list item by its bold label) and edges, and another tool's prefixed keys. */
+/** A file whose paragraphs and list items declare ids by a bold label and carry edges, and another tool's prefixed keys. */
 export const entriesFile = `<!-- ail 1.0 -->
 # Title
 
 ## Use cases
-<!-- ail id: use-cases; sdd.state: ready -->
+<!-- ail sdd.state: ready -->
 
-The first case.
-<!-- ail id: UC7.1; depends: #use-cases/UC7.2, #gone -->
+**UC7.1** The first case.
+<!-- ail depends: #use-cases/UC7.2, #gone -->
 
 - **UC7.2** the second case
 `

@@ -25,7 +25,7 @@ parent and its children.
 ### UC3 — Judge each plugin section (A3.1, A2.1)
 
 - **Trigger:** a check, `doctor`, or `enhance` asks for the verdict of each plugin section in an `AGENTS.md`.
-- (approved) **Entry points:** library function, and command subcommand; `enhance` and `doctor` use the library function.
+- **UC3.20** (approved) **Entry points:** library function, and command subcommand; `enhance` and `doctor` use the library function.
   <!-- ail sdd.decided-by: Council 2026-12-14 -->
 - **Inputs:** the `AGENTS.md`, the global agent instructions file, and each plugin's section text and history from its declared location (K5).
 - **Success:** each plugin section of the file comes back with its verdict (K3).

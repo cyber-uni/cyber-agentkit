@@ -124,9 +124,9 @@ export type EnhanceInput = {
 	plugins: readonly DeclaredSections[]
 }
 
-/** Whether the text carries the section's id comment, as `<!-- ail id: plugin:section -->`, in a file that is not judged. */
+/** Whether the text carries the section's claim, as `<!-- ail plugin: name:section -->`, in a file that is not judged. */
 const holdsId = (text: string, key: string) =>
-	new RegExp(`<!--\\s*ail\\s+id:\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*-->`).test(text)
+	new RegExp(`<!--\\s*ail\\s[^>]*\\bplugin:\\s*${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*(?:;|-->)`).test(text)
 
 const byKey = (a: { key: string }, b: { key: string }) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)
 

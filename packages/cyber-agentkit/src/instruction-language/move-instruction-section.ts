@@ -106,10 +106,15 @@ function planMove(
 	const parent = dest === undefined ? undefined : model.sections[dest.index]
 	if (parent !== undefined && (parent.idPath === undefined || under(parent.idPath, section.idPath)))
 		return { status: 'invalid-destination' }
-	// Only a section at the top of the file takes a namespace.
-	if (parent !== undefined && section.namespace !== undefined) return { status: 'invalid-id' }
+	// A plugin's claim is the whole path, so it stays wherever the section goes.
 	const own = section.idPath.slice(section.idPath.lastIndexOf('/') + 1)
-	const to = parent?.idPath === undefined ? own : `${parent.idPath}/${own}`
+	const above = parent ?? documentTitle(model.sections)
+	const to =
+		section.namespace !== undefined
+			? section.idPath
+			: above?.idPath === undefined || above === section
+				? own
+				: `${above.idPath}/${own}`
 	if (to !== section.idPath && [...model.sections, ...(model.entries ?? [])].some((one) => one.idPath === to))
 		return { status: 'duplicate-id' }
 	return {
@@ -150,12 +155,19 @@ export function placeSection(
 	return place(without, end > start ? end - block.length : end, block)
 }
 
+/** The one level-1 heading a file starts with, which holds the whole document: moving to the file root stays in it. */
+function documentTitle(sections: readonly InstructionSection[]): InstructionSection | undefined {
+	const [first] = sections
+	return first?.level === 1 && sections.filter((one) => one.level === 1).length === 1 ? first : undefined
+}
+
 /** The heading level that puts a section at the end of the file under no section with an id, or its own when that does. */
 function rootLevel(sections: InstructionSection[], index: number): number {
 	const section = sections[index] as InstructionSection
 	const inside = `${section.idPath}/`
+	const title = documentTitle(sections)
 	const levels = sections
-		.filter((one) => one !== section && one.idPath !== undefined && !one.idPath.startsWith(inside))
+		.filter((one) => one !== section && one !== title && !one.idPath?.startsWith(inside))
 		.map((one) => one.level)
 	return Math.min(section.level, ...levels)
 }

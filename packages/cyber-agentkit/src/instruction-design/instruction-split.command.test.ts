@@ -23,7 +23,6 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 Install the package.
 
@@ -31,7 +30,7 @@ Install the package.
 Write the config.
 
 ## Notes
-<!-- ail id: notes; depends: #setup -->
+<!-- ail depends: #setup -->
 `
 
 const write = (name: string, text: string) => {
@@ -62,7 +61,7 @@ describe('instruction split', () => {
 		expect(printed()).toMatch(/split setup at Configure into configure/)
 		const next = read(file)
 		expect(next).toContain('## Configure')
-		expect(next).toContain('<!-- ail id: configure -->')
+		expect(next).not.toContain('ail id:')
 		expect(next).toContain('depends: #configure')
 	})
 
@@ -86,7 +85,7 @@ describe('instruction split', () => {
 		const file = write('AGENTS.md', optedIn)
 		const also = write(
 			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n\nsetup stays in prose.\n',
+			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n\nsetup stays in prose.\n',
 		)
 		expect(
 			await run(
@@ -116,10 +115,7 @@ describe('instruction split', () => {
 		process.chdir(root)
 		try {
 			const file = write('AGENTS.md', optedIn)
-			const also = write(
-				'notes.md',
-				'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n',
-			)
+			const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
 			expect(
 				await run(
 					'split',
@@ -145,10 +141,7 @@ describe('instruction split', () => {
 
 	it('refuses an --edge file that is not named with --also and writes nothing', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write(
-			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n',
-		)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
 		expect(
 			await run(
 				'split',
@@ -175,7 +168,7 @@ describe('instruction split', () => {
 
 	it('restores the home file when a later named file cannot be written', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const alsoText = '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n'
+		const alsoText = '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n'
 		const also = write('notes.md', alsoText)
 		let writes = 0
 		const app = cli({ name: 'cyber-agentkit', version: '0.0.0', description: 'x', format: 'text' }).command(
@@ -219,10 +212,7 @@ describe('instruction split', () => {
 
 	it('writes none of the named files when an other-file edge has no chosen part', async () => {
 		const file = write('AGENTS.md', optedIn)
-		const also = write(
-			'notes.md',
-			'<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail id: verdict; depends: AGENTS.md#setup -->\n',
-		)
+		const also = write('notes.md', '<!-- ail 1.0 -->\n# Notes\n\n## Verdict\n<!-- ail depends: AGENTS.md#setup -->\n')
 		expect(
 			await run(
 				'split',

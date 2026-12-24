@@ -21,7 +21,7 @@ The language has two layers:
 | Profile | File | Status |
 | --- | --- | --- |
 | Skill | `SKILL.md` and the files under its folder | Shipped; specified below |
-| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md` | Shipped; adds a plugin's namespace on ids ([D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace)) |
+| Always-loaded instructions | `AGENTS.md`, `CLAUDE.md` | Shipped; adds a plugin's claim on a section ([D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace)) |
 | Subagent definition | An agent definition Markdown file | Planned, when something tests agent definitions |
 | Command, reference | Slash-command files, reference documents | Not planned |
 
@@ -31,8 +31,8 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 - **Keep the host format.** A file stays valid under the specification of its kind: the Agent Skills specification for a skill, the harness's documented format for an agent definition. Opting in adds syntax, never removes compatibility.
 - **One definition.** The JSON Schema of the intermediate model, the parser, and the examples in this document are one definition and change together. A construct that the parser does not read is not part of the language.
-- **Declared identifiers.** A section id and an entry id are names declared in the file. Heading text is how a section is rendered, not its identity, so it can be reworded without breaking an edge.
-- **Dependencies are resolved identifier uses.** An edge names a declared section, an entry, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
+- **Visible identifiers.** A section is named by its heading's anchor or by a bold ID, and an entry by a bold ID ([D15](#d15-every-id-is-visible)). An id that an agent has to name is text it sees. A bold ID keeps a section's identity when its heading is reworded.
+- **Dependencies are resolved identifier uses.** An edge names a section, an entry, or a file. The parser resolves it, and a check reports an edge that resolves to nothing.
 - **Check structure, not prose.** Checks cover parsing, duplicate ids, unresolved names, and required sections. Paragraph wording stays unchecked.
 - **Explicit opt-in.** Only a file that declares a language version is in the dialect, and only in the tagged form. No heuristic counts a file as opted in, so the checks and the hashes always know which rules apply.
 - **Never ours by accident.** Every annotation carries the tag `ail`, so a comment another tool writes, such as `<!-- toc: false -->`, never changes a file's model.
@@ -45,7 +45,7 @@ A planned profile is added when a tool needs it, not before. The reason for the 
 
 The grammar covers only what the language adds to Markdown. Headings, lists, and frontmatter keep their meaning from CommonMark and YAML, and the parser takes them from a Markdown parser.
 
-Everything the language adds is an **annotation** (an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys), an **Identifier** (a bold leading label such as `**UC7.1**` that declares an entry id), or a **mention** (a target in square brackets such as `[#UC7.1]` that refers to a declared id). The language defines no criteria: a criterion marker such as `- **C1.**` is SDD's to interpret as a criterion. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). In an opted-in file a list item's bold leading label still declares that item's entry id ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)).
+Everything the language adds is an **annotation** (an HTML comment that starts with the tag `ail` and holds `key: value` parts, called keys), an **Identifier** (a bold leading label such as `**UC7.1**` that declares an id), a **state** (a word in parentheses such as `(assumed)`, [D14](#d14-a-statement-says-how-settled-it-is)), or a **mention** (a target in square brackets such as `[#UC7.1]` that refers to an id). The language defines no criteria: a criterion marker such as `- **C1.**` is SDD's to interpret as a criterion. A tool that needs criteria, such as SDD or the skill tools, reads them itself (decided 2026-12-17, [cyber-agentkit#731](https://github.com/cyber-uni/cyber-agentkit/issues/731)). In an opted-in file the bold leading label of a list item or a paragraph still declares its entry id ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)).
 
 ```ebnf
 annotation = "<!--" , ws , "ail" , ws , part , { ws , ";" , ws , part } , ws , "-->" , [ rest ] ;
@@ -76,10 +76,12 @@ asset      = "asset:" , ? a file name with its extension ? ;   (* an asset decla
 addresses  = address | "{" , ws , member , { ws , "," , ws , member } , ws , "}" ;   (* a group *)
 member     = address | identifier , ws , ".." , ws , identifier ;   (* a range: the two differ only in their last number, which goes up *)
 url-address = letter , { letter | digit | "-" | "_" | "." } ;   (* in place of an address after a short key that stands for a URL (D13) *)
-section-id = [ namespace , ":" ] , name ;   (* the value of "id" after a heading; a namespace only in the always-loaded profile (D10) *)
-entry-id   = letter , { letter | digit | "-" } , { "." , ( letter | digit | "-" ) , { letter | digit | "-" } } ;   (* such as UC7.1 *)
+anchor     = ? a heading's Markdown anchor: letters of any script, digits, "-", "_", and "." between parts, with at least one letter ? ;
+claim      = namespace , ":" , anchor , { "/" , anchor } ;   (* the value of "plugin" after a heading; only in the always-loaded profile (D10) *)
 namespace  = ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } , { "." , ( letter | digit | "_" | "-" ) , { letter | digit | "_" | "-" } } ;   (* a plugin's name *)
-address    = [ namespace , ":" ] , { entry-id , "/" } , entry-id ;   (* the end of an id path (D9): each id is a section's or, at the end, an entry's; a heading's bold label may hold a ".", as in UC3.2/R1 *)
+segment    = anchor | identifier ;
+address    = [ namespace , ":" ] , { segment , "/" } , segment ;   (* the end of an id path (D9): each id is a section's or, at the end, an entry's; a heading's bold label may hold a ".", as in UC3.2/R1 *)
+state-mark = "(" , ( "approved" | "decided" | "accepted" | "tentative" | "derived" | "borrowed" | "assumed" ) , ")" ;   (* after the bold ID of a statement, or alone on the line under a heading with a blank line after it (D14) *)
 path       = ? an item with no "#", relative to the file ? ;
 
 ws         = ? zero or more spaces, tabs, or line breaks ? ;
@@ -87,20 +89,20 @@ ws         = ? zero or more spaces, tabs, or line breaks ? ;
 
 The tag is the lowercase word `ail` and a space, with no symbol in front ([D2](#d2-one-annotation-form-open-keys)). A comment without the tag is never an annotation: the parser reads it as if it were not there. A tagged comment that follows nothing it can describe is skipped too, and a check warns about it with its line.
 
-Text after `-->` on an annotation's line is not read, and a check warns about it. The annotation is still read and still describes what it follows, so `<!-- ail id: tone --> note` gives its section the id `tone` (decided 2026-12-17, [cyber-agentkit#732](https://github.com/cyber-uni/cyber-agentkit/issues/732) Q2 O4). An annotation may also run over several lines.
+Text after `-->` on an annotation's line is not read, and a check warns about it. The annotation is still read and still describes what it follows, so `<!-- ail depends: #tone --> note` gives its section that edge (decided 2026-12-17, [cyber-agentkit#732](https://github.com/cyber-uni/cyber-agentkit/issues/732) Q2 O4). An annotation may also run over several lines.
 
 An annotation goes after what it describes ([D1](#d1-an-annotation-goes-after-what-it-describes)):
 
 | Placement | Describes | Keys today |
 | --- | --- | --- |
 | Before the first heading, in a file without frontmatter | The file | the version, `depends`, `imports.<key>`, `implements.<key>` |
-| In the run of comments under a heading | That section | `id`, `depends` |
-| On the line right after a paragraph | That paragraph, an entry | `id`, `depends` |
-| On its own indented line at the end of a list item | That list item, an entry | `depends` (the id is the bold leading label) |
+| In the run of comments under a heading | That section | `depends`, `plugin`, `seal`, `from` |
+| On the line right after a paragraph | That paragraph, an entry | `depends`, `from` |
+| On its own indented line at the end of a list item | That list item, an entry | `depends`, `from` |
 
 A file with frontmatter puts its file-level keys under `metadata` instead: `ail` for the version, `ail.depends` for the file's edges, and `ail.imports.<key>` and `ail.implements.<key>` for its [short keys](#short-keys) (see [Opt-in](#opt-in)).
 
-**The run of comments under a heading.** After a heading, blank lines are passed over. The comments that follow form the heading's run, and blank lines between them do not end it (decided 2026-12-22, [cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)); a comment that spans several lines counts as one. The first line that is neither blank nor a comment ends the run. Every tagged comment in the run is the section's annotation, so an annotation may follow another tool's comment, such as `<!-- toc: false -->`, which is skipped and does not end the run. Several annotations in one run all describe the section: their keys add up, the items of every `depends` all count, and an `id` after the first is not taken, which a check warns about. `instruction format` merges them into one comment. The comments after a paragraph, and those at the end of a list item, continue on consecutive lines only.
+**The run of comments under a heading.** After a heading, blank lines are passed over. The comments that follow form the heading's run, and blank lines between them do not end it (decided 2026-12-22, [cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)); a comment that spans several lines counts as one. The first line that is neither blank nor a comment ends the run. Every tagged comment in the run is the section's annotation, so an annotation may follow another tool's comment, such as `<!-- toc: false -->`, which is skipped and does not end the run. A block has one comment of the language ([D16](#d16-at-most-one-language-comment-for-each-block)). When it has two, both are read and the items of every `depends` count, a check warns, and `instruction format` merges them. The comments after a paragraph, and those at the end of a list item, continue on consecutive lines only.
 
 An annotation that follows none of these places describes nothing, and the parser skips it as an ordinary comment.
 
@@ -146,50 +148,46 @@ A file without frontmatter keeps that form. Opting in does not add frontmatter t
 
 ### Section identifiers
 
-A section that other parts of the file or eval cases refer to declares an id in a tagged HTML comment in the run of comments under its heading ([Grammar](#grammar)), or, in an opted-in file, through a bold leading Identifier on the heading (`### **UC18** (induced) — title` declares `UC18`). A hyphenated id such as `impl-notes` still comes from the annotation. A bare `### UC18` declares nothing:
+Every section has an id that the file already shows ([D15](#d15-every-id-is-visible)). It is the Markdown anchor of its heading, as GitHub writes it: the heading text in lower case, with punctuation other than `-` and `_` removed and each space written `-`. `## Implementation notes` has the id `implementation-notes`. The anchor needs a letter, so a heading without one has no id. GitHub's `-1` suffix for a repeat is not used.
+
+A heading that leads with a bold Identifier takes that as its id in place of the anchor (`### **UC18** (induced) — title` declares `UC18`), so the id survives a new heading text. A bare `### UC18` declares nothing and has the anchor `uc18`. The key `id` is no longer read: a check warns of it (`removed-id-key`).
+
+An id is unique only among the sections that share its parent ([D9](#d9-section-ids-are-scoped-to-their-parent)). A bold ID or a plugin's claim repeated there is a duplicate. Two headings with one anchor under one parent are no problem until something refers to them, and then the address is ambiguous.
+
+A section's **id path** joins the ids of every heading above it, the file's title included, and its own with `/`. For example, in an AGENTS.md where two sections each have a "References" subsection:
 
 ```markdown
-## Implementation notes
-<!-- ail id: impl-notes -->
-```
+# AGENTS.md
 
-The run starts on the first non-blank line after the heading: only blank lines may come between, so the comment directly after the heading and the comment after a blank line read the same. Blank lines between the comments of the run do not end it, so an annotation after another tool's comment and a blank line still describes the heading ([#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)). The first line that is neither blank nor a comment ends the run. Several annotations in one run add up. The annotation never goes on the heading line itself or above the heading. Amended 2026-12-17 ([#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): Prettier, the common Markdown formatter, puts a blank line between a heading and the comment after it. [D1](#d1-an-annotation-goes-after-what-it-describes) records why.
-
-A section with no declared id can't be the target of an edge. Its content belongs to the nearest enclosing section that has an id, or to the file root if none does.
-
-An id is unique only among the sections that share its parent: the nearest enclosing section that has an id, or the file root ([D9](#d9-section-ids-are-scoped-to-their-parent)). Two sections may both use `references` when they sit under different parents. Two sections with the same id under the same parent are a duplicate.
-
-A section's **id path** joins the ids from the file root down to it with `/`, skipping sections that have no id. A section with no id above it has its id as its path. For example, in an AGENTS.md where two sections each have a "References" subsection:
-
-```markdown
 ## Commit Discipline
-<!-- ail id: commit-discipline -->
 
 ### References
-<!-- ail id: references -->
 
 ## Skills
-<!-- ail id: skills -->
 
 ### References
-<!-- ail id: references -->
 ```
 
-The two `References` sections have the id paths `commit-discipline/references` and `skills/references`.
+The two `References` sections have the id paths `agentsmd/commit-discipline/references` and `agentsmd/skills/references`.
 
-An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it. A full id path always matches exactly one section, unless the file has a duplicate.
+In the [always-loaded profile](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace), a plugin claims a section with `<!-- ail plugin: <plugin>:<name> -->` in the run under its heading. The section's id path is then the claim, such as `buddy-agent-harness:delegation`, wherever the section sits.
 
-A paragraph still takes an id from an annotation on the line right after it. A list item in an opted-in file declares its entry id through a bold leading label ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)); the item's annotation no longer carries `id`:
+Every heading has an id, so an id alone does not set a section apart. A section is a **unit** when its heading has a bold ID, a plugin claims it, or a `depends` of the same file names it. Only a unit owns text of its own: the text of any other section belongs to the nearest unit above it, or to the file root. A unit and an entry also have a **name**, the ids of the units above it and its own (a claimed section's name is its claim), which is what eval inputs and compare folders are called.
+
+An **address** names a section by the end of its id path: the whole path, or any trailing part of it down to the bare id. `references` matches both subsections above, `skills/references` only the second, and `commit-discipline` only the first section. An address that matches one section names it. An address that matches more than one is ambiguous, and a check reports it with the full path of each match, so the author can lengthen it.
+
+A list item or a top-level paragraph declares an entry id through a bold leading Identifier ([#753](https://github.com/cyber-uni/cyber-agentkit/issues/753), [D15](#d15-every-id-is-visible)):
 
 ```markdown
 ## Implementation notes
-<!-- ail id: impl-notes -->
 
 - **UC7.1** Two sections share the namespace and the bare id under one parent: the duplicate is reported.
   <!-- ail sdd.from: R5, R27 -->
+
+**R7** Keep one public type per file.
 ```
 
-An entry id is unique among all the entries that share an address prefix, may contain `.` (each part between dots is not empty and the id starts with a letter, so `UC7.1` is valid and `7.1`, `UC.` and `a..b` are not), and takes no namespace. An entry is addressed like a nested section: `#impl-notes/UC7.1`, or any trailing part of that path, as for a section. An entry id that equals the id of a section nested under the same parent is a duplicate. An entry in a section with no id takes its address from the nearest enclosing section that has an id, or the file root, so two entries that would get the same address are a duplicate. A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. Paragraphs still take an id from the trailing `ail` comment.
+A bold leading label of the form `R5`, `UC3.2`, `E07`, or `C1` is an Identifier; a bare or backticked label does not declare. An entry takes no namespace. It is addressed like a nested section: `#implementation-notes/UC7.1`, or any trailing part of that path. An entry id repeated in the same section, or equal to the id of a section nested there, is a duplicate.
 
 An edge to a section reaches its whole subtree: its own text and every subsection under it, including subsections that declare ids of their own ([D7](#d7-an-edge-reaches-the-whole-subtree)). An edge to an entry reaches that entry alone, with what is nested in it and what its own edges reach ([cyber-agentkit#729](https://github.com/cyber-uni/cyber-agentkit/issues/729)).
 
@@ -204,11 +202,9 @@ A section declares what it depends on in the same comment, or in another tagged 
 
 ## Implementation notes
 
-<!-- ail id: impl-notes; depends: references/api.md, #setup, src/client.ts -->
+<!-- ail depends: references/api.md, #setup, src/client.ts -->
 
 ## Setup
-
-<!-- ail id: setup -->
 ```
 
 An edge targets one of:
@@ -265,8 +261,8 @@ Markdown reads a bracket followed at once by `(` as a link, and one at the start
 The parser produces one model per file, validated by a published JSON Schema:
 
 - the language version and the profile;
-- the sections, with id, id path, heading text, level, and source range;
-- the entries, with id, owning section, and source range;
+- the sections, with id, id path, name, whether each is a unit, a plugin's claim, heading text, level, state and its records, and source range;
+- the entries, with id, owning section, state, and source range;
 - the edges, each with its source (file, section, or entry) and its resolved target;
 - the declarations of short keys, each with its key, its word, its target, and its line, and, on each edge and mention written with a key, the key and what it stands for;
 - the mentions, each with the section and entry it sits in, its source range, and its resolved target;
@@ -280,7 +276,7 @@ The model can be dumped, so a person or an agent can see exactly what a section 
 
 Use `metadata.ail` in `SKILL.md` frontmatter. File-wide edges go in `metadata.ail.depends`. A file under `references/` that a skill loads opts in as any file does: under `metadata` when it has frontmatter, with the `<!-- ail 1.0 -->` comment when it has none. A reference loaded by name opts in through its composed frontmatter, so `skill test` reads a reference held in one file as `instruction explain` reads that file. `instruction explain` reads each layer of a layered reference on its own ([D8](#d8-an-edge-can-name-a-reference)).
 
-File-wide edges reach every command's scope. For files that only the root scope reads, such as a list of links, put `depends` on a section with no id instead: no section with an id owns its text, so only the root scope follows its edges. Added 2026-12-22 ([cyber-agentkit#763](https://github.com/cyber-uni/cyber-agentkit/issues/763)).
+File-wide edges reach every command's scope. For files that only the root scope reads, such as a list of links, put `depends` on a section that is not a unit and sits under none instead: no unit owns its text, so only the root scope follows its edges. Added 2026-12-22 ([cyber-agentkit#763](https://github.com/cyber-uni/cyber-agentkit/issues/763)).
 
 ### Sections
 
@@ -292,14 +288,14 @@ The profile recognizes these section ids:
 | `commands` | The command router of a skill with several commands | When the skill routes to command files |
 | `done-when` | The skill's criteria | When the skill has an eval suite |
 
-The heading text of these sections is free.
+The id is the heading's anchor, so these are headings such as `## Intent`, `## Commands`, and `## Done when`.
 
 ### `skill check`
 
 When a skill opts in, structural failures get check ids of their own:
 
 - the file fails to parse, or an id it declares is not a name (the model is not validated against its schema at run time: it comes from the reader, whose tests cover the schema);
-- a section id is used twice under one parent;
+- a bold ID is used twice under one parent;
 - an edge's address matches more than one section;
 - an edge resolves to nothing;
 - a required section is missing.
@@ -313,20 +309,21 @@ A skill that does not opt in keeps today's checks. It may also get a warning tha
 When a skill opts in, an eval case's input hash covers only what the case depends on: its scope's sections, and everything they reach through edges. Editing a section outside that set leaves the case fresh. The report marks such a case "fresh by section", so it can be told apart from one that is fresh because the whole file is unchanged.
 
 - A command file's scope counts that whole file, plus the parts of `SKILL.md` every run loads (the front matter and the text before the first `##`) and what the file's edges reach.
-- The root scope counts the front matter, the text before the first `##`, the text no section with an id owns, and what `metadata.ail.depends` and the edges in that text reach. A section with an id that nothing reaches is outside the root scope.
-- A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no section with an id owns, and what its own edges reach. A section of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
+- The root scope counts the front matter, the text before the first `##`, the text no unit owns, and what `metadata.ail.depends` and the edges in that text reach. A unit that nothing reaches is outside the root scope.
+- A reached Markdown file that opts in, whether linked by path or loaded by name, counts the way the root scope counts `SKILL.md`: its front matter, the text no unit owns, and what its own edges reach. A unit of it counts only when an edge reaches it, such as `references/api.md#auth` or `ref:<name>#<id>`. An edge from another file to a section that is not a unit counts that whole file. Skills offload much of their instructions to references, so this matters as much there as in `SKILL.md`.
 - A reached file that does not opt in counts whole, since it has no ids to narrow by.
 - The `description` in a file's front matter counts only for triggering, in `SKILL.md` and in a reference alike.
+- State marks and the records `from`, `seal`, and `plugin` are not hashed ([D14](#d14-a-statement-says-how-settled-it-is)).
 - The declarations of short keys count for no case, in frontmatter and in the opt-in comment alike. What a key stands for counts where a `depends` uses it.
 
-A section is named in the inputs by its full id path, such as `SKILL.md #commands/route`, never by a shorter address. The full path stays the same as the file grows; a shorter one could become ambiguous.
+A section is named in the inputs by its name, the ids of the units above it and its own, such as `SKILL.md #commands/route`. Two units that would share a name are named by their full id paths. A heading above them that is no unit can be reworded without changing the name.
 
 A skill that does not opt in keeps today's hashing: heading-name matching, with the whole body included for the root scope.
 
 ## Other consumers
 
 - **`instruction compare`** already addresses a wording as `<file>#<heading>`. With the always-loaded profile, it can address a declared id instead and reuse a measured result while that section and its edges are unchanged.
-- **Section wording history** ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) offers a plugin's new wording of an AGENTS.md section to users who adopted an older one, and leaves alone users who wrote their own. Today each section is found and matched by its heading and its full text. A declared id gives a section an identity that survives rewording, so its history can be keyed by id and a present section can be judged against that history. Amending writes to a section by id, and a check can require a history entry whenever a section with an id changes its wording. A plugin's section carries the plugin's namespace on its id ([D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace)), so the id itself says which plugin claims it.
+- **Section wording history** ([cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505)) offers a plugin's new wording of an AGENTS.md section to users who adopted an older one, and leaves alone users who wrote their own. Today each section is found and matched by its heading and its full text. A plugin's claim gives a section an identity that survives rewording, so its history can be keyed by it and a present section can be judged against that history. Amending writes to a section by that identity, and a check can require a history entry whenever a claimed section changes its wording. The claim also says which plugin the section belongs to ([D10](#d10-a-plugins-section-in-an-always-loaded-file-carries-the-plugins-namespace)).
 - **Subagent definitions** are read by `src/subagents`. A profile for them would put the opt-in under the harness's frontmatter rules, which differ from the Agent Skills ones.
 
 ## Processing instructions
@@ -335,11 +332,11 @@ People and agents both edit instruction files, so the language needs tools that 
 
 The operations this needs:
 
-- **Format:** render a file in canonical form: where the tagged `id` and `depends` comments go, and the whitespace around them. A criterion item is left as written, since the language does not define criteria. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
-- **Assign ids:** give an id to each section or entry that an edge, an eval scope, or a history entry needs to name.
-- **Rename an id:** change it and update every edge that targets it, in this file and in others.
+- **Format:** render a file in canonical form: where the tagged comments go, and the whitespace around them. A criterion item is left as written, since the language does not define criteria. A check reports a file that is not in canonical form, so an agent's edit can be normalized before review.
+- **Rename:** change a heading's text or a bold ID and update every edge that targets it, in this file and in others.
+- **Record a state:** look up where a state came from, and seal a section whose state is settled.
 - **Move, split, or merge sections:** restructure a file while keeping every edge valid. A split or merge says where each edge goes.
-- **Opt in:** add the declaration to an existing file, suggest ids, and suggest `depends` from the links each section already has.
+- **Opt in:** add the declaration to an existing file and suggest `depends` from the links each section already has.
 
 The commands and the order they ship in are recorded in [D11](#d11-the-instruction-commands-and-the-order-they-ship-in). `instruction explain` has shipped ([cyber-agentkit#716](https://github.com/cyber-uni/cyber-agentkit/pull/716)).
 
@@ -347,7 +344,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D1. An annotation goes after what it describes
 
-**Decision.** An annotation goes after the element it describes: in the run of comments under a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment in that run. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same. Amended 2026-12-17 ([cyber-agentkit#741](https://github.com/cyber-uni/cyber-agentkit/pull/741)): the place is the run of comments under the heading, which starts on that first non-blank line, so an annotation may follow another tool's comment and several annotations of one run add up ([Grammar](#grammar)). Amended 2026-12-20 ([cyber-agentkit#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)): a list item declares its id through a bold leading Identifier and no longer in its annotation, and a heading may declare its id that way too. Amended 2026-12-22 ([cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)): blank lines between the comments of the run do not end it; the first line that is neither blank nor a comment does. To change when built ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801), 2026-12-23): ids leave the comment ([D15](#d15-every-id-is-visible)), and a block has one language comment ([D16](#d16-at-most-one-language-comment-for-each-block)).
+**Decision.** An annotation goes after the element it describes: in the run of comments under a heading, on the line right after a paragraph, and for a list item on its own indented line at the end of the item. A section declares its id, and its `depends`, in a tagged comment in that run. The language has no other placement. Amended 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)): the rule covers paragraphs and list items too, and the reasons against the places before an element are recorded here. Amended 2026-12-17 ([cyber-agentkit#660](https://github.com/cyber-uni/cyber-agentkit/issues/660)): a heading's annotation is on the first non-blank line after the heading, with only blank lines between, because Prettier 3.10.3 writes a blank line between a heading and the comment after it, and the earlier rule, the line right after, then stopped reading that comment. Prettier leaves a paragraph's annotation on the line right after the paragraph and a list item's on its own indented line, so those placements are unchanged. Both the old form and Prettier's form read the same. Amended 2026-12-17 ([cyber-agentkit#741](https://github.com/cyber-uni/cyber-agentkit/pull/741)): the place is the run of comments under the heading, which starts on that first non-blank line, so an annotation may follow another tool's comment and several annotations of one run add up ([Grammar](#grammar)). Amended 2026-12-20 ([cyber-agentkit#753](https://github.com/cyber-uni/cyber-agentkit/issues/753)): a list item declares its id through a bold leading Identifier and no longer in its annotation, and a heading may declare its id that way too. Amended 2026-12-22 ([cyber-agentkit#743](https://github.com/cyber-uni/cyber-agentkit/issues/743)): blank lines between the comments of the run do not end it; the first line that is neither blank nor a comment does. Amended 2026-12-23 ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801)), and built: ids left the comment ([D15](#d15-every-id-is-visible)), and a block has one language comment ([D16](#d16-at-most-one-language-comment-for-each-block)).
 
 **Options considered.**
 
@@ -459,7 +456,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D9. Section ids are scoped to their parent
 
-**Decision.** An id is unique only among the sections under the same nearest ancestor with an id. A section is named by its id path, ids joined by `/`, or by any trailing part of that path down to the bare id. An address that matches more than one section is ambiguous, and an edge with one fails the check, as an edge that matches nothing does. Plugins get no namespace of their own in the language. To change when built ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801), 2026-12-23): the id is the heading's anchor or its bold ID ([D15](#d15-every-id-is-visible)). Scoping and addresses stay as they are here.
+**Decision.** An id is unique only among the sections under the same nearest ancestor with an id. A section is named by its id path, ids joined by `/`, or by any trailing part of that path down to the bare id. An address that matches more than one section is ambiguous, and an edge with one fails the check, as an edge that matches nothing does. Plugins get no namespace of their own in the language. Amended 2026-12-23 ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801)), and built: the id is the heading's anchor or its bold ID ([D15](#d15-every-id-is-visible)). Scoping and addresses stay as they are here.
 
 **Options considered.**
 
@@ -480,7 +477,7 @@ The commands and the order they ship in are recorded in [D11](#d11-the-instructi
 
 ### D10. A plugin's section in an always-loaded file carries the plugin's namespace
 
-**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- ail id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. To change when built ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801), 2026-12-23): the name moves from the id to the key `plugin` ([D15](#d15-every-id-is-visible)). (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
+**Decision.** In the always-loaded profile (AGENTS.md and the other always-loaded instructions), a section a plugin ships may carry the plugin's name as a namespace on its id, such as `<!-- ail id: buddy-agent-harness:delegation -->`. The owner's own sections stay bare. An id with a namespace is unique with its namespace, so two plugins can each keep a `delegation` section in one file. An address may leave out the namespace when only one section matches, as a trailing id path may leave out its parents. The core and the skill profile keep D9: they have no namespaces. Amended 2026-12-23 ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801)), and built: the name moved from the id to the key `plugin`, such as `<!-- ail plugin: buddy-agent-harness:delegation -->` ([D15](#d15-every-id-is-visible)). (User said, [cyber-agentkit#505](https://github.com/cyber-uni/cyber-agentkit/issues/505), amending D9 for this profile.)
 
 **Options considered.**
 
@@ -515,6 +512,8 @@ The order is explain, then format, then init, then rename. `instruction explain`
 - Explain for the AGENTS.md profile: [cyber-agentkit#707](https://github.com/cyber-uni/cyber-agentkit/issues/707)
 - A skill's criteria in explain, read by the skill tools: [cyber-agentkit#708](https://github.com/cyber-uni/cyber-agentkit/issues/708)
 
+**Amendment, 2026-12-23 ([cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801)).** `instruction init` assigns no ids, since each heading has one ([D15](#d15-every-id-is-visible)). It proposes the opt-in and `depends`.
+
 **Amendment.** The plan of no separate check command changed for the structural check: a separate `instruction check <file>` command reports an opted-in file's structural problems and fails on a duplicate id, an invalid id, or an edge to nothing. It shipped in [cyber-agentkit#678](https://github.com/cyber-uni/cyber-agentkit/pull/678). `format --check` is still planned for canonical form.
 
 (User said, [cyber-agentkit#658](https://github.com/cyber-uni/cyber-agentkit/issues/658).)
@@ -534,9 +533,9 @@ The order is explain, then format, then init, then rename. `instruction explain`
 | D11 the instruction commands and their order | Decided |
 | D12 a mention is a target in square brackets | Decided |
 | D13 a file gives a target a short key, with `imports` and `implements` | Decided |
-| D14 a statement says how settled it is, with seven states | Decided, not built |
-| D15 every id is visible: a section's anchor, or a bold ID | Decided, not built |
-| D16 at most one language comment for each block | Decided, not built |
+| D14 a statement says how settled it is, with seven states | Decided |
+| D15 every id is visible: a section's anchor, or a bold ID | Decided |
+| D16 at most one language comment for each block | Decided |
 
 ### D12. A mention is a target in square brackets
 
@@ -623,7 +622,7 @@ A file without frontmatter declares the same keys in its opt-in comment: `<!-- a
 
 ### D14. A statement says how settled it is
 
-**Decision.** A section or a statement can carry a **state**, one visible word in parentheses, that says who or what it came from. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Not built: the [grammar](#grammar) and the parser do not read it yet.
+**Decision.** A section or a statement can carry a **state**, one visible word in parentheses, that says who or what it came from. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Built, 2026-12-23: the parser reads the states, `instruction check` checks them and their records, `instruction source` looks up a `from`, and `instruction seal` writes a `seal`.
 
 ```markdown
 ## Testing
@@ -710,11 +709,11 @@ Not tested: long files, more than one kind of task, other harnesses, and whether
 **Open.**
 
 - The final wording of the explaining line. A changed wording needs a new test.
-- The name of the command that looks up a `from`. It belongs with the `instruction` commands ([D11](#d11-the-instruction-commands-and-the-order-they-ship-in)).
+- The names `instruction source`, which looks up a `from`, and `instruction seal` are provisional. Both belong with the `instruction` commands ([D11](#d11-the-instruction-commands-and-the-order-they-ship-in)).
 
 ### D15. Every id is visible
 
-**Decision.** An id that a person or an agent has to name is visible text, never only in a comment. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Not built: until it is, [Section identifiers](#section-identifiers) describes what the parser reads.
+**Decision.** An id that a person or an agent has to name is visible text, never only in a comment. Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Built, 2026-12-23: [Section identifiers](#section-identifiers) describes what the parser reads.
 
 - **A section's id is its heading's Markdown anchor,** such as `#commit-discipline`. A heading that repeats is told apart by its id path ([D9](#d9-section-ids-are-scoped-to-their-parent)), such as `#commit-discipline/references`. A repeat under the same parent is reported only when something refers to it. GitHub's `-1` suffix is not used, because it depends on the order of the headings.
 - **A bold ID in the heading replaces the anchor,** as in `## **S1** Testing`, for a section whose id must survive a new heading text.
@@ -733,7 +732,7 @@ Not tested: long files, more than one kind of task, other harnesses, and whether
 
 ### D16. At most one language comment for each block
 
-**Decision.** A file, a section, a list item, and a paragraph each have at most one comment that holds the language's keys. A tool's prefixed keys go in a comment of their own, as the opt-in comment already requires ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)). Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Not built.
+**Decision.** A file, a section, a list item, and a paragraph each have at most one comment that holds the language's keys. A tool's prefixed keys go in a comment of their own, as the opt-in comment already requires ([D4](#d4-bare-keys-belong-to-the-language-prefixed-keys-to-a-tool)). Decided 2026-12-23, [cyber-agentkit#801](https://github.com/cyber-uni/cyber-agentkit/issues/801). Built.
 
 When a block has two, both are read, the check warns, and `instruction format` merges them. The check fails when they disagree, such as on two different seals.
 
@@ -744,7 +743,8 @@ When a block has two, both are read, the check warns, and `instruction format` m
 - A file that does not opt in is unaffected.
 - The forms before the tag, the untagged comments such as `<!-- id: x -->`, `<!-- instruction-lang: 1.0 -->`, and `metadata.instruction-lang`, are not read at all: a file that declares only those does not opt in, and nothing warns that they are deprecated. The user decided this on 2026-12-16 ([cyber-agentkit#726](https://github.com/cyber-uni/cyber-agentkit/issues/726)), replacing the plan to read them for a while.
 - Opt-in is per file and versioned. A new language version may change the rules; a file keeps the rules of the version it declares.
-- Opting in a skill means three edits: add `metadata.ail: "1.0"`, add tagged ids to the sections that edges or eval scopes name, and add `depends` where a section depends on another file or section.
+- Opting in a skill means two edits: add `metadata.ail: "1.0"`, and add `depends` where a section depends on another file or section. A bold ID goes on a section whose id must survive rewording.
+- A file written with the key `id` still opts in, and a check warns of each one. `instruction format` takes them out ([D15](#d15-every-id-is-visible)): it drops an id equal to the heading's anchor, writes `<plugin>:<name>` as `plugin`, writes an Identifier as a bold ID, and rewrites the file's own references to any other id to the anchor. A file that names another by a removed id is not rewritten.
 
 ## Delivery
 

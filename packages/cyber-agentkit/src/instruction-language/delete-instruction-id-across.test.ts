@@ -1,14 +1,14 @@
 import { expect, it } from 'vitest'
 import { deleteInstructionId, deleteInstructionIdAcross } from './delete-instruction-id.js'
 
-const skill = 'skills/example/SKILL.md'
+const skill = 'skills/example/AGENTS.md'
 const notes = 'skills/example/references/notes.md'
 
 const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Notes
-<!-- ail id: notes -->
+<!-- ail plugin: p:notes -->
 
 notes stays in prose.
 
@@ -19,19 +19,18 @@ notes in a fence
 - **E1** (induced) one.
 
 ## Setup
-<!-- ail id: setup -->
 `
 
 const other = `<!-- ail 1.0 -->
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#notes -->
+<!-- ail depends: ../AGENTS.md#notes -->
 
 notes is named in prose.
 
 \`\`\`
-# ../SKILL.md#notes in a fence
+# ../AGENTS.md#notes in a fence
 \`\`\`
 `
 
@@ -51,7 +50,7 @@ it('R1, R2: deleting removes the declaration and leaves named other files unchan
 notes is named in prose.
 
 \`\`\`
-# ../SKILL.md#notes
+# ../AGENTS.md#notes
 \`\`\`
 `
 	const deleted = deleteInstructionIdAcross(optedIn, skill, 'E1', [{ text: lookalike, path: notes }])
@@ -74,30 +73,26 @@ it('R3, R4, R10: the same-file refusals still hold', () => {
 # Example
 
 ## A
-<!-- ail id: a -->
 
 ### Shared
-<!-- ail id: shared -->
 
 ## B
-<!-- ail id: b -->
 
 ### Shared
-<!-- ail id: shared -->
 `
 	expect(deleteInstructionIdAcross(text, skill, 'shared', [{ text: other, path: notes }])).toEqual({
 		status: 'ambiguous',
-		paths: ['a/shared', 'b/shared'],
+		paths: ['example/a/shared', 'example/b/shared'],
 	})
 })
 
 it('R5: a same-file depends edge that still names the declaration rewrites nothing', () => {
-	const held = optedIn.replace('<!-- ail id: setup -->', '<!-- ail id: setup; depends: #notes -->')
+	const held = optedIn.replace('## Setup\n', '## Setup\n<!-- ail depends: #notes -->\n')
 	expect(deleteInstructionIdAcross(held, skill, 'notes', [{ text: other, path: notes }])).toEqual({
 		status: 'has-dependents',
 		dependents: [
 			{ target: '#notes', line: 16 },
-			{ target: '../SKILL.md#notes', line: 5, file: notes },
+			{ target: '../AGENTS.md#notes', line: 5, file: notes },
 		],
 	})
 })
@@ -105,20 +100,20 @@ it('R5: a same-file depends edge that still names the declaration rewrites nothi
 it('R6: a depends edge of a named other file that still names the declaration rewrites nothing', () => {
 	expect(deleteInstructionIdAcross(optedIn, skill, 'notes', [{ text: other, path: notes }])).toEqual({
 		status: 'has-dependents',
-		dependents: [{ target: '../SKILL.md#notes', line: 5, file: notes }],
+		dependents: [{ target: '../AGENTS.md#notes', line: 5, file: notes }],
 	})
 })
 
 it('R8: a named other file that does not opt in adds no dependent', () => {
-	const plain = '# Notes\n\nSee ../SKILL.md#notes.\n'
+	const plain = '# Notes\n\nSee ../AGENTS.md#notes.\n'
 	const deleted = deleteInstructionIdAcross(optedIn, skill, 'notes', [{ text: plain, path: notes }])
 	expect(deleted?.status).toBe('rewritten')
 	if (deleted?.status !== 'rewritten') return
-	expect(deleted.text).not.toContain('<!-- ail id: notes -->')
+	expect(deleted.text).not.toContain('<!-- ail plugin: p:notes -->')
 })
 
 it('R9: a whole-file depends edge is not a dependent of a section', () => {
-	const whole = `<!-- ail 1.0; depends: ../SKILL.md -->
+	const whole = `<!-- ail 1.0; depends: ../AGENTS.md -->
 # Notes
 `
 	const deleted = deleteInstructionIdAcross(optedIn, skill, 'notes', [{ text: whole, path: notes }])
@@ -132,7 +127,7 @@ it('R11: look-alike text in a named other file is not a dependent', () => {
 notes is named in prose.
 
 \`\`\`
-# ../SKILL.md#notes
+# ../AGENTS.md#notes
 \`\`\`
 `
 	const deleted = deleteInstructionIdAcross(optedIn, skill, 'notes', [{ text: lookalike, path: notes }])

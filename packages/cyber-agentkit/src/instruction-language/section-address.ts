@@ -44,10 +44,32 @@ export function formatNamespace(namespace: InstructionNamespace): string {
 	return namespace.segments.join('.')
 }
 /**
+ * One id of an address: a heading's anchor, a bold Identifier, or an entry id. An anchor may hold `_`, `-`, any letter,
+ * and may start with a digit, but holds a letter, so `#123` is never an address. `.` joins parts that are not empty.
+ */
+export const addressSegment =
+	'(?=[\\p{M}\\p{N}\\p{Pc}-]*\\p{L})[\\p{L}\\p{M}\\p{N}\\p{Pc}-]+(?:\\.[\\p{L}\\p{M}\\p{N}\\p{Pc}-]+)*'
+const segmentPattern = new RegExp(`^${addressSegment}$`, 'u')
+
+/**
+ * A heading's Markdown anchor, as GitHub writes it, without the `-1` it adds to a repeat: the heading's text in lower
+ * case, with every mark of punctuation but `-` and `_` removed, and each space a `-`. `undefined` when what is left can
+ * be no address.
+ */
+export function headingAnchor(plainText: string): string | undefined {
+	const anchor = plainText
+		.trim()
+		.toLowerCase()
+		.replace(/[^\p{L}\p{M}\p{N}\p{Pc}\- ]/gu, '')
+		.replace(/ /g, '-')
+	return segmentPattern.test(anchor) ? anchor : undefined
+}
+
+/**
  * An address: an id, or an id path or its trailing part, ids joined by `/`. Any of them may hold `.`: the last as an
  * entry's id (`#a/UC7.1`), an earlier one as a heading's bold label (`#UC3.2/R1`) (instruction-model K9, K13).
  */
-export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${entryIdGrammar}/)*${entryIdGrammar}$`)
+export const addressPattern = new RegExp(`^(?:${namespacePattern}:)?(?:${addressSegment}/)*${addressSegment}$`, 'u')
 
 /**
  * An address as the grammar writes it: an optional namespace, the `name` segments, and a final entry id. `identifier`
@@ -72,7 +94,7 @@ export function parseAddress(address: string): InstructionAddress | undefined {
 	const { namespace, rest } = splitNamespace(address)
 	const parts = rest.split('/')
 	const id = parts.pop()
-	const entryId = id === undefined ? undefined : parseEntryId(id)
+	const entryId = id === undefined ? undefined : { segments: id.split('.') }
 	const namespaceParts = namespace === undefined ? undefined : parseNamespace(namespace)
 	const parsedIdentifier = id === undefined ? undefined : parseIdentifier(id)
 	if (id === undefined || entryId === undefined || (namespace !== undefined && namespaceParts === undefined))
@@ -120,30 +142,43 @@ export type SectionMatch =
 	| { status: 'ambiguous'; paths: string[] }
 
 /**
- * Finds the section an address names: a section matches when its id path equals the address or ends with it at a `/`
- * boundary, so a bare id matches each section with that id. The namespace of the path's first id may be left out of
- * the address, so `delegation` matches `plugin:delegation`. One match is found, none is `none`, and more than one is
- * `ambiguous` with each full id path, except that an address equal to one section's full id path names that section
- * when every other match differs from it only by namespace. A section with no id has no path and never matches. Sections that share one
- * id path are one section: the model gives a second declaration under one parent no id, so this cannot arise from a
- * parsed file, and the first is taken. The items may be a file's sections and its entries together: an entry's id path is
- * its section's, then `/`, then its id (instruction-model K13), and matches as a section's does.
+ * Finds the section an address names: a section matches when its id path, or its path of heading anchors, equals the
+ * address or ends with it at a `/` boundary, so a bare id matches each section with that id. The namespace of a plugin's
+ * claim may be left out of the address, so `delegation` matches `plugin:delegation`. One match is found, none is `none`,
+ * and more than one is `ambiguous` with each full id path, so two headings of one text under one parent are reported
+ * once something refers to them. An address equal to one section's full id path names that section when every other
+ * match differs from it only by namespace. A section with no id has no path and never matches. The items may be a file's
+ * sections and its entries together.
  */
-export function matchSection(sections: readonly Pick<InstructionSection, 'idPath'>[], address: string): SectionMatch {
-	const found: { index: number; path: string }[] = []
+export function matchSection(
+	sections: readonly Pick<InstructionSection, 'idPath' | 'anchorPath'>[],
+	address: string,
+): SectionMatch {
+	const found: { index: number; path: string; anchors: string | undefined }[] = []
+	const names = (value: string) => value === address || value.endsWith(`/${address}`)
 	sections.forEach((section, index) => {
 		const path = section.idPath
 		if (path === undefined) return
-		const bare = withoutNamespace(path)
-		const names = (value: string) => value === address || value.endsWith(`/${address}`)
-		if ((names(path) || names(bare)) && !found.some((item) => item.path === path)) found.push({ index, path })
+		const anchors = section.anchorPath
+		if (names(path) || names(withoutNamespace(path)) || (anchors !== undefined && names(anchors)))
+			found.push({ index, path, anchors })
 	})
 	if (found.length === 0) return { status: 'none' }
 	if (found.length === 1) return { status: 'found', index: (found[0] as { index: number }).index }
-	// An exact match wins among sections that differ only by namespace: `delegation` names the owner's own section.
-	const exact = found.find((item) => item.path === address)
-	if (exact && found.every((item) => withoutNamespace(item.path) === withoutNamespace(exact.path))) {
-		return { status: 'found', index: exact.index }
+	// An exact match wins among sections that differ only by namespace, and over a plugin's section that sits under the
+	// same headings, so a section's full id path always names it.
+	const exact = found.filter((item) => item.path === address)
+	const [only] = exact
+	if (
+		only &&
+		exact.length === 1 &&
+		found.every(
+			(item) =>
+				withoutNamespace(item.path) === withoutNamespace(only.path) ||
+				(item.anchors === address && splitNamespace(item.path).namespace !== undefined),
+		)
+	) {
+		return { status: 'found', index: only.index }
 	}
 	return { status: 'ambiguous', paths: found.map((item) => item.path) }
 }

@@ -9,7 +9,6 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 Install the package.
 
@@ -17,7 +16,7 @@ Install the package.
 Write the config.
 
 ## Notes
-<!-- ail id: notes; depends: #setup -->
+<!-- ail depends: #setup -->
 
 setup stays in prose.
 
@@ -30,7 +29,7 @@ const other = `<!-- ail 1.0 -->
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#setup -->
+<!-- ail depends: ../SKILL.md#setup -->
 
 setup is named in prose.
 
@@ -63,10 +62,11 @@ it('R1, R2, R3, R4: splitting remaps the depends edges in named files', () => {
 	if (split?.status !== 'rewritten') return
 	const model = parseInstructionFile(split.text, skill)
 	expect(model?.sections.find((section) => section.id === 'setup')?.heading).toBe('Setup')
-	expect(model?.sections.find((section) => section.id === 'configure')?.idPath).toBe('configure')
+	expect(model?.sections.find((section) => section.id === 'configure')?.idPath).toBe('example/configure')
 	expect(split.text).toContain('## Configure')
-	expect(split.text).toContain('<!-- ail id: configure -->')
-	expect(split.text).toContain('<!-- ail id: notes; depends: #configure -->')
+	// its own heading names the second part, so nothing is written on it
+	expect(split.text).toContain('## Configure\nWrite the config.')
+	expect(split.text).toContain('<!-- ail depends: #configure -->')
 	expect(split.text).toContain('setup stays in prose.')
 	expect(split.others).toHaveLength(1)
 	expect(split.others[0]?.path).toBe(notes)
@@ -81,10 +81,8 @@ it('R3: a rewritten other-file edge is the chosen part full id path', () => {
 # Example
 
 ## API
-<!-- ail id: api -->
 
 ### Setup
-<!-- ail id: setup -->
 
 Install the package.
 
@@ -95,7 +93,7 @@ Write the config.
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#setup -->
+<!-- ail depends: ../SKILL.md#api/setup -->
 `
 	const split = splitInstructionSectionAcross(
 		nested,
@@ -114,18 +112,16 @@ it('R16: an other-file edge that named a declaration in the second part follows 
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 ### Configure
 
 #### Extra
-<!-- ail id: extra -->
 `
 	const otherNested = `<!-- ail 1.0 -->
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#setup/extra -->
+<!-- ail depends: ../SKILL.md#setup/configure/extra -->
 `
 	const split = splitInstructionSectionAcross(
 		nested,
@@ -153,9 +149,9 @@ it('R6, R7, R8, R13: a refused split rewrites no named file', () => {
 	expect(splitInstructionSectionAcross(optedIn, skill, 'setup', { ...choice, at: 'Notes' }, others)).toEqual({
 		status: 'invalid-split-point',
 	})
-	expect(splitInstructionSectionAcross(optedIn, skill, 'setup', { ...choice, nextId: 'notes' }, others)).toEqual({
-		status: 'duplicate-id',
-	})
+	const clash = optedIn.replace('### Configure', '### Notes')
+	const named = { at: 'setup/notes', nextId: 'notes', edges: { notes: 'setup' } }
+	expect(splitInstructionSectionAcross(clash, skill, 'setup', named, others)).toEqual({ status: 'duplicate-id' })
 })
 
 it('R9: an other-file edge with no chosen part rewrites no named file', () => {

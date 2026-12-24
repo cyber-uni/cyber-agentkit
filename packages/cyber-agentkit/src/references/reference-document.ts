@@ -81,25 +81,25 @@ const annotationOf = (note: string) => {
 	return comment ? parseAnnotation(comment.text) : undefined
 }
 
-/** The `id` key (an annotation key, not the id's value) of an annotation comment, when it writes one. */
-const idKeyOf = (note: string) => annotationOf(note)?.keys.find(({ key }) => key === 'id')
+/** The `plugin` key of an annotation comment, when it writes one. */
+const claimKeyOf = (note: string) => annotationOf(note)?.keys.find(({ key }) => key === 'plugin')
 
 /**
  * The annotation comments of a section a layer changes, over the ones below (R173, R180): an upper layer that writes
- * any annotation replaces the lower set, except the lower `id`, which stays unless the upper layer writes its own; it
+ * any annotation replaces the lower set, except the lower `plugin` claim, which stays unless the upper layer writes its own; it
  * is carried alone, without the lower keys that share its line. An upper layer that writes none keeps the lower set.
  * `renderComposed` writes the result as one comment (`canonicalNotes`).
  */
 function mergeNotes(below: readonly string[], own: readonly string[]): string[] {
 	if (!own.length) return [...below]
-	if (own.some((line) => idKeyOf(line) !== undefined)) return [...own]
-	const id = below.map(idKeyOf).find((key) => key !== undefined)
-	return id ? [renderAnnotation([{ keys: [id] }]), ...own] : [...own]
+	if (own.some((line) => claimKeyOf(line) !== undefined)) return [...own]
+	const claim = below.map(claimKeyOf).find((key) => key !== undefined)
+	return claim ? [renderAnnotation([{ keys: [claim] }]), ...own] : [...own]
 }
 
 /**
  * A section's annotation comments as the one `ail` comment format writes for them (R171, R180; instruction-format R1,
- * R5): `id` first, then `depends`, then the other keys as written. Each note is one a heading's run reads as an
+ * R5): `depends` first, then `plugin`, `seal`, and `from`, then the other keys as written. Each note is one a heading's run reads as an
  * annotation, so each parses. When one has text after its `-->`, format leaves them all as written (instruction-format
  * R26), and so does composition.
  */

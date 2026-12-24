@@ -9,6 +9,7 @@ import {
 } from './annotations.js'
 import { declaresShortKey } from './declaration-keys.js'
 import { effectiveFrontMatter, frontMatterAil, frontMatterBlock, repeatedDeclaration } from './front-matter.js'
+import { readHeadingRun } from './heading-annotation-run.js'
 import { boldIdentifierPattern } from './identifier.js'
 import type {
 	InstructionDeclaration,
@@ -24,9 +25,9 @@ import type {
 } from './instruction-model.js'
 import { readMentions } from './parse-mentions.js'
 import { targetMembers } from './parse-target.js'
-import { type Anchor, type Comment, type Heading, readBlocks } from './read-markdown.js'
+import { type Anchor, type Comment, type Heading, listMarkerPattern, readBlocks } from './read-markdown.js'
 import { normalizePath, resolveInstructionEdges } from './resolve-edges.js'
-import { entryIdGrammar, idGrammar, namespacePattern } from './section-address.js'
+import { addressSegment, headingAnchor, matchAddress, namespacePattern } from './section-address.js'
 import {
 	commentDeclarations,
 	frontMatterDeclarations,
@@ -38,6 +39,14 @@ import {
 	toolKeysOf,
 	type WrittenDeclaration,
 } from './short-keys.js'
+import {
+	fingerprint,
+	leadingStatePattern,
+	settledStates,
+	sourcedStates,
+	stateLinePattern,
+	statementStateOf,
+} from './states.js'
 
 /** What an annotation comment annotates in the model: the file, a section, or an entry, by index into the model. */
 export type InstructionLayoutTarget =
@@ -77,8 +86,8 @@ export type InstructionLayout = {
 
 // A namespace is a plugin's name: ASCII letters, digits, `_`, `-`, and `.` between non-empty parts, as Codex allows
 // (E-CODEX-P8). The id after it keeps the id grammar.
-const idPattern = new RegExp(`^(?:(${namespacePattern}):)?(${idGrammar})$`)
-const entryIdPattern = new RegExp(`^(?:(${namespacePattern}):)?(${entryIdGrammar})$`)
+/** What `plugin` holds: the plugin's name, `:`, and its own name for the section, a path when the section sits in another of its. */
+const claimPattern = new RegExp(`^(${namespacePattern}):((?:${addressSegment}/)*${addressSegment})$`, 'u')
 
 const beginPattern = /^<!--\s*(\S+?):begin\s*-->$/
 const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -148,8 +157,11 @@ function joined(ranges: InstructionRange[]): InstructionRange[] {
 	return out
 }
 
-/** The text of a section and of every subsection under it: up to the next heading of the same or a higher level. */
-function reachOf(sections: InstructionSection[], index: number): InstructionRange {
+/**
+ * The text of a section and of every subsection under it: up to the next heading of the same or a higher level. It is
+ * what an edge or an address reaches, a unit or not; `owned.sections` holds it only for a unit.
+ */
+export function sectionReach(sections: InstructionSection[], index: number): InstructionRange {
 	const section = sections[index] as InstructionSection
 	let last = section
 	for (let i = index + 1; i < sections.length && (sections[i] as InstructionSection).level > section.level; i++) {
@@ -165,7 +177,7 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
 	const stack: { level: number; owner: number | undefined }[] = []
 	sections.forEach((section, index) => {
 		while (stack.length > 0 && (stack[stack.length - 1] as { level: number }).level >= section.level) stack.pop()
-		const owner = section.id === undefined ? stack[stack.length - 1]?.owner : index
+		const owner = section.unit ? index : stack[stack.length - 1]?.owner
 		stack.push({ level: section.level, owner })
 		if (owner === undefined) root.push(section.range)
 		else owners.set(owner, [...(owners.get(owner) ?? []), section.range])
@@ -175,7 +187,7 @@ function ownedRanges(sections: InstructionSection[], preamble: InstructionRange 
 		sections: [...owners].map(([section, ranges]) => ({
 			section,
 			ranges: joined(ranges),
-			reach: reachOf(sections, section),
+			reach: sectionReach(sections, section),
 		})),
 	}
 }
@@ -239,7 +251,7 @@ function readInstruction(
 	if (given === undefined && own && repeatedDeclaration(own)) return undefined
 	// Most files do not opt in, and reading Markdown costs far more than this look.
 	if (effective ? !declaresVersion(effective) : !/<!--\s*ail\s/.test(source)) return undefined
-	const { headings, comments, itemEnds, labels } = readBlocks(lines, front ? front.lines : 0)
+	const { headings, comments, itemEnds, labels, paragraphs } = readBlocks(lines, front ? front.lines : 0)
 
 	const sections: InstructionSection[] = []
 	const edges: InstructionEdge[] = []
@@ -290,127 +302,73 @@ function readInstruction(
 				line,
 			})
 		}
-		// A list item's id is its bold leading label (instruction-model labels R2), so an `id` key on it is kept and has no effect.
-		const itemId = entry !== undefined && (entries[entry] as InstructionEntry).kind === 'list-item'
 		if (annotation.key === 'depends') addEdges(annotation.items, section, line, entry)
-		else if (annotation.key === 'id' && entry !== undefined && !itemId) declareEntryId(annotation.items, entry, line)
-		else if (annotation.key === 'id' && entry === undefined && section !== undefined)
-			declareId(annotation.items, section, line)
+		else if (annotation.key === 'id' && (section !== undefined || entry !== undefined))
+			problems.push({
+				code: 'removed-id-key',
+				message: `the key \`id\` is no longer read: ${entry === undefined ? 'a section is named by its heading anchor or a bold ID in the heading' : 'an entry is named by a bold ID at its start'}. Run \`instruction format\` to take it out`,
+				...(section === undefined ? {} : { section }),
+				line,
+			})
+		else if (annotation.key === 'from' && entry !== undefined)
+			(entries[entry] as InstructionEntry).from = annotation.items.join(', ')
+		else if (annotation.key === 'from' && section !== undefined)
+			(sections[section] as InstructionSection).from = annotation.items.join(', ')
+		else if (annotation.key === 'seal' && entry === undefined && section !== undefined)
+			(sections[section] as InstructionSection).seal = annotation.items.join(', ')
+		else if (annotation.key === 'plugin' && entry === undefined && section !== undefined)
+			claim(annotation.items, section, line)
 		else keys.push({ key: annotation.key, values: annotation.items, ...at, line })
 	}
-	// The line of each id declared, by the nearest ancestor with an id ('' for the file root) and the id.
+	// The line of each bold ID and each claim, by where it must be unique.
 	const seen = new Map<string, number>()
 	const parentOf = (section: number): number | undefined => {
-		let level = (sections[section] as InstructionSection).level
-		for (let i = section - 1; i >= 0; i--) {
-			const above = sections[i] as InstructionSection
-			if (above.level >= level) continue
-			if (above.id !== undefined) return i
-			level = above.level
-		}
+		const level = (sections[section] as InstructionSection).level
+		for (let i = section - 1; i >= 0; i--) if ((sections[i] as InstructionSection).level < level) return i
 		return undefined
 	}
-	/** `label`: the id is the heading's bold label, whose form is already read and may hold a `.`, such as `UC3.2`. */
-	const declareId = (items: string[], section: number, line: number, label = false) => {
-		const own = sections[section] as InstructionSection
-		if (own.id !== undefined) {
-			problems.push({
-				code: 'extra-id',
-				message: `the section already has the id \`${own.namespace === undefined ? own.id : `${own.namespace}:${own.id}`}\`, so \`${items.join(', ')}\` is not taken`,
-				section,
-				line,
-			})
-			return
-		}
-		const id = items[0] as string
-		if (items.length > 1) {
-			problems.push({
-				code: 'extra-id',
-				message: `a section has one id, so \`${items.slice(1).join(', ')}\` is not taken`,
-				section,
-				line,
-			})
-		}
-		const named = label ? [id, undefined, id] : idPattern.exec(id)
-		const parent = parentOf(section)
-		const namespace = named?.[1]
-		// A namespace is the always-loaded profile's (the comment form), on the first id of an id path only.
-		if (!named || (namespace !== undefined && (!alwaysLoaded() || parent !== undefined))) {
-			const why =
-				named === null || named === undefined
-					? 'is not a name'
-					: !alwaysLoaded()
-						? 'has a namespace, which only an `AGENTS.md` or `CLAUDE.md` that opts in takes'
-						: 'has a namespace, which only an id with no ancestor id has'
-			problems.push({ code: 'invalid-id', message: `the id \`${id}\` ${why}`, section, line })
-			return
-		}
-		const key = `${parent ?? ''}:${id}`
+	/** Whether `key` is taken, reporting it when it is; else it is taken from here on. */
+	const taken = (key: string, id: string, line: number, section: number | undefined, what: string) => {
 		const first = seen.get(key)
-		if (first !== undefined) {
-			problems.push({
-				code: 'duplicate-id',
-				message: `the id \`${id}\` is already declared on line ${first} under the same parent, so this section does not take it`,
-				section,
-				line,
-			})
+		if (first === undefined) {
+			seen.set(key, line)
+			return false
+		}
+		problems.push({
+			code: 'duplicate-id',
+			message: `the id \`${id}\` is already declared on line ${first} ${what === 'entry' ? 'in the same place, so this entry' : 'under the same parent, so this section'} does not take it`,
+			...(section === undefined ? {} : { section }),
+			line,
+		})
+		return true
+	}
+	// The sections whose heading leads with a bold ID, and the claim of each section a plugin claims.
+	const labelled = new Set<number>()
+	const claims = new Map<number, string>()
+	const claim = (items: string[], section: number, line: number) => {
+		const value = items.join(', ')
+		const named = claimPattern.exec(value)
+		if (!named || !alwaysLoaded()) {
+			const why = named
+				? 'is read only in an `AGENTS.md` or `CLAUDE.md` that opts in'
+				: 'is not `<plugin>:<name>`, the plugin and its own name for the section'
+			problems.push({ code: 'invalid-id', message: `the claim \`plugin: ${value}\` ${why}`, section, line })
 			return
 		}
-		seen.set(key, line)
-		own.id = named[2] as string
-		if (namespace !== undefined) own.namespace = namespace
-		const above = parent === undefined ? undefined : (sections[parent] as InstructionSection).idPath
-		own.idPath = above === undefined ? id : `${above}/${named[2]}`
+		if (claims.has(section)) return
+		if (taken(`claim:${value}`, value, line, section, 'section')) return
+		claims.set(section, value)
 	}
-
-	/** The nearest section with an id at or above `section` (instruction-model R49), or `undefined` for the file root. */
-	const ownerOf = (section: number | undefined): number | undefined => {
-		if (section === undefined) return undefined
-		return (sections[section] as InstructionSection).id === undefined ? parentOf(section) : section
+	/** A heading's bold leading label, the id that takes the anchor's place. */
+	const declareLabel = (id: string, section: number, line: number) => {
+		if (taken(`${parentOf(section) ?? ''}:${id}`, id, line, section, 'section')) return
+		;(sections[section] as InstructionSection).id = id
+		labelled.add(section)
 	}
-	const declareEntryId = (items: string[], entry: number, line: number) => {
+	const declareEntryId = (id: string, entry: number, line: number) => {
 		const own = entries[entry] as InstructionEntry
-		const at = own.section === undefined ? {} : { section: own.section }
-		if (own.id !== undefined) {
-			problems.push({
-				code: 'extra-id',
-				message: `the entry already has the id \`${own.id}\`, so \`${items.join(', ')}\` is not taken`,
-				...at,
-				line,
-			})
-			return
-		}
-		const id = items[0] as string
-		if (items.length > 1) {
-			problems.push({
-				code: 'extra-id',
-				message: `an entry has one id, so \`${items.slice(1).join(', ')}\` is not taken`,
-				...at,
-				line,
-			})
-		}
-		const named = entryIdPattern.exec(id)
-		if (!named || named[1] !== undefined) {
-			const why = named ? 'has a namespace, which an entry id does not take' : 'is not a name'
-			problems.push({ code: 'invalid-id', message: `the entry id \`${id}\` ${why}`, ...at, line })
-			return
-		}
-		const owner = ownerOf(own.section)
-		const key = `${owner ?? ''}:${id}`
-		const first = seen.get(key)
-		if (first !== undefined) {
-			problems.push({
-				code: 'duplicate-id',
-				message: `the id \`${id}\` is already declared on line ${first} in the same place, so this entry does not take it`,
-				...at,
-				line,
-			})
-			return
-		}
-		seen.set(key, line)
+		if (taken(`${own.section ?? ''}:${id}`, id, line, own.section, 'entry')) return
 		own.id = id
-		const above = owner === undefined ? undefined : (sections[owner] as InstructionSection).idPath
-		own.idPath = above === undefined ? id : `${above}/${id}`
 	}
 
 	const noted = (annotation: Annotation, comment: Comment, target: Target, where: 'file' | 'none') => {
@@ -591,6 +549,205 @@ function readInstruction(
 	}
 	if (version === undefined) return undefined
 
+	/** At most one comment of the language for each block (design D16). */
+	function checkComments() {
+		const blocks = new Map<string, { line: number; annotation: Annotation; section: number | undefined }[]>()
+		for (const { comment, annotation } of read) {
+			const target = targets.get(comment)
+			const toolOnly = annotation.version === undefined && annotation.keys.every(({ key }) => key.includes('.'))
+			if (!target || toolOnly) continue
+			const key =
+				target.kind === 'file'
+					? 'file'
+					: target.kind === 'section'
+						? `section:${target.section}`
+						: `entry:${target.entry}`
+			const section = target.kind === 'section' ? target.section : undefined
+			blocks.set(key, [...(blocks.get(key) ?? []), { line: comment.start + 1, annotation, section }])
+		}
+		for (const block of blocks.values()) {
+			const [first, second] = block
+			if (!first) continue
+			const at = first.section === undefined ? {} : { section: first.section }
+			const values = new Map<string, Set<string>>()
+			const add = (name: string, value: string) => values.set(name, (values.get(name) ?? new Set()).add(value))
+			for (const { annotation } of block) {
+				if (annotation.version !== undefined) add('version', annotation.version)
+				for (const { key, items } of annotation.keys)
+					if (key === 'from' || key === 'seal' || key === 'plugin') add(key, items.join(', '))
+			}
+			for (const [name, held] of values)
+				if (held.size > 1)
+					problems.push({
+						code: 'conflicting-annotation',
+						message: `\`${name}\` is given as ${[...held].map((one) => `\`${one}\``).join(' and ')} on the same block, so keep one`,
+						...at,
+						line: second?.line ?? first.line,
+					})
+			if (second)
+				problems.push({
+					code: 'multiple-comments',
+					message: `the block has a comment on line ${first.line} and another on line ${second.line}: a block has one comment of the language, and \`instruction format\` merges them`,
+					...at,
+					line: second.line,
+				})
+		}
+	}
+
+	/** Reads the states where they are written, and checks each against its records (design D14). */
+	function readStates() {
+		const stateLines = new Set<number>()
+		headings.forEach((heading, index) => {
+			const run = readHeadingRun(lines, heading.last + 1)
+			let at = run.end
+			while (at < lines.length && (lines[at] as string).trim() === '') at++
+			const state = stateLinePattern.exec(lines[at] ?? '')?.[1] as InstructionSection['state']
+			if (state === undefined) return
+			stateLines.add(at)
+			const next = (lines[at + 1] ?? '').trim()
+			if (next !== '' && !/^(#{1,6}(\s|$)|<!--)/.test(next)) {
+				problems.push({
+					code: 'joined-state',
+					message: `the state \`(${state})\` does not count, since text follows on the next line and a formatter may join the two: leave a blank line after it`,
+					section: index,
+					line: at + 1,
+				})
+				return
+			}
+			if ((sections[index] as InstructionSection).id === undefined) {
+				problems.push({
+					code: 'state-without-id',
+					message: `the state \`(${state})\` is under a heading with no id: a heading with no letter in it needs a bold ID, such as \`**S1**\``,
+					section: index,
+					line: at + 1,
+				})
+				return
+			}
+			;(sections[index] as InstructionSection).state = state
+		})
+
+		const sectionAt = (line: number) => headings.filter((heading) => heading.line < line).length - 1
+		const textAt = (line: number, kind: 'paragraph' | 'list-item') =>
+			kind === 'list-item'
+				? (lines[line] as string).replace(listMarkerPattern, '')
+				: (lines[line] as string).trimStart()
+		for (const entry of entries) {
+			const state = entry.id === undefined ? undefined : statementStateOf(textAt(entry.line - 1, entry.kind))
+			if (state !== undefined) entry.state = state
+		}
+		const blocks = [
+			...[...paragraphs.keys()].map((line) => ({ line, kind: 'paragraph' as const })),
+			...[...itemEnds.keys()].map((line) => ({ line, kind: 'list-item' as const })),
+		]
+		for (const { line, kind } of blocks) {
+			if (stateLines.has(line)) continue
+			const state = leadingStatePattern.exec(textAt(line, kind))?.[1]
+			if (state === undefined) continue
+			const section = sectionAt(line)
+			problems.push({
+				code: 'state-without-id',
+				message: `the state \`(${state})\` is on text with no id: write it after a bold ID, such as \`**R1** (${state})\`, or alone on the line under a heading`,
+				...(section < 0 ? {} : { section }),
+				line: line + 1,
+			})
+		}
+
+		const stated = (index: number | undefined): boolean => {
+			for (let at = index; at !== undefined; at = parentOf(at))
+				if ((sections[at] as InstructionSection).state !== undefined) return true
+			return false
+		}
+		const records = (
+			one: InstructionSection | InstructionEntry,
+			name: string,
+			section: number | undefined,
+			line: number,
+		) => {
+			const { state } = one
+			if (state === undefined || one.from !== undefined) return
+			const at = section === undefined ? {} : { section }
+			if (sourcedStates.includes(state))
+				problems.push({
+					code: 'missing-source',
+					message: `${name} is \`${state}\` and names no source: add \`from\`, such as \`<!-- ail from: package.json -->\``,
+					...at,
+					line,
+				})
+			else if (settledStates.includes(state))
+				problems.push({
+					code: 'unrecorded-source',
+					message: `${name} is \`${state}\` with no \`from\` that says who gave it`,
+					...at,
+					line,
+				})
+		}
+		const missing = (name: string, section: number | undefined, line: number) =>
+			problems.push({
+				code: 'missing-state',
+				message: `${name} has a bold ID under a section with a state, so it needs a state of its own`,
+				...(section === undefined ? {} : { section }),
+				line,
+			})
+		sections.forEach((section, index) => {
+			const line = section.range.startLine
+			const name = `the section \`${section.heading}\``
+			if (labelled.has(index) && section.state === undefined && stated(parentOf(index))) missing(name, index, line)
+			records(section, name, index, line)
+			if (section.state === undefined || !settledStates.includes(section.state)) return
+			const sealed = fingerprint(sealedText(index))
+			section.covered = sealed
+			if (section.seal === undefined)
+				problems.push({
+					code: 'unsealed-section',
+					message: `${name} is \`${section.state}\` with no \`seal\`, so a change to its text goes unseen: write one with \`instruction seal\``,
+					section: index,
+					line,
+				})
+			else if (section.seal !== sealed)
+				problems.push({
+					code: 'broken-seal',
+					message: `the text ${name} covers changed since it was marked \`${section.state}\`: the owner confirms it again, or the new text gets its own bold ID and state`,
+					section: index,
+					line,
+				})
+		})
+		for (const entry of entries) {
+			if (entry.id === undefined) continue
+			const name = `\`${entry.id}\``
+			if (entry.state === undefined && stated(entry.section)) missing(name, entry.section, entry.line)
+			records(entry, name, entry.section, entry.line)
+		}
+
+		/**
+		 * What a section's state covers: its title and the text with no bold ID, through plain subsections, without marks,
+		 * hidden comments, and blank lines.
+		 */
+		function sealedText(index: number): string {
+			const section = sections[index] as InstructionSection
+			const skipped = new Set<number>(stateLines)
+			const skip = (from: number, to: number) => {
+				for (let line = from; line <= to; line++) skipped.add(line)
+			}
+			let end = index + 1
+			while (end < sections.length && (sections[end] as InstructionSection).level > section.level) end++
+			for (let at = index + 1; at < end; at++) {
+				const sub = sections[at] as InstructionSection
+				if (labelled.has(at) || sub.state !== undefined) {
+					const reach = sectionReach(sections, at)
+					skip(reach.startLine - 1, reach.endLine - 1)
+				}
+			}
+			for (const entry of entries) if (entry.id !== undefined) skip(entry.range.startLine - 1, entry.range.endLine - 1)
+			for (const comment of comments) skip(comment.start, comment.end)
+			const reach = sectionReach(sections, index)
+			return lines
+				.slice(reach.startLine - 1, reach.endLine)
+				.flatMap((text, at) => (skipped.has(reach.startLine - 1 + at) ? [] : [text.trim().replace(/\s+/g, ' ')]))
+				.filter((text) => text !== '')
+				.join('\n')
+		}
+	}
+
 	// A managed region at the end of the file belongs to no section in the always-loaded profile: the last section
 	// ends before it, and an `info` problem names it so nothing is dropped silently (instruction-model R40).
 	const region = alwaysLoaded() ? trailingRegions(headings, comments, lines) : undefined
@@ -604,9 +761,11 @@ function readInstruction(
 	headings.forEach((heading, index) => {
 		const total = source.endsWith('\n') ? lines.length - 1 : lines.length
 		const next = headings[index + 1]?.line ?? region?.start ?? total
+		const anchor = headingAnchor(heading.plain)
 		sections.push({
 			heading: heading.text,
 			level: heading.level,
+			...(anchor === undefined ? {} : { id: anchor }),
 			range: {
 				start: offsets[heading.line] as number,
 				end: next >= total ? source.length : (offsets[next] as number),
@@ -625,22 +784,29 @@ function readInstruction(
 		const label = boldIdentifierPattern.exec(heading.text)?.[1]
 		return label === undefined ? [] : [{ line: heading.line, index, label }]
 	})
+	const paragraphLabels = [...paragraphs.keys()].flatMap((line) => {
+		const label = boldIdentifierPattern.exec((lines[line] as string).trimStart())?.[1]
+		return label === undefined ? [] : [{ line, label, kind: 'paragraph' as const }]
+	})
 	const events = [
 		...read.filter((item) => !item.file).map((item) => ({ line: item.comment.start, item })),
-		...labels.map((label) => ({ line: label.line, label })),
+		...[...labels.map((label) => ({ ...label, kind: 'list-item' as const })), ...paragraphLabels].map((label) => ({
+			line: label.line,
+			label,
+		})),
 		...headingLabels.map((heading) => ({ line: heading.line, heading })),
 	].sort((a, b) => a.line - b.line)
 	for (const event of events) {
 		if ('heading' in event) {
-			declareId([event.heading.label], event.heading.index, event.heading.line + 1, true)
+			declareLabel(event.heading.label, event.heading.index, event.heading.line + 1)
 			continue
 		}
 		if ('label' in event) {
 			const { label } = event
 			const at = headings.filter((heading) => heading.line < label.line).length - 1
 			const section = at < 0 ? undefined : at
-			const entry = entryFor({ kind: 'list-item', line: label.line }, section, label.line)
-			declareEntryId([label.label], entry, label.line + 1)
+			const entry = entryFor({ kind: label.kind, line: label.line }, section, paragraphs.get(label.line) ?? label.line)
+			declareEntryId(label.label, entry, label.line + 1)
 			continue
 		}
 		const { comment, annotation } = event.item
@@ -666,6 +832,66 @@ function readInstruction(
 			targets.set(comment, { kind: 'entry', entry })
 		}
 	}
+
+	// The paths of each section and entry: `idPath` starts anew at a plugin's claim, and the anchors do not.
+	const anchors: string[] = []
+	// The id path a section passes down: its own, or the nearest above when its heading gives it none.
+	const paths: (string | undefined)[] = []
+	sections.forEach((section, index) => {
+		const parent = parentOf(index)
+		const above = parent === undefined ? undefined : paths[parent]
+		const claimed = claims.get(index)
+		const own = section.id
+		const chain = parent === undefined ? '' : (anchors[parent] ?? '')
+		anchors[index] = own === undefined ? chain : chain === '' ? own : `${chain}/${own}`
+		if (claimed !== undefined) {
+			const { 1: namespace = '', 2: path = '' } = claimPattern.exec(claimed) ?? []
+			section.namespace = namespace
+			section.id = path.slice(path.lastIndexOf('/') + 1)
+			section.idPath = claimed
+		} else if (own !== undefined) section.idPath = above === undefined ? own : `${above}/${own}`
+		paths[index] = section.idPath ?? above
+		if (own !== undefined && section.idPath !== anchors[index]) section.anchorPath = anchors[index] as string
+	})
+	for (const entry of entries) {
+		if (entry.id === undefined) continue
+		const above = entry.section === undefined ? undefined : paths[entry.section]
+		entry.idPath = above === undefined ? entry.id : `${above}/${entry.id}`
+		const anchored = entry.section === undefined ? undefined : anchors[entry.section]
+		if (anchored && anchored !== above) entry.anchorPath = `${anchored}/${entry.id}`
+	}
+
+	// The units: an anchor alone makes none, so a file's sections are told apart only where the author said to.
+	for (const index of [...labelled, ...claims.keys()]) (sections[index] as InstructionSection).unit = true
+	for (const edge of edges) {
+		if (edge.id === undefined || edge.reference !== undefined || edge.path !== filePath) continue
+		const match = matchAddress({ sections, entries }, edge.id)
+		if (match.status === 'found' && match.kind === 'section') (sections[match.index] as InstructionSection).unit = true
+	}
+	const unitName = (index: number | undefined): string | undefined => {
+		for (let at = index; at !== undefined; at = parentOf(at)) {
+			const section = sections[at] as InstructionSection
+			if (section.unit) return section.name
+		}
+		return undefined
+	}
+	const nameUnder = (index: number | undefined, id: string) => {
+		const above = unitName(index)
+		return above === undefined ? id : `${above}/${id}`
+	}
+	sections.forEach((section, index) => {
+		if (section.unit && section.id !== undefined)
+			section.name = claims.get(index) ?? nameUnder(parentOf(index), section.id)
+	})
+	for (const entry of entries) if (entry.id !== undefined) entry.name = nameUnder(entry.section, entry.id)
+	// Two units that would share a name are told apart by their whole paths.
+	const named = [...sections, ...entries].filter((one) => one.name !== undefined)
+	const counts = new Map<string, number>()
+	for (const { name } of named) counts.set(name as string, (counts.get(name as string) ?? 0) + 1)
+	for (const one of named) if ((counts.get(one.name as string) as number) > 1) one.name = one.idPath as string
+
+	checkComments()
+	readStates()
 
 	const total = source.endsWith('\n') ? lines.length - 1 : lines.length
 	const bodyLine = front ? front.lines : 0

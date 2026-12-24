@@ -101,11 +101,11 @@ describe('dependency closure of a skill that opts in (R227)', () => {
 
 	it('E2: reports an edge that leaves the skill folder or is not a valid target, and adds no input for either (R227)', () => {
 		const skill = optedInSkill({
-			'references/write.md': '<!-- ail 1.0; depends: ../../x.md, #Bad_Id, notes.md#b#c -->\n# Write\n',
+			'references/write.md': '<!-- ail 1.0; depends: ../../x.md, #Bad!Id, notes.md#b#c -->\n# Write\n',
 		})
 		const out = read(skill)
 		expect(out.unresolvedEdges).toEqual([
-			expect.stringContaining('`#Bad_Id` is not a file'),
+			expect.stringContaining('`#Bad!Id` is not a file'),
 			expect.stringContaining('`../../x.md` names a file outside the skill folder'),
 			expect.stringContaining('`notes.md#b#c` is not a file'),
 		])
@@ -243,7 +243,7 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 		reset()
 		const skill = voiceSkill('', true)
 		const front = (description: string) =>
-			`---\nname: guide\ndescription: ${description}\nmetadata:\n  ail: "1.0"\n---\n\n# Guide\n\n## One\n<!-- ail id: one -->\n\nFirst.\n`
+			`---\nname: guide\ndescription: ${description}\nmetadata:\n  ail: "1.0"\n---\n\n# Guide\n\n## One\n<!-- ail depends: #one -->\n\nFirst.\n`
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('The first words.'))
 		const before = read(skill)
 		writeFileSync(join(skill.folder, 'references', 'guide.md'), front('The second words.'))
@@ -313,7 +313,7 @@ describe('reached references of a skill that opts in (R225, R232, R233)', () => 
 
 describe('a named reference reads its opt-in from its composed front matter (R235, R236)', () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
-	const comment = '<!-- ail 1.0 -->\n# Voice\n\nRoot text.\n\n## Tone\n<!-- ail id: tone -->\n\nTone text.\n'
+	const comment = '<!-- ail 1.0 -->\n# Voice\n\nRoot text.\n\n## Tone\n<!-- ail depends: #tone -->\n\nTone text.\n'
 	const hashed = (skill: { folder: string }, content: string, metadata: Record<string, unknown>) =>
 		inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {
 			resolve: (name) => (name === 'voice.guide' ? content : undefined),
@@ -459,18 +459,18 @@ describe('scoped section ids in the closure (R227, R232, R234)', () => {
 # Scoped
 
 ## Commit
-<!-- ail id: commit -->
+<!-- ail depends: #commit -->
 
 ### References
-<!-- ail id: references -->
+<!-- ail depends: #commit/references -->
 
 Commit refs.
 
 ## Skills
-<!-- ail id: skills -->
+<!-- ail depends: #skills -->
 
 ### References
-<!-- ail id: references -->
+<!-- ail depends: #skills/references -->
 
 Skill refs.
 `
@@ -505,7 +505,7 @@ Skill refs.
 		const bare = read(withEdges('scoped.md#references'))
 		expect(bare.unresolvedEdges).toEqual([
 			expect.stringContaining(
-				'`scoped.md#references` names more than one section of its file: `commit/references`, `skills/references`',
+				'`scoped.md#references` names more than one section of its file: `scoped/commit/references`, `scoped/skills/references`',
 			),
 		])
 		// the file whole stands for it
@@ -519,7 +519,9 @@ Skill refs.
 		expect(names(named, 'write')).toContain('reference scoped.guide#skills/references')
 		const bare = read(withEdges('ref:scoped.guide#references'), resolve)
 		expect(bare.unresolvedEdges).toEqual([
-			expect.stringContaining('names more than one section of its reference: `commit/references`, `skills/references`'),
+			expect.stringContaining(
+				'names more than one section of its reference: `scoped/commit/references`, `scoped/skills/references`',
+			),
 		])
 		expect(names(bare, 'write')).toContain('reference scoped.guide')
 	})
@@ -531,9 +533,9 @@ Skill refs.
 	})
 
 	it('E16: a nested section under a parent with an id gains the path in its input name (R234)', () => {
-		const out = read(optedInSkill({ 'references/write.md': '<!-- ail 1.0; depends: ../SKILL.md#tone -->\n# Write\n' }))
-		expect(names(out, 'write')).toContain('SKILL.md#style/tone')
-		expect(names(out, 'write')).not.toContain('SKILL.md#tone')
+		const out = read(optedInSkill({ 'references/write.md': '<!-- ail 1.0; depends: ../SKILL.md#T1 -->\n# Write\n' }))
+		expect(names(out, 'write')).toContain('SKILL.md#style/T1')
+		expect(names(out, 'write')).not.toContain('SKILL.md#T1')
 	})
 })
 
@@ -577,8 +579,8 @@ describe('the text each reached item covers (instruction-explain R28)', () => {
 describe("an entry's edges add no input to a scope that reads its section (skill-design/test R239)", () => {
 	const evalCriteria = ['C1', 'C2', 'C3']
 	const files = (annotation: string) => ({
-		'references/other.md': '<!-- ail 1.0 -->\n# Other\n\n## Part\n<!-- ail id: part -->\n\nPart text.\n',
-		'references/write.md': `<!-- ail 1.0; depends: other.md#part -->\n# Write\n\nIntro.${annotation}\n\n## Own\n<!-- ail id: own -->\n\nOwn text.${annotation}\n`,
+		'references/other.md': '<!-- ail 1.0 -->\n# Other\n\n## Part\n<!-- ail depends: #part -->\n\nPart text.\n',
+		'references/write.md': `<!-- ail 1.0; depends: other.md#part -->\n# Write\n\nIntro.${annotation}\n\n## Own\n<!-- ail depends: #own -->\n\nOwn text.${annotation}\n`,
 	})
 	const read = (annotation: string) =>
 		inputHashes(readSkill(optedInSkill(files(annotation)).folder) as SkillFiles, evalCriteria, {}) as InputHashes
@@ -598,7 +600,7 @@ describe("an entry's edges add no input to a scope that reads its section (skill
 	it('E21: an edge to an entry hashes that entry alone, with what is nested in it and what its own edges reach', () => {
 		const hashes = (own: string, nested: string, other: string) => {
 			const skill = optedInSkill({
-				'references/other.md': `<!-- ail 1.0 -->\n# Other\n\n## Route\n<!-- ail id: route -->\n\n- **R3** ${own}\n  - ${nested}\n  <!-- ail depends: #far -->\n- **R4** ${other}\n\n## Far\n<!-- ail id: far -->\n\nFar text.\n`,
+				'references/other.md': `<!-- ail 1.0 -->\n# Other\n\n## Route\n<!-- ail depends: #route -->\n\n- **R3** ${own}\n  - ${nested}\n  <!-- ail depends: #far -->\n- **R4** ${other}\n\n## Far\n<!-- ail depends: #far -->\n\nFar text.\n`,
 				'references/write.md': '<!-- ail 1.0; depends: other.md#route/R3 -->\n# Write\n\nIntro.\n',
 			})
 			const found = inputHashes(readSkill(skill.folder) as SkillFiles, evalCriteria, {}) as InputHashes

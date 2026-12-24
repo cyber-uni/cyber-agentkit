@@ -4,7 +4,7 @@ import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionFileLookup, resolveInstructionEdges } from './resolve-edges.js'
 import { matchSection } from './section-address.js'
 
-const text = (depends: string) => `<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail id: a; depends: ${depends} -->\n`
+const text = (depends: string) => `<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail depends: ${depends} -->\n`
 const parse = (depends: string, path = 'skills/s/SKILL.md') => parseInstructionFile(text(depends), path)!
 
 it('E1: a #id edge resolves against the file own ids', () => {
@@ -96,19 +96,19 @@ const scoped = `<!-- ail 1.0 -->
 # T
 
 ## Commit Discipline
-<!-- ail id: commit-discipline -->
+<!-- c -->
 
 ### References
-<!-- ail id: references -->
+<!-- c -->
 
 ## Skills
-<!-- ail id: skills -->
+<!-- c -->
 
 ### References
-<!-- ail id: references -->
+<!-- c -->
 
 ### Other
-<!-- ail id: other; depends: SKILL_EDGES -->
+<!-- ail depends: SKILL_EDGES -->
 `
 const withEdges = (depends: string, path = 'skills/s/AGENTS.md') =>
 	parseInstructionFile(scoped.replace('SKILL_EDGES', depends), path)!
@@ -128,7 +128,7 @@ it('E8: an address names the section whose id path ends with it, and one that ma
 	const problems = model.problems.filter((problem) => problem.code === 'unresolved-edge')
 	expect(problems).toHaveLength(2)
 	expect(problems[0]?.message).toBe(
-		'the edge `#references` does not resolve: it names more than one section or entry: `commit-discipline/references`, `skills/references`; name one by a longer id path',
+		'the edge `#references` does not resolve: it names more than one section or entry: `t/commit-discipline/references`, `t/skills/references`; name one by a longer id path',
 	)
 })
 
@@ -149,19 +149,20 @@ it('E9: an ambiguous address is reported through path#address and ref:name#addre
 		['resolved', undefined],
 	])
 	for (const problem of model.problems.filter((item) => item.code === 'unresolved-edge'))
-		expect(problem.message).toContain('`commit-discipline/references`, `skills/references`')
+		expect(problem.message).toContain('`t/commit-discipline/references`, `t/skills/references`')
 })
 
 it('E10: an id-less section in the middle is skipped, and the ambiguous reason survives resolving again', () => {
+	// a heading with no letter in it has no anchor, so it has no id
 	const model = parseInstructionFile(
-		'<!-- ail 1.0 -->\n## A\n<!-- ail id: a -->\n### Mid\n#### Deep\n<!-- ail id: deep -->\n## B\n<!-- ail id: b -->\n### Deep\n<!-- ail id: deep; depends: #a/deep, #b/deep, #deep, #Mid/deep -->\n',
+		'<!-- ail 1.0 -->\n## A\n### 1.\n#### Deep\n## B\n### Deep\n<!-- ail depends: #a/deep, #b/deep, #deep, #1/deep -->\n',
 		'skills/s/AGENTS.md',
 	)!
 	expect(model.edges.map((edge) => [edge.target, edge.status, edge.reason])).toEqual([
 		['#a/deep', 'resolved', undefined],
 		['#b/deep', 'resolved', undefined],
 		['#deep', 'unresolved', 'ambiguous'],
-		['#Mid/deep', 'unresolved', 'missing-section'],
+		['#1/deep', 'unresolved', 'invalid-target'],
 	])
 	const again = resolveInstructionEdges(model)
 	expect(again.edges).toEqual(model.edges)
@@ -177,42 +178,44 @@ it('E11: every edge of a file valid before resolves as before', () => {
 
 it('E12: an edge that leaves out a namespace resolves on one match and is ambiguous on two, keeping its address', () => {
 	const head = '<!-- ail 1.0 -->\n# T\n\n'
-	const one = parseInstructionFile(`${head}## A\n<!-- ail id: plug:a; depends: #a, #plug:a -->\n`, 'AGENTS.md')
+	const one = parseInstructionFile(`${head}## A\n<!-- ail plugin: plug:a; depends: #a, #plug:a -->\n`, 'AGENTS.md')
 	expect(one?.edges.map((edge) => [edge.id, edge.status])).toEqual([
 		['a', 'resolved'],
 		['plug:a', 'resolved'],
 	])
 	const two = parseInstructionFile(
-		`${head}## A\n<!-- ail id: plug:a; depends: #a -->\n\n## A\n<!-- ail id: other:a -->\n`,
+		`${head}## A\n<!-- ail plugin: plug:a; depends: #a -->\n\n## A2\n<!-- ail plugin: other:a -->\n`,
 		'AGENTS.md',
 	)
 	expect(two?.edges[0]).toMatchObject({ id: 'a', status: 'unresolved', reason: 'ambiguous' })
 	expect(two?.problems.at(-1)?.message).toContain('`plug:a`, `other:a`')
+	expect(two?.problems.at(-1)?.message).toContain('or add the namespace')
 	const exact = parseInstructionFile(
-		`${head}## A\n<!-- ail id: plug:a -->\n\n## A\n<!-- ail id: a; depends: #a -->\n`,
+		`${head}## A\n<!-- ail plugin: plug:a -->\n\n## A\n<!-- ail depends: #t/a, #a -->\n`,
 		'AGENTS.md',
 	)
-	expect(exact?.edges[0]).toMatchObject({ id: 'a', status: 'resolved' })
-	// the section the edge reached is the owner's own `a`, not `plug:a`
-	const reached = exact?.sections[(matchSection(exact.sections, 'a') as { index: number }).index]
-	expect(reached).toMatchObject({ idPath: 'a' })
+	// the owner's full id path names the owner's own section, and the trailing part alone names both
+	expect(exact?.edges.map((edge) => [edge.id, edge.status, edge.reason])).toEqual([
+		['t/a', 'resolved', undefined],
+		['a', 'unresolved', 'ambiguous'],
+	])
+	const reached = exact?.sections[(matchSection(exact.sections, 't/a') as { index: number }).index]
+	expect(reached).toMatchObject({ idPath: 't/a' })
 	expect(reached?.namespace).toBeUndefined()
-	expect(two?.problems.at(-1)?.message).toContain('or add the namespace')
-	expect(two?.problems.at(-1)?.message).toContain('`plug:a`, `other:a`')
 })
 
-it("E12: an edge from another opted-in file to the owner's `delegation` resolves with a namespaced sibling present", () => {
+it("E12: an edge from another opted-in file to the owner's section resolves with a namespaced sibling present", () => {
 	const head = '<!-- ail 1.0 -->\n# T\n\n'
 	const agents = parseInstructionFile(
-		`${head}## D\n<!-- ail id: plug:delegation -->\n\n## D\n<!-- ail id: delegation -->\n`,
+		`${head}## D\n<!-- ail plugin: plug:delegation -->\n\n## Delegation\n`,
 		'AGENTS.md',
 	)
 	const lookup: InstructionFileLookup = (path) => (path === 'AGENTS.md' ? { model: agents } : undefined)
-	const other = parseInstructionFile(`${head}## X\n<!-- ail id: x; depends: AGENTS.md#delegation -->\n`, 'CLAUDE.md')!
+	const other = parseInstructionFile(`${head}## X\n<!-- ail depends: AGENTS.md#t/delegation -->\n`, 'CLAUDE.md')!
 	const model = resolveInstructionEdges(other, lookup)
-	expect(model.edges[0]).toMatchObject({ id: 'delegation', status: 'resolved' })
-	const reached = agents?.sections[(matchSection(agents.sections, 'delegation') as { index: number }).index]
-	expect(reached?.idPath).toBe('delegation')
+	expect(model.edges[0]).toMatchObject({ id: 't/delegation', status: 'resolved' })
+	const reached = agents?.sections[(matchSection(agents.sections, 't/delegation') as { index: number }).index]
+	expect(reached?.idPath).toBe('t/delegation')
 })
 
 it('E13: a namespaced address in a skill or core file, or after ref:name#, is a valid address that does not resolve as a section', () => {
@@ -233,38 +236,30 @@ it("E14: an edge names a section or an entry by the same address, and an entry's
 		'# T',
 		'',
 		'## A',
-		'<!-- ail id: a -->',
 		'',
-		'One.',
-		'<!-- ail id: UC1.1; depends: #a/UC1.2, #UC1.2, #a/UC9, #R -->',
+		'**U1** One.',
+		'<!-- ail depends: #a/U2, #U2, #a/U9, #R9 -->',
 		'',
-		'Two.',
-		'<!-- ail id: UC1.2 -->',
+		'**U2** Two.',
 		'',
-		'### R',
-		'<!-- ail id: R -->',
+		'### **R9** R',
 		'',
 		'## B',
-		'<!-- ail id: b; depends: #UC1.1 -->',
+		'<!-- ail depends: #U1 -->',
 		'',
 		'## C',
-		'<!-- ail id: c -->',
 		'',
-		'Three.',
-		'<!-- ail id: R; depends: #R -->',
+		'**R9** Three.',
+		'<!-- ail depends: #R9 -->',
 	].join('\n')
 	const model = resolveInstructionEdges(parseInstructionFile(text, 'skills/s/AGENTS.md')!)
 	expect(model.edges.map((edge) => [edge.entry, edge.target, edge.status, edge.reason])).toEqual([
-		[0, '#a/UC1.2', 'resolved', undefined],
-		[0, '#UC1.2', 'resolved', undefined],
-		[0, '#a/UC9', 'unresolved', 'missing-section'],
-		[0, '#R', 'unresolved', 'ambiguous'],
-		[undefined, '#UC1.1', 'resolved', undefined],
-		[2, '#R', 'unresolved', 'ambiguous'],
+		[0, '#a/U2', 'resolved', undefined],
+		[0, '#U2', 'resolved', undefined],
+		[0, '#a/U9', 'unresolved', 'missing-section'],
+		[0, '#R9', 'unresolved', 'ambiguous'],
+		[undefined, '#U1', 'resolved', undefined],
+		[2, '#R9', 'unresolved', 'ambiguous'],
 	])
-	expect(model.problems.map((problem) => problem.code)).toEqual([
-		'unresolved-edge',
-		'unresolved-edge',
-		'unresolved-edge',
-	])
+	expect(model.problems.map((problem) => problem.code)).toEqual(Array(3).fill('unresolved-edge'))
 })

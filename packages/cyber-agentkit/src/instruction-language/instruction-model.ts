@@ -1,5 +1,6 @@
 import type { InstructionVersion } from './annotations.js'
 import type { InstructionTarget } from './parse-target.js'
+import type { StatementState } from './states.js'
 
 /** Where a section or an entry sits in the LF-normalized text, with a leading BOM dropped: character offsets (end exclusive) and 1-based lines. */
 export type InstructionRange = { start: number; end: number; startLine: number; endLine: number }
@@ -10,12 +11,32 @@ export type InstructionSection = {
 	heading: string
 	/** The heading level, 1 to 6. */
 	level: number
-	/** The declared id, when the section declares a valid one. */
+	/**
+	 * The section's id: the bold Identifier its heading leads with, else the heading's Markdown anchor, else, for a
+	 * section a plugin claims, the plugin's own name for it. Absent only for a heading with no letter in it.
+	 */
 	id?: string
-	/** The plugin's name written before the id as `<plugin>:<id>`; only the always-loaded profile has one, and only on a section with no ancestor that has an id. `id` is the bare id. */
+	/** The plugin that claims the section with the key `plugin`; only the always-loaded profile has one. */
 	namespace?: string
-	/** The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`; absent when it has no id. The first id carries its namespace as `<plugin>:<id>`. */
+	/** The ids of the section's ancestors, outermost first, then its own, joined by `/`. A plugin's claim starts it anew, as `<plugin>:<its name for the section>`. */
 	idPath?: string
+	/** The same path by heading anchors alone, when a plugin's claim made `idPath` differ from it. */
+	anchorPath?: string
+	/**
+	 * Whether the section is one of its own for a tool that tells sections apart, such as `skill test`: its heading leads
+	 * with a bold Identifier, a plugin claims it, or a `depends` of the file names it. An anchor alone does not.
+	 */
+	unit?: true
+	/** The name a tool records it under: the ids of the units above it, then its own, joined by `/`. */
+	name?: string
+	/** The state written under the heading. */
+	state?: StatementState
+	/** Who or what the state came from (the key `from`). */
+	from?: string
+	/** The fingerprint of the text its settled state covers (the key `seal`). */
+	seal?: string
+	/** The fingerprint of the text its settled state covers now; only a section with a settled state has one. */
+	covered?: string
 	range: InstructionRange
 }
 
@@ -40,11 +61,16 @@ export type InstructionEntry = {
 	kind: 'paragraph' | 'list-item'
 	/** The declared id, when the entry declares a valid one; it may hold `.` and takes no namespace. */
 	id?: string
-	/**
-	 * Its address (K13): the id path of the nearest section with an id at or above it, then `/` and the id; the id alone
-	 * for an entry of the file root. Absent when it has no id.
-	 */
+	/** Its address (K13): the id path of its section, then `/` and the id; the id alone for an entry of the file root. Absent when it has no id. */
 	idPath?: string
+	/** The same path by heading anchors, when a plugin's claim made `idPath` differ from it. */
+	anchorPath?: string
+	/** The name a tool records it under: the name of the nearest unit at or above its section, then `/` and the id. */
+	name?: string
+	/** The state written after its bold Identifier. */
+	state?: StatementState
+	/** Who or what the state came from (the key `from`). */
+	from?: string
 	/** The index in `sections` of the section it sits in; absent for an entry before the first heading. */
 	section?: number
 	/** The 1-based line its text starts on. */
@@ -133,6 +159,26 @@ export type InstructionProblemCode =
 	| 'duplicate-id'
 	| 'invalid-id'
 	| 'extra-id'
+	/** A warning: the key `id`, which the language no longer reads; `instruction format` takes it out. */
+	| 'removed-id-key'
+	/** A warning: two comments of the language on one block; `instruction format` merges them. */
+	| 'multiple-comments'
+	/** An error: two comments on one block that disagree, such as on two seals. */
+	| 'conflicting-annotation'
+	/** An error: a state on text that has no id. */
+	| 'state-without-id'
+	/** An error: a bold ID under a section with a state, and no state of its own. */
+	| 'missing-state'
+	/** A warning: a state line with text right under it, which does not count. */
+	| 'joined-state'
+	/** An error: a derived or borrowed state with no `from`. */
+	| 'missing-source'
+	/** A warning: an approved, decided, or accepted state with no `from`. */
+	| 'unrecorded-source'
+	/** An error: the text a settled state covers no longer matches its seal. */
+	| 'broken-seal'
+	/** A warning: a section with a settled state and no seal, so a change to its text goes unseen. */
+	| 'unsealed-section'
 	| 'unresolved-edge'
 	/** A mention that names nothing. */
 	| 'unresolved-mention'

@@ -118,13 +118,13 @@ async function compare(root: string, run: PromptfooRun, ...extra: string[]) {
 
 describe('instruction compare, naming a wording by section address', () => {
 	const opted = (heading: string) =>
-		`<!-- ail 1.0 -->\n# AGENTS.md\n\n## ${heading}\n<!-- ail id: commits -->\n\nCommit each unit.\n\n## Refs A\n<!-- ail id: refs -->\n\nx\n\n## Other\n<!-- ail id: other -->\n\n### Refs B\n<!-- ail id: refs -->\n\ny\n`
+		`<!-- ail 1.0 -->\n# AGENTS.md\n\n## **C1** ${heading}\n\nCommit each unit.\n\n## **R1** Refs A\n\nx\n\n## Other\n\n### **R1** Refs B\n\ny\n`
 	const forRoot = (heading: string) => {
 		const root = repo(null)
 		writeFileSync(join(root, 'AGENTS.md'), opted(heading))
 		const dir = join(root, '.agents', 'instruction-design', 'cases')
 		mkdirSync(join(dir, 'files', 'repo'), { recursive: true })
-		writeFileSync(join(dir, 'commits.yaml'), casesYaml)
+		writeFileSync(join(dir, 'C1.yaml'), casesYaml)
 		return root
 	}
 	const never: PromptfooRun = async () => {
@@ -134,8 +134,8 @@ describe('instruction compare, naming a wording by section address', () => {
 	it('E10: --plan resolves AGENTS.md#<id>, names it by the id, and still does after the heading is reworded', async () => {
 		for (const heading of ['Commit Discipline', 'How we commit']) {
 			stdout.mockClear()
-			expect(await compare(forRoot(heading), never, 'AGENTS.md#commits', 'draft.md', '--plan')).toBe(0)
-			expect(JSON.parse(printed())).toMatchObject({ instruction: 'commits', caseCount: 1 })
+			expect(await compare(forRoot(heading), never, 'AGENTS.md#C1', 'draft.md', '--plan')).toBe(0)
+			expect(JSON.parse(printed())).toMatchObject({ instruction: 'C1', caseCount: 1 })
 		}
 	})
 
@@ -143,7 +143,7 @@ describe('instruction compare, naming a wording by section address', () => {
 		const root = repo(null)
 		writeFileSync(
 			join(root, 'AGENTS.md'),
-			'<!-- ail 1.0 -->\n# AGENTS.md\n\n## D\n<!-- ail id: plug:delegation -->\n\nOne.\n',
+			'<!-- ail 1.0 -->\n# AGENTS.md\n\n## D\n<!-- ail plugin: plug:delegation -->\n\nOne.\n',
 		)
 		const dir = join(root, '.agents', 'instruction-design', 'cases')
 		mkdirSync(join(dir, '@plug', 'files', 'repo'), { recursive: true })
@@ -157,9 +157,9 @@ describe('instruction compare, naming a wording by section address', () => {
 
 	it('E10: an ambiguous address fails listing the paths, and a missing one fails apart from it', async () => {
 		const root = forRoot('Commit Discipline')
-		expect(await compare(root, never, 'AGENTS.md#refs', 'draft.md', '--plan')).toBe(1)
+		expect(await compare(root, never, 'AGENTS.md#R1', 'draft.md', '--plan')).toBe(1)
 		expect(errors()).toMatch(/section-ambiguous/)
-		expect(errors()).toMatch(/refs, other\/refs/)
+		expect(errors()).toMatch(/R1, agentsmd\/other\/R1/)
 		stderr.mockClear()
 		expect(await compare(root, never, 'AGENTS.md#nope', 'draft.md', '--plan')).toBe(1)
 		expect(errors()).toMatch(/section-missing/)

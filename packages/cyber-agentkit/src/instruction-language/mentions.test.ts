@@ -14,13 +14,13 @@ const opted = (body: string) => `<!-- ail 1.0 -->
 # T
 
 ## Rules
-<!-- ail id: rules -->
+<!-- c -->
 
 - **R1** one
 - **R2** two
 
 ## Notes
-<!-- ail id: notes -->
+<!-- c -->
 
 ${body}
 `
@@ -134,7 +134,7 @@ describe('a change to the declaration', () => {
 		expect(moved).toMatchObject({ others: [{ text: expect.stringContaining('[spec.md#notes/rules/R1]') }] })
 		const merged = mergeInstructionSectionAcross(home, 'spec.md', 'notes', 'rules', [verdicts])
 		expect(merged?.status === 'rewritten' && merged.text).toContain(
-			'[#notes/R1] and [#notes/R1], [#{notes/R2, notes}], [#notes].',
+			'[#notes/rules/R1] and [#notes/rules/R1], [#{notes/rules/R2, notes}], [#notes].',
 		)
 	})
 

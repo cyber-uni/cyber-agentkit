@@ -38,7 +38,7 @@ export type { InstructionMerge, InstructionMergeAcross, InstructionMergeFile } f
 export { mergeInstructionSection, mergeInstructionSectionAcross } from './merge-instruction-section.js'
 export type { InstructionMove, InstructionMoveAcross, InstructionMoveFile } from './move-instruction-section.js'
 export { moveInstructionSection, moveInstructionSectionAcross } from './move-instruction-section.js'
-export { parseInstructionFile } from './parse-instruction-file.js'
+export { parseInstructionFile, sectionReach } from './parse-instruction-file.js'
 export type {
 	InstructionTree,
 	InstructionTreeAil,
@@ -72,5 +72,9 @@ export type {
 	InstructionSplitOther,
 } from './split-instruction-section.js'
 export { splitInstructionSection, splitInstructionSectionAcross } from './split-instruction-section.js'
+export type { InstructionSeal, InstructionStatement } from './statement-records.js'
+export { findStatementSource, sealInstructionSection } from './statement-records.js'
+export type { StatementState } from './states.js'
+export { fingerprint, statementStates } from './states.js'
 export type { InstructionTrace, InstructionTraceDependent, InstructionTraceFile } from './trace-instruction-id.js'
 export { traceInstructionId, traceInstructionIdAcross } from './trace-instruction-id.js'

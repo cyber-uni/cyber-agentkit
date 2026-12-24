@@ -53,7 +53,7 @@ const hashOf = (folder: string, inputs: InputOptions) => {
 /** The entry of a model whose own text holds the offset: a section with an id by its name, else the file root. */
 function entryAt(model: InstructionModel, at: number): string {
 	const owner = model.owned.sections.find((item) => item.ranges.some((range) => at >= range.start && at < range.end))
-	return owner ? `${model.path}#${model.sections[owner.section]?.idPath}` : model.path
+	return owner ? `${model.path}#${model.sections[owner.section]?.name}` : model.path
 }
 
 type Edit = { what: string; text: string; at: number }
@@ -72,7 +72,7 @@ function editsOf(text: string, model: InstructionModel): Edit[] {
 	for (const range of model.owned.root) edits.push(insert(range.end, 'the end of a root range'))
 	for (const owned of model.owned.sections)
 		for (const range of owned.ranges)
-			edits.push(insert(range.end, `the own text of ${model.sections[owned.section]?.idPath}`))
+			edits.push(insert(range.end, `the own text of ${model.sections[owned.section]?.name}`))
 	const keys = frontKeySpans(text) ?? {}
 	for (const key of ['description', 'argument-hint']) {
 		const span = keys[key]

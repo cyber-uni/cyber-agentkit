@@ -93,14 +93,15 @@ describe('contractExcerpt', () => {
 		metadata: { ail: '1.0' },
 		contract: { id: 'delegation', version: 1, parties: ['Delegator', 'Delegatee'] },
 	}
-	const optedBody =
-		'## Delegator\n<!-- ail id: delegator -->\n\nbrief it\n\n## Delegatee\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n<!-- ail id: report -->\n\nReport back.\n'
-	const reworded =
-		'## Delegator\n<!-- ail id: delegator -->\n\nbrief it\n\n## The worker\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n<!-- ail id: report -->\n\nReport back.\n'
+	const optedBody = '## Delegator\n\nbrief it\n\n## Delegatee\n\nDo the work.\n\n### The report\n\nReport back.\n'
+	const reworded = '## Delegator\n\nbrief it\n\n## The worker\n\nDo the work.\n\n### The report\n\nReport back.\n'
 
-	it('R1, R2: an opted-in contract is excerpted by declared id after the heading is reworded', () => {
-		expect(contractExcerpt(contract, reworded, 'delegatee', opted).text).toBe(
-			'Version: delegation-contract 1\n\n## The worker\n<!-- ail id: delegatee -->\n\nDo the work.\n\n### The report\n<!-- ail id: report -->\n\nReport back.\n',
+	it('R1, R2: an opted-in contract is excerpted by the id of a reworded heading, which the old party name no longer finds', () => {
+		expect(contractExcerpt(contract, reworded, 'the-worker', opted).text).toBe(
+			'Version: delegation-contract 1\n\n## The worker\n\nDo the work.\n\n### The report\n\nReport back.\n',
+		)
+		expect(contractExcerpt(contract, reworded, 'delegatee', opted).problem).toBe(
+			'the contract has no top-level section Delegatee',
 		)
 	})
 
@@ -108,7 +109,9 @@ describe('contractExcerpt', () => {
 		expect(contractExcerpt(contract, optedBody, 'missing', opted).problem).toBe(
 			'missing is not a party of the contract; its parties are Delegator, Delegatee',
 		)
-		expect(contractExcerpt(contract, optedBody, 'report', opted).problem).toBe('report is not a top-level section')
+		expect(contractExcerpt(contract, optedBody, 'the-report', opted).problem).toBe(
+			'the-report is not a top-level section',
+		)
 	})
 
 	it('R4: a contract that does not opt in is still excerpted by the party heading', () => {

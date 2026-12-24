@@ -247,13 +247,21 @@ function bodyOffset(source: string): number {
 	return Math.min(at, source.length)
 }
 
-function convert(node: MdNode, source: string, bodyStart: number, targetsOf: TargetsOf): InstructionTreeNode {
+function convert(
+	node: MdNode,
+	source: string,
+	bodyStart: number,
+	targetsOf: TargetsOf,
+	top = false,
+): InstructionTreeNode {
 	const range = rangeOf(node, source, bodyStart)
 	// A fenced code block is one node: its contents are not Markdown or AIL (instruction-syntax-tree R5).
 	const children =
-		node.type === 'code' ? [] : (node.children ?? []).map((child) => convert(child, source, bodyStart, targetsOf))
+		node.type === 'code'
+			? []
+			: (node.children ?? []).map((child) => convert(child, source, bodyStart, targetsOf, node.type === 'root'))
 	const converted: InstructionTreeNode = { kind: node.type, range, children }
-	const ail = ailOf(node, children, range, targetsOf)
+	const ail = ailOf(node, children, range, targetsOf, top)
 	if (ail !== undefined) converted.ail = ail
 	return converted
 }
@@ -281,6 +289,7 @@ function ailOf(
 	children: InstructionTreeNode[],
 	range: InstructionRange,
 	targetsOf: TargetsOf,
+	top: boolean,
 ): InstructionTreeAil | undefined {
 	const ail: InstructionTreeAil = {}
 	if (node.type === 'html' && node.value !== undefined) {
@@ -336,7 +345,7 @@ function ailOf(
 			}
 	}
 	if (node.type === 'heading' || node.type === 'listItem') {
-		const identifier = identifierOf(node, children)
+		const identifier = identifierOf(node, children, top)
 		if (identifier !== undefined) {
 			ail.identifier = identifier.id
 			ail.parsedIdentifier = identifier.parsed
@@ -507,6 +516,8 @@ function identifierParts(
 function identifierOf(
 	node: MdNode,
 	children: InstructionTreeNode[],
+	/** Whether the node stands at the top of the body, where a paragraph declares by its bold ID. */
+	top: boolean,
 ):
 	| {
 			id: string
@@ -516,8 +527,9 @@ function identifierOf(
 	  }
 	| undefined {
 	const phrasing = node.type === 'listItem' ? children.find((child) => child.kind === 'paragraph') : undefined
-	const host = node.type === 'heading' ? node : phrasing === undefined ? undefined : firstParagraph(node)
-	const hostChildren = node.type === 'heading' ? children : phrasing?.children
+	const own = node.type === 'heading' || (top && node.type === 'paragraph')
+	const host = own ? node : phrasing === undefined ? undefined : firstParagraph(node)
+	const hostChildren = own ? children : phrasing?.children
 	if (host === undefined || hostChildren === undefined) return undefined
 	const strong = host.children?.[0]
 	const strongNode = hostChildren[0]

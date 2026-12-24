@@ -114,9 +114,9 @@ describe('asset targets (instruction-model/imports R9)', () => {
 	})
 
 	it('E6: leads a section to the asset it depends on, once resolved', () => {
-		const model = check('<!-- ail 1.0 -->\n\n# T\n\n## A\n\n<!-- ail id: a; depends: asset:issue-template.md -->\n')
+		const model = check('<!-- ail 1.0 -->\n\n# T\n\n## **S1** A\n\n<!-- ail depends: asset:issue-template.md -->\n')
 		const facts = sectionDependencies(model, [], () => undefined)
-		expect(facts.find(({ name }) => name.endsWith('#a'))?.reaches).toEqual(['asset issue-template.md'])
+		expect(facts.find(({ name }) => name.endsWith('#S1'))?.reaches).toEqual(['asset issue-template.md'])
 	})
 
 	it('E7: splits a written asset target into its prefix and name in the syntax tree', () => {

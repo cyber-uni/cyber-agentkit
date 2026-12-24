@@ -40,15 +40,12 @@ async function run(...args: string[]): Promise<number> {
 
 describe('instruction check', () => {
 	it('E1: check fails on a duplicate id under one parent, naming it and its line, and passes the same id under different parents', async () => {
-		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n`)
+		const file = write('AGENTS.md', `${head}## **A1** A\n\n## **A1** B\n`)
 		expect(await run('check', file)).toBe(1)
-		expect(printed()).toContain(`${file}:6: error duplicate-id`)
+		expect(printed()).toContain(`${file}:5: error duplicate-id`)
 		expect(printed()).toMatch(/failed \(1 failing, 0 warnings\)/)
 		stdout.mockClear()
-		const scoped = write(
-			'SCOPED.md',
-			`${head}## A\n<!-- ail id: a -->\n### X\n<!-- ail id: x -->\n## B\n<!-- ail id: b -->\n### X\n<!-- ail id: x -->\n`,
-		)
+		const scoped = write('SCOPED.md', `${head}## A\n\n### X\n\n## B\n\n### X\n`)
 		expect(await run('check', scoped)).toBe(0)
 		expect(printed()).not.toMatch(/duplicate-id/)
 		expect(printed()).toMatch(/passed \(0 failing, 0 warnings\)/)
@@ -84,21 +81,21 @@ describe('instruction check', () => {
 	})
 
 	it('E2: check passes a file with warnings only, and prints them', async () => {
-		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a, b -->\n`)
+		const file = write('AGENTS.md', `${head}## A\n<!-- ail owner: a -->\n`)
 		expect(await run('check', file)).toBe(0)
-		expect(printed()).toMatch(/warning extra-id/)
+		expect(printed()).toMatch(/warning unknown-key/)
 		expect(printed()).toMatch(/passed \(0 failing, 1 warnings\)/)
 	})
 
 	it('E30: with --strict, check fails on a warning and names it, and passes what holds none (R35)', async () => {
-		const typo = write('AGENTS.md', `${head}## A\n<!-- ail id: a; depnds: #a -->\n`)
+		const typo = write('AGENTS.md', `${head}## A\n<!-- ail depnds: #a -->\n`)
 		expect(await run('check', typo)).toBe(0)
 		stdout.mockClear()
 		expect(await run('check', typo, '--strict')).toBe(1)
 		expect(printed()).toMatch(/warning unknown-key: the annotation key `depnds`/)
 		expect(printed()).toMatch(/failed \(1 failing, 0 warnings\)/)
 		const region = '<!-- other:begin -->\n<!-- other:end -->\n'
-		const noted = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n\nText.\n\n${region}`)
+		const noted = write('AGENTS.md', `${head}## A\n\nText.\n\n${region}`)
 		stdout.mockClear()
 		expect(await run('check', noted, '--strict')).toBe(0)
 		expect(printed()).toMatch(/info excluded-region/)
@@ -153,7 +150,7 @@ describe('instruction check', () => {
 
 describe('instruction check report', () => {
 	it('E10: a failing check gives its report as json on stdout, the shape of a passing one, and exits 1', async () => {
-		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a, c -->\n`)
+		const file = write('AGENTS.md', `${head}## **A1** A\n\n## **A1** B\n<!-- ail owner: c -->\n`)
 		expect(await run('check', file, '--format', 'json')).toBe(1)
 		const report = JSON.parse(printed())
 		expect(report).toEqual({
@@ -162,20 +159,20 @@ describe('instruction check report', () => {
 			file,
 			optedIn: true,
 			status: 'failed',
-			failing: [{ severity: 'error', code: 'duplicate-id', message: expect.any(String), line: 6, section: 2 }],
-			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 6, section: 2 }],
+			failing: [{ severity: 'error', code: 'duplicate-id', message: expect.any(String), line: 5, section: 2 }],
+			warnings: [{ severity: 'warning', code: 'unknown-key', message: expect.any(String), line: 6, section: 2 }],
 		})
 	})
 
 	it('E35: a passing check gives its report as json, with where each problem is', async () => {
-		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a, b -->\n`)
+		const file = write('AGENTS.md', `${head}## A\n<!-- ail owner: a -->\n`)
 		expect(await run('check', file, '--format', 'json')).toBe(0)
 		expect(JSON.parse(printed())).toEqual({
 			file,
 			optedIn: true,
 			status: 'passed',
 			failing: [],
-			warnings: [{ severity: 'warning', code: 'extra-id', message: expect.any(String), line: 4, section: 1 }],
+			warnings: [{ severity: 'warning', code: 'unknown-key', message: expect.any(String), line: 4, section: 1 }],
 		})
 	})
 
@@ -186,29 +183,28 @@ describe('instruction check report', () => {
 	})
 
 	it('E11: a SKILL.md that opts in through frontmatter is checked and its problems reported', async () => {
-		const skill =
-			'---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n## A\n<!-- ail id: a -->\n## B\n<!-- ail id: a -->\n'
+		const skill = '---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n## **A1** A\n## **A1** B\n'
 		const file = write('SKILL.md', skill)
 		expect(await run('check', file)).toBe(1)
-		expect(printed()).toMatch(/SKILL\.md:11: error duplicate-id/)
+		expect(printed()).toMatch(/SKILL\.md:9: error duplicate-id/)
 	})
 
 	it('E12: an annotation key the reader does not know is a warning, a core key with no effect is another, and the check passes', async () => {
-		const core = write('CORE.md', '<!-- ail 1.0; id: top -->\n# T\n')
+		const core = write('CORE.md', '<!-- ail 1.0; seal: abc -->\n# T\n')
 		expect(await run('check', core)).toBe(0)
 		expect(printed()).toMatch(/warning unplaced-key/)
 		expect(printed()).not.toMatch(/not known/)
 		stdout.mockClear()
-		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a; owner: me -->\n`)
+		const file = write('AGENTS.md', `${head}## A\n<!-- ail owner: me -->\n`)
 		expect(await run('check', file)).toBe(0)
 		expect(printed()).toMatch(/warning unknown-key/)
 	})
 })
 
 describe('instruction check over several paths', () => {
-	const good = `${head}## A\n<!-- ail id: a -->\n`
+	const good = `${head}## A\n`
 	const broken = `${head}## A\n<!-- ail id: a; depends: #gone -->\n`
-	const typo = `${head}## A\n<!-- ail id: a; depnds: #a -->\n`
+	const typo = `${head}## A\n<!-- ail depnds: #a -->\n`
 	const nest = (name: string, text: string) => {
 		mkdirSync(dirname(join(root, name)), { recursive: true })
 		return write(name, text)
@@ -290,25 +286,23 @@ describe('instruction check over several paths', () => {
 })
 
 describe('instruction find', () => {
-	const agents = `${head}## Commit Discipline\n<!-- ail id: commits -->\n\nCommit each unit.\n\n## Other\n\nx\n`
+	const agents = `${head}## **R1** Commit Discipline\n\nCommit each unit.\n\n## Other\n\nx\n`
 
 	it("E13: find prints the file's own text, with its line ends and a BOM kept out of the section", async () => {
 		const file = write('AGENTS.md', `\uFEFF${agents.replace(/\n/g, '\r\n')}`)
-		expect(await run('find', file, 'commits')).toBe(0)
-		expect(printed()).toBe(
-			'id path: commits\n\n## Commit Discipline\r\n<!-- ail id: commits -->\r\n\r\nCommit each unit.\r\n\r\n',
-		)
+		expect(await run('find', file, 'R1')).toBe(0)
+		expect(printed()).toBe('id path: t/R1\n\n## **R1** Commit Discipline\r\n\r\nCommit each unit.\r\n\r\n')
 	})
 
 	it('E7: find prints the section text of the id, after its heading is reworded', async () => {
 		const file = write('AGENTS.md', agents.replace('Commit Discipline', 'How we commit'))
-		expect(await run('find', file, 'commits')).toBe(0)
-		expect(printed()).toBe('id path: commits\n\n## How we commit\n<!-- ail id: commits -->\n\nCommit each unit.\n\n')
+		expect(await run('find', file, 'R1')).toBe(0)
+		expect(printed()).toBe('id path: t/R1\n\n## **R1** How we commit\n\nCommit each unit.\n\n')
 	})
 
 	it('E8: find returns the first section of a duplicated id', async () => {
-		const file = write('AGENTS.md', `${agents}## Third\n<!-- ail id: commits -->\n\nlater\n`)
-		expect(await run('find', file, 'commits')).toBe(0)
+		const file = write('AGENTS.md', `${agents}## **R1** Third\n\n\nlater\n`)
+		expect(await run('find', file, 'R1')).toBe(0)
 		expect(printed()).not.toContain('later')
 	})
 
@@ -331,7 +325,7 @@ describe('instruction find', () => {
 	})
 
 	it('E16: find takes an id path, and an address under two parents fails listing each full id path', async () => {
-		const scoped = `${head}## A\n<!-- ail id: a -->\n\n### References\n<!-- ail id: references -->\n\nOne.\n\n## B\n<!-- ail id: b -->\n\n### References\n<!-- ail id: references -->\n\nTwo.\n`
+		const scoped = `${head}## A\n\n### References\n\nOne.\n\n## B\n\n### References\n\nTwo.\n`
 		const file = write('AGENTS.md', scoped)
 		expect(await run('find', file, 'b/references')).toBe(0)
 		expect(printed()).toContain('Two.')
@@ -339,17 +333,17 @@ describe('instruction find', () => {
 		stdout.mockClear()
 		expect(await run('find', file, 'references')).toBe(1)
 		expect(errors()).toMatch(/section-ambiguous/)
-		expect(errors()).toContain('a/references, b/references')
+		expect(errors()).toContain('t/a/references, t/b/references')
 		expect(printed()).toBe('')
 	})
 
 	it('E18: check passes the same bare id under two namespaces and fails one in a SKILL.md, and find takes the short address', async () => {
-		const two = `${head}## A\n<!-- ail id: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail id: two:delegation -->\n\nSecond.\n\n## C\n<!-- ail id: rules -->\n\nThird.\n`
+		const two = `${head}## A\n<!-- ail plugin: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail plugin: two:delegation -->\n\nSecond.\n\n## Rules\n\nThird.\n`
 		const file = write('AGENTS.md', two)
 		expect(await run('check', file)).toBe(0)
 		const skill = write(
 			'SKILL.md',
-			'---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n\n## A\n<!-- ail id: one:a -->\n',
+			'---\nname: s\ndescription: d\nmetadata:\n  ail: "1.0"\n---\n# S\n\n## A\n<!-- ail plugin: one:a -->\n',
 		)
 		expect(await run('check', skill)).toBe(1)
 		expect(errors() + printed()).toMatch(/invalid-id/)
@@ -370,7 +364,7 @@ describe('instruction find', () => {
 	it("E25: find prints the owner's own section when the address equals its full id path, though namespaced sections share the bare id", async () => {
 		const file = write(
 			'AGENTS.md',
-			`${head}## A\n<!-- ail id: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail id: two:delegation -->\n\nSecond.\n\n## Own\n<!-- ail id: delegation -->\n\nOwner's.\n`,
+			`<!-- ail 1.0 -->\n## A\n<!-- ail plugin: one:delegation -->\n\nFirst.\n\n## B\n<!-- ail plugin: two:delegation -->\n\nSecond.\n\n## Delegation\n\n\nOwner's.\n`,
 		)
 		expect(await run('find', file, 'delegation')).toBe(0)
 		expect(printed()).toContain("Owner's.")
@@ -391,7 +385,7 @@ describe('instruction find', () => {
 	it("E20: find prints the full id path and the namespace of a section found by its short address, and no namespace for the owner's own", async () => {
 		const file = write(
 			'AGENTS.md',
-			`${head}## Delegation\n<!-- ail id: buddy:delegation -->\n\n### Rules\n<!-- ail id: rules -->\n\nPlugin.\n\n## Own\n<!-- ail id: own -->\n\nOwner's.\n`,
+			`${head}## Delegation\n<!-- ail plugin: buddy:delegation -->\n\n### Rules\n\nPlugin.\n\n## Own\n\nOwner's.\n`,
 		)
 		expect(await run('find', file, 'delegation')).toBe(0)
 		expect(printed().startsWith('id path: buddy:delegation\n\n## Delegation')).toBe(true)
@@ -407,57 +401,48 @@ describe('instruction find', () => {
 		expect((named.data ?? named).idPath).toBe('buddy:delegation')
 		stdout.mockClear()
 		expect(await run('find', file, 'own')).toBe(0)
-		expect(printed().startsWith('id path: own\n\n## Own')).toBe(true)
+		expect(printed().startsWith('id path: t/own\n\n## Own')).toBe(true)
 		expect(printed()).not.toContain('namespace')
 	})
 
 	it('E21: find prints an entry like a section: its address, its own lines, and its range in JSON (R22, UC2.5)', async () => {
-		const file = write('AGENTS.md', `${head}## A\n<!-- ail id: a -->\n\nFirst.\n<!-- ail id: UC7.1 -->\n\nSecond.\n`)
+		const file = write('AGENTS.md', `${head}## A\n\n**UC7.1** First.\n\nSecond.\n`)
 		expect(await run('find', file, 'a/UC7.1')).toBe(0)
-		expect(printed()).toBe('id path: a/UC7.1\n\nFirst.\n<!-- ail id: UC7.1 -->\n')
+		expect(printed()).toBe('id path: t/a/UC7.1\n\n**UC7.1** First.\n')
 		stdout.mockClear()
 		expect(await run('find', file, 'UC7.1', '--format', 'json')).toBe(0)
 		const parsed = JSON.parse(printed().slice(printed().indexOf('{')))
 		expect(parsed.data ?? parsed).toMatchObject({
 			kind: 'entry',
-			idPath: 'a/UC7.1',
-			range: { startLine: 6, endLine: 7 },
-			text: 'First.\n<!-- ail id: UC7.1 -->\n',
+			idPath: 't/a/UC7.1',
+			range: { startLine: 5, endLine: 5 },
+			text: '**UC7.1** First.\n',
 		})
 	})
 
 	it('E22: an address ambiguous for an edge is ambiguous for find, listing each full address (R22, UC2.6)', async () => {
-		const file = write(
-			'AGENTS.md',
-			`${head}## X\n<!-- ail id: x -->\n\n## A\n<!-- ail id: a -->\n\nText.\n<!-- ail id: x -->\n`,
-		)
-		expect(await run('find', file, 'x')).toBe(1)
+		const file = write('AGENTS.md', `${head}## **X1** X\n\n## A\n\n**X1** Text.\n`)
+		expect(await run('find', file, 'X1')).toBe(1)
 		expect(errors()).toMatch(/section-ambiguous/)
-		expect(errors()).toContain('x, a/x')
+		expect(errors()).toContain('t/X1, t/a/X1')
 		expect(printed()).toBe('')
 	})
 
 	it('E24: find prints a section or an entry of a file whose check fails, and the first of two entries with one id (R28, UC2.8)', async () => {
-		const file = write(
-			'AGENTS.md',
-			`${head}## A\n<!-- ail id: a; depends: #gone -->\n\nFirst.\n<!-- ail id: x -->\n\nLater.\n<!-- ail id: x -->\n`,
-		)
+		const file = write('AGENTS.md', `${head}## A\n<!-- ail depends: #gone -->\n\n**X1** First.\n\n**X1** Later.\n`)
 		expect(await run('check', file)).toBe(1)
 		stdout.mockClear()
 		stderr.mockClear()
 		expect(await run('find', file, 'a')).toBe(0)
 		expect(printed()).toContain('## A')
 		stdout.mockClear()
-		expect(await run('find', file, 'x')).toBe(0)
-		expect(printed()).toBe('id path: a/x\n\nFirst.\n<!-- ail id: x -->\n')
+		expect(await run('find', file, 'X1')).toBe(0)
+		expect(printed()).toBe('id path: t/a/X1\n\n**X1** First.\n')
 		expect(errors()).toBe('')
 	})
 
 	it('E19: check reports a managed region at the end of an always-loaded file as an info that fails nothing, in text and in JSON', async () => {
-		const file = write(
-			'AGENTS.md',
-			`${head}## A\n<!-- ail id: a -->\n\nText.\n\n<!-- x:begin -->\nGenerated.\n<!-- x:end -->\n`,
-		)
+		const file = write('AGENTS.md', `${head}## A\n\nText.\n\n<!-- x:begin -->\nGenerated.\n<!-- x:end -->\n`)
 		expect(await run('check', file)).toBe(0)
 		expect(printed()).toMatch(/info excluded-region/)
 		stdout.mockClear()

@@ -8,7 +8,6 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Notes
-<!-- ail id: notes -->
 
 ## Other
 <!-- ail depends: #notes -->
@@ -18,7 +17,7 @@ const other = `<!-- ail 1.0 -->
 # Notes
 
 ## Verdict
-<!-- ail id: verdict; depends: ../SKILL.md#notes -->
+<!-- ail depends: ../SKILL.md#notes -->
 
 R4 is named in prose.
 
@@ -40,10 +39,10 @@ it('R1, R2, R6: a named other file adds the depends edges that name the declarat
 	if (trace?.status !== 'found') return
 	expect(trace.kind).toBe('section')
 	expect(trace.id).toBe('notes')
-	expect(trace.idPath).toBe('notes')
+	expect(trace.idPath).toBe('example/notes')
 	expect(optedIn.slice(trace.range.start, trace.range.end)).toContain('## Notes')
 	expect(trace.dependents).toEqual([
-		{ target: '#notes', line: 8, section: 2 },
+		{ target: '#notes', line: 7, section: 2 },
 		{ target: '../SKILL.md#notes', line: 5, file: notes, section: 1 },
 	])
 })
@@ -59,20 +58,16 @@ it('R3, R4, R5: the same-file refusals still hold when other files are named', (
 # Example
 
 ## A
-<!-- ail id: a -->
 
 ### Shared
-<!-- ail id: shared -->
 
 ## B
-<!-- ail id: b -->
 
 ### Shared
-<!-- ail id: shared -->
 `
 	expect(traceInstructionIdAcross(text, skill, 'shared', [{ text: other, path: notes }])).toEqual({
 		status: 'ambiguous',
-		paths: ['a/shared', 'b/shared'],
+		paths: ['example/a/shared', 'example/b/shared'],
 	})
 })
 
@@ -81,7 +76,7 @@ it('R8: a named other file that does not opt in adds no dependent', () => {
 	const trace = traceInstructionIdAcross(optedIn, skill, 'notes', [{ text: plain, path: notes }])
 	expect(trace?.status).toBe('found')
 	if (trace?.status !== 'found') return
-	expect(trace.dependents).toEqual([{ target: '#notes', line: 8, section: 2 }])
+	expect(trace.dependents).toEqual([{ target: '#notes', line: 7, section: 2 }])
 })
 
 it('R9: a whole-file depends edge is not a dependent of a section id', () => {
@@ -91,7 +86,7 @@ it('R9: a whole-file depends edge is not a dependent of a section id', () => {
 	const trace = traceInstructionIdAcross(optedIn, skill, 'notes', [{ text: whole, path: notes }])
 	expect(trace?.status).toBe('found')
 	if (trace?.status !== 'found') return
-	expect(trace.dependents).toEqual([{ target: '#notes', line: 8, section: 2 }])
+	expect(trace.dependents).toEqual([{ target: '#notes', line: 7, section: 2 }])
 })
 
 it('R10: look-alike text in a named other file is not a dependent', () => {
@@ -107,5 +102,5 @@ notes is named in prose.
 	const trace = traceInstructionIdAcross(optedIn, skill, 'notes', [{ text: lookalike, path: notes }])
 	expect(trace?.status).toBe('found')
 	if (trace?.status !== 'found') return
-	expect(trace.dependents).toEqual([{ target: '#notes', line: 8, section: 2 }])
+	expect(trace.dependents).toEqual([{ target: '#notes', line: 7, section: 2 }])
 })

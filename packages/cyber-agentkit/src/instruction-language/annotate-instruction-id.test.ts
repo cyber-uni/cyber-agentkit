@@ -5,12 +5,12 @@ const file = `<!-- ail 1.0 -->
 # Spec
 
 ## A
-<!-- ail id: a;  sdd.state: draft ; depends: b.md, #b -->
+<!-- ail  sdd.state: draft ; depends: b.md, #b -->
 
 ## **UC1** one
 
-Text.
-<!-- ail id: p -->
+**P1** Text.
+<!-- ail owner: me -->
 
 - **R1** first
   more
@@ -20,7 +20,6 @@ Text.
 1. **R10** ten
 
 ## B
-<!-- ail id: b -->
 `
 const set = (address: string, key: string, ...items: string[]) =>
 	annotateInstructionId(file, 'spec.md', address, key, items)
@@ -38,25 +37,27 @@ const changed = (answer: ReturnType<typeof annotateInstructionId>) => {
 describe('annotateInstructionId (instruction-annotate)', () => {
 	it('R1: replaces the value of a key where it stands, and keeps the rest of the comment as written', () => {
 		expect(changed(set('a', 'sdd.state', 'ready'))).toEqual([
-			'-<!-- ail id: a;  sdd.state: draft ; depends: b.md, #b -->',
-			'+<!-- ail id: a;  sdd.state: ready ; depends: b.md, #b -->',
+			'-<!-- ail  sdd.state: draft ; depends: b.md, #b -->',
+			'+<!-- ail  sdd.state: ready ; depends: b.md, #b -->',
 		])
 		expect(changed(set('a', 'depends', 'c.md#{R1, R3..R5}', '#b'))).toContain(
-			'+<!-- ail id: a;  sdd.state: draft ; depends: c.md#{R1, R3..R5}, #b -->',
+			'+<!-- ail  sdd.state: draft ; depends: c.md#{R1, R3..R5}, #b -->',
 		)
 	})
 
 	it('R1: adds a key to the annotation the declaration has', () => {
-		expect(changed(set('p', 'sdd.state', 'draft'))).toEqual([
-			'-<!-- ail id: p -->',
-			'+<!-- ail id: p; sdd.state: draft -->',
+		expect(changed(set('P1', 'sdd.state', 'draft'))).toEqual([
+			'-<!-- ail owner: me -->',
+			'+<!-- ail owner: me; sdd.state: draft -->',
 		])
 	})
 
 	it('R2: adds an annotation where the language places one when the declaration has none', () => {
 		const text = (answer: ReturnType<typeof annotateInstructionId>) =>
 			answer.status === 'rewritten' ? answer.text : answer
-		expect(text(set('UC1', 'sdd.state', 'draft'))).toContain('## **UC1** one\n\n<!-- ail sdd.state: draft -->\n\nText.')
+		expect(text(set('UC1', 'sdd.state', 'draft'))).toContain(
+			'## **UC1** one\n\n<!-- ail sdd.state: draft -->\n\n**P1** Text.',
+		)
 		expect(text(set('R1', 'sdd.from', 'UC1', 'x.md#y'))).toContain(
 			'  - nested\n  <!-- ail sdd.from: UC1, x.md#y -->\n- **R2** second',
 		)
@@ -64,8 +65,8 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 	})
 
 	it('R3: removes a key, and the whole comment when nothing else is in it', () => {
-		expect(changed(set('a', 'sdd.state'))).toContain('+<!-- ail id: a;  depends: b.md, #b -->')
-		expect(changed(set('a', 'depends'))).toContain('+<!-- ail id: a;  sdd.state: draft  -->')
+		expect(changed(set('a', 'sdd.state'))).toContain('+<!-- ail  depends: b.md, #b -->')
+		expect(changed(set('a', 'depends'))).toContain('+<!-- ail  sdd.state: draft  -->')
 		expect(changed(set('R2', 'sdd.from'))).toEqual(['-  <!-- ail sdd.from: UC1 -->'])
 		expect(set('R1', 'sdd.from')).toEqual({ status: 'unchanged', text: file })
 	})
@@ -80,7 +81,7 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 	it('R5: names what stops it', () => {
 		expect(annotateInstructionId('# T\n', 'a.md', 'a', 'x.y', ['z'])).toEqual({ status: 'not-opted-in' })
 		expect(set('nope', 'x.y', 'z')).toEqual({ status: 'not-found' })
-		const twice = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail id: a; x.y: 1 -->\n<!-- ail x.y: 2 -->\n'
+		const twice = '<!-- ail 1.0 -->\n# T\n\n## A\n<!-- ail x.y: 1 -->\n<!-- ail x.y: 2 -->\n'
 		expect(annotateInstructionId(twice, 'a.md', 'a', 'x.y', ['3'])).toEqual({ status: 'repeated-key', lines: [5, 6] })
 	})
 
@@ -102,8 +103,10 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 	})
 
 	it('R1, R3: works on an annotation that holds a problem, and can repair it', () => {
-		expect(on('## A\n<!-- ail id: a; x.y: "one" -->\n', 'a', 'x.y', 'one')).toBe('## A\n<!-- ail id: a; x.y: one -->\n')
-		expect(on('## A\n<!-- ail id: a; x.y: "one" -->\n', 'a', 'x.y')).toBe('## A\n<!-- ail id: a -->\n')
+		expect(on('## A\n<!-- ail owner: me; x.y: "one" -->\n', 'a', 'x.y', 'one')).toBe(
+			'## A\n<!-- ail owner: me; x.y: one -->\n',
+		)
+		expect(on('## A\n<!-- ail owner: me; x.y: "one" -->\n', 'a', 'x.y')).toBe('## A\n<!-- ail owner: me -->\n')
 		expect(on('## **U1** t\n<!-- ail x.y: one --> note\n', 'U1', 'x.y')).toBe('## **U1** t\n note\n')
 	})
 
@@ -134,6 +137,6 @@ describe('annotateInstructionId (instruction-annotate)', () => {
 	})
 
 	it('R7: changes nothing when the items are those the key holds, however they are written', () => {
-		expect(on('## A\n<!-- ail id: a; depends: b.md,c.md -->\n', 'a', 'depends', 'b.md', 'c.md')).toBe('unchanged')
+		expect(on('## A\n<!-- ail depends: b.md,c.md -->\n', 'a', 'depends', 'b.md', 'c.md')).toBe('unchanged')
 	})
 })

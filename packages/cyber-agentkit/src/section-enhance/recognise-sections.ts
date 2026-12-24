@@ -173,7 +173,7 @@ export function recogniseSections(input: {
 			}
 		}
 		const candidates = sections.flatMap((section, index) => {
-			if (section.id !== undefined || taken.has(index)) return []
+			if (section.namespace !== undefined || taken.has(index)) return []
 			if (!entry.headings.has(normalizeHeading(section.heading))) return []
 			if (within && (index <= within.from || (within.to >= 0 && index >= within.to))) return []
 			return [index]

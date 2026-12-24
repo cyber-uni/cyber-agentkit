@@ -73,40 +73,45 @@ describe('readHeadingRun', () => {
 })
 
 describe('withHeadingComment', () => {
-	const write = (body: string) => withHeadingComment(body.split('\n'), 1, '<!-- ail id: a -->').join('\n')
+	const write = (body: string) => withHeadingComment(body.split('\n'), 1, '<!-- ail plugin: p:a -->').join('\n')
 
-	it('E4: merges the comment into the annotation of the run, id first, as format writes it, so it is still read', () => {
+	it('E4: merges the comment into the annotation of the run, in canonical order, as format writes it, so it is still read', () => {
 		const next = write('## A\n<!-- ail depends: #b -->\n\nbody\n')
-		expect(next).toBe('## A\n\n<!-- ail id: a; depends: #b -->\n\nbody\n')
+		expect(next).toBe('## A\n\n<!-- ail depends: #b; plugin: p:a -->\n\nbody\n')
 		const read = readInstructionLayout(`${optIn}${next}`, 'AGENTS.md')
 		expect(read?.layout.comments.filter((comment) => comment.annotation && !comment.target)).toEqual([])
-		const file = `${optIn}${next}\n## B\n\n<!-- ail id: b -->\n\nmore\n`
+		const file = `${optIn}${next}\n## B\n\nmore\n`
 		expect(formatInstructionFile(file, 'AGENTS.md').status).toBe('canonical')
 	})
 
 	it('E4: keeps a run after a blank line, the merged annotation in the place of its first one and a comment without the tag where it stood', () => {
 		expect(write('## A\n\n\n<!-- toc -->\n<!-- ail owner: me -->\n<!-- ail x.y:\n z -->\n\n\nbody\n')).toBe(
-			'## A\n\n<!-- toc -->\n<!-- ail id: a; owner: me; x.y: z -->\n\nbody\n',
+			'## A\n\n<!-- toc -->\n<!-- ail plugin: p:a; owner: me; x.y: z -->\n\nbody\n',
 		)
 	})
 
 	it('E4: an annotation with text after its `-->`, which format keeps as written, gets the comment as its own first line', () => {
 		expect(write('## A\n<!-- ail owner: me --> note\n\nbody\n')).toBe(
-			'## A\n\n<!-- ail id: a -->\n<!-- ail owner: me --> note\n\nbody\n',
+			'## A\n\n<!-- ail plugin: p:a -->\n<!-- ail owner: me --> note\n\nbody\n',
 		)
 	})
 
 	it('E4: a run with no annotation gets the comment as its first line', () => {
-		expect(write('## A\n<!-- toc -->\n\nbody\n')).toBe('## A\n\n<!-- ail id: a -->\n<!-- toc -->\n\nbody\n')
+		expect(write('## A\n<!-- toc -->\n\nbody\n')).toBe('## A\n\n<!-- ail plugin: p:a -->\n<!-- toc -->\n\nbody\n')
 	})
 
 	it('E4: a comment without the tag after a blank line stays text after the new comment', () => {
-		expect(write('## A\n\n<!-- toc -->\n\nbody\n')).toBe('## A\n\n<!-- ail id: a -->\n\n<!-- toc -->\n\nbody\n')
+		expect(write('## A\n\n<!-- toc -->\n\nbody\n')).toBe('## A\n\n<!-- ail plugin: p:a -->\n\n<!-- toc -->\n\nbody\n')
 	})
 
 	it('E4: writes the canonical form under a heading with no run, and keeps the blank lines that end the lines', () => {
-		expect(write('## A\nbody\n')).toBe('## A\n\n<!-- ail id: a -->\n\nbody\n')
-		expect(write('## A\n')).toBe('## A\n\n<!-- ail id: a -->\n')
-		expect(write('## A')).toBe('## A\n\n<!-- ail id: a -->')
+		expect(write('## A\nbody\n')).toBe('## A\n\n<!-- ail plugin: p:a -->\n\nbody\n')
+		expect(write('## A\n')).toBe('## A\n\n<!-- ail plugin: p:a -->\n')
+		expect(write('## A')).toBe('## A\n\n<!-- ail plugin: p:a -->')
+	})
+
+	it('E4: a `depends` merges into the one the run has', () => {
+		const next = withHeadingComment(['## A', '<!-- ail depends: b.md -->'], 1, '<!-- ail depends: c.md -->')
+		expect(next).toEqual(['## A', '', '<!-- ail depends: c.md, b.md -->'])
 	})
 })

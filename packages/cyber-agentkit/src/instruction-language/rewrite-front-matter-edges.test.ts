@@ -8,15 +8,15 @@ const home = `<!-- ail 1.0 -->
 # Example
 
 ## API
-<!-- ail id: api -->
+<!-- c -->
 
 ## References
-<!-- ail id: references -->
+<!-- c -->
 
 intro
 
 ### Detail
-<!-- ail id: detail -->
+<!-- c -->
 
 more
 
@@ -88,11 +88,9 @@ it('rewrites each of two front-matter items that name the same declaration', () 
 })
 
 it('rewrites a same-file edge written in front matter', () => {
-	const text = `${skill('"#notes"')}\n## Notes\n<!-- ail id: notes -->\n`
+	const text = `${skill('"#notes"')}\n## Notes\n`
 	const renamed = renameInstructionIdAcross(text, 'SKILL.md', 'notes', 'sources')
-	expect(renamed?.status === 'rewritten' && renamed.text).toBe(
-		`${skill('"#sources"')}\n## Notes\n<!-- ail id: sources -->\n`,
-	)
+	expect(renamed?.status === 'rewritten' && renamed.text).toBe(`${skill('"#sources"')}\n## sources\n`)
 })
 
 it('stops at an edge whose written text differs from its target, naming the edge and its file', () => {

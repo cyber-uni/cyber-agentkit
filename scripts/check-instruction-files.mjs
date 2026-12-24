@@ -35,6 +35,12 @@ function report(root, args, files) {
 	}
 }
 
+/**
+ * A settled statement with no `from` only warns (design decision D14). The design specs here record who decided in their
+ * own `sdd.decided-by` comments, so that warning does not fail this repository's check.
+ */
+const tolerated = new Set(['unrecorded-source'])
+
 const problemLine = (p) => `${p.file}:${p.line}: ${p.severity} ${p.code}: ${p.message}`
 
 /** One line per problem of the files, and none when every opted-in file passes both checks. */
@@ -47,7 +53,7 @@ export function instructionProblems(root) {
 	const checked = report(root, ['check', '--strict'], paths)
 	const formatted = report(root, ['format', '--check'], paths)
 	const lines = [
-		...checked.failing.map(problemLine),
+		...checked.failing.filter((problem) => !tolerated.has(problem.code)).map(problemLine),
 		...checked.files.filter((one) => one.reason !== null).map((one) => `${one.file}: ${one.status}: ${one.reason}`),
 		// A refused file is refused for its problems, and the strict check above does not report all of them.
 		...formatted.problems.map(problemLine),

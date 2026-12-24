@@ -1,5 +1,5 @@
 import type { InstructionRange } from './instruction-model.js'
-import { parseInstructionFile } from './parse-instruction-file.js'
+import { parseInstructionFile, sectionReach } from './parse-instruction-file.js'
 import { type InstructionNoModel, whyNoModel } from './repeated-declaration.js'
 import { matchAddress } from './section-address.js'
 
@@ -73,8 +73,7 @@ export function findInstructionSection(
 		}
 	}
 	const section = model.sections[match.index]
-	const reach = model.owned.sections.find((owned) => owned.section === match.index)?.reach
-	if (!section || !reach || section.id === undefined || section.idPath === undefined) return { status: 'not-found' }
+	if (!section || section.id === undefined || section.idPath === undefined) return { status: 'not-found' }
 	return {
 		status: 'found',
 		kind: 'section',
@@ -82,7 +81,7 @@ export function findInstructionSection(
 		id: section.id,
 		...(section.namespace === undefined ? {} : { namespace: section.namespace }),
 		idPath: section.idPath,
-		...place(reach),
+		...place(sectionReach(model.sections, match.index)),
 	}
 }
 

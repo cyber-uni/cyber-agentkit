@@ -351,7 +351,7 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 			optedInSkill({
 				'SKILL.md': (optedInSkillFiles['SKILL.md'] as string)
 					.replace('  ail: "1.0"\n', '')
-					.replace(/<!-- ail id: \w+ -->\n/g, ''),
+					.replace(/<!-- ail depends: #\w+ -->\n/g, ''),
 			}),
 		)
 		expect(opted.scopes['trigger']).toBe(plain.scopes['trigger'])
@@ -405,14 +405,14 @@ describe('inputHashes for a skill that opts in (R178, R181, R224 to R228)', () =
 	it('E1: keeps an id-less section root text when the title carries an id, and still reaches the title subtree by an edge (R224, R227)', () => {
 		const files = (depends: string) =>
 			(optedInSkillFiles['SKILL.md'] as string)
-				.replace('# Release notes\n', '# Release notes\n<!-- ail id: top -->\n')
+				.replace('# Release notes\n', '# **P1** Release notes\n')
 				.replace('  ail.depends: "#style"\n', depends)
 		const skill = optedInSkill({ 'SKILL.md': files('') })
 		const before = read(skill)
 		edit(skill, 'SKILL.md', (text) => text.replace('**C2.** No merge', '**C2.** No merged'))
 		expect(changed(before, read(skill))).toEqual(['root'])
-		const reached = optedInSkill({ 'SKILL.md': files('  ail.depends: "#top"\n') })
-		expect(names(read(reached), 'root')).toContain('SKILL.md#top')
+		const reached = optedInSkill({ 'SKILL.md': files('  ail.depends: "#P1"\n') })
+		expect(names(read(reached), 'root')).toContain('SKILL.md#P1')
 	})
 })
 

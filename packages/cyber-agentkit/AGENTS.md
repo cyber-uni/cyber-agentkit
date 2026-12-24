@@ -20,7 +20,7 @@ or `src/helpers/`.
 
 ## Facts about harnesses cite research
 
-<!-- ail depends: ../../AGENTS.md#research -->
+<!-- ail depends: ../../AGENTS.md#research-structure -->
 
 Any claim in this package's source or comments about what a harness does — a manifest path, a
 policy file location, a naming convention — must trace back to `.research/harness-detection` (or a

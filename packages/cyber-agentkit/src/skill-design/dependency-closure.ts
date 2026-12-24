@@ -4,6 +4,7 @@ import { parse } from 'yaml'
 import { isBinaryAsset } from '../assets/asset-name.js'
 import { withoutDeclarationKeys, withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { effectiveFrontMatter } from '../instruction-language/front-matter.js'
+import { sectionReach } from '../instruction-language/index.js'
 import type { InstructionEdge, InstructionModel, InstructionRange } from '../instruction-language/instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from '../instruction-language/parse-instruction-file.js'
 import { findRepeatedDeclaration } from '../instruction-language/repeated-declaration.js'
@@ -177,12 +178,11 @@ export function rootRangesOf(model: InstructionModel, text: string): Instruction
 	const firstSection = model.sections.find((item) => item.level === 2)
 	const preamble = lineRange(bodyStart, firstSection ? firstSection.range.start : text.length)
 	const owned: InstructionRange[] = []
-	const ancestors: { level: number; id: string | undefined }[] = []
+	const ancestors: { level: number; unit: boolean }[] = []
 	for (const section of model.sections) {
 		while (ancestors.length && (ancestors.at(-1) as { level: number }).level >= section.level) ancestors.pop()
-		if (section.id === undefined && !ancestors.some((above) => above.level >= 2 && above.id !== undefined))
-			owned.push(section.range)
-		ancestors.push({ level: section.level, id: section.id })
+		if (!section.unit && !ancestors.some((above) => above.level >= 2 && above.unit)) owned.push(section.range)
+		ancestors.push({ level: section.level, unit: section.unit === true })
 	}
 	return [...model.owned.root, ...owned, preamble].map((range) =>
 		lineRange(Math.max(range.start, bodyStart), Math.max(range.end, bodyStart)),
@@ -558,10 +558,10 @@ export function closureOf(
 			const entries = model?.entries ?? []
 			const entry = entries[match.index]
 			if (!entry) return whole(key)
-			const id = `${key}#${entry.idPath}`
+			const id = `${key}#${entry.name}`
 			if (visited.has(id)) return
 			visited.add(id)
-			part(key, text, `${entry.idPath}`, entry.range)
+			part(key, text, `${entry.name}`, entry.range)
 			queue.push(
 				...(model?.edges ?? [])
 					.filter((item) => item.entry !== undefined && within(entry.range, entries[item.entry]?.range.start ?? -1))
@@ -583,12 +583,13 @@ export function closureOf(
 			return whole(key)
 		}
 		const index = match.index
-		const path = (model.sections[index] as { idPath?: string }).idPath as string
+		const section = model.sections[index] as { name?: string; idPath?: string }
+		const path = section.name ?? (section.idPath as string)
 		const id = `${key}#${path}`
 		if (visited.has(id)) return
 		visited.add(id)
-		const range = model.owned.sections.find((owned) => owned.section === index)?.reach
-		if (!range) return whole(key)
+		// Named by an edge, so it is read alone, from another file too, whether or not its own file makes it a unit (D15).
+		const range = sectionReach(model.sections, index)
 		part(key, text, path, range)
 		queue.push(
 			...model.edges

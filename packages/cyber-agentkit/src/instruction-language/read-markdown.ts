@@ -54,7 +54,7 @@ export function readMarkdown(body: string): MdNode {
 }
 
 /** `line` is the first line of the heading and `last` its last: a setext heading takes two or more. */
-export type Heading = { line: number; last: number; level: number; text: string }
+export type Heading = { line: number; last: number; level: number; text: string; plain: string }
 /**
  * What a comment directly follows, and so describes (instruction-model R42): the heading `index` when only blank lines and
  * other comments stand between them, the paragraph that starts on line `line` (0-based), or the list item that starts on
@@ -73,6 +73,8 @@ export type MarkdownBlocks = {
 	/** The last line of each list item, by the line it starts on: its own text and what is nested in it. */
 	itemEnds: Map<number, number>
 	labels: ItemLabel[]
+	/** The top-level paragraphs: each by the line it starts on, with its last line. */
+	paragraphs: Map<number, number>
 }
 
 const atxPattern = /^ {0,3}#{1,6}(?:[ \t]+(.*?))??(?:[ \t]+#+)?[ \t]*$/
@@ -91,6 +93,7 @@ export function readBlocks(lines: string[], from: number): MarkdownBlocks {
 	const comments: Comment[] = []
 	const itemEnds = new Map<number, number>()
 	const labels: ItemLabel[] = []
+	const paragraphs = new Map<number, number>()
 	const startOf = (node: MdNode) => from + (node.position?.start.line ?? 1) - 1
 	const endOf = (node: MdNode) => from + (node.position?.end.line ?? 1) - 1
 
@@ -128,6 +131,7 @@ export function readBlocks(lines: string[], from: number): MarkdownBlocks {
 				follows = { anchor: { kind: 'heading', index: headings.length - 1 } }
 			} else if (node.type === 'paragraph' && item === undefined && !table) {
 				follows = { anchor: { kind: 'paragraph', line: start }, next: endOf(node) + 1 }
+				paragraphs.set(start, endOf(node))
 			} else if (node.type === 'list') {
 				for (const one of node.children ?? []) {
 					const line = startOf(one)
@@ -141,7 +145,7 @@ export function readBlocks(lines: string[], from: number): MarkdownBlocks {
 		}
 	}
 	visit(readMarkdown(lines.slice(from).join('\n')), undefined)
-	return { headings, comments, itemEnds, labels }
+	return { headings, comments, itemEnds, labels, paragraphs }
 }
 
 /** A heading with its text as written, without the marks around it. */
@@ -154,7 +158,14 @@ function headingOf(node: MdNode, written: string[], line: number): Heading {
 				.slice(0, -1)
 				.map((part) => part.trim())
 				.join(' ')
-	return { line, last: line + written.length - 1, level, text }
+	return { line, last: line + written.length - 1, level, text, plain: plainText(node) }
+}
+
+/** The text a node shows once rendered: its words and code, without marks or comments. */
+function plainText(node: MdNode): string {
+	if (node.type === 'text' || node.type === 'inlineCode') return node.value ?? ''
+	if (node.type === 'html') return ''
+	return (node.children ?? []).map(plainText).join('')
 }
 
 /** Whether a paragraph holds the delimiter row of a GFM table: a row of dashes under its header, both with a `|`. */

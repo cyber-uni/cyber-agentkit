@@ -8,7 +8,7 @@ const optedIn = `<!-- ail 1.0 -->
 # Example
 
 ## Notes
-<!-- ail id: notes -->
+<!-- ail owner: notes -->
 
 ### **UC1** (induced) — one use case
 
@@ -22,7 +22,7 @@ const optedIn = `<!-- ail 1.0 -->
 `
 
 it('R3: a depends edge of the whole file is on the root, and a section edge stays on that heading', () => {
-	const text = '<!-- ail 1.0; depends: a.md -->\n# T\n## Notes\n<!-- ail id: notes; depends: #notes -->\n'
+	const text = '<!-- ail 1.0; depends: a.md -->\n# T\n## Notes\n<!-- ail depends: #notes -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	expect(tree?.root.ail?.edges).toEqual([0])
 	const heading = collect(tree?.root).find((node) => node.ail?.edges !== undefined && node.kind === 'heading')
@@ -130,12 +130,12 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 	)
 	expect(headingLabel?.ail?.labelEnd?.kind).toBe('space')
 	expect(optedIn.slice(headingLabel?.ail?.labelEnd?.range?.start, headingLabel?.ail?.labelEnd?.range?.end)).toBe(' ')
-	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'id'))
+	const annotation = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'owner'))
 	const idKey = annotation?.ail?.annotation?.keys[0]
 	expect(idKey?.items).toEqual(['notes'])
-	expect(optedIn.slice(idKey?.keyRange.start, idKey?.keyRange.end)).toBe('id')
-	expect(idKey?.names.map((name) => name.text)).toEqual(['id'])
-	expect(optedIn.slice(idKey?.names[0]?.range.start, idKey?.names[0]?.range.end)).toBe('id')
+	expect(optedIn.slice(idKey?.keyRange.start, idKey?.keyRange.end)).toBe('owner')
+	expect(idKey?.names.map((name) => name.text)).toEqual(['owner'])
+	expect(optedIn.slice(idKey?.names[0]?.range.start, idKey?.names[0]?.range.end)).toBe('owner')
 	expect(optedIn.slice(idKey?.ranges[0]?.start, idKey?.ranges[0]?.end)).toBe('notes')
 	const depends = collect(tree.root).find((node) => node.ail?.annotation?.keys.some((key) => key.key === 'depends'))
 	const dependsKey = depends?.ail?.annotation?.keys.find((key) => key.key === 'depends')
@@ -151,7 +151,7 @@ it('R3: annotations, Identifiers, sections, entries, and edges overlay the Markd
 
 it('a depends item keeps each grammar part of the target', () => {
 	const text =
-		'<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail id: notes; depends: ref:api#sdd.tool:setup/UC1.2, a.md#notes, #notes -->\n'
+		'<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail depends: ref:api#sdd.tool:setup/UC1.2, a.md#notes, #notes -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const parts = collect(tree?.root)
 		.flatMap((node) => node.ail?.annotation?.keys ?? [])
@@ -190,7 +190,7 @@ it('an annotation keeps the comment frame and the separators', () => {
 })
 
 it('a prefixed key keeps each name and its source range', () => {
-	const text = '<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail id: notes; sdd.state: ready -->\n'
+	const text = '<!-- ail 1.0 -->\n# T\n## Notes\n<!-- ail sdd.state: ready -->\n'
 	const tree = parseInstructionTree(text, 'AGENTS.md')
 	const key = collect(tree?.root)
 		.flatMap((node) => node.ail?.annotation?.keys ?? [])

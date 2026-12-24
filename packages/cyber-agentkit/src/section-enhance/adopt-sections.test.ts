@@ -29,7 +29,7 @@ describe('adopt sections', () => {
 		const done = adopt(text)
 		expect(done).toMatchObject({ status: 'written', optedIn: true, tagged: ['plug:s'] })
 		const written = (done as { text: string }).text
-		expect(written).toBe(`<!-- ail 1.0 -->\n\n# Project\n\n## Commits\n\n<!-- ail id: plug:s -->\n\n${OLD}\n`)
+		expect(written).toBe(`<!-- ail 1.0 -->\n\n# Project\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${OLD}\n`)
 		const model = parseInstructionFile(written, 'AGENTS.md')
 		expect(matchSection(model?.sections ?? [], 'plug:s').status).toBe('found')
 	})
@@ -51,17 +51,17 @@ describe('adopt sections', () => {
 		const text = `# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n${NEW}\n\n## Tail\nEnd.`
 		const written = (adopt(text) as { text: string }).text
 		expect(written).toBe(
-			`<!-- ail 1.0 -->\n\n# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n\n## Tail\nEnd.`,
+			`<!-- ail 1.0 -->\n\n# Project\nIntro   with  odd spacing.\n\n## Mine\nMy own words.\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n\n## Tail\nEnd.`,
 		)
 	})
 
 	it('E11: it writes only the tagged forms, and never the untagged comment or `metadata.instruction-lang` (amend R87)', () => {
 		const comment = (adopt(`# Project\n\n## Commits\n${OLD}\n`) as { text: string }).text
 		expect(comment).toContain('<!-- ail 1.0 -->')
-		expect(comment).toContain('<!-- ail id: plug:s -->')
+		expect(comment).toContain('<!-- ail plugin: plug:s -->')
 		const framed = (adopt(`---\nname: x\n---\n## Commits\n${OLD}\n`) as { text: string }).text
 		expect(framed).toContain('metadata:\n  ail: "1.0"')
-		expect(framed).toContain('<!-- ail id: plug:s -->')
+		expect(framed).toContain('<!-- ail plugin: plug:s -->')
 		for (const text of [comment, framed]) expect(text).not.toMatch(/instruction-lang|<!--\s*id:/)
 	})
 
@@ -81,7 +81,7 @@ describe('adopt sections', () => {
 			status: 'written',
 			optedIn: false,
 			tagged: ['plug:s'],
-			text: `<!-- ail 1.0 -->\n# Project\n\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
+			text: `<!-- ail 1.0 -->\n# Project\n\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		})
 		const plain = '<!-- ail 1.0 -->\n# Project\n\nMine.\n'
 		expect(adopt(plain)).toMatchObject({ status: 'written', optedIn: false, tagged: [], text: plain })
@@ -90,7 +90,7 @@ describe('adopt sections', () => {
 	it('E6: a leading BOM and the CRLF line endings are kept', () => {
 		const done = adopt(`﻿# Project\r\n\r\n## Commits\r\n${NEW}\r\n`)
 		expect((done as { text: string }).text).toBe(
-			`﻿<!-- ail 1.0 -->\r\n\r\n# Project\r\n\r\n## Commits\r\n\r\n<!-- ail id: plug:s -->\r\n\r\n${NEW}\r\n`,
+			`﻿<!-- ail 1.0 -->\r\n\r\n# Project\r\n\r\n## Commits\r\n\r\n<!-- ail plugin: plug:s -->\r\n\r\n${NEW}\r\n`,
 		)
 	})
 
@@ -98,7 +98,7 @@ describe('adopt sections', () => {
 		const plain = `---\nname: x\ndescription: >-\n  Folded   text.\n---\n## Commits\n${NEW}\n`
 		const done = adopt(plain)
 		expect((done as { text: string }).text).toBe(
-			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
+			`---\nname: x\ndescription: >-\n  Folded   text.\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		)
 		expect(done).toMatchObject({ optedIn: true, tagged: ['plug:s'] })
 		const written = (done as { text: string }).text
@@ -113,7 +113,7 @@ describe('adopt sections', () => {
 		expect((note as { text: string }).text).toContain('metadata:\n  ail: "1.0"\n    # note\n  a: 1\n---')
 		const empty = adopt(`---\nmetadata:\n---\n## Commits\n${NEW}\n`)
 		expect((empty as { text: string }).text).toBe(
-			`---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
+			`---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		)
 		const prose = adopt(`---\ndescription: Say ail is on.\n---\n## Commits\n${NEW}\n`)
 		expect(prose).toMatchObject({ status: 'written', optedIn: true })
@@ -124,7 +124,7 @@ describe('adopt sections', () => {
 	it('E8: a nested section takes its last id under a tagged parent, and is left alone when the parent is not tagged', () => {
 		const nested = [plugin({ a: { text: '# Parent\nParent text.\n' }, 'a/b': { text: '## Child\nChild text.\n' } })]
 		const done = adopt('# Project\n\n## Parent\nParent text.\n\n### Child\nChild text.\n', [], nested)
-		expect((done as { text: string }).text).toContain('### Child\n\n<!-- ail id: b -->\n\nChild text.')
+		expect((done as { text: string }).text).toContain('### Child\n\n<!-- ail plugin: plug:a/b -->\n\nChild text.')
 		expect(done).toMatchObject({ tagged: ['plug:a', 'plug:a/b'] })
 		const left = adopt('# Project\n\n## Parent\nMy parent.\n\n### Child\nChild text.\n', [], nested)
 		expect(left).toMatchObject({ status: 'written', tagged: [] })
@@ -134,7 +134,7 @@ describe('adopt sections', () => {
 		const text = `Commits\n-------\n${NEW}\n`
 		const first = adopt(text)
 		expect((first as { text: string }).text).toBe(
-			`<!-- ail 1.0 -->\n\nCommits\n-------\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
+			`<!-- ail 1.0 -->\n\nCommits\n-------\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 		)
 		expect(adopt(text)).toEqual(first)
 	})
@@ -142,10 +142,10 @@ describe('adopt sections', () => {
 	it('E10: an empty front matter block takes the key inside it, one closed by dots takes it before the dots, and none is turned into body text, also with CRLF', () => {
 		const body = `## Commits\n${NEW}\n`
 		const cases: [string, string][] = [
-			[`---\n---\n${body}`, `---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`],
+			[`---\n---\n${body}`, `---\nmetadata:\n  ail: "1.0"\n---\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`],
 			[
 				`---\nname: x\n...\n${body}`,
-				`---\nname: x\nmetadata:\n  ail: "1.0"\n...\n## Commits\n\n<!-- ail id: plug:s -->\n\n${NEW}\n`,
+				`---\nname: x\nmetadata:\n  ail: "1.0"\n...\n## Commits\n\n<!-- ail plugin: plug:s -->\n\n${NEW}\n`,
 			],
 		]
 		for (const [text, expected] of cases) {
@@ -174,14 +174,14 @@ describe('adopt sections', () => {
 			const done = adopt(text, [], list)
 			expect(done).toMatchObject({ status: 'written' })
 			const written = (done as { text: string }).text
-			expect(written, text).toMatch(/\n\n<!-- ail id: [^>]+ -->\n\n/)
+			expect(written, text).toMatch(/\n\n<!-- ail plugin: [^>]+ -->\n\n/)
 			expect(formatInstructionFile(written, 'AGENTS.md').status, text).toBe('canonical')
 		}
 	})
 
 	it('E13: the id joins the annotation under the heading as one comment, id first, so the annotation is still read and the file canonical', () => {
 		const run = '<!-- ail owner: me -->'
-		const merged = '<!-- ail id: plug:s; owner: me -->'
+		const merged = '<!-- ail plugin: plug:s; owner: me -->'
 		for (const [text, lead] of [
 			[`# Project\n\n## Commits\n${run}\n${OLD}\n`, merged],
 			[`# Project\n\n## Commits\n${run}\n\n${OLD}\n`, merged],
@@ -189,7 +189,7 @@ describe('adopt sections', () => {
 			[`# Project\n\n## Commits\n\n<!-- note\nmore -->\n${run}\n\n${OLD}\n`, `<!-- note\nmore -->\n${merged}`],
 			[
 				`# Project\n\n## Commits\n\n<!-- ail owner:\n me -->\n<!-- ail x.tool: y -->\n\n${OLD}\n`,
-				'<!-- ail id: plug:s; owner: me; x.tool: y -->',
+				'<!-- ail plugin: plug:s; owner: me; x.tool: y -->',
 			],
 		] as const) {
 			const done = adopt(text)
@@ -211,7 +211,7 @@ describe('adopt sections', () => {
 		const text = `# Project\r\n\r\n## Commits\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail owner: me -->\r\n\r\n${OLD}\r\n`
 		const written = (adopt(text) as { text: string }).text
 		expect(written).toContain(
-			`## Commits\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail id: plug:s; owner: me -->\r\n\r\n${OLD}\r\n`,
+			`## Commits\r\n\r\n<!-- note\r\nmore -->\r\n<!-- ail plugin: plug:s; owner: me -->\r\n\r\n${OLD}\r\n`,
 		)
 		expect(formatInstructionFile(written, 'AGENTS.md').status).toBe('canonical')
 	})
@@ -220,7 +220,7 @@ describe('adopt sections', () => {
 		const written = (
 			adopt(`# Project\n\n## Commits\n\n<!-- toc: false -->\n\n${OLD}\n`, ['plug:s']) as { text: string }
 		).text
-		expect(written).toContain(`## Commits\n\n<!-- ail id: plug:s -->\n\n<!-- toc: false -->\n\n${OLD}\n`)
+		expect(written).toContain(`## Commits\n\n<!-- ail plugin: plug:s -->\n\n<!-- toc: false -->\n\n${OLD}\n`)
 	})
 
 	it('E14: a file whose front matter writes a declaration twice is refused as one that cannot be read', () => {

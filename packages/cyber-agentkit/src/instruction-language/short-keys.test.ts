@@ -5,8 +5,7 @@ import { findRepeatedDeclaration } from './repeated-declaration.js'
 import { resolveInstructionEdges } from './resolve-edges.js'
 
 const files: Record<string, string> = {
-	'references/controller.md':
-		'<!-- ail 1.0 -->\n# C\n\n## Setup\n<!-- ail id: setup -->\n\n- **R1** one\n- **R2** two\n',
+	'references/controller.md': '<!-- ail 1.0 -->\n# C\n\n## Setup\n<!-- c -->\n\n- **R1** one\n- **R2** two\n',
 	'references/plain.md': '# Plain\n',
 	ctl: 'a file with the name of a short key\n',
 }
@@ -40,7 +39,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 	it('E1: in a dependency, bare or with an address, a group, and a range (R1, R19)', () => {
 		each(
 			ctl,
-			'# T\n<!-- ail id: t; depends: ctl, ctl#setup, ctl#{setup, setup/R1}, ctl#{R1..R2} -->\n',
+			'# T\n<!-- ail depends: ctl, ctl#setup, ctl#{setup, setup/R1}, ctl#{R1..R2} -->\n',
 			({ edges, problems }) => {
 				expect(problems).toEqual([])
 				expect(
@@ -87,7 +86,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 	})
 
 	it('E2: wins over a file of its name, which `./` still names (R2)', () => {
-		each(ctl, '# T\n<!-- ail id: t; depends: ctl, ./ctl -->\n', ({ edges }) => {
+		each(ctl, '# T\n<!-- ail depends: ctl, ./ctl -->\n', ({ edges }) => {
 			expect(edges.map(({ key, path, status }) => [key, path, status])).toEqual([
 				['ctl', 'references/controller.md', 'resolved'],
 				[undefined, 'ctl', 'resolved'],
@@ -106,7 +105,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 			['a.md#x', 'invalid-declaration'],
 			['ref:recipe@1', 'import-version'],
 		] as const)
-			each({ 'imports.k': target }, '# T\n<!-- ail id: t; depends: k -->\n\nSee [k#R1].\n', (model) => {
+			each({ 'imports.k': target }, '# T\n<!-- ail depends: k -->\n\nSee [k#R1].\n', (model) => {
 				expect(codes(model)).toEqual([code, 'unresolved-edge', 'unresolved-mention'])
 				for (const { message } of model.problems.slice(1)) expect(message).toContain('`k` cannot be used')
 			})
@@ -128,7 +127,7 @@ describe('a short key stands for its target (instruction-model K17, imports R1, 
 	it('E1: is seen by no other file, and declared by no key elsewhere in the file (R10, R24)', () => {
 		const model = resolveInstructionEdges(
 			parseInstructionFile(
-				'<!-- ail 1.0 -->\n<!-- ail imports.b: references/plain.md -->\n# T\n<!-- ail id: t; imports.ctl: references/controller.md; depends: ctl#setup, b -->\n',
+				'<!-- ail 1.0 -->\n<!-- ail imports.b: references/plain.md -->\n# T\n<!-- ail imports.ctl: references/controller.md; depends: ctl#setup, b -->\n',
 				'SKILL.md',
 			) as InstructionModel,
 			(path) => (path === 'ctl' || path === 'b' ? undefined : lookup(path)),
@@ -185,7 +184,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 	})
 
 	it('E5: fails for a key declared again, as either kind, and the first counts (R4)', () => {
-		each({ ...ctl, 'implements.ctl': 'references/plain.md' }, '# T\n<!-- ail id: t; depends: ctl -->\n', (model) => {
+		each({ ...ctl, 'implements.ctl': 'references/plain.md' }, '# T\n<!-- ail depends: ctl -->\n', (model) => {
 			expect(codes(model)).toEqual(['duplicate-short-key'])
 			expect(model.edges[0]?.path).toBe('references/controller.md')
 		})
@@ -197,7 +196,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 		const targets = ['a.md, b.md', 'other', 'a.md#x', 'a.md#', 'ref:a#x', 'ref:', 'asset:a#x', 'asset:', 'ref:a@x']
 		for (const target of targets) {
 			const keys = { 'implements.ctl': target, 'imports.other': 'references/plain.md' }
-			each(keys, '# T\n<!-- ail id: t; depends: ctl#x -->\n', (model) => {
+			each(keys, '# T\n<!-- ail depends: ctl#x -->\n', (model) => {
 				expect([target, codes(model)]).toEqual([target, ['invalid-declaration', 'unresolved-edge']])
 				expect(model.edges[0]).toMatchObject({ key: 'ctl', reason: 'unusable-short-key' })
 				expect(model.declarations?.map(({ key }) => key)).toEqual(['other'])
@@ -218,7 +217,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 	it('E7: takes a name after a key for a URL, and keeps it beside the URL, whatever fragment the URL has (R7, R32)', () => {
 		const uses = 'web#other, web#Key_Terms, web#L10-L20, web#a..b, web#{a_b, c.d}, web#{R1..R3}'
 		const names = ['other', 'Key_Terms', 'L10-L20', 'a..b', 'a_b', 'c.d', 'R1', 'R2', 'R3']
-		const body = `# T\n<!-- ail id: t; depends: web, ${uses} -->\n\nSee [${uses.split(', w').join('], [w')}].\n`
+		const body = `# T\n<!-- ail depends: web, ${uses} -->\n\nSee [${uses.split(', w').join('], [w')}].\n`
 		for (const url of urls)
 			each({ 'imports.web': url }, body, (model) => {
 				expect(codes(model)).toEqual([])
@@ -264,9 +263,9 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 	it('E33: takes only the address of a path in square brackets after a key for anything but a URL (R26, R33)', () => {
 		const keys = { 'imports.pic': 'asset:logo.png', 'imports.bad': 'https://example.com/a, https://example.com/b' }
 		each(keys, '# T\n\nSee [pic#123], [pic#a_b], [pic#a], [bad#123], [bad#Key_Terms], and [bad#setup].\n', (model) => {
-			expect(model.mentions?.map(({ target }) => target)).toEqual(['pic#a', 'bad#setup'])
+			expect(model.mentions?.map(({ target }) => target)).toEqual(['pic#a_b', 'pic#a', 'bad#Key_Terms', 'bad#setup'])
 			// `pic` is an asset, which takes no address; `bad` cannot be used.
-			expect(codes(model).sort()).toEqual(['invalid-declaration', 'unresolved-mention', 'unresolved-mention'])
+			expect(codes(model).sort()).toEqual(['invalid-declaration', ...Array(4).fill('unresolved-mention')])
 		})
 	})
 
@@ -282,7 +281,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 
 	it('E6: reads the commas and the `;` of a declared URL (R6, R31)', () => {
 		// A comma with no whitespace after it is part of a URL; one before whitespace separates a list (R6).
-		each({ 'imports.web': 'https://example.com/a,b?c=1,2' }, '# T\n<!-- ail id: t; depends: web#x -->\n', (model) => {
+		each({ 'imports.web': 'https://example.com/a,b?c=1,2' }, '# T\n<!-- ail depends: web#x -->\n', (model) => {
 			expect(codes(model)).toEqual([])
 			expect(model.declarations?.[0]?.target).toBe('https://example.com/a,b?c=1,2')
 			expect(model.edges[0]?.standsFor).toBe('https://example.com/a,b?c=1,2')
@@ -326,7 +325,7 @@ describe('a declaration (instruction-model K18, imports R3 to R9, R12 to R14, R1
 	})
 
 	it('E9: takes no address after a key for an asset, in a dependency or in square brackets (R9)', () => {
-		const body = '# T\n<!-- ail id: t; depends: pic, pic#Fig-2.1 -->\n\nSee [pic#Fig-2.1].\n'
+		const body = '# T\n<!-- ail depends: pic, pic#Fig-2.1 -->\n\nSee [pic#Fig-2.1].\n'
 		each({ 'imports.pic': 'asset:logo.png' }, body, (model) => {
 			expect(codes(model)).toEqual(['unresolved-edge', 'unresolved-mention'])
 			expect(model.declarations?.[0]?.parsed).toEqual({ kind: 'asset', name: 'logo.png' })

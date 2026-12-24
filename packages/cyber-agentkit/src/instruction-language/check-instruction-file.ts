@@ -18,6 +18,11 @@ const failingCodes: readonly InstructionProblemCode[] = [
 	'import-version',
 	'missing-declared-file',
 	'repeated-declaration',
+	'conflicting-annotation',
+	'state-without-id',
+	'missing-state',
+	'missing-source',
+	'broken-seal',
 ]
 
 /** A problem of the file as the check reports it: where it is, and whether it fails the check or only warns. */

@@ -12,21 +12,17 @@ const home = `<!-- ail 1.0 -->
 # Example
 
 ## API
-<!-- ail id: api -->
 
 ### References
-<!-- ail id: references -->
 
 #### Detail
-<!-- ail id: detail -->
 
 - **R1** one
 
 ## User
-<!-- ail id: user; depends: #api/references, #references/detail, #api/references/detail/R1, #R1 -->
+<!-- ail depends: #api/references, #references/detail, #api/references/detail/R1, #R1 -->
 
 ## Other
-<!-- ail id: other -->
 `
 
 const other = {
@@ -35,7 +31,7 @@ const other = {
 # Other
 
 ## Reader
-<!-- ail id: reader; depends: home.md#api/references, home.md#references/detail/R1 -->
+<!-- ail depends: home.md#api/references, home.md#references/detail/R1 -->
 `,
 }
 
@@ -95,12 +91,12 @@ describe('every edge still names its declaration', () => {
 	it('after merging the section they go through into another', () => {
 		expect(targets(mergeInstructionSectionAcross(home, 'home.md', 'other', 'api', [other]))).toEqual({
 			home: [
-				'#other/references',
-				'#other/references/detail',
-				'#other/references/detail/R1',
-				'#other/references/detail/R1',
+				'#other/api/references',
+				'#other/api/references/detail',
+				'#other/api/references/detail/R1',
+				'#other/api/references/detail/R1',
 			],
-			other: ['home.md#other/references', 'home.md#other/references/detail/R1'],
+			other: ['home.md#other/api/references', 'home.md#other/api/references/detail/R1'],
 		})
 	})
 
@@ -110,8 +106,8 @@ describe('every edge still names its declaration', () => {
 			{ ...other, edges: { reader: 'api/references' } },
 		])
 		expect(targets(split)).toEqual({
-			home: ['#api/references', '#api/detail', '#api/detail/R1', '#api/detail/R1'],
-			other: ['home.md#api/references', 'home.md#api/detail/R1'],
+			home: ['#api/references', '#detail', '#api/detail/R1', '#detail/R1'],
+			other: ['home.md#api/references', 'home.md#detail/R1'],
 		})
 	})
 })
@@ -120,32 +116,38 @@ const twins = `<!-- ail 1.0 -->
 # Example
 
 ## A
-<!-- ail id: a -->
 
 ### Notes
-<!-- ail id: notes -->
 
 ## B
-<!-- ail id: b -->
 
 ### Notes
-<!-- ail id: notes -->
 `
 
 it('changes the declaration the address names, not another with the same id', () => {
-	const at = twins.lastIndexOf('id: notes')
+	const at = twins.lastIndexOf('Notes')
 	const renamed = renameInstructionId(twins, 'home.md', 'b/notes', 'log')
-	expect(renamed).toEqual({ status: 'rewritten', text: `${twins.slice(0, at)}id: log -->\n` })
-	const deleted = deleteInstructionId(twins, 'home.md', 'b/notes')
-	expect(deleted?.status === 'rewritten' && deleted.text.slice(0, at - 9)).toBe(twins.slice(0, at - 9))
-	expect(deleted?.status === 'rewritten' && deleted.text.slice(at - 9)).not.toContain('notes')
+	expect(renamed).toEqual({ status: 'rewritten', text: `${twins.slice(0, at)}log\n` })
+	const labelled = twins.replaceAll('### Notes', '### **N1** Notes')
+	const label = labelled.lastIndexOf('**N1**')
+	const deleted = deleteInstructionId(labelled, 'home.md', 'b/N1')
+	expect(deleted?.status === 'rewritten' && deleted.text).toBe(
+		`${labelled.slice(0, label)}${labelled.slice(label + '**N1** '.length)}`,
+	)
 })
 
 it('puts a section moved to the file root under no other section', () => {
 	const moved = moveInstructionSectionAcross(home, 'home.md', 'api/references')
 	if (moved?.status !== 'rewritten') throw new Error('not rewritten')
 	const paths = parseInstructionFile(moved.text, 'home.md')?.sections.map((section) => section.idPath)
-	expect(paths).toEqual([undefined, 'api', 'user', 'other', 'references', 'references/detail'])
+	expect(paths).toEqual([
+		'example',
+		'example/api',
+		'example/user',
+		'example/other',
+		'example/references',
+		'example/references/detail',
+	])
 	expect(moved.text).toContain('\n## References\n')
 	expect(moved.text).toContain('\n### Detail\n')
 })
@@ -155,13 +157,11 @@ it('splits at a heading of the file root that already has the new id', () => {
 # Example
 
 ## Setup
-<!-- ail id: setup -->
 
 ### Configure
-<!-- ail id: configure -->
 
 ## Notes
-<!-- ail id: notes; depends: #setup/configure -->
+<!-- ail depends: #setup/configure -->
 `
 	const choice = { at: 'configure', nextId: 'configure', edges: {} }
 	const split = splitInstructionSectionAcross(text, 'home.md', 'setup', choice)
@@ -170,9 +170,9 @@ it('splits at a heading of the file root that already has the new id', () => {
 })
 
 it('stops when an edge would then name more than one declaration', () => {
-	const text = `${twins}\n## User\n<!-- ail id: user; depends: #a/notes -->\n`
+	const text = `${twins}\n## User\n<!-- ail depends: #a/notes -->\n`
 	const moved = moveInstructionSectionAcross(text, 'home.md', 'a/notes')
-	expect(moved).toEqual({ status: 'ambiguous', paths: ['b/notes', 'notes'] })
+	expect(moved).toEqual({ status: 'ambiguous', paths: ['example/b/notes', 'example/notes'] })
 })
 
 it('keeps the line endings and the byte order mark of each file', () => {

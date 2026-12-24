@@ -1,3 +1,4 @@
+import { isIdentifier } from './identifier.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { parseInstructionFile, readInstructionLayout } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
@@ -5,15 +6,14 @@ import {
 	changeDeclarations,
 	type InstructionChangeRefusal,
 	type InstructionUse,
+	movedPaths,
 	normalizedText,
 	otherFiles,
 	withoutOthers,
 } from './rewrite-uses.js'
-import { idGrammar, matchSection } from './section-address.js'
+import { matchSection } from './section-address.js'
 import { shiftHeadings, subtree, subtreeEnd } from './shift-headings.js'
 import { dependentsAcross, type InstructionTraceDependent } from './trace-instruction-id.js'
-
-const sectionIdPattern = new RegExp(`^${idGrammar}$`)
 
 /** What splitting a section in one opted-in file answers (instruction-split R1 to R8). */
 export type InstructionSplit =
@@ -143,11 +143,12 @@ function planSplit(
 	if (found.status === 'ambiguous') return { status: 'ambiguous', paths: found.paths }
 	const section = model.sections[found.index]
 	if (section?.id === undefined || section.idPath === undefined) return { status: 'not-found' }
-	if (!sectionIdPattern.test(choice.nextId)) return { status: 'invalid-id' }
 	const point = splitPoint(model, found.index, choice.at)
 	if (point.status !== 'found') return point
 	const split = model.sections[point.index] as InstructionSection
-	if (split.id !== undefined && split.id !== choice.nextId) return { status: 'invalid-id' }
+	// The second part is named by its own heading, so the next id is that anchor, or a bold ID to put on it.
+	if (split.id !== choice.nextId && (!isIdentifier(choice.nextId) || isIdentifier(split.id ?? '')))
+		return { status: 'invalid-id' }
 	// The second part starts at this heading, so one above it in the section cannot come after it.
 	const end = subtreeEnd(model.sections, found.index)
 	if (model.sections.slice(point.index, end).some((one) => one.level < split.level))
@@ -179,8 +180,11 @@ function partOf(
 	if (next !== undefined) return next
 	if (use.kind !== 'section' || use.idPath !== plan.first) return undefined
 	const chosen = choiceOf(use.edge, edges, model)
-	if (chosen === plan.second || chosen === nextId) return plan.second
-	return chosen === plan.first || chosen === plan.firstId ? plan.first : null
+	if (chosen === undefined) return null
+	// A part is named as any address is: by its id path or a trailing part of it.
+	const names = (path: string) => path === chosen || path.endsWith(`/${chosen}`)
+	if (chosen === nextId || names(plan.second)) return plan.second
+	return chosen === plan.firstId || names(plan.first) ? plan.first : null
 }
 
 function splitPoint(
@@ -218,27 +222,20 @@ function splitPoint(
 	return { status: 'found', index: only.index }
 }
 
-/** The text with `nextId` declared on the section at `index`, whose heading the id goes right under. */
+/** The text with the section at `index` named `nextId`: as it is when its heading already is, else with the bold ID on it. */
 function declareId(source: string, path: string, index: number, nextId: string): string | undefined {
 	const read = readInstructionLayout(source, path)
 	const heading = read?.layout.headings[index]
 	if (read === undefined || heading === undefined) return undefined
 	if (read.model.sections[index]?.id === nextId) return source
-	const insertAt = read.layout.lines.slice(0, heading.last + 1).join('\n').length
-	const after = source.slice(insertAt)
-	const annotation = after.match(/^\n<!-- ail [^>]*-->/)
-	if (annotation) {
-		const body = annotation[0]
-		if (/\bid:/.test(body)) return undefined
-		const rewritten = body.replace('<!-- ail ', `<!-- ail id: ${nextId}; `)
-		return `${source.slice(0, insertAt)}${rewritten}${source.slice(insertAt + body.length)}`
-	}
-	return `${source.slice(0, insertAt)}\n<!-- ail id: ${nextId} -->${after}`
+	const lines = source.split('\n')
+	lines[heading.line] = (lines[heading.line] as string).replace(/^( {0,3}(?:#{1,6}[ \t]+)?)/, `$1**${nextId}** `)
+	return lines.join('\n')
 }
 
 /**
- * The part the author chose for a use: by the id path or the id of the entry it sits in, then of the section, or by its
- * line as `line:12`.
+ * The part the author chose for a use: by the id path, a trailing part of it, or the id of the entry it sits in, then of
+ * the section, or by its line as `line:12`.
  */
 function choiceOf(
 	use: { line: number; section?: number; entry?: number },
@@ -249,20 +246,7 @@ function choiceOf(
 		use.entry === undefined ? undefined : model.entries?.[use.entry],
 		use.section === undefined ? undefined : model.sections[use.section],
 	]
-	const names = [`line:${use.line}`, ...holders.flatMap((holder) => [holder?.idPath, holder?.id])]
+	const trailing = (path = '') => path.split('/').map((_, at, ids) => ids.slice(at).join('/'))
+	const names = [`line:${use.line}`, ...holders.flatMap((holder) => [...trailing(holder?.idPath), holder?.id])]
 	return names.flatMap((name) => (name === undefined ? [] : (edges[name] ?? [])))[0]
-}
-
-/** The id path each declaration has after a change that keeps their order, by the one it has now, where they differ. */
-function movedPaths(before: InstructionModel, after: InstructionModel): Map<string, string> {
-	const moved = new Map<string, string>()
-	const compare = (was: readonly { idPath?: string }[] = [], now: readonly { idPath?: string }[] = []) => {
-		for (const [index, { idPath }] of was.entries()) {
-			const next = now[index]?.idPath
-			if (idPath !== undefined && next !== undefined && next !== idPath) moved.set(idPath, next)
-		}
-	}
-	compare(before.sections, after.sections)
-	compare(before.entries, after.entries)
-	return moved
 }

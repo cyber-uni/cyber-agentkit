@@ -249,10 +249,16 @@ function splitAt(value: string, mark: string, offset: number): { text: string; s
  */
 export function renderAnnotation(annotations: readonly Annotation[]): string {
 	const version = annotations.find((one) => one.version !== undefined)?.version
-	const keys = annotations.flatMap((one) => one.keys)
+	const keys: AnnotationKey[] = []
+	// One `depends` holds every list, and a record that two agree on is written once (design D16).
+	for (const { key, items } of annotations.flatMap((one) => one.keys)) {
+		const held = mergedKeys.includes(key) ? keys.find((one) => one.key === key) : undefined
+		if (held && key === 'depends') held.items.push(...items)
+		else if (held?.items.join(', ') !== items.join(', ')) keys.push({ key, items: [...items] })
+	}
 	const rank = (key: string) => {
-		const canonical = ['id', 'depends'].indexOf(key)
-		return canonical === -1 ? 2 : canonical
+		const canonical = ['depends', 'plugin', 'seal', 'from'].indexOf(key)
+		return canonical === -1 ? 4 : canonical
 	}
 	const ordered = keys
 		.map((key, index) => ({ key, index }))
@@ -314,8 +320,11 @@ export function reservedSyntax(key: AnnotationKey): string[] {
 	return quoted === undefined ? [] : [`the quoted item \`${quoted}\``]
 }
 
+/** The keys two comments of one block may both write: lists that add up, and records that must agree. */
+export const mergedKeys: readonly string[] = ['depends', 'from', 'seal', 'plugin']
+
 /** The keys the language defines, which the reader acts on: one kept as a key is misplaced. A bare key of any other name is reserved for it (D4). */
-export const coreKeys: readonly string[] = ['id', 'depends']
+export const coreKeys: readonly string[] = ['depends', 'plugin', 'seal', 'from']
 
 /** The comment without a key, the one that holds `item` when given, or nothing when it holds no other part. */
 export function withoutKey(comment: string, key: string, item?: string): string {

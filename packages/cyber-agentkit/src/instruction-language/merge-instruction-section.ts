@@ -1,9 +1,14 @@
-import { type Declaration, droppedDeclaration } from './declaration.js'
+import type { Declaration } from './declaration.js'
 import type { InstructionModel, InstructionSection } from './instruction-model.js'
 import { followed, placeSection } from './move-instruction-section.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import { changeDeclarations, type InstructionChangeRefusal, replaceSpans, withoutOthers } from './rewrite-uses.js'
+import {
+	changeDeclarations,
+	type InstructionChangeRefusal,
+	type InstructionUse,
+	withoutOthers,
+} from './rewrite-uses.js'
 import { matchSection } from './section-address.js'
 import type { InstructionTraceFile } from './trace-instruction-id.js'
 
@@ -60,14 +65,16 @@ export function mergeInstructionSectionAcross(
 	if (unread !== undefined) return unread
 	const plan = planMerge(model, keep, from)
 	if (plan.status !== 'planned') return plan
+	// The merged section keeps its heading, so what named it names the section that stays, and what it holds moves with it.
+	const merged = (use: InstructionUse) => {
+		if (use.idPath === plan.from.idPath) return plan.kept
+		if (plan.from.namespace !== undefined) return undefined
+		return followed(use, plan.from.idPath, `${plan.kept}/${plan.from.id}`)
+	}
 	return changeDeclarations(text, { path, model }, others, {
-		address: (use) => followed(use, plan.from.idPath, plan.kept),
-		idPath: (use) => followed(use, plan.from.idPath, plan.kept) ?? use.idPath,
-		edit: (rewritten) => {
-			const id = droppedDeclaration(rewritten, path, plan.from)
-			if (id === undefined) return { status: 'not-found' as const }
-			return placeSection(replaceSpans(rewritten, [id]), path, plan.from.index, plan.keptIndex)
-		},
+		address: merged,
+		idPath: (use) => merged(use) ?? use.idPath,
+		edit: (rewritten) => placeSection(rewritten, path, plan.from.index, plan.keptIndex),
 	})
 }
 

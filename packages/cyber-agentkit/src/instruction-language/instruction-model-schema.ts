@@ -99,12 +99,38 @@ export const instructionModelSchema = {
 					namespace: {
 						type: 'string',
 						description:
-							"The plugin's name written before the id as `<plugin>:<id>`. Only the always-loaded profile has one, and `id` is the bare id. Absent when the id has none.",
+							'The plugin that claims the section with the key `plugin`. Only the always-loaded profile has one. Absent when none does.',
 					},
+					anchorPath: {
+						type: 'string',
+						description: "The path by heading anchors alone, when a plugin's claim made `idPath` differ from it.",
+					},
+					unit: {
+						const: true,
+						description:
+							'Set when a tool tells the section apart: a bold ID, a plugin claim, or a `depends` of the file names it.',
+					},
+					name: {
+						type: 'string',
+						description: 'The name a tool records it under: the ids of the units above it, then its own.',
+					},
+					seal: {
+						type: 'string',
+						description: 'The fingerprint of the text its settled state covers (the key `seal`).',
+					},
+					covered: {
+						type: 'string',
+						description: 'The fingerprint of that text now; only a section with a settled state has one.',
+					},
+					state: {
+						type: 'string',
+						description: 'Known values: approved, decided, accepted, tentative, derived, borrowed, assumed.',
+					},
+					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					idPath: {
 						type: 'string',
 						description:
-							"The ids of the section's ancestors that declare one, outermost first, then its own, joined by `/`; the first id carries its namespace as `<plugin>:<id>`. Absent when the section has no id.",
+							"The ids of the section's ancestors, outermost first, then its own, joined by `/`; a plugin's claim starts it anew, as `<plugin>:<its name>`. Absent when the section has no id.",
 					},
 					range,
 				},
@@ -189,8 +215,22 @@ export const instructionModelSchema = {
 					idPath: {
 						type: 'string',
 						description:
-							"The entry's address: the id path of the nearest section with an id at or above it, then `/` and the id; the id alone for an entry of the file root. Absent when it has no id.",
+							"The entry's address: the id path of its section, then `/` and the id; the id alone for an entry of the file root. Absent when it has no id.",
 					},
+					anchorPath: {
+						type: 'string',
+						description: 'The path by heading anchors alone, when it differs from `idPath`.',
+					},
+					name: {
+						type: 'string',
+						description:
+							'The name a tool records it under: the name of the nearest unit above it, then `/` and the id.',
+					},
+					state: {
+						type: 'string',
+						description: 'Known values: approved, decided, accepted, tentative, derived, borrowed, assumed.',
+					},
+					from: { type: 'string', description: 'Who or what the state came from (the key `from`).' },
 					section: { type: 'integer', minimum: 0 },
 					line: { type: 'integer', minimum: 1 },
 					range,
@@ -228,7 +268,7 @@ export const instructionModelSchema = {
 					code: {
 						type: 'string',
 						description:
-							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, misplaced-tool-key.',
+							'Known values: duplicate-id, invalid-id, extra-id, unresolved-edge, unresolved-mention, hidden-mention, reserved-syntax, trailing-text, unplaced-version, unknown-version, unplaced-annotation, malformed-annotation, unreadable-annotation, excluded-region, duplicate-short-key, invalid-short-key, invalid-declaration, import-version, missing-declared-file, repeated-declaration, misplaced-tool-key, removed-id-key, multiple-comments, conflicting-annotation, state-without-id, missing-state, joined-state, missing-source, unrecorded-source, broken-seal, unsealed-section.',
 					},
 					message: { type: 'string' },
 					section: { type: 'integer', minimum: 0 },

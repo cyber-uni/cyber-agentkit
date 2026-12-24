@@ -40,7 +40,7 @@ async function run(...args: string[]): Promise<number> {
 	}
 }
 
-const body = '# T\n\n## A\n\n<!-- ail id: a -->\n\nText.\n\n## B\n\n<!-- ail id: b -->\n'
+const body = '# T\n\n## A\n\nText.\n\n## B\n'
 const twice = (rest = body) =>
 	`---\nmetadata:\n  ail: "1.0"\n  ail.imports.ctl: ./a.md\n  ail.imports.ctl: ./b.md\n---\n${rest}`
 
@@ -65,7 +65,7 @@ metadata:
 
 ## A
 
-<!-- ail id: a; depends: web#other, web#123 -->
+<!-- ail depends: web#other, web#123 -->
 
 See [web#other] and [web#123].
 `,

@@ -1,7 +1,15 @@
 import { droppedDeclaration, findDeclaration } from './declaration.js'
 import { parseInstructionFile } from './parse-instruction-file.js'
 import { type InstructionNoModel, repeatedAmong, whyNoModel } from './repeated-declaration.js'
-import { changeDeclarations, type InstructionChangeRefusal, replaceSpans, under, writtenAt } from './rewrite-uses.js'
+import {
+	changeDeclarations,
+	type InstructionChangeRefusal,
+	movedPaths,
+	normalizedText,
+	replaceSpans,
+	type Span,
+	writtenAt,
+} from './rewrite-uses.js'
 import { dependentsAcross, type InstructionTraceDependent, type InstructionTraceFile } from './trace-instruction-id.js'
 
 /** What deleting an address in one opted-in file answers (instruction-delete R1 to R5). */
@@ -46,14 +54,18 @@ export function deleteInstructionIdAcross(
 	if (unread !== undefined) return unread
 	const found = findDeclaration(model, address)
 	if (found.status !== 'found') return found
+	// A heading's anchor is no declaration that can be taken out: only a bold ID or a plugin's claim is.
+	const source = normalizedText(text)
+	if (droppedDeclaration(source, path, found) === undefined) return { status: 'invalid-id' }
 	const dependents = dependentsAcross({ path, model }, others, (use) => writtenAt(use, found.idPath) !== undefined)
 	if (dependents.length > 0)
 		return { status: 'has-dependents', dependents: dependents.map(({ section: _, entry: __, ...one }) => one) }
-	const parent = found.idPath.slice(0, found.idPath.lastIndexOf('/') + 1)
+	const span = droppedDeclaration(source, path, found) as Span
+	// The section takes its anchor for the id that goes, so what is under it moves to that path.
+	const moved = movedPaths(model, parseInstructionFile(replaceSpans(source, [span]), path) ?? model)
 	const changed = changeDeclarations(text, { path, model }, others, {
 		address: () => undefined,
-		idPath: (use) =>
-			under(use.idPath, found.idPath) ? `${parent}${use.idPath.slice(found.idPath.length + 1)}` : use.idPath,
+		idPath: (use) => moved.get(use.idPath) ?? use.idPath,
 		edit: (source) => {
 			const span = droppedDeclaration(source, path, found)
 			return span === undefined ? { status: 'not-found' as const } : replaceSpans(source, [span])

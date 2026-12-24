@@ -20,8 +20,7 @@ function composed(upper: string, lower: string) {
 	return { content: resolved.content ?? '', model: model && resolveInstructionEdges(model, () => undefined) }
 }
 const front = (lines: string, body: string, more = '') => `---\n${more}metadata:\n  ail: "1.0"\n${lines}---\n\n${body}`
-const use = (heading: string, target: string) =>
-	`## ${heading}\n\n<!-- ail id: ${heading.toLowerCase()}; depends: ${target} -->\n\nText.\n`
+const use = (heading: string, target: string) => `## ${heading}\n\n<!-- ail depends: ${target} -->\n\nText.\n`
 const declared = (model: ReturnType<typeof composed>['model']) =>
 	Object.fromEntries((model?.declarations ?? []).map((one) => [one.key, `${one.kind} ${one.target}`]))
 const stands = (model: ReturnType<typeof composed>['model']) => (model?.edges ?? []).map((edge) => edge.standsFor)
