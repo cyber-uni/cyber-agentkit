@@ -1,8 +1,8 @@
 # cyber-agentkit harness remove
 
-> Remove harnesses from the repo declaration, or the user one with `--scope user`. A harness the other tier declares stays declared.
+> Remove harnesses from the repo declaration, or your own with `--scope local` or `--scope user`. A harness another tier declares stays declared.
 
-Remove harnesses from the repo declaration, or the user one with `--scope user`. A harness the other tier declares stays declared.
+Remove harnesses from the repo declaration, or your own with `--scope local` or `--scope user`. A harness another tier declares stays declared.
 
 ## Synopsis
 
@@ -21,6 +21,6 @@ cyber-agentkit harness remove <arguments> [options]
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `--root` | string | no | The repository root, whose `.agents/references/` holds the repo declaration. Defaults to the nearest folder at or above the current directory holding `.git`. |
-| `--scope` | string | no | The declaration to change: repo (default), `.agents/references/harnesses.yaml` at the root, or user, `~/.agents/references/harnesses.yaml`. |
+| `--scope` | string | no | The declaration to change: repo (default), `.agents/references/harnesses.yaml` at the root; local, only you in this repository, kept in the git folder its worktrees share; or user, `~/.agents/references/harnesses.yaml`. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).

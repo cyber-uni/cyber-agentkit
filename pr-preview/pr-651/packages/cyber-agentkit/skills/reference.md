@@ -24,7 +24,7 @@ The harness loads the skill when a request matches its description:
 | write a new reference from text the author gives: for the repository, the user, a plugin to ship, or a skill's default; or stub an interface | Create |
 | edit the user's own reference file in place | Update |
 | choose what a name builds on, settle an ambiguous name, change what a reference says, or revise a stale one | Customize |
-| remove a repo, user, or project-section contribution | Delete |
+| remove a repo, local, user, or project-section contribution | Delete |
 | bring reference files written for version 1 to the 2.0 form, or rename them as a plugin renamed their names, as a `reference-legacy-format` or `reference-renamed` warning asks | Migrate |
 | answer a how-do-I, what-is, or why question about the reference system itself (naming, interfaces, merging, layers), as `/reference docs <query>` | Docs |
 | make a skill load a reference | Wire a skill |

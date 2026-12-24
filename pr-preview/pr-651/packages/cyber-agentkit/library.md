@@ -35,7 +35,8 @@ if (harness !== 'unknown') skillsDirectories(harness)
 
 ## Reference documents
 
-`loadReference()` composes a named document from its contributions in the managed, repo, user, plugin, and default tiers.
+`loadReference()` composes a named document from its contributions in the managed, local, repo, user, plugin, and default
+tiers.
 `createReference()`, `customizeReference()`, and `deleteReference()` write and delete a contribution, as the
 `create`, `customize`, and `delete` subcommands do; `customizeReference()` runs no model. `migrateReferences()`
 returns the plan `reference migrate` prints, and applies it with `write: true`. `referenceImplementations()` lists the implementations

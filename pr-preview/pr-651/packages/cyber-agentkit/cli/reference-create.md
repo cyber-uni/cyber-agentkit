@@ -1,8 +1,8 @@
 # cyber-agentkit reference create
 
-> Start a contribution in the repo or user tier, a folder's project section, or a plugin's or a skill's source folder, from a template or an interface. Never overwrites a file with a body; writes a file a contribution above hides, with a warning.
+> Start a contribution in the repo, local, or user tier, a folder's project section, or a plugin's or a skill's source folder, from a template or an interface. Never overwrites a file with a body; writes a file a contribution above hides, with a warning.
 
-Start a contribution in the repo or user tier, a folder's project section, or a plugin's or a skill's source folder, from a template or an interface. Never overwrites a file with a body; writes a file a contribution above hides, with a warning.
+Start a contribution in the repo, local, or user tier, a folder's project section, or a plugin's or a skill's source folder, from a template or an interface. Never overwrites a file with a body; writes a file a contribution above hides, with a warning.
 
 ## Synopsis
 
@@ -21,7 +21,7 @@ cyber-agentkit reference create <arguments> [options]
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `--root` | string | no | The repository root: its `.agents/references/` is the repo tier, and its `package.json` names the dependency plugins. Defaults to the nearest folder at or above the current directory holding `.git`, else the current directory. |
-| `--scope` | string | no | Tier to write: repo (default), `.agents/references/` at the root, or user, `~/.agents/references/`. |
+| `--scope` | string | no | Tier to write: repo (default), `.agents/references/` at the root; local, only you in this repository, kept in the git folder its worktrees share and never committed; or user, `~/.agents/references/`. |
 | `--in` | string | no | A folder strictly below the root, which must exist and not be ignored by git: acts on its project section, `<folder>/.agents/references/<name>.md`. |
 | `--plugin` | string | no | A plugin's source folder in this repository: acts on its `references/<name>.md`. |
 | `--default` | string | no | A skill's source folder in this repository: acts on its `references/<name>.default.md`. |

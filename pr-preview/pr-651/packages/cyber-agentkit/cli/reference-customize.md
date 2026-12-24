@@ -1,8 +1,8 @@
 # cyber-agentkit reference customize
 
-> Customize a name for the repo or user tier, or a folder's project section, running no model: pick what it builds on (`extends`), write a body generated from a request with its record, or print what the generator reads (--base). Writes a file a contribution above hides, with a warning.
+> Customize a name for the repo, local, or user tier, or a folder's project section, running no model: pick what it builds on (`extends`), write a body generated from a request with its record, or print what the generator reads (--base). Writes a file a contribution above hides, with a warning.
 
-Customize a name for the repo or user tier, or a folder's project section, running no model: pick what it builds on (`extends`), write a body generated from a request with its record, or print what the generator reads (--base). Writes a file a contribution above hides, with a warning.
+Customize a name for the repo, local, or user tier, or a folder's project section, running no model: pick what it builds on (`extends`), write a body generated from a request with its record, or print what the generator reads (--base). Writes a file a contribution above hides, with a warning.
 
 ## Synopsis
 
@@ -22,7 +22,7 @@ cyber-agentkit reference customize <arguments> [options]
 | Option | Type | Required | Description |
 | --- | --- | --- | --- |
 | `--root` | string | no | The repository root: its `.agents/references/` is the repo tier, and its `package.json` names the dependency plugins. Defaults to the nearest folder at or above the current directory holding `.git`, else the current directory. |
-| `--scope` | string | no | Tier to write: repo (default), `.agents/references/` at the root, or user, `~/.agents/references/`. |
+| `--scope` | string | no | Tier to write: repo (default), `.agents/references/` at the root; local, only you in this repository, kept in the git folder its worktrees share and never committed; or user, `~/.agents/references/`. |
 | `--in` | string | no | A folder strictly below the root, which must exist and not be ignored by git: acts on its project section, `<folder>/.agents/references/<name>.md`. Takes no --extends or --merge. |
 | `--default` | string | no | The calling skill's folder, read only: its `references/<name>.default.md` joins the stack as the `default` tier. |
 | `--plugin` | string | no | Not accepted: customize never writes a plugin's file; an author uses `create --plugin`. |

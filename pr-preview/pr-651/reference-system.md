@@ -23,6 +23,7 @@ A reference splits that text out and gives it a name. Several places can then ho
 - the plugin that ships it;
 - the skill that loads it, as a bundled default;
 - one user, in `~/.agents/references/`;
+- one user in one repository, in the git folder of the clone;
 - a repository, in `.agents/references/`;
 - a folder of the repository, for work in that folder;
 - an administrator, for every user of a harness on the machine.

@@ -1,8 +1,8 @@
 # cyber-agentkit harness list
 
-> List the declared harnesses: each with the files that declare it, the repo and user declarations combined, and any entry that is not a harness ID.
+> List the declared harnesses: each with the files that declare it, the local, repo, and user declarations combined, and any entry that is not a harness ID.
 
-List the declared harnesses: each with the files that declare it, the repo and user declarations combined, and any entry that is not a harness ID.
+List the declared harnesses: each with the files that declare it, the local, repo, and user declarations combined, and any entry that is not a harness ID.
 
 ## Synopsis
 
