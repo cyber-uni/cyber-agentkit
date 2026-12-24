@@ -12,7 +12,8 @@ To release a new version:
 
 1. Add a changeset for `vscode-ail` with each change that users will notice (`pnpm changeset`).
 2. Merge the `chore: version packages` pull request. It sets the version and the changelog, and the release then adds the
-   tag and the GitHub release. It publishes nothing to npm, since the package is private.
+   tag and the GitHub release. The extension does not go to npm, but this pull request is shared: merging it also
+   publishes `cyber-agentkit` when that has changes waiting.
 3. Start the `publish-vscode` workflow on `main` and approve it.
 
 A change to the grammar in `ail-textmate` reaches users through this extension, so its changeset names `vscode-ail`.
