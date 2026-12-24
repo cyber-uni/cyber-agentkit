@@ -122,6 +122,25 @@ function strippedCopy(canonical: string): string {
 	return `---\n${frontmatter}\n---\n${body}`
 }
 
+/**
+ * Whether the file of `folder`, a path relative to it, is a copy `defaults` writes and `defaults --check` calls
+ * `current`: `references/<name>.default.md`, or a data reference's `<name>.default.meta.md`, holding what the plugin's
+ * canonical `<name>` renders to. A copy that has drifted, or one the plugin owns no reference for, is not one.
+ */
+export function isCurrentCopy(folder: string, file: string, pluginRoot: string): boolean {
+	const parsed = /^references\/([^/]+)$/.exec(file)
+	const copy = parsed && parseDefaultFile(parsed[1] as string)
+	if (!copy) return false
+	const extension = canonicalExtension(pluginRoot, copy.name)
+	const isMeta = copy.extension === '.meta.md'
+	// A Markdown copy comes from a Markdown reference; a metadata copy from the metadata file beside a data reference.
+	if (extension === undefined || (isMeta ? extension === '.md' : copy.extension !== '.md' || extension !== '.md'))
+		return false
+	const canonical = join(pluginRoot, 'references', `${copy.name}${isMeta ? '.meta.md' : '.md'}`)
+	if (!existsSync(canonical)) return false
+	return readFileSync(join(folder, file), 'utf8') === bundledCopy(readFileSync(canonical, 'utf8'), copy.name)
+}
+
 /** The plugin root of a folder: the nearest folder at or above it that carries a plugin manifest. */
 export function pluginRootOf(folder: string): string | undefined {
 	let dir = resolve(folder)
