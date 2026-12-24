@@ -96,9 +96,9 @@ example, applies as <code dir="auto">patch</code>, not as <code dir="auto">repla
 <p>A file with no <code dir="auto">notice</code> in its frontmatter is not a version 1 form, but <code dir="auto">check</code> warns <code dir="auto">notice-missing</code> on it and
 <code dir="auto">migrate</code> adds the notice, so an agent that opens the file by path learns that another tier may override it.</p>
 <p><code dir="auto">reference migrate</code> finds these files, and the files under a name a plugin renamed, and prints the
-plan: each file, its tier, and the change. It writes nothing until you add <code dir="auto">--write</code>. It reads the repo
-tier, the user tier, and every project section. With <code dir="auto">--plugin &lt;folder&gt;</code> or <code dir="auto">--default &lt;folder&gt;</code>, it
-reads only that folder instead. A user-tier file has no git history to
+plan: each file, its tier, and the change. It writes nothing until you add <code dir="auto">--write</code>. It reads the repo,
+user, and local tiers, and every project section. With <code dir="auto">--plugin &lt;folder&gt;</code> or <code dir="auto">--default &lt;folder&gt;</code>, it
+reads only that folder instead. A user-tier or local-tier file has no git history to
 restore it, so read its rows before you apply them. No earlier version read a qualified-name override, so
 applying one turns on an override that never applied. A change it cannot make safely is a <code dir="auto">manual</code> row
 that says what to do. These are:</p>

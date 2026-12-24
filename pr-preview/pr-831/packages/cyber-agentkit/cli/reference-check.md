@@ -47,7 +47,7 @@ Check the references a plugin's source folder ships.
 cyber-agentkit reference check --plugin packages/my-plugin
 ```
 
-Each file in the folder's `references/` is checked as `<plugin>/<name>`, composed through the plugin's own stack, though the plugin is not installed. No repo or user file joins. Exits with code 1.
+Each file in the folder's `references/` is checked as `<plugin>/<name>`, composed through the plugin's own stack, though the plugin is not installed. No repo, local, or user file joins. Exits with code 1.
 
 ```text
 error: <project>/packages/my-plugin holds no plugin manifest, so it is not a plugin folder.
