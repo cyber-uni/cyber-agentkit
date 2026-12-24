@@ -169,3 +169,30 @@ describe('the shipped skills', () => {
 		})
 	}
 })
+
+describe('checkShape links with a stray percent sign (#821)', () => {
+	it('reads such a path as written, so a missing file is reported with the file that links it', () => {
+		const md = `${goodSkillMd}\nSee [create](references/create.md).\n`
+		const skill = makeSkill({ 'SKILL.md': md, 'references/create.md': 'See [x](100%.md).' })
+		expect(byId(checkShape(skill))['SHP-2']).toMatchObject({
+			status: 'fail',
+			file: 'references/create.md',
+			message: 'references/create.md links references/100%.md, which does not exist',
+		})
+	})
+
+	it('reads such an anchor as written, so a missing heading is reported', () => {
+		const md = `${goodSkillMd}\nSee [a](references/a.md#100%).\n`
+		const skill = makeSkill({ 'SKILL.md': md, 'references/a.md': '## Run\n' })
+		expect(byId(checkShape(skill))['SHP-2']).toMatchObject({
+			status: 'fail',
+			message: 'SKILL.md links references/a.md#100%, a heading that does not exist',
+		})
+	})
+
+	it('still resolves a validly encoded path and anchor', () => {
+		const md = `${goodSkillMd}\nSee [a](references/my%20file.md#caf%C3%A9) and [b](references/100%.md).\n`
+		const skill = makeSkill({ 'SKILL.md': md, 'references/my file.md': '## Café\n', 'references/100%.md': 'x' })
+		expect(byId(checkShape(skill))['SHP-2']).toMatchObject({ status: 'pass' })
+	})
+})

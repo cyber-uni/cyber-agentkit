@@ -104,3 +104,11 @@ describe('checkCriteria', () => {
 		}
 	})
 })
+
+describe('criteriaItems links with a stray percent sign (#821)', () => {
+	it('reads the link as written', () => {
+		const md = `${goodSkillMd}\nSee [x](100%.md) and [a](references/100%.md).\n`
+		const skill = makeSkill({ 'SKILL.md': md, 'references/100%.md': '## Done when\n\n- **C99** It runs.\n' })
+		expect(criteriaItems(skill)?.ids).toContain('C99')
+	})
+})

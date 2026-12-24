@@ -233,3 +233,22 @@ describe('checkLayout', () => {
 		expect(outcome?.message).not.toContain('release-notes.spec.md')
 	})
 })
+
+describe('checkLayout links with a stray percent sign (#821)', () => {
+	const shp8 = (files: Record<string, string>) =>
+		byId(checkLayout(skillAt('skills', files, { 'skills/other.md': 'x' })))['SHP-8']
+
+	it('SHP-8 reads the link as written, inside the folder or outside it', () => {
+		expect(shp8({ 'SKILL.md': `${goodSkillMd}\nSee [x](100%.md).\n` })).toMatchObject({ status: 'pass' })
+		expect(shp8({ 'SKILL.md': `${goodSkillMd}\nSee [x](../100%.md#a).\n` })).toMatchObject({
+			status: 'fail',
+			message: 'SKILL.md points to ../100%.md, outside the skill folder',
+		})
+	})
+
+	it('SHP-8 still follows the other links of a file a run loads to a declared path', () => {
+		const md = `${goodSkillMd}\nSee [x](100%.md), then [a](references/a.md).\n`
+		const a = '<!-- ail 1.0; imports.up: ../../other.md -->\n\n# A\n'
+		expect(shp8({ 'SKILL.md': md, 'references/a.md': a })).toMatchObject({ status: 'fail', file: 'references/a.md' })
+	})
+})

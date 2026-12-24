@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { withoutDeclarations } from '../instruction-language/declaration-text.js'
 import { backtickedNames, loadsIn, withoutFences } from '../references/reference-loads.js'
-import { isExternal, linkTargets } from './skill-text.js'
+import { decodeLink, isExternal, linkTargets } from './skill-text.js'
 
 /**
  * What a named reference that does not opt in reaches (R178): the files its Markdown links name, resolved against the
@@ -20,14 +20,6 @@ export type ReferenceReach = {
 const isFile = (path: string) => existsSync(path) && statSync(path).isFile()
 const isMarkdownFile = (path: string) => /\.mdx?$/i.test(path)
 
-const unescaped = (target: string) => {
-	try {
-		return decodeURIComponent(target)
-	} catch {
-		return target
-	}
-}
-
 /** Walks the links and loads of `text`, a named reference's content, whose own folder is `folder`. */
 export function walkReference(text: string, folder: string | undefined, declared: Set<string>): ReferenceReach {
 	const names = new Set<string>()
@@ -42,7 +34,7 @@ export function walkReference(text: string, folder: string | undefined, declared
 		if (from === undefined) continue
 		for (const target of linkTargets(next.text)) {
 			if (isExternal(target)) continue
-			const path = resolve(from, unescaped(target.split('#')[0] as string))
+			const path = resolve(from, decodeLink(target.split('#')[0] as string, decodeURIComponent))
 			if (files.has(path) || !isFile(path)) continue
 			const raw = readFileSync(path, 'utf8')
 			// A declaration of a short key is no input, and names nothing the file reaches (skill-design/test R253).

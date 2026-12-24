@@ -1,7 +1,7 @@
 import { backtickedNames, declaredLoads, loadsIn, withoutFences } from '../references/reference-loads.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
-import { isExternal, linkTargets, resolveIn } from './skill-text.js'
+import { decodeLink, isExternal, linkTargets, resolveIn } from './skill-text.js'
 
 /** The name a link to `references/<name>.default.<ext>`, or its `.default.meta.md`, holds a bundled copy of. */
 function defaultOf(path: string): string | undefined {
@@ -34,7 +34,7 @@ export function checkReferenceLinks(skill: SkillFiles, known?: (name: string) =>
 		const seen = new Set<string>()
 		for (const written of linkTargets(text)) {
 			if (isExternal(written)) continue
-			const target = resolveIn(from, decodeURI(written.split('#')[0] as string))
+			const target = resolveIn(from, decodeLink(written.split('#')[0] as string))
 			const name = defaultOf(target)
 			if (name === undefined || !loaded.has(name) || seen.has(target)) continue
 			seen.add(target)

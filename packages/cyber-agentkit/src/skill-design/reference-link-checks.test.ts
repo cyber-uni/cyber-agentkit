@@ -62,3 +62,13 @@ describe('checkReferenceLinks (SHP-27)', () => {
 		expect(checkReferenceLinks(skill, known).status).toBe('pass')
 	})
 })
+
+describe('checkReferenceLinks links with a stray percent sign (#821)', () => {
+	it('reads the link as written and still checks the others', () => {
+		const skill = makeSkill({
+			'SKILL.md': skillMd(declared, 'See [x](100%.md) and [default](references/sdd.controllers.default.md#100%).'),
+			'references/sdd.controllers.default.md': 'Controllers.\n',
+		})
+		expect(checkReferenceLinks(skill, known)).toMatchObject({ status: 'fail', file: 'SKILL.md' })
+	})
+})

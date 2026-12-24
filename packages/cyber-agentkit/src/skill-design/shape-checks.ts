@@ -2,7 +2,15 @@ import { existsSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
-import { headingAnchors, inOwnFolder, isExternal, linkTargets, plainPaths, resolveIn } from './skill-text.js'
+import {
+	decodeLink,
+	headingAnchors,
+	inOwnFolder,
+	isExternal,
+	linkTargets,
+	plainPaths,
+	resolveIn,
+} from './skill-text.js'
 
 type Visit = { text: string; from: string; file: string }
 
@@ -48,14 +56,14 @@ export function checkShape(skill: SkillFiles): CheckOutcome[] {
 		for (const written of linkTargets(text)) {
 			if (isExternal(written)) continue
 			const [path = '', anchor] = written.split('#') as [string, string | undefined]
-			const target = path ? resolveIn(from, decodeURI(path)) : file
+			const target = path ? resolveIn(from, decodeLink(path)) : file
 			if (path && !existsSync(join(skill.folder, target))) {
 				broken.push({ file, message: `${file} links ${target}, which does not exist` })
 				continue
 			}
 			if (anchor && target.endsWith('.md')) {
 				const found = anchors(target)
-				if (found && !found.has(decodeURI(anchor).toLowerCase()))
+				if (found && !found.has(decodeLink(anchor).toLowerCase()))
 					broken.push({ file, message: `${file} links ${target}#${anchor}, a heading that does not exist` })
 			}
 			if (!path || reached.has(target)) continue
