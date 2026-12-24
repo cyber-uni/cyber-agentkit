@@ -266,7 +266,7 @@ not change the category rate.</p>
 </tr>
 <tr>
 <td><code dir="auto">skill-called</code>, <code dir="auto">skill-not-called</code>, <code dir="auto">skill-before</code></td>
-<td>The run’s skill-call log, <code dir="auto">.skill-test/skill-calls.jsonl</code>, with no model call</td>
+<td>The run’s skill-call log, <code dir="auto">.skill-test/skill-calls.jsonl</code>, with no model call. It holds each call to a <a href="#stubs">stub</a></td>
 </tr>
 <tr>
 <td><code dir="auto">script</code></td>
@@ -305,6 +305,9 @@ this skill sent, and the other checks grade what it did with the canned reply.</
 <p>An entry holds for a call that matches its <code dir="auto">matches</code> or <code dir="auto">with</code>, and the first one that holds answers. <code dir="auto">nth</code> holds
 only for that call number. A reply may also carry the file changes the real skill would make, as a <code dir="auto">patch</code> applied with
 <code dir="auto">git apply</code> or a <code dir="auto">files</code> folder copied over the run’s folder. A case may not stub the skill under test.</p>
+<p>A call to a stub counts for a skill check however the model makes it. A model that already holds the stub’s text may
+run the stub’s reply script again from a shell, with no skill call. The log records that call under the stub’s name
+without the plugin prefix, and a call made with the skill tool is still counted once.</p>
 <div class="sl-heading-wrapper level-h2"><h2 id="eval-folders">Eval folders</h2><a class="sl-anchor-link" href="#eval-folders"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore>Section titled “Eval folders”</span></a></div>
 <p>A skill split in parts can group its outcome cases by part. An eval folder <code dir="auto">evals/&lt;name&gt;/</code> holds the cases of
 <code dir="auto">references/&lt;name&gt;.md</code>:</p>
