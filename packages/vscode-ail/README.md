@@ -1,7 +1,7 @@
-# Agent Instruction Language for VS Code
+# Agent Instruction Language (AIL) for VS Code
 
 Syntax highlighter for the
-[Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) (AIL) in Markdown files,
+[Agent Instruction Language](https://cyber-uni.github.io/cyber-agentkit/instruction-language/) in Markdown files,
 such as `AGENTS.md` and `SKILL.md`.
 
 ![An AIL file in VS Code, with its comments, IDs, states, and mentions colored](https://raw.githubusercontent.com/cyber-uni/cyber-agentkit/main/packages/vscode-ail/images/example.png)
@@ -15,7 +15,7 @@ New to it? [Get started with AIL](https://cyber-uni.github.io/cyber-agentkit/ins
 
 ## Install
 
-Search for **Agent Instruction Language** in the Extensions view, or run:
+Search for **Agent Instruction Language (AIL)** in the Extensions view, or run:
 
 ```sh
 code --install-extension unional.vscode-ail
