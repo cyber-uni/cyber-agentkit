@@ -30,6 +30,7 @@ that says what to do. These are:
 - a selection in a project folder
 - a qualified-name override that sits in a project folder, names a plugin that is not installed, or sits beside a
   file that already answers the name
+- a rename of a reference kept as a folder, when the new name is a folder that already holds files, or is a file
 
 It never changes a managed file or an installed plugin or skill.
 

@@ -1,4 +1,4 @@
-import { type Dirent, existsSync, readdirSync, renameSync, rmdirSync, writeFileSync } from 'node:fs'
+import { type Dirent, existsSync, lstatSync, readdirSync, renameSync, rmdirSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
 import { linkLocation, within } from '../assets/link-location.js'
 import { isRecord } from '../plugins/json-file.js'
@@ -241,12 +241,14 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 	})
 	const nameKey = (place: Place, name: string) => join(place.dir, name)
 
-	/** The names whose files stay where they are because of a link, by place, with why. */
+	/** The names whose files stay where they are, by place, with why: a link, or a folder in the way. */
 	const blocked = new Map<string, string>()
 	for (const { place, bound, taken } of scoped) {
 		for (const { file, move } of taken) {
 			if (!move) continue
-			const refusal = firstRefusal([file.path, move.moveFrom, move.moveTo], bound, root)
+			let refusal = firstRefusal([file.path, move.moveFrom, move.moveTo], bound, root)
+			// A new name that answers already gets the row that says to merge the two.
+			if (file.folderForm && !holdsName(place, basename(move.moveTo))) refusal ??= folderInTheWay(move.moveTo)
 			if (refusal !== undefined) blocked.set(nameKey(place, file.name), refusal)
 		}
 	}
@@ -370,6 +372,8 @@ export function migrateReferences(layers: ReferenceLayers, options: MigrateOptio
 		for (const operation of operations.filter(({ path }) => !refused.has(path))) {
 			if (operation.content !== undefined) writeFileSync(operation.path, operation.content)
 			if (operation.moveFrom !== undefined && operation.moveTo !== undefined) {
+				// Windows renames no folder onto another, even an empty one.
+				if (isEmptyFolder(operation.moveTo)) rmdirSync(operation.moveTo)
 				renameSync(operation.moveFrom, operation.moveTo)
 			}
 			if (operation.prune !== undefined) pruneEmpty(operation.prune)
@@ -386,6 +390,23 @@ function firstRefusal(paths: readonly string[], bound: WriteBound, root: string)
 		if (refusal !== undefined) return refusal
 	}
 	return undefined
+}
+
+function isEmptyFolder(path: string): boolean {
+	try {
+		return lstatSync(path).isDirectory() && !readdirSync(path).length
+	} catch {
+		return false
+	}
+}
+
+/** Why a folder cannot be renamed to `path`: something other than an empty folder is there. */
+function folderInTheWay(path: string): string | undefined {
+	const there = lstatSync(path, { throwIfNoEntry: false })
+	if (!there || isEmptyFolder(path)) return undefined
+	return there.isDirectory()
+		? `${path} is a folder that already holds files.`
+		: `${path} is already there and is not a folder.`
 }
 
 /** A file, folder, or link itself, the links on the way to it followed: what a rename moves. */
