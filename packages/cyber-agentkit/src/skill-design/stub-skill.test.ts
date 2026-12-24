@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -228,6 +228,99 @@ describe('stubReplyScript (#588)', () => {
 		])
 		expect(run('Ask what the feature is\n')).toBe('ASK\n')
 		expect(run('Reconcile the code\n')).toBe('FALLBACK\n')
+	})
+})
+
+describe("a stub's script in the Skill call record (#727)", () => {
+	const setup = (stub: StubReplies = sdd, { asLog = true } = {}) => {
+		const root = mkdtempSync(join(tmpdir(), 'stub-record-'))
+		const record = join(root, '.skill-test', 'skill-calls.jsonl')
+		mkdirSync(join(root, '.skill-test'))
+		const script = join(root, 'stub-reply.mjs')
+		writeFileSync(script, stubReplyScript('spec', stub, asLog ? record : undefined, record))
+		const run = (input = '') => spawnSync(process.execPath, [script], { cwd: root, input, encoding: 'utf8' })
+		// What the run's hook writes at a Skill call.
+		const skillCall = (skill: string, args: string) => appendFileSync(record, `${JSON.stringify({ skill, args })}\n`)
+		const calls = () =>
+			readFileSync(record, 'utf8')
+				.split('\n')
+				.filter(Boolean)
+				.map((line) => {
+					const { skill, args } = JSON.parse(line)
+					return [skill, args]
+				})
+		return { root, run, skillCall, calls }
+	}
+
+	it('records a call made with no Skill call', () => {
+		const { run, calls } = setup()
+		run('Write one\n')
+		expect(calls()).toEqual([['spec', 'Write one']])
+	})
+
+	it('records nothing more for the script a Skill call runs, even when it rewords the call', () => {
+		const { run, skillCall, calls } = setup()
+		skillCall('sdd:spec', 'Write one')
+		run('Write one\n')
+		skillCall('spec', 'Ask x')
+		run('Ask about x\n')
+		expect(calls()).toEqual([
+			['sdd:spec', 'Write one'],
+			['spec', 'Ask x'],
+		])
+	})
+
+	it('counts two real calls with the same arguments as two', () => {
+		const { run, skillCall, calls } = setup()
+		skillCall('spec', 'Write one')
+		expect(run('Write one\n').stdout).toBe('WRITE\n')
+		expect(run('Write one\n').stdout).toBe('WRITE 2\n')
+		run('Write one\n')
+		expect(calls()).toEqual([
+			['spec', 'Write one'],
+			['spec', 'Write one'],
+			['spec', 'Write one'],
+		])
+	})
+
+	it('pairs each of two Skill calls logged before either script runs with one run (#701)', () => {
+		const { run, skillCall, calls } = setup()
+		skillCall('spec', 'Write one')
+		skillCall('spec', 'Write two')
+		run('Write one\n')
+		run('Write two\n')
+		expect(calls()).toHaveLength(2)
+	})
+
+	it('with nothing on standard input, reads the last Skill call, not one a script recorded', () => {
+		const { run, skillCall } = setup()
+		skillCall('spec', 'Ask x')
+		run('Ask x\n')
+		run('Reconcile\n')
+		expect(run().stdout).toBe('ASK\n')
+	})
+
+	it('records into a record the script reads no call from, as for a harness with no arguments in its log', () => {
+		const { run, skillCall, calls } = setup(sdd, { asLog: false })
+		skillCall('spec', '')
+		expect(run('Write one\n').stdout).toBe('WRITE\n')
+		expect(run('Write two\n').stdout).toBe('WRITE 2\n')
+		expect(calls()).toEqual([
+			['spec', ''],
+			['spec', 'Write two'],
+		])
+	})
+
+	it('counts a call that fails in the stub once, however it was made', () => {
+		const { run, skillCall, calls } = setup({ replies: [], reply: 'Fixed', patch: 'not a diff' })
+		skillCall('spec', 'fix it')
+		expect(run('fix it\n').status).toBe(1)
+		expect(calls()).toEqual([['spec', 'fix it']])
+		expect(run('fix the rest\n').status).toBe(1)
+		expect(calls()).toEqual([
+			['spec', 'fix it'],
+			['spec', 'fix the rest'],
+		])
 	})
 })
 

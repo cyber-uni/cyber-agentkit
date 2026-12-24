@@ -33478,6 +33478,11 @@
 							"resolved": [
 								".agents/spec/skill-design/test/README.md#UC6.31"
 							]
+						},
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#727",
+							"resolved": []
 						}
 					]
 				},
