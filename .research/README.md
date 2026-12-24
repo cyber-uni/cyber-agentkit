@@ -18,6 +18,7 @@
 | [circular-spec-references](./circular-spec-references/conclusion.md) | Whether mutual or circular references between documents an agent reads (specs, skills, instructions) degrade its comprehension or task accuracy, or cause loops or drift |
 | [subagent-definitions](./subagent-definitions/conclusion.md) | Which harnesses read subagent (custom agent) definitions from files, from which project and user folders, in what format, with which required fields, and how each names an agent |
 | [eval-system-priority](./eval-system-priority/conclusion.md) | What other agent and LLM eval runners do about ordering, weighting, scoring, gating, sampling, and flakiness, and which of those ideas the skill-test category plan does not already have |
+| [editor-highlighting](./editor-highlighting/conclusion.md) | Which smallest set of pieces highlights the agent instruction language in the most editors, and in what order to build them |
 
 Each topic under `.research/<topic-slug>/` holds four files: `conclusion.md` (the current best
 answer), `topic.md` (the full investigation), `evidence.md` (claims with source URLs and
