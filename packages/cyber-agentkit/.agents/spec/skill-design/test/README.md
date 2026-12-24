@@ -479,8 +479,8 @@ contract apply here; IDs are shared across the parent and its children. Retired 
   count is not stale for that reason alone. A resume runs with the count its test had and takes no new one.
   <!-- ail sdd.from: UC6.33 -->
 - **R253** (approved) In a file that opts in, a declaration of a short key (instruction-model K18) is no input of any scope, whether it is in front matter or in the opt-in comment, whether or not the skill opts in, and whether the file is `SKILL.md`, a file it reaches, or a reference loaded by name. This holds wherever another criterion counts that file whole or counts its front matter. Adding, changing, or removing a declaration that no dependency uses leaves every case's result current, except that a declaration added to, or removed from, an opt-in comment that ends in a stray `;` may make the cases that read the file stale once. (UC6.25, UC6.34)
-  <!-- ail from: cyber-agentkit#795 {P5, Q17 O44}, Council 2026-12-22 -->
-  <!-- ail sdd.decided-by: cyber-agentkit#795 {P5, Q17 O44}, Council 2026-12-22 -->
+  <!-- ail from: cyber-agentkit#795 {P5, Q17, O44}, Council 2026-12-22 -->
+  <!-- ail sdd.decided-by: cyber-agentkit#795 {P5, Q17, O44}, Council 2026-12-22 -->
 - **R254** (approved) The reference system's own line that says what a reference implements is not a declaration of a short key: it counts as any other front matter key does. (UC6.25, UC6.34)
   <!-- ail from: cyber-agentkit#795 P12, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P12, Council 2026-12-22 -->

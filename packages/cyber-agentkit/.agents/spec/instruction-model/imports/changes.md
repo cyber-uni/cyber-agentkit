@@ -74,6 +74,8 @@ Revised 2026-12-22 after the cold judge's findings: the failure is only for a se
 
 Revised 2026-12-23 by the Council: a declared URL is URL syntax and a use is the syntax of the language, so the two do not mix. Before, a use could not add an address to a URL with a fragment, and could add one of any form to any other URL, which read an issue number as a section and clashed with `,` and `;`. Updated through the command: text; added sdd.decided-by cyber-agentkit#795 Q15 O40; added sdd.decided-by cyber-agentkit#795 Q16 O42.
 
+The labels of the decision are separated by commas, the form SDD 0.8.0 reads; the decision cited is the same. Updated through the command: added sdd.decided-by cyber-agentkit#795 Q15; added sdd.decided-by cyber-agentkit#795 O40; added sdd.decided-by cyber-agentkit#795 Q16; added sdd.decided-by cyber-agentkit#795 O42; removed sdd.decided-by cyber-agentkit#795 Q15 O40; removed sdd.decided-by cyber-agentkit#795 Q16 O42.
+
 ## R8
 
 The Council 2026-12-22, cyber-agentkit#795 P4, P8: "ok".

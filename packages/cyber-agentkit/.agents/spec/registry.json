@@ -15008,7 +15008,7 @@
 					"references": [
 						{
 							"list": "sdd.decided-by",
-							"item": "cyber-agentkit#795 {P10, Q15 O40, Q16 O42}",
+							"item": "cyber-agentkit#795 {P10, Q15, O40, Q16, O42}",
 							"resolved": []
 						},
 						{
@@ -34100,7 +34100,7 @@
 					"references": [
 						{
 							"list": "sdd.decided-by",
-							"item": "cyber-agentkit#795 {P5, Q17 O44}",
+							"item": "cyber-agentkit#795 {P5, Q17, O44}",
 							"resolved": []
 						},
 						{

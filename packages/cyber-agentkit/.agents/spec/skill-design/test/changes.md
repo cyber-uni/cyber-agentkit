@@ -656,6 +656,8 @@ Revised 2026-12-23 by the Council: accepts the one exception. With the declarati
 
 Revised 2026-12-23: removing the last declaration is the same case read backward, within the exception the Council accepted (cyber-agentkit#795 Q17 O44). Updated through the command: text.
 
+The labels of the decision are separated by commas, the form SDD 0.8.0 reads; the decision cited is the same. Updated through the command: added sdd.decided-by cyber-agentkit#795 Q17; added sdd.decided-by cyber-agentkit#795 O44; removed sdd.decided-by cyber-agentkit#795 Q17 O44.
+
 ## R254
 
 The Council 2026-12-22, cyber-agentkit#795 P12: "ok", after examples.
