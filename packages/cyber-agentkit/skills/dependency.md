@@ -34,18 +34,18 @@ This skill loads no reference, so it has no customization points.
 
 ## Evals
 
-Tested 2026-12-04 to 2026-12-22: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-04 to 2026-12-24: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
-**Score** 1. Coverage 7.625 of 8 weight.
+**Score** 1. Coverage 8 of 8 weight.
 
 | Category | Weight | Passed | Coverage |
 | --- | --- | --- | --- |
 | acceptance | 5 | 4 of 4 | 4 of 4 |
-| trigger | 3 | 7 of 7 | 7 of 8 |
+| trigger | 3 | 8 of 8 | 8 of 8 |
 
 The cases ran on `mid`.
 
-The run cost $2.26 for 42 runs, with the skill and without.
+The run cost $2.38 for 42 runs, with the skill and without.
 
 **What the skill adds:** with the skill, 33 of 33 criterion checks pass; without it, 14 of 33.
 
@@ -62,7 +62,7 @@ Whether the skill loads for each prompt, or stays out of it.
 | Check that my plugin's vendor manifests are up to date. | stay out | 0 of 3 | pass |
 | Find the npm dependencies this package uses but doesn't declare. | stay out | 0 of 3 | pass |
 | Do my skill's references work as installed here? | stay out | 0 of 3 | pass |
-| Add tracer@acme to my plugin's declared dependencies. | stay out | — | known failure (No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest).); carried, not run (a scope input changed for #726 (skill text moved to the tagged ail form); no fixture or check of this case changed; carried without being re-run; earlier carried for #526: stale-detection input names changed (#526); no behavior change) |
+| Add tracer@acme to my plugin's declared dependencies. | stay out | 0 of 3 | pass |
 
 ### Outcome criteria
 
@@ -87,13 +87,16 @@ Each criterion the skill must meet, scored over every run of the cases that test
 
 ### Trend
 
-The last 3 accepted results, oldest first.
+The last 4 accepted results, oldest first.
 
 | Accepted | With the skill | Without | Cost |
 | --- | --- | --- | --- |
 | 2026-11-22 | 33 of 33 | 13 of 33 | $2.25 for 48 runs |
 | 2026-12-04 | 33 of 33 | 14 of 33 | $2.36 for 48 runs |
 | 2026-12-22 | 33 of 33 | 14 of 33 | $2.26 for 42 runs |
+| 2026-12-24 | 33 of 33 | 14 of 33 | $2.38 for 42 runs |
+
+Cases whose pass rate moved: `trigger-8` (0 of 3, then 0 of 3, then 0 of 3, then 3 of 3).
 
 ### Known failures
 
@@ -101,7 +104,7 @@ Cases and criteria the skill's author marked as known to fail, with the reason. 
 
 | Case | Criterion | Reason | Result |
 | --- | --- | --- | --- |
-| `trigger-8` | — | No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest). | known failure |
+| `trigger-8` | — | No manifest-editing skill is loaded in a test run, so the dependency skill is the nearest; the misroute is harmless (it runs nothing and the agent goes on to the manifest). | fixed? the mark is out of date |
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
