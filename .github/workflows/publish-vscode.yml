@@ -1,4 +1,4 @@
-name: publish-vscode-ail
+name: publish-vscode
 
 # Publishes packages/vscode-ail to the VS Code Marketplace and Open VSX. Started by hand only, so merging publishes
 # nothing. Both registries trust this file by its name and the environment below, through OIDC, so no token is stored.
@@ -9,7 +9,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: publish-vscode-ail
+  group: publish-vscode
   cancel-in-progress: false
 
 jobs:
@@ -42,7 +42,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: publish-vscode-ail
+    environment: publish-vscode
     permissions:
       contents: read
       id-token: write
@@ -64,7 +64,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: publish-vscode-ail
+    environment: publish-vscode
     permissions:
       contents: read
       id-token: write

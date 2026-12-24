@@ -4,16 +4,18 @@ The grammars are in [`ail-textmate`](../ail-textmate). `pnpm build` copies them 
 
 ## Publishing
 
-The `publish-vscode-ail` workflow builds one `.vsix` and publishes it to the VS Code Marketplace and to Open VSX. It is
-started by hand, from the Actions tab or with `gh workflow run publish-vscode-ail`. To release a new version, change
+The `publish-vscode` workflow builds one `.vsix` and publishes it to the VS Code Marketplace and to Open VSX. It is
+started by hand, from the Actions tab or with `gh workflow run publish-vscode`. To release a new version, change
 `version` in `package.json` first; a run with a version a registry already holds passes over that registry.
 
 The publisher is `unional`, on both registries. It is part of the extension's permanent id, `unional.vscode-ail`, so do
 not change it.
 
+The workflow and its environment are not named after this extension, so another extension registers the same values.
+
 ### Once, on GitHub
 
-Create the environment `publish-vscode-ail` in the repository's settings. Anyone who can run the workflow on any branch
+Create the environment `publish-vscode` in the repository's settings. Anyone who can run the workflow on any branch
 can publish, so allow only `main` to deploy to it, and add required reviewers
 ([Open VSX recommends both the environment and the reviewers][ovsx-blog]).
 
@@ -24,11 +26,10 @@ From [Publishing extensions][vsce-docs]:
 1. At <https://marketplace.visualstudio.com/manage>, create the publisher if it does not exist. Its ID cannot change
    later.
 2. Open the publisher, choose **Trusted Publishing**, then **Create**.
-3. Enter the repository owner `cyber-uni`, the repository `cyber-agentkit`, the workflow `publish-vscode-ail.yml`, and the
-   environment `publish-vscode-ail`.
+3. Enter the repository owner `cyber-uni`, the repository `cyber-agentkit`, the workflow `publish-vscode.yml`, and the
+   environment `publish-vscode`.
 
-The page does not say whether a policy can publish an extension that does not exist yet. If the first run is refused,
-publish the first version by hand, as the same page describes.
+This also publishes the first version: `unional.vscode-ail` 0.1.0 went out this way on 2026-12-24.
 
 ### Once, on Open VSX
 
@@ -46,7 +47,7 @@ Trusted publishing cannot publish the first version ([Trusted Publishing][ovsx-t
    `pnpm turbo build --filter vscode-ail`, then
    `npx ovsx publish packages/vscode-ail/dist/vscode-ail.vsix -p <token>`. Delete the token afterwards.
 6. Under **Settings**, then **Trusted Publishers**, pick the namespace and enter the owner `cyber-uni`, the repository
-   `cyber-agentkit`, the workflow `publish-vscode-ail.yml`, and the environment `publish-vscode-ail`.
+   `cyber-agentkit`, the workflow `publish-vscode.yml`, and the environment `publish-vscode`.
 
 ### Once, on npm, to publish ail-textmate
 
