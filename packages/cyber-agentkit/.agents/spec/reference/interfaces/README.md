@@ -72,14 +72,11 @@ IDs are shared across the parent and its children.
     `version`, so implementations that declare the old one fail the version check until they are updated (UC15.5).
     `check` does not enforce the raise; it has no previous version to compare with.
     <!-- ail -->
-  - **UC6.11** (assumed) A `repo`, `user`, or project-section file that a `replace` or `remove` above hides: `check` warns, naming
-    the hiding contribution, and does not fail (R112).
+  - **UC6.11** (assumed) A `repo`, `local`, `user`, or project-section file that a `replace` or `remove` above hides: `check` warns, naming the hiding contribution, and does not fail (R112).
     <!-- ail -->
   - **UC6.12** (assumed) `implementations` lists nothing: an empty answer, not an error (R43).
     <!-- ail -->
-  - **UC6.13** (assumed) A `repo` or `user` implementation of a `many` interface's `<id>.<key>`, written by `customize`
-    (R111): `implementations` lists it under its bare name, with its tier, and the consuming skill loads it by that
-    name (UC12.2). UC6.6 still holds: a skill's default is never listed.
+  - **UC6.13** (assumed) A `repo`, `local`, or `user` implementation of a `many` interface's `<id>.<key>`, written by `customize` (R111): `implementations` lists it under its bare name, with its tier, and the consuming skill loads it by that name (UC12.2). UC6.6 still holds: a skill's default is never listed.
     <!-- ail -->
   - **UC6.15** (assumed) The name is a family (K39): UC24.
     <!-- ail -->
@@ -161,13 +158,7 @@ Edge IDs are in [graph.md](./graph.md).
   <!-- ail sdd.from: UC6 -->
 - **R34** (induced) An optional listed section left out, or marked unsupported, is listed as unsupported.
   <!-- ail sdd.from: UC6 -->
-- **R35** (induced) `implementations <id>` lists an implementation only when it passes `check` for that interface; every
-  other candidate is left out, with each reason available. A candidate is a plugin's implementation, listed by
-  its qualified name, or a `repo` or `user` implementation of a `many` interface's `<id>.<key>`, written by
-  `customize` (R111), listed by its bare name with its tier; the consuming skill loads it by that name (UC12.2). When a
-  plugin also holds that `<id>.<key>`, only the bare name is listed, since loading it returns the `repo` or `user` one;
-  the plugin's is left out, with that reason. A skill's default is never listed. `implementations` of an unknown
-  interface is an error; with nothing listed it is an empty answer, not an error.
+- **R35** (induced) `implementations <id>` lists an implementation only when it passes `check` for that interface; every other candidate is left out, with each reason available. A candidate is a plugin's implementation, listed by its qualified name, or a `repo`, `local`, or `user` implementation of a `many` interface's `<id>.<key>`, written by `customize` (R111), listed by its bare name with its tier; the consuming skill loads it by that name (UC12.2). When a plugin also holds that `<id>.<key>`, only the bare name is listed, since loading it returns the `repo`, `local`, or `user` one; the plugin's is left out, with that reason. A skill's default is never listed. `implementations` of an unknown interface is an error; with nothing listed it is an empty answer, not an error.
   <!-- ail sdd.from: UC6 -->
 - **R36** (induced) `check` with no names covers every name found. A name several plugins hold is also checked as each
   `<plugin>/<name>`, and each skill's default as its skill loads it.
@@ -182,8 +173,7 @@ Edge IDs are in [graph.md](./graph.md).
   are left out of `implementations` until a customizer picks one (UC9), and then only the pick is listed. A plugin's
   `merge: replace` implementation of a `one` interface answers over the owner's default as R56 says.
   <!-- ail sdd.from: UC15 -->
-- **R112** (induced) `check` warns for a `repo`, `user`, or project-section file that a higher `replace` or `remove`
-  hides, naming the hiding contribution. The warning is passed on and never fails a check.
+- **R112** (induced) `check` warns for a `repo`, `local`, `user`, or project-section file that a higher `replace` or `remove` hides, naming the hiding contribution. The warning is passed on and never fails a check.
   <!-- ail sdd.from: UC6 -->
 - **R116** (induced) `check` reports every warning `load` raises for a checked name. A defect in the document itself fails
   it, whether it is a plain document, an interface document, or an implementation; any other warning is passed on. A

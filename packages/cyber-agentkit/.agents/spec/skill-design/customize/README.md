@@ -24,7 +24,7 @@ contract apply here; IDs are shared across the parent and its children. Retired 
 - **Entry points:** skill (primary): `/skill customize [aspect]`, which hands the pick to the `reference` skill's
   Customize mode. Code: `reference customize skill-design.aspects.<aspect>`.
 - **Inputs:** the aspect; the pick, as in [reference UC9](../../reference/write/README.md); the tier, `repo` for the whole
-  repository or `user` for the customizer alone.
+  repository, `local` for the customizer alone in this repository, or `user` for the customizer alone in every one.
 - **Success:** the next `/skill` command uses the pick for that aspect and leaves every other aspect as it was. Picking,
   extending, tiers, and what happens when a picked plugin is missing are as in reference UC9 and UC18.
 - **Extensions:** none beyond reference UC9 and UC18; at run time a pick that cannot be found falls back to the

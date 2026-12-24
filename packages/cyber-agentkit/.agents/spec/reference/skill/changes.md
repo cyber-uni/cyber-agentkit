@@ -42,6 +42,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## UC12.3
 
 Record before 2026-12-23: (assumed)

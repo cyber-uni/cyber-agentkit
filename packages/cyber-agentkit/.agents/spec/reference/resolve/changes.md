@@ -30,6 +30,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## UC1.13
 
 Record before 2026-12-23: (assumed)
@@ -69,6 +71,8 @@ Record before 2026-12-23: (assumed)
 ## UC2.7
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## UC2.10
 
@@ -118,6 +122,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## UC10.1
 
 Record before 2026-12-23: (assumed)
@@ -149,6 +155,8 @@ Record before 2026-12-23: (assumed)
 ## UC19.4
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## UC19.5
 
@@ -210,6 +218,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R202
 
 Record before 2026-12-23: (induced, cyber-agentkit#746)
@@ -220,9 +230,13 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (induced, UC1)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R100
 
 Record before 2026-12-23: (induced, UC1, UC2)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R99
 
@@ -292,6 +306,8 @@ Record before 2026-12-23: (approved, the Council 2026-12-15, Q13 O29 "Dropped": 
 
 Record before 2026-12-23: (induced, UC1, UC7)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R53
 
 Record before 2026-12-23: (induced, UC1, UC7)
@@ -307,6 +323,8 @@ Record before 2026-12-23: (induced, UC1)
 ## R113
 
 Record before 2026-12-23: (induced, UC1)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R106
 
@@ -324,11 +342,15 @@ Record before 2026-12-23: (induced, UC2)
 
 Record before 2026-12-23: (induced, UC1, UC2)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R203
 
 Record before 2026-12-23: (directed, cyber-agentkit#767, the owner's choice recorded there on 2026-12-22: "`reference where` lists only files that would take effect if written: the ones loading the same reference would read."; induced from the code for cyber-agentkit#747 until then)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#767; removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#767; added sdd.decided-by cyber-agentkit#747.
+
+cyber-agentkit#805 adds the `local` tier. The user settled the tier there on 2026-12-23 ("yes to all"), so `where` gives its file as it gives the others'. Updated through the command: text; added sdd.decided-by cyber-agentkit#805.
 
 ## R204
 
@@ -347,6 +369,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R207
 
@@ -384,6 +408,8 @@ Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
 
 Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Updated through the command: removed sdd.from cyber-agentkit#747; added sdd.decided-by cyber-agentkit#747.
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R213
 
 Record before 2026-12-23: (induced, from the code; cyber-agentkit#747)
@@ -400,13 +426,19 @@ Spec-integrity unit 8d, the references are written as keyed items. Updated throu
 
 For cyber-agentkit#744: `skill-design#R67` was the migration's wrong reading of `R67`, which is `formats#R67`.
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R119
 
 Record before 2026-12-23: (induced, UC1, E72)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R12
 
 Record before 2026-12-23: (induced, UC1)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R13
 
@@ -444,6 +476,8 @@ Spec-integrity unit 8c, the decisions of sdd.from move to sdd.decided-by. Update
 
 Record before 2026-12-23: (induced, UC1)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R15
 
 Record before 2026-12-23: (induced, UC2, E17)
@@ -475,6 +509,8 @@ Record before 2026-12-23: (induced, UC19, E65)
 ## R97
 
 Record before 2026-12-23: (induced, UC19, E65)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R98
 
@@ -523,3 +559,27 @@ Record before 2026-12-23: (induced, UC21) on the line "**Success:** the package'
 ## Q22
 
 Removed for cyber-agentkit#744: the migration moved each statement's sources into its annotation and its history into this record, which is what the question waited for. The ID is not reused.
+
+## R229
+
+The user answered "yes to all" on 2026-12-23 to the proposals of cyber-agentkit#805 (Q47), recorded in its comment of that day.
+
+Renumbered through the command from R225 to R229.
+
+## R230
+
+The user answered "yes to all" on 2026-12-23 to the proposals of cyber-agentkit#805 (Q48), recorded in its comment of that day.
+
+Renumbered through the command from R226 to R230.
+
+## R231
+
+The user answered "yes to all" on 2026-12-23 to the proposals of cyber-agentkit#805 (Q49), recorded in its comment of that day.
+
+Renumbered through the command from R227 to R231.
+
+## R232
+
+Induced from cyber-agentkit#805's settled place, a clone's git folder: with no clone there is nowhere to keep the tier.
+
+Renumbered through the command from R228 to R232.

@@ -28789,6 +28789,11 @@
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#747",
 							"resolved": []
+						},
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#805",
+							"resolved": []
 						}
 					]
 				},
@@ -28986,6 +28991,42 @@
 						{
 							"list": "sdd.decided-by",
 							"item": "cyber-agentkit#785",
+							"resolved": []
+						}
+					]
+				},
+				"R229": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#805",
+							"resolved": []
+						}
+					]
+				},
+				"R230": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#805",
+							"resolved": []
+						}
+					]
+				},
+				"R231": {
+					"references": [
+						{
+							"list": "sdd.decided-by",
+							"item": "cyber-agentkit#805",
+							"resolved": []
+						}
+					]
+				},
+				"R232": {
+					"references": [
+						{
+							"list": "sdd.from",
+							"item": "cyber-agentkit#805",
 							"resolved": []
 						}
 					]
@@ -29202,6 +29243,10 @@
 				"R199",
 				"R200",
 				"R201",
+				"R225",
+				"R226",
+				"R227",
+				"R228",
 				"UC1.3",
 				"UC1.7",
 				"UC1.9",

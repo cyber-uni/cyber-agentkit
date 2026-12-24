@@ -18,7 +18,7 @@ the same way on every harness, so the tools built on it (`universal-plugin`, `bu
 
 Today those features are: knowing which harness is running and what it holds (managed-policy locations, plugin storage,
 installed and enabled plugins, skill naming, headless runs); checking the plugins another plugin depends on; resolving
-named reference documents layered across managed, project, user, and plugin tiers; and leasing git worktrees to
+named reference documents layered across managed, local, project, user, and plugin tiers; and leasing git worktrees to
 concurrent sessions. It ships as a library, a command line, and an agent plugin. Every harness fact it encodes cites
 `.research/harness-detection` or a later research topic; it never claims a harness it has not verified.
 

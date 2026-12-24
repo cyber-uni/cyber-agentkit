@@ -50,6 +50,8 @@ Record before 2026-12-23: (assumed)
 
 Record before 2026-12-23: (assumed)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## UC6.12
 
 Record before 2026-12-23: (assumed)
@@ -57,6 +59,8 @@ Record before 2026-12-23: (assumed)
 ## UC6.13
 
 Record before 2026-12-23: (assumed)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## UC6.15
 
@@ -126,6 +130,8 @@ Record before 2026-12-23: (induced, UC6, E36)
 
 Record before 2026-12-23: (induced, UC6, E37)
 
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
+
 ## R36
 
 Record before 2026-12-23: (induced, UC6, E38)
@@ -145,6 +151,8 @@ Record before 2026-12-23: (induced, UC15, E37)
 ## R112
 
 Record before 2026-12-23: (induced, UC6, E68)
+
+cyber-agentkit#805 adds the `local` tier. Names the tier wherever the customizer tiers are named. Updated through the command: text.
 
 ## R116
 

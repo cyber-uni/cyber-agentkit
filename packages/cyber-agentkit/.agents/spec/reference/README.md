@@ -101,28 +101,13 @@ what can be found, and every fault is reported as a warning.
 
 **Key terms** (shared terms: [glossary](../glossary.md)):
 
-- **K1** (assumed) **tier**: where a contribution for a name comes from: `managed`, `artifact`, `repo`, `project`, `user`, `plugin`,
-  or `default`. `plugin` and `default` build the stack (K14). `user` applies over the stack, and `repo` over that (K23).
-  `managed` applies over the main document, each project section, and the artifact contribution (K27); `project` adds
-  sections after the main document (K24), and `artifact` adds after those (K47). A write goes to `repo`, which reaches everyone working in the repository, or to `user`, which reaches only
-  you, in every repository.
+- **K1** (assumed) **tier**: where a contribution for a name comes from: `managed`, `artifact`, `local`, `repo`, `project`, `user`, `plugin`, or `default`. `plugin` and `default` build the stack (K14). `user` applies over the stack, `repo` over that, and `local` over that (K23). `managed` applies over the main document, each project section, and the artifact contribution (K27); `project` adds sections after the main document (K24), and `artifact` adds after those (K47). A write goes to `repo`, which reaches everyone working in the repository, to `local`, which reaches only you, in this repository, or to `user`, which reaches only you, in every repository.
   <!-- ail -->
-- **K2** (assumed) **layer**: one folder read for a name: one per plugin for `plugin`, the calling skill's folder for `default`,
-  `~/.agents/references/` for `user`, `.agents/references/` at the root for `repo`, each `.agents/references/` below the
-  root and each package plugin's (K36) for `project`, the artifact a load names for `artifact`, and, for `managed`, the one beside the managed settings of the harness that
-  detection names as running. Other harnesses' managed folders are never read, and none is read when detection names
-  more than one harness.
+- **K2** (assumed) **layer**: one folder read for a name: one per plugin for `plugin`, the calling skill's folder for `default`, `~/.agents/references/` for `user`, `.agents/references/` at the root for `repo`, `cyber-agentkit/references/` in the git folder every worktree of the clone shares for `local`, each `.agents/references/` below the root and each package plugin's (K36) for `project`, the artifact a load names for `artifact`, and, for `managed`, the one beside the managed settings of the harness that detection names as running. Other harnesses' managed folders are never read, and none is read when detection names more than one harness.
   <!-- ail -->
 - **K4** (assumed) **qualified name**: `<plugin>/<name>`: that plugin's implementation of a name, with the stack it builds on.
   <!-- ail -->
-- **K5** (assumed) **merge operation**: how a contribution applies over what is below it, in the order K23 gives; a managed one
-  applies over the main document and over each project section (K27). `replace` puts mine in place of everything below.
-  `patch` (the default) keeps what is below and puts my text in place of the text it matches by heading path, keeping
-  the subsections of a matched section that my text does not match. `combine` keeps what is below and adds my text
-  after the text it matches. `remove` drops what is below. The same four apply to a whole contribution (frontmatter
-  `merge`), to a step, and to one section (a `<!-- merge: ... -->` marker). A heading path is read from each document's
-  own top heading level, so `# Review` and `## Review` match. A `remove` in `repo` or `user` turns the main document off
-  when no contribution above it has a body; project sections still answer.
+- **K5** (assumed) **merge operation**: how a contribution applies over what is below it, in the order K23 gives; a managed one applies over the main document and over each project section (K27). `replace` puts mine in place of everything below. `patch` (the default) keeps what is below and puts my text in place of the text it matches by heading path, keeping the subsections of a matched section that my text does not match. `combine` keeps what is below and adds my text after the text it matches. `remove` drops what is below. The same four apply to a whole contribution (frontmatter `merge`), to a step, and to one section (a `<!-- merge: ... -->` marker). A heading path is read from each document's own top heading level, so `# Review` and `## Review` match. A `remove` in `repo`, `local`, or `user` turns the main document off when no contribution above it has a body; project sections still answer.
   <!-- ail -->
 - **K6** (assumed) **status of a name**: `found`, `missing`, `ambiguous`, or `invalid`. A name is `ambiguous` when its plugins cannot
   be put in one order and no selection settles it, when two plugins hold an interface document of it or the same
@@ -150,8 +135,7 @@ what can be found, and every fault is reported as a warning.
 - **K15** (assumed) **step**: one entry of `extends`: a plugin or `default`, optionally with the keys (`merge`, `extends`) to use for
   that contribution in place of its own.
   <!-- ail -->
-- **K16** (assumed) **selection**: a `repo` or `user` contribution with `extends` and no body. It records the customizer's pick of the
-  stack, with the plugins it left out (K35), and changes nothing else.
+- **K16** (assumed) **selection**: a `repo`, `local`, or `user` contribution with `extends` and no body. It records the customizer's pick of the stack, with the plugins it left out (K35), and changes nothing else.
   <!-- ail -->
 - **K17** (assumed) **above and below**: the order the stack applies in, bottom first: its plugins and `default` in `extends` order,
   the first listed lowest; with no written `extends`, `default` lowest unless its own `extends` places it, as a plugin's
@@ -163,13 +147,7 @@ what can be found, and every fault is reported as a warning.
 - **K18** (assumed) **root**: the repository root, found from the working folder. Its `.agents/references/` holds the `repo` tier, and
   every `.agents/references/` below it holds a project section.
   <!-- ail -->
-- **K33** (assumed) **generated document**: a contribution a generator writes from the customizer's request, never from its own
-  earlier text: a `repo` or `user` contribution written from the stack, as a delta by default or a whole document with
-  `merge: replace` (from the interface's stub, for a name only an interface defines or one already found), or a
-  project section, written from the main document and the project sections of the folders above its own. Its
-  frontmatter keeps the selection it was built on (`extends` and `declined`), each source with its plugin's version, and the
-  request. A project section records `sources` and `request` only, with no `extends` (K24). A whole document from the
-  interface's stub records `implements` and the request, and no `sources`.
+- **K33** (assumed) **generated document**: a contribution a generator writes from the customizer's request, never from its own earlier text: a `repo`, `local`, or `user` contribution written from the stack, as a delta by default or a whole document with `merge: replace` (from the interface's stub, for a name only an interface defines or one already found), or a project section, written from the main document and the project sections of the folders above its own. Its frontmatter keeps the selection it was built on (`extends` and `declined`), each source with its plugin's version, and the request. A project section records `sources` and `request` only, with no `extends` (K24). A whole document from the interface's stub records `implements` and the request, and no `sources`.
   <!-- ail -->
 - **K34** (assumed) **source**: a contribution a generated document is built from: each step of its stack. A project section records
   the sources of the main document it was written against. A `default` source records its skill's plugin and version
@@ -183,19 +161,14 @@ what can be found, and every fault is reported as a warning.
 - **K22** (assumed) **request**: what the customizer asked to change in the prose, in their own words. Choices of plugins, their
   order, and their sections are metadata (`extends`), not part of the request.
   <!-- ail -->
-- **K23** (assumed) **main document**: what the tiers compose for a name: the stack; over it, the `user` contribution; over that, the
-  `repo` one; each with its merge operation. The managed contribution is not part of it: it applies over the main
-  document and over each project section (K27). A selection changes the stack and adds nothing. Its front matter is
-  composed as K49 says.
+- **K23** (assumed) **main document**: what the tiers compose for a name: the stack; over it, the `user` contribution; over that, the `repo` one; over that, the `local` one; each with its merge operation. The managed contribution is not part of it: it applies over the main document and over each project section (K27). A selection changes the stack and adds nothing. Its front matter is composed as K49 says.
   <!-- ail -->
 - **K24** (assumed) **project section**: a `.agents/references/<name>.md` or `<name>/README.md` below the root, or a package plugin's
   contribution of the name for its package's folder (K36), which states only what differs in that folder. It follows the main document in the resolved reference, wrapped with that folder (R44). It
   carries no `merge`, `extends`, `implements`, or `aliases`: no command writes them on one, and load ignores them with
   a warning.
   <!-- ail -->
-- **K26** (assumed) **stale**: said of a generated `repo` or `user` document, or a project section, when a source's recorded plugin
-  version differs from the installed one, or a recorded source is gone. Load still uses it, and suggests revising it. A
-  plugin's or a default's own file is compared only by `check`.
+- **K26** (assumed) **stale**: said of a generated `repo`, `local`, or `user` document, or a project section, when a source's recorded plugin version differs from the installed one, or a recorded source is gone. Load still uses it, and suggests revising it. A plugin's or a default's own file is compared only by `check`.
   <!-- ail -->
 - **K27** (assumed) **managed contribution**: the file answering the name in `references/` of the current harness's managed
   folder, placed there by an admin. It applies at load over the main document, each project section, and the artifact
@@ -370,9 +343,7 @@ Edge IDs are in [graph.md](./graph.md); E1 and E2 are in [resolve's](./resolve/g
 - **R1** (induced) A name is never a path (N3). A name that is not valid is `invalid`, nothing is read for it, and the
   other names still resolve.
   <!-- ail sdd.from: resolve#UC1 -->
-- **R2** (induced) `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the
-  `user` and `repo` contributions still apply over it, as K23 orders them, and the managed one over the result (K27);
-  its project sections still follow it.
+- **R2** (induced) `<plugin>/<name>` is pinned to that plugin's version of a name, with the stack it builds on; the `user`, `repo`, and `local` contributions still apply over it, as K23 orders them, and the managed one over the result (K27); its project sections still follow it.
   <!-- ail sdd.from: resolve#UC1, resolve#UC7 -->
 
 **Consumers (UC8)**

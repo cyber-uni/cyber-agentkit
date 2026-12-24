@@ -101,8 +101,7 @@ Edge IDs are in [graph.md](./graph.md).
 - **R160** (induced) `excerpt` of a name that is not a found contract, or of a party the contract does not list,
   exits 1 with a code and prints nothing else.
   <!-- ail sdd.from: UC35.1 -->
-- **R161** (induced) A contract whose composed text comes partly from a repo, user, managed, or project contribution,
-  and whose id and version equal the shipped copy's, fails `check`.
+- **R161** (induced) A contract whose composed text comes partly from a repo, local, user, managed, or project contribution, and whose id and version equal the shipped copy's, fails `check`.
   <!-- ail sdd.from: UC36 -->
 - **R162** (induced) With `--since <ref>`, a contract file in the repository whose body differs from its
   copy at the ref while its version is not higher fails `check`; a file absent at the ref passes, and frontmatter and
