@@ -2,9 +2,10 @@ import { createHash, type Hash } from 'node:crypto'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, join, relative, resolve, sep } from 'node:path'
 import type { ExpectedFile } from './expected-result.js'
-import { promptfooProviderVersion } from './promptfoo-provider-source.js'
+import { promptfooProviderVersion, stubReplyScriptVersion } from './promptfoo-provider-source.js'
 import { readSkill } from './skill-files.js'
 import { evalFolders, findSkillPlugin, pluginSkills } from './skill-plugin.js'
+import { stubNeedsScript, stubReplies } from './stub-skill.js'
 import type { BaselineRegrade, PlannedCase, ReusedBaseline, TestPlan } from './test-plan.js'
 import type { InputHashes } from './test-result.js'
 import type { SandboxSettings } from './test-sandbox.js'
@@ -239,6 +240,16 @@ export function entryKey(
 	return { ...(key ? { key } : {}), ...(parts ? { parts } : {}) }
 }
 
+/**
+ * How a case's runs are made: the provider's version, with the reply script's beside it for a case with a stub that runs
+ * the script (#727). Any other case's value is the provider's version alone, as its recorded key holds it.
+ */
+function providerPart(item: PlannedCase): number | string {
+	// Whether a stub runs the script rests on which keys it has, not on what its files hold, so none is read.
+	const scripted = Object.values(item.stubs ?? {}).some((stub) => stubNeedsScript(stubReplies(stub, () => '')))
+	return scripted ? `${promptfooProviderVersion}+stub-reply-${stubReplyScriptVersion}` : promptfooProviderVersion
+}
+
 const partHash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
 
 /**
@@ -272,7 +283,7 @@ export function baselineKeys(
 			settings: (scope && inputs.inputs?.[scope]?.['evals/evals.yaml settings']) ?? null,
 			timeout: plan.timeout,
 			harness: context.harness,
-			provider: promptfooProviderVersion,
+			provider: providerPart(item),
 			sandbox: context.sandbox,
 			model: keyedModel(item, plan, context),
 			judge: Object.keys(item.judged).length ? (plan.judge ?? null) : null,

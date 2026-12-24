@@ -145,17 +145,54 @@ function checkFolders(skill: SkillFiles): CheckOutcome {
 }
 
 /**
- * SHP-11: static resources are in `assets/`, and the root holds no Markdown but `SKILL.md`, `README.md`, and the
- * skill's functional spec, `<skill-name>.spec.md`, a maintainer file found by its name.
+ * The files of the skill that following links from `SKILL.md` reaches, through each Markdown file they lead to, each
+ * with the files that link it.
+ */
+function reachedByLinks(skill: SkillFiles): Map<string, string[]> {
+	const reached = new Map<string, string[]>()
+	const read = new Set(['SKILL.md'])
+	const queue = [{ file: 'SKILL.md', text: skill.body }]
+	while (queue.length) {
+		const { file, text } = queue.shift() as { file: string; text: string }
+		for (const written of linkTargets(text)) {
+			const path = written.split('#')[0] as string
+			if (!path || isExternal(written)) continue
+			const target = resolveIn(dirname(file), decodeLink(path))
+			if (target === file || !skill.files.includes(target)) continue
+			const from = reached.get(target) ?? []
+			if (!from.includes(file)) reached.set(target, [...from, file])
+			if (read.has(target) || !/\.md$/i.test(target)) continue
+			read.add(target)
+			const linked = readText(skill, target)
+			if (linked !== undefined) queue.push({ file: target, text: linked })
+		}
+	}
+	return reached
+}
+
+/**
+ * SHP-11: static resources are in `assets/`, and links from `SKILL.md` reach no root Markdown file but `SKILL.md` and
+ * `README.md` (#752). The skill's spec, `<skill-name>.spec.md`, fails for its own reason, with its own fix.
  */
 function checkRootFiles(skill: SkillFiles): CheckOutcome {
 	const problems: { file: string; message: string }[] = []
 	const spec = `${basename(skill.folder)}.spec.md`
+	const reached = reachedByLinks(skill)
 	for (const file of skill.files) {
-		if (file.includes('/') || file === 'skill.json' || file === spec) continue
-		if (staticResource.test(file)) problems.push({ file, message: `${file} is a static resource; move it to assets/` })
-		else if (extname(file).toLowerCase() === '.md' && !/^(skill|readme)\.md$/i.test(file))
-			problems.push({ file, message: `${file} is extra documentation; move it to references/` })
+		if (file.includes('/') || file === 'skill.json') continue
+		if (staticResource.test(file)) {
+			problems.push({ file, message: `${file} is a static resource; move it to assets/` })
+			continue
+		}
+		const from = reached.get(file)?.join(' and ')
+		if (from === undefined || extname(file).toLowerCase() !== '.md' || /^(skill|readme)\.md$/i.test(file)) continue
+		problems.push({
+			file,
+			message:
+				file === spec
+					? `${file} is the skill's spec, linked from ${from}; it is about the skill's design, not its run time, so an agent that loads it spends tokens on nothing it needs; remove the link`
+					: `${file} is extra documentation, linked from ${from}; move it to references/`,
+		})
 	}
 	return outcome('SHP-11', problems)
 }

@@ -472,6 +472,8 @@ Record before 2026-12-23: (induced, UC6.30)
 
 Record before 2026-12-23: (induced, UC6.31)
 
+cyber-agentkit#727: a `skill-called` check reported "found 0" for a call the stub answered, made by running its reply script from a shell with no skill call. The issue proposes that the script record its own call. Updated through the command: text; added sdd.from cyber-agentkit#727.
+
 ## R199
 
 Record before 2026-12-23: (induced, UC6.32)

@@ -190,12 +190,12 @@ describe('checkLayout', () => {
 		expect(outcome?.message).not.toContain('openai.yaml')
 	})
 
-	it('SHP-11 fails static resources and extra Markdown in the root', () => {
+	it('SHP-11 fails static resources, and extra Markdown in the root that SKILL.md links', () => {
 		const outcome = byId(
 			checkLayout(
 				makeSkill({
-					'SKILL.md': goodSkillMd,
-					'README.md': 'x',
+					'SKILL.md': `${goodSkillMd}\nSee [the guide](GUIDE.md) and [the readme](README.md).\n`,
+					'README.md': 'See [back](SKILL.md).',
 					'logo.png': 'x',
 					'config.yaml': 'x',
 					'report.template.md': 'x',
@@ -205,32 +205,82 @@ describe('checkLayout', () => {
 			),
 		)['SHP-11']
 		expect(outcome).toMatchObject({ status: 'fail' })
-		expect(outcome?.message).toContain('GUIDE.md is extra documentation; move it to references/')
+		expect(outcome?.message).toContain('GUIDE.md is extra documentation, linked from SKILL.md; move it to references/')
 		for (const file of ['logo.png', 'config.yaml', 'report.template.md'])
 			expect(outcome?.message).toContain(`${file} is a static resource; move it to assets/`)
-		expect(outcome?.message).not.toMatch(/README|SKILL|skill\.json/)
+		expect(outcome?.message).not.toMatch(/README\.md is|SKILL\.md is|skill\.json/)
 	})
 
-	it('SHP-11 passes the skill functional spec at the root, and fails any other spec or Markdown file', () => {
+	const shp11 = (body: string, files: Record<string, string>) =>
+		byId(checkLayout(makeSkill({ 'SKILL.md': `${goodSkillMd}\n${body}\n`, ...files })))['SHP-11']
+
+	it('SHP-11 fails a root file linked from a file that SKILL.md links (#752)', () => {
+		const outcome = shp11('[a](references/a.md)', {
+			'references/a.md': '[b](b.md#part)',
+			'references/b.md': '[notes](../notes.md)',
+			'notes.md': 'x',
+		})
+		expect(outcome).toMatchObject({ status: 'fail', file: 'notes.md' })
+		expect(outcome?.message).toBe(
+			'notes.md is extra documentation, linked from references/b.md; move it to references/',
+		)
+	})
+
+	it('SHP-11 passes root Markdown files nothing reachable from SKILL.md links, whatever their names (#752)', () => {
 		expect(
-			byId(checkLayout(makeSkill({ 'SKILL.md': goodSkillMd, 'README.md': 'x', 'release-notes.spec.md': 'x' })))[
-				'SHP-11'
-			],
+			shp11('[a](references/a.md)', {
+				'references/a.md': 'x',
+				'references/unlinked.md': '[notes](../notes.md)',
+				'release-notes.spec.md': '[changes](release-notes.changes.md)',
+				'release-notes.changes.md': 'x',
+				'release-notes.verdicts.md': 'x',
+				'notes.md': 'x',
+			}),
 		).toMatchObject({ status: 'pass' })
-		const outcome = byId(
-			checkLayout(
-				makeSkill({
-					'SKILL.md': goodSkillMd,
-					'release-notes.spec.md': 'x',
-					'notes.md': 'x',
-					'other.spec.md': 'x',
-				}),
-			),
-		)['SHP-11']
-		expect(outcome).toMatchObject({ status: 'fail' })
-		expect(outcome?.message).toContain('notes.md is extra documentation; move it to references/')
-		expect(outcome?.message).toContain('other.spec.md is extra documentation; move it to references/')
-		expect(outcome?.message).not.toContain('release-notes.spec.md')
+	})
+
+	it('SHP-11 reads links only: a file the text only names is not reached (#752)', () => {
+		expect(
+			shp11('Notes are in notes.md and `[here](notes.md)`.\n\n```\n[here](notes.md)\n```', { 'notes.md': 'x' }),
+		).toMatchObject({ status: 'pass' })
+	})
+
+	it('SHP-11 fails the skill spec that SKILL.md links, and says to remove the link (#752)', () => {
+		const outcome = shp11('[spec](./release-notes.spec.md)', { 'release-notes.spec.md': 'x' })
+		expect(outcome).toMatchObject({ status: 'fail', file: 'release-notes.spec.md' })
+		expect(outcome?.message).toBe(
+			"release-notes.spec.md is the skill's spec, linked from SKILL.md; it is about the skill's design, not its run time, so an agent that loads it spends tokens on nothing it needs; remove the link",
+		)
+	})
+
+	it('SHP-11 fails the skill spec linked only from a reached reference (#752)', () => {
+		const outcome = shp11('[a](references/a.md)', {
+			'references/a.md': '[spec](../release-notes.spec.md)',
+			'release-notes.spec.md': 'x',
+		})
+		expect(outcome?.message).toContain("release-notes.spec.md is the skill's spec, linked from references/a.md;")
+		expect(outcome?.message).not.toContain('move it')
+	})
+
+	it('SHP-11 reads a link with a stray percent sign as written, and still follows the others (#821)', () => {
+		const outcome = shp11('[x](100%.md) [y](50%.md) [a](references/a.md)', {
+			'references/a.md': '[notes](../notes.md)',
+			'100%.md': 'x',
+			'notes.md': 'x',
+		})
+		expect(outcome?.message).toContain('100%.md is extra documentation, linked from SKILL.md;')
+		expect(outcome?.message).toContain('notes.md is extra documentation, linked from references/a.md;')
+	})
+
+	it('SHP-11 ends on links that form a cycle, and names each file that links the target (#752)', () => {
+		const outcome = shp11('[a](references/a.md) [notes](notes.md)', {
+			'references/a.md': '[b](b.md) [self](a.md)',
+			'references/b.md': '[a](a.md) [skill](../SKILL.md) [notes](../notes.md)',
+			'notes.md': '[a](references/a.md) [self](notes.md)',
+		})
+		expect(outcome?.message).toBe(
+			'notes.md is extra documentation, linked from SKILL.md and references/b.md; move it to references/',
+		)
 	})
 })
 

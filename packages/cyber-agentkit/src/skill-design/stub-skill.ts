@@ -222,17 +222,24 @@ export function stubNeedsScript(stub: StubReplies): boolean {
  * it runs in, holds (#701): the run may log several calls to `name` before it runs a script for the first. Only with
  * nothing on standard input does it take the call from the run's Skill call log, `log`, when the runner keeps one with
  * each call's arguments: the last call to `name` there, after the calls to it before. Each call it answers goes into its
- * record, and each entry whose file changes it made goes into a record of its own, so no later call picks it again. It
+ * record, and each entry whose file changes it made goes into a record of its own, so no later call picks it again.
+ *
+ * With `record`, the run's Skill call log, a call made with no Skill call, such as straight from Bash, goes there too,
+ * so it counts however it was made (#727). Each Skill call of `name` there, not yet taken, is taken by one run of the
+ * script, which records nothing more for it; a file made only when it is not there holds each one taken, so two scripts
+ * run at once take two. The script's own entries are marked `by: 'stub'`, so no script takes one or reads its call. It
  * embeds `callFits` and `pickStubReply`, so it is self-contained beside them.
  */
-export function stubReplyScript(name: string, stub: StubReplies, log: string | undefined): string {
+export function stubReplyScript(name: string, stub: StubReplies, log: string | undefined, record = log): string {
 	return [
 		"import fs from 'node:fs'",
 		"import { execFileSync } from 'node:child_process'",
+		"import path from 'node:path'",
 		'',
 		`const stub = ${JSON.stringify(stub)}`,
 		`const name = ${JSON.stringify(name)}`,
 		`const log = ${JSON.stringify(log ?? null)}`,
+		`const record = ${JSON.stringify(record ?? null)}`,
 		callFits.toString(),
 		pickStubEntry.toString(),
 		pickStubReply.toString(),
@@ -243,9 +250,9 @@ export function stubReplyScript(name: string, stub: StubReplies, log: string | u
 		"const done = '.skill-test/stub-applied-' + bare(name) + '.jsonl'",
 		"let input = ''",
 		"try { input = fs.readFileSync(0, 'utf8').replace(/\\r?\\n$/, '') } catch {}",
-		'const logged = log',
-		"  ? lines(log).map(parse).filter((call) => call && bare(String(call.skill ?? '').trim()) === bare(name)).map((call) => String(call.args ?? ''))",
-		'  : []',
+		// The Skill calls of this skill in a call log, leaving out what a script recorded (#727).
+		"const skillCalls = (file) => lines(file).map(parse).filter((call) => call && !call.by && bare(String(call.skill ?? '').trim()) === bare(name))",
+		"const logged = log ? skillCalls(log).map((call) => String(call.args ?? '')) : []",
 		// The call on standard input is this one, after the calls the stub answered (#701); the log's last only without it.
 		'const fromLog = !input.trim() && logged.length > 0',
 		'const args = fromLog ? logged[logged.length - 1] : input',
@@ -253,6 +260,16 @@ export function stubReplyScript(name: string, stub: StubReplies, log: string | u
 		'const applied = lines(done).map(parse).filter(Number.isInteger)',
 		"fs.mkdirSync('.skill-test', { recursive: true })",
 		"fs.appendFileSync(own, JSON.stringify(args) + '\\n')",
+		// Recorded before the reply's file changes, so a call that fails there counts, as its Skill call would (#727).
+		'if (record) {',
+		'  const folder = path.dirname(record)',
+		'  fs.mkdirSync(folder, { recursive: true })',
+		'  const made = skillCalls(record).length',
+		'  let taken = false',
+		'  for (let i = 0; !taken && i < made; i++)',
+		"    try { fs.writeFileSync(path.join(folder, 'stub-taken-' + bare(name) + '-' + i), '', { flag: 'wx' }); taken = true } catch {}",
+		"  if (!taken) fs.appendFileSync(record, JSON.stringify({ skill: name, args, by: 'stub' }) + '\\n')",
+		'}',
 		'const picked = pickStubEntry(stub, args, earlier, applied)',
 		// The picked reply's file changes are made before it is printed, so the caller reads a tree that matches (#601).
 		'try {',

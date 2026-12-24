@@ -109,7 +109,7 @@ export const builtInAspects: { aspect: string; checks: BuiltInCheck[] }[] = [
 				how: 'script',
 				severity: 'warning',
 				statement:
-					"Static resources (images, data files, templates) are in `assets/`, and the root of the skill folder holds no Markdown file but `SKILL.md`, `README.md`, and the skill's functional spec, `<skill-name>.spec.md`.",
+					"Static resources (images, data files, templates) are in `assets/`. Following links from `SKILL.md`, through each file they lead to, reaches no Markdown file at the root of the skill folder but `SKILL.md` and `README.md`: other documentation goes in `references/`. Nor does it reach the skill's spec, `<skill-name>.spec.md`: the spec is about the skill's design, not its run time, so an agent that loads it spends tokens on nothing it needs.",
 			},
 			{
 				id: 'SHP-12',
