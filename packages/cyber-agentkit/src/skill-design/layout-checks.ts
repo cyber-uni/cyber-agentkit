@@ -6,7 +6,7 @@ import { declaredOutside } from './declared-paths.js'
 import { evalFolderNames } from './eval-suite.js'
 import type { CheckOutcome } from './skill-check-types.js'
 import { readText, type SkillFiles } from './skill-files.js'
-import { isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
+import { decodeLink, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
 
 /**
  * The folders a skill may hold. `scripts/`, `references/`, and `assets/` are the Agent Skills
@@ -91,7 +91,7 @@ function checkContained(skill: SkillFiles): CheckOutcome {
 		const outside = new Set<string>(declared.get(file))
 		for (const written of linkTargets(text)) {
 			const path = written.split('#')[0] as string
-			if (path && !isExternal(path) && leavesFolder(resolveIn(from, decodeURI(path)))) outside.add(path)
+			if (path && !isExternal(path) && leavesFolder(resolveIn(from, decodeLink(path)))) outside.add(path)
 		}
 		for (const path of [...plainPaths(text), ...plainPaths(usedTargets(written(file) ?? '', file))]) {
 			if (path.startsWith('../') && leavesFolder(resolveIn(from, path))) outside.add(path)
@@ -157,7 +157,7 @@ function reachedByLinks(skill: SkillFiles): Map<string, string[]> {
 		for (const written of linkTargets(text)) {
 			const path = written.split('#')[0] as string
 			if (!path || isExternal(written)) continue
-			const target = resolveIn(dirname(file), decodeURI(path))
+			const target = resolveIn(dirname(file), decodeLink(path))
 			if (target === file || !skill.files.includes(target)) continue
 			const from = reached.get(target) ?? []
 			if (!from.includes(file)) reached.set(target, [...from, file])

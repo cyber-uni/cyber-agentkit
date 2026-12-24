@@ -66,6 +66,24 @@ describe('skill check', () => {
 		expect(report.aspects).toHaveLength(8)
 	})
 
+	it('gives full results for links with a stray percent sign, and reports them with their file (#821)', async () => {
+		const md = `${goodSkillMd}\nSee [x](100%.md), [b](references/a.md#100%), and [c](references/my%20file.md).\n`
+		const skill = makeSkill({ 'SKILL.md': md, 'references/a.md': '## Run\n', 'references/my file.md': 'x' })
+		expect(await check(skill.folder)).toBe(1)
+		const report = JSON.parse(printed())
+		expect(report.aspects).toHaveLength(8)
+		const shape = report.aspects.find((aspect: { aspect: string }) => aspect.aspect === 'shape')
+		expect(shape.checks).toContainEqual(
+			expect.objectContaining({
+				id: 'SHP-2',
+				status: 'fail',
+				file: 'SKILL.md',
+				message:
+					'SKILL.md links 100%.md, which does not exist; SKILL.md links references/a.md#100%, a heading that does not exist',
+			}),
+		)
+	})
+
 	it('adds no instruction-language aspect for a skill that does not opt in', async () => {
 		await check(makeSkill({ 'SKILL.md': goodSkillMd }).folder)
 		const report = JSON.parse(printed())

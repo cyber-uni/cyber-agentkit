@@ -3,7 +3,7 @@ import type { InstructionModel } from '../instruction-language/instruction-model
 import { parseInstructionFile } from '../instruction-language/parse-instruction-file.js'
 import { declaredLoads, loadsIn } from '../references/reference-loads.js'
 import type { SkillFiles } from './skill-files.js'
-import { isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
+import { decodeLink, isExternal, leavesFolder, linkTargets, plainPaths, resolveIn } from './skill-text.js'
 
 /** The bundled files of a reference the skill names: the skill's default of it. */
 const defaultFile = (name: string) => `references/${name}.default.md`
@@ -27,7 +27,7 @@ function loadedFiles(
 		const from = dirname(file)
 		const model = modelOf(file)
 		for (const target of linkTargets(text))
-			if (!isExternal(target)) queue.push(resolveIn(from, decodeURI(target.split('#')[0] as string)))
+			if (!isExternal(target)) queue.push(resolveIn(from, decodeLink(target.split('#')[0] as string)))
 		// A path in prose is written from the skill's folder or from the file's own.
 		for (const path of plainPaths(text)) queue.push(resolveIn(from, path), resolveIn('.', path))
 		for (const { path, reference } of [...(model?.edges ?? []), ...(model?.mentions ?? [])])

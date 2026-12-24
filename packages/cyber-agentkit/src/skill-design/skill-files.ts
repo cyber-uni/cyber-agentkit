@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { basename, join, relative, resolve } from 'node:path'
 import { parse } from 'yaml'
-import { isExternal, linkTargets, resolveIn } from './skill-text.js'
+import { decodeLink, isExternal, linkTargets, resolveIn } from './skill-text.js'
 
 /** A skill folder as read from disk: its `SKILL.md` split into front matter and body, and every file under it. */
 export type SkillFiles = {
@@ -108,12 +108,7 @@ export function criteriaFiles(skill: SkillFiles): string[] {
 		if (isExternal(written)) continue
 		const path = written.split('#')[0] as string
 		if (!path) continue
-		let target: string
-		try {
-			target = resolveIn('.', decodeURI(path))
-		} catch {
-			continue
-		}
+		const target = resolveIn('.', decodeLink(path))
 		if (target.startsWith('references/') && target.endsWith('.md') && skill.files.includes(target))
 			if (!files.includes(target)) files.push(target)
 	}

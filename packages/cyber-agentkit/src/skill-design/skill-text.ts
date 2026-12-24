@@ -17,6 +17,19 @@ export function isExternal(target: string): boolean {
 	return /^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('/')
 }
 
+/**
+ * A link's path or anchor with its percent escapes decoded, or as written when it holds a stray `%`, as in `100%.md`,
+ * so the check that reads it still runs and reports it like any other link (#821). Every link is decoded here, since
+ * `decodeURI` throws on such text. A caller that needs an escaped `/` or `#` decoded too passes `decodeURIComponent`.
+ */
+export function decodeLink(written: string, decode: (text: string) => string = decodeURI): string {
+	try {
+		return decode(written)
+	} catch {
+		return written
+	}
+}
+
 /** `target` resolved against the folder `from`, both relative to the skill, with `/` separators. */
 export function resolveIn(from: string, target: string): string {
 	return normalize(join(from, target)).split('\\').join('/')

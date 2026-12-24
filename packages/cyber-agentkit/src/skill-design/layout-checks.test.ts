@@ -262,6 +262,16 @@ describe('checkLayout', () => {
 		expect(outcome?.message).not.toContain('move it')
 	})
 
+	it('SHP-11 reads a link with a stray percent sign as written, and still follows the others (#821)', () => {
+		const outcome = shp11('[x](100%.md) [y](50%.md) [a](references/a.md)', {
+			'references/a.md': '[notes](../notes.md)',
+			'100%.md': 'x',
+			'notes.md': 'x',
+		})
+		expect(outcome?.message).toContain('100%.md is extra documentation, linked from SKILL.md;')
+		expect(outcome?.message).toContain('notes.md is extra documentation, linked from references/a.md;')
+	})
+
 	it('SHP-11 ends on links that form a cycle, and names each file that links the target (#752)', () => {
 		const outcome = shp11('[a](references/a.md) [notes](notes.md)', {
 			'references/a.md': '[b](b.md) [self](a.md)',
@@ -271,5 +281,24 @@ describe('checkLayout', () => {
 		expect(outcome?.message).toBe(
 			'notes.md is extra documentation, linked from SKILL.md and references/b.md; move it to references/',
 		)
+	})
+})
+
+describe('checkLayout links with a stray percent sign (#821)', () => {
+	const shp8 = (files: Record<string, string>) =>
+		byId(checkLayout(skillAt('skills', files, { 'skills/other.md': 'x' })))['SHP-8']
+
+	it('SHP-8 reads the link as written, inside the folder or outside it', () => {
+		expect(shp8({ 'SKILL.md': `${goodSkillMd}\nSee [x](100%.md).\n` })).toMatchObject({ status: 'pass' })
+		expect(shp8({ 'SKILL.md': `${goodSkillMd}\nSee [x](../100%.md#a).\n` })).toMatchObject({
+			status: 'fail',
+			message: 'SKILL.md points to ../100%.md, outside the skill folder',
+		})
+	})
+
+	it('SHP-8 still follows the other links of a file a run loads to a declared path', () => {
+		const md = `${goodSkillMd}\nSee [x](100%.md), then [a](references/a.md).\n`
+		const a = '<!-- ail 1.0; imports.up: ../../other.md -->\n\n# A\n'
+		expect(shp8({ 'SKILL.md': md, 'references/a.md': a })).toMatchObject({ status: 'fail', file: 'references/a.md' })
 	})
 })
