@@ -99,6 +99,7 @@ Today a tool that needs every use of an id across files searches each file as te
 - **R8** (induced) A named other file that does not opt in adds no dependent. (UC1)
   <!-- ail sdd.from: instruction-model#R1 -->
 - **R9** (approved) A `depends` edge that names the traced file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: agent-instruction-language; sdd.decided-by: Council 2026-12-22 -->
 
 **Look-alikes** (UC2)
@@ -109,6 +110,7 @@ Today a tool that needs every use of an id across files searches each file as te
 **Adapters** (UC1)
 
 - **R11** (approved) The command `instruction trace` with no other file named answers as the same-file trace does. With other files named, it lists each cross-file dependent with that file's path. The caller names each file to search; neither the library nor the command walks a directory. (UC1, UC1.4)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 ## Open questions

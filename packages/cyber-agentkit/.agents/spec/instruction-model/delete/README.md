@@ -90,6 +90,7 @@ Today deleting an id is a text search. The same characters in prose or in a fenc
 - **R5** (induced) When a same-file `depends` edge still names the declaration, the file is not rewritten. (UC1.3)
   <!-- ail sdd.decided-by: cyber-agentkit#750 -->
 - **R7** (approved) When the removed `id` was the only key of its annotation, the comment is removed, not left as an empty tagged comment. (UC1)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 **Look-alikes** (UC2)

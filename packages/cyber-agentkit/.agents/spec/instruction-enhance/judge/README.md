@@ -26,6 +26,7 @@ parent and its children.
 
 - **Trigger:** a check, `doctor`, or `enhance` asks for the verdict of each plugin section in an `AGENTS.md`.
 - **UC3.20** (approved) **Entry points:** library function, and command subcommand; `enhance` and `doctor` use the library function.
+  <!-- ail from: Council 2026-12-14 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 -->
 - **Inputs:** the `AGENTS.md`, the global agent instructions file, and each plugin's section text and history from its declared location (K5).
 - **Success:** each plugin section of the file comes back with its verdict (K3).
@@ -35,6 +36,7 @@ parent and its children.
   - **UC3.2** (induced) A plugin section the file holds twice, or holds where the model does not accept a plugin section (under the owner's own section, or in a file the profile does not select): no verdict for it, and the answer reports it apart from the verdicts, naming which case. It is not judged `missing`, and no copy is dropped without a word.
     <!-- ail sdd.from: instruction-model#UC6.4; sdd.why: a namespaced address cannot be ambiguous, so the cases left are the two the model reports and the judge dropped; sdd.decided-by: cyber-agentkit#690 -->
   - **UC3.3** (approved) A plugin's section the file does not hold: instruction-model finds no section at its address, and its verdict is `missing`.
+    <!-- ail from: Council 2026-12-14 Q1 -->
     <!-- ail sdd.from: instruction-model#UC6.2; sdd.decided-by: Council 2026-12-14 Q1 -->
 
 ## Criteria
@@ -42,8 +44,10 @@ parent and its children.
 **Verdicts** (UC3)
 
 - **R10** (approved) A present plugin section is judged against the history kept under its history key. (UC3)
+  <!-- ail from: Council 2026-12-14, cyber-agentkit#505 -->
   <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505 -->
 - **R11** (approved) The library function and the subcommand each return, for every plugin section, one verdict of K3. (UC3)
+  <!-- ail from: Council 2026-12-14, cyber-agentkit#505, Council 2026-12-14 Q1 -->
   <!-- ail sdd.decided-by: Council 2026-12-14, cyber-agentkit#505, Council 2026-12-14 Q1 -->
 - **R12** (induced) A present plugin section whose found text has sentences, none of them a sentence of the current wording or of any retired wording, is `owner's own`, decided before the class is read. Otherwise its verdict follows `prose-update`'s class: `up-to-date` is `current`; `update` from a found part equal to its base is `outdated`; `update` with owner sentences, and `conflict`, are `edited`; `owners` is `owner's own`; `undetermined` is `can't tell`. When the history holds no retired wording, the current wording stands as its only entry. A plugin section the file does not hold is `missing`, which instruction-model finding no section at its address gives. (UC3, UC3.3)
   <!-- ail sdd.from: instruction-enhance#K3, update#R1; sdd.why: a section with no history has no retired wording, so the current wording alone stands as its history and `undetermined` no longer comes from missing history; sdd.decided-by: cyber-agentkit#691 Q18, Council 2026-12-14 Q1 -->
@@ -54,6 +58,7 @@ parent and its children.
 - **R14** (induced) A file that does not opt in, a plugin section the file holds twice, and a plugin section the file holds where a plugin section is not accepted are each reported, told apart from each verdict and from one another. A section so reported is not `missing`. (UC3.1, UC3.2)
   <!-- ail sdd.from: UC3.1, UC3.2; sdd.why: the ambiguous address cannot occur for a plugin section, while a duplicated or misplaced one went unreported; sdd.decided-by: cyber-agentkit#690 -->
 - **R50** (approved) A plugin section in the global agent instructions file is judged with the same six verdicts (K3) as one in the repository's `AGENTS.md`. (UC3)
+  <!-- ail from: cyber-agentkit#691 Q24 -->
   <!-- ail sdd.decided-by: cyber-agentkit#691 Q24 -->
 - **R15** (induced) Judging changes no file. (UC3)
   <!-- ail sdd.from: glossary; sdd.why: examines and changes nothing -->

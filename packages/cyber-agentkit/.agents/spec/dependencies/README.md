@@ -24,15 +24,20 @@ or `knip`: one shared answer to "what does this plugin declare, and is it there?
 **Non-goals:**
 
 - **N1** (approved) Installing, enabling, or removing plugins.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N2** (approved) Comparing versions. A requested version is reported, never checked.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N3** (approved) Finding dependencies a plugin uses but did not list, or lists but never uses (the `knip` half).
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N4** (approved) Reference-keyed overrides: alias, default marker, pin. Decision 0003 replaced them for references.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N5** (approved) Telling whether a marketplace lists a plugin (only its author can fix that), or which marketplaces a harness has
   added. No verified query exists, so the user is asked.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms** (shared terms: [glossary](../glossary.md), including *declaring marketplace* and *cross-marketplace

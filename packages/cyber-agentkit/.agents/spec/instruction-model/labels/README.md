@@ -23,6 +23,7 @@ Today a list item gets its id from its annotation, `<!-- ail id: E65 -->`, so th
 ## Key terms
 
 - **K1** (approved) **bold leading label**: the text that opens a list item, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the line, a space, `.`, `:`, `)`, `|`, or an em dash.
+  <!-- ail from: cyber-agentkit#753 -->
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `Q454`. No letter prefix is fixed by the language.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->

@@ -107,6 +107,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 - **R9** (induced) With no other file named, the rewrite is the same-file move. (UC1.5)
   <!-- ail sdd.from: move#R1 -->
 - **R10** (approved) A named other file that does not opt in is left as written. It does not stop the move. (UC1.6)
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R11** (induced) A `depends` edge that names the moved file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
@@ -121,6 +122,7 @@ Today a same-file move leaves a `depends` edge in another file pointing at the o
 **Adapters** (UC1)
 
 - **R14** (approved) The command `instruction move` with no other file named writes as the same-file move does. With other files named, it writes each rewritten named file, and writes none of them when the move is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
 
 ## Open questions

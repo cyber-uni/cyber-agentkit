@@ -31,6 +31,7 @@ name.
   <!-- ail sdd.from: ../../../../src/references/reference-data-merge.ts -->
 - **N11** (approved) Creating or editing a non-Markdown reference through `create`; an author writes the file by hand, and a
   customizer generates one with `customize` (UC18).
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N12** (induced) Validating the content against a schema. A JSON or YAML file is parsed only to merge it; the answer is text.
   <!-- ail sdd.from: ../../../../src/references/reference-data-merge.ts -->

@@ -26,6 +26,7 @@ Today a heading's id is read from its text in a form the reader does not share w
 ## Key terms
 
 - **K1** (approved) **bold leading label**: the text that opens a heading's text, wrapped in `**`, whose inside is a label (K2) and is followed by the end of the heading, a space, `.`, `:`, `)`, `|`, or an em dash.
+  <!-- ail from: cyber-agentkit#753 -->
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->
 - **K2** (assumed) **label**: one to three capital ASCII letters, a number, and optional dotted numbers, such as `R5`, `UC3.2`, `E07`, `UC18`. No letter prefix is fixed by the language. Same as [labels](../labels/README.md) K2.
   <!-- ail sdd.decided-by: cyber-agentkit#753 -->

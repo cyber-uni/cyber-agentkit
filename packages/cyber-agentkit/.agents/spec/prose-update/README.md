@@ -32,13 +32,17 @@ without collision, so the facts report whether a revision is an append, and an a
 
 - **N1** (approved) Judging whether a subject is already covered by meaning, or whether two texts have the same structure. That needs an
   agent; this returns facts for it.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N2** (approved) Writing files, offering text to the owner, or asking. The calling skill does that.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N3** (approved) Merging code or structured data, or any unit finer than a sentence.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 - **N4** (approved) Finding the prose inside a larger file (the part of an `AGENTS.md` that one addition owns). The caller passes the
   text; it may hold several sections.
+  <!-- ail from: cyber-agentkit#744 {Q6, O10} -->
   <!-- ail sdd.decided-by: cyber-agentkit#744 {Q6, O10} -->
 
 **Key terms** (shared terms: [glossary](../glossary.md)):

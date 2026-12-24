@@ -50,9 +50,12 @@ describe('check-instruction-files', () => {
 		assert.match(problems[0], /^AGENTS\.md: line 7 is not in canonical form; run `/)
 	})
 
-	it('does not fail on a settled statement with no `from`, which only warns', () => {
-		write('AGENTS.md', `${head}## A\n\n- **R1** (approved) Do it.\n`)
-		assert.deepEqual(instructionProblems(root), [])
+	it('fails on a settled statement with no `from`, unless the script names it as unrecorded', () => {
+		const spec = 'packages/cyber-agentkit/.agents/spec/instruction-model/mentions/README.md'
+		write(spec, `${head}## A\n\n- **UC3.1** (approved) Kept.\n- **R1** (approved) Do it.\n`)
+		const problems = instructionProblems(root)
+		assert.equal(problems.length, 1)
+		assert.match(problems[0], /mentions\/README\.md:8: warning unrecorded-source: /)
 	})
 
 	it('leaves out the sample files of evals, and files git ignores', () => {

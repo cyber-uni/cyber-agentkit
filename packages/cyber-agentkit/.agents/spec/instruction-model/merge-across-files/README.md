@@ -107,6 +107,7 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 - **R9** (induced) With no other file named, the rewrite is the same-file merge. (UC1.5)
   <!-- ail sdd.from: merge#R1 -->
 - **R10** (approved) A named other file that does not opt in is left as written. It does not stop the merge. (UC1.6)
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R11** (induced) A `depends` edge that names the merged file as a whole, with no address, is left as written. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
@@ -121,6 +122,7 @@ Today a same-file merge remaps only the `depends` edges of that file. An edge in
 **Adapters** (UC1)
 
 - **R14** (approved) The command `instruction merge` with no other file named writes as the same-file merge does. With other files named, it writes each rewritten named file, and writes none of them when the merge is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#705, cyber-agentkit#750 -->
 
 ## Open questions

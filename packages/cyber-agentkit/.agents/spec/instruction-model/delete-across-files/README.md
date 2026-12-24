@@ -104,6 +104,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 - **R7** (induced) With no other file named, the rewrite is the same-file delete. (UC1.5)
   <!-- ail sdd.from: delete#R1 -->
 - **R8** (approved) A named other file that does not opt in adds no dependent. It does not stop the delete. (UC1.6)
+  <!-- ail from: Council 2026-12-22 -->
   <!-- ail sdd.from: instruction-model#R1; sdd.decided-by: Council 2026-12-22 -->
 - **R9** (induced) A `depends` edge that names the deleted file as a whole, with no address, is not a dependent of a section or an entry. (UC1)
   <!-- ail sdd.from: agent-instruction-language -->
@@ -118,6 +119,7 @@ Today a same-file delete refuses only when a same-file `depends` edge still name
 **Adapters** (UC1)
 
 - **R12** (approved) The command `instruction delete` with no other file named writes as the same-file delete does. With other files named, it writes the deleted file only when no named file still holds a `depends` edge that names the declaration, and writes none of them when the delete is refused. The caller names each other file; neither the library nor the command walks a directory. (UC1, UC1.5)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#750 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#750 -->
 
 ## Open questions

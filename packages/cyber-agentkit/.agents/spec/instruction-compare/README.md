@@ -15,6 +15,7 @@ Reads the model of [instruction-model](../instruction-model/README.md); the way 
 ## What
 
 - **G1** (approved) Purpose: an author compares two wordings of an always-loaded instruction by running the same outcome cases with each wording, several runs per case, and saving each criterion's pass rate per wording and the winner. **This node specifies only how a wording is named.** The rest of compare (the cases, the runs, the threshold, the winner) is not yet specified here.
+  <!-- ail from: Council 2026-12-14 Q24 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 
 Today a wording is a whole file or `<file>#<heading>`. A heading is how a section is rendered, not its identity: when it is reworded, the name no longer finds the section, and the cases and results saved under it no longer belong to it.
@@ -24,6 +25,7 @@ This capability lets the author name a section of an opted-in file by its id, so
 ## Non-goals
 
 - **N1** (approved) The cases, the runs per case, the threshold, the winner, and reusing a measured result. They are not specified here yet.
+  <!-- ail from: Council 2026-12-14 Q24 -->
   <!-- ail sdd.from: G1; sdd.decided-by: Council 2026-12-14 Q24 -->
 
 ## Key terms
@@ -31,8 +33,10 @@ This capability lets the author name a section of an opted-in file by its id, so
 Shared terms: [glossary](../glossary.md); opted in, section id, id path, and address are [instruction-model](../instruction-model/README.md) K2, K4, K8, and K9.
 
 - **K1** (approved) **wording**: the text of an instruction that a comparison runs: a whole file, or one section of a file.
+  <!-- ail from: Council 2026-12-14 Q24 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 - **K2** (approved) **name**: what the author gives to say which wording: a file path, or a file path, `#`, and a part after it.
+  <!-- ail from: Council 2026-12-14 Q24 -->
   <!-- ail sdd.decided-by: Council 2026-12-14 Q24 -->
 
 ## Actors and goals
@@ -54,10 +58,13 @@ Actors are assumed: the Council named the change, not the actors.
 - **Success:** the wording is the whole file, or the section the name picks out, and the comparison runs on its text.
 - **Extensions:**
   - **UC1.1** (approved) The file opts in and the part after `#` is a section address: the wording is that section.
+    <!-- ail from: Council P-a -->
     <!-- ail -->
   - **UC1.2** (approved) The file opts in, the part after `#` matches no address but matches a heading: the wording is the section of that heading.
+    <!-- ail from: Council P-c -->
     <!-- ail -->
   - **UC1.3** (approved) The address matches sections under different parents: naming fails and lists the full id path of each match.
+    <!-- ail from: Council P-d -->
     <!-- ail -->
   - **UC1.4** (assumed) The name is itself an existing file: the wording is that whole file, even when its path holds `#`.
     <!-- ail -->
@@ -74,6 +81,7 @@ Actors are assumed: the Council named the change, not the actors.
 - **Success:** the default cases file and the saved results belong to the wording, and are found again for it.
 - **Extensions:**
   - **UC2.1** (approved) The wording is named by heading: the cases and results go under the heading anchor, as today.
+    <!-- ail from: Council P-e -->
     <!-- ail -->
   - **UC2.2** (assumed) A top-level id and a heading anchor on another section give the same name: the two wordings share one cases file and one results folder. This is accepted and documented, not prevented.
     <!-- ail -->
@@ -87,10 +95,13 @@ Actors are assumed: the Council named the change, not the actors.
 **Naming** (UC1)
 
 - **R1** (approved) In an opted-in file, a name with `#` and a section id gives the section that declares the id as the wording, and the same name gives the same section after its heading is reworded. (UC1.1)
+  <!-- ail from: Council P-a -->
   <!-- ail -->
 - **R2** (approved) In an opted-in file the part after `#` is first matched as an address (an id, a full id path, or a trailing part of one); only when it matches no address and matches a heading is the heading's section the wording, and when it matches both, the address's section is. (UC1.1, UC1.2)
+  <!-- ail from: Council P-c -->
   <!-- ail -->
 - **R3** (approved) An address that matches sections under different parents fails naming, lists the full id path of each match, and gives no wording, the same as `instruction find` does. (UC1.3)
+  <!-- ail from: Council P-d -->
   <!-- ail -->
 - **R4** (assumed) A name that is itself an existing file gives that whole file as the wording, and a path holding `#` still works. (UC1.4)
   <!-- ail -->
@@ -106,8 +117,10 @@ Actors are assumed: the Council named the change, not the actors.
 **Cases and results** (UC2)
 
 - **R8** (approved) When a wording is named by id, the default cases file and the saved results go under the section's full id path as nested folders (for example `commits/refs.yaml` and `results/commits/refs/`), so the place is unique within the file and a reworded heading keeps the same cases and results. When the section's id carries a namespace (instruction-model K10), the folder name holds the bare id and the namespace becomes a top folder `@<plugin>` ahead of the path (for example `cases/@buddy-agent-harness/delegation.yaml` and `results/@buddy-agent-harness/delegation/`), so no folder name holds a `:`, and the place never collides with a section of the owner named after the plugin. (UC2)
+  <!-- ail from: Council 2026-12-14 {Q25, O31} -->
   <!-- ail sdd.decided-by: Council 2026-12-14 {Q25, O31} -->
 - **R9** (approved) A wording named by heading keeps its cases and results under the heading anchor. (UC2.1)
+  <!-- ail from: Council P-e -->
   <!-- ail -->
 
 ## Open questions

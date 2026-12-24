@@ -112,11 +112,13 @@ Today opting a file in is three hand edits: add the declaration, add an id to ev
   <!-- ail sdd.decided-by: cyber-agentkit#703 -->
 
 - **R11** (approved) The id proposed for a heading is its text in lowercase, with each run of characters other than letters and digits as one hyphen, and no hyphen at either end. When that does not start with a letter, it gets the prefix `section-`; when nothing is left, it is `section`. When the id is already used under the same parent, it gets `-2`, `-3`, and so on. (UC1, UC3)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#703 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
 
 **Adapters** (UC1, UC2, UC3)
 
 - **R10** (approved) The command `instruction init` prints the proposal and writes only when `--yes` is given; without `--yes` the file is unchanged. (UC1, UC1.1, UC2, UC3)
+  <!-- ail from: Council 2026-12-22, cyber-agentkit#703 -->
   <!-- ail sdd.decided-by: Council 2026-12-22, cyber-agentkit#703 -->
 - **R12** (induced) A link to a file that has the name of a short key of the file is proposed with `./` in front, so the edge names the linked file and not what the key stands for. Links of a section that give the same edge are proposed once. (UC1, UC3)
   <!-- ail sdd.from: imports#{R2, R20}, af118d888, 4de18653e -->

@@ -29,12 +29,16 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 - **Success:** each use of a short key names what the declaration names, as if the target were written there.
 - **Extensions:**
   - **UC1.1** (approved) A short key is also the name of a file. The short key wins, and the author can still name the file.
+    <!-- ail from: cyber-agentkit#795 P3, Council 2026-12-22 -->
     <!-- ail sdd.decided-by: cyber-agentkit#795 P3, Council 2026-12-22 -->
   - **UC1.2** (approved) A short key is declared twice, or its declaration cannot be used. The check fails and says where.
+    <!-- ail from: cyber-agentkit#795 P4, Council 2026-12-22 -->
     <!-- ail sdd.decided-by: cyber-agentkit#795 P4, Council 2026-12-22 -->
   - **UC1.3** (approved) The target is not there. The check fails, except for a target the check cannot look up.
+    <!-- ail from: cyber-agentkit#795 P4, Council 2026-12-22 -->
     <!-- ail sdd.decided-by: cyber-agentkit#795 P4, Council 2026-12-22 -->
   - **UC1.4** (approved) The file is a reference composed from layers, and two layers declare the same short key. The top layer decides for the whole document.
+    <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
     <!-- ail sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
 
 ### **UC2** (approved) — Say which target a file fulfils (A2.6)
@@ -58,38 +62,55 @@ The terms of the parent design spec, [instruction-model — an opted-in agent in
 ## Criteria
 
 - **R1** (approved) A short key (parent K17) stands for its target in a dependency, a mention, a group of ids, and a range of ids. With an address after it, it names that section or entry of the target. In a dependency it may stand without one, and names the target as a whole. The target of a Markdown link is Markdown's, never a short key. (UC1)
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 - **R2** (approved) When a short key and a file have the same name, the name means the short key, and a path that starts from the folder of the file, such as `./ctl`, still names the file. (UC1.1)
+  <!-- ail from: cyber-agentkit#795 P3, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P3, Council 2026-12-22 -->
 - **R3** (approved) A short key is letters, digits, and `-`, and starts with a letter, so a name with a `.` or a `/` is always a path. A declaration with any other name is reported and fails the check, in front matter and in the opt-in comment alike. (UC1.1, UC1.2)
+  <!-- ail from: cyber-agentkit#795 P3, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P3, Council 2026-12-22 -->
 - **R4** (approved) A file declares a short key once, whether as an import or as an implements. A second declaration of it is reported and fails the check, and the first one counts. (UC1.2)
+  <!-- ail from: cyber-agentkit#795 P4, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P4, Council 2026-12-22 -->
 - **R5** (approved) Front matter that writes the same declaration twice cannot be read, so the file yields no model, even when it also holds an opt-in comment. The check fails and says why, and so does each command that needs the model, such as finding or explaining a section. None of them says that the file did not opt in. `skill test` takes the inputs of such a file as it takes those of a file that does not opt in, with every declaration in it counted, and those of a skill whose `SKILL.md` is such a file as skill-design/test R178 says. (UC1.2)
+  <!-- ail from: cyber-agentkit#795 P11, Council 2026-12-22 -->
   <!-- ail sdd.from: test#R178; sdd.decided-by: cyber-agentkit#795 P11, Council 2026-12-22 -->
 - **R6** (approved) A declaration names one whole target: a file, a URL, a reference by name, or an asset by name (R9). A list, another short key, or a file, reference, or asset with an address is reported and fails the check. (UC1.2)
+  <!-- ail from: cyber-agentkit#795 P2, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P2, Council 2026-12-22 -->
 - **R7** (approved) The URL a declaration names may carry a fragment of any form. A use of a short key that names a URL may add an address, whether or not the URL has a fragment. The address is kept beside the URL, not joined to it, and is not checked against the page. It is one letter followed by letters, digits, `-`, `_`, or `.`, or a group of such addresses. In a dependency any other address is reported and fails the check. In square brackets any other address leaves the text plain, so `[cyber-sdd#123]` can still name an issue when `cyber-sdd` is a short key for a repository's URL. (UC1, UC1.2)
+  <!-- ail from: cyber-agentkit#795 {P10, Q15 O40, Q16 O42}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P10, Q15 O40, Q16 O42}, Council 2026-12-22 -->
 - **R8** (approved) A declaration of a file that does not exist is reported and fails the check, whether or not the short key is used. A URL, with or without an address, and a reference by name are not checked. (UC1.3)
+  <!-- ail from: cyber-agentkit#795 {P4, P8}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {P4, P8}, Council 2026-12-22 -->
 - **R9** (approved) An `asset:<file name>` target, in an import, an implements, or a dependency, written out or through a short key, names the asset of exactly that full file name, from the highest tier that holds one. An asset takes no address, and a name that is not a full file name names no asset. An asset that is not there fails the check, whether a declaration names it, used or not, or a dependency does, and so does a dependency that puts an address on one. (UC1.3)
+  <!-- ail from: cyber-agentkit#795, Council 2026-12-23 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795, Council 2026-12-23 -->
 - **R10** (approved) A short key belongs to the file that declares it in its front matter or its opt-in comment, and no other file sees it. A key written on a section, a paragraph, or an item never declares one: there it is a tool's key (parent K14). (UC1)
+  <!-- ail from: cyber-agentkit#795 P3, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P3, Council 2026-12-22 -->
 - **R11** (approved) For a reference composed from layers, the composed document has one set of short keys. When two layers declare the same one, as an import or as an implements, the top layer's declaration replaces the lower one and counts for every use in the document, a lower layer's use included, and that is no second declaration (R4). (UC1.4)
+  <!-- ail from: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {Q13, O33}, Council 2026-12-22 -->
 - **R12** (approved) A declaration is not a dependency: what it names is something a section needs only when a dependency uses the short key. (UC1, UC2)
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 - **R13** (approved) An implements declaration of a reference by name may name a version of it, such as `ref:scaffold.recipe@1`. A version on a reference by name in an import is reported and fails the check. In a path or a URL, an `@` is part of the path or the URL. (UC1.2, UC2)
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 - **R14** (approved) In an opted-in reference, the reference system's own line that says what the reference implements is read as the same relationship as an implements declaration, so the author writes it once. The model lists it without a short key. (UC2)
+  <!-- ail from: cyber-agentkit#795 Q10, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 Q10, Council 2026-12-22 -->
 - **R15** (approved) A rename, a move, a split, and a merge change the address in a use of a short key as they change it in a written target, and keep the short key. A delete is refused while such a use is left, and a trace lists each one. (UC3)
+  <!-- ail from: cyber-agentkit#795 P6, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P6, Council 2026-12-22 -->
 - **R16** (approved) A key with a dot in the opt-in comment that the language does not define, such as `sdd.state`, gets a warning that says a tool's key goes in a comment of its own, and that warning alone does not fail the check. (UC1)
+  <!-- ail from: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 {Q12, O37}, Council 2026-12-22 -->
 - **R17** (approved) A file a skill's run loads, which is its instructions and each reference they lead to, declares no path outside the skill's folder. The check of the skill reports one as it reports any other path outside the folder; a check of the file alone does not know the skill. A file beside them that no run loads, such as a maintainer's spec of the skill, may declare one. (UC1)
+  <!-- ail from: cyber-agentkit#795 P7, Council 2026-12-22 -->
   <!-- ail sdd.decided-by: cyber-agentkit#795 P7, Council 2026-12-22 -->
 - **R18** (induced) The model lists each declaration it can use, with its short key when it has one (R14), its target, whether it is an import or an implements, and its line, and the published schema (parent R10) describes them. A declaration reported under R3, R4, R6, R13, or R29, or for a name that names no asset (R9), is not listed. Two implements of one target are both listed. A model written before short keys still validates. (UC1, UC2)
   <!-- ail sdd.from: instruction-model#R10, 34d75f1e9, R29 -->
