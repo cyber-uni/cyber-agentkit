@@ -1,8 +1,8 @@
 # cyber-agentkit reference migrate
 
-> Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo and user tiers and every project section, or in one plugin or skill source folder. Prints the plan; `--write` applies it. Never changes a managed or installed file.
+> Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo, user, and local tiers and every project section, or in one plugin or skill source folder. Prints the plan; `--write` applies it. Never changes a managed or installed file.
 
-Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo and user tiers and every project section, or in one plugin or skill source folder. Prints the plan; `--write` applies it. Never changes a managed or installed file.
+Rewrite reference files still in a form version 1 wrote, and rename files under a name a plugin renamed, in the repo, user, and local tiers and every project section, or in one plugin or skill source folder. Prints the plan; `--write` applies it. Never changes a managed or installed file.
 
 ## Synopsis
 
@@ -23,7 +23,7 @@ cyber-agentkit reference migrate [arguments] [options]
 | `--root` | string | no | The repository root: its `.agents/references/` is the repo tier, and its `package.json` names the dependency plugins. Defaults to the nearest folder at or above the current directory holding `.git`, else the current directory. |
 | `--plugin` | string | no | A plugin's source folder in this repository: migrate only its `references/`, in place of the tiers. |
 | `--default` | string | no | A skill's source folder in this repository: migrate only its `references/`, in place of the tiers. A default at `references/<name>.md` is renamed only for a name given. |
-| `--write` | boolean | no | Apply the changes. It edits `user` files too, which no git history restores. |
+| `--write` | boolean | no | Apply the changes. It edits `user` and `local` files too, which no git history restores. |
 
 Every command also takes the [global options](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/cli/).
 
