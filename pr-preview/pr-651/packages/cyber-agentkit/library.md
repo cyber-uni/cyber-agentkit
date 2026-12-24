@@ -253,6 +253,13 @@ other file that does not opt in is left as written. When the move is refused, no
 `mergeInstructionSectionAcross(text, path, keep, from, others)` also rewrites every `depends` edge of each named other file whose path names the merged file and whose address named the dropped section, or a declaration under it. An edge that named the dropped section names the kept section. An edge that named a declaration under the dropped section names that declaration at its new id path. A named other file that does not opt in is left as written. When the merge is refused, no named file is rewritten.
 `instruction merge <file> <keep> <from>` does the same-file rewrite in place. `instruction merge <file> <keep> <from> --also <other>` also rewrites that other file.
 
+When a move, a split, or a merge makes two items of one `depends` list name the same declaration, the first stays and
+the others are taken out, in the changed file and in each named other file. A mention is never taken out.
+
+Each of the `…Across` functions takes `realPath` as an optional last argument: a function that gives a path with its
+symlinks followed. Two paths with the same real path are then one file, answered once, and a reference that reaches the
+changed file through a symlink counts. The library reads no file, so without `realPath` each path is a file of its own.
+
 Only an `AGENTS.md` or `CLAUDE.md` that opts in, with the comment form or with the `ail` key in its frontmatter, takes a plugin's claim:
 `<!-- ail plugin: buddy-agent-harness:delegation -->` under a heading. A claim in any other
 file, such as a skill or a reference file, is an
