@@ -126,9 +126,9 @@ such as the front matter and what comes before the first <code dir="auto">##</co
 <div class="expressive-code"><figure class="frame not-content"><figcaption class="header"></figcaption><pre data-language="markdown"><code><div class="ec-line"><div class="code"><span style="--0:#82B1FF;--1:#3B61B0">## Draft the notes</span></div></div><div class="ec-line"><div class="code">
 </div></div><div class="ec-line"><div class="code"><span style="--0:#919F9F;--1:#5F636F">&lt;!-- ail depends: references/style.md#T1 --&gt;</span></div></div></code></pre><div class="copy"><div aria-live="polite"></div><button title="Copy to clipboard" data-copied="Copied!" data-code="## Draft the notes<!-- ail depends: references/style.md#T1 -->"><div></div></button></div></figure></div>
 <p>A case that reads this section re-runs when the section <code dir="auto">## **T1** Tone</code> of <code dir="auto">references/style.md</code> changes. It doesn’t
-re-run when another section of that file changes. This needs the reference file to opt in too, and the section to be set
-apart: its heading has a bold label, or a <code dir="auto">depends</code> in its own file names it. Otherwise the whole file counts, as a file
-that doesn’t opt in does.</p>
+re-run when another section of that file changes. This needs the reference file to opt in too: a file that doesn’t
+counts as a whole. The section needs no bold label, since the <code dir="auto">depends</code> names it. A heading that no <code dir="auto">depends</code> names
+narrows nothing, and a <code dir="auto">depends</code> on the file alone, without <code dir="auto">#</code>, counts all its plain headings.</p>
 <p>Changing only a <a href="/cyber-agentkit/pr-preview/pr-825/instruction-language/syntax/#states">state</a> keeps a passing result current, and the
 report lists the states that changed. A failing result goes stale.</p>
 <p>So a missing <code dir="auto">depends</code> is worth avoiding: the case keeps its old result though the text it relies on has changed.

@@ -54,9 +54,9 @@ Take a skill with this section:
 ```
 
 A case that reads this section re-runs when the section `## **T1** Tone` of `references/style.md` changes. It doesn't
-re-run when another section of that file changes. This needs the reference file to opt in too, and the section to be set
-apart: its heading has a bold label, or a `depends` in its own file names it. Otherwise the whole file counts, as a file
-that doesn't opt in does.
+re-run when another section of that file changes. This needs the reference file to opt in too: a file that doesn't
+counts as a whole. The section needs no bold label, since the `depends` names it. A heading that no `depends` names
+narrows nothing, and a `depends` on the file alone, without `#`, counts all its plain headings.
 
 Changing only a [state](https://cyber-uni.github.io/cyber-agentkit/instruction-language/syntax/#states) keeps a passing result current, and the
 report lists the states that changed. A failing result goes stale.
