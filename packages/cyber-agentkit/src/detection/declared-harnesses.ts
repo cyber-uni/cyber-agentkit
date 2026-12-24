@@ -3,19 +3,19 @@ import { resolve } from 'node:path'
 import { parse as parseYaml } from 'yaml'
 import type { HarnessId } from '../harness/harness-id.js'
 import { harnessIds } from '../harness/harness-id.js'
-import { findRoot, repoReferencesDir, userReferencesDir } from '../references/reference-layers.js'
+import { findRoot, localReferencesDir, repoReferencesDir, userReferencesDir } from '../references/reference-layers.js'
 import { resolveReference } from '../references/resolve-reference.js'
 
-/** The reference that holds a tier's declared harnesses: `.agents/references/harnesses.yaml` at the root or under home. */
+/** The reference that holds a tier's declared harnesses: `harnesses.yaml` in that tier's folder. */
 export const declaredHarnessesReference = 'harnesses'
 
 /** The tiers a declaration is read from, highest first. */
-export type DeclarationTier = 'repo' | 'user'
+export type DeclarationTier = 'local' | 'repo' | 'user'
 
 /** A harness the user or the project says is in use, whether or not detection can see it. */
 export interface DeclaredHarness {
 	readonly harness: HarnessId
-	/** The files that declare it, the repo's first. */
+	/** The files that declare it, the highest tier's first. */
 	readonly evidence: readonly string[]
 }
 
@@ -45,8 +45,8 @@ export interface DeclaredHarnessesResult {
 /** One tier's declaration: the file that holds it, the IDs it lists, and what it rejects. */
 export interface TierDeclaration {
 	readonly tier: DeclarationTier
-	/** The `references/` folder read. */
-	readonly dir: string
+	/** The `references/` folder read; none for `local` outside a git repository. */
+	readonly dir: string | undefined
 	/** The file that answered, when one did. */
 	readonly file?: string | undefined
 	readonly harnesses: readonly HarnessId[]
@@ -62,10 +62,16 @@ export function unknownHarnessMessage(value: string): string {
 	return `"${value}" is not a harness ID; use one of ${harnessIds.join(', ')}.`
 }
 
-export function tierDir(tier: DeclarationTier, { root, cwd, home }: DeclaredHarnessesOptions): string {
-	return tier === 'user'
-		? userReferencesDir(home ?? homedir())
-		: repoReferencesDir(root === undefined ? findRoot(cwd ?? process.cwd()) : resolve(cwd ?? process.cwd(), root))
+/** The root a declaration is read for. */
+export function declarationRoot({ root, cwd = process.cwd() }: DeclaredHarnessesOptions): string {
+	return root === undefined ? findRoot(cwd) : resolve(cwd, root)
+}
+
+/** A tier's `references/` folder; `undefined` for `local` outside a git repository, where there is no such tier. */
+export function tierDir(tier: DeclarationTier, options: DeclaredHarnessesOptions): string | undefined {
+	if (tier === 'user') return userReferencesDir(options.home ?? homedir())
+	const root = declarationRoot(options)
+	return tier === 'local' ? localReferencesDir(root) : repoReferencesDir(root)
 }
 
 /**
@@ -74,6 +80,7 @@ export function tierDir(tier: DeclarationTier, { root, cwd, home }: DeclaredHarn
  */
 export function tierDeclaration(tier: DeclarationTier, options: DeclaredHarnessesOptions = {}): TierDeclaration {
 	const dir = tierDir(tier, options)
+	if (dir === undefined) return { tier, dir, harnesses: [], rejected: [] }
 	const resolved = resolveReference(declaredHarnessesReference, [{ tier, dir }])
 	const layer = resolved.trace.layers.find((entry) => entry.tier === tier)
 	const file = resolved.status === 'found' && layer?.file ? layer.path : undefined
@@ -110,11 +117,11 @@ export function tierDeclaration(tier: DeclarationTier, options: DeclaredHarnesse
 }
 
 /**
- * The harnesses declared in the repo and user tiers, combined: a harness either tier lists is declared. A data
+ * The harnesses declared in the local, repo, and user tiers, combined: a harness any of them lists is declared. A data
  * reference answers whole from its highest tier, so each tier is read on its own and the lists are joined.
  */
 export function declaredHarnesses(options: DeclaredHarnessesOptions = {}): DeclaredHarnessesResult {
-	const tiers = (['repo', 'user'] as const).map((tier) => tierDeclaration(tier, options))
+	const tiers = (['local', 'repo', 'user'] as const).map((tier) => tierDeclaration(tier, options))
 	const harnesses = harnessIds.flatMap((harness): DeclaredHarness[] => {
 		const evidence = tiers.flatMap(({ file, harnesses }) => (file && harnesses.includes(harness) ? [file] : []))
 		return evidence.length ? [{ harness, evidence }] : []

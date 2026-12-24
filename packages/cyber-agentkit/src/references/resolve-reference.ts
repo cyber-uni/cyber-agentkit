@@ -26,7 +26,7 @@ import {
 } from './reference-document.js'
 import type { ReferenceFormat } from './reference-format.js'
 import { interfaceIdOf } from './reference-interface.js'
-import type { ReferenceLayer, ReferenceLayers, ReferenceTier } from './reference-layers.js'
+import { isCustomizerTier, type ReferenceLayer, type ReferenceLayers, type ReferenceTier } from './reference-layers.js'
 import { parseReferenceName, type ReferenceName } from './reference-name.js'
 import { heldPlugins } from './reference-package-plugins.js'
 import {
@@ -70,9 +70,9 @@ export type ReferenceTraceLayer = {
 	operationFrom?: OperationSource
 	/** `used`; `stale`; `shadowed by ...`; `not used (...)`; `not read (...)`; `ambiguous`; or `missing`. */
 	outcome: string
-	/** A generated `repo` or `user` document: each recorded source with its recorded and installed versions (R9). */
+	/** A generated `repo`, `local`, or `user` document: each recorded source with its recorded and installed versions (R9). */
 	sources?: ReferenceTraceSource[]
-	/** A generated `repo` or `user` document: the request it records. */
+	/** A generated `repo`, `local`, or `user` document: the request it records. */
 	request?: string
 	/** Set when its `extends` was written but did not build the stack, and why. */
 	extendsOutcome?: string
@@ -157,7 +157,7 @@ export type ResolveOptions = {
 	projectSections?: boolean | undefined
 	/**
 	 * The plugins whose own copy may answer a name with no written `extends` choosing it. Every other plugin is still
-	 * read for a step that names it, so a managed, repo, or user `extends` can take its file, but it never answers alone.
+	 * read for a step that names it, so a managed, local, repo, or user `extends` can take its file, but it never answers alone.
 	 */
 	answeringPlugins?: ReadonlySet<string> | undefined
 }
@@ -183,7 +183,7 @@ function emptyTrace(harnesses: readonly string[]): ReferenceTrace {
 }
 
 /**
- * The trace's layers in R9 order: the tiers as read (managed, repo, user), then the stack from its
+ * The trace's layers in R9 order: the tiers as read (managed, local, repo, user), then the stack from its
  * top, then every other plugin and `default` layer as read.
  */
 function stackOrder(layers: readonly ReferenceTraceLayer[], stack: readonly string[]): ReferenceTraceLayer[] {
@@ -216,7 +216,7 @@ export type ContributionAdjust = (
 
 /**
  * Resolves one name: reads each layer, puts the contributions in one order (the stack under the
- * user, repo, and managed tiers), and composes them bottom first, each with its operation.
+ * user, repo, local, and managed tiers), and composes them bottom first, each with its operation.
  */
 export function resolveReference(
 	input: string | ReferenceName,
@@ -482,7 +482,7 @@ export function resolveAdjusted(
 }
 
 /**
- * A generated `repo` or `user` document load uses is `stale` when a recorded source's plugin version
+ * A generated `repo`, `local`, or `user` document load uses is `stale` when a recorded source's plugin version
  * differs from the installed one, or a recorded source is gone (R101): still used, with a
  * `reference-stale` warning naming each one. A plugin's or a default's own file is compared only by
  * `check`, and a contribution recording no sources is never stale.
@@ -495,7 +495,7 @@ function markStale(
 ): void {
 	for (const contribution of used) {
 		const { layer, entry } = contribution
-		if (entry.outcome !== 'used' || (layer.tier !== 'repo' && layer.tier !== 'user')) continue
+		if (entry.outcome !== 'used' || !isCustomizerTier(layer.tier)) continue
 		const warn = warnAt(contribution.label)
 		const check = checkGenerated(contribution.metadata, sourceCatalog(source, { tier: layer.tier }), warn)
 		if (!check) continue
@@ -508,7 +508,7 @@ function markStale(
 }
 
 /**
- * A plugin holding the name that a `repo` or `user` `extends` neither places nor declines (R113): a
+ * A plugin holding the name that a `repo`, `local`, or `user` `extends` neither places nor declines (R113): a
  * customizer has not decided about it, so it warns with how to add it or leave it out. A declined
  * plugin is `not used` silently, and a managed `extends` never warns, since no customizer changes it.
  */
@@ -520,7 +520,7 @@ function warnUndecided(
 	warnAt: (where: string) => WarnFn,
 ): void {
 	const builder = decided.builder
-	if (!builder || (builder.layer.tier !== 'repo' && builder.layer.tier !== 'user')) return
+	if (!builder || !isCustomizerTier(builder.layer.tier)) return
 	const declined = new Set(readDeclined(builder.metadata['declined'], warnAt(builder.label)))
 	const undecided: string[] = []
 	for (const [plugin, contribution] of holders) {
@@ -531,7 +531,7 @@ function warnUndecided(
 		else undecided.push(plugin)
 	}
 	if (!undecided.length) return
-	const scope = builder.layer.tier === 'user' ? ' --scope user' : ''
+	const scope = builder.layer.tier === 'repo' ? '' : ` --scope ${builder.layer.tier}`
 	const values = pickValues(builder.steps ?? [])
 	const how = values
 		? `run "reference customize ${name}${scope} --extends ${[...values, ...undecided].join(' ')}" to add ${undecided.length > 1 ? 'them' : 'it'}, or "reference customize ${name}${scope} --extends ${values.join(' ')}" to leave ${undecided.length > 1 ? 'them' : 'it'} out`

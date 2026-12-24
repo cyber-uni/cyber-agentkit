@@ -45,8 +45,8 @@ export type TestSandbox = {
 	settings: SandboxSettings
 	/** The templates the settings were built from, the one the chosen file names first, such as `folder-only`. */
 	templates: string[]
-	/** Where the chosen file came from: `--sandbox`, a tier (`managed`, `repo`, `user`), or the plugin's own copy. */
-	from: 'flag' | 'managed' | 'repo' | 'user' | 'plugin'
+	/** Where the chosen file came from: `--sandbox`, a tier (`managed`, `local`, `repo`, `user`), or the plugin's own copy. */
+	from: 'flag' | 'managed' | 'local' | 'repo' | 'user' | 'plugin'
 	warnings: string[]
 }
 
@@ -61,7 +61,7 @@ export function sandboxLabel(settings: SandboxSettings): 'none' | 'shell-only' |
 }
 
 /** The tiers that may choose and change the sandbox; besides them only this plugin's own copy is read. */
-const choosingTiers = new Set(['managed', 'repo', 'user'])
+const choosingTiers = new Set(['managed', 'local', 'repo', 'user'])
 
 type Shape = Record<string, readonly string[] | 'boolean'>
 const shape: Record<keyof SandboxSettings, Shape | 'boolean'> = {
@@ -235,10 +235,10 @@ function readLegacy(
 /**
  * The sandbox a test runs in (#302). `--sandbox <template>` loads `skill-design.test.sandbox.<template>` (`default`
  * names `claude-code`); otherwise `skill-design.test.sandbox` itself, which is the claude-code template when no tier
- * writes it. The reference system resolves the name from the managed, repo, and user tiers and this plugin's own copy:
+ * writes it. The reference system resolves the name from the managed, local, repo, and user tiers and this plugin's own copy:
  * a metadata file's `extends` names a template, `<plugin>/skill-design.test.sandbox.<template>`, and the file's own
  * settings merge over it key by key. Another plugin's copy, a skill's default, and a project section never answer on
- * their own, so nothing a skill or another plugin ships can choose or loosen the sandbox; a managed, repo, or user
+ * their own, so nothing a skill or another plugin ships can choose or loosen the sandbox; a managed, local, repo, or user
  * file may still take a template from another plugin by naming it. Answers a problem, rather than run in a sandbox the
  * user did not mean, for an unknown template, a document with an unknown key or a bad value, a missing step, an
  * `extends` cycle, or settings left incomplete.
@@ -285,6 +285,7 @@ export function resolveTestSandbox(
 		const fromTier = (r: ReturnType<typeof resolveReference>) =>
 			r.trace.layers.find((entry) => choosingTiers.has(entry.tier) && entry.file !== undefined)?.tier as
 				| 'managed'
+				| 'local'
 				| 'repo'
 				| 'user'
 				| undefined
@@ -338,7 +339,7 @@ export function resolveTestSandbox(
 				)
 				if (!used && layerNames(layer).includes(at))
 					warnings.push(
-						`sandbox-not-chosen: ${at} from plugin ${layer.plugin} is not read; only the managed, repo, and user tiers, --sandbox, and ${sandboxPlugin}'s own copy set the sandbox`,
+						`sandbox-not-chosen: ${at} from plugin ${layer.plugin} is not read; only the managed, local, repo, and user tiers, --sandbox, and ${sandboxPlugin}'s own copy set the sandbox`,
 					)
 			}
 		}

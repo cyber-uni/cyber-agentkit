@@ -8,9 +8,11 @@ import { Document, parseDocument, Scalar, YAMLMap } from 'yaml'
 import { collapseHome } from '../command-output/collapse-home.js'
 import type { HarnessId } from '../harness/harness-id.js'
 import { harnessIds } from '../harness/harness-id.js'
+import { linkRefusal } from '../references/reference-write-location.js'
 import { writeJsonFile } from '../repository-format/write-json-file.js'
 import {
 	type DeclarationTier,
+	declarationRoot,
 	declaredHarnesses,
 	declaredHarnessesReference,
 	isHarnessId,
@@ -29,7 +31,7 @@ const rootOption = {
 
 const scopeOption = {
 	description:
-		'The declaration to change: repo (default), `.agents/references/harnesses.yaml` at the root, or user, `~/.agents/references/harnesses.yaml`.',
+		'The declaration to change: repo (default), `.agents/references/harnesses.yaml` at the root; local, only you in this repository, kept in the git folder its worktrees share; or user, `~/.agents/references/harnesses.yaml`.',
 	type: t.string().optional(),
 }
 
@@ -43,8 +45,8 @@ function usage(message: string): never {
 
 function scopeOf(scope: string | undefined): DeclarationTier {
 	if (scope === undefined || scope === 'repo') return 'repo'
-	if (scope === 'user') return 'user'
-	return usage(`--scope is repo or user; got "${scope}".`)
+	if (scope === 'local' || scope === 'user') return scope
+	return usage(`--scope is repo, local, or user; got "${scope}".`)
 }
 
 /** Every ID valid, or a usage error naming the unknown ones and the valid IDs. */
@@ -55,12 +57,21 @@ function harnessesOf(values: readonly string[]): HarnessId[] {
 }
 
 /** Writes the tier's `declared` list, keeping the file's other keys and, in YAML, its comments. */
-function writeDeclaration(found: TierDeclaration, harnesses: readonly HarnessId[]): string {
+function writeDeclaration(found: TierDeclaration, harnesses: readonly HarnessId[], root: string): string {
 	if (found.rejected.some(({ harness }) => harness === undefined))
 		throw new CliError(found.rejected.map(({ message }) => message).join(' '), { exitCode: exitCodes.error })
 	const declared = harnessIds.filter((harness) => harnesses.includes(harness))
-	const file = found.file ?? join(found.dir, `${declaredHarnessesReference}.yaml`)
-	mkdirSync(found.dir, { recursive: true })
+	const { dir } = found
+	if (dir === undefined)
+		throw new CliError(`${root} is not in a git repository, or git cannot read it, so it has no local declaration.`, {
+			code: 'local-outside-repository',
+			exitCode: exitCodes.error,
+		})
+	const file = found.file ?? join(dir, `${declaredHarnessesReference}.yaml`)
+	const refusal = found.tier === 'local' ? linkRefusal(file, 'local', root) : undefined
+	if (refusal !== undefined)
+		throw new CliError(`${refusal} Nothing is changed.`, { code: 'link-refused', exitCode: exitCodes.error })
+	mkdirSync(dir, { recursive: true })
 	if (file.endsWith('.json')) {
 		const value = JSON.parse(readFileSync(file, 'utf8') || '{}') as Record<string, unknown>
 		writeJsonFile(file, { ...value, declared })
@@ -84,8 +95,8 @@ function changeCommand(name: 'add' | 'remove'): cli.Command {
 		name,
 		description:
 			name === 'add'
-				? 'Declare harnesses you use, so `presentHarnesses({ all: true })` and `skill doctor --all-harnesses` check them with no detection signal, such as the Cursor IDE or Copilot in VS Code. Writes the repo declaration, or the user one with `--scope user`. An ID that is not a harness ID is refused with the valid ones.'
-				: 'Remove harnesses from the repo declaration, or the user one with `--scope user`. A harness the other tier declares stays declared.',
+				? 'Declare harnesses you use, so `presentHarnesses({ all: true })` and `skill doctor --all-harnesses` check them with no detection signal, such as the Cursor IDE or Copilot in VS Code. Writes the repo declaration, or your own with `--scope local` (this repository) or `--scope user` (every repository). An ID that is not a harness ID is refused with the valid ones.'
+				: 'Remove harnesses from the repo declaration, or your own with `--scope local` or `--scope user`. A harness another tier declares stays declared.',
 		arguments: [
 			{ name: 'harnesses', description: `Harness IDs: ${harnessIds.join(', ')}.`, type: t.array(t.string()) },
 		],
@@ -105,7 +116,7 @@ function changeCommand(name: 'add' | 'remove'): cli.Command {
 			const found = tierDeclaration(tier, { root: args.root, home })
 			const next =
 				name === 'add' ? [...found.harnesses, ...given] : found.harnesses.filter((harness) => !given.includes(harness))
-			const file = writeDeclaration(found, next)
+			const file = writeDeclaration(found, next, declarationRoot({ root: args.root }))
 			const declared = harnessIds.filter((harness) => next.includes(harness))
 			return result({ scope: tier, file: collapseHome(home, file), declared })
 		},
@@ -116,7 +127,7 @@ function listCommand(): cli.Command {
 	return command({
 		name: 'list',
 		description:
-			'List the declared harnesses: each with the files that declare it, the repo and user declarations combined, and any entry that is not a harness ID.',
+			'List the declared harnesses: each with the files that declare it, the local, repo, and user declarations combined, and any entry that is not a harness ID.',
 		options: { root: rootOption },
 		examples: [{ command: 'cyber-agentkit harness list', description: 'List the declared harnesses' }],
 		run(args: Args) {
@@ -130,7 +141,7 @@ function listCommand(): cli.Command {
 						? { rejected: rejected.map(({ file, harness, message }) => ({ file: display(file), harness, message })) }
 						: {}),
 				},
-				{ help: ['Run `cyber-agentkit harness add <id> [--scope user]` to declare one'] },
+				{ help: ['Run `cyber-agentkit harness add <id> [--scope local|user]` to declare one'] },
 			)
 		},
 	})
@@ -141,7 +152,7 @@ export function createHarnessCommand(): cli.Command {
 	return command({
 		name: 'harness',
 		description:
-			'Declare the harnesses you use, for harnesses detection cannot find: add, remove, and list the IDs the repo and user `harnesses` references hold.',
+			'Declare the harnesses you use, for harnesses detection cannot find: add, remove, and list the IDs the local, repo, and user `harnesses` references hold.',
 		commands: [changeCommand('add'), changeCommand('remove'), listCommand()],
 	})
 }

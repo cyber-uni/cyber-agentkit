@@ -186,7 +186,7 @@ export function customizeCommand(layersFor: LayersFor, path = defaultReferencePa
 	return command({
 		name: 'customize',
 		description:
-			"Customize a name for the repo or user tier, or a folder's project section, running no model: pick what it builds on (`extends`), write a body generated from a request with its record, or print what the generator reads (--base). Writes a file a contribution above hides, with a warning.",
+			"Customize a name for the repo, local, or user tier, or a folder's project section, running no model: pick what it builds on (`extends`), write a body generated from a request with its record, or print what the generator reads (--base). Writes a file a contribution above hides, with a warning.",
 		arguments: [
 			{
 				name: 'name',

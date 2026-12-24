@@ -102,8 +102,8 @@ describe('resolveTestSandbox (#302)', () => {
 		})
 	})
 
-	it('takes the template a managed, repo, or user document extends', () => {
-		for (const name of ['managed', 'repo', 'user'] as const)
+	it('takes the template a managed, local, repo, or user document extends', () => {
+		for (const name of ['managed', 'local', 'repo', 'user'] as const)
 			expect(resolve([tier(name, { '': 'extends: skill-design.test.sandbox.folder-only\n' }), own()])).toMatchObject({
 				settings: folderOnly,
 				templates: ['folder-only'],

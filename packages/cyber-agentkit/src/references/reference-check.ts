@@ -401,7 +401,7 @@ function pluginCopies(name: string, resolved: ResolvedReference): string[] {
  * Checks each named reference, or, with no names, every name found, reporting every warning `load`
  * raises for each (R116). A name several plugins hold is also checked as each `<plugin>/<name>`, so
  * each author sees their own result, and each skill's default as its skill loads it. Beside what
- * `load` raises, a hidden `repo`, `user`, or project-section file (J2, R112) and a plugin's or
+ * `load` raises, a hidden `repo`, `local`, `user`, or project-section file (J2, R112) and a plugin's or
  * default's file whose base moved (R86) are passed on. A warning never fails a check.
  */
 export function checkReferences(source: Source, options: CheckOptions = {}): ReferenceCheckEntry[] {

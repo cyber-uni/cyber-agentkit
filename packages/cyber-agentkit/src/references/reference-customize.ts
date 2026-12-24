@@ -384,7 +384,7 @@ export type CustomizationOf<Name extends string> = string extends Name
 		: CustomizeResult
 
 /**
- * Customizes a name for the `repo` or `user` tier or a folder's project section, running no model:
+ * Customizes a name for the `repo`, `local`, or `user` tier or a folder's project section, running no model:
  * writes the picks (a selection), or a body the generator wrote with its record, or, with `base`,
  * returns what the generator reads and writes nothing. Every check runs first, in the order
  * `validateWrite` gives; a file a contribution above hides is written all the same, with a warning.

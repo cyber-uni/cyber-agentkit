@@ -3,7 +3,7 @@ import type { ReferenceTraceLayer, ResolvedReference } from './resolve-reference
 
 /** The tiers that apply over the stack, highest first; a plugin and `default` sit on the stack under them. */
 function isTiered(tier: ReferenceTier): boolean {
-	return tier === 'managed' || tier === 'repo' || tier === 'project' || tier === 'user'
+	return tier === 'managed' || tier === 'local' || tier === 'repo' || tier === 'project' || tier === 'user'
 }
 
 /** A contribution that drops everything below it: a `replace` with a body, or a `remove`. */

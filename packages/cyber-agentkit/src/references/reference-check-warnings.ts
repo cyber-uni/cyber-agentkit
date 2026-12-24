@@ -1,6 +1,6 @@
 import type { ReferenceWarning, ReferenceWarningCode } from './reference-codes.js'
 import { hiderLabel, hidingLayer, projectHidingLayer } from './reference-hiding.js'
-import type { ReferenceLayer, ReferenceLayers } from './reference-layers.js'
+import { isCustomizerTier, type ReferenceLayer, type ReferenceLayers } from './reference-layers.js'
 import { hasNotice } from './reference-notice.js'
 import { compareSources, readGeneratedRecord, sourceCatalog } from './reference-sources.js'
 import type { ResolvedReference } from './resolve-reference.js'
@@ -72,7 +72,7 @@ export function splitComposeWarnings(warnings: readonly ReferenceWarning[]): {
 type Display = (path: string) => string
 
 /**
- * A warning for each `repo` or `user` file, and each project section, that a `replace` or `remove`
+ * A warning for each `repo`, `local`, or `user` file, and each project section, that a `replace` or `remove`
  * above hides (R112), naming the nearest one (J6). A `user` file under this repository's `repo`
  * contribution is `repo-hides-user`. Only the managed contribution applies over a project section.
  */
@@ -81,7 +81,7 @@ export function hiddenWarnings(resolved: ResolvedReference, display: Display): R
 	const message = (path: string, label: string) =>
 		`${display(path)} is hidden: ${label} applies above it, so load does not read it until that contribution changes`
 	for (const layer of resolved.trace.layers) {
-		if ((layer.tier !== 'repo' && layer.tier !== 'user') || !layer.file) continue
+		if (!isCustomizerTier(layer.tier) || !layer.file) continue
 		const hider = hidingLayer(resolved, layer.path, layer.path)
 		if (!hider) continue
 		warnings.push({
@@ -103,7 +103,7 @@ export function hiddenWarnings(resolved: ResolvedReference, display: Display): R
 /**
  * A warning for each plugin's or default's file the document uses whose recorded `sources` name a
  * plugin at a version other than the one installed (R86): the delta was written against another
- * base. Only `check` raises it; `load` compares only a `repo` or `user` document's sources (R101).
+ * base. Only `check` raises it; `load` compares only a `repo`, `local`, or `user` document's sources (R101).
  */
 export function baseMovedWarnings(
 	resolved: ResolvedReference,

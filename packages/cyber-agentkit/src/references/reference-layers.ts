@@ -6,6 +6,7 @@ import { declaredDependencies, packageDir } from '../plugins/package-dependencie
 import { pluginManifestName, pluginVersion } from '../plugins/plugin-manifest.js'
 import { harnessSkillFolders, pluginSkillFolders } from '../skills/harness-skill-folders.js'
 import { type FoundSkill, skillName, skillsIn } from '../skills/skill-folder.js'
+import { gitCommonDir } from '../worktrees/git-common-dir.js'
 import { detectedHarnesses, enabledPluginLayers, harnessManagedLayers } from './harness-layers.js'
 import type { ReferenceWarning } from './reference-codes.js'
 import { ReferenceFailure } from './reference-error.js'
@@ -17,7 +18,12 @@ import type { ReferenceSourcePlugin } from './reference-sources.js'
  * `extends`. `project` is a `.agents/references/` folder below the root, which adds a project section
  * rather than a layer.
  */
-export type ReferenceTier = 'managed' | 'repo' | 'project' | 'user' | 'plugin' | 'default'
+export type ReferenceTier = 'managed' | 'local' | 'repo' | 'project' | 'user' | 'plugin' | 'default'
+
+/** The tiers a customizer writes to, each one file for a name over the stack; a project section adds to them. */
+export function isCustomizerTier(tier: ReferenceTier): tier is 'repo' | 'local' | 'user' {
+	return tier === 'repo' || tier === 'local' || tier === 'user'
+}
 
 /**
  * How a plugin came to be read: the plugin running the resolver, one a harness enabled, a dependency
@@ -79,7 +85,7 @@ export type ReferencePlugin = {
 }
 
 export type ReferenceLayers = {
-	/** Highest first: managed, repo, user, plugin, default. */
+	/** Highest first: managed, local, repo, user, plugin, default. There is no `local` layer outside a git repository. */
 	layers: ReferenceLayer[]
 	/** The repository root the layers were read from. Its folders below hold the project sections. */
 	root?: string | undefined
@@ -111,6 +117,15 @@ export function repoReferencesDir(root: string): string {
 
 export function userReferencesDir(home: string): string {
 	return join(home, '.agents', 'references')
+}
+
+/**
+ * The `local` tier's folder: in the git folder every worktree of the clone shares, so none of them can commit it.
+ * `undefined` when the root is in no git repository, where there is no such tier.
+ */
+export function localReferencesDir(root: string): string | undefined {
+	const common = gitCommonDir(root)
+	return common === undefined ? undefined : join(common, 'cyber-agentkit', 'references')
 }
 
 function readJson(path: string): unknown {
@@ -317,8 +332,10 @@ export async function referenceLayers({
 				},
 			]
 		: []
+	const local = localReferencesDir(root)
 	const layers: ReferenceLayer[] = [
 		...harnessManagedLayers(harnesses, platform, env),
+		...(local === undefined ? [] : [{ tier: 'local' as const, dir: local }]),
 		{ tier: 'repo', dir: repoReferencesDir(root) },
 		{ tier: 'user', dir: userReferencesDir(home) },
 		...host,

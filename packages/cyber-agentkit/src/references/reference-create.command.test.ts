@@ -69,7 +69,7 @@ describe('create', () => {
 		expect(existsSync(join(root, '.agents/references/name.md'))).toBe(true)
 
 		expect(await create('other', { root, scope: 'project' })).toBe(2)
-		expect(lastError()).toEqual({ error: '--scope is repo or user; got "project".', code: 'option-invalid' })
+		expect(lastError()).toEqual({ error: '--scope is repo, local, or user; got "project".', code: 'option-invalid' })
 	})
 
 	it('refuses a --root that does not exist with root-missing, exit 1, writing nothing', async () => {

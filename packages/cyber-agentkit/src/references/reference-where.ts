@@ -26,9 +26,9 @@ import {
 
 /** A file a customization or a selection of the name is written to. A plugin's or a default's is read-only, never one. */
 export type ReferenceWhereFile = {
-	/** `repo`, `user`, or the `--in` folder, relative to the root with `/`. */
+	/** `repo`, `local`, `user`, or the `--in` folder, relative to the root with `/`. */
 	scope: string
-	/** The file that answers there now, else the one a write creates; relative to the root, except a `user` one. */
+	/** The file that answers there now, else the one a write creates; relative to the root, except a `local` or `user` one. */
 	path: string
 	/** Who a file there reaches. */
 	reaches: string
@@ -38,7 +38,7 @@ export type ReferenceWhereFile = {
 
 /** A place left out of the files, since loading the name would not read a file written there (R220). */
 export type ReferenceWhereOmitted = {
-	/** As a file's: `repo`, `user`, or the `--in` folder. */
+	/** As a file's: `repo`, `local`, `user`, or the `--in` folder. */
 	scope: string
 	reason: string
 }
@@ -94,7 +94,7 @@ function readInFolder(target: WriteTarget, { name, resolved, root, shown }: Look
 	return file === undefined ? { reason: `git ignores ${shown(path)}, so it is not read` } : { path }
 }
 
-/** The `repo` or `user` file loading reads, there now or once written, or why it reads none (R203, R220). */
+/** The `repo`, `local`, or `user` file loading reads, there now or once written, or why it reads none (R203, R220). */
 function readInTier(target: WriteTarget, { name, resolved, shown }: Lookup): ReadAt {
 	const { layers } = resolved.trace
 	const at = layers.findIndex(({ tier }) => tier === target.scope)
@@ -119,7 +119,7 @@ function readInTier(target: WriteTarget, { name, resolved, shown }: Lookup): Rea
 }
 
 /**
- * The files a customization of `name` is written to, `repo` and `user` and, with `in`, that folder's
+ * The files a customization of `name` is written to, `repo`, `local`, and `user` and, with `in`, that folder's
  * project section, each with who it reaches and what hides it; a place whose file loading would not read is
  * left out, with why; the main document's heading paths;
  * and the plugins the stack uses, which are read-only. An `ambiguous` name is an answer, with its
@@ -146,10 +146,14 @@ export function whereReference(
 	if (resolved.options) report.options = resolved.options
 	if (name.invalid) return report
 	const layers = Array.isArray(source) ? (source as readonly ReferenceLayer[]) : (source as ReferenceLayers).layers
-	const userDir = layers.find(({ tier }) => tier === 'user')?.dir
+	const personal = (scope: 'local' | 'user'): WriteTarget[] => {
+		const dir = layers.find(({ tier }) => tier === scope)?.dir
+		return dir ? [{ scope, dir, path: '' }] : []
+	}
 	const targets: WriteTarget[] = [
 		{ scope: 'repo', dir: repoReferencesDir(root), path: '' },
-		...(userDir ? [{ scope: 'user' as const, dir: userDir, path: '' }] : []),
+		...personal('local'),
+		...personal('user'),
 		...(project
 			? [
 					{
@@ -165,7 +169,8 @@ export function whereReference(
 	const filedAs = resolved.trace.alias?.resolvedAs ?? name.name
 	for (const target of targets) {
 		const scope = target.folder ?? target.scope
-		const shown = (path: string) => (target.scope === 'user' ? display(path) : relative(root, path))
+		const shown = (path: string) =>
+			target.scope === 'user' || target.scope === 'local' ? display(path) : relative(root, path)
 		const lookup = { name: filedAs, resolved, root, shown }
 		const read = target.scope === 'project' ? readInFolder(target, lookup) : readInTier(target, lookup)
 		if ('reason' in read) {

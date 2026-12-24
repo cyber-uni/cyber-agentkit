@@ -138,7 +138,7 @@ export function createReferenceCommand(options: ReferenceCommandOptions = {}): c
 	return command({
 		name: 'reference',
 		description:
-			'Read reference documents by name, composed from the managed, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and look up, add, change, or remove entries of the public registry.',
+			'Read reference documents by name, composed from the managed, local, repo, user, plugin, and default tiers, create, customize, or delete a contribution, quote a contract and check a report against it, migrate version 1 files, and look up, add, change, or remove entries of the public registry.',
 		commands: [
 			load,
 			list,

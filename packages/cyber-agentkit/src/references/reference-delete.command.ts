@@ -60,11 +60,11 @@ export function deleteCommand(layersFor: LayersFor, path = defaultReferencePath)
 	return command({
 		name: 'delete',
 		description:
-			"Delete a repo or user contribution, a folder's project section, or one in a plugin's or a skill's source folder, with a non-Markdown file's metadata file, and report what answers the name afterwards. Never deletes an installed or managed one.",
+			"Delete a repo, local, or user contribution, a folder's project section, or one in a plugin's or a skill's source folder, with a non-Markdown file's metadata file, and report what answers the name afterwards. Never deletes an installed or managed one.",
 		arguments: [{ name: 'name', description: 'Reference name, without the `.md` extension.', type: t.string() }],
 		options: {
 			root: rootOption,
-			scope: { ...scopeOption, description: 'Tier to delete from: repo (default) or user.' },
+			scope: { ...scopeOption, description: 'Tier to delete from: repo (default), local, or user.' },
 			in: inOption,
 			plugin: pluginOption,
 			default: skillOption,

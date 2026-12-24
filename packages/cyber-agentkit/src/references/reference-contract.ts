@@ -205,7 +205,7 @@ export function contractExcerpt(
 const plugins: readonly ReferenceTier[] = ['plugin', 'default']
 
 /**
- * The customization rule: when a repo, user, managed, or project contribution changes the text, the composed contract
+ * The customization rule: when a repo, local, user, managed, or project contribution changes the text, the composed contract
  * must carry a different id or version from the copy the plugin (or skill default) ships, so one version names one text.
  */
 export function checkCustomized(resolved: ResolvedReference): ContractCheckFailure[] {

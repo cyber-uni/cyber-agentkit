@@ -1,4 +1,5 @@
-import { mkdirSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -100,7 +101,32 @@ describe('harness add, remove, and list', () => {
 		expect(readFileSync(repoFile, 'utf8')).toBe('# Harnesses this project is used with\ndeclared:\n  - codex\n')
 	})
 
-	it('refuses --scope other than repo or user', async () => {
+	it('declares harnesses for one person in one repository with --scope local (#805)', async () => {
+		const { root } = places()
+		expect((await harness('add', 'cursor', '--scope', 'local', '--root', root)).code).toBe(1)
+		expect(printed()).toContain('local-outside-repository')
+		execFileSync('git', ['init', '-q'], { cwd: root })
+		const file = join(root, '.git', 'cyber-agentkit', 'references', 'harnesses.yaml')
+		expect(await harness('add', 'cursor', '--scope', 'local', '--root', root)).toEqual({
+			code: 0,
+			out: { scope: 'local', file, declared: ['cursor'] },
+		})
+		expect((await harness('list', '--root', root)).out).toMatchObject({
+			declared: [{ harness: 'cursor', evidence: [file] }],
+		})
+	})
+
+	it('writes no local declaration through a link that leaves its folder (#805)', async () => {
+		const { root } = places()
+		execFileSync('git', ['init', '-q'], { cwd: root })
+		mkdirSync(join(root, '.git', 'cyber-agentkit', 'references'), { recursive: true })
+		symlinkSync(join(root, '.git', 'config'), join(root, '.git', 'cyber-agentkit', 'references', 'harnesses.yaml'))
+		const before = readFileSync(join(root, '.git', 'config'), 'utf8')
+		expect((await harness('add', 'cursor', '--scope', 'local', '--root', root)).code).toBe(1)
+		expect(readFileSync(join(root, '.git', 'config'), 'utf8')).toBe(before)
+	})
+
+	it('refuses --scope other than repo, local, or user', async () => {
 		const { root } = places()
 		expect((await harness('add', 'cursor', '--scope', 'project', '--root', root)).code).toBe(2)
 	})

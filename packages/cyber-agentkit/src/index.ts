@@ -324,6 +324,7 @@ export type {
 } from './references/reference-layers.js'
 export {
 	defaultLayer,
+	localReferencesDir,
 	referenceLayers,
 	repoReferencesDir,
 	userReferencesDir,

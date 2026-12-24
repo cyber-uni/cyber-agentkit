@@ -41,7 +41,7 @@ export const referenceCodes = {
 	},
 	'extends-step-not-allowed': {
 		kind: 'warning',
-		when: "a plugin's or a default's own `extends` naming another reference, which only a managed, repo, or user file may pick",
+		when: "a plugin's or a default's own `extends` naming another reference, which only a managed, local, repo, or user file may pick",
 	},
 	'extends-step-missing': { kind: 'warning', when: 'a step that cannot be used (R55)' },
 	'extends-all-missing': { kind: 'warning', when: 'every step cannot be used (R55)' },
@@ -56,7 +56,7 @@ export const referenceCodes = {
 	},
 	'plugin-not-selected': {
 		kind: 'warning',
-		when: 'a plugin holding the name that the `repo` or `user` `extends` building the stack neither places nor declines (R113)',
+		when: 'a plugin holding the name that the `repo`, `local`, or `user` `extends` building the stack neither places nor declines (R113)',
 	},
 	'default-folder-missing': { kind: 'warning', when: 'a `--default` folder that does not exist (R41)' },
 	'default-in-tier': { kind: 'warning', when: 'a `<name>.default.md` in a tier folder (R51)' },
@@ -138,6 +138,10 @@ export const referenceCodes = {
 	'link-refused': {
 		kind: 'refused',
 		when: 'a write, rename, or delete that links keep off its file: they lead it out of the repository or into `.git` or `node_modules`, loop, or name nothing',
+	},
+	'local-outside-repository': {
+		kind: 'refused',
+		when: 'a write with `--scope local` where the root is in no git repository, so there is no such tier (#805)',
 	},
 	'file-exists': {
 		kind: 'refused',
