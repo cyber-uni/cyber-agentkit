@@ -679,7 +679,7 @@ A **statement** is what an entry says: a rule or a fact. The entry is the piece 
 - **`from`** says who or what the state came from, such as `from: owner 2026-12-23`, a path, or a URL. The check fails for a derived or borrowed state without one, and warns for an approved, decided, or accepted one without it. A command looks it up by the id. It makes a false claim visible, not impossible: no text file can prove that a person agreed.
 - **`seal`** holds a fingerprint of the text that a section's settled state covers: the heading's title and the text without a bold ID, leaving out marks and hidden comments. When that text changes or grows, the check fails until the owner confirms it again, or the new text gets its own ID and state. Without it, text added under an approved heading would claim an approval nobody gave. It applies to approved, decided, and accepted. An agent never renews a seal without the owner's answer.
 
-**The explaining line.** Setting up a repository adds one visible line to its always-loaded instructions that says how marks apply and gives their order. The words alone do not carry the whole order to an agent that does not know the language, as the test below shows. Where nothing added the line, such as a plugin's skill in another repository, agents have only the words.
+**The explaining line.** The skill `init-cyber-agentkit`, which sets up a repository, adds one visible line to its always-loaded instructions that says how marks apply and gives their order. It shows the line first, and uses the always-loaded file the repository already has. It calls `instruction init` to opt that file in, which stays the command for one file. The words alone do not carry the whole order to an agent that does not know the language, as the test below shows. Where nothing added the line, such as a plugin's skill in another repository, agents have only the words.
 
 **Eval results.** A change of state alone leaves a passing result current, and the report lists the states that changed since it ran. A failing result goes out of date, since the change may be the fix. The recorded result keeps the states it ran with, so this holds across commits. A result recorded without states counts as having had none. `from`, `seal`, and `plugin` never count.
 
@@ -709,7 +709,7 @@ Not tested: long files, more than one kind of task, other harnesses, and whether
 
 **Open.**
 
-- Which `init` command adds the explaining line, and its final wording. A changed wording needs a new test.
+- The final wording of the explaining line. A changed wording needs a new test.
 - The name of the command that looks up a `from`. It belongs with the `instruction` commands ([D11](#d11-the-instruction-commands-and-the-order-they-ship-in)).
 
 ### D15. Every id is visible
