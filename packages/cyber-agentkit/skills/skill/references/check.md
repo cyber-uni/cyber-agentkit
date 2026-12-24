@@ -61,6 +61,10 @@ fixed rules fails it, however short, unless it runs a script that does that work
 what to do with each item that meets it: "leave out every item whose title starts with X", "put each one labeled Y
 under Z", "write each as a line `- <title>`". That a model would follow it correctly is no reason to pass it.
 
+To decide TRG-3, read the description one clause at a time. A clause that names a file the skill reads or writes, or a
+step it takes to reach its result, says how the skill works: it fails TRG-3, even when the rest of the description says
+when to use the skill. A file name the user would type in their request, such as `AGENTS.md`, is not one.
+
 To decide SHP-24, find each script the body runs for a step's fixed rules, and its tests in the package's test runner
 (such as vitest, jest, bun test, or pytest; the language's built-in runner, such as `node --test`, when the skill has
 no package), or in the tests of the source it is built from. List the rules the step names, such as each filter and each group: a
