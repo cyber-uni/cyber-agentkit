@@ -72,8 +72,9 @@ export type ExpectedEntry = {
 		/** The hash of each part of that key (#562), so a later run whose key differs names the part that changed. */
 		baselineParts?: BaselineParts
 		/**
-		 * The hash of the whole folder of each other skill its baseline runs called (#566), by name: the skills its key
-		 * covers beyond every skill's name and description. Left out when they called none.
+		 * The hash of the whole folder of each other skill its baseline runs called (#566) or opened the files of (#830),
+		 * by name: the skills its key covers beyond every skill's name and description. Left out when there is none.
+		 * Whether the opened ones were recorded shows in the key's `skills` part.
 		 */
 		baselineSkills?: Record<string, string>
 		/** The hash of each criterion's checks its baseline counts were graded with (#565), so a later run grades them again when only those changed. */

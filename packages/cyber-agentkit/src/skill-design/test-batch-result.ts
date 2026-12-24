@@ -23,6 +23,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		baselineRerun: _baselineRerun,
 		baselineRegraded: _baselineRegraded,
 		baselineCalls: _baselineCalls,
+		baselineOpened: _baselineOpened,
 		partial: _partial,
 		cost: _cost,
 		durationMs: _durationMs,
@@ -53,6 +54,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 	const evalIds = results.flatMap((item) => item.evalIds ?? (item.evalId ? [item.evalId] : []))
 	const agreement = mergeRecords(results.map((item) => item.agreement))
 	const baselineCalls = mergeRecords(results.map((item) => item.baselineCalls))
+	const baselineOpened = mergeRecords(results.map((item) => item.baselineOpened))
 	const knownFailures = joinBy(results, (item) => item.knownFailures)
 	const baselinePasses = mergeBaselinePasses(results)
 	const blocked = joinBy(results, (item) => item.blocked)
@@ -83,6 +85,7 @@ export function combineBatchResults(results: TestResult[]): TestResult {
 		...(baselineRerun ? { baselineRerun } : {}),
 		...(baselineRegraded ? { baselineRegraded } : {}),
 		...(baselineCalls ? { baselineCalls } : {}),
+		...(baselineOpened ? { baselineOpened } : {}),
 		...(partial ? { partial } : {}),
 		...(cost !== undefined ? { cost: Math.round(cost * 10000) / 10000 } : {}),
 		...(durationMs !== undefined ? { durationMs } : {}),

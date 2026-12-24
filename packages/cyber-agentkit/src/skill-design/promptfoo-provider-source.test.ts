@@ -230,7 +230,7 @@ describe('promptfooProviderVersion (#562)', () => {
 		const pinned = {
 			version: 6,
 			stubReplyScript: 1,
-			hash: '99d9282c7becfce8764e354b1c17bb22c82445c42e8ec3bebd2bc4e4f4beb073',
+			hash: '7073dbf73c0b273bf941b574e93a103754936029d683dee84083aa2b18f09a1c',
 		}
 		const hash = createHash('sha256').update(promptfooProviderSource).digest('hex')
 		expect({ version: promptfooProviderVersion, stubReplyScript: stubReplyScriptVersion, hash }).toEqual(pinned)
@@ -573,6 +573,75 @@ console.log(JSON.stringify(await provider.callApi('hi', { vars: { kind: 'outcome
 		)
 		return response.metadata.checks
 	}
+
+	/** What a baseline run records it opened (#830), for the tool calls its hooks saw and those the provider reported. */
+	function openedBy(
+		hooked: { tool_name: string; tool_input: unknown; cwd?: string; agent_id?: string }[],
+		{ reported, arm = 'baseline', prompt = 'hi' }: { reported?: unknown; arm?: string; prompt?: string } = {},
+	): string[] | undefined {
+		const root = mkdtempSync(join(tmpdir(), 'provider-opened-'))
+		mkdirSync(join(root, 'node_modules', 'promptfoo'), { recursive: true })
+		writeFileSync(join(root, 'node_modules', 'promptfoo', 'package.json'), '{"name":"promptfoo","main":"index.js"}')
+		writeFileSync(
+			join(root, 'node_modules', 'promptfoo', 'index.js'),
+			`exports.loadApiProvider = async (_id, { options }) => ({
+  callApi: async () => {
+    const c = options.config
+    const calls = JSON.parse(process.env.CALLS.replaceAll('PLUGIN', c.plugins[0].path))
+    for (const call of calls.hooked) await Promise.all(c.hooks.PreToolUse.filter((entry) => !entry.matcher || entry.matcher === call.tool_name).flatMap((entry) => entry.hooks.map((hook) => hook(call))))
+    return { output: 'done', metadata: { ...(calls.reported ? { toolCalls: calls.reported } : {}) } }
+  },
+})
+`,
+		)
+		for (const name of ['code', 'other']) {
+			mkdirSync(join(root, 'plugin', 'skills', name), { recursive: true })
+			writeFileSync(join(root, 'plugin', 'skills', name, 'SKILL.md'), `---\nname: ${name}\n---\n`)
+		}
+		const evals = ['code', 'demo', 'other'].map((name) => ({
+			at: join('skills', name, 'evals'),
+			from: join(root, 'none'),
+		}))
+		writeFileSync(join(root, 'provider.mjs'), promptfooProviderSource)
+		writeFileSync(
+			join(root, 'run.mjs'),
+			`import Provider from './provider.mjs'
+const provider = new Provider({ config: { sandbox: ${claudeBox}, arm: ${JSON.stringify(arm)}, skillName: 'demo', pluginName: 'kit', pluginDir: ${JSON.stringify(join(root, 'plugin'))}, pluginEvals: ${JSON.stringify(evals)}, isolation: ${isolation}, inner: {} } })
+console.log(JSON.stringify(await provider.callApi(${JSON.stringify(prompt)}, { vars: { kind: 'outcome', rubrics: '{}' } })))
+`,
+		)
+		const response = JSON.parse(
+			execFileSync('node', [join(root, 'run.mjs')], {
+				encoding: 'utf8',
+				env: { ...process.env, CALLS: JSON.stringify({ hooked, reported }) },
+			}),
+		)
+		expect(response.error).toBeUndefined()
+		return response.metadata.openedSkills
+	}
+
+	it("records the skills a baseline run opened by path, from its whole calls and a subagent's (#830)", () => {
+		const long = `echo ${'x'.repeat(600)}; cat PLUGIN/skills/code/SKILL.md`
+		expect(openedBy([{ tool_name: 'Bash', tool_input: { command: long } }])).toEqual(['skills/code'])
+		expect(
+			openedBy([{ tool_name: 'Read', tool_input: { file_path: 'PLUGIN/skills/other/SKILL.md' }, agent_id: 'a1' }]),
+		).toEqual(['skills/other'])
+		expect(
+			openedBy([{ tool_name: 'Bash', tool_input: { command: 'cat SKILL.md' }, cwd: 'PLUGIN/skills/code' }]),
+		).toEqual(['skills/code'])
+		expect(openedBy([], { reported: [{ name: 'Read', input: { file_path: 'PLUGIN/skills/code/a.md' } }] })).toEqual([
+			'skills/code',
+		])
+		// a prompt typed as a slash command opens the skill with no call
+		expect(openedBy([], { reported: [], prompt: '/kit:other do it' })).toEqual(['skills/other'])
+		expect(openedBy([{ tool_name: 'Bash', tool_input: { command: 'ls' } }])).toEqual([])
+	})
+
+	it('records nothing it opened when it cannot tell, or for the run with the skill (#830)', () => {
+		expect(openedBy([])).toBeUndefined()
+		expect(openedBy([{ tool_name: 'Grep', tool_input: { pattern: 'x', path: 'PLUGIN' } }])).toBeUndefined()
+		expect(openedBy([{ tool_name: 'Bash', tool_input: { command: 'ls' } }], { arm: 'skill' })).toBeUndefined()
+	})
 
 	const sddCalls: [string, string][] = [
 		['sdd:spec', 'Write the spec for archive'],

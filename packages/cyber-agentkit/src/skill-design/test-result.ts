@@ -291,7 +291,7 @@ export type InputHashes = {
 	baselines?: Record<string, string>
 	/** The hash of each part of each outcome case's baseline key (#562), by case ID, so a later run names the part that changed. */
 	baselineParts?: Record<string, BaselineParts>
-	/** The hash of each other skill each outcome case's baseline called (#566), by case ID, then by skill name. */
+	/** The hash of each other skill each outcome case's baseline called (#566) or opened (#830), by case ID, then by skill name. */
 	baselineSkills?: Record<string, Record<string, string>>
 	/**
 	 * The hash of each criterion's checks in each outcome case, by case ID then criterion (#565): how its baseline runs
@@ -373,6 +373,12 @@ export type TestResult = {
 	 * key can cover those skills' folders. Left out when no baseline run called one.
 	 */
 	baselineCalls?: Record<string, string[]>
+	/**
+	 * The plugin's skills whose files each outcome case's baseline runs opened by path (#830), by case ID, each by its
+	 * folder from the plugin root, sorted; empty when they opened none. A case is left out when it cannot be told, as when
+	 * a run recorded no tool calls or searched the whole plugin, and its baseline key then covers every skill.
+	 */
+	baselineOpened?: Record<string, string[]>
 	trigger: TriggerResult[]
 	criteria: CriterionResult[]
 	cases: CaseStatus[]
@@ -506,6 +512,8 @@ export type Row = {
 			 * provider left as an object (`{ name, input }`, #579) is read by its name.
 			 */
 			skillCalls?: unknown[]
+			/** The skill folders a baseline run opened by path (#830), from the plugin root; left out when it cannot be told. */
+			openedSkills?: string[]
 			/** The model ID the run ran on, as the harness reports it (#567); left out when it reports none. */
 			actualModel?: string
 			sandboxFault?: { fault: string; text: string }
@@ -968,13 +976,16 @@ export function readPromptfooOutput(
 			)
 		: []
 	const baselineCalls: Record<string, string[]> = {}
+	const baselineOpened: Record<string, string[]> = {}
 	if (baselineRan)
 		for (const item of plan.cases) {
-			if (item.kind !== 'outcome' || item.baselineFrom) continue
-			const called = byCase(item.id, other).flatMap((row) =>
-				(row.response?.metadata?.skillCalls ?? []).flatMap(skillCallName),
-			)
+			if (item.kind !== 'outcome') continue
+			const made = madeBaseline(item)
+			const called = made.flatMap((row) => (row.response?.metadata?.skillCalls ?? []).flatMap(skillCallName))
 			if (called.length) baselineCalls[item.id] = [...new Set(called)].sort()
+			const opened = made.map((row) => row.response?.metadata?.openedSkills)
+			if (opened.length && opened.every((folders) => Array.isArray(folders)))
+				baselineOpened[item.id] = [...new Set(opened.flat())].sort()
 		}
 	const ranOn = actualModels(rows, plan)
 	const cost = rows.reduce((sum, row) => sum + (row.cost ?? 0), 0)
@@ -1012,6 +1023,7 @@ export function readPromptfooOutput(
 		...(rerunBaselines.length ? { baselineRerun: rerunBaselines } : {}),
 		...(regradedBaselines.length ? { baselineRegraded: regradedBaselines } : {}),
 		...(Object.keys(baselineCalls).length ? { baselineCalls } : {}),
+		...(Object.keys(baselineOpened).length ? { baselineOpened } : {}),
 		trigger,
 		criteria,
 		cases: cases.map((item) => {

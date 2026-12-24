@@ -354,3 +354,9 @@ file as `grok`. R8 now watches Grok's public Discovery section
   only the session transcript tells which model ran the main loop: its assistant entries outside a subagent name the
   model of each reply. `skill test` records the main loop's model from it, not from a token count
   ([cyber-agentkit#700](https://github.com/cyber-uni/cyber-agentkit/issues/700)).
+
+## 2026-12-23 (hooks see a subagent's tool calls)
+
+- Added E-CC-H19: a `PreToolUse` hook runs for a subagent's tool calls too, and its input names the folder the call was
+  made from. `skill test` records from it which skills' files a baseline run opened
+  ([cyber-agentkit#830](https://github.com/cyber-uni/cyber-agentkit/issues/830)).

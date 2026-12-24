@@ -6,8 +6,14 @@ import { promptfooProviderVersion, stubReplyScriptVersion } from './promptfoo-pr
 import { readSkill } from './skill-files.js'
 import { evalFolders, findSkillPlugin, pluginSkills } from './skill-plugin.js'
 import { stubNeedsScript, stubReplies } from './stub-skill.js'
-import type { BaselineRegrade, PlannedCase, ReusedBaseline, TestPlan } from './test-plan.js'
-import type { InputHashes } from './test-result.js'
+import {
+	type BaselineRegrade,
+	baselineRunsLeft,
+	type PlannedCase,
+	type ReusedBaseline,
+	type TestPlan,
+} from './test-plan.js'
+import type { InputHashes, TestResult } from './test-result.js'
 import type { SandboxSettings } from './test-sandbox.js'
 
 /**
@@ -115,8 +121,8 @@ const skippedIn = (root: string, skill: string) => new Set([skill, ...evalFolder
 /**
  * The hash of what the plugin the skill is developed in shows every run without the skill (#551, #562, #566): its
  * manifests, its other components, and each other skill's name and description, which the harness lists to every run.
- * Another skill's body, references, scripts, and assets a run sees only by calling it, so they count only in the key
- * of a case whose baseline called it (`calledSkillHashes`). Left out are the skill under test, every skill's eval
+ * Another skill's body, references, scripts, and assets a run sees only by calling it or opening its files, so they
+ * count only in the key of a case whose baseline did (`calledSkillHashes`). Left out are the skill under test, every skill's eval
  * folder, the plugin's source and tests, its build and lint configs, its lockfiles, its own README and CHANGELOG, a
  * `package.json`'s fields other than those Node reads, and a `plugin.json`'s version. Anything else counts, so a file
  * nothing names here voids the baseline rather than leaving one that may not hold. `none` when the skill is in no
@@ -136,10 +142,22 @@ export function pluginWithoutSkillHash(skillFolder: string): string {
 /** The skill a Skill call names, without the plugin prefix a harness puts on a plugin's skill (`notes:other`). */
 const calledName = (call: string) => call.split(':').pop()?.trim() ?? call
 
+/** Stands among a case's `calls` for every other skill of the plugin: which ones its baseline opened cannot be told (#830). */
+const everySkill = '*'
+
+/** Starts an entry of a case's `calls` that is a skill's folder from the plugin root, opened by path (#830), not a name called. */
+const openedPrefix = './'
+
+/** Whether the plugin the skill is developed in holds another skill, which a baseline run could have opened (#830). */
+function hasOtherSkills(skillFolder: string): boolean {
+	const found = findSkillPlugin(skillFolder)
+	return !!found && otherSkills(resolve(found.root), resolve(skillFolder)).size > 0
+}
+
 /**
  * The hash of the whole folder of each of the plugin's other skills that `calls` names (#566), by name: what a run that
- * called it could see of it. A name the plugin holds no other skill of hashes as `none`, so a skill added under it
- * later changes the key. Empty when the skill is in no plugin.
+ * called it, or opened its files (#830), could see of it. A name the plugin holds no other skill of hashes as `none`, so
+ * a skill added under it later changes the key. Empty when the skill is in no plugin.
  */
 export function calledSkillHashes(skillFolder: string, calls: readonly string[]): Record<string, string> {
 	const found = findSkillPlugin(skillFolder)
@@ -149,7 +167,13 @@ export function calledSkillHashes(skillFolder: string, calls: readonly string[])
 	const skills = otherSkills(root, skill)
 	const skip = skippedIn(root, skill)
 	const hashes: Record<string, string> = {}
-	for (const name of [...new Set(calls.map(calledName))].sort()) {
+	const names = calls.flatMap((call) => {
+		if (call === everySkill) return [...skills.keys()]
+		if (!call.startsWith(openedPrefix)) return [calledName(call)]
+		// The skill under test is in no baseline's copy, so its folder names no other skill.
+		return [...skills].flatMap(([name, folder]) => (folder === resolve(root, call) ? [name] : []))
+	})
+	for (const name of [...new Set(names)].sort()) {
 		const folder = skills.get(name)
 		if (!folder) {
 			hashes[name] = 'none'
@@ -206,7 +230,7 @@ export type BaselineParts = Partial<Record<(typeof baselineKeyParts)[number], st
 
 /**
  * Each outcome case's baseline key, by case ID, the hash of each part of it, the hash of each other skill its
- * baseline called (#566), which its `skills` part hashes, and the hash of each criterion's checks (#565), which the key
+ * baseline called or opened the files of (#566, #830), which its `skills` part hashes, and the hash of each criterion's checks (#565), which the key
  * leaves out.
  */
 export type BaselineKeys = {
@@ -253,10 +277,18 @@ function providerPart(item: PlannedCase): number | string {
 const partHash = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16)
 
 /**
+ * The `skills` part of a key in a plugin with other skills (#830). An entry recorded before a run's opened files were
+ * holds the hash of the called skills alone, so its part never equals this one and it is never taken for one that does.
+ */
+const openedPart = (skills: Record<string, string>) => partHash({ opened: skills })
+
+/**
  * Each outcome case's baseline key (#551), by case ID, with the hash of each of its parts (#562); a case whose
- * definition was not hashed gets none. `calls` names, by case ID, the other skills its baseline runs called (#566),
- * whose whole folders its key covers; a case it names none for covers only every skill's name and description. The key
- * hashes the parts' hashes, so it holds exactly while every part does.
+ * definition was not hashed gets none. `calls` lists, by case ID, the other skills its baseline runs called (#566) or
+ * opened the files of (#830), as `baselineCalls` and `recordedCalls` give them, whose whole folders its key covers; a
+ * case with an empty list covers only every skill's name and description. A case `calls` leaves out gets no key when
+ * the plugin holds another skill, since a run could have opened it. The key hashes the parts' hashes, so it holds
+ * exactly while every part does.
  */
 export function baselineKeys(
 	plan: TestPlan,
@@ -265,6 +297,7 @@ export function baselineKeys(
 	calls: Record<string, readonly string[]> = {},
 ): BaselineKeys {
 	const plugin = pluginWithoutSkillHash(context.skillFolder)
+	const others = hasOtherSkills(context.skillFolder)
 	const keys: Record<string, string> = {}
 	const parts: Record<string, BaselineParts> = {}
 	const named = { keys: {} as Record<string, string>, parts: {} as Record<string, BaselineParts> }
@@ -274,9 +307,10 @@ export function baselineKeys(
 		const definition = inputs.cases[item.id]
 		if (item.kind !== 'outcome' || !definition) continue
 		const scope = inputs.scopeOf?.[item.id]
+		grading[item.id] = gradingHashes(item)
+		if (others && !calls[item.id]) continue
 		const called = calledSkillHashes(context.skillFolder, calls[item.id] ?? [])
 		if (Object.keys(called).length) skills[item.id] = called
-		grading[item.id] = gradingHashes(item)
 		const values: Record<(typeof baselineKeyParts)[number], unknown> = {
 			// What a run of the case sees, not how it is graded (#565); a result hashed before that has only the whole definition.
 			case: inputs.caseRuns?.[item.id] ?? definition,
@@ -291,6 +325,7 @@ export function baselineKeys(
 			skills: called,
 		}
 		const hashed = Object.fromEntries(baselineKeyParts.map((part) => [part, partHash(values[part])])) as BaselineParts
+		if (others) hashed.skills = openedPart(called)
 		parts[item.id] = hashed
 		keys[item.id] = keyOf(hashed)
 		const byName = { ...hashed, model: partHash(item.model ?? plan.model ?? null) }
@@ -374,34 +409,47 @@ function sameKeyBaseline(
 	return { regrade: { at, runs, results: [...new Set([entry.at, at])], criteria: regrade, kept, ...cost, reason: why } }
 }
 
-/** The other skills each case's recorded baseline called (#566), by case ID, as its expected entry records them. */
+/**
+ * The other skills each case's recorded baseline called (#566) or opened the files of (#830), by case ID, as its
+ * expected entry records them. An entry recorded before the opened ones were is left out: it cannot show there were none.
+ */
 export function recordedCalls(file: ExpectedFile | undefined): Record<string, string[]> {
 	return Object.fromEntries(
-		Object.entries(file?.entries ?? {}).flatMap(([id, entry]) =>
-			entry.hashes?.baselineSkills ? [[id, Object.keys(entry.hashes.baselineSkills)]] : [],
-		),
-	)
-}
-
-/**
- * The other skills each outcome case's recorded baseline called (#566), by case ID: those its fresh baseline runs
- * called, or, for a case that reused its baseline, those the entry it reused records.
- */
-export function baselineCalls(
-	plan: TestPlan,
-	ran: Record<string, readonly string[]> | undefined,
-	file: ExpectedFile | undefined,
-): Record<string, readonly string[]> {
-	const recorded = recordedCalls(file)
-	return Object.fromEntries(
-		plan.cases.flatMap((item) => {
-			const calls = item.baselineFrom ? recorded[item.id] : ran?.[item.id]
-			return calls?.length ? [[item.id, calls]] : []
+		Object.entries(file?.entries ?? {}).flatMap(([id, entry]) => {
+			const skills = entry.hashes?.baselineSkills ?? {}
+			return entry.hashes?.baselineParts?.skills === openedPart(skills) ? [[id, Object.keys(skills)]] : []
 		}),
 	)
 }
 
-/** The parts of a key that changed, with `skills` named as each called skill that changed (#566). */
+/**
+ * The other skills each outcome case's baseline called (#566) or opened the files of (#830), by case ID, for
+ * `baselineKeys`: those of its fresh runs, and, for a case that reused its baseline, those the entry it reused records.
+ * Fresh runs that do not say what they opened count every skill. A reused entry that does not say is left out.
+ */
+export function baselineCalls(
+	plan: TestPlan,
+	ran: Pick<TestResult, 'baselineCalls' | 'baselineOpened'>,
+	file: ExpectedFile | undefined,
+): Record<string, readonly string[]> {
+	const recorded = recordedCalls(file)
+	const fresh = (id: string) => [
+		...(ran.baselineCalls?.[id] ?? []),
+		...(ran.baselineOpened?.[id]?.map((folder) => openedPrefix + folder) ?? [everySkill]),
+	]
+	return Object.fromEntries(
+		plan.cases.flatMap((item): [string, readonly string[]][] => {
+			if (item.kind !== 'outcome') return []
+			if (!item.baselineFrom) return [[item.id, fresh(item.id)]]
+			const reused = recorded[item.id]
+			if (!reused) return []
+			// The runs that topped the reused ones up (#568) count beside them.
+			return [[item.id, baselineRunsLeft(plan, item) ? [...reused, ...fresh(item.id)] : reused]]
+		}),
+	)
+}
+
+/** The parts of a key that changed, with `skills` named as each called or opened skill that changed (#566, #830). */
 function changedParts(
 	before: BaselineParts,
 	now: BaselineParts,
@@ -433,8 +481,11 @@ export function baselineRerunReason(
 	if (!counted) return undefined
 	const { key, parts: now } = entryKey(item.id, keys, file)
 	const recorded = entry.hashes?.baseline
-	if (!key) return 'its definition was not hashed'
 	if (!recorded) return 'its entry records no baseline key'
+	if (!key)
+		return keys.grading?.[item.id]
+			? "its entry does not record which other skills' files its runs opened"
+			: 'its definition was not hashed'
 	if (recorded !== key) {
 		const before = entry.hashes?.baselineParts
 		if (!before || !now) return 'its entry records a key from before the key named its parts'

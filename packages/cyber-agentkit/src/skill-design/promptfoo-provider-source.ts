@@ -1,3 +1,4 @@
+import { openedSkills } from './opened-skills.js'
 import {
 	callFits,
 	pickStubEntry,
@@ -115,6 +116,9 @@ function skillCallsOf(dir) {
   const names = lines.flatMap((line) => { try { const skill = String(JSON.parse(line).skill ?? '').trim(); return skill ? [skill] : [] } catch { return [] } })
   return names.length ? names : undefined
 }
+
+// Which of the plugin's other skills a run opened by path (#830), from opened-skills.ts.
+${openedSkills.toString()}
 
 // A tool check's spec: a tool name, or { tool, with } where the call's input must also contain the text.
 function callMatcher(spec) {
@@ -1015,12 +1019,17 @@ export default class SkillRun {
         return { continue: false, stopReason: names.includes(name) ? 'the skill fired' : 'another skill fired' }
       }
       const skillHook = { matcher: 'Skill', hooks: [watchSkill] }
+      // Each tool call whole, with the folder it was made from, a subagent's too (E-CC-H19): the record a baseline's
+      // opened skills are read from (#830), since the calls kept for the record are cut and leave the folder out.
+      const made = []
+      const recordCall = async (input) => { made.push({ name: String(input.tool_name), input: input.tool_input, cwd: input.cwd }); return {} }
+      const recorder = arm === 'baseline' && plugin ? [{ hooks: [recordCall] }] : []
       const faults = watchSandboxFaults(sandboxFaults)
       // The case's own cap for this arm over the config's default (#394).
       const caps = vars.costCap ? JSON.parse(vars.costCap) : {}
       const runCap = caps[arm] ?? costCap
       const spend = watchCost(runCap)
-      let hooks = { PreToolUse: [skillHook, ...spend.hooks], ...faults.hooks }
+      let hooks = { PreToolUse: [skillHook, ...spend.hooks, ...recorder], ...faults.hooks }
       let contained
       let watch
       const blocked = []
@@ -1030,7 +1039,7 @@ export default class SkillRun {
         watch = watchContainment({ dir, ...contained, fileTools: isolation.containment.fileTools, unsandboxed: shellOff, since: Date.now() - 1000 }, blocked, wrote)
         hooks = {
           // The hook refuses a file tool outside the run's folders before the file-tool limits do, so the result names it.
-          PreToolUse: [skillHook, ...spend.hooks, ...(box.hook ? watch.hooks.PreToolUse : [])],
+          PreToolUse: [skillHook, ...spend.hooks, ...(box.hook ? watch.hooks.PreToolUse : []), ...recorder],
           PostToolUse: [...watch.hooks.PostToolUse, ...faults.hooks.PostToolUse],
           PostToolUseFailure: [...watch.hooks.PostToolUseFailure, ...faults.hooks.PostToolUseFailure],
         }
@@ -1073,6 +1082,16 @@ export default class SkillRun {
       watch?.review(response.metadata?.toolCalls)
       const calls = response.metadata?.skillCalls ?? []
       const fired = hookFired || calls.some((call) => names.includes(call.name) || names.includes(call.input?.skill)) || slashFired({ prompt, names, isolation, env, home })
+      // The skills the baseline opened by path (#830), left out when it cannot be told: no call was recorded, or one
+      // could have read any skill. Each eval folder's parent is a skill of the plugin.
+      const reported = response.metadata?.toolCalls
+      if (recorder.length && pluginEvals.length && (made.length || Array.isArray(reported))) {
+        const folders = pluginEvals.map(({ at }) => path.dirname(at).split(path.sep).join('/'))
+        // A prompt typed as a slash command opens the skill it names with no call (#437).
+        const typed = /^\/([\w.:-]+)(\s|$)/.exec(String(prompt).trim())?.[1].split(':').pop()
+        const opened = openedSkills([...made, ...(Array.isArray(reported) ? reported : [])], { root: plugin, skills: folders, dir }, path)
+        if (opened) response.metadata = { ...response.metadata, openedSkills: [...new Set([...opened, ...folders.filter((folder) => path.basename(folder) === typed)])].sort() }
+      }
       const transcript = sessionTranscript(env[isolation.configDir.env], response.sessionId)
       return finish(response, { arm, vars, dir, home, plugin, pluginGit, evals: pluginEvals, dependencies: readOnly, env, fired, blocked: contained ? blocked : undefined, wrote, sandboxFault: faults.hit(), limits, scriptsOff, transcript })
     } finally {
