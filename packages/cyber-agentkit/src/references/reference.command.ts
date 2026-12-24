@@ -10,8 +10,7 @@ import { checkReportCommand, excerptCommand } from './reference-contract.command
 import { createCommand } from './reference-create.command.js'
 import { customizeCommand } from './reference-customize.command.js'
 import { deleteCommand } from './reference-delete.command.js'
-import { docsCommand } from './reference-docs.command.js'
-import { locateDocs } from './reference-docs.js'
+import { docsCommand, locateReferenceDocs } from './reference-docs.command.js'
 import { implementationsCommand } from './reference-implementations.command.js'
 import type { ReferencePlugin } from './reference-layers.js'
 import { listCommand } from './reference-list.command.js'
@@ -88,7 +87,7 @@ export type ReferenceCommands = {
 export function createReferenceCommands({
 	plugin,
 	path = defaultReferencePath,
-	docs = locateDocs(),
+	docs = locateReferenceDocs(),
 }: ReferenceCommandOptions = {}): ReferenceCommands {
 	const layersFor = layerSource(plugin)
 	return {

@@ -10,13 +10,25 @@ import {
 	type LayersFor,
 	rootOption,
 } from './reference-command-support.js'
-import { cutToFit, type DocsMatch, docsOrigin, loadSections, locateDocs, searchDocs } from './reference-docs.js'
+import { cutToFit, type DocsMatch, loadSections, locateDocs, searchDocs } from './reference-docs.js'
 import { ReferenceFailure } from './reference-error.js'
 
 export type ReferenceDocsReport = {
 	sections: { heading: string; url: string; text: string }[]
 	/** Installed references the sections name. */
 	references?: string[]
+}
+
+/** Where the documentation site serves each page. */
+const docsOrigin = 'https://cyber-uni.github.io/cyber-agentkit/'
+
+/**
+ * This package's bundled pages, the `docs/` holding the reference system's pages: `packages/cyber-agentkit/docs`
+ * from the source, from `dist/`, and from the skill script alike. A skill copied alone, with no package around
+ * it, has none.
+ */
+export function locateReferenceDocs(): string | undefined {
+	return locateDocs('reference-system')
 }
 
 /** The characters of section text the answer holds, so it fits an agent's context cheaply. */
@@ -57,7 +69,7 @@ function mentionedNames(matches: DocsMatch[]): string[] {
 export function docsCommand(
 	layersFor: LayersFor,
 	path = defaultReferencePath,
-	docsFolder: string | null | undefined = locateDocs(),
+	docsFolder: string | null | undefined = locateReferenceDocs(),
 ): cli.Command {
 	return command({
 		name: 'docs',
@@ -88,7 +100,7 @@ export function docsCommand(
 						},
 					)
 				}
-				const matches = searchDocs(loadSections(docsFolder), query, docsLimit)
+				const matches = searchDocs(loadSections(docsFolder, docsOrigin), query, docsLimit)
 				if (!matches.length) {
 					return empty(`0 documentation sections match "${query}"`, {
 						help: [`Try other words, or read ${docsOrigin}llms.txt for every page.`],

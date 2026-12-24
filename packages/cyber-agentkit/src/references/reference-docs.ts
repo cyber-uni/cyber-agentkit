@@ -2,9 +2,6 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-/** Where the documentation site serves each page. A page's anchor is its heading's slug. */
-export const docsOrigin = 'https://cyber-uni.github.io/cyber-agentkit/'
-
 export type DocsSection = {
 	/** The page's path under the site, such as `reference-system/authoring`. */
 	page: string
@@ -12,20 +9,19 @@ export type DocsSection = {
 	path: string[]
 	/** The section's own text, up to the next heading of any level. */
 	text: string
-	/** The site URL of the section. */
+	/** The site URL of the section. A page's anchor is its heading's slug. */
 	url: string
 }
 
 export type DocsMatch = DocsSection & { score: number }
 
 /**
- * The folder holding the bundled pages: the nearest `docs/` above this file that has the reference system's pages.
- * It is `packages/cyber-agentkit/docs` from the source, from `dist/`, and from the skill script alike. A skill
- * copied alone, with no package around it, has none.
+ * The folder holding the bundled pages: the nearest `docs/` above this file that holds `marker`, a file or folder
+ * that tells the package's own pages from another `docs/`. None when no folder above has one.
  */
-export function locateDocs(from = dirname(fileURLToPath(import.meta.url))): string | undefined {
+export function locateDocs(marker: string, from = dirname(fileURLToPath(import.meta.url))): string | undefined {
 	for (let dir = from; ; dir = dirname(dir)) {
-		if (existsSync(join(dir, 'docs', 'reference-system'))) return join(dir, 'docs')
+		if (existsSync(join(dir, 'docs', marker))) return join(dir, 'docs')
 		if (dirname(dir) === dir) return undefined
 	}
 }
@@ -53,10 +49,13 @@ function frontmatterTitle(source: string): { title: string; body: string } {
 	return { title, body: match ? source.slice(match[0].length) : source }
 }
 
-/** Splits one page into sections at its `##` to `####` headings, ignoring `#` lines inside code fences. */
-export function pageSections(page: string, source: string): DocsSection[] {
+/**
+ * Splits one page into sections at its `##` to `####` headings, ignoring `#` lines inside code fences. `origin` is
+ * the URL, ending in `/`, that the site serves its pages under.
+ */
+export function pageSections(origin: string, page: string, source: string): DocsSection[] {
 	const { title, body } = frontmatterTitle(source)
-	const base = `${docsOrigin}${page.replace(/(^|\/)index$/, '')}`
+	const base = `${origin}${page.replace(/(^|\/)index$/, '')}`
 	const url = base.endsWith('/') ? base : `${base}/`
 	const sections: DocsSection[] = []
 	const stack: string[] = []
@@ -93,10 +92,10 @@ export function pageSections(page: string, source: string): DocsSection[] {
 	return sections
 }
 
-export function loadSections(docs: string): DocsSection[] {
+export function loadSections(docs: string, origin: string): DocsSection[] {
 	return [...pageFiles(docs)].flatMap((file) => {
 		const page = relative(docs, file).split('\\').join('/').replace(/\.md$/, '')
-		return pageSections(page, readFileSync(file, 'utf8'))
+		return pageSections(origin, page, readFileSync(file, 'utf8'))
 	})
 }
 
