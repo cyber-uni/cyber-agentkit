@@ -51,7 +51,7 @@ npx -y cyber-agentkit reference customize skill-design.autonomy --base
 
 ## Evals
 
-Tested 2026-12-05 to 2026-12-23: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
+Tested 2026-12-05 to 2026-12-24: 3 runs per case, passes at 2 of 3, against the same prompts without the skill.
 
 **Score** 1. Coverage 8 of 8 weight.
 
@@ -64,7 +64,7 @@ The cases ran on `mid`.
 
 A judge, `mid`, graded the `judge` checks.
 
-The run cost $33.71 for 295 runs, with the skill and without.
+The run cost $33.84 for 295 runs, with the skill and without.
 
 cost: with the skill $0.13, 152.7k tokens, 35 s per passing run (9 of 9 passed); without it $0.14, 176.1k tokens, 45 s per passing run (7 of 9 passed)
 
@@ -221,7 +221,6 @@ The last 45 accepted results, oldest first.
 | 2026-12-05 | 9 of 9 | 9 of 9 | $14.07 for 174 runs |
 | 2026-12-05 | 3 of 3 | 0 of 3 | $14.07 for 174 runs |
 | 2026-12-10 | 21 of 21 | 10 of 21 | $30.19 for 289 runs |
-| 2026-12-10 | 27 of 27 | 0 of 27 | $30.19 for 289 runs |
 | 2026-12-17 | 27 of 28 | 6 of 33 | $30.67 for 289 runs |
 | 2026-12-17 | 3 of 3 | 2 of 3 | $31.64 for 291 runs |
 | 2026-12-17 | 3 of 3 | 3 of 3 | $31.64 for 291 runs |
@@ -245,9 +244,10 @@ The last 45 accepted results, oldest first.
 | 2026-12-23 | 10 of 12 | 3 of 12 | $33.77 for 295 runs |
 | 2026-12-23 | 24 of 27 | 0 of 27 | $33.60 for 295 runs |
 | 2026-12-23 | 29 of 33 | 6 of 33 | $33.60 for 295 runs |
-| 2026-12-23 | 146 of 153 | 40 of 153 | $33.71 for 295 runs |
+| 2026-12-23 | 26 of 27 | 1 of 27 | $33.71 for 295 runs |
+| 2026-12-24 | 146 of 153 | 40 of 153 | $33.84 for 295 runs |
 
-Cases whose pass rate moved: `check-flawed` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `check-missing` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `create-existing` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `create-ask` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `create-described` (2 of 2, then 2 of 3, then 2 of 3, then 3 of 3); `fix-flawed` (3 of 3, then 2 of 3, then 2 of 3, then 3 of 3); `fix-case-wrong` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `test-stubs-unsupported` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `test-stopped-round` (2 of 3, then 3 of 3); `update-reports` (1 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `update-scoped` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3).
+Cases whose pass rate moved: `check-flawed` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `check-missing` (3 of 3, then 3 of 3, then 3 of 3, then 2 of 3); `create-existing` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `create-ask` (3 of 3, then 3 of 3, then 2 of 3, then 2 of 3); `create-described` (2 of 2, then 2 of 3, then 2 of 3, then 3 of 3); `fix-flawed` (2 of 3, then 2 of 3, then 3 of 3, then 3 of 3); `fix-case-wrong` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `test-stubs-unsupported` (3 of 3, then 2 of 3, then 2 of 3, then 2 of 3); `test-stopped-round` (2 of 3, then 3 of 3); `update-reports` (1 of 3, then 3 of 3, then 3 of 3, then 3 of 3); `update-scoped` (2 of 3, then 3 of 3, then 3 of 3, then 3 of 3).
 
 The result is the skill's `evals/expected.json`, which [`skill test`](https://cyber-uni.github.io/cyber-agentkit/packages/cyber-agentkit/skills/skill/) saves when its author accepts a run.
 
