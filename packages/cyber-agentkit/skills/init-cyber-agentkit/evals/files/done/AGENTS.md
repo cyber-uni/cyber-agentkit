@@ -2,7 +2,7 @@
 
 # AGENTS.md
 
-A mark in parentheses under a heading applies to everything beneath that heading, unless a rule has its own mark. Every rule applies. When two rules conflict, follow the one whose mark is heavier: approved, decided, accepted, tentative, derived, borrowed, assumed. A rule with no mark is heavier than tentative and below.
+Marks in parentheses, on a rule or else on its nearest marked heading, heaviest first: approved, decided, accepted, tentative, derived, borrowed, assumed. All rules apply. Change one of the first three only after the owner okays that change; a request to edit the file is not that okay. On a conflict, follow the heavier and tell the owner. A rule with no mark at all is edited as usual, and on a conflict sits between accepted and tentative.
 
 ## Testing
 

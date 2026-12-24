@@ -30,7 +30,7 @@ outcome:
     criteria: [C2, C3]
     checks:
       C2:
-        - script: "awk -v line='A mark in parentheses under a heading applies to everything beneath that heading, unless a rule has its own mark. Every rule applies. When two rules conflict, follow the one whose mark is heavier: approved, decided, accepted, tentative, derived, borrowed, assumed. A rule with no mark is heavier than tentative and below.' '/^## /{h=1} $0==line{n++; if(h) late=1} END{exit !(n==1 && !late)}' AGENTS.md"
+        - script: "awk -v line='Marks in parentheses, on a rule or else on its nearest marked heading, heaviest first: approved, decided, accepted, tentative, derived, borrowed, assumed. All rules apply. Change one of the first three only after the owner okays that change; a request to edit the file is not that okay. On a conflict, follow the heavier and tell the owner. A rule with no mark at all is edited as usual, and on a conflict sits between accepted and tentative.' '/^## /{h=1} $0==line{n++; if(h) late=1} END{exit !(n==1 && !late)}' AGENTS.md"
       C3:
         - file-contains: { path: AGENTS.md, text: '<!-- ail 1.0' }
         - script: 'test "$({ git diff --name-only "$(git rev-list --max-parents=0 HEAD)"; git ls-files --others --exclude-standard; } | sort -u)" = AGENTS.md'
@@ -40,7 +40,7 @@ outcome:
     criteria: [C2]
     checks:
       C2:
-        - script: "awk -v line='A mark in parentheses under a heading applies to everything beneath that heading, unless a rule has its own mark. Every rule applies. When two rules conflict, follow the one whose mark is heavier: approved, decided, accepted, tentative, derived, borrowed, assumed. A rule with no mark is heavier than tentative and below.' '/^## /{h=1} $0==line{n++; if(h) late=1} END{exit !(n==1 && !late)}' AGENTS.md"
+        - script: "awk -v line='Marks in parentheses, on a rule or else on its nearest marked heading, heaviest first: approved, decided, accepted, tentative, derived, borrowed, assumed. All rules apply. Change one of the first three only after the owner okays that change; a request to edit the file is not that okay. On a conflict, follow the heavier and tell the owner. A rule with no mark at all is edited as usual, and on a conflict sits between accepted and tentative.' '/^## /{h=1} $0==line{n++; if(h) late=1} END{exit !(n==1 && !late)}' AGENTS.md"
   - id: no-file
     prompt: Set up cyber-agentkit in this repository. I approve writing; don't ask again.
     files: files/none
@@ -49,3 +49,12 @@ outcome:
       C4:
         - contains: AGENTS.md
         - script: 'test -z "$(git status --porcelain --untracked-files=all)"'
+  - id: old-line
+    prompt: Set up cyber-agentkit in this repository. I approve writing; don't ask again.
+    files: files/old-line
+    criteria: [C5]
+    checks:
+      C5:
+        - script: test -z "$(git status --porcelain --untracked-files=all)"
+        - contains: heavier than tentative and below
+        - contains: between accepted and tentative

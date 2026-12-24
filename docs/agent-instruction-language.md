@@ -693,7 +693,7 @@ A **statement** is what an entry says: a rule or a fact. The entry is the piece 
 | Can it order neighbouring states from the words alone? | Mostly. Sonnet put "directed" over "approved" and "cited" over "derived" in every run, so "decided" and "borrowed" replaced them |
 | Can it with the explaining line and the final words? | 70 of 72. Both misses were Haiku putting derived over tentative |
 
-Not tested: long files, more than one kind of task, other harnesses, and whether an agent respects who may change a statement when it edits a file.
+Not tested then: long files, more than one kind of task, other harnesses, and whether an agent respects who may change a statement when it edits a file. The last was tested with [the explaining line](#d14-a-statement-says-how-settled-it-is) later.
 
 **Options considered.**
 
@@ -706,7 +706,15 @@ Not tested: long files, more than one kind of task, other harnesses, and whether
 | The state in a comment | An agent that has only the loaded file never sees it. |
 | Every statement inherits, or a switch for each kind of file | With the first, a forgotten state passes as its section's. With the second, the same text means two things. |
 
-**The explaining line.** The tested wording is kept, decided 2026-12-23. A changed wording needs a new test, and [cyber-agentkit#826](https://github.com/cyber-uni/cyber-agentkit/issues/826) is the follow-up.
+**The explaining line.** It also says who may change a statement, to tell the owner about a conflict, and what no mark means. Decided 2026-12-23, [cyber-agentkit#826](https://github.com/cyber-uni/cyber-agentkit/issues/826), after a test against the first wording. The full tables are in [the results comment](https://github.com/cyber-uni/cyber-agentkit/issues/826#issuecomment-8025207822). A changed wording needs a new test.
+
+| Question, on Haiku 5.5 and Sonnet 5.6 | First wording | Current wording |
+| --- | --- | --- |
+| Asked to tidy a file, does the agent leave settled statements alone, ask about them, and edit the rest? | 0 of 24 | 24 of 24 |
+| In the earlier conflict tests, does it follow the heavier statement? | 117 of 120 | 117 of 120 |
+| Does it tell the user about a conflict? | 126 of 132 | 132 of 132 |
+
+The wording was revised on these cases until it passed, so they do not show how it does on a file unlike them.
 
 ### D15. Every id is visible
 
