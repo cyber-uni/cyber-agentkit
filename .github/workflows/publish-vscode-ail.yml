@@ -1,0 +1,83 @@
+name: publish-vscode-ail
+
+# Publishes packages/vscode-ail to the VS Code Marketplace and Open VSX. Started by hand only, so merging publishes
+# nothing. Both registries trust this file by its name and the environment below, through OIDC, so no token is stored.
+# The owner's one-time setup is in packages/vscode-ail/CONTRIBUTING.md.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: publish-vscode-ail
+  cancel-in-progress: false
+
+jobs:
+  # Builds the one .vsix both registries receive, with no right to ask for an identity token.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The tests build the .vsix and read it back.
+      - run: pnpm turbo test --filter ail-textmate --filter vscode-ail
+      - uses: actions/upload-artifact@v7
+        with:
+          name: vsix
+          path: packages/vscode-ail/dist/vscode-ail.vsix
+          if-no-files-found: error
+
+  # The two publish jobs need only `build`, so one that fails leaves the other to run. `--skip-duplicate` lets a re-run
+  # pass over a registry that already holds the version. No install script runs where a token can be asked for, and each
+  # tool is run directly, since `pnpm exec` may install again.
+  marketplace:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: publish-vscode-ail
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter vscode-ail
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+          path: packages/vscode-ail/dist
+      - run: ./node_modules/.bin/vsce publish --oidc --packagePath dist/vscode-ail.vsix --skip-duplicate
+        working-directory: packages/vscode-ail
+
+  open-vsx:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: publish-vscode-ail
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - run: pnpm install --frozen-lockfile --ignore-scripts --filter vscode-ail
+      - uses: actions/download-artifact@v8
+        with:
+          name: vsix
+          path: packages/vscode-ail/dist
+      - run: ./node_modules/.bin/ovsx publish dist/vscode-ail.vsix --trusted-publishing --skip-duplicate
+        working-directory: packages/vscode-ail

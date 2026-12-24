@@ -1,0 +1,388 @@
+{
+	"$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+	"name": "ail",
+	"scopeName": "ail.injection.markdown",
+	"injectTo": ["text.html.markdown"],
+	"injectionSelector": "L:text.html.markdown - comment - markup.inline.raw - markup.raw - markup.fenced_code - meta.embedded - meta.link - meta.image",
+	"patterns": [
+		{
+			"include": "#comment"
+		},
+		{
+			"include": "#comment-tag-below"
+		},
+		{
+			"include": "#section-state"
+		},
+		{
+			"include": "#bold-id"
+		},
+		{
+			"include": "#mention"
+		}
+	],
+	"repository": {
+		"comment": {
+			"begin": "(<!--)\\s*(ail)(?=\\s|$)",
+			"beginCaptures": {
+				"1": {
+					"name": "punctuation.definition.comment.begin.ail"
+				},
+				"2": {
+					"name": "keyword.control.tag.ail"
+				}
+			},
+			"end": "-->",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.definition.comment.end.ail"
+				}
+			},
+			"name": "comment.block.ail",
+			"patterns": [
+				{
+					"match": "\\G\\s*(\\d+(?:\\.\\d+)*)(?=\\s*(?:;|-->|$))",
+					"captures": {
+						"1": {
+							"name": "constant.numeric.version.ail"
+						}
+					}
+				},
+				{
+					"include": "#comment-parts"
+				}
+			]
+		},
+		"comment-tag-below": {
+			"begin": "(<!--)\\s*$",
+			"beginCaptures": {
+				"1": {
+					"name": "punctuation.definition.comment.html"
+				}
+			},
+			"end": "-->",
+			"endCaptures": {
+				"0": {
+					"name": "punctuation.definition.comment.html"
+				}
+			},
+			"name": "comment.block.html",
+			"patterns": [
+				{
+					"begin": "^\\s*(ail)(?=\\s|$)",
+					"beginCaptures": {
+						"1": {
+							"name": "keyword.control.tag.ail"
+						}
+					},
+					"end": "(?=-->)",
+					"name": "meta.annotation.ail",
+					"patterns": [
+						{
+							"match": "\\G\\s*(\\d+(?:\\.\\d+)*)(?=\\s*(?:;|-->|$))",
+							"captures": {
+								"1": {
+									"name": "constant.numeric.version.ail"
+								}
+							}
+						},
+						{
+							"include": "#comment-parts"
+						}
+					]
+				},
+				{
+					"begin": "^(?=\\s*\\S)",
+					"end": "(?=-->)"
+				}
+			]
+		},
+		"comment-parts": {
+			"patterns": [
+				{
+					"begin": "(depends)\\s*(:)",
+					"beginCaptures": {
+						"1": {
+							"name": "support.type.property-name.ail"
+						},
+						"2": {
+							"name": "punctuation.separator.key-value.ail"
+						}
+					},
+					"end": "(?=;|-->)",
+					"patterns": [
+						{
+							"include": "#depends-target"
+						}
+					]
+				},
+				{
+					"begin": "(imports|implements)(\\.)([A-Za-z][A-Za-z0-9-]*)\\s*(:)",
+					"beginCaptures": {
+						"1": {
+							"name": "support.type.property-name.ail"
+						},
+						"2": {
+							"name": "punctuation.accessor.ail"
+						},
+						"3": {
+							"name": "variable.other.short-key.ail"
+						},
+						"4": {
+							"name": "punctuation.separator.key-value.ail"
+						}
+					},
+					"end": "(?=;|-->)",
+					"patterns": [
+						{
+							"include": "#declared-target"
+						}
+					]
+				},
+				{
+					"begin": "([A-Za-z][A-Za-z0-9-]*(?:\\.[A-Za-z][A-Za-z0-9-]*)?)\\s*(:)",
+					"beginCaptures": {
+						"1": {
+							"name": "support.type.property-name.ail"
+						},
+						"2": {
+							"name": "punctuation.separator.key-value.ail"
+						}
+					},
+					"end": "(?=;|-->)",
+					"patterns": [
+						{
+							"match": "(?:(?!-->)[^\\s;])+",
+							"name": "string.unquoted.value.ail"
+						}
+					]
+				},
+				{
+					"match": ";",
+					"name": "punctuation.terminator.part.ail"
+				}
+			]
+		},
+		"depends-target": {
+			"patterns": [
+				{
+					"match": "[a-zA-Z][a-zA-Z0-9+.-]*://(?:(?!-->)[^\\s,;\"\\'])+",
+					"name": "markup.underline.link.url.ail"
+				},
+				{
+					"match": "(ref:)((?:(?!-->)[^\\s,;#{}@\"\\'\\]])*)(?:(@)(\\d+))?",
+					"captures": {
+						"1": {
+							"name": "storage.type.prefix.ail"
+						},
+						"2": {
+							"name": "string.unquoted.target.ail"
+						},
+						"3": {
+							"name": "punctuation.separator.version.ail"
+						},
+						"4": {
+							"name": "constant.numeric.version.ail"
+						}
+					}
+				},
+				{
+					"match": "(asset:)((?:(?!-->)[^\\s,;#\"\\'\\]])+)",
+					"captures": {
+						"1": {
+							"name": "storage.type.prefix.ail"
+						},
+						"2": {
+							"name": "string.unquoted.target.ail"
+						}
+					}
+				},
+				{
+					"include": "#address"
+				},
+				{
+					"match": ",",
+					"name": "punctuation.separator.item.ail"
+				},
+				{
+					"match": "(?:(?!-->)[^\\s,;#{}\"\\'\\]])+",
+					"name": "string.unquoted.target.ail"
+				}
+			]
+		},
+		"declared-target": {
+			"patterns": [
+				{
+					"match": "[a-zA-Z][a-zA-Z0-9+.-]*://(?:(?!-->)(?!,\\s)[^\\s;\"\\'])+",
+					"name": "markup.underline.link.url.ail"
+				},
+				{
+					"match": "(ref:)((?:(?!-->)[^\\s,;#{}@\"\\'\\]])*)(?:(@)(\\d+))?",
+					"captures": {
+						"1": {
+							"name": "storage.type.prefix.ail"
+						},
+						"2": {
+							"name": "string.unquoted.target.ail"
+						},
+						"3": {
+							"name": "punctuation.separator.version.ail"
+						},
+						"4": {
+							"name": "constant.numeric.version.ail"
+						}
+					}
+				},
+				{
+					"match": "(asset:)((?:(?!-->)[^\\s,;#\"\\'\\]])+)",
+					"captures": {
+						"1": {
+							"name": "storage.type.prefix.ail"
+						},
+						"2": {
+							"name": "string.unquoted.target.ail"
+						}
+					}
+				},
+				{
+					"include": "#address"
+				},
+				{
+					"match": ",",
+					"name": "punctuation.separator.item.ail"
+				},
+				{
+					"match": "(?:(?!-->)[^\\s,;#{}\"\\'\\]])+",
+					"name": "string.unquoted.target.ail"
+				}
+			]
+		},
+		"address": {
+			"patterns": [
+				{
+					"begin": "(#)(\\{)",
+					"beginCaptures": {
+						"1": {
+							"name": "punctuation.definition.address.ail"
+						},
+						"2": {
+							"name": "punctuation.section.group.begin.ail"
+						}
+					},
+					"end": "(\\})|(?=;|-->|\\]|\"|\\'|$)",
+					"endCaptures": {
+						"1": {
+							"name": "punctuation.section.group.end.ail"
+						}
+					},
+					"patterns": [
+						{
+							"match": "\\.\\.",
+							"name": "keyword.operator.range.ail"
+						},
+						{
+							"match": ",",
+							"name": "punctuation.separator.item.ail"
+						},
+						{
+							"match": "(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*",
+							"name": "entity.name.type.address.ail"
+						}
+					]
+				},
+				{
+					"match": "(#)((?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*)?",
+					"captures": {
+						"1": {
+							"name": "punctuation.definition.address.ail"
+						},
+						"2": {
+							"name": "entity.name.type.address.ail"
+						}
+					}
+				}
+			]
+		},
+		"section-state": {
+			"match": "(?<=^|^ |^  |^   )(\\()(approved|decided|accepted|tentative|derived|borrowed|assumed)(\\))(?=[ \\t]*$)",
+			"captures": {
+				"1": {
+					"name": "punctuation.definition.state.begin.ail"
+				},
+				"2": {
+					"name": "constant.language.state.ail"
+				},
+				"3": {
+					"name": "punctuation.definition.state.end.ail"
+				}
+			}
+		},
+		"bold-id": {
+			"match": "(?<=^|^ |^  |^   |^\\s\\s\\s\\s|^\\s\\s\\s\\s\\s\\s|^>|> |^[-*+] |\\s[-*+] |^\\d[.)] |\\s\\d[.)] |\\d\\d[.)] |\\[[ xX]\\] |^# |^## |^### |^#### |^##### |^###### )(\\*\\*)([A-Z]{1,3}\\d+(?:\\.\\d+)*)(\\*\\*)(?=$|\\s|[.:)|—])(?:([.:]?[ \\t]+)(\\()(approved|decided|accepted|tentative|derived|borrowed|assumed)(\\))(?=$|[ \\t.,:]))?",
+			"captures": {
+				"1": {
+					"name": "markup.bold.markdown punctuation.definition.bold.markdown"
+				},
+				"2": {
+					"name": "markup.bold.markdown entity.name.type.identifier.ail"
+				},
+				"3": {
+					"name": "markup.bold.markdown punctuation.definition.bold.markdown"
+				},
+				"5": {
+					"name": "punctuation.definition.state.begin.ail"
+				},
+				"6": {
+					"name": "constant.language.state.ail"
+				},
+				"7": {
+					"name": "punctuation.definition.state.end.ail"
+				}
+			}
+		},
+		"mention": {
+			"patterns": [
+				{
+					"match": "(?<!^|^ |^  |^   )(\\[)((?:ref:[^\\[\\]\\s#]+|(?!ref:)[^\\[\\]\\s#]*)#(?:(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*|\\{\\s*(?:[A-Z]{1,3}\\d+(?:\\.\\d+)*\\s*\\.\\.\\s*[A-Z]{1,3}\\d+(?:\\.\\d+)*|(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*)(?:\\s*,\\s*(?:[A-Z]{1,3}\\d+(?:\\.\\d+)*\\s*\\.\\.\\s*[A-Z]{1,3}\\d+(?:\\.\\d+)*|(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*))*\\s*\\}))(\\])(?!\\()",
+					"name": "meta.mention.ail",
+					"captures": {
+						"1": {
+							"name": "punctuation.definition.mention.begin.ail"
+						},
+						"2": {
+							"name": "constant.other.reference.mention.ail",
+							"patterns": [
+								{
+									"include": "#depends-target"
+								}
+							]
+						},
+						"3": {
+							"name": "punctuation.definition.mention.end.ail"
+						}
+					}
+				},
+				{
+					"match": "(\\[)((?:ref:[^\\[\\]\\s#]+|(?!ref:)[^\\[\\]\\s#]*)#(?:(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*|\\{\\s*(?:[A-Z]{1,3}\\d+(?:\\.\\d+)*\\s*\\.\\.\\s*[A-Z]{1,3}\\d+(?:\\.\\d+)*|(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*)(?:\\s*,\\s*(?:[A-Z]{1,3}\\d+(?:\\.\\d+)*\\s*\\.\\.\\s*[A-Z]{1,3}\\d+(?:\\.\\d+)*|(?:[\\p{L}\\p{N}_-]+(?:\\.[\\p{L}\\p{N}_-]+)*:)?(?:(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*/)*(?=[\\p{L}\\p{M}\\p{N}_.-]*?\\p{L})[\\p{L}\\p{M}\\p{N}_-]+(?:\\.[\\p{L}\\p{M}\\p{N}_-]+)*))*\\s*\\}))(\\])(?!\\(|:)",
+					"name": "meta.mention.ail",
+					"captures": {
+						"1": {
+							"name": "punctuation.definition.mention.begin.ail"
+						},
+						"2": {
+							"name": "constant.other.reference.mention.ail",
+							"patterns": [
+								{
+									"include": "#depends-target"
+								}
+							]
+						},
+						"3": {
+							"name": "punctuation.definition.mention.end.ail"
+						}
+					}
+				}
+			]
+		}
+	}
+}
