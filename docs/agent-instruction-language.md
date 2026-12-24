@@ -706,9 +706,7 @@ Not tested: long files, more than one kind of task, other harnesses, and whether
 | The state in a comment | An agent that has only the loaded file never sees it. |
 | Every statement inherits, or a switch for each kind of file | With the first, a forgotten state passes as its section's. With the second, the same text means two things. |
 
-**Open.**
-
-- The final wording of the explaining line. A changed wording needs a new test.
+**The explaining line.** The tested wording is kept, decided 2026-12-23. A changed wording needs a new test, and [cyber-agentkit#826](https://github.com/cyber-uni/cyber-agentkit/issues/826) is the follow-up.
 
 ### D15. Every id is visible
 
