@@ -38,7 +38,10 @@ It only adds color. To find broken references or rename a section, use the
 
 ## Known limits
 
-The highlighter matches text patterns, so it sometimes colors text that AIL does not read:
+VS Code colors a file by matching text patterns, without parsing it. So this extension sometimes colors text that AIL
+does not read. The `cyber-agentkit` commands use a real parser and are not affected.
+
+These are colored although AIL does not read them:
 
 - IDs, states, and mentions in Markdown files that do not use AIL
 - Mentions in headings
