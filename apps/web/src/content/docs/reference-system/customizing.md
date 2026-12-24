@@ -38,8 +38,9 @@ npx -y cyber-agentkit reference where release-checklist
 ```text
 name: release-checklist
 status: found
-files[2]{scope,path,reaches}:
+files[3]{scope,path,reaches}:
   repo,.agents/references/release-checklist.md,everyone working in this repository
+  local,<root>/.git/cyber-agentkit/references/release-checklist.md,"only you, in every worktree of this repository"
   user,~/.agents/references/release-checklist.md,"only you, in every repository"
 headings[2]: Steps,Rollback
 used[1]: acme-release
@@ -113,6 +114,24 @@ Revert the tag, then post in #releases.
 ```
 
 Write it with `--scope user` on `create`, or by hand.
+
+## For yourself, in one repository
+
+A local setup quirk, or a change you want to try before you propose it to the team, belongs neither to the repository
+nor to every repository you work in. Write it to the local tier:
+
+```sh
+npx -y cyber-agentkit reference create release-checklist --scope local
+```
+
+The file goes in the git folder of the clone, such as `.git/cyber-agentkit/references/release-checklist.md`. So:
+
+- Every worktree of the clone reads it, and nobody else does.
+- Git never lists it, and it cannot be committed.
+- It is lost when the clone is deleted, and no git history restores it.
+
+It applies over the repository's file. Outside a git repository there is no local tier: loading passes over it, and
+`--scope local` fails with `local-outside-repository`.
 
 ## Remove a section
 
@@ -188,8 +207,8 @@ Revert the tag, then post in #releases.
 
 Now `house-style` patches `acme-release`, and the repository patches both. A step can also carry an operation, such as
 `house-style:combine`, or be `default` for the loading skill's default. `--extends none` removes the picks, and
-`--extends-file <file>` reads the whole list from YAML when a step needs more keys. `--scope user` writes the pick
-for you only. [What a contribution builds on](/cyber-agentkit/reference-system/resolution/#what-a-contribution-builds-on-extends)
+`--extends-file <file>` reads the whole list from YAML when a step needs more keys. `--scope user` or `--scope local`
+writes the pick for you only. [What a contribution builds on](/cyber-agentkit/reference-system/resolution/#what-a-contribution-builds-on-extends)
 gives every rule.
 
 ## See why a name resolved as it did
@@ -208,6 +227,7 @@ sections:
   Rollback: repo <root>/.agents/references/release-checklist.md (patch)
 layers:
   managed (no harness detected): not read (no harness detected, so no managed folder is read)
+  local <root>/.git/cyber-agentkit/references: missing
   repo <root>/.agents/references/release-checklist.md: used; patch from default {"extends":["acme-release","house-style"]}
   user ~/.agents/references: missing
   plugin house-style <root>/node_modules/house-style/references/release-checklist.md: used; patch from default {"description":"The house release checklist."}
@@ -269,7 +289,7 @@ to regenerate it from the new source and the recorded request. Never edit a gene
 
 ## Undo a customization
 
-`reference delete` removes a repo, user, or project-section file and says what answers the name afterwards:
+`reference delete` removes a repo, local, user, or project-section file and says what answers the name afterwards:
 
 ```sh
 npx -y cyber-agentkit reference delete release-checklist --dry-run
@@ -287,7 +307,7 @@ customization with `merge: remove`.
 ## For every user of a harness
 
 An administrator puts a file in the managed folder of the harness, such as `/etc/claude-code/references/` on Linux.
-It applies over the repository, the user, and each project section, and no command writes there. The folder is read
+It applies over the repository, the local tier, the user, and each project section, and no command writes there. The folder is read
 only when detection names exactly one harness.
 
 ## Example: how `/skill` builds a skill's code

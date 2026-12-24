@@ -264,7 +264,8 @@ const { isolation } = headlessInvocation('codex') as HeadlessMode
 A reference is a named Markdown document an agent reads on demand, such as a checklist or a set of
 weights a skill applies. A plugin ships a contribution, a skill ships its default at
 `<skill>/references/<name>.default.md`, and anyone can add their own without editing the plugin: a
-repository in `.agents/references/<name>.md`, a person in `~/.agents/references/<name>.md`.
+repository in `.agents/references/<name>.md`, a person in `~/.agents/references/<name>.md`,
+or, for that repository alone, in the git folder of the clone.
 
 ```ts
 import { loadReference } from 'cyber-agentkit'
@@ -285,7 +286,7 @@ of `resolved.options`, such as `my-plugin/agent-readiness-weights`, or settle it
 `code`, such as `reference-missing`. `loadReference` never throws for a bad name. `warnings` holds each fault
 as `{ code, message }`, and `trace` says how the document was built.
 
-A contribution comes from one of five tiers, highest first: managed, repo, user, plugin, and default.
+A contribution comes from one of six tiers, highest first: managed, local, repo, user, plugin, and default.
 Each applies over the tiers below it as its frontmatter `merge` says: `patch` (the default),
 `combine`, `replace`, or `remove`. [How a name resolves](https://cyber-uni.github.io/cyber-agentkit/reference-system/resolution/)
 gives the folders of each tier, how contributions compose, project sections, and references that are

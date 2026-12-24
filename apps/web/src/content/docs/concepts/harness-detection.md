@@ -108,7 +108,8 @@ npx -y cyber-agentkit harness remove cursor
 ```
 
 `harness add` and `harness remove` change the repo declaration, `.agents/references/harnesses.yaml` at the
-root, or with `--scope user` your own, `~/.agents/references/harnesses.yaml`. Each is a
+root, or your own: with `--scope user`, `~/.agents/references/harnesses.yaml`, and with `--scope local`, a file in the
+git folder of the clone, for this repository alone. Each is a
 [reference](/cyber-agentkit/reference-system/) named `harnesses`, YAML or JSON, holding a
 `declared` list of harness IDs:
 
@@ -118,10 +119,10 @@ declared:
   - vscode-copilot
 ```
 
-The repo and user declarations combine: a harness either one lists is declared, and `harness list` names the
+The local, repo, and user declarations combine: a harness any of them lists is declared, and `harness list` names the
 files that declare each one. A repo declaration cannot take away a harness the user declares. This differs from
 how a data reference resolves elsewhere, where the highest tier answers whole, so each tier's file is read on its
-own and the lists are joined. Only the repo and user tiers are read.
+own and the lists are joined. Only the local, repo, and user tiers are read.
 
 An ID must be one of `harnessIds`: `claude-code`, `cursor`, `grok`, `codex`, `copilot-cli`, `opencode`, `kilo`,
 `gemini-cli`, `qwen-code`, `vscode-copilot`, `cline`, `crush`, `openhands`, or `augment`. `harness add` refuses
