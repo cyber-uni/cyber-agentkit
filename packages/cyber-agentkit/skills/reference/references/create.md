@@ -14,6 +14,7 @@ Create writes a new file from text the author gives, an interface's stub, or a c
 | everyone working in this repository | `.agents/references/<name>.md` at the root | (none) |
 | work in one folder of the repository | `<folder>/.agents/references/<name>.md` | `--in <folder>` |
 | the user, in every repository | `~/.agents/references/<name>.md` | `--scope user` |
+| the user, in this repository alone | `cyber-agentkit/references/<name>.md` in the clone's git folder | `--scope local` |
 | every user of a plugin | `references/<name>.md` in the plugin's source folder | `--plugin <plugin folder>` |
 | a skill, as its default | `references/<name>.default.md` in the skill's source folder | `--default <skill folder>` |
 
@@ -28,7 +29,7 @@ Create writes a new file from text the author gives, an interface's stub, or a c
 - **A blueprint is named `<id>.<system>`**, where `<id>` ends `.blueprints`: `project-tracker.blueprints.asana`. `<system>` is one segment, with no dot, and names its capability reference, `<system>.capabilities`. Add a `<solution>`, `<id>.<system>.<solution>` (`project-tracker.blueprints.asana.custom-field`), only when one system has more than one way to fulfill the interface. A blueprint interface's cardinality is always `many`.
 - Run `load <name>`. If the name already resolves and the author wants a new document, pick another name. To change the existing one, go to Customize mode.
 - When a plugin or a skill renames a name it ships, list the old name in the new file's `aliases` frontmatter, so load lines and customizations written for the old name still reach it.
-- When a name moves from one plugin to another, list the old pin, `<old plugin>/<name>`, in the receiving plugin's file's `aliases`. A load of `<old plugin>/<name>` then reaches the new plugin's document, with a `reference-renamed` warning naming the new pin, as long as the old plugin no longer holds the name, and `migrate` points each repo or user file whose `extends` names the old plugin for that name at the new one. Pins written inside another reference's body, such as a routing table, are the consumer's to rewrite.
+- When a name moves from one plugin to another, list the old pin, `<old plugin>/<name>`, in the receiving plugin's file's `aliases`. A load of `<old plugin>/<name>` then reaches the new plugin's document, with a `reference-renamed` warning naming the new pin, as long as the old plugin no longer holds the name, and `migrate` points each repo, local, or user file whose `extends` names the old plugin for that name at the new one. Pins written inside another reference's body, such as a routing table, are the consumer's to rewrite.
 - When a plain reference becomes the interface document of a `many` interface, list its old name in the interface document's `aliases` the same way. For a `one` interface, add the rename to `<plugin folder>/references/_renames.yaml` instead.
 
 ## 4. Write it
@@ -58,7 +59,7 @@ Run `create`; never write the file by hand:
 
 If `create` refuses, report its reason and write nothing. An existing file with a body means Customize mode, or Update mode for a file the user wrote by hand.
 
-A plugin's file or a skill's default that changes how another plugin's reference reads, such as a house style, lists `extends: [<other plugin>]` in its frontmatter and holds only the sections it changes. It may also build on another reference of that plugin as `<plugin>/<reference>`, but only a repo, user, or managed file may choose another reference; a plugin's own `extends` naming one is skipped with a warning. `create` records in `sources` the version of each plugin it extends, so `check` warns the author when that plugin moves on. Never give such a file `merge: replace`; `create` refuses it.
+A plugin's file or a skill's default that changes how another plugin's reference reads, such as a house style, lists `extends: [<other plugin>]` in its frontmatter and holds only the sections it changes. It may also build on another reference of that plugin as `<plugin>/<reference>`, but only a repo, local, user, or managed file may choose another reference; a plugin's own `extends` naming one is skipped with a warning. `create` records in `sources` the version of each plugin it extends, so `check` warns the author when that plugin moves on. Never give such a file `merge: replace`; `create` refuses it.
 
 ## 5. Stub an interface, a capability reference, or a blueprint
 

@@ -12,6 +12,7 @@ A **reference** is a document read by name. Each place that holds a **contributi
 - the plugins that ship the name, and the loading skill's **default** (`references/<name>.default.md` in its folder). They form the stack, bottom first, in the order `extends` gives. A step is a plugin, `default`, or `<plugin>/<reference>`, which brings that plugin's file for another reference. A YAML or JSON reference whose file writes `extends` merges over what is below key by key; TOML and text answer whole.
 - `user`: `~/.agents/references/`, for one person in every repository. It applies over the stack.
 - `repo`: `.agents/references/` at the repository root, for everyone working in it. It applies over `user`.
+- `local`: `cyber-agentkit/references/` in the git folder every worktree of the clone shares, for one person in this repository. It applies over `repo`, is never committed, and is lost with the clone.
 - a **project section**: `.agents/references/<name>.md` in a folder below the root. It states only what differs for work in that folder, and follows the main document.
 - `managed`: an admin's folder for the running harness. It applies over the main document and over each project section.
 
@@ -27,7 +28,7 @@ Each contribution applies with its `merge`: `patch` (the default) replaces the t
 | write a new reference from text the author gives: for the repository, the user, a plugin to ship, or a skill's default; or stub an interface | [Create](#create) |
 | edit the user's own reference file in place | [Update](#update) |
 | choose what a name builds on, settle an ambiguous name, change what a reference says, or revise a stale one | [Customize](#customize) |
-| remove a repo, user, or project-section contribution | [Delete](#delete) |
+| remove a repo, local, user, or project-section contribution | [Delete](#delete) |
 | bring reference files written for version 1 to the 2.0 form, or rename them as a plugin renamed their names, as a `reference-legacy-format` or `reference-renamed` warning asks | [Migrate](#migrate) |
 | answer a how-do-I, what-is, or why question about the reference system itself (naming, interfaces, merging, layers), as `/reference docs <query>` | [Docs](#docs) |
 | make a skill load a reference | [Wire a skill](#wire-a-skill) |
@@ -84,7 +85,7 @@ Load [references/create.md](references/create.md) from this skill's folder and f
 
 ## Update
 
-Use Update only for a file the user wrote by hand under `.agents/references/` or `~/.agents/references/`.
+Use Update only for a file the user wrote by hand under `.agents/references/` or `~/.agents/references/`, or in the `local` tier's folder.
 
 1. Run `load <name> --trace`. Find the `used` layer for that file.
 2. If its trace row records a `request`, it is generated. Never edit it by hand; go to [Customize](#customize).
@@ -98,18 +99,18 @@ Load [references/customize.md](references/customize.md) from this skill's folder
 ## Delete
 
 1. Run `load <name> --trace`. Use the bare name.
-2. Choose the place: the repository (the default), the user with `--scope user`, or one folder's project section with `--in <folder>`. An author may also delete from a plugin's or a skill's source folder in this repository with `--plugin` or `--default`. An installed plugin's, a managed, or an installed skill's contribution is never deleted; offer a customization with `merge: remove` through [Customize](#customize) instead.
+2. Choose the place: the repository (the default), the user with `--scope user`, the user in this repository alone with `--scope local`, or one folder's project section with `--in <folder>`. An author may also delete from a plugin's or a skill's source folder in this repository with `--plugin` or `--default`. An installed plugin's, a managed, or an installed skill's contribution is never deleted; offer a customization with `merge: remove` through [Customize](#customize) instead.
 3. Run `delete <name> --dry-run` with that place's flag. Show the user the path and what will answer the name afterwards, and say so when a selection goes with the file.
 4. On approval, run it without `--dry-run`.
 5. Run `load <name> --trace` again. The deleted file must be gone from the trace.
 
 ## Migrate
 
-Use Migrate for files a customizer or an author wrote: under `.agents/references/` at the root or in a folder below it, under `~/.agents/references/`, or in a plugin's or a skill's source folder in this repository. `migrate` rewrites each version 1 form as its 2.0 form (`merge: merge-sections` is removed, `merge: first-wins` becomes `merge: replace`, `overrides` becomes `extends`, a skill's `references/<name>.md` becomes `<name>.default.md`, a qualified-name override `<plugin>/<name>.md` moves out of its subfolder to `<name>.md` with `extends: [<plugin>]`), and renames each file under a name a plugin renamed. It keeps the body and every other key.
+Use Migrate for files a customizer or an author wrote: under `.agents/references/` at the root or in a folder below it, under `~/.agents/references/`, in the `local` tier's folder, or in a plugin's or a skill's source folder in this repository. `migrate` rewrites each version 1 form as its 2.0 form (`merge: merge-sections` is removed, `merge: first-wins` becomes `merge: replace`, `overrides` becomes `extends`, a skill's `references/<name>.md` becomes `<name>.default.md`, a qualified-name override `<plugin>/<name>.md` moves out of its subfolder to `<name>.md` with `extends: [<plugin>]`), and renames each file under a name a plugin renamed. It keeps the body and every other key.
 
 1. Run `migrate`, with the names to limit it to, if any. For a plugin's source folder, add `--plugin <folder>`; for a skill's, add `--default <folder>` and the names the skill loads, since its other files may be its own documents. It prints the plan and writes nothing.
 2. If it answers `0 changes`, say so and stop.
-3. Show the user every row: the file, its tier, and the change. Say plainly that each `user` row edits a file in their home folder that no git history restores. For a `manual` row, show why; for a selection or a qualified-name override in a project folder, offer the `customize` command it gives, through [Customize](#customize).
+3. Show the user every row: the file, its tier, and the change. Say plainly that each `user` row edits a file in their home folder that no git history restores, and each `local` row one in the git folder that none restores either. For a `manual` row, show why; for a selection or a qualified-name override in a project folder, offer the `customize` command it gives, through [Customize](#customize).
 4. With no user present, write nothing, and report the plan.
 5. Only after the user approves, run the same command with `--write`.
 6. Run `check` with the changed names. Report any `reference-legacy-format` or `reference-renamed` left, with its file.

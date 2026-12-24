@@ -1,13 +1,13 @@
 # Customize a reference
 
-Customize changes what a skill reads for a name, for the repository, for the user alone, or for one folder. The customizer picks what the name builds on, says in their own words what to change in the prose, or both. The `customize` command writes the file and its record and runs no model; you run the generator.
+Customize changes what a skill reads for a name, for the repository, for the user alone (everywhere or in this repository), or for one folder. The customizer picks what the name builds on, says in their own words what to change in the prose, or both. The `customize` command writes the file and its record and runs no model; you run the generator.
 
 With no user present, write nothing. When the command cannot run, write nothing and say so.
 
 ## 1. Read what the name is now
 
 1. Run `load <name> --trace`. Add `--default <skill folder>` when a skill loads the name, and use it in every command below.
-2. Note the status, the stack, and each `repo`, `user`, or project-section layer. A layer that records a `request` is generated. A layer whose outcome is `stale` goes to [Revise a stale document](#5-revise-a-stale-document).
+2. Note the status, the stack, and each `repo`, `local`, `user`, or project-section layer. A layer that records a `request` is generated. A layer whose outcome is `stale` goes to [Revise a stale document](#5-revise-a-stale-document).
 
 ## 2. Choose the target
 
@@ -17,6 +17,7 @@ Ask who the change is for, and use that target's flags in every command below:
 | --- | --- |
 | everyone working in this repository | (none) |
 | only the user, in every repository | `--scope user` |
+| only the user, in this repository | `--scope local` |
 | work in one folder of the repository | `--in <folder>` |
 
 Run `where <name>` with those flags. Tell the customizer the file it writes, who it reaches, and what hides it. A hidden target is still written, with a warning.
@@ -27,7 +28,7 @@ Skip this step for `--in <folder>`: a project section takes no picks.
 
 1. The options are the plugins that hold the name, each `<plugin>/<name>`, and `default` when a skill has one. An ambiguous name lists them in its `options`.
 2. Ask the customizer which to build on, bottom first, even when only one is left.
-3. Run `customize <name> --extends <step>... --dry-run` with the target's flags. A step is a plugin's name, `<plugin>:<merge>` (such as `house-style:combine`), `default`, or `<plugin>/<reference>` to build on another reference that plugin ships (such as `acme/skill-design.test.sandbox.folder-only`). Only a step you write here, in a repo, user, or managed file, may pick another reference; a plugin's own `extends` cannot. For steps that contribute only some sections, write the whole `extends` list to a YAML file and pass `--extends-file <file>`. To remove the picks, pass `--extends none`.
+3. Run `customize <name> --extends <step>... --dry-run` with the target's flags. A step is a plugin's name, `<plugin>:<merge>` (such as `house-style:combine`), `default`, or `<plugin>/<reference>` to build on another reference that plugin ships (such as `acme/skill-design.test.sandbox.folder-only`). Only a step you write here, in a repo, local, user, or managed file, may pick another reference; a plugin's own `extends` cannot. For steps that contribute only some sections, write the whole `extends` list to a YAML file and pass `--extends-file <file>`. To remove the picks, pass `--extends none`.
    To pick for every interface of a family at once, such as the aspects of one skill, give the family `<prefix>.*` as the name with the same `--extends` steps and no `sections`. Each `one` interface a step can answer gets the picks; one no step holds keeps what it had, and a `many` one is skipped; the result names both.
    For a YAML or JSON reference, write only the keys that change, with `--request` and `--body`, plus the `extends` line: the data merges key by key over what the steps bring (mappings merge, an array replaces the lower one whole, and `null` removes a key), so a full copy is never needed and keeps up with what the plugin adds later. The merged answer is written out again, so comments in the lower files do not survive. TOML and plain text are answered whole, and `check` warns about an `extends` on them.
 4. Show the path and the content. On approval, run it without `--dry-run`.
@@ -39,7 +40,7 @@ Picks alone write a selection, or change only `extends` on a file that has a bod
 ## 4. Change the prose by request
 
 1. If the name is ambiguous, do step 3 first. Write the customizer's request, in their own words, to a temporary file.
-2. Run `customize <name> --base` with the target's flags and any new `--extends` picks. It prints what the generator reads, and writes nothing. It leaves out the target file, managed text, the tier above the target, and personal text.
+2. Run `customize <name> --base` with the target's flags and any new `--extends` picks. It prints what the generator reads, and writes nothing. It leaves out the target file, managed text, the tier above the target, and, for a target others read, personal text.
 3. Spawn a generator subagent. Give it the prompt in [The generator](#the-generator), the printed base, and the request. Say whether to write a delta (the default) or a whole document (the customizer asked to replace everything). If you cannot spawn a subagent, follow that prompt yourself, reading only the base and the request.
 4. Write the draft to a temporary file. Run `customize <name> --request <request file> --body <draft file> --dry-run` with the target's flags, adding `--merge replace` for a whole document.
 5. Show the customizer the path and the draft. If they decline, write nothing. If they change the request, start this step again with the new request.
@@ -60,7 +61,7 @@ Load reports a generated document `stale` when a plugin it was built from change
 
 1. From `load <name> --trace`, read the stale layer's `request`, its picks (`extends` in its `frontmatter`), and its `sources`.
 2. If a source's status is `missing`, its plugin is gone. Tell the customizer before you generate anything. They pick again (step 3), or go on without it.
-3. Revise the main document first: the `repo` or `user` document. Then revise each stale project section, one at a time, with `--in <folder>`. Each project section records the main document it was written against.
+3. Revise the main document first: the `repo`, `local`, or `user` document. Then revise each stale project section, one at a time, with `--in <folder>`. Each project section records the main document it was written against.
 4. For each one, write its recorded request to a file and follow step 4 with the same target. The recorded picks apply unless the customizer picked again. The base never holds the stale document, so the request is not applied over its own earlier result.
 5. A JSON, YAML, TOML, or text document is regenerated whole.
 
